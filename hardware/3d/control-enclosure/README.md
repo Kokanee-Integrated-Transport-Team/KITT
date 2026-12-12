@@ -78,6 +78,6 @@ bed and fastener choice, and the LED size (3 or 5 mm).
 ## Now and next (owner 2026-12-12: six block huts "soon", one Mega today)
 
 Nothing is removed for the huts step. Today's Mega keeps its space and wiring. The planned step keeps space for: the rear 360 mm
-downspout as the hut-link exit (RS-485 on Cat5e, daisy-chained, plus 12 V; widened to 22 x 15 mm), an RS-485 adapter beside
+downspout as the hut-link exit (one RS-485 Cat5e daisy chain out plus six 12 V home-run pairs, about 24 % fill; widened to 22 x 15 mm), an RS-485 adapter beside
 the hubs, the huts' 12 V supply in the annex, and a lights-controller board in the tower corner. That board drives EPICAC, the
 temp bar and the lamp once the Mega moves out, if the owner chooses that over the Pi.

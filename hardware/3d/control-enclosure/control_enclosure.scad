@@ -274,8 +274,9 @@ spout_x_rear = [40, 230, 360];
 spout_y_east = [62];          // east wall, front section (the west wall is the power panel: keep it clear)
 spout_rear_size = [16, 12];   // inside 12.8 x 9.2 = 118 mm2
 // Rear 360 is RESERVED for the hut links (owner 2026-12-12: six block huts "soon"; today one Mega).
-// RS-485 on Cat5e, daisy-chained, plus a 12 V pair: 2 x Cat5e (~5.5 mm OD) + 2 x 20 AWG pairs is about
-// 55 mm2 in 229 mm2 inside, 24 % fill. A star of six cables would need a bigger channel.
+// Test Table Wiring PR 106: one Cat5e leaving (chain Pi > H1 > H3 > H4 > H2 > H6 > H5, ends at H5) plus six
+// 20 AWG 12 V home-run pairs from the annex supply: about 24 + 31 = 55 mm2 in 229 mm2 inside, 24 % fill.
+// (Conductor sizes are as-bought figures, not measured.)
 spout_hut_x    = 360;
 spout_hut_size = [22, 15];
 spout_east_size = [22, 15];   // DCC: 9 x 16 AWG (about 2.3 mm OD each, as bought) = 37 mm2 in 229 mm2 inside, 16 % fill
