@@ -1,0 +1,201 @@
+# KITT LINK: throttle panels inside KITT LINK (design)
+
+Status: **design only, nothing built.** **Major change**: it is the first time KITT LINK itself causes
+commands to a train, so it starts a new KITT LINK era (Mom decides the number, v6.0 expected). Nothing is
+built until the owner approves this plan.
+
+The owner's request (2026-12-12, through Mom): "kitt throttle should when active live in kitt-link and not be
+its own window. have a vertical throttle panel underneath the layout for the train. if multiple trains being
+controlled at once, throttles side by side. should be able to toggel clicking on a throttle panel to control
+or if just hovering over it will take control of that when multiple are active".
+
+Lead: KITT LINK App. With: Testing & Automation (owns `supervised_drive.py`, `drive_guardian.py`,
+`throttle_gui.py`, the drive limits and allowlist).
+
+## 1. What is there today
+
+- **The supervised drive** (`lap_scheduler supervised --drive`, docs/supervised-drive.md) is the only thing
+  that sets a person-chosen speed. It runs in a terminal at the layout, holds the CSB1 port alone, sends
+  only its allowlisted commands, and is driven by keys (Up/Down a notch, Space speed 0, Enter "still
+  watching", `q` finish, Ctrl-C emergency stop). The person types the checklist, `ON` and `GO`.
+- **Its limits** (owner, 2026-12-11; `DRIVE_LIMITS`): 6313 to step 24, 645 to step 60, notches of 4, at
+  most one notch faster per second, forward only, test track only, one loco per drive.
+- **The drive guardian** (PR 84) shares the drive's open port and sends the stop sequence if the drive is
+  killed or crashes. It cannot help if the Pi itself stops (accepted for the test track only).
+- **The Throttle window** (`throttle_gui.py`) is a separate window, in dry run: it sends nothing.
+- **KITT LINK already reaches a running lap**, never the CSB1: the MUTE button sends a one-word datagram to
+  the lap's control socket (`kitt_mute.py`), and the lap applies it through its own allowlist.
+
+## 2. What the owner sees
+
+### 2.1 Where the panels go
+
+While a drive is running, the Monitor tab's left column changes: the track plan stays on top, and a
+**strip of throttle panels** sits directly under it, one **vertical** panel per controlled train, side by side.
+The CSB1 pane below gives up the height. When no drive is running the strip is gone and the tab is as
+today.
+
+```
+┌ LAYOUT (track plan) ───────────────┐┌ BLOCKS & TURNOUTS ┐┌ SENSORS ─┐
+│                                     ││                    ││          │
+├ THROTTLES   Control: (•) Click ( ) Hover        [■ STOP ALL] ┤          │
+│ ┌ 645 ──────────┐ ┌ 6313 ─────────┐ │                    ││          │
+│ │ ▶ IN CONTROL  │ │  click to     │ │                    ││          │
+│ │  step 28 / 60 │ │  control      │ │                    ││          │
+│ │   ▲ faster    │ │  step 0 / 24  │ │                    ││          │
+│ │   █ ░ speed   │ │   ▲  █  ▼     │ │                    ││          │
+│ │   ▼ slower    │ │               │ │                    ││          │
+│ │  0  Watching  │ │  0  Watching  │ │                    ││          │
+│ │  STOP  Finish │ │  STOP  Finish │ │                    ││          │
+│ └───────────────┘ └───────────────┘ │                    ││          │
+├ CSB1 pane (shorter while driving) ──┤ ARDUINO MEGA pane ───────────────┤
+```
+
+(Two panels are drawn to show the layout. Phase 1 drives **one** loco: section 6.)
+
+### 2.2 One panel
+
+Top to bottom, for one train:
+- **Loco**: number, name, picture, the cap ("forward only · cap 60").
+- **Who has control**: a thick Flow blue border and **▶ IN CONTROL** on the panel that takes keys and the
+  wheel; the others are thin-bordered and say "click to control" or "hover to control".
+- **Speed**: a vertical bar with the step KITT asked for and, beside it, the step the CSB1 last reported, and
+  "Waiting for the CSB1" when they differ.
+- **▲ faster / ▼ slower** (one notch of 4 steps; faster at most once a second, as on the keyboard),
+  **0** (speed 0, eases to a stop, power stays on), **Watching** (resets the attention timer), **Finish**
+  (as `q`: speed 0, wait for step 0, stop sequence, power off).
+- **STOP**: this train to speed 0 at once. **■ STOP ALL** (in every panel and at the strip's right end):
+  the emergency stop sequence for the drive, track power off, as Ctrl-C in the drive's terminal.
+- **Status**: the attention countdown ("ease to 0 in 6 s unless you press Watching or a speed key"), time
+  left in the session, the guardian line ("guardian ready"), the last CSB1 reply.
+
+STOP and STOP ALL work at every moment, from every panel, whichever panel has control and in either
+control mode, and also while admin mode is off.
+
+### 2.3 Click to control, or hover to control
+
+A toggle at the left of the strip, **Control: (•) Click ( ) Hover**, remembered by KITT LINK for this user.
+
+| | Click (default, recommended) | Hover |
+|---|---|---|
+| Which panel takes keys and the wheel | the last panel clicked | the panel under the pointer, only while it is there |
+| Pointer over no panel | the clicked panel keeps control | **no panel** has control: keys and the wheel do nothing, and the strip says "move over a throttle to control it" |
+| Buttons in a panel | always act on their own panel (and give it control in Click mode) | always act on their own panel |
+
+Rules in both modes:
+- **Moving the mouse never changes a speed.** Taking or losing control changes nothing on the track: only a
+  key, a wheel notch or a button press does. Hovering is not "watching" (the attention timer needs a key,
+  wheel or button).
+- Keys and the wheel act only on the panel with control: Up / `+` / wheel up a notch faster, Down / `-` /
+  wheel down a notch slower, Space / `0` speed 0, Enter Watching, `q` Finish. Wheel steps follow the same
+  one-notch-per-second limit as keys: extra wheel clicks are dropped, never saved up.
+- STOP ALL has its own key that works with any panel or none in control (open question 2).
+- Keys typed into a text box (the Console, Find) never reach a throttle.
+
+## 3. One port owner: how a panel drives a train
+
+KITT LINK stays a viewer. It never opens the CSB1 port and never builds a DCC command. A panel sends
+**intents** (one word each) to the **drive process**, which owns the port and turns each intent into the
+same action as its key, through its own allowlist, cap, notch rate, attention timer and stop sequence.
+
+```
+KITT LINK (viewer process)                    drive process (port owner)            CSB1
+ panel ─▶ throttle_link (intents only) ─▶ Unix socket ─▶ intent = key action ─▶ allowlist ─▶ /dev/ttyUSB0
+ panel ◀─ status ◀───────────────────── same socket ◀─ speed, CSB1 report, timers
+                                                       drive_guardian (shares the open port; stops the loco
+                                                       if the drive dies)
+```
+
+### 3.1 The link
+
+- **Socket:** a Unix stream socket the drive makes at start, `$XDG_RUNTIME_DIR/kitt-drive-control.sock`
+  (the user's private RAM folder, mode 0600), next to the lap control socket MUTE uses. A stream (not a
+  datagram) so each side sees the other go away.
+- **Who may connect:** the drive accepts one connection at a time, only from the same Pi user (checked with
+  `SO_PEERCRED`), and only with the **admin token** (`admin_token.py`): KITT LINK in admin mode starts the
+  drive with the token in its environment; the panel's first message carries it and the drive checks it
+  as the Throttle window does today (file owned by this user, not expired, KITT LINK still running, hash
+  matches). It is checked again every few seconds.
+- **Panel → drive**, one JSON line each: `hello` (token, KITT LINK's pid), `heartbeat` (every 0.5 s),
+  and the intents `up`, `down`, `zero`, `watching`, `finish`, `estop`. Each carries the loco number; the
+  drive refuses a loco that is not the one it drives. **Nothing else:** no speed number, no DCC text. An
+  unknown word is dropped and logged. The vocabulary lives in one small module both sides import, and a
+  test pins it.
+- **Drive → panel**, twice a second: the loco, the step asked for, the step the CSB1 reported, the cap,
+  the drive's state (checklist, waiting for ON, waiting for GO, driving, stopping, ended), the attention and
+  session timers, the guardian's state, and the last refusal. KITT LINK also keeps seeing every command on
+  the CSB1 link through its tap, as today.
+
+### 3.2 Starting a drive
+
+1. In admin mode, the Test & routes tab gets **Start drive…** next to the lap: loco 6313 or 645 (the only
+   ones in `DRIVE_LIMITS`). It starts `lap_scheduler supervised --drive --loco N` in the tab's embedded
+   terminal, with the admin token in its environment, as the lap is started today.
+2. **The person types the checklist, `ON` and `GO` in that terminal**, as now. Nothing is pre-answered and
+   the panel cannot answer them (CLAUDE.md).
+3. After `GO`, the panel appears under the map and takes speed. The terminal's keys keep working too:
+   both are inputs to the same drive, and the drive's own limits apply to both.
+
+### 3.3 When something goes wrong
+
+| What happens | What the drive does | What the owner sees |
+|---|---|---|
+| A panel's heartbeat stops for 2 s (KITT LINK frozen, or the socket closed) | speed 0 at once (eases through momentum, power stays on). No panel back within 20 s: **Finish** (stop sequence, power off) | the terminal says "KITT LINK panel lost: speed 0" |
+| KITT LINK closes while a drive runs | KITT LINK asks first ("A drive is running: finish it?"), as it does for a running lap; Yes sends `finish` and waits for "power off confirmed" | the close waits for the stop |
+| KITT LINK crashes or is killed | the socket closes: speed 0 as above. Its embedded terminal closes too: the drive's terminal hangs up, and the drive runs its stop sequence (Testing & Automation to confirm the drive treats a terminal hang-up as Ctrl-C) | the guardian line in the log; KITT LINK shows the stop when reopened |
+| The drive process dies | **the guardian** sends the stop sequence (PR 84) | the panel says "Drive ended: the guardian stopped loco 645" |
+| Admin mode re-locks (15 min idle) or is left | speed 0; the panel becomes **stop-only** (STOP, STOP ALL, Finish); typing `sudo` again gives it back | "Admin mode is off: this throttle can only stop" |
+| The Pi loses power or hangs, the USB is pulled, or both programs are killed | nothing on the CSB1 stops the loco: **unchanged, accepted for the test track only** | the panel repeats the drive's banner: keep a hand on track power |
+
+## 4. Gating and limits
+
+- **Admin mode** to start a drive and to drive from a panel (owner, 2026-12-11: "a future KITT LINK Drive
+  button goes behind admin mode"). Stopping never needs it.
+- **No limit is widened by this work:** same locos, caps, notch, rate, forward only, test track, checklist,
+  attention and session timers, the guardian. The drive's pinned allowlist test stays as it is. A panel can
+  ask for nothing a key can't.
+- The drive's "terminal at the layout, no SSH" rule stands: the drive still runs in a real terminal at the
+  Pi (KITT LINK's embedded one), and the socket takes intents only from a KITT LINK on the Pi's own screen
+  in admin mode (token checked).
+- KITT LINK is **still not a safety device**: never use it to decide that power is off. The STOP buttons ask
+  the drive; the CSB1's own reply (`<p0`) is the confirmation, as today.
+
+## 5. View-only tests: what changes
+
+Today `VIEWER_MODULES` may not open a tty, import a serial or command path, or name a sender. After this:
+- The viewer may import **one** new module, `throttle_link.py` (the client). It is a viewer module: it
+  passes every existing check (no `serial`, no `fcntl`, no tty, no DCC sender).
+- New checks on `throttle_link.py`: it opens only an `AF_UNIX` socket at the drive's path; its only send
+  function takes a member of the shared intent list (checked in the code's syntax tree: no free text, no
+  number); and no string in it looks like a DCC command (`<t `, `<1`, `<!`, `</ `…).
+- The panel code in `link_monitor_gui.py` may call only `throttle_link`'s intent functions to act on a train.
+- The drive side (Testing & Automation): a test that every intent maps to an existing key action, that an
+  unknown intent or a wrong loco is dropped, that a lost heartbeat sets speed 0, and that the allowlist
+  test is unchanged.
+
+## 6. Build plan (small PRs; each needs Mom's review; v6.0 when the first live one merges)
+
+1. **This design.**
+2. **Drive side** (Testing & Automation): the control socket, token check, intents as key actions,
+   heartbeat, status lines, terminal hang-up = stop. In `--simulate` first.
+3. **Panel, one loco** (KITT LINK App): `throttle_link.py`, the strip and panel, Click/Hover, STOP ALL,
+   stop-only outside admin mode, close prompt, the static tests. Tried against `--simulate` (nothing moves).
+4. **Start drive… in Test & routes** (KITT LINK App with Testing & Automation): the drive in the embedded
+   terminal, with the token.
+5. **Oval session** (owner present, hand on track power): the panel drives 645 and 6313 within their caps;
+   STOP, STOP ALL, a killed KITT LINK and a killed drive each stop the loco.
+6. Later, each with its own owner approval: **several trains at once** (today one drive owns the port and
+   drives one loco; two live panels need the drive to run two locos, a widening); the Throttle window's
+   dry-run modes (semi-auto, debug) moving into panels, and retiring the separate window.
+
+## 7. Open questions for the owner
+
+1. **Default control mode:** Click (recommended: nothing changes hands by accident) or Hover?
+2. **STOP ALL key:** which key stops everything from anywhere in KITT LINK? Recommended: the Pause key,
+   plus Ctrl-C when no text box or terminal has the keyboard (as in the drive's terminal).
+3. **Panel lost** (KITT LINK frozen or closed by a crash): speed 0, then Finish after 20 s (recommended), or the
+   full stop sequence at once?
+4. **Checklist, ON and GO** stay typed in the drive's terminal (recommended), or move into the panel later as
+   typed fields?
+5. **Several trains at once** needs a new approval of the drive limits. Approve it later, after the
+   one-loco panel has run on the oval (recommended)?
