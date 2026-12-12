@@ -121,17 +121,37 @@ KITT LINK (viewer process)                    drive process (port owner)        
   the loco number; the drive refuses a loco that is not the one it drives. **Nothing else:** no speed
   number, no DCC text. An unknown word is dropped and logged. The vocabulary lives in one small module both
   sides import, and a test pins it.
-- **When the drive takes them** (agreed with Testing & Automation, 2026-12-12): intents only after `GO`;
-  the token is checked on every message; **`estop` is always taken**, even with a bad or expired token or
-  before `GO`, because it can only stop things. Only key, click and wheel actions become intents: pointer
+- **Each intent is a key the drive already has** (Testing & Automation, 2026-12-12):
+
+  | Intent | Same as the drive's key | What it does |
+  |---|---|---|
+  | `up` | Up | one notch (4 steps) faster, at most one notch per second |
+  | `down` | Down | one notch slower, at once |
+  | `stop` | SPACE / `0` | speed 0, eases through momentum, track power stays on |
+  | `watching` | Enter | sends nothing; resets the attention timer |
+  | `finish` | `q` | speed 0, wait for step 0, then the stop sequence |
+  | `estop` | Ctrl-C | the stop sequence at once, track power off |
+
+- **Two inputs, one drive:** the terminal's keys and the panel feed the same drive. The one-notch-per-second
+  limit, the attention timer and the drive's other timers and rules (no speed-up in the last 30 s of the
+  session) are **shared**, not one per input.
+- **Attention:** only `watching` and the speed intents (`up`, `down`, `stop`) count as "still watching", as
+  keys do today. The **heartbeat never does**, nor does hovering.
+- **When the drive takes them** (agreed with Testing & Automation, 2026-12-12): the token is checked on
+  every message. **Before `GO`** only `estop` is taken; every other intent is dropped and logged, never
+  queued, as keys typed before `GO` are thrown away today. **`estop` is always taken**, even with a bad or
+  expired token, because it can only stop things. Only key, click and wheel actions become intents: pointer
   moves, hover, entering or leaving a panel never reach the drive.
+- **One connection:** the drive takes one panel connection at a time. A second connection is refused (the
+  refusal sends nothing to the CSB1) and the connected panel keeps control.
 - **Where it listens:** today the drive opens the lap control socket (`kitt_mute.ControlListener`, a datagram
   socket) only for a loco with a known mute function (6313, not 645), and STOP LAP reaches it as Ctrl-C
   through the embedded terminal. With panels the drive always listens, for every loco. A stream socket is
   proposed so KITT LINK going away is seen at once (end of file); the 2 s heartbeat timeout is the backstop
   either way, and the only signal if the drive side keeps a datagram socket.
 - **Drive → panel**, twice a second: the loco, the step asked for, the step the CSB1 reported, the cap,
-  the drive's state (checklist, waiting for ON, waiting for GO, driving, stopping, ended), the attention and
+  the drive's state (checklist, safe start, waiting for ON, waiting for GO, driving, stopping, ended; "safe
+  start" is PR 124's step that stops every roster loco in the CSB1 before ON), the attention and
   session timers, the guardian's state, and the last refusal. KITT LINK also keeps seeing every command on
   the CSB1 link through its tap, as today.
 
@@ -151,9 +171,9 @@ KITT LINK (viewer process)                    drive process (port owner)        
 |---|---|---|
 | A panel's heartbeat stops for 2 s, or the socket closes (KITT LINK frozen or gone) | **the stop sequence at once** (emergency stop, track power off), as Ctrl-C in the drive's terminal (Testing & Automation's proposal; the owner's choice, question 3) | the terminal says "KITT LINK panel lost: stop sequence"; driving again means a new drive (checklist, ON, GO) |
 | KITT LINK closes while a drive runs | KITT LINK asks first ("A drive is running: finish it?"), as it does for a running lap; Yes sends `finish` and waits for "power off confirmed" | the close waits for the stop |
-| KITT LINK crashes or is killed | the socket closes: the stop sequence, as above. Its embedded terminal closes too, so the drive's terminal hangs up: also the stop sequence (drive side to make sure) | the guardian or drive line in the log; KITT LINK shows the stop when reopened |
+| KITT LINK crashes or is killed | the socket closes: the stop sequence, as above. Its embedded terminal closes too, so the drive's terminal hangs up: SIGHUP is already one of the drive's handled signals and runs the stop sequence (no new work) | the guardian or drive line in the log; KITT LINK shows the stop when reopened |
 | The drive process dies | **the guardian** sends the stop sequence (PR 84) | the panel says "Drive ended: the guardian stopped loco 645" |
-| Admin mode re-locks (15 min idle) or is left | speed 0; the panel becomes **stop-only** (STOP, STOP ALL, Finish); typing `sudo` again gives it back | "Admin mode is off: this throttle can only stop" |
+| Admin mode re-locks (15 min idle) or is left, or the token check fails mid-drive | speed 0 with **track power on**: the drive keeps its own timers (5 min idle at speed 0 finishes it). The panel becomes **stop-only** (STOP, STOP ALL, Finish); the drive's terminal keeps working, since the person there typed the gates. Typing `sudo` again gives the panel back. (If the owner prefers, this can be the stop sequence instead.) | "Admin mode is off: this throttle can only stop" |
 | The Pi loses power or hangs, the USB is pulled, or both programs are killed | nothing on the CSB1 stops the loco: **unchanged, accepted for the test track only** | the panel repeats the drive's banner: keep a hand on track power |
 
 ## 4. Gating and limits
@@ -183,9 +203,11 @@ Today `VIEWER_MODULES` may not open a tty, import a serial or command path, or n
   function takes a member of the shared intent list (checked in the code's syntax tree: no free text, no
   number); and no string in it looks like a DCC command (`<t `, `<1`, `<!`, `</ `…).
 - The panel code in `link_monitor_gui.py` may call only `throttle_link`'s intent functions to act on a train.
-- The drive side (Testing & Automation): a test that every intent maps to an existing key action, that an
-  unknown intent or a wrong loco is dropped, that a lost heartbeat sets speed 0, and that the allowlist
-  test is unchanged.
+- The drive side (Testing & Automation): tests that every intent maps to its key action (the table in 3.1);
+  that an unknown intent, a wrong loco or any intent but `estop` before `GO` is dropped; that `estop` is taken
+  with a bad token; that **a lost heartbeat or socket end runs the stop sequence**; that the heartbeat never
+  resets the attention timer; that the notch rate is shared between the terminal and the panel; that a
+  second connection is refused; and that the allowlist test is unchanged.
 
 ## 6. Build plan (small PRs; each needs Mom's review; v6.0 when the first live one merges)
 
