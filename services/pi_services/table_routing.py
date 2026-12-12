@@ -37,7 +37,11 @@ from services.pi_services import cirkitt_wirechecks as cwc
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_FILE = ROOT / "hardware" / "wiring" / "test-table-routing.toml"
-DEFAULT_SVG = ROOT / "hardware" / "wiring" / "test-table-routing.svg"
+STAGES = ("now", "huts")        # now: one Mega (hut 0); huts: planned, one Mega and BD20 per block
+
+
+def svg_path(stage: str, file: Path = DEFAULT_FILE) -> Path:
+    return file.with_name(f"{file.stem}-{stage}.svg")
 TRACK_PLAN = ROOT / "kitt" / "layouts" / "oval-4x8" / "track-plan.svg"
 INFO = "INFO"
 IN_PER_M = 1 / 0.0254
@@ -87,6 +91,8 @@ class Routing:
     inside: List[dict]
     huts: List[dict] = field(default_factory=list)
     bus: dict = field(default_factory=dict)
+    stage: str = "now"
+    stage_title: str = ""
 
     def run(self, ident: str) -> Run:
         return next(r for r in self.runs if r.id == ident)
@@ -106,8 +112,34 @@ class RoutingError(ValueError):
     pass
 
 
-def load(path: Path = DEFAULT_FILE) -> Routing:
+def _in(entry: dict, stage: str) -> bool:
+    """An entry without `stages` belongs to every stage."""
+    return stage in entry.get("stages", STAGES)
+
+
+def load(path: Path = DEFAULT_FILE, stage: str = "now") -> Routing:
+    """The routing for one stage: only the runs, huts and inside items of that stage."""
+    if stage not in STAGES:
+        raise RoutingError(f"unknown stage {stage!r} (one of {', '.join(STAGES)})")
     data = tomllib.loads(Path(path).read_text())
+    for kind in ("runs", "inside", "huts"):
+        for entry in data.get(kind, []):
+            bad = [x for x in entry.get("stages", STAGES) if x not in STAGES]
+            if bad:
+                raise RoutingError(f"{entry.get('id')}: unknown stage {bad[0]!r}")
+    all_ids = [e["id"] for kind in ("runs", "inside") for e in data.get(kind, [])]
+    dupes = sorted({i for i in all_ids if all_ids.count(i) > 1})
+    if dupes:
+        raise RoutingError(f"duplicate run ids: {', '.join(dupes)}")
+    stage_title = next((st.get("title", stage) for st in data.get("stages", []) if st.get("id") == stage), stage)
+    enclosure = dict(data.get("enclosure", {}))
+    enclosure["exits"] = [dict(ex, group=ex.get("by_stage", {}).get(stage, ex.get("group", "")))
+                          for ex in enclosure.get("exits", [])]
+    bus = dict(data.get("bus", {}))
+    data = dict(data, runs=[r for r in data.get("runs", []) if _in(r, stage)],
+                inside=[i for i in data.get("inside", []) if _in(i, stage)],
+                huts=[h for h in data.get("huts", []) if _in(h, stage)],
+                bus=bus if _in(bus, stage) else {}, enclosure=enclosure)
     groups = {g["id"]: Group(g["id"], g["title"], g["draw"], g["net"], g.get("volts"), g.get("clip", ""))
               for g in data.get("groups", [])}
     runs: List[Run] = []
@@ -126,17 +158,13 @@ def load(path: Path = DEFAULT_FILE) -> Routing:
                         cirkitt=list(r.get("cirkitt", [])), notes=list(r.get("notes", [])),
                         carrying=r.get("carrying"), label_at=float(r.get("label_at", 0.5)),
                         label=bool(r.get("label", True))))
-    ids = [r.id for r in runs] + [i["id"] for i in data.get("inside", [])]
-    dupes = sorted({i for i in ids if ids.count(i) > 1})
-    if dupes:
-        raise RoutingError(f"duplicate run ids: {', '.join(dupes)}")
     run_ids = [r.id for r in runs]
     for r in runs:
         if r.continues and r.continues not in run_ids:
-            raise RoutingError(f"run {r.id}: continues unknown run {r.continues!r}")
+            raise RoutingError(f"run {r.id}: continues {r.continues!r}, which is not a run in stage {stage!r}")
     return Routing(data.get("table", {}), data.get("enclosure", {}), data.get("rules", {}), groups, runs,
                    list(data.get("inside", [])), list(data.get("huts", [])),
-                   dict(data.get("bus", {})))
+                   dict(data.get("bus", {})), stage, stage_title)
 
 
 # -- geometry ---------------------------------------------------------------------------------
@@ -399,15 +427,17 @@ def render_svg(routing: Routing) -> str:
     checks = check_all(routing)
     rows = len(routing.runs) + len(routing.inside)
     width, table_h = 1000, OY + d_in * S + 30
-    legend_bottom = OY + 6 + 18 + len(routing.groups) * 34 + 6 + LEGEND_NOTE_LINES * 14
+    used = {r.group for r in routing.runs} | {i.get("group") for i in routing.inside}
+    legend = [g for g in routing.groups.values() if g.id in used]
+    legend_bottom = OY + 6 + 18 + len(legend) * 34 + 6 + LEGEND_NOTE_LINES * 14
     list_top = max(table_h, legend_bottom) + 20
     height = int(list_top + 34 + rows * 17 + 20)
     o: List[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         'font-family="sans-serif" font-size="11">',
-        "  <title>KITT test table: proposed wiring routes (draft for the owner's review)</title>",
+        f"  <title>KITT test table: proposed wiring routes, {escape(routing.stage_title)}</title>",
         f'  <rect width="{width}" height="{height}" fill="#ffffff"/>',
-        '  <text x="40" y="24" font-size="15" font-weight="bold">KITT test table wiring: proposed routes</text>',
+        f'  <text x="40" y="24" font-size="15" font-weight="bold">KITT test table wiring: {escape(routing.stage_title)}</text>',
         '  <text x="40" y="42" fill="#B03A2E" font-weight="bold">PROPOSAL, NOT MEASURED. DO NOT WIRE FROM THIS. '
         'Drawn on the 4\' x 8\' plan; dashed = placeholder.</text>',
         '  <text x="40" y="58" fill="#555">Generated from hardware/wiring/test-table-routing.toml by '
@@ -425,7 +455,8 @@ def render_svg(routing: Routing) -> str:
                  f'fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"{dash}/>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 14:.1f}" font-size="10" font-weight="bold">CONTROL</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 26:.1f}" font-size="10">ENCLOSURE</text>')
-        o.append(f'  <text x="{x + 4:.1f}" y="{y + 38:.1f}" font-size="9" fill="#555">Pi, CSB1, supplies</text>')
+        inside_txt = "Pi, CSB1, Mega, PCA9685" if routing.stage == "now" else "Pi, CSB1, supplies"
+        o.append(f'  <text x="{x + 4:.1f}" y="{y + 38:.1f}" font-size="9" fill="#555">{inside_txt}</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 49:.1f}" font-size="9" fill="#555">(draft position)</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 60:.1f}" font-size="9" fill="#555">front faces south</text>')
         for ex in enc.get("exits", []):
@@ -468,20 +499,23 @@ def render_svg(routing: Routing) -> str:
     # legend
     lx, ly = OX + w_in * S + 24, OY + 6
     o.append(f'  <text x="{lx}" y="{ly}" font-weight="bold">Groups (drawing colours)</text>')
-    for i, g in enumerate(routing.groups.values()):
+    for i, g in enumerate(legend):
         y = ly + 18 + i * 34
         o.append(f'  <line x1="{lx}" y1="{y}" x2="{lx + 28}" y2="{y}" stroke="{g.draw}" stroke-width="4"/>')
         o.append(f'  <text x="{lx + 36}" y="{y + 4}">{escape(g.title)}</text>')
         o.append(f'  <text x="{lx + 36}" y="{y + 17}" fill="#555" font-size="10">clip: {escape(g.clip)}</text>')
-    ry = ly + 18 + len(routing.groups) * 34 + 6
+    ry = ly + 18 + len(legend) * 34 + 6
     rules = routing.rules
     for i, t in enumerate((f"DCC keeps {rules.get('keep_apart_in', '?')} in from low-voltage runs",
                            "and crosses them at right angles.",
                            f"{rules.get('service_loop_in', '?')} in service loop at each end.",
                            "Squares = enclosure downspouts, one group each.",
-                           "H1-H6 = block huts: one Mega and one BD20",
-                           "per block (owner). Each hut taps the bus;",
-                           "its block's black feeder passes its BD20.",
+                           *(("H1-H6 = block huts: one Mega and one BD20",
+                              "per block (owner). Each hut taps the bus;",
+                              "its block's black feeder passes its BD20.") if routing.huts else
+                             ("One Mega, its PCA9685 and B1's BD20 sit in",
+                              "the enclosure (hut 0). The trunks are a plain",
+                              "bus; only B1 has a BD20 today.")),
                            f"Separation check: {worst(check_separation(routing))}",
                            (f"{routing.bus.get('kind', 'Bus')} chain: " + " > ".join(routing.bus.get("chain", [])))
                            if routing.bus.get("chain") else "",
@@ -523,15 +557,20 @@ def render_svg(routing: Routing) -> str:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--file", type=Path, default=DEFAULT_FILE)
-    ap.add_argument("--write", action="store_true", help="regenerate the SVG next to the TOML")
+    ap.add_argument("--stage", choices=STAGES, help="one stage only (default: every stage)")
+    ap.add_argument("--write", action="store_true", help="regenerate each stage's SVG next to the TOML")
     args = ap.parse_args(argv)
-    routing = load(args.file)
-    print(render_text(routing))
-    if args.write:
-        out = args.file.with_suffix(".svg")
-        out.write_text(render_svg(routing))
-        print(f"\nwrote {out}")
-    return 1 if any(c.verdict == cc.FAIL for c in check_all(routing)) else 0
+    failed = False
+    for stage in ([args.stage] if args.stage else STAGES):
+        routing = load(args.file, stage)
+        print(f"== stage {stage}: {routing.stage_title}")
+        print(render_text(routing) + "\n")
+        if args.write:
+            out = svg_path(stage, args.file)
+            out.write_text(render_svg(routing))
+            print(f"wrote {out}\n")
+        failed |= any(c.verdict == cc.FAIL for c in check_all(routing))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

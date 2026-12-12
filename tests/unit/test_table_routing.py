@@ -53,11 +53,15 @@ def load_text(text):
 
 class ProposalTests(unittest.TestCase):
     def setUp(self):
-        self.routing = tr.load()
+        self.routing = tr.load(stage="huts")
 
     def test_every_run_is_a_placeholder_until_the_owner_confirms(self):
         # Nothing on the real table has been measured yet: flip this test when the owner confirms runs.
         self.assertTrue(all(r.status == "placeholder" for r in self.routing.runs))
+
+    def test_unknown_stage_is_refused(self):
+        with self.assertRaises(tr.RoutingError):
+            tr.load(stage="later")
 
     def test_no_check_fails_and_dcc_and_logic_stay_apart(self):
         checks = tr.check_all(self.routing)
@@ -69,9 +73,22 @@ class ProposalTests(unittest.TestCase):
             if self.routing.groups[r.group].net == "dcc" and not tr.is_route(r):
                 self.assertTrue(16 <= r.awg <= 28, r.id)
 
-    def test_svg_is_up_to_date(self):
-        self.assertEqual(tr.DEFAULT_SVG.read_text(), tr.render_svg(self.routing),
-                         "run: python3 -m services.pi_services.table_routing --write")
+    def test_svgs_are_up_to_date(self):
+        for stage in tr.STAGES:
+            self.assertEqual(tr.svg_path(stage).read_text(), tr.render_svg(tr.load(stage=stage)),
+                             "run: python3 -m services.pi_services.table_routing --write")
+
+    def test_both_stages_pass_and_today_stays_one_mega(self):
+        # Owner 2026-12-12: keep the one-Mega table working while designing toward the huts.
+        for stage in tr.STAGES:
+            checks = tr.check_all(tr.load(stage=stage))
+            self.assertFalse([c for c in checks if c.verdict in (cc.FAIL, cc.WARN)], stage)
+        now = tr.load(stage="now")
+        self.assertEqual(now.huts, [])
+        self.assertTrue(all(r.id.startswith("0-") or r.id == "P-IN" for r in now.runs))
+        self.assertEqual(now.bus, {})
+        exits = {e["id"]: e["group"] for e in now.enclosure["exits"]}
+        self.assertEqual(exits["X-REAR-230"], "logic")
 
     def test_svg_says_it_is_a_proposal(self):
         svg = tr.render_svg(self.routing)
@@ -128,7 +145,7 @@ status = "placeholder"
         self.assertEqual(tr.shared_bundle(r, r.run("E")), 2)
 
     def test_each_route_leaves_by_a_downspout_of_its_own_group(self):
-        r = tr.load()
+        r = tr.load(stage="huts")
         exits = {tuple(e["at"]): e["group"] for e in r.enclosure.get("exits", [])}
         for run in r.runs:
             if not run.continues and tuple(run.path[0]) in exits:
@@ -136,12 +153,12 @@ status = "placeholder"
         self.assertEqual(tr.shared_bundle(r, r.run("DCC-N")), 8)
 
     def test_proposal_hut_links_count_every_12v_pair_on_the_spine(self):
-        r = tr.load()
+        r = tr.load(stage="huts")
         self.assertEqual(tr.shared_bundle(r, r.run("HL-H5")), 12)
 
     def test_one_hut_per_block_each_with_its_own_feeder(self):
         # Owner 2026-12-12: one Mega and one BD20 per block, in a hut beside each block.
-        r = tr.load()
+        r = tr.load(stage="huts")
         self.assertEqual(sorted(h["id"] for h in r.huts), ["H1", "H2", "H3", "H4", "H5", "H6"])
         for n in range(1, 7):
             self.assertIn(f"H{n}", r.run(f"F-B{n}").frm)
