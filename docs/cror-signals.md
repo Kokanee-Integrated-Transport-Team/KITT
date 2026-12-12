@@ -124,7 +124,8 @@ Further rules:
 Each turnout keeps its own light board (sig1-sig4, 0x48-0x4B, agreed with Pin Map): channels 0-2 F upper R/Y/G,
 3-5 F lower R/Y/G, 6-8 M R/Y/G, 9-11 S R/Y/G, 12-15 spare. That was 9 channels per board before, so Pin Map and the
 inventory items change; Equipment Tags redo the lamp tags. A full-size hut with 2 turnouts needs 24 lamps on 2 boards,
-the same pattern.
+the same pattern. The block occupancy lights have their own board (0x46, all 16 channels used, own OE on D4;
+Block Occupancy Lights, PR 117), so the signals take no channels from it.
 
 LEDs: the owner's kit (Amazon B073QMYKDM), with size, colours and counts **not known yet**. 48 lamps need 16 of each
 colour. If the kit falls short, any purchase is confirm-first.
