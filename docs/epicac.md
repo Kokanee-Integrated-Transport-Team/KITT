@@ -238,9 +238,11 @@ temperature lights and the track power lights. they will all be the same type of
 
 So EPICAC gets **its own panel** on the central control enclosure, apart from the status face (Pi
 temperature bar and track-power lamp). As designed by the Central Control Enclosure session (2026-12-12,
-`hardware/3d/control-enclosure/light_panels.scad`): a 94 x 114 mm panel in a grey console-style bezel,
+`hardware/3d/control-enclosure/light_panels.scad`): a 118 x 115 mm panel in a grey console-style bezel,
 on the front wall's west half, about 190 mm from the status face with a pilaster between. Each light
-has its own square window. The blue row sits under a divider, with an engraved, paint-filled "EPICAC"
+has its own square window. The row labels are on a separate printed strip, 2 mm thick, in a
+recess left of the grid, held in by the bezel (`epicac_row_labels`): relabelling a row means
+reprinting the strip, not the panel. The blue row sits under a divider, with an engraved, paint-filled "EPICAC"
 label (`wopr_label`) on top. Each light sits in a hole of its diameter + 0.15 mm, its rim against the
 plate's back, with a 2 mm retainer clamping all the rims (4 x M2, no glue). The panel fixes with 4 x M3
 from inside.
@@ -254,7 +256,7 @@ from inside.
 | PCA9685 (soft glow) | 5 boards at ~62 x 25 mm (4 for the grid, 1 for the blue row) and 72 resistors | ~65 x 55 x 35 mm, in two layers |
 
 Leave ~10 mm between the plate's back and the boards for the light leads and the wiring. Reserving
-70 x 55 x 35 mm covers every option; the panel's 94 x 114 mm leaves room for it. The Central Control Enclosure session designs the panel and
+70 x 55 x 35 mm covers every option; the panel's 118 x 115 mm leaves room for it. The Central Control Enclosure session designs the panel and
 how every light is installed; its parameters (`led_d`, `led_pitch`, `epicac_cols/rows/blue` in its
 `params.scad`) set the sizes. All lights are the same type as the status lights (the owner's kit,
 size pending).
