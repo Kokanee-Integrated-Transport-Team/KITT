@@ -1,5 +1,6 @@
 // KITT block hut: a trackside building for one block's Arduino and its PCA9685 servo/light boards.
-// No Maestro (owner, 2026-12-12). The test table is "hut 0" and uses the same electronics.
+// No Maestro (owner, 2026-12-12). The test table uses the same huts: H1-H6, one beside each block,
+// each with its own Mega and the block's BD20 inside (owner, via Test Table Wiring, 2026-12-12).
 // Study and decisions: docs/full-layout-block-control.md. Print plan: README.md in this folder.
 //
 // Parts (choose with -D 'part="..."'):
@@ -21,7 +22,7 @@ use <../common/fan_tower.scad>
 /* [Choices] */
 part     = "assembly";   // base | shell | door | roof | tower_casing | tower_stack | tower_guard | assembly | exploded | layout
 arduino  = "mega";       // mega | nano_every
-style    = "bungalow";   // bungalow | section_house | block_building  (owner picks, Q7)
+style    = "block_building";   // owner 2026-12-12: concrete block. Others kept as drawn: bungalow | section_house
 
 /* [Fans: CJY 12 V 0.12 A, 40 x 40 x 10 mm (owner, 2026-12-12)] */
 fan_size  = 40;
@@ -43,6 +44,13 @@ magnet_h  = 3.2;
 door_w    = 22;
 door_h    = 30;
 overhang  = 3;     // roof eaves
+// Back-wall cable notches for wiring that arrives on the table surface (Test Table Wiring, 2026-12-12):
+// [centre as a fraction of inside length, width, height]. Sizes are clearance allowances for the
+// listed bundles, to check against the real wires before printing.
+//   track: DCC bus tap pair + block feeder pair (16 AWG) — the feeder's black wire loops through the BD20
+//   link:  hut-link cable from the enclosure (12 V pair, 20 AWG, plus the Pi bus cable)
+//   local: servo, IR, position-switch and light leads
+notches = [[0.18, 16, 9], [0.50, 14, 10], [0.80, 22, 8]];
 rim_t     = 1.6;   // base locating rim
 rim_h     = 3;
 
@@ -129,6 +137,8 @@ module base() {
             }
         // magnet pockets under the wall corners
         for (c = corners()) translate([c[0], c[1], -magnet_h]) cylinder(h = magnet_h + 0.01, d = magnet_d, $fn = 32);
+        // gaps in the back rim under the wall's cable notches, so cables lie flat on the floor
+        for (n = notches) translate([inner_L * n[0] - n[1] / 2, inner_W - fit - rim_t - 0.5, 0.01]) cube([n[1], rim_t + 1, rim_h + 1]);
     }
 }
 
@@ -145,9 +155,20 @@ module wall_texture(len, ht) {
     }
 }
 
+// Concrete block in running bond: 8 x 16 in blocks = 2.34 x 4.67 mm in HO. Joints are cut 0.3 mm deep.
+// Drawn in 2D (fast) and extruded once per wall face. Local axes as wall_texture: x along the wall,
+// y = 0 on the outer face, z up.
+BLOCK_H = 2.34;
+BLOCK_L = 4.67;
+JOINT   = 0.35;
+module block_joints_2d(len, ht) {
+    for (i = [1 : floor(ht / BLOCK_H)]) translate([0, i * BLOCK_H - JOINT / 2]) square([len, JOINT]);
+    for (i = [0 : floor(ht / BLOCK_H)])
+        for (x = [(i % 2) * BLOCK_L / 2 : BLOCK_L : len])
+            translate([x - JOINT / 2, i * BLOCK_H]) square([JOINT, BLOCK_H]);
+}
 module block_grooves(len, ht) {
-    if (style == "block_building")
-        for (z = [2.3 : 2.3 : ht - 1]) translate([-0.01, -0.01, z]) cube([len + 0.02, 0.3, 0.35]);
+    translate([0, 0.3, 0]) rotate([90, 0, 0]) linear_extrude(0.31) block_joints_2d(len, ht);
 }
 
 module shell() {
@@ -170,14 +191,19 @@ module shell() {
             for (c = corners()) translate([c[0], c[1], H]) cylinder(h = 2.5, d = 2.8, $fn = 20);
             // bungalow: wall-mounted air conditioner on the far end wall
             if (style == "bungalow") translate([inner_L + wall, inner_W * 0.35, H * 0.45]) ac_unit();
+            // block building: a precast concrete lintel over the door (one course high)
+            if (style == "block_building")
+                translate([-wall - 0.8, door_y0 - 3, door_h]) cube([0.8 + 0.01, door_w + 6, BLOCK_H]);
             // section house: corner boards
             if (style == "section_house") for (c = [[-wall, -wall], [inner_L + wall - 2, -wall], [-wall, inner_W + wall - 2], [inner_L + wall - 2, inner_W + wall - 2]])
                 translate([c[0] - 0.4, c[1] - 0.4, 0]) cube([2.8, 2.8, H]);
         }
-        // block coursing grooves
+        // concrete block joints on all four faces (same face transforms as wall_texture)
         if (style == "block_building") {
             translate([-wall, -wall, 0]) block_grooves(outer_L, H);
-            translate([-wall, inner_W + wall - 0.3, 0]) block_grooves(outer_L, H);
+            translate([outer_L - wall, inner_W + wall, 0]) rotate([0, 0, 180]) block_grooves(outer_L, H);
+            translate([-wall, inner_W + wall, 0]) rotate([0, 0, -90]) block_grooves(outer_W, H);
+            translate([inner_L + wall, -wall, 0]) rotate([0, 0, 90]) block_grooves(outer_W, H);
         }
         // door over the Arduino's USB socket (end wall at x = 0)
         translate([-wall - 1, door_y0, -0.01]) cube([wall + 1.5 + 0.01, door_w, door_h]);
@@ -188,7 +214,7 @@ module shell() {
             translate([x - 9, inner_W - 0.6, 6]) cube([18, wall + 1.2, 9]);
         }
         // cable notches at the bottom of the back wall, for surface wiring
-        for (x = [inner_L * 0.25, inner_L * 0.75]) translate([x - 6, inner_W - 0.5, -0.01]) cube([12, wall + 1.5, 7]);
+        for (n = notches) translate([inner_L * n[0] - n[1] / 2, inner_W - 0.5, -0.01]) cube([n[1], wall + 1.5, n[2]]);
         // magnet pockets in the corner bottoms
         for (c = corners()) translate([c[0], c[1], -0.01]) cylinder(h = magnet_h + 0.01, d = magnet_d, $fn = 32);
     }
@@ -230,10 +256,18 @@ module roof_body() {
     Lr = outer_L + 2 * overhang;
     Wr = outer_W + 2 * overhang;
     if (pitch == 0) {
-        // flat roof with a parapet
+        // flat roof with a parapet and a coping cap that overhangs the wall face by 0.6 mm
         difference() {
-            translate([-wall - overhang + overhang, -wall, 0]) cube([outer_L, outer_W, 3 + 4]);
+            union() {
+                translate([-wall, -wall, 0]) cube([outer_L, outer_W, 3 + 4]);
+                translate([-wall - 0.6, -wall - 0.6, 3 + 4 - 1.2]) cube([outer_L + 1.2, outer_W + 1.2, 1.2]);
+            }
             translate([-wall + 1.6, -wall + 1.6, 3]) cube([outer_L - 3.2, outer_W - 3.2, 5]);
+        }
+        // roof drain scupper through the back parapet
+        translate([inner_L * 0.85, inner_W + wall - 0.01, 3]) difference() {
+            cube([5, 3, 2.2]);
+            translate([1, -0.1, 0.6]) cube([3, 3.2, 1.8]);
         }
     } else {
         translate([-wall - overhang, -wall - overhang, 0]) rotate([90, 0, 90]) linear_extrude(Lr)

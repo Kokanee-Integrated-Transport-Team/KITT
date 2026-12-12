@@ -14,19 +14,22 @@ Status: **partly decided** (see "Owner's decisions" at the end). Nothing is boug
 block and turnout counts are not known yet (Full-Size Layout Design session); every count below is a
 worked example, and the tables say how to recompute.
 
-**The test table is hut 0** (owner, 2026-12-12): it works exactly like a full-size hut, so whatever is
-proved there carries over. It still has ONE Mega for all sensors and lights (owner rule); that Mega is
-hut 0's Mega.
+**The test table uses the same huts** (owner, 2026-12-12, in the Test Table Wiring session: "one mega
+per block inside the enclosure with the bd20", and "Hut beside each block"). There are six huts, H1–H6,
+one beside each of B1–B6, each with its own Mega and its block's BD20 inside. H1 (B1, with T1 and T4)
+and H2 (B2, with T2 and T3) are turnout huts. This replaces the earlier "hut 0 = the test table's one
+Mega". Mom holds the knock-on changes (pin map, firmware, occupancy). Whatever is proved on the test
+table carries straight over to the full layout.
 
-**No Maestro anywhere** (owner, 2026-12-12). The comparison that led there is kept below as history.
+**No Maestro anywhere.** The owner, 2026-12-12: "the maestro is eradicated".
 
 ## Short answers
 
 | Owner's question | Answer |
 |---|---|
 | Can the block Arduino manage the turnouts? | **Yes — decided.** The hut's Mega drives its turnout servos through a **PCA9685** 16-channel PWM board at 50 Hz on I2C, with ServoEasing for slow motion, and runs the IR foul check itself. The PCA9685 times the pulses in hardware, so the Mega being busy can't make servos jitter. |
-| Do we need multiple Mini Maestros? | **No Maestros at all — decided.** The one the owner has is a spare/bench tool. Each turnout hut has its own PCA9685 servo board (16 channels covers any hut). One central servo controller can't work over 170 ft anyway: servo leads that long pick up DCC noise and lose voltage. |
-| Which Arduino per block? | **Arduino Mega 2560 — decided**, the same as the test table (hut 0). Its 4 hardware serial ports cover the bus and two RFID readers, it has an I2C port for the PCA9685s, and it has pins to spare. The `kitt_mega` firmware, the pin inventory checks and the Cirkitt parts all carry over. |
+| Do we need multiple Mini Maestros? | **No Maestros at all — decided ("the maestro is eradicated").** Each turnout hut has its own PCA9685 servo board (16 channels covers any hut). One central servo controller can't work over 170 ft anyway: servo leads that long pick up DCC noise and lose voltage. |
+| Which Arduino per block? | **Arduino Mega 2560 — decided**, the same as the test-table huts. Its 4 hardware serial ports cover the bus and two RFID readers, it has an I2C port for the PCA9685s, and it has pins to spare. The `kitt_mega` firmware, the pin inventory checks and the Cirkitt parts all carry over. |
 | How do the Arduinos talk to the Pi? | **One RS-485 bus**, daisy-chained hut to hut on Cat5e, with the Pi as the only master polling each hut in turn through an isolated USB–RS-485 adapter. CAN is the runner-up. USB hubs and I2C extenders are not suitable over this distance. |
 | How do turnout commands reach a hut? | **From the CSB1 as DCC accessory commands — decided.** Each hut reads the track's DCC signal through an optocoupler, decodes its own accessory addresses, checks its own IR foul sensor, then moves the servo. It reports the real position, or a refusal, to the Pi. This keeps the EX-CSB1 the only authority over motion (CLAUDE.md), and EX-RAIL routes still work if the Pi is offline (memory: `dcc-accessory-turnouts`). |
 
@@ -39,7 +42,7 @@ Every block, or each main + siding pair, gets one hut. Two kinds share one print
 | Arduino | Mega 2560 | Mega 2560 |
 | Servo driver | none | 1 × PCA9685 at 50 Hz (I2C) |
 | Light drivers | 1 × PCA9685 (I2C) if more lamps than spare pins | 2 × PCA9685 (I2C), see "Lights per hut" |
-| Block detectors (BD20 or similar) | 1 | 2 |
+| Block detectors (BD20 or similar), inside the hut | 1 | 2 |
 | Turnout IR foul sensors | 0 | 1 per turnout (2) |
 | Turnout position feedback | 0 | 1 per turnout (2), a switch on the throwbar (a PCA9685 can't read back) |
 | RFID reader | 0 or 1 (6–8 on the whole layout, see `rfid-reader-options` in memory) | 0 or 1 |
@@ -51,10 +54,10 @@ Every block, or each main + siding pair, gets one hut. Two kinds share one print
 The lights per block are designed by the Block Occupancy Lights and Turnout Stop Lights sessions
 (memory: `kitt-structures-decisions`).
 
-### Standard hut pin map (proposal, same on hut 0)
+### Standard hut pin map (proposal, every hut including the test table's)
 
-Because the test table is hut 0, this map must also fit the test-table Mega. Hardware Architecture &
-Pin Map agreed it and wrote it up as the hut-0 proposal (shared notes `hut0-pin-map-proposal.md`).
+The test-table huts use it too. Hardware Architecture & Pin Map agreed it and wrote it up as its
+"hut-0" proposal (shared notes `hut0-pin-map-proposal.md`).
 It's flagged to Mom as a major change, and the owner decides. Inventory PR 119 keeps DCC on D19 until
 then.
 
@@ -65,7 +68,7 @@ then.
 | RS-485 bus | 3 | **Serial1**: TX1 D18, RX1 D19, driver enable D22 |
 | RFID reader 1 | 1 | Serial2: RX2 D17 (as on the test table today) |
 | RFID reader 2 (direction-pair block) | 1 | Serial3: RX3 D15 |
-| PCA9685 boards | 2 | I2C: SDA D20, SCL D21. Servo board 0x42 (OE on D46, pulled up), turnout light boards 0x48–0x4B (OE on A13); on hut 0 the Pi temperature bar's board is 0x43 |
+| PCA9685 boards | 2 | I2C: SDA D20, SCL D21. Servo board 0x42 (OE on D46, pulled up), turnout light boards 0x48–0x4B (OE on A13); the Pi temperature bar's board is 0x43 (on whichever Mega Pin Map places it) |
 | Servo board OE | 1 | D46 |
 | Block detectors | 2 | digital inputs |
 | Detector and IR presence wires | 4 | digital inputs with pull-ups |
@@ -78,8 +81,8 @@ then.
 
 **What moves on the test table.** The Pi temperature bar (PR 86) used D2–D11. It moves onto its own
 PCA9685 at 0x43, and Pi Temperature Lights agrees (its code doesn't change). That frees D2 for DCC and
-D3 as a spare interrupt. Still open for the owner and the Mega Firmware session: hut 0 talking
-RS-485, rather than USB to `mega_feed`.
+D3 as a spare interrupt. Still open for the owner and the Mega Firmware session: the test-table huts talking RS-485 to the
+Pi, rather than USB to `mega_feed`. With six Megas on the table that's six USB ports otherwise.
 
 ### Why not a Nano Every
 
@@ -133,41 +136,6 @@ From the NXP PCA9685 datasheet:
 **Servo board vs light boards:** the servo board must run at 50 Hz. On/off lamps can share it,
 since a fully on or fully off output doesn't pulse. Dimmed lamps at 50 Hz would flicker, so lights go
 on their own PCA9685s at a higher frequency (the chip reaches 1526 Hz).
-
-### History: what was compared before the decision
-
-#### What the Arduino can do
-
-From the Arduino Servo library source (`arduino-libraries/Servo`):
-
-| Board | Timers used | Servos | Cost |
-|---|---|---|---|
-| Mega 2560 | Timer5, then 1, 3, 4 (12 servos each) | up to 48 | 1–12 servos take Timer5 only: no `analogWrite` on D44, D45, D46 |
-| Nano Every | one TCB (TCB2 by default) | up to 12 | no PWM on D11 |
-
-Pulses are 20 ms apart and set in microseconds. A plain Mega can drive both servos in a turnout hut
-with no extra board.
-
-#### Servo library vs Maestro (superseded)
-
-| | Arduino Servo library | Pololu Maestro |
-|---|---|---|
-| Pulse timing | Interrupt-driven. Anything that blocks interrupts (SoftwareSerial, OneWire/DS18B20, addressable-LED libraries) stretches pulses → visible twitch. Serial interrupts add a few µs of jitter | Hardware timed, 0.25 µs resolution (Pololu: about 0.025° for a typical servo). Unaffected by the Arduino's other work |
-| Slow, realistic throw | Has to be written in firmware (step the angle in a loop) | Per-channel speed and acceleration settings |
-| Limits and start-up position | In firmware or EEPROM; set by editing code | Saved in the Maestro with Pololu's Control Center; set per channel on the bench |
-| Stop buzzing after a throw | `detach()` in firmware | Channel set to "off" (no pulses) by command |
-| Power-up | Pins float while the bootloader runs, then `attach()` can jump the servo | Channel can start "off" or at a saved position |
-| Extra cost per hut | none | Micro Maestro 6: US$27.95; Mini Maestro 12: US$37.95 (pololu.com, 2026-12-12) |
-| Size | none | Micro 6: 21.6 × 30.5 mm; Mini 12: 27.9 × 36.1 mm |
-
-Servo power is the same either way: the servos need their own 5–6 V supply, never the Arduino's
-5 V pin. The Mega's regulator is fed from 12 V and is far too small for servo stall currents (check
-the chosen servo's datasheet for stall current). On the Maestro, servo power goes in on its corner
-header (memory: `mini-maestro-servo-power`).
-
-The study recommended a Maestro per turnout hut. The owner chose a PCA9685 instead. It gives the same
-hardware-timed pulses, it isn't tied to a USB tool, it drives lights too, and it puts every hut and
-the test table on one design.
 
 ### Who commands a throw (decided: A)
 
@@ -351,10 +319,9 @@ absolute maximum) for any lamps left on them.
 |---|---|---|
 | Q1 | How many blocks, and how many turnouts, and which blocks pair as main + siding? | owner / Full-Size Layout Design |
 | Q5 | RS-485 (recommended) or CAN? | owner |
-| Q7 | Hut style (reference photos in `hardware/3d/block-hut/README.md`) | owner |
 | Q8 | Which PCA9685 board (its exact outline and holes are needed for the hut) | owner / Datasheets session |
 | Q10 | Each hut Mega's own supply: a plug-in supply per hut, or the 12 V bus with a 9 V regulator per hut? | owner |
-| Q9 | Approve the standard hut pin map (Pin Map's hut-0 proposal), and hut 0 on RS-485 instead of USB? | owner / Pin Map / Mega Firmware |
+| Q9 | Approve the standard hut pin map (Pin Map's hut-0 proposal), and the test-table huts on RS-485 instead of USB? | owner / Pin Map / Mega Firmware |
 
 ## Owner's decisions
 
@@ -366,6 +333,8 @@ All on 2026-12-12, given in this session (memory: `no-maestro-pca9685-hut0`, `dc
 | Q3 | "Drop the Mini Maestro from the design entirely — test table and full-size layout. We want everything as transferable as possible: the test table should work exactly like a full-size hut ("hut 0"). Turnout servos run from the Mega via a PCA9685 at 50 Hz (ServoEasing for slow motion), with the IR foul check on the Mega. Keep the Maestro we own as a spare/bench tool only; nothing designed around it. Lift the PCA9685 "not for now" hold for servo and light boards." |
 | Q4 | Turnouts are thrown by CSB1 DCC accessory commands, decoded in the hut. |
 | Q6 | Fan: CJY 12 V 0.12 A, 40 × 40 × 10 mm. |
+| Q7 | Hut style: concrete-block communications building, "because it looks most realistic with the little fans". |
+| — | "note that the maestro is eradicated" |
 
 ## Not covered here
 
@@ -379,10 +348,7 @@ All on 2026-12-12, given in this session (memory: `no-maestro-pca9685-hut0`, `dc
 ## Sources
 
 - NXP PCA9685 datasheet (16-channel, 12-bit PWM Fm+ I2C-bus LED controller).
-- Pololu Mini Maestro 12 dimension drawing (usc03a, 2017-07-10), pololu.com/file/0J1173; Maestro
-  comparison table and features, pololu.com/product/1352 (history section only).
 - Arduino Nano Every datasheet (ABX00028), section 7.1.
 - Arduino Mega 2560 Rev3 board file `MEGA2560_Rev3e.brd` (content.arduino.cc/assets/MEGA2560_Rev3e.zip)
   for the outline and mounting holes; datasheet A000067.
-- Arduino Servo library, `src/avr/ServoTimers.h`, `src/megaavr/ServoTimers.h`, `src/Servo.h`.
 - Wire resistance: standard AWG copper values at 20 °C.

@@ -2,22 +2,29 @@
 
 A small 3D-printed trackside building for one block's electronics on the full-size layout. It holds
 one Arduino Mega 2560 and its PCA9685 servo and light boards. There is no Maestro (owner,
-2026-12-12), and the test table is "hut 0" with the same electronics. Three 12 V fans on the roof form a "cooling tower", switched by
+2026-12-12: "the maestro is eradicated"), and the test table uses the same huts: six of them (H1–H6), one beside each block, each with its own
+Mega and its block's BD20 inside (owner, via the Test Table Wiring session). Three 12 V fans on the roof form a "cooling tower", switched by
 the Arduino from a temperature sensor. Why one hut per block, and what goes in it:
 [docs/full-layout-block-control.md](../../../docs/full-layout-block-control.md).
 
 **Status: draft, not for printing.** Waiting on the owner for:
 
-- **Q7, the style.** Three styles are drawn (below), and the owner picks one.
 - **Q8, which PCA9685 board.** Its outline and holes are needed for standoffs. Until then the
   driver bay beside the Mega is a flat floor with zip-tie anchors. The Datasheets session's candidate,
   Adafruit 815 (from Adafruit's design files, rev C), is 62.23 × 25.40 mm with 4 × Ø2.5 holes
   55.88 × 19.05 mm apart. A turnout hut needs 3 boards (servo plus 2 light boards), which is more than
   the bay holds, so the layout changes once the board is chosen.
+- **The BD20's size.** It goes inside the hut (in the interface bay), but its dimensions aren't known.
+  Test Table Wiring has asked the owner for a photo with a ruler.
 - **Fan screw spacing and hole size.** The owner gave the fan as 40 × 40 × 10 mm. The 32 mm spacing
   and Ø3.4 holes are the Central Control Enclosure's placeholders, until the owner confirms them.
 
-Decided: Mega 2560; fan 40 × 40 × 10 mm (CJY 12 V 0.12 A); no Maestro.
+Decided (owner, 2026-12-12):
+- the style is a **concrete-block communications building**, "because it looks most realistic with
+  the little fans";
+- Mega 2560;
+- fan 40 × 40 × 10 mm (CJY 12 V 0.12 A);
+- no Maestro.
 
 Nothing is printed or bought until the owner says so.
 
@@ -56,9 +63,15 @@ Inside the walls (166 × 88.3 mm):
   connectors**. These modules aren't chosen yet, so the bay
   has zip-tie anchors and flat floor rather than fixed holes. A strip of 2.54 mm headers or JST-XH
   sockets for the lights fits along the front wall.
-- **Cable entries**: a 14 × 70 mm slot through the floor, for wires coming up from under the layout
-  (Cat5e in and out, 12 V, DCC feeder, detectors, IR sensors, servo leads, lights). Two 12 × 7 mm
-  notches at the bottom of the back wall take wiring run on the surface.
+- **Cable entries.** On the test table the wiring arrives on the table surface, so the back wall has
+  three notches at floor level, and the base rim has gaps under them:
+  - "track", 16 × 9 mm: the DCC bus tap and the block feeder, 16 AWG pairs. The feeder's black wire
+    loops through the BD20 inside;
+  - "link", 14 × 10 mm: the hut-link cable from the enclosure (12 V pair plus the Pi bus cable);
+  - "local", 22 × 8 mm: servo, IR, position-switch and light leads.
+
+  The sizes are allowances to check against the real wires (`notches` in `block_hut.scad`). On the
+  full layout, wiring can come up from under the benchwork through a 14 × 70 mm slot in the floor.
 - **Airflow**: in through the six low vents in the long walls, out through the three fans in the
   roof tower. The fans blow up, and their leads drop through the roof opening into the hut.
 
@@ -82,7 +95,17 @@ From the makers' drawings, not measured or guessed. All in `boards.scad`:
 
 The Nano Every's micro-USB overhang is not dimensioned in its datasheet. The model leaves 3 mm for it.
 
-## Styles (owner picks, Q7)
+## Style: concrete-block communications building (owner's pick)
+
+The model's default is `style="block_building"`:
+- 8 × 16 in concrete block in running bond (2.34 × 4.67 mm in HO), with the joints cut 0.3 mm deep;
+- a precast lintel over the double steel door;
+- a flat roof with a parapet and a coping cap, and a drain scupper at the back;
+- the three-fan tower on a curb in the middle of the roof.
+
+The other two styles stay in the model as drawn, but aren't developed further.
+
+### All three styles as drawn
 
 Mid-1990s Pacific Northwest, the kind of building along the rail line from Creston to Vancouver.
 Reference photos and the owner's pick: see "Style references" below.
