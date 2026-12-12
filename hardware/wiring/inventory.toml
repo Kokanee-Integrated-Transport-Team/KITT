@@ -422,18 +422,18 @@ confirm = [
 # Owner 2026-12-12: "soon, yes. currently only one. allow for advancing design while still keeping the
 # current one mega setup functional". NOW = the one Mega (hut 0) above, unchanged. NEXT = one Mega per block,
 # each with its own BD20 and the hut pin map (docs/full-layout-block-control.md, Block Controller Hut PR 121),
-# talking to the Pi over RS-485 on Cat5e, daisy-chained. No pins here yet: the checker models the one Mega;
-# hut pin rows come with a per-hut board. The BD20s are the same detectors as bd20_b1 and det_b2-det_b6.
+# talking to the Pi over RS-485 on Cat5e, daisy-chained. Only the RS-485 pins are reserved so far;
+# each hut's pins use board = "hut1" ... "hut6" and are checked per board. The BD20s are the same detectors as bd20_b1 and det_b2-det_b6.
 
 [[items]]
 id = "hut_h1"
 title = "NEXT: hut H1 Arduino Mega 2560 (block B1)"
 kind = "controller"
-board = "none"
+board = "hut1"
 stage = "planned"
 notes = [
-    "Its own board, beside block B1. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 201 (Block Controller Hut, PR 121).",
-    "Its detector: bd20_b1, today on the hut-0 Mega's D24, moves to this hut. Its own power supply (psu_huts) and RS-485 transceiver (rs485_huts).",
+    "Its own board, beside block B1. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 201 (Block Controller Hut, PR 121). RS-485 hut id 1 from the DIP switch.",
+    "Its detector: bd20_b1, today on the hut-0 Mega's D24, moves to this hut. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h1).",
 ]
 part_choice = "Arduino Mega 2560 Rev3"
 confirm = [
@@ -445,11 +445,11 @@ confirm = [
 id = "hut_h2"
 title = "NEXT: hut H2 Arduino Mega 2560 (block B2)"
 kind = "controller"
-board = "none"
+board = "hut2"
 stage = "planned"
 notes = [
-    "Its own board, beside block B2. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 202 (Block Controller Hut, PR 121).",
-    "Its detector: det_b2. Its own power supply (psu_huts) and RS-485 transceiver (rs485_huts).",
+    "Its own board, beside block B2. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 202 (Block Controller Hut, PR 121). RS-485 hut id 2 from the DIP switch.",
+    "Its detector: det_b2. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h2).",
 ]
 part_choice = "Arduino Mega 2560 Rev3"
 confirm = [
@@ -461,11 +461,11 @@ confirm = [
 id = "hut_h3"
 title = "NEXT: hut H3 Arduino Mega 2560 (block B3)"
 kind = "controller"
-board = "none"
+board = "hut3"
 stage = "planned"
 notes = [
-    "Its own board, beside block B3. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address not set yet (hut 0 = 200, H1 = 201, H2 = 202).",
-    "Its detector: det_b3. Its own power supply (psu_huts) and RS-485 transceiver (rs485_huts).",
+    "Its own board, beside block B3. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 203, reserved (no turnouts; linear 809-812). RS-485 hut id 3 from the DIP switch.",
+    "Its detector: det_b3. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h3).",
 ]
 part_choice = "Arduino Mega 2560 Rev3"
 confirm = [
@@ -477,11 +477,11 @@ confirm = [
 id = "hut_h4"
 title = "NEXT: hut H4 Arduino Mega 2560 (block B4)"
 kind = "controller"
-board = "none"
+board = "hut4"
 stage = "planned"
 notes = [
-    "Its own board, beside block B4. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address not set yet (hut 0 = 200, H1 = 201, H2 = 202).",
-    "Its detector: det_b4. Its own power supply (psu_huts) and RS-485 transceiver (rs485_huts).",
+    "Its own board, beside block B4. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 204, reserved (no turnouts; linear 813-816). RS-485 hut id 4 from the DIP switch.",
+    "Its detector: det_b4. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h4).",
 ]
 part_choice = "Arduino Mega 2560 Rev3"
 confirm = [
@@ -493,11 +493,11 @@ confirm = [
 id = "hut_h5"
 title = "NEXT: hut H5 Arduino Mega 2560 (block B5)"
 kind = "controller"
-board = "none"
+board = "hut5"
 stage = "planned"
 notes = [
-    "Its own board, beside block B5. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address not set yet (hut 0 = 200, H1 = 201, H2 = 202).",
-    "Its detector: det_b5. Its own power supply (psu_huts) and RS-485 transceiver (rs485_huts).",
+    "Its own board, beside block B5. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 205, reserved (no turnouts; linear 817-820). RS-485 hut id 5 from the DIP switch.",
+    "Its detector: det_b5. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h5).",
 ]
 part_choice = "Arduino Mega 2560 Rev3"
 confirm = [
@@ -509,11 +509,11 @@ confirm = [
 id = "hut_h6"
 title = "NEXT: hut H6 Arduino Mega 2560 (block B6)"
 kind = "controller"
-board = "none"
+board = "hut6"
 stage = "planned"
 notes = [
-    "Its own board, beside block B6. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address not set yet (hut 0 = 200, H1 = 201, H2 = 202).",
-    "Its detector: det_b6. Its own power supply (psu_huts) and RS-485 transceiver (rs485_huts).",
+    "Its own board, beside block B6. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 206, reserved (no turnouts; linear 821-824). RS-485 hut id 6 from the DIP switch.",
+    "Its detector: det_b6. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h6).",
 ]
 part_choice = "Arduino Mega 2560 Rev3"
 confirm = [
@@ -534,15 +534,120 @@ confirm = [
 ]
 
 [[items]]
-id = "rs485_huts"
-title = "NEXT: RS-485 transceivers, one per hut H1-H6"
+id = "rs485_h1"
+title = "NEXT: RS-485 transceiver for hut H1"
 kind = "board"
-board = "none"
-qty = 6
+board = "hut1"
 stage = "planned"
+pins = [
+    { board = "hut1", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "hut1", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "hut1", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
 notes = [
-    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. On each hut: Serial1 (D18/D19) with driver enable on D22",
-    "(hut map proposal). Termination at the two ends of the chain only.",
+    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
+    "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
+    "Termination at the two ends of the chain only.",
+]
+confirm = [
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
+]
+
+[[items]]
+id = "rs485_h2"
+title = "NEXT: RS-485 transceiver for hut H2"
+kind = "board"
+board = "hut2"
+stage = "planned"
+pins = [
+    { board = "hut2", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "hut2", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "hut2", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
+    "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
+    "Termination at the two ends of the chain only.",
+]
+confirm = [
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
+]
+
+[[items]]
+id = "rs485_h3"
+title = "NEXT: RS-485 transceiver for hut H3"
+kind = "board"
+board = "hut3"
+stage = "planned"
+pins = [
+    { board = "hut3", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "hut3", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "hut3", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
+    "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
+    "Termination at the two ends of the chain only.",
+]
+confirm = [
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
+]
+
+[[items]]
+id = "rs485_h4"
+title = "NEXT: RS-485 transceiver for hut H4"
+kind = "board"
+board = "hut4"
+stage = "planned"
+pins = [
+    { board = "hut4", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "hut4", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "hut4", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
+    "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
+    "Termination at the two ends of the chain only.",
+]
+confirm = [
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
+]
+
+[[items]]
+id = "rs485_h5"
+title = "NEXT: RS-485 transceiver for hut H5"
+kind = "board"
+board = "hut5"
+stage = "planned"
+pins = [
+    { board = "hut5", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "hut5", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "hut5", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
+    "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
+    "Termination at the two ends of the chain only.",
+]
+confirm = [
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
+]
+
+[[items]]
+id = "rs485_h6"
+title = "NEXT: RS-485 transceiver for hut H6"
+kind = "board"
+board = "hut6"
+stage = "planned"
+pins = [
+    { board = "hut6", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "hut6", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "hut6", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
+    "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
+    "Termination at the two ends of the chain only.",
 ]
 confirm = [
     "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
