@@ -124,29 +124,44 @@ module engraved_text(x, z, txt, size, rot=0) {
 
 // ---- EPICAC "WOPR" panel ---------------------------------------------------------------------------
 wopr_m   = 12;
-wopr_pw  = (epicac_cols - 1) * led_pitch + 2 * wopr_m;
-wopr_zb  = 10;                                  // blue row
-wopr_zg  = 25;                                  // first grid row
-wopr_ph  = wopr_zg + (epicac_rows - 1) * led_pitch + 19;   // 114 with 8 rows: fits under the eave
+wopr_lab = 24;                                  // extra left margin for the row-label strip
+wopr_pw  = (epicac_cols - 1) * led_pitch + 2 * wopr_m + wopr_lab;
+wopr_zb  = 9;                                   // blue row
+wopr_zg  = wopr_zb + 2 * led_pitch;             // bottom grid row: one empty row (gap) above the blue row (EPICAC 7.4)
+wopr_ph  = wopr_zg + (epicac_rows - 1) * led_pitch + 16;   // 115 with 8 rows: fits under the eave
 function wopr_leds() = concat(
-    [for (c = [0 : epicac_cols - 1], r = [0 : epicac_rows - 1]) [wopr_m + c * led_pitch, wopr_zg + r * led_pitch, [1.0, 0.72, 0.25]]],
-    [for (c = [0 : epicac_blue - 1]) [wopr_m + c * (epicac_cols - 1) * led_pitch / max(1, epicac_blue - 1), wopr_zb, [0.25, 0.45, 1.0]]]);
+    [for (c = [0 : epicac_cols - 1], r = [0 : epicac_rows - 1]) [wopr_lab + wopr_m + c * led_pitch, wopr_zg + r * led_pitch, [1.0, 0.72, 0.25]]],
+    // blue beer-order row, in line with the grid's columns (EPICAC 7.4)
+    [for (c = [0 : epicac_blue - 1]) [wopr_lab + wopr_m + c * (epicac_cols - 1) * led_pitch / max(1, epicac_blue - 1), wopr_zb, [0.25, 0.45, 1.0]]]);
+// Rows top to bottom (EPICAC docs/epicac.md 7.4): csb1, mega, maestro, fridge, lift, elevator, spare, spare.
 
 module wopr_panel(show_leds=true) {
     leds = wopr_leds();
     color([0.13, 0.14, 0.16]) difference() {
         panel_plate(wopr_pw, wopr_ph, leds);
-        engraved_text(wopr_pw / 2, wopr_ph - 8, wopr_label, 6.5);
+        engraved_text(wopr_lab + (wopr_pw - wopr_lab) / 2, wopr_ph - 7, wopr_label, 6);
     }
     color(wopr_bezel_colour) bezel(wopr_pw, wopr_ph);
-    label_fill(wopr_pw / 2, wopr_ph - 8, wopr_label, 6.5);
+    label_fill(wopr_lab + (wopr_pw - wopr_lab) / 2, wopr_ph - 7, wopr_label, 6);
+    wopr_label_strip();
     // WOPR look: each grid LED sits in its own square window frame; a divider over the blue row
     color([0.30, 0.31, 0.34]) {
         for (l = leds) if (l[1] >= wopr_zg) translate([l[0] - led_pitch / 2 + 0.6, -1.2, l[1] - led_pitch / 2 + 0.6])
             difference() { cube([led_pitch - 1.2, 1.2, led_pitch - 1.2]); translate([1, -1, 1]) cube([led_pitch - 3.2, 3.2, led_pitch - 3.2]); }
-        translate([bezel_in, -1.6, wopr_zb + 6.8]) cube([wopr_pw - 2 * bezel_in, 1.6, 1.4]);
+        translate([bezel_in, -1.6, wopr_zb + led_pitch - 0.7]) cube([wopr_pw - 2 * bezel_in, 1.6, 1.4]);   // divider in the gap row
     }
     if (show_leds) for (l = leds) led_fitted(l[0], l[1], l[2]);
+}
+// Row labels on a separate printed strip, so rows can be relabelled without reprinting the panel
+// (EPICAC: row 3 and the spares may still change). The strip (2 mm) sits in a 2.2 mm recess left of the
+// grid, trapped by the bezel at top and bottom; lift the panel out to swap it. Text engraved, paint-filled.
+module wopr_label_strip() {
+    color([0.20, 0.21, 0.24]) translate([bezel_in + 1, -0.01, wopr_zg - led_pitch / 2]) cube([wopr_lab + wopr_m - led_pitch / 2 - bezel_in - 2, 0.6, epicac_rows * led_pitch]);
+    for (r = [0 : epicac_rows - 1]) {
+        t = epicac_row_labels[epicac_rows - 1 - r];
+        if (t != "") color([0.92, 0.90, 0.84]) translate([bezel_in + 3, -0.2, wopr_zg + r * led_pitch]) rotate([90, 0, 0])
+            linear_extrude(0.2) text(t, size=2.6, halign="left", valign="center", font="Liberation Sans:style=Bold");
+    }
 }
 module wopr_back(ex=0) {
     leds = wopr_leds();

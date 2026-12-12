@@ -94,13 +94,18 @@ module main_walls() {
         // FRONT: sign band relief, moved east of the EPICAC panel (between it and the tower)
         translate([wopr_x0 + wopr_pw + bezel_lap + 14, -0.1, 16 * S]) cube([W - TW - 10 - (wopr_x0 + wopr_pw + bezel_lap + 14), 0.8, 2.5 * S]);
         corrugate_xz(0, W, 0, 16 * S - 2, 0, 1);
-        // WEST upper: intake louvres above the deck
-        for (y = [30 : 26 : D - 30]) vent_yz(y, deck_top + 10, 18, 16);
-        // WEST upper: a second louvre row, to make up the intake the EPICAC panel took from the front
-        for (y = [30 : 26 : D - 30]) vent_yz(y, deck_top + 34, 18, 16);
+        // WEST upper: intake louvres above the deck (clear of the controller fan)
+        for (y = [30 : 26 : D - 30]) if (abs(y + 9 - pc_fan_ctrl_y) > pc_fan / 2 + 12 && abs(y + 9 - D / 2) > post / 2 + 11) {
+            vent_yz(y, deck_top + 10, 18, 16);
+            vent_yz(y, deck_top + 34, 18, 16);   // second row: makes up the intake the EPICAC panel took
+        }
+        // WEST upper: controller fan opening (PC fan, intake, behind a printed grille and filter frame)
+        translate([0, pc_fan_ctrl_y, CTRL_FAN_Z]) rotate([0, 0, -90]) pc_fan_cutout();
         corrugate_yz(0, D, deck_z, H, 0, 1);
         // REAR: cable scuppers (slots under the eave that feed the downspouts)
         for (x = spout_x_rear) translate([x - spout_inside(spout_rear_size)[0] / 2, D - wall - 1, H - 30]) cube([spout_inside(spout_rear_size)[0], wall + 2, 18]);
+        // REAR: power fan opening (PC fan, exhaust out of the power storey)
+        translate([pc_fan_power_x, D, POWER_FAN_Z]) rotate([0, 0, 180]) pc_fan_cutout();
         // REAR: power cord exit at floor level, west end
         translate([20, D - wall - 1, floor_t]) cube([24, wall + 2, 14]);
         corrugate_xz(0, W, 0, H, D, -1);
@@ -161,6 +166,43 @@ module tower_cap() {
 module panel_backs(ex=0) {
     translate([FX0, 0, face_z0]) status_back(FW, FH, ex);
     translate([wopr_x0, 0, WZ0]) wopr_back(ex);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Two PC case fans, vertical (owner 2026-12-12). Local axes for these modules: x along the wall, y INTO
+// the building from the wall's outside face, z up; centred on the fan axis.
+POWER_FAN_Z = floor_t + power_room_h_allow / 2;      // 52: centred in the power storey
+CTRL_FAN_Z  = deck_top + 66;                         // 170: upper part of the controller storey
+module pc_fan_cutout() {
+    translate([0, -1, 0]) rotate([-90, 0, 0]) cylinder(d=pc_fan - 4, h=wall + 2, $fn=48);
+    for (sx = [-1, 1], sz = [-1, 1]) translate([sx * pc_fan_hole_pitch / 2, -1, sz * pc_fan_hole_pitch / 2])
+        rotate([-90, 0, 0]) cylinder(d=m3_clear, h=wall + 2, $fn=12);
+}
+// Outside: a printed louvred grille (brewery vent look, finger-safe). Intake fans get a filter frame
+// behind the grille (printed frame; filter media is the owner's choice, or a fine printed mesh).
+module pc_fan_grille(filter=false) {
+    color(C_TRIM) translate([0, -3, 0]) difference() {
+        translate([-pc_fan / 2 - 4, 0, -pc_fan / 2 - 4]) cube([pc_fan + 8, 3, pc_fan + 8]);
+        for (z = [-pc_fan / 2 + 6 : 7 : pc_fan / 2 - 6]) translate([-pc_fan / 2 + 4, -1, z]) cube([pc_fan - 8, 5, 3.5]);
+    }
+    color(C_TRIM) for (z = [-pc_fan / 2 + 6 : 7 : pc_fan / 2 - 6]) translate([-pc_fan / 2 + 4, -3, z + 3.5]) rotate([-35, 0, 0]) cube([pc_fan - 8, 4, 1]);
+    if (filter) color([0.85, 0.85, 0.80, 0.9]) translate([-pc_fan / 2, wall, -pc_fan / 2]) cube([pc_fan, 3, pc_fan]);
+}
+// Inside: the fan itself (stand-in) on 4 x M3 x 35 screws through grille, wall, (filter frame) and fan.
+module pc_fan_dummy(filter=false) {
+    y0 = wall + (filter ? 3 : 0);
+    color([0.12, 0.12, 0.13]) translate([0, y0, 0]) difference() {
+        translate([-pc_fan / 2, 0, -pc_fan / 2]) cube([pc_fan, pc_fan_t, pc_fan]);
+        translate([0, -1, 0]) rotate([-90, 0, 0]) cylinder(d=pc_fan - 4, h=pc_fan_t + 2, $fn=48);
+    }
+    color([0.25, 0.25, 0.27]) translate([0, y0, 0]) rotate([-90, 0, 0]) cylinder(d=pc_fan * 0.4, h=pc_fan_t, $fn=32);
+    color([0.25, 0.25, 0.27]) for (a = [0 : 51 : 359]) translate([0, y0 + pc_fan_t / 2, 0]) rotate([0, a, 0]) translate([pc_fan * 0.2, -1, -4]) rotate([20, 0, 0]) cube([pc_fan * 0.27, 2, 8]);
+}
+module pc_fans() {
+    // power storey: exhaust out of the rear wall (blows outward)
+    translate([pc_fan_power_x, D, POWER_FAN_Z]) rotate([0, 0, 180]) { pc_fan_grille(false); pc_fan_dummy(false); }
+    // controller storey: filtered intake through the west wall (blows inward)
+    translate([0, pc_fan_ctrl_y, CTRL_FAN_Z]) rotate([0, 0, -90]) { pc_fan_grille(true); pc_fan_dummy(true); }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -268,8 +310,8 @@ module deck() {
         // tile seams (2 x 2 tiles, each fits the bed)
         translate([W / 2 - 0.3, 0, deck_z - 1]) cube([0.6, D, deck_t + 2]);
         translate([0, D / 2 - 0.3, deck_z - 1]) cube([W, 0.6, deck_t + 2]);
-        // rear cable + air slot: wiring from the supplies comes up here, under the fans, so supply
-        // heat goes straight out the tower instead of across the Pi
+        // rear cable slot: DC cords from the supplies come up here. Closed round the cords by a printed
+        // grommet strip, so supply air stays in the power storey (it leaves by the rear 80 mm fan)
         translate([40, D - wall - 18, deck_z - 1]) cube([W - 80, 12, deck_t + 2]);
         // Arduino power slot along the west wall: each Mega's DC cord comes up right at its barrel jack
         // (the jack and USB-B are on the Mega's west edge in this layout)
@@ -286,6 +328,7 @@ module labelled(p, size, col, txt, h) {
             text(txt, size=min(7, size[1] / 4), halign="center", valign="center");
     }
 }
+// Front-row boards start at x = 36 so the controller fan (west wall, 31 mm deep inside) clears them.
 // Board on its sled (sled = printed plate with standoffs at the board's own holes, bolted to the
 // deck grid with 2 x M3). Positions are a first layout for the owner to react to.
 module electronics() {
@@ -299,11 +342,11 @@ board_layout = [
     ["Pi 5",        [ 24, 196], [pi_l, pi_w],     [0.10, 0.45, 0.25], 18],
     ["USB hub 1",   [128, 236], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
     ["USB hub 2",   [128, 188], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
-    ["Mega+shield", [ 18,  44], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
-    ["Mega 2 (future)", [ 18, 124], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
-    ["Mega 3 (future)", [134, 124], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
-    ["PCA9685 servo", [134,  44], [pca9685_allow[0], pca9685_allow[1]], [0.15, 0.30, 0.55], pca9685_allow[2]],
-    ["DCC opto",    [134,  82], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
+    ["Mega+shield", [ 36,  44], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
+    ["Mega 2 (future)", [ 36, 136], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
+    ["Mega 3 (future)", [150, 136], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
+    ["PCA9685 servo", [150,  44], [pca9685_allow[0], pca9685_allow[1]], [0.15, 0.30, 0.55], pca9685_allow[2]],
+    ["DCC opto",    [150,  82], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
     ["EX-CSB1 + shield", [262, 150], [csb1_l, csb1_w], [0.60, 0.15, 0.15], 30],
     ["spare bay",   [292,  14], [96, 90], [0.80, 0.55, 0.55], 4],
 ];
@@ -352,6 +395,7 @@ module everything(lids=true, panel=true, ex=0, cut=false) {
     for (y = spout_y_east) downspout_east(y);
     translate([wopr_x0, 0, WZ0]) wopr_panel();
     panel_backs();
+    pc_fans();
 }
 
 if (view == "assembled")  everything();

@@ -90,7 +90,7 @@ svg text { font-family: var(--font-mono); }
     <p class="lede">A 3D-printed brewery building that holds the Pi 5, the Mega and its sensor shield, a PCA9685 servo board, the EX-CSB1, two USB hubs, every power supply and the power bar. Three fans on the roof form the cooling tower. The lights sit on two separate framed panels facing you. EPICAC has its own on the front wall. The Pi temperature bar and the track-power lamp share the tower front. This is a concept for your approval. Nothing is printed or wired yet.</p>
     <div class="status">
       <span class="chip wait">Waiting for your approval</span>
-      <span class="chip wait">10 questions for you</span>
+      <span class="chip wait">11 questions for you</span>
       <span class="chip ok">Parametric OpenSCAD source</span>
     </div>
   </header>
@@ -139,8 +139,8 @@ svg text { font-family: var(--font-mono); }
         <li><b>Electronics storey</b> (100 to 230 mm): Pi 5 and the hubs at the back under the fans. The Mega, the PCA9685 servo board, the DCC input board and the spare Mega spaces are at the front under the west lid. More PCA9685 boards, for lights, can bolt anywhere on the grid. CSB1 on the east side.</li>
         <li><b>Roof</b>: west and east lids lift off with a finger notch at the front edge. The rear strip is fixed and carries the fans.</li>
         <li><b>Downspouts</b>: U-channels with snap-on covers. Three are on the rear wall and one is on the east wall, next to the CSB1 for the track bus. They take track, sensor, servo, fan and light wiring down to the table. Only the plug-in power cords stay inside, and the power bar cord leaves at the rear-west corner.</li>
-        <li><b>EPICAC panel</b> (front wall, west half): its own grey-framed panel, 94 × 114 mm. The 8 × 8 grid has one row per link group, at a 10 mm pitch, with the blue beer-order row under a divider and an engraved EPICAC label. EPICAC's driver board sits on its back with a keyed 2 × 5 plug.</li>
-        <li><b>Status face</b> (tower front): a brass-framed panel, 82 × 160 mm, with two cells. TRACK POWER: D33 green, D32 red, D31 yellow, each with a visor. PI TEMP: 10 lights, LED 1 at the bottom, Mega D2–D11, or a PCA9685 at 0x43 if the hut-0 pin map is approved.</li>
+        <li><b>EPICAC panel</b> (front wall, west half): its own grey-framed panel with 72 lights. The 8 × 8 grid has one row per link, top to bottom: CSB1, MEGA, HUTS, FRIDGE, LIFT, ELEVATOR, then two spares. After one empty row comes the blue beer-order row, in line with the grid columns. The row names are on a separate printed strip, so rows can be renamed without reprinting the panel. EPICAC's driver board sits on the back with a keyed 2 × 5 plug.</li>
+        <li><b>Status face</b> (tower front): a brass-framed panel, 82 × 160 mm, with two cells. TRACK POWER: D33 green, D32 red, D31 yellow, each with a visor. PI TEMP: 10 lights, LED 1 at the bottom, on Mega D2–D11. If the hut-0 pin map is approved, they move to PCA9685 0x43 channels 0–9, with OE on D5 and its pull-up on the face's board.</li>
         <li><b>Light wiring</b>: it stays inside. Each panel has one keyed ribbon plug on its driver board, so it comes off without cutting a wire: EPICAC 2 × 5, status 2 × 8 (smaller if the bar moves to a PCA9685). The ribbons run along the inside of the front wall to the Mega. The roof lids don't touch them.</li>
       </ul>
     </div>
@@ -197,9 +197,9 @@ svg text { font-family: var(--font-mono); }
   </section>
 
   <section class="sheet">
-    <h2>Airflow: in at the front, out through the tower</h2>
+    <h2>Airflow: two compartments, kept apart</h2>
     <div class="drawing">
-      <svg viewBox="0 0 640 330" role="img" aria-label="North-south section: intake at the front above the deck, across the boards, out through the fans on the rear roof; power room vented separately">
+      <svg viewBox="0 0 640 330" role="img" aria-label="North-south section: controller storey air in at the front and west, across the boards, out through the cooling tower; power storey in through side louvres and out the rear by its own fan">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--air)"/></marker></defs>
         <!-- section scale: 1 mm = 1 px, origin at (100, 300) -->
         <line x1="60" y1="300" x2="420" y2="300" stroke="var(--fg)" stroke-width="2"/>
@@ -224,7 +224,7 @@ svg text { font-family: var(--font-mono); }
           <path d="M62 178 H120"/>
           <path d="M125 160 C200 140 290 150 340 80"/>
           <path d="M349 64 V22"/>
-          <path d="M362 230 C362 215 362 205 362 192"/>
+          <path d="M372 262 H418"/>
           <path d="M62 262 H120"/>
         </g>
         <text x="20" y="168" font-size="10" fill="var(--air)">intake</text>
@@ -232,7 +232,7 @@ svg text { font-family: var(--font-mono); }
         <text x="20" y="252" font-size="10" fill="var(--air)">side</text>
         <text x="20" y="264" font-size="10" fill="var(--air)">louvres</text>
         <text x="380" y="22" font-size="10" fill="var(--air)">3 fans exhaust up</text>
-        <text x="372" y="214" font-size="9" fill="var(--air)">rear slot</text>
+        <text x="372" y="252" font-size="9" fill="var(--air)">80 mm fan out</text>
         <text x="200" y="62" font-size="9" text-anchor="middle" fill="var(--lift)">lift-off lid</text>
         <text x="350" y="84" font-size="9" text-anchor="middle" fill="var(--muted)">fixed strip</text>
         <text x="100" y="318" font-size="9" text-anchor="middle" fill="var(--muted)">front (S)</text>
@@ -240,16 +240,40 @@ svg text { font-family: var(--font-mono); }
         <text x="420" y="198" font-size="9" fill="var(--muted)">deck, 100 mm</text>
         <!-- notes -->
         <g font-size="10" fill="var(--fg)">
-          <text x="440" y="110">Cool air comes in at the front,</text>
-          <text x="440" y="124">crosses the boards, and leaves</text>
-          <text x="440" y="138">through the fans over the Pi.</text>
-          <text x="440" y="236">Supply heat rises through the</text>
-          <text x="440" y="250">rear deck slot, straight under</text>
-          <text x="440" y="264">the fans. It never crosses the Pi.</text>
+          <text x="440" y="96">Controller storey: filtered air comes</text>
+          <text x="440" y="110">in by the 80 mm west fan and the front</text>
+          <text x="440" y="124">louvres, crosses the boards, leaves by</text>
+          <text x="440" y="138">the 3-fan cooling tower over the Pi.</text>
+          <text x="440" y="236">Power storey: in through the side</text>
+          <text x="440" y="250">louvres, out the back by its own 80 mm</text>
+          <text x="440" y="264">fan. The deck is solid: none of it</text>
+          <text x="440" y="278">reaches the controllers.</text>
         </g>
       </svg>
     </div>
     <p class="note">The casing louvres on the cooling tower are relief only, not cut through, so the fans draw air out of the building rather than from around themselves. The intake louvres add up to about 1.5 times the area of the three fan openings.</p>
+  </section>
+
+  <section class="sheet">
+    <h2>Two PC fans, one per compartment</h2>
+    <div class="renders">
+      <figure><img src="11-west-fan.png" alt="West side: a louvred grille over the 80 mm controller intake fan in the upper wall, above the blue removable power panels" width="1400" height="1000">
+        <figcaption><b>Controller fan, west wall.</b> An 80 mm fan pulls air in through a louvred grille and a filter frame. That keeps slight positive pressure, so dust comes in only through the filter.</figcaption></figure>
+      <figure><img src="2-rear-nw.png" alt="Rear: a louvred grille low on the back wall between two downspouts, over the power storey's exhaust fan" width="1400" height="1000">
+        <figcaption><b>Power fan, rear wall.</b> An 80 mm fan blows the supplies' heat straight out the back, low down, away from the controller intakes on the front and west.</figcaption></figure>
+    </div>
+    <ul>
+      <li><b>Size: 80 mm for both</b> (80 × 80 × 25, screw holes on a 71.5 mm square, to check on the fan you buy). 80 mm is the largest standard size that fits the 96 mm power storey, and one size means one spare. Both are mounted vertically, in a wall.</li>
+      <li><b>Mounting</b>: 4 × M3 × 35 machine screws with nuts go through the printed louvred grille outside, the wall, the filter frame (controller fan only) and the fan's corner holes. No fan screws into plastic.</li>
+      <li><b>Power storey</b>: air comes in through the louvres in the west power panels and the east wall, and the fan exhausts out the rear wall. The deck between the storeys is solid apart from sealed cable slots, so supply heat never reaches the boards.</li>
+      <li><b>Controller storey</b>: the west fan blows filtered air in, and the front louvres add more. The three-fan cooling tower on the roof is the exhaust. So the <b>cooling tower stays and keeps working</b>: the PC fan pushes air in, and the tower pulls it out over the Pi.</li>
+      <li><b>Wiring</b>: 12 V fans, 3-pin or 4-pin. Each is switched by its own logic-level MOSFET, with a flyback diode and a gate pull-up so it runs while the Mega starts. The 4-pin speed wire isn't used yet, because every PWM pin on the Mega is taken.
+        <ul>
+          <li>The controller fan shares the cooling tower's output on Mega A14, since they serve the same air.</li>
+          <li>The power fan gets its own output, proposed on Mega <b>A15</b>, which is unclaimed. It can be told apart from the controller fan, or simply run whenever the track has power: your call.</li>
+          <li>12 V from the fans' supply in the power storey. Load: tower 0.36 A, plus two 80 mm fans, about 0.1–0.2 A each depending on the model.</li>
+        </ul></li>
+    </ul>
   </section>
 
   <section class="cols">
@@ -331,7 +355,7 @@ svg text { font-family: var(--font-mono); }
           <tr><td>Raspberry Pi 5</td><td class="mono">85 × 56</td><td>4 × Ø2.7 on 58 × 49; left holes 3.5 from edge</td><td><span class="have">Have</span> · Sourced. Height and the holes' offset from the long edges are not on the drawing, so they come from the official STEP model.</td><td>Pi 5 mechanical drawing RP-008347-DS-1</td></tr>
           <tr><td>Arduino Mega 2560 Rev3</td><td class="mono">101.6 × 53.34</td><td>6 × Ø3.2 (not 4); USB-B 6.3 past the edge</td><td><span class="have">Have</span> · Sourced</td><td>Arduino CAD files A000067, MEGA2560_Rev3e.brd</td></tr>
           <tr><td>Mega sensor shield</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Only seller figures exist, and they disagree (100 × 54 to 106 × 55). Question 4.</td><td>—</td></tr>
-          <tr><td>PCA9685 servo board (replaces the Maestro)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Which breakout is not recorded yet (question 9). Drawn as a space allowance.</td><td>—</td></tr>
+          <tr><td>PCA9685 servo board (replaces the Maestro)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Which breakout is not recorded yet (question 10). Drawn as a space allowance.</td><td>—</td></tr>
           <tr><td>DCC input board (optocoupler)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Board not chosen yet. Drawn as a space allowance.</td><td>—</td></tr>
           <tr><td>DCC-EX EX-CSB1 (Rev B)</td><td class="mono">65.9 × 52.9</td><td>4 × Ø2.2 (M2)</td><td><span class="have">Have</span> · Sourced. Height not published. Jack and track terminals are on one short edge, USB-C on the other.</td><td>github.com/DCC-EX/EX-CSB1 KiCad files</td></tr>
           <tr><td>EX-MotorShield8874 (future)</td><td class="mono">65.9 × 52.9, stacks on the CSB1</td><td>no holes of its own</td><td><span class="have">Have</span> · Outline sourced. Stacked height comes from its STEP model.</td><td>github.com/DCC-EX/EX-MotorShield8874</td></tr>
@@ -339,7 +363,7 @@ svg text { font-family: var(--font-mono); }
           <tr><td>Power supplies</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Question 6</td><td>—</td></tr>
           <tr><td>Power bar</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Question 7</td><td>—</td></tr>
           <tr><td>CJY 12 V 0.12 A fan</td><td class="mono">40 × 40 × 10</td><td>?</td><td><span class="have">Have</span> size (your answer, 2026-12-12) · <span class="need">Need</span> hole spacing and hole Ø (question 3)</td><td>Owner</td></tr>
-          <tr><td>LEDs, all panels (B073QMYKDM)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Diameter, rim diameter and rim thickness (question 10). Only the panels and their retainers depend on them. Drawn at 5 mm as a placeholder.</td><td>—</td></tr>
+          <tr><td>LEDs, all panels (B073QMYKDM)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Diameter, rim diameter and rim thickness (question 11). Only the panels and their retainers depend on them. Drawn at 5 mm as a placeholder.</td><td>—</td></tr>
         </tbody>
       </table>
     </div>
@@ -356,6 +380,7 @@ svg text { font-family: var(--font-mono); }
       <li><b>Each power supply</b><span>The model, or a photo with a ruler, of each: the Pi supply, the CSB1 12 V supply, any hub supplies, the Mega's own supply, the 5 V supply for the LED driver boards and servos (EPICAC's lights alone need about 0.5 A, plus the servos), and the 12 V for the fans. Tell me which of these you already have. Eight or more supplies may be too many for one power bar, so tell me the outlet count. A second bar fits in the power storey if needed. I need the body size, and whether it is a wall-wart that plugs into the bar or a brick on a cord.</span></li>
       <li><b>The power bar</b><span>Length × width × height, the number of outlets and their spacing, which end the cord leaves from, and whether it has a switch.</span></li>
       <li><b>Printer and fasteners</b><span>Is your bed 220 × 220? What height can it print? Which filament (PETG near the supplies is my suggestion)? And are brass M3 heat-set inserts OK, or should I stick to M3 screws and nuts only?</span></li>
+      <li><b>The two PC fans</b><span>Are 80 mm fans OK, and do you already have any? 3-pin or 4-pin is fine. If you buy them, send the model, so I can check the screw spacing and current. Also: should the power-room fan run on its own temperature, or whenever the track has power?</span></li>
       <li><b>Which PCA9685 board?</b><span>The model or a link, for the servo board, and for the light boards if they're the same. I need its outline and mounting holes. The Maestro you own stays a spare.</span></li>
       <li><b>Your LEDs: size and rim</b><span>From the kit (Amazon B073QMYKDM): is it 3 mm or 5 mm? If you can, also measure one LED's rim (the lip at its base): its diameter and thickness. A photo of one next to a ruler works. These set the hole size and the retainer that holds every LED.</span></li>
     </ol>

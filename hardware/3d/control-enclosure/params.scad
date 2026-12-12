@@ -116,12 +116,26 @@ epicac_cols = 8;
 epicac_rows = 8;
 epicac_blue = 8;
 wopr_label  = "EPICAC";
+// Row labels top to bottom (EPICAC, docs/epicac.md 7.4; row 3 and spares may change, so they print on a
+// separate strip). "" = blank.
+epicac_row_labels = ["CSB1", "MEGA", "HUTS", "FRIDGE", "LIFT", "ELEVATOR", "", ""];
 // Frame colours: part of what tells the panels apart (owner to choose; these are suggestions).
 wopr_bezel_colour   = [0.62, 0.66, 0.70];   // light console grey, computer-panel look
 status_bezel_colour = [0.78, 0.60, 0.18];   // brass/amber, signal-instrument look
-wopr_x0     = 46;                // EPICAC panel position on the front wall (left edge of the opening)
+wopr_x0     = 34;                // EPICAC panel position on the front wall (left edge of the opening)
 epicac_driver_allow = [60, 40, 15];   // EPICAC's driver or Nano Every: board not chosen (ALLOWANCE)
 status_driver_allow = [65, 30, 15];   // bar + lamp board (PCA9685 at 0x43 if the hut-0 map is approved; ALLOWANCE)
+
+// ---- two PC case fans, mounted vertically (owner 2026-12-12) --------------------------------
+// Proposed: 80 mm for both. 80 is the largest standard size that fits the 96 mm power storey, and one size
+// means one spare. Standard 80 mm frame: 80 x 80 x 25 mm, screw holes on a 71.5 mm square. Confirm both
+// against the datasheet of the fan the owner buys. 12 V, 3-pin or 4-pin.
+pc_fan      = 80;
+pc_fan_t    = 25;
+pc_fan_hole_pitch = 71.5;
+pc_fan_hole_d     = 4.3;
+pc_fan_power_x = 135;            // power fan centre along the rear wall (between the 40 and 230 downspouts)
+pc_fan_ctrl_y  = 85;             // controller fan centre along the west wall (beside the Megas, clear of the mid pilaster)
 
 // ---- cooling-tower fans --------------------------------------------------------------------
 // CJY brushless 12 V 0.12 A fan: 40 x 40 x 10 mm (owner 2026-12-12, to the Block Hut session; memory

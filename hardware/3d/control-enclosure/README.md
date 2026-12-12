@@ -52,8 +52,13 @@ openscad -D 'view="assembled"' --imgsize=1400,1000 --camera=240,140,120,60,0,25,
   inside into the bezel (nothing shows). The LED goes in a hole of led_d + 0.15 with its rim against the plate back, a 2 mm retainer
   clamps all the rims (4 x M2, no glue), the driver board sits on 4 standoffs, and one keyed ribbon per panel. LED diameter and rim are
   placeholders (5 / 5.8 / 1.0 mm) until the owner measures. Views `panels_front`, `panels_back`.
-- **Airflow**: in through the front louvres and two rows of west louvres above the deck, across the boards, and out through the 3 fans. Supply heat
-  rises through a rear deck slot directly under the fans.
+- **Airflow, two compartments** (owner 2026-12-12: two PC fans, vertical, one per compartment). Both are 80 mm (80 x 80 x 25,
+  71.5 mm hole square: to check on the fans bought), the largest that fits the 96 mm power storey. Power storey: in through the
+  west panel and east louvres, out the rear wall by its own fan (exhaust). The deck is solid, with cable slots closed by grommet
+  strips. Controller storey: a filtered intake fan in the west wall plus the front louvres, out through the 3-fan cooling tower,
+  which stays. Fans mount with 4 x M3 x 35 and nuts through the printed louvred grille, the wall and the fan. Switching: the
+  controller fan shares A14 with the tower; the power fan is proposed on A15 (unclaimed). Each has its own MOSFET, diode and
+  fail-on gate pull-up. 12 V from the fans' supply.
 
 ## Fans (proposed, not wired)
 
