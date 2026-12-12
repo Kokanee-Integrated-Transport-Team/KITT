@@ -190,6 +190,16 @@ Two protections, both needed:
 
 The approach section is also a block for the occupancy logic (section 8.3).
 
+Where the deck sits is not known yet (section 1). If it is a stub at the end of a spur, there is one
+joint. If it sits in a through track (a main or a siding), **both ends** are joints: each gets its own
+joint beam, approach section, edge stop and DCC sense, and both must pass every check in section 5.6.
+
+**Signals** (CROR signals at the delivery spot, Turnout Stop Lights session, draft PR 129): a signal
+that lets a train onto or off the deck reads the lift's state from `lift_feed`. It may show anything
+other than Stop only when the latest `STATE` is `LOCKED_TOP` with `dcc` on for the lift and the
+approach, the joint beam clear, no fault or e-stop, and the line is fresher than 2 s. Anything else,
+including no answer, a stale line, any move, `LOCKED_LOW` or `UNKNOWN`, means Stop.
+
 ### 5.5 Track power to the lift
 
 - The lift's rails get DCC only through the **lift-section relay** on the lift controller.
