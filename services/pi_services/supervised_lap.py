@@ -184,6 +184,7 @@ MARGIN_S = 5.0
 SETTLE_S = 3.0         # read time after opening the port, to catch the start of a CSB1 restart
 RESTART_WAIT_S = 8.0   # after a restart marker, wait this long for the CSB1 to finish (STARTUP_DELAY 3 s)
 CLEAR_READ_S = 1.0
+RESTART_SETTLE_S = 0.25    # after ON is typed: read this long for CSB1 start-up lines before power-on
 SPEED_ZERO_REPLY_S = 1.0   # after the clear step's <!>, every roster loco must be reported at e-stop within this
 POWER_REPLY_S = 3.0    # wait this long for <p1 ...> after <1 MAIN>
 POWER_WATCH_S = 1.0    # then watch this long for overload or fault messages
@@ -803,7 +804,8 @@ class SupervisedLap:
         if self._ask(prompt, typed).strip() != "ON":
             raise Aborted("power-on not confirmed")
         # A CSB1 restart while ON was being typed would have forgotten the safe start: check before power-on.
-        if any(line.startswith(RESTART_TEXT) for line in self._drain()):
+        # A short read first, so start-up lines still arriving (a line only counts once it is complete) are seen.
+        if any(line.startswith(RESTART_TEXT) for line in self._read_for(RESTART_SETTLE_S) + self._drain()):
             raise Aborted("the CSB1 restarted after the clear step; power was not turned on")
         self._send(POWER_ON)
         replies = self._read_for(POWER_REPLY_S, stop_when=lambda line: line.startswith("<p1"))

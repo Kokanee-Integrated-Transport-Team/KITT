@@ -65,6 +65,35 @@ class LocoBookTests(unittest.TestCase):
         self.assertEqual(llo.control(llo.LocoSeen(1), 4.0)[0], llo.UNKNOWN_CONTROL)
 
 
+class SafeStartTests(unittest.TestCase):
+    """The supervised lap's and drive's clear step (PR 124) must not make every roster loco "active"."""
+
+    PROG = "lap_scheduler supervised --drive"
+
+    def test_same_strings_as_the_lap(self) -> None:
+        from services.pi_services import supervised_lap as sl
+        self.assertEqual(llo.SAFE_START_TX, frozenset(sl.SPEED_ZERO))
+
+    def test_clear_step_leaves_only_the_lap_loco_active(self) -> None:
+        state = lm.MonitorState()
+        for i, line in enumerate(["<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>",
+                                  "<t 688 0 1>", "<!>", "<m 645 0 0>", "</ FREE 1>"]):
+            feed(state, 1.0 + i / 10, line, "tx", self.PROG)
+        for cab in (6313, 3176, 645, 688):                         # <!> reports every loco it knows at e-stop
+            feed(state, 2.0, f"<l {cab} 0 129 0>")
+        self.assertEqual(state.locos.active(3.0), [])               # nothing is "on the track" from that
+        feed(state, 4.0, "<t 645 4 1>", "tx", self.PROG)            # the drive's own loco really moves
+        feed(state, 4.1, "<l 645 0 133 0>")
+        self.assertEqual([s.cab for s in state.locos.active(5.0)], [645])
+        self.assertEqual(llo.control(state.locos.locos[645], 5.0), (llo.MANUAL, f"manual: {self.PROG}"))
+        self.assertTrue(state.locos.locos[6313].state.estop)        # the e-stop is still shown for each loco
+
+    def test_another_program_sending_speed_0_still_counts(self) -> None:
+        state = lm.MonitorState()
+        feed(state, 1.0, "<t 3176 0 1>", "tx", "throttle")
+        self.assertEqual([s.cab for s in state.locos.active(2.0)], [3176])
+
+
 class RosterTests(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
