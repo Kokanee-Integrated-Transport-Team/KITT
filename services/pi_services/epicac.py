@@ -1,7 +1,7 @@
 """EPICAC: a panel of lights that blink at random while KITT's devices talk to each other.
 
-The Pi is one end of every link (Pi - CSB1, Pi - Mega, Pi - Maestro, and later the fridge, lift and
-elevator boards), and every one of those links is USB. The kernel's USB monitor (usbmon) hands a copy
+The Pi is one end of every link (Pi - CSB1, Pi - Mega, and later the block huts' RS-485 bus and the
+fridge, lift and elevator boards), and on the Pi's side every one of those links is USB. The kernel's USB monitor (usbmon) hands a copy
 of every USB transfer to a reader of ``/dev/usbmon0`` (all buses). EPICAC counts the bytes each device
 sends and receives, turns that into an activity level per group of lights (0 = quiet, 1..9 = busier),
 and blinks the group's lights at random at that pace, like a 1950s computer's console.
@@ -230,7 +230,7 @@ def map_devices(config: Config, devices: Sequence[UsbDevice]) -> DeviceMap:
 def transfer_bytes(packet: um.Packet) -> int:
     """How many bytes of real communication one usbmon record shows, counted once per transfer:
     data coming in is counted when it completes, data going out when it is submitted, and a control
-    request (e.g. a Maestro servo command) by its setup packet plus any data. Errors and empty
+    request by its setup packet plus any data. Errors and empty
     polls count 0."""
     if packet.kind == "E" or (packet.kind == "C" and packet.status != 0):
         return 0

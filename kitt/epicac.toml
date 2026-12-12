@@ -47,9 +47,12 @@ leds = 8
 colour = "amber"
 
 [[groups]]
-id = "maestro"
-title = "Pi - Pololu Mini Maestro 12 (servos)"
-usb = ["1ffb:008a"]      # Pololu Mini Maestro 12 (Pololu IDs; check with lsusb once it is plugged in)
+id = "huts"
+title = "Pi - block huts (RS-485 bus)"
+usb = []                 # the isolated USB-RS-485 adapter: not chosen yet. Set its id AND usb_serial
+                         # (many adapters are CH340, the same id as the CSB1's). Owner may pick another
+                         # use for this row: docs/epicac.md section 1.1. (Was the Mini Maestro, dropped
+                         # from every design by the owner on 2026-12-12.)
 leds = 8
 colour = "amber"
 

@@ -71,7 +71,7 @@ class FakeUsbmon:
 class ConfigTests(unittest.TestCase):
     def test_the_repo_data_file_loads(self) -> None:
         cfg = ep.load_config()
-        self.assertEqual([g.id for g in cfg.groups][:3], ["csb1", "mega", "maestro"])
+        self.assertEqual([g.id for g in cfg.groups][:3], ["csb1", "mega", "huts"])
         self.assertIn(("1a86", "7523"), cfg.groups[0].usb)
 
     def test_config_path_never_opens_a_device(self) -> None:

@@ -16,7 +16,7 @@ The CSB1 and the Mega links have the Pi at one end and are USB. The others are n
 |---|---|---|
 | `csb1` | Pi - EX-CSB1 (supervised lap and drive, prog_reader, DecoderPro) | CH340 `1a86:7523` |
 | `mega` | Pi - Arduino Mega (`mega_feed`: sensors, RFID, lamp letters) | Mega 2560 `2341:0042` |
-| `maestro` | Pololu Mini Maestro 12 (servos) | Pololu `1ffb:008a` if the Pi drives it over USB. **Unknown until the owner confirms**: the inventory also lists TTL serial from the Mega (D18), which usbmon would see only as Pi - Mega traffic. |
+| `huts` | Pi - block huts over the RS-485 bus (docs/full-layout-block-control.md, branch feature/block-hut) | the isolated USB-RS-485 adapter, not chosen yet. **Proposed use of this row; the owner picks (1.1).** |
 | `fridge`, `lift`, `elevator` | not built; how they talk to the Pi is not decided | none yet |
 
 EPICAC reads the kernel's USB monitor, `/dev/usbmon0` (all buses), **read only**, through
@@ -30,10 +30,23 @@ of the traffic, so EPICAC disturbs nothing. It:
 The link tap socket (`kitt-link.sock`) was not used: KITT LINK binds it, and only one program can.
 
 Counting: bytes coming in are counted when the transfer completes, bytes going out when they are
-submitted, and a control request (how the Maestro takes servo commands) as its 8-byte setup packet
+submitted, and a control request as its 8-byte setup packet
 plus data. Devices not in a group (the mouse receiver, hubs) are ignored. EPICAC's own board, if it
 gets one, is listed under `[board]` in `kitt/epicac.toml` and never counted, so the panel does not
 light itself.
+
+### 1.1 The third row: the Mini Maestro is gone
+
+On 2026-12-12 the owner dropped the Mini Maestro from every design (it stays a spare and bench tool).
+Its row needs a new link. EPICAC can only light a row for traffic the Pi actually sees, so:
+
+| Option | Can the Pi see it? | Notes |
+|---|---|---|
+| **A. Pi - block huts, RS-485 bus** (proposed) | Yes, once the isolated USB-RS-485 adapter is plugged in (usbmon, by its USB id) | The full layout's main link: the Pi polls every hut. Many cheap adapters use the CH340 chip, the CSB1's USB id: choose one with its own id and serial number, and set `usb_serial`. On hut 0 (the test table) the Mega may move onto this bus too, and then the `mega` row and this row share it. |
+| B. Turnout commands (DCC accessory, `<a ...>` / `<T ...>`) to the CSB1 | Yes, today: they are part of the CSB1's USB stream | Needs EPICAC to read the CSB1's lines (as `link_usbmon` already does) and split them off the `csb1` row. Turnout throws reach the huts this way (decided). |
+| C. The Mega's I2C bus (PCA9685 servo and light boards) | **No.** It runs between the Mega and its boards; no copy reaches the Pi | Would need the Mega to report its I2C writes: a firmware change and more bytes on the Mega link. Not advised. |
+
+The owner picks this along with whether the two spare rows stay dark.
 
 A fridge, lift or elevator board that talks over USB joins by adding its USB id to its group. If one
 uses Wi-Fi/MQTT instead, it needs a second source (later).
@@ -156,6 +169,8 @@ Mega Firmware session to agree.
    one MAX7219 exactly).
 4. Colours. A photo of a panel the owner likes settles this best.
 5. Whether the Mega's once-a-second report should keep its group twinkling, or be hidden.
+6. What the third row shows now the Mini Maestro is gone (section 1.1; proposed: the hut RS-485 bus),
+   and whether the two spare rows stay dark.
 
 ## 7. The blue "beer being ordered" row (owner, 2026-12-12)
 
@@ -233,7 +248,7 @@ size pending).
    col 1 ............................ col 8
    o  o  o  o  o  o  o  o    row 1  csb1      Pi - EX-CSB1
    o  o  o  o  o  o  o  o    row 2  mega      Pi - Arduino Mega
-   o  o  o  o  o  o  o  o    row 3  maestro   Pi - Mini Maestro
+   o  o  o  o  o  o  o  o    row 3  huts      Pi - block huts (RS-485), owner to confirm
    o  o  o  o  o  o  o  o    row 4  fridge
    o  o  o  o  o  o  o  o    row 5  lift
    o  o  o  o  o  o  o  o    row 6  elevator
