@@ -1,4 +1,4 @@
-// KITT block occupancy lights: one trackside fixture per block, three white LEDs in a horizontal row.
+// KITT block occupancy lights: one trackside fixture per block, five LEDs in a horizontal row.
 //
 // Owner, 2026-12-12: three lights per block, "white, white, white", "track side but positioned
 // horizontally" (the coloured signal lights stand vertical on a post; these lie in a row, so the two
@@ -6,7 +6,11 @@
 //   1  current draw  (wired to the block's NCE BD20 lamp driver, terminals 4 and 3)
 //   2  sensor        (Arduino Mega, block_lights.py)
 //   3  logic         (Arduino Mega, block_lights.py)
-// The numbers 1 2 3 are engraved under the LEDs and the block label (B1..B6) on top.
+//   4  red: Pi lost   (blinks; Mega, through the PCA9685)
+//   5  red: Mega lost (a self-flashing LED, powered when the Mega lets go of the PCA9685)
+// Owner 2026-12-12: lights 4 and 5 added ("a fourth light (red) that blinks when pi is lost",
+// "a 5th (red) light that blinks when mega is lost"). A wider gap separates the white group from the red.
+// The numbers 1-5 are engraved under the LEDs and the block label (B1..B6) on top.
 //
 // Parts (OpenSCAD 2021.01; see README.md for the export commands):
 //   part = "body"   base plate + hollow riser + light head, open at the back for wiring
@@ -26,18 +30,20 @@ led_clear = 0.25;       // extra on the hole diameter, for a snug push fit
 flange_d = 5.9;         // the LED's rim at its base sits in a counterbore from the back
 flange_h = 1.0;
 pitch = 9.0;            // LED centre to centre
-count = 3;
+count = 5;
+group_gap = 3.0;        // extra space between the three white LEDs and the two red ones
+white = 3;              // the first three are white
 
 wall = 1.6;
 head_h = 13.0;          // head height (Z)
 head_d = 10.0;          // head depth, front to back (Y)
-head_w = count * pitch + 2 * wall + 2;   // head width (X)
+head_w = count * pitch + group_gap + 2 * wall + 2;   // head width (X)
 
 riser = 8.0;            // riser outside size (square)
 channel = 5.0;          // wire channel inside the riser
 riser_h = 18.0;         // from the top of the base plate to the bottom of the head
 
-base_w = 40.0;
+base_w = head_w + 2;   // as wide as the head, so the fixture can't tip
 base_d = 18.0;
 base_t = 2.4;
 screw_d = 2.2;
@@ -52,7 +58,7 @@ $fn = 48;
 head_z = base_t + riser_h;               // bottom of the head
 led_z = head_z + head_h - wall - (flange_d + led_clear) / 2 - 0.6;   // LED centre, above the numbers
 
-function led_x(i) = (i - (count - 1) / 2) * pitch;
+function led_x(i) = (i - (count - 1) / 2) * pitch + (i < white ? -group_gap / 2 : group_gap / 2);
 
 module base() {
     difference() {
