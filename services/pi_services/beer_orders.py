@@ -40,8 +40,10 @@ Fridge rules (the owner's, 2026-12-11):
   first come, first served. The question goes away once it no longer applies.
 
 Special guests (the owner, 2026-12-12): an order for a special guest (a client; the category in
-kitt_users.json) is served before every other open order, automatically. It never stops the order a
-beer train is already working on (a started order, like a started dispense, finishes first). Special
+kitt_users.json) is served before every other open order, automatically. It never goes ahead of a
+started order: the one a beer train is working on, or one waiting for a restock part-way through (a
+started order, like a started dispense, finishes first). A big order an admin paused (partially
+delivered) on purpose is not started in this sense: a special guest goes ahead of it. Special
 guests' orders among themselves are first come, first served. The category is stored on the queued
 order when it is placed (``category``); an order without it (placed by an older KITT LINK) is a normal
 order. An older KITT LINK ignores the field, and drops it if it rewrites the queue, which only puts
@@ -353,10 +355,14 @@ def big_order_prompt(state: QueueState) -> Optional[BigOrderPrompt]:
 def service_order(state: QueueState) -> List[QueuedOrder]:
     """Open orders in the order they will be served: the one on a train, then special guests' orders
     (first come, first served among them), then (while a big-order plan runs) the orders served first,
-    then first come, first served; released orders last."""
+    then first come, first served; released orders last. A special guest never goes ahead of a started
+    order: one on a train, or one waiting for a restock part-way through (its train went to the siding)."""
     opened = state.open_orders()
     first = [o for o in opened if o.state in WITH_TRAIN]
     special = [o for o in opened if o.special and o not in first and o.state != RELEASED]
+    if special:         # a started order waiting for a restock finishes before any special guest's order
+        first += [o for o in opened if o.state == WAITING_RESTOCK and o not in first]
+        special = [o for o in special if o not in first]
     serve_ids = list((state.plan or {}).get("serve_first") or []) if (state.plan or {}).get("paused") else []
     planned = [state.orders[i] for i in serve_ids
                if i in state.orders and state.orders[i].state == QUEUED and state.orders[i] not in special]

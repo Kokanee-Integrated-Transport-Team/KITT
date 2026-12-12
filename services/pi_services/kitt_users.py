@@ -19,7 +19,8 @@ Categories (the owner, 2026-12-12): every saved user may have a ``category``: ``
 organisation), ``guest`` or ``special_guest`` (a client). It is an added field on each user in
 kitt_users.json; a user without it (any user saved by an older KITT LINK, a name added while ordering
 or from the terminal) is "not set" until an admin picks one. Only an admin sets it, on the Users &
-totals tab, behind Edit; it is logged. A member may have an organisation ``email`` (also an added
+totals tab, behind Edit (admin mode; there is no terminal command for it, since it sets queue
+priority); it is logged. A member may have an organisation ``email`` (also an added
 field, on the Pi only); a user who stops being a member loses it. A special guest's beer orders are
 served before everyone else's (beer_orders.py). Names on orders that are not saved users (web app
 orders) count as "not set". Older KITT LINK versions ignore both fields and keep them when they save.
@@ -45,7 +46,6 @@ Command line (to add users from a terminal on the Pi)::
     python3 -m services.pi_services.kitt_users add "Name"
     python3 -m services.pi_services.kitt_users list
     python3 -m services.pi_services.kitt_users suggest text
-    python3 -m services.pi_services.kitt_users category "Name" member|guest|special_guest
 """
 
 from __future__ import annotations
@@ -847,9 +847,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("list", help="list saved names")
     suggest = sub.add_parser("suggest", help="saved names that match or look like the text")
     suggest.add_argument("text")
-    cat = sub.add_parser("category", help="set a saved user's category (logged to admin_audit.jsonl)")
-    cat.add_argument("name")
-    cat.add_argument("category", help="member (our organisation), guest or special_guest (client)")
     return parser
 
 
@@ -866,10 +863,6 @@ def main(argv: Optional[list] = None, out=None, err=None) -> int:
             for name in names:
                 print(f"{name}  ({category_label(users.category(name)).lower()})", file=out)
             print(f"{len(names)} saved name(s).", file=out)
-        elif args.command == "category":
-            saved = users.find(args.name) or args.name
-            category = users.set_category(saved, args.category, by=f"terminal ({getpass.getuser()})")
-            print(f"{saved}: {category_label(category).lower()}", file=out)
         else:
             matches = users.suggest(args.text)
             for name in matches:

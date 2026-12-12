@@ -398,11 +398,11 @@ class CliTests(Base):
         self.assertIn("Kim Lee", text)
         code, text = run("suggest", "ki")
         self.assertEqual(text.strip(), "Kim Lee")
-        code, text = run("category", "kim lee", "special_guest")
-        self.assertEqual((code, text.strip()), (0, "Kim Lee: special guest (client)"))
-        self.assertIn("Kim Lee  (special guest (client))", run("list")[1])
-        self.assertEqual(run("category", "Kim Lee", "boss")[0], 1)
-        self.assertEqual(self.audit_lines()[-1]["action"], "set_category")
+        self.assertIn("Kim Lee  (not set)", run("list")[1])
+        with self.assertRaises(SystemExit):           # only admin mode sets a category (queue priority)
+            with mock.patch("sys.stderr", io.StringIO()):
+                run("category", "Kim Lee", "special_guest")
+        self.assertEqual(self.users.category("Kim Lee"), ku.NOT_SET)
 
 
 if __name__ == "__main__":

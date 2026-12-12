@@ -265,6 +265,26 @@ class SpecialGuestTests(Base):
         done = [o.id for o in bo.finished_rows(self.q.load())]
         self.assertEqual(done, [b_first, c, a])          # newest first
 
+    def test_a_started_order_waiting_for_a_restock_finishes_first(self) -> None:
+        """Mom's review of PR 116: Pat gets 2 of 4, the fridge empties, Alex (special guest) orders,
+        the restock must resume Pat's order, not start Alex's."""
+        self.users.set_category("Alex Moss", ku.SPECIAL_GUEST, by="admin")
+        self.q.set_fridge(True, 2, "test")
+        a = self.order("Pat Example", 4)
+        for _ in range(10):
+            self.q.step()
+            if self.queued(a).state == bo.WAITING_RESTOCK:
+                break
+        self.assertEqual((self.queued(a).state, self.queued(a).delivered), (bo.WAITING_RESTOCK, 2))
+        c = self.order("Alex Moss", 1)
+        self.assertEqual([r.id for r in self.q.rows()], [a, c])
+        self.q.restock(10, "test")
+        self.q.step()
+        self.assertEqual(self.queued(a).state, bo.IN_PROGRESS)
+        self.assertEqual(self.queued(c).state, bo.QUEUED)
+        self.q.run()
+        self.assertEqual([o.id for o in bo.finished_rows(self.q.load())], [c, a])
+
     def test_special_guests_are_first_come_first_served_among_themselves(self) -> None:
         for name in ("Alex Moss", "Jordan Hale"):
             self.users.set_category(name, ku.SPECIAL_GUEST, by="admin")

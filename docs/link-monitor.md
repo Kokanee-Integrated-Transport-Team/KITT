@@ -462,8 +462,8 @@ The order is recorded through the order service (`services/data/orders.db`) with
 
 **Special guests first.** The queue shows who each order is for with their category, for example
 "Pat Example (special guest, client)". An order for a special guest (a client) goes ahead of every
-other open order automatically (shown in gold, noted "served before other orders"); it never stops
-the order a beer train is already on. Special guests' orders among themselves are first come,
+other open order automatically (shown in gold, noted "served before other orders"); it never goes
+ahead of a started order: the one a beer train is on, or one waiting for a restock part-way through. Special guests' orders among themselves are first come,
 first served. The category is saved with the queued order when it is placed (`category` in
 `beer_queue.json`, and in the log line).
 
@@ -529,8 +529,8 @@ after it is clicked, and hide again when another name is selected or **Done** is
 - **Organisation email**: members only; empty removes it. Kept only in `kitt_users.json` on the Pi.
 
 **Add user…** asks for the category too. The **Show** picker above the table limits it to one
-category; the line under the totals adds up each category. From a terminal on the Pi:
-`python3 -m services.pi_services.kitt_users category "Name" member|guest|special_guest` (logged).
+category; the line under the totals adds up each category. Only admin mode sets a category (it
+sets queue priority); there is no terminal command for it.
 
 A name that only appears on web app orders is listed but cannot be edited here.
 
