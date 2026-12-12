@@ -133,7 +133,9 @@ chain = ["PI", "H1", "H3", "H4", "H2", "H6", "H5"]
 terminated = ["PI", "H5"]
 status = "placeholder"
 notes = ["Order follows the spines to keep the chain short: north spine H1, H3, H4, H2, then the south branch H6, H5.",
-         "One pair for A/B, one conductor of another pair for the ground reference (common grounds)."]
+         "One pair for A/B, one conductor of another pair for the ground reference (common grounds).",
+         "Mega Firmware rule (2026-12-12, via Mom): each hut's RS-485 module goes on Serial1, Serial2 or Serial3, never",
+         "Serial0 (bootloader-stuck risk). The Pi polls each hut by id; huts never send on their own."]
 
 [[groups]]
 id = "bus"

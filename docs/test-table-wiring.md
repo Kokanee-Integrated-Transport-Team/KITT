@@ -78,7 +78,9 @@ the Pi), **hut local** (orange: servo, IR, lights), **power entry** (green), and
      through another hut. Each hut makes 9 V for its Mega and 5 V for its PCA9685s from it (Block Hut draft).
    - **The Pi bus:** RS-485 on Cat5e (owner, 2026-12-12, hut doc Q9; picked because it carries 50-200 ft on
      the full-size layout, where USB stops at 5 m). It is daisy-chained Pi > H1 > H3 > H4 > H2 > H6 > H5
-     through each hut's two RJ45 jacks, with a 120 ohm terminator at the Pi's USB-RS-485 adapter and at H5.
+     through each hut's two RJ45 jacks, with a 120 ohm terminator at the Pi's USB-RS-485 adapter and at H5. Each hut's RS-485 module goes on
+     Serial1, 2 or 3, never Serial0 (Mega Firmware rule: bootloader-stuck risk). The Pi polls each hut by id,
+     and huts never send on their own.
    All six 12 V pairs run together at the enclosure (12 conductors). The longest, to H5, can carry 2.66 A before a
    1.5% drop on 12 V. The bundle factors are provisional: `cirkitt_wire.py` marks them unconfirmed
    (MIL-W-5088 via a secondary source).
