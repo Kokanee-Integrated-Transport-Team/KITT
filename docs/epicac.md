@@ -237,7 +237,24 @@ Owner (2026-12-12): "EPICAC "WOPR" LIGHTS arrangement should be more distinctly 
 temperature lights and the track power lights. they will all be the same type of light."
 
 So EPICAC gets **its own panel** on the central control enclosure, apart from the status face (Pi
-temperature bar and track-power lamp). The Central Control Enclosure session designs the panel and
+temperature bar and track-power lamp). As designed by the Central Control Enclosure session (2026-12-12,
+`hardware/3d/control-enclosure/light_panels.scad`): a 94 x 114 mm panel in a grey console-style bezel,
+on the front wall's west half, about 190 mm from the status face with a pilaster between. Each light
+has its own square window. The blue row sits under a divider, with an engraved, paint-filled "EPICAC"
+label (`wopr_label`) on top. Each light sits in a hole of its diameter + 0.15 mm, its rim against the
+plate's back, with a 2 mm retainer clamping all the rims (4 x M2, no glue). The panel fixes with 4 x M3
+from inside.
+
+**Room behind the panel for the driver** (the board is not chosen yet):
+
+| Option | Boards | Room needed |
+|---|---|---|
+| MAX7219 on the shared Mega | MAX7219 (DIP-24) on a ~50 x 40 perfboard, with the blue row's MOSFET and the 2x5 IDC | 60 x 40 x 15 mm fits |
+| MAX7219 + dedicated Nano Every | the same, plus a Nano Every (45 x 18 mm) | ~70 x 50 x 20 mm, or the Nano stacked on the perfboard |
+| PCA9685 (soft glow) | 5 boards at ~62 x 25 mm (4 for the grid, 1 for the blue row) and 72 resistors | ~65 x 55 x 35 mm, in two layers |
+
+Leave ~10 mm between the plate's back and the boards for the light leads and the wiring. Reserving
+70 x 55 x 35 mm covers every option; the panel's 94 x 114 mm leaves room for it. The Central Control Enclosure session designs the panel and
 how every light is installed; its parameters (`led_d`, `led_pitch`, `epicac_cols/rows/blue` in its
 `params.scad`) set the sizes. All lights are the same type as the status lights (the owner's kit,
 size pending).
