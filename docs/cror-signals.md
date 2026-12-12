@@ -153,7 +153,15 @@ Inputs these need, as known on 2026-12-12 (Fridge, Track Lift):
   chosen yet. The fridge's dispense sensor only says a can left the fridge.
 - "elevator ready": not defined yet; only the elevator's limit switches and e-stop are planned. It comes with the
   elevator handover.
+- "lift ready" (Track Lift, `docs/track-lift.md` section 6.2, PR 105; `lift_feed` not built yet): its STATE line is
+  `LOCKED_TOP`, DCC is on for the lift and its approach, the joint beam is clear, there is no FAULT or ESTOP, and the
+  line is less than 2 s old. Anything else (a stale or missing line, any move, `LOCKED_LOW`, `UNKNOWN`) is not ready.
 - Until an input exists, the signal that needs it stays at 439 Stop.
+
+The beer is unloaded at the **bottom** of the lift, at human level: the lift lowers the train, someone takes the can,
+and the lift raises it again only after a local hands-clear button press. If the deck sits in a through track, both
+of its ends are joints: the signals at both ends of that track (each turnout's facing signal for entering, each siding
+dwarf for leaving) follow the same rules.
 
 ### SI-1 Take Siding (facing signal, R over flashing R)
 
@@ -161,20 +169,20 @@ Shown only when all of these are known:
 
 - a beer run is in progress for this train (loading or delivery);
 - the points are reported reverse into the siding holding the spot, not fouled, and the siding is known clear;
-- for the delivery spot: the Track Lift deck is locked at layout level and its track power is confirmed on (see
-  the Track Lift design, `docs/track-lift.md` on its branch);
+- for the delivery spot: "lift ready" (above);
 - for the load spot: the elevator reports ready.
 
 Indication: enter the siding at Restricted speed and stop at the spot marker. KITT stops the train at the spot itself.
 
 ### SI-2 Stop while loading / unloading, then Leave Siding (siding-exit dwarf)
 
-- **439 Stop** from the moment the train is spotted until the can is confirmed on the car (load) or taken off the
-  car and the lift is back at layout level and locked (delivery). Also whenever the lift is moving or its state is
-  unknown.
-- **438 Leave Siding (flashing R)** when loading or unloading is confirmed complete: the train may leave the spot at
-  Restricted speed as far as the siding-exit dwarf, which then shows its normal aspect (431 or 435) once the route
-  onto the main is lined and clear, or stays at 439.
+- **439 Stop** from the moment the train is spotted until loading or unloading is confirmed complete:
+  - load: the can is confirmed on the car;
+  - delivery: from the lift's unlock, through the lowering, the unload at the bottom and the raising, until "lift
+    ready" is confirmed again.
+- **438 Leave Siding (flashing R)** when loading or unloading is complete and the proceed needs (section 3) hold for
+  the move onto the main: the beer train leaves its spot and passes the dwarf at Restricted speed. KITT shows 438 in
+  place of 431 or 435 for the beer train leaving a beer spot; other trains get the normal aspects.
 
 ### 5.3 If a spot is on a stub spur
 
