@@ -195,6 +195,11 @@ These were read from the firmware source and have not been checked on the flashe
 (CommandStation-EX 5.6.6). The bench test must check each one:
 
 - [ ] `<m 6313 120 56>` is accepted (no `<X>`).
+- [ ] The safe start: after a CSB1 restart (power the CSB1 off and on, track power off), the clear step's
+      `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>` are each answered with `<l LOCO ...>` at
+      forward step 0 (speed byte 128), including locos the CSB1 has not seen since it restarted. Note the
+      exact reply lines. If any loco gets no reply, the drive stops before `ON`: record it, as the design
+      then needs changing.
 - [ ] GO's `<t 6313 0 1>` is answered by `<l 6313 ...>` that reads forward, step 0.
 - [ ] Every changed `<t>` is answered with `<l 6313 ...>` within 1 s. Note whether the CSB1 reports the
       momentum ramp or only the target step.
