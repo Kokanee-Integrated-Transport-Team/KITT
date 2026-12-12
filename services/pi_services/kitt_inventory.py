@@ -92,6 +92,7 @@ class PinUse:
     pullup: bool = False
     label: str = ""
     driver: str = ""                # board = "pca9685": the item id of the driver board
+    shared: bool = False            # several LEDs wired in parallel on one PCA9685 channel, one item each
 
 
 @dataclass(frozen=True)
@@ -196,7 +197,10 @@ def _pin(raw: dict, item: str, where: str) -> PinUse:
     firmware = _text(raw, "firmware", where, "")
     if assigned == "firmware" and not firmware:
         raise InventoryError(f"{where}: a pin assigned by firmware names its constant in `firmware`")
-    return PinUse(item=item, board=board, pin=pin, role=role, assigned=assigned, driver=driver,
+    shared = raw.get("shared", False)
+    if not isinstance(shared, bool) or (shared and board != "pca9685"):
+        raise InventoryError(f"{where}: shared = true is only for a PCA9685 channel driving LEDs in parallel")
+    return PinUse(item=item, board=board, pin=pin, role=role, assigned=assigned, driver=driver, shared=shared,
                   item_pin=_text(raw, "item_pin", where), firmware=firmware, pullup=bool(raw.get("pullup", False)), label=_text(raw, "label", where, ""))
 
 
@@ -429,20 +433,22 @@ def check(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Optio
                                  f"address every PCA9685 answers at power-up ({', '.join(pcas)}): the sketch must "
                                  "clear MODE1 ALLCALL on each PCA9685"))
 
-    channels: Dict[Tuple[str, str], List[str]] = {}
+    channels: Dict[Tuple[str, str], List[PinUse]] = {}
     for item in inv.items:
         for use in item.pins:
             if use.board != "pca9685":
                 continue
-            channels.setdefault((use.driver, use.pin), []).append(item.id)
+            channels.setdefault((use.driver, use.pin), []).append(use)
             board = inv.item(use.driver)
             if board is None:
                 out.append(Finding(ERROR, f"{item.id}: {use.pin} is on driver {use.driver!r}, which is not an item"))
             elif not board.i2c:
                 out.append(Finding(ERROR, f"{item.id}: driver {use.driver} has no I2C address (i2c = [\"0x40\"])"))
-    for (driver, channel), ids in sorted(channels.items()):
-        if len(ids) > 1:
-            out.append(Finding(CONFLICT, f"{driver} {channel} is used twice: {', '.join(ids)}"))
+    for (driver, channel), uses in sorted(channels.items()):
+        if len(uses) > 1 and not all(u.shared for u in uses):
+            ids = ", ".join(u.item for u in uses)
+            out.append(Finding(CONFLICT, f"{driver} {channel} is used twice: {ids} "
+                                         "(LEDs wired in parallel on purpose: shared = true on every row)"))
 
     servos = sum(1 for item in inv.items for p in item.pins if p.board == "maestro") + \
         sum(count for item in inv.items for key, count in item.needs if key == "servo")

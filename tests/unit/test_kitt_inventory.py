@@ -357,6 +357,16 @@ class Pca9685Tests(unittest.TestCase):
                      item("b", board="pca9685", pins=[self.ch(3)]))
         self.assertTrue(any("sig1 CH3 is used twice" in f.text for f in inv.check(data)))
 
+    def test_shared_channel_for_parallel_leds(self):
+        rows = [dict(self.ch(12), shared=True)]
+        data = build(self.board(), item("b1_l4", board="pca9685", pins=rows), item("b2_l4", board="pca9685", pins=rows))
+        self.assertFalse(inv.failed(inv.check(data)), levels(inv.check(data)))
+        half = build(self.board(), item("b1_l4", board="pca9685", pins=rows),
+                     item("b2_l4", board="pca9685", pins=[self.ch(12)]))
+        self.assertTrue(inv.failed(inv.check(half)))
+        with self.assertRaisesRegex(inv.InventoryError, "shared"):
+            build(item(pins=[dict(pin("D22"), shared=True)]))
+
     def test_same_channel_on_two_boards_is_fine(self):
         data = build(self.board(), self.board("sig2", "0x49"), item("a", board="pca9685", pins=[self.ch(3)]),
                      item("b", board="pca9685", pins=[self.ch(3, "sig2")]))

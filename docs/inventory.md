@@ -103,7 +103,8 @@ holds for boards still to come). The report prints the bus's addresses under the
 
 A light driven by a PCA9685 names its channel: `{ board = "pca9685", pin = "CH0", role = "pwm-channel",
 driver = "pca9685_sig1", item_pin = "R", assigned = "proposed" }`. `driver` is the item id of the board,
-which must have an `i2c` address. The same channel on one board twice is a CONFLICT. The report shows
+which must have an `i2c` address. The same channel on one board twice is a CONFLICT, unless every row
+on it says `shared = true` (several LEDs wired in parallel on one channel, one item each, so each can be tagged). The report shows
 each board's channels used, out of 16. Channels use no Mega pins.
 
 The checks, for the Mega 2560:
