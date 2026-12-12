@@ -213,6 +213,13 @@ Channels 0–13 are sourced and 14–15 are sunk, so each channel's wiring shows
 drives it. A channel may sink 25 mA, so three flashing LEDs fit only if each draws at most about 8 mA.
 Self-flashing LEDs often draw 10–20 mA. Once their model and datasheet current are known: either they fit
 (three per channel), or each of ch 14 and ch 15 switches its three LEDs through a small transistor or MOSFET.
+**That switch must keep "channel LOW = lit"**, because LOW is what the board gives at power-up, with OE high
+and with a dead Mega (Mega Firmware session). A plain NPN or N-MOSFET low-side switch does the opposite
+(LOW = off) and would leave light 5 dark exactly when the Mega is lost: not allowed. Use a high-side PNP or
+P-MOSFET whose source/emitter is on the same `psu_acc` 5 V as the board, driven from the channel (LOW = on,
+HIGH = off), with a pull-down on its gate/base so it stays on when the channel is undriven; then 5 V → switch →
+resistors → flashing LEDs → GND. Splitting the LEDs over more channels would need a second board: all 16
+channels of this one are used.
 The `kitt_mega` start-up order and `READY` line then name ch 14 and ch 15 for light 5.
 
 - **Wiring per LED (the channel sources the current):** channel output → resistor → LED anode; LED cathode →
