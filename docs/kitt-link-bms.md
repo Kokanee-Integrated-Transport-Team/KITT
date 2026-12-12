@@ -175,8 +175,7 @@ Each PR that changes KITT LINK is reported to Mom, who decides the version.
 ## 6. Open questions
 
 For the owner:
-1. Remove the **Wiring** tab once the new System view lands (PR 4)? (Recommended: yes. The wire
-   schedule and both layers move into System.)
+1. ~~Remove the Wiring tab~~: **owner, 2026-12-12: "Yes, remove Wiring when System lands"** (build step 4).
 2. The **Systems** and **Areas** lists in section 3 (shared with Equipment Tags): right names? Anything
    missing (e.g. the test table as an area)?
 3. Filtered-out items: **hide** them with grey stubs to hidden neighbours (proposed), or **dim** them in
