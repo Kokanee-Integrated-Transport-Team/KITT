@@ -370,15 +370,18 @@ svg text { font-family: var(--font-mono); }
   </section>
 
   <section class="sheet">
-    <h2>Open with you (via Mom), not drawn yet</h2>
-    <ul>
-      <li><b>Six block huts on the test table?</b> Test Table Wiring reports a decision: one Mega and one BD20 in a hut beside each block (H1–H6), with no Mega in this enclosure. Mom is confirming it with you, and the design stays as drawn until then. If it's confirmed:
-        <ul>
-          <li>The rear downspouts carry the six hut links (12 V plus the Pi bus), and the east one carries 8 DCC wires.</li>
-          <li>The Mega spaces inside become free.</li>
-          <li>You need to decide what drives the EPICAC panel, the temperature bar and the track-power lamp. A small board behind each panel is one way.</li>
-        </ul></li>
-    </ul>
+    <h2>Today's one Mega, and the six huts next</h2>
+    <p>You said six block huts are coming soon, but there's only one Mega for now, and the design should allow for both. So nothing is removed, and the next step has space kept for it:</p>
+    <div class="cols">
+      <ul>
+        <li><b>Now</b>: the one Mega stays in the front row and drives today's lights and sensors. Its space, power cord slot and ribbons are unchanged.</li>
+        <li><b>Next: hut links</b>. The rear downspout at 360 mm is kept for the hut links: RS-485 on Cat5e, daisy-chained, plus a 12 V pair. It's widened to 22 × 15 mm, so two Cat5e and two 12 V pairs fill about a quarter of it. A space for an RS-485 adapter is kept beside the hubs, and a space for the huts' 12 V supply in the annex.</li>
+        <li><b>Next: the lights</b>. Once the Mega moves out, something else has to drive EPICAC, the temperature bar and the lamp. That's still your call. A space for a small controller board on the RS-485 chain is kept in the tower corner, behind the status face and close to both panels. If the Pi drives them instead, that space stays empty.</li>
+        <li>The future Mega spaces stay, in case a Mega comes back inside.</li>
+      </ul>
+      <figure><img src="12-deck-plan.png" alt="Deck plan from above: Pi 5 and two USB hubs at the back with an RS-485 space, the CSB1 on the east side, two future Mega spaces in the middle row, the Mega, PCA9685 servo board and DCC input board at the front, and a lights-controller space in the front-east corner" width="1400" height="1000">
+        <figcaption><b>Deck from above.</b> Front row: the Mega, the servo board and the DCC input. Middle: two future Megas. Back, under the fans: the Pi, the hubs and the RS-485 space. East: the CSB1. Front-east corner: the lights-controller space for the huts step.</figcaption></figure>
+    </div>
   </section>
 
   <section>

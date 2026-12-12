@@ -74,3 +74,10 @@ the sensor fails. The Mega has no temperature sensor of its own. The owner appro
 Scale (1:86 or 1:87), the clear space inside the west curve, the fan's hole pitch and hole size (size known: 40 x 40 x 10 mm), which PCA9685 breakout, a sensor shield
 photo and stack height, the USB hubs, the power supplies (plus a 5 V supply for EPICAC, about 0.5 A), the power bar, the printer
 bed and fastener choice, and the LED size (3 or 5 mm).
+
+## Now and next (owner 2026-12-12: six block huts "soon", one Mega today)
+
+Nothing is removed for the huts step. Today's Mega keeps its space and wiring. The planned step keeps space for: the rear 360 mm
+downspout as the hut-link exit (RS-485 on Cat5e, daisy-chained, plus 12 V; widened to 22 x 15 mm), an RS-485 adapter beside
+the hubs, the huts' 12 V supply in the annex, and a lights-controller board in the tower corner. That board drives EPICAC, the
+temp bar and the lamp once the Mega moves out, if the owner chooses that over the Pi.

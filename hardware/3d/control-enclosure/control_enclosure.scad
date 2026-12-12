@@ -103,7 +103,7 @@ module main_walls() {
         translate([0, pc_fan_ctrl_y, CTRL_FAN_Z]) rotate([0, 0, -90]) pc_fan_cutout();
         corrugate_yz(0, D, deck_z, H, 0, 1);
         // REAR: cable scuppers (slots under the eave that feed the downspouts)
-        for (x = spout_x_rear) translate([x - spout_inside(spout_rear_size)[0] / 2, D - wall - 1, H - 30]) cube([spout_inside(spout_rear_size)[0], wall + 2, 18]);
+        for (x = spout_x_rear) let(si = spout_inside(x == spout_hut_x ? spout_hut_size : spout_rear_size)) translate([x - si[0] / 2, D - wall - 1, H - 30]) cube([si[0], wall + 2, 18]);
         // REAR: power fan opening (PC fan, exhaust out of the power storey)
         translate([pc_fan_power_x, D, POWER_FAN_Z]) rotate([0, 0, 180]) pc_fan_cutout();
         // REAR: power cord exit at floor level, west end
@@ -273,6 +273,11 @@ module rear_strip() {
 spout_x_rear = [40, 230, 360];
 spout_y_east = [62];          // east wall, front section (the west wall is the power panel: keep it clear)
 spout_rear_size = [16, 12];   // inside 12.8 x 9.2 = 118 mm2
+// Rear 360 is RESERVED for the hut links (owner 2026-12-12: six block huts "soon"; today one Mega).
+// RS-485 on Cat5e, daisy-chained, plus a 12 V pair: 2 x Cat5e (~5.5 mm OD) + 2 x 20 AWG pairs is about
+// 55 mm2 in 229 mm2 inside, 24 % fill. A star of six cables would need a bigger channel.
+spout_hut_x    = 360;
+spout_hut_size = [22, 15];
 spout_east_size = [22, 15];   // DCC: 9 x 16 AWG (about 2.3 mm OD each, as bought) = 37 mm2 in 229 mm2 inside, 16 % fill
 spout_t = 1.6;  spout_cover = 1.2;
 function spout_inside(sz) = [sz[0] - 2 * spout_t, sz[1] - spout_t - spout_cover];
@@ -294,7 +299,7 @@ module downspout(sz) {
         }
     }
 }
-module downspout_rear(x) { translate([x, D + 1.2, 0]) downspout(spout_rear_size); }
+module downspout_rear(x) { translate([x, D + 1.2, 0]) downspout(x == spout_hut_x ? spout_hut_size : spout_rear_size); }
 module downspout_east(y) { translate([W + 1.2, y, 0]) rotate([0, 0, -90]) mirror([1, 0, 0]) downspout(spout_east_size); }
 
 // ---------------------------------------------------------------------------------------------
@@ -337,18 +342,22 @@ module electronics() {
     for (b = board_layout) color([0.25, 0.25, 0.27]) translate([b[1][0] - 4, b[1][1] - 4, z]) cube([b[2][0] + 8, b[2][1] + 8, 2.4]);
     for (b = board_layout) labelled([b[1][0], b[1][1], z + 2.4], b[2], b[3], b[0], b[4]);
 }
-// [label, [x, y] lower-left, [l, w], colour, height]
+// [label, [x, y] lower-left, [l, w], colour, height]. Three rows: front (Mega, servo board, DCC input),
+// middle (future Megas), rear under the fixed roof and fans (Pi, hubs, RS-485); CSB1 east; tower corner kept.
 board_layout = [
-    ["Pi 5",        [ 24, 196], [pi_l, pi_w],     [0.10, 0.45, 0.25], 18],
-    ["USB hub 1",   [128, 236], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
-    ["USB hub 2",   [128, 188], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
+    ["Pi 5",        [ 24, 200], [pi_l, pi_w],     [0.10, 0.45, 0.25], 18],
+    ["USB hub 1",   [120, 225], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
+    ["USB hub 2",   [120, 180], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
     ["Mega+shield", [ 36,  44], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
-    ["Mega 2 (future)", [ 36, 136], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
-    ["Mega 3 (future)", [150, 136], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
+    ["Mega 2 (future)", [ 36, 112], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
+    ["Mega 3 (future)", [150, 112], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
     ["PCA9685 servo", [150,  44], [pca9685_allow[0], pca9685_allow[1]], [0.15, 0.30, 0.55], pca9685_allow[2]],
-    ["DCC opto",    [150,  82], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
+    ["DCC opto",    [225,  44], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
     ["EX-CSB1 + shield", [262, 150], [csb1_l, csb1_w], [0.60, 0.15, 0.15], 30],
-    ["spare bay",   [292,  14], [96, 90], [0.80, 0.55, 0.55], 4],
+    // NEXT (six block huts): space kept now, nothing removed. When the Mega moves out to the huts, the
+    // lights (EPICAC, temp bar, lamp) need a driver here: a small board on the RS-485 chain, or the Pi.
+    ["lights ctrl (next)", [292, 14], [70, 45], [0.80, 0.55, 0.55], 15],
+    ["RS-485 (next)", [242, 225], [45, 25], [0.55, 0.45, 0.70], 12],
 ];
 // Owner go-ahead 2026-12-12: every Arduino has its own supply, on the same power bar as the CSB1; USB is data
 // only after the swap. LED driver boards and servos share their own 5 V supply. Lights and fans never draw
@@ -360,6 +369,8 @@ psu_row1 = ["Pi 5 V", "CSB1 12V", "LED+servo 5V", "hubs"];
 psu_row2 = ["Mega 1", "Mega 2*", "Mega 3*", "fans 12V"];   // * = future boards, space kept
 module power_storey() {
     z = floor_t;
+    // NEXT: the 12 V supply for the hut links (P-12V, Test Table Wiring), in the annex
+    labelled([W + 6, AY0 + 20, z], [psu_brick_allow[0], psu_brick_allow[1]], [0.55, 0.45, 0.70], "huts 12V", psu_brick_allow[2]);
     y_bar = D - wall - 8 - power_bar_allow[1];
     labelled([24, y_bar, z], [power_bar_allow[0], power_bar_allow[1]], [0.85, 0.85, 0.80], "power bar", power_bar_allow[2]);
     for (i = [0 : len(psu_row1) - 1]) labelled([30 + i * 82, y_bar - 4 - psu_brick_allow[1], z],
