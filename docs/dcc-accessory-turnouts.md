@@ -2,16 +2,15 @@
 
 Design for how KITT throws turnouts on the test table and on the full-size layout.
 
-**Test table = the same huts** (owner, 2026-12-12, in the Test Table Wiring session): six huts H1–H6,
-one beside each of B1–B6, each with its own Mega and BD20. H1 (B1, with T1 and T4) and H2 (B2, with
-T2 and T3) are the turnout huts. This replaces "hut 0 = the test table's one Mega"; Mom holds the
-knock-ons.
-Status: **design, nothing built**. Every command string, CSB1 sketch change, board flash, wiring to
-the track and purchase below needs the owner's yes first.
-
-Lead: Block Controller Hut session. Coordinated with Turnout Servos, Testing & Automation, Hardware
-Architecture & Pin Map, Cirkitt Designer, Component Datasheets, Turnout Stop Lights and Full-Size
-Layout Design. Background study: `docs/full-layout-block-control.md` (branch `feature/block-hut`).
+**The test table in two stages** (owner, 2026-12-12, relayed by Mom: "soon, yes. currently only one.
+allow for advancing design while still keeping the current one mega setup functional"):
+- **Now:** the test table is **hut 0**, its one Mega, and it keeps working. DCC board address 200,
+  T1–T4 on sub-addresses 0–3. The bench uses 200/0.
+- **Next (planned, "soon"):** six test-table huts **H1–H6**, one beside each block, each with its own
+  Mega and BD20. H1 (B1: T1, T4) = 201 and H2 (B2: T2, T3) = 202 are the turnout huts. H3–H6 = 203–206
+  are reserved, with no turnouts. Hut positions and the BD20's size are still open.
+- Huts talk to the Pi over **RS-485** on daisy-chained Cat5e (owner: "Yes, RS-485"). Hut 0 stays on
+  USB for now.
 
 ## SAFETY: the existing lap route would move real points
 
@@ -59,7 +58,7 @@ driver boards and servos get their own 5 V supply (memory: `arduino-own-power`).
               -> throwbar position switch confirms
               -> report: position, or refusal + reason
         |
-        v  (USB to the Pi for the bench; RS-485 proposed for all huts)
+        v  (hut 0: USB to the Pi; the planned huts: RS-485, polled by the Pi)
    Pi: KITT trusts the report, never the command it sent
 ```
 
@@ -134,9 +133,10 @@ lap already use (see SAFETY).
 
 | Hut | Board address | Turnouts (sub 0, 1, …) | Linear addresses (DCC-EX `<a>` form) |
 |---|---|---|---|
-| bench (hut 0) | 200 | the bench servo | 797 |
-| H1 (test table, B1) | 201 | T1, T4 | 801, 802 |
-| H2 (test table, B2) | 202 | T2, T3 | 805, 806 |
+| hut 0 (test table, now) | 200 | T1, T2, T3, T4 (the bench uses 200/0 = T1) | 797, 798, 799, 800 |
+| H1 (test table, next) | 201 | T1, T4 | 801, 802 |
+| H2 (test table, next) | 202 | T2, T3 | 805, 806 |
+| H3–H6 (test table, next) | 203–206 | none (reserved) | 809–824 |
 | n | 200 + n | | 4 × (199 + n) + 1 … + 4 |
 
 **The flashed sketch** (Testing & Automation, from `kitt/ex-csb1/myAutomation.ino`) has
@@ -236,7 +236,8 @@ That is the owner's rule working as intended, not a fault.
 
 ## 6. Reports to the Pi
 
-Per turnout, sent on every change and once a second:
+Per turnout. On hut 0's USB link they're sent on every change and once a second. On RS-485 a hut
+only answers the Pi's poll (rule 3 below):
 
 ```
 TO <name> <NORMAL|REVERSE|MOVING|UNKNOWN> IR <CLEAR|FOULED|UNKNOWN>
@@ -246,11 +247,22 @@ TOREFUSED <name> <FOULED|IR_UNKNOWN|POS_UNKNOWN|NOT_COMMISSIONED> <gate requeste
 (Testing & Automation's proposed form.) Plus each hut's boot flag and reset counter, as in the study.
 
 **Link:**
-- **The bench:** text lines on the bench Mega's USB serial, read by the port's single owner (CLAUDE.md
-  "one owner each"); nothing else opens the port. They're behind an opt-in flag until the bench
-  passes.
-- **Test-table huts and the full layout:** the same lines over RS-485 (proposed in the study, not
-  decided). With six Megas on the test table, USB would need six ports and six port owners.
+- **Hut 0 and the bench, now:** text lines on the Mega's USB serial, read by `mega_feed`, the port's
+  single owner (CLAUDE.md "one owner each"). Nothing else opens the port. These are new lines in the
+  existing feed, behind an opt-in flag until the bench passes. Hut 0 keeps working on USB throughout.
+- **The planned huts (H1–H6, then the full layout):** the same content over **RS-485 (decided)**.
+  The rules come from the Mega Firmware & Power Lamp session's bench result (PR 83; memory
+  `mega-reset-bootloader-gap`):
+  1. **The RS-485 transceiver goes on Serial1/2/3, never Serial0 (pins 0/1).** The stk500v2
+     bootloader listens only on Serial0. A byte arriving during its wait after a reset kept it stuck
+     (3 of 3 on the bench). On a daisy-chained bus every hut hears all traffic, so a hut that browned
+     out would stick, with no DTR to free it. The standard map uses Serial1 (D18/D19, DE on D22).
+     Serial0 stays USB, for flashing on the bench.
+  2. **Recovery without DTR:** a remote hut can't be reset over USB, so it needs another path. Either
+     the AVR hardware watchdog (bench-tested first, with the owner's OK), or a reset from the hut's
+     own power.
+  3. **Half-duplex, master/slave:** the Pi polls each hut by its id (= hut number, from the DIP
+     switch). A hut answers only when polled and never sends on its own.
 
 **How KITT reads them** (Testing & Automation's proposal; their PR does the Pi side):
 - `link_layout` shows hut-reported positions; `<H>` is ignored for hut turnouts.
@@ -281,7 +293,7 @@ could take the old path. The ways to close it:
 | B. Hut wired to a CSB1 input | A hut output per turnout ("lined and confirmed") wired to a CSB1 input pin, read by the route | Yes, fully | Only practical where the CSB1 is close (hut 0); 170 ft of wire per turnout isn't. CSB1 input pins and sketch change: owner's yes |
 | C. No turnout routes without the Pi | EX-RAIL routes don't throw points; only Pi-supervised programs do | Fails safe (no routes run) | Loses "works with the Pi offline" for routes |
 
-Recommended: **A everywhere, and B on the test-table turnout huts H1 and H2 as well** (they and the
+Recommended: **A everywhere, and B on the test table as well** (hut 0 now, H1/H2 next; they and the
 CSB1 are on the same table), if the CSB1 has free inputs. The owner decides (Q3).
 
 ## 8. Grounding and power
@@ -298,7 +310,7 @@ From Full-Size Layout Design's review:
   to the 12 V bus. Isolated transceivers in the huts are the fallback if noise shows up.
 - **Pi end:** an isolated USB–RS-485 adapter, so the Pi/CSB1 ground isn't tied to the hut network.
 
-## 9. Bench test: one test-table turnout (bench hut, then H1)
+## 9. Bench test: one test-table turnout (hut 0)
 
 Rules for every step:
 - **Owner's yes in this session** for each flash, each wire to the track, track power and each CSB1
@@ -310,13 +322,13 @@ Rules for every step:
 |---|---|---|---|
 | B0 | Parts on hand: optocoupler + diode + resistors, one IR pair, one servo, one PCA9685, its 5 V supply, one position switch | owner confirms models | buying anything |
 | B1 | Build the DCC input on a breadboard; connect it to the test track's bus, with **no loco on the track** | scope or LED shows the DCC signal at the Mega pin | wiring to the track, track power on |
-| B2 | Flash a bench sketch (hut firmware, decode only, logging to USB under `mega_feed`'s opt-in flag). It acts on **one bench address only** (200/0, linear 797, used by no route) and ignores 100/x and 101/x (see SAFETY). Send close/throw for the bench address | the hut logs 200/0 with gates 0 then 1; other addresses are ignored | the flash; the way the bench address is sent (a bench `TURNOUT` line in the sketch, or one approved command) |
+| B2 | Flash a bench sketch (hut firmware, decode only, logging to USB under `mega_feed`'s opt-in flag). It acts on **one bench address only** (200/0 = hut 0's T1, linear 797, used by no route) and ignores 100/x and 101/x (see SAFETY). Send close/throw for the bench address | the hut logs 200/0 with gates 0 then 1; other addresses are ignored | the flash; the way the bench address is sent (a bench `TURNOUT` line in the sketch, or one approved command) |
 | B3 | Add the IR pair, pulsed. Test clear, blocked (a car), room light, unplugged | CLEAR / FOULED / UNKNOWN / UNKNOWN as in section 3 | — |
 | B4 | Add the PCA9685 and the servo (on the bench, not the points). Set end points; throw with the IR clear, then with it blocked. Check whether a turnout holds its points with pulses off | moves slowly when clear; refuses when fouled or unknown, with TOREFUSED logged; hold-or-release decided per turnout | whether pulses stop after a move |
 | B5 | Add the position switch; jam the servo by hand mid-move; unplug the switch | NORMAL/REVERSE only from the switch; jam → UNKNOWN after the time-out; unplugged → UNKNOWN | — |
 | B6 | Power-up and reset: cut and restore the Mega's power; reset the Mega with the PCA9685 powered | no snap; it starts from the sensed position; UNKNOWN until the switch is read | — |
 | B7 | Pi offline: stop `mega_feed` and KITT; send CLOSE/THROW from the CSB1 | the hut still refuses when fouled; the servo moves only when clear | — |
-| B8 | Move the circuit into H1, fit the servo and switch to real T1, and give it its real address (201/0) | as B4–B6 on the real points; only after the owner has decided ROUTE(101) (SAFETY) | fitting to the layout; the address; any ROUTE change |
+| B8 | Fit the servo and switch to real T1 on hut 0 (200/0). When the planned H1 exists, the same circuit moves there as 201/0 | as B4–B6 on the real points; only after the owner has decided ROUTE(101) (SAFETY) | fitting to the layout; the address; any ROUTE change |
 
 After B8 passes: copy the same firmware and circuit to T2–T4, then to the full-size huts.
 
@@ -326,13 +338,13 @@ After B8 passes: copy the same firmware and circuit to T2–T4, then to the full
 |---|---|
 | Q1 | Which IR pair, break-beam or reflective (exact model)? |
 | Q2 | Which position switch per turnout (microswitch, reed + magnet; one contact or two)? |
-| Q3 | Pi-offline feedback: A (routes wait for a "lined" sensor set by the Pi), plus B on H1/H2, or another option? |
+| Q3 | Pi-offline feedback: A (routes wait for a "lined" sensor set by the Pi), plus B on the test table, or another option? |
 | Q4 | A turnout that becomes fouled mid-move: stop where it is (proposed), or finish the move? |
 | Q5 | Address plan: board address 200 + hut number, sub-addresses 0–3 per hut (needs CSB1 sketch changes for T1–T4)? |
 | Q6 | Which PCA9685 board (a photo or a link)? |
 | Q7 | **SAFETY:** the 6313 lap's `ROUTE(101)` CLOSE(1)/CLOSE(2): change the route, or require "lined" before GO? No hut acts on 100/x or 101/x until this is decided |
 | Q9 | After a throw: release the servo (only where the turnout holds its own points) or keep holding? |
-| Q8 | Approve the standard hut pin map (DCC on D2, RS-485 on Serial1, temp bar on its own PCA9685), and the test-table huts talking RS-485 instead of USB? |
+| Q8 | Approve the standard hut pin map (DCC on D2, RS-485 on Serial1, temp bar on its own PCA9685), and when hut 0 moves from USB to RS-485? |
 
 ## Who does what
 
