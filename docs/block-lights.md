@@ -83,8 +83,9 @@ They show the same thing on every block, since the Pi and the Mega serve the who
   KITT LINK alone is closed, the Pi still sends lines (every light unknown), so light 4 stays dark and lights
   2 and 3 wink.
 - **Light 5** has to blink with nothing driving it, so it is a red **self-flashing LED** (one with a flasher
-  chip inside), not something the Mega blinks. It is wired the opposite way to the others: LED supply 5 V →
-  resistor → flashing LED → board channel. The channel is LOW at power-up and whenever the board's OE is
+  chip inside), not something the Mega blinks. It is wired the opposite way to the others: 5 V →
+  resistor → flashing LED → board channel, where the 5 V is **the same `psu_acc` 5 V that feeds the board's
+  VDD** (so the LED can never push current into an unpowered chip through its output's protection diode). The channel is LOW at power-up and whenever the board's OE is
   high (see the datasheet notes below), so the flashing LED gets power and blinks on its own exactly when the
   Mega is not running the board. While `kitt_mega` runs, it drives that channel HIGH (full ON), which leaves no
   voltage across the LED: dark. The flashing LEDs are not in the owner's kit as far as is recorded: they have
@@ -92,6 +93,12 @@ They show the same thing on every block, since the Pi and the Mega serve the who
 - **A hung Mega** (running but stuck, still holding OE low) would leave the board frozen with light 5 dark.
   `mega_feed` resets a Mega that is silent for 3 s, and the Mega Firmware session is asked to add the
   ATmega2560's own watchdog timer to `kitt_mega`, so a hang becomes a reset, which lets OE go high.
+- **The I2C link lost, the Mega still running:** the board keeps its last state, with light 5 dark. So when a
+  write to the board fails (no acknowledge), `kitt_mega` reports `FAULT lights 0x46 <reason>` and lets OE go
+  high (D4 high): lights 2–4 go dark and light 5 flashes, exactly as for a lost Mega. It takes OE back only
+  after the board answers again and every channel has been rewritten.
+- **To check on the bench** (not verified yet): light 5 flashes at power-up, on a Mega reset, with the Mega
+  unplugged and with the I2C cable pulled; lights 2–4 are dark in each case.
 
 ## How the Pi side works (nothing opens a port)
 
