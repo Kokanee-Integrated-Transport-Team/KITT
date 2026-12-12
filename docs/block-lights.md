@@ -90,9 +90,9 @@ They show the same thing on every block, since the Pi and the Mega serve the who
   Mega is not running the board. While `kitt_mega` runs, it drives that channel HIGH (full ON), which leaves no
   voltage across the LED: dark. The flashing LEDs are not in the owner's kit as far as is recorded: they have
   to be bought, and their supply range and current come from their datasheet.
-- **Start-up order** (Mega Firmware session): `kitt_mega` first writes every channel (ch 14 full ON, lights 2
+- **Start-up order** (Mega Firmware session): `kitt_mega` first writes every channel (ch 14 and 15 full ON, lights 2
   and 3 unknown, light 4 off) and only then pulls OE (D4) low. Until then light 5 flashes, which is right: the
-  Mega is not ready. `READY` lists `lights 0x46:0,...,0x46:11 pilost 0x46:12,0x46:13 megalost 0x46:14`.
+  Mega is not ready. `READY` lists `lights 0x46:0,...,0x46:11 pilost 0x46:12,0x46:13 megalost 0x46:14,0x46:15`.
 - **A hung Mega** (running but stuck, still holding OE low) would leave the board frozen with light 5 dark.
   While `mega_feed` runs this is covered: the hung sketch stops its once-a-second `OCC` lines, `mega_feed`
   resets the Mega with a DTR pulse after 3 s, the reset lets OE go high (light 5 flashes) and the sketch
@@ -204,10 +204,16 @@ asking the owner to confirm the block lights on a PCA9685.
 
 | Channel | Lights | Wired |
 |---|---|---|
-| ch 12 | light 4 (red, Pi lost) of B1, B2, B3 | sourced, about 1 kΩ each (about 3 mA, 9 mA per channel; the limit is 10 mA) |
-| ch 13 | light 4 of B4, B5, B6 | sourced, as ch 12 |
-| ch 14 | light 5 (red flashing, Mega lost) of all six | sunk: LED supply → resistor → flashing LED → ch 14; a channel may sink 25 mA |
-| ch 15 | spare, or the second half of light 5 if six flashing LEDs need more than about 20 mA | |
+| ch 12 | light 4 (red, Pi lost) of B1, B2, B3 | **sourced** (dark when the board is not driven); each LED has its own resistor, at most about 3 mA each (about 1 kΩ for a red LED), so the channel stays under its 10 mA source limit |
+| ch 13 | light 4 of B4, B5, B6 | **sourced**, as ch 12 |
+| ch 14 | light 5 (red self-flashing, Mega lost) of B1, B2, B3 | **sunk** on purpose (lit when the board is not driven): 5 V → resistor → flashing LED → ch 14 |
+| ch 15 | light 5 of B4, B5, B6 | **sunk**, as ch 14 |
+
+Channels 0–13 are sourced and 14–15 are sunk, so each channel's wiring shows the state it takes when nothing
+drives it. A channel may sink 25 mA, so three flashing LEDs fit only if each draws at most about 8 mA.
+Self-flashing LEDs often draw 10–20 mA. Once their model and datasheet current are known: either they fit
+(three per channel), or each of ch 14 and ch 15 switches its three LEDs through a small transistor or MOSFET.
+The `kitt_mega` start-up order and `READY` line then name ch 14 and ch 15 for light 5.
 
 - **Wiring per LED (the channel sources the current):** channel output → resistor → LED anode; LED cathode →
   GND. Lit = output HIGH. This is chosen so the lights are **dark without any setup**: per the NXP PCA9685
@@ -288,4 +294,9 @@ on top. The LED diameter
   the flashing session.
 - The Mega supply's model and voltage (owner), then R1 for light 1.
 - LED kit details (Amazon B073QMYKDM): diameter, forward voltage, rated current; whether it has red LEDs.
-- Six red self-flashing LEDs for light 5 (to buy unless the kit has them), with their datasheet.
+- Six red self-flashing LEDs for light 5 (to buy unless the kit has them), with their datasheet: their current
+  decides between three per channel and a transistor on ch 14 / ch 15.
+- Inventory rows (after the owner's yes on the hut-0 map): a new board item at 0x46; one item per LED, each a
+  `pwm-channel` row with `driver` = that board item; LEDs sharing a channel (ch 12–15) say `shared = true`
+  (Pin Map PR 110); a confirm question for the flashing LED model; a note that ch 14–15 are sunk and the rest
+  sourced.
