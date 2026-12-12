@@ -13,7 +13,7 @@ Design and wiring: [docs/block-lights.md](../../../docs/block-lights.md).
 | 2 (middle) | sensor | its Mega pin (or PCA9685 channel) through 470 Ω–1 kΩ |
 | 3 | logic | its Mega pin (or PCA9685 channel) through 470 Ω–1 kΩ |
 | 4 (red) | Pi lost | PCA9685 channel 12 or 13, through about 1 kΩ (sourced, like 2 and 3) |
-| 5 (red, right) | Mega lost | a self-flashing red LED: LED supply 5 V → resistor → LED → PCA9685 channel 14 (sunk) |
+| 5 (red, right) | Mega lost | a self-flashing red LED: LED supply 5 V → resistor → LED → PCA9685 channel 14 (B1–B3) or 15 (B4–B6), sunk |
 
 Size: head 53 × 10 × 13 mm, LED centres 28 mm above the table, base 55 × 18 mm with two screw holes and a
 6 mm wire hole under the post. The wires run down the hollow post into the table.
@@ -41,5 +41,5 @@ each other up through the walls.
 1. Push each LED in from the back until its rim sits in the counterbore, long leg (anode) up.
 2. LED 1: anode → R1 → BD20 terminal 4; cathode → BD20 terminal 3. LEDs 2 and 3: anode → 470 Ω–1 kΩ → Mega pin (or PCA9685 channel);
    cathodes → GND. LED 4: anode → about 1 kΩ → its channel; cathode → GND. LED 5 (self-flashing): LED supply
-   5 V → resistor (from its datasheet) → anode; cathode → channel 14. Sleeve the joints.
+   5 V → resistor (from its datasheet) → anode; cathode → channel 14 (B1–B3) or 15 (B4–B6). Sleeve the joints.
 3. Run the wires down the post and through the table. Press the cover into the back of the head.
