@@ -381,6 +381,8 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
     for d in boxes:
         xs += [d.x, d.x + d.w]
         ys += [d.y, d.y + d.h]
+    if "power" in LAYER_LINKS[filters.layer]:
+        xs += [system.devices[d].x + system.devices[d].w + 60 for d in no_power(system, v.core)]
     for _link, _here, _hidden, start, stub, label in stub_paths:
         ex, ey = stub[-1]
         width = len(label) * LABEL_CHAR
@@ -421,6 +423,13 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
             dx = -4 if anchor == "end" else 4
             out.append(f'<text x="{ex + dx:.0f}" y="{ey - 4:.0f}" font-size="10" fill="{ls.DIM}" '
                        f'text-anchor="{anchor}" data-hidden="{_esc(hidden)}">{_esc(label)}</text>')
+    if "power" in LAYER_LINKS[filters.layer]:       # no power link recorded: say so, never guess one
+        for device in no_power(system, v.core):
+            d = system.devices[device]
+            y = d.y + d.h // 2
+            out.append(f'<polyline points="{d.x + d.w},{y} {d.x + d.w + 30},{y}" fill="none" '
+                       f'stroke="{ls.POWER_RED}" stroke-width="2" stroke-dasharray="7 5" data-nopower="{_esc(device)}"/>')
+            out.append(f'<text x="{d.x + d.w + 4}" y="{y - 5}" font-size="10" fill="{ls.POWER_RED}">power ?</text>')
     neighbours = set(v.neighbours)
     for device in system.devices.values():
         if device.id not in shown:
@@ -455,6 +464,12 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         out.append("</g>")
     out.append("</svg>")
     return "\n".join(out)
+
+
+def no_power(system: ls.System, devices: Iterable[str]) -> List[str]:
+    """The devices with no power link at all in kitt-system.toml (their supply is not recorded)."""
+    powered = {d for link in system.links if link.kind == "power" for d in (link.src, link.dst)}
+    return [d for d in devices if d not in powered]
 
 
 def _fit(text: str, width: int, size: int = 11) -> str:

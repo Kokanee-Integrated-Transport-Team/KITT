@@ -39,7 +39,7 @@ schedule underneath. See the mock-up.
 | **Layer** | Power · Logic · Both | which links and wires are drawn. Power red, logic blue, as today. Default Both |
 | **Detail** | Devices · Every wire | *Devices*: one box per device and one line per link (today's System drawing). *Every wire*: Cirkitt's pin-level places and wires where they exist (terminal strips, resistors, each LED), and the device-level link where no pin-level wiring is recorded yet, drawn dashed and labelled "not wired in detail yet" |
 | **Systems** | chips, any number: Track control · Delivery & ordering · Sensors · Lights · Power · Controllers · Unassigned | shows only items in the chosen systems, plus what they connect to one step out (drawn as "one step out": the Mega for the delivery sensors). Several chips = items in any of them. All on = everything |
-| **Kind** | chips: Boards · Sensors · Lights · Actuators · Power · Wiring parts | the "all lights" kind of filter, from the item's kind (inventory or system `kind`) |
+| **Kind** | chips: Boards · Sensors · Lights · Actuators · Power · Track (and Wiring parts at the Every wire level) | the "all lights" kind of filter, from the units' inventory kinds, else the device's own `kind`. Kinds don't pull in neighbours |
 | **Focus** | an area list (the inventory's areas): Whole layout · Enclosure (ENC-01) · Hut (HUT-01) · Lift (LIFT-01) · Elevator (ELEV-01) · Fridge (COLD-01) · Beer Ordering Station (BOS-01) · Blocks B1 … B6 · Turnouts T1 … T4 · a train | zooms to that area's items and what they connect to one step out (a supply, the Mega). Breadcrumb "Whole layout › Fridge" and **Show all** (or Esc) |
 | **Find** | a text box | an equipment tag, a name or an id. Picks and centres it |
 | **Status** | chips: Fault · Stale · No report · Placeholder · OK | shows only items in those live states, e.g. "everything that is a placeholder" |
@@ -47,9 +47,11 @@ schedule underneath. See the mock-up.
 Filters combine (AND across controls, OR within one row of chips). The toolbar line under it says what
 is shown: "Showing 6 of 23 devices, 4 of 27 links · Focus: Fridge · Layer: Both".
 
-**Hidden neighbours are never silently cut.** When a shown item connects to something filtered out, the
-line ends in a short stub with the other end's name in grey ("→ Arduino Mega (hidden)"). Clicking the
-stub shows that item.
+**Hidden neighbours are never silently cut.** When a chosen item connects to something filtered out, the
+line ends in a short stub with the other end's name in grey ("→ Arduino Mega (hidden)"), one label per
+hidden device. Clicking the stub shows that item. A neighbour drawn one step out doesn't sprout stubs of
+its own (the Mega would show ten); it says how many of its links are hidden ("one step out · 10 more
+hidden").
 
 ### 2.2 Every component is clickable
 
@@ -158,10 +160,10 @@ scene layout is used only at the Every wire level.
 ## 5. Build plan (small PRs, view only)
 
 1. **This design** (doc + mock-up). No code.
-2. **Grouping data**: comes from Equipment Tags' registry PR (tag, system, area on inventory items; after
+2. **Grouping data** (built with step 3, `link_bms.join`): comes from Equipment Tags' registry PR (tag, system, area on inventory items; after
    the tag standard, PR 103). This view's PR adds only the join (device / place / train / cable → items) on
    `kitt_tags.tag_rows()` and `areas()`, with tests.
-3. **`link_bms.py`**: the filters, focus (one step out), hidden-neighbour stubs, the selection's detail
+3. **`link_bms.py`** (built; no tab uses it yet): the filters, focus (one step out), hidden-neighbour stubs, the selection's detail
    lines and the filtered wire schedule, as pure functions over the model (3.1), rendered to SVG by
    extending `link_system.render_svg`. No GTK; tested without a window.
 4. **The new System tab** in KITT LINK: toolbar, drawing, detail panel, wire schedule, links in (2.5).

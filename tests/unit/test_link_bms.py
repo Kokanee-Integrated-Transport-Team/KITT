@@ -189,6 +189,17 @@ class DrawingTests(unittest.TestCase):
             self.assertGreaterEqual(left, x0, label)
             self.assertLessEqual(left + width, x0 + w, label)
 
+    def test_unrecorded_power_is_drawn_as_power_question_never_guessed(self) -> None:
+        g = groups()
+        self.assertIn("fridge", bms.no_power(SYSTEM, SYSTEM.devices))
+        self.assertNotIn("mega", bms.no_power(SYSTEM, SYSTEM.devices))
+        f = bms.Filters(find="fridge")
+        svg = bms.render_svg(SYSTEM, g, f, bms.view(SYSTEM, g, f))
+        self.assertIn('data-nopower="fridge"', svg)
+        self.assertIn("power ?", svg)
+        logic = bms.Filters(find="fridge", layer="logic")
+        self.assertNotIn("data-nopower", bms.render_svg(SYSTEM, g, logic, bms.view(SYSTEM, g, logic)))
+
     def test_nothing_matches_and_hit(self) -> None:
         g = groups()
         f = bms.Filters(find="nothing like this")
