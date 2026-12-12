@@ -41,6 +41,11 @@ _DEVICE_KIND = {"power": "power", "controller": "boards", "track": "track", "sen
 STATUSES = (ls.FAULT, ls.STALE, ls.WAITING, ls.PLACEHOLDER, ls.OK, ls.UNWATCHED)
 
 NEIGHBOUR_OPACITY = "0.55"
+# What happens to items the filters leave out (owner to choose, docs/kitt-link-bms.md section 6):
+# "hide" (default) leaves them out, with grey stubs to them; "dim" draws them faint in place.
+HIDE, DIM = "hide", "dim"
+FILTERED_OUT = HIDE
+DIM_OPACITY = "0.18"
 STUB_LEN = 46.0
 MARGIN = 24
 LABEL_CHAR = 5.6         # rough width of one 10 px character, for cropping the view box
@@ -176,11 +181,18 @@ class Filters:
     statuses: FrozenSet[str] = frozenset()
     focus: str = ""                       # an area id; "" = the whole layout
     find: str = ""
+    only: str = ""                        # "Focus here": one device and what it connects to
 
     @property
     def narrowed(self) -> bool:
-        """Systems, focus or find narrow the view: their items' neighbours are drawn one step out."""
-        return bool(self.systems or self.focus or self.find.strip())
+        """Systems, focus, find or "Focus here" narrow the view: their items' neighbours are drawn one step
+        out."""
+        return bool(self.systems or self.focus or self.find.strip() or self.only)
+
+    @property
+    def active(self) -> bool:
+        """Anything but the whole picture."""
+        return self != Filters(layer=self.layer)
 
 
 @dataclass
@@ -199,6 +211,8 @@ class View:
 
     def summary(self, filters: Filters, groups: Groups) -> str:
         parts = [groups.area_title(filters.focus) if filters.focus else "Whole layout"]
+        if filters.only:
+            parts.append("Focused on one device (+ one step out)")
         if filters.systems:
             names = dict(SYSTEMS)
             parts.append("Systems: " + ", ".join(names.get(s, s) for s in sorted(filters.systems))
@@ -231,6 +245,8 @@ def view(system: ls.System, groups: Groups, filters: Filters,
         raise ValueError(f"layer must be one of {LAYERS}")
     core = []
     for device in system.devices:
+        if filters.only and device != filters.only:
+            continue
         if filters.systems and not (groups.systems_of(device) & filters.systems):
             continue
         if filters.kinds and not (groups.kinds_of(system, device) & filters.kinds):
@@ -358,15 +374,24 @@ def _cut(points: Sequence[Tuple[float, float]], length: float) -> List[Tuple[flo
 
 def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
                health: Optional[Mapping[str, ls.Health]] = None, live: Optional[Mapping[str, ls.Health]] = None,
-               selected: Optional[str] = None) -> str:
-    """The drawing: shown devices and links, neighbours one step out faded, stubs to hidden devices.
-    The view box is cropped to what is shown, so a focus zooms in."""
+               selected: Optional[str] = None, filtered_out: Optional[str] = None) -> str:
+    """The drawing: shown devices and links, neighbours one step out faded. Items the filters leave
+    out are hidden with stubs to them (HIDE), or drawn faint in place (DIM): ``filtered_out``, else
+    FILTERED_OUT. Hidden: the view box is cropped to what is shown, so a focus zooms in."""
     live = live or {}
-    shown = set(v.shown)
-    boxes = [system.devices[d] for d in v.shown]
+    dim = (filtered_out or FILTERED_OUT) == DIM
+    faint: Set[str] = set()
+    links = list(v.links)
+    if dim:                                     # everything drawn; what the filters leave out is faint
+        faint = {d for d in system.devices if d not in set(v.shown)}
+        kinds = LAYER_LINKS[filters.layer]
+        links = [l for l in system.links if l.kind in kinds]
+    drawn = {id(l) for l in v.links}
+    shown = set(system.devices) if dim else set(v.shown)
+    boxes = [system.devices[d] for d in system.devices if d in shown]
     stub_paths = []
     labelled: Set[Tuple[str, str]] = set()
-    for link, here, hidden in v.stubs:
+    for link, here, hidden in ([] if dim else v.stubs):
         points = ls.route(system, link)
         if here == link.dst:
             points = list(reversed(points))
@@ -406,10 +431,12 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
             return base, ' stroke-dasharray="7 5"'
         return (ls.POWER_RED if link.kind == "power" else ls.LOGIC_BLUE), ""
 
-    for link in v.links:
+    for link in links:
         colour, dash = colour_of(link)
         points = ls.route(system, link)
         path = " ".join(f"{x:.0f},{y:.0f}" for x, y in points)
+        if id(link) not in drawn:
+            dash += f' opacity="{DIM_OPACITY}"'
         out.append(f'<polyline points="{path}" fill="none" stroke="{colour}" stroke-width="2.5"{dash} '
                    f'data-link="{_esc(link.src)}-{_esc(link.dst)}-{link.kind}"/>')
     for link, here, hidden, start, stub, label in stub_paths:
@@ -439,7 +466,8 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         dash = ' stroke-dasharray="7 5"' if device.status == ls.PLACEHOLDER else ""
         width = 4 if device.id == selected else 2
         stroke = "#0000DD" if device.id == selected else stroke
-        faded = f' opacity="{NEIGHBOUR_OPACITY}"' if device.id in neighbours else ""
+        faded = (f' opacity="{DIM_OPACITY}"' if device.id in faint
+                 else f' opacity="{NEIGHBOUR_OPACITY}"' if device.id in neighbours else "")
         out.append(f'<g data-device="{_esc(device.id)}"{faded}>')
         out.append(f'<rect x="{device.x}" y="{device.y}" width="{device.w}" height="{device.h}" rx="6" '
                    f'fill="{fill}" stroke="{stroke}" stroke-width="{width}"{dash}/>')
@@ -477,10 +505,32 @@ def _fit(text: str, width: int, size: int = 11) -> str:
     return text if len(text) <= most else text[: most - 1] + "…"
 
 
+def stub_labels(system: ls.System, v: View) -> List[Tuple[str, float, float, float, float]]:
+    """(hidden device, x0, y0, x1, y1) of each stub's grey label, as render_svg places it (HIDE)."""
+    out = []
+    labelled: Set[Tuple[str, str]] = set()
+    for link, here, hidden in v.stubs:
+        if (here, hidden) in labelled:
+            continue
+        labelled.add((here, hidden))
+        points = ls.route(system, link)
+        if here == link.dst:
+            points = list(reversed(points))
+        ex, ey = _cut(points, STUB_LEN)[-1]
+        width = len(f"→ {system.devices[hidden].title} (hidden)") * LABEL_CHAR
+        left = ex < points[0][0]
+        x0 = ex - 4 - width if left else ex + 4
+        out.append((hidden, x0, ey - 14, x0 + width, ey))
+    return out
+
+
 def hit(system: ls.System, v: View, x: float, y: float) -> Optional[str]:
-    """The shown device at (x, y) in drawing units, or None."""
+    """The shown device at (x, y) in drawing units, or the hidden device whose stub label is there, or None."""
     shown = set(v.shown)
     for device in system.devices.values():
         if device.id in shown and device.x <= x <= device.x + device.w and device.y <= y <= device.y + device.h:
             return device.id
+    for hidden, x0, y0, x1, y1 in stub_labels(system, v):
+        if x0 <= x <= x1 and y0 <= y <= y1:
+            return hidden
     return None

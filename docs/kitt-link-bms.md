@@ -166,7 +166,7 @@ scene layout is used only at the Every wire level.
 3. **`link_bms.py`** (built; no tab uses it yet): the filters, focus (one step out), hidden-neighbour stubs, the selection's detail
    lines and the filtered wire schedule, as pure functions over the model (3.1), rendered to SVG by
    extending `link_system.render_svg`. No GTK; tested without a window.
-4. **The new System tab** in KITT LINK: toolbar, drawing, detail panel, wire schedule, links in (2.5).
+4. **The new System tab** (built) in KITT LINK: toolbar, drawing, detail panel, wire schedule, links in (2.5).
    **This PR removes the Wiring tab** (`--tab wiring` opens System). **Owner's approval needed before it
    merges** (major change). Snapshot pictures in the PR.
 5. **Every wire** detail level: Cirkitt's pin-level places and wires, placed with `cirkitt_scene`'s

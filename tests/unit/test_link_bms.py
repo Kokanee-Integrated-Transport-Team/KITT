@@ -200,6 +200,29 @@ class DrawingTests(unittest.TestCase):
         logic = bms.Filters(find="fridge", layer="logic")
         self.assertNotIn("data-nopower", bms.render_svg(SYSTEM, g, logic, bms.view(SYSTEM, g, logic)))
 
+    def test_focus_here_shows_one_device_and_its_neighbours(self) -> None:
+        g = groups()
+        f = bms.Filters(only="fridge")
+        v = bms.view(SYSTEM, g, f)
+        self.assertEqual((v.core, v.neighbours), (["fridge"], ["mega"]))
+        self.assertTrue(f.active)
+        self.assertFalse(bms.Filters(layer="power").active)
+        self.assertIn("Focused on one device", v.summary(f, g))
+
+    def test_filtered_out_items_hidden_by_default_or_dimmed_by_the_one_setting(self) -> None:
+        g = groups()
+        f = bms.Filters(only="fridge")
+        v = bms.view(SYSTEM, g, f)
+        self.assertEqual(bms.FILTERED_OUT, bms.HIDE)
+        hidden = bms.render_svg(SYSTEM, g, f, v)
+        self.assertNotIn('data-device="pi"', hidden)
+        dimmed = bms.render_svg(SYSTEM, g, f, v, filtered_out=bms.DIM)
+        self.assertIn(f'data-device="pi" opacity="{bms.DIM_OPACITY}"', dimmed)
+        self.assertIn('data-device="fridge">', dimmed)                  # the chosen device: full strength
+        self.assertNotIn("data-stub", dimmed)
+        with mock.patch.object(bms, "FILTERED_OUT", bms.DIM):            # switching the setting is enough
+            self.assertIn(f'data-device="pi" opacity="{bms.DIM_OPACITY}"', bms.render_svg(SYSTEM, g, f, v))
+
     def test_nothing_matches_and_hit(self) -> None:
         g = groups()
         f = bms.Filters(find="nothing like this")
@@ -207,6 +230,9 @@ class DrawingTests(unittest.TestCase):
         v = bms.view(SYSTEM, g, bms.Filters())
         mega = SYSTEM.devices["mega"]
         self.assertEqual(bms.hit(SYSTEM, v, mega.x + 5, mega.y + 5), "mega")
+        stubbed = bms.view(SYSTEM, g, bms.Filters(kinds=frozenset({"sensors"})))
+        label = next(l for l in bms.stub_labels(SYSTEM, stubbed) if l[0] == "mega")
+        self.assertEqual(bms.hit(SYSTEM, stubbed, (label[1] + label[3]) / 2, (label[2] + label[4]) / 2), "mega")
         hidden = bms.view(SYSTEM, g, bms.Filters(find="fridge"))
         pi = SYSTEM.devices["pi"]
         self.assertIsNone(bms.hit(SYSTEM, hidden, pi.x + 5, pi.y + 5))
