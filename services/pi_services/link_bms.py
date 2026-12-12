@@ -159,12 +159,15 @@ def load_groups(system: ls.System) -> Groups:
     rows: List[Mapping] = []
     titles: Dict[str, str] = {}
     try:
-        from services.pi_services import kitt_tags as tags        # Equipment Tags' read-only lookup
+        import services.pi_services.kitt_tags as tags            # Equipment Tags' read-only lookup
         rows = list(tags.tag_rows())
         titles = dict(tags.areas())
-    except ImportError:
-        notes.append("equipment tags not on this version yet: every device is Unassigned")
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("services.pi_services.kitt_tags", None):
+            notes.append(f"equipment tags not read ({exc}): every device is Unassigned")
+        else:
+            notes.append("equipment tags not on this version yet: every device is Unassigned")
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
         notes.append(f"equipment tags not read ({exc}): every device is Unassigned")
     return join(system, items, rows, titles, "; ".join(notes))
 
@@ -182,6 +185,11 @@ class Filters:
     focus: str = ""                       # an area id; "" = the whole layout
     find: str = ""
     only: str = ""                        # "Focus here": one device and what it connects to
+
+    @property
+    def active_narrowing(self) -> bool:
+        """Any filter that chooses devices (not the layer)."""
+        return bool(self.systems or self.kinds or self.statuses or self.focus or self.find.strip())
 
     @property
     def narrowed(self) -> bool:
@@ -204,10 +212,11 @@ class View:
     total_devices: int
     total_links: int
     more: Dict[str, int] = field(default_factory=dict)   # neighbour -> its links to hidden devices (not drawn)
+    kept: List[str] = field(default_factory=list)        # placeholders shown although they don't match
 
     @property
     def shown(self) -> List[str]:
-        return self.core + self.neighbours
+        return self.core + self.neighbours + self.kept
 
     def summary(self, filters: Filters, groups: Groups) -> str:
         parts = [groups.area_title(filters.focus) if filters.focus else "Whole layout"]
@@ -217,10 +226,20 @@ class View:
             names = dict(SYSTEMS)
             parts.append("Systems: " + ", ".join(names.get(s, s) for s in sorted(filters.systems))
                          + " (+ one step out)")
-        parts.append(f"Showing {len(self.shown)} of {self.total_devices} devices, "
-                     f"{len(self.links)} of {self.total_links} links")
+        shown = f"Showing {len(self.shown)} of {self.total_devices} devices, {len(self.links)} of {self.total_links} links"
+        if self.stubs:
+            shown += f" (+{len(self.stubs)} to hidden devices)"
+        parts.append(shown)
         parts.append(f"Layer: {filters.layer.title()}")
-        return " · ".join(parts)
+        if not self.core and filters.active_narrowing:
+            parts.append("Nothing matches these filters")
+        if self.kept:
+            n = len(self.kept)
+            parts.append(f"{n} placeholder{'s' if n != 1 else ''} kept: not known yet, never hidden")
+        text = " · ".join(parts)
+        if groups.note and (filters.systems or filters.focus):
+            text += f" · Systems and areas can't narrow this yet: {groups.note}"
+        return text
 
 
 def _state(system: ls.System, health: Optional[Mapping[str, ls.Health]], device: str) -> str:
@@ -243,21 +262,28 @@ def view(system: ls.System, groups: Groups, filters: Filters,
     """Which devices, links and stubs the filters show."""
     if filters.layer not in LAYERS:
         raise ValueError(f"layer must be one of {LAYERS}")
-    core = []
+    core: List[str] = []
+    kept: List[str] = []
     for device in system.devices:
         if filters.only and device != filters.only:
             continue
-        if filters.systems and not (groups.systems_of(device) & filters.systems):
-            continue
-        if filters.kinds and not (groups.kinds_of(system, device) & filters.kinds):
-            continue
         if filters.statuses and _state(system, health, device) not in filters.statuses:
             continue
-        if filters.focus and filters.focus not in groups.areas_of(device):
+        if filters.systems and not (groups.systems_of(device) & filters.systems):
+            pass
+        elif filters.kinds and not (groups.kinds_of(system, device) & filters.kinds):
+            pass
+        elif filters.focus and filters.focus not in groups.areas_of(device):
+            pass
+        elif filters.find.strip() and not _found(system, groups, device, filters.find):
+            pass
+        else:
+            core.append(device)
             continue
-        if filters.find.strip() and not _found(system, groups, device, filters.find):
-            continue
-        core.append(device)
+        # Never hide the unknown: a PLACEHOLDER that doesn't match stays shown in every filter but Status
+        # (which can ask for it) and "Focus here" (one device by design). It adds no neighbours or stubs.
+        if system.devices[device].status == ls.PLACEHOLDER:
+            kept.append(device)
     kinds = LAYER_LINKS[filters.layer]
     considered = [link for link in system.links if link.kind in kinds]
     chosen = set(core)
@@ -267,7 +293,8 @@ def view(system: ls.System, groups: Groups, filters: Filters,
             for a, b in ((link.src, link.dst), (link.dst, link.src)):
                 if a in chosen and b not in chosen and b not in neighbours:
                     neighbours.append(b)
-    shown = chosen | set(neighbours)
+    kept = [d for d in kept if d not in set(neighbours)]
+    shown = chosen | set(neighbours) | set(kept)
     links, stubs = [], []
     more: Dict[str, int] = {}
     for link in considered:
@@ -278,10 +305,11 @@ def view(system: ls.System, groups: Groups, filters: Filters,
             here, hidden = (link.src, link.dst) if a else (link.dst, link.src)
             if here in chosen:
                 stubs.append((link, here, hidden))
-            else:                                  # a neighbour's other links: counted, not drawn
+            else:                                  # a neighbour's or kept placeholder's: counted, not drawn
                 more[here] = more.get(here, 0) + 1
     neighbours = [d for d in system.devices if d in set(neighbours)]       # file order
-    return View(core, neighbours, links, stubs, len(system.devices), len(system.links), more)
+    kept = [d for d in system.devices if d in set(kept)]                    # file order
+    return View(core, neighbours, links, stubs, len(system.devices), len(considered), more, kept)
 
 
 # -- the selected item's panel --------------------------------------------------------------------

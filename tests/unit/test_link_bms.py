@@ -76,6 +76,18 @@ class JoinTests(unittest.TestCase):
         self.assertTrue(all(g.systems_of(d) == {bms.UNASSIGNED} for d in SYSTEM.devices))
         self.assertEqual(len(g.units_of("fridge")), 6)                    # the inventory is still read
 
+    def test_a_broken_tag_registry_is_reported_not_mistaken_for_a_missing_one(self) -> None:
+        broken = types.ModuleType("services.pi_services.kitt_tags")
+
+        def fail():
+            raise ImportError("a dependency is missing")
+
+        broken.tag_rows, broken.areas = fail, dict
+        with mock.patch.dict(sys.modules, {"services.pi_services.kitt_tags": broken}):
+            note = bms.load_groups(SYSTEM).note
+        self.assertIn("not read (a dependency is missing)", note)
+        self.assertNotIn("not on this version", note)
+
     def test_the_tag_registry_is_used_when_it_is_there(self) -> None:
         fake = types.ModuleType("services.pi_services.kitt_tags")
         fake.tag_rows = lambda: list(ROWS)
@@ -106,12 +118,14 @@ class FilterTests(unittest.TestCase):
         self.assertEqual(set(v.core), {"fridge", "lift"})
         self.assertEqual(v.neighbours, ["mega"])
         self.assertEqual(v.stubs, [])                       # their only link goes to the Mega, shown
-        self.assertGreater(v.more["mega"], 5)              # the Mega's other links: counted, not drawn
+        self.assertGreater(v.more["mega"], 3)              # the Mega's other links: counted, not drawn
+        self.assertIn("elevator", v.kept)                   # a placeholder not in the system: still shown
 
     def test_focus_on_an_area(self) -> None:
         g = groups()
         v = bms.view(SYSTEM, g, bms.Filters(focus="B3"))
         self.assertEqual(v.core, ["detectors"])
+        self.assertNotIn("pi", v.shown)                     # known devices elsewhere are left out
         self.assertEqual(bms.units_here(g, "detectors", "B3"), "1 of 5 units here (det_b3)")
         self.assertEqual(bms.units_here(g, "fridge", ""), "")
         self.assertIn("Block B3 (B3)", bms.view(SYSTEM, g, bms.Filters(focus="B3")).summary(bms.Filters(focus="B3"), g))
@@ -131,7 +145,40 @@ class FilterTests(unittest.TestCase):
         self.assertEqual(bms.view(SYSTEM, g, bms.Filters(statuses=frozenset({ls.FAULT})), health).core, ["pi"])
         self.assertEqual(bms.view(SYSTEM, g, bms.Filters(find="cold-temp")).core, ["fridge"])     # by tag
         self.assertEqual(bms.view(SYSTEM, g, bms.Filters(find="Arduino")).core, ["mega"])
-        self.assertEqual(bms.view(SYSTEM, g, bms.Filters(find="nothing like this")).shown, [])
+        nothing = bms.Filters(find="nothing like this")
+        v = bms.view(SYSTEM, g, nothing)
+        self.assertEqual(v.core, [])
+        self.assertEqual(set(v.shown), set(v.kept))         # only the placeholders, never hidden
+        self.assertIn("Nothing matches", v.summary(nothing, g))
+
+    def test_placeholders_are_never_hidden_except_by_status(self) -> None:
+        g = groups()
+        lights = bms.Filters(kinds=frozenset({"lights"}))
+        v = bms.view(SYSTEM, g, lights)
+        self.assertIn("power_leds", v.core)
+        for placeholder in ("fridge", "lift", "elevator", "loadcell"):
+            self.assertIn(placeholder, v.kept)
+        self.assertNotIn("pi", v.shown)
+        self.assertIn("placeholders kept", v.summary(lights, g))
+        self.assertTrue(all(here in v.core for _l, here, _h in v.stubs))      # kept ones add no stubs
+        known = bms.view(SYSTEM, g, bms.Filters(statuses=frozenset({ls.OK})), {"pi": ls.Health(ls.OK, "")})
+        self.assertEqual(known.shown, ["pi"])                # Status may leave them out
+
+    def test_without_tags_systems_and_areas_say_why_they_cannot_narrow(self) -> None:
+        g = bms.join(SYSTEM, ITEMS, (), {}, "equipment tags not on this version yet: every device is Unassigned")
+        f = bms.Filters(systems=frozenset({"delivery"}))
+        text = bms.view(SYSTEM, g, f).summary(f, g)
+        self.assertIn("Nothing matches", text)
+        self.assertIn("equipment tags not on this version yet", text)
+        self.assertNotIn("equipment tags", bms.view(SYSTEM, g, bms.Filters()).summary(bms.Filters(), g))
+
+    def test_link_totals_follow_the_layer_and_count_stubs(self) -> None:
+        g = groups()
+        power = bms.Filters(layer="power")
+        self.assertIn("14 of 14 links", bms.view(SYSTEM, g, power).summary(power, g))
+        sensors = bms.Filters(kinds=frozenset({"sensors"}))
+        v = bms.view(SYSTEM, g, sensors)
+        self.assertIn(f"(+{len(v.stubs)} to hidden devices)", v.summary(sensors, g))
 
 
 class PanelAndScheduleTests(unittest.TestCase):
@@ -225,7 +272,7 @@ class DrawingTests(unittest.TestCase):
 
     def test_nothing_matches_and_hit(self) -> None:
         g = groups()
-        f = bms.Filters(find="nothing like this")
+        f = bms.Filters(statuses=frozenset({ls.FAULT}))                    # nothing is at fault
         self.assertIn("Nothing matches", bms.render_svg(SYSTEM, g, f, bms.view(SYSTEM, g, f)))
         v = bms.view(SYSTEM, g, bms.Filters())
         mega = SYSTEM.devices["mega"]

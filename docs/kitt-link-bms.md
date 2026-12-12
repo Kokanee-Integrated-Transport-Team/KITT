@@ -1,8 +1,9 @@
 # KITT LINK: one BMS-style System view (design)
 
-Status: **design only, nothing built.** This doc replaces KITT LINK's **System** and **Wiring (draft)**
-tabs with one view. **Removing a tab is a major change** (owner, 2026-12-12: "flag major changes
-(e.g. removing a tab from kitt-link, etc.)"), so nothing is removed until the owner approves this plan.
+Status: **the model is built** (`link_bms.py`, build steps 2-3); the tab (step 4) is in its own PR. This
+doc replaces KITT LINK's **System** and **Wiring (draft)** tabs with one view. **Removing a tab is a major
+change** (owner, 2026-12-12: "flag major changes (e.g. removing a tab from kitt-link, etc.)"); the owner
+approved removing Wiring when the new System view lands (2026-12-12).
 Mock-up: [kitt-link-bms-mockup.svg](kitt-link-bms-mockup.svg) (whole layout, Systems: Delivery & ordering,
 the fridge selected; real data from main).
 
@@ -82,7 +83,10 @@ wire), status. It lists **only what the filters show**, and the selected item's 
 As today: green OK, amber stale or not visible, red fault, grey no report yet, grey dashed
 PLACEHOLDER. Track power follows the owner's indicator colours (ON green, OFF red, unknown yellow).
 Nothing is drawn as working unless a board said so. Placeholders stay visible in every filter unless the
-Status chips leave them out, so "what is not known yet" is never hidden by accident.
+Status chips leave them out, so "what is not known yet" is never hidden by accident: one that doesn't
+match is shown as it is ("N placeholders kept" in the summary line) but adds no neighbours or stubs of its
+own. While the equipment tags are not on main, every device is Unassigned, so the Systems chips and Focus
+can't narrow anything; the summary line says so instead of a bare "Nothing matches".
 
 ### 2.5 What links into it
 
