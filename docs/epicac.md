@@ -128,6 +128,16 @@ Mom's dedicated-board figures check out. Two things to know before buying one:
 2. **No bootloader gap on the Nano Every.** Its ATmega4809 is programmed through the USB chip (UPDI),
    so it has no serial bootloader that bytes can get stuck in, unlike the Mega.
 
+### 3.2a Later: a controller on the hut RS-485 bus
+
+Six block huts are coming, and the Mega later moves off the test table (owner via Mom, 2026-12-12).
+The enclosure keeps a 70 x 45 x 15 mm space in the tower corner for a small controller on the RS-485
+chain that could drive EPICAC, the temperature bar and the lamp. The owner decides. If EPICAC's
+frames travel on that bus, the Pi's RS-485 adapter carries them, so EPICAC would see its own frames
+as hut traffic. Then EPICAC must count only hut replies and leave out its own frames (by bus address)
+before the `huts` row means anything. The `[board]` exclusion can't do this: it works per USB device,
+and the bus shares one adapter.
+
 ### 3.3 Pi GPIO pins
 
 Also against the rule (lights live on the Mega). 3.3 V pins. On the Pi 5 they come from the RP1 chip,
