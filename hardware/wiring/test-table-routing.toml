@@ -144,6 +144,10 @@ clip = "USB (purple clip)"
 # Owner 2026-12-12: one Mega and one BD20 per block, in a block hut beside each block. Size from the Block
 # Hut session's draft (171 x 93 mm outside, hardware/3d/block-hut on feature/block-hut); positions are this
 # proposal's placeholders. H1 and H2 are turnout huts (T1/T4 and T2/T3 belong to B1 and B2).
+# Cable entry (Block Hut draft, PR 122): three floor-level notches in the back wall, "track" (DCC tap and
+# feeder), "local" (servo, IR, lights) and "link" (12 V + Pi bus). Proposed here: each hut's back wall faces its
+# track, the track notch sits at one end and the link notch at the other end (about 75 mm or more from the track
+# notch, the DCC separation rule), and the link cable comes round that end of the hut.
 
 [[huts]]
 id = "H1"
