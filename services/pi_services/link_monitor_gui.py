@@ -2351,7 +2351,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def system_clicked(x: float, y: float) -> None:
         if system is not None and bms_ui["view"] is not None:
             ident = lbms.hit(system, bms_ui["view"], x, y)
-            if ident is not None and ident not in bms_ui["view"].shown:      # a stub's label: show that item
+            if (ident is not None and ident not in bms_ui["view"].shown
+                    and lbms.FILTERED_OUT == lbms.HIDE):                         # a stub's label: show that item
                 show_in_system(ident)
                 return
             ui["device"] = ident
@@ -2366,7 +2367,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def show_in_system(device: str, sensor_key: Optional[str] = None) -> None:
         """Focus here: one device and what it connects to, selected (also "Go to System")."""
         bms_ui["for"] = sensor_key
-        set_filters(lbms.Filters(layer=bms_ui["filters"].layer, only=device))
+        set_filters(lbms.jump(device))
         ui["device"] = device
         notebook.set_current_page(TABS.index("system"))
         refresh(clock(), force=True)
@@ -2478,9 +2479,9 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             return
         layer = next(key for key, b in layer_buttons.items() if b.get_active())
         chosen = {group: frozenset(k for k, c in chips.items() if c.get_active()) for group, chips in chip_groups.items()}
+        # Any toolbar change ends "Focus here" (it would otherwise stay on, unseen, under Find or a chip).
         bms_ui["filters"] = lbms.Filters(layer, chosen["systems"], chosen["kinds"], chosen["statuses"],
-                                         focus_combo.get_active_id() or "", find_entry.get_text(),
-                                         bms_ui["filters"].only)
+                                         focus_combo.get_active_id() or "", find_entry.get_text())
         bms_ui["for"] = None
         refresh(clock(), force=True)
 

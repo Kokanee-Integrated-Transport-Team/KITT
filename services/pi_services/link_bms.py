@@ -445,6 +445,10 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         x0, y0, x1, y1 = min(xs) - MARGIN, min(ys) - MARGIN, max(xs) + MARGIN, max(ys) + MARGIN
     else:
         x0, y0, x1, y1 = 0, 0, system.width, system.height
+    legend = legend_rows(filters.layer)
+    legend_top = y1
+    y1 += LEGEND_ROW * len(legend) + 8                 # the key under the drawing
+    x1 = max(x1, x0 + LEGEND_W)
     w, h = x1 - x0, y1 - y0
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
            f'width="{w:.0f}" height="{h:.0f}" font-family="D-DIN, DejaVu Sans, sans-serif">',
@@ -459,12 +463,18 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
             return base, ' stroke-dasharray="7 5"'
         return (ls.POWER_RED if link.kind == "power" else ls.LOGIC_BLUE), ""
 
+    nums = numbers(system)
+    bubbles = []
     for link in links:
         colour, dash = colour_of(link)
+        if link.status != ls.PLACEHOLDER and ls.link_health(link, live) in (ls.STALE, ls.WAITING):
+            dash = ' stroke-dasharray="2 3"'          # its board link is not seen now: dotted, as on main
         points = ls.route(system, link)
         path = " ".join(f"{x:.0f},{y:.0f}" for x, y in points)
         if id(link) not in drawn:
             dash += f' opacity="{DIM_OPACITY}"'
+        else:
+            bubbles.append((_label_at(points), nums[id(link)], colour))
         out.append(f'<polyline points="{path}" fill="none" stroke="{colour}" stroke-width="2.5"{dash} '
                    f'data-link="{_esc(link.src)}-{_esc(link.dst)}-{link.kind}"/>')
     for link, here, hidden, start, stub, label in stub_paths:
@@ -518,8 +528,60 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         out.append(f'<text x="{device.x + 8}" y="{device.y + 34}" font-size="11" fill="{colour}">'
                    f'{_esc(_fit(second, device.w))}</text>')
         out.append("</g>")
+    for (bx, by), number, colour in bubbles:           # wire numbers on top, as the Wiring drawings had
+        out.append(f'<g data-wire="{number}"><rect x="{bx - 14:.0f}" y="{by - 9:.0f}" width="28" height="17" rx="8" '
+                   f'fill="#FFFFFF" stroke="{colour}" stroke-width="1.5"/>'
+                   f'<text x="{bx:.0f}" y="{by + 4:.0f}" font-size="11" fill="{colour}" font-weight="bold" '
+                   f'text-anchor="middle">{number}</text></g>')
+    out.append(_legend_svg(legend, x0 + 10, legend_top + 4))
     out.append("</svg>")
     return "\n".join(out)
+
+
+LEGEND_ROW = 15
+LEGEND_W = 240
+
+
+def legend_rows(layer: str) -> List[Tuple[str, str, str]]:
+    """(colour, style, text) for the key: line kinds for the layer, then the live colours."""
+    rows: List[Tuple[str, str, str]] = []
+    if "power" in LAYER_LINKS[layer]:
+        rows.append((ls.POWER_RED, "", "power"))
+    if "logic" in LAYER_LINKS[layer]:
+        rows.append((ls.LOGIC_BLUE, "", "logic / data"))
+    rows.append((ls.PLACEHOLDER_GREY, "7 5", "dashed: PLACEHOLDER, not known yet"))
+    rows.append((ls.PLACEHOLDER_GREY, "2 3", "dotted: its board link is not seen now"))
+    for state in (ls.OK, ls.STALE, ls.FAULT, ls.WAITING, ls.UNWATCHED):
+        rows.append((ls.EDGES[state], "box", ls.HEALTH_WORDS[state]))
+    rows.append((ls.DIM, "text", "→ name (hidden): filtered out, click to show"))
+    return rows
+
+
+def _legend_svg(rows: Sequence[Tuple[str, str, str]], x: float, y: float) -> str:
+    parts = ['<g data-legend="bms">']
+    for i, (colour, style, text) in enumerate(rows):
+        ty = y + (i + 1) * LEGEND_ROW
+        if style == "box":
+            parts.append(f'<rect x="{x:.0f}" y="{ty - 9:.0f}" width="22" height="11" rx="2" fill="#FFFFFF" '
+                         f'stroke="{colour}" stroke-width="2"/>')
+        elif style != "text":
+            dash = f' stroke-dasharray="{style}"' if style else ""
+            parts.append(f'<line x1="{x:.0f}" y1="{ty - 4:.0f}" x2="{x + 22:.0f}" y2="{ty - 4:.0f}" stroke="{colour}" '
+                         f'stroke-width="2.5"{dash}/>')
+        parts.append(f'<text x="{x + 30:.0f}" y="{ty:.0f}" font-size="11" fill="{ls.INK}">{_esc(text)}</text>')
+    parts.append("</g>")
+    return "".join(parts)
+
+
+def _label_at(points: Sequence[Tuple[float, float]]) -> Tuple[float, float]:
+    """Middle of the longest segment (where the Wiring drawings put a wire's number)."""
+    best, length = (points[0], points[-1]), -1.0
+    for a, b in zip(points, points[1:]):
+        size = abs(a[0] - b[0]) + abs(a[1] - b[1])
+        if size > length:
+            best, length = (a, b), size
+    (ax, ay), (bx, by) = best
+    return ((ax + bx) / 2, (ay + by) / 2)
 
 
 def no_power(system: ls.System, devices: Iterable[str]) -> List[str]:
@@ -552,12 +614,22 @@ def stub_labels(system: ls.System, v: View) -> List[Tuple[str, float, float, flo
     return out
 
 
-def hit(system: ls.System, v: View, x: float, y: float) -> Optional[str]:
-    """The shown device at (x, y) in drawing units, or the hidden device whose stub label is there, or None."""
-    shown = set(v.shown)
+def jump(device: str) -> Filters:
+    """The filters for "Go to System" and "Focus here": the device and what it connects to, both layers
+    (a jump never keeps a layer that would hide half of its wiring)."""
+    return Filters(layer="both", only=device)
+
+
+def hit(system: ls.System, v: View, x: float, y: float, filtered_out: Optional[str] = None) -> Optional[str]:
+    """The device drawn at (x, y) in drawing units, or the hidden device whose stub label is there, or None.
+    DIM draws every device (faint ones too) and no stubs, so any device can be hit there."""
+    dim = (filtered_out or FILTERED_OUT) == DIM
+    shown = set(system.devices) if dim else set(v.shown)
     for device in system.devices.values():
         if device.id in shown and device.x <= x <= device.x + device.w and device.y <= y <= device.y + device.h:
             return device.id
+    if dim:
+        return None
     for hidden, x0, y0, x1, y1 in stub_labels(system, v):
         if x0 <= x <= x1 and y0 <= y <= y1:
             return hidden

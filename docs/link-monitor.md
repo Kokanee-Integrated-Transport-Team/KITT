@@ -107,12 +107,16 @@ board or another program.
   the equipment tags' systems; until the tag registry is on main every device is **Unassigned** and the
   line under the filters says so. Kind comes from the inventory (`hardware/wiring/inventory.toml`).
 - **Focus:** an area (from the equipment tags; greyed until they are on main). **Find:** a tag, name or id.
+- A placeholder that doesn't match a filter is still shown ("N placeholders kept"): only Status can
+  leave the unknown out.
 - Systems, Focus, Find and **Focus here** also draw what the chosen devices connect to, **one step out**
   (faded, "N more hidden"). A link to something the filters leave out ends in a grey "→ name (hidden)"
   stub: click its label to show that device. A device with no power link recorded gets a dashed red
   **power ?**: its supply is not known, and nothing is guessed. (Leaving filtered items out is the
   default; drawing them faint instead is one setting, `link_bms.FILTERED_OUT`, for the owner to choose.)
-- **Show all** or Esc clears the filters.
+- **Show all** or Esc clears the filters. Changing anything on the toolbar ends "Focus here".
+- Each drawn line has its wire number (P1…, L1…, as on the old Wiring tab); a line whose board link KITT
+  LINK does not see now is dotted; the key is under the drawing.
 - The panel at the right: the device's tag, system, area, its units (inventory items, with stage), what
   KITT LINK sees now, notes and connections. **Focus here** (or a double-click) shows it and its
   neighbours.
@@ -126,7 +130,7 @@ line that names it, in four groups, each with a button:
 
 | Group | Files | Button |
 |---|---|---|
-| Wiring diagram | `hardware/wiring/kitt-system.toml`: the device and its connections | **Go to System**: the System tab focused on the device and what it connects to, selected (outlined in blue), its wires bold in the table, and "where <sensor> is wired" in the line above; **Show all** (or Esc) clears it |
+| Wiring diagram | `hardware/wiring/kitt-system.toml`: the device and its connections | **Go to System**: the System tab focused on the device and what it connects to, both layers, selected (outlined in blue), its wires bold in the table, and "where <sensor> is wired" in the line above; **Show all** (or Esc) clears it |
 | Logic | the layout folder's `block_signals.toml`, `map.toml`, `automation.toml`, `diagram.toml` and `occupancy.toml` (when it exists), and the IR foul check rule in `throttle_modes.py` | **Open file**: the file, read-only, with the line marked |
 | Routes and EX-RAIL | `kitt/routes/routes.toml`, the flashed sketch `kitt/ex-csb1/myAutomation.ino` and the oval's candidate sketch | flashed sketch and routes.toml: **Go to Schedule**, the job's side panel with its code shown and the line marked; candidate sketch: **Open file** |
 | Firmware pins | the pin constants in `firmware/*/` (pseudocode, not flashed) | **Open file** |
