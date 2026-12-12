@@ -41,7 +41,7 @@ DEFAULT_SVG = ROOT / "hardware" / "wiring" / "test-table-routing.svg"
 TRACK_PLAN = ROOT / "kitt" / "layouts" / "oval-4x8" / "track-plan.svg"
 INFO = "INFO"
 IN_PER_M = 1 / 0.0254
-LOW_VOLTAGE = ("logic", "servo", "usb")
+LOW_VOLTAGE = ("logic", "servo", "local", "hutlink", "lvdc", "usb")
 
 Point = Tuple[float, float]
 
@@ -70,6 +70,7 @@ class Run:
     continues: Optional[str] = None
     carrying: Optional[int] = None
     label_at: float = 0.5          # where along its last segment the drawing puts the run's name
+    label: bool = True             # False: the wire list names it, the drawing doesn't
     frm: str = ""
     to: str = ""
     cirkitt: List[str] = field(default_factory=list)
@@ -84,6 +85,7 @@ class Routing:
     groups: Dict[str, Group]
     runs: List[Run]
     inside: List[dict]
+    huts: List[dict] = field(default_factory=list)
 
     def run(self, ident: str) -> Run:
         return next(r for r in self.runs if r.id == ident)
@@ -121,7 +123,8 @@ def load(path: Path = DEFAULT_FILE) -> Routing:
                         r.get("awg"), list(r.get("conductors", [])), r.get("colour", ""),
                         r.get("current_a"), r.get("continues"), frm=r.get("from", ""), to=r.get("to", ""),
                         cirkitt=list(r.get("cirkitt", [])), notes=list(r.get("notes", [])),
-                        carrying=r.get("carrying"), label_at=float(r.get("label_at", 0.5))))
+                        carrying=r.get("carrying"), label_at=float(r.get("label_at", 0.5)),
+                        label=bool(r.get("label", True))))
     ids = [r.id for r in runs] + [i["id"] for i in data.get("inside", [])]
     dupes = sorted({i for i in ids if ids.count(i) > 1})
     if dupes:
@@ -131,7 +134,7 @@ def load(path: Path = DEFAULT_FILE) -> Routing:
         if r.continues and r.continues not in run_ids:
             raise RoutingError(f"run {r.id}: continues unknown run {r.continues!r}")
     return Routing(data.get("table", {}), data.get("enclosure", {}), data.get("rules", {}), groups, runs,
-                   list(data.get("inside", [])))
+                   list(data.get("inside", [])), list(data.get("huts", [])))
 
 
 # -- geometry ---------------------------------------------------------------------------------
@@ -417,8 +420,8 @@ def render_svg(routing: Routing) -> str:
                  f'fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"{dash}/>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 14:.1f}" font-size="10" font-weight="bold">CONTROL</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 26:.1f}" font-size="10">ENCLOSURE</text>')
-        o.append(f'  <text x="{x + 4:.1f}" y="{y + 38:.1f}" font-size="9" fill="#555">Pi, CSB1, Mega, PCA9685,</text>')
-        o.append(f'  <text x="{x + 4:.1f}" y="{y + 49:.1f}" font-size="9" fill="#555">BD20s? (draft position)</text>')
+        o.append(f'  <text x="{x + 4:.1f}" y="{y + 38:.1f}" font-size="9" fill="#555">Pi, CSB1, supplies</text>')
+        o.append(f'  <text x="{x + 4:.1f}" y="{y + 49:.1f}" font-size="9" fill="#555">(draft position)</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 60:.1f}" font-size="9" fill="#555">front faces south</text>')
         for ex in enc.get("exits", []):
             g = routing.groups.get(ex.get("group", ""))
@@ -430,6 +433,13 @@ def render_svg(routing: Routing) -> str:
                      ("T3", (63, 47.4)), ("T4", (31, 47.4))):
         x, y = _xy(p)
         o.append(f'  <text x="{x:.1f}" y="{y:.1f}" font-size="9" fill="#5F5E5A">{label}</text>')
+    for hut in routing.huts:
+        hx, hy = _xy((hut["x_in"], hut["y_in"]))
+        dash = ' stroke-dasharray="4 2"' if hut.get("status") == "placeholder" else ""
+        o.append(f'  <rect x="{hx:.1f}" y="{hy:.1f}" width="{hut["w_in"] * S:.1f}" height="{hut["h_in"] * S:.1f}" '
+                 f'fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.2"{dash} data-hut="{escape(hut["id"])}"/>')
+        o.append(f'  <text x="{hx + hut["w_in"] * S / 2:.1f}" y="{hy + hut["h_in"] * S / 2 + 3:.1f}" font-size="9" '
+                 f'font-weight="bold" text-anchor="middle">{escape(hut["id"])}</text>')
     for run in routing.runs:
         g = routing.groups[run.group]
         pts = " ".join(f"{_xy(p)[0]:.1f},{_xy(p)[1]:.1f}" for p in run.path)
@@ -440,6 +450,8 @@ def render_svg(routing: Routing) -> str:
         ex, ey = _xy(run.path[-1])
         o.append(f'  <circle cx="{ex:.1f}" cy="{ey:.1f}" r="3" fill="{g.draw}"/>')
     for run in routing.runs:
+        if not run.label:
+            continue
         g = routing.groups[run.group]
         (ax, ay), (bx, by) = _xy(run.path[-2]), _xy(run.path[-1])
         mx, my = ax + (bx - ax) * run.label_at, ay + (by - ay) * run.label_at
@@ -462,9 +474,9 @@ def render_svg(routing: Routing) -> str:
                            "and crosses them at right angles.",
                            f"{rules.get('service_loop_in', '?')} in service loop at each end.",
                            "Squares = enclosure downspouts, one group each.",
-                           "All BD20s inside the enclosure (black only",
-                           "through each sense hole): one black home",
-                           "run per block, red common per trunk.",
+                           "H1-H6 = block huts: one Mega and one BD20",
+                           "per block (owner). Each hut taps the bus;",
+                           "its block's black feeder passes its BD20.",
                            f"Separation check: {worst(check_separation(routing))}",
                            "",
                            "Orange ticks = the PLAN's 16 gaps. The owner's",

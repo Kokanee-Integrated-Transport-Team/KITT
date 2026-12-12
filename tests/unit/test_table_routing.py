@@ -133,11 +133,18 @@ status = "placeholder"
         for run in r.runs:
             if not run.continues and tuple(run.path[0]) in exits:
                 self.assertEqual(exits[tuple(run.path[0])], run.group, run.id)
-        self.assertEqual(tr.shared_bundle(r, r.run("DCC-N")), 9)
+        self.assertEqual(tr.shared_bundle(r, r.run("DCC-N")), 8)
 
-    def test_proposal_servo_leads_count_all_four(self):
+    def test_proposal_hut_links_count_every_12v_pair_on_the_spine(self):
         r = tr.load()
-        self.assertEqual(tr.shared_bundle(r, r.run("S-T2")), 8)
+        self.assertEqual(tr.shared_bundle(r, r.run("HL-H5")), 12)
+
+    def test_one_hut_per_block_each_with_its_own_feeder(self):
+        # Owner 2026-12-12: one Mega and one BD20 per block, in a hut beside each block.
+        r = tr.load()
+        self.assertEqual(sorted(h["id"] for h in r.huts), ["H1", "H2", "H3", "H4", "H5", "H6"])
+        for n in range(1, 7):
+            self.assertIn(f"H{n}", r.run(f"F-B{n}").frm)
 
 
 class CheckTests(unittest.TestCase):

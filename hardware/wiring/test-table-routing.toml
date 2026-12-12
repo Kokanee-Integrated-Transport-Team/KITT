@@ -9,7 +9,7 @@
 #   - black = the outside rail (longer), red = the inside rail (shorter);
 #   - only the black wire passes through a BD20;
 #   - the inside rails of T1 and T4 are gapped;
-#   - ONE Mega holds all sensors and lights;
+#   - one Mega and one BD20 per block, in a block hut beside each block (owner 2026-12-12; was ONE Mega);
 #   - all wiring lies on the table top; the central control enclosure sits inside the west curve.
 #
 # Coordinates are inches from the table's north-west corner: x east, y south. The track centre lines
@@ -40,8 +40,9 @@ notes = [
     "Owner 2026-12-12: the central control occupies the inside of the test table on the west curve.",
     "Central Control Enclosure's draft (2026-12-12): 494 x 287 mm with the annex, long side east-west, east edge where",
     "T1/T4 start, centred north-south on the curve centre, front (sign, status lights) facing south. Not confirmed by the owner.",
-    "Inside: Pi 5, 2 USB hubs, Mega + sensor shield, PCA9685 servo board (Mega I2C), DCC input board (optocoupler), EX-CSB1, PSUs and power bar. EPICAC, the Pi temp",
-    "bar and the track-power lamp are on its tower front: no table wiring for them.",
+    "Inside (draft): Pi 5, 2 USB hubs, EX-CSB1, PSUs and power bar. With one Mega per block in the huts (owner",
+    "2026-12-12), whether a Mega stays in here is open. EPICAC, the Pi temp bar and the track-power lamp are on its",
+    "tower front: what drives them now is open too. No table wiring for them.",
 ]
 
 # Cable exits: the enclosure's U-channel downspouts (about 16 mm wide, snap-on covers), landing at table level.
@@ -55,19 +56,19 @@ at = [27.0, 25.54]
 [[enclosure.exits]]
 id = "X-REAR-360"
 title = "rear wall, 360 mm from the west end"
-group = "servo"
+group = "hutlink"
 at = [21.72, 16.68]
 
 [[enclosure.exits]]
 id = "X-REAR-230"
-title = "rear wall, 230 mm from the west end"
-group = "logic"
+title = "rear wall, 230 mm from the west end (spare)"
+group = "spare"
 at = [16.61, 16.68]
 
 [[enclosure.exits]]
 id = "X-REAR-40"
-title = "rear wall, 40 mm from the west end"
-group = "dcc"
+title = "rear wall, 40 mm from the west end (spare)"
+group = "spare"
 at = [9.12, 16.68]
 
 [[enclosure.exits]]
@@ -96,20 +97,24 @@ clip = "DCC (red clip)"
 notes = ["Twisted pairs where a pair runs together. Never in the same clip or channel as logic, servo or USB."]
 
 [[groups]]
-id = "logic"
-title = "Mega logic (sensors, lights)"
+id = "hutlink"
+title = "Hut link: 12 V and the Pi bus"
 draw = "#1F5FBF"
-net = "logic"
-volts = 5.0
-clip = "LOGIC (blue clip)"
+net = "dc"
+volts = 12.0
+clip = "HUT LINK (blue clip)"
+notes = ["12 V to each hut (its fans, and its 12->9 V and 12->5 V bucks for the Mega and the PCA9685s) plus the",
+         "bus to the Pi. RS-485 on Cat5e or USB is the owner's open question (hut doc Q9)."]
 
 [[groups]]
-id = "servo"
-title = "Servo leads (PCA9685 on the Mega)"
+id = "local"
+title = "Hut local leads (servo, IR, lights)"
 draw = "#D68910"
 net = "dc"
-clip = "SERVO (orange clip)"
-notes = ["Servo power plus signal. May share a channel wall with logic, never with DCC."]
+volts = 5.0
+clip = "LOCAL (orange clip)"
+notes = ["From a hut to its own block's trackside parts: turnout servo, IR foul sensor, stop lights, signals,",
+         "occupancy lights. Never in a DCC clip."]
 
 [[groups]]
 id = "power"
@@ -125,8 +130,8 @@ title = "Low-voltage DC power (supplies to boards)"
 draw = "#7CB342"
 net = "dc"
 clip = "DC (light green clip)"
-notes = ["Owner 2026-12-12: each Arduino will get its own power supply (go-ahead given; USB becomes data only once the",
-         "swap is done, owner go-ahead 2026-12-12). Kept with the other low-voltage power runs and apart from DCC. Lights, servos and fans are fed from supplies sized for them, never through a board's regulator."]
+notes = ["Owner 2026-12-12: every Arduino has its own power supply. Lights, servos and fans are fed from supplies sized",
+         "for them, never through a board's regulator. Kept with the other low-voltage power and apart from DCC."]
 
 [[groups]]
 id = "usb"
@@ -135,232 +140,508 @@ draw = "#6C3483"
 net = "logic"
 clip = "USB (purple clip)"
 
+# -- huts -----------------------------------------------------------------------------------------
+# Owner 2026-12-12: one Mega and one BD20 per block, in a block hut beside each block. Size from the Block
+# Hut session's draft (171 x 93 mm outside, hardware/3d/block-hut on feature/block-hut); positions are this
+# proposal's placeholders. H1 and H2 are turnout huts (T1/T4 and T2/T3 belong to B1 and B2).
+
+[[huts]]
+id = "H1"
+title = "Block hut H1: B1 west curve, turnouts T1 and T4"
+x_in = 28.5
+y_in = 20.5
+w_in = 6.73
+h_in = 3.66
+status = "placeholder"
+
+[[huts]]
+id = "H2"
+title = "Block hut H2: B2 east curve, turnouts T2 and T3"
+x_in = 60.77
+y_in = 20.5
+w_in = 6.73
+h_in = 3.66
+status = "placeholder"
+
+[[huts]]
+id = "H3"
+title = "Block hut H3: B3 north main"
+x_in = 39
+y_in = 7
+w_in = 6.73
+h_in = 3.66
+status = "placeholder"
+
+[[huts]]
+id = "H4"
+title = "Block hut H4: B4 north bypass"
+x_in = 50
+y_in = 7
+w_in = 6.73
+h_in = 3.66
+status = "placeholder"
+
+[[huts]]
+id = "H5"
+title = "Block hut H5: B5 south main"
+x_in = 39
+y_in = 34
+w_in = 6.73
+h_in = 3.66
+status = "placeholder"
+
+[[huts]]
+id = "H6"
+title = "Block hut H6: B6 south bypass"
+x_in = 50
+y_in = 34
+w_in = 6.73
+h_in = 3.66
+status = "placeholder"
+
 # -- runs -----------------------------------------------------------------------------------------
 # A run with conductors is a cable (or a tied pair/bundle); a run without conductors is a route (a
 # spine) that other runs' cables follow (continues = the spine). A run that continues a cable carries
 # the same wires on. carrying = the current-carrying conductors (default: as many as conductors lists).
 # Derating counts every current-carrying conductor running together: on a spine, all the cables on it.
-# A cable's conductors share its gauge. current_a is a
-# known running current and is left out when not known; the checks then say how much the run could
-# carry instead of guessing. cirkitt = the Cirkitt wire ids (hardware/wiring/test-track.toml) a run
-# would carry once confirmed.
+# A cable's conductors share its gauge. current_a is a known running current and is left out when not
+# known; the checks then say how much the run could carry instead of guessing. cirkitt = the Cirkitt
+# wire ids (hardware/wiring/test-track.toml) a run would carry once confirmed.
 
 [[runs]]
 id = "DCC-DOWN"
 group = "dcc"
 title = "Track bus leaving the east downspout"
-from = "enclosure east downspout X-EAST (DCC strip and BD20s inside)"
+from = "enclosure east downspout X-EAST (CSB1 track A strip)"
 to = "where the trunks split"
-path = [[27, 25.54], [40, 25.54]]
+path = [[27, 25.54], [37, 25.54]]
+notes = ["A route: the track A trunks, B1's hut tap and the programming track pair run together here."]
 status = "placeholder"
-notes = ["A route: DCC-N, DCC-S and DCC-P run together down the downspout and along here (9 conductors)."]
 
 [[runs]]
 id = "DCC-N"
 group = "dcc"
-title = "Track bus, north trunk"
+title = "Track bus, north trunk (to H3, H4)"
 from = "DCC-DOWN"
-to = "north straight, inside the bypass (feeder drops for B3, B4, start of B2)"
-path = [[40, 25.54], [40, 5.5], [70, 5.5]]
+to = "north straight, inside the bypass"
+path = [[37, 25.54], [37, 5.5], [70, 5.5]]
 continues = "DCC-DOWN"
 awg = 16
-conductors = ["red: inside rail common (north)", "black: B3 home run (through BD20 B3)",
-              "black: B4 home run (through BD20 B4)", "black: B2 home run (through BD20 B2)"]
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
 colour = "red/black"
 cirkitt = ["W001", "W002"]
+notes = ["A bus pair: the north huts tap it. 16 AWG is the heaviest the CSB1's track terminals take."]
+label_at = 0.85
 status = "placeholder"
-notes = ["16 AWG is the heaviest the CSB1's track terminals take, so no pigtail is needed at the CSB1."]
 
 [[runs]]
 id = "DCC-S"
 group = "dcc"
-title = "Track bus, south trunk"
+title = "Track bus, south trunk (to H5, H6, H2)"
 from = "DCC-DOWN"
-to = "south straight, inside the bypass (feeder drops for B5, B6)"
-path = [[40, 25.54], [40, 39], [70, 39]]
+to = "south straight, inside the bypass"
+path = [[37, 25.54], [37, 39], [70, 39]]
 continues = "DCC-DOWN"
 awg = 16
-conductors = ["red: inside rail common (south)", "black: B5 home run (through BD20 B5)",
-              "black: B6 home run (through BD20 B6)"]
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
 colour = "red/black"
+notes = ["B5/B6 short with T3/T4 (owner, not confirmed fixed). Find the cause before feeding B5/B6."]
+label_at = 0.85
 status = "placeholder"
-notes = ["B5/B6 short with T3/T4 (owner, not confirmed fixed). Find the cause before adding feeders here."]
 
 [[runs]]
-id = "DCC-E"
+id = "DCC-H1"
 group = "dcc"
-title = "East curve spur (B2)"
-from = "end of DCC-N"
-to = "east curve apex, inside the curve"
-path = [[70, 5.5], [80, 8.5], [86, 16], [86, 22.33]]
+title = "Track bus tap into H1"
+from = "enclosure DCC strip (along DCC-DOWN)"
+to = "hut H1"
+path = [[34, 25.54], [34, 24.16]]
+continues = "DCC-DOWN"
 awg = 16
-conductors = ["red: inside rail common", "black: B2 (continues the B2 home run)"]
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
 colour = "red/black"
+label = false
 status = "placeholder"
-notes = ["Run length is counted from the enclosure: B2's home run is DCC-N plus this spur."]
+
+[[runs]]
+id = "DCC-H3"
+group = "dcc"
+title = "Track bus tap into H3"
+from = "DCC-N"
+to = "hut H3"
+path = [[40.5, 5.5], [40.5, 7]]
 continues = "DCC-N"
+awg = 16
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
+colour = "red/black"
+label = false
+status = "placeholder"
 
 [[runs]]
-id = "DCC-W"
+id = "DCC-H4"
 group = "dcc"
-title = "West curve feed (B1)"
-from = "enclosure rear downspout X-REAR-40"
-to = "west curve, north-west quarter"
-path = [[9.12, 16.68], [9.12, 10]]
+title = "Track bus tap into H4"
+from = "DCC-N"
+to = "hut H4"
+path = [[50.5, 5.5], [50.5, 7]]
+continues = "DCC-N"
 awg = 16
-conductors = ["red: B1 inside rail", "black: B1 (through BD20 B1)"]
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
 colour = "red/black"
-cirkitt = ["W003", "W004"]
+label = false
 status = "placeholder"
-notes = ["B1's BD20 is not wired right now (owner 2026-12-11). Whether B1's red rail has its own feed is not known."]
+
+[[runs]]
+id = "DCC-H5"
+group = "dcc"
+title = "Track bus tap into H5"
+from = "DCC-S"
+to = "hut H5"
+path = [[40.5, 39], [40.5, 37.66]]
+continues = "DCC-S"
+awg = 16
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
+colour = "red/black"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "DCC-H6"
+group = "dcc"
+title = "Track bus tap into H6"
+from = "DCC-S"
+to = "hut H6"
+path = [[50.5, 39], [50.5, 37.66]]
+continues = "DCC-S"
+awg = 16
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
+colour = "red/black"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "DCC-H2"
+group = "dcc"
+title = "Track bus to H2"
+from = "end of DCC-S"
+to = "hut H2"
+path = [[70, 39], [70, 22.33], [67.5, 22.33]]
+continues = "DCC-S"
+awg = 16
+conductors = ["red: inside rail (bus)", "black: outside rail (bus)"]
+colour = "red/black"
+status = "placeholder"
 
 [[runs]]
 id = "DCC-P"
 group = "dcc"
 title = "Programming track feed (track B)"
-from = "DCC-DOWN"
+from = "enclosure (along DCC-DOWN)"
 to = "programming track, west end"
-path = [[40, 25.54], [42, 25.54], [42, 22.33]]
+path = [[37, 25.54], [42, 25.54], [42, 22.33]]
 continues = "DCC-DOWN"
 awg = 16
 conductors = ["red: track B", "black: track B"]
 colour = "red/black"
 cirkitt = ["W005", "W006"]
-status = "placeholder"
 notes = ["The plan puts a 1 ft programming track at the table centre (orientation assumed). Drop this run if it is not on the table."]
-
-[[runs]]
-id = "L-SPINE"
-group = "logic"
-title = "Logic spine"
-from = "enclosure rear downspout X-REAR-230 (Mega)"
-to = "east end of the table interior"
-path = [[16.61, 16.68], [16.61, 11], [64, 11]]
 status = "placeholder"
-notes = ["A route, not a cable: the branch cables run along it, each sensor or light with its own cable to the Mega."]
 
 [[runs]]
-id = "L-T1"
-group = "logic"
-continues = "L-SPINE"
-title = "Logic branch to T1 / B3-B4 west entrance"
-from = "logic spine"
-to = "T1 frog end, inside the north bypass"
-path = [[36, 11], [36, 4]]
+id = "F-B1"
+group = "dcc"
+title = "B1 feeder from H1 (black through its BD20)"
+from = "hut H1"
+to = "T1 end of B1 (north)"
+path = [[35, 20.5], [35, 1.0]]
+awg = 16
+conductors = ["red: B1 inside rail", "black: B1 outside rail, through H1's BD20"]
+colour = "red/black"
+cirkitt = ["W003", "W004"]
+notes = ["B1's BD20 is not wired right now (owner 2026-12-11). Whether B1's red rail has its own feed is not known."]
+status = "placeholder"
+
+[[runs]]
+id = "F-B2"
+group = "dcc"
+title = "B2 feeder from H2 (black through its BD20)"
+from = "hut H2"
+to = "east curve apex"
+path = [[67.5, 23.5], [90.5, 23.5]]
+awg = 16
+conductors = ["red: B2 inside rail", "black: B2 outside rail, through H2's BD20"]
+colour = "red/black"
+status = "placeholder"
+
+[[runs]]
+id = "F-B3"
+group = "dcc"
+title = "B3 feeder from H3 (black through its BD20)"
+from = "hut H3"
+to = "north main"
+path = [[42, 7], [42, 0.7]]
+awg = 16
+conductors = ["red: B3 inside rail", "black: B3 outside rail, through H3's BD20"]
+colour = "red/black"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "F-B4"
+group = "dcc"
+title = "B4 feeder from H4 (black through its BD20)"
+from = "hut H4"
+to = "north bypass"
+path = [[52, 7], [52, 2.7]]
+awg = 16
+conductors = ["red: B4 inside rail", "black: B4 outside rail, through H4's BD20"]
+colour = "red/black"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "F-B5"
+group = "dcc"
+title = "B5 feeder from H5 (black through its BD20)"
+from = "hut H5"
+to = "south main"
+path = [[42, 37.66], [42, 44]]
+awg = 16
+conductors = ["red: B5 inside rail", "black: B5 outside rail, through H5's BD20"]
+colour = "red/black"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "F-B6"
+group = "dcc"
+title = "B6 feeder from H6 (black through its BD20)"
+from = "hut H6"
+to = "south bypass"
+path = [[52, 37.66], [52, 42]]
+awg = 16
+conductors = ["red: B6 inside rail", "black: B6 outside rail, through H6's BD20"]
+colour = "red/black"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "HL-SPINE"
+group = "hutlink"
+title = "Hut link spine, north"
+from = "enclosure rear downspout X-REAR-360"
+to = "north huts and H2"
+path = [[21.72, 16.68], [21.72, 14], [64, 14]]
+notes = ["A route: one hut-link cable per hut runs along it."]
+status = "placeholder"
+
+[[runs]]
+id = "HL-SOUTH"
+group = "hutlink"
+title = "Hut link spine, south"
+from = "HL-SPINE"
+to = "south huts"
+path = [[57.5, 14], [57.5, 31], [44, 31]]
+continues = "HL-SPINE"
+status = "placeholder"
+
+[[runs]]
+id = "HL-H1"
+group = "hutlink"
+title = "Hut link to H1 (12 V + bus)"
+from = "HL-SPINE"
+to = "hut H1"
+path = [[29.5, 14], [29.5, 20.5]]
+continues = "HL-SPINE"
+label = false
+awg = 20
+conductors = ["12 V", "GND", "bus A", "bus B"]
+carrying = 2
+colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+status = "placeholder"
+
+[[runs]]
+id = "HL-H2"
+group = "hutlink"
+title = "Hut link to H2 (12 V + bus)"
+from = "HL-SPINE"
+to = "hut H2"
+path = [[61.5, 14], [61.5, 20.5]]
+continues = "HL-SPINE"
+label = false
+awg = 20
+conductors = ["12 V", "GND", "bus A", "bus B"]
+carrying = 2
+colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+status = "placeholder"
+
+[[runs]]
+id = "HL-H3"
+group = "hutlink"
+title = "Hut link to H3 (12 V + bus)"
+from = "HL-SPINE"
+to = "hut H3"
+path = [[44, 14], [44, 10.66]]
+continues = "HL-SPINE"
+label = false
+awg = 20
+conductors = ["12 V", "GND", "bus A", "bus B"]
+carrying = 2
+colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+status = "placeholder"
+
+[[runs]]
+id = "HL-H4"
+group = "hutlink"
+title = "Hut link to H4 (12 V + bus)"
+from = "HL-SPINE"
+to = "hut H4"
+path = [[55, 14], [55, 10.66]]
+continues = "HL-SPINE"
+label = false
+awg = 20
+conductors = ["12 V", "GND", "bus A", "bus B"]
+carrying = 2
+colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+status = "placeholder"
+
+[[runs]]
+id = "HL-H5"
+group = "hutlink"
+title = "Hut link to H5 (12 V + bus)"
+from = "HL-SOUTH"
+to = "hut H5"
+path = [[44, 31], [44, 34]]
+continues = "HL-SOUTH"
+label = false
+awg = 20
+conductors = ["12 V", "GND", "bus A", "bus B"]
+carrying = 2
+colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+status = "placeholder"
+
+[[runs]]
+id = "HL-H6"
+group = "hutlink"
+title = "Hut link to H6 (12 V + bus)"
+from = "HL-SOUTH"
+to = "hut H6"
+path = [[55, 31], [55, 34]]
+continues = "HL-SOUTH"
+label = false
+awg = 20
+conductors = ["12 V", "GND", "bus A", "bus B"]
+carrying = 2
+colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+status = "placeholder"
+
+[[runs]]
+id = "L-H1-N"
+group = "local"
+title = "H1 to T1: servo, IR foul, stop lights, signals"
+from = "hut H1"
+to = "T1 frog end"
+path = [[31.5, 20.5], [31.5, 3.5]]
+conductors = ["T1 servo (GND, V+, signal)", "IR-T1 (5 V, GND, OUT)", "T1 stop lights", "T1 signal heads"]
+carrying = 2
 awg = 22
-conductors = ["IR-T1 foul sensor (5 V, GND, OUT)", "T1 stop light", "B3/B4 west entrance signals"]
 colour = "per device"
 status = "placeholder"
-notes = ["Crosses DCC-N at a right angle."]
 
 [[runs]]
-id = "L-T2"
-group = "logic"
-continues = "L-SPINE"
-title = "Logic branch to T2 / B3-B4 east entrance"
-from = "logic spine"
-to = "T2 frog end, inside the north bypass"
-path = [[60, 11], [60, 4]]
+id = "L-H1-S"
+group = "local"
+title = "H1 to T4: servo, IR foul, stop lights, signals"
+from = "hut H1"
+to = "T4 frog end"
+path = [[29.5, 24.16], [29.5, 41]]
+conductors = ["T4 servo (GND, V+, signal)", "IR-T4 (5 V, GND, OUT)", "T4 stop lights", "T4 signal heads"]
+carrying = 2
 awg = 22
-conductors = ["IR-T2 foul sensor (5 V, GND, OUT)", "T2 stop light", "B3/B4 east entrance signals"]
 colour = "per device"
 status = "placeholder"
-notes = ["Crosses DCC-N at a right angle."]
 
 [[runs]]
-id = "L-T4"
-group = "logic"
-continues = "L-SPINE"
-label_at = 0.75
-title = "Logic branch to T4 / B5-B6 west entrance"
-from = "logic spine"
-to = "T4 frog end, inside the south bypass"
-path = [[36, 11], [36, 41]]
+id = "L-H2-N"
+group = "local"
+title = "H2 to T2: servo, IR foul, stop lights, signals"
+from = "hut H2"
+to = "T2 frog end"
+path = [[63.5, 20.5], [63.5, 3.5]]
+conductors = ["T2 servo (GND, V+, signal)", "IR-T2 (5 V, GND, OUT)", "T2 stop lights", "T2 signal heads"]
+carrying = 2
 awg = 22
-conductors = ["IR-T4 foul sensor (5 V, GND, OUT)", "T4 stop light", "B5/B6 west entrance signals"]
 colour = "per device"
 status = "placeholder"
-notes = ["Crosses DCC-DOWN and DCC-S at right angles."]
 
 [[runs]]
-id = "L-T3"
-group = "logic"
-continues = "L-SPINE"
-title = "Logic branch to T3 / B5-B6 east entrance"
-from = "logic spine"
-to = "T3 frog end, inside the south bypass"
-path = [[60, 11], [60, 41]]
+id = "L-H2-S"
+group = "local"
+title = "H2 to T3: servo, IR foul, stop lights, signals"
+from = "hut H2"
+to = "T3 frog end"
+path = [[63.5, 24.16], [63.5, 41]]
+conductors = ["T3 servo (GND, V+, signal)", "IR-T3 (5 V, GND, OUT)", "T3 stop lights", "T3 signal heads"]
+carrying = 2
 awg = 22
-conductors = ["IR-T3 foul sensor (5 V, GND, OUT)", "T3 stop light", "B5/B6 east entrance signals"]
 colour = "per device"
 status = "placeholder"
-notes = ["Crosses DCC-S at a right angle."]
 
 [[runs]]
-id = "S-SPINE"
-group = "servo"
-title = "Servo spine"
-from = "enclosure rear downspout X-REAR-360 (PCA9685 servo board)"
-to = "east turnouts"
-path = [[21.72, 16.68], [21.72, 14], [67, 14]]
-status = "placeholder"
-notes = ["A route, not a cable: the four servo extensions run along it, tied together, so they derate as one bundle."]
-
-[[runs]]
-id = "S-T1"
-group = "servo"
-title = "Servo lead to T1"
-from = "servo spine"
-to = "T1 throwbar"
-path = [[29, 14], [29, 4]]
+id = "L-H3"
+group = "local"
+title = "H3 to B3's trackside lights"
+from = "hut H3"
+to = "B3 trackside"
+path = [[45, 7], [45, 3.5]]
+conductors = ["B3 occupancy lights (5)", "B3 signal heads"]
+carrying = 1
+label = false
 awg = 22
-conductors = ["T1 servo: GND, V+, signal"]
-carrying = 2                   # V+ and GND carry the servo current; the signal wire hardly any
-colour = "servo lead"
+colour = "per device"
 status = "placeholder"
-continues = "S-SPINE"
 
 [[runs]]
-id = "S-T4"
-group = "servo"
-title = "Servo lead to T4"
-from = "servo spine"
-to = "T4 throwbar"
-path = [[29, 14], [29, 41]]
+id = "L-H4"
+group = "local"
+title = "H4 to B4's trackside lights"
+from = "hut H4"
+to = "B4 trackside"
+path = [[56, 7], [56, 3.5]]
+conductors = ["B4 occupancy lights (5)", "B4 signal heads"]
+carrying = 1
+label = false
 awg = 22
-conductors = ["T4 servo: GND, V+, signal"]
-carrying = 2                   # V+ and GND carry the servo current; the signal wire hardly any
-colour = "servo lead"
+colour = "per device"
 status = "placeholder"
-continues = "S-SPINE"
 
 [[runs]]
-id = "S-T2"
-group = "servo"
-title = "Servo lead to T2"
-from = "servo spine"
-to = "T2 throwbar"
-path = [[67, 14], [67, 4]]
+id = "L-H5"
+group = "local"
+title = "H5 to B5's trackside lights"
+from = "hut H5"
+to = "B5 trackside"
+path = [[45, 37.66], [45, 41]]
+conductors = ["B5 occupancy lights (5)", "B5 signal heads"]
+carrying = 1
+label = false
 awg = 22
-conductors = ["T2 servo: GND, V+, signal"]
-carrying = 2                   # V+ and GND carry the servo current; the signal wire hardly any
-colour = "servo lead"
+colour = "per device"
 status = "placeholder"
-continues = "S-SPINE"
 
 [[runs]]
-id = "S-T3"
-group = "servo"
-title = "Servo lead to T3"
-from = "servo spine"
-to = "T3 throwbar"
-path = [[67, 14], [67, 41]]
+id = "L-H6"
+group = "local"
+title = "H6 to B6's trackside lights"
+from = "hut H6"
+to = "B6 trackside"
+path = [[56, 37.66], [56, 41]]
+conductors = ["B6 occupancy lights (5)", "B6 signal heads"]
+carrying = 1
+label = false
 awg = 22
-conductors = ["T3 servo: GND, V+, signal"]
-carrying = 2                   # V+ and GND carry the servo current; the signal wire hardly any
-colour = "servo lead"
+colour = "per device"
 status = "placeholder"
-continues = "S-SPINE"
 
 [[runs]]
 id = "P-IN"
@@ -369,10 +650,11 @@ title = "Power entry"
 from = "table edge (side not decided)"
 to = "enclosure power bar (rear-west corner, X-MAINS)"
 path = [[0, 16.68], [7.55, 16.68]]
-conductors = ["the power bar's mains cord (the bar feeds the CSB1, Pi, Mega and 5 V supplies)"]
+conductors = ["the power bar's mains cord (the bar feeds the CSB1, Pi and 12 V hut supplies)"]
 colour = "as bought"
-status = "placeholder"
 notes = ["Drawn on the west edge only as the shortest path. Crosses the B1 curve: how wires cross the track on the real table is not known."]
+status = "placeholder"
+
 
 # Runs that stay inside the enclosure: listed for the wire list, not drawn on the table. Their routing
 # belongs to the Central Control Enclosure session.
@@ -384,37 +666,21 @@ title = "Pi to EX-CSB1 (CH340, /dev/ttyUSB0)"
 status = "placeholder"
 
 [[inside]]
-id = "U-MEGA"
-group = "usb"
-title = "Pi to Arduino Mega (/dev/ttyACM0): power and data today, data only after the supply swap"
+id = "P-12V"
+group = "lvdc"
+title = "12 V supply for the hut links (on the power bar with the CSB1's)"
 status = "placeholder"
+notes = ["Owner 2026-12-12: every Arduino has its own supply. Each hut makes 9 V for its Mega's VIN and 5 V for its",
+         "PCA9685 servo and light boards from this 12 V with its own bucks (Block Hut draft). Rating not known yet."]
 
 [[inside]]
 id = "F-FAN"
 group = "lvdc"
-title = "12 V enclosure fan"
+title = "12 V enclosure fans"
 status = "placeholder"
-
-[[inside]]
-id = "P-MEGA"
-group = "lvdc"
-title = "Mega's own supply (on the power bar with the CSB1's) to its barrel/VIN or 5 V input"
-status = "placeholder"
-notes = ["Owner go-ahead 2026-12-12: every Arduino gets its own supply, on the same power bar as the CSB1; USB is",
-         "data only once the swap is done. The swap itself is a hardware step that needs the owner's yes. Barrel/VIN or",
-         "regulated 5 V, and the supply, are the owner's to confirm before buying. Grounds common."]
-
-[[inside]]
-id = "P-5V"
-group = "lvdc"
-title = "5 V supply for the PCA9685 servo and LED driver boards (their V+ terminal)"
-status = "placeholder"
-notes = ["Owner 2026-12-12: the LED driver boards and the servos get their own 5 V supply, not the Mega's regulator.",
-         "Supply rating and gauge not known yet. Grounds common with the Mega."]
 
 [[inside]]
 id = "D-STRIP"
 group = "dcc"
-title = "CSB1 track A to the DCC strip, through BD20 B1-B6 sense holes (black only)"
-notes = ["Proposed for the enclosure's spare front-east bay (about 96 x 90 mm). BD20s and a DCC strip are not in the owner's list yet: the owner's call."]
+title = "CSB1 track A to the DCC strip feeding DCC-N, DCC-S and H1's tap (the BD20s are in the huts)"
 status = "placeholder"
