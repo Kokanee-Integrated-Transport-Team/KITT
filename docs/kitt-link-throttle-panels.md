@@ -62,7 +62,7 @@ Top to bottom, for one train:
 - **Speed**: a vertical bar with the step KITT asked for and, beside it, the step the CSB1 last reported, and
   "Waiting for the CSB1" when they differ.
 - **▲ faster / ▼ slower** (one notch of 4 steps; faster at most once a second, as on the keyboard),
-  **0** (speed 0, eases to a stop, power stays on), **Watching** (resets the attention timer), **Finish**
+  **0** (`stop`: speed 0, eases to a stop, power stays on), **Watching** (resets the attention timer), **Finish**
   (as `q`: speed 0, wait for step 0, stop sequence, power off).
 - **STOP**: this train to speed 0 at once. **■ STOP ALL** (in every panel and at the strip's right end):
   the emergency stop sequence for the drive, track power off, as Ctrl-C in the drive's terminal.
@@ -116,11 +116,20 @@ KITT LINK (viewer process)                    drive process (port owner)        
   drive with the token in its environment; the panel's first message carries it and the drive checks it
   as the Throttle window does today (file owned by this user, not expired, KITT LINK still running, hash
   matches). It is checked again every few seconds.
-- **Panel → drive**, one JSON line each: `hello` (token, KITT LINK's pid), `heartbeat` (every 0.5 s),
-  and the intents `up`, `down`, `zero`, `watching`, `finish`, `estop`. Each carries the loco number; the
-  drive refuses a loco that is not the one it drives. **Nothing else:** no speed number, no DCC text. An
-  unknown word is dropped and logged. The vocabulary lives in one small module both sides import, and a
-  test pins it.
+- **Panel → drive**, one JSON line each: `hello` (token, KITT LINK's pid), `heartbeat` (every 1 s),
+  and the intents `up`, `down`, `stop` (this train to speed 0), `watching`, `finish`, `estop`. Each carries
+  the loco number; the drive refuses a loco that is not the one it drives. **Nothing else:** no speed
+  number, no DCC text. An unknown word is dropped and logged. The vocabulary lives in one small module both
+  sides import, and a test pins it.
+- **When the drive takes them** (agreed with Testing & Automation, 2026-12-12): intents only after `GO`;
+  the token is checked on every message; **`estop` is always taken**, even with a bad or expired token or
+  before `GO`, because it can only stop things. Only key, click and wheel actions become intents: pointer
+  moves, hover, entering or leaving a panel never reach the drive.
+- **Where it listens:** today the drive opens the lap control socket (`kitt_mute.ControlListener`, a datagram
+  socket) only for a loco with a known mute function (6313, not 645), and STOP LAP reaches it as Ctrl-C
+  through the embedded terminal. With panels the drive always listens, for every loco. A stream socket is
+  proposed so KITT LINK going away is seen at once (end of file); the 2 s heartbeat timeout is the backstop
+  either way, and the only signal if the drive side keeps a datagram socket.
 - **Drive → panel**, twice a second: the loco, the step asked for, the step the CSB1 reported, the cap,
   the drive's state (checklist, waiting for ON, waiting for GO, driving, stopping, ended), the attention and
   session timers, the guardian's state, and the last refusal. KITT LINK also keeps seeing every command on
@@ -140,9 +149,9 @@ KITT LINK (viewer process)                    drive process (port owner)        
 
 | What happens | What the drive does | What the owner sees |
 |---|---|---|
-| A panel's heartbeat stops for 2 s (KITT LINK frozen, or the socket closed) | speed 0 at once (eases through momentum, power stays on). No panel back within 20 s: **Finish** (stop sequence, power off) | the terminal says "KITT LINK panel lost: speed 0" |
+| A panel's heartbeat stops for 2 s, or the socket closes (KITT LINK frozen or gone) | **the stop sequence at once** (emergency stop, track power off), as Ctrl-C in the drive's terminal (Testing & Automation's proposal; the owner's choice, question 3) | the terminal says "KITT LINK panel lost: stop sequence"; driving again means a new drive (checklist, ON, GO) |
 | KITT LINK closes while a drive runs | KITT LINK asks first ("A drive is running: finish it?"), as it does for a running lap; Yes sends `finish` and waits for "power off confirmed" | the close waits for the stop |
-| KITT LINK crashes or is killed | the socket closes: speed 0 as above. Its embedded terminal closes too: the drive's terminal hangs up, and the drive runs its stop sequence (Testing & Automation to confirm the drive treats a terminal hang-up as Ctrl-C) | the guardian line in the log; KITT LINK shows the stop when reopened |
+| KITT LINK crashes or is killed | the socket closes: the stop sequence, as above. Its embedded terminal closes too, so the drive's terminal hangs up: also the stop sequence (drive side to make sure) | the guardian or drive line in the log; KITT LINK shows the stop when reopened |
 | The drive process dies | **the guardian** sends the stop sequence (PR 84) | the panel says "Drive ended: the guardian stopped loco 645" |
 | Admin mode re-locks (15 min idle) or is left | speed 0; the panel becomes **stop-only** (STOP, STOP ALL, Finish); typing `sudo` again gives it back | "Admin mode is off: this throttle can only stop" |
 | The Pi loses power or hangs, the USB is pulled, or both programs are killed | nothing on the CSB1 stops the loco: **unchanged, accepted for the test track only** | the panel repeats the drive's banner: keep a hand on track power |
@@ -155,8 +164,13 @@ KITT LINK (viewer process)                    drive process (port owner)        
   attention and session timers, the guardian. The drive's pinned allowlist test stays as it is. A panel can
   ask for nothing a key can't.
 - The drive's "terminal at the layout, no SSH" rule stands: the drive still runs in a real terminal at the
-  Pi (KITT LINK's embedded one), and the socket takes intents only from a KITT LINK on the Pi's own screen
-  in admin mode (token checked).
+  Pi (KITT LINK's embedded one) and still refuses SSH, mosh, tmux and screen. The socket takes intents only
+  from a KITT LINK on the Pi's own screen in admin mode (token checked).
+- **"On the Pi's own screen", for panels** (a decision, question 6). Proposed: KITT LINK offers **Start
+  drive…** and live panels only when all of these hold: none of `SSH_CONNECTION`, `SSH_CLIENT`, `SSH_TTY` is
+  set; its display is the Pi's own (`WAYLAND_DISPLAY` or `DISPLAY` naming a local display, `:0`, not a
+  forwarded `localhost:10`); and the login session it runs in is local (`loginctl` says `Remote=no`). Any
+  doubt: no live panel, with the reason. The drive, started as KITT LINK's child, makes its own check too.
 - KITT LINK is **still not a safety device**: never use it to decide that power is off. The STOP buttons ask
   the drive; the CSB1's own reply (`<p0`) is the confirmation, as today.
 
@@ -175,9 +189,12 @@ Today `VIEWER_MODULES` may not open a tty, import a serial or command path, or n
 
 ## 6. Build plan (small PRs; each needs Mom's review; v6.0 when the first live one merges)
 
-1. **This design.**
-2. **Drive side** (Testing & Automation): the control socket, token check, intents as key actions,
-   heartbeat, status lines, terminal hang-up = stop. In `--simulate` first.
+1. **This design.** Reviewed by Testing & Automation (2026-12-12): split agreed (they build the drive side;
+   KITT LINK App the client, panels and view-only tests).
+2. **Drive side** (Testing & Automation, agreed 2026-12-12; their notes: `embedded-throttle-command-side.md`
+   in the shared notes): the drive always listens (645 too), the token check per message, intents as key
+   actions after GO, `estop` always, the 1 s heartbeat with a 2 s timeout, status lines, socket end or
+   terminal hang-up = stop sequence. In `--simulate` first.
 3. **Panel, one loco** (KITT LINK App): `throttle_link.py`, the strip and panel, Click/Hover, STOP ALL,
    stop-only outside admin mode, close prompt, the static tests. Tried against `--simulate` (nothing moves).
 4. **Start drive… in Test & routes** (KITT LINK App with Testing & Automation): the drive in the embedded
@@ -193,9 +210,13 @@ Today `VIEWER_MODULES` may not open a tty, import a serial or command path, or n
 1. **Default control mode:** Click (recommended: nothing changes hands by accident) or Hover?
 2. **STOP ALL key:** which key stops everything from anywhere in KITT LINK? Recommended: the Pause key,
    plus Ctrl-C when no text box or terminal has the keyboard (as in the drive's terminal).
-3. **Panel lost** (KITT LINK frozen or closed by a crash): speed 0, then Finish after 20 s (recommended), or the
-   full stop sequence at once?
+3. **Panel lost** (no heartbeat for 2 s, or the socket closed): the full stop sequence at once
+   (recommended, Testing & Automation's proposal: the train never runs on with nobody able to control it), or
+   speed 0 first and Finish after 20 s?
 4. **Checklist, ON and GO** stay typed in the drive's terminal (recommended), or move into the panel later as
    typed fields?
 5. **Several trains at once** needs a new approval of the drive limits. Approve it later, after the
-   one-loco panel has run on the oval (recommended)?
+   one-loco panel has run on the oval (recommended)? Until then only one panel is live.
+6. **"On the Pi's own screen"**: is the check in section 4 (no SSH, a local display, a local login
+   session) enough, or should a live panel also need something done at the Pi, such as typing `GO` in its
+   terminal (already required)?
