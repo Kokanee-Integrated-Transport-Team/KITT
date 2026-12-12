@@ -329,7 +329,7 @@ def describe_lap(sketch: pathlib.Path = dm.DEFAULT_SKETCH, loco: int = sl.LAP_LO
     spd = str(speed) if speed is not None else "LAP_SPEED"
     how = ("EX-RAIL SEQUENCE 201 via ROUTE 101, loco 6313" if loco == sl.LAP_LOCO else
            f"EX-RAIL SEQUENCE 201 started for loco {loco} after the Pi reserves block 1; turnouts are not set")
-    return (f"lights and bell on, horn x3, forward at speed {spd} for {lap}, stop, horn x3, bell and lights off "
+    return (f"lights and bell on, horn x3, forward at speed {spd} for {lap}, stop, bell and lights off "
             f"({how})")
 
 
