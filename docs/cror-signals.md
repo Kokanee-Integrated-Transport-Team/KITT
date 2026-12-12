@@ -127,6 +127,11 @@ inventory items change; Equipment Tags redo the lamp tags. A full-size hut with 
 the same pattern. The block occupancy lights have their own board (0x46, all 16 channels used, own OE on D4;
 Block Occupancy Lights, PR 117), so the signals take no channels from it.
 
+Lamp tags (Equipment Tags' proposal, for the owner with the other tag questions): F keeps the stem of the move it
+guards, with light number 01 for the upper (main) head and 02 for the lower (diverging) head, e.g.
+`L-B3-B4-T2-CCW-G-01` and `L-B3-B4-T2-CCW-G-02`; M and S keep the leg tags, e.g. `L-B3-T2-CW-R-01` and
+`L-B4-T2-CW-R-01`.
+
 LEDs: the owner's kit (Amazon B073QMYKDM), with size, colours and counts **not known yet**. 48 lamps need 16 of each
 colour. If the kit falls short, any purchase is confirm-first.
 
@@ -141,6 +146,14 @@ The chart says 438 Take/Leave Siding indications are "specified in the Special I
 delivery spot is the Track Lift's deck, whose place on the table is an open question in the Track Lift design. The
 instructions below work if each spot is on a **siding** (B4 or B6, or the full-size layout's sidings). If a spot ends
 up on a stub spur, section 5.3 adds two small dwarfs.
+
+Inputs these need, as known on 2026-12-12 (Fridge, Track Lift):
+
+- "can on the car": the planned load cell with its HX711 on the car (inventory `loadcell`, D42/D43), not built or
+  chosen yet. The fridge's dispense sensor only says a can left the fridge.
+- "elevator ready": not defined yet; only the elevator's limit switches and e-stop are planned. It comes with the
+  elevator handover.
+- Until an input exists, the signal that needs it stays at 439 Stop.
 
 ### SI-1 Take Siding (facing signal, R over flashing R)
 
