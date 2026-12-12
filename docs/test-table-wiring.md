@@ -56,10 +56,13 @@ the Pi), **hut local** (orange: servo, IR, lights), **power entry** (green), and
    red/black, the heaviest the CSB1 terminals take. The worst path, CSB1 to H2 to B2, loses about 0.19 V per
    conductor at the CSB1's 5 A trip, under the 0.25 V warning. That's 0.14 V on DCC-H2 plus 0.05 V on F-B2:
    the checker checks each run on its own, so series runs through a hut are added up here by hand.
-3. **Hut link spine** (y 14", with a south branch at y 31"): one cable per hut with a 12 V pair (20 AWG)
-   and the bus to the Pi. Each hut makes 9 V for its Mega and 5 V for its PCA9685s from the 12 V (Block Hut
-   draft). Whether the bus is RS-485 on Cat5e or USB is the owner's open question (hut doc Q9). All six
-   12 V pairs run together at the enclosure (12 conductors). The longest, to H5, can carry 2.66 A before a
+3. **Hut link spine** (y 14", with a south branch at y 31"). Two things run along it:
+   - **12 V:** one 12 V pair (20 AWG) per hut, home-run from the 12 V supply, so no hut's current passes
+     through another hut. Each hut makes 9 V for its Mega and 5 V for its PCA9685s from it (Block Hut draft).
+   - **The Pi bus:** RS-485 on Cat5e (owner, 2026-12-12, hut doc Q9; picked because it carries 50-200 ft on
+     the full-size layout, where USB stops at 5 m). It is daisy-chained Pi > H1 > H3 > H4 > H2 > H6 > H5
+     through each hut's two RJ45 jacks, with a 120 ohm terminator at the Pi's USB-RS-485 adapter and at H5.
+   All six 12 V pairs run together at the enclosure (12 conductors). The longest, to H5, can carry 2.66 A before a
    1.5% drop on 12 V. The bundle factors are provisional: `cirkitt_wire.py` marks them unconfirmed
    (MIL-W-5088 via a secondary source).
 4. **Hut local leads** go only from a hut to its own block: H1 to T1 and T4, H2 to T2 and T3 (servo, IR foul
@@ -95,10 +98,9 @@ References, not choices:
 6. Is the 1 ft programming track on this table?
 7. **Where each hut goes**: mark H1-H6 on the sketch, or say if the drawn spots (beside each block, inside
    the oval) are fine.
-8. **The bus from the huts to the Pi**: RS-485 on Cat5e or USB (hut doc Q9).
-9. **What drives the enclosure's lights** (EPICAC, the Pi temp bar, the track-power lamp) now that the
+8. **What drives the enclosure's lights** (EPICAC, the Pi temp bar, the track-power lamp) now that the
    Megas are in the huts.
-10. **The BD20's size** (a photo with a ruler), so each hut has room for it.
+9. **The BD20's size** (a photo with a ruler), so each hut has room for it.
 
 Once the photos and sketch arrive, the paths are redrawn from them, each run the owner confirms becomes
 `known`, and the confirmed runs go into Cirkitt's wiring model (`test-track.toml`) in a PR coordinated

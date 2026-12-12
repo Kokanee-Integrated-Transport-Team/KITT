@@ -98,13 +98,33 @@ notes = ["Twisted pairs where a pair runs together. Never in the same clip or ch
 
 [[groups]]
 id = "hutlink"
-title = "Hut link: 12 V and the Pi bus"
+title = "Hut link: 12 V and the RS-485 bus"
 draw = "#1F5FBF"
 net = "dc"
 volts = 12.0
 clip = "HUT LINK (blue clip)"
 notes = ["12 V to each hut (its fans, and its 12->9 V and 12->5 V bucks for the Mega and the PCA9685s) plus the",
-         "bus to the Pi. RS-485 on Cat5e or USB is the owner's open question (hut doc Q9)."]
+         "bus to the Pi. Owner 2026-12-12 (hut doc Q9): RS-485 on Cat5e, daisy-chained hut to hut (see [bus])."]
+
+# The RS-485 bus (owner 2026-12-12: "Yes, RS-485"). One Cat5e cable per hop, run along the hut-link spines and in
+# and out of each hut's link notch (two RJ45 jacks per hut, Block Hut draft). Terminated (120 ohm) at both ends.
+# The 12 V stays a separate pair per hut (home runs from P-12V), so no hut's current passes through another hut.
+[bus]
+kind = "RS-485"
+cable = "Cat5e"
+chain = ["PI", "H1", "H3", "H4", "H2", "H6", "H5"]
+terminated = ["PI", "H5"]
+status = "placeholder"
+notes = ["Order follows the spines to keep the chain short: north spine H1, H3, H4, H2, then the south branch H6, H5.",
+         "One pair for A/B, one conductor of another pair for the ground reference (common grounds)."]
+
+[[groups]]
+id = "bus"
+title = "RS-485 hut bus (Cat5e)"
+draw = "#5DADE2"
+net = "bus"
+clip = "HUT LINK (blue clip), with the 12 V pairs"
+notes = ["Signal only: no load check. Runs along the hut-link spines with the 12 V pairs."]
 
 [[groups]]
 id = "local"
@@ -452,91 +472,163 @@ status = "placeholder"
 [[runs]]
 id = "HL-H1"
 group = "hutlink"
-title = "Hut link to H1 (12 V + bus)"
+title = "12 V pair to H1"
 from = "HL-SPINE"
 to = "hut H1"
 path = [[29.5, 14], [29.5, 20.5]]
 continues = "HL-SPINE"
 label = false
 awg = 20
-conductors = ["12 V", "GND", "bus A", "bus B"]
+conductors = ["12 V", "GND"]
 carrying = 2
-colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+colour = "red/black"
 status = "placeholder"
 
 [[runs]]
 id = "HL-H2"
 group = "hutlink"
-title = "Hut link to H2 (12 V + bus)"
+title = "12 V pair to H2"
 from = "HL-SPINE"
 to = "hut H2"
 path = [[61.5, 14], [61.5, 20.5]]
 continues = "HL-SPINE"
 label = false
 awg = 20
-conductors = ["12 V", "GND", "bus A", "bus B"]
+conductors = ["12 V", "GND"]
 carrying = 2
-colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+colour = "red/black"
 status = "placeholder"
 
 [[runs]]
 id = "HL-H3"
 group = "hutlink"
-title = "Hut link to H3 (12 V + bus)"
+title = "12 V pair to H3"
 from = "HL-SPINE"
 to = "hut H3"
 path = [[44, 14], [44, 10.66]]
 continues = "HL-SPINE"
 label = false
 awg = 20
-conductors = ["12 V", "GND", "bus A", "bus B"]
+conductors = ["12 V", "GND"]
 carrying = 2
-colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+colour = "red/black"
 status = "placeholder"
 
 [[runs]]
 id = "HL-H4"
 group = "hutlink"
-title = "Hut link to H4 (12 V + bus)"
+title = "12 V pair to H4"
 from = "HL-SPINE"
 to = "hut H4"
 path = [[55, 14], [55, 10.66]]
 continues = "HL-SPINE"
 label = false
 awg = 20
-conductors = ["12 V", "GND", "bus A", "bus B"]
+conductors = ["12 V", "GND"]
 carrying = 2
-colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+colour = "red/black"
 status = "placeholder"
 
 [[runs]]
 id = "HL-H5"
 group = "hutlink"
-title = "Hut link to H5 (12 V + bus)"
+title = "12 V pair to H5"
 from = "HL-SOUTH"
 to = "hut H5"
 path = [[44, 31], [44, 34]]
 continues = "HL-SOUTH"
 label = false
 awg = 20
-conductors = ["12 V", "GND", "bus A", "bus B"]
+conductors = ["12 V", "GND"]
 carrying = 2
-colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+colour = "red/black"
 status = "placeholder"
 
 [[runs]]
 id = "HL-H6"
 group = "hutlink"
-title = "Hut link to H6 (12 V + bus)"
+title = "12 V pair to H6"
 from = "HL-SOUTH"
 to = "hut H6"
 path = [[55, 31], [55, 34]]
 continues = "HL-SOUTH"
 label = false
 awg = 20
-conductors = ["12 V", "GND", "bus A", "bus B"]
+conductors = ["12 V", "GND"]
 carrying = 2
-colour = "red/black 12 V pair + bus pair (Cat5e or USB, open)"
+colour = "red/black"
+status = "placeholder"
+
+[[runs]]
+id = "RS-1"
+group = "bus"
+title = "RS-485 Cat5e, PI to H1"
+from = "Pi USB-RS-485 adapter (rear downspout X-REAR-360)"
+to = "hut H1"
+path = [[22.3, 16.68], [22.3, 14.6], [30.1, 14.6], [30.1, 20.5]]
+conductors = ["A/B twisted pair", "ground reference"]
+colour = "Cat5e"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "RS-2"
+group = "bus"
+title = "RS-485 Cat5e, H1 to H3"
+from = "hut H1"
+to = "hut H3"
+path = [[30.7, 20.5], [30.7, 14.6], [44.6, 14.6], [44.6, 10.66]]
+conductors = ["A/B twisted pair", "ground reference"]
+colour = "Cat5e"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "RS-3"
+group = "bus"
+title = "RS-485 Cat5e, H3 to H4"
+from = "hut H3"
+to = "hut H4"
+path = [[45.2, 10.66], [45.2, 14.6], [55.6, 14.6], [55.6, 10.66]]
+conductors = ["A/B twisted pair", "ground reference"]
+colour = "Cat5e"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "RS-4"
+group = "bus"
+title = "RS-485 Cat5e, H4 to H2"
+from = "hut H4"
+to = "hut H2"
+path = [[56.2, 10.66], [56.2, 14.6], [62.1, 14.6], [62.1, 20.5]]
+conductors = ["A/B twisted pair", "ground reference"]
+colour = "Cat5e"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "RS-5"
+group = "bus"
+title = "RS-485 Cat5e, H2 to H6"
+from = "hut H2"
+to = "hut H6"
+path = [[62.7, 20.5], [62.7, 15.2], [58.1, 15.2], [58.1, 31.6], [55.6, 31.6], [55.6, 34]]
+conductors = ["A/B twisted pair", "ground reference"]
+colour = "Cat5e"
+label = false
+status = "placeholder"
+
+[[runs]]
+id = "RS-6"
+group = "bus"
+title = "RS-485 Cat5e, H6 to H5 (end of the chain, 120 ohm terminator)"
+from = "hut H6"
+to = "hut H5"
+path = [[54.4, 34], [54.4, 31.6], [44.6, 31.6], [44.6, 34]]
+conductors = ["A/B twisted pair", "ground reference"]
+colour = "Cat5e"
+label = false
 status = "placeholder"
 
 [[runs]]
@@ -667,6 +759,12 @@ status = "placeholder"
 id = "U-CSB1"
 group = "usb"
 title = "Pi to EX-CSB1 (CH340, /dev/ttyUSB0)"
+status = "placeholder"
+
+[[inside]]
+id = "U-RS485"
+group = "usb"
+title = "Pi to its USB-RS-485 adapter (start of the hut bus, 120 ohm terminator)"
 status = "placeholder"
 
 [[inside]]

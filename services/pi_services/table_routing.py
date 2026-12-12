@@ -41,7 +41,7 @@ DEFAULT_SVG = ROOT / "hardware" / "wiring" / "test-table-routing.svg"
 TRACK_PLAN = ROOT / "kitt" / "layouts" / "oval-4x8" / "track-plan.svg"
 INFO = "INFO"
 IN_PER_M = 1 / 0.0254
-LOW_VOLTAGE = ("logic", "servo", "local", "hutlink", "lvdc", "usb")
+LOW_VOLTAGE = ("logic", "servo", "local", "hutlink", "bus", "lvdc", "usb")
 
 Point = Tuple[float, float]
 
@@ -86,6 +86,7 @@ class Routing:
     runs: List[Run]
     inside: List[dict]
     huts: List[dict] = field(default_factory=list)
+    bus: dict = field(default_factory=dict)
 
     def run(self, ident: str) -> Run:
         return next(r for r in self.runs if r.id == ident)
@@ -134,7 +135,8 @@ def load(path: Path = DEFAULT_FILE) -> Routing:
         if r.continues and r.continues not in run_ids:
             raise RoutingError(f"run {r.id}: continues unknown run {r.continues!r}")
     return Routing(data.get("table", {}), data.get("enclosure", {}), data.get("rules", {}), groups, runs,
-                   list(data.get("inside", [])), list(data.get("huts", [])))
+                   list(data.get("inside", [])), list(data.get("huts", [])),
+                   dict(data.get("bus", {})))
 
 
 # -- geometry ---------------------------------------------------------------------------------
@@ -255,6 +257,9 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     if is_route(run):
         return [Check(name, "route", INFO, f"A route: {_cables_on(routing, run)} current-carrying conductors "
                                             "of the cables on it run together at its start (checked on each cable).")]
+    if group.net == "bus":
+        return [Check(name, "signal", INFO, f"Signal only, no load check: {cw.metres_text(run_length_in(routing, run) / IN_PER_M)}"
+                                            " (RS-485 reaches about 1200 m at low speed).")]
     if group.net == "ac":
         return [Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (Cirkitt never checks mains).")]
     length_m = run_length_in(routing, run) / IN_PER_M
@@ -478,7 +483,8 @@ def render_svg(routing: Routing) -> str:
                            "per block (owner). Each hut taps the bus;",
                            "its block's black feeder passes its BD20.",
                            f"Separation check: {worst(check_separation(routing))}",
-                           "",
+                           (f"{routing.bus.get('kind', 'Bus')} chain: " + " > ".join(routing.bus.get("chain", [])))
+                           if routing.bus.get("chain") else "",
                            "Orange ticks = the PLAN's 16 gaps. The owner's",
                            "table: inside rails of T1 and T4 gapped;",
                            "the rest is not recorded.")):

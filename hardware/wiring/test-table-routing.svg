@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1175" viewBox="0 0 1000 1175" font-family="sans-serif" font-size="11">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1328" viewBox="0 0 1000 1328" font-family="sans-serif" font-size="11">
   <title>KITT test table: proposed wiring routes (draft for the owner's review)</title>
-  <rect width="1000" height="1175" fill="#ffffff"/>
+  <rect width="1000" height="1328" fill="#ffffff"/>
   <text x="40" y="24" font-size="15" font-weight="bold">KITT test table wiring: proposed routes</text>
   <text x="40" y="42" fill="#B03A2E" font-weight="bold">PROPOSAL, NOT MEASURED. DO NOT WIRE FROM THIS. Drawn on the 4' x 8' plan; dashed = placeholder.</text>
   <text x="40" y="58" fill="#555">Generated from hardware/wiring/test-table-routing.toml by services/pi_services/table_routing.py --write</text>
@@ -103,6 +103,18 @@
   <circle cx="304.0" cy="274.0" r="3" fill="#1F5FBF"/>
   <polyline points="370.0,256.0 370.0,274.0" fill="none" stroke="#1F5FBF" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="HL-H6" data-group="hutlink"/>
   <circle cx="370.0" cy="274.0" r="3" fill="#1F5FBF"/>
+  <polyline points="173.8,170.1 173.8,157.6 220.6,157.6 220.6,193.0" fill="none" stroke="#5DADE2" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="RS-1" data-group="bus"/>
+  <circle cx="220.6" cy="193.0" r="3" fill="#5DADE2"/>
+  <polyline points="224.2,193.0 224.2,157.6 307.6,157.6 307.6,134.0" fill="none" stroke="#5DADE2" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="RS-2" data-group="bus"/>
+  <circle cx="307.6" cy="134.0" r="3" fill="#5DADE2"/>
+  <polyline points="311.2,134.0 311.2,157.6 373.6,157.6 373.6,134.0" fill="none" stroke="#5DADE2" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="RS-3" data-group="bus"/>
+  <circle cx="373.6" cy="134.0" r="3" fill="#5DADE2"/>
+  <polyline points="377.2,134.0 377.2,157.6 412.6,157.6 412.6,193.0" fill="none" stroke="#5DADE2" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="RS-4" data-group="bus"/>
+  <circle cx="412.6" cy="193.0" r="3" fill="#5DADE2"/>
+  <polyline points="416.2,193.0 416.2,161.2 388.6,161.2 388.6,259.6 373.6,259.6 373.6,274.0" fill="none" stroke="#5DADE2" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="RS-5" data-group="bus"/>
+  <circle cx="373.6" cy="274.0" r="3" fill="#5DADE2"/>
+  <polyline points="366.4,274.0 366.4,259.6 307.6,259.6 307.6,274.0" fill="none" stroke="#5DADE2" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="RS-6" data-group="bus"/>
+  <circle cx="307.6" cy="274.0" r="3" fill="#5DADE2"/>
   <polyline points="229.0,193.0 229.0,91.0" fill="none" stroke="#D68910" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="L-H1-N" data-group="local"/>
   <circle cx="229.0" cy="91.0" r="3" fill="#D68910"/>
   <polyline points="217.0,215.0 217.0,316.0" fill="none" stroke="#D68910" stroke-width="2.5" stroke-dasharray="7 4" stroke-linejoin="round" data-run="L-H1-S" data-group="local"/>
@@ -140,335 +152,394 @@
   <text x="676.0" y="98.0">DCC track power</text>
   <text x="676.0" y="111.0" fill="#555" font-size="10">clip: DCC (red clip)</text>
   <line x1="640.0" y1="128.0" x2="668.0" y2="128.0" stroke="#1F5FBF" stroke-width="4"/>
-  <text x="676.0" y="132.0">Hut link: 12 V and the Pi bus</text>
+  <text x="676.0" y="132.0">Hut link: 12 V and the RS-485 bus</text>
   <text x="676.0" y="145.0" fill="#555" font-size="10">clip: HUT LINK (blue clip)</text>
-  <line x1="640.0" y1="162.0" x2="668.0" y2="162.0" stroke="#D68910" stroke-width="4"/>
-  <text x="676.0" y="166.0">Hut local leads (servo, IR, lights)</text>
-  <text x="676.0" y="179.0" fill="#555" font-size="10">clip: LOCAL (orange clip)</text>
-  <line x1="640.0" y1="196.0" x2="668.0" y2="196.0" stroke="#2E7D32" stroke-width="4"/>
-  <text x="676.0" y="200.0">Power entry (mains cords / 12 V)</text>
-  <text x="676.0" y="213.0" fill="#555" font-size="10">clip: POWER (green clip)</text>
-  <line x1="640.0" y1="230.0" x2="668.0" y2="230.0" stroke="#7CB342" stroke-width="4"/>
-  <text x="676.0" y="234.0">Low-voltage DC power (supplies to boards)</text>
-  <text x="676.0" y="247.0" fill="#555" font-size="10">clip: DC (light green clip)</text>
-  <line x1="640.0" y1="264.0" x2="668.0" y2="264.0" stroke="#6C3483" stroke-width="4"/>
-  <text x="676.0" y="268.0">USB</text>
-  <text x="676.0" y="281.0" fill="#555" font-size="10">clip: USB (purple clip)</text>
-  <text x="640.0" y="304.0" font-size="10">DCC keeps 3.0 in from low-voltage runs</text>
-  <text x="640.0" y="318.0" font-size="10">and crosses them at right angles.</text>
-  <text x="640.0" y="332.0" font-size="10">4.0 in service loop at each end.</text>
-  <text x="640.0" y="346.0" font-size="10">Squares = enclosure downspouts, one group each.</text>
-  <text x="640.0" y="360.0" font-size="10">H1-H6 = block huts: one Mega and one BD20</text>
-  <text x="640.0" y="374.0" font-size="10">per block (owner). Each hut taps the bus;</text>
-  <text x="640.0" y="388.0" font-size="10">its block's black feeder passes its BD20.</text>
-  <text x="640.0" y="402.0" font-size="10">Separation check: OK</text>
-  <text x="640.0" y="416.0" font-size="10"></text>
-  <text x="640.0" y="430.0" font-size="10">Orange ticks = the PLAN's 16 gaps. The owner's</text>
-  <text x="640.0" y="444.0" font-size="10">table: inside rails of T1 and T4 gapped;</text>
-  <text x="640.0" y="458.0" font-size="10">the rest is not recorded.</text>
-  <text x="40" y="492.0" font-weight="bold">Wire list (lengths estimated from the plan, including service loops)</text>
-  <text x="40" y="510.0" font-weight="bold" font-size="10">Run</text>
-  <text x="112" y="510.0" font-weight="bold" font-size="10">Group</text>
-  <text x="160" y="510.0" font-weight="bold" font-size="10">Status</text>
-  <text x="232" y="510.0" font-weight="bold" font-size="10">AWG</text>
-  <text x="266" y="510.0" font-weight="bold" font-size="10">Length</text>
-  <text x="330" y="510.0" font-weight="bold" font-size="10">Insulation</text>
-  <text x="470" y="510.0" font-weight="bold" font-size="10">Check</text>
-  <text x="560" y="510.0" font-weight="bold" font-size="10">What it carries</text>
-  <text x="40" y="526.0" font-size="10" fill="#2C2C2A">DCC-DOWN</text>
-  <text x="112" y="526.0" font-size="10" fill="#2C2C2A">dcc</text>
-  <text x="160" y="526.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="526.0" font-size="10" fill="#2C2C2A">-</text>
-  <text x="266" y="526.0" font-size="10" fill="#2C2C2A">0.46 m</text>
-  <text x="330" y="526.0" font-size="10" fill="#2C2C2A"></text>
-  <text x="470" y="526.0" font-size="10" fill="#2C2C2A">INFO</text>
-  <text x="560" y="526.0" font-size="10" fill="#2C2C2A">Track bus leaving the east downspout</text>
-  <text x="40" y="543.0" font-size="10" fill="#2C2C2A">DCC-N</text>
-  <text x="112" y="543.0" font-size="10" fill="#2C2C2A">dcc</text>
-  <text x="160" y="543.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="543.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="543.0" font-size="10" fill="#2C2C2A">1.80 m</text>
-  <text x="330" y="543.0" font-size="10" fill="#2C2C2A">red/black</text>
-  <text x="470" y="543.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="543.0" font-size="10" fill="#2C2C2A">Track bus, north trunk (to H3, H4)</text>
-  <text x="40" y="560.0" font-size="10" fill="#2C2C2A">DCC-S</text>
+  <line x1="640.0" y1="162.0" x2="668.0" y2="162.0" stroke="#5DADE2" stroke-width="4"/>
+  <text x="676.0" y="166.0">RS-485 hut bus (Cat5e)</text>
+  <text x="676.0" y="179.0" fill="#555" font-size="10">clip: HUT LINK (blue clip), with the 12 V pairs</text>
+  <line x1="640.0" y1="196.0" x2="668.0" y2="196.0" stroke="#D68910" stroke-width="4"/>
+  <text x="676.0" y="200.0">Hut local leads (servo, IR, lights)</text>
+  <text x="676.0" y="213.0" fill="#555" font-size="10">clip: LOCAL (orange clip)</text>
+  <line x1="640.0" y1="230.0" x2="668.0" y2="230.0" stroke="#2E7D32" stroke-width="4"/>
+  <text x="676.0" y="234.0">Power entry (mains cords / 12 V)</text>
+  <text x="676.0" y="247.0" fill="#555" font-size="10">clip: POWER (green clip)</text>
+  <line x1="640.0" y1="264.0" x2="668.0" y2="264.0" stroke="#7CB342" stroke-width="4"/>
+  <text x="676.0" y="268.0">Low-voltage DC power (supplies to boards)</text>
+  <text x="676.0" y="281.0" fill="#555" font-size="10">clip: DC (light green clip)</text>
+  <line x1="640.0" y1="298.0" x2="668.0" y2="298.0" stroke="#6C3483" stroke-width="4"/>
+  <text x="676.0" y="302.0">USB</text>
+  <text x="676.0" y="315.0" fill="#555" font-size="10">clip: USB (purple clip)</text>
+  <text x="640.0" y="338.0" font-size="10">DCC keeps 3.0 in from low-voltage runs</text>
+  <text x="640.0" y="352.0" font-size="10">and crosses them at right angles.</text>
+  <text x="640.0" y="366.0" font-size="10">4.0 in service loop at each end.</text>
+  <text x="640.0" y="380.0" font-size="10">Squares = enclosure downspouts, one group each.</text>
+  <text x="640.0" y="394.0" font-size="10">H1-H6 = block huts: one Mega and one BD20</text>
+  <text x="640.0" y="408.0" font-size="10">per block (owner). Each hut taps the bus;</text>
+  <text x="640.0" y="422.0" font-size="10">its block's black feeder passes its BD20.</text>
+  <text x="640.0" y="436.0" font-size="10">Separation check: OK</text>
+  <text x="640.0" y="450.0" font-size="10">RS-485 chain: PI &gt; H1 &gt; H3 &gt; H4 &gt; H2 &gt; H6 &gt; H5</text>
+  <text x="640.0" y="464.0" font-size="10">Orange ticks = the PLAN's 16 gaps. The owner's</text>
+  <text x="640.0" y="478.0" font-size="10">table: inside rails of T1 and T4 gapped;</text>
+  <text x="640.0" y="492.0" font-size="10">the rest is not recorded.</text>
+  <text x="40" y="526.0" font-weight="bold">Wire list (lengths estimated from the plan, including service loops)</text>
+  <text x="40" y="544.0" font-weight="bold" font-size="10">Run</text>
+  <text x="112" y="544.0" font-weight="bold" font-size="10">Group</text>
+  <text x="160" y="544.0" font-weight="bold" font-size="10">Status</text>
+  <text x="232" y="544.0" font-weight="bold" font-size="10">AWG</text>
+  <text x="266" y="544.0" font-weight="bold" font-size="10">Length</text>
+  <text x="330" y="544.0" font-weight="bold" font-size="10">Insulation</text>
+  <text x="470" y="544.0" font-weight="bold" font-size="10">Check</text>
+  <text x="560" y="544.0" font-weight="bold" font-size="10">What it carries</text>
+  <text x="40" y="560.0" font-size="10" fill="#2C2C2A">DCC-DOWN</text>
   <text x="112" y="560.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="560.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="560.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="560.0" font-size="10" fill="#2C2C2A">1.64 m</text>
-  <text x="330" y="560.0" font-size="10" fill="#2C2C2A">red/black</text>
-  <text x="470" y="560.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="560.0" font-size="10" fill="#2C2C2A">Track bus, south trunk (to H5, H6, H2)</text>
-  <text x="40" y="577.0" font-size="10" fill="#2C2C2A">DCC-H1</text>
+  <text x="232" y="560.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="560.0" font-size="10" fill="#2C2C2A">0.46 m</text>
+  <text x="330" y="560.0" font-size="10" fill="#2C2C2A"></text>
+  <text x="470" y="560.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="560.0" font-size="10" fill="#2C2C2A">Track bus leaving the east downspout</text>
+  <text x="40" y="577.0" font-size="10" fill="#2C2C2A">DCC-N</text>
   <text x="112" y="577.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="577.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="577.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="577.0" font-size="10" fill="#2C2C2A">0.42 m</text>
+  <text x="266" y="577.0" font-size="10" fill="#2C2C2A">1.80 m</text>
   <text x="330" y="577.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="577.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="577.0" font-size="10" fill="#2C2C2A">Track bus tap into H1</text>
-  <text x="40" y="594.0" font-size="10" fill="#2C2C2A">DCC-H3</text>
+  <text x="560" y="577.0" font-size="10" fill="#2C2C2A">Track bus, north trunk (to H3, H4)</text>
+  <text x="40" y="594.0" font-size="10" fill="#2C2C2A">DCC-S</text>
   <text x="112" y="594.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="594.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="594.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="594.0" font-size="10" fill="#2C2C2A">1.09 m</text>
+  <text x="266" y="594.0" font-size="10" fill="#2C2C2A">1.64 m</text>
   <text x="330" y="594.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="594.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="594.0" font-size="10" fill="#2C2C2A">Track bus tap into H3</text>
-  <text x="40" y="611.0" font-size="10" fill="#2C2C2A">DCC-H4</text>
+  <text x="560" y="594.0" font-size="10" fill="#2C2C2A">Track bus, south trunk (to H5, H6, H2)</text>
+  <text x="40" y="611.0" font-size="10" fill="#2C2C2A">DCC-H1</text>
   <text x="112" y="611.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="611.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="611.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="611.0" font-size="10" fill="#2C2C2A">1.35 m</text>
+  <text x="266" y="611.0" font-size="10" fill="#2C2C2A">0.42 m</text>
   <text x="330" y="611.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="611.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="611.0" font-size="10" fill="#2C2C2A">Track bus tap into H4</text>
-  <text x="40" y="628.0" font-size="10" fill="#2C2C2A">DCC-H5</text>
+  <text x="560" y="611.0" font-size="10" fill="#2C2C2A">Track bus tap into H1</text>
+  <text x="40" y="628.0" font-size="10" fill="#2C2C2A">DCC-H3</text>
   <text x="112" y="628.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="628.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="628.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="628.0" font-size="10" fill="#2C2C2A">0.92 m</text>
+  <text x="266" y="628.0" font-size="10" fill="#2C2C2A">1.09 m</text>
   <text x="330" y="628.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="628.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="628.0" font-size="10" fill="#2C2C2A">Track bus tap into H5</text>
-  <text x="40" y="645.0" font-size="10" fill="#2C2C2A">DCC-H6</text>
+  <text x="560" y="628.0" font-size="10" fill="#2C2C2A">Track bus tap into H3</text>
+  <text x="40" y="645.0" font-size="10" fill="#2C2C2A">DCC-H4</text>
   <text x="112" y="645.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="645.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="645.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="645.0" font-size="10" fill="#2C2C2A">1.18 m</text>
+  <text x="266" y="645.0" font-size="10" fill="#2C2C2A">1.35 m</text>
   <text x="330" y="645.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="645.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="645.0" font-size="10" fill="#2C2C2A">Track bus tap into H6</text>
-  <text x="40" y="662.0" font-size="10" fill="#2C2C2A">DCC-H2</text>
+  <text x="560" y="645.0" font-size="10" fill="#2C2C2A">Track bus tap into H4</text>
+  <text x="40" y="662.0" font-size="10" fill="#2C2C2A">DCC-H5</text>
   <text x="112" y="662.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="662.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="662.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="662.0" font-size="10" fill="#2C2C2A">2.12 m</text>
+  <text x="266" y="662.0" font-size="10" fill="#2C2C2A">0.92 m</text>
   <text x="330" y="662.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="662.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="662.0" font-size="10" fill="#2C2C2A">Track bus to H2</text>
-  <text x="40" y="679.0" font-size="10" fill="#2C2C2A">DCC-P</text>
+  <text x="560" y="662.0" font-size="10" fill="#2C2C2A">Track bus tap into H5</text>
+  <text x="40" y="679.0" font-size="10" fill="#2C2C2A">DCC-H6</text>
   <text x="112" y="679.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="679.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="679.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="679.0" font-size="10" fill="#2C2C2A">0.67 m</text>
+  <text x="266" y="679.0" font-size="10" fill="#2C2C2A">1.18 m</text>
   <text x="330" y="679.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="679.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="679.0" font-size="10" fill="#2C2C2A">Programming track feed (track B)</text>
-  <text x="40" y="696.0" font-size="10" fill="#2C2C2A">F-B1</text>
+  <text x="560" y="679.0" font-size="10" fill="#2C2C2A">Track bus tap into H6</text>
+  <text x="40" y="696.0" font-size="10" fill="#2C2C2A">DCC-H2</text>
   <text x="112" y="696.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="696.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="696.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="696.0" font-size="10" fill="#2C2C2A">0.70 m</text>
+  <text x="266" y="696.0" font-size="10" fill="#2C2C2A">2.12 m</text>
   <text x="330" y="696.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="696.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="696.0" font-size="10" fill="#2C2C2A">B1 feeder from H1 (black through its BD20)</text>
-  <text x="40" y="713.0" font-size="10" fill="#2C2C2A">F-B2</text>
+  <text x="560" y="696.0" font-size="10" fill="#2C2C2A">Track bus to H2</text>
+  <text x="40" y="713.0" font-size="10" fill="#2C2C2A">DCC-P</text>
   <text x="112" y="713.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="713.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="713.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="713.0" font-size="10" fill="#2C2C2A">0.79 m</text>
+  <text x="266" y="713.0" font-size="10" fill="#2C2C2A">0.67 m</text>
   <text x="330" y="713.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="713.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="713.0" font-size="10" fill="#2C2C2A">B2 feeder from H2 (black through its BD20)</text>
-  <text x="40" y="730.0" font-size="10" fill="#2C2C2A">F-B3</text>
+  <text x="560" y="713.0" font-size="10" fill="#2C2C2A">Programming track feed (track B)</text>
+  <text x="40" y="730.0" font-size="10" fill="#2C2C2A">F-B1</text>
   <text x="112" y="730.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="730.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="730.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="730.0" font-size="10" fill="#2C2C2A">0.36 m</text>
+  <text x="266" y="730.0" font-size="10" fill="#2C2C2A">0.70 m</text>
   <text x="330" y="730.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="730.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="730.0" font-size="10" fill="#2C2C2A">B3 feeder from H3 (black through its BD20)</text>
-  <text x="40" y="747.0" font-size="10" fill="#2C2C2A">F-B4</text>
+  <text x="560" y="730.0" font-size="10" fill="#2C2C2A">B1 feeder from H1 (black through its BD20)</text>
+  <text x="40" y="747.0" font-size="10" fill="#2C2C2A">F-B2</text>
   <text x="112" y="747.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="747.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="747.0" font-size="10" fill="#2C2C2A">16</text>
-  <text x="266" y="747.0" font-size="10" fill="#2C2C2A">0.31 m</text>
+  <text x="266" y="747.0" font-size="10" fill="#2C2C2A">0.79 m</text>
   <text x="330" y="747.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="747.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="747.0" font-size="10" fill="#2C2C2A">B4 feeder from H4 (black through its BD20)</text>
-  <text x="40" y="764.0" font-size="10" fill="#2C2C2A">F-B5</text>
+  <text x="560" y="747.0" font-size="10" fill="#2C2C2A">B2 feeder from H2 (black through its BD20)</text>
+  <text x="40" y="764.0" font-size="10" fill="#2C2C2A">F-B3</text>
   <text x="112" y="764.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="764.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="764.0" font-size="10" fill="#2C2C2A">16</text>
   <text x="266" y="764.0" font-size="10" fill="#2C2C2A">0.36 m</text>
   <text x="330" y="764.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="764.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="764.0" font-size="10" fill="#2C2C2A">B5 feeder from H5 (black through its BD20)</text>
-  <text x="40" y="781.0" font-size="10" fill="#2C2C2A">F-B6</text>
+  <text x="560" y="764.0" font-size="10" fill="#2C2C2A">B3 feeder from H3 (black through its BD20)</text>
+  <text x="40" y="781.0" font-size="10" fill="#2C2C2A">F-B4</text>
   <text x="112" y="781.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="781.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="781.0" font-size="10" fill="#2C2C2A">16</text>
   <text x="266" y="781.0" font-size="10" fill="#2C2C2A">0.31 m</text>
   <text x="330" y="781.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="781.0" font-size="10" fill="#2C2C2A">OK</text>
-  <text x="560" y="781.0" font-size="10" fill="#2C2C2A">B6 feeder from H6 (black through its BD20)</text>
-  <text x="40" y="798.0" font-size="10" fill="#2C2C2A">HL-SPINE</text>
-  <text x="112" y="798.0" font-size="10" fill="#2C2C2A">hutlink</text>
+  <text x="560" y="781.0" font-size="10" fill="#2C2C2A">B4 feeder from H4 (black through its BD20)</text>
+  <text x="40" y="798.0" font-size="10" fill="#2C2C2A">F-B5</text>
+  <text x="112" y="798.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="798.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="798.0" font-size="10" fill="#2C2C2A">-</text>
-  <text x="266" y="798.0" font-size="10" fill="#2C2C2A">1.35 m</text>
-  <text x="330" y="798.0" font-size="10" fill="#2C2C2A"></text>
-  <text x="470" y="798.0" font-size="10" fill="#2C2C2A">INFO</text>
-  <text x="560" y="798.0" font-size="10" fill="#2C2C2A">Hut link spine, north</text>
-  <text x="40" y="815.0" font-size="10" fill="#2C2C2A">HL-SOUTH</text>
-  <text x="112" y="815.0" font-size="10" fill="#2C2C2A">hutlink</text>
+  <text x="232" y="798.0" font-size="10" fill="#2C2C2A">16</text>
+  <text x="266" y="798.0" font-size="10" fill="#2C2C2A">0.36 m</text>
+  <text x="330" y="798.0" font-size="10" fill="#2C2C2A">red/black</text>
+  <text x="470" y="798.0" font-size="10" fill="#2C2C2A">OK</text>
+  <text x="560" y="798.0" font-size="10" fill="#2C2C2A">B5 feeder from H5 (black through its BD20)</text>
+  <text x="40" y="815.0" font-size="10" fill="#2C2C2A">F-B6</text>
+  <text x="112" y="815.0" font-size="10" fill="#2C2C2A">dcc</text>
   <text x="160" y="815.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="815.0" font-size="10" fill="#2C2C2A">-</text>
-  <text x="266" y="815.0" font-size="10" fill="#2C2C2A">1.95 m</text>
-  <text x="330" y="815.0" font-size="10" fill="#2C2C2A"></text>
-  <text x="470" y="815.0" font-size="10" fill="#2C2C2A">INFO</text>
-  <text x="560" y="815.0" font-size="10" fill="#2C2C2A">Hut link spine, south</text>
-  <text x="40" y="832.0" font-size="10" fill="#2C2C2A">HL-H1</text>
+  <text x="232" y="815.0" font-size="10" fill="#2C2C2A">16</text>
+  <text x="266" y="815.0" font-size="10" fill="#2C2C2A">0.31 m</text>
+  <text x="330" y="815.0" font-size="10" fill="#2C2C2A">red/black</text>
+  <text x="470" y="815.0" font-size="10" fill="#2C2C2A">OK</text>
+  <text x="560" y="815.0" font-size="10" fill="#2C2C2A">B6 feeder from H6 (black through its BD20)</text>
+  <text x="40" y="832.0" font-size="10" fill="#2C2C2A">HL-SPINE</text>
   <text x="112" y="832.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="832.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="832.0" font-size="10" fill="#2C2C2A">20</text>
-  <text x="266" y="832.0" font-size="10" fill="#2C2C2A">0.63 m</text>
-  <text x="330" y="832.0" font-size="10" fill="#2C2C2A">red/black 12 V pair + bu</text>
-  <text x="470" y="832.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="832.0" font-size="10" fill="#2C2C2A">Hut link to H1 (12 V + bus)</text>
-  <text x="40" y="849.0" font-size="10" fill="#2C2C2A">HL-H2</text>
+  <text x="232" y="832.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="832.0" font-size="10" fill="#2C2C2A">1.35 m</text>
+  <text x="330" y="832.0" font-size="10" fill="#2C2C2A"></text>
+  <text x="470" y="832.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="832.0" font-size="10" fill="#2C2C2A">Hut link spine, north</text>
+  <text x="40" y="849.0" font-size="10" fill="#2C2C2A">HL-SOUTH</text>
   <text x="112" y="849.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="849.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="849.0" font-size="10" fill="#2C2C2A">20</text>
-  <text x="266" y="849.0" font-size="10" fill="#2C2C2A">1.45 m</text>
-  <text x="330" y="849.0" font-size="10" fill="#2C2C2A">red/black 12 V pair + bu</text>
-  <text x="470" y="849.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="849.0" font-size="10" fill="#2C2C2A">Hut link to H2 (12 V + bus)</text>
-  <text x="40" y="866.0" font-size="10" fill="#2C2C2A">HL-H3</text>
+  <text x="232" y="849.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="849.0" font-size="10" fill="#2C2C2A">1.95 m</text>
+  <text x="330" y="849.0" font-size="10" fill="#2C2C2A"></text>
+  <text x="470" y="849.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="849.0" font-size="10" fill="#2C2C2A">Hut link spine, south</text>
+  <text x="40" y="866.0" font-size="10" fill="#2C2C2A">HL-H1</text>
   <text x="112" y="866.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="866.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="866.0" font-size="10" fill="#2C2C2A">20</text>
-  <text x="266" y="866.0" font-size="10" fill="#2C2C2A">0.92 m</text>
-  <text x="330" y="866.0" font-size="10" fill="#2C2C2A">red/black 12 V pair + bu</text>
+  <text x="266" y="866.0" font-size="10" fill="#2C2C2A">0.63 m</text>
+  <text x="330" y="866.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="866.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="866.0" font-size="10" fill="#2C2C2A">Hut link to H3 (12 V + bus)</text>
-  <text x="40" y="883.0" font-size="10" fill="#2C2C2A">HL-H4</text>
+  <text x="560" y="866.0" font-size="10" fill="#2C2C2A">12 V pair to H1</text>
+  <text x="40" y="883.0" font-size="10" fill="#2C2C2A">HL-H2</text>
   <text x="112" y="883.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="883.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="883.0" font-size="10" fill="#2C2C2A">20</text>
-  <text x="266" y="883.0" font-size="10" fill="#2C2C2A">1.20 m</text>
-  <text x="330" y="883.0" font-size="10" fill="#2C2C2A">red/black 12 V pair + bu</text>
+  <text x="266" y="883.0" font-size="10" fill="#2C2C2A">1.45 m</text>
+  <text x="330" y="883.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="883.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="883.0" font-size="10" fill="#2C2C2A">Hut link to H4 (12 V + bus)</text>
-  <text x="40" y="900.0" font-size="10" fill="#2C2C2A">HL-H5</text>
+  <text x="560" y="883.0" font-size="10" fill="#2C2C2A">12 V pair to H2</text>
+  <text x="40" y="900.0" font-size="10" fill="#2C2C2A">HL-H3</text>
   <text x="112" y="900.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="900.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="900.0" font-size="10" fill="#2C2C2A">20</text>
-  <text x="266" y="900.0" font-size="10" fill="#2C2C2A">2.03 m</text>
-  <text x="330" y="900.0" font-size="10" fill="#2C2C2A">red/black 12 V pair + bu</text>
+  <text x="266" y="900.0" font-size="10" fill="#2C2C2A">0.92 m</text>
+  <text x="330" y="900.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="900.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="900.0" font-size="10" fill="#2C2C2A">Hut link to H5 (12 V + bus)</text>
-  <text x="40" y="917.0" font-size="10" fill="#2C2C2A">HL-H6</text>
+  <text x="560" y="900.0" font-size="10" fill="#2C2C2A">12 V pair to H3</text>
+  <text x="40" y="917.0" font-size="10" fill="#2C2C2A">HL-H4</text>
   <text x="112" y="917.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="917.0" font-size="10" fill="#2C2C2A">placeholder</text>
   <text x="232" y="917.0" font-size="10" fill="#2C2C2A">20</text>
-  <text x="266" y="917.0" font-size="10" fill="#2C2C2A">1.75 m</text>
-  <text x="330" y="917.0" font-size="10" fill="#2C2C2A">red/black 12 V pair + bu</text>
+  <text x="266" y="917.0" font-size="10" fill="#2C2C2A">1.20 m</text>
+  <text x="330" y="917.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="917.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="917.0" font-size="10" fill="#2C2C2A">Hut link to H6 (12 V + bus)</text>
-  <text x="40" y="934.0" font-size="10" fill="#2C2C2A">L-H1-N</text>
-  <text x="112" y="934.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="560" y="917.0" font-size="10" fill="#2C2C2A">12 V pair to H4</text>
+  <text x="40" y="934.0" font-size="10" fill="#2C2C2A">HL-H5</text>
+  <text x="112" y="934.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="934.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="934.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="934.0" font-size="10" fill="#2C2C2A">0.64 m</text>
-  <text x="330" y="934.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="232" y="934.0" font-size="10" fill="#2C2C2A">20</text>
+  <text x="266" y="934.0" font-size="10" fill="#2C2C2A">2.03 m</text>
+  <text x="330" y="934.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="934.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="934.0" font-size="10" fill="#2C2C2A">H1 to T1: servo, IR foul, stop lights, signals</text>
-  <text x="40" y="951.0" font-size="10" fill="#2C2C2A">L-H1-S</text>
-  <text x="112" y="951.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="560" y="934.0" font-size="10" fill="#2C2C2A">12 V pair to H5</text>
+  <text x="40" y="951.0" font-size="10" fill="#2C2C2A">HL-H6</text>
+  <text x="112" y="951.0" font-size="10" fill="#2C2C2A">hutlink</text>
   <text x="160" y="951.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="951.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="951.0" font-size="10" fill="#2C2C2A">0.63 m</text>
-  <text x="330" y="951.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="232" y="951.0" font-size="10" fill="#2C2C2A">20</text>
+  <text x="266" y="951.0" font-size="10" fill="#2C2C2A">1.75 m</text>
+  <text x="330" y="951.0" font-size="10" fill="#2C2C2A">red/black</text>
   <text x="470" y="951.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="951.0" font-size="10" fill="#2C2C2A">H1 to T4: servo, IR foul, stop lights, signals</text>
-  <text x="40" y="968.0" font-size="10" fill="#2C2C2A">L-H2-N</text>
-  <text x="112" y="968.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="560" y="951.0" font-size="10" fill="#2C2C2A">12 V pair to H6</text>
+  <text x="40" y="968.0" font-size="10" fill="#2C2C2A">RS-1</text>
+  <text x="112" y="968.0" font-size="10" fill="#2C2C2A">bus</text>
   <text x="160" y="968.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="968.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="968.0" font-size="10" fill="#2C2C2A">0.64 m</text>
-  <text x="330" y="968.0" font-size="10" fill="#2C2C2A">per device</text>
-  <text x="470" y="968.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="968.0" font-size="10" fill="#2C2C2A">H2 to T2: servo, IR foul, stop lights, signals</text>
-  <text x="40" y="985.0" font-size="10" fill="#2C2C2A">L-H2-S</text>
-  <text x="112" y="985.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="232" y="968.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="968.0" font-size="10" fill="#2C2C2A">0.60 m</text>
+  <text x="330" y="968.0" font-size="10" fill="#2C2C2A">Cat5e</text>
+  <text x="470" y="968.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="968.0" font-size="10" fill="#2C2C2A">RS-485 Cat5e, PI to H1</text>
+  <text x="40" y="985.0" font-size="10" fill="#2C2C2A">RS-2</text>
+  <text x="112" y="985.0" font-size="10" fill="#2C2C2A">bus</text>
   <text x="160" y="985.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="985.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="985.0" font-size="10" fill="#2C2C2A">0.63 m</text>
-  <text x="330" y="985.0" font-size="10" fill="#2C2C2A">per device</text>
-  <text x="470" y="985.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="985.0" font-size="10" fill="#2C2C2A">H2 to T3: servo, IR foul, stop lights, signals</text>
-  <text x="40" y="1002.0" font-size="10" fill="#2C2C2A">L-H3</text>
-  <text x="112" y="1002.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="232" y="985.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="985.0" font-size="10" fill="#2C2C2A">0.81 m</text>
+  <text x="330" y="985.0" font-size="10" fill="#2C2C2A">Cat5e</text>
+  <text x="470" y="985.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="985.0" font-size="10" fill="#2C2C2A">RS-485 Cat5e, H1 to H3</text>
+  <text x="40" y="1002.0" font-size="10" fill="#2C2C2A">RS-3</text>
+  <text x="112" y="1002.0" font-size="10" fill="#2C2C2A">bus</text>
   <text x="160" y="1002.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="1002.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="1002.0" font-size="10" fill="#2C2C2A">0.29 m</text>
-  <text x="330" y="1002.0" font-size="10" fill="#2C2C2A">per device</text>
-  <text x="470" y="1002.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="1002.0" font-size="10" fill="#2C2C2A">H3 to B3's trackside lights</text>
-  <text x="40" y="1019.0" font-size="10" fill="#2C2C2A">L-H4</text>
-  <text x="112" y="1019.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="232" y="1002.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="1002.0" font-size="10" fill="#2C2C2A">0.67 m</text>
+  <text x="330" y="1002.0" font-size="10" fill="#2C2C2A">Cat5e</text>
+  <text x="470" y="1002.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="1002.0" font-size="10" fill="#2C2C2A">RS-485 Cat5e, H3 to H4</text>
+  <text x="40" y="1019.0" font-size="10" fill="#2C2C2A">RS-4</text>
+  <text x="112" y="1019.0" font-size="10" fill="#2C2C2A">bus</text>
   <text x="160" y="1019.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="1019.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="1019.0" font-size="10" fill="#2C2C2A">0.29 m</text>
-  <text x="330" y="1019.0" font-size="10" fill="#2C2C2A">per device</text>
-  <text x="470" y="1019.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="1019.0" font-size="10" fill="#2C2C2A">H4 to B4's trackside lights</text>
-  <text x="40" y="1036.0" font-size="10" fill="#2C2C2A">L-H5</text>
-  <text x="112" y="1036.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="232" y="1019.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="1019.0" font-size="10" fill="#2C2C2A">0.60 m</text>
+  <text x="330" y="1019.0" font-size="10" fill="#2C2C2A">Cat5e</text>
+  <text x="470" y="1019.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="1019.0" font-size="10" fill="#2C2C2A">RS-485 Cat5e, H4 to H2</text>
+  <text x="40" y="1036.0" font-size="10" fill="#2C2C2A">RS-5</text>
+  <text x="112" y="1036.0" font-size="10" fill="#2C2C2A">bus</text>
   <text x="160" y="1036.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="1036.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="1036.0" font-size="10" fill="#2C2C2A">0.29 m</text>
-  <text x="330" y="1036.0" font-size="10" fill="#2C2C2A">per device</text>
-  <text x="470" y="1036.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="1036.0" font-size="10" fill="#2C2C2A">H5 to B5's trackside lights</text>
-  <text x="40" y="1053.0" font-size="10" fill="#2C2C2A">L-H6</text>
-  <text x="112" y="1053.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="232" y="1036.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="1036.0" font-size="10" fill="#2C2C2A">1.00 m</text>
+  <text x="330" y="1036.0" font-size="10" fill="#2C2C2A">Cat5e</text>
+  <text x="470" y="1036.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="1036.0" font-size="10" fill="#2C2C2A">RS-485 Cat5e, H2 to H6</text>
+  <text x="40" y="1053.0" font-size="10" fill="#2C2C2A">RS-6</text>
+  <text x="112" y="1053.0" font-size="10" fill="#2C2C2A">bus</text>
   <text x="160" y="1053.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="1053.0" font-size="10" fill="#2C2C2A">22</text>
-  <text x="266" y="1053.0" font-size="10" fill="#2C2C2A">0.29 m</text>
-  <text x="330" y="1053.0" font-size="10" fill="#2C2C2A">per device</text>
-  <text x="470" y="1053.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
-  <text x="560" y="1053.0" font-size="10" fill="#2C2C2A">H6 to B6's trackside lights</text>
-  <text x="40" y="1070.0" font-size="10" fill="#2C2C2A">P-IN</text>
-  <text x="112" y="1070.0" font-size="10" fill="#2C2C2A">power</text>
+  <text x="232" y="1053.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="1053.0" font-size="10" fill="#2C2C2A">0.57 m</text>
+  <text x="330" y="1053.0" font-size="10" fill="#2C2C2A">Cat5e</text>
+  <text x="470" y="1053.0" font-size="10" fill="#2C2C2A">INFO</text>
+  <text x="560" y="1053.0" font-size="10" fill="#2C2C2A">RS-485 Cat5e, H6 to H5 (end of the chain, 120 ohm terminator)</text>
+  <text x="40" y="1070.0" font-size="10" fill="#2C2C2A">L-H1-N</text>
+  <text x="112" y="1070.0" font-size="10" fill="#2C2C2A">local</text>
   <text x="160" y="1070.0" font-size="10" fill="#2C2C2A">placeholder</text>
-  <text x="232" y="1070.0" font-size="10" fill="#2C2C2A">-</text>
-  <text x="266" y="1070.0" font-size="10" fill="#2C2C2A">0.39 m</text>
-  <text x="330" y="1070.0" font-size="10" fill="#2C2C2A">as bought</text>
-  <text x="470" y="1070.0" font-size="10" fill="#2C2C2A">NOT CHECKED</text>
-  <text x="560" y="1070.0" font-size="10" fill="#2C2C2A">Power entry</text>
-  <text x="40" y="1087.0" font-size="10" fill="#555">U-CSB1</text>
-  <text x="112" y="1087.0" font-size="10" fill="#555">usb</text>
-  <text x="160" y="1087.0" font-size="10" fill="#555">placeholder</text>
-  <text x="232" y="1087.0" font-size="10" fill="#555">-</text>
-  <text x="266" y="1087.0" font-size="10" fill="#555">inside</text>
-  <text x="330" y="1087.0" font-size="10" fill="#555"></text>
-  <text x="470" y="1087.0" font-size="10" fill="#555"></text>
-  <text x="560" y="1087.0" font-size="10" fill="#555">Pi to EX-CSB1 (CH340, /dev/ttyUSB0)</text>
-  <text x="40" y="1104.0" font-size="10" fill="#555">P-12V</text>
-  <text x="112" y="1104.0" font-size="10" fill="#555">lvdc</text>
-  <text x="160" y="1104.0" font-size="10" fill="#555">placeholder</text>
-  <text x="232" y="1104.0" font-size="10" fill="#555">-</text>
-  <text x="266" y="1104.0" font-size="10" fill="#555">inside</text>
-  <text x="330" y="1104.0" font-size="10" fill="#555"></text>
-  <text x="470" y="1104.0" font-size="10" fill="#555"></text>
-  <text x="560" y="1104.0" font-size="10" fill="#555">12 V supply for the hut links (on the power bar with the CSB1's)</text>
-  <text x="40" y="1121.0" font-size="10" fill="#555">F-FAN</text>
-  <text x="112" y="1121.0" font-size="10" fill="#555">lvdc</text>
-  <text x="160" y="1121.0" font-size="10" fill="#555">placeholder</text>
-  <text x="232" y="1121.0" font-size="10" fill="#555">-</text>
-  <text x="266" y="1121.0" font-size="10" fill="#555">inside</text>
-  <text x="330" y="1121.0" font-size="10" fill="#555"></text>
-  <text x="470" y="1121.0" font-size="10" fill="#555"></text>
-  <text x="560" y="1121.0" font-size="10" fill="#555">12 V enclosure fans</text>
-  <text x="40" y="1138.0" font-size="10" fill="#555">D-STRIP</text>
-  <text x="112" y="1138.0" font-size="10" fill="#555">dcc</text>
-  <text x="160" y="1138.0" font-size="10" fill="#555">placeholder</text>
-  <text x="232" y="1138.0" font-size="10" fill="#555">-</text>
-  <text x="266" y="1138.0" font-size="10" fill="#555">inside</text>
-  <text x="330" y="1138.0" font-size="10" fill="#555"></text>
-  <text x="470" y="1138.0" font-size="10" fill="#555"></text>
-  <text x="560" y="1138.0" font-size="10" fill="#555">CSB1 track A to the DCC strip feeding DCC-N, DCC-S and H1's tap (the BD20s are in the huts)</text>
+  <text x="232" y="1070.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1070.0" font-size="10" fill="#2C2C2A">0.64 m</text>
+  <text x="330" y="1070.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1070.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1070.0" font-size="10" fill="#2C2C2A">H1 to T1: servo, IR foul, stop lights, signals</text>
+  <text x="40" y="1087.0" font-size="10" fill="#2C2C2A">L-H1-S</text>
+  <text x="112" y="1087.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1087.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1087.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1087.0" font-size="10" fill="#2C2C2A">0.63 m</text>
+  <text x="330" y="1087.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1087.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1087.0" font-size="10" fill="#2C2C2A">H1 to T4: servo, IR foul, stop lights, signals</text>
+  <text x="40" y="1104.0" font-size="10" fill="#2C2C2A">L-H2-N</text>
+  <text x="112" y="1104.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1104.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1104.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1104.0" font-size="10" fill="#2C2C2A">0.64 m</text>
+  <text x="330" y="1104.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1104.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1104.0" font-size="10" fill="#2C2C2A">H2 to T2: servo, IR foul, stop lights, signals</text>
+  <text x="40" y="1121.0" font-size="10" fill="#2C2C2A">L-H2-S</text>
+  <text x="112" y="1121.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1121.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1121.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1121.0" font-size="10" fill="#2C2C2A">0.63 m</text>
+  <text x="330" y="1121.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1121.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1121.0" font-size="10" fill="#2C2C2A">H2 to T3: servo, IR foul, stop lights, signals</text>
+  <text x="40" y="1138.0" font-size="10" fill="#2C2C2A">L-H3</text>
+  <text x="112" y="1138.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1138.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1138.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1138.0" font-size="10" fill="#2C2C2A">0.29 m</text>
+  <text x="330" y="1138.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1138.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1138.0" font-size="10" fill="#2C2C2A">H3 to B3's trackside lights</text>
+  <text x="40" y="1155.0" font-size="10" fill="#2C2C2A">L-H4</text>
+  <text x="112" y="1155.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1155.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1155.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1155.0" font-size="10" fill="#2C2C2A">0.29 m</text>
+  <text x="330" y="1155.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1155.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1155.0" font-size="10" fill="#2C2C2A">H4 to B4's trackside lights</text>
+  <text x="40" y="1172.0" font-size="10" fill="#2C2C2A">L-H5</text>
+  <text x="112" y="1172.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1172.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1172.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1172.0" font-size="10" fill="#2C2C2A">0.29 m</text>
+  <text x="330" y="1172.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1172.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1172.0" font-size="10" fill="#2C2C2A">H5 to B5's trackside lights</text>
+  <text x="40" y="1189.0" font-size="10" fill="#2C2C2A">L-H6</text>
+  <text x="112" y="1189.0" font-size="10" fill="#2C2C2A">local</text>
+  <text x="160" y="1189.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1189.0" font-size="10" fill="#2C2C2A">22</text>
+  <text x="266" y="1189.0" font-size="10" fill="#2C2C2A">0.29 m</text>
+  <text x="330" y="1189.0" font-size="10" fill="#2C2C2A">per device</text>
+  <text x="470" y="1189.0" font-size="10" fill="#2C2C2A">CANNOT CHECK</text>
+  <text x="560" y="1189.0" font-size="10" fill="#2C2C2A">H6 to B6's trackside lights</text>
+  <text x="40" y="1206.0" font-size="10" fill="#2C2C2A">P-IN</text>
+  <text x="112" y="1206.0" font-size="10" fill="#2C2C2A">power</text>
+  <text x="160" y="1206.0" font-size="10" fill="#2C2C2A">placeholder</text>
+  <text x="232" y="1206.0" font-size="10" fill="#2C2C2A">-</text>
+  <text x="266" y="1206.0" font-size="10" fill="#2C2C2A">0.39 m</text>
+  <text x="330" y="1206.0" font-size="10" fill="#2C2C2A">as bought</text>
+  <text x="470" y="1206.0" font-size="10" fill="#2C2C2A">NOT CHECKED</text>
+  <text x="560" y="1206.0" font-size="10" fill="#2C2C2A">Power entry</text>
+  <text x="40" y="1223.0" font-size="10" fill="#555">U-CSB1</text>
+  <text x="112" y="1223.0" font-size="10" fill="#555">usb</text>
+  <text x="160" y="1223.0" font-size="10" fill="#555">placeholder</text>
+  <text x="232" y="1223.0" font-size="10" fill="#555">-</text>
+  <text x="266" y="1223.0" font-size="10" fill="#555">inside</text>
+  <text x="330" y="1223.0" font-size="10" fill="#555"></text>
+  <text x="470" y="1223.0" font-size="10" fill="#555"></text>
+  <text x="560" y="1223.0" font-size="10" fill="#555">Pi to EX-CSB1 (CH340, /dev/ttyUSB0)</text>
+  <text x="40" y="1240.0" font-size="10" fill="#555">U-RS485</text>
+  <text x="112" y="1240.0" font-size="10" fill="#555">usb</text>
+  <text x="160" y="1240.0" font-size="10" fill="#555">placeholder</text>
+  <text x="232" y="1240.0" font-size="10" fill="#555">-</text>
+  <text x="266" y="1240.0" font-size="10" fill="#555">inside</text>
+  <text x="330" y="1240.0" font-size="10" fill="#555"></text>
+  <text x="470" y="1240.0" font-size="10" fill="#555"></text>
+  <text x="560" y="1240.0" font-size="10" fill="#555">Pi to its USB-RS-485 adapter (start of the hut bus, 120 ohm terminator)</text>
+  <text x="40" y="1257.0" font-size="10" fill="#555">P-12V</text>
+  <text x="112" y="1257.0" font-size="10" fill="#555">lvdc</text>
+  <text x="160" y="1257.0" font-size="10" fill="#555">placeholder</text>
+  <text x="232" y="1257.0" font-size="10" fill="#555">-</text>
+  <text x="266" y="1257.0" font-size="10" fill="#555">inside</text>
+  <text x="330" y="1257.0" font-size="10" fill="#555"></text>
+  <text x="470" y="1257.0" font-size="10" fill="#555"></text>
+  <text x="560" y="1257.0" font-size="10" fill="#555">12 V supply for the hut links (on the power bar with the CSB1's)</text>
+  <text x="40" y="1274.0" font-size="10" fill="#555">F-FAN</text>
+  <text x="112" y="1274.0" font-size="10" fill="#555">lvdc</text>
+  <text x="160" y="1274.0" font-size="10" fill="#555">placeholder</text>
+  <text x="232" y="1274.0" font-size="10" fill="#555">-</text>
+  <text x="266" y="1274.0" font-size="10" fill="#555">inside</text>
+  <text x="330" y="1274.0" font-size="10" fill="#555"></text>
+  <text x="470" y="1274.0" font-size="10" fill="#555"></text>
+  <text x="560" y="1274.0" font-size="10" fill="#555">12 V enclosure fans</text>
+  <text x="40" y="1291.0" font-size="10" fill="#555">D-STRIP</text>
+  <text x="112" y="1291.0" font-size="10" fill="#555">dcc</text>
+  <text x="160" y="1291.0" font-size="10" fill="#555">placeholder</text>
+  <text x="232" y="1291.0" font-size="10" fill="#555">-</text>
+  <text x="266" y="1291.0" font-size="10" fill="#555">inside</text>
+  <text x="330" y="1291.0" font-size="10" fill="#555"></text>
+  <text x="470" y="1291.0" font-size="10" fill="#555"></text>
+  <text x="560" y="1291.0" font-size="10" fill="#555">CSB1 track A to the DCC strip feeding DCC-N, DCC-S and H1's tap (the BD20s are in the huts)</text>
 </svg>
