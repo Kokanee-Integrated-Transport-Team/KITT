@@ -94,6 +94,13 @@ What it does, step by step:
    task), `<!>` (every remembered loco speed set to stop), `<m 6313 0 0>` (momentum back to none),
    `</ FREE 1>`. Otherwise power-on would
    send the CSB1's remembered speeds to the rails at once. If any of these fails, it stops there.
+   Then the **safe start** (docs/safe-start-design.md; the owner approved these four commands on 2026-12-12,
+   "Yes, approve all four"): `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>`, every roster loco
+   at speed 0 forward, whichever loco the lap runs. Each must be answered within 1 s by `<l LOCO ...>` at
+   forward step 0; an e-stop, reverse or no answer stops the lap here, with track power still off. It prints
+   "Speed 0 set for 6313, 3176, 645, 688. Track power is still off." Why: after a CSB1 restart the CSB1 has
+   forgotten every loco, so `<!>` reaches none of them, and a parked loco whose decoder remembers its last
+   speed would run as soon as power came on. With these, the CSB1 sends each of them speed 0 from power-on.
 5. Type `ON`: it sends `<1 MAIN>` and continues only if the CSB1 reports power on and no overload,
    fault or main-track power loss follows within a second. The CSB1 answers `<1 MAIN>` with
    `<p1 A>`, `<p0 B>`, `<p1 MAIN>` (seen 2026-12-10): `<p0 B>` only says output B, which `<1 MAIN>`

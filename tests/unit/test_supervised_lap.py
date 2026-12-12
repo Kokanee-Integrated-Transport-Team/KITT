@@ -48,10 +48,11 @@ class FakeTransport:
 
     def __init__(self, clock, *, power_reply=True, start_reply="<l 6313 0 128 1>", off_reply=True, boot=(),
                  fail_on=(), interrupt_after=None, after_power=(), during_lap=(), start_command=sl.START,
-                 reserve_reply=None):
+                 reserve_reply=None, no_zero_reply=()):
         self.clock = clock
         self.start_command = start_command      # what GO sends for the lap's loco
         self.reserve_reply = reserve_reply      # a line the CSB1 prints after </ RESERVE 1> (None: nothing)
+        self.no_zero_reply = set(no_zero_reply)  # safe-start <t LOCO 0 1> commands the CSB1 does not answer
         self.power_reply = power_reply
         self.start_reply = start_reply
         self.off_reply = off_reply
@@ -78,6 +79,8 @@ class FakeTransport:
             self.queue.append("<p0>")
         if command == sl.RESERVE_BLOCK and self.reserve_reply:
             self.queue.append(self.reserve_reply)
+        if command in sl.SPEED_ZERO and command not in self.no_zero_reply:   # safe start: speed 0 forward
+            self.queue.append(f"<l {command.split()[1]} 0 128 0>")
         if command == self.start_command:
             self.started_at = self.clock.now
             if self.start_reply:
@@ -218,7 +221,37 @@ class RunTests(unittest.TestCase):
         t = FakeTransport(self.clock)
         runner(t, self.clock, "ON", "GO").run()
         on = t.sent.index(sl.POWER_ON)
-        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL, sl.ESTOP_ALL, sl.MOMENTUM_RESET, sl.FREE_BLOCK])
+        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL, sl.ESTOP_ALL, sl.MOMENTUM_RESET, sl.FREE_BLOCK]
+                         + list(sl.SPEED_ZERO))
+
+    def test_every_roster_loco_set_to_speed_0_before_power_on(self) -> None:
+        said = []
+        t = FakeTransport(self.clock)
+        runner(t, self.clock, "ON", "GO", say=said.append).run()
+        on = t.sent.index(sl.POWER_ON)
+        self.assertEqual(t.sent[on - 4:on], list(sl.SPEED_ZERO))
+        self.assertIn("Speed 0 set for 6313, 3176, 645, 688. Track power is still off.", said)
+
+    def test_speed_0_not_confirmed_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock, no_zero_reply={"<t 645 0 1>"})
+        with self.assertRaisesRegex(sl.Aborted, "did not confirm speed 0 for loco 645"):
+            runner(t, self.clock, "ON", "GO").run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+        self.assertNotIn("<t 688 0 1>", t.sent)              # stops at the first one not confirmed
+
+    def test_an_estop_or_other_reply_is_not_speed_0(self) -> None:
+        t = FakeTransport(self.clock, no_zero_reply={"<t 3176 0 1>"})
+        orig = t.send_command
+
+        def send_command(command):
+            orig(command)
+            if command == "<t 3176 0 1>":
+                t.queue.extend(["<l 3176 0 129 0>", "<l 645 0 128 0>", "<l 3176 0 0 0>"])   # e-stop, other, reverse
+
+        t.send_command = send_command
+        with self.assertRaisesRegex(sl.Aborted, "did not confirm speed 0 for loco 3176"):
+            runner(t, self.clock, "ON", "GO").run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
 
     def test_failed_clear_means_no_power_on(self) -> None:
         t = FakeTransport(self.clock, fail_on={sl.ESTOP_ALL})
@@ -681,9 +714,13 @@ class MainPowerLostTests(unittest.TestCase):
 
 class CommandListTests(unittest.TestCase):
     def test_exact_command_list(self) -> None:
+        # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): every roster loco to
+        # speed 0 forward in the clear step, power off. Any change to this set needs the owner's say-so.
+        self.assertEqual(sl.SPEED_ZERO_APPROVED, "2026-12-12")
+        self.assertEqual(sl.SPEED_ZERO, ("<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"))
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
 
     def test_supervised_transport_refuses_anything_else(self) -> None:
         t = dcc.SupervisedSerialTransport("/nonexistent/port", allowed_commands=sl.SUPERVISED_COMMANDS,
@@ -756,10 +793,10 @@ class OtherLocoPlanTests(unittest.TestCase):
         self.assertEqual(plan.commands, sl.SUPERVISED_COMMANDS)
         self.assertEqual(sl.supervised_commands(6313, 8), frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
         self.assertEqual((plan.reserve, plan.start), (None, "</ START 101>"))
         self.assertTrue(plan.via_route)
-        self.assertEqual(sl.CLEAR_SEQUENCE, ("<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>"))
+        self.assertEqual(sl.CLEAR_SEQUENCE, ("<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"))
         self.assertEqual(sl.STOP_SEQUENCE, ("</ KILL ALL>", "<!>", None, "<0>", "</ FREE 1>", "<m 6313 0 0>",
                                             "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>"))
         self.assertEqual((sl.MUTE_ON, sl.MUTE_OFF, sl.START), ("<F 6313 8 1>", "<F 6313 8 0>", "</ START 101>"))
@@ -774,22 +811,24 @@ class OtherLocoPlanTests(unittest.TestCase):
                 plan = sl.plan_for(cab, roster)
                 self.assertEqual(plan.commands, frozenset({
                     "<1 MAIN>", "</ RESERVE 1>", f"</ START {cab} 201>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-                    f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"}))
+                    f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"} | set(sl.SPEED_ZERO)))
                 self.assertEqual((plan.reserve, plan.start), ("</ RESERVE 1>", f"</ START {cab} 201>"))
                 self.assertFalse(plan.via_route)
                 self.assertIsNone(plan.mute_on)
                 self.assertNotIn("</ START 101>", plan.commands)       # never route 101 (it sends 6313)
                 # The stop and clear sequences are 6313's, in the same order, with this cab.
-                swap = lambda c: c if c is None else c.replace("6313", str(cab))
+                swap = lambda c: c if c is None or c in sl.SPEED_ZERO else c.replace("6313", str(cab))
                 self.assertEqual(plan.stop_sequence, tuple(swap(c) for c in sl.STOP_SEQUENCE))
                 self.assertEqual(plan.clear_sequence, tuple(swap(c) for c in sl.CLEAR_SEQUENCE))
-                self.assertFalse(any("6313" in c for c in plan.commands))
+                self.assertFalse(any("6313" in c for c in plan.commands if c not in sl.SPEED_ZERO))
 
     def test_no_turnout_or_throttle_command_in_any_plan(self) -> None:
         roster = sl.roster_locos()
         for cab in roster:
             for command in sl.plan_for(cab, roster).commands:
                 with self.subTest(cab=cab, command=command):
+                    if command in sl.SPEED_ZERO:      # the safe start's speed 0, power off (2026-12-12)
+                        continue
                     self.assertFalse(command.startswith(("<T", "<t", "</ THROW", "</ CLOSE")))
 
     def test_mute_only_where_the_roster_has_one(self) -> None:
@@ -989,11 +1028,13 @@ class SharedStartTests(unittest.TestCase):
         r, t, clock, asked = self.run_lap(mute=True)
         self.assertEqual(r.run(), "completed")
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<1 MAIN>", "<F 6313 8 1>", "</ START 101>",
+            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>",
+            "<1 MAIN>", "<F 6313 8 1>", "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
         self.assertEqual("".join(t.sent).encode("ascii"),
-                         b"<0></ KILL ALL><!><m 6313 0 0></ FREE 1><1 MAIN><F 6313 8 1></ START 101></ KILL ALL>"
+                         b"<0></ KILL ALL><!><m 6313 0 0></ FREE 1><t 6313 0 1><t 3176 0 1><t 645 0 1><t 688 0 1>"
+                         b"<1 MAIN><F 6313 8 1></ START 101></ KILL ALL>"
                          b"<!><0></ FREE 1><m 6313 0 0><F 6313 1 0><F 6313 0 0><F 6313 2 0>")
         self.assertAlmostEqual(clock.now, 169.5)    # same timing as before the move
         self.assertEqual(asked, [(sl.on_prompt(6313), "ON"), (sl.go_prompt(6313), "GO")])   # same prompts
@@ -1003,7 +1044,8 @@ class SharedStartTests(unittest.TestCase):
         self.assertEqual(r.run(), "completed")
         self.assertTrue(r.restarted_on_open)
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<1 MAIN>", "</ START 101>",
+            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<1 MAIN>",
+            "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
         self.assertAlmostEqual(clock.now, 168.5)
@@ -1011,7 +1053,8 @@ class SharedStartTests(unittest.TestCase):
         r, t, clock, _ = self.run_lap({"start_command": plan.start, "start_reply": "<l 645 0 128 1>"}, plan=plan)
         self.assertEqual(r.run(), "completed")
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<1 MAIN>", "</ RESERVE 1>", "</ START 645 201>",
+            "<0>", "</ KILL ALL>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<1 MAIN>",
+            "</ RESERVE 1>", "</ START 645 201>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 645 0 0>", "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>"])
         self.assertAlmostEqual(clock.now, 169.5)
 
@@ -1335,7 +1378,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(made[0][2]["allowed_commands"], plan.commands)
         self.assertEqual(self.transport.sent, list(plan.clear_sequence)
                          + ["<1 MAIN>", "</ RESERVE 1>", "</ START 645 201>"] + [c for c in plan.stop_sequence if c])
-        self.assertNotIn("6313", " ".join(self.transport.sent))
+        self.assertNotIn("6313", " ".join(c for c in self.transport.sent if c not in sl.SPEED_ZERO))
         self.assertIn(sl.on_prompt(645), seen)
         self.assertIn(sl.go_prompt(645), seen)
         self.assertIn("CSB1: <l 6313 0 128 1>  (the CSB1's status of loco 6313, not the lap loco 645: ignored)", out)

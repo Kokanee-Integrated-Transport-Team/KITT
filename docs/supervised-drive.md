@@ -94,6 +94,9 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
       it: the CSB1 keeps the last speed.
 4. The port opens and is checked again for other programs. Leftover tasks and speeds are cleared with track power off (`</ KILL ALL>`, `<!>`,
    momentum reset, `</ FREE 1>`), the same clear step as the supervised lap. A CSB1 restart is waited out.
+   The clear step ends with the safe start (owner, 2026-12-12): `<t 6313 0 1>`, `<t 3176 0 1>`,
+   `<t 645 0 1>`, `<t 688 0 1>`, every roster loco at speed 0 forward, each confirmed by its `<l ...>` reply
+   within 1 s, or the drive stops before `ON` (docs/lap-test.md, step 4).
 5. Type `ON`. Track power comes on and is checked for faults. Then the mute answer is sent.
 6. `<m LOCO 120 56>` (`<m 6313 120 56>` or `<m 645 120 56>`) sets the lap's own momentum, so speed changes are gentle. If the CSB1 refuses it
    (`<X>`), the drive stops here.

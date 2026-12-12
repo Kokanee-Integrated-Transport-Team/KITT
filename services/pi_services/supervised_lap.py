@@ -90,6 +90,16 @@ FREE_BLOCK = f"</ FREE {LAP_BLOCK_ID}>"
 # frees it on every other path.
 RESERVE_BLOCK = f"</ RESERVE {LAP_BLOCK_ID}>"
 MUTE_FUNCTION = 8     # 6313's Tsunami2: F8 mutes all sound (docs/lap-test.md, "Loco 6313 decoder")
+
+# Safe start (docs/safe-start-design.md). Approved by the owner on 2026-12-12: "Yes, approve all four".
+# In every clear step, with track power off, every roster loco is set to speed 0 forward and must answer it.
+# The CSB1 then sends each of them speed 0 from the moment power comes on, which overrides a decoder that
+# remembers its last speed (after a CSB1 restart, <!> reaches no loco: the CSB1 has forgotten them all).
+# These exact strings only; a new loco needs the owner's say-so.
+SPEED_ZERO_APPROVED = "2026-12-12"
+SPEED_ZERO_LOCOS = (6313, 3176, 645, 688)
+SPEED_ZERO = tuple(f"<t {loco} 0 1>" for loco in SPEED_ZERO_LOCOS)
+_STOPPED_FORWARD = re.compile(r"^<l (\d{1,5}) \d+ 128 \d+>$")   # speed byte 128: forward, step 0
 PAUSE = None  # marker in STOP_SEQUENCE: wait ESTOP_PAUSE_S so e-stop packets reach the rails before power-off
 CAB_MAX = 10239       # highest DCC long address
 
@@ -139,7 +149,7 @@ def lap_plan(loco: int = LAP_LOCO, mute_function: Optional[int] = None) -> LapPl
     mute_on = mute_off = None
     if mute_function is not None:
         mute_on, mute_off = f"<F {cab} {mute_function} 1>", f"<F {cab} {mute_function} 0>"
-    clear = (POWER_OFF, KILL_ALL, ESTOP_ALL, momentum_reset, FREE_BLOCK)
+    clear = (POWER_OFF, KILL_ALL, ESTOP_ALL, momentum_reset, FREE_BLOCK) + SPEED_ZERO
     stop = (KILL_ALL, ESTOP_ALL, PAUSE, POWER_OFF, FREE_BLOCK, momentum_reset) + functions_off
     commands = frozenset(c for c in (POWER_ON, reserve, start, mute_on, mute_off) + clear + stop if c)
     return LapPlan(cab, mute_function, reserve, start, momentum_reset, functions_off, mute_on, mute_off,
@@ -168,6 +178,7 @@ MARGIN_S = 5.0
 SETTLE_S = 3.0         # read time after opening the port, to catch the start of a CSB1 restart
 RESTART_WAIT_S = 8.0   # after a restart marker, wait this long for the CSB1 to finish (STARTUP_DELAY 3 s)
 CLEAR_READ_S = 1.0
+SPEED_ZERO_REPLY_S = 1.0   # each <t LOCO 0 1> of the safe start must be answered within this
 POWER_REPLY_S = 3.0    # wait this long for <p1 ...> after <1 MAIN>
 POWER_WATCH_S = 1.0    # then watch this long for overload or fault messages
 START_REPLY_S = 2.0    # wait this long for <l 6313 ...> after START
@@ -691,12 +702,27 @@ class SupervisedLap:
 
     def _clear_state(self) -> None:
         """With power off: power off, kill tasks, stop every stored speed, reset the loco's momentum, free the
-        block. Any failure aborts."""
+        block, then set every roster loco to speed 0 forward (SPEED_ZERO), each confirmed by its <l ...> reply
+        within SPEED_ZERO_REPLY_S. Any failure aborts before power-on."""
+        zeroed = []
         for command in self._plan.clear_sequence:
             try:
                 self._send(command)
             except BaseException as exc:
                 raise Aborted(f"could not clear leftover state ({command}: {exc}); power was not turned on") from exc
+            if command in SPEED_ZERO:
+                cab = SPEED_ZERO_LOCOS[SPEED_ZERO.index(command)]
+
+                def stopped(line: str, cab: int = cab) -> bool:
+                    match = _STOPPED_FORWARD.match(line)
+                    return match is not None and int(match.group(1)) == cab
+
+                if not any(stopped(line) for line in self._read_for(SPEED_ZERO_REPLY_S, stop_when=stopped)):
+                    raise Aborted(f"the CSB1 did not confirm speed 0 for loco {cab} ({command}); power was not "
+                                  "turned on")
+                zeroed.append(str(cab))
+        if zeroed:
+            self._say(f"Speed 0 set for {', '.join(zeroed)}. Track power is still off.")
         self._read_for(CLEAR_READ_S)
 
     def _reserve_block(self) -> None:

@@ -681,6 +681,9 @@ class FakeCSB1:
             step, forward = int(match.group(2)), match.group(3) == "1"
             self.speed_byte = (0x80 if forward else 0) | (step + 1 if step else 0)
             return [self._loco_line()]
+        if match:            # another roster loco's safe-start speed 0 (supervised_lap.SPEED_ZERO)
+            step, forward = int(match.group(2)), match.group(3) == "1"
+            return [f"<l {match.group(1)} 0 {(0x80 if forward else 0) | (step + 1 if step else 0)} 0>"]
         match = _FUNCTION_RE.match(command)
         if match and int(match.group(1)) == self.loco:
             bit = 1 << int(match.group(2))
