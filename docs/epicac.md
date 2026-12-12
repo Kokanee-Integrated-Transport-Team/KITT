@@ -218,25 +218,42 @@ when its handover lands, own their structures' rows; this section is the common 
 
 ### 7.4 Mounting on the central control enclosure
 
-The owner wants EPICAC's lights on the outside of the central control enclosure. Agreed with the
-Central Control Enclosure session (2026-12-12). The panel's size and positions are set by that
-session's parameters (`led_d`, `led_pitch`, `epicac_cols/rows/blue` in its `params.scad`):
+Owner (2026-12-12): "EPICAC "WOPR" LIGHTS arrangement should be more distinctly separated from the
+temperature lights and the track power lights. they will all be the same type of light."
 
-- **The status face:** one removable panel, 98 x 166 mm, on the front of the tower, facing the table.
-  EPICAC shares it with the Pi temperature bar (a vertical strip on the left edge) and the track-power
-  lamp (3 large lights across the top).
-- **EPICAC's layout:** an 8 x 8 activity grid in the middle (10 mm pitch, 70 mm between the outer
-  light centres), with the 8 blue order lights in a row under it. Each row is one link group, and the
-  columns are its 8 lights. Today's 6 groups use 6 rows, leaving 2 spare rows for later links.
-- **Width limit: at most 8 columns at 10 mm pitch.** The face width is set by the tower (115 mm, less
-  the corner pilaster). More than 8 lights per group means a smaller pitch or a talk with the
-  enclosure session first.
-- **Connector:** EPICAC has its own keyed 2x5 IDC (10-pin) ribbon plug, separate from the 2x8 plug
-  for the bar and lamp. It carries 5 V x2, GND x2, data (SPI DIN/CLK/CS for a MAX7219, or SDA/SCL for
-  a PCA9685), the blue row's PWM line, and one spare.
-- **Behind the face:** about 109 mm deep and open to the electronics storey, so a driver board, or a
-  Nano Every if the owner picks a dedicated board, fits on the panel's back. The tower is fixed, so
-  lifting the roof lids doesn't strain the ribbon.
+So EPICAC gets **its own panel** on the central control enclosure, apart from the status face (Pi
+temperature bar and track-power lamp). The Central Control Enclosure session designs the panel and
+how every light is installed; its parameters (`led_d`, `led_pitch`, `epicac_cols/rows/blue` in its
+`params.scad`) set the sizes. All lights are the same type as the status lights (the owner's kit,
+size pending).
+
+**Layout given to the enclosure session (2026-12-12): 72 lights**
+
+```
+   col 1 ............................ col 8
+   o  o  o  o  o  o  o  o    row 1  csb1      Pi - EX-CSB1
+   o  o  o  o  o  o  o  o    row 2  mega      Pi - Arduino Mega
+   o  o  o  o  o  o  o  o    row 3  maestro   Pi - Mini Maestro
+   o  o  o  o  o  o  o  o    row 4  fridge
+   o  o  o  o  o  o  o  o    row 5  lift
+   o  o  o  o  o  o  o  o    row 6  elevator
+   o  o  o  o  o  o  o  o    row 7  spare (wired, dark until a link is given to it)
+   o  o  o  o  o  o  o  o    row 8  spare (wired, dark until a link is given to it)
+          (gap: one empty row)
+   B  B  B  B  B  B  B  B    blue beer-order row
+```
+
+- 8 x 8 = 64 activity lights, one row per link, 8 lights each, in `kitt/epicac.toml`'s group order.
+- 8 blue lights in a row under the grid, after a gap of one empty row, so the blue row reads as its
+  own thing.
+- At a 10 mm pitch: 70 mm between the outer light centres across, and 90 mm top to bottom (8 rows,
+  one empty row, the blue row). At most 8 columns at 10 mm without a talk with the enclosure session.
+- 64 activity lights fit one MAX7219 exactly, or 4 PCA9685 boards. The blue row breathes, so it
+  needs PWM: a PCA9685's spare channels, or one PWM pin and a MOSFET (section 7.2).
+- **Connector:** EPICAC's own keyed 2x5 IDC (10-pin) ribbon plug. It carries 5 V x2, GND x2, data (SPI
+  DIN/CLK/CS for a MAX7219, or SDA/SCL for a PCA9685), the blue row's PWM line, and one spare.
+- A driver board, or a Nano Every if the owner picks a dedicated board, goes on the panel's back.
 - **Power:** LED 5 V comes from a supply in the enclosure's power storey (about 0.5 A, part of the
   owner's power supply question), never from the Mega's pins.
-- **LED size:** still open; it depends on the owner's kit. Only the face changes when it is known.
+- **Still open:** LED size (the owner's kit). The owner can also change the counts in `kitt/epicac.toml`,
+  and say whether the two spare rows stay dark or show something.
