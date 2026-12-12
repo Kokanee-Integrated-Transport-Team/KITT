@@ -6,6 +6,7 @@ import json
 import pathlib
 import shutil
 import tempfile
+import tomllib
 import unittest
 
 from services.pi_services import cirkitt_edit as ed
@@ -15,6 +16,12 @@ from services.pi_services import kitt_inventory as ki
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
 from services.pi_services import occupancy as occ
+
+
+def fixture_inventory_text() -> str:
+    """The repository's inventory with B1's detector at "tested", the stage these tests start from,
+    whatever its real stage is today (it changes as the owner wires and unwires it)."""
+    return ct.set_stage(ki.DEFAULT_INVENTORY.read_text(), "bd20_b1", "tested", "2026-12-10", "test fixture")
 
 
 def state_with(*lines):
@@ -27,7 +34,7 @@ def state_with(*lines):
 
 class StepTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.inv = ki.load()
+        self.inv = ki.parse(tomllib.loads(fixture_inventory_text()))
         self.steps = ct.steps_for(self.inv, cm.load_wiring(), {"B1": "west_curve", "B2": "east_curve"})
 
     def test_detector_steps(self) -> None:
@@ -96,13 +103,14 @@ class StageTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         root = pathlib.Path(self.tmp.name)
         self.inventory = root / "inventory.toml"
-        shutil.copy(ki.DEFAULT_INVENTORY, self.inventory)
+        self.inventory.write_text(fixture_inventory_text())
         self.layout = root / "layout"
         self.layout.mkdir()
         shutil.copy(lay.DEFAULT_LAYOUT / occ.CONFIG_FILE, self.layout / occ.CONFIG_FILE)
         self.audit = root / "data" / "audit.jsonl"
         self.root = root
         self.repo_inventory = ki.DEFAULT_INVENTORY.read_text()
+        self.fixture = self.inventory.read_text()
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -129,7 +137,7 @@ class StageTests(unittest.TestCase):
         self.assertEqual(d.inventory().item("bd20_b1").stage, "confirmed")
         self.assertIn('commissioned = true', d.occupancy_text)             # the draft is commissioned ...
         self.assertIsNotNone(occ.load_config(self.layout / occ.CONFIG_FILE))   # ... the file still reads
-        self.assertEqual(self.inventory.read_text(), self.repo_inventory)  # the copy on disk is untouched too
+        self.assertEqual(self.inventory.read_text(), self.fixture)         # the copy on disk is untouched too
         self.assertEqual(ki.DEFAULT_INVENTORY.read_text(), self.repo_inventory)
         patch = d.diff()
         removed = [l for l in patch.splitlines() if l.startswith("-") and not l.startswith("---")]
