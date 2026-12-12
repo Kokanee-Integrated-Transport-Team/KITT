@@ -621,6 +621,7 @@ class StallWatchdog:
 # ---- the simulated CSB1 --------------------------------------------------------------------------------
 
 _SPEED_RE = re.compile(r"^<t (\d{1,5}) (\d{1,3}) ([01])>$")
+_MOMENTUM_RE = re.compile(r"^<m (\d{1,5}) \d+ \d+>$")
 _FUNCTION_RE = re.compile(r"^<F (\d{1,5}) (\d{1,2}) ([01])>$")
 
 
@@ -629,18 +630,24 @@ class FakeCSB1:
     SupervisedSerialTransport it takes only the exact commands it was built with. It answers <1 MAIN> with
     <p1 MAIN>, <0> with <p0>, and a speed, function or emergency stop for the loco with an <l ...> line.
 
+    Like CommandStation-EX 5.6.6 it keeps a table of locos (``slots``: loco -> speed byte). A <t> or <m> for a
+    loco not in it adds it at forward, step 0 (LocoSlot::prepare); a <t> is answered only when it changes the
+    speed (DCC::setThrottle); <!> sets every loco in the table to forward/reverse e-stop and reports each one
+    (DCC::estopAll). ``slots`` starts with the drive's loco at forward step 0 unless ``restarted``.
+
     For the tests: ``replies`` maps a command to the lines sent instead of the normal answer, ``silent``
     holds commands that get no answer, ``fail_on`` commands whose send raises LinkDown, ``inject()`` queues
     any line, and ``link_down`` makes reads raise LinkDown (the port went away)."""
 
     def __init__(self, allowed: Iterable[str], *, wait: Callable[[float], None] = time.sleep,
-                 loco: int = DRIVE_LOCO) -> None:
+                 loco: int = DRIVE_LOCO, restarted: bool = False) -> None:
         self._allowed = frozenset(allowed)
         self._wait = wait
         self.loco = loco
         self.queue: Deque[str] = collections.deque()
         self.sent: List[str] = []
-        self.speed_byte = 0x80    # forward, stopped
+        self.slots: Dict[int, int] = {} if restarted else {loco: 0x80}   # loco -> speed byte (0x80: fwd, stopped)
+        self.unreported: set = set()     # locos <!> does not report (for the tests)
         self.functions = 0
         self.power = False
         self.opened = self.closed = False
@@ -670,13 +677,24 @@ class FakeCSB1:
         if command in self.fail_on:
             raise dcc.LinkDown("simulated failure")
         self.sent.append(command)
+        answer = self._answer(command)      # the CSB1's table changes even when a test hides or replaces the answer
         if command in self.replies:
             self.queue.extend(self.replies[command])
         elif command not in self.silent:
-            self.queue.extend(self._answer(command))
+            self.queue.extend(answer)
 
-    def _loco_line(self) -> str:
-        return f"<l {self.loco} 0 {self.speed_byte} {self.functions}>"
+    @property
+    def speed_byte(self) -> int:
+        return self.slots.get(self.loco, 0x80)
+
+    @speed_byte.setter
+    def speed_byte(self, value: int) -> None:
+        self.slots[self.loco] = value
+
+    def _loco_line(self, cab: Optional[int] = None) -> str:
+        cab = self.loco if cab is None else cab
+        functions = self.functions if cab == self.loco else 0
+        return f"<l {cab} 0 {self.slots.get(cab, 0x80)} {functions}>"
 
     def _answer(self, command: str) -> List[str]:
         if command == sl.POWER_ON:
@@ -686,16 +704,23 @@ class FakeCSB1:
             self.power = False
             return ["<p0>"]
         if command == sl.ESTOP_ALL:
-            self.speed_byte = (self.speed_byte & 0x80) | 1
-            return [self._loco_line()]
+            lines = []
+            for cab in list(self.slots):
+                self.slots[cab] = (self.slots[cab] & 0x80) | 1
+                if cab not in self.unreported:
+                    lines.append(self._loco_line(cab))
+            return lines
+        match = _MOMENTUM_RE.match(command)
+        if match:
+            self.slots.setdefault(int(match.group(1)), 0x80)
+            return []
         match = _SPEED_RE.match(command)
-        if match and int(match.group(1)) == self.loco:
-            step, forward = int(match.group(2)), match.group(3) == "1"
-            self.speed_byte = (0x80 if forward else 0) | (step + 1 if step else 0)
-            return [self._loco_line()]
-        if match:            # another roster loco's safe-start speed 0 (supervised_lap.SPEED_ZERO)
-            step, forward = int(match.group(2)), match.group(3) == "1"
-            return [f"<l {match.group(1)} 0 {(0x80 if forward else 0) | (step + 1 if step else 0)} 0>"]
+        if match:
+            cab, step, forward = int(match.group(1)), int(match.group(2)), match.group(3) == "1"
+            new = (0x80 if forward else 0) | (step + 1 if step else 0)
+            old = self.slots.setdefault(cab, 0x80)
+            self.slots[cab] = new
+            return [self._loco_line(cab)] if new != old else []
         match = _FUNCTION_RE.match(command)
         if match and int(match.group(1)) == self.loco:
             bit = 1 << int(match.group(2))

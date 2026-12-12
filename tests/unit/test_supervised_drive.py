@@ -1275,20 +1275,48 @@ class StartTests(DriveCase):
         self.assertEqual(self.speeds(t), [])
         self.assert_stop_ran(t, d)
 
-    def test_safe_start_sets_every_roster_loco_to_speed_0_before_power_on(self) -> None:
+    def test_safe_start_puts_every_roster_loco_at_estop_before_power_on(self) -> None:
         d, t = self.make(keys=[(0.0, sd.KEY_FINISH)])
         d.run()
         on = t.sent.index(sl.POWER_ON)
-        self.assertEqual(t.sent[on - 4:on], list(sl.SPEED_ZERO))
-        self.assertIn("Speed 0 set for 6313, 3176, 645, 688. Track power is still off.", self.said)
+        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL] + list(sl.SPEED_ZERO)
+                         + [sl.ESTOP_ALL, "<m 6313 0 0>", sl.FREE_BLOCK])
+        self.assertIn("Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off.",
+                      self.said)
 
-    def test_a_roster_loco_not_confirming_speed_0_means_no_power_on(self) -> None:
+    def test_just_restarted_csb1_then_go_is_answered(self) -> None:
+        # Firmware: the restarted CSB1 knows no loco; <t L 0 1> to a new entry prints nothing, <!> reports every
+        # entry at e-stop, so GO's <t 6313 0 1> is a change (e-stop -> step 0) and is answered.
+        t = sd.FakeCSB1(PLAN.commands, wait=self.clock.advance, restarted=True)
+        it = iter(("ON", "GO"))
+        d = sd.SupervisedDrive(t, ask=lambda p, default="": next(it), say=self.said.append,
+                               keys=FakeKeys(self.clock, [(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)]), clock=self.clock,
+                               sleep=lambda s: None, logger=QUIET, mute=False)
+        self.assertEqual(d.run(), "completed: finished with q")
+        self.assertEqual(self.speeds(t), [T0, T4, T0])
+        self.assertEqual(t.slots, {6313: 0x80 | 1, 3176: 0x80 | 1, 645: 0x80 | 1, 688: 0x80 | 1})  # stop: <!> again
+
+    def test_a_roster_loco_not_reported_after_estop_means_no_power_on(self) -> None:
         d, t = self.make()
-        t.silent.add("<t 3176 0 1>")
-        with self.assertRaisesRegex(sl.Aborted, "did not confirm speed 0 for loco 3176"):
+        t.unreported.add(3176)
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 3176 stopped"):
             d.run()
         self.assertNotIn(sl.POWER_ON, t.sent)
         self.assertEqual(self.asked, [])                    # ON was never asked
+        self.assert_stop_ran(t, d)
+
+    def test_a_csb1_restart_before_on_means_no_power_on(self) -> None:
+        d, t = self.make()
+        real_ask = d._ask
+
+        def ask(prompt, default=""):
+            if prompt.startswith("Type ON"):
+                t.inject("<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master>")   # it restarted while ON was typed
+            return real_ask(prompt, default)
+        d._ask = ask
+        with self.assertRaisesRegex(sl.Aborted, "restarted after the clear step"):
+            d.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
         self.assert_stop_ran(t, d)
 
     def test_go_needs_forward_step_0_within_2_s(self) -> None:

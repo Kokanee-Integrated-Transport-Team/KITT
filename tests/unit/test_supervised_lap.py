@@ -4,6 +4,7 @@ SupervisedSerialTransport is tested only for its command check, without opening 
 """
 
 import collections
+import re
 import contextlib
 import functools
 import io
@@ -48,11 +49,14 @@ class FakeTransport:
 
     def __init__(self, clock, *, power_reply=True, start_reply="<l 6313 0 128 1>", off_reply=True, boot=(),
                  fail_on=(), interrupt_after=None, after_power=(), during_lap=(), start_command=sl.START,
-                 reserve_reply=None, no_zero_reply=()):
+                 reserve_reply=None, slots=None, unreported=()):
         self.clock = clock
         self.start_command = start_command      # what GO sends for the lap's loco
         self.reserve_reply = reserve_reply      # a line the CSB1 prints after </ RESERVE 1> (None: nothing)
-        self.no_zero_reply = set(no_zero_reply)  # safe-start <t LOCO 0 1> commands the CSB1 does not answer
+        # The CSB1's loco table, as CommandStation-EX 5.6.6 keeps it: loco -> speed byte. Empty: just restarted.
+        # <t>/<m> add a loco at forward step 0; <t> is answered only on a change; <!> reports every loco at e-stop.
+        self.slots = dict(slots or {})
+        self.unreported = set(unreported)       # locos <!> does not report (a CSB1 that lost them)
         self.power_reply = power_reply
         self.start_reply = start_reply
         self.off_reply = off_reply
@@ -79,8 +83,22 @@ class FakeTransport:
             self.queue.append("<p0>")
         if command == sl.RESERVE_BLOCK and self.reserve_reply:
             self.queue.append(self.reserve_reply)
-        if command in sl.SPEED_ZERO and command not in self.no_zero_reply:   # safe start: speed 0 forward
-            self.queue.append(f"<l {command.split()[1]} 0 128 0>")
+        speed = re.fullmatch(r"<t (\d+) (\d+) ([01])>", command)
+        if speed:
+            cab, step, forward = int(speed.group(1)), int(speed.group(2)), speed.group(3) == "1"
+            new = (0x80 if forward else 0) | (step + 1 if step else 0)
+            old = self.slots.setdefault(cab, 0x80)
+            self.slots[cab] = new
+            if new != old:
+                self.queue.append(f"<l {cab} 0 {new} 0>")
+        momentum = re.fullmatch(r"<m (\d+) \d+ \d+>", command)
+        if momentum:
+            self.slots.setdefault(int(momentum.group(1)), 0x80)
+        if command == sl.ESTOP_ALL:
+            for cab in list(self.slots):
+                self.slots[cab] = (self.slots[cab] & 0x80) | 1
+                if cab not in self.unreported:
+                    self.queue.append(f"<l {cab} 0 {self.slots[cab]} 0>")
         if command == self.start_command:
             self.started_at = self.clock.now
             if self.start_reply:
@@ -221,37 +239,62 @@ class RunTests(unittest.TestCase):
         t = FakeTransport(self.clock)
         runner(t, self.clock, "ON", "GO").run()
         on = t.sent.index(sl.POWER_ON)
-        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL, sl.ESTOP_ALL, sl.MOMENTUM_RESET, sl.FREE_BLOCK]
-                         + list(sl.SPEED_ZERO))
+        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL] + list(sl.SPEED_ZERO)
+                         + [sl.ESTOP_ALL, sl.MOMENTUM_RESET, sl.FREE_BLOCK])
 
-    def test_every_roster_loco_set_to_speed_0_before_power_on(self) -> None:
+    def test_every_roster_loco_stopped_before_power_on_after_a_restart(self) -> None:
+        # Just restarted (empty table): <t L 0 1> prints nothing; <!> reports all four at forward e-stop.
         said = []
         t = FakeTransport(self.clock)
-        runner(t, self.clock, "ON", "GO", say=said.append).run()
-        on = t.sent.index(sl.POWER_ON)
-        self.assertEqual(t.sent[on - 4:on], list(sl.SPEED_ZERO))
-        self.assertIn("Speed 0 set for 6313, 3176, 645, 688. Track power is still off.", said)
+        self.assertEqual(runner(t, self.clock, "ON", "GO", say=said.append).run(), "completed")
+        self.assertIn("Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off.",
+                      said)
 
-    def test_speed_0_not_confirmed_means_no_power_on(self) -> None:
-        t = FakeTransport(self.clock, no_zero_reply={"<t 645 0 1>"})
-        with self.assertRaisesRegex(sl.Aborted, "did not confirm speed 0 for loco 645"):
+    def test_locos_the_csb1_already_knew_are_stopped_too(self) -> None:
+        # Known locos, one still moving: <t L 0 1> answers the change, then <!> reports e-stop for each.
+        t = FakeTransport(self.clock, slots={6313: 0x80 | 26, 645: 0x81, 3176: 0x80, 9999: 0x85})
+        self.assertEqual(runner(t, self.clock, "ON", "GO").run(), "completed")
+        self.assertIn(sl.POWER_ON, t.sent)
+
+    def test_a_loco_not_reported_after_estop_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock, unreported={645})
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 645 stopped"):
             runner(t, self.clock, "ON", "GO").run()
         self.assertNotIn(sl.POWER_ON, t.sent)
-        self.assertNotIn("<t 688 0 1>", t.sent)              # stops at the first one not confirmed
 
-    def test_an_estop_or_other_reply_is_not_speed_0(self) -> None:
-        t = FakeTransport(self.clock, no_zero_reply={"<t 3176 0 1>"})
+    def test_a_later_report_that_is_not_estop_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock)
         orig = t.send_command
 
         def send_command(command):
             orig(command)
-            if command == "<t 3176 0 1>":
-                t.queue.extend(["<l 3176 0 129 0>", "<l 645 0 128 0>", "<l 3176 0 0 0>"])   # e-stop, other, reverse
+            if command == sl.ESTOP_ALL and sl.POWER_ON not in t.sent:
+                t.queue.extend(["<l 3176 0 128 0>"])     # 3176's last report is not e-stop
 
         t.send_command = send_command
-        with self.assertRaisesRegex(sl.Aborted, "did not confirm speed 0 for loco 3176"):
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 3176 stopped"):
             runner(t, self.clock, "ON", "GO").run()
         self.assertNotIn(sl.POWER_ON, t.sent)
+
+    def test_a_restart_while_on_is_typed_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock)
+
+        def ask(prompt, default=""):
+            if "ON" in prompt:
+                t.queue.append("<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master>")
+            return "ON" if "ON" in prompt else "GO"
+
+        r = sl.SupervisedLap(t, LAP_MS, ask=ask, say=lambda m: None, clock=self.clock, sleep=lambda s: None,
+                             logger=QUIET)
+        with self.assertRaisesRegex(sl.Aborted, "restarted after the clear step"):
+            r.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+
+    def test_a_restart_at_power_on_stops(self) -> None:
+        t = FakeTransport(self.clock, after_power=["<* License GPLv3 fsf.org (c) dcc-ex.com *>"])
+        with self.assertRaisesRegex(sl.Aborted, "restarted at power-on"):
+            runner(t, self.clock, "ON", "GO").run()
+        self.assertNotIn(sl.START, t.sent)
 
     def test_failed_clear_means_no_power_on(self) -> None:
         t = FakeTransport(self.clock, fail_on={sl.ESTOP_ALL})
@@ -796,7 +839,8 @@ class OtherLocoPlanTests(unittest.TestCase):
             "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
         self.assertEqual((plan.reserve, plan.start), (None, "</ START 101>"))
         self.assertTrue(plan.via_route)
-        self.assertEqual(sl.CLEAR_SEQUENCE, ("<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"))
+        self.assertEqual(sl.CLEAR_SEQUENCE, ("<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 6313 0 0>",
+                                             "</ FREE 1>"))
         self.assertEqual(sl.STOP_SEQUENCE, ("</ KILL ALL>", "<!>", None, "<0>", "</ FREE 1>", "<m 6313 0 0>",
                                             "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>"))
         self.assertEqual((sl.MUTE_ON, sl.MUTE_OFF, sl.START), ("<F 6313 8 1>", "<F 6313 8 0>", "</ START 101>"))
@@ -1028,12 +1072,12 @@ class SharedStartTests(unittest.TestCase):
         r, t, clock, asked = self.run_lap(mute=True)
         self.assertEqual(r.run(), "completed")
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>",
+            "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 6313 0 0>", "</ FREE 1>",
             "<1 MAIN>", "<F 6313 8 1>", "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
         self.assertEqual("".join(t.sent).encode("ascii"),
-                         b"<0></ KILL ALL><!><m 6313 0 0></ FREE 1><t 6313 0 1><t 3176 0 1><t 645 0 1><t 688 0 1>"
+                         b"<0></ KILL ALL><t 6313 0 1><t 3176 0 1><t 645 0 1><t 688 0 1><!><m 6313 0 0></ FREE 1>"
                          b"<1 MAIN><F 6313 8 1></ START 101></ KILL ALL>"
                          b"<!><0></ FREE 1><m 6313 0 0><F 6313 1 0><F 6313 0 0><F 6313 2 0>")
         self.assertAlmostEqual(clock.now, 169.5)    # same timing as before the move
@@ -1044,7 +1088,7 @@ class SharedStartTests(unittest.TestCase):
         self.assertEqual(r.run(), "completed")
         self.assertTrue(r.restarted_on_open)
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<1 MAIN>",
+            "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<1 MAIN>",
             "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
@@ -1053,7 +1097,7 @@ class SharedStartTests(unittest.TestCase):
         r, t, clock, _ = self.run_lap({"start_command": plan.start, "start_reply": "<l 645 0 128 1>"}, plan=plan)
         self.assertEqual(r.run(), "completed")
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<1 MAIN>",
+            "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<1 MAIN>",
             "</ RESERVE 1>", "</ START 645 201>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 645 0 0>", "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>"])
         self.assertAlmostEqual(clock.now, 169.5)
@@ -1361,8 +1405,8 @@ class CommandLineTests(unittest.TestCase):
 
         def send(command):
             original(command)
-            if command == sl.ESTOP_ALL:         # the CSB1 reports the locos it already knows after <!>
-                self.transport.queue.extend(["<l 6313 0 128 1>", "<l 645 0 128 0>"])
+            if command == sl.ESTOP_ALL:         # the CSB1 reports the locos it already knows after <!>, at e-stop
+                self.transport.queue.extend(["<l 6313 0 129 1>", "<l 645 0 129 0>"])
         self.transport.send_command = send
         seen = []
 
@@ -1381,8 +1425,8 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("6313", " ".join(c for c in self.transport.sent if c not in sl.SPEED_ZERO))
         self.assertIn(sl.on_prompt(645), seen)
         self.assertIn(sl.go_prompt(645), seen)
-        self.assertIn("CSB1: <l 6313 0 128 1>  (the CSB1's status of loco 6313, not the lap loco 645: ignored)", out)
-        self.assertIn("CSB1: <l 645 0 128 0>\n", out)              # the lap loco's own report: no note
+        self.assertIn("CSB1: <l 6313 0 129 1>  (the CSB1's status of loco 6313, not the lap loco 645: ignored)", out)
+        self.assertIn("CSB1: <l 645 0 129 0>\n", out)              # the lap loco's own report: no note
         self.assertIn("loco=645 ", self.log.read_text())
 
     def test_default_lap_names_6313_first(self) -> None:

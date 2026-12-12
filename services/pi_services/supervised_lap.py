@@ -91,15 +91,21 @@ FREE_BLOCK = f"</ FREE {LAP_BLOCK_ID}>"
 RESERVE_BLOCK = f"</ RESERVE {LAP_BLOCK_ID}>"
 MUTE_FUNCTION = 8     # 6313's Tsunami2: F8 mutes all sound (docs/lap-test.md, "Loco 6313 decoder")
 
-# Safe start (docs/safe-start-design.md). Approved by the owner on 2026-12-12: "Yes, approve all four".
-# In every clear step, with track power off, every roster loco is set to speed 0 forward and must answer it.
-# The CSB1 then sends each of them speed 0 from the moment power comes on, which overrides a decoder that
-# remembers its last speed (after a CSB1 restart, <!> reaches no loco: the CSB1 has forgotten them all).
+# Safe start (design: PR 107). Approved by the owner on 2026-12-12: "Yes, approve all four".
+# In every clear step, with track power off: <t LOCO 0 1> for every roster loco puts it in the CSB1's table
+# (CommandStation-EX 5.6.6: LocoSlot::getSlot creates it; DCC::setThrottle prints nothing when the speed does
+# not change, so there is no answer to wait for). The <!> that follows sets every loco in the table to forward
+# e-stop and reports each one (DCC::estopAll: broadcastLoco). The clear step checks that every roster loco's last
+# report is forward e-stop. From power-on the CSB1 then keeps sending each of them a stop, which overrides a
+# decoder that remembers its last speed (after a CSB1 restart <!> alone reaches no loco: the table is empty).
+# It also leaves each loco at e-stop, so a later <t LOCO 0 1> (the drive's GO) is a change and is answered.
 # These exact strings only; a new loco needs the owner's say-so.
 SPEED_ZERO_APPROVED = "2026-12-12"
 SPEED_ZERO_LOCOS = (6313, 3176, 645, 688)
 SPEED_ZERO = tuple(f"<t {loco} 0 1>" for loco in SPEED_ZERO_LOCOS)
-_STOPPED_FORWARD = re.compile(r"^<l (\d{1,5}) \d+ 128 \d+>$")   # speed byte 128: forward, step 0
+_LOCO_REPORT = re.compile(r"^<l (\d{1,5}) -?\d+ (\d{1,3}) -?\d+>$")
+ESTOP_FORWARD_BYTE = 0x80 | 1        # forward, e-stop: what <!> leaves every loco in the table at
+RESTART_TEXT = ("<iDCC-EX", "<* License")   # lines only a CSB1 start-up prints (unlike <p0 B> after <1 MAIN>)
 PAUSE = None  # marker in STOP_SEQUENCE: wait ESTOP_PAUSE_S so e-stop packets reach the rails before power-off
 CAB_MAX = 10239       # highest DCC long address
 
@@ -149,7 +155,7 @@ def lap_plan(loco: int = LAP_LOCO, mute_function: Optional[int] = None) -> LapPl
     mute_on = mute_off = None
     if mute_function is not None:
         mute_on, mute_off = f"<F {cab} {mute_function} 1>", f"<F {cab} {mute_function} 0>"
-    clear = (POWER_OFF, KILL_ALL, ESTOP_ALL, momentum_reset, FREE_BLOCK) + SPEED_ZERO
+    clear = (POWER_OFF, KILL_ALL) + SPEED_ZERO + (ESTOP_ALL, momentum_reset, FREE_BLOCK)
     stop = (KILL_ALL, ESTOP_ALL, PAUSE, POWER_OFF, FREE_BLOCK, momentum_reset) + functions_off
     commands = frozenset(c for c in (POWER_ON, reserve, start, mute_on, mute_off) + clear + stop if c)
     return LapPlan(cab, mute_function, reserve, start, momentum_reset, functions_off, mute_on, mute_off,
@@ -178,7 +184,7 @@ MARGIN_S = 5.0
 SETTLE_S = 3.0         # read time after opening the port, to catch the start of a CSB1 restart
 RESTART_WAIT_S = 8.0   # after a restart marker, wait this long for the CSB1 to finish (STARTUP_DELAY 3 s)
 CLEAR_READ_S = 1.0
-SPEED_ZERO_REPLY_S = 1.0   # each <t LOCO 0 1> of the safe start must be answered within this
+SPEED_ZERO_REPLY_S = 1.0   # after the clear step's <!>, every roster loco must be reported at e-stop within this
 POWER_REPLY_S = 3.0    # wait this long for <p1 ...> after <1 MAIN>
 POWER_WATCH_S = 1.0    # then watch this long for overload or fault messages
 START_REPLY_S = 2.0    # wait this long for <l 6313 ...> after START
@@ -701,29 +707,46 @@ class SupervisedLap:
         return ok, power_off_sent
 
     def _clear_state(self) -> None:
-        """With power off: power off, kill tasks, stop every stored speed, reset the loco's momentum, free the
-        block, then set every roster loco to speed 0 forward (SPEED_ZERO), each confirmed by its <l ...> reply
-        within SPEED_ZERO_REPLY_S. Any failure aborts before power-on."""
-        zeroed = []
+        """With power off: power off, kill tasks, put every roster loco in the CSB1's table (SPEED_ZERO), stop
+        every stored speed (<!>), reset the loco's momentum, free the block. Then every roster loco's last report
+        must be forward e-stop within SPEED_ZERO_REPLY_S (<!> reports each loco in the table). Any failure
+        aborts before power-on."""
         for command in self._plan.clear_sequence:
             try:
                 self._send(command)
             except BaseException as exc:
                 raise Aborted(f"could not clear leftover state ({command}: {exc}); power was not turned on") from exc
-            if command in SPEED_ZERO:
-                cab = SPEED_ZERO_LOCOS[SPEED_ZERO.index(command)]
+        last: Dict[int, int] = {}
 
-                def stopped(line: str, cab: int = cab) -> bool:
-                    match = _STOPPED_FORWARD.match(line)
-                    return match is not None and int(match.group(1)) == cab
+        def all_stopped(line: str) -> bool:
+            match = _LOCO_REPORT.match(line)
+            if match:
+                last[int(match.group(1))] = int(match.group(2))
+            return all(last.get(cab) == ESTOP_FORWARD_BYTE for cab in SPEED_ZERO_LOCOS)
 
-                if not any(stopped(line) for line in self._read_for(SPEED_ZERO_REPLY_S, stop_when=stopped)):
-                    raise Aborted(f"the CSB1 did not confirm speed 0 for loco {cab} ({command}); power was not "
-                                  "turned on")
-                zeroed.append(str(cab))
-        if zeroed:
-            self._say(f"Speed 0 set for {', '.join(zeroed)}. Track power is still off.")
-        self._read_for(CLEAR_READ_S)
+        lines = self._read_for(SPEED_ZERO_REPLY_S, stop_when=all_stopped)
+        more = self._read_for(CLEAR_READ_S)        # anything still coming counts too: the LAST report decides
+        for line in more:
+            all_stopped(line)
+        if any(line.startswith(RESTART_TEXT) for line in lines + more):
+            raise Aborted("the CSB1 restarted during the clear step; power was not turned on")
+        missing = [str(cab) for cab in SPEED_ZERO_LOCOS if last.get(cab) != ESTOP_FORWARD_BYTE]
+        if missing:
+            raise Aborted(f"the CSB1 did not report loco(s) {', '.join(missing)} stopped after <!> (the safe start); "
+                          "power was not turned on")
+        self._say(f"Every roster loco is stopped in the CSB1 ({', '.join(map(str, SPEED_ZERO_LOCOS))}). Track power "
+                  "is still off.")
+
+    def _drain(self, limit: int = 500) -> List[str]:
+        """Every line already waiting from the CSB1, without waiting for more."""
+        lines = []
+        for _ in range(limit):
+            line = self._t.read_line(0.0)
+            if line is None:
+                break
+            lines.append(line)
+            self._say(f"  CSB1: {line}{other_loco_note(line, self._plan.loco)}")
+        return lines
 
     def _reserve_block(self) -> None:
         """A loco other than 6313: take the main-loop block (ROUTE 101's IFRESERVE does it only for 6313).
@@ -779,11 +802,18 @@ class SupervisedLap:
         self._clear_state()
         if self._ask(prompt, typed).strip() != "ON":
             raise Aborted("power-on not confirmed")
+        # A CSB1 restart while ON was being typed would have forgotten the safe start: check before power-on.
+        if any(line.startswith(RESTART_TEXT) for line in self._drain()):
+            raise Aborted("the CSB1 restarted after the clear step; power was not turned on")
         self._send(POWER_ON)
         replies = self._read_for(POWER_REPLY_S, stop_when=lambda line: line.startswith("<p1"))
+        if any(line.startswith(RESTART_TEXT) for line in replies):
+            raise Aborted("the CSB1 restarted at power-on")
         if not any(line.startswith("<p1") for line in replies):
             raise Aborted("the CSB1 did not report track power on; the lap was not started")
         after = self._read_for(POWER_WATCH_S)
+        if any(line.startswith(RESTART_TEXT) for line in after):
+            raise Aborted("the CSB1 restarted at power-on")
         if any(word in line.upper() for line in replies + after for word in FAULT_WORDS):
             raise Aborted("the CSB1 reported an overload or fault after power-on")
         if main_power_lost(replies + after):
