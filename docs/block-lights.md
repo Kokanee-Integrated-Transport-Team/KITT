@@ -90,9 +90,16 @@ They show the same thing on every block, since the Pi and the Mega serve the who
   Mega is not running the board. While `kitt_mega` runs, it drives that channel HIGH (full ON), which leaves no
   voltage across the LED: dark. The flashing LEDs are not in the owner's kit as far as is recorded: they have
   to be bought, and their supply range and current come from their datasheet.
+- **Start-up order** (Mega Firmware session): `kitt_mega` first writes every channel (ch 14 full ON, lights 2
+  and 3 unknown, light 4 off) and only then pulls OE (D4) low. Until then light 5 flashes, which is right: the
+  Mega is not ready. `READY` lists `lights 0x46:0,...,0x46:11 pilost 0x46:12,0x46:13 megalost 0x46:14`.
 - **A hung Mega** (running but stuck, still holding OE low) would leave the board frozen with light 5 dark.
-  `mega_feed` resets a Mega that is silent for 3 s, and the Mega Firmware session is asked to add the
-  ATmega2560's own watchdog timer to `kitt_mega`, so a hang becomes a reset, which lets OE go high.
+  While `mega_feed` runs this is covered: the hung sketch stops its once-a-second `OCC` lines, `mega_feed`
+  resets the Mega with a DTR pulse after 3 s, the reset lets OE go high (light 5 flashes) and the sketch
+  restarts. **Open case:** a hang while `mega_feed` is not running. The ATmega2560's own watchdog timer would
+  cover it, but it is **not planned without a bench test and the owner's yes**: some Mega 2560 bootloaders
+  keep resetting after a watchdog reset until the power is cycled, and this board's bootloader has stuck
+  before (docs: the reset-gap bench test). That question is with the owner through Mom.
 - **The I2C link lost, the Mega still running:** the board keeps its last state, with light 5 dark. So when a
   write to the board fails (no acknowledge), `kitt_mega` reports `FAULT lights 0x46 <reason>` and lets OE go
   high (D4 high): lights 2–4 go dark and light 5 flashes, exactly as for a lost Mega. It takes OE back only
