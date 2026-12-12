@@ -99,13 +99,18 @@ module retainer(pw, ph, leds) {
     }
 }
 
-// Driver board allowance behind a panel, on standoffs, with its IDC header.
-module driver_board(pw, ph, size, label, idc_pins) {
+// Driver board allowance behind a panel: lead_gap for the LED leads and wiring, then the board(s) and
+// a translucent box for the full allowance depth (EPICAC's options run to two layers of boards).
+// top = true packs it against the top of the panel (EPICAC: keeps it above the Mega stack behind it).
+lead_gap = 10;
+module driver_board(pw, ph, size, label, idc_pins, top=false) {
     sx = size[0]; sz = size[1]; th = size[2];
-    y0 = panel_t + led_rimh() + ret_t + 8;
-    translate([(pw - sx) / 2, y0, (ph - sz) / 2]) {
+    y0 = panel_t + led_rimh() + ret_t + lead_gap;
+    z0 = top ? ph - 6 - sz : (ph - sz) / 2;
+    translate([(pw - sx) / 2, y0, z0]) {
         color([0.10, 0.35, 0.25]) cube([sx, 1.6, sz]);
         color([0.12, 0.12, 0.12]) translate([sx / 2 - idc_pins * 1.27 - 2, 1.6, sz - 12]) cube([idc_pins * 2.54 + 4, 9, 9]);
+        color([0.10, 0.35, 0.25, 0.25]) cube([sx, th, sz]);
         color("white") translate([sx / 2, 1.7, sz / 2]) rotate([-90, 0, 0]) rotate([0, 0, 180]) mirror([1, 0, 0])
             linear_extrude(0.4) text(label, size=4, halign="center", valign="center");
     }
@@ -166,7 +171,7 @@ module wopr_label_strip() {
 module wopr_back(ex=0) {
     leds = wopr_leds();
     translate([0, ex, 0]) color([0.85, 0.85, 0.80]) retainer(wopr_pw, wopr_ph, leds);
-    translate([0, 2 * ex, 0]) driver_board(wopr_pw, wopr_ph, epicac_driver_allow, "EPICAC driver", 5);
+    translate([0, 2 * ex, 0]) driver_board(wopr_pw, wopr_ph, epicac_driver_allow, "EPICAC driver", 5, top=true);
 }
 
 // ---- status face: TRACK POWER cell over PI TEMP cell -----------------------------------------------

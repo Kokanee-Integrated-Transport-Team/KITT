@@ -123,7 +123,7 @@ epicac_row_labels = ["CSB1", "MEGA", "HUTS", "FRIDGE", "LIFT", "ELEVATOR", "", "
 wopr_bezel_colour   = [0.62, 0.66, 0.70];   // light console grey, computer-panel look
 status_bezel_colour = [0.78, 0.60, 0.18];   // brass/amber, signal-instrument look
 wopr_x0     = 34;                // EPICAC panel position on the front wall (left edge of the opening)
-epicac_driver_allow = [60, 40, 15];   // EPICAC's driver or Nano Every: board not chosen (ALLOWANCE)
+epicac_driver_allow = [70, 55, 35];   // EPICAC 7.4: covers MAX7219 perfboard, MAX7219 + Nano Every, or 5 x PCA9685 in two layers (ALLOWANCE)
 status_driver_allow = [65, 30, 15];   // bar + lamp board (PCA9685 at 0x43 if the hut-0 map is approved; ALLOWANCE)
 
 // ---- two PC case fans, mounted vertically (owner 2026-12-12) --------------------------------

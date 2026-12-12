@@ -271,7 +271,7 @@ svg text { font-family: var(--font-mono); }
         <ul>
           <li>The controller fan shares the cooling tower's output on Mega A14, since they serve the same air.</li>
           <li>The power fan gets its own output, proposed on Mega <b>A15</b>, which is unclaimed. It can be told apart from the controller fan, or simply run whenever the track has power: your call.</li>
-          <li>12 V from the fans' supply in the power storey. Load: tower 0.36 A, plus two 80 mm fans, about 0.1–0.2 A each depending on the model.</li>
+          <li>12 V from the fans' supply in the power storey. Total fan load is about 0.56–0.76 A: the tower's 0.36 A plus two 80 mm fans at 0.1–0.2 A each, depending on the model. A14 switches the tower and the controller fan, about 0.46–0.56 A, which a logic-level MOSFET such as the IRLZ44N handles with a wide margin. Size the 12 V supply for at least 1 A.</li>
         </ul></li>
     </ul>
   </section>
@@ -367,6 +367,18 @@ svg text { font-family: var(--font-mono); }
         </tbody>
       </table>
     </div>
+  </section>
+
+  <section class="sheet">
+    <h2>Open with you (via Mom), not drawn yet</h2>
+    <ul>
+      <li><b>Six block huts on the test table?</b> Test Table Wiring reports a decision: one Mega and one BD20 in a hut beside each block (H1–H6), with no Mega in this enclosure. Mom is confirming it with you, and the design stays as drawn until then. If it's confirmed:
+        <ul>
+          <li>The rear downspouts carry the six hut links (12 V plus the Pi bus), and the east one carries 8 DCC wires.</li>
+          <li>The Mega spaces inside become free.</li>
+          <li>You need to decide what drives the EPICAC panel, the temperature bar and the track-power lamp. A small board behind each panel is one way.</li>
+        </ul></li>
+    </ul>
   </section>
 
   <section>
