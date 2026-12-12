@@ -5,7 +5,7 @@
 //
 // Render a view from the command line, e.g.
 //   openscad -D 'view="assembled"' -o out.png control_enclosure.scad
-// views: assembled | lids_off | cutaway | power_open | power_plan | exploded | fan_tower | deck_plan
+// views: assembled | lids_off | cutaway | power_open | power_plan | exploded | fan_tower | deck_plan | panels_front | panels_back
 //
 // Layout in one sentence: a power storey below a removable-tile deck (supplies and power bar, hidden
 // behind a removable west panel), an electronics storey above (boards on bolt-anywhere sleds,
@@ -14,6 +14,7 @@
 
 include <params.scad>
 use <../common/fan_tower.scad>
+include <light_panels.scad>
 
 view = "assembled";
 explode = 0;              // exploded spacing (mm) for view = "exploded"
@@ -83,16 +84,20 @@ module main_walls() {
             box([W - wall - 6, wall, deck_z - 4], [W - wall, D - wall, deck_z]);
         }
         // FRONT: status face opening (tower part of the front wall, from the face bottom to the eave)
-        translate([FX0, -1, face_z0]) cube([FW, wall + 2, H - face_z0 + 1]);
-        // FRONT: intake louvres just above the deck, across the electronics storey
-        for (x = [18 : 26 : W - TW - 30]) vent_xz(x, deck_top + 10, 18, 16);
-        // FRONT: three brewery vents high up (plan: 1.5 x 1.2 m at 13 m) - real openings, add air
-        for (xm = [4, 10, 16]) vent_xz(xm * S, 13 * S, 1.5 * S, 1.2 * S);
-        // FRONT: sign band relief (plan: 16 x 2.5 m at 16 m)
-        translate([7 * S, -0.1, 16 * S]) cube([16 * S, 0.8, 2.5 * S]);
+        translate([FX0, 0, face_z0]) panel_cutout(FW, FH);
+        // FRONT: EPICAC panel opening, west half, its own bezel well apart from the status face
+        translate([wopr_x0, 0, WZ0]) panel_cutout(wopr_pw, wopr_ph);
+        // FRONT: intake louvres just above the deck, skipping the EPICAC panel
+        for (x = [18 : 26 : W - TW - 30]) if (x + 18 < wopr_x0 - bezel_lap - 2 || x > wopr_x0 + wopr_pw + bezel_lap + 2) vent_xz(x, deck_top + 10, 18, 16);
+        // FRONT: the plan's high vents (1.5 x 1.2 m at 13 m), only where the EPICAC panel isn't
+        for (xm = [4, 10, 16]) if (xm * S > wopr_x0 + wopr_pw + bezel_lap + 2) vent_xz(xm * S, 13 * S, 1.5 * S, 1.2 * S);
+        // FRONT: sign band relief, moved east of the EPICAC panel (between it and the tower)
+        translate([wopr_x0 + wopr_pw + bezel_lap + 14, -0.1, 16 * S]) cube([W - TW - 10 - (wopr_x0 + wopr_pw + bezel_lap + 14), 0.8, 2.5 * S]);
         corrugate_xz(0, W, 0, 16 * S - 2, 0, 1);
         // WEST upper: intake louvres above the deck
         for (y = [30 : 26 : D - 30]) vent_yz(y, deck_top + 10, 18, 16);
+        // WEST upper: a second louvre row, to make up the intake the EPICAC panel took from the front
+        for (y = [30 : 26 : D - 30]) vent_yz(y, deck_top + 34, 18, 16);
         corrugate_yz(0, D, deck_z, H, 0, 1);
         // REAR: cable scuppers (slots under the eave that feed the downspouts)
         for (x = spout_x_rear) translate([x - spout_inside(spout_rear_size)[0] / 2, D - wall - 1, H - 30]) cube([spout_inside(spout_rear_size)[0], wall + 2, 18]);
@@ -114,8 +119,8 @@ module main_walls() {
         for (x = [0, W / 2 - post / 2, W - post]) { box([x, -1.2, 0], [x + post, 0, H]); box([x, D, 0], [x + post, D + 1.2, H]); }
         for (y = [0, D / 2 - post / 2, D - post]) { box([-1.2, y, 0], [0, y + post, H]); box([W, y, 0], [W + 1.2, y + post, AY0 > y ? H : H]); }
         // eave trim
-        box([-1.5, -1.5, H - 4], [FX0, 0, H]);                 // front eave trim stops at the status face
-        box([FX0 + FW, -1.5, H - 4], [W + 1.5, 0, H]);
+        box([-1.5, -1.5, H - 4], [FX0 - bezel_lap, 0, H]);     // front eave trim stops at the status face bezel
+        box([FX0 + FW + bezel_lap, -1.5, H - 4], [W + 1.5, 0, H]);
         box([-1.5, D, H - 4], [W + 1.5, D + 1.5, H]);
         box([-1.5, -1.5, H - 4], [0, D + 1.5, H]);
     }
@@ -137,45 +142,25 @@ module power_panel() {
 // ---------------------------------------------------------------------------------------------
 // Tower (front-east), rises from the roof to 25 m. Hollow, open to the electronics storey below
 // the roof, so the back of the status face is reached from inside with the east lid off. The cap lifts off.
-FX0 = W - TW + face_mx;  FW = TW - face_mx - post - 1;  FH = face_z1 - face_z0;   // FW stops short of the corner pilaster
+FX0 = W - TW + face_mx;  FW = TW - face_mx - post - 1 - 2 * bezel_lap;  FH = face_z1 - face_z0;   // bezel clears the corner pilaster
+WZ0 = deck_top + 2;      // EPICAC panel bottom (its bezel clears the deck seam and the eave trim)
 module tower() {
     color(C_WALL) difference() {
         box([W - TW, 0, H], [W, TD, TH - lid_t]);
         box([W - TW + wall, wall, H - 1], [W - wall, TD - wall, TH]);
-        translate([FX0, -1, H - 1]) cube([FW, wall + 2, face_z1 - H + 1]);      // status face opening
+        translate([FX0, 0, face_z0]) panel_cutout(FW, FH);                    // status face opening
     }
     color(C_TRIM) box([W - TW - 1.5, -1.5, TH - lid_t - 4], [W + 1.5, TD + 1.5, TH - lid_t]);
-    status_face();
+    translate([FX0, 0, face_z0]) status_panel(FW, FH);
 }
 module tower_cap() {
     color(C_LID) box([W - TW - 1, -1, TH - lid_t], [W + 1, TD + 1, TH]);
     color(C_LID) box([W - TW + wall + 0.4, wall + 0.4, TH - lid_t - lid_lip], [W - wall - 0.4, wall + 0.6 + 2, TH - lid_t]);
 }
-// One LED position: a hood ring (reads as a lamp at a glance) and the lens colour.
-module led_spot(x, z, col, d=5, hood=true) {
-    if (hood) color([0.08, 0.08, 0.09]) translate([x, -0.2, z]) rotate([90, 0, 0]) difference() { cylinder(d=d + 3, h=2); translate([0, 0, -1]) cylinder(d=d + 0.6, h=4); }
-    color(col) translate([x, 0.5, z]) rotate([90, 0, 0]) cylinder(d=d, h=1);
-}
-// The status face, from the front, left to right:
-//   - Pi temperature bar, a vertical "thermometer" up the left edge, LED 1 at the bottom;
-//   - track-power lamp: three large aspects across the top (green, red, yellow);
-//   - EPICAC 8 x 8 activity grid, with the blue beer-order row under it.
-// Behind it (inside the tower): EPICAC's driver board and two keyed IDC connectors, one 2 x 8 for
-// the bar + lamp (12 bar lines incl. spares, 3 lamp lines, GND) and EPICAC's own 2 x 5.
-module status_face() {
-    color([0.14, 0.15, 0.17]) translate([FX0, 0.6, face_z0]) cube([FW, 1.8, FH]);
-    // temperature bar
-    bx = FX0 + 8;
-    for (i = [0 : len(bar_colours) - 1]) led_spot(bx, face_z0 + 14 + i * bar_pitch, bar_colours[i], 4, false);
-    color([0.6, 0.6, 0.62]) translate([bx - 3.5, 0.3, face_z0 + 8]) cube([7, 0.4, (len(bar_colours) - 1) * bar_pitch + 12]);
-    for (i = [0 : len(bar_colours) - 1]) led_spot(bx, face_z0 + 14 + i * bar_pitch, bar_colours[i], 4, false);
-    // EPICAC grid and blue row
-    gx0 = FX0 + 19; gw = (epicac_cols - 1) * led_pitch;
-    for (c = [0 : epicac_cols - 1], r = [0 : epicac_rows - 1])
-        led_spot(gx0 + c * led_pitch, face_z0 + 34 + r * led_pitch, [1.0, 0.72, 0.25], 4, false);
-    for (c = [0 : epicac_blue - 1]) led_spot(gx0 + c * gw / max(1, epicac_blue - 1), face_z0 + 16, [0.25, 0.45, 1.0], 4, false);
-    // track-power lamp, big aspects across the top
-    for (i = [0 : 2]) led_spot(gx0 + gw / 2 + (i - 1) * 26, face_z1 - 22, lamp_colours[i], 9, true);
+// Panel backs (retainer + driver board), shown in the assembled building
+module panel_backs(ex=0) {
+    translate([FX0, 0, face_z0]) status_back(FW, FH, ex);
+    translate([wopr_x0, 0, WZ0]) wopr_back(ex);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -314,11 +299,11 @@ board_layout = [
     ["Pi 5",        [ 24, 196], [pi_l, pi_w],     [0.10, 0.45, 0.25], 18],
     ["USB hub 1",   [128, 236], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
     ["USB hub 2",   [128, 188], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
-    ["Mega+shield", [ 18,  24], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
-    ["Mega 2 (future)", [ 18, 104], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
-    ["Mega 3 (future)", [134, 104], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
-    ["PCA9685 servo", [134,  24], [pca9685_allow[0], pca9685_allow[1]], [0.15, 0.30, 0.55], pca9685_allow[2]],
-    ["DCC opto",    [134,  62], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
+    ["Mega+shield", [ 18,  44], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
+    ["Mega 2 (future)", [ 18, 124], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
+    ["Mega 3 (future)", [134, 124], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
+    ["PCA9685 servo", [134,  44], [pca9685_allow[0], pca9685_allow[1]], [0.15, 0.30, 0.55], pca9685_allow[2]],
+    ["DCC opto",    [134,  82], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
     ["EX-CSB1 + shield", [262, 150], [csb1_l, csb1_w], [0.60, 0.15, 0.15], 30],
     ["spare bay",   [292,  14], [96, 90], [0.80, 0.55, 0.55], 4],
 ];
@@ -365,6 +350,8 @@ module everything(lids=true, panel=true, ex=0, cut=false) {
     }
     for (x = spout_x_rear) downspout_rear(x);
     for (y = spout_y_east) downspout_east(y);
+    translate([wopr_x0, 0, WZ0]) wopr_panel();
+    panel_backs();
 }
 
 if (view == "assembled")  everything();
@@ -380,3 +367,7 @@ if (view == "power_plan") {
     intersection() { union() { main_walls(); annex(); power_panel(); } box([-30, -30, -5], [W + AW + 30, D + 30, deck_z - 1]); }
     power_storey();
 }
+
+// Light panels close up: EPICAC panel and status face side by side, front and exploded back.
+if (view == "panels_front") { wopr_panel(); translate([wopr_pw + 30, 0, 0]) status_panel(FW, FH); }
+if (view == "panels_back")  { wopr_panel(); wopr_back(18); translate([wopr_pw + 30, 0, 0]) { status_panel(FW, FH); status_back(FW, FH, 18); } }

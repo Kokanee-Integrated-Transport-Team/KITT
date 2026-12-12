@@ -90,27 +90,38 @@ usb_hub_allow   = [110, 40, 25];     // each of 2 hubs; owner: model or L x W x 
 power_bar_allow = [330, 60, 45];     // owner: L x W x H and which end the cord leaves
 psu_brick_allow = [75, 50, 85];      // each supply standing in the bar; owner: models / sizes
 
-// ---- status face: every status light on one removable panel in the tower's front ------------
-// Owner 2026-12-12 (via Mom): the enclosure carries the Pi temperature bar and the track-power lamp
-// as well as EPICAC, where someone at the table sees them at a glance. The face is a separate
-// panel screwed on from inside the tower, so changing LEDs means reprinting only the face.
-// LED size is NOT known (owner's kit, Amazon B073QMYKDM): led_d = 0 draws coloured dots and no
-// holes. led_pitch 10 is EPICAC's proposal (5 mm LEDs on 10 mm); it changes with the LED size.
+// ---- light panels (see light_panels.scad for how each LED is installed) ------------------------
+// Owner 2026-12-12: EPICAC's "WOPR" lights clearly separate from the temperature and track-power lights;
+// all are the SAME LED type. EPICAC gets its own bezelled panel on the front wall (west half); the status
+// face on the tower front has two framed cells, TRACK POWER over PI TEMP.
+// LED from the owner's kit (Amazon B073QMYKDM): diameter, rim diameter and rim thickness NOT known yet.
+// 0 = unknown; the drawing then uses the led_draw_* PLACEHOLDERS below. Only the panels depend on them.
 led_d      = 0;
-led_pitch  = 10;
-face_mx    = 4;                  // face panel inset from the tower's side edges
-face_z0    = 112;                // bottom of the face (just above the deck, behind the intake row)
-face_z1    = 278;                // top of the face (just under the tower cap)
+led_rim_d  = 0;
+led_rim_h  = 0;
+led_draw_d = 5;    led_draw_rim_d = 5.8;    led_draw_rim_h = 1.0;     // PLACEHOLDERS for the drawing only
+led_hole_clear = 0.15;           // press-fit hole = led_d + this; check with a test coupon first
+led_protrude   = 3;              // how far the lens stands in front of the plate
+led_pitch  = 10;                 // EPICAC grid (EPICAC's proposal, 5 mm LEDs on 10 mm)
+face_mx    = 4;                  // status face inset from the tower's west edge
+face_z0    = 112;                // bottom of the status face
+face_z1    = 272;                // top of the status face (bezel clears the tower's top trim)
 // Pi temperature bar: 10 LEDs, LED 1 (coolest) at the bottom: 2 blue, 2 green, 3 yellow, 3 red.
-// Mega D2..D11 in that order (D12, D13 spare). Pin map PR 85.
 bar_colours = ["blue", "blue", "green", "green", "yellow", "yellow", "yellow", "red", "red", "red"];
-bar_pitch   = 14;
-// Track-power lamp: Mega D33 green, D32 red, D31 yellow (220 ohm each). Confirmed working.
+bar_pitch   = 10;
+// Track-power lamp: Mega D33 green, D32 red, D31 yellow. Confirmed working.
 lamp_colours = ["green", "red", "yellow"];
-// EPICAC (PR 102 proposal): 8 x 8 activity grid plus a row of 8 blue beer-order lights.
+// EPICAC (PR 102, docs/epicac.md 7.4): 8 x 8 grid, one row per link group, plus 8 blue beer-order lights.
 epicac_cols = 8;
 epicac_rows = 8;
 epicac_blue = 8;
+wopr_label  = "EPICAC";
+// Frame colours: part of what tells the panels apart (owner to choose; these are suggestions).
+wopr_bezel_colour   = [0.62, 0.66, 0.70];   // light console grey, computer-panel look
+status_bezel_colour = [0.78, 0.60, 0.18];   // brass/amber, signal-instrument look
+wopr_x0     = 46;                // EPICAC panel position on the front wall (left edge of the opening)
+epicac_driver_allow = [60, 40, 15];   // EPICAC's driver or Nano Every: board not chosen (ALLOWANCE)
+status_driver_allow = [65, 30, 15];   // bar + lamp board (PCA9685 at 0x43 if the hut-0 map is approved; ALLOWANCE)
 
 // ---- cooling-tower fans --------------------------------------------------------------------
 // CJY brushless 12 V 0.12 A fan: 40 x 40 x 10 mm (owner 2026-12-12, to the Block Hut session; memory

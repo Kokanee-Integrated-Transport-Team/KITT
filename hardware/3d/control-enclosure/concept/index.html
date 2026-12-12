@@ -87,7 +87,7 @@ svg text { font-family: var(--font-mono); }
   <header>
     <div class="eyebrow">KITT · test table · central control enclosure · concept 1, rev 2 · 2026-12-12</div>
     <h1>The control room as the Columbia Brewery</h1>
-    <p class="lede">A 3D-printed brewery building that holds the Pi 5, the Mega and its sensor shield, a PCA9685 servo board, the EX-CSB1, two USB hubs, every power supply and the power bar. Three fans on the roof form the cooling tower. All the status lights share one panel on the tower front, facing you: the Pi temperature bar, the track-power lamp and EPICAC. This is a concept for your approval. Nothing is printed or wired yet.</p>
+    <p class="lede">A 3D-printed brewery building that holds the Pi 5, the Mega and its sensor shield, a PCA9685 servo board, the EX-CSB1, two USB hubs, every power supply and the power bar. Three fans on the roof form the cooling tower. The lights sit on two separate framed panels facing you. EPICAC has its own on the front wall. The Pi temperature bar and the track-power lamp share the tower front. This is a concept for your approval. Nothing is printed or wired yet.</p>
     <div class="status">
       <span class="chip wait">Waiting for your approval</span>
       <span class="chip wait">10 questions for you</span>
@@ -107,7 +107,7 @@ svg text { font-family: var(--font-mono); }
     <h2>Renders</h2>
     <div class="renders">
       <figure><img src="1-front-se.png" alt="Brewery enclosure seen from the front-east, with the blue roof lids, the tower with EPICAC windows and the three-fan cooling tower on the rear roof" width="1400" height="1000">
-        <figcaption><b>Front (sign side) from the south-east.</b> Blue parts lift off: two roof lids and the tower cap. The status face fills the tower front. Intake louvres run along the front just above the deck.</figcaption></figure>
+        <figcaption><b>Front (sign side) from the south-east.</b> Blue parts lift off: two roof lids and the tower cap. EPICAC's panel (grey frame) is on the front wall, west half. The status face (brass frame) fills the tower front, well apart from it. Intake louvres run along the front just above the deck.</figcaption></figure>
       <figure><img src="2-rear-nw.png" alt="Rear of the enclosure with three dark cable downspouts and the cooling tower on the grey fixed roof strip" width="1400" height="1000">
         <figcaption><b>Rear from the north-west.</b> Three downspouts carry the low-voltage wiring down the outside. The grey rear roof strip stays put and carries the cooling tower.</figcaption></figure>
       <figure><img src="3-cutaway.png" alt="Cutaway with the front wall above the deck removed, showing the Pi 5, two USB hubs, the Mega with shield, the PCA9685 servo board, the DCC input board, the EX-CSB1 and two spaces for future Megas on the deck" width="1400" height="1000">
@@ -116,8 +116,12 @@ svg text { font-family: var(--font-mono); }
         <figcaption><b>Exploded.</b> Lids lift straight up with no tools. They are held by gravity on an 8 mm lip that drops inside the walls. The west power panel (blue, lower left) pulls out.</figcaption></figure>
       <figure><img src="5-power-panel-off.png" alt="West side with the lower panel removed, showing the power room under the deck" width="1400" height="1000">
         <figcaption><b>Power room, west panel off.</b> The power bar runs along the rear wall with the supplies standing in it. They are hidden from view but reachable. The annex's east wall, with the roll-up door, is a second way in.</figcaption></figure>
-      <figure><img src="7-status-face.png" alt="Close-up of the status face: a vertical 10-LED temperature bar on the left, three large lamp aspects green red yellow across the top, an 8 by 8 amber grid and a row of 8 blue lights" width="1400" height="1000">
-        <figcaption><b>Status face, close up.</b> The Pi temperature bar runs up the left edge with LED 1 at the bottom: blue, blue, green, green, yellow ×3, red ×3. The track-power lamp is three large aspects across the top: green, red, yellow. Below them are EPICAC's 8 × 8 grid and the blue beer-order row. The face is one panel, screwed on from inside the tower.</figcaption></figure>
+      <figure><img src="7-status-face.png" alt="Front wall close up: the grey-framed EPICAC panel with its 8 by 8 amber grid in square windows and the blue row on the left, the mid pilaster, and the brass-framed status face on the tower with TRACK POWER lamps and the PI TEMP thermometer on the right" width="1400" height="1000">
+        <figcaption><b>Two panels, two frames.</b> EPICAC (left) is a grey console frame: 8 × 8 lights, each in its own square window, with the blue beer-order row under a divider. The status face (right, on the tower) has a brass frame and two cells. TRACK POWER is three lamps with visors. PI TEMP is a thermometer: 10 lights in a stem with a bulb at LED 1 and colour ticks. All the lights are the same LED type, so position, frames and labels tell them apart.</figcaption></figure>
+      <figure><img src="9-panels-front.png" alt="The two light panels side by side from the front" width="1400" height="1000">
+        <figcaption><b>The panels on their own.</b> Labels are engraved and paint-filled. The frame colours are suggestions, printed in a second filament or painted; you choose.</figcaption></figure>
+      <figure><img src="10-panels-back.png" alt="Exploded backs of both panels: the retainer plate behind each, with two lead holes per LED, and a driver board on four standoffs" width="1400" height="1000">
+        <figcaption><b>Behind each panel.</b> A retainer plate clamps every LED's rim, with no glue. The driver board stands on four posts with one keyed ribbon plug. Four screws from inside hold each panel, so no screw shows on the front.</figcaption></figure>
       <figure><img src="8-power-plan.png" alt="Top-down plan of the power storey with the deck lifted out: the power bar along the rear wall, a row of four supplies in front of it (Pi 5 V, CSB1 12 V, LED and servo 5 V, hubs) and a second row (Mega 1, Mega 2 future, Mega 3 future, fans 12 V), with free floor in front and the empty annex to the north-east" width="1400" height="1000">
         <figcaption><b>Power storey from above, deck lifted out.</b> The supply sizes are space allowances until you send the models. Each Mega has its own supply on the same power bar as the CSB1, and USB carries data only after the swap. LED driver boards and servos share their own 5 V supply. The fans have a 12 V supply. The front of the floor and the annex are still free for more.</figcaption></figure>
       <figure><img src="6-fan-tower.png" alt="Three-cell cooling tower module: louvred casing with three round fan stacks and finger guards" width="1400" height="1000">
@@ -135,8 +139,9 @@ svg text { font-family: var(--font-mono); }
         <li><b>Electronics storey</b> (100 to 230 mm): Pi 5 and the hubs at the back under the fans. The Mega, the PCA9685 servo board, the DCC input board and the spare Mega spaces are at the front under the west lid. More PCA9685 boards, for lights, can bolt anywhere on the grid. CSB1 on the east side.</li>
         <li><b>Roof</b>: west and east lids lift off with a finger notch at the front edge. The rear strip is fixed and carries the fans.</li>
         <li><b>Downspouts</b>: U-channels with snap-on covers. Three are on the rear wall and one is on the east wall, next to the CSB1 for the track bus. They take track, sensor, servo, fan and light wiring down to the table. Only the plug-in power cords stay inside, and the power bar cord leaves at the rear-west corner.</li>
-        <li><b>Status face</b>: one removable panel, 98 × 166 mm, in the tower front. It holds the Pi temperature bar (Mega D2–D11), the track-power lamp (D33 green, D32 red, D31 yellow) and EPICAC's grid and blue row. It sits on the face you see from the table.</li>
-        <li><b>Light wiring</b>: it stays inside. Behind the face, two keyed ribbon plugs let the panel come off. One 2 × 8 plug carries the bar and the lamp: 12 bar lines including the 2 spares, 3 lamp lines and GND. EPICAC has its own 2 × 5 plug. The 220 Ω resistors sit on a small board on the back of the face. The ribbons run along the inside of the front wall to the Mega. The roof lids don't touch them, because the tower is fixed.</li>
+        <li><b>EPICAC panel</b> (front wall, west half): its own grey-framed panel, 94 × 114 mm. The 8 × 8 grid has one row per link group, at a 10 mm pitch, with the blue beer-order row under a divider and an engraved EPICAC label. EPICAC's driver board sits on its back with a keyed 2 × 5 plug.</li>
+        <li><b>Status face</b> (tower front): a brass-framed panel, 82 × 160 mm, with two cells. TRACK POWER: D33 green, D32 red, D31 yellow, each with a visor. PI TEMP: 10 lights, LED 1 at the bottom, Mega D2–D11, or a PCA9685 at 0x43 if the hut-0 pin map is approved.</li>
+        <li><b>Light wiring</b>: it stays inside. Each panel has one keyed ribbon plug on its driver board, so it comes off without cutting a wire: EPICAC 2 × 5, status 2 × 8 (smaller if the bar moves to a PCA9685). The ribbons run along the inside of the front wall to the Mega. The roof lids don't touch them.</li>
       </ul>
     </div>
     <div class="sheet">
@@ -149,7 +154,7 @@ svg text { font-family: var(--font-mono); }
         <li>The annex is open to the power room and its east wall is removable.</li>
         <li>Pilasters at every panel joint hide the seams and stiffen the walls.</li>
         <li>A cooling tower is added on the roof, and downspouts on the rear and east walls.</li>
-        <li>The tower front becomes the status face for every light.</li>
+        <li>EPICAC gets its own panel on the front wall, where the plan's first two high vents and part of the intake row were. A second louvre row on the west wall makes up the air. The sign band moves east of the panel, and the tower front becomes the status face.</li>
       </ul>
     </div>
   </section>
@@ -244,7 +249,7 @@ svg text { font-family: var(--font-mono); }
         </g>
       </svg>
     </div>
-    <p class="note">The casing louvres on the cooling tower are relief only, not cut through, so the fans draw air out of the building rather than from around themselves. Intake area is about 1.5 times the area of the three fan openings.</p>
+    <p class="note">The casing louvres on the cooling tower are relief only, not cut through, so the fans draw air out of the building rather than from around themselves. The intake louvres add up to about 1.5 times the area of the three fan openings.</p>
   </section>
 
   <section class="cols">
@@ -273,6 +278,49 @@ svg text { font-family: var(--font-mono); }
     </div>
   </section>
 
+  <section class="sheet">
+    <h2>How each light is installed</h2>
+    <div class="cols">
+      <div class="drawing">
+        <svg viewBox="0 0 420 230" role="img" aria-label="Section through one LED: wall, bezel in front, panel plate in the opening, LED through a hole with its rim on the back of the plate, retainer plate behind, driver board on a standoff, ribbon to the Mega">
+          <!-- section, 1 unit = 0.5 mm -->
+          <rect x="60" y="20" width="6" height="190" fill="var(--rule)"/>
+          <rect x="60" y="20" width="6" height="40" fill="var(--muted)"/>
+          <rect x="60" y="170" width="6" height="40" fill="var(--muted)"/>
+          <rect x="52" y="50" width="8" height="130" fill="none" stroke="var(--fg)"/>
+          <rect x="60" y="60" width="6" height="110" fill="var(--fg)" opacity=".75"/>
+          <rect x="44" y="105" width="22" height="10" fill="var(--warn)"/>
+          <path d="M44 105 a5 5 0 0 0 0 10" fill="var(--warn)"/>
+          <rect x="66" y="102" width="2" height="16" fill="var(--warn)"/>
+          <rect x="68" y="64" width="4" height="102" fill="var(--paper)" stroke="var(--fg)"/>
+          <line x1="72" y1="108" x2="120" y2="108" stroke="var(--muted)"/><line x1="72" y1="112" x2="120" y2="112" stroke="var(--muted)"/>
+          <rect x="88" y="66" width="3" height="6" fill="var(--muted)"/><rect x="88" y="158" width="3" height="6" fill="var(--muted)"/>
+          <rect x="120" y="70" width="3" height="90" fill="var(--ok)"/>
+          <rect x="123" y="80" width="10" height="20" fill="var(--fg)"/>
+          <path d="M133 90 C 180 90 200 150 260 150" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <g font-size="10" fill="var(--fg)">
+            <text x="16" y="40">bezel</text><text x="16" y="52">(4 mm proud)</text>
+            <text x="8" y="100">LED lens</text>
+            <text x="70" y="15">wall + panel plate</text>
+            <text x="74" y="190">retainer (2 mm)</text>
+            <text x="126" y="175">driver board</text>
+            <text x="262" y="146">keyed ribbon to the Mega</text>
+            <text x="140" y="125">leads to the board</text>
+            <text x="16" y="225">M3 from inside into the bezel (hidden)</text>
+          </g>
+        </svg>
+      </div>
+      <ul>
+        <li><b>Hole</b>: the LED diameter plus 0.15 mm, set in <code>params.scad</code>. Print a small test coupon first; the fit depends on your printer.</li>
+        <li><b>Held by its rim</b>: each LED's rim sits against the back of the panel. A 2 mm retainer plate clamps all the rims at once, with 4 × M2 screws. To change an LED, undo four screws and lift the plate. No glue.</li>
+        <li><b>Wires</b>: each LED's two leads pass through the retainer to short wires on the driver board. Resistors go on that board, or are already on it if the chosen PCA9685 board has them (to check once the board is named).</li>
+        <li><b>Panel fixing</b>: the bezel overlaps the wall by 5 mm. Four M3 screws from inside the building go through the wall into the bezel, so no screw shows on the front. With the roof lid up, the panel comes off from inside after you unplug its ribbon.</li>
+        <li><b>Same LED everywhere</b>: one hole size, one retainer design, one spare type. Only the layout, frame and labels differ between the panels.</li>
+        <li><b>Printing</b>: panels print face down, so the engraved labels come out crisp. Fill them with paint. The frame colour is a filament change or paint.</li>
+      </ul>
+    </div>
+  </section>
+
   <section>
     <h2>Measurements</h2>
     <p class="note" style="margin-bottom:12px">Sourced numbers come from official drawings. Every other part appears in the model as a labelled space allowance, not as its size, until you send the real numbers.</p>
@@ -283,7 +331,7 @@ svg text { font-family: var(--font-mono); }
           <tr><td>Raspberry Pi 5</td><td class="mono">85 × 56</td><td>4 × Ø2.7 on 58 × 49; left holes 3.5 from edge</td><td><span class="have">Have</span> · Sourced. Height and the holes' offset from the long edges are not on the drawing, so they come from the official STEP model.</td><td>Pi 5 mechanical drawing RP-008347-DS-1</td></tr>
           <tr><td>Arduino Mega 2560 Rev3</td><td class="mono">101.6 × 53.34</td><td>6 × Ø3.2 (not 4); USB-B 6.3 past the edge</td><td><span class="have">Have</span> · Sourced</td><td>Arduino CAD files A000067, MEGA2560_Rev3e.brd</td></tr>
           <tr><td>Mega sensor shield</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Only seller figures exist, and they disagree (100 × 54 to 106 × 55). Question 4.</td><td>—</td></tr>
-          <tr><td>PCA9685 servo board (replaces the Maestro)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Which breakout is not recorded yet (question 10). Drawn as a space allowance.</td><td>—</td></tr>
+          <tr><td>PCA9685 servo board (replaces the Maestro)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Which breakout is not recorded yet (question 9). Drawn as a space allowance.</td><td>—</td></tr>
           <tr><td>DCC input board (optocoupler)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Board not chosen yet. Drawn as a space allowance.</td><td>—</td></tr>
           <tr><td>DCC-EX EX-CSB1 (Rev B)</td><td class="mono">65.9 × 52.9</td><td>4 × Ø2.2 (M2)</td><td><span class="have">Have</span> · Sourced. Height not published. Jack and track terminals are on one short edge, USB-C on the other.</td><td>github.com/DCC-EX/EX-CSB1 KiCad files</td></tr>
           <tr><td>EX-MotorShield8874 (future)</td><td class="mono">65.9 × 52.9, stacks on the CSB1</td><td>no holes of its own</td><td><span class="have">Have</span> · Outline sourced. Stacked height comes from its STEP model.</td><td>github.com/DCC-EX/EX-MotorShield8874</td></tr>
@@ -291,7 +339,7 @@ svg text { font-family: var(--font-mono); }
           <tr><td>Power supplies</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Question 6</td><td>—</td></tr>
           <tr><td>Power bar</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Question 7</td><td>—</td></tr>
           <tr><td>CJY 12 V 0.12 A fan</td><td class="mono">40 × 40 × 10</td><td>?</td><td><span class="have">Have</span> size (your answer, 2026-12-12) · <span class="need">Need</span> hole spacing and hole Ø (question 3)</td><td>Owner</td></tr>
-          <tr><td>LEDs for the status face (B073QMYKDM)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · 3 mm or 5 mm (question 9). Only the face panel depends on it; it is drawn at a 10 mm pitch.</td><td>—</td></tr>
+          <tr><td>LEDs, all panels (B073QMYKDM)</td><td class="mono">?</td><td>?</td><td><span class="need">Need</span> · Diameter, rim diameter and rim thickness (question 10). Only the panels and their retainers depend on them. Drawn at 5 mm as a placeholder.</td><td>—</td></tr>
         </tbody>
       </table>
     </div>
@@ -309,7 +357,7 @@ svg text { font-family: var(--font-mono); }
       <li><b>The power bar</b><span>Length × width × height, the number of outlets and their spacing, which end the cord leaves from, and whether it has a switch.</span></li>
       <li><b>Printer and fasteners</b><span>Is your bed 220 × 220? What height can it print? Which filament (PETG near the supplies is my suggestion)? And are brass M3 heat-set inserts OK, or should I stick to M3 screws and nuts only?</span></li>
       <li><b>Which PCA9685 board?</b><span>The model or a link, for the servo board, and for the light boards if they're the same. I need its outline and mounting holes. The Maestro you own stays a spare.</span></li>
-      <li><b>Your LEDs: 3 mm or 5 mm?</b><span>From the kit (Amazon B073QMYKDM): a photo of the box or one LED next to a ruler. This sets the hole size and spacing on the status face.</span></li>
+      <li><b>Your LEDs: size and rim</b><span>From the kit (Amazon B073QMYKDM): is it 3 mm or 5 mm? If you can, also measure one LED's rim (the lip at its base): its diameter and thickness. A photo of one next to a ruler works. These set the hole size and the retainer that holds every LED.</span></li>
     </ol>
   </section>
 

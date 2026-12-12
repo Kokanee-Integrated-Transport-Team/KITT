@@ -43,12 +43,16 @@ openscad -D 'view="assembled"' --imgsize=1400,1000 --camera=240,140,120,60,0,25,
   the front: DCC trunks, 22 x 15 mm outside, about 16 % fill with nine 16 AWG wires. Rear wall at 40 mm: B1's feed through its
   BD20. Rear at 230 mm: logic (Mega). Rear at 360 mm: servo (PCA9685). Rear channels are 16 x 12 mm. The mains cord leaves at
   the rear-west corner.
-- **Status face**: one removable panel, 98 x 166 mm, in the tower front, facing the person at the table. Left: the Pi temperature
-  bar, 10 LEDs up the edge, LED 1 at the bottom, Mega D2-D11. Top: the track-power lamp, D33 green, D32 red and D31 yellow. Below
-  them: EPICAC's 8 x 8 grid and the blue beer-order row. Behind it are two keyed IDC plugs, so the face comes off: a 2 x 8 for the bar
-  (12 lines with spares), the lamp (3) and GND, and EPICAC's own 2 x 5. The 220 ohm resistors go on a board on the back of the face.
-  The ribbons run along the inside of the front wall to the Mega.
-- **Airflow**: in through the front and west louvres above the deck, across the boards, and out through the 3 fans. Supply heat
+- **Light panels** (`light_panels.scad`; owner 2026-12-12: EPICAC's "WOPR" lights clearly separate from the temperature and
+  track-power lights, all the same LED type). EPICAC has its own grey-framed panel on the front wall, west half: 8 x 8 grid in
+  square windows, the blue beer-order row under a divider, an engraved label, and EPICAC's driver with a keyed 2 x 5 plug on the back.
+  The status face is a brass-framed panel on the tower front with two cells: TRACK POWER (D33 G, D32 R, D31 Y, with visors) over
+  PI TEMP (10-LED thermometer, D2-D11, or a PCA9685 at 0x43 if the hut-0 map is approved), keyed 2 x 8 or smaller.
+  Install stack on both: plate in the wall opening (0.3 mm clearance), bezel 4 mm proud overlapping the wall 5 mm, 4 x M3 from
+  inside into the bezel (nothing shows). The LED goes in a hole of led_d + 0.15 with its rim against the plate back, a 2 mm retainer
+  clamps all the rims (4 x M2, no glue), the driver board sits on 4 standoffs, and one keyed ribbon per panel. LED diameter and rim are
+  placeholders (5 / 5.8 / 1.0 mm) until the owner measures. Views `panels_front`, `panels_back`.
+- **Airflow**: in through the front louvres and two rows of west louvres above the deck, across the boards, and out through the 3 fans. Supply heat
   rises through a rear deck slot directly under the fans.
 
 ## Fans (proposed, not wired)
