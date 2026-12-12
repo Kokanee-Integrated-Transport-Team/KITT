@@ -1,4 +1,4 @@
-# Block occupancy lights (three per block)
+# Block occupancy lights (five per block)
 
 **Status 2026-12-12: designed; the owner approved the meanings, colours and mount. Nothing is wired,
 printed or flashed yet.** The Mega line is agreed with the Mega Firmware session. Lights 2 and 3 are planned on a
@@ -23,16 +23,24 @@ Later the same day the owner gave the go-ahead (relayed by Mom): the test-table 
 on the same power bar as the CSB1; USB is for data only; the LED driver boards and servos get their own 5 V
 supply. The supply's model and voltage are to be confirmed by the owner.
 
-## The three lights
+Asked what lights 2 and 3 should show when the Mega is lost, the owner (2026-12-12) added two red lights:
+"could we have a fourth light (red) that blinks when pi is lost?" and "a 5th (red) light that blinks when mega
+is lost". And asked "if the mega is lost, are lights 2 and 3 still functional?": **no**. Lights 2 and 3 are
+driven by the Mega, so without it they go dark, and light 5 says why. Light 1 keeps working (it needs only
+the BD20 and its supply).
 
-Each block gets one trackside fixture with three white LEDs in a row. Left to right, seen from the aisle,
-with the numbers engraved under them:
+## The five lights
+
+Each block gets one trackside fixture with five LEDs in a row: three white, then two red. Left to right,
+seen from the aisle, with the numbers engraved under them:
 
 | # | Light | Lit when | Driven by | Works with the Pi off? |
 |---|---|---|---|---|
 | 1 | current draw | the block's BD20 senses current | the BD20's own lamp driver (no software) | yes: it runs off the Mega's own supply |
 | 2 | sensor | the Pi/Arduino detection says occupied | `kitt_mega`, through a PCA9685 channel, from `block_lights.py` | no: winks unknown within 5 s |
 | 3 | logic | KITT's train/route logic puts a train there | `kitt_mega`, through a PCA9685 channel, from `block_lights.py` | no: winks unknown within 5 s |
+| 4 (red) | Pi lost | blinks when the Mega has had no update from the Pi for 5 s | `kitt_mega`, through a PCA9685 channel | yes: that is its job |
+| 5 (red) | Mega lost | blinks when the Mega is lost (crashed, resetting, unplugged, unpowered) | a self-flashing LED that gets power when the Mega lets go of the board | yes |
 
 ### Lights 2 and 3: what each pattern means
 
@@ -58,6 +66,32 @@ How the states come from KITT's occupancy engine (`occupancy.py`), block by bloc
 
 On the test track today: B1's BD20 is unwired and uncommissioned, and B2–B6 have no detector, so light 2
 winks on every block. Light 3 winks too until an admin confirms blocks clear by eye or a train is placed.
+
+### Lights 4 and 5: red, for a lost Pi or a lost Mega
+
+They show the same thing on every block, since the Pi and the Mega serve the whole table.
+
+| What is wrong | Light 1 | Lights 2, 3 | Light 4 (red) | Light 5 (red) |
+|---|---|---|---|---|
+| nothing | BD20 | as above | dark | dark |
+| the Pi is lost: no block-lights line for 5 s (the Pi, `mega_feed` or the USB link is down) | BD20 | wink (unknown) | **blinks** | dark |
+| the Mega is lost: crashed, resetting, in its bootloader, unplugged or unpowered | BD20 | dark | dark | **blinks** |
+| the light board's own 5 V supply is off | BD20 | dark | dark | dark |
+
+- **Light 4** is an ordinary red LED, wired and driven like lights 2 and 3. `kitt_mega` blinks it (0.5 s on,
+  0.5 s off) whenever its 5 s block-lights watchdog has fired, and darkens it at the next good line. If
+  KITT LINK alone is closed, the Pi still sends lines (every light unknown), so light 4 stays dark and lights
+  2 and 3 wink.
+- **Light 5** has to blink with nothing driving it, so it is a red **self-flashing LED** (one with a flasher
+  chip inside), not something the Mega blinks. It is wired the opposite way to the others: LED supply 5 V →
+  resistor → flashing LED → board channel. The channel is LOW at power-up and whenever the board's OE is
+  high (see the datasheet notes below), so the flashing LED gets power and blinks on its own exactly when the
+  Mega is not running the board. While `kitt_mega` runs, it drives that channel HIGH (full ON), which leaves no
+  voltage across the LED: dark. The flashing LEDs are not in the owner's kit as far as is recorded: they have
+  to be bought, and their supply range and current come from their datasheet.
+- **A hung Mega** (running but stuck, still holding OE low) would leave the board frozen with light 5 dark.
+  `mega_feed` resets a Mega that is silent for 3 s, and the Mega Firmware session is asked to add the
+  ATmega2560's own watchdog timer to `kitt_mega`, so a hang becomes a reset, which lets OE go high.
 
 ## How the Pi side works (nothing opens a port)
 
@@ -143,7 +177,7 @@ asking the owner to confirm the block lights on a PCA9685.
   item of its own (`i2c = ["0x46"]`), set by the Pin Map session's hut-0 pin map, which the owner approves as a
   whole. Others on the bus: 0x40/0x41 signal boards, 0x42 turnout servos, 0x43 Pi temperature bar, 0x44/0x45
   held for the fridge sensor, 0x48–0x4B turnout stop lights, 0x50–0x57 EEPROMs, 0x58–0x5B EPICAC, 0x70 (all-call).
-- **Channels** (12 used, 4 spare):
+- **Channels** (all 16 may be used):
 
 | Block | Light 2 | Light 3 |
 |---|---|---|
@@ -153,6 +187,13 @@ asking the owner to confirm the block lights on a PCA9685.
 | B4 north bypass | ch 6 | ch 7 |
 | B5 south main | ch 8 | ch 9 |
 | B6 south bypass | ch 10 | ch 11 |
+
+| Channel | Lights | Wired |
+|---|---|---|
+| ch 12 | light 4 (red, Pi lost) of B1, B2, B3 | sourced, about 1 kΩ each (about 3 mA, 9 mA per channel; the limit is 10 mA) |
+| ch 13 | light 4 of B4, B5, B6 | sourced, as ch 12 |
+| ch 14 | light 5 (red flashing, Mega lost) of all six | sunk: LED supply → resistor → flashing LED → ch 14; a channel may sink 25 mA |
+| ch 15 | spare, or the second half of light 5 if six flashing LEDs need more than about 20 mA | |
 
 - **Wiring per LED (the channel sources the current):** channel output → resistor → LED anode; LED cathode →
   GND. Lit = output HIGH. This is chosen so the lights are **dark without any setup**: per the NXP PCA9685
@@ -166,7 +207,7 @@ asking the owner to confirm the block lights on a PCA9685.
   the LED driver boards and servos (owner, 2026-12-12; `psu_acc`), not from the Mega. `psu_acc`'s ground must be
   tied to the Mega's GND through the ground wire of the I2C/OE cable, or I2C and OE have no reference. With
   `psu_acc` on and the Mega off, the chip powers up with its outputs LOW: dark.
-- **Resistor:** about 470 Ω for a white LED on 5 V (about 3.8 mA; pick on the bench so the three lights look
+- **Resistor (white lights 2 and 3):** about 470 Ω for a white LED on 5 V (about 3.8 mA; pick on the bench so the three lights look
   alike). Some breakouts (Adafruit's, for one) already have 220 Ω in series on every output: on those, add
   about 270 Ω. Which breakout KITT will buy is not recorded yet: check it before choosing the resistor.
 - **Dark when the Mega is lost.** A PCA9685 keeps showing its last pattern for as long as it has power, even
@@ -178,8 +219,8 @@ asking the owner to confirm the block lights on a PCA9685.
   too (turnout stop lights A13, temperature bar D5, servos D46), as the Mega Firmware session preferred. The
   pull-up's value comes from the chosen breakout's schematic, so that it beats any OE pull-down the breakout
   has.
-- **Blinking stays in `kitt_mega`.** It switches channels fully on or off for the steady, fast blink and wink
-  patterns and runs the 5 s watchdog, exactly as with direct pins. MODE2 stays at its defaults (totem pole,
+- **Blinking stays in `kitt_mega`** (except light 5's own flasher). It switches channels fully on or off for
+  the steady, fast blink and wink patterns and light 4, and runs the 5 s watchdog, exactly as with direct pins. MODE2 stays at its defaults (totem pole,
   not inverted, OUTNE = 00). The Mega Firmware session's plan: an I2C timeout so a stuck bus never stalls the
   sketch (which would make `mega_feed` reset the Mega), only changed channels written, and a failed write
   reported as `FAULT lights 0x46 <reason>` (never `ERR`, which KITT LINK reads as an RFID error).
@@ -190,7 +231,8 @@ asking the owner to confirm the block lights on a PCA9685.
 
 ### Fallback: direct Mega pins
 
-Only if the owner does not confirm the PCA9685. Each pin → resistor → LED anode, cathode → Mega GND. Pins
+Only if the owner does not confirm the PCA9685. Light 5 needs the board (or another circuit that powers the
+flashing LEDs when the Mega lets go), so this fallback covers lights 2, 3 and 4 only. Each pin → resistor → LED anode, cathode → Mega GND. Pins
 agreed with the Pin Map session (light 2 / light 3):
 
 | Block | Light 2 | Light 3 |
@@ -219,7 +261,8 @@ the Mega.
 ## The fixture
 
 `hardware/3d/block-lights/` (OpenSCAD): a base plate screwed to the table, a hollow post for the wires and a
-head with three LED holes in a horizontal row, numbered 1 2 3, with the block label on top. The LED diameter
+head with five LED holes in a horizontal row (three white, a gap, two red), numbered 1–5, with the block label
+on top. The LED diameter
 (5 mm assumed) must be checked against the owner's kit before printing. See its README.
 
 ## Not done yet
@@ -230,4 +273,5 @@ head with three LED holes in a horizontal row, numbered 1 2 3, with the block la
 - `kitt_mega` support and the `mega_feed` hook (Mega Firmware session). Flashing needs the owner's yes in
   the flashing session.
 - The Mega supply's model and voltage (owner), then R1 for light 1.
-- LED kit details (Amazon B073QMYKDM): diameter, forward voltage, rated current.
+- LED kit details (Amazon B073QMYKDM): diameter, forward voltage, rated current; whether it has red LEDs.
+- Six red self-flashing LEDs for light 5 (to buy unless the kit has them), with their datasheet.

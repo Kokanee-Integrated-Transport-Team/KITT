@@ -8,6 +8,9 @@ The owner (2026-12-12) wants three white lights in a row beside every block:
   block's detector, as KITT's occupancy engine (occupancy.py) reports it.
 - **Light 3, logic:** lit when KITT's train logic (spans, tails, routes) puts a train in the block.
 
+- **Lights 4 and 5 (red):** 4 blinks when the Pi is lost, 5 blinks when the Mega is lost (owner, 2026-12-12).
+  They are the Mega's and the light board's own; nothing here drives them (docs/block-lights.md).
+
 Lights 2 and 3 each show one of four states (meanings approved by the owner 2026-12-12):
 
     ON           steady            occupied
