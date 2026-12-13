@@ -21,7 +21,7 @@ involved.
 
 Rules until the owner decides how the route changes (Q7):
 - **No hut acts on 100/x or 101/x.** The address plan starts at 200, and the hut firmware ignores
-  100/x and 101/x as well. The bench uses its own address, 200/0 (section 9).
+  100/x and 101/x as well. The bench uses its own address, 200/0 (section 10).
 - Any CSB1 route or turnout edit needs the owner's yes.
 
 ## The owner's decision (2026-12-12)
@@ -234,17 +234,58 @@ is chosen.
 Until the switches exist, every turnout reports UNKNOWN to KITT, so every train that needs it holds.
 That is the owner's rule working as intended, not a fault.
 
-## 6. Reports to the Pi
+## 6. Signals, route locking and approach locking
+
+From the review of the CROR signal design (Turnout Stop Lights, PR 129, `docs/cror-signals.md`).
+Each turnout has three absolute signals (facing F, main exit M, siding dwarf S), driven by the hut's
+own light board. **Proposed interface, to be agreed with Turnout Stop Lights.**
+
+**Who decides what.** The Pi decides each signal's wanted aspect from PR 129's proceed needs (points
+known, not fouled, block ahead clear, not reserved). It sends the wanted aspects to the hut. The hut
+displays them, but it **forces 439 Stop on its own, without the Pi,** and it locks its points:
+
+| Event at the hut | Signals governing that turnout | Points |
+|---|---|---|
+| IR goes FOULED or UNKNOWN | 439 at once | throws refused (FOULED / IR_UNKNOWN) |
+| Position switch leaves its end (MOVING, UNKNOWN), or disagrees with the route the aspect is for | 439 at once | as section 5 |
+| A throw request arrives (DCC or any other source) | 439 at once, before anything is checked | see the locking rules below |
+| The Pi's aspect feed is stale (more than 5 s, PR 129's watchdog) | 439 | locks stay as they are |
+| Hut boot or reset | dark, then 439 (dark is Stop, PR 129) | locked until the release rules are met |
+
+**Route locking.** From the moment any signal governing a turnout's points shows anything other than
+439, those points are **locked**. Any throw request is refused with the new reason **ROUTE_LOCKED**. A
+request for the position the points are already in is not a move; it is answered with the current
+position.
+
+**Release.** The lock holds after the signal returns to 439, until either:
+- **the train has cleared the points:** the hut's IR foul sensor saw the train pass (FOULED, then CLEAR
+  for the full settle time) after the signal was cleared; or
+- **approach locking has timed out:** the signal has been at 439 for the approach time, and the Pi
+  reports the approach block **known empty** throughout.
+
+Unknown is never empty. With the Pi offline there is no approach report, so a lock taken before the
+Pi dropped holds until the IR sees the train pass. That is the safe side: points stay put. A manual
+release (by whom, with what check) is an owner question (Q10). The approach time is an owner number
+(Q11).
+
+**Messages (proposal):**
+- Pi → hut, each poll: `ASPECT <signal> <439|405|411|431|435>` for each of the hut's signals;
+  `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>`. 436 and 438 are only ever displayed through PR 129's
+  gated paths.
+- Hut → Pi: `SIG <signal> <aspect shown> <WANTED|FORCED reason>` and `LOCK <turnout> <NONE|ROUTE|APPROACH>`.
+
+## 7. Reports to the Pi
 
 Per turnout. On hut 0's USB link they're sent on every change and once a second. On RS-485 a hut
 only answers the Pi's poll (rule 3 below):
 
 ```
 TO <name> <NORMAL|REVERSE|MOVING|UNKNOWN> IR <CLEAR|FOULED|UNKNOWN>
-TOREFUSED <name> <FOULED|IR_UNKNOWN|POS_UNKNOWN|NOT_COMMISSIONED> <gate requested>
+TOREFUSED <name> <FOULED|IR_UNKNOWN|POS_UNKNOWN|NOT_COMMISSIONED|ROUTE_LOCKED> <gate requested>
 ```
 
-(Testing & Automation's proposed form.) Plus each hut's boot flag and reset counter, as in the study.
+(Testing & Automation's proposed form, plus ROUTE_LOCKED.) Plus the signal and lock lines from section 6,
+and each hut's boot flag and reset counter, as in the study.
 
 **Link:**
 - **Hut 0 and the bench, now:** text lines on the Mega's USB serial, read by `mega_feed`, the port's
@@ -277,7 +318,7 @@ TOREFUSED <name> <FOULED|IR_UNKNOWN|POS_UNKNOWN|NOT_COMMISSIONED> <gate requeste
 (lap, drive, dispatcher), never from KITT LINK and never raw `<a>`. **New command strings need the
 owner's yes** (permission-modes N8 already blocks raw `<a>`/`<A>`).
 
-## 7. Pi offline
+## 8. Pi offline
 
 What still works:
 - EX-RAIL routes send CLOSE/THROW.
@@ -296,7 +337,7 @@ could take the old path. The ways to close it:
 Recommended: **A everywhere, and B on the test table as well** (hut 0 now, H1/H2 next; they and the
 CSB1 are on the same table), if the CSB1 has free inputs. The owner decides (Q3).
 
-## 8. Grounding and power
+## 9. Grounding and power
 
 From Full-Size Layout Design's review:
 - **DCC side:** the optocoupler isolates the track. The BD20 detectors are current transformers, so
@@ -310,7 +351,7 @@ From Full-Size Layout Design's review:
   to the 12 V bus. Isolated transceivers in the huts are the fallback if noise shows up.
 - **Pi end:** an isolated USB–RS-485 adapter, so the Pi/CSB1 ground isn't tied to the hut network.
 
-## 9. Bench test: one test-table turnout (hut 0)
+## 10. Bench test: one test-table turnout (hut 0)
 
 Rules for every step:
 - **Owner's yes in this session** for each flash, each wire to the track, track power and each CSB1
@@ -327,6 +368,7 @@ Rules for every step:
 | B4 | Add the PCA9685 and the servo (on the bench, not the points). Set end points; throw with the IR clear, then with it blocked. Check whether a turnout holds its points with pulses off | moves slowly when clear; refuses when fouled or unknown, with TOREFUSED logged; hold-or-release decided per turnout | whether pulses stop after a move |
 | B5 | Add the position switch; jam the servo by hand mid-move; unplug the switch | NORMAL/REVERSE only from the switch; jam → UNKNOWN after the time-out; unplugged → UNKNOWN | — |
 | B6 | Power-up and reset: cut and restore the Mega's power; reset the Mega with the PCA9685 powered | no snap; it starts from the sensed position; UNKNOWN until the switch is read | — |
+| B6b | Signals and locking, with one light board and one signal on the bench: clear the signal (as if the Pi wanted it), then send a throw; block the IR; take the signal back to Stop and pass a car over the IR; let the approach time run out with "approach empty", then with "approach unknown" | the throw is refused with ROUTE_LOCKED; 439 is forced at once on IR; released only after the car passes or the timed-out empty approach; with "unknown" it stays locked | — |
 | B7 | Pi offline: stop `mega_feed` and KITT; send CLOSE/THROW from the CSB1 | the hut still refuses when fouled; the servo moves only when clear | — |
 | B8 | Fit the servo and switch to real T1 on hut 0 (200/0). When the planned H1 exists, the same circuit moves there as 201/0 | as B4–B6 on the real points; only after the owner has decided ROUTE(101) (SAFETY) | fitting to the layout; the address; any ROUTE change |
 
@@ -343,6 +385,8 @@ After B8 passes: copy the same firmware and circuit to T2–T4, then to the full
 | Q5 | Address plan: board address 200 + hut number, sub-addresses 0–3 per hut (needs CSB1 sketch changes for T1–T4)? |
 | Q6 | Which PCA9685 board (a photo or a link)? |
 | Q7 | **SAFETY:** the 6313 lap's `ROUTE(101)` CLOSE(1)/CLOSE(2): change the route, or require "lined" before GO? No hut acts on 100/x or 101/x until this is decided |
+| Q10 | A turnout locked with the Pi offline: who may release it by hand, and with what check? |
+| Q11 | Approach-locking time? |
 | Q9 | After a throw: release the servo (only where the turnout holds its own points) or keep holding? |
 | Q8 | Approve the standard hut pin map (DCC on D2, RS-485 on Serial1, temp bar on its own PCA9685), and when hut 0 moves from USB to RS-485? |
 
@@ -356,4 +400,4 @@ After B8 passes: copy the same firmware and circuit to T2–T4, then to the full
 | Hardware Architecture & Pin Map | pins (DCC in D2, IR emitters D23, servo OE D46), I2C 0x42, the hut-0 pin map, inventory items |
 | Component Datasheets | part files: optocoupler, diode, PCA9685, IR pair and switch once chosen |
 | Cirkitt Designer | the DCC input and servo wiring in the model, ERC |
-| Turnout Stop Lights | light boards 0x48–0x4B, OE on A13, never All Call |
+| Turnout Stop Lights | signal aspects (PR 129); light boards 0x48–0x4B, OE on A13, never All Call; agreeing the section 6 interface |
