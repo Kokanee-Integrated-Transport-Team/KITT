@@ -1,7 +1,7 @@
 // Prototypical service entrances for the block hut's real wiring.
 // Owner, 2026-12-12 (relayed by Mom): "have the liitle bloick structures make the wiring enter the
 // building in way that looks like a real building (outside PMT)".
-// Reading used here (to confirm with the owner): PMT = pad-mounted transformer outside the building.
+// PMT = pad-mounted transformer outside the building (owner confirmed 2026-12-12: "Yes, pad-mounted transformer").
 //
 // Each back-wall cable notch gets a removable printed cover. The real cables run inside the cover,
 // so it hides the bundle and works as a strain relief. Each cover stands on its own concrete pad

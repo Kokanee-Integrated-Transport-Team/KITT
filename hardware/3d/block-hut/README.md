@@ -71,8 +71,7 @@ and is held by two pegs, so it lifts straight off for service.
 - Print each cover upright, pegs down. The meter base and comms box sit on thin conduits, so a small
   support under each may help.
 
-**Owner question S1:** "PMT" is read here as a pad-mounted transformer outside the building, with the
-feed in conduit to a meter base. If it means something else, say what, and the link cover changes.
+**S1, answered:** the owner confirmed on 2026-12-12: "Yes, pad-mounted transformer".
 
 ## What's inside
 
