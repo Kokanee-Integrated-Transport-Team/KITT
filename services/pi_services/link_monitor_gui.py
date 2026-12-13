@@ -129,6 +129,7 @@ EMPTY_NOTES = {
 }
 HOLDER_COLOURS = {"green": "#1A7F37", "dim": DIM, "bold yellow": "#B45309"}
 TABS = lad.TABS                 # the notebook's pages, in this order; admin tabs hidden outside admin mode
+STUB_JUMP_GUARD_S = 0.6        # after a stub's label jumps the System view, the rest of a double click is ignored
 TAB_TITLES = lad.TAB_TITLES
 ADMIN_PURPLE = "#6A1B9A"
 ROUTE_COLOURS = {lro.LAP: "#1A7F37", lro.NEEDS_DEBUG: "#B45309", lro.BLOCKED: "#C62828"}
@@ -2348,18 +2349,24 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     bms_groups = lbms.load_groups(system) if system is not None else lbms.Groups(note=system_error)
     bms_ui: Dict[str, object] = {"filters": lbms.Filters(), "view": None, "for": None, "busy": False}
 
+    def jumped_just_now() -> bool:
+        """A stub's label was just clicked and the view jumped: the rest of that double click (its second
+        press lands on the new view) is ignored, so the jump is kept."""
+        return time.monotonic() - float(bms_ui.get("jumped", 0.0)) < STUB_JUMP_GUARD_S
+
     def system_clicked(x: float, y: float) -> None:
-        if system is not None and bms_ui["view"] is not None:
+        if system is not None and bms_ui["view"] is not None and not jumped_just_now():
             ident = lbms.hit(system, bms_ui["view"], x, y)
             if (ident is not None and ident not in bms_ui["view"].shown
                     and lbms.FILTERED_OUT == lbms.HIDE):                         # a stub's label: show that item
+                bms_ui["jumped"] = time.monotonic()
                 show_in_system(ident)
                 return
             ui["device"] = ident
             refresh(clock(), force=True)
 
     def system_double_clicked(x: float, y: float) -> None:
-        if system is not None and bms_ui["view"] is not None:
+        if system is not None and bms_ui["view"] is not None and not jumped_just_now():
             ident = lbms.hit(system, bms_ui["view"], x, y)
             if ident is not None:
                 show_in_system(ident)

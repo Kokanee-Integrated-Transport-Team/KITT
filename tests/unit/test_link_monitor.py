@@ -486,6 +486,26 @@ class ViewerImportTests(unittest.TestCase):
                 if module == "dccex_serial.py":
                     self.assertTrue(names and set(names) <= DCCEX_PARSE_ONLY, f"{name} imports {names} from {module}")
 
+    def test_the_whole_import_closure_is_checked(self) -> None:
+        """Follow every import from the viewer modules, through the gated Cirkitt tab too: each module KITT
+        LINK can load is on VIEWER_MODULES or on Cirkitt's checked list (CirkittStaticSafetyTests.MODULES), so a
+        new module pulled in later (Cirkitt's LIVE or Test panels) can't slip past both. dccex_serial is not
+        followed: only its parse helpers are imported (checked above)."""
+        from tests.unit import test_cirkitt_checks as tcc
+
+        checked = set(VIEWER_MODULES) | set(tcc.CirkittStaticSafetyTests.MODULES)
+        seen, todo = set(), list(VIEWER_MODULES)
+        while todo:
+            name = todo.pop()
+            if name in seen or not (PI / name).exists():
+                continue
+            seen.add(name)
+            for module, _names in _pi_imports(ast.parse((PI / name).read_text())):
+                if module != "dccex_serial.py":
+                    todo.append(module)
+        self.assertIn("cirkitt_editor_gui.py", seen)       # reached through cirkitt_gui
+        self.assertEqual(sorted(m for m in seen if m not in checked), [])
+
     def test_the_walk_sees_function_local_imports(self) -> None:
         found = dict(_pi_imports(ast.parse((PI / "link_bms.py").read_text())))
         self.assertIn("kitt_inventory.py", found)        # imported inside load_groups()

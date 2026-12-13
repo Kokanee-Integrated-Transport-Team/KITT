@@ -167,7 +167,7 @@ _FONT_ATTR = re.compile(r'font-family="([^"]*)"')
 
 
 def svg_with_font(svg: str) -> str:
-    """``svg`` with UI_FONT first in its root font-family (the track plan, System and Wiring drawings)."""
+    """``svg`` with UI_FONT first in its root font-family (the track plan and System drawings)."""
     opening = _SVG_OPEN.search(svg)
     if opening is None:
         return svg
