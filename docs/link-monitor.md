@@ -49,7 +49,7 @@ Admin tabs, shown only in admin mode:
 | Tab | What it shows |
 |---|---|
 | **Test & routes** | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
-| **Users & totals** | **Add user…** at the top; every user with this week's and all-time beers; select a user, then **Edit <name>** to rename, delete or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
+| **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
 | **Cirkitt Designer** | Developer-mode tab, shown only with `--cirkitt-preview` until developer mode exists. Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. Test and LIVE come in later steps (`docs/cirkitt-designer.md`). |
 
@@ -441,6 +441,14 @@ it says so.
   "This week" starts on Monday at 00:00 local time for orders and corrections; the web app's weekly
   board is taken as the web app keeps it. Deleted users are left off the leaderboards but their beers
   stay in the total.
+- **People categories** (the owner, 2026-12-12): each saved user is **our organisation**
+  (`member`), a **guest**, a **special guest (client)** (`special_guest`), or **not set**. The
+  category is an added field (`category`) on each user in `services/data/kitt_users.json`; older
+  KITT LINK versions ignore it and keep it when they save. A user saved without one (by an older
+  version, while ordering, or from the terminal) is "not set" until an admin picks one; a name only
+  on web app orders counts as "not set". The Statistics tab's **Leaderboards show** picker limits
+  both leaderboards to one category (the tiles always count everyone), and a line beside it adds up
+  each category: people, beers all time and this week.
 - **Deliveries, volume and distance:** `services/data/deliveries.jsonl`, one JSON object per
   completed delivery. Nothing writes it yet; the delivery service will. Format:
 
@@ -477,6 +485,13 @@ live beer queue. The queue's rules are in `services/pi_services/beer_orders.py`;
 
 The order is recorded through the order service (`services/data/orders.db`) with `by` set to
 `KITT LINK Orders tab (<Pi user>)`, then put at the back of the queue.
+
+**Special guests first.** The queue shows who each order is for with their category, for example
+"Pat Example (special guest, client)". An order for a special guest (a client) goes ahead of every
+other open order automatically (shown in gold, noted "served before other orders"); it never goes
+ahead of a started order: the one a beer train is on, or one waiting for a restock part-way through. Special guests' orders among themselves are first come,
+first served. The category is saved with the queued order when it is placed (`category` in
+`beer_queue.json`, and in the log line).
 
 **Fridge rules.** Until the fridge sensors are set up and commissioned, the fridge line says
 "fridge level unknown: fridge sensors not set up yet" and orders are accepted with no stock limit
@@ -534,6 +549,14 @@ after it is clicked, and hide again when another name is selected or **Done** is
   and still count in the grand total. Adding the same name again brings them back.
 - **Record a correction**: a number of beers (+ or -) and a reason, which is required. It is stored
   as a correction; orders are never rewritten.
+- **Set category**: our organisation, guest, or special guest (client). A special guest's beer
+  orders are served before everyone else's. A user who stops being a member loses their
+  organisation email (the audit line keeps what it was).
+- **Organisation email**: members only; empty removes it. Kept only in `kitt_users.json` on the Pi.
+
+**Add user…** asks for the category too. The **Show** picker above the table limits it to one
+category; the line under the totals adds up each category. Only admin mode sets a category (it
+sets queue priority); there is no terminal command for it.
 
 A name that only appears on web app orders is listed but cannot be edited here.
 
@@ -597,7 +620,8 @@ the path ahead"), with edit controls added; everything the window shows is shown
   and priority. There is no history column. Types are shown in capitals: the beer type is
   **PRECIOUS CARGO** (its key in the files stays `beer`), then **FREIGHT**, **PASSENGER** and
   **NO TYPE**. Priority is shown as `1 (highest)`, `2`, `3 (lowest)`, with the key
-  "Priority: 1 is highest". A `*` marks a type or a priority changed in admin mode.
+  "Priority: 1 is highest". A beer train with no priority of its own shows its rank off a delivery first,
+  then on one: `2 (1 on a delivery)` (owner, 2026-12-12: off a delivery it ranks as freight). A `*` marks a type or a priority changed in admin mode.
 - **Side panel:** click a loco to see its picture (with a note when the picture is not confirmed),
   marks, model, road, type, priority and where it comes from, owner, serial number, built, built
   as, later numbers, decoder and notes. The **source** of these facts (a web address) is shown only
@@ -844,7 +868,8 @@ block signal controller.
 Beside the plan, **LOCOS** lists every loco the CSB1 has reported or been told about in the
 last 30 minutes, with:
 - its picture, from `kitt/locos/roster.toml`;
-- its TYPE and priority (`PRECIOUS CARGO · 1 (highest)`); point at the row to see its model and
+- its TYPE and priority (`PRECIOUS CARGO · 2 (1 on a delivery)`: a beer train ranks as freight off a
+  delivery); point at the row to see its model and
   history (the source only in admin mode);
 - speed and direction, from the CSB1's `<l …>` reports;
 - the automated route driving it: a `</ START n>` of a route that sends that loco out, in the flashed
