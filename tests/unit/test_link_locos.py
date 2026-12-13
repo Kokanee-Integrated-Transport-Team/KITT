@@ -88,6 +88,20 @@ class SafeStartTests(unittest.TestCase):
         self.assertEqual(llo.control(state.locos.locos[645], 5.0), (llo.MANUAL, f"manual: {self.PROG}"))
         self.assertTrue(state.locos.locos[6313].state.estop)        # the e-stop is still shown for each loco
 
+    def test_a_known_loco_estopped_after_ageing_out_is_active_again_and_stopped(self) -> None:
+        # Another program drove 3176 at one speed for over ACTIVE_S, so it aged out; then <!> stopped it. The
+        # e-stop report must bring it back (stopped), so occupancy sees speed 0, not a train that may be moving.
+        from services.pi_services import link_occupancy as lo
+        state = lm.MonitorState()
+        feed(state, 1.0, "<t 3176 39 1>", "tx", "throttle")
+        feed(state, 1.1, "<l 3176 0 168 0>")                       # forward, step 39
+        later = 1.1 + llo.ACTIVE_S + 60
+        self.assertEqual(state.locos.active(later), [])
+        feed(state, later, "<l 3176 0 129 0>")                      # <!>: forward e-stop
+        self.assertEqual([s.cab for s in state.locos.active(later + 1)], [3176])
+        trains = lo.Tracker._trains(None, state, later + 1)
+        self.assertEqual([(t.cab, t.speed) for t in trains], [(3176, 0)])
+
     def test_another_program_sending_speed_0_still_counts(self) -> None:
         state = lm.MonitorState()
         feed(state, 1.0, "<t 3176 0 1>", "tx", "throttle")

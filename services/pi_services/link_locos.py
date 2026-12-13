@@ -583,8 +583,12 @@ class LocoBook:
             state = ld.parse_loco(line)
             if state is not None:
                 seen = self._get(state.cab)
+                first_sighting = seen.ts is None and seen.commanded_ts is None
                 seen.state = state
-                if not state.estop:     # <!> reports every loco the CSB1 knows at e-stop: not a sign it is here
+                # <!> reports every loco the CSB1 knows at e-stop. As the FIRST thing seen of a loco it is no sign the
+                # loco is on the track (the safe start lists all four). Otherwise it counts as usual, so a loco that
+                # aged out while moving comes back as stopped (occupancy then sees speed 0).
+                if not (state.estop and first_sighting):
                     seen.ts = ts
                 return
             if line.startswith("<iDCC-EX"):                # restart: every automation ended
