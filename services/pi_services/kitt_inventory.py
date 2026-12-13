@@ -479,9 +479,9 @@ def check(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Optio
                 out.append(Finding(ERROR, f"{item.id}: {use.pin} is on driver {use.driver!r}, which is not an item"))
             elif not board.i2c:
                 out.append(Finding(ERROR, f"{item.id}: driver {use.driver} has no I2C address (i2c = [\"0x40\"])"))
-    for (driver, channel), uses in sorted(channels.items()):
-        if len(uses) > 1 and not all(u.shared for u in uses):
-            ids = ", ".join(u.item for u in uses)
+    for (driver, channel), on_channel in sorted(channels.items()):
+        if len(on_channel) > 1 and not all(u.shared for u in on_channel):
+            ids = ", ".join(u.item for u in on_channel)
             out.append(Finding(CONFLICT, f"{driver} {channel} is used twice: {ids} "
                                          "(LEDs wired in parallel on purpose: shared = true on every row)"))
 

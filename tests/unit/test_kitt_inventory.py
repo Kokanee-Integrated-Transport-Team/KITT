@@ -450,6 +450,17 @@ class Pca9685Tests(unittest.TestCase):
         self.assertTrue(any(f.level == inv.WARN and "All Call" in f.text for f in found))
         self.assertFalse(any("All Call" in f.text for f in inv.check(build(mux))))
 
+    def test_channel_rows_do_not_hide_firmware_pins(self):
+        # Found by Block Occupancy Lights: the channel loop once rebound the Mega pin list.
+        lamp = item("lamp", kind="light", pins=[pin("D33", "digital-out", assigned="firmware", firmware="kGreenPin"),
+                                                pin("D32", "digital-out", assigned="firmware", firmware="kRedPin"),
+                                                pin("D31", "digital-out", assigned="firmware", firmware="kYellowPin")])
+        b1 = item("b1", pins=[pin("D24", assigned="firmware", firmware="detectors:B1")])
+        rfid = item("rfid", pins=[pin("D17", "serial-rx", assigned="firmware", firmware="kRfidRxPin")])
+        data = build(self.board(), item("a", board="pca9685", pins=[self.ch(0)]), lamp, b1, rfid)
+        found = inv.check(data, sketch_text=FAKE_SKETCH)
+        self.assertFalse(any("READY line" in f.text for f in found), levels(found))
+
     def test_channels_do_not_touch_the_mega_map(self):
         data = build(self.board(), item("a", board="pca9685", pins=[self.ch(0)]))
         self.assertEqual(inv.capacity(data).used, 2)          # only D20/D21
