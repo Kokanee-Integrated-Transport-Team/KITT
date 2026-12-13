@@ -61,6 +61,29 @@ If both trains must start from the same place (nose to tail), the second starts 
 lap ahead: a start gap of T/2 from the first train's measured lap time, plus a margin (proposed 20 % of T).
 The same short-run limit applies.
 
+## If the Pi stops: nothing stops the trains (question 7)
+
+**Nothing on the CSB1 stops a speed set with `<t>`.** The cap, the timetable, the run-length limit and every
+stop rule above are enforced by KITT on the Pi. If the Pi loses power, hangs or reboots, the USB cable is
+pulled, or the CSB1 stops listening, **both trains keep running at their last speed**, with no cap and no end.
+With any speed mismatch they close on each other at the mismatch rate until **they collide**, and nothing but a
+person cutting track power stops that. The drive guardian (PR 84) cannot help: it runs on the same Pi.
+
+The owner accepted this gap on 2026-12-11 for **one** loco ("a guardian process must land before the cap is
+raised or other locos are allowed"). With two trains the consequence is a collision, not one runaway train, so
+it needs its own decision. Ways to close or shrink it (question 7):
+
+- **A. A CSB1-side watchdog (recommended before any two-train run).** An EX-RAIL task on the CSB1 that turns
+  track power off (`POWEROFF`) unless the Pi has sent a keep-alive within a few seconds. Works with the Pi
+  dead. Needs a sketch change, a new keep-alive command string and a CSB1 reflash: each needs the owner's yes.
+- **B. EX-RAIL sequences instead of the throttle.** Each train runs a fixed-length EX-RAIL sequence that stops
+  by itself, as today's 45 s lap does: with the Pi dead, both still stop at the end of their sequence. The
+  price: start and stop are not in the same tick, and the speed is the sketch's, not matched per loco.
+- **C. Accept it on the test track**, with the owner's hand on track power for the whole run, and the banner
+  saying so.
+
+Until the owner decides, the run refuses a second loco.
+
 ## What stops everything
 
 **Any of these runs the one stop sequence** (`</ KILL ALL>`, `<!>`, `<0>` track power off, confirmed by
@@ -80,7 +103,8 @@ be) stops everything**. It is a check, never the thing that keeps them apart.
 ## What the person sees and does
 
 - A banner, in the terminal and in KITT LINK, for the whole run: **"SEPARATED BY TIMING ONLY: no detector
-  keeps these trains apart. Watch both trains; keep a hand on track power."**
+  keeps these trains apart. If this Pi stops, both trains keep running: cut track power. Watch both trains;
+  keep a hand on track power."**
 - The checklist, one item at a time, typed in full: each loco on the main loop, stopped, facing forward; the two
   trains about half a loop apart (or nose to tail, for the start gap); turnouts set so nothing shorts **and so
   both trains take the same path round the loop**; the loop clear of people and other trains; the whole oval in
@@ -119,3 +143,5 @@ may contradict the owner's setting (asked, no answer yet).
 4. **Run length:** capped from the calibration and never more than 5 minutes?
 5. **B1's detector:** use it as a stop-all check once it is commissioned?
 6. **The path round the loop:** which turnout setting, given the B5/B6 shorts?
+7. **If the Pi stops:** A, a CSB1-side watchdog that cuts track power (recommended, a sketch change and a
+   reflash); B, EX-RAIL sequences that stop by themselves; or C, accept it with a hand on track power?
