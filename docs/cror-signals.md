@@ -133,10 +133,10 @@ PR 121 `docs/dcc-accessory-turnouts.md` section 6 (Block Controller Hut) use the
 | Direction | Message | Meaning |
 |---|---|---|
 | Pi → hut | `LOCK <turnout> <NORMAL\|REVERSE>` | Lock the points in that position for a route. |
-| Pi → hut | `UNLOCK <turnout>` | The Pi no longer needs the lock; the hut releases only by section 4.3. |
+| Pi → hut | `UNLOCK <turnout>` | The Pi no longer needs the lock: it knows the train is in the block beyond, or that none was approaching. The hut still releases only by section 4.3. |
 | Pi → hut | `ASPECT <signal> <aspect>` | The aspect wanted: 439, 405, 411, 431, 435; 436 and 438 only from their gated paths (sections 6, 7); 409 if owner option 1 is chosen. |
 | Pi → hut | `APPROACH <signal> <EMPTY\|OCCUPIED\|UNKNOWN>` | The signal's approach section, as the Pi knows it. |
-| Pi → hut | `OS <turnout> <EMPTY\|OCCUPIED\|UNKNOWN>` | The detection section holding the points (section 4.3). |
+| Pi → hut | `OS <turnout> <EMPTY\|OCCUPIED\|UNKNOWN>` | The detection section holding the points (section 4.3). EMPTY only from a fresh, commissioned detector. |
 | Pi → hut | `STOPPED <signal> <YES\|NO\|UNKNOWN>` | Whether the train approaching this signal is known stopped. Missing or stale = UNKNOWN. |
 | hut → Pi | `LOCK <turnout> <NONE\|ROUTE NORMAL\|ROUTE REVERSE\|REFUSED reason>` | The lock state, and which position is locked. |
 | hut → Pi | `SIG <signal> <shown> <WANTED\|FORCED reason>` | What the signal is really showing, and why. |
@@ -163,9 +163,9 @@ A single IR beam can read clear over a coupler gap or the gap between a loco and
 train pass" is not enough. Once the signal is back at 439, the lock is released only on one of:
 
 1. **The train has cleared:** the **OS section** (the detection section holding the points: the turnout's own
-   section if it is gapped, otherwise the block containing it) is known EMPTY by a fresh, commissioned detector,
-   AND the IR has read clear for the settle time, AND the train is known in the block beyond. The IR clear must come
-   after the signal was cleared.
+   section if it is gapped, otherwise the block containing it) is known EMPTY by a fresh, commissioned detector
+   (`OS ... EMPTY`), AND the IR has read clear for the settle time, AND the train is known in the block beyond (the
+   Pi's `UNLOCK`). The IR clear must come after the signal was cleared.
 2. **Nothing was approaching:** the signal's approach section was known EMPTY when the signal was taken back, and
    stays EMPTY.
 3. **Approach time:** a train in the approach section is known STOPPED short of the signal for a continuous 30 s
