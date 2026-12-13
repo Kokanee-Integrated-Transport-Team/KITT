@@ -94,6 +94,9 @@ class SensorBook:
             if letter is not None:
                 self.record(lights.LAMP_ASKED_KEY, letter, ts, line)
             return
+        if link == "rfid" and direction in ("open", "close", "linkdown"):
+            self.record(lights.MEGA_LINK_KEY, direction, ts, line)
+            return
         if direction != "rx":
             return
         line = line.strip()
@@ -135,6 +138,9 @@ class SensorBook:
             lamp = lights.lamp_reading(line)
             if lamp is not None:
                 self.record(lights.LAMP_KEY, lamp, ts, line)
+                return
+            if lights.is_watchdog(line):
+                self.record(lights.LAMP_WATCHDOG_KEY, "watchdog", ts, line)
                 return
             if line.startswith("READY"):
                 self.record("mega:ready", line, ts, line)

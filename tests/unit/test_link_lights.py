@@ -32,7 +32,7 @@ def item(ident, title, stage="planned", board="mega", kind="light", notes=()):
 class LampTests(unittest.TestCase):
     def test_lines(self) -> None:
         self.assertEqual(ll.lamp_reading("OK blink"), "blink")
-        self.assertEqual(ll.lamp_reading("WATCHDOG flash"), "watchdog")
+        self.assertTrue(ll.is_watchdog("WATCHDOG flash"))
         self.assertIsNone(ll.lamp_reading("OK sometimes"))
         self.assertEqual(ll.lamp_letter("R"), "R")
         self.assertIsNone(ll.lamp_letter("?"))
@@ -40,22 +40,60 @@ class LampTests(unittest.TestCase):
     def test_live_from_the_megas_answer_not_from_the_letter(self) -> None:
         row = lamp(state(("tx", "G", 10.0), ("rx", "OK green", 10.1)), 12.0)
         self.assertEqual((row.health, row.now), (lsn.OK, "green steady: track power on"))
-        self.assertTrue(any("Last letter sent by mega_feed: G" in d for d in row.details))
+        self.assertTrue(any("Last letter shown by mega_feed: G" in d for d in row.details))
         asked_only = lamp(state(("tx", "G", 10.0)), 12.0)
         self.assertEqual(asked_only.health, lsn.WAITING)              # asked is not shown as lit
         self.assertIn("no answer seen", asked_only.now)
 
-    def test_last_known_with_its_age_then_unknown_after_a_restart(self) -> None:
-        st = state(("rx", "OK red", 10.0))
-        old = lamp(st, 10.0 + ll.LAMP_LIVE_S + 30)
-        self.assertEqual(old.health, lsn.STALE)
-        self.assertTrue(old.now.startswith("last known") and "red steady" in old.now)
-        st.ingest(lm.Event(ts=50.0, link="rfid", dir="rx", line="READY kitt_mega 1 occ B1:24"))
-        restarted = lamp(st, 51.0)
-        self.assertEqual(restarted.health, lsn.WAITING)
-        self.assertIn("restarted", restarted.now)
-        st.ingest(lm.Event(ts=52.0, link="rfid", dir="rx", line="WATCHDOG flash"))
-        self.assertIn("watchdog", lamp(st, 53.0).now)
+    def test_an_unchanged_answer_stays_live_while_the_mega_is_heard(self) -> None:
+        # mega_feed shows "OK green" once; the Mega keeps answering, and other lines keep coming.
+        st = state(("rx", "OK green", 10.0))
+        for t in range(11, 60):
+            st.ingest(lm.Event(ts=float(t), link="rfid", dir="rx", line="OCC B1 CLEAR"))
+        self.assertEqual(lamp(st, 60.0).health, lsn.OK)
+        silent = lamp(st, 60.0 + ll.LAMP_LIVE_S + 30)                 # then the Mega's link goes quiet
+        self.assertEqual(silent.health, lsn.STALE)
+        self.assertTrue(silent.now.startswith("last known (the Mega silent for"))
+
+    def test_a_ready_a_link_drop_or_the_watchdog_makes_it_unknown(self) -> None:
+        for line, direction, words in (("READY kitt_mega 1 occ B1:24", "rx", "said READY"),
+                                       ("", "linkdown", "went down"), ("/dev/ttyACM0", "close", "closed"),
+                                       ("WATCHDOG flash", "rx", "watchdog")):
+            st = state(("rx", "OK green", 10.0), (direction, line, 50.0), ("rx", "OCC B1 CLEAR", 51.0))
+            row = lamp(st, 52.0)
+            self.assertEqual(row.health, lsn.WAITING, line)
+            self.assertIn(words, row.now)
+        self.assertNotIn("restarted", lamp(state(("rx", "READY kitt_mega 1", 5.0)), 6.0).now)   # may be a "?" answer
+        back = state(("rx", "OK green", 10.0), ("rx", "WATCHDOG flash", 20.0), ("rx", "OK red", 21.0))
+        self.assertEqual(lamp(back, 22.0).now, "red steady: track power off")     # a new answer: current again
+
+    def test_through_mega_feeds_real_relay(self) -> None:
+        """Lines go through mega_feed.LampRelay.mega_line, as mega_feed shows them, into KITT LINK."""
+        from services.pi_services import mega_feed as mf
+
+        clock = [100.0]
+        relay = mf.LampRelay(None, clock=lambda: clock[0])
+        st = state()
+
+        def mega(line: str, t: float) -> None:
+            clock[0] = t
+            if relay.mega_line(line):
+                st.ingest(lm.Event(ts=t, link="rfid", dir="rx", line=line))
+
+        mega("READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31", 100.0)
+        for t in range(101, 131):                                      # the Mega answers every second
+            mega("OK green", float(t))
+            mega("OCC B1 CLEAR", float(t) + 0.5)
+        self.assertEqual(lamp(st, 130.6).health, lsn.OK)               # shown once, still current at 30 s
+        mega("WATCHDOG flash", 131.0)
+        for t in range(132, 140):                                      # letters resume: "OK green" again
+            mega("OK green", float(t))                                 # ... which mega_feed does not show
+            mega("OCC B1 CLEAR", float(t) + 0.5)
+        row = lamp(st, 139.6)
+        self.assertEqual(row.health, lsn.WAITING)                      # unknown, never "watchdog" as if current
+        self.assertIn("watchdog", row.now)
+        mega("OK red", 140.0)                                          # a change is shown
+        self.assertEqual(lamp(st, 140.5).now, "red steady: track power off")
 
     def test_nothing_seen_is_unknown(self) -> None:
         row = lamp(state(), 5.0)

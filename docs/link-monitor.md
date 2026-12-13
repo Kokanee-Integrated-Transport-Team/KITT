@@ -103,7 +103,7 @@ View only: nothing on it switches a light. It shows only what a board reported:
 
 | Light | What it shows |
 |---|---|
-| **Track-power lamp** (Mega D33 green / D32 red / D31 yellow) | the Mega's own answer to mega_feed's lamp letter (`OK green` ... `OK dark`, or `WATCHDOG flash`): **live** while the newest answer is under 5 s old (mega_feed repeats its letter every second), **last known** with its age after that, **unknown** when nothing was seen or the Mega restarted since its last answer. The letter mega_feed sent is in the details, never shown as the lamp's state |
+| **Track-power lamp** (Mega D33 green / D32 red / D31 yellow) | the Mega's own answer to mega_feed's lamp letter (`OK green` ... `OK dark`). mega_feed shows an answer only when it changes, so the newest one is **live** while the Mega's link is heard (any line within 5 s), **last known** with its age when the link is silent, and **unknown** after a READY, the link closing or going down, or `WATCHDOG flash` (the next, unchanged answer would not be shown), and when nothing was seen. The letter is in the details, never shown as the lamp's state |
 | The inventory's other lights (`kind = "light"` in `hardware/wiring/inventory.toml`) | by stage: **not built** (planned, acquired), **not commissioned** (installed, tested), or built but not readable by KITT LINK. The block signal lamps note the CROR design (PR 129) |
 | Planned lights not in the inventory yet | grey **not built** rows naming where they come from: the Pi temperature bar (kitt_mega 2, PR 109), each block's occupancy lights 1-5 (PRs 117, 133), the hut street lamps, EPICAC's rows (PRs 87, 102). Each goes away by itself once an inventory light covers it |
 
