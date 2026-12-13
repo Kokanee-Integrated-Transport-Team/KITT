@@ -48,6 +48,17 @@ So:
   Until developer mode is built (section 7, step 4), `dev` only says it is not built yet.
 - This replaces Q5's "`dev` typed from admin mode": developer mode no longer needs admin mode first.
 
+**The Test & routes tab moves to developer mode** (owner, 2026-12-12, passed on by Mom: *"have someone
+start making admin mode lose the test lap tab. shoudl only be in dev mode"*). The Test & routes tab and
+everything on it that starts or answers a lap (Run supervised test lap, Run this route, the lap's
+terminal, pins) are shown and usable only in developer mode; the future Drive button (A4) goes there
+too. STOP LAP is never hidden: while a lap runs the tab stays shown in every mode, and after the lap
+ends it stays until the person leaves the tab. This needed a first, minimal developer mode, built in
+the same PR: `dev` and the password (4.2), the banner, `exit`, the 10 min idle and 60 min limits and
+the audit lines. It turns on no developer switch. Throttle debug still opens from admin mode until
+step 5. The other lap work that assumes developer mode (PR 134, a throttle test lap; PR 135, the LIVE
+TEST light; section 8, several laps at once) builds on this.
+
 ## In short
 
 - **Three levels, each adding to the one below.** Normal (everyone at KITT LINK), Admin, Developer.
@@ -242,8 +253,8 @@ is OFF.
 |---|---|---|---|---|
 | A1 | Users & totals: add, rename, delete, correction, backup, restore | Admin | unchanged | |
 | A2 | Roster: types and priorities | Admin | unchanged | |
-| A3 | Start the supervised lap; answer its checklist, ON and GO; pins | Admin | unchanged; add an admin audit line for a lap start (gap 10) | |
-| A4 | Start the supervised drive from KITT LINK (future Drive button) | Admin | already decided 2026-12-11; within the approved limits only | |
+| A3 | Start the supervised lap; answer its checklist, ON and GO; pins | **Developer** (owner, 2026-12-12) | moved with the Test & routes tab; STOP LAP stays for everyone; add an audit line for a lap start (gap 10) | decided 2026-12-12 |
+| A4 | Start the supervised drive from KITT LINK (future Drive button) | **Developer** (with the Test & routes tab, 2026-12-12) | within the approved limits only | decided 2026-12-12 |
 | A5 | Acknowledge a HALT | Admin | unchanged | |
 | A6 | Put a released order back in the queue, or cancel it | Admin | unchanged | |
 | A7 | ~~Release a beer train from its order~~ | moved to developer (X15) | owner chose developer, 2026-12-11 (Q7). Putting the order back in the queue or cancelling it afterwards stays admin (A6) | decided (Q7) |
@@ -473,7 +484,9 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
    entry. A pinned test lists the `NEVER` safeguards (section 3.4) so changing that list needs an
    edited test. `admin_token.py` gets the `level` field and the heartbeat/switch-state file. Bypass
    lines in the throttle audit become strict (gap 5).
-4. **Developer mode in KITT LINK.** `dev` in the Console from normal or admin mode, then the password (same check as admin), SSH
+4. **Developer mode in KITT LINK.** *First part built 2026-12-12 with the Test & routes move: `dev`
+   and the password, the banner and prompt, `exit`, the 10/60 min limits and the audit.* Still to
+   build: `dev` in the Console from normal or admin mode, then the password (same check as admin), SSH
    refusal, optional reason, the confirm screen, banner, timeouts, leaving, audit summary. Developer mode
    unlocks nothing yet. Waits for the KITT LINK restyle session (Console look, banner) to merge, as
    both touch the Console and the banner.
