@@ -43,16 +43,14 @@ openscad -D 'view="assembled"' --imgsize=1400,1000 --camera=240,140,120,60,0,25,
   the front: DCC trunks, 22 x 15 mm outside, about 16 % fill with nine 16 AWG wires. Rear wall at 40 mm: B1's feed through its
   BD20. Rear at 230 mm: logic (Mega). Rear at 360 mm: servo (PCA9685). Rear channels are 16 x 12 mm. The mains cord leaves at
   the rear-west corner.
-- **Light panels** (`light_panels.scad`; owner 2026-12-12: EPICAC's "WOPR" lights clearly separate from the temperature and
-  track-power lights, all the same LED type). EPICAC has its own grey-framed panel on the front wall, west half: 8 x 8 grid in
-  square windows, the blue beer-order row under a divider, an engraved label, and EPICAC's driver with a keyed 2 x 5 plug on the back.
-  The status face is a brass-framed panel on the tower front with two cells: TRACK POWER (D33 G, D32 R, D31 Y, with visors) over
-  PI TEMP (10-LED thermometer on a PCA9685 at 0x43, ch 0-9, OE D5: hut-0 map approved 2026-12-12), keyed 2 x 5 (5 V, GND x2,
-  SDA, SCL, OE, lamp G/R/Y, spare).
-  Install stack on both: plate in the wall opening (0.3 mm clearance), bezel 4 mm proud overlapping the wall 5 mm, 4 x M3 from
-  inside into the bezel (nothing shows). The LED goes in a hole of led_d + 0.15 with its rim against the plate back, a 2 mm retainer
-  clamps all the rims (4 x M2, no glue), the driver board sits on 4 standoffs, and one keyed ribbon per panel. LED diameter and rim are
-  placeholders (5 / 5.8 / 1.0 mm) until the owner measures. Views `panels_front`, `panels_back`.
+- **Light panel** (`light_panels.scad`). Owner 2026-12-12: back to the first EPICAC layout, no thermometer shape, every light the
+  same size, all in ONE square panel with small printed dividers between the groups. The panel is 114 x 114 mm on the front wall,
+  west half. Temp bar (10, LED 1 at the bottom) up the left; the LIVE TEST light (PR 135, owner to confirm) in its own cell above it;
+  track power G R Y across the top; EPICAC 8 x 8 in the middle; the blue beer-order row underneath. Dividers are 1.2 mm ribs, 2 mm proud.
+  Behind it: a retainer clamping the LED rims, EPICAC's driver allowance (70 x 55 x 35) at the top, and the temp-bar PCA9685 (0x43)
+  at the bottom. Two keyed 2 x 5 ribbons (EPICAC's; status: 5 V, SDA, GND, SCL, GND, OE, G, R, Y, LIVE TEST). The tower front is
+  plain. Install stack as before: hole led_d + 0.15, rim against the plate back, 2 mm retainer with 4 x M2, and 4 x M3 from inside into
+  the bezel. LED size is still a placeholder (5 mm).
 - **Airflow, two compartments** (owner 2026-12-12: two PC fans, vertical, one per compartment). Both are 80 mm (80 x 80 x 25,
   71.5 mm hole square: to check on the fans bought), the largest that fits the 96 mm power storey. Power storey: in through the
   west panel and east louvres, out the rear wall by its own fan (exhaust). The deck is solid, with cable slots closed by grommet
@@ -93,7 +91,7 @@ the power storey through the annex wall. Count and LED are owner questions; the 
 ## Status-face board notes (from Pi Temperature Lights, 2026-12-12; electrical, for the build)
 
 - Ribbon pinout, keyed 2 x 5: 1 = 5 V, 2 = SDA, 3 = GND, 4 = SCL, 5 = GND, 6 = OE (Mega D5), 7 = lamp G (D33), 8 = lamp R (D32),
-  9 = lamp Y (D31), 10 = spare. SDA and SCL each sit next to a GND; keep the ribbon short.
+  9 = lamp Y (D31), 10 = LIVE TEST (if confirmed; else spare). SDA and SCL each sit next to a GND; keep the ribbon short.
 - Temp-bar PCA9685 at 0x43: A0 and A1 bridged, the rest open. Label it on the board.
 - OE: many ready-made PCA9685 breakouts pull OE low on the board. A weak added pull-up then fights it and the outputs may not
   go dark when the Mega is gone. Either remove the breakout's OE pull-down, or use a strong pull-up (about 1 kohm to 5 V). Check

@@ -113,6 +113,8 @@ bar_colours = ["blue", "blue", "green", "green", "yellow", "yellow", "yellow", "
 bar_pitch   = 10;
 // Track-power lamp: Mega D33 green, D32 red, D31 yellow. Confirmed working.
 lamp_colours = ["green", "red", "yellow"];
+// LIVE TEST light (PR 135, owner to confirm): one LED in its own cell; colour not decided (white drawn).
+live_test_colour = [0.95, 0.95, 0.95];
 // EPICAC (PR 102, docs/epicac.md 7.4): 8 x 8 grid, one row per link group, plus 8 blue beer-order lights.
 epicac_cols = 8;
 epicac_rows = 8;

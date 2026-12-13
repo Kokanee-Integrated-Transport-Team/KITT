@@ -1,12 +1,6 @@
 // Light panels for the control enclosure: how every status light is installed.
 //
-// Owner 2026-12-12 (via Mom): EPICAC's "WOPR" lights must be clearly separate from the temperature lights
-// and the track-power lamp. All of them use the SAME type of LED, so position, framing and labels do the
-// distinguishing. So there are two panels on two different walls:
-//   - EPICAC panel ("WOPR"): its own bezel on the front wall, west half. 8 x 8 activity grid, each LED in
-//     its own square window, the blue beer-order row under a divider, engraved EPICAC label.
-//   - Status face: the tower front. Two framed cells: TRACK POWER (3 lamps with visors) on top and
-//     PI TEMP (10-LED thermometer with a bulb outline and colour ticks) below.
+// One square panel on the front wall holds every light (owner 2026-12-12, see light_panel below).
 //
 // Install stack, front to back (the same on both panels):
 //   1. Panel plate, 3 mm, sits in the wall opening; the bezel frame (4 mm proud, overlapping the wall by
@@ -15,12 +9,12 @@
 //   2. LED in a hole of led_d + 0.15 mm. The LED's rim (flange) seats against the back of the plate.
 //   3. Retainer plate, 2 mm, clamps every rim; 2 lead holes per LED on 2.54 mm. Held by 4 x M2 into bosses
 //      on the plate back. Swap an LED: undo 4 screws, lift the retainer, replace, refit. No glue.
-//   4. Driver board on 4 standoffs on the plate back (EPICAC: its driver or Nano Every; status face: the
-//      temp-bar board: a PCA9685 at 0x43, channels 0-9, OE on Mega D5 with its pull-up on this board (hut-0
-//      pin map, approved 2026-12-12); the lamp LEDs stay on Mega D31-D33). Each LED's leads go to it
+//   4. Driver boards on standoffs on the plate back: EPICAC's driver (or Nano Every), and the temp-bar
+//      PCA9685 at 0x43, ch 0-9, OE on Mega D5 with its pull-up on this board (hut-0 map, approved
+//      2026-12-12); the lamp and LIVE TEST LEDs wire to the Mega via the status ribbon. Each LED's leads go to it
 //      on short wires; the board carries one keyed IDC header.
-//   5. One keyed IDC ribbon per panel into the enclosure: EPICAC 2 x 5; status 2 x 5, pins 1-10 = 5 V, SDA, GND,
-//      SCL, GND, OE, lamp G, lamp R, lamp Y, spare (SDA and SCL each beside a GND). Board notes: README.
+//   5. Two keyed IDC ribbons into the enclosure: EPICAC 2 x 5; status 2 x 5, pins 1-10 = 5 V, SDA, GND,
+//      SCL, GND, OE, lamp G, lamp R, lamp Y, LIVE TEST (was spare). Board notes: README.
 //
 // Local axes for every module here: x along the wall, z up, y INTO the wall. y = 0 is the wall's outside
 // face; negative y is in front of the wall.
@@ -105,10 +99,10 @@ module retainer(pw, ph, leds) {
 // a translucent box for the full allowance depth (EPICAC's options run to two layers of boards).
 // top = true packs it against the top of the panel (EPICAC: keeps it above the Mega stack behind it).
 lead_gap = 10;
-module driver_board(pw, ph, size, label, idc_pins, top=false) {
+module driver_board(pw, ph, size, label, idc_pins, top=false, bottom=false) {
     sx = size[0]; sz = size[1]; th = size[2];
     y0 = panel_t + led_rimh() + ret_t + lead_gap;
-    z0 = top ? ph - 6 - sz : (ph - sz) / 2;
+    z0 = top ? ph - 6 - sz : (bottom ? 6 : (ph - sz) / 2);
     translate([(pw - sx) / 2, y0, z0]) {
         color([0.10, 0.35, 0.25]) cube([sx, 1.6, sz]);
         color([0.12, 0.12, 0.12]) translate([sx / 2 - idc_pins * 1.27 - 2, 1.6, sz - 12]) cube([idc_pins * 2.54 + 4, 9, 9]);
@@ -129,86 +123,65 @@ module engraved_text(x, z, txt, size, rot=0) {
         linear_extrude(bezel_h + 2) text(txt, size=size, halign="center", valign="center", font="Liberation Sans:style=Bold");
 }
 
-// ---- EPICAC "WOPR" panel ---------------------------------------------------------------------------
-wopr_m   = 12;
-wopr_lab = 24;                                  // extra left margin for the row-label strip
-wopr_pw  = (epicac_cols - 1) * led_pitch + 2 * wopr_m + wopr_lab;
-wopr_zb  = 9;                                   // blue row
-wopr_zg  = wopr_zb + 2 * led_pitch;             // bottom grid row: one empty row (gap) above the blue row (EPICAC 7.4)
-wopr_ph  = wopr_zg + (epicac_rows - 1) * led_pitch + 16;   // 115 with 8 rows: fits under the eave
-function wopr_leds() = concat(
-    [for (c = [0 : epicac_cols - 1], r = [0 : epicac_rows - 1]) [wopr_lab + wopr_m + c * led_pitch, wopr_zg + r * led_pitch, [1.0, 0.72, 0.25]]],
-    // blue beer-order row, in line with the grid's columns (EPICAC 7.4)
-    [for (c = [0 : epicac_blue - 1]) [wopr_lab + wopr_m + c * (epicac_cols - 1) * led_pitch / max(1, epicac_blue - 1), wopr_zb, [0.25, 0.45, 1.0]]]);
-// Rows top to bottom (EPICAC docs/epicac.md 7.4): csb1, mega, maestro, fridge, lift, elevator, spare, spare.
+// ---- the light panel: ONE square panel, every light the same size, printed dividers between groups ----
+// Owner 2026-12-12 (via Mom): "EPICAC layout better the first iteration, the thermostat looking thing is not
+// wanted. all lights are the same size and should occupy one square with 3D printed little divisions
+// separating the power/temp/blue/and EPICAC/WOPR lights". So, as in the first iteration: the temperature bar
+// is a plain vertical line up the left, the track-power lamp a short row across the top, the EPICAC grid in
+// the middle and the blue beer-order row under it. Thin printed dividers (ribs) separate the groups. The
+// planned LIVE TEST light (PR 135, owner to confirm) has its own small cell above the bar.
+//
+// Layout on the led_pitch grid (panel coordinates, x right, z up):
+//   left column  : temp bar, 10 LEDs, LED 1 at the bottom (level with the blue row), LIVE TEST cell on top
+//   top row      : track power G R Y over the grid's first three columns
+//   middle       : EPICAC 8 x 8
+//   bottom row   : blue beer-order row, in line with the grid columns
+lp_m   = 7;                                  // margin, panel edge to the first LED centre
+lp_gap = 5;                                  // extra space where a divider runs between two groups
+lp_xb  = lp_m;                               // temp bar column
+lp_xg  = lp_xb + led_pitch + lp_gap;         // first grid column
+lp_zb  = lp_m;                               // blue row
+lp_zg  = lp_zb + led_pitch + lp_gap;         // bottom grid row
+lp_zl  = lp_zg + (epicac_rows - 1) * led_pitch + led_pitch + lp_gap;   // lamp row
+lp_w0  = lp_xg + (epicac_cols - 1) * led_pitch + lp_m;
+lp_h0  = lp_zl + lp_m;
+lp_sq  = max(lp_w0, lp_h0);                  // square
+lp_dx  = (lp_sq - lp_w0) / 2;  lp_dz = (lp_sq - lp_h0) / 2;   // centre the content in the square
+wopr_pw = lp_sq;  wopr_ph = lp_sq;          // names the building file uses for the opening
+lp_bar_pitch = (lp_zl - lp_zb - lp_gap - led_pitch) / (len(bar_colours) - 1) ;   // bar fills blue row to under the LIVE cell
 
-module wopr_panel(show_leds=true) {
-    leds = wopr_leds();
-    color([0.13, 0.14, 0.16]) difference() {
-        panel_plate(wopr_pw, wopr_ph, leds);
-        engraved_text(wopr_lab + (wopr_pw - wopr_lab) / 2, wopr_ph - 7, wopr_label, 6);
-    }
-    color(wopr_bezel_colour) bezel(wopr_pw, wopr_ph);
-    label_fill(wopr_lab + (wopr_pw - wopr_lab) / 2, wopr_ph - 7, wopr_label, 6);
-    wopr_label_strip();
-    // WOPR look: each grid LED sits in its own square window frame; a divider over the blue row
-    color([0.30, 0.31, 0.34]) {
-        for (l = leds) if (l[1] >= wopr_zg) translate([l[0] - led_pitch / 2 + 0.6, -1.2, l[1] - led_pitch / 2 + 0.6])
-            difference() { cube([led_pitch - 1.2, 1.2, led_pitch - 1.2]); translate([1, -1, 1]) cube([led_pitch - 3.2, 3.2, led_pitch - 3.2]); }
-        translate([bezel_in, -1.6, wopr_zb + led_pitch - 0.7]) cube([wopr_pw - 2 * bezel_in, 1.6, 1.4]);   // divider in the gap row
-    }
+function lp_leds() = concat(
+    [for (i = [0 : len(bar_colours) - 1]) [lp_dx + lp_xb, lp_dz + lp_zb + i * lp_bar_pitch, bar_colours[i]]],
+    [for (i = [0 : 2]) [lp_dx + lp_xg + i * led_pitch, lp_dz + lp_zl, lamp_colours[i]]],
+    [[lp_dx + lp_xb, lp_dz + lp_zl, live_test_colour]],
+    [for (c = [0 : epicac_cols - 1], r = [0 : epicac_rows - 1]) [lp_dx + lp_xg + c * led_pitch, lp_dz + lp_zg + r * led_pitch, [1.0, 0.72, 0.25]]],
+    [for (c = [0 : epicac_blue - 1]) [lp_dx + lp_xg + c * (epicac_cols - 1) * led_pitch / max(1, epicac_blue - 1), lp_dz + lp_zb, [0.25, 0.45, 1.0]]]);
+
+// Dividers: thin ribs standing 2 mm proud of the plate, printed with it.
+rib_w = 1.2;  rib_h = 2;
+module lp_ribs() {
+    xd = lp_dx + lp_xb + led_pitch / 2 + lp_gap / 2;              // between the left column and the rest
+    zd1 = lp_dz + lp_zb + led_pitch / 2 + lp_gap / 2;            // blue row | grid
+    zd2 = lp_dz + lp_zl - led_pitch / 2 - lp_gap / 2;            // grid | lamp row (and bar | LIVE TEST)
+    xl = lp_dx + lp_xg + 2 * led_pitch + led_pitch / 2 + 1;       // end of the lamp group
+    translate([xd - rib_w / 2, -rib_h, bezel_in]) cube([rib_w, rib_h, lp_sq - 2 * bezel_in]);
+    translate([xd, -rib_h, zd1 - rib_w / 2]) cube([lp_sq - bezel_in - xd, rib_h, rib_w]);
+    translate([bezel_in, -rib_h, zd2 - rib_w / 2]) cube([lp_sq - 2 * bezel_in, rib_h, rib_w]);
+    translate([xl - rib_w / 2, -rib_h, zd2]) cube([rib_w, rib_h, lp_sq - bezel_in - zd2]);
+}
+module light_panel(show_leds=true) {
+    leds = lp_leds();
+    color([0.13, 0.14, 0.16]) panel_plate(lp_sq, lp_sq, leds);
+    color(wopr_bezel_colour) bezel(lp_sq, lp_sq);
+    color([0.42, 0.44, 0.48]) lp_ribs();
     if (show_leds) for (l = leds) led_fitted(l[0], l[1], l[2]);
 }
-// Row labels on a separate printed strip, so rows can be relabelled without reprinting the panel
-// (EPICAC: row 3 and the spares may still change). The strip (2 mm) sits in a 2.2 mm recess left of the
-// grid, trapped by the bezel at top and bottom; lift the panel out to swap it. Text engraved, paint-filled.
-module wopr_label_strip() {
-    color([0.20, 0.21, 0.24]) translate([bezel_in + 1, -0.01, wopr_zg - led_pitch / 2]) cube([wopr_lab + wopr_m - led_pitch / 2 - bezel_in - 2, 0.6, epicac_rows * led_pitch]);
-    for (r = [0 : epicac_rows - 1]) {
-        t = epicac_row_labels[epicac_rows - 1 - r];
-        if (t != "") color([0.92, 0.90, 0.84]) translate([bezel_in + 3, -0.2, wopr_zg + r * led_pitch]) rotate([90, 0, 0])
-            linear_extrude(0.2) text(t, size=2.6, halign="left", valign="center", font="Liberation Sans:style=Bold");
-    }
-}
-module wopr_back(ex=0) {
-    leds = wopr_leds();
-    translate([0, ex, 0]) color([0.85, 0.85, 0.80]) retainer(wopr_pw, wopr_ph, leds);
-    translate([0, 2 * ex, 0]) driver_board(wopr_pw, wopr_ph, epicac_driver_allow, "EPICAC driver", 5, top=true);
-}
-
-// ---- status face: TRACK POWER cell over PI TEMP cell -----------------------------------------------
-// (sizes come from the tower: FW x FH, set by the caller)
-function status_leds(fw, fh) = concat(
-    [for (i = [0 : 2]) [fw / 2 + (i - 1) * 22, fh - 30, lamp_colours[i]]],
-    [for (i = [0 : len(bar_colours) - 1]) [fw / 2 - 8, 18 + i * bar_pitch, bar_colours[i]]]);
-module status_panel(fw, fh, show_leds=true) {
-    leds = status_leds(fw, fh);
-    split = fh - 48;                                            // line between the two cells
-    color([0.13, 0.14, 0.16]) difference() {
-        panel_plate(fw, fh, leds);
-        engraved_text(fw / 2, fh - 13, "TRACK POWER", 5);
-        engraved_text(fw / 2 + 18, (split) / 2 + 4, "PI TEMP", 6, 90);
-    }
-    color(status_bezel_colour) bezel(fw, fh);
-    label_fill(fw / 2, fh - 13, "TRACK POWER", 5);
-    label_fill(fw / 2 + 18, (split) / 2 + 4, "PI TEMP", 6, 90);
-    color([0.30, 0.31, 0.34]) {
-        // cell divider: a full-width bar, so the two groups read as two
-        translate([0, -bezel_h, split - 1.5]) cube([fw, bezel_h, 3]);
-        // lamp visors (signal-style hoods) over each track-power LED
-        for (i = [0 : 2]) translate([fw / 2 + (i - 1) * 22, 0, fh - 30]) rotate([90, 0, 0])
-            difference() { cylinder(d=led_dd() + 7, h=6); translate([0, 0, -1]) cylinder(d=led_dd() + 4, h=8); translate([-10, -20, -1]) cube([20, 18, 8]); }
-        // thermometer: a stem outline round the bar and a bulb round LED 1
-        tx = fw / 2 - 8;
-        translate([tx, 0, 18]) rotate([90, 0, 0]) difference() { cylinder(d=led_dd() + 9, h=1.2); translate([0, 0, -1]) cylinder(d=led_dd() + 6.6, h=3.4); }
-        for (s = [-1, 1]) translate([tx + s * (led_dd() / 2 + 2.6) - 0.6, -1.2, 18 + led_dd() / 2 + 3]) cube([1.2, 1.2, (len(bar_colours) - 1) * bar_pitch]);
-    }
-    // colour ticks beside each bar LED (printed in the LED's colour, or painted)
-    for (i = [0 : len(bar_colours) - 1]) color(bar_colours[i]) translate([fw / 2 - 8 - led_dd() / 2 - 9, -0.8, 18 + i * bar_pitch - 0.8]) cube([4, 0.8, 1.6]);
-    if (show_leds) for (l = leds) led_fitted(l[0], l[1], l[2]);
-}
-module status_back(fw, fh, ex=0) {
-    leds = status_leds(fw, fh);
-    translate([0, ex, 0]) color([0.85, 0.85, 0.80]) retainer(fw, fh, leds);
-    translate([0, 2 * ex, 0]) driver_board(fw, fh, status_driver_allow, "bar + lamp", 8);
+// Behind: retainer, EPICAC's driver allowance packed at the top (clear of the Mega stack behind the front
+// wall), the temp-bar PCA9685 (0x43) at the bottom (thin, so it clears the Mega in depth). Two keyed 2 x 5
+// ribbons: EPICAC's, and the status one (5 V, SDA, GND, SCL, GND, OE, lamp G, R, Y, spare).
+module light_panel_back(ex=0) {
+    leds = lp_leds();
+    translate([0, ex, 0]) color([0.85, 0.85, 0.80]) retainer(lp_sq, lp_sq, leds);
+    translate([0, 2 * ex, 0]) driver_board(lp_sq, lp_sq, epicac_driver_allow, "EPICAC driver", 5, top=true);
+    translate([0, 2 * ex, 0]) driver_board(lp_sq, lp_sq, status_driver_allow, "temp bar 0x43", 5, bottom=true);
 }

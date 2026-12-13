@@ -83,9 +83,7 @@ module main_walls() {
             box([wall, wall, deck_z - 4], [wall + 6, D - wall, deck_z]);
             box([W - wall - 6, wall, deck_z - 4], [W - wall, D - wall, deck_z]);
         }
-        // FRONT: status face opening (tower part of the front wall, from the face bottom to the eave)
-        translate([FX0, 0, face_z0]) panel_cutout(FW, FH);
-        // FRONT: EPICAC panel opening, west half, its own bezel well apart from the status face
+        // FRONT: the light panel opening (one square panel for every light), west half
         translate([wopr_x0, 0, WZ0]) panel_cutout(wopr_pw, wopr_ph);
         // FRONT: intake louvres just above the deck, skipping the EPICAC panel
         for (x = [18 : 26 : W - TW - 30]) if (x + 18 < wopr_x0 - bezel_lap - 2 || x > wopr_x0 + wopr_pw + bezel_lap + 2) vent_xz(x, deck_top + 10, 18, 16);
@@ -124,8 +122,7 @@ module main_walls() {
         for (x = [0, W / 2 - post / 2, W - post]) { box([x, -1.2, 0], [x + post, 0, H]); box([x, D, 0], [x + post, D + 1.2, H]); }
         for (y = [0, D / 2 - post / 2, D - post]) { box([-1.2, y, 0], [0, y + post, H]); box([W, y, 0], [W + 1.2, y + post, AY0 > y ? H : H]); }
         // eave trim
-        box([-1.5, -1.5, H - 4], [FX0 - bezel_lap, 0, H]);     // front eave trim stops at the status face bezel
-        box([FX0 + FW + bezel_lap, -1.5, H - 4], [W + 1.5, 0, H]);
+        box([-1.5, -1.5, H - 4], [W + 1.5, 0, H]);
         box([-1.5, D, H - 4], [W + 1.5, D + 1.5, H]);
         box([-1.5, -1.5, H - 4], [0, D + 1.5, H]);
     }
@@ -146,17 +143,15 @@ module power_panel() {
 
 // ---------------------------------------------------------------------------------------------
 // Tower (front-east), rises from the roof to 25 m. Hollow, open to the electronics storey below
-// the roof, so the back of the status face is reached from inside with the east lid off. The cap lifts off.
+// the roof. The cap lifts off. (Its front was the status face until the owner chose one square light panel.)
 FX0 = W - TW + face_mx;  FW = TW - face_mx - post - 1 - 2 * bezel_lap;  FH = face_z1 - face_z0;   // bezel clears the corner pilaster
 WZ0 = deck_top + 2;      // EPICAC panel bottom (its bezel clears the deck seam and the eave trim)
 module tower() {
     color(C_WALL) difference() {
         box([W - TW, 0, H], [W, TD, TH - lid_t]);
         box([W - TW + wall, wall, H - 1], [W - wall, TD - wall, TH]);
-        translate([FX0, 0, face_z0]) panel_cutout(FW, FH);                    // status face opening
     }
     color(C_TRIM) box([W - TW - 1.5, -1.5, TH - lid_t - 4], [W + 1.5, TD + 1.5, TH - lid_t]);
-    translate([FX0, 0, face_z0]) status_panel(FW, FH);
 }
 module tower_cap() {
     color(C_LID) box([W - TW - 1, -1, TH - lid_t], [W + 1, TD + 1, TH]);
@@ -164,8 +159,7 @@ module tower_cap() {
 }
 // Panel backs (retainer + driver board), shown in the assembled building
 module panel_backs(ex=0) {
-    translate([FX0, 0, face_z0]) status_back(FW, FH, ex);
-    translate([wopr_x0, 0, WZ0]) wopr_back(ex);
+    translate([wopr_x0, 0, WZ0]) light_panel_back(ex);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -405,7 +399,7 @@ module everything(lids=true, panel=true, ex=0, cut=false) {
     }
     for (x = spout_x_rear) downspout_rear(x);
     for (y = spout_y_east) downspout_east(y);
-    translate([wopr_x0, 0, WZ0]) wopr_panel();
+    translate([wopr_x0, 0, WZ0]) light_panel();
     panel_backs();
     pc_fans();
 }
@@ -425,5 +419,5 @@ if (view == "power_plan") {
 }
 
 // Light panels close up: EPICAC panel and status face side by side, front and exploded back.
-if (view == "panels_front") { wopr_panel(); translate([wopr_pw + 30, 0, 0]) status_panel(FW, FH); }
-if (view == "panels_back")  { wopr_panel(); wopr_back(18); translate([wopr_pw + 30, 0, 0]) { status_panel(FW, FH); status_back(FW, FH, 18); } }
+if (view == "panels_front") { light_panel(); }
+if (view == "panels_back")  { light_panel(); light_panel_back(18); }
