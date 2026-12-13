@@ -214,6 +214,8 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
         elif part.id == "led":
             if place.vf is None or place.if_a is None:
                 notes.append(f"{place.ref} {place.title}: LED vf and if_a not recorded: left out (open).")
+            elif node((place.id, "A")) == node((place.id, "K")):
+                notes.append(f"{place.ref} {place.title}: its A and K are wired together: left out (shorted).")
             else:
                 circuit.led(f"part {place.id}", node((place.id, "A")), node((place.id, "K")), place.vf, place.if_a)
     if not drives:
@@ -221,11 +223,18 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
     return built
 
 
+# What building or solving can raise on values the model let through: never a crash in the GUI.
+SOLVE_ERRORS = (mna.SolverError, OverflowError, ZeroDivisionError, ValueError)
+
+
 def solve_dc(wiring: cm.Wiring) -> Flows:
-    built = build(wiring)
+    try:
+        built = build(wiring)
+    except SOLVE_ERRORS as exc:
+        return Flows({}, {}, {}, [], f"cannot be built into a circuit: {exc}")
     try:
         solution = built.circuit.dc()
-    except mna.SolverError as exc:
+    except SOLVE_ERRORS as exc:
         return Flows({}, {}, {}, built.notes, f"cannot be solved: {exc}")
     wire_amps = {wire: solution.currents[element] for wire, element in built.wire_element.items()}
     pin_volts = {ref: solution.v(node) for ref, node in built.node_of.items()        # pins with nothing in the
