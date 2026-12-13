@@ -133,7 +133,7 @@ module engraved_text(x, z, txt, size, rot=0) {
 //
 // Layout on the led_pitch grid (panel coordinates, x right, z up):
 //   left column  : temp bar, 10 LEDs, LED 1 at the bottom (level with the blue row), LIVE TEST cell on top
-//   top row      : track power G R Y over the grid's first three columns
+//   top row      : track power G R Y in its own cell in the top-right corner (owner 2026-12-12, approving the panel)
 //   middle       : EPICAC 8 x 8
 //   bottom row   : blue beer-order row, in line with the grid columns
 lp_m   = 7;                                  // margin, panel edge to the first LED centre
@@ -152,7 +152,7 @@ lp_bar_pitch = (lp_zl - lp_zb - lp_gap - led_pitch) / (len(bar_colours) - 1) ;  
 
 function lp_leds() = concat(
     [for (i = [0 : len(bar_colours) - 1]) [lp_dx + lp_xb, lp_dz + lp_zb + i * lp_bar_pitch, bar_colours[i]]],
-    [for (i = [0 : 2]) [lp_dx + lp_xg + i * led_pitch, lp_dz + lp_zl, lamp_colours[i]]],
+    [for (i = [0 : 2]) [lp_dx + lp_xg + (epicac_cols - 3 + i) * led_pitch, lp_dz + lp_zl, lamp_colours[i]]],   // top-right corner (owner)
     [[lp_dx + lp_xb, lp_dz + lp_zl, live_test_colour]],
     [for (c = [0 : epicac_cols - 1], r = [0 : epicac_rows - 1]) [lp_dx + lp_xg + c * led_pitch, lp_dz + lp_zg + r * led_pitch, [1.0, 0.72, 0.25]]],
     [for (c = [0 : epicac_blue - 1]) [lp_dx + lp_xg + c * (epicac_cols - 1) * led_pitch / max(1, epicac_blue - 1), lp_dz + lp_zb, [0.25, 0.45, 1.0]]]);
@@ -163,7 +163,7 @@ module lp_ribs() {
     xd = lp_dx + lp_xb + led_pitch / 2 + lp_gap / 2;              // between the left column and the rest
     zd1 = lp_dz + lp_zb + led_pitch / 2 + lp_gap / 2;            // blue row | grid
     zd2 = lp_dz + lp_zl - led_pitch / 2 - lp_gap / 2;            // grid | lamp row (and bar | LIVE TEST)
-    xl = lp_dx + lp_xg + 2 * led_pitch + led_pitch / 2 + 1;       // end of the lamp group
+    xl = lp_dx + lp_xg + (epicac_cols - 3) * led_pitch - led_pitch / 2 - 1;   // left edge of the lamp group (top-right cell)
     translate([xd - rib_w / 2, -rib_h, bezel_in]) cube([rib_w, rib_h, lp_sq - 2 * bezel_in]);
     translate([xd, -rib_h, zd1 - rib_w / 2]) cube([lp_sq - bezel_in - xd, rib_h, rib_w]);
     translate([bezel_in, -rib_h, zd2 - rib_w / 2]) cube([lp_sq - 2 * bezel_in, rib_h, rib_w]);

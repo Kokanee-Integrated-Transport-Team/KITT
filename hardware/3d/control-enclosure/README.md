@@ -46,7 +46,7 @@ openscad -D 'view="assembled"' --imgsize=1400,1000 --camera=240,140,120,60,0,25,
 - **Light panel** (`light_panels.scad`). Owner 2026-12-12: back to the first EPICAC layout, no thermometer shape, every light the
   same size, all in ONE square panel with small printed dividers between the groups. The panel is 114 x 114 mm on the front wall,
   west half. Temp bar (10, LED 1 at the bottom) up the left; the LIVE TEST light (PR 135, owner to confirm) in its own cell above it;
-  track power G R Y across the top; EPICAC 8 x 8 in the middle; the blue beer-order row underneath. Dividers are 1.2 mm ribs, 2 mm proud.
+  track power G R Y in its own top-right cell (owner approved the panel with that change); EPICAC 8 x 8 in the middle; the blue beer-order row underneath. Dividers are 1.2 mm ribs, 2 mm proud.
   Behind it: a retainer clamping the LED rims, EPICAC's driver allowance (70 x 55 x 35) at the top, and the temp-bar PCA9685 (0x43)
   at the bottom. Two keyed 2 x 5 ribbons (EPICAC's; status: 5 V, SDA, GND, SCL, GND, OE, G, R, Y, LIVE TEST). The tower front is
   plain. Install stack as before: hole led_d + 0.15, rim against the plate back, 2 mm retainer with 4 x M2, and 4 x M3 from inside into
