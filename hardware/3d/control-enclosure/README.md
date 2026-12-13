@@ -47,7 +47,8 @@ openscad -D 'view="assembled"' --imgsize=1400,1000 --camera=240,140,120,60,0,25,
   track-power lights, all the same LED type). EPICAC has its own grey-framed panel on the front wall, west half: 8 x 8 grid in
   square windows, the blue beer-order row under a divider, an engraved label, and EPICAC's driver with a keyed 2 x 5 plug on the back.
   The status face is a brass-framed panel on the tower front with two cells: TRACK POWER (D33 G, D32 R, D31 Y, with visors) over
-  PI TEMP (10-LED thermometer, D2-D11, or a PCA9685 at 0x43 if the hut-0 map is approved), keyed 2 x 8 or smaller.
+  PI TEMP (10-LED thermometer on a PCA9685 at 0x43, ch 0-9, OE D5: hut-0 map approved 2026-12-12), keyed 2 x 5 (5 V, GND x2,
+  SDA, SCL, OE, lamp G/R/Y, spare).
   Install stack on both: plate in the wall opening (0.3 mm clearance), bezel 4 mm proud overlapping the wall 5 mm, 4 x M3 from
   inside into the bezel (nothing shows). The LED goes in a hole of led_d + 0.15 with its rim against the plate back, a 2 mm retainer
   clamps all the rims (4 x M2, no glue), the driver board sits on 4 standoffs, and one keyed ribbon per panel. LED diameter and rim are
@@ -79,5 +80,5 @@ bed and fastener choice, and the LED size (3 or 5 mm).
 
 Nothing is removed for the huts step. Today's Mega keeps its space and wiring. The planned step keeps space for: the rear 360 mm
 downspout as the hut-link exit (one RS-485 Cat5e daisy chain out plus six 12 V home-run pairs, about 24 % fill; widened to 22 x 15 mm), an RS-485 adapter beside
-the hubs, the huts' 12 V supply in the annex, and a lights-controller board in the tower corner. That board drives EPICAC, the
-temp bar and the lamp once the Mega moves out, if the owner chooses that over the Pi.
+the hubs, and the huts' 12 V supply in the annex. Owner 2026-12-12: the enclosure keeps a Mega on USB for its own lights (EPICAC,
+temp bar via its PCA9685, lamp), today and after the huts, so the front-row Mega stays for good.

@@ -107,6 +107,8 @@ face_mx    = 4;                  // status face inset from the tower's west edge
 face_z0    = 112;                // bottom of the status face
 face_z1    = 272;                // top of the status face (bezel clears the tower's top trim)
 // Pi temperature bar: 10 LEDs, LED 1 (coolest) at the bottom: 2 blue, 2 green, 3 yellow, 3 red.
+// Hut-0 map (approved 2026-12-12): PCA9685 0x43 channels 0-9 (LED 1 = ch 0), OE on Mega D5; sourcing,
+// channel -> 470 ohm..1 kohm -> LED -> GND (Pi Temperature Lights).
 bar_colours = ["blue", "blue", "green", "green", "yellow", "yellow", "yellow", "red", "red", "red"];
 bar_pitch   = 10;
 // Track-power lamp: Mega D33 green, D32 red, D31 yellow. Confirmed working.
@@ -124,7 +126,7 @@ wopr_bezel_colour   = [0.62, 0.66, 0.70];   // light console grey, computer-pane
 status_bezel_colour = [0.78, 0.60, 0.18];   // brass/amber, signal-instrument look
 wopr_x0     = 34;                // EPICAC panel position on the front wall (left edge of the opening)
 epicac_driver_allow = [70, 55, 35];   // EPICAC 7.4: covers MAX7219 perfboard, MAX7219 + Nano Every, or 5 x PCA9685 in two layers (ALLOWANCE)
-status_driver_allow = [65, 30, 15];   // bar + lamp board (PCA9685 at 0x43 if the hut-0 map is approved; ALLOWANCE)
+status_driver_allow = [65, 30, 15];   // temp-bar PCA9685 at 0x43 (hut-0 map approved 2026-12-12); breakout not named yet (ALLOWANCE)
 
 // ---- two PC case fans, mounted vertically (owner 2026-12-12) --------------------------------
 // Proposed: 80 mm for both. 80 is the largest standard size that fits the 96 mm power storey, and one size

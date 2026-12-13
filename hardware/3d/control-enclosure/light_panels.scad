@@ -16,9 +16,11 @@
 //   3. Retainer plate, 2 mm, clamps every rim; 2 lead holes per LED on 2.54 mm. Held by 4 x M2 into bosses
 //      on the plate back. Swap an LED: undo 4 screws, lift the retainer, replace, refit. No glue.
 //   4. Driver board on 4 standoffs on the plate back (EPICAC: its driver or Nano Every; status face: the
-//      bar/lamp board, a PCA9685 at 0x43 if the hut-0 pin map is approved). Each LED's leads go to it
+//      temp-bar board: a PCA9685 at 0x43, channels 0-9, OE on Mega D5 with its pull-up on this board (hut-0
+//      pin map, approved 2026-12-12); the lamp LEDs stay on Mega D31-D33). Each LED's leads go to it
 //      on short wires; the board carries one keyed IDC header.
-//   5. One keyed IDC ribbon per panel into the enclosure (EPICAC 2 x 5, status 2 x 8 or smaller).
+//   5. One keyed IDC ribbon per panel into the enclosure: EPICAC 2 x 5; status 2 x 5 (5 V, GND x2, SDA, SCL, OE,
+//      lamp G/R/Y, spare).
 //
 // Local axes for every module here: x along the wall, z up, y INTO the wall. y = 0 is the wall's outside
 // face; negative y is in front of the wall.

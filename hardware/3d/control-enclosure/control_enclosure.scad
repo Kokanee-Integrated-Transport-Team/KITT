@@ -349,15 +349,15 @@ board_layout = [
     ["Pi 5",        [ 24, 200], [pi_l, pi_w],     [0.10, 0.45, 0.25], 18],
     ["USB hub 1",   [120, 225], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
     ["USB hub 2",   [120, 180], [usb_hub_allow[0], usb_hub_allow[1]], [0.20, 0.20, 0.22], usb_hub_allow[2]],
-    ["Mega+shield", [ 36,  44], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
+    ["Mega (lights)", [ 36,  44], [mega_l, mega_w], [0.05, 0.40, 0.60], 30],
     ["Mega 2 (future)", [ 36, 112], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
     ["Mega 3 (future)", [150, 112], [mega_l, mega_w], [0.55, 0.62, 0.70], 6],
     ["PCA9685 servo", [150,  44], [pca9685_allow[0], pca9685_allow[1]], [0.15, 0.30, 0.55], pca9685_allow[2]],
     ["DCC opto",    [225,  44], [dcc_opto_allow[0], dcc_opto_allow[1]], [0.35, 0.25, 0.50], dcc_opto_allow[2]],
     ["EX-CSB1 + shield", [262, 150], [csb1_l, csb1_w], [0.60, 0.15, 0.15], 30],
-    // NEXT (six block huts): space kept now, nothing removed. When the Mega moves out to the huts, the
-    // lights (EPICAC, temp bar, lamp) need a driver here: a small board on the RS-485 chain, or the Pi.
-    ["lights ctrl (next)", [292, 14], [70, 45], [0.80, 0.55, 0.55], 15],
+    // Owner 2026-12-12: the enclosure KEEPS a Mega on USB for its own lights (EPICAC, temp bar, lamp), today
+    // and after the six huts. So the front-row Mega stays for good; the tower corner is a spare bay again.
+    ["spare bay",   [292, 14], [70, 45], [0.80, 0.55, 0.55], 4],
     ["RS-485 (next)", [242, 225], [45, 25], [0.55, 0.45, 0.70], 12],
 ];
 // Owner go-ahead 2026-12-12: every Arduino has its own supply, on the same power bar as the CSB1; USB is data
