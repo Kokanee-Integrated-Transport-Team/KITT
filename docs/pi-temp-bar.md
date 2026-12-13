@@ -95,8 +95,11 @@ own PCA9685 LED driver on the back of the central control enclosure's status fac
   Wired the other way (sinking), an unconfigured or released board would light the whole bar and read "very hot".
 - **Current:** a PCA9685 output sources 10 mA at 5 V, so don't use the 220 Ω that suits direct Mega pins. At 470 Ω
   a LED draws about 4 mA (blue) to 6.4 mA (red); all 10 lit is about 56 mA, from the board's 5 V.
-- **Placement:** the status face of the central control enclosure, drawn as a thermometer: 10 LEDs in a vertical
-  stem at 10 mm pitch, LED 1 (blue) at the bottom in the bulb, "PI TEMP" engraved. A keyed 2x5 ribbon goes to the
+- **Placement:** its own cell of the central control enclosure's one square status panel, separated from the
+  power lamp, block and EPICAC/WOPR lights by 3D-printed divisions. All lights on the panel are the same size; no
+  thermometer shape (owner, 2026-12-12: "the thermostat looking thing is not wanted. all lights are the same size
+  and should occupy one square with 3D printed littled divisions"). The cell layout belongs to the Central
+  Control Enclosure session; LED 1 to LED 10 stay in order along the line. A keyed 2x5 ribbon goes to the
   enclosure Mega: 1 5 V, 2 SDA, 3 GND, 4 SCL, 5 GND, 6 OE, 7 lamp G, 8 lamp R, 9 lamp Y, 10 spare (SDA and SCL
   each beside a GND). Address 0x43 = A0 and A1 bridged. The OE fix waits for the breakout model (owner question).
 - Inventory: `hardware/wiring/inventory.toml` (Pin Map session, PR 132): `pi_temp_board` at 0x43 and `pi_temp_led_1` … `pi_temp_led_10` on CH0–CH9 (spares 11–12 on CH10–11), stage planned.
