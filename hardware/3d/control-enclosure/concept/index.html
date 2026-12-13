@@ -384,6 +384,26 @@ svg text { font-family: var(--font-mono); }
     </div>
   </section>
 
+  <section class="sheet">
+    <h2>Power: is there a better way than a power bar?</h2>
+    <p>Full note with sources: <code>hardware/3d/control-enclosure/POWER.md</code>. Recommendation: <b>keep every mains connection inside certified plug-in products, and do all the custom work on the low-voltage side.</b></p>
+    <ul>
+      <li><b>Recommended</b>: a grounded, certified power bar with its own switch and breaker, plugged into a GFCI-protected outlet. Certified supplies (cUL, CSA or cETL, with the "C" for Canada), one per job, then a fuse or resettable fuse on every low-voltage branch. No custom mains wiring, so no electrician and no uncertified mains product.</li>
+      <li><b>Considered</b>: a fused, switched IEC inlet feeding DIN-rail supplies is the tidiest build. But it makes the enclosure a home-built mains product that isn't certified, and provinces require certified electrical products. Only with a licensed electrician and the authority's OK. One big multi-output supply means a single failure takes everything down.</li>
+      <li><b>Safety built in</b>:
+        <ul>
+          <li>A closed mains bay printed in a flame-rated (V-0) material such as PETG V0, or a metal box. PLA softens around 60 °C and isn't flame-rated, so keep it away from the power storey.</li>
+          <li>A strain-relief clamp on the power cord.</li>
+          <li>The power-room fan, so the supplies run well below their derating point.</li>
+          <li>A TRACK POWER STOP switch in the CSB1's low-voltage feed.</li>
+          <li>A safe shutdown order: track off, then the Pi's power button, then the bar's switch.</li>
+          <li>Labels on everything.</li>
+        </ul></li>
+      <li><b>Who wires mains</b>: provincial rules apply. In Ontario, a homeowner files with ESA, and others may not do it for them. In BC, a permit unless exempt, and an exemption "does not mean that anyone may perform the work". Claude never does mains work.</li>
+    </ul>
+    <p class="note">Seven questions for you are in the note: your province, whether this approach is OK, GFCI at the table, one adaptor per Arduino or fused branches from a shared supply, a physical stop switch, the mains-bay material, and which supplies you already have.</p>
+  </section>
+
   <section>
     <h2>What I need from you</h2>
     <ol class="asks">

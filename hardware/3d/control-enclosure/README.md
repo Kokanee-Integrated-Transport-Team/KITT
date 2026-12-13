@@ -14,6 +14,7 @@ https://claude.ai/artifact/TRJfujfDEBrXw7zwNti8w1 (source in `concept/`, images 
 | `params.scad` | Every size. Each one is either sourced (cited on its line) or an allowance named `*_allow` until the owner measures |
 | `control_enclosure.scad` | The building. `view` = assembled, lids_off, cutaway, power_open, exploded, fan_tower or deck_plan |
 | `../common/fan_tower.scad` | Three-fan cooling-tower module, shared with the Block Controller Hut and the Turnout Stop Lights |
+| `POWER.md` | Power options and safety note (owner question 2026-12-12), with sources and owner questions |
 | `renders/` | Concept images |
 | `concept/index.html` | Concept page for the owner |
 
