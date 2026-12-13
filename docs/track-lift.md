@@ -558,10 +558,10 @@ The two lift rows already in `hardware/wiring/inventory.toml` (`lift_limit_up` o
 they move to the lift board, which frees A8/A9 on the shared Mega. The Hardware Architecture & Pin
 Map session makes that change and assigns the lift board's pins.
 
-### 11.4 Proposed pin plan (lift board, Mega 2560)
+### 11.4 Pin plan (lift board, Mega 2560)
 
-A proposal for the Hardware Architecture & Pin Map session, which owns pin assignments (PR 132 adds
-`lift_board`). Hut-standard pins are kept where they apply. **Reset rule:** an AVR's pins are
+Recorded by the Hardware Architecture & Pin Map session in `hardware/wiring/inventory.toml` on board
+`lift` (PR 132, no conflicts; see `python3 -m services.pi_services.kitt_inventory --pins --board lift`). Hut-standard pins are kept where they apply. **Reset rule:** an AVR's pins are
 inputs (floating) at reset and while the bootloader runs, so every output that moves or powers
 something has an external resistor that holds it OFF: motor disabled, solenoids unpowered (pins
 spring in), track relays open. A board that is reset, unflashed or dead therefore leaves the lift
@@ -593,7 +593,7 @@ still, locked and unpowered.
 | D37, D38, D39 | buttons: raise (hands clear), local reset, programming | in | pull-up |
 | D40, D41 | status LEDs: state, fault | out | — |
 | D44 | beer-order light row (PWM; same pin as EPICAC's row on hut 0) | out | pull-down = dark |
-| A0–A5 | bus address DIP, 6 bits (use the huts' DIP pins instead if the hut standard fixes them) | in | pull-up |
+| A0–A5 | bus address DIP, 6 bits (the hut standard); lift = 48 | in | pull-up |
 
 That is 41 pins counting the optional ones, of 70. Untouched: D2 (the huts' DCC input), D20/D21
 (I2C, if a PCA9685 is ever wanted), SPI D50–D53.
