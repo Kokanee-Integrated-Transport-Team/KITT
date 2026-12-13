@@ -236,43 +236,53 @@ That is the owner's rule working as intended, not a fault.
 
 ## 6. Signals, route locking and approach locking
 
-From the review of the CROR signal design (Turnout Stop Lights, PR 129, `docs/cror-signals.md`).
-Each turnout has three absolute signals (facing F, main exit M, siding dwarf S), driven by the hut's
-own light board. **Proposed interface, to be agreed with Turnout Stop Lights.**
+From the review of the CROR signal design (Turnout Stop Lights, PR 129, `docs/cror-signals.md`
+section 4). Each turnout has three absolute signals (facing F, main exit M, siding dwarf S). **Agreed
+between Block Controller Hut and Turnout Stop Lights; not yet approved by the owner.**
 
-**Who decides what.** The Pi decides each signal's wanted aspect from PR 129's proceed needs (points
-known, not fouled, block ahead clear, not reserved). It sends the wanted aspects to the hut. The hut
-displays them, but it **forces 439 Stop on its own, without the Pi,** and it locks its points:
+**The hut that owns a turnout also drives that turnout's signal board.** The hut's local permit (below)
+has to act without the Pi, so the lamps must hang off the same Mega that sees the IR and the position
+switch. Each hut has its own I2C bus, so every hut can use the same addresses (0x48 for its first
+turnout's signals, 0x49 for its second).
 
-| Event at the hut | Signals governing that turnout | Points |
+| Test table | Turnouts | Signal boards |
 |---|---|---|
-| IR goes FOULED or UNKNOWN | 439 at once | throws refused (FOULED / IR_UNKNOWN) |
-| Position switch leaves its end (MOVING, UNKNOWN), or disagrees with the route the aspect is for | 439 at once | as section 5 |
-| A throw request arrives (DCC or any other source) | 439 at once, before anything is checked | see the locking rules below |
-| The Pi's aspect feed is stale (more than 5 s, PR 129's watchdog) | 439 | locks stay as they are |
-| Hut boot or reset | dark, then 439 (dark is Stop, PR 129) | locked until the release rules are met |
+| Now: hut 0 (the one Mega) | T1–T4 | 0x48–0x4B, as PR 129 has them |
+| Next: H1 | T1, T4 | 0x48 (T1), 0x49 (T4) on H1's own bus |
+| Next: H2 | T2, T3 | 0x48 (T2), 0x49 (T3) on H2's own bus |
+| Next: H3–H6 | none | none |
 
-**Route locking.** From the moment any signal governing a turnout's points shows anything other than
-439, those points are **locked**. Any throw request is refused with the new reason **ROUTE_LOCKED**. A
-request for the position the points are already in is not a move; it is answered with the current
-position.
+**Lamps = the Pi's aspect AND the hut's permit.** The Pi decides each signal's wanted aspect from PR 129's
+proceed needs. The hut shows it only while its own permit for that signal holds. The permit drops,
+showing **439 at once, without the Pi**, when:
+- the IR goes FOULED or UNKNOWN;
+- a position switch leaves its end, or disagrees with the route the aspect is for;
+- a throw request arrives (before anything else is checked);
+- the Pi's feed is older than 5 s (PR 129's watchdog);
+- the hut boots (dark, then 439; dark is Stop).
 
-**Release.** The lock holds after the signal returns to 439, until either:
-- **the train has cleared the points:** the hut's IR foul sensor saw the train pass (FOULED, then CLEAR
-  for the full settle time) after the signal was cleared; or
-- **approach locking has timed out:** the signal has been at 439 for the approach time, and the Pi
-  reports the approach block **known empty** throughout.
+**Route locking.** Before a signal leaves Stop, the Pi asks the hut to lock the points on that route.
+The hut grants the lock only if its own position switch shows the route's position and the IR reads
+CLEAR. No lock means no permit, so the signal stays at 439. While locked, the hut refuses every throw of
+those points, from any source (CSB1 accessory command, EX-RAIL route, right-of-way divert, KITT LINK,
+developer), with the new reason **ROUTE_LOCKED**. A request for the position the points are already in
+is not a move; the hut answers it with the current position.
 
-Unknown is never empty. With the Pi offline there is no approach report, so a lock taken before the
-Pi dropped holds until the IR sees the train pass. That is the safe side: points stay put. A manual
-release (by whom, with what check) is an owner question (Q10). The approach time is an owner number
-(Q11).
+**Release** comes only when the signal is back at 439 and one of these holds:
+- the train has cleared the points and foul zone: the IR saw it pass (FOULED, then CLEAR for the full
+  settle time) after the signal was cleared;
+- the Pi reports the approach block **known empty**;
+- the approach time has run out (30 s proposed, owner Q11) with the train **known stopped**.
+
+Unknown is never empty and never stopped. With the Pi offline neither can be known, so a lock holds
+until the IR sees the train pass. That is the safe side: the points stay put. Manual release is owner
+Q10.
 
 **Messages (proposal):**
-- Pi → hut, each poll: `ASPECT <signal> <439|405|411|431|435>` for each of the hut's signals;
-  `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>`. 436 and 438 are only ever displayed through PR 129's
-  gated paths.
-- Hut → Pi: `SIG <signal> <aspect shown> <WANTED|FORCED reason>` and `LOCK <turnout> <NONE|ROUTE|APPROACH>`.
+- Pi → hut, each poll: `LOCK <turnout> <NORMAL|REVERSE>` / `UNLOCK <turnout>`, `ASPECT <signal> <439|405|411|431|435>`,
+  `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>` and `STOPPED <turnout> <YES|NO|UNKNOWN>`. 436 and 438 are
+  shown only through PR 129's gated paths.
+- Hut → Pi: `LOCK <turnout> <NONE|GRANTED|REFUSED reason>`, `SIG <signal> <aspect shown> <WANTED|FORCED reason>`.
 
 ## 7. Reports to the Pi
 
@@ -386,7 +396,7 @@ After B8 passes: copy the same firmware and circuit to T2–T4, then to the full
 | Q6 | Which PCA9685 board (a photo or a link)? |
 | Q7 | **SAFETY:** the 6313 lap's `ROUTE(101)` CLOSE(1)/CLOSE(2): change the route, or require "lined" before GO? No hut acts on 100/x or 101/x until this is decided |
 | Q10 | A turnout locked with the Pi offline: who may release it by hand, and with what check? |
-| Q11 | Approach-locking time? |
+| Q11 | Approach-locking time (30 s proposed)? |
 | Q9 | After a throw: release the servo (only where the turnout holds its own points) or keep holding? |
 | Q8 | Approve the standard hut pin map (DCC on D2, RS-485 on Serial1, temp bar on its own PCA9685), and when hut 0 moves from USB to RS-485? |
 
