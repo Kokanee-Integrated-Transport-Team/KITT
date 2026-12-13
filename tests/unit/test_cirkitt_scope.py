@@ -47,6 +47,9 @@ class MathsTests(unittest.TestCase):
         self.assertEqual(sc.format_value(12.0, "V"), "12 V")
         self.assertEqual(sc.format_value(0.0015, "A"), "1.5 mA")
         self.assertEqual(sc.format_value(1e-4, "s"), "100 us")
+        self.assertEqual(sc.format_value(1.24e-11, "A"), "12.4 pA")          # never e-notation
+        self.assertEqual(sc.format_value(5e-9, "A"), "5 nA")
+        self.assertEqual(sc.format_value(-3e-20, "A"), "~0 A")
 
 
 class RunTests(unittest.TestCase):
