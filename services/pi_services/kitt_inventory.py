@@ -860,7 +860,7 @@ def pin_map_text(inv: Inventory, board: str = "mega") -> str:
     for driver, taken in pca9685_use(inv).items():
         if driver not in on_bus:
             continue
-        lines.append(f"PCA9685 {driver}: {len(taken)} of {len(PCA9685_CHANNELS)} channels used"
+        lines.append(f"PCA9685 {driver}: {len({ch for ch, _ in taken})} of {len(PCA9685_CHANNELS)} channels used"
                      + (f" ({', '.join(f'{ch} {ident}' for ch, ident in taken)})" if taken else ""))
     return "\n".join(lines)
 
