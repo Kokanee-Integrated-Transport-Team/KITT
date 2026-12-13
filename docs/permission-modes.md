@@ -258,6 +258,7 @@ full-layout checklist (N12).
 | X13 | **Enter a block known to be occupied**, for locos driven by hand in this window | Developer, switch ON by default; switching it off asks the Pi password once per developer session | refused in every mode (N9 before 2026-12-11) | decided 2026-12-11 (Q2) |
 | X14 | **Throw a turnout with no IR foul check** (hand throws from this window, the throw button and raw `<T id 0/1>`) | Developer, same as X13 | refused in every mode; no sensors fitted, so every KITT throw is refused (N10 before 2026-12-11) | decided 2026-12-11 (Q3) |
 | X15 | **Release a beer train from its order**, with the warning and typed CONFIRM (the order shows "released mid-order" in red) | Developer | throttle debug + CONFIRM (today) | decided 2026-12-11 (Q7) |
+| X16 | **Several supervised laps at once** (section 8) | Developer, switch ON by default (one lap at a time); switching it off asks the Pi password once per developer session | one lap at a time in every mode | **open (section 8, L1-L5)** |
 
 ### 3.4 Nobody: stays on in every mode (recommended; section 5 says why)
 
@@ -489,3 +490,48 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
 
 Steps 1-8 widen no allowlist, arm nothing and leave the drive's limits as they are. The Cirkitt
 Designer tab (X10-X12) is built by its own session against the levels from step 3.
+
+## 8. Developer gate: several laps at once (design, 2026-12-12; not approved yet)
+
+Owner request (2026-12-12, passed on by Mom): *"have someone work on making dev mode allow multiple
+test laps simultaneously"*. Testing & Automation designs the lap side: how several locos run laps
+at once, the sketch and the lap program. This section is only the developer-mode gate around it.
+It widens a limit, so nothing is built until the owner approves it (Q4: widenings get their own
+design and PR).
+
+### 8.1 What keeps it to one lap today
+
+- **KITT LINK** greys **Run supervised test lap** while any `lap_scheduler supervised` process runs
+  (`link_debug.start_check`, `services/pi_services/link_debug.py:158`, via `running_laps` `:123`).
+- **The lap owns the CSB1 port** for the whole run, so a second lap program can't talk to the
+  CSB1 (the port is only partly exclusive: S21).
+- **The sketch keeps the main loop to one train.** Route 101 takes block 1 with `IFRESERVE(BLOCK_MAIN_LOOP)`
+  and drops the start if it is held (`kitt/ex-csb1/myAutomation.ino:104-110`). A lap with another loco
+  forces `</ RESERVE 1>` (`supervised_lap.py:91`, `:703-709`).
+- **Laps are timed, not detected.** Sequence 201 runs `FWD(LAP_SPEED)`, waits `LAP_TIME_MS`, then stops
+  (`myAutomation.ino:115-149`). On the test track only B1 has a detector, so KITT can't tell where a
+  second train is.
+
+### 8.2 The gate
+
+| # | Item | Proposed | Owner |
+|---|---|---|---|
+| G1 | **Where:** a switch on KITT LINK's Test & routes tab, **Several laps at once**, shown only in developer mode | ON by default, meaning one lap at a time. Normal and admin mode never show it, and the one-lap rule holds there unchanged | |
+| G2 | **Password:** switching it off asks the Pi password once per developer session, the same rule as X13 and X14 | as X13/X14 | |
+| G3 | **The lap program checks for itself.** The several-lap run is one `lap_scheduler supervised` run driving several locos, so there is one port owner and one stop sequence. That program refuses more than one loco unless it is handed proof of developer mode with this switch off (the admin token record with `level = developer`, as for the Throttle window, passed in its environment, never on the command line). No command-line flag alone unlocks it, so a terminal can't bypass the gate (gap 2) | | |
+| G4 | **How many:** at most **2** locos at once, on the test track. More locos, or the full layout, is a new approval | cap 2 | |
+| G5 | **Stopping:** STOP LAP, Ctrl-C, a fault (FaultWatch) or a CSB1 restart stops **every** lap in the run: one stop sequence for all (`</ KILL ALL>`, `<!>`, `<0>` and each loco's own clear-down). Leaving developer mode, or its timeout, during a run does the same as STOP LAP. The e-stop and the stop sequence stay non-bypassable (N1-N4) | | |
+| G6 | **Typed gates stay:** the test-track checklist (with one item per extra loco: placed, facing forward, spacing checked by eye), `ON` and `GO`, answered by a person in the lap's terminal. The full layout keeps its two-person and e-stop checklist (N12) | | |
+| G7 | **Logging, before anything moves:** the switch flip (strict admin-audit line: user, `level = developer`, the session's reason); the run's start (strict line: the locos, how many, the developer session id); one line per loco in `supervised_laps.log` with `multi-lap` and the session id; and the stop, with which locos were stopped and whether power-off was confirmed | | |
+| G8 | **Back to one lap:** when developer mode ends, the switch goes back ON. A restart of KITT LINK or the Pi comes back with one lap at a time | | |
+
+### 8.3 Conflicts with earlier decisions (owner to decide)
+
+| # | Earlier decision | What several laps would change | Recommendation | Owner |
+|---|---|---|---|---|
+| L1 | **Nothing automatic enters a block known to be occupied, or one whose occupancy is UNKNOWN** (N11, D10, 2026-12-10/11). The 2026-12-11 developer switch (X13) covers driving by hand only | A lap is automatic. Two laps on one loop put a second automatic train into the block the first one holds | **Allow it only once each block the laps use has a commissioned detector and the sketch separates trains by block (RESERVE per block, wait if held), not by timing.** Then the laps meet N11 and nothing has to be bypassed; the developer switch only lifts the one-lap rule. Alternative: on the test track, let the developer switch lift N11 for laps, with the trains kept apart only by the CSB1's block reservations and the spacing checked by eye. That relies on timing and on two locos running at the same speed, which they don't | |
+| L2 | **The sketch reserves the whole main loop** for one lap (route 101) | A second lap needs the loop split into blocks, or a second route | For Testing & Automation's design. The gate needs only that the separation lives on the CSB1 (RESERVE/FREE), so it still works if the Pi stops | |
+| L3 | **If the Pi dies mid-lap, sequence 201 stops its loco after `LAP_TIME_MS`, but track power stays on** (accepted for one train on the test track) | With two trains, an unplanned stop of one could leave the other running into it until its own timer ends | Test track only, cap 2, and the guardian process (supervised drive approval, item 3) before the cap is raised or the full layout is allowed | |
+| L4 | **One program owns the CSB1 port** (N13) | (unchanged if the run is one program, G3) | Keep: one run, one port owner, never two lap programs | |
+| L5 | **Widenings get their own design and PR** (Q4) | This is one | This section is that design; the build is its own PR after developer mode exists (section 7, steps 3-4) | |
+
