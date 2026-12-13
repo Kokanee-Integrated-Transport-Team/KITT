@@ -48,8 +48,9 @@ Admin tabs, shown only in admin mode:
 | Tab | What it shows |
 |---|---|
 | **Test & routes** | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
-| **Users & totals** | **Add user…** at the top; every user with this week's and all-time beers; select a user, then **Edit <name>** to rename, delete or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
+| **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
+| **Cirkitt Designer** | Developer-mode tab, shown only with `--cirkitt-preview` until developer mode exists. Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. Test and LIVE come in later steps (`docs/cirkitt-designer.md`). |
 
 The System and Wiring tabs both draw `hardware/wiring/kitt-system.toml`. **It is a draft.** Items
 taken from KITT's firmware and BOM notes are drawn solid, but they have not been checked against
@@ -351,6 +352,46 @@ and EX-RAIL tasks carry on.
 - Not covered yet: when the Throttle window (or later the dispatch service) owns the port, it
   should apply the same saved setting. That comes with those programs.
 
+### Firmware check
+
+The Stable and Dev KITT LINK icons share the one Mega and the one CSB1, so a board flashed for one
+may not be what the other expects. KITT LINK checks the firmware from lines it already sees (owner,
+2026-12-11). **It never sends anything to ask**: a board that has not said what it runs is "not known
+yet", never guessed. `services/pi_services/link_firmware.py` does the check.
+
+| Check | What KITT LINK compares | Expected |
+|---|---|---|
+| **Mega firmware** | the Mega's `READY <firmware> <version> ...` line, printed when it starts or resets (kitt_mega also answers mega_feed's `?`, sent 3 s after mega_feed opens the port if no READY came; not sent with `--no-lamp`). After the port is opened or closed, or the link goes down, an earlier READY no longer counts. A READY reloaded from the log is shown as what the Mega last said, never as confirmed | `kitt_mega 1` (`MEGA_FIRMWARE`, `MEGA_VERSION`), as in firmware/arduino/kitt_mega's READY line (PR 64) |
+| **CSB1 firmware** | the CSB1's `<iDCC-EX ...>` line, printed when it starts or when the program that owns its port sends `<s>`. It names the DCC-EX build, not the EX-RAIL sketch | `DCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master-202609231425Z` (`CSB1_BUILD`), the build in [lap-test.md](lap-test.md) "Flashed build" |
+| **CSB1 sketch (routes)** | the CSB1's `<jA ...>` route list, its reply when a program sends `<JA>`. A list seen before the CSB1's last restart no longer counts | the ROUTE and AUTOMATION ids in the flashed sketch file `kitt/ex-csb1/myAutomation.ino` (today 1 2 3 101 10 20 30) |
+
+Where it shows:
+- **Sensors tab, Board links** (and the Monitor tab's SENSORS list): one row per check. Green OK when it
+  matches; amber when it differs, or when the Mega has not said in time (below); grey "not known yet"
+  otherwise. Select a row for the full sentence: what the board said, what was expected, and what it means.
+  KITT LINK usually opens while mega_feed already runs, after the Mega said READY, and its log rarely
+  still holds that line: the row then says "not known yet: KITT LINK started after the Mega", in grey.
+- **System tab:** the CSB1 and Mega boxes list the checks in their facts, and turn amber (not red)
+  when a check differs.
+- **Top bar,** in amber, only when something needs attention: a different Mega sketch or version; a
+  Mega that has not said which firmware it runs 10 s after a READY became due, while its link is alive
+  (sending lines); or a CSB1 build or route list that differs. A READY is due only after something
+  KITT LINK sees live that makes the Mega speak: mega_feed asking `?` (the old `mega_io` and
+  `rfid_reader_mega` sketches don't answer it, so they show here), or mega_feed resetting a silent Mega
+  with DTR. A port opening alone makes none due, so with `mega_feed --no-lamp` (which never asks) the
+  row stays grey "not known yet". While the Mega link is closed, down or silent, the Mega link row
+  shows that and the firmware check stays quiet; a normal mega_feed stop leaves "last said …" in grey.
+  A CSB1 that has not been seen saying its build is not shown there: KITT LINK cannot ask it.
+
+What it means: the readings from that board may be wrong or missing (a different sketch may use
+other pins or other line formats). It is not an alarm, and it changes nothing on the boards.
+
+Keep the expectations in step: after flashing the Mega with a new READY line, change `MEGA_FIRMWARE` /
+`MEGA_VERSION`; after reflashing the CSB1 with a new DCC-EX build, record its `<iDCC-EX ...>` line in
+lap-test.md "Flashed build" and change `CSB1_BUILD` (a test checks the two agree). The routes come from
+the sketch file itself. A reflash that only changes a route's contents (a lap time, say) does not
+change the route list, so the check cannot see it.
+
 ### Where the Schedule and Statistics figures come from
 
 `link_schedule.py` and `link_stats.py` only read files and `/proc`; they never import the lap
@@ -374,6 +415,14 @@ it says so.
   "This week" starts on Monday at 00:00 local time for orders and corrections; the web app's weekly
   board is taken as the web app keeps it. Deleted users are left off the leaderboards but their beers
   stay in the total.
+- **People categories** (the owner, 2026-12-12): each saved user is **our organisation**
+  (`member`), a **guest**, a **special guest (client)** (`special_guest`), or **not set**. The
+  category is an added field (`category`) on each user in `services/data/kitt_users.json`; older
+  KITT LINK versions ignore it and keep it when they save. A user saved without one (by an older
+  version, while ordering, or from the terminal) is "not set" until an admin picks one; a name only
+  on web app orders counts as "not set". The Statistics tab's **Leaderboards show** picker limits
+  both leaderboards to one category (the tiles always count everyone), and a line beside it adds up
+  each category: people, beers all time and this week.
 - **Deliveries, volume and distance:** `services/data/deliveries.jsonl`, one JSON object per
   completed delivery. Nothing writes it yet; the delivery service will. Format:
 
@@ -410,6 +459,13 @@ live beer queue. The queue's rules are in `services/pi_services/beer_orders.py`;
 
 The order is recorded through the order service (`services/data/orders.db`) with `by` set to
 `KITT LINK Orders tab (<Pi user>)`, then put at the back of the queue.
+
+**Special guests first.** The queue shows who each order is for with their category, for example
+"Pat Example (special guest, client)". An order for a special guest (a client) goes ahead of every
+other open order automatically (shown in gold, noted "served before other orders"); it never goes
+ahead of a started order: the one a beer train is on, or one waiting for a restock part-way through. Special guests' orders among themselves are first come,
+first served. The category is saved with the queued order when it is placed (`category` in
+`beer_queue.json`, and in the log line).
 
 **Fridge rules.** Until the fridge sensors are set up and commissioned, the fridge line says
 "fridge level unknown: fridge sensors not set up yet" and orders are accepted with no stock limit
@@ -467,12 +523,67 @@ after it is clicked, and hide again when another name is selected or **Done** is
   and still count in the grand total. Adding the same name again brings them back.
 - **Record a correction**: a number of beers (+ or -) and a reason, which is required. It is stored
   as a correction; orders are never rewritten.
+- **Set category**: our organisation, guest, or special guest (client). A special guest's beer
+  orders are served before everyone else's. A user who stops being a member loses their
+  organisation email (the audit line keeps what it was).
+- **Organisation email**: members only; empty removes it. Kept only in `kitt_users.json` on the Pi.
+
+**Add user…** asks for the category too. The **Show** picker above the table limits it to one
+category; the line under the totals adds up each category. Only admin mode sets a category (it
+sets queue priority); there is no terminal command for it.
 
 A name that only appears on web app orders is listed but cannot be edited here.
 
 The right side lists the backups (newest first) with **Backup now** (an extra backup,
 `backups/manual-<time>/`) and **Restore selected…**, which asks first, saves the current state as a
 pre-restore backup, then restores. Below that are the newest admin changes from the audit log.
+
+### Cirkitt Designer tab (developer preview)
+
+A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
+Developer mode is not built yet, so for now the tab appears only when KITT LINK is started with
+`--cirkitt-preview`. That flag is a placeholder gate, replaced by developer mode once it exists. The
+tab reads `hardware/wiring/kitt-system.toml`, the wiring files it includes, `hardware/parts/` and the
+device inventory. It never writes them: edits go to a draft on the Pi (Edit draft, below). Export
+patch writes only outside every git working tree (it offers `~/cirkitt-patches/`); Build's Export
+writes its lists into the folder you choose. It opens no port and sends nothing.
+
+```bash
+python3 -m services.pi_services.link_monitor --gui --cirkitt-preview --tab cirkitt
+```
+
+- **Design** draws every placed part with its wired pins, and every wire in its insulation colour
+  (grey when not recorded), wider for heavier gauges, dashed while a placeholder. Mouse wheel
+  zooms, drag pans, **Fit drawing** resets; click a part or a wire for its details. The wire
+  schedule underneath selects the same wire.
+- **Design → Devices & pins** shows the device inventory (`hardware/wiring/inventory.toml`, see
+  `docs/inventory.md`): every device with its stage (planned, acquired, installed, tested, confirmed
+  working), date and evidence, the Mega pin map, and whether everything fits on one Mega. In the
+  wiring drawing, each part the inventory knows carries a stage badge.
+- **Simulate** lists the gauge and load checks (`cirkitt_checks`), the electrical rules check
+  (`cirkitt_erc`) and the inventory cross-checks (`cirkitt_inventory`: a wire on a board pin must
+  match the inventory's assignment; a detector commissioned in `occupancy.toml` must be confirmed
+  working in the inventory), worst first. Advice only.
+- **Build** shows the wire list, the cut list (wire to buy per gauge and colour, with 15% slack),
+  the BOM and the netlist, all made from the wiring files. **Export files…** writes
+  `wire-list.csv`, `cut-list.csv`, `labels.svg` (a Letter sheet of 3 x 10 labels, one per wire
+  end), `bom.csv` and `netlist.txt` into a folder you choose. The same from a terminal:
+  `python3 -m services.pi_services.cirkitt_build --out DIR`. While wires are placeholders the lists
+  say DRAFT: do not wire from them.
+- **Edit draft** (Design → Wiring) edits the wiring as a draft: **Place part…** (from
+  `hardware/parts/`), **Add wire…** (from place and pin, to place and pin, net, colour, gauge, length
+  in m, cm, ft or in, status, the system link it details), **Edit selected…**, **Delete selected**,
+  **Undo** and **Redo**. Every change is checked against the whole model first; a refused change
+  says why and changes nothing, and Simulate updates at once. The repository's wiring files are
+  never written: **Save draft** keeps the draft on the Pi (`services/data/cirkitt/draft/`, not in
+  git; Edit draft resumes it after a restart), **Export patch…** writes a `.patch` to apply in a
+  worktree for a pull request, **Discard draft** deletes the saved draft.
+- **Per-wire checks** run on every wire, live while editing (`cirkitt_wirechecks`): current against
+  the gauge, voltage drop on each conductor (half a circuit's allowance each), terminal gauges a part
+  can take (the EX-CSB1's 16-28 AWG), and a note when track power is not red/black. A wire with a
+  WARN gets an amber halo in the drawing and a FAIL a red one; the wire schedule's **Checks** column
+  and the Simulate list give the details.
+- **Reload files** re-reads the files after an edit.
 
 ### Roster tab
 
@@ -483,7 +594,8 @@ the path ahead"), with edit controls added; everything the window shows is shown
   and priority. There is no history column. Types are shown in capitals: the beer type is
   **PRECIOUS CARGO** (its key in the files stays `beer`), then **FREIGHT**, **PASSENGER** and
   **NO TYPE**. Priority is shown as `1 (highest)`, `2`, `3 (lowest)`, with the key
-  "Priority: 1 is highest". A `*` marks a type or a priority changed in admin mode.
+  "Priority: 1 is highest". A beer train with no priority of its own shows its rank off a delivery first,
+  then on one: `2 (1 on a delivery)` (owner, 2026-12-12: off a delivery it ranks as freight). A `*` marks a type or a priority changed in admin mode.
 - **Side panel:** click a loco to see its picture (with a note when the picture is not confirmed),
   marks, model, road, type, priority and where it comes from, owner, serial number, built, built
   as, later numbers, decoder and notes. The **source** of these facts (a web address) is shown only
@@ -603,15 +715,18 @@ Decoded lines include `<p0>`/`<p1 MAIN>` (power), `<0>`/`<1 MAIN>` (power comman
 
 The Pi only sees the Mega's USB port, so the right pane can show:
 
-- **Pi → Mega**: anything the bridge writes (it writes nothing today), plus port open/close.
-- **Mega → Pi**: `READY`, `TAG <id>` and `ERR <reason>` from `rfid_reader_mega.ino`.
+- **Pi → Mega**: the track-power lamp's letters during a supervised lap (each change once; the
+  once-a-second repeats are sent but not shown), `?` if the Mega's start-up line was missed, plus port
+  open/close. Nothing else is ever sent to the Mega.
+- **Mega → Pi**: `READY`, `TAG <id>`, `ERR <reason>`, `OCC` and the lamp's `OK <colour>` /
+  `WATCHDOG flash` lines from `firmware/arduino/kitt_mega` (see its README).
 - **Reader → Mega**: only what the Mega forwards. The reader talks to the Mega on its own serial
   line (Serial1/Serial2), which the Pi cannot see. A Mega sketch that prints each burst of reader
   bytes as `BYTES: 02 30 41 ... 03` (the format of `rfid_raw_dump.ino`) has them shown in purple
   and decoded: *reader → Mega: tag frame 0A1B2C3D4E, checksum ok* (or *checksum BAD*, or *no
   complete tag frame*). The reader never receives anything from the Mega.
 
-Nothing reaches the pane until `rfid_bridge.py` has the tap hook ([below](#rfid-bridge-hook-to-add-on-pr-20)),
+Nothing reaches the pane unless `mega_feed` holds the Mega's port ([below](#rfid-reader-mega)),
 and the reader bytes also need the Mega sketch to forward them. The empty pane says so.
 
 ## Track diagram
@@ -727,7 +842,8 @@ block signal controller.
 Beside the plan, **LOCOS** lists every loco the CSB1 has reported or been told about in the
 last 30 minutes, with:
 - its picture, from `kitt/locos/roster.toml`;
-- its TYPE and priority (`PRECIOUS CARGO · 1 (highest)`); point at the row to see its model and
+- its TYPE and priority (`PRECIOUS CARGO · 2 (1 on a delivery)`: a beer train ranks as freight off a
+  delivery); point at the row to see its model and
   history (the source only in admin mode);
 - speed and direction, from the CSB1's `<l …>` reports;
 - the automated route driving it: a `</ START n>` of a route that sends that loco out, in the flashed
@@ -879,7 +995,7 @@ Nothing in the code changes. In the layout folder:
    through the rfid link (see *Mega block detector* below).
 2. **RFID.** In `diagram.toml`, set `[rfid] block` to the block the reader sits in and list each
    tag under `[rfid.tags]` (`"0A1B2C3D4E" = "6313"`). An unlisted tag is shown by its number. The
-   reader's lines reach the monitor once the PR 20 tap hook (below) is in `rfid_bridge.py`.
+   reader's lines reach the monitor while `mega_feed` runs (see *RFID reader (Mega)* below).
 3. **Turnouts.** `[turnouts]` IDs must match the sketch. Then set `turnouts_reported = true`
    (above).
 
@@ -914,7 +1030,7 @@ off in the monitor.
 
 ## Mega block detector (B1 on the oval)
 
-A BD20 on an Arduino Mega reports through `firmware/arduino/bd20_occupancy` (pin 24): `OCC B1 OCCUPIED`
+A BD20 on an Arduino Mega reports through `firmware/arduino/kitt_mega` (pin 24): `OCC B1 OCCUPIED`
 or `OCC B1 CLEAR` on each change, and once a second. The monitor takes these from the rfid link, so a
 program has to hold the Mega's port and tap its lines:
 
@@ -922,9 +1038,14 @@ program has to hold the Mega's port and tap its lines:
 python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
 ```
 
-`mega_feed` sends every line the Mega prints (`TAG` and `OCC`) to the monitor and sends nothing back.
-It holds the port exclusively, so the lamp controller (`block_signals run`) cannot read the same port
-while it runs. The block's channel is the `mega` occupancy of `west_curve` in `block_signals.toml`.
+`mega_feed` sends every line the Mega prints (`TAG` and `OCC`) to the monitor. It also writes to the
+Mega: the track-power lamp's letters during a supervised lap, and `?` once if the Mega's start-up line
+was missed (see [RFID reader (Mega)](#rfid-reader-mega)). It writes nothing until the Mega's `READY`
+line has been read after each port opening, so a byte never lands during the bootloader's wait after a
+reset. If the Mega falls silent for 3 s (it was reset during lamp traffic and is stuck in its bootloader),
+`mega_feed` holds the letters and resets it with a DTR pulse; the RFID pane shows this as LINK DOWN with
+the reason. It holds the port exclusively: it is the Mega's one owner. On KITT's Pi HUPCL is off, so opening the port
+does not reset the Mega; `mega_feed`'s DTR pulse is the only reset it makes. The block's channel is the `mega` occupancy of `west_curve` in `block_signals.toml`.
 A cleared block drops its train label, as a CSB1 report does. The monitor shows the block as occupied,
 and a train name only when a tag or an occupied neighbour gives one.
 
@@ -937,7 +1058,7 @@ and a train name only when a tag or an occupied neighbour gives one.
 - **Power the CSB1 has not reported.** usbmon shows what crosses the cable. If power was switched
   before the monitor started and nothing has been said since, it reads NOT REPORTED YET. Only a
   sense circuit on the rails shows the rails themselves.
-- **The Arduino/RFID link, until PR 20 gets the tap hook** (below). `mega_feed` taps the Mega's lines
+- **The Arduino/RFID link while `mega_feed` is not running.** `mega_feed` taps the Mega's lines
   while it runs; without it running, nothing from the Mega is seen.
 - **The reader's own serial line**, unless the Mega forwards its bytes (see
   [RFID pane](#rfid-pane-pi--mega--reader)).
@@ -1059,40 +1180,21 @@ That copies it to `~/.local/share/icons/hicolor/scalable/apps/kitt-link.svg` (an
 including each version icon on the desktop (`~/Desktop/kitt-link-vX.Y.desktop`), uses
 `Icon=kitt-link`.
 
-## RFID bridge hook (to add on PR 20)
+## RFID reader (Mega)
 
-`services/pi_services/rfid_bridge.py` lives on the unmerged PR 20 branch.
-When it lands, add the tap to `open_serial_lines` (about 15 lines):
+The RFID reader is a Seeed Grove 125 kHz reader on an Arduino Mega running
+`firmware/arduino/kitt_mega` (pin map, protocol and flashing are in its README). It prints
+`TAG <id>` once per tag read. `mega_feed` reads the Mega's port, with an exclusive lock, and passes
+every line to the monitor; no separate RFID program is needed:
 
-```python
-from services.pi_services import link_tap as lt
-
-def open_serial_lines(path: str, baud: int, tap=lt.NULL_TAP) -> Iterator[str]:
-    ...
-    fd = os.open(path, os.O_RDONLY | os.O_NOCTTY)
-    lt.safe_emit(tap, "open", path, f"{baud} baud")
-    try:
-        ...
-            if not chunk:
-                lt.safe_emit(tap, "linkdown", "", f"{path} closed (EOF)")
-                raise EOFError(f"{path} closed")
-            ...
-                line = raw.decode("ascii", errors="replace").rstrip("\r")
-                lt.safe_emit(tap, "rx", line)
-                yield line
-    except OSError as exc:
-        lt.safe_emit(tap, "linkdown", "", str(exc))
-        raise
-    finally:
-        os.close(fd)
-        lt.safe_emit(tap, "close", path)
+```bash
+python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
 ```
 
-and in `main()`: `open_serial_lines(args.port, args.baud, tap=lt.LinkTap("rfid", program="rfid_bridge"))`.
-
-Also note: `open_serial_lines` opens the Mega port **without `flock`**, unlike the CSB1 transports.
-Two programs could open the reader at once and each would see only part of the byte stream. Adding
-`fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)` after the open would match `SerialTransport`.
+`kitt_mega` runs the BD20 detector, the RFID reader and the track-power lamp at once. `mega_feed` is
+the Mega's only owner: the supervised lap's `--lamp` sends its letters to `mega_feed`'s lamp socket
+instead of opening the port. `mega_feed --no-lamp` reads only and writes nothing; if the lamp socket
+cannot be served (another `mega_feed` holds it, or the path is taken), it carries on the same way.
 
 ## Tests
 

@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
+from services.pi_services import beer_orders as bo
 from services.pi_services import link_layout as lay
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
@@ -181,9 +182,12 @@ class RawTierTests(unittest.TestCase):
     def test_the_agreed_tiers(self) -> None:
         cases = {
             "<t 6313 20 1>": tm.ALLOWED, "<F 6313 2 1>": tm.ALLOWED, "<!>": tm.ALLOWED, "<T 1 1>": tm.ALLOWED,
-            "</ START 101>": tm.ALLOWED, "<1 MAIN>": tm.ALLOWED, "<0>": tm.ALLOWED, "<s>": tm.ALLOWED, "<R>": tm.ALLOWED,
-            "<w 6313 3 20>": tm.CONFIRM, "<W 3 20>": tm.CONFIRM, "<D RESET>": tm.CONFIRM, "<= B MAIN>": tm.CONFIRM,
-            "<1 JOIN>": tm.CONFIRM, "<T 5 DCC 100 0>": tm.CONFIRM, "<X something>": tm.CONFIRM,
+            "</ START 101>": tm.ALLOWED, "<0>": tm.ALLOWED, "<s>": tm.ALLOWED, "<R>": tm.ALLOWED,
+            # hardened 2026-12-11 (docs/permission-modes.md): power on needs CONFIRM; the CONFIRM tier is a list
+            "<1 MAIN>": tm.CONFIRM, "<w 6313 50 20>": tm.CONFIRM, "<W 50 20>": tm.CONFIRM, "<C RESET>": tm.CONFIRM,
+            "<= B MAIN>": tm.CONFIRM,
+            "<w 6313 3 20>": tm.BLOCKED, "<W 3 20>": tm.BLOCKED, "<D RESET>": tm.BLOCKED, "<1 JOIN>": tm.BLOCKED,
+            "<T 5 DCC 100 0>": tm.BLOCKED, "<X something>": tm.BLOCKED,
             # can move points or let EX-RAIL move them with no IR foul check, or cannot be checked
             "<Z 5 1>": tm.BLOCKED, "<a 10 1 1>": tm.BLOCKED, "</ RESUME>": tm.BLOCKED, "</ FREE 3>": tm.BLOCKED,
             "</ START>": tm.BLOCKED, "<t 6313 fast 1>": tm.BLOCKED, "<T 1 Q>": tm.BLOCKED,
@@ -210,6 +214,19 @@ class GateTests(unittest.TestCase):
 
     def test_pam_service_is_the_login_one(self) -> None:
         self.assertEqual(ta.SERVICE, "login")
+
+
+class OnDelivery:
+    """A beer queue whose assigned beer trains are ``trains`` (beer_orders.BeerQueue.assigned_trains)."""
+
+    def __init__(self, trains) -> None:
+        self.trains = frozenset(trains)
+
+    def assigned_trains(self):
+        return self.trains
+
+    def order_for_train(self, train):
+        return None
 
 
 class SessionTests(unittest.TestCase):
@@ -291,8 +308,8 @@ class SessionTests(unittest.TestCase):
         self.assertIn("north_main", text)
         self.assertTrue(self.session.raw("<t 645 0 1>")[0])              # stopping is always allowed
         self.assertFalse(self.session.raw("<e>")[0])
-        self.assertFalse(self.session.raw("<D RESET>")[0])
-        self.assertTrue(self.session.raw("<D RESET>", "CONFIRM")[0])
+        self.assertFalse(self.session.raw("<C RESET>")[0])
+        self.assertTrue(self.session.raw("<C RESET>", "CONFIRM")[0])
         self.assertTrue(self.session.raw("<s>")[0])
 
     def test_debug_raw_turnout_needs_the_ir_sensor(self) -> None:
@@ -323,6 +340,7 @@ class SessionTests(unittest.TestCase):
     def test_yielding_right_of_way_locks_the_speed(self) -> None:
         self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="freight"),
                                688: SimpleNamespace(name="", tag="", train_type="beer")}
+        self.session.beer_queue = OnDelivery({688})                       # 688 is on a delivery
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 688 0 160 0>")                                      # 688 is running
         self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))   # head-on, north
@@ -418,6 +436,7 @@ class SessionTests(unittest.TestCase):
     def test_a_yielding_loco_may_go_into_its_bypass_and_no_further(self) -> None:
         self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="freight"),
                                688: SimpleNamespace(name="", tag="", train_type="beer")}
+        self.session.beer_queue = OnDelivery({688})                       # 688 is on a delivery
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 688 0 160 0>")
         self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))
@@ -595,6 +614,27 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(self.session.release_from_order("CONFIRM")[0])
         self.assertNotEqual(self.session.mode, tm.DEBUG)
 
+    def test_a_damaged_queue_file_never_stops_the_right_of_way_plan(self) -> None:
+        # Beer priority reads the queue on every plan (each tick): no damaged file may raise out of it.
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="beer")}
+        order = {"id": 1, "name": "Pat Example", "ordered": 1, "seq": 1, "state": "in progress"}
+        damaged = {
+            "a list as the train": {"orders": {"1": dict(order, train=[6313])}},
+            "a string as seq": {"orders": {"1": dict(order, train=6313, seq="1")}},
+            "nested too deeply": None,
+        }
+        for what, data in damaged.items():
+            with self.subTest(what):
+                folder = pathlib.Path(self.tmp.name) / what.replace(" ", "_")
+                folder.mkdir()
+                text = "[" * 100000 + "]" * 100000 if data is None else json.dumps(data)
+                (folder / bo.QUEUE_FILE).write_text(text)
+                self.session.beer_queue = bo.BeerQueue(folder)
+                self.assertEqual(self.session.priority(6313), 2)          # freight: it yields
+                self.assertIsNotNone(self.session.row_plan())             # the plan still comes back
+
     def test_a_damaged_beer_queue_never_breaks_the_throttle(self) -> None:
         class Broken:
             def order_for_train(self, train):
@@ -701,6 +741,7 @@ class SessionTests(unittest.TestCase):
     def test_a_meet_keeps_its_yielder_when_the_types_change(self) -> None:
         self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="freight"),
                                688: SimpleNamespace(name="", tag="", train_type="beer")}
+        self.session.beer_queue = OnDelivery({688})                       # 688 is on a delivery
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 688 0 160 0>")
         self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))
