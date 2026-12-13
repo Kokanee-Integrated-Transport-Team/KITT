@@ -11,6 +11,7 @@ import tomllib
 import unittest
 
 from services.pi_services import link_decode as ld
+from services.pi_services import block_lights as bl
 from services.pi_services import mega_feed as mf
 from services.pi_services import pi_temp_bar as ptb
 from services.pi_services import power_lamp as pl
@@ -21,9 +22,8 @@ WIRING = REPO / "hardware/wiring/kitt-system.toml"
 
 # Mega 2560 pins nothing may use: USB serial, Serial1 (kept free), I2C (for the signal drivers).
 # Mega 2560 pins nothing here may use: USB serial, Serial1 (kept free), and pins the owner-approved hut-0 pin map
-# (2026-12-12) gives to other jobs: 2 DCC in, 4 the block lights' OE, 46 the servo board's OE, 67 (A13) the
-# turnout lights' OE.
-RESERVED = {0, 1, 18, 19, 2, 4, 46, 67}
+# (2026-12-12) gives to other jobs: 2 DCC in, 46 the servo board's OE, 67 (A13) the turnout lights' OE.
+RESERVED = {0, 1, 18, 19, 2, 46, 67}
 I2C_PINS = {20: "I2C SDA", 21: "I2C SCL"}
 SERIAL_PINS = {"Serial1": (18, 19), "Serial2": (16, 17), "Serial3": (14, 15)}   # (TX, RX)
 
@@ -34,7 +34,8 @@ class SketchTests(unittest.TestCase):
         self.code = re.sub(r"//[^\n]*", "", self.text)   # without comments
 
     def hello(self) -> str:
-        return re.search(r'const char kHello\[\] =\s*"([^"]+)";', self.code).group(1)
+        body = re.search(r'const char kHello\[\] =((?:\s*"[^"]*")+)\s*;', self.code).group(1)
+        return "".join(re.findall(r'"([^"]*)"', body))   # adjacent C string pieces join into one line
 
     def int_const(self, name: str) -> int:
         return int(re.search(rf"\b{name} = (\d+);", self.code).group(1))
@@ -157,6 +158,46 @@ class SketchTests(unittest.TestCase):
         self.assertIn("digitalWrite(b.oePin, HIGH);", fault)
         self.assertIn("Wire.setWireTimeout(kI2cTimeoutUs, true);", self.code)
         self.assertLessEqual(self.int_const("kI2cTimeoutUs"), 10000)
+
+    # ---- block occupancy lights -----------------------------------------------------------------
+    def test_the_block_lights_board_is_as_in_the_hut_0_map(self) -> None:
+        self.assertIn(("lights", 0x46, 4), self.boards())
+        self.assertEqual(self.int_const("kLightsOePin"), 4)
+        hello = self.hello()
+        self.assertEqual(bl.parse_light_pins(hello), tuple(f"0x46:{ch}" for ch in range(12)))
+        self.assertIn(" pilost 0x46:12,0x46:13 megalost 0x46:14,0x46:15 lights_oe 4", hello)
+        self.assertEqual(self.int_const("kLightCount"), 12)
+
+    def test_light_5_is_held_dark_only_while_the_mega_drives_the_board(self) -> None:
+        """Channels 14, 15 drive sunk self-flashing LEDs: always HIGH (dark) in the Mega's picture, so they light
+        only when OE is let go or the board is not driven. Lights 2, 3 and 4 are sourced: dark then."""
+        self.assertIn("kMegaLostBits = 0xC000", self.code)
+        tick = self.code[self.code.index("void tickLights("):self.code.index("void applyLights(")]
+        self.assertIn("uint16_t want = kMegaLostBits;", tick)
+        setup = self.code[self.code.index("void setup()"):]
+        self.assertLess(setup.index("digitalWrite(lightsBoard.oePin, HIGH);"),
+                        setup.index("pinMode(lightsBoard.oePin, OUTPUT);"))
+        self.assertLess(setup.index("tickLights(millis());"), setup.index("boardStart(lightsBoard);"))
+
+    def test_the_lights_line_is_strict(self) -> None:
+        self.assertEqual(self.int_const("kLightsLineMs"), 50)
+        self.assertEqual(self.int_const("kLightsWatchdogMs"), 5000)
+        byte = self.code[self.code.index("bool lightsByte("):self.code.index("void printHex2(")]
+        self.assertIn("c >= '0' && c <= '3'", byte)
+        self.assertIn("lightsLen == kLightCount && lineEnd", byte)
+        self.assertIn('Serial.println(F("BAD lights"));', byte)
+        poll = self.code[self.code.index("void pollPi()"):]
+        self.assertLess(poll.index("lightsByte(c)"), poll.index("switch (c)"))
+        for reply in ("OK lights 103333333333", "WATCHDOG lights"):
+            self.assertEqual(ld.describe_rfid("rx", reply).kind, ld.DIAG)
+        self.assertEqual(ld.describe_rfid("rx", "BAD lights").kind, ld.ERROR)
+        self.assertEqual(ld.describe_rfid("tx", "L103333333333").kind, ld.DIAG)
+
+    def test_the_lights_blink_rates_match_the_owners_meanings(self) -> None:
+        tick = self.code[self.code.index("void tickLights("):self.code.index("void applyLights(")]
+        self.assertIn("(now / 250) % 2 == 0", tick)      # fast blink 0.25 s on / off: a train about to enter
+        self.assertIn("now % 2000 < 100", tick)          # wink 0.1 s every 2 s: unknown
+        self.assertIn("(now / 500) % 2 == 0", tick)      # light 4 (Pi lost) 0.5 s on / off
 
     def test_board_fault_lines_are_decoded_and_never_err(self) -> None:
         for reason in ("no_answer", "refused", "timeout", "bus_error"):

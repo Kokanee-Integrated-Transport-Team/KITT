@@ -9,11 +9,13 @@ The firmware is firmware/arduino/kitt_mega (all three jobs in one sketch); the s
 
 Writing: the only bytes ever sent to the Mega are the lamp letters G B R F Y O, the question ``?``
 (kitt_mega answers it with its READY line) and, for kitt_mega 2, the Pi temperature bar's letters a..z
-(BarFeed, from pi_temp_bar.BarSource; ``--no-bar`` turns it off). The lamp letters come from one client at a
+(BarFeed, from pi_temp_bar.BarSource; ``--no-bar`` turns it off) and the block lights' line "L" + 12 digits
+(LightsFeed, from block_lights.LightsSource and KITT LINK's occupancy report in ``--data-dir``; ``--no-lights``
+turns it off). The lamp letters come from one client at a
 time on a Unix socket (``power_lamp.lamp_socket_path()``), which is the supervised lap's ``--lamp``
-(power_lamp.FeedLamp). Anything else a client sends is dropped. A bar letter goes out at most once a second,
-only right after a line from the Mega, only to firmware whose READY lists bar pins, and under the same holds
-as the lamp letters. After the port opens, nothing at all is written until the Mega's
+(power_lamp.FeedLamp). Anything else a client sends is dropped. A feed's command goes out at most once a second,
+only right after a line from the Mega, only to firmware whose READY lists that feed ("bar" / "lights"), and
+under the same holds as the lamp letters. After the port opens, nothing at all is written until the Mega's
 start-up line (READY) has been read, except one ``?`` 3 s later: the Mega's bootloader runs for about a
 second after a reset, and a byte arriving then keeps it in the bootloader, so the sketch never starts
 (seen on the bench, 2026-12-11: three resets during lamp traffic, three stuck bootloaders).
@@ -50,6 +52,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import os
+import pathlib
 import re
 import select
 import signal
@@ -64,6 +67,7 @@ import tty
 from typing import Callable, Optional, Sequence, Tuple
 
 from services.pi_services import link_tap as lt
+from services.pi_services import block_lights as bl
 from services.pi_services import pi_temp_bar as ptb
 from services.pi_services import power_lamp as pl
 
@@ -155,6 +159,35 @@ class BarFeed:
             return f"temperature bar unknown: {problem}"
         temp = getattr(self.source, "temp_c", None)
         return f"temperature bar: Pi at {temp:.1f} °C" if temp is not None else "temperature bar"
+
+
+class LightsFeed:
+    """The block occupancy lights as mega_feed sees it (docs/block-lights.md): one line "L" + two digits per
+    block, worked out by block_lights.LightsSource from KITT LINK's occupancy report, for firmware whose READY
+    line lists "lights" channels (kitt_mega 2)."""
+
+    kind = "lights"
+    _COMMAND = re.compile(r"^L[0-3]{2,32}$")
+
+    def __init__(self, source: Optional[bl.LightsSource] = None) -> None:
+        self.source = source if source is not None else bl.LightsSource()
+
+    def capability(self, ready_line: str):
+        """The light channels the firmware lists, or None if it has no block lights."""
+        return bl.parse_light_pins(ready_line)
+
+    def next_command(self, capability) -> Optional[str]:
+        """The line to send now (without its line end; mega_feed adds it), or None. Never raises."""
+        try:
+            line = self.source.next_command(capability)
+        except Exception:
+            return None
+        line = (line or "").strip()
+        return line if self._COMMAND.match(line) else None
+
+    def describe(self) -> str:
+        problem = getattr(self.source, "problem", "")
+        return f"block lights unknown: {problem}" if problem else "block lights"
 
 
 def ok_kind(line: str) -> str:
@@ -640,6 +673,11 @@ def main(argv: Optional[list] = None) -> int:
     parser.add_argument("--lamp-socket", default=None,
                         help="where the supervised lap's --lamp connects (default: as power_lamp.lamp_socket_path)")
     parser.add_argument("--no-lamp", action="store_true", help="read only: serve no lamp socket, write nothing")
+    parser.add_argument("--no-lights", action="store_true",
+                        help="send no block occupancy lights (kitt_mega 2 then shows them as unknown)")
+    parser.add_argument("--data-dir", default=str(bl.DATA_DIR),
+                        help="KITT LINK's data folder, where it writes the occupancy report the block lights "
+                             "follow (default: %(default)s)")
     parser.add_argument("--no-bar", action="store_true",
                         help="send no Pi temperature bar letters (kitt_mega 2 then shows the bar as unknown)")
     parser.add_argument("--duration", type=float, help="exit after this many seconds")
@@ -650,7 +688,10 @@ def main(argv: Optional[list] = None) -> int:
     relay: Optional[LampRelay] = None
     server: Optional[LampServer] = None
     if not args.no_lamp:
-        relay = LampRelay(tap, feeds=() if args.no_bar else (BarFeed(),))
+        feeds = [] if args.no_bar else [BarFeed()]
+        if not args.no_lights:
+            feeds.append(LightsFeed(bl.LightsSource(data_dir=pathlib.Path(args.data_dir))))
+        relay = LampRelay(tap, feeds=feeds)
         server = LampServer(args.lamp_socket or pl.lamp_socket_path(), relay)
         try:
             server.start()

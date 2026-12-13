@@ -718,6 +718,76 @@ class BarFeedTests(unittest.TestCase):
         self.assertEqual(mf.ok_kind("OK lights 103333333333"), "lights")
 
 
+HELLO_LIGHTS = (HELLO_2 + " lights " + ",".join(f"0x46:{ch}" for ch in range(12))
+                + " pilost 0x46:12,0x46:13 megalost 0x46:14,0x46:15 lights_oe 4")
+
+
+class StubLightsSource:
+    def __init__(self, line="L103333333333\n", problem="") -> None:
+        self.line = line
+        self.problem = problem
+        self.asked = []
+
+    def next_command(self, caps):
+        self.asked.append(caps)
+        return None if caps is None else self.line
+
+
+class LightsFeedTests(unittest.TestCase):
+    """The block occupancy lights' line (kitt_mega 2), sent like the bar's letters."""
+
+    def setUp(self) -> None:
+        self.mega = MegaEnd()
+        self.tap = RecordingTap()
+        self.clock = FakeClock()
+        self.source = StubLightsSource()
+        self.relay = mf.LampRelay(self.tap, clock=self.clock, hello_wait_s=30, pulse_fn=lambda fd: None,
+                                  feeds=[mf.LightsFeed(self.source)])
+        self.relay.port_open(self.mega.fd)
+
+    def tearDown(self) -> None:
+        self.relay.port_closed()
+        self.mega.close()
+
+    def test_the_line_goes_out_whole_with_one_line_end(self) -> None:
+        self.relay.mega_line(HELLO_LIGHTS)
+        self.assertEqual(self.mega.line(), "L103333333333")
+        self.assertTrue(self.mega.nothing())             # no second, empty line
+        self.assertEqual(self.source.asked, [tuple(f"0x46:{ch}" for ch in range(12))])
+
+    def test_nothing_to_firmware_without_block_lights(self) -> None:
+        self.relay.mega_line(HELLO_2)
+        self.clock.now += 2
+        self.relay.mega_line("OCC B1 CLEAR")
+        self.assertTrue(self.mega.nothing())
+
+    def test_a_malformed_command_is_never_sent(self) -> None:
+        for bad in ("X103333333333", "L1034", "L10333333333a", "", "L\nG"):
+            self.source.line = bad
+            self.clock.now += 1.1
+            self.relay.mega_line(HELLO_LIGHTS)
+            self.assertTrue(self.mega.nothing(), bad)
+
+    def test_bar_and_lights_share_the_feed_hook(self) -> None:
+        bar = StubBarSource("g")
+        relay = mf.LampRelay(self.tap, clock=self.clock, hello_wait_s=30,
+                             feeds=[mf.BarFeed(bar), mf.LightsFeed(StubLightsSource())])
+        mega = MegaEnd()
+        try:
+            relay.port_open(mega.fd)
+            relay.mega_line(HELLO_LIGHTS)
+            self.assertEqual([mega.line(), mega.line()], ["g", "L103333333333"])
+        finally:
+            relay.port_closed()
+            mega.close()
+
+    def test_lights_replies_are_shown_once_and_board_lines_always(self) -> None:
+        self.relay.mega_line(HELLO_LIGHTS)
+        shown = [self.relay.mega_line(line) for line in ("OK lights 103333333333", "OK lights 103333333333",
+                                                          "OK lights i2c 0x46", "OK lights i2c 0x46")]
+        self.assertEqual(shown, [True, False, True, True])
+
+
 class FirmwareCheckAgreementTests(unittest.TestCase):
     def test_the_reset_note_carries_kitt_links_marker(self) -> None:
         """KITT LINK's firmware check (link_firmware) waits for READY after a note with this marker."""
