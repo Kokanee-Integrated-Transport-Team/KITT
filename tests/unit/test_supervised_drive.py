@@ -44,7 +44,9 @@ APPROVED_DRIVE_COMMANDS = frozenset({
     "<t 6313 0 1>", "<t 6313 4 1>", "<t 6313 8 1>", "<t 6313 12 1>", "<t 6313 16 1>", "<t 6313 20 1>",
     "<t 6313 24 1>", "<m 6313 120 56>",
     "<1 MAIN>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>", "<m 6313 0 0>",
-    "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<F 6313 8 1>", "<F 6313 8 0>"})
+    "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<F 6313 8 1>", "<F 6313 8 0>",
+    # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): the clear step's speed 0s.
+    "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"})
 # Approved by the owner on 2026-12-11 ("645 is on the track not 6313. allow for changing speed up to 60"): loco
 # 645, <t 645 N 1> for N = 0, 4, ..., 60 and <m 645 120 56>; the rest is the lap's set for 645 (no mute: 645's
 # mute function is not known) without its start or its </ RESERVE 1>. Any change needs the owner's say-so.
@@ -52,7 +54,8 @@ APPROVED_645_DRIVE_COMMANDS = frozenset(
     {f"<t 645 {n} 1>" for n in range(0, 61, 4)} | {
         "<m 645 120 56>",
         "<1 MAIN>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>", "<m 645 0 0>",
-        "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>"})
+        "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>",
+        "<t 6313 0 1>", "<t 3176 0 1>", "<t 688 0 1>"})   # safe start, owner 2026-12-12
 PLAN_645 = sd.DRIVE_PLANS[645]
 STOP_645 = [c for c in PLAN_645.lap.stop_sequence if c is not None]
 CLEAR = list(sl.CLEAR_SEQUENCE)
@@ -161,7 +164,9 @@ class DriveCase(unittest.TestCase):
         return d, t
 
     def speeds(self, t):
-        return [c for c in t.sent if c.startswith("<t ")]
+        """The drive's speed commands: those after power-on (the clear step's safe-start speed 0s come before)."""
+        after = t.sent[t.sent.index(sl.POWER_ON) + 1:] if sl.POWER_ON in t.sent else []
+        return [c for c in after if c.startswith("<t ")]
 
     def record(self, t):
         """Note (fake time, command) for every command sent, in self.times."""
@@ -201,6 +206,8 @@ class DrivePlanTests(unittest.TestCase):
 
     def test_never_start_reserve_turnout_reverse_or_above_24(self) -> None:
         for command in PLAN.commands:
+            if command in sl.SPEED_ZERO and command != T0:
+                continue                      # the safe start's speed 0 for the other roster locos, power off
             self.assertFalse(command.startswith(("</ START", "</ RESERVE", "<T")), command)
             self.assertNotIn("-1", command)
             if command.startswith("<t "):
@@ -245,6 +252,8 @@ class DrivePlanTests(unittest.TestCase):
 
     def test_645_never_start_reserve_turnout_reverse_or_above_60(self) -> None:
         for command in PLAN_645.commands:
+            if command in sl.SPEED_ZERO and command != "<t 645 0 1>":
+                continue                      # the safe start's speed 0 for the other roster locos, power off
             self.assertFalse(command.startswith(("</ START", "</ RESERVE", "<T")), command)
             self.assertNotIn("6313", command)
             if command.startswith("<t "):
@@ -265,7 +274,8 @@ class DrivePlanTests(unittest.TestCase):
                          [r"^</ START [0-9]{1,5}>$", r"^<Q>$", r"^<S>$", r"^<R>$"])
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}
+            | set(sl.SPEED_ZERO)))
         self.assertEqual(PLAN.lap.stop_sequence, sl.STOP_SEQUENCE)
         self.assertEqual(PLAN.lap.clear_sequence, sl.CLEAR_SEQUENCE)
 
@@ -682,7 +692,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(t.sent, list(PLAN_645.lap.clear_sequence)
                          + [sl.POWER_ON, "<m 645 120 56>", "<t 645 0 1>", "<t 645 4 1>", "<t 645 8 1>", "<t 645 0 1>"]
                          + [c for c in PLAN_645.lap.stop_sequence if c is not None])
-        self.assertFalse(any("6313" in c for c in t.sent))
+        self.assertFalse(any("6313" in c for c in t.sent if c not in sl.SPEED_ZERO))
         self.assertIn("SUPERVISED DRIVE: loco 645, forward only, top speed step 60 in notches of 4", out)
         self.assertIn("No mute function known for loco 645", out)
         self.assertIn("The turnouts are set so nothing shorts", out)
@@ -1265,6 +1275,50 @@ class StartTests(DriveCase):
         self.assertEqual(self.speeds(t), [])
         self.assert_stop_ran(t, d)
 
+    def test_safe_start_puts_every_roster_loco_at_estop_before_power_on(self) -> None:
+        d, t = self.make(keys=[(0.0, sd.KEY_FINISH)])
+        d.run()
+        on = t.sent.index(sl.POWER_ON)
+        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL] + list(sl.SPEED_ZERO)
+                         + [sl.ESTOP_ALL, "<m 6313 0 0>", sl.FREE_BLOCK])
+        self.assertIn("Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off.",
+                      self.said)
+
+    def test_just_restarted_csb1_then_go_is_answered(self) -> None:
+        # Firmware: the restarted CSB1 knows no loco; <t L 0 1> to a new entry prints nothing, <!> reports every
+        # entry at e-stop, so GO's <t 6313 0 1> is a change (e-stop -> step 0) and is answered.
+        t = sd.FakeCSB1(PLAN.commands, wait=self.clock.advance, restarted=True)
+        it = iter(("ON", "GO"))
+        d = sd.SupervisedDrive(t, ask=lambda p, default="": next(it), say=self.said.append,
+                               keys=FakeKeys(self.clock, [(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)]), clock=self.clock,
+                               sleep=lambda s: None, logger=QUIET, mute=False)
+        self.assertEqual(d.run(), "completed: finished with q")
+        self.assertEqual(self.speeds(t), [T0, T4, T0])
+        self.assertEqual(t.slots, {6313: 0x80 | 1, 3176: 0x80 | 1, 645: 0x80 | 1, 688: 0x80 | 1})  # stop: <!> again
+
+    def test_a_roster_loco_not_reported_after_estop_means_no_power_on(self) -> None:
+        d, t = self.make()
+        t.unreported.add(3176)
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 3176 stopped"):
+            d.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+        self.assertEqual(self.asked, [])                    # ON was never asked
+        self.assert_stop_ran(t, d)
+
+    def test_a_csb1_restart_before_on_means_no_power_on(self) -> None:
+        d, t = self.make()
+        real_ask = d._ask
+
+        def ask(prompt, default=""):
+            if prompt.startswith("Type ON"):
+                t.inject("<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master>")   # it restarted while ON was typed
+            return real_ask(prompt, default)
+        d._ask = ask
+        with self.assertRaisesRegex(sl.Aborted, "restarted after the clear step"):
+            d.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+        self.assert_stop_ran(t, d)
+
     def test_go_needs_forward_step_0_within_2_s(self) -> None:
         cases = {"silent": None, "reverse": [loco_line(0, forward=False)], "estop": [loco_line(0, estop=True)],
                  "moving": [loco_line(4)], "refused": ["<X>"]}
@@ -1272,10 +1326,16 @@ class StartTests(DriveCase):
             with self.subTest(name=name):
                 self.setUp()
                 d, t = self.make(keys=[(0.0, sd.KEY_UP)])
-                if reply is None:
-                    t.silent.add(T0)
-                else:
-                    t.replies[T0] = reply
+                orig = t.send_command
+
+                def send(command, reply=reply, t=t, orig=orig):
+                    orig(command)
+                    if command == sl.POWER_ON:      # after the clear step's own speed 0, which is answered
+                        if reply is None:
+                            t.silent.add(T0)
+                        else:
+                            t.replies[T0] = reply
+                t.send_command = send
                 with self.assertRaises(sl.Aborted):
                     d.run()
                 self.assertEqual(self.speeds(t), [T0])   # nothing after GO's speed 0
@@ -1343,7 +1403,7 @@ class KeyTests(DriveCase):
         d, t = self.make(keys=[(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)])
         self.record(t)
         self.assertEqual(d.run(), "completed: finished with q")
-        zero = self.sent_at(T0, 1)                     # q's speed 0, answered at once with step 0
+        zero = self.sent_at(T0, 2)                     # q's speed 0 (0: safe start, 1: GO), answered at once
         kill = self.sent_at(sl.KILL_ALL, 1)
         self.assertGreaterEqual(kill - zero, sd.FINISH_SETTLE_S - 1e-9)
         self.assertLess(kill - zero, sd.FINISH_SETTLE_S + 0.5)
@@ -1357,13 +1417,13 @@ class KeyTests(DriveCase):
         def send(command):
             if command == T0:
                 count.append(command)
-                if len(count) == 2:
+                if len(count) == 3:                    # 1: safe start, 2: GO, 3: q
                     t.replies[T0] = [loco_line(2)]     # the CSB1 reports the ramp once, never step 0
             orig(command)
         t.send_command = send
         self.record(t)
         self.assertEqual(d.run(), "completed: finished with q")
-        wait = self.sent_at(sl.KILL_ALL, 1) - self.sent_at(T0, 1)
+        wait = self.sent_at(sl.KILL_ALL, 1) - self.sent_at(T0, 2)
         self.assertGreaterEqual(wait, sd.FINISH_WAIT_S - 1e-9)
         self.assertLess(wait, sd.FINISH_WAIT_S + 0.5)
 
@@ -1652,7 +1712,7 @@ class ReportRangeTests(DriveCase):
         with self.assertRaisesRegex(sl.Aborted, "still reports loco 6313 at step 20"):
             d.run()
         self.assert_stop_ran(t, d)
-        space = self.sent_at(T0, 1)
+        space = self.sent_at(T0, 2)                    # 0: the safe start, 1: GO
         self.assertAlmostEqual(self.sent_at(sl.KILL_ALL, 1) - space, sd.ATTENTION_ABORT_S, delta=0.3)
         beeps = [m for m in self.said if m.startswith("\a")]
         self.assertEqual(len(beeps), 1)
@@ -1709,8 +1769,8 @@ class TimerTests(DriveCase):
         d.run()
         self.assertEqual(self.speeds(t), [T0, T4, T0, T4, T0])
         up = self.sent_at(T4)
-        self.assertAlmostEqual(self.sent_at(T0, 1) - up, sd.ATTENTION_STOP_S, delta=0.3)
-        self.assertGreater(self.sent_at(T4, 1), self.sent_at(T0, 1))       # Up carries on
+        self.assertAlmostEqual(self.sent_at(T0, 2) - up, sd.ATTENTION_STOP_S, delta=0.3)   # 0: safe start, 1: GO
+        self.assertGreater(self.sent_at(T4, 1), self.sent_at(T0, 2))       # Up carries on
         self.assertEqual([c for at, c in self.times if c == sl.POWER_OFF and at < self.sent_at(T4, 1)], [sl.POWER_OFF])  # power stays on: only the clear step's <0>
         beeps = [m for m in self.said if m.startswith("\a")]
         self.assertEqual(len(beeps), 1)
