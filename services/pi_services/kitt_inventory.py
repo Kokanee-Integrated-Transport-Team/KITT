@@ -792,7 +792,7 @@ def pin_map_text(inv: Inventory) -> str:
     used = sorted((a, i.id) for i in inv.items for a in i.i2c)
     lines.append("I2C bus (D20/D21) addresses: " + (", ".join(f"0x{a:02X} {ident}" for a, ident in used) or "none"))
     for driver, taken in pca9685_use(inv).items():
-        lines.append(f"PCA9685 {driver}: {len(taken)} of {len(PCA9685_CHANNELS)} channels used"
+        lines.append(f"PCA9685 {driver}: {len({ch for ch, _ in taken})} of {len(PCA9685_CHANNELS)} channels used"
                      + (f" ({', '.join(f'{ch} {ident}' for ch, ident in taken)})" if taken else ""))
     return "\n".join(lines)
 

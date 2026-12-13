@@ -361,6 +361,7 @@ class Pca9685Tests(unittest.TestCase):
         rows = [dict(self.ch(12), shared=True)]
         data = build(self.board(), item("b1_l4", board="pca9685", pins=rows), item("b2_l4", board="pca9685", pins=rows))
         self.assertFalse(inv.failed(inv.check(data)), levels(inv.check(data)))
+        self.assertIn("1 of 16 channels used", inv.pin_map_text(data))   # two LEDs, one channel
         half = build(self.board(), item("b1_l4", board="pca9685", pins=rows),
                      item("b2_l4", board="pca9685", pins=[self.ch(12)]))
         self.assertTrue(inv.failed(inv.check(half)))
