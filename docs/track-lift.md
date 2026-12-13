@@ -558,6 +558,46 @@ The two lift rows already in `hardware/wiring/inventory.toml` (`lift_limit_up` o
 they move to the lift board, which frees A8/A9 on the shared Mega. The Hardware Architecture & Pin
 Map session makes that change and assigns the lift board's pins.
 
+### 11.4 Proposed pin plan (lift board, Mega 2560)
+
+A proposal for the Hardware Architecture & Pin Map session, which owns pin assignments (PR 132 adds
+`lift_board`). Hut-standard pins are kept where they apply. **Reset rule:** an AVR's pins are
+inputs (floating) at reset and while the bootloader runs, so every output that moves or powers
+something has an external resistor that holds it OFF: motor disabled, solenoids unpowered (pins
+spring in), track relays open. A board that is reset, unflashed or dead therefore leaves the lift
+still, locked and unpowered.
+
+| Pin | Signal | Dir | Held at reset by |
+|---|---|---|---|
+| D0/D1 | USB, flashing and service only | — | — |
+| D18/D19 | RS-485, Serial1 (hut standard) | — | — |
+| D22 | RS-485 DE/RE (hut standard) | out | pull-down (receive) |
+| D3 | stepper STEP | out | pull-down |
+| D4 | stepper DIR | out | pull-down |
+| D5 | stepper EN (active low on TMC2209-class drivers) | out | **pull-up = driver disabled** |
+| D6 | driver DIAG (stall) | in | — |
+| D16/D17 | driver UART, Serial2 (optional) | — | — |
+| D7, D8 | lock solenoid A, B (MOSFET gate) | out | pull-down = unpowered = engaged |
+| D9 | lift main-feed relay | out | pull-down = open |
+| D10 | approach relay | out | pull-down = open |
+| D11 | programming changeover relay (Q8) | out | pull-down = main side, programming disconnected |
+| D12 | second approach relay (through-track deck only) | out | pull-down = open |
+| D24, D25 | lock A, B engaged switch | in | pull-up |
+| D26, D27 | limit TOP, LOW (NC) | in | pull-up |
+| D28 | e-stop / over-travel chain sense (via opto) | in | pull-up |
+| D29, D30, D31 | DCC sense: lift, approach, programming | in | pull-up |
+| D32 | joint beam | in | pull-up |
+| D33 | second joint beam (through-track deck only) | in | pull-up |
+| D34 | DCC sense, second approach (through-track deck only) | in | pull-up |
+| D36 | deck occupancy | in | pull-up |
+| D37, D38, D39 | buttons: raise (hands clear), local reset, programming | in | pull-up |
+| D40, D41 | status LEDs: state, fault | out | — |
+| D44 | beer-order light row (PWM; same pin as EPICAC's row on hut 0) | out | pull-down = dark |
+| A0–A5 | bus address DIP, 6 bits (use the huts' DIP pins instead if the hut standard fixes them) | in | pull-up |
+
+That is 41 pins counting the optional ones, of 70. Untouched: D2 (the huts' DCC input), D20/D21
+(I2C, if a PCA9685 is ever wanted), SPI D50–D53.
+
 ## 12. Build order and approvals
 
 Small PRs. Nothing touches hardware without the owner's yes in the session that does it.
