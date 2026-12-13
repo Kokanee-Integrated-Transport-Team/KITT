@@ -158,13 +158,21 @@ def run(wiring: cm.Wiring, channels: Sequence[Channel], window_s: float = 1e-3,
     return result
 
 
+SI_PREFIXES = ((1.0, ""), (1e-3, "m"), (1e-6, "u"), (1e-9, "n"), (1e-12, "p"))
+TINY = 1e-15          # below this a reading is shown as about zero (solver leakage, not a signal)
+
+
 def format_value(value: float, unit: str) -> str:
+    """Three significant figures with an SI prefix down to pico; never e-notation."""
     magnitude = abs(value)
     if magnitude >= 1 or magnitude == 0:
         return f"{value:.3g} {unit}"
-    if magnitude >= 1e-3:
-        return f"{value * 1e3:.3g} m{unit}"
-    return f"{value * 1e6:.3g} u{unit}"
+    if magnitude < TINY:
+        return f"~0 {unit}"
+    for scale, prefix in SI_PREFIXES[1:]:
+        if magnitude >= scale:
+            return f"{value / scale:.3g} {prefix}{unit}"
+    return f"{value / 1e-12:.3g} p{unit}"
 
 
 def readout_text(result: ScopeResult) -> List[str]:
