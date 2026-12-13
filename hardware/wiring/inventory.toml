@@ -1505,6 +1505,7 @@ pins = [
 notes = [
     "Block lights only (docs/block-lights.md). VDD and the LEDs run off psu_acc (5 V driver and servo supply); its ground is tied to the Mega's through the I2C/OE cable.",
     "OE on its own Mega pin D4 (hut-0 map), pull-up at the board to its own VDD: a reset, bootloader, unplugged or unpowered Mega leaves OE high and the board dark (light 5 flashing).",
+    "Some PCA9685 breakouts pull OE low on the board: then the pull-up to OFF must be about 1 kohm, or the board's pull-down removed (check the chosen breakout's schematic).",
     "D4 is free on the owner-approved hut-0 map (2026-12-12): the Pi temperature bar moved to its own board at 0x43.",
     "MODE2 stays at its defaults (totem pole, not inverted, OUTNE = 00): outputs LOW at power-up and with OE high (NXP PCA9685 datasheet Rev. 4).",
 ]
