@@ -25,11 +25,11 @@ drive's, unchanged:
 
 - **The same commands, no new strings.** Only the drive's allowlist for that loco (`DRIVE_LIMITS`, approved
   2026-12-11): `<t LOCO N 1>` for N = 0, 4, 8, ... up to the cap, `<m LOCO 120 56>`, and the lap's clear,
-  power and stop commands. With PR 124, also the safe start's four `<t L 0 1>`.
+  power and stop commands, including the safe start's four `<t L 0 1>` (PR 124, merged).
 - **The same limits:** 6313 up to step 24, 645 up to step 60, forward only, test track only, no route, no
   turnout command, `--layout full` refused, at most one notch faster per second.
 - **The same gates:** run from a terminal at the layout (SSH, tmux and screen refused); the typed checklist,
-  one item at a time; the safe start with track power off (PR 124); `ON` and `GO` typed in full.
+  one item at a time; the safe start with track power off (PR 124, merged); `ON` and `GO` typed in full.
 - **The same protection:** every `<t>` must be answered within 1 s by the matching `<l LOCO ...>`, a report
   above the speed sent stops it, any track fault stops it at once (no grace), a CSB1 restart or `<p0` stops
   it, the stall watchdog, the drive guardian (PR 84) if the program dies, and the stop sequence on every
@@ -51,7 +51,8 @@ From `GO`, for loco 6313 (cap 24):
 | then | the stop sequence: track power off, confirmed by `<p0` | off |
 
 Total about 4 min 50 s plus the stop. With the drive's momentum (`<m LOCO 120 56>`) each change is gentle.
-For 645 the same shape, at a target the owner chooses (question 1). The cap itself is never raised.
+For 645 the same shape, at a target the owner chooses from 645's approved notches (0, 4, 8, ... 60; question 1).
+The cap itself is never raised, and a target off the notch list is refused.
 
 ## Supervision for 5 minutes (question 5)
 
@@ -72,8 +73,10 @@ Up and Down are ignored in the throttle lap, so a person cannot change KITT's ti
 
 While the loco is known running (KITT has sent a step above 0 and the CSB1 reported it), the track-power
 lamp blinks green, as in today's lap with `--lamp` (letters `B`, `G`, `R`, `F` through `mega_feed`; no new
-write path). After the stop sequence it shows unknown. The live-test lights (a separate design) would also
-show while the throttle lap runs.
+write path). After the stop sequence it shows unknown. For the throttle lap the lamp link is **always on**, not
+an option: if `mega_feed` is not reachable, the run says so before `ON` (whether it then refuses is the same
+owner question as for the LIVE TEST light). The LIVE TEST light (PR 135) is not optional either: it is told by
+the CSB1 link itself, so the throttle lap shows on it whatever the lamp does.
 
 ## What ends it early (question 4)
 
@@ -93,7 +96,7 @@ confirmed. Kept apart from the lap log, so lap statistics are unchanged.
 1. A timetable "key source" for the drive (in place of the terminal keys), with `--throttle-lap`,
    `--simulate` first; tests against the drive's fake CSB1 (no device), including every stop path and that
    KITT's own speed changes never count as watching.
-2. The lamp for the drive and the throttle lap (`--lamp`, as the lap).
+2. The lamp for the drive and the throttle lap: always on for the throttle lap (as `--lamp` in the lap).
 3. Docs: `docs/supervised-drive.md`.
 4. A bench run with the owner's yes in the session, at a low target first.
 
