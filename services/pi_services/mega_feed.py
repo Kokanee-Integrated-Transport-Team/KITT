@@ -152,6 +152,10 @@ class BarFeed:
             return None
         return letter if letter in ptb.BAR_LETTERS else None
 
+    def problem(self) -> str:
+        """Why the last command shows unknown, or "" (a change of this is shown on the monitor)."""
+        return getattr(self.source, "problem", "") or ""
+
     def describe(self) -> str:
         """A short note for KITT LINK about the last command."""
         problem = getattr(self.source, "problem", "")
@@ -184,6 +188,9 @@ class LightsFeed:
             return None
         line = (line or "").strip()
         return line if self._COMMAND.match(line) else None
+
+    def problem(self) -> str:
+        return getattr(self.source, "problem", "") or ""
 
     def describe(self) -> str:
         problem = getattr(self.source, "problem", "")
@@ -340,8 +347,9 @@ class LampRelay:
     def _write_feed(self, feed, command: str, generation: int) -> None:
         try:
             note = feed.describe()
+            problem = feed.problem() if hasattr(feed, "problem") else note
         except Exception:
-            note = feed.kind
+            note, problem = feed.kind, ""
         with self._lock:
             if not self._feed_allowed(feed.kind, generation):
                 return
@@ -349,8 +357,9 @@ class LampRelay:
                 os.write(self._fd, (command + "\n").encode("ascii"))
             except (OSError, UnicodeEncodeError):
                 return
-            show = self._feed_tapped.get(feed.kind) != (command, note)
-            self._feed_tapped[feed.kind] = (command, note)
+            # Shown when the command or its problem changes, not every second as the temperature moves.
+            show = self._feed_tapped.get(feed.kind) != (command, problem)
+            self._feed_tapped[feed.kind] = (command, problem)
         if show:
             lt.safe_emit(self._tap, "tx", command, note)
 
