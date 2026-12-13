@@ -268,8 +268,8 @@ lift board as a planned board, and every pin is agreed with that session.
 
 ### 6.2 Talking to the Pi: polled RS-485, one gate
 
-- **One bus owner.** The Pi's USB–RS-485 adapter has exactly one owner program: the RS-485 bus master
-  of the hut design (name to be agreed with the Block Controller Hut session). It holds the port with
+- **One bus owner.** The Pi's USB–RS-485 adapter has exactly one owner program: `hut_bus`
+  (`services/pi_services/hut_bus.py`, proposed by the Block Controller Hut session, PR 122; not built). It holds the port with
   `flock`, polls every node in turn, and is the only thing that writes to the bus. On the test table,
   before any hut is on RS-485, the lift may be the bus's only node; the software is the same.
 - **The adapter's USB identity** (from EPICAC, `docs/epicac.md` 3.2): it is opened only by its
@@ -282,8 +282,15 @@ lift board as a planned board, and every pin is agreed with that session.
   `lift_feed` on a Unix socket (`$XDG_RUNTIME_DIR/kitt-lift.sock`), **one commanding client at a
   time**; any number of read-only listeners (KITT LINK through `link_tap`). Anything not on the
   allowlist is dropped and logged.
-- **Frames** follow the hut bus: address, command, length, payload, CRC-16. A frame with a bad CRC is
-  ignored. The lift answers only polls with its own address. Logical messages:
+- **Frames** follow the hut bus (proposal, PR 122, pending the owner's OK): start byte `0x7E`,
+  address (bit 7 set in a reply), command, length (0–64), payload, CRC-16/CCITT-FALSE over address
+  to payload, big-endian. A bad CRC is dropped and counts as a missed poll. The lift answers only its
+  own poll, within 5 ms, and never sends on its own. **Lift bus address: 48** (Block Controller Hut's
+  plan: 0 = hut 0, 1–47 block huts, 48 lift, 49 Beer Elevator if it gets a board, 63 never used).
+- **Command sequence number** (asked of the hut bus): every command carries a sequence number, and
+  every reply echoes the last sequence number the lift accepted or refused. `hut_bus` retries a
+  command with the same number when a reply is lost, and the lift acts on each number once, so a
+  retried `LOW` or `MAIN ON` never runs twice or after the state has moved on. Logical messages:
 
 | Pi → lift (in a poll) | Meaning |
 |---|---|
@@ -537,9 +544,9 @@ Questions for the owner:
 | Status LEDs | out | 2 | |
 | Beer-order light row | out (PWM) | 1+ | section 6.3, if approved |
 | RS-485 on Serial1 (D18/D19) + DE/RE (D22) | — | 3 | hut standard; to the Pi's bus master |
-| Address DIP switch | in | 5 | hut standard (5 bits) |
+| Address DIP switch | in | 6 | hut standard (6 bits; the lift is 48) |
 | USB (Serial0) | — | — | flashing and service only, never the Pi link |
-| **Total** | | **30–34** | fits the Mega 2560 easily |
+| **Total** | | **31–35** | fits the Mega 2560 easily |
 
 The two lift rows already in `hardware/wiring/inventory.toml` (`lift_limit_up` on Mega A8,
 `lift_limit_down` on A9, `lift_drive` with 3 digital pins) predate this design. With Q1 answered,
