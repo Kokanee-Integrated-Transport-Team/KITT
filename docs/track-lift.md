@@ -58,7 +58,8 @@ R7. A hardware e-stop removes motor power without software (section 7).
 R8. Pinch points at human level are guarded, the lift moves slowly, and raising from LOW needs a
 person to confirm hands clear (section 7.3, owner decision Q6).
 
-R9. The Pi only **requests** moves through one port owner (`lift_feed`, section 6). The lift's own
+R9. The Pi only **requests** moves, through one gate (`lift_feed`) over one polled RS-485 bus
+(section 6). The lift's own
 controller decides whether a move is safe and runs it. With the Pi offline, the lift holds still
 and safe.
 
@@ -225,94 +226,96 @@ including no answer, a stale line, any move, `LOCKED_LOW` or `UNKNOWN`, means St
 
 ## 6. How the Pi commands it
 
-### 6.1 Controller board
+### 6.1 Controller board: decided, its own board
 
-The lift gets **its own controller board** (the family page scope), close to the lift, which runs
-the sequence and the interlocks in section 4–5 by itself. The Pi never drives the motor, the locks
-or the relays directly (CLAUDE.md: Pi services authorize, they don't actuate).
+The lift gets **its own controller board**, close to the lift, which runs the sequence and the
+interlocks of sections 4–5 by itself. The Pi never drives the motor, the locks or the relays directly
+(CLAUDE.md: Pi services authorize, they don't actuate).
 
-This conflicts with a standing owner rule, so it is **owner decision Q1**: the owner said
-(2026-12-10) "ONLY ONE MEGA FOR NOW. ALL SENSOR AND LIGHT STUFF MUST LIVE ON MEGA", and the
-Hardware Architecture & Pin Map session has proposed the lift's two limit switches on Mega A8/A9
-(`hardware/wiring/inventory.toml`, `lift_limit_up`, `lift_limit_down`). The recommendation is that the
-lift's safety inputs (limits, over-travel sense, lock switches, joint beam, DCC sense, e-stop sense)
-go on the lift's own board, not the Mega, because:
+**Owner, 2026-12-12 (Control Room, relayed by Mom): "Yes, the lift gets its own board".** This ends
+the "ONLY ONE MEGA FOR NOW" rule for the lift. The question put to the owner was: the lift needs
+22–26 signals and the shared Mega has only about 16 free, so give the lift its own board, so its
+interlock also works if the Pi or the Mega is down. Pin space, from the Hardware Architecture & Pin
+Map session (2026-12-12): free pins on the shared Mega, counting everything proposed, are 34 of 70
+on main, then about 22 after the temp bar (PR 85), about 17 after EPICAC's holds (PR 108), about 16
+after the turnout OE pin, and about 4–6 if the block lights went on direct pins.
 
-- the interlock must work when the Pi, `mega_feed` or the USB link to the Mega is down;
-- the lift board must see its switches directly, in the same loop that drives the motor;
-- a Mega reset (seen on the bench 2026-12-11) would otherwise blind the lift mid-move.
+The board follows the **approved hut-0 pattern** where it fits (memory `no-maestro-pca9685-hut0`,
+owner approved the hut-0 pin map 2026-12-12; `docs/full-layout-block-control.md` on the Block
+Controller Hut branch):
 
-Pin space settles it in practice (Hardware Architecture & Pin Map session, 2026-12-12). Free pins on
-the shared Mega, counting everything proposed: 34 of 70 on main; about 22 after the temp bar (PR 85);
-about 17 after EPICAC's holds (PR 108); about 16 after the turnout OE pin; about 4–6 if the block
-lights go on direct pins. The lift needs 22–26 signals (section 11.3), so only the two limit switches
-already planned there (A8/A9) fit. Keeping the lift on the shared Mega would mean moving other lights
-onto PCA9685 boards; otherwise the lift needs a second board anyway, which changes the owner's
-"ONLY ONE MEGA FOR NOW" rule.
+- **Arduino Mega 2560**, the same board as every hut, so one spare fits anywhere. The lift needs
+  22–26 signals (section 11.3); a Mega has room to spare. C++ like `kitt_mega`, flashed with
+  `arduino-cli`. Not the MicroPython ESP32 sketched in `firmware/lift_controller/` (section 13).
+- **RS-485 to the Pi on Serial1 (D18/D19)**, with the driver enable (DE/RE) on D22, as in the hut
+  map. **Never Serial0**: D0/D1 and USB are for flashing and service only. Because bus traffic never
+  reaches Serial0, a reset can't leave the board stuck in its bootloader (the 2026-12-11 bench gap).
+- **Polled by id**: the lift is a node with its own address, set by DIP switch like a hut, so a spare
+  Mega needs no reflash. The Pi is the only bus master (section 6.2).
+- **Its own supply** (section 11.2), not USB. Motor, solenoids, relays and LEDs have supplies sized
+  for them, never through the board's regulator; grounds are common.
+- Isolated inputs: DCC sense through optocouplers; nothing on the board is ever tied to a rail
+  (the hut grounding rules).
 
-The Mega can still show lift state on the lamp or the temp bar later, from what `lift_feed` reports.
-If the owner prefers the Mega rule to hold, the alternative is: the lift board still drives the
-motor, locks and relays and reads every switch it needs, and the Mega only gets copies of the limit
-switches for display. Inputs are never shared in a way where one board's fault can change what the
-other reads.
+What the hut pattern doesn't cover, the lift does its own way: no DCC accessory decoding for moves (a
+lift move needs the Pi-side checks of section 4 and a person, so EX-RAIL can't start one), no
+PCA9685 for the motor or locks (they're driven directly by the board's pins through drivers).
 
-Board: an Arduino-class board in C++ like `kitt_mega` (flashed with `arduino-cli`, same toolchain),
-not the MicroPython ESP32 sketched in `firmware/lift_controller/`. That draft is a placeholder and is
-not a base for the build (section 13). Which Arduino (Uno R3/R4, Nano Every, a second Mega) is
-decided with the Hardware Architecture & Pin Map session from the signal count in section 11 and the USB identity rule in section 6.2 (a genuine board with its own serial number, never a CH340 clone).
+The shared Mega keeps only display, if wanted later: it may show lift state from what the Pi reports.
+The two lift rows in `hardware/wiring/inventory.toml` (`lift_limit_up` on Mega A8, `lift_limit_down`
+on A9, and `lift_drive`) move to the lift board. The Hardware Architecture & Pin Map session adds the
+lift board as a planned board, and every pin is agreed with that session.
 
-### 6.2 One port owner: `lift_feed`
+### 6.2 Talking to the Pi: polled RS-485, one gate
 
-Same pattern as `mega_feed`:
+- **One bus owner.** The Pi's USB–RS-485 adapter has exactly one owner program: the RS-485 bus master
+  of the hut design (name to be agreed with the Block Controller Hut session). It holds the port with
+  `flock`, polls every node in turn, and is the only thing that writes to the bus. On the test table,
+  before any hut is on RS-485, the lift may be the bus's only node; the software is the same.
+- **The adapter's USB identity** (from EPICAC, `docs/epicac.md` 3.2): it is opened only by its
+  `/dev/serial/by-id/...` name, never `/dev/ttyUSB1`. No CH340-based adapter, because the CSB1 is
+  `1a86:7523` and the two could swap after a reboot, so a lap could open the bus or the bus owner the
+  CSB1. An isolated adapter (the hut wiring rule) with its own serial number. Its id goes to EPICAC
+  so the panel shows bus traffic, read only.
+- **One gate for lift commands: `lift_feed`.** It doesn't open any port. It is the only client the
+  bus owner accepts lift commands from, and it holds the lift's allowlist. Other programs talk to
+  `lift_feed` on a Unix socket (`$XDG_RUNTIME_DIR/kitt-lift.sock`), **one commanding client at a
+  time**; any number of read-only listeners (KITT LINK through `link_tap`). Anything not on the
+  allowlist is dropped and logged.
+- **Frames** follow the hut bus: address, command, length, payload, CRC-16. A frame with a bad CRC is
+  ignored. The lift answers only polls with its own address. Logical messages:
 
-- `lift_feed` is the **only** program that opens the lift board's USB serial port, with `flock`.
-  It finds the port by its `/dev/serial/by-id/...` name, never `/dev/ttyACM1` or `/dev/ttyUSB1`:
-  `ttyACM*` and `ttyUSB*` numbers can swap at boot, and the CSB1, the Mega and the lift must never
-  be confused.
-- **USB identity rule for the board** (from EPICAC, `docs/epicac.md` 3.2): no CH340-based clone,
-  because it shares the CSB1's USB id `1a86:7523` and usually has no serial number, so its by-id name
-  isn't unique. The board must have its own USB serial number, so its by-id name is unique: a genuine
-  Arduino (a Nano Every is `2341:0058`; a second genuine Mega shares the first Mega's id but not its
-  serial number). The owner reads the by-id name once the board is plugged in, and it goes in the
-  config; it is never searched for.
-- It sends **nothing until the board's `READY lift ...` line** has been read (the bootloader gap,
-  2026-12-11), except one `?` after a few seconds. A READY that doesn't name the lift sketch means the
-  wrong board: `lift_feed` sends nothing and closes the port.
-- Clients talk to it on a Unix socket (`$XDG_RUNTIME_DIR/kitt-lift.sock`), **one commanding client
-  at a time**; any number of read-only listeners (KITT LINK through `link_tap`).
-- It forwards only an exact allowlist; anything else is dropped and logged:
-
-| Pi → lift | Meaning |
+| Pi → lift (in a poll) | Meaning |
 |---|---|
-| `?` | print READY and the current state |
+| status poll | every cycle; the reply is the lift's state |
 | `LOW <token>` | request a move to LOW. `<token>` = the Pi's "loco stopped" confirmation id, logged |
 | `TOP <token>` | request a move to TOP (still needs the hands-clear button, Q6) |
 | `MAIN ON` / `MAIN OFF` | lift rails on the main feed (accepted only in LOCKED_TOP) |
 | `PROG ON` / `PROG OFF` | programming feed (accepted only in LOCKED_LOW, section 9) |
-| `STOP` | stop now, from any client, always accepted |
-| `H` | heartbeat, once a second while a commanding client is connected |
-| `B<letter>` | beer-order light row (section 6.3), once a second; display only |
+| `STOP` | stop now; any client of `lift_feed` may send it, always accepted |
+| `B<letter>` | beer-order light row (section 6.3); display only |
 
-| Lift → Pi | Meaning |
+| Lift → Pi (in the reply) | Meaning |
 |---|---|
-| `READY lift <version> ...` | started; lists its pins like kitt_mega's READY |
-| `STATE <name> pos=<steps> locks=<a><b> lim=<top><low> beam=<0/1> dcc=<lift><appr>` | once a second and on every change |
+| identity | firmware name `lift`, version, DIP address, board serial number; a reply that doesn't name the lift firmware means the wrong node: no command is sent to it |
+| boot flag, reset counter | set after any reset (brown-out, watchdog); the Pi treats the lift as UNKNOWN until the next full state |
+| state | `<name> pos=<steps> locks=<a><b> lim=<top><low> beam=<0/1> dcc=<lift><appr>` |
 | `REFUSED <request> <reason>` | a request failed a check (section 4 step 1) |
 | `FAULT <code> <text>` | latched fault; the lift is halted |
 | `ESTOP` | the e-stop chain is open |
 
-- **Heartbeat / deadman**: during a move, if no `H` arrives for 3 s, the board stops the move and
-  latches a fault. A lift halted mid-travel is safe (screw holds, locks spring in, power stays off),
-  and needs a person to look before it moves again.
-- **Faults are latched** on the board. Clearing one needs a `RESET` that is only accepted from a
-  local button on the lift (owner decision Q7), so nobody clears a lift fault remotely without
-  seeing it.
-- Dry run by default: `lift_feed --simulate` talks to a simulated lift; `--arm-live` is needed to
-  open the real port, like `prog_reader`.
+- **Lost link, Pi side**: 3 missed polls in a row and the lift is **lost**: its state is UNKNOWN,
+  every signal at the lift shows Stop, and any route across the joint is refused.
+- **Lost link, lift side (deadman)**: during a move, if no poll addressed to the lift arrives for
+  1 s, the board stops the move and latches a fault. A lift halted mid-travel is safe (screw holds,
+  locks spring in, power stays off), and needs a person to look before it moves again. A
+  locked-and-still lift just stays as it is.
+- **Faults are latched** on the board. Clearing one needs a local reset button on the lift (owner
+  decision Q7), so nobody clears a lift fault remotely without seeing it.
+- Dry run by default: `lift_feed --simulate` talks to a simulated lift; it sends to the real bus
+  only with `--arm-live`, like `prog_reader`, and only once step 6 of section 12 is approved.
 
 KITT LINK stays view only: it shows the lift's state from the tap and never sends anything.
-Once the board is chosen, its USB id and serial number go to the EPICAC session, so EPICAC's "lift"
-activity group can show Pi-to-lift traffic (read only, through usbmon).
 
 ### 6.3 Beer-order light row (proposed, pending the owner)
 
@@ -320,10 +323,10 @@ The owner wants a blue "beer being ordered" light row on the lift too, matching 
 (EPICAC proposal, `docs/epicac.md` section 7.3, PR 102; Mom is putting it to the owner). If approved:
 
 - `lift_feed` works out the state with `services/pi_services/beer_signal.py` (it reads
-  `beer_queue.json` only) and sends `B<letter>` (`u a d q i n`) to the lift board once a second, as
-  part of its allowlist. Like every byte to the board, nothing goes before READY.
+  `beer_queue.json` only) and sends `B<letter>` (`u a d q i n`) to the lift board in its polls, as
+  part of its allowlist.
 - The lift board draws it with the same `row_brightness()` curves, so it looks like EPICAC's row,
-  and shows off after 5 s with no `B` line.
+  and shows off after 5 s with no `B` letter.
 - It is display only: it shares no pins, timers or decisions with the motion and interlock code, and
   a broken light row never stops or allows a move.
 - LED count and placement on the lift wait for the photos (section 1). Parts: row 24 in 11.1.
@@ -439,10 +442,10 @@ On the test track there is no programming track on the lift unless the owner wan
 
 The elevator is designed elsewhere. To stay compatible without designing it:
 
-- The lift owns only its own board, port (`lift_feed`, `kitt-lift.sock`) and pins. It shares no
-  pins, relays or motor supply with the elevator.
-- The message shape (`READY <name>`, `STATE`, `REFUSED`, `FAULT`, `ESTOP`, `?`, `STOP`, `H`) is
-  generic, so an elevator controller can use the same shape on its own port and socket.
+- The lift owns only its own board, bus address, gate (`lift_feed`, `kitt-lift.sock`) and pins. It
+  shares no pins, relays or motor supply with the elevator.
+- The message shape (identity, boot flag, state, `REFUSED`, `FAULT`, `ESTOP`, `STOP`) is generic, so
+  an elevator controller can be another node on the same RS-485 bus with its own address and gate.
 - The e-stop chain can run through both machines in series (one press stops both) without either
   depending on the other's controller.
 - Hand-off between the lift and the elevator (if the can goes from the train at LOW into the
@@ -461,7 +464,10 @@ style (printed parts plus small machine screws, heat-set inserts).
 
 | # | Part (type) | Qty | Purpose | To decide |
 |---|---|---|---|---|
-| 1 | Lift controller: Arduino-class board | 1 | runs the sequence and interlocks | which board (Q1, signal count below) |
+| 1 | Lift controller: Arduino Mega 2560 (hut standard; owner Q1 yes) | 1 | runs the sequence and interlocks | genuine board; exact listing confirmed by the owner |
+| 1b | RS-485 transceiver module on Serial1 (hut standard) | 1 | bus to the Pi | same module as the huts; terminator only if the lift is a bus end |
+| 1c | Address DIP switch (hut standard) | 1 | the lift's bus id | — |
+| 1d | Isolated USB–RS-485 adapter at the Pi (not CH340) | 0–1 | bus master's port | shared with the huts; only if the lift comes first |
 | 2 | NEMA 17 stepper motor | 1 | drive | torque from 2 × m and the screw lead |
 | 3 | Stepper driver, current-limited, stall detect (TMC2209 class) | 1 | drive | — |
 | 4 | Trapezoidal lead screw + anti-backlash nut | 1–2 | lift | length = T + nut + bearings; lead (2 mm proposed for self-locking) |
@@ -481,7 +487,7 @@ style (printed parts plus small machine screws, heat-set inserts).
 | 18 | Buttons: "raise" (hands clear), "reset" (local fault reset), optional "programming" | 2–3 | people at the lift | Q6, Q7, Q8 |
 | 19 | Status LEDs (state, fault) | 2 | at the lift | — |
 | 20 | Motor PSU (12 or 24 V DC), fused | 1 | stepper + solenoids | rating from motor + solenoids |
-| 20b | Lift board logic PSU (on hold: own supplies per Arduino await the owner's go-ahead) | 1 | powers the lift controller board | whether, and input, rating and model: section 11.2 |
+| 20b | Lift board supply (its own; owner 2026-12-12) | 1 | powers the lift controller board | input, rating and model: section 11.2 |
 | 21 | Approach-section rail gaps / insulated joiners | 2 | isolate the approach section | where (photos) |
 | 22 | Edge stop (sprung/hinged bumper) | 1 | open-edge protection | shape from photos |
 | 23 | Printed frame, deck, guards; M3/M4 machine screws, heat-set inserts | set | structure | with Central Control Enclosure |
@@ -489,18 +495,22 @@ style (printed parts plus small machine screws, heat-set inserts).
 
 ### 11.2 Power for the lift board
 
-The owner wants the Arduinos to have their own power supplies (2026-12-12), but has said USB keeps
-powering the Mega until told otherwise, so per-board supplies are **on hold** until the owner's
-go-ahead. Until then the lift board may be powered from USB like the Mega. Either way, the motor,
-lock solenoids, relays and LEDs are powered from supplies sized for them, never through the board's
-regulator, and grounds are common. The lift board's own supply (row 20b) is planned as an on-hold
-item: if Q1 is yes, the inventory gets a `psu_lift` item next to the lift board item (kind "power",
-board "none", like `psu_mega`), added with the Hardware Architecture & Pin Map session. Nothing is
-marked to buy until the owner confirms the exact part.
+The owner's yes to Q1 (2026-12-12) gives the lift board **its own supply**, as in the hut pattern.
+It is not powered from the Pi's USB; USB is plugged in only for flashing and service. (The shared
+Mega stays on USB power until the owner says otherwise; that is a separate decision.) The motor, lock
+solenoids, relays and LEDs are powered from supplies sized for them, never through the board's
+regulator, and grounds are common. The inventory gets a `psu_lift` item next to the lift board item
+(kind "power", board "none", like `psu_mega`), added by the Hardware Architecture & Pin Map session.
+Nothing is marked to buy until the owner confirms the exact part.
 
-Questions for the owner, once the board is chosen and own supplies are approved:
+The hut design feeds a Mega with **9 V on VIN/the barrel jack**, not 5 V on the 5 V pin: with
+nothing on VIN, the Mega joins USB VBUS to its 5 V rail, so a supply on the 5 V pin would run in
+parallel with whatever USB is plugged in for service (`docs/full-layout-block-control.md`, from the
+Mega Rev3e schematic via the Component Datasheets session). The lift follows that.
 
-1. Will the lift board's supply feed its barrel jack/VIN (7–12 V) or a regulated 5 V input?
+Questions for the owner:
+
+1. The hut pattern feeds 9 V into the barrel jack/VIN. Is that right for the lift board too?
 2. Should the lift board's supply be its own plug-in adapter, or a converter fed from the lift's motor
    PSU (row 20)?
 3. Which exact supply (make and model) do you want to use? Please send a photo of its label if you
@@ -526,13 +536,15 @@ Questions for the owner, once the board is chosen and own supplies are approved:
 | Buttons: raise, reset, (prog) | in | 2–3 | |
 | Status LEDs | out | 2 | |
 | Beer-order light row | out (PWM) | 1+ | section 6.3, if approved |
-| USB serial to the Pi | — | — | `lift_feed` |
-| **Total** | | **22–26** | fits a genuine Mega easily; a genuine Nano Every (22 I/O) only without the optional rows |
+| RS-485 on Serial1 (D18/D19) + DE/RE (D22) | — | 3 | hut standard; to the Pi's bus master |
+| Address DIP switch | in | 5 | hut standard (5 bits) |
+| USB (Serial0) | — | — | flashing and service only, never the Pi link |
+| **Total** | | **30–34** | fits the Mega 2560 easily |
 
 The two lift rows already in `hardware/wiring/inventory.toml` (`lift_limit_up` on Mega A8,
-`lift_limit_down` on A9, `lift_drive` with 3 digital pins) predate this design and should follow Q1:
-either move to a `lift` board or stay as display copies. That change is a small PR in the inventory,
-done with the Hardware Architecture & Pin Map session, after the owner answers Q1.
+`lift_limit_down` on A9, `lift_drive` with 3 digital pins) predate this design. With Q1 answered,
+they move to the lift board, which frees A8/A9 on the shared Mega. The Hardware Architecture & Pin
+Map session makes that change and assigns the lift board's pins.
 
 ## 12. Build order and approvals
 
@@ -542,9 +554,11 @@ Small PRs. Nothing touches hardware without the owner's yes in the session that 
 2. **Lift state machine + simulator** (Python, stdlib): the sequence of section 4 and the
    interlocks of section 5 as a pure state machine, with a simulated lift (switches, DCC sense,
    beam, motor, faults). Exhaustive unit tests: every interlock row, every fault, power-up in every
-   switch combination, heartbeat loss, e-stop at every step. No hardware.
-3. **`lift_feed` with `--simulate`**: port-owner skeleton, socket, allowlist, READY gate, heartbeat;
-   tests with a fake port. Off by default, `--arm-live` refused until step 6 is approved.
+   switch combination, lost polls, e-stop at every step. No hardware.
+3. **`lift_feed` with `--simulate`**: the lift gate (socket, allowlist, one commanding client), the
+   lift's frames on the RS-485 bus (with the Block Controller Hut session's bus master), lost-link
+   and boot-flag handling; tests with a fake bus. Off by default, `--arm-live` refused until step 6
+   is approved.
 4. **Inventory and wiring**: lift items and pins (Pin Map session), lift wiring in Cirkitt (Cirkitt
    session), frame and enclosure parts (Central Control Enclosure session).
 5. **Lift firmware** (Arduino C++), generated to match the state machine in step 2, with the same
@@ -577,7 +591,7 @@ Step 5 replaces it; removing the draft is part of that PR.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Lift safety inputs on the lift's own board, an exception to "all sensors on the Mega"? | Yes, own board (section 6.1) |
+| Q1 | Lift safety inputs on the lift's own board, an exception to "all sensors on the Mega"? | **Decided 2026-12-12: "Yes, the lift gets its own board"**, hut-0 pattern (section 6.1) |
 | Q2 | Mechanism | Lead screw + stepper, self-locking lead (section 3) |
 | Q3 | Lock actuator | Spring-engage solenoid pins with switches (section 5.1) |
 | Q4 | Speed | about 10–20 mm/s, owner picks (section 3) |
