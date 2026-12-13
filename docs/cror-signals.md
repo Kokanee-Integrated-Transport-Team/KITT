@@ -118,8 +118,8 @@ proceed aspect. So the **hut** that owns the turnout locks it and keeps the last
 Block Controller Hut; the protocol is in PR 121, `docs/dcc-accessory-turnouts.md` section 6. In short:
 
 - **Split.** The Pi decides each wanted aspect from section 3. Pi → hut: `LOCK`/`UNLOCK <turnout>`,
-  `ASPECT <signal> <aspect>`, `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>`, `STOPPED`. Hut → Pi: `LOCK GRANTED` or
-  `REFUSED`, and `SIG <signal> <shown> <WANTED|FORCED reason>`. Aspects are 439, 405, 411, 431, 435, plus 436 and 438
+  `ASPECT <signal> <aspect>`, `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>`, `STOPPED`. Hut → Pi: `LOCK <turnout> <NONE|ROUTE|REFUSED reason>`
+  (ROUTE = locked for the route), and `SIG <signal> <shown> <WANTED|FORCED reason>`. Aspects are 439, 405, 411, 431, 435, plus 436 and 438
   only from their gated paths (sections 6 and 7) and 409 if owner option 1 is chosen; the hut shows all of them under
   the same local permit.
 - **Signal ids**: the turnout plus F, M or S, e.g. `T2F`, `T2M`, `T2S`.
