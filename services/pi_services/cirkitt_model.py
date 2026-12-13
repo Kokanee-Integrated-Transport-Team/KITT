@@ -162,6 +162,11 @@ def _texts(raw: dict, key: str, where: str) -> Tuple[str, ...]:
     return tuple(value)
 
 
+# A sanity range for a placed LED's vf, not a guess at any LED: anything outside it is a typing
+# mistake, and far outside it the diode model overflows.
+LED_VF_RANGE = (0.5, 30.0)
+
+
 def _number(raw: dict, key: str, where: str) -> Optional[float]:
     if key not in raw:
         return None
@@ -302,8 +307,12 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
             for pin in pullups:
                 if parts[part].pin(pin) is None:
                     raise ModelError(f"{where}: pull-up on {pin!r}, which {part} does not have")
+            vf = _number(raw, "vf", where)
+            if vf is not None and not LED_VF_RANGE[0] <= vf <= LED_VF_RANGE[1]:
+                raise ModelError(f"{where}: vf must be from {LED_VF_RANGE[0]:g} to {LED_VF_RANGE[1]:g} V "
+                                 "(an LED's forward voltage)")
             places[ident] = Place(ident, title, part, ref, device is not None, pullups, status, name,
-                                  _texts(raw, "notes", where), _number(raw, "ohms", where), _number(raw, "vf", where),
+                                  _texts(raw, "notes", where), _number(raw, "ohms", where), vf,
                                   _number(raw, "if_a", where))
         raw_wires += [(name, i, raw) for i, raw in enumerate(_tables(data, "wires", name))]
     for name, i, raw in raw_wires:
