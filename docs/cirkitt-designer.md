@@ -701,8 +701,11 @@ matrix, and solving the matrix gives every node voltage and source current.
 - **DCC transients** need small timesteps (about 2 µs) over many packets, so they run on a reduced
   model: the booster, the path to the point being scoped, and the lumped rest of the load (10–20
   nodes), which is fast enough to fill the scope in well under a second.
-- **Runs off the GUI thread**, in a separate worker process (`multiprocessing`, stdlib) fed the model
-  and returning frames, so the window never freezes and the GIL is not shared with drawing.
+- **Runs off the GUI thread.** As built, the scope's Run starts a worker thread and stays disabled
+  until the result is back, so a long run (a 20 ms DCC window is many steps) never freezes the window.
+  The DC solve behind Animate is still on the GTK thread; it is one operating point, quick on today's
+  files. A separate worker process (`multiprocessing`, stdlib) remains the step up if drawing ever
+  stutters while the solver shares the GIL.
 - **ngspice** is not needed for any of the above. It stays a possible later extra for SPICE-model
   accuracy, proposed to the owner only if a real need appears (9.8).
 

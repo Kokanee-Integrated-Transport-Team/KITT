@@ -20,6 +20,7 @@ GTK 3 through the caller's gi modules (passed in, as the rest of KITT LINK does)
 from __future__ import annotations
 
 import pathlib
+import threading
 from typing import Callable, Dict, List, Optional, Tuple
 
 from services.pi_services import cirkitt_anim as canim
@@ -858,6 +859,22 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         if not (keep_b and scope_b.set_active_id(keep_b)):
             scope_b.set_active_id("")
 
+    def scope_show(result, error: str) -> bool:
+        """Back on the GTK thread: show what the worker found, and allow Run again."""
+        scope_run.set_sensitive(True)
+        scope_run.set_label("Run")
+        if result is None:
+            scope_state["result"], scope_state["message"] = None, error
+            scope_readouts.set_text(error)
+            scope_draw()
+            return False
+        scope_state["result"], scope_state["message"] = result, result.error
+        lines = cscope.readout_text(result) + ([f"Cannot simulate: {result.error}"] if result.error else [])
+        notes = " ".join(result.notes[:3]) + (f" (+{len(result.notes) - 3} more notes)" if len(result.notes) > 3 else "")
+        scope_readouts.set_text("\n".join(lines + ([notes] if notes else [])))
+        scope_draw()
+        return False
+
     def scope_go(*_args) -> None:
         if model.wiring is None:
             scope_state["result"], scope_state["message"] = None, "No wiring to simulate."
@@ -869,20 +886,25 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
             if key:
                 kind, ref, label = key.split("|", 2)
                 channels.append(cscope.Channel(kind, ref, label))
-        if not channels:
+        if not channels or not scope_run.get_sensitive():
             return
-        try:
-            result = cscope.run(model.wiring, channels, float(scope_window.get_active_id() or 1e-3),
-                                signal=scope_signal.get_active_id() or "1 bits only")
-        except Exception as exc:
-            scope_state["result"], scope_state["message"] = None, f"Cannot simulate: {type(exc).__name__}: {exc}"
-            scope_draw()
-            return
-        scope_state["result"], scope_state["message"] = result, result.error
-        lines = cscope.readout_text(result) + ([f"Cannot simulate: {result.error}"] if result.error else [])
-        notes = " ".join(result.notes[:3]) + (f" (+{len(result.notes) - 3} more notes)" if len(result.notes) > 3 else "")
-        scope_readouts.set_text("\n".join(lines + ([notes] if notes else [])))
+        wiring, window = model.wiring, float(scope_window.get_active_id() or 1e-3)
+        signal = scope_signal.get_active_id() or "1 bits only"
+
+        def work() -> None:
+            # A 20 ms DCC run is many solver steps: it runs here, off the GTK thread, so the window
+            # keeps drawing; Run stays off until the result is back (Mom's review of PR 92).
+            try:
+                result, error = cscope.run(wiring, channels, window, signal=signal), ""
+            except Exception as exc:                              # shown, never a crash
+                result, error = None, f"Cannot simulate: {type(exc).__name__}: {exc}"
+            GLib.idle_add(scope_show, result, error)
+
+        scope_run.set_sensitive(False)
+        scope_run.set_label("Running…")
+        scope_state["result"], scope_state["message"] = None, "Simulating…"
         scope_draw()
+        threading.Thread(target=work, name="cirkitt-scope", daemon=True).start()
 
     from gi.repository import GdkPixbuf
     scope_screen.connect("size-allocate", scope_sized)
