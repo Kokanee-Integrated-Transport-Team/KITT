@@ -279,10 +279,18 @@ until the IR sees the train pass. That is the safe side: the points stay put. Ma
 Q10.
 
 **Messages (proposal):**
-- Pi → hut, each poll: `LOCK <turnout> <NORMAL|REVERSE>` / `UNLOCK <turnout>`, `ASPECT <signal> <439|405|411|431|435>`,
-  `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>` and `STOPPED <turnout> <YES|NO|UNKNOWN>`. 436 and 438 are
-  shown only through PR 129's gated paths.
-- Hut → Pi: `LOCK <turnout> <NONE|GRANTED|REFUSED reason>`, `SIG <signal> <aspect shown> <WANTED|FORCED reason>`.
+- Signal ids are the turnout plus F, M or S: `T2F`, `T2M`, `T2S`.
+- Pi → hut, each poll:
+  - `LOCK <turnout> <NORMAL|REVERSE>` / `UNLOCK <turnout>`;
+  - `ASPECT <signal> <439|405|411|431|435|436|438|409>`;
+  - `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>`;
+  - `STOPPED <turnout> <YES|NO|UNKNOWN>`.
+
+  436 and 438 are gated on the Pi (PR 129), and 409 only if the owner picks a second head on M. The
+  hut shows every aspect under the same local permit.
+- Hut → Pi: `LOCK <turnout> <NONE|ROUTE|REFUSED reason>` and
+  `SIG <signal> <aspect shown> <WANTED|FORCED reason>`. PR 129's "points known" needs `LOCK <turnout> ROUTE`.
+- Channels on each turnout's board (PR 129): 0–2 F upper R/Y/G, 3–5 F lower, 6–8 M, 9–11 S.
 
 ## 7. Reports to the Pi
 
