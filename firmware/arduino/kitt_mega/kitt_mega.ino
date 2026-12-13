@@ -140,8 +140,10 @@ struct LedBoard {
   unsigned long retryMs;
 };
 
-LedBoard barBoard = {"bar", 0x43, 5, kMode2SourcedDark, false, false, 0, 0, 0};
-const uint8_t kBarCount = 12;           // bar positions = channels 0..11, LED 1 first
+const uint8_t kBarAddr = 0x43;          // the temperature bar's PCA9685 (hut-0 pin map)
+const uint8_t kBarOePin = 5;            // its OE: HIGH = dark
+const uint8_t kBarCount = 12;           // bar positions = channels 0..11, LED 1 first (10 fitted, 10 and 11 spare)
+LedBoard barBoard = {"bar", kBarAddr, kBarOePin, kMode2SourcedDark, false, false, 0, 0, 0};
 const unsigned long kBarBlinkMs = 500;      // the top lit LED when very hot
 const unsigned long kBarUnknownMs = 1000;   // LED 1 when unknown
 const unsigned long kBarWatchdogMs = 5000;  // no bar letter this long: unknown

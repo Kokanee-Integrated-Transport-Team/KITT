@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from typing import Iterable, List, Optional, Tuple
 
 # Keep in step with the Mega sketch's READY line (firmware/arduino/kitt_mega; version 2 adds the Pi temperature bar):
-#   READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 2,3,4,5,6,7,8,9,10,11,12,13
+#   READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5
 MEGA_FIRMWARE = "kitt_mega"
 MEGA_VERSION = 2
 # Keep in step with docs/lap-test.md, "Flashed build" (the CSB1's <iDCC-EX ...> line after the flash).

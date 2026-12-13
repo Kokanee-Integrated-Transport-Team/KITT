@@ -605,7 +605,7 @@ class SilentMegaTests(unittest.TestCase):
             os.close(write_fd)
 
 
-HELLO_2 = "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 2,3,4,5,6,7,8,9,10,11,12,13"
+HELLO_2 = "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5"
 
 
 class StubBarSource:
@@ -649,7 +649,7 @@ class BarFeedTests(unittest.TestCase):
     def test_a_bar_letter_follows_a_line_at_most_once_a_second(self) -> None:
         self.relay.mega_line(HELLO_2)
         self.assertEqual(self.mega.line(), "g")              # right after the READY line
-        self.assertEqual(self.source.asked, [tuple(range(2, 14))])
+        self.assertEqual(self.source.asked, [tuple(range(12))])
         self.clock.now += 0.5
         self.relay.mega_line("OCC B1 CLEAR")
         self.assertTrue(self.mega.nothing())                  # too soon

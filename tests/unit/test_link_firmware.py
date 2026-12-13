@@ -12,7 +12,7 @@ from services.pi_services import link_xref as lx
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH_ROUTES = (1, 2, 3, 101, 10, 20, 30)
-KITT_MEGA = "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 2,3,4,5,6,7,8,9,10,11,12,13"
+KITT_MEGA = "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5"
 FLASHED = "<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master-202609231425Z>"
 
 

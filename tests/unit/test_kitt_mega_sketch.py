@@ -58,9 +58,12 @@ class SketchTests(unittest.TestCase):
 
     def boards(self) -> list:
         """(name, I2C address, OE pin) of every PCA9685 LED board the sketch drives."""
-        found = re.findall(r'LedBoard \w+ = \{"(\w+)", 0x([0-9A-Fa-f]{2}), (\d+), (\w+), false, false, 0, 0, 0\};',
-                           self.code)
-        return [(name, int(addr, 16), int(oe)) for name, addr, oe, _mode in found]
+        found = re.findall(r'LedBoard \w+ = \{"(\w+)", (\w+), (\w+), (\w+), false, false, 0, 0, 0\};', self.code)
+        boards = []
+        for name, addr, oe, _mode in found:
+            addr_v = int(re.search(rf"\b{addr} = (0x[0-9A-Fa-f]+);", self.code).group(1), 16)
+            boards.append((name, addr_v, self.int_const(oe)))
+        return boards
 
     # ---- lines to the Pi ------------------------------------------------------------------------
     def test_every_printed_line_is_understood(self) -> None:
@@ -135,6 +138,8 @@ class SketchTests(unittest.TestCase):
     def test_the_bar_is_on_its_pca9685_as_in_the_hut_0_map(self) -> None:
         """Owner-approved hut-0 pin map (2026-12-12): the bar's PCA9685 at 0x43, its OE on D5, channels 0..11."""
         self.assertIn(("bar", 0x43, 5), self.boards())
+        self.assertEqual(self.int_const("kBarOePin"), 5)          # Pin Map's inventory reads these constants
+        self.assertIn("kBarAddr = 0x43;", self.code)
         self.assertEqual(ptb.parse_bar_pins(self.hello()), tuple(range(12)))   # channels, LED 1 first
         self.assertEqual(self.int_const("kBarCount"), ptb.MAX_LEDS)
         self.assertIn("bar_board 0x43 bar_oe 5", self.hello())
