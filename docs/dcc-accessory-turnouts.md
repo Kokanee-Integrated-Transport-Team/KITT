@@ -100,11 +100,11 @@ One optocoupler input per hut. It reads the DCC signal on the track bus next to 
 - **Where it connects:** the DCC bus feeders at the hut, on the same district as the turnout it
   drives. On the test table, the track bus at the turnout's block.
 - **Mega pin: D2** (INT4), in the standard hut pin map that Hardware Architecture & Pin Map has
-  written up as the hut-0 proposal (shared notes `hut0-pin-map-proposal.md`; flagged to Mom, owner
-  decides). NmraDcc needs an external-interrupt pin. On the Mega those are D2, D3, D18, D19, D20
+  written up as the hut-0 map (shared notes `hut0-pin-map-proposal.md`), **approved by the owner on
+  2026-12-12** ("Yes, approve the hut-0 map"). NmraDcc needs an external-interrupt pin. On the Mega those are D2, D3, D18, D19, D20
   and D21 (Arduino `attachInterrupt` reference); D20/D21 are I2C. The Pi temperature bar moves to its own PCA9685, which frees D2 and leaves D3 as a spare
   interrupt. Serial1 is then free for RS-485 (DE on D22), and the RFID readers are on D17 and D15.
-  Until the map is approved, inventory PR 119 keeps DCC on D19; either pin decodes the same.
+  Pin Map moves DCC from D19 (PR 119) to D2 in the inventory.
 - **Track power off:** no packets, so no throws. That is a safe default: points don't move while
   the power is cut.
 
@@ -406,7 +406,7 @@ After B8 passes: copy the same firmware and circuit to T2–T4, then to the full
 | Q10 | A turnout locked with the Pi offline: who may release it by hand, and with what check? |
 | Q11 | Approach-locking time (30 s proposed)? |
 | Q9 | After a throw: release the servo (only where the turnout holds its own points) or keep holding? |
-| Q8 | Approve the standard hut pin map (DCC on D2, RS-485 on Serial1, temp bar on its own PCA9685), and when hut 0 moves from USB to RS-485? |
+| Q8 | When hut 0 moves from USB to RS-485 (the hut pin map itself is approved) |
 
 ## Who does what
 
