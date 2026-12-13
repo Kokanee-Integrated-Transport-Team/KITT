@@ -139,6 +139,14 @@ pc_fan_hole_d     = 4.3;
 pc_fan_power_x = 135;            // power fan centre along the rear wall (between the 40 and 230 downspouts)
 pc_fan_ctrl_y  = 85;             // controller fan centre along the west wall (beside the Megas, clear of the mid pilaster)
 
+// ---- street lamps (planned, Block Controller Hut PR 122, docs/hut-street-lamps.md) ------------
+// Owner request: little street lamps around each hut, on between sunset and sunrise, powered by the hut.
+// Hut 0's Mega is in this enclosure, so the first lamps stand round the brewery: 2 pole lamps + 1 wall light
+// by the annex entrance door. Count and LED are owner questions; nothing drawn yet. Kept free for them:
+// pole sockets just outside the base at the front-west corner and beside the annex entrance, and the
+// wall-light wire through the annex front wall (inside: the 5 V light supply is in the power storey).
+street_lamp_sockets = [[-18, 20], [W + 2 * S - 14, AY0 - 18]];   // [x, y] on the table, PLANNED, not drawn
+
 // ---- cooling-tower fans --------------------------------------------------------------------
 // CJY brushless 12 V 0.12 A fan: 40 x 40 x 10 mm (owner 2026-12-12, to the Block Hut session; memory
 // no-maestro-pca9685-hut0). Screw-hole pitch and hole diameter are NOT known yet: the two values below are

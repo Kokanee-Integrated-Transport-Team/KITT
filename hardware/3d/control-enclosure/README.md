@@ -82,3 +82,10 @@ Nothing is removed for the huts step. Today's Mega keeps its space and wiring. T
 downspout as the hut-link exit (one RS-485 Cat5e daisy chain out plus six 12 V home-run pairs, about 24 % fill; widened to 22 x 15 mm), an RS-485 adapter beside
 the hubs, and the huts' 12 V supply in the annex. Owner 2026-12-12: the enclosure keeps a Mega on USB for its own lights (EPICAC,
 temp bar via its PCA9685, lamp), today and after the huts, so the front-row Mega stays for good.
+
+## Street lamps (planned, not drawn)
+
+Block Controller Hut PR 122 (docs/hut-street-lamps.md): hut 0's lamps stand round the brewery, 2 pole lamps and 1 wall light by
+the annex entrance. They run from hut 0's Mega D6 through a MOSFET, on the 5 V light supply, about 15 mA. Kept free: pole sockets
+just outside the base at the front-west corner and beside the annex entrance (`street_lamp_sockets` in params.scad). The wire runs from
+the power storey through the annex wall. Count and LED are owner questions; the sockets get drawn once they're decided.
