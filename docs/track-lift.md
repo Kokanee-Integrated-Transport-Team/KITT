@@ -275,7 +275,7 @@ lift board as a planned board, and every pin is agreed with that session.
 - **The adapter's USB identity** (from EPICAC, `docs/epicac.md` 3.2): it is opened only by its
   `/dev/serial/by-id/...` name, never `/dev/ttyUSB1`. No CH340-based adapter, because the CSB1 is
   `1a86:7523` and the two could swap after a reboot, so a lap could open the bus or the bus owner the
-  CSB1. An isolated adapter (the hut wiring rule) with its own serial number. Its id goes to EPICAC
+  CSB1. An isolated, FTDI-class adapter (the hut wiring rule) with its own serial number. Its id goes to EPICAC
   so the panel shows bus traffic, read only.
 - **One gate for lift commands: `lift_feed`.** It doesn't open any port. It is the only client the
   bus owner accepts lift commands from, and it holds the lift's allowlist. Other programs talk to
@@ -284,7 +284,9 @@ lift board as a planned board, and every pin is agreed with that session.
   allowlist is dropped and logged.
 - **Frames** follow the hut bus (proposal, PR 122, pending the owner's OK): start byte `0x7E`,
   address (bit 7 set in a reply), command, length (0–64), payload, CRC-16/CCITT-FALSE over address
-  to payload, big-endian. A bad CRC is dropped and counts as a missed poll. The lift answers only its
+  to payload, big-endian. Bytes `0x7E`/`0x7D` from the address through the CRC are byte-stuffed
+  HDLC style (`0x7D`, then the byte XOR `0x20`); length and CRC cover the unstuffed bytes. A reply's
+  address byte is the node address OR `0x80`. A bad CRC is dropped and counts as a missed poll. The lift answers only its
   own poll, within 5 ms, and never sends on its own. **Lift bus address: 48** (Block Controller Hut's
   plan: 0 = hut 0, 1–47 block huts, 48 lift, 49 Beer Elevator if it gets a board, 63 never used).
 - **Command sequence number** (asked of the hut bus): every command carries a sequence number, and
