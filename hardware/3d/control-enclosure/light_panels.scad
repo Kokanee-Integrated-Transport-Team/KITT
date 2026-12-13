@@ -19,8 +19,8 @@
 //      temp-bar board: a PCA9685 at 0x43, channels 0-9, OE on Mega D5 with its pull-up on this board (hut-0
 //      pin map, approved 2026-12-12); the lamp LEDs stay on Mega D31-D33). Each LED's leads go to it
 //      on short wires; the board carries one keyed IDC header.
-//   5. One keyed IDC ribbon per panel into the enclosure: EPICAC 2 x 5; status 2 x 5 (5 V, GND x2, SDA, SCL, OE,
-//      lamp G/R/Y, spare).
+//   5. One keyed IDC ribbon per panel into the enclosure: EPICAC 2 x 5; status 2 x 5, pins 1-10 = 5 V, SDA, GND,
+//      SCL, GND, OE, lamp G, lamp R, lamp Y, spare (SDA and SCL each beside a GND). Board notes: README.
 //
 // Local axes for every module here: x along the wall, z up, y INTO the wall. y = 0 is the wall's outside
 // face; negative y is in front of the wall.

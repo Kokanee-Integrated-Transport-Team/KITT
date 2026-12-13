@@ -89,3 +89,15 @@ Block Controller Hut PR 122 (docs/hut-street-lamps.md): hut 0's lamps stand roun
 the annex entrance. They run from hut 0's Mega D6 through a MOSFET, on the 5 V light supply, about 15 mA. Kept free: pole sockets
 just outside the base at the front-west corner and beside the annex entrance (`street_lamp_sockets` in params.scad). The wire runs from
 the power storey through the annex wall. Count and LED are owner questions; the sockets get drawn once they're decided.
+
+## Status-face board notes (from Pi Temperature Lights, 2026-12-12; electrical, for the build)
+
+- Ribbon pinout, keyed 2 x 5: 1 = 5 V, 2 = SDA, 3 = GND, 4 = SCL, 5 = GND, 6 = OE (Mega D5), 7 = lamp G (D33), 8 = lamp R (D32),
+  9 = lamp Y (D31), 10 = spare. SDA and SCL each sit next to a GND; keep the ribbon short.
+- Temp-bar PCA9685 at 0x43: A0 and A1 bridged, the rest open. Label it on the board.
+- OE: many ready-made PCA9685 breakouts pull OE low on the board. A weak added pull-up then fights it and the outputs may not
+  go dark when the Mega is gone. Either remove the breakout's OE pull-down, or use a strong pull-up (about 1 kohm to 5 V). Check
+  the resistor on the chosen breakout's schematic (Datasheets session) once the board is named (owner question 9).
+- I2C pull-ups: each breakout adds its own; count them across all boards on the Mega's bus (Pin Map / Cirkitt).
+- LED current comes from the chip's VDD (sourcing): about 60 mA with all 10 lit at 470 ohm. Add a 0.1 uF cap at VDD if the breakout
+  has none.
