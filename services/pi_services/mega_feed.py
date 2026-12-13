@@ -272,7 +272,7 @@ class LampRelay:
             with self._lock:
                 if self._asked:
                     return False      # an older sketch (mega_io) answering "?": not an RFID reader error
-        if line.startswith("OK "):
+        if line.startswith("OK ") and " i2c 0x" not in line:   # an LED board's recovery is news every time
             kind = ok_kind(line)
             with self._lock:
                 if line == self._last_ok.get(kind):

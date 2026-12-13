@@ -3,7 +3,7 @@
 //   * block occupancy from the NCE BD20 detector(s)            -> "OCC" lines
 //   * tag reads from the Grove 125 kHz RFID reader             -> "TAG" / "ERR" lines
 //   * the track-power lamp, driven by one letter from the Pi   <- "G" "B" "R" "F" "Y" "O"
-//   * the Pi temperature bar (12 LED pins), one letter         <- "a" .. "z"  (version 2)
+//   * the Pi temperature bar (a PCA9685 LED board), one letter <- "a" .. "z"  (version 2)
 // It replaces mega_io (lamp + BD20), bd20_occupancy and rfid_reader_mega, which each wanted the whole Mega.
 // See README.md in this folder for the pin map, the serial protocol and the bench check.
 //
@@ -17,15 +17,16 @@
 //   31      -> 220 ohm -> yellow lamp LED -> GND
 //   32      -> 220 ohm -> red lamp LED -> GND
 //   33      -> 220 ohm -> green lamp LED -> GND
-//   2..13   -> resistor -> temperature bar LED 1..12 -> GND (kBarPins; LEDs 11, 12 on 12, 13 are spare;
-//           13 also lights the board's "L" LED). Resistor 220 ohm or more (the LED kit's own).
-// Kept free on purpose: 18, 19 (Serial1; PR 62's RFID sketch read pin 19), 20, 21 (I2C, for the signal
-// drivers). Nothing here connects to a rail, the EX-CSB1 or the track. The Mega is powered from the Pi's USB.
+//   20, 21  I2C SDA, SCL -> the PCA9685 LED boards (hut-0 pin map, owner-approved 2026-12-12)
+//   5       -> OE of the temperature bar's PCA9685 (0x43). Pull-up to the board's VDD at the board: HIGH = dark.
+//           Bar LED 1..10 on channels 0..9 (10, 11 spare): channel -> 470 ohm-1 kohm -> LED -> GND (sourced).
+// Not used here, reserved by the hut-0 map: 2 (DCC in), 4 (block lights' OE), 46 (servo board's OE), A13
+// (turnout lights' OE), 18, 19 (Serial1). Nothing here connects to a rail, the EX-CSB1 or the track.
 //
 // USB serial, 115200 baud, one line per message (lines end "\r\n").
 // Mega -> Pi:
-//   READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 2,3,4,5,6,7,8,9,10,11,12,13
-//                                        at start-up, and in reply to "?" (the bar's pins, LED 1 first)
+//   READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5
+//                                        at start-up, and in reply to "?" (the bar's channels, LED 1 first)
 //   OCC B1 OCCUPIED | OCC B1 CLEAR       after a change (debounced 50 ms), and every block once a second
 //   TAG 0A1B2C3D4E                       one line per tag read (the same tag within 1.5 s is one read)
 //   ERR frame_length | ERR checksum | ERR frame_overflow    a bad frame from the RFID reader
@@ -33,6 +34,8 @@
 //   WATCHDOG flash                       the lamp went to red flashing: no letter for 3 s
 //   OK bar <n> | OK bar <n> blink | OK bar unknown    reply to each bar letter
 //   WATCHDOG bar                         the bar went to unknown: no bar letter for 5 s
+//   FAULT bar i2c 0x43 <reason>          the bar's board stopped answering: its OE is let go (dark); retried each second
+//   OK bar i2c 0x43                      the bar's board answers again (after a FAULT line)
 //   BAD 0xNN                             a byte from the Pi that is not a command (NN = its hex value)
 // Pi -> Mega, one character each; line ends and spaces are ignored:
 //   G  green steady    track power on
@@ -54,9 +57,11 @@
 // with one change: a bad lamp command is "BAD 0xNN", not "ERR", so it is never shown as an RFID reader error.
 
 #include <string.h>
+#include <Wire.h>
 
 // ---- identity -----------------------------------------------------------------------------------
-const char kHello[] = "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 2,3,4,5,6,7,8,9,10,11,12,13";
+const char kHello[] =
+    "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5";
 const unsigned long kUsbBaud = 115200;
 
 // ---- block detectors ----------------------------------------------------------------------------
@@ -111,8 +116,32 @@ unsigned long lastToggleMs = 0;
 unsigned long lastLetterMs = 0;
 
 // ---- Pi temperature bar (version 2) --------------------------------------------------------------
-const uint8_t kBarPins[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13};   // LED 1 first
-const uint8_t kBarCount = sizeof(kBarPins) / sizeof(kBarPins[0]);
+// ---- PCA9685 LED boards (I2C) ------------------------------------------------------------------
+// Every LED is SOURCED (channel -> resistor -> LED -> GND). A PCA9685 drives its outputs LOW at power-up and while
+// its OE is high (MODE2 OUTNE=00, NXP datasheet Rev. 4, Table 11), so a board the Mega does not drive is DARK.
+// The Mega writes every channel first and only then pulls OE low; if the board stops answering, OE is let go.
+const uint8_t kPcaMode1 = 0x00;
+const uint8_t kPcaMode2 = 0x01;
+const uint8_t kPcaLed0 = 0x06;           // LED0_ON_L; each channel has 4 registers
+const uint8_t kMode1Run = 0x20;          // register auto-increment on, oscillator on (SLEEP 0), all-call off
+const uint8_t kMode2SourcedDark = 0x04;  // totem-pole, not inverted, OUTNE=00: outputs LOW (dark) while OE is high
+const unsigned long kI2cTimeoutUs = 3000;   // a stuck bus never stalls the loop (OCC must keep coming)
+const unsigned long kBoardRetryMs = 1000;
+
+struct LedBoard {
+  const char *name;     // in FAULT / OK lines
+  uint8_t addr;
+  uint8_t oePin;        // HIGH = outputs off (dark)
+  uint8_t mode2;        // from the board's wiring and the state it must show when not driven
+  bool ok;              // the board took the last write
+  bool faultSaid;       // a FAULT line was printed for the current failure
+  uint16_t want;        // channels that should be on
+  uint16_t have;        // channels as last written (while ok)
+  unsigned long retryMs;
+};
+
+LedBoard barBoard = {"bar", 0x43, 5, kMode2SourcedDark, false, false, 0, 0, 0};
+const uint8_t kBarCount = 12;           // bar positions = channels 0..11, LED 1 first
 const unsigned long kBarBlinkMs = 500;      // the top lit LED when very hot
 const unsigned long kBarUnknownMs = 1000;   // LED 1 when unknown
 const unsigned long kBarWatchdogMs = 5000;  // no bar letter this long: unknown
@@ -258,11 +287,96 @@ void tickLamp(unsigned long now) {
 }
 
 void applyBar() {
+  uint16_t want = 0;
   for (uint8_t i = 0; i < kBarCount; i++) {
     bool on;
     if (barUnknown) on = (i == 0) && barFlashLit;
     else on = i < barLit && !(barBlink && i + 1 == barLit && !barFlashLit);
-    digitalWrite(kBarPins[i], on ? HIGH : LOW);
+    if (on) want |= (uint16_t)1 << i;
+  }
+  barBoard.want = want;   // written to the board by tickBoard()
+}
+
+void printHex2(uint8_t v) {
+  const char digits[] = "0123456789ABCDEF";
+  Serial.print(digits[v >> 4]);
+  Serial.print(digits[v & 0x0F]);
+}
+
+uint8_t pcaWrite(uint8_t addr, uint8_t reg, const uint8_t *data, uint8_t n) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  Wire.write(data, n);
+  return Wire.endTransmission();   // 0 = acknowledged
+}
+
+uint8_t pcaChannel(const LedBoard &b, uint8_t ch, bool on) {
+  // Full ON: LEDn_ON_H bit 4. Full OFF: LEDn_OFF_H bit 4 (it wins over full ON).
+  uint8_t regs[4] = {0, (uint8_t)(on ? 0x10 : 0x00), 0, (uint8_t)(on ? 0x00 : 0x10)};
+  return pcaWrite(b.addr, kPcaLed0 + 4 * ch, regs, 4);
+}
+
+void printBoard(const __FlashStringHelper *word, const LedBoard &b) {
+  Serial.print(word);
+  Serial.print(b.name);
+  Serial.print(F(" i2c 0x"));
+  printHex2(b.addr);
+}
+
+void boardFault(LedBoard &b, uint8_t err) {
+  digitalWrite(b.oePin, HIGH);    // dark: a board the Mega cannot reach must not keep a stale picture
+  b.ok = false;
+  b.retryMs = millis();
+  if (!b.faultSaid) {
+    printBoard(F("FAULT "), b);
+    if (err == 2) Serial.println(F(" no_answer"));
+    else if (err == 3) Serial.println(F(" refused"));
+    else if (err == 5) Serial.println(F(" timeout"));
+    else Serial.println(F(" bus_error"));
+    b.faultSaid = true;
+  }
+}
+
+// (Re)start a board: configure it and write every channel, and only then enable its outputs.
+void boardStart(LedBoard &b) {
+  uint8_t mode1 = kMode1Run;
+  uint8_t err = pcaWrite(b.addr, kPcaMode1, &mode1, 1);
+  if (!err) err = pcaWrite(b.addr, kPcaMode2, &b.mode2, 1);
+  for (uint8_t ch = 0; !err && ch < 16; ch++) err = pcaChannel(b, ch, b.want & ((uint16_t)1 << ch));
+  if (err) {
+    boardFault(b, err);
+    return;
+  }
+  b.have = b.want;
+  b.ok = true;
+  digitalWrite(b.oePin, LOW);
+  if (b.faultSaid) {
+    printBoard(F("OK "), b);
+    Serial.println();
+    b.faultSaid = false;
+  }
+}
+
+// Write the channels that changed; retry a board that stopped answering once a second.
+void tickBoard(LedBoard &b, unsigned long now) {
+  if (!b.ok) {
+    if (now - b.retryMs >= kBoardRetryMs) {
+      b.retryMs = now;
+      boardStart(b);
+    }
+    return;
+  }
+  uint16_t changed = b.want ^ b.have;
+  for (uint8_t ch = 0; changed != 0 && ch < 16; ch++) {
+    uint16_t bit = (uint16_t)1 << ch;
+    if (!(changed & bit)) continue;
+    uint8_t err = pcaChannel(b, ch, b.want & bit);
+    if (err) {
+      boardFault(b, err);
+      return;
+    }
+    b.have ^= bit;
+    changed &= ~bit;
   }
 }
 
@@ -341,7 +455,8 @@ void setup() {
   pinMode(kGreenPin, OUTPUT);
   pinMode(kRedPin, OUTPUT);
   pinMode(kYellowPin, OUTPUT);
-  for (uint8_t i = 0; i < kBarCount; i++) pinMode(kBarPins[i], OUTPUT);
+  digitalWrite(barBoard.oePin, HIGH);   // dark until the board has been written (the pull-up already holds it)
+  pinMode(barBoard.oePin, OUTPUT);
   setBar(true, 0, false);   // at power-up the bar is unknown: LED 1 slow-blinking
   setMode(RED_FLASH);   // at power-up the state is unknown: red flashing until the Pi says otherwise
 
@@ -361,12 +476,17 @@ void setup() {
   pinMode(kRfidRxPin, INPUT_PULLUP);   // idle high with the reader unplugged, so noise is not read as frames
   Serial.println(kHello);
   for (uint8_t i = 0; i < kDetectorCount; i++) printOcc(detectors[i]);
+
+  Wire.begin();
+  Wire.setWireTimeout(kI2cTimeoutUs, true);   // reset the bus on a timeout rather than hang
+  boardStart(barBoard);                       // a missing board prints one FAULT line and is retried
 }
 
 void loop() {
   unsigned long now = millis();
   tickLamp(now);
   tickBar(now);
+  tickBoard(barBoard, now);
   pollDetectors(now);
   pollReader(now);
   pollPi();

@@ -20,7 +20,11 @@ SKETCH = REPO / "firmware/arduino/kitt_mega/kitt_mega.ino"
 WIRING = REPO / "hardware/wiring/kitt-system.toml"
 
 # Mega 2560 pins nothing may use: USB serial, Serial1 (kept free), I2C (for the signal drivers).
-RESERVED = {0, 1, 18, 19, 20, 21}
+# Mega 2560 pins nothing here may use: USB serial, Serial1 (kept free), and pins the owner-approved hut-0 pin map
+# (2026-12-12) gives to other jobs: 2 DCC in, 4 the block lights' OE, 46 the servo board's OE, 67 (A13) the
+# turnout lights' OE.
+RESERVED = {0, 1, 18, 19, 2, 4, 46, 67}
+I2C_PINS = {20: "I2C SDA", 21: "I2C SCL"}
 SERIAL_PINS = {"Serial1": (18, 19), "Serial2": (16, 17), "Serial3": (14, 15)}   # (TX, RX)
 
 
@@ -30,7 +34,7 @@ class SketchTests(unittest.TestCase):
         self.code = re.sub(r"//[^\n]*", "", self.text)   # without comments
 
     def hello(self) -> str:
-        return re.search(r'const char kHello\[\] = "([^"]+)";', self.code).group(1)
+        return re.search(r'const char kHello\[\] =\s*"([^"]+)";', self.code).group(1)
 
     def int_const(self, name: str) -> int:
         return int(re.search(rf"\b{name} = (\d+);", self.code).group(1))
@@ -46,17 +50,22 @@ class SketchTests(unittest.TestCase):
         tx, rx = SERIAL_PINS[port]
         used.setdefault(tx, []).append("RFID serial TX (claimed, unconnected)")
         used.setdefault(rx, []).append("RFID reader TX")
-        for i, pin in enumerate(self.bar_pins(), start=1):
-            used.setdefault(pin, []).append(f"temperature bar LED {i}")
+        for pin, job in I2C_PINS.items():
+            used.setdefault(pin, []).append(job)
+        for name, addr, oe in self.boards():
+            used.setdefault(oe, []).append(f"OE of the {name} board ({addr:#04x})")
         return used
 
-    def bar_pins(self) -> list:
-        text = re.search(r"const uint8_t kBarPins\[\] = \{([^}]*)\};", self.code).group(1)
-        return [int(n) for n in text.split(",")]
+    def boards(self) -> list:
+        """(name, I2C address, OE pin) of every PCA9685 LED board the sketch drives."""
+        found = re.findall(r'LedBoard \w+ = \{"(\w+)", 0x([0-9A-Fa-f]{2}), (\d+), (\w+), false, false, 0, 0, 0\};',
+                           self.code)
+        return [(name, int(addr, 16), int(oe)) for name, addr, oe, _mode in found]
 
     # ---- lines to the Pi ------------------------------------------------------------------------
     def test_every_printed_line_is_understood(self) -> None:
-        printed = re.findall(r'Serial\.println\(F\("([^"]+)"\)\)', self.code)
+        printed = [line for line in re.findall(r'Serial\.println\(F\("([^"]+)"\)\)', self.code)
+                   if not line.startswith(" ")]   # " no_answer" etc. end a FAULT line; tested on their own
         self.assertTrue(printed)
         for line in printed:
             meaning = ld.describe_rfid("rx", line)
@@ -123,10 +132,34 @@ class SketchTests(unittest.TestCase):
         self.assertLess(setup.index("RFID_SERIAL.begin"), setup.index("pinMode(kRfidRxPin, INPUT_PULLUP);"))
 
     # ---- the Pi temperature bar (version 2) ------------------------------------------------------
-    def test_the_bar_pins_are_in_the_hello_line_led_1_first(self) -> None:
-        self.assertEqual(self.bar_pins(), list(range(2, 14)))           # D2..D13 (owner's Pin Map, PR 85)
-        self.assertEqual(ptb.parse_bar_pins(self.hello()), tuple(self.bar_pins()))
-        self.assertEqual(len(self.bar_pins()), ptb.MAX_LEDS)
+    def test_the_bar_is_on_its_pca9685_as_in_the_hut_0_map(self) -> None:
+        """Owner-approved hut-0 pin map (2026-12-12): the bar's PCA9685 at 0x43, its OE on D5, channels 0..11."""
+        self.assertIn(("bar", 0x43, 5), self.boards())
+        self.assertEqual(ptb.parse_bar_pins(self.hello()), tuple(range(12)))   # channels, LED 1 first
+        self.assertEqual(self.int_const("kBarCount"), ptb.MAX_LEDS)
+        self.assertIn("bar_board 0x43 bar_oe 5", self.hello())
+        self.assertNotIn("kBarPins", self.code)                               # no bar LED on a Mega pin
+
+    def test_led_boards_are_dark_unless_the_mega_drives_them(self) -> None:
+        """Sourced LEDs + MODE2 OUTNE=00: dark at power-up and while OE is high. OE is held high until every
+        channel is written, and let go again when the board stops answering."""
+        self.assertIn("kMode2SourcedDark = 0x04", self.code)
+        setup = self.code[self.code.index("void setup()"):]
+        self.assertLess(setup.index("digitalWrite(barBoard.oePin, HIGH);"), setup.index("pinMode(barBoard.oePin, OUTPUT);"))
+        start = self.code[self.code.index("void boardStart("):self.code.index("void tickBoard(")]
+        self.assertLess(start.index("pcaChannel(b, ch"), start.index("digitalWrite(b.oePin, LOW);"))
+        fault = self.code[self.code.index("void boardFault("):self.code.index("void boardStart(")]
+        self.assertIn("digitalWrite(b.oePin, HIGH);", fault)
+        self.assertIn("Wire.setWireTimeout(kI2cTimeoutUs, true);", self.code)
+        self.assertLessEqual(self.int_const("kI2cTimeoutUs"), 10000)
+
+    def test_board_fault_lines_are_decoded_and_never_err(self) -> None:
+        for reason in ("no_answer", "refused", "timeout", "bus_error"):
+            self.assertIn(f'F(" {reason}")', self.code)
+            self.assertEqual(ld.describe_rfid("rx", f"FAULT bar i2c 0x43 {reason}").kind, ld.ERROR)
+        self.assertEqual(ld.describe_rfid("rx", "OK bar i2c 0x43").kind, ld.DIAG)
+        self.assertNotIn('F("ERR ', self.code.replace('F("ERR frame_length")', "").replace('F("ERR checksum")', "")
+                         .replace('F("ERR frame_overflow")', ""))
 
     def test_every_bar_letter_is_handled_and_nothing_else_collides(self) -> None:
         self.assertIn("if (c >= 'a' && c <= 'z') handleBar(c);", self.code)
