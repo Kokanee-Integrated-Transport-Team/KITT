@@ -1,7 +1,7 @@
 # KITT equipment tags
 
-**Status: DRAFT, waiting for the owner's approval (2026-12-12).** Nothing here is final until the
-owner approves it. The tags the owner gave are fixed: `BEER-01`, `BEER-02`, `COLD-01`, `BOS-01`, and the
+**Status (2026-12-12): prefixes approved by the owner ("Yes, approve the prefixes"); a few rules still
+open (marked *open*).** The tags the owner gave are fixed: `BEER-01`, `BEER-02`, `COLD-01`, `BOS-01`, and the
 light pattern `L-B3-B4-T2-CCW-G-01` (the owner dropped the lone `4` of their first example on
 2026-12-12: "Drop it").
 
@@ -22,7 +22,7 @@ for it on 2026-12-12:
 - Numbers count up from `01` within the same tag stem: `BEER-01`, `BEER-02`; `L-B3-B4-T2-CCW-G-01`,
   `L-B3-B4-T2-CCW-G-02` (the owner's "GREEN-LIGHT 1", "GREEN-LIGHT 2").
 - **A tag names a position or a job, not a particular unit.** A like-for-like swap (a dead LED, a new
-  servo in the same turnout) keeps the tag; the inventory records the swap. *(proposed, owner to confirm)*
+  servo in the same turnout) keeps the tag; the inventory records the swap. *(open: owner to confirm)*
 - **A tag is never reused.** When a position is removed for good, its tag is retired: it stays in the
   registry with `retired = "<date>"` and a reason, and the check refuses any new item that takes it.
   Renaming is retire + new tag.
@@ -41,7 +41,7 @@ Lights have their own shape (section 3).
 
 ## 2. Classes
 
-**Bold** = the owner's own. The rest are proposed and need the owner's yes.
+Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 
 | Prefix | Class | Notes |
 |---|---|---|
@@ -66,16 +66,15 @@ Lights have their own shape (section 3).
 | `PI-` | Raspberry Pi | `PI-01` |
 | `MEGA-` | Arduino Mega | `MEGA-01` |
 | `CSB-` | EX-CSB1 command station | `CSB-01` |
-| `MSTR-` | Pololu Mini Maestro servo controller | `MSTR-01` |
 | `SHLD-` | shield on a board | `SHLD-01` Mega sensor shield, `SHLD-02` EX-MotorShield8874 |
-| `LDRV-` | LED driver board (PCA9685 or other) | `LDRV-01` (0x40), `LDRV-02` (0x41) |
+| `LDRV-` | LED driver board (PCA9685 or other) | `LDRV-01` (0x40), `LDRV-02` (0x41). *Open:* a PCA9685 that drives servos (huts) |
 | `ESP-` | ESP32 node | when one is chosen |
 | `HUB-` | USB hub | `HUB-01` |
 | `PSU-` | power supply | `PSU-01` Pi, `PSU-02` CSB1, `PSU-03` accessory |
 | `ESTOP-` | emergency stop | `ESTOP-01` |
-| `FAN-` | fan | in an enclosure `ENC-01-FAN-01`; on its own `FAN-01` |
+| `FAN-` | fan | built into a structure: `ENC-01-FAN-01` to `-03`, `HUT-01-FAN-01` to `-03` (three-fan towers); on its own `FAN-01` |
 | `ENC-` | enclosure | `ENC-01` central control enclosure |
-| `HUT-` | trackside hut | `HUT-01` block controller hut |
+| `HUT-` | trackside block controller hut | `HUT-01` to `HUT-06` = huts H1 to H6. Hut 0 is the test table itself, not a hut structure: its equipment is tagged on its own (`MEGA-01`) |
 | `AC-` | mains outlet or power strip | `AC-01` |
 | `B` | track block | keeps its block name `B1` to `B6`, as in the light tags; the main track is its blocks |
 | `PROG-` | programming track | `PROG-01` |
@@ -98,7 +97,7 @@ L  - B3-B4  - T2      - CCW                - G     - 01
 | blocks | the block or blocks it governs, lowest first, each `B<n>`: `B3-B4` = "BLOCK 3 & 4" |
 | turnout | the turnout it stands at, `T<n>` |
 | direction | the travel it is for: `CW` or `CCW` (below) |
-| colour | `R` red, `Y` yellow, `G` green, `B` blue, `W` white |
+| colour | `G` green (the owner's). Proposed, *open*: `R` red, `Y` yellow, `B` blue, `W` white |
 | number | `01`, `02` ... within the same stem |
 
 **Direction.** CW and CCW are as seen on the track plan from above, north at the top, the same
@@ -120,12 +119,17 @@ the blocks the head guards:
 | on leg B3 (B3 into B2) | `L-B3-T2-CW-R-01`, `-Y-01`, `-G-01` |
 | on leg B4 (B4 into B2) | `L-B4-T2-CW-R-01`, `-Y-01`, `-G-01` |
 
+**CROR signals.** The owner moved trackside signals to CROR (draft PR 129, not approved yet): per
+turnout a two-head facing signal plus a main-exit head and a siding-exit dwarf. Their tags wait for PR 129.
+Proposed then: the facing signal keeps the stem `L-B3-B4-T2-CCW`, with the upper (main) head `01` and the
+lower (diverging) head `02`; the exit heads keep `L-B3-T2-CW-…` and `L-B4-T2-CW-…`.
+
 Open, for the owner:
 
 1. A light with no turnout (a block occupancy light on plain track), or for both directions: leave the
-   field out (`L-B5-CW-R-01`)? *(proposed)*
+   field out (`L-B5-CW-R-01`)? *(open)*
 2. Lights that are not on the track (the track-power lamp, the Pi temperature bar, EPICAC): a short job
-   code in place of blocks/turnout/direction, `L-PWR-G-01`, `L-TEMP-B-01`, `L-EPI-...`? *(proposed)*
+   code in place of blocks/turnout/direction, `L-PWR-G-01`, `L-TEMP-B-01`, `L-EPI-...`? *(open)*
 
 ## 4. Registry
 
@@ -152,7 +156,7 @@ One source of truth, no new file. Agreed with Cirkitt Designer and Hardware Arch
   one place (`Inventory.active()`), so they hold no pins and leave the capacity, stage, procurement and
   shopping counts. Only the tag check still sees them.
 - For filtering (KITT LINK's System view), each item also gets `system` and `area`, so nothing has
-  to parse a tag to group it. *(proposed)*
+  to parse a tag to group it (agreed with KITT LINK App).
   - `system`: `track-control`, `delivery`, `sensors`, `lights`, `power`, `controllers` (one each).
   - `area`: where it is, `B1`..`B6`, `T1`..`T4`, `COLD-01`, `LIFT-01`, `ELEV-01`, `BOS-01`, `ENC-01`,
     `HUT-01`, or a train tag.
