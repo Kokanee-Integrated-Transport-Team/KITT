@@ -589,6 +589,13 @@ def load_roster(path=ROSTER, overrides=OVERRIDES) -> Tuple[Dict[int, RosterLoco]
     return out, problem or rank_problem
 
 
+# The supervised lap's and drive's safe start (supervised_lap.SPEED_ZERO; a test keeps the two the same: this
+# module cannot import supervised_lap, which imports it). Sent with track power off to every roster loco, on the
+# track or not, so they are not commands to those locos and must not make them "active" for ACTIVE_S.
+SAFE_START_TX = frozenset({"<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"})
+SUPERVISED_PROG = "lap_scheduler supervised"      # the lap's and the drive's program name on the tap
+
+
 class LocoBook:
     """Every loco the CSB1 has reported or been told about."""
 
@@ -610,7 +617,13 @@ class LocoBook:
             state = ld.parse_loco(line)
             if state is not None:
                 seen = self._get(state.cab)
-                seen.state, seen.ts = state, ts
+                first_sighting = seen.ts is None and seen.commanded_ts is None
+                seen.state = state
+                # <!> reports every loco the CSB1 knows at e-stop. As the FIRST thing seen of a loco it is no sign the
+                # loco is on the track (the safe start lists all four). Otherwise it counts as usual, so a loco that
+                # aged out while moving comes back as stopped (occupancy then sees speed 0).
+                if not (state.estop and first_sighting):
+                    seen.ts = ts
                 return
             if line.startswith("<iDCC-EX"):                # restart: every automation ended
                 for seen in self.locos.values():
@@ -621,6 +634,8 @@ class LocoBook:
             return
         if direction != "tx":
             return
+        if line in SAFE_START_TX and (prog or "").startswith(SUPERVISED_PROG):
+            return                      # the safe start, power off: not a command to a loco on the track
         throttle = _THROTTLE_RE.match(line)
         if throttle:
             seen = self._get(int(throttle.group(1)))
@@ -639,8 +654,11 @@ class LocoBook:
         """Locos reported or commanded within ACTIVE_S, or with an automation running, newest first."""
         out = []
         for seen in self.locos.values():
-            last = max(t for t in (seen.ts, seen.commanded_ts, seen.automation.since if seen.automation else None,
-                                   -1.0) if t is not None)
+            times = [t for t in (seen.ts, seen.commanded_ts, seen.automation.since if seen.automation else None)
+                     if t is not None]
+            if not times:       # only e-stop reports (<!> lists every loco the CSB1 knows): not a sign it is here
+                continue
+            last = max(times)
             if now - last <= ACTIVE_S or self.automation(seen, now) is not None:
                 out.append((last, seen))
         return [seen for _, seen in sorted(out, key=lambda p: -p[0])]

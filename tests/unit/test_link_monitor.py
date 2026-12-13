@@ -313,7 +313,10 @@ class LapSchedulerWiringTests(unittest.TestCase):
         # 2026-12-10 at the owner's request ("ask mute Y/N" before every test lap).
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>",
+            # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): every roster loco to
+            # speed 0 forward in the clear step, with track power off.
+            "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
         # Owner-authorised 2026-12-11: the supervised lap for any roster loco. Another loco gets the same
         # commands with its own cab, and "</ RESERVE 1>" + "</ START <cab> 201>" instead of "</ START 101>".
         # Exact strings, no patterns; ALLOWED_PATTERNS above is not used by the supervised transport.
@@ -321,7 +324,8 @@ class LapSchedulerWiringTests(unittest.TestCase):
         for cab in (3176, 645, 688):
             self.assertEqual(sl.plan_for(cab, roster).commands, frozenset({
                 "<1 MAIN>", "</ RESERVE 1>", f"</ START {cab} 201>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-                f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"}))
+                f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>",
+                "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
 
 
 # --------------------------------------------------------------------------------------------
