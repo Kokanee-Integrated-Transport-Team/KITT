@@ -150,6 +150,60 @@ class LifecycleTests(Base):
         self.assertIn("could not be written", s.token_problem)
 
 
+class LevelTests(Base):
+    """2026-12-12: the proof carries the level, so a program can ask for developer mode."""
+
+    def test_developer_mode_writes_a_developer_proof_and_exit_goes_back_to_admin(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("admin")
+        console.feed(GOOD)
+        token = s.token()
+        self.assertTrue(self.check(token)[0])
+        ok, why = self.check(token, level=at.DEVELOPER)
+        self.assertFalse(ok)
+        self.assertIn("developer mode is not on", why)
+        console.feed("dev")
+        console.feed(GOOD)
+        self.assertEqual(at.read(self.path)[0].level, at.DEVELOPER)
+        self.assertTrue(self.check(token, level=at.DEVELOPER)[0])
+        self.assertTrue(self.check(token, level=at.ADMIN)[0])          # developer includes admin
+        console.feed("exit")                                              # back to admin mode
+        self.assertEqual(at.read(self.path)[0].level, at.ADMIN)
+        self.assertFalse(self.check(token, level=at.DEVELOPER)[0])
+        self.assertTrue(self.check(token)[0])
+
+    def test_dev_from_normal_mode_proof_ends_with_it(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("dev")
+        console.feed(GOOD)
+        token = s.token()
+        self.assertTrue(self.check(token, level=at.DEVELOPER)[0])
+        self.advance(ka.DEV_IDLE_S + 1)
+        self.assertTrue(s.check_idle())
+        self.assertFalse(self.path.exists())                              # admin mode ended with it
+        self.assertFalse(self.check(token)[0])
+
+    def test_developer_proof_expires_with_developer_mode(self) -> None:
+        s = self.session()
+        s.unlock(GOOD)
+        s.unlock(GOOD, developer=True)
+        record = at.read(self.path)[0]
+        self.assertLessEqual(record.expires, self.wall.t + ka.DEV_IDLE_S)
+
+    def test_old_files_without_a_level_count_as_admin_and_bad_levels_are_damaged(self) -> None:
+        at.write(self.path, "t0k3n", "tester", self.wall.t + 60)
+        raw = json.loads(self.path.read_text())
+        del raw["level"]
+        self.path.write_text(json.dumps(raw))
+        os.chmod(self.path, 0o600)
+        self.assertEqual(at.read(self.path)[0].level, at.ADMIN)
+        raw["level"] = "root"
+        self.path.write_text(json.dumps(raw))
+        self.assertIsNone(at.read(self.path)[0])
+
+
 class CheckTests(Base):
     def setUp(self) -> None:
         super().setUp()

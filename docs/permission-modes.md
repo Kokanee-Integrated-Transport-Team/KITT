@@ -485,7 +485,8 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
    edited test. `admin_token.py` gets the `level` field and the heartbeat/switch-state file. Bypass
    lines in the throttle audit become strict (gap 5).
 4. **Developer mode in KITT LINK.** *First part built 2026-12-12 with the Test & routes move: `dev`
-   and the password, the banner and prompt, `exit`, the 10/60 min limits and the audit.* Still to
+   and the password, the banner and prompt, `exit`, the 10/60 min limits, the audit, and the `level`
+   field in the admin proof (`admin_token.check(..., level="developer")`; step 3's part).* Still to
    build: `dev` in the Console from normal or admin mode, then the password (same check as admin), SSH
    refusal, optional reason, the confirm screen, banner, timeouts, leaving, audit summary. Developer mode
    unlocks nothing yet. Waits for the KITT LINK restyle session (Console look, banner) to merge, as

@@ -264,6 +264,10 @@ design is `docs/permission-modes.md`; what is built so far is only this:
   ends after 10 min without activity, or after 60 min in all (type `dev` again).
 - **Logged:** `developer_on` (and from which mode), `developer_off` (and why), a refused `dev`, in
   `services/data/admin_audit.jsonl`.
+- **Proof for other programs:** the admin proof file (`admin_token.py`) now carries a `level`:
+  `developer` while developer mode is on, `admin` otherwise (older files count as admin). A program
+  that needs developer mode asks `admin_token.check(token, path, level="developer")`; a developer proof
+  also passes an admin check.
 - **A running lap is never stranded.** While a supervised lap runs, the Test & routes tab stays
   shown in every mode, so its STOP LAP button never disappears under a running lap. After the lap
   ends it stays shown until you leave the tab, so its last lines (power off confirmed or not) can be

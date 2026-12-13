@@ -217,13 +217,17 @@ class AdminSession:
         ok, message = self.gate.try_password(password)
         if ok and developer:
             self.dev_from_admin = self._on
+            self.last_activity = now               # before any proof is written: it reads the idle time
             if not self._on:
                 self._on = True
                 self.since = now
-                self._make_token(now)
                 self.audit("admin_on", via="dev")
             self._dev = True
-            self.dev_since = self.last_activity = now
+            self.dev_since = now
+            if self._token:
+                self._write_token(now)             # the proof now says developer
+            else:
+                self._make_token(now)
             self.audit("developer_on", from_mode="admin" if self.dev_from_admin else "normal")
             return True, (f"Developer mode on for {self.user} (admin mode included). It turns off after "
                           f"{DEV_IDLE_S // 60} min without activity or {DEV_MAX_S // 60} min in all; type exit to "
@@ -269,6 +273,7 @@ class AdminSession:
         self._dev = False
         self.audit("developer_off", reason=reason)
         if self.dev_from_admin:
+            self._write_token(self.clock())        # the proof says admin again
             return message + " Admin mode stays on."
         self._on = False
         self._drop_token()
@@ -297,9 +302,10 @@ class AdminSession:
     def _write_token(self, now: float) -> None:
         if not self._token or self.token_path is None:
             return
-        expires = self._wall() + max(0.0, IDLE_S - (now - self.last_activity))
+        expires = self._wall() + max(0.0, self.remaining_s(now) if self._on else 0.0)
+        level = at.DEVELOPER if (self._on and self._dev) else at.ADMIN
         try:
-            at.write(self.token_path, self._token, self.user, expires)
+            at.write(self.token_path, self._token, self.user, expires, level=level)
             self.token_problem = ""
         except OSError as exc:
             self.token_problem = f"the admin proof for the Throttle window could not be written: {exc}"
