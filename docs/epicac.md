@@ -250,7 +250,11 @@ with 3D printed littled divisions separating the power/temp/blue/and EPICAC/WOPR
 So all the enclosure's lights share **one square panel**: the track-power lamp, the Pi temperature
 lights, the blue order row and EPICAC/WOPR. They are all the same size and type (the owner's kit), and
 3D-printed dividers separate the groups. The Central Control Enclosure session draws the panel and how
-each light is installed. EPICAC's part, as in the first layout:
+each light is installed (`hardware/3d/control-enclosure/`, commit 666d37c): a 114 x 114 mm panel on
+the front wall's west half. The Pi temperature lights run down the left column, with the LIVE TEST
+light in the cell above them. The track-power lamp (G R Y) runs across the top row. EPICAC's grid
+fills the rest, with the blue row along the bottom under a divider. There is no separate label strip
+and no window per light. EPICAC's part, as in the first layout:
 
 ```
    col 1 ............................ col 8
