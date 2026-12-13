@@ -370,7 +370,9 @@ hut only answers the Pi's poll (rule 3 below).
   the max age is ≤ 400 ms.
 - **The Pi:** a hut report older than the max age counts the hut as lost: its blocks are UNKNOWN, its
   turnouts UNKNOWN (fouled), and its signals are taken as Stop.
-- **The hut:** a Pi feed older than 2.5 expected periods drops every permit, so every signal shows 439.
+- **The hut:** the Pi sends its lines every second and on every change (hut 0's USB link). A Pi feed
+  older than 2.5 expected periods drops every permit, so every signal shows 439. Each `APPROACH`, `OS` and
+  `STOPPED` line also counts as UNKNOWN on its own after 2.5 periods (§6).
 
 The report lines:
 
