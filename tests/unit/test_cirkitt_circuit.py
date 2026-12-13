@@ -2,6 +2,7 @@
 out and said so, and the DC currents that come back. Text only, no hardware."""
 
 import contextlib
+import dataclasses
 import io
 import unittest
 
@@ -68,6 +69,19 @@ class CircuitTests(unittest.TestCase):
         self.assertAlmostEqual(flows.wire_amps["W1"], 0.0, places=9)
         self.assertLess(max(abs(v) for v in flows.pin_volts.values()), 13.0)
 
+    def test_a_load_behind_an_unvalued_part_is_left_out(self) -> None:
+        """A resistor or LED with no values is open, so a load behind it is not in a closed loop
+        (Mom's review of PR 91: it passed the loop check and the solver showed 7.33e11 V)."""
+        for extra in ([{"id": "r1", "title": "R", "part": "resistor", "ref": "R1"}],
+                      [{"id": "r1", "title": "LED", "part": "led", "ref": "D1", "vf": 2.0}]):
+            pins = ("1", "2") if extra[0]["part"] == "resistor" else ("A", "K")
+            w = wiring([("W1", "csb1:OUT_1", "track:RAIL_1"), ("W2", "track:RAIL_2", f"r1:{pins[0]}"),
+                        ("W3", f"r1:{pins[1]}", "csb1:OUT_2")], extra)
+            flows = ccir.solve_dc(w)
+            self.assertEqual(flows.error, "")
+            self.assertTrue(any("not in a closed loop" in n for n in flows.notes), flows.notes)
+            self.assertLess(max(abs(v) for v in flows.pin_volts.values()), 13.0)
+
     def test_ideal_wires_are_listed(self) -> None:
         w = wiring([("W1", "csb1:OUT_1", "track:RAIL_1"), ("W2", "csb1:OUT_2", "track:RAIL_2")])
         built = ccir.build(w)
@@ -92,6 +106,35 @@ class CircuitTests(unittest.TestCase):
         flows = ccir.solve_dc(w)
         self.assertTrue(any("resistor value (ohms) not recorded" in n for n in flows.notes))
         self.assertAlmostEqual(flows.wire_amps["W1"], 0.0, places=9)
+
+    def test_bad_led_values_never_crash(self) -> None:
+        """A huge vf overflowed the diode model and a tiny one divided by zero (Mom's review of PR 89):
+        the model refuses them, and anything that still slips through comes back as an error."""
+        loop = [("W1", "psu:V_POS", "r1:1"), ("W2", "r1:2", "d1:A"), ("W3", "d1:K", "psu:V_NEG")]
+        for vf in (40.0, 210.0, 1e-320, 0.1):
+            extra = [{"id": "r1", "title": "R", "part": "resistor", "ref": "R1", "ohms": 470.0},
+                     {"id": "d1", "title": "LED", "part": "led", "ref": "D1", "vf": vf, "if_a": 0.02}]
+            with self.assertRaises(cm.ModelError, msg=str(vf)):
+                wiring(loop, extra)
+        extra = [{"id": "r1", "title": "R", "part": "resistor", "ref": "R1", "ohms": 470.0},
+                 {"id": "d1", "title": "LED", "part": "led", "ref": "D1", "vf": 2.0, "if_a": 0.02}]
+        w = wiring(loop, extra)
+        for vf in (40.0, 1e-320):                                   # past the model's check
+            w.places["d1"] = dataclasses.replace(w.places["d1"], vf=vf)
+            flows = ccir.solve_dc(w)
+            self.assertTrue(flows.error, vf)
+            self.assertEqual(flows.wire_amps, {})
+
+    def test_an_led_shorted_on_itself_is_left_out(self) -> None:
+        """A and K on one node (here through a bridge) used to raise from build: now it is left out."""
+        parts = dict(PARTS, led=part("led", [("A", "passive"), ("K", "passive")], bridges=[["A", "K"]]))
+        data = {"schema_version": 1,
+                "place": [{"id": "psu", "part": "psu", "ref": "PS1"},
+                          {"id": "d1", "title": "LED", "part": "led", "ref": "D1", "vf": 2.0, "if_a": 0.02}],
+                "wires": [{"id": "W1", "from": "psu:V_POS", "to": "d1:A"}, {"id": "W2", "from": "d1:K", "to": "psu:V_NEG"}]}
+        w = cm.parse_wiring(ls.parse_system(load_bench.bench()), parts, [("bench.toml", data)])
+        flows = ccir.solve_dc(w)
+        self.assertTrue(any("wired together" in n for n in flows.notes), flows.notes)
 
     def test_no_supply_says_so(self) -> None:
         system = ls.parse_system(load_bench.bench())

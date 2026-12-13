@@ -127,7 +127,9 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
                              "(supply_v, or the voltage upstream): left out.")
             else:
                 drives.append((place, port, volts))
-    # Connectivity (wires, drives, placed resistors and LEDs; loads are checked against it below).
+    # Connectivity (wires, drives, and the resistors and LEDs that go into the circuit; loads are checked
+    # against it below). A resistor or LED without its values is left out as open, so it joins nothing:
+    # otherwise a load behind it would pass the closed-loop check and float to a made-up voltage.
     links = _Union()
     for wire in wiring.wires:
         links.join(joins.find(wire.a), joins.find(wire.b))
@@ -135,7 +137,9 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
         links.join(joins.find((place.id, port.plus)), joins.find((place.id, port.minus)))
     for place in wiring.places.values():
         part = wiring.part_of(place.id)
-        if part.id in ("resistor", "led"):
+        valued = (part.id == "resistor" and place.ohms is not None) or \
+                 (part.id == "led" and place.vf is not None and place.if_a is not None)
+        if valued:
             links.join(joins.find((place.id, part.pins[0].name)), joins.find((place.id, part.pins[1].name)))
 
     # One reference (ground) per separate circuit: the minus of its first drive. A single tie per circuit
@@ -214,6 +218,8 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
         elif part.id == "led":
             if place.vf is None or place.if_a is None:
                 notes.append(f"{place.ref} {place.title}: LED vf and if_a not recorded: left out (open).")
+            elif node((place.id, "A")) == node((place.id, "K")):
+                notes.append(f"{place.ref} {place.title}: its A and K are wired together: left out (shorted).")
             else:
                 circuit.led(f"part {place.id}", node((place.id, "A")), node((place.id, "K")), place.vf, place.if_a)
     if not drives:
@@ -221,11 +227,18 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
     return built
 
 
+# What building or solving can raise on values the model let through: never a crash in the GUI.
+SOLVE_ERRORS = (mna.SolverError, OverflowError, ZeroDivisionError, ValueError)
+
+
 def solve_dc(wiring: cm.Wiring) -> Flows:
-    built = build(wiring)
+    try:
+        built = build(wiring)
+    except SOLVE_ERRORS as exc:
+        return Flows({}, {}, {}, [], f"cannot be built into a circuit: {exc}")
     try:
         solution = built.circuit.dc()
-    except mna.SolverError as exc:
+    except SOLVE_ERRORS as exc:
         return Flows({}, {}, {}, built.notes, f"cannot be solved: {exc}")
     wire_amps = {wire: solution.currents[element] for wire, element in built.wire_element.items()}
     pin_volts = {ref: solution.v(node) for ref, node in built.node_of.items()        # pins with nothing in the

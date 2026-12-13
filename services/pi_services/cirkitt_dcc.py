@@ -113,11 +113,12 @@ def stream_seconds(packets: Sequence[Sequence[int]]) -> float:
     return sum(half_bits(packets))
 
 
-def edges_of(values: Sequence[float], t: Sequence[float]) -> List[float]:
-    """Times where the signal crosses zero (linear interpolation between samples)."""
+def edges_of(values: Sequence[float], t: Sequence[float], level: float = 0.0) -> List[float]:
+    """Times where the signal crosses `level` (linear interpolation between samples). The scope passes
+    the middle of the swing, so one rail against ground (0 to 24 V, never crossing 0) still slices."""
     out = []
     for i in range(1, len(values)):
-        a, b = values[i - 1], values[i]
+        a, b = values[i - 1] - level, values[i] - level
         if (a < 0 <= b) or (a >= 0 > b):
             frac = a / (a - b) if a != b else 0.0
             out.append(t[i - 1] + frac * (t[i] - t[i - 1]))
