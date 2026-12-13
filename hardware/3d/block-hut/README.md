@@ -2,8 +2,8 @@
 
 A small 3D-printed trackside building for one block's electronics on the full-size layout. It holds
 one Arduino Mega 2560 and its PCA9685 servo and light boards. There is no Maestro (owner,
-2026-12-12: "the maestro is eradicated"), and the test table uses the same huts: six of them (H1–H6), one beside each block, each with its own
-Mega and its block's BD20 inside (owner, via the Test Table Wiring session). Three 12 V fans on the roof form a "cooling tower", switched by
+2026-12-12: "the maestro is eradicated"), and the test table is "hut 0" with the same electronics. Next, "soon" (owner, 2026-12-12), the test
+table gets six of these huts, H1–H6, one beside each block, each with its own Mega and BD20 inside. Three 12 V fans on the roof form a "cooling tower", switched by
 the Arduino from a temperature sensor. Why one hut per block, and what goes in it:
 [docs/full-layout-block-control.md](../../../docs/full-layout-block-control.md).
 
@@ -35,7 +35,7 @@ Nothing is printed or bought until the owner says so.
 | Part | File | Prints | Notes |
 |---|---|---|---|
 | Base | `stl/block_hut_base.stl` | flat, as drawn, no support | Screws to the layout (2 × #6 countersunk). Mega standoffs, driver bay, a cable slot to under the layout, zip-tie anchors, a locating rim, 4 magnet pockets |
-| Shell | `stl/block_hut_shell.stl` | upright, open end down, no support | The four walls. Lifts off the base for service. Door opening, 6 intake vents, 2 cable notches in the back wall, corner pins for the roof |
+| Shell | `stl/block_hut_shell.stl` | upright, open end down, no support | The four walls. Lifts off the base for service. Door opening, 5 intake vents, 3 cable notches in the back wall, corner pins for the roof |
 | Door | `stl/block_hut_door.stl` | flat, trim up | Presses into the door opening. Removing it reaches the Arduino's USB socket without lifting the shell |
 | Roof | `stl/block_hut_roof.stl` | flat side down, no support | Flat curb for the tower, the air opening under it, holes for the shell's corner pins |
 | Fan tower casing | `stl/block_hut_tower_casing.stl` | upright, flange down | The shared module from the Central Control Enclosure session (`hardware/3d/common/fan_tower.scad`); the hut only calls it. 4 × M3 into the roof curb |
@@ -63,16 +63,20 @@ Inside the walls (166 × 88.3 mm):
   connectors**. These modules aren't chosen yet, so the bay
   has zip-tie anchors and flat floor rather than fixed holes. A strip of 2.54 mm headers or JST-XH
   sockets for the lights fits along the front wall.
-- **Cable entries.** On the test table the wiring arrives on the table surface, so the back wall has
+- **Cable entries.** Where wiring arrives on the table surface (as on the test table), so the back wall has
   three notches at floor level, and the base rim has gaps under them:
   - "track", 16 × 9 mm: the DCC bus tap and the block feeder, 16 AWG pairs. The feeder's black wire
     loops through the BD20 inside;
   - "link", 14 × 10 mm: the hut-link cable from the enclosure (12 V pair plus the Pi bus cable);
   - "local", 22 × 8 mm: servo, IR, position-switch and light leads.
 
+  From the door end they sit at 10 % (track), 67 % (local) and 88 % (link) of the inside length. That
+  keeps the DCC wiring 75 mm (3 in) edge to edge from the low-voltage leads, as Test Table Wiring's
+  routing asks.
+
   The sizes are allowances to check against the real wires (`notches` in `block_hut.scad`). On the
   full layout, wiring can come up from under the benchwork through a 14 × 70 mm slot in the floor.
-- **Airflow**: in through the six low vents in the long walls, out through the three fans in the
+- **Airflow**: in through five low vents (three in front, two at the back, clear of the cable notches), out through the three fans in the
   roof tower. The fans blow up, and their leads drop through the roof opening into the hut.
 
 ## Service

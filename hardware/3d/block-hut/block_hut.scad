@@ -50,7 +50,11 @@ overhang  = 3;     // roof eaves
 //   track: DCC bus tap pair + block feeder pair (16 AWG) — the feeder's black wire loops through the BD20
 //   link:  hut-link cable from the enclosure (12 V pair, 20 AWG, plus the Pi bus cable)
 //   local: servo, IR, position-switch and light leads
-notches = [[0.18, 16, 9], [0.50, 14, 10], [0.80, 22, 8]];
+notches = [[0.10, 16, 9], [0.88, 14, 10], [0.67, 22, 8]];
+// Intake vents (x as a fraction of inside length): three on the front wall; on the back wall only
+// where they clear the cable notches.
+vents_front = [0.30, 0.50, 0.70];
+vents_back  = [0.30, 0.48];   // track, link, local: DCC 75 mm edge-to-edge from low voltage (Test Table Wiring)
 rim_t     = 1.6;   // base locating rim
 rim_h     = 3;
 
@@ -208,11 +212,8 @@ module shell() {
         // door over the Arduino's USB socket (end wall at x = 0)
         translate([-wall - 1, door_y0, -0.01]) cube([wall + 1.5 + 0.01, door_w, door_h]);
         // intake vents, low on the front and back walls
-        for (i = [0 : 2]) {
-            x = inner_L * (0.3 + 0.2 * i);
-            translate([x - 9, -wall - 0.6, 6]) cube([18, wall + 1.2, 9]);
-            translate([x - 9, inner_W - 0.6, 6]) cube([18, wall + 1.2, 9]);
-        }
+        for (f = vents_front) translate([inner_L * f - 9, -wall - 0.6, 6]) cube([18, wall + 1.2, 9]);
+        for (f = vents_back)  translate([inner_L * f - 9, inner_W - 0.6, 6]) cube([18, wall + 1.2, 9]);
         // cable notches at the bottom of the back wall, for surface wiring
         for (n = notches) translate([inner_L * n[0] - n[1] / 2, inner_W - 0.5, -0.01]) cube([n[1], wall + 1.5, n[2]]);
         // magnet pockets in the corner bottoms
@@ -220,10 +221,9 @@ module shell() {
     }
     // vent slats (left in the openings)
     for (i = [0 : 2]) {
-        x = inner_L * (0.3 + 0.2 * i);
         for (z = [8.2, 11.2]) {
-            translate([x - 9, -wall + 0.6, z]) cube([18, 0.8, 0.9]);
-            translate([x - 9, inner_W + wall - 1.4, z]) cube([18, 0.8, 0.9]);
+            if (i < len(vents_front)) translate([inner_L * vents_front[i] - 9, -wall + 0.6, z]) cube([18, 0.8, 0.9]);
+            if (i < len(vents_back))  translate([inner_L * vents_back[i] - 9, inner_W + wall - 1.4, z]) cube([18, 0.8, 0.9]);
         }
     }
 }
