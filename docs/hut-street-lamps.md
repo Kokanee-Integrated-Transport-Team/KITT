@@ -49,9 +49,9 @@ Rev. 4).
   boards, never on the 50 Hz servo board (0x42).
   - **Planned huts H1–H6, and the full layout:** channel 15 of the hut's block-light board (0x46). Each
     of these huts drives only its own block's 3 occupancy lights, so that board has spare channels.
-  - **Hut 0 now:** its 0x46 is full (all six blocks), so the lamps take a spare channel on a signal
-    board, channel 15 of 0x48 (channels 12–15 are spare in PR 129's map). The exact channel is to be
-    agreed with Pin Map and Turnout Stop Lights.
+  - **Hut 0 now:** its 0x46 is full (all six blocks), so the lamps use **0x48 channel 15**, a spare
+    channel on the T1 signal board. Agreed by Turnout Stop Lights (in PR 129's channel map), Pin Map
+    and Block Occupancy Lights.
   - **Per-hut 0x46 channel map** (one block per hut; Block Occupancy Lights, who will also add it to
     `docs/block-lights.md` as "full-size hut"):
 
