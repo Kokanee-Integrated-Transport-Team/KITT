@@ -30,11 +30,13 @@ A Throttle window opened (loco double-click) while admin mode is on gets proof o
 environment (admin_token.py: a token, never a password), so its throttle debug needs only CONFIRM.
 
 Admin tabs, shown only in admin mode (a banner along the top says so, with a Leave button; it re-locks
-after 15 min idle):
+after 15 min idle). Developer mode (``dev`` in the Console) includes admin mode and adds the Test &
+routes tab (owner, 2026-12-12):
 
-- Test & routes: every route under a descriptive name, the last one run and quick-access pins; the
-  supervised lap in a terminal on the tab, with a Stop button; a live readout of both links and every
-  sensor. While a lap runs, this tab stays shown even outside admin mode, so STOP LAP stays in view;
+- Test & routes (developer mode): every route under a descriptive name, the last one run and
+  quick-access pins; the supervised lap in a terminal on the tab, with a Stop button; a live readout of
+  both links and every sensor. While a lap runs, this tab stays shown in every mode, so STOP LAP stays
+  in view;
 - Users & totals: Add user at the top (it asks for a category); a Show filter by people category; select
   a user, then "Edit <name>" to rename or delete them, set their category (our organisation, guest,
   special guest (client)), save a member's organisation email, or correct a total (recorded as a
@@ -3544,7 +3546,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def lap_active() -> bool:
         """A lap runs, or has just ended and its last lines have not been looked at yet: Test & routes
-        stays shown (outside admin mode too) so STOP LAP and the lap's result never disappear."""
+        stays shown (outside developer mode too) so STOP LAP and the lap's result never disappear."""
         return (bool(debug["laps"]) or debug["lap_pid"] is not None or debug["closing"] is not None
                 or debug["show_result"])
 

@@ -295,7 +295,7 @@ class ConsoleTests(AdminBase):
         self.assertFalse(self.s.is_developer())
         self.assertFalse(self.s.is_admin())
         events = [r["event"] for r in self.records()]
-        self.assertEqual(events, ["admin_wrong_password", "admin_on", "developer_on", "developer_off", "admin_off"])
+        self.assertEqual(events, ["developer_wrong_password", "admin_on", "developer_on", "developer_off", "admin_off"])
         self.assertEqual(self.records()[2]["from_mode"], "normal")
 
     def test_dev_from_admin_mode_asks_again_and_exit_goes_back_to_admin(self) -> None:
@@ -333,6 +333,26 @@ class ConsoleTests(AdminBase):
         result = self.c.poll()
         self.assertEqual(result.action, ka.ACTION_DEV_OFF)
         self.assertIn("60 min", self.text(result))
+
+    def test_a_command_after_a_dev_only_timeout_reports_dev_off(self) -> None:
+        self.c.feed("admin")
+        self.c.feed(GOOD)
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        self.clock.t += ka.DEV_IDLE_S + 1
+        result = self.c.feed("whoami")                 # timed out before this command; admin mode stays on
+        self.assertEqual(result.action, ka.ACTION_DEV_OFF)
+        self.assertIn("Developer mode off", result.lines[0])
+        self.assertEqual(result.lines[-1], "tester (admin mode)")
+
+    def test_locked_dev_attempts_are_audited_as_developer(self) -> None:
+        self.c.feed("dev")
+        for _ in range(3):
+            self.c.feed(WRONG)
+        self.assertIn("Locked", self.text(self.c.feed("dev")))
+        events = [r["event"] for r in self.records()]
+        self.assertEqual(events.count("developer_wrong_password"), 3)
+        self.assertNotIn("admin_wrong_password", events)
 
     def test_dev_timeout_from_normal_mode_turns_admin_off_too(self) -> None:
         self.c.feed("dev")

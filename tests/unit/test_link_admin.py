@@ -24,7 +24,7 @@ class TabTests(unittest.TestCase):
                                   "console"))
         self.assertEqual(lad.TAB_TITLES["orders"], "Orders")
         self.assertEqual(lad.visible_tabs(True), tuple(t for t in lad.TABS if t not in lad.DEVELOPER_TABS))
-        self.assertEqual(lad.visible_tabs(True, developer=True), lad.TABS)
+        self.assertEqual(lad.visible_tabs(True, developer=True, cirkitt_preview=True), lad.TABS)
         for tab in lad.ADMIN_TABS:
             self.assertNotIn(tab, normal)
         self.assertNotIn("debug", lad.TABS)
@@ -41,7 +41,9 @@ class TabTests(unittest.TestCase):
         self.assertIn("users", admin)
         developer = lad.visible_tabs(True, developer=True)
         self.assertIn("test", developer)
-        self.assertIn("cirkitt", developer)
+        # Its page is built only with --cirkitt-preview: developer mode alone must not show an empty tab.
+        self.assertNotIn("cirkitt", developer)
+        self.assertIn("cirkitt", lad.visible_tabs(True, developer=True, cirkitt_preview=True))
         self.assertIn("users", lad.visible_tabs(False, developer=True))   # developer mode includes admin
         preview = lad.visible_tabs(False, cirkitt_preview=True)
         self.assertIn("cirkitt", preview)
@@ -52,8 +54,9 @@ class TabTests(unittest.TestCase):
         self.assertIn("developer mode", lad.check_tab_arg("test", False, False))
         self.assertIn("type dev", lad.check_tab_arg("test", False, False, cirkitt_preview=True))
         self.assertEqual(lad.check_tab_arg("test", True, True), "")       # a --snapshot-admin test picture
-        self.assertEqual(len(developer), 12)
-        self.assertEqual(lad.keys_text(developer), "1-9, 0, - (first 11)")      # no key for the twelfth tab
+        everything = lad.visible_tabs(True, developer=True, cirkitt_preview=True)
+        self.assertEqual(everything, lad.TABS)
+        self.assertEqual(lad.keys_text(everything), "1-9, 0, - (first 11)")      # no key for the twelfth tab
         self.assertIsNone(lad.tab_for_key("x", developer))
         self.assertIn("admin mode", lad.check_tab_arg("users", False, False, cirkitt_preview=True))
 

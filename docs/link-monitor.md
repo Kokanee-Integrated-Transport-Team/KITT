@@ -18,9 +18,10 @@ HALT override), [commissioning.md](commissioning.md) (proving each sensor sits a
 ## Tabs (graphical window)
 
 The graphical window (`--gui`) has eight tabs for everyone, two **admin tabs** (Users & totals,
-Roster) shown only in **admin mode**, and the **developer tabs** (Test & routes, and the Cirkitt
-Designer) shown only in **developer mode**, which includes admin mode (see "Admin mode" and
-"Developer mode" below). The number keys switch between the tabs that are shown: `1` is the first,
+Roster) shown only in **admin mode**, and the developer tab **Test & routes**, shown only in
+**developer mode**, which includes admin mode (see "Admin mode" and "Developer mode" below). The
+Cirkitt Designer tab, also a developer tab, is shown only with `--cirkitt-preview` for now (its page
+is built only then). The number keys switch between the tabs that are shown: `1` is the first,
 `0` the tenth and `-` the eleventh. `--tab NAME` opens on one (`monitor`, `sensors`, `system`,
 `wiring`, `schedule`, `statistics`, `orders`, `console`); an admin or developer tab (`users`,
 `roster`, `test`, `cirkitt`) is refused, because those modes are entered only on the Console tab.
@@ -42,13 +43,14 @@ was called Debug is now **Test & routes**.
 | **Schedule** | Every timed or automatic job and the train it drives: the timed lap test (run times, next run, last run, whether `lap_scheduler serve` is running and in which mode), the supervised lap (its log), the PROG track reader, the CSB1's own EX-RAIL routes and automations from the flashed sketch, and the beer delivery (PLACEHOLDER until it is built). Click a job to open its side panel with the written description (while it is open, the table hides When, Next and Last run, which the panel shows); **Show code** in it shows the job's EX-RAIL code, read-only. See "Schedule: a job's code" below. |
 | **Statistics** | Total beers, total volume, delivery distance and deliveries, the weekly and all-time leaderboards (every saved user, 0 too), deliveries per train, and the test laps run. An **Order beer… (Orders tab)** button opens the Orders tab. |
 | **Orders** | **Order beer** (a name box that completes saved names, 1 to 24 beers, Order), the fridge line, the big-order question when it applies, and the live beer queue: place, name, beers ordered, delivered and outstanding, state, train, and a **Cancel…** button per open order. See "Orders tab". |
-| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin mode is entered here. See "Console" and "Admin mode". |
+| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin and developer mode are entered here. See "Console", "Admin mode" and "Developer mode". |
 
-Admin tabs, shown only in admin mode:
+Admin tabs, shown only in admin mode, and the developer tab Test & routes, shown only in developer
+mode (or while a lap runs):
 
 | Tab | What it shows |
 |---|---|
-| **Test & routes** | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
+| **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
 | **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
 | **Cirkitt Designer** | Developer-mode tab, shown only with `--cirkitt-preview` until developer mode exists. Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. Test and LIVE come in later steps (`docs/cirkitt-designer.md`). |
@@ -567,8 +569,9 @@ pre-restore backup, then restores. Below that are the newest admin changes from 
 ### Cirkitt Designer tab (developer preview)
 
 A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
-Developer mode is not built yet, so for now the tab appears only when KITT LINK is started with
-`--cirkitt-preview`. That flag is a placeholder gate, replaced by developer mode once it exists. The
+The tab appears only when KITT LINK is started with `--cirkitt-preview`, in any mode: KITT LINK
+builds its page only then. That flag is a placeholder gate; developer mode (`dev` in the Console,
+built 2026-12-12) will show it once the page is always built. The
 tab reads `hardware/wiring/kitt-system.toml`, the wiring files it includes, `hardware/parts/` and the
 device inventory. It never writes them: edits go to a draft on the Pi (Edit draft, below). Export
 patch writes only outside every git working tree (it offers `~/cirkitt-patches/`); Build's Export

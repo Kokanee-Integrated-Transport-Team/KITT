@@ -239,12 +239,13 @@ class AdminSession:
             self.audit("admin_on")
             return True, (f"Admin mode on for {self.user}. It turns off after {IDLE_S // 60} min "
                           "without activity; type exit to leave.")
+        mode = "developer" if developer else "admin"
         if was_locked:
-            self.audit("admin_refused", reason="locked after wrong passwords")
+            self.audit(f"{mode}_refused", reason="locked after wrong passwords")
         elif message.startswith("The password check is not available"):
-            self.audit("admin_refused", reason="password check not available")
+            self.audit(f"{mode}_refused", reason="password check not available")
         else:
-            self.audit("admin_wrong_password", locked=self.locked_for(now) > 0)
+            self.audit(f"{mode}_wrong_password", locked=self.locked_for(now) > 0)
             if message.startswith("Wrong password ("):
                 message = TRY_AGAIN
         return False, message
@@ -489,9 +490,9 @@ class Console:
         self.session.touch(now)
         result = self._command(line, now)
         if timed_out is not None:
-            # Say so first, then the command's own output, run as a normal user.
+            # Say so first, then the command's own output, run in the mode that is left.
             result.lines = timed_out.lines + result.lines
-            result.action = result.action or ACTION_ADMIN_OFF
+            result.action = result.action or timed_out.action
         return result
 
     def _password(self, password: str, now: float) -> ConsoleResult:
@@ -644,7 +645,8 @@ class Console:
         return self._result(None, now, ACTION_CLEAR)
 
     def _whoami(self, _args: List[str], now: float) -> ConsoleResult:
-        mode = " (admin mode)" if self.session.is_admin(now) else ""
+        mode = (" (developer mode)" if self.session.is_developer(now) else
+                " (admin mode)" if self.session.is_admin(now) else "")
         return self._result(f"{self.session.user}{mode}", now)
 
     def _dev(self, _args: List[str], now: float) -> ConsoleResult:

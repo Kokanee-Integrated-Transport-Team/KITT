@@ -45,7 +45,8 @@ So:
   service `sudo`, the `sudo` group check, the lock and the audit are unchanged. Built in the PR that
   made this change.
 - **`dev`** enters developer mode, typed in normal mode or in admin mode, then the Pi password (4.2).
-  Until developer mode is built (section 7, step 4), `dev` only says it is not built yet.
+  (A first developer mode was built the same day, with the Test & routes move below; before that, `dev`
+  only said it was not built yet.)
 - This replaces Q5's "`dev` typed from admin mode": developer mode no longer needs admin mode first.
 
 **The Test & routes tab moves to developer mode** (owner, 2026-12-12, passed on by Mom: *"have someone
