@@ -178,8 +178,8 @@ STOP_SEQUENCE = DEFAULT_PLAN.stop_sequence
 SUPERVISED_COMMANDS = DEFAULT_PLAN.commands
 
 PRELUDE_S = 7.0        # lights, bell and three horn blasts before the loco moves (SEQUENCE 201)
-STOP_SETTLE_S = 2.0    # SEQUENCE 201 waits this long after STOP before the end horn
-END_HORN_S = 4.5       # three horn blasts after the stop, then bell and lights off
+STOP_SETTLE_S = 2.0    # SEQUENCE 201 waits this long after STOP, then bell and lights off
+END_HORN_S = 0.0       # no horn at the end of the lap (owner, 2026-12-12; was three blasts, 4.5 s)
 MARGIN_S = 5.0
 SETTLE_S = 3.0         # read time after opening the port, to catch the start of a CSB1 restart
 RESTART_WAIT_S = 8.0   # after a restart marker, wait this long for the CSB1 to finish (STARTUP_DELAY 3 s)

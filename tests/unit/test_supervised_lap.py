@@ -1080,7 +1080,7 @@ class SharedStartTests(unittest.TestCase):
                          b"<0></ KILL ALL><t 6313 0 1><t 3176 0 1><t 645 0 1><t 688 0 1><!><m 6313 0 0></ FREE 1>"
                          b"<1 MAIN><F 6313 8 1></ START 101></ KILL ALL>"
                          b"<!><0></ FREE 1><m 6313 0 0><F 6313 1 0><F 6313 0 0><F 6313 2 0>")
-        self.assertAlmostEqual(clock.now, 169.75)   # + RESTART_SETTLE_S after ON (PR 124)
+        self.assertAlmostEqual(clock.now, 165.25)   # 169.5 - 4.5 (no end horn) + 0.25 (RESTART_SETTLE_S)
         self.assertEqual(asked, [(sl.on_prompt(6313), "ON"), (sl.go_prompt(6313), "GO")])   # same prompts
 
     def test_restart_and_other_loco_sequences_are_byte_identical(self) -> None:
@@ -1092,7 +1092,7 @@ class SharedStartTests(unittest.TestCase):
             "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
-        self.assertAlmostEqual(clock.now, 168.75)
+        self.assertAlmostEqual(clock.now, 164.25)
         plan = sl.lap_plan(645, None)
         r, t, clock, _ = self.run_lap({"start_command": plan.start, "start_reply": "<l 645 0 128 1>"}, plan=plan)
         self.assertEqual(r.run(), "completed")
@@ -1100,7 +1100,7 @@ class SharedStartTests(unittest.TestCase):
             "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<1 MAIN>",
             "</ RESERVE 1>", "</ START 645 201>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 645 0 0>", "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>"])
-        self.assertAlmostEqual(clock.now, 169.75)
+        self.assertAlmostEqual(clock.now, 165.25)
 
     def test_cancel_and_overload_at_power_on_unchanged(self) -> None:
         r, t, clock, _ = self.run_lap(replies=("no",))
