@@ -81,6 +81,26 @@ ARD-DCCSHIELD (6N137, 1 kohm, amber LED as the reverse diode, 10 kohm pull-up). 
 include the Mega 2560; its examples use pin 2. Resistor wattage on the DCC side waits for a measured
 or cited track voltage.
 
+### PCA9685 boards: OE and going dark (asked by Mom, 2026-12-12)
+
+- **On the Adafruit 815 (candidate), OE is pulled LOW**: R7 = 10 kohm from OE to GND on both
+  Adafruit designs (rev C and 2012; tolerance not stated). OE left open = outputs enabled.
+- **NXP:** OE reads high at VIH >= 0.7 x VDD (3.5 V at 5 V), max 5.5 V; leakage +-1 uA (Table 14).
+  With OE high the outputs take MODE2 OUTNE, which is 00 (LOW) at power-up, so "OE high = dark" holds
+  only for LEDs wired source-style (output -> resistor -> LED -> GND).
+- **Pull-up that wins against R7 (derived):** Rup <= 0.43 x Rpd from the board's own VCC: 4.3 kohm or
+  less for one board, 10 kohm / n for n boards sharing one OE line (1.07 kohm or less for 4). No
+  tolerance is published for R7, so leave margin.
+- **Where the pull-up sits matters more (derived):** with R7 fitted and the pull-up at the Mega end, a
+  broken or unplugged OE wire lets R7 pull OE low and the lights stay ENABLED with their last state.
+  For dark-on-failure, fit the pull-up at the board, or remove R7 and pull up at the board. Then a
+  Mega reset or hang (its pins are tri-stated during reset, Microchip DS40002211A 2.3.3) and a broken
+  wire both give OE high.
+- **Other defaults:** SDA/SCL 10 kohm to VCC on every board (n boards = 10 kohm / n, plus the Mega's own
+  10 kohm on D20/D21); A0-A5 10 kohm to GND, jumper to VCC; the reverse-polarity FET protects the V+
+  terminal only, and V+ isn't used by the chip.
+- **For a clone board:** none of this applies until its schematic or a measurement says so.
+
 ### Mega on its own supply
 
 - Plug: 5.5 mm sleeve negative, 2.1 mm centre pin positive; Mega 2560 Rev3 jack 7-12 V, 1 A

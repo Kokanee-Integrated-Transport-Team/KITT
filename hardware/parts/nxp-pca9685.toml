@@ -242,7 +242,7 @@ type = "input"
 v_max = 5.5
 connector = "TSSOP28"
 position = 23
-notes = ["Output enable, active LOW. Needs a pull-up if driven by an open-drain master (NXP Fig 26 note 2)."]
+notes = ["Output enable, active LOW. Reads HIGH at VIH >= 0.7 x VDD (3.5 V at VDD 5 V), max 5.5 V; LOW at VIL <= 0.3 x VDD; input leakage +-1 uA (NXP Table 14 p.38). Needs a pull-up if driven by an open-drain master (NXP Fig 26 note 2). With OE high the outputs take MODE2 OUTNE (00 = LOW at power-up), so OE high means DARK only for LEDs wired source-style (output -> resistor -> LED -> GND) (NXP 7.4, Table 11)."]
 
 [[pins]]
 name = "A5"

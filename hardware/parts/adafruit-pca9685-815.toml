@@ -16,6 +16,9 @@ notes = [
     "V+ is the servo supply only, not used by the chip (LG). The terminal block feeds V+ through a reverse-polarity P-MOSFET Q1 (AOD417 on rev C); the side V+ pins bypass it ('Side breakout pins are not!' on the bottom silk) (AF). Silk: 'VCC: 3-5V', 'V+: 6V Max', 'Freq.: 40-1000Hz'.",
     "Empty footprint C2 for a bulk electrolytic on V+ (8 mm, 3.5 mm grid; - at (10.033, 21.209), + at (13.589, 21.209)) (AF). LG sizing rule: about 100 uF per servo.",
     "Heights (CAD3D model, not a datasheet): board 1.57 mm; terminal block top 8.52 mm above the board top; 3x4 header pins 8.41 mm above the board top; Q1 2.60 mm. Maker part numbers for the terminal block and headers are not in the files, so no datasheet heights. P gives 3 mm thick without headers.",
+    "OE and fail-dark (DERIVED from AF R7 and NXP Table 14; the owner's design decides): R7 is 10 kohm from OE to GND on both Adafruit designs (rev C and 2012), tolerance not stated. For OE to read HIGH, a pull-up Rup from the board's VCC must satisfy Rpd / (Rpd + Rup) >= 0.7, i.e. Rup <= 0.43 x Rpd: 4.3 kohm or less for one board, and R7s in parallel when several boards share one OE line (10 kohm / n), e.g. 1.07 kohm or less for 4 boards. Leakage (1 uA) is negligible.",
+    "Where the pull-up sits matters more than its value (DERIVED): with R7 fitted and the pull-up at the Mega end, a broken or unplugged OE wire leaves R7 pulling OE LOW, so the outputs stay ENABLED (lights keep their last state). For dark-on-failure, fit the pull-up at the board (OE to VCC on its side header) or remove R7 and pull up at the board; then reset, a hung Mega (pins tri-stated during reset, Microchip DS40002211A 2.3.3 p.5) and a broken wire all give OE HIGH.",
+    "Other board defaults (AF): SDA and SCL each have 10 kohm to VCC on every board, so n boards on one bus give 10 kohm / n (plus the Mega's own 10 kohm on D20/D21); address pins A0-A5 each have 10 kohm to GND, a closed jumper ties one to VCC; the reverse-polarity FET Q1 is on the V+ terminal block only and V+ is not used by the chip, so it matters only if LEDs are powered from V+.",
     "? The board length disagrees: 62.23 mm (AF outline, fab print 2.45 in) vs 62.5 mm (P). The CAD value is used here. No design file exists for the 2022 re-silk.",
     "Pin coordinates `xy` are mm in the top view, origin the outline's bottom-left corner, servo headers along the bottom edge (AF rev C shifted by (1.905, 6.477)).",
 ]
@@ -145,7 +148,7 @@ connector = "J_L"
 position = 5
 xy = [1.905, 16.637]
 v_max = 5.5
-notes = ["Output enable, active LOW, 10 kohm pull-down on the board (AF R7)."]
+notes = ["Output enable, active LOW. 10 kohm pull-down to GND on the board (AF R7), so OE left open = outputs ENABLED. See the fail-dark note."]
 
 [[pins]]
 name = "GND_L"
@@ -202,7 +205,7 @@ connector = "J_R"
 position = 5
 xy = [60.325, 16.637]
 v_max = 5.5
-notes = ["Output enable, active LOW, 10 kohm pull-down on the board (AF R7)."]
+notes = ["Output enable, active LOW. 10 kohm pull-down to GND on the board (AF R7), so OE left open = outputs ENABLED. See the fail-dark note."]
 
 [[pins]]
 name = "GND_R"
