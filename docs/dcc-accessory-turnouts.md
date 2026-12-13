@@ -187,7 +187,8 @@ Rules:
 
 - **Board:** PCA9685 at **I2C 0x42** on the hut Mega (D20/D21), the same on every hut. Agreed with
   Hardware Architecture & Pin Map and recorded in its hut-0 proposal; the Pi temperature bar's board
-  takes 0x43. Taken or held: 0x40/41, 0x43, 0x44/45, 0x48–4B (turnout lights),
+  takes 0x43. Taken or held: 0x40/41 (held, pending owner Q5 on the block signal boards), 0x43,
+  0x44/45, 0x46 (block occupancy lights), 0x48–4B (turnout lights),
   0x58–5B, 0x70 (All Call, never used). Which PCA9685 breakout is **not known** (owner question).
   Adafruit 815 is the Datasheets session's candidate (part file `adafruit-pca9685-815.toml`).
 - **50 Hz.** The PCA9685's oscillator isn't trimmed, so the firmware calibrates each board's frequency.
@@ -236,14 +237,14 @@ That is the owner's rule working as intended, not a fault.
 
 ## 6. Signals, route locking and approach locking
 
-From the review of the CROR signal design (Turnout Stop Lights, PR 129, `docs/cror-signals.md`
-section 4). Each turnout has three absolute signals (facing F, main exit M, siding dwarf S). **Agreed
-between Block Controller Hut and Turnout Stop Lights; not yet approved by the owner.**
+**This section copies PR 129 (`docs/cror-signals.md`, Turnout Stop Lights) at 8e3769e word for word:
+its sections 4.1–4.4 and the hut rules from its section 5.1.** Turnout Stop Lights leads the shared text.
+Neither document changes without the other. Section numbers inside the copied text are PR 129's.
 
-**The hut that owns a turnout also drives that turnout's signal board.** The hut's local permit (below)
-has to act without the Pi, so the lamps must hang off the same Mega that sees the IR and the position
-switch. Each hut has its own I2C bus, so every hut can use the same addresses (0x48 for its first
-turnout's signals, 0x49 for its second).
+**The hut that owns a turnout also drives that turnout's signal board.** The hut's local permit has to
+act without the Pi, so the lamps hang off the same Mega that sees the IR and the position switch. Each
+hut has its own I2C bus, so every hut uses the same addresses (0x48 for its first turnout's signals,
+0x49 for its second).
 
 | Test table | Turnouts | Signal boards |
 |---|---|---|
@@ -252,75 +253,111 @@ turnout's signals, 0x49 for its second).
 | Next: H2 | T2, T3 | 0x48 (T2), 0x49 (T3) on H2's own bus |
 | Next: H3–H6 | none | none |
 
-This section mirrors PR 129 (`docs/cror-signals.md` sections 4.1–4.5 and 5.1–5.2, at da1b95d). If
-they ever differ, fix both.
+Channels on each turnout's board (PR 129): 0–2 F upper R/Y/G, 3–5 F lower, 6–8 M, 9–11 S.
 
-**Lamps = the Pi's aspect AND the hut's permit.** The Pi decides each signal's wanted aspect from PR
-129's proceed needs, and the hut shows it only while its own permit for that signal holds. The permit
-drops, showing **439 at once, without the Pi**, when:
-- the IR goes FOULED or UNKNOWN;
-- a position switch leaves its end, or disagrees with the route the aspect is for;
-- a throw request **for the other position** arrives. The hut reports `SIG <signal> 439 FORCED
-  THROW_REQUEST`. A same-position request or a DCC repeat is answered and doesn't drop the permit;
-- the Pi's feed is stale (older than 2.5 report periods; see section 7);
-- the hut reboots (dark, then 439).
+#### PR 129 4.1 Messages
 
-Recovery needs a **fresh `LOCK ROUTE <position>` and a fresh `ASPECT`** from the Pi.
+| Direction | Message | Meaning |
+|---|---|---|
+| Pi → hut | `LOCK <turnout> <NORMAL\|REVERSE>` | Lock the points in that position for a route. |
+| Pi → hut | `UNLOCK <turnout>` | The Pi no longer needs the lock: it knows the train is in the block beyond, or that none was approaching. The hut still releases a route lock only by section 4.3; a boot lock only on this (section 4.4). |
+| Pi → hut | `ASPECT <signal> <aspect>` | The aspect wanted: 439, 405, 411, 431, 435; 436 and 438 only from their gated paths (sections 6, 7); 409 if owner option 1 is chosen. |
+| Pi → hut | `APPROACH <signal> <EMPTY\|OCCUPIED\|UNKNOWN>` | The signal's approach section, as the Pi knows it. |
+| Pi → hut | `OS <turnout> <EMPTY\|OCCUPIED\|UNKNOWN>` | The detection section holding the points, when its detector is not on this hut. EMPTY only from a fresh, commissioned detector. |
+| Pi → hut | `STOPPED <signal> <YES\|NO\|UNKNOWN>` | The train approaching this signal is known stopped: its speed has been 0 for at least the coast time (`coast_s`) with no detector change. Missing or stale = UNKNOWN. |
+| hut → Pi | `LOCK <turnout> <NONE\|BOOT\|ROUTE NORMAL\|ROUTE REVERSE\|REFUSED reason>` | The lock state, and which position is locked. |
+| hut → Pi | `SIG <signal> <shown> <WANTED\|FORCED reason>` | What the signal is really showing, and why. |
 
-**Route locking.** Before a signal leaves Stop, the Pi sends `LOCK <turnout> <NORMAL|REVERSE>`. The hut
-grants it only if its own position switch shows that position and the IR reads CLEAR, and it answers
-`LOCK <turnout> ROUTE <NORMAL|REVERSE>`. No lock means no permit, so the signal stays at 439. While
-locked, the hut refuses every throw of those points from any source (CSB1 accessory command, EX-RAIL
-route, right-of-way divert, KITT LINK, developer) with **ROUTE_LOCKED**.
+- **Signal ids**: the turnout plus F, M or S, e.g. `T2F`, `T2M`, `T2S`. Each signal has its own approach section, so
+  `APPROACH` and `STOPPED` are per signal.
+- **Refusal reasons** (PR 121's `TOREFUSED` list): FOULED, IR_UNKNOWN, POS_UNKNOWN, NOT_COMMISSIONED, ROUTE_LOCKED,
+  BOOT_LOCKED, OS_OCCUPIED, OS_UNKNOWN.
+- **Feed period and ages.** The Pi sends its lines every second and on every change (hut 0's USB link). The hut ages
+  each `APPROACH`, `OS` and `STOPPED` line on its own: older than 2.5 periods counts as UNKNOWN (section 5.2).
+- Proceed need 1 is met only by a fresh `LOCK <turnout> ROUTE <position>` matching the route.
 
-**Release**, once the signal is back at 439, on any one of:
-1. `OS <turnout> EMPTY` **and** the IR clear for the settle time (the clear seen after the signal was
-   cleared) **and** `UNLOCK` received. The Pi sends UNLOCK only when it knows the train is in the block
-   beyond, or that none was approaching.
-2. The approach section was EMPTY when the signal was taken back, and is still EMPTY.
-3. `STOPPED YES` for a continuous 30 s (owner Q11). The timer starts when the signal is taken back with
-   the approach not known empty, and restarts whenever STOPPED goes NO or UNKNOWN.
+#### PR 129 4.2 Locking and the local permit
 
-An IR that reads CLEAR is never enough on its own. **A car-to-car gap stopped over the beam must not
-release the lock** (bench step B6b).
+- **Route locking.** The Pi asks for the lock; the hut grants it only if its own position switch and IR agree. No
+  lock, no permit. While locked, a request for the **other** position, from any source (CSB1 accessory command,
+  EX-RAIL route, right-of-way divert, KITT LINK, a developer), is refused with `ROUTE_LOCKED`. A request for the
+  position the points already have, and DCC repeats of it, are answered, not refused.
+- **Detector locking.** Lock or no lock, the hut refuses every throw while the OS section reads OCCUPIED
+  (`OS_OCCUPIED`) or UNKNOWN (`OS_UNKNOWN`), by its own BD20 or the Pi's fresh `OS` line. So a train standing on
+  the points can never have them moved under it. Until the OS detectors are commissioned, every throw is refused;
+  see owner question 6.
+- **Local permit, no Pi needed.** For every signal governing that turnout the hut drops the permit, and shows 439 at
+  once, when: the IR reads fouled or unknown; the position switch leaves its end or disagrees with the locked route;
+  a request for the other position arrives (reported `SIG <signal> 439 FORCED THROW_REQUEST`); the Pi feed is older
+  than 2.5 expected periods (section 5.2); and at boot. **Lamps shown = the Pi's aspect AND the hut's permit.**
+- **Recovery** after a permit drop needs a fresh `LOCK <turnout> ROUTE <position>` and a fresh `ASPECT`.
 
-**Pi offline:** the only release is the hut's own OS detector (BD20) showing empty, with the IR clear for
-the settle time, or the owner's manual release (Q10). Otherwise the lock holds and the points stay put.
+#### PR 129 4.3 Release: only when the train's tail is known clear
 
-**Reboot:** the hut boots dark, then 439, with every turnout it owns locked in its sensed position. An
-UNKNOWN position refuses throws (POS_UNKNOWN). The locks release by the rules above, or when the Pi
-confirms the approach sections and the OS empty.
+A single IR beam can read clear over a coupler gap or the gap between a loco and its first car, so "the IR saw the
+train pass" is not enough. The **OS section** is the detection section holding the points: the turnout's own section
+if it is gapped, otherwise the block containing it. Once the signal is back at 439, a route lock is released only on
+one of these, and **every one needs the OS known EMPTY by a fresh, commissioned detector**:
 
-**A hung hut must go dark.** Both are required, and both are specified here, because they're hut
-hardware:
-- **External keep-alive** between the hut's light-board OE pin (A13 on hut 0) and the boards' OE inputs.
-  While signals are permitted, the Mega toggles the OE pin continuously (proposed ≥ 100 Hz). A
-  retriggerable one-shot, or a diode–capacitor charge pump, holds the boards' OE **low** only while the
-  toggling continues. When it stops (firmware hung, Mega reset, wire off), the boards' OE pull-up takes
-  OE **high**: every lamp goes dark, and dark is Stop. The timeout is proposed at about 50 ms. The parts
-  are chosen with Component Datasheets, and the circuit is proven on the bench.
-- **The AVR watchdog**, enabled after a bench test with the owner's OK, so the hut reboots into the
-  locked state above.
+1. **The train has cleared:** OS EMPTY, AND the IR has read clear for the settle time (the clear seen after the
+   signal was cleared), AND the Pi's `UNLOCK` (the train is in the block beyond).
+2. **Nothing was approaching:** the signal's approach section was known EMPTY when the signal was taken back and
+   stays EMPTY, AND OS EMPTY, AND no OS-occupied reading since the signal was cleared.
+3. **Approach time:** OS EMPTY, AND a train in the approach section has been `STOPPED YES` for a continuous 30 s
+   (owner question, PR 121 Q11). The timer starts when the signal is taken back with the approach section not known
+   empty; it restarts whenever `STOPPED` goes NO or UNKNOWN.
 
-**Messages** (PR 129 section 4.1 table):
-- Signal ids are the turnout plus F, M or S: `T2F`, `T2M`, `T2S`.
-- Pi → hut:
-  - `LOCK <turnout> <NORMAL|REVERSE>`;
-  - `UNLOCK <turnout>`;
-  - `ASPECT <signal> <439|405|411|431|435|436|438(|409)>`;
-  - `APPROACH <signal> <EMPTY|OCCUPIED|UNKNOWN>`;
-  - `STOPPED <signal> <YES|NO|UNKNOWN>` (missing or stale = UNKNOWN);
-  - `OS <turnout> <EMPTY|OCCUPIED|UNKNOWN>` for the section holding the points: the turnout's own if
-    it's gapped, otherwise its block. EMPTY only from a fresh, commissioned detector.
+Unknown is never empty or stopped.
 
-  APPROACH and STOPPED are per signal. 436 and 438 are gated on the Pi (PR 129), and 409 only if the
-  owner picks a second head on M. The hut shows every aspect under the same local permit.
-- Hut → Pi:
-  - `LOCK <turnout> <NONE|ROUTE NORMAL|ROUTE REVERSE|REFUSED reason>`;
-  - `SIG <signal> <shown> <WANTED|FORCED reason>`.
+**With the Pi offline** (its feed older than 2.5 periods; the Pi's `APPROACH`, `OS` and `STOPPED` lines are then
+UNKNOWN), a route lock is released only on one of:
 
-  PR 129's "points known" needs `LOCK <turnout> ROUTE <position>`.
-- Channels on each turnout's board (PR 129): 0–2 F upper R/Y/G, 3–5 F lower, 6–8 M, 9–11 S.
+- the hut itself saw its own OS detector (BD20) go OCCUPIED and then EMPTY, with the IR clear for the settle time,
+  since the signal was cleared: the train was seen to pass;
+- the approach section is on the same hut's own BD20 and was known EMPTY continuously for the approach time, with
+  the OS EMPTY on its own BD20;
+- the owner's manual release (PR 121 Q10).
+
+Otherwise the lock holds and the points stay put. A signal going to 439 because the Pi went offline never releases a
+lock by itself: the OS being empty and the IR clear before the train arrives proves nothing.
+
+Bench step B6b gets these cases: a car gap stopped over the IR beam must **not** release; the Pi going offline with a
+train approaching must **not** release.
+
+#### PR 129 4.4 Hut reboot
+
+A hut boots with its signals dark, then 439, and with every turnout it owns **locked in its sensed position**
+(`LOCK <turnout> BOOT`). Throws are refused with `BOOT_LOCKED`, and while a turnout's position is UNKNOWN with
+`POS_UNKNOWN`. A boot lock is released only by an explicit `UNLOCK` from the Pi, sent after the Pi has checked that
+the approach sections and the OS are known empty, or by the owner's manual release (PR 121 Q10). Bench step B6b gets
+a case: a hut reset while a signal is cleared and a train approaching.
+
+#### From PR 129 5.1: the hut's failure rules
+
+- **OE high on a failed write.** If an I2C write to a light board is not acknowledged, the Mega sets OE high (all
+  dark) and reports it; the boards stay dark until a full rewrite succeeds.
+- **Boot order.** At start-up the Mega writes each light board's own registers (MODE1/MODE2, every channel full off,
+  ALLCALL cleared), then 439 to every signal, and only then drives OE low. It does not use the bus-wide SWRST general
+  call, which would also reset the 50 Hz servo board. After any restart every signal stays at 439 until fresh reports arrive (section 5.2).
+- **A hung hut must go dark.** Both are required, and both are specified in PR 121 section 6 because they are hut
+  hardware: an **external keep-alive on OE** (the hut toggles its OE pin while signals are permitted; a retriggerable
+  one-shot or charge pump holds the boards' OE low only while the toggling continues, and the boards' pull-ups make
+  everything dark within about 50 ms when it stops), and the **AVR watchdog**, enabled after a bench test with the
+  owner's OK (PR 121 Q12). The OE toggle and `wdt_reset()` are called **only from the main loop, once per completed
+  cycle, never from an interrupt**, so a loop that hangs while interrupts still run also goes dark. Bench step B6b
+  gets a hang-with-interrupts-running case.
+- **Lamps.** The firmware never lights two lamps in one head at once. A head that should be lit but is dark (a failed
+  LED cannot be sensed by the PCA9685) reads as Stop. Flashing lamps (435 on F, 438) flash about once a second
+  (owner question).
+
+#### The OE keep-alive (hut hardware, specified here)
+
+While signals are permitted, the Mega toggles the light-board OE pin (A13 on hut 0) at ≥ 100 Hz, **only
+from the main loop, once per completed cycle, never from an interrupt**. A retriggerable one-shot or a
+diode–capacitor charge pump holds the boards' OE low only while the toggling continues. When it stops,
+the boards' OE pull-ups darken every lamp within about 50 ms. The parts are chosen with Component
+Datasheets and proven on the bench. The AVR watchdog is added after a bench test with the owner's OK
+(Q12).
 
 ## 7. Reports to the Pi
 
@@ -339,7 +376,7 @@ The report lines:
 
 ```
 TO <name> <NORMAL|REVERSE|MOVING|UNKNOWN> IR <CLEAR|FOULED|UNKNOWN>
-TOREFUSED <name> <FOULED|IR_UNKNOWN|POS_UNKNOWN|NOT_COMMISSIONED|ROUTE_LOCKED> <gate requested>
+TOREFUSED <name> <FOULED|IR_UNKNOWN|POS_UNKNOWN|NOT_COMMISSIONED|ROUTE_LOCKED|BOOT_LOCKED|OS_OCCUPIED|OS_UNKNOWN> <gate requested>
 ```
 
 (Testing & Automation's proposed form, plus ROUTE_LOCKED.) Plus the signal and lock lines from section 6,
@@ -426,7 +463,7 @@ Rules for every step:
 | B4 | Add the PCA9685 and the servo (on the bench, not the points). Set end points; throw with the IR clear, then with it blocked. Check whether a turnout holds its points with pulses off | moves slowly when clear; refuses when fouled or unknown, with TOREFUSED logged; hold-or-release decided per turnout | whether pulses stop after a move |
 | B5 | Add the position switch; jam the servo by hand mid-move; unplug the switch | NORMAL/REVERSE only from the switch; jam → UNKNOWN after the time-out; unplugged → UNKNOWN | — |
 | B6 | Power-up and reset: cut and restore the Mega's power; reset the Mega with the PCA9685 powered | no snap; it starts from the sensed position; UNKNOWN until the switch is read | — |
-| B6b | Signals and locking, with one light board and one signal on the bench. Clear the signal (fresh LOCK ROUTE + ASPECT), then: a same-position request (answered, permit kept); an other-position request; block the IR; take the signal back to Stop and stand a **car-to-car gap over the beam** with cars still on the points; feed OS/APPROACH EMPTY, then UNKNOWN; hold STOPPED YES for 30 s, then flip it to NO; cut the Pi feed; **reset the hut with a signal cleared**; stop the OE toggling (hang the firmware) | the other-position request forces 439 (THROW_REQUEST) and is refused (ROUTE_LOCKED); the gap does **not** release; release only by rules 1–3; the STOPPED timer restarts on NO; with the Pi cut only the hut's own BD20 empty + IR clear releases; reset comes back dark, then 439, locked; stopping the toggle darkens every lamp within the keep-alive timeout | — |
+| B6b | Signals and locking, with one light board and one signal on the bench. Clear the signal (fresh LOCK ROUTE + ASPECT), then: a same-position request; an other-position request; block the IR; feed OS OCCUPIED, then UNKNOWN, and try a throw; take the signal back to Stop and stand a **car-to-car gap over the IR beam** with cars still on the points; feed APPROACH/OS EMPTY, then UNKNOWN; hold STOPPED YES for 30 s, then flip it to NO; **cut the Pi feed with a train approaching**; **reset the hut while a signal is cleared and a train approaches**; **hang the main loop with interrupts still running**; make an I2C write fail | the other-position request forces 439 (THROW_REQUEST) and is refused (ROUTE_LOCKED); OS OCCUPIED/UNKNOWN refuses every throw; the gap does **not** release; going Pi-offline with a train approaching does **not** release; the reset comes back dark, then 439, boot-locked; the loop hang goes dark within the keep-alive timeout; a failed write sets OE high | — |
 | B7 | Pi offline: stop `mega_feed` and KITT; send CLOSE/THROW from the CSB1 | the hut still refuses when fouled; the servo moves only when clear | — |
 | B8 | Fit the servo and switch to real T1 on hut 0 (200/0). When the planned H1 exists, the same circuit moves there as 201/0 | as B4–B6 on the real points; only after the owner has decided ROUTE(101) (SAFETY) | fitting to the layout; the address; any ROUTE change |
 
