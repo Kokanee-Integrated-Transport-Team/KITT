@@ -692,6 +692,16 @@ class BarFeedTests(unittest.TestCase):
         self.assertIn("61.5", sent[0][2])
         self.assertIn("can't read", sent[1][2])
 
+    def test_a_moving_temperature_alone_is_not_shown_every_second(self) -> None:
+        self.relay.mega_line(HELLO_2)
+        for temp in (61.6, 61.9, 62.3):
+            self.source.temp_c = temp
+            self.clock.now += 1.1
+            self.relay.mega_line("OCC B1 CLEAR")
+            self.assertEqual(self.mega.line(), "g")   # still sent every second
+        self.assertEqual(self.mega.line(), "g")
+        self.assertEqual(len([e for e in self.tap.events if e[0] == "tx"]), 1)
+
     def test_a_failing_source_sends_nothing_and_does_not_stop_the_feed(self) -> None:
         class Broken:
             problem = ""

@@ -23,7 +23,7 @@ WIRING = REPO / "hardware/wiring/kitt-system.toml"
 # Mega 2560 pins nothing here may use: USB serial, Serial1 (kept free), and pins the owner-approved hut-0 pin map
 # (2026-12-12) gives to other jobs: 2 DCC in, 4 the block lights' OE, 46 the servo board's OE, 67 (A13) the
 # turnout lights' OE.
-RESERVED = {0, 1, 18, 19, 2, 4, 46, 67}
+RESERVED = {0, 1, 18, 19, 22, 2, 4, 46, 67}   # 18, 19, 22: RS-485 on hut 0 (Serial1 + DE/RE)
 I2C_PINS = {20: "I2C SDA", 21: "I2C SCL"}
 SERIAL_PINS = {"Serial1": (18, 19), "Serial2": (16, 17), "Serial3": (14, 15)}   # (TX, RX)
 
@@ -58,7 +58,7 @@ class SketchTests(unittest.TestCase):
 
     def boards(self) -> list:
         """(name, I2C address, OE pin) of every PCA9685 LED board the sketch drives."""
-        found = re.findall(r'LedBoard \w+ = \{"(\w+)", (\w+), (\w+), (\w+), false, false, 0, 0, 0\};', self.code)
+        found = re.findall(r'LedBoard \w+ = \{"(\w+)", (\w+), (\w+), (\w+), false, false(?:, 0)+\};', self.code)
         boards = []
         for name, addr, oe, _mode in found:
             addr_v = int(re.search(rf"\b{addr} = (0x[0-9A-Fa-f]+);", self.code).group(1), 16)
@@ -158,8 +158,16 @@ class SketchTests(unittest.TestCase):
         self.assertIn("Wire.setWireTimeout(kI2cTimeoutUs, true);", self.code)
         self.assertLessEqual(self.int_const("kI2cTimeoutUs"), 10000)
 
+    def test_a_board_that_lost_power_is_noticed_and_set_up_again(self) -> None:
+        """A PCA9685 that power-cycles on its own comes back asleep with every channel off, yet still answers:
+        MODE1 is read every second and a wrong value re-runs the board's start-up."""
+        self.assertEqual(self.int_const("kBoardCheckMs"), 1000)
+        tick = self.code[self.code.index("void tickBoard("):]
+        self.assertIn("pcaRead(b.addr, kPcaMode1, &mode1)", tick)
+        self.assertIn("if (err == kErrBoardReset) boardStart(b);", tick)
+
     def test_board_fault_lines_are_decoded_and_never_err(self) -> None:
-        for reason in ("no_answer", "refused", "timeout", "bus_error"):
+        for reason in ("no_answer", "refused", "timeout", "bus_error", "reset"):
             self.assertIn(f'F(" {reason}")', self.code)
             self.assertEqual(ld.describe_rfid("rx", f"FAULT bar i2c 0x43 {reason}").kind, ld.ERROR)
         self.assertEqual(ld.describe_rfid("rx", "OK bar i2c 0x43").kind, ld.DIAG)

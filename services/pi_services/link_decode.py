@@ -75,7 +75,8 @@ _BAR_OK_RE = re.compile(r"^OK bar (?:(\d{1,2})( blink)?|unknown)$")
 # A PCA9685 LED board on the Mega's I2C (kitt_mega): "FAULT bar i2c 0x43 no_answer", "OK bar i2c 0x43".
 _BOARD_RE = re.compile(r"^(FAULT|OK) ([a-z_]+) i2c 0x([0-9A-Fa-f]{2})(?: ([a-z_]+))?$")
 _BOARD_REASONS = {"no_answer": "it does not answer", "refused": "it refused the data", "timeout": "the I2C bus timed out",
-                  "bus_error": "I2C bus error"}
+                  "bus_error": "I2C bus error",
+                  "reset": "it had lost its settings (a power cut?) and is being set up again"}
 
 
 def _bar_words(lit: Optional[int], blink: bool = False) -> str:

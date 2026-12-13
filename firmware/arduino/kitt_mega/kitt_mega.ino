@@ -127,6 +127,9 @@ const uint8_t kMode1Run = 0x20;          // register auto-increment on, oscillat
 const uint8_t kMode2SourcedDark = 0x04;  // totem-pole, not inverted, OUTNE=00: outputs LOW (dark) while OE is high
 const unsigned long kI2cTimeoutUs = 3000;   // a stuck bus never stalls the loop (OCC must keep coming)
 const unsigned long kBoardRetryMs = 1000;
+const unsigned long kBoardCheckMs = 1000;   // read MODE1 this often: a board that lost power comes back asleep
+const uint8_t kMode1Check = 0x30;           // AI and SLEEP: must read as kMode1Run's 0x20
+const uint8_t kErrBoardReset = 6;           // our own code: the board answered but had lost its settings
 
 struct LedBoard {
   const char *name;     // in FAULT / OK lines
@@ -138,12 +141,13 @@ struct LedBoard {
   uint16_t want;        // channels that should be on
   uint16_t have;        // channels as last written (while ok)
   unsigned long retryMs;
+  unsigned long checkMs;
 };
 
 const uint8_t kBarAddr = 0x43;          // the temperature bar's PCA9685 (hut-0 pin map)
 const uint8_t kBarOePin = 5;            // its OE: HIGH = dark
 const uint8_t kBarCount = 12;           // bar positions = channels 0..11, LED 1 first (10 fitted, 10 and 11 spare)
-LedBoard barBoard = {"bar", kBarAddr, kBarOePin, kMode2SourcedDark, false, false, 0, 0, 0};
+LedBoard barBoard = {"bar", kBarAddr, kBarOePin, kMode2SourcedDark, false, false, 0, 0, 0, 0};
 const unsigned long kBarBlinkMs = 500;      // the top lit LED when very hot
 const unsigned long kBarUnknownMs = 1000;   // LED 1 when unknown
 const unsigned long kBarWatchdogMs = 5000;  // no bar letter this long: unknown
@@ -312,6 +316,17 @@ uint8_t pcaWrite(uint8_t addr, uint8_t reg, const uint8_t *data, uint8_t n) {
   return Wire.endTransmission();   // 0 = acknowledged
 }
 
+// Reads one register into *value. Returns 0 if the board answered.
+uint8_t pcaRead(uint8_t addr, uint8_t reg, uint8_t *value) {
+  Wire.beginTransmission(addr);
+  Wire.write(reg);
+  uint8_t err = Wire.endTransmission(false);
+  if (err) return err;
+  if (Wire.requestFrom(addr, (uint8_t)1) != 1) return 2;
+  *value = Wire.read();
+  return 0;
+}
+
 uint8_t pcaChannel(const LedBoard &b, uint8_t ch, bool on) {
   // Full ON: LEDn_ON_H bit 4. Full OFF: LEDn_OFF_H bit 4 (it wins over full ON).
   uint8_t regs[4] = {0, (uint8_t)(on ? 0x10 : 0x00), 0, (uint8_t)(on ? 0x00 : 0x10)};
@@ -334,6 +349,7 @@ void boardFault(LedBoard &b, uint8_t err) {
     if (err == 2) Serial.println(F(" no_answer"));
     else if (err == 3) Serial.println(F(" refused"));
     else if (err == 5) Serial.println(F(" timeout"));
+    else if (err == kErrBoardReset) Serial.println(F(" reset"));
     else Serial.println(F(" bus_error"));
     b.faultSaid = true;
   }
@@ -367,6 +383,17 @@ void tickBoard(LedBoard &b, unsigned long now) {
       boardStart(b);
     }
     return;
+  }
+  if (now - b.checkMs >= kBoardCheckMs) {
+    b.checkMs = now;
+    uint8_t mode1 = 0;
+    uint8_t err = pcaRead(b.addr, kPcaMode1, &mode1);
+    if (!err && (mode1 & kMode1Check) != (kMode1Run & kMode1Check)) err = kErrBoardReset;   // lost power?
+    if (err) {
+      boardFault(b, err);                // say so, and dark meanwhile
+      if (err == kErrBoardReset) boardStart(b);   // it answers: set it up and rewrite every channel now
+      return;
+    }
   }
   uint16_t changed = b.want ^ b.have;
   for (uint8_t ch = 0; changed != 0 && ch < 16; ch++) {
