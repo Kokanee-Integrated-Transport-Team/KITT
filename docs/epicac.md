@@ -243,61 +243,49 @@ when its handover lands, own their structures' rows; this section is the common 
 
 ### 7.4 Mounting on the central control enclosure
 
-Owner (2026-12-12): "EPICAC "WOPR" LIGHTS arrangement should be more distinctly separated from the
-temperature lights and the track power lights. they will all be the same type of light."
+Owner (2026-12-12), after seeing a separate EPICAC panel: "ERPICAC LAYOUT better the first iteration,
+the thermostat looking thing is not wanted. all lights are the same size and should occupy one square
+with 3D printed littled divisions separating the power/temp/blue/and EPICAC/WOPR lights".
 
-So EPICAC gets **its own panel** on the central control enclosure, apart from the status face (Pi
-temperature bar and track-power lamp). As designed by the Central Control Enclosure session (2026-12-12,
-`hardware/3d/control-enclosure/light_panels.scad`): a 118 x 115 mm panel in a grey console-style bezel,
-on the front wall's west half, about 190 mm from the status face with a pilaster between. Each light
-has its own square window. The row labels are on a separate printed strip, 2 mm thick, in a
-recess left of the grid, held in by the bezel (`epicac_row_labels`): relabelling a row means
-reprinting the strip, not the panel. The blue row sits under a divider, with an engraved, paint-filled "EPICAC"
-label (`wopr_label`) on top. Each light sits in a hole of its diameter + 0.15 mm, its rim against the
-plate's back, with a 2 mm retainer clamping all the rims (4 x M2, no glue). The panel fixes with 4 x M3
-from inside.
-
-**Room behind the panel for the driver** (the board is not chosen yet):
-
-| Option | Boards | Room needed |
-|---|---|---|
-| MAX7219 on the shared Mega | MAX7219 (DIP-24) on a ~50 x 40 perfboard, with the blue row's MOSFET and the 2x5 IDC | 60 x 40 x 15 mm fits |
-| MAX7219 + dedicated Nano Every | the same, plus a Nano Every (45 x 18 mm) | ~70 x 50 x 20 mm, or the Nano stacked on the perfboard |
-| PCA9685 (soft glow) | 5 boards at ~62 x 25 mm (4 for the grid, 1 for the blue row) and 72 resistors | ~65 x 55 x 35 mm, in two layers |
-
-Leave ~10 mm between the plate's back and the boards for the light leads and the wiring. Reserving
-70 x 55 x 35 mm covers every option; the panel's 118 x 115 mm leaves room for it. The Central Control Enclosure session designs the panel and
-how every light is installed; its parameters (`led_d`, `led_pitch`, `epicac_cols/rows/blue` in its
-`params.scad`) set the sizes. All lights are the same type as the status lights (the owner's kit,
-size pending).
-
-**Layout given to the enclosure session (2026-12-12): 72 lights**
+So all the enclosure's lights share **one square panel**: the track-power lamp, the Pi temperature
+lights, the blue order row and EPICAC/WOPR. They are all the same size and type (the owner's kit), and
+3D-printed dividers separate the groups. The Central Control Enclosure session draws the panel and how
+each light is installed. EPICAC's part, as in the first layout:
 
 ```
    col 1 ............................ col 8
    o  o  o  o  o  o  o  o    row 1  csb1      Pi - EX-CSB1
    o  o  o  o  o  o  o  o    row 2  mega      Pi - Arduino Mega
-   o  o  o  o  o  o  o  o    row 3  huts      Pi - block huts (RS-485), owner to confirm
+   o  o  o  o  o  o  o  o    row 3  huts      Pi - block huts (RS-485), owner to confirm (1.1)
    o  o  o  o  o  o  o  o    row 4  fridge
    o  o  o  o  o  o  o  o    row 5  lift
    o  o  o  o  o  o  o  o    row 6  elevator
    o  o  o  o  o  o  o  o    row 7  spare (wired, dark until a link is given to it)
    o  o  o  o  o  o  o  o    row 8  spare (wired, dark until a link is given to it)
-          (gap: one empty row)
-   B  B  B  B  B  B  B  B    blue beer-order row
+   ------------------------  printed divider
+   B  B  B  B  B  B  B  B    blue beer-order row (its own group)
 ```
 
-- 8 x 8 = 64 activity lights, one row per link, 8 lights each, in `kitt/epicac.toml`'s group order.
-- 8 blue lights in a row under the grid, after a gap of one empty row, so the blue row reads as its
-  own thing.
-- At a 10 mm pitch: 70 mm between the outer light centres across, and 90 mm top to bottom (8 rows,
-  one empty row, the blue row). At most 8 columns at 10 mm without a talk with the enclosure session.
-- 64 activity lights fit one MAX7219 exactly, or 4 PCA9685 boards. The blue row breathes, so it
-  needs PWM: a PCA9685's spare channels, or one PWM pin and a MOSFET (section 7.2).
-- **Connector:** EPICAC's own keyed 2x5 IDC (10-pin) ribbon plug. It carries 5 V x2, GND x2, data (SPI
-  DIN/CLK/CS for a MAX7219, or SDA/SCL for a PCA9685), the blue row's PWM line, and one spare.
-- A driver board, or a Nano Every if the owner picks a dedicated board, goes on the panel's back.
-- **Power:** LED 5 V comes from a supply in the enclosure's power storey (about 0.5 A, part of the
-  owner's power supply question), never from the Mega's pins.
-- **Still open:** LED size (the owner's kit). The owner can also change the counts in `kitt/epicac.toml`,
-  and say whether the two spare rows stay dark or show something.
+- 8 x 8 = 64 activity lights, one row per link, 8 lights each, in `kitt/epicac.toml`'s group order;
+  then 8 blue lights in line with the columns, behind a divider. 72 lights.
+- At a 10 mm pitch: 70 mm between the outer light centres across; 90 mm from row 1 to the blue row
+  (one pitch for the divider).
+- 64 activity lights fit one MAX7219 exactly, or 4 PCA9685 boards. The blue row breathes, so it needs
+  PWM: a PCA9685's spare channels, or one PWM pin and a MOSFET (section 7.2).
+- EPICAC's wiring: its own keyed 2x5 IDC (10-pin) ribbon plug, carrying 5 V x2, GND x2, data (SPI
+  DIN/CLK/CS for a MAX7219, or SDA/SCL for a PCA9685), the blue row's PWM line, and one spare. LED
+  5 V comes from a supply in the enclosure's power storey (~0.5 A for EPICAC), never from Mega pins.
+- Driver room behind the panel (the board is not chosen yet):
+
+  | Option | Boards | Room needed |
+  |---|---|---|
+  | MAX7219 on the enclosure Mega | MAX7219 (DIP-24) on a ~50 x 40 perfboard, the blue row's MOSFET, the 2x5 IDC | 60 x 40 x 15 mm |
+  | PCA9685 (soft glow) | 5 boards at ~62 x 25 mm (4 for the grid, 1 for the blue row), 72 resistors | ~65 x 55 x 35 mm, two layers |
+
+  Reserving 70 x 55 x 35 mm, plus ~10 mm behind the plate for the light leads, covers both.
+- When the huts come, EPICAC stays on a small Mega on USB in the enclosure (owner, 2026-12-12). That
+  Mega has the same USB id as the sensor Mega, so both are told apart by serial number
+  (`usb_serial`, `[board]` in `kitt/epicac.toml`), and each program opens its board only by its
+  `/dev/serial/by-id` name, after the board's READY line names its sketch.
+- **Still open:** LED size (the owner's kit), the counts (changeable in `kitt/epicac.toml`), the third
+  row, and whether the spare rows stay dark.
