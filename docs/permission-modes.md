@@ -535,3 +535,12 @@ design and PR).
 | L4 | **One program owns the CSB1 port** (N13) | (unchanged if the run is one program, G3) | Keep: one run, one port owner, never two lap programs | |
 | L5 | **Widenings get their own design and PR** (Q4) | This is one | This section is that design; the build is its own PR after developer mode exists (section 7, steps 3-4) | |
 
+**The lap side's view on L1** (Testing & Automation, 2026-12-12), quoted: the oval is "one loop
+with two bypass pairs; only B1 has a detector, and its BD20 reads OCCUPIED with no loco". Timing
+alone means "an automatic train enters a block it can't see is clear (N11). Not acceptable." A
+second loco parked in a bypass "isn't simultaneous", and the B5/B6 shorts with T3/T4 and the missing
+turnout huts and IR foul sensors leave no turnouts to route with. Their sketch design will therefore
+be: RESERVE per block with commissioned detectors on every block a lap uses; trains spaced by an
+EX-RAIL block hand-off (`AT` a detector, then `RESERVE` the next block and `FREE` the last), never by
+time; and until that hardware exists, the lap program refuses a second loco and says why.
+
