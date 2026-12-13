@@ -167,7 +167,7 @@ def load_groups(system: ls.System) -> Groups:
             notes.append(f"equipment tags not read ({exc}): every device is Unassigned")
         else:
             notes.append("equipment tags not on this version yet: every device is Unassigned")
-    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+    except (ImportError, AttributeError, OSError, ValueError, KeyError, TypeError) as exc:
         notes.append(f"equipment tags not read ({exc}): every device is Unassigned")
     return join(system, items, rows, titles, "; ".join(notes))
 
@@ -516,7 +516,8 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
             n = v.more.get(device.id, 0)
             second = "one step out" + (f" · {n} more hidden" if n else "")
         elif device.status == ls.PLACEHOLDER:
-            second = "PLACEHOLDER" + (f" · {device.spec}" if device.spec else "")
+            n = v.more.get(device.id, 0)                # a kept placeholder's links to hidden devices: counted
+            second = "PLACEHOLDER" + (f" · {n} more hidden" if n else f" · {device.spec}" if device.spec else "")
         elif health is not None and device.id in health and health[device.id].text:
             second = health[device.id].text
         else:

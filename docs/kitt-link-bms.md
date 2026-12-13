@@ -52,7 +52,7 @@ is shown: "Showing 6 of 23 devices, 4 of 27 links · Focus: Fridge · Layer: Bot
 line ends in a short stub with the other end's name in grey ("→ Arduino Mega (hidden)"), one label per
 hidden device. Clicking the stub shows that item. A neighbour drawn one step out doesn't sprout stubs of
 its own (the Mega would show ten); it says how many of its links are hidden ("one step out · 10 more
-hidden").
+hidden"); so does a placeholder kept in view ("PLACEHOLDER · 1 more hidden").
 
 ### 2.2 Every component is clickable
 
@@ -115,6 +115,7 @@ area = "COLD-01"                # B1..B6, T1..T4, COLD-01, LIFT-01, ELEV-01, BOS
 ```
 
 How the view joins them, through Equipment Tags' read-only lookup `services/pi_services/kitt_tags.py`
+(not on main yet: it lands with the tag registry, after the tag standard PR 103)
 (`tag_rows()`: one dict per tag with tag, item, title, kind, system, area, place, device, parent, retired;
 `areas()`: area id → title; `check()`), never by parsing the tag text or the TOML layout:
 - a **Cirkitt place** → the inventory item whose `place` is that id → its tag, system and area;

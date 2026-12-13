@@ -172,6 +172,28 @@ class FilterTests(unittest.TestCase):
         self.assertIn("equipment tags not on this version yet", text)
         self.assertNotIn("equipment tags", bms.view(SYSTEM, g, bms.Filters()).summary(bms.Filters(), g))
 
+    def test_every_link_at_a_shown_device_is_drawn_stubbed_or_counted(self) -> None:
+        g = groups()
+        for f in (bms.Filters(), bms.Filters(focus="B3"), bms.Filters(kinds=frozenset({"lights"})),
+                  bms.Filters(systems=frozenset({"delivery"})), bms.Filters(find="fridge", layer="logic"),
+                  bms.Filters(statuses=frozenset({ls.PLACEHOLDER}))):
+            v = bms.view(SYSTEM, g, f)
+            shown = set(v.shown)
+            drawn = {id(l) for l in v.links} | {id(s[0]) for s in v.stubs}
+            counted = dict(v.more)
+            for link in SYSTEM.links:
+                if link.kind not in bms.LAYER_LINKS[f.layer] or not ({link.src, link.dst} & shown):
+                    continue
+                if id(link) in drawn:
+                    continue
+                here = link.src if link.src in shown else link.dst
+                self.assertGreater(counted.get(here, 0), 0, (f, link.src, link.dst))
+                counted[here] -= 1
+        focus = bms.Filters(focus="B3")
+        svg = bms.render_svg(SYSTEM, g, focus, bms.view(SYSTEM, g, focus))
+        fridge = svg.split('data-device="fridge"')[1].split("</g>")[0]
+        self.assertIn("more hidden", fridge)                 # the kept fridge's link to the Mega is counted
+
     def test_link_totals_follow_the_layer_and_count_stubs(self) -> None:
         g = groups()
         power = bms.Filters(layer="power")
