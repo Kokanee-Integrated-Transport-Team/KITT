@@ -41,11 +41,38 @@ Nothing is printed or bought until the owner says so.
 | Fan tower casing | `stl/block_hut_tower_casing.stl` | upright, flange down | The shared module from the Central Control Enclosure session (`hardware/3d/common/fan_tower.scad`); the hut only calls it. 4 × M3 into the roof curb |
 | Fan stack (× 3) | `stl/block_hut_tower_stack.stl` | upright | Clamps each 40 × 40 × 10 fan to the casing with 4 × M3 |
 | Fan guard (× 3) | `stl/block_hut_tower_guard.stl` | flat | Snaps into each stack rim |
+| Service entrances (× 3) | `stl/block_hut_entrance_link.stl`, `_track.stl`, `_local.stl` | upright, pegs down | Removable covers over the cable notches; see "Service entrances" |
 
 Size with the Mega 2560 and 40 mm fans: **171 × 93 mm outside, 48 mm walls**,
 plus the roof and tower. In HO (1:87) that is a 14.9 × 8.1 m equipment building with 4.2 m walls.
 The length is set by the electronics and by the three fans side by side. Bigger fans make the
 building longer automatically.
+
+## Service entrances (how the wires get in)
+
+Owner, 2026-12-12 (relayed by Mom): "have the liitle bloick structures make the wiring enter the
+building in way that looks like a real building (outside PMT)".
+
+The real cables still come in through the three back-wall notches. Each notch now has a **removable
+printed cover** that looks like real service equipment. The bundle runs inside the cover, which hides
+it and acts as a strain relief. Each cover stands on its own concrete pad, cast into the base plate,
+and is held by two pegs, so it lifts straight off for service.
+
+![service entrances](img/service-entrances.png)
+
+| Notch | Cover (`part=`) | Looks like | Cables leave |
+|---|---|---|---|
+| link (88 %) | `entrance_link` | **pad-mounted transformer** (PMT) cabinet with a door seam and hasp, a conduit riser to a **meter base** on the wall, a small **comms entrance box** for the RS-485/Cat5e, and a **ground rod** | out of the cabinet's end, toward the hut's end wall (Test Table Wiring's route for the hut link) |
+| track (10 %) | `entrance_track` | signal-cable **pull box** with two conduits elbowing into the wall | out of its back face, toward the track |
+| local (67 %) | `entrance_local` | **junction box** with one conduit into the wall | out of its back face, toward the track |
+
+- The notch positions, and so the 75 mm DCC to low-voltage spacing, are unchanged.
+- HO sizes: the PMT cabinet is 18 × 15 × 15 mm, about 1.6 × 1.3 × 1.3 m.
+- Print each cover upright, pegs down. The meter base and comms box sit on thin conduits, so a small
+  support under each may help.
+
+**Owner question S1:** "PMT" is read here as a pad-mounted transformer outside the building, with the
+feed in conduit to a meter base. If it means something else, say what, and the link cover changes.
 
 ## What's inside
 

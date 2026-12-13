@@ -17,6 +17,7 @@
 // Origin: inside corner of the walls at the top face of the base plate.
 
 include <boards.scad>
+include <service_entrances.scad>
 use <../common/fan_tower.scad>
 
 /* [Choices] */
@@ -54,7 +55,10 @@ notches = [[0.10, 16, 9], [0.88, 14, 10], [0.67, 22, 8]];
 // Intake vents (x as a fraction of inside length): three on the front wall; on the back wall only
 // where they clear the cable notches.
 vents_front = [0.30, 0.50, 0.70];
-vents_back  = [0.30, 0.48];   // track, link, local: DCC 75 mm edge-to-edge from low voltage (Test Table Wiring)
+vents_back  = [0.30, 0.48];
+// notches order: track, link, local. DCC stays 75 mm edge to edge from low voltage (Test Table Wiring).
+// Each notch gets a removable prototypical cover (service_entrances.scad): link = pad-mounted
+// transformer + meter base, track = signal-cable pull box, local = junction box.
 rim_t     = 1.6;   // base locating rim
 rim_h     = 3;
 
@@ -93,6 +97,16 @@ echo(str("block hut: inside ", inner_L, " x ", inner_W, " x ", wall_h, " mm; out
          outer_L, " x ", outer_W, " mm; HO scale ", outer_L * 87 / 1000, " x ", outer_W * 87 / 1000, " m"));
 
 // ---- base ----------------------------------------------------------------------------------
+// Where a cover stands: x of its left edge, y at the wall's outer face.
+function se_x0(name) = let(c = se_cover(name)) inner_L * notches[c[1]][0] - c[2] / 2;
+module se_place(name) { translate([se_x0(name), inner_W + wall, 0]) children(); }
+module se_part(name) {
+    c = se_cover(name); n = notches[c[1]];
+    if (name == "link")  se_link(n[1], n[2], wall_h);
+    if (name == "track") se_track(n[1], n[2]);
+    if (name == "local") se_local(n[1], n[2]);
+}
+
 module standoffs(b, x0, y0, d_out) {
     for (h = b[4]) translate([x0 + h[0], y0 + h[1], 0]) difference() {
         cylinder(h = standoff, d = d_out, $fn = 32);
@@ -115,6 +129,8 @@ module base() {
             translate([-wall - plinth, -wall - plinth, -floor_t])
                 cube([outer_L + 2 * plinth, outer_W + 2 * plinth, floor_t]);
             translate([-wall - plinth - 8, door_y0 - 3, -floor_t]) cube([8 + 0.01, door_w + 6, floor_t]);
+            // concrete pads for the service-entrance covers on the back side
+            for (c = SE_COVERS) se_place(c[0]) translate([-1.5, -0.01, -floor_t]) cube([c[2] + 3, c[3] + 1.5, floor_t]);
             // locating rim just inside the walls, between the corner blocks
             for (s = [[corner + 0.5, fit, inner_L - 2 * corner - 1, rim_t],
                       [corner + 0.5, inner_W - fit - rim_t, inner_L - 2 * corner - 1, rim_t]])
@@ -139,6 +155,9 @@ module base() {
                 cylinder(h = floor_t + 0.02, d = 3.8, $fn = 24);
                 translate([0, 0, floor_t - 2.2]) cylinder(h = 2.21, d1 = 3.8, d2 = 8, $fn = 24);
             }
+        // peg holes for the service-entrance covers
+        for (c = SE_COVERS) se_place(c[0]) for (p = se_pegs(c[2], c[3]))
+            translate([p[0], p[1], -SE_PEG_H - 0.4]) cylinder(h = SE_PEG_H + 0.41, d = SE_PEG + 0.4, $fn = 16);
         // magnet pockets under the wall corners
         for (c = corners()) translate([c[0], c[1], -magnet_h]) cylinder(h = magnet_h + 0.01, d = magnet_d, $fn = 32);
         // gaps in the back rim under the wall's cable notches, so cables lie flat on the floor
@@ -318,6 +337,9 @@ module assembly(explode = 0) {
     color("sienna") translate([-explode * 0.6, door_y0 + fit, explode * 1.0]) mirror([1, 0, 0]) rotate([90, 0, 90]) door();
     color("dimgray") translate([0, 0, wall_h + explode * 2]) roof();
     tower_placed(wall_h + curb_h + explode * 3);
+    color("darkolivegreen") se_place("link")  translate([0, explode * 0.8, explode * 0.3]) se_part("link");
+    color("slategray")      se_place("track") translate([0, explode * 0.8, explode * 0.3]) se_part("track");
+    color("slategray")      se_place("local") translate([0, explode * 0.8, explode * 0.3]) se_part("local");
 }
 
 if (part == "base")      base();
@@ -329,4 +351,7 @@ else if (part == "tower_stack")  fan_tower_part("stack", fan_size, fan_thk, fan_
 else if (part == "tower_guard")  fan_tower_part("guard", fan_size, fan_thk, fan_pitch, fan_hole);
 else if (part == "exploded") assembly(25);
 else if (part == "layout") { color("gray") base(); ghosts(); }
+else if (part == "entrance_link")  se_part("link");
+else if (part == "entrance_track") se_part("track");
+else if (part == "entrance_local") se_part("local");
 else assembly(0);
