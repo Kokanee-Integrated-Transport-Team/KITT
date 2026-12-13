@@ -1,10 +1,11 @@
 # Block occupancy lights (five per block)
 
-**Status 2026-12-12: designed; the owner approved the meanings, colours and mount. Nothing is wired,
-printed or flashed yet.** The Mega line is agreed with the Mega Firmware session. Lights 2 and 3 are planned on a
-PCA9685 driver board (the owner lifted the PCA9685 hold on 2026-12-12; Mom is asking the owner to confirm it for
-the block lights), with direct Mega pins kept as a fallback. Still with the owner: that confirmation, and the
-model and voltage of the Mega's own supply.
+**Status 2026-12-12: designed; the owner approved the meanings, colours and mount, that these stay status
+lights for people (not CROR signals: "Keep them as status lights"), and the hut-0 pin map ("Yes, approve the
+hut-0 map"), which puts lights 2–5 on a PCA9685 at 0x46 with OE on D4. Nothing is wired, bought, printed or
+flashed yet.** The Mega line is agreed with the Mega Firmware session. Inventory rows: PR 133. Still with the
+owner: the breakout, the resistors, the self-flashing LED model, the Mega supply's voltage and the LED kit's
+specs.
 
 The owner asked for this on 2026-12-12:
 
@@ -128,8 +129,7 @@ mega_feed (the Mega's one port owner) --"L" + 12 digits--> /dev/ttyACM0 --> kitt
   newline. `kitt_mega` applies it only if all 12 digits and the newline arrive within 50 ms; anything else leaves
   the lights unchanged and prints `BAD lights`. Replies: `OK lights <digits>`, and `WATCHDOG lights` after 5 s
   with no line (every light unknown, also at power-up). `READY` lists the 12 outputs after `lights`, in order:
-  `0x46:0,0x46:1,...,0x46:11` for the PCA9685 (its address), or Arduino pin numbers (`54,55,...`) for the fallback.
-  `block_lights.py` only counts them, so either form works. `mega_feed` writes the whole line in one write, at most once a second, right after a
+  `0x46:0,0x46:1,...,0x46:11` (board address and channel). `block_lights.py` only counts them. `mega_feed` writes the whole line in one write, at most once a second, right after a
   line from the Mega, never before `READY` or during its DTR recovery. The Mega Firmware session writes the
   `kitt_mega` and `mega_feed` parts.
 
@@ -178,12 +178,13 @@ supply −  ───── BD20 terminal 1 (GND) ── Mega GND (already joine
   its own bus feed are still open with the owner). Until that is resolved, light 1 on B1 may be lit with no train.
 - B2–B6 have no BD20 on the test track. Their light 1 stays unwired until a detector is fitted.
 
-### Lights 2 and 3: a PCA9685 board (planned)
+### Lights 2–5: a PCA9685 board
 
 The owner, 2026-12-12 (Block Controller Hut session, relayed by Mom): the Mini Maestro is dropped; servos and
 lights run from the Mega through PCA9685 boards; "Lift the PCA9685 "not for now" hold for servo and light
-boards"; the test table works like a full-size hut ("hut 0"), whose Arduino powers its blocks' lights. Mom is
-asking the owner to confirm the block lights on a PCA9685.
+boards"; the test table works like a full-size hut ("hut 0"), whose Arduino powers its blocks' lights. The
+owner approved the hut-0 pin map the same day, block lights on this board included; the direct-pin fallback
+that was drafted before is dropped.
 
 - **One PCA9685 for the block lights**, on the Mega's reserved I2C pins D20/D21. It is a board of its own: the
   servo board runs at 50 Hz, and a board has one frequency for all 16 channels; keeping them apart also means a
@@ -241,13 +242,14 @@ The `kitt_mega` start-up order and `READY` line then name ch 14 and ch 15 for li
   when the Mega resets or dies. A stale "steady" would claim an occupancy nobody is watching. So `kitt_mega`
   holds OE low only while it runs, and OE has a pull-up **at the board, to the board's own VDD**: a reset, the
   bootloader, an unpowered or unplugged Mega, or a loose OE wire all leave OE high and every output off. The block
-  lights' OE has **its own Mega pin, D4** (Pin Map's hut-0 map; D4 is free once the temperature bar moves off
-  D2–D13 to its own board, which comes with the same owner approval). The other boards have their own OE pins
+  lights' OE has **its own Mega pin, D4** (the owner-approved hut-0 map; the temperature bar moved off D2–D13
+  to its own board at 0x43). The other boards have their own OE pins
   too (turnout stop lights A13, temperature bar D5, servos D46), as the Mega Firmware session preferred. The
   pull-up's value comes from the chosen breakout's schematic, so that it beats any OE pull-down the breakout
-  has.
+  has: some breakouts pull OE low on the board, and then the pull-up must be about 1 kΩ, or the board's
+  pull-down removed (Pin Map, PR 132).
 - **Blinking stays in `kitt_mega`** (except light 5's own flasher). It switches channels fully on or off for
-  the steady, fast blink and wink patterns and light 4, and runs the 5 s watchdog, exactly as with direct pins. MODE2 stays at its defaults (totem pole,
+  the steady, fast blink and wink patterns and light 4, and runs the 5 s watchdog. MODE2 stays at its defaults (totem pole,
   not inverted, OUTNE = 00). The Mega Firmware session's plan: an I2C timeout so a stuck bus never stalls the
   sketch (which would make `mega_feed` reset the Mega), only changed channels written, and a failed write
   reported as `FAULT lights 0x46 <reason>` (never `ERR`, which KITT LINK reads as an RFID error).
@@ -256,34 +258,22 @@ The `kitt_mega` start-up order and `READY` line then name ch 14 and ch 15 for li
   the Mega's own supply is `psu_mega` (planned, input to confirm). Light 1 runs off `psu_mega`. The model keeps
   the Mega on USB power until the swap is recorded as done.
 
-### Fallback: direct Mega pins
+### A full-size hut (one block per board)
 
-Only if the owner does not confirm the PCA9685. Light 5 needs the board (or another circuit that powers the
-flashing LEDs when the Mega lets go), so this fallback covers lights 2, 3 and 4 only. Each pin → resistor → LED anode, cathode → Mega GND. Pins
-agreed with the Pin Map session (light 2 / light 3):
+The test table is hut 0: one board for six blocks. A full-size hut drives only its own block, on its own 0x46,
+so its channel map is different (agreed with the Block Controller Hut session, docs/hut-street-lamps.md):
 
-| Block | Light 2 | Light 3 |
+| Channel | Use | Wired |
 |---|---|---|
-| B1 west curve | A0 | A1 |
-| B2 east curve | A2 | A3 |
-| B3 north main | A4 | A5 |
-| B4 north bypass | A6 | A7 |
-| B5 south main | D22 | D23 |
-| B6 south bypass | D30 | D49 |
+| ch 0 | light 2 (sensor) | sourced |
+| ch 1 | light 3 (logic) | sourced |
+| ch 2 | light 4 (red, Pi lost) | sourced |
+| ch 3 | light 5 (red self-flashing, Mega lost) | **sunk** |
+| ch 4–14 | spare | |
+| ch 15 | the hut's street lamps (through their N-MOSFET) | sourced |
 
-In Arduino numbers: 54–61, 22, 23, 30, 49. They stay off the temperature bar (D2–D13), I2C (D20, D21), the
-last PWM pins D44–D46 (kept for the elevator motor), A13 (the turnout stop lights' OE line), A14 (proposed for
-the control enclosure's fans), A15, EPICAC's SPI hold (D50–D53) and every proposed detector, IR, fridge, lift
-and elevator pin. Pin Map's warning: direct pins leave only about 6 Mega pins spare for the lift, elevator and
-fridge actuators.
-
-**Current: close to the Mega's limit (flagged by Cirkitt for the owner).** The ATmega2560 allows 200 mA per
-VCC/GND pin. The temperature bar and the lamp already draw up to about 133 mA, because the bar's kit resistors
-are not known and may be as low as 220 Ω. Twelve more white LEDs at 470 Ω add about 12 × (5 − 3)/470 ≈ 50 mA
-(the kit's forward voltage is not known; 3 V assumed), about 185 mA in all. At 1 kΩ they add about 25 mA,
-about 160 mA in all. So the fallback uses **1 kΩ** on these pins (about 2 mA, dimmer), never less, and the
-three lights' brightness is matched on the bench. The PCA9685 plan avoids this: its LEDs draw nothing from
-the Mega.
+Never copy hut 0's "ch 14/15 = light 5" (sunk) onto a hut board: a street lamp or any sourced load there
+would be lit whenever the board is not driven.
 
 ## The fixture
 
@@ -294,16 +284,16 @@ on top. The LED diameter
 
 ## Not done yet
 
-- The owner's confirmation of the PCA9685 for the block lights; the address and the OE pin with the Pin Map
-  session; which breakout to buy. Then inventory rows (one per LED, `assigned = "proposed"`) and the wiring in
-  Cirkitt (`test-track.toml`, after Cirkitt PR 96 places the Mega and the BD20).
-- `kitt_mega` support and the `mega_feed` hook (Mega Firmware session). Flashing needs the owner's yes in
+- Which PCA9685 breakout to buy (its series resistors and any OE pull-down; a breakout that pulls OE low
+  needs about a 1 kΩ pull-up, or its pull-down removed). Then the wiring in Cirkitt (`test-track.toml`, after
+  Cirkitt PR 96 places the Mega and the BD20).
+- `kitt_mega` support and the `mega_feed` hook: written by the Mega Firmware session in PR 139 (0x46, OE D4,
+  `READY ... lights 0x46:0,...,0x46:11 pilost 0x46:12,0x46:13 megalost 0x46:14,0x46:15 lights_oe 4`;
+  `FAULT lights i2c 0x46 <reason>` / `OK lights i2c 0x46`). Not flashed: flashing needs the owner's yes in
   the flashing session.
 - The Mega supply's model and voltage (owner), then R1 for light 1.
 - LED kit details (Amazon B073QMYKDM): diameter, forward voltage, rated current; whether it has red LEDs.
 - Six red self-flashing LEDs for light 5 (to buy unless the kit has them), with their datasheet: their current
   decides between three per channel and a transistor on ch 14 / ch 15.
-- Inventory rows (after the owner's yes on the hut-0 map): a new board item at 0x46; one item per LED, each a
-  `pwm-channel` row with `driver` = that board item; LEDs sharing a channel (ch 12–15) say `shared = true`
-  (Pin Map PR 110); a confirm question for the flashing LED model; a note that ch 14–15 are sunk and the rest
-  sourced.
+- Inventory rows: done in PR 133 (stacked on Pin Map's PR 132): `block_lights_pca` at 0x46 with OE on D4, and
+  one item per LED on CH0–CH15 (`shared = true` on CH12–15, item_pin K on the sunk CH14–15).

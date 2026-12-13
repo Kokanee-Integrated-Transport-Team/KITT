@@ -8,7 +8,7 @@
 # Lights 2 and 3: steady = occupied, fast blink = a train about to enter, wink = unknown, dark = known clear.
 #
 # Rows are in the order kitt_mega's READY line lists the light outputs: light 2 then light 3 of each block
-# (PCA9685 channels 0-11 in docs/block-lights.md; direct Mega pins are the fallback).
+# (PCA9685 0x46 channels 0-11, docs/block-lights.md).
 # block = the layout's block id (occupancy.toml, block_signals.toml); label = the name on the fixture.
 # services/pi_services/block_lights.py reads this file; mega_feed sends the result. Opens no port.
 
