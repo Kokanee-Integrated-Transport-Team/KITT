@@ -71,43 +71,44 @@ Blink rates: the top lit LED blinks 0.5 s on / 0.5 s off (like the lamp); unknow
 |---|---|
 | `OK bar <n>` / `OK bar <n> blink` / `OK bar unknown` | reply to a bar letter |
 | `WATCHDOG bar` | 5 s with no bar letter: the bar shows unknown |
-| `READY kitt_mega 2 … bar <pins>` | the bar's pins, LED 1 first |
+| `READY kitt_mega 2 … bar <list>` | the bar's positions, LED 1 first (pins or PCA9685 channels; anything else, such as the I2C address, comes in a separate token after the list) |
+| `FAULT bar i2c 0x43` / `OK bar i2c` | the bar's PCA9685 stopped answering (bar blanked with its own OE) / answers again |
 
-## Pins and current
+## Pins, board and current
 
-Pins are in the device inventory (`hardware/wiring/inventory.toml`, items `pi_temp_led_1` … `pi_temp_led_12`,
-PR 85), stage planned:
+**Hut-0 pin map (approved by the owner, 2026-12-12):** the test table's Mega uses the same pin map as every
+full-size hut, so the bar is off the Mega's own pins (D2 takes the hut's DCC input). The bar runs from its
+own PCA9685 LED driver on the back of the central control enclosure's status face:
 
 | LED | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 (spare) | 12 (spare) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | colour | blue | blue | green | green | yellow | yellow | yellow | red | red | red (blinks) | – | – |
-| Mega pin | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 |
+| PCA9685 0x43 channel | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 
-D2 and D3 were the last free interrupt pins and the bar takes 12 of the 15 free PWM pins; nothing planned needs
-them. D13 also drives the Mega's on-board "L" LED, which only matters if LED 12 is ever fitted.
+- **I2C address 0x43** on the Mega's I2C (D20/D21); 0x40/0x41 are signal/light boards and 0x42 is the turnout servo board.
+- **OE on Mega D5**, the bar's own (not shared with the turnout or block lights), with a pull-up to OFF on the face
+  board. A Mega reset or hang blanks the bar. If only 0x43 stops answering, kitt_mega pulls D5 high (bar dark) and
+  prints `FAULT bar i2c 0x43`. Check: ready-made PCA9685 breakouts may pull OE low on the board, so the pull-up must
+  win (about 1 kΩ, or remove the on-board pull-down); measure OE above 3.5 V with D5 released.
+- **Wiring: sourcing**, channel → 470 Ω–1 kΩ → LED → GND. At power-up and whenever OE is high the chip drives
+  every output LOW (NXP PCA9685 Rev. 4, Tables 6, 7 and 11), so a sourcing bar is dark when nothing drives it.
+  Wired the other way (sinking), an unconfigured or released board would light the whole bar and read "very hot".
+- **Current:** a PCA9685 output sources 10 mA at 5 V, so don't use the 220 Ω that suits direct Mega pins. At 470 Ω
+  a LED draws about 4 mA (blue) to 6.4 mA (red); all 10 lit is about 56 mA, from the board's 5 V.
+- **Placement:** the status face of the central control enclosure, drawn as a thermometer: 10 LEDs in a vertical
+  stem at 10 mm pitch, LED 1 (blue) at the bottom in the bulb, "PI TEMP" engraved. A keyed 2x5 ribbon goes to the
+  enclosure Mega: 1 5 V, 2 SDA, 3 GND, 4 SCL, 5 GND, 6 OE, 7 lamp G, 8 lamp R, 9 lamp Y, 10 spare (SDA and SCL
+  each beside a GND). Address 0x43 = A0 and A1 bridged. The OE fix waits for the breakout model (owner question).
+- Inventory: `hardware/wiring/inventory.toml` (Pin Map session), stage planned.
 
-**The LEDs:** the owner's own kit (Amazon ASIN B073QMYKDM), which comes with resistors (owner, 2026-12-11:
-"we have resistors"). The resistor value isn't recorded yet.
-
-Each LED: Mega pin → resistor → LED → GND. **Any resistor from 220 Ω up is safe**; under 220 Ω (for example
-100 or 150 Ω) is not, because a red LED would draw more than the 20 mA a Mega pin should give.
-
-| resistor | blue (≈3.1 V) | green | yellow (≈2.1 V) | red (≈2.0 V) | all 10 lit | with the lamp |
-|---|---|---|---|---|---|---|
-| 220 Ω | ≈ 8.6 mA | 8.6–13 mA | ≈ 13 mA | ≈ 13.6 mA | ≈ 120 mA | ≈ 133 mA |
-| 330 Ω | ≈ 5.8 mA | 5.8–9 mA | ≈ 8.8 mA | ≈ 9.1 mA | ≈ 80 mA | ≈ 93 mA |
-| 470 Ω | ≈ 4.0 mA | 4–6 mA | ≈ 6.2 mA | ≈ 6.4 mA | ≈ 56 mA | ≈ 69 mA |
-
-Even at 220 Ω: every pin stays under 20 mA, each port group stays under 100 mA (D6–D9 on port H carry
-the most, ≈ 50 mA), the chip stays under its 200 mA total, and the Mega with the RFID reader stays well
-within what the Pi's USB ports supply (this Pi detects a 5 A supply, `usb_max_current_enable=1`, so 1.6 A shared). Higher values only make the bar dimmer. Blue often looks brighter
-than red at the same resistor; a larger resistor on the blue LEDs evens that out.
+**The LEDs:** the owner's own kit (Amazon ASIN B073QMYKDM), which comes with resistors (owner, 2026-12-11: "we
+have resistors"). The kit's resistor value and the LED size (3 mm or 5 mm) aren't recorded yet. Use 470 Ω–1 kΩ
+on the PCA9685 whatever the kit includes.
 
 ## Not done yet
 
-- **kitt_mega 2, the mega_feed hook and KITT LINK's decoding of the bar letters are in PR 109** (Mega Firmware &
-  Power Lamp session), which merges after this PR. `mega_feed --no-bar` turns the bar off.
+- **kitt_mega 2 and the mega_feed hook:** PR 109 (Mega Firmware & Power Lamp session) was written for direct pins
+  D2–D13 and moves to the PCA9685 at 0x43 with OE on D5. `mega_feed --no-bar` turns the bar off.
 - Wiring and flashing: both need the owner's yes, in the session that does them. Not done.
-- The LED size (3 mm or 5 mm) and resistor value of the owner's kit aren't recorded yet; the Central Control
-  Enclosure session needs the size for the holes.
+- The LED size (3 mm or 5 mm) of the owner's kit isn't recorded; the enclosure session needs it for the holes.
 - A temperature readout in KITT LINK beyond the decoded Mega lines (view only): not started.
