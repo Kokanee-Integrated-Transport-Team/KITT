@@ -99,7 +99,7 @@ A signal shows anything other than 439 Stop only when **all** of these are known
 move it governs:
 
 1. **Points locked.** The hut's position switch reports the points at the route's end (KITT trusts the report, never
-   the command), they are not moving, and the hut has route-locked them (section 4).
+   the command), they are not moving, and the hut reports the lock (`LOCK <turnout> ROUTE`, section 4).
 2. **Not fouled.** The turnout's IR foul sensor is installed, commissioned and reads clear. Unknown counts as fouled.
 3. **Block ahead clear.** The block entered is known clear by its detector or by KITT's logic. Unknown is not clear;
    occupancy is never guessed. (436 replaces this need: section 6.)
@@ -114,23 +114,27 @@ move it governs:
 ## 4. Route and approach locking (in the hut)
 
 A position report is not a lock: an EX-RAIL route, a right-of-way divert or a hand throw could move the points under a
-proceed aspect. So the **hut** that owns the turnout locks it. Turnouts reach the huts as DCC accessory commands with
-IR and position-switch checks in the hut (Block Controller Hut, PR 121); this adds:
+proceed aspect. So the **hut** that owns the turnout locks it and keeps the last word on its signals. Agreed with
+Block Controller Hut; the protocol is in PR 121, `docs/dcc-accessory-turnouts.md` section 6. In short:
 
-- **Route lock.** Before a signal leaves Stop, the Pi asks the hut to lock the points it governs at the route's end.
-  The hut agrees only if its own position switch and IR say so. While locked, the hut refuses every throw of those
-  points, from any source (CSB1 accessory command, EX-RAIL route, right-of-way divert, KITT LINK, a developer), with a
-  new refusal reason `ROUTE_LOCKED`, reported to the Pi like the others.
-- **Release.** The lock is released only when the signal is back at 439 and either:
-  - the train has passed the points and the foul zone (IR clear, and occupancy shows it in the block beyond); or
-  - **approach locking:** the approach block is known empty when the signal is taken back, or, if a train may be
-    approaching, an approach time has run out (proposed 30 s, owner question) with the train known stopped short of
-    the signal.
-- **Local permit.** The hut keeps, for each of its signals, a permit it decides on its own, without waiting for the Pi:
-  the permit drops, and the hut shows 439 at once, the moment the IR reads fouled or unknown, the position switch
-  leaves its end, or a throw request for those points arrives. **Lamps shown = the Pi's aspect AND the hut's permit.**
-- On the test table the hut is the Mega that drives the light boards (hut 0); in PR 121's later plan, the hut that
-  owns each turnout. To be agreed with Block Controller Hut.
+- **Split.** The Pi decides each wanted aspect from section 3 and sends it every poll: `ASPECT <signal> <aspect>`
+  and `APPROACH <turnout> <EMPTY|OCCUPIED|UNKNOWN>`. Aspects are 439, 405, 411, 431, 435, plus 436 and 438 only from
+  their gated paths (sections 6 and 7; the hut shows them under the same local permit) and 409 if owner option 1 is
+  chosen. The hut reports `SIG <signal> <shown> <WANTED|FORCED reason>` and `LOCK <turnout> <NONE|ROUTE|APPROACH>`.
+- **Signal ids**: the turnout plus F, M or S, e.g. `T2F`, `T2M`, `T2S`.
+- **Local 439, no Pi needed,** on every signal governing that turnout, at once: IR fouled or unknown; the position
+  switch leaves its end or disagrees with the route the aspect is for; a throw request arrives (before any check);
+  the Pi feed is older than 5 s; and at boot (dark, then 439). **Lamps shown = the Pi's aspect AND the hut's permit.**
+- **Route locking.** Any governing signal off 439 locks the points. Throws from any source (CSB1 accessory command,
+  EX-RAIL route, right-of-way divert, KITT LINK, a developer) are refused with `ROUTE_LOCKED`; a request for the
+  position the points already have is answered, not refused.
+- **Release,** once the signal is back at 439: the IR saw the train pass (fouled, then clear for the settle time)
+  after the signal was cleared; or the approach time ran out with the Pi reporting the approach block known EMPTY
+  throughout (unknown is never empty). With the Pi offline a lock holds until the IR sees the train pass. The
+  approach time (proposed 30 s) and a manual release are owner questions (PR 121 Q10/Q11).
+- **Channels the hut drives**: section 8's map (0-2 F upper, 3-5 F lower, 6-8 M, 9-11 S) on its turnout's board.
+- On the test table today the hut is the Mega that drives the light boards (hut 0); in PR 121's later plan, the hut
+  that owns each turnout.
 
 ## 5. Failure and freshness
 
@@ -296,7 +300,7 @@ lights become CROR block signals is a separate owner question); lunar.
 **Questions for the owner:**
 
 1. Approve the aspect tables and the next-signal rules (section 2) and the three signals per turnout (section 8).
-2. Approve the locking in the hut (section 4), including the 30 s approach time.
+2. Approve the locking in the hut (section 4); the approach time and manual release are PR 121's Q10/Q11.
 3. Approve the beer Special Instructions (section 7), and say where the load and delivery spots are, or that they wait
    for the elevator and lift designs.
 4. Is 436 Restricting wanted at all (section 6), or left out?
