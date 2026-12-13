@@ -71,8 +71,8 @@ Blink rates: the top lit LED blinks 0.5 s on / 0.5 s off (like the lamp); unknow
 |---|---|
 | `OK bar <n>` / `OK bar <n> blink` / `OK bar unknown` | reply to a bar letter |
 | `WATCHDOG bar` | 5 s with no bar letter: the bar shows unknown |
-| `READY kitt_mega 2 … bar <list>` | the bar's positions, LED 1 first (pins or PCA9685 channels; anything else, such as the I2C address, comes in a separate token after the list) |
-| `FAULT bar i2c 0x43` / `OK bar i2c` | the bar's PCA9685 stopped answering (bar blanked with its own OE) / answers again |
+| `READY kitt_mega 2 … bar 0,1,…,11 bar_board 0x43 bar_oe 5` | the bar's positions, LED 1 first (pins or PCA9685 channels; anything else, such as the I2C address, comes in a separate token after the list) |
+| `FAULT bar i2c 0x43 <reason>` / `OK bar i2c 0x43` | the bar's PCA9685 stopped answering (its OE is let go: bar dark; retried each second) / answers again |
 
 ## Pins, board and current
 
@@ -87,8 +87,15 @@ own PCA9685 LED driver on the back of the central control enclosure's status fac
 
 - **I2C address 0x43** on the Mega's I2C (D20/D21); 0x40/0x41 are signal/light boards and 0x42 is the turnout servo board.
 - **OE on Mega D5**, the bar's own (not shared with the turnout or block lights), with a pull-up to OFF on the face
-  board. A Mega reset or hang blanks the bar. If only 0x43 stops answering, kitt_mega pulls D5 high (bar dark) and
-  prints `FAULT bar i2c 0x43`. Check: ready-made PCA9685 breakouts may pull OE low on the board, so the pull-up must
+  board. What the bar shows when things go wrong:
+  - Mega reset or power loss: OE is released, the pull-up wins, the bar is dark.
+  - 0x43 stops answering, or the I2C bus locks up (kitt_mega uses `Wire.setWireTimeout`): kitt_mega lets OE go
+    (bar dark), prints `FAULT bar i2c 0x43 <reason>`, retries each second, and prints `OK bar i2c 0x43` when it answers.
+  - kitt_mega's firmware stalls (hangs) with the board still powered: D5 stays LOW and the bar FREEZES on its last
+    picture, a stale temperature. While mega_feed runs it resets a silent Mega after 3 s (DTR pulse, PR 83), which
+    then blanks the bar; with mega_feed stopped the stale picture stays. There is no AVR hardware watchdog (old Mega
+    bootloaders can loop after one; that's an owner question with the Mega Firmware session).
+  Check: ready-made PCA9685 breakouts may pull OE low on the board, so the pull-up must
   win (about 1 kΩ, or remove the on-board pull-down); measure OE above 3.5 V with D5 released.
 - **Wiring: sourcing**, channel → 470 Ω–1 kΩ → LED → GND. At power-up and whenever OE is high the chip drives
   every output LOW (NXP PCA9685 Rev. 4, Tables 6, 7 and 11), so a sourcing bar is dark when nothing drives it.
@@ -110,8 +117,8 @@ on the PCA9685 whatever the kit includes.
 
 ## Not done yet
 
-- **kitt_mega 2 and the mega_feed hook:** PR 109 (Mega Firmware & Power Lamp session) was written for direct pins
-  D2–D13 and moves to the PCA9685 at 0x43 with OE on D5. `mega_feed --no-bar` turns the bar off.
+- **kitt_mega 2 and the mega_feed hook:** PR 109 (Mega Firmware & Power Lamp session), with the bar on the PCA9685
+  at 0x43 and OE on D5. `mega_feed --no-bar` turns the bar off.
 - Wiring and flashing: both need the owner's yes, in the session that does them. Not done.
 - The LED size (3 mm or 5 mm) of the owner's kit isn't recorded; the enclosure session needs it for the holes.
 - A temperature readout in KITT LINK beyond the decoded Mega lines (view only): not started.
