@@ -52,6 +52,18 @@ Rev. 4).
   - **Hut 0 now:** its 0x46 is full (all six blocks), so the lamps take a spare channel on a signal
     board, channel 15 of 0x48 (channels 12–15 are spare in PR 129's map). The exact channel is to be
     agreed with Pin Map and Turnout Stop Lights.
+  - **Per-hut 0x46 channel map** (one block per hut; Block Occupancy Lights, who will also add it to
+    `docs/block-lights.md` as "full-size hut"):
+
+    | Channel | Use | Wiring |
+    |---|---|---|
+    | 0, 1, 2 | block lights 2, 3, 4 | sourced |
+    | 3 | block light 5 (self-flashing) | sunk |
+    | 4–14 | spare | — |
+    | 15 | street lamps, via the N-MOSFET | sourced |
+
+    Hut 0's 0x46 is different (full; ch14/15 are light 5, sunk). Never copy hut 0's map onto a hut
+    board.
   - The PWM gives a dusk fade-in for free, with no Mega timing needed.
 - **Fail dark:** each lamp is wired **sourced** (channel → R → LED → GND), so it is dark whenever
   nothing drives it. PCA9685 outputs are LOW at power-up and whenever OE is high (MODE2 defaults; every
@@ -60,7 +72,8 @@ Rev. 4).
   L7).
 - **Current:** a PCA9685 output sources at most 10 mA at 5 V. Three lamps at about 5 mA each is about
   **15 mA per hut**, which is over that, so the channel drives a **low-side logic-level N-MOSFET** (gate
-  pull-down, so LOW still means dark). Each lamp has its own series resistor, **R = (5 V − Vf) / I**,
+  pull-down, so LOW still means dark). Pick one specified for full turn-on at Vgs = 4.5 V (Rds(on) given at 4.5 V),
+  because the gate sees the board's 5 V. Each lamp has its own series resistor, **R = (5 V − Vf) / I**,
   with Vf and the current from the chosen LED's datasheet.
 - **Supply:** the light board's own 5 V supply (`psu_acc`, memory `arduino-own-power`), with its ground
   tied to the Mega's through the I2C/OE cable. Not the Mega's 5 V pin.
