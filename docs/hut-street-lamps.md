@@ -85,8 +85,21 @@ Rev. 4).
 
 **The Pi decides; the hut follows.**
 
-1. The Pi computes sunset and sunrise from a **real location** (owner question L5) and its clock, with
-   the standard NOAA solar equations (sun 0.833° below the horizon). The code is stdlib `math` only,
+1. The Pi computes sunset and sunrise with the standard NOAA solar equations (sun 0.833° below the
+   horizon), from each hut's location and the Pi's own clock and timezone.
+
+   **Locations** (owner, 2026-12-12: "creston for beer loading. vancouver for beer unloading"). Each
+   is computed from its own longitude, though both are on Pacific time today:
+
+   | End | Place | Latitude | Longitude | Source |
+   |---|---|---|---|---|
+   | beer loading | Creston, BC | 49.0975° N | 116.513056° W | Canadian Geographical Names Database, key JAIUJ (geogratis.gc.ca) |
+   | beer unloading | Vancouver, BC | 49.261111° N | 123.113889° W | Canadian Geographical Names Database, key JBRIK |
+
+   Which huts count as the loading end and which as the unloading end isn't set yet. The test table's
+   spots aren't placed, and Fridge and Track Lift know where loading and unloading happen. Nor is it
+   set what the huts in between use: the nearer end, or a split point. Owner questions L5a and L5b;
+   **not guessed**. Until a hut is assigned, its lamps get NIGHT UNKNOWN, which means off. The code is stdlib `math` only,
    per CLAUDE.md. If the clock isn't synchronised (no NTP and no set RTC), the Pi sends UNKNOWN.
 2. The Pi sends each hut `NIGHT <1|0|UNKNOWN> NEXT <seconds to the next change>`:
    - **hut 0 now:** a line from `mega_feed` to the Mega over USB. That is a new Pi → Mega write path:
@@ -140,6 +153,8 @@ Bench steps, each needing the owner's yes:
 | L2 | Pole style: wooden pole with a cobra head (proposed) or a steel pole? |
 | L3 | Which LEDs (size, colour temperature, Vf and current), from the stock (B073QMYKDM) or a purchase you confirm first? Warm white about 2700–3000 K is proposed. Orange high-pressure sodium is the realistic 1990s look, but it's close to a yellow aspect, so it isn't recommended near the track. |
 | L4 | FDM with a brass tube pole, or resin? |
-| L5 | The location for sunset and sunrise (your real location, or Creston BC for the model's setting), or a fixed schedule instead? |
+| L5 | Decided: Creston, BC for the beer-loading end and Vancouver, BC for the unloading end. |
+| L5a | Which huts are at the loading end and which at the unloading end? |
+| L5b | Huts in between: use the nearer end, or a split point (where)? |
 | L6 | With the Pi offline, follow the countdown for up to 24 h, then off (proposed), or hold the last state? |
 | L7 | When nothing drives them (Mega lost), dark (proposed, sourced wiring) or lit (sunk wiring)? |
