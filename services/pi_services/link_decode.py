@@ -87,7 +87,8 @@ def _lights_words(digits: str) -> str:
 
 
 _BOARD_REASONS = {"no_answer": "it does not answer", "refused": "it refused the data", "timeout": "the I2C bus timed out",
-                  "bus_error": "I2C bus error"}
+                  "bus_error": "I2C bus error",
+                  "reset": "it had lost its settings (a power cut?) and is being set up again"}
 
 
 def _bar_words(lit: Optional[int], blink: bool = False) -> str:

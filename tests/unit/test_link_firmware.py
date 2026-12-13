@@ -70,8 +70,7 @@ class MegaTests(unittest.TestCase):
     def test_an_older_sketch_or_version_says_what_it_is_and_what_was_expected(self) -> None:
         for line, seen, words in (("READY mega_io B1 pin 24 power 33 32 31", "mega_io", "older sketch"),
                                   ("READY rfid_reader_mega", "rfid_reader_mega", "RFID reader only"),
-                                  ("READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31", "kitt_mega 1",
-                                   "version 1")):
+                                  ("READY kitt_mega 9 occ B1:24", "kitt_mega 9", "version 9")):
             check = book(("rfid", "rx", line, 2.0)).mega(3.0)
             self.assertEqual(check.status, lfw.DIFFERENT, line)
             self.assertTrue(check.attention)
@@ -79,6 +78,16 @@ class MegaTests(unittest.TestCase):
             self.assertIn(words, check.text)
             self.assertIn("expects kitt_mega 2", check.text)
             self.assertIn("may be wrong", check.text)
+
+    def test_the_previous_version_gets_a_note_not_an_alert(self) -> None:
+        """The Mega stays on kitt_mega 1 until the owner approves flashing kitt_mega 2: no top-bar alert."""
+        check = book(("rfid", "rx", "READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31", 2.0)).mega(3.0)
+        self.assertEqual(check.status, lfw.MATCH)
+        self.assertFalse(check.attention)
+        self.assertEqual(check.seen, "kitt_mega 1")
+        self.assertIn("older firmware", check.text)
+        self.assertIn("temperature bar", check.text)
+        self.assertNotIn(lfw.MEGA_VERSION, lfw.MEGA_OLDER_OK)
 
     def test_no_answer_to_mega_feeds_question_waits_a_little_then_says_so(self) -> None:
         self.assertFalse(book().mega(100.0).attention)            # nothing heard: the link row says so
