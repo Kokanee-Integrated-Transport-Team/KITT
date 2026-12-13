@@ -3,7 +3,9 @@
 **Status: DESIGN PROPOSAL, MAJOR CHANGE, waiting for the owner.** Nothing is printed, wired, flashed or coded. This
 replaces the home-grown turnout stop-light meanings (branch `feature/turnout-signal`, `docs/turnout-signals.md`
 there). Section 4 and PR 121 `docs/dcc-accessory-turnouts.md` section 6 mirror each other; if they ever differ,
-fix both. Revision 3 (2026-12-12) answers Mom's second review (lock release proven by the train's tail, hut
+fix both. Revision 4 (2026-12-13) answers Mom's third review: Pi-offline release only after the train is seen to
+pass, detector (OS) locking on every release and every throw, the boot lock restored, keep-alive from the main loop
+only, 436's occupant input, and the ages of the Pi's lines. Revision 3 (2026-12-12) answers Mom's second review (lock release proven by the train's tail, hut
 reboot, hung-hut reset, next-signal from the hut's report, messages shared word for word with PR 121). Revision 2
 answered the first review: approach logic, route and approach locking in the hut, the lift
 as a general need, reservations, failure handling, freshness, 436 gating, the old block-signal heads, and what the
@@ -73,7 +75,8 @@ CROR's 409 Clear to Slow has no single-head high form, so a one-head M shows 411
 | 435 | Slow to Stop | Y steady | Points locked reverse; the next signal shows anything else. On an A-plaque dwarf the chart shows 435 as a steady yellow. |
 | 438 | Leave Siding | R flashing | The beer train leaves its spot: SI-2 (section 7). |
 
-With an A plaque a steady yellow on this dwarf means 435, so S never shows 436.
+With an A plaque a steady yellow on this dwarf means 435, so S never shows 436. A single green on a dwarf is 431 Slow
+to Clear; the chart's dwarf form of 405 is two greens, which KITT never shows.
 
 ### 2.4 Choosing the aspect from the next signal
 
@@ -89,8 +92,9 @@ The next signal's aspect sets how fast the train may pass it, and this signal mu
 - **The next signal's aspect** is the more restrictive of what the Pi computed for it and what its hut last reported
   shown (`SIG`, within its maximum age, section 5.2). A FORCED, missing or stale `SIG` counts as 439. When both
   signals are on the same hut, the hut also downgrades locally.
-- 410 Clear to Restricting is not needed: the only signal that can show 436 is F, and F is never the next signal for
-  F's main route (that is M), so the substitution never arises.
+- 410 Clear to Restricting is not used. Only F can show 436. The signals whose next signal is an F are M and S: M has
+  one head, and 410 has no one-head form, so M shows 411; S is a Slow dwarf and shows 435. F's own next signal is
+  M or S, which never show 436.
 - CROR's "to Slow" (409) and "Slow to Slow" (434) need more heads than these signals have, so the next-more-restrictive
   "to Stop" aspect is used instead. Section 9 lists the owner options and their lamp counts.
 
@@ -134,16 +138,20 @@ PR 121 `docs/dcc-accessory-turnouts.md` section 6 (Block Controller Hut) use the
 | Direction | Message | Meaning |
 |---|---|---|
 | Pi → hut | `LOCK <turnout> <NORMAL\|REVERSE>` | Lock the points in that position for a route. |
-| Pi → hut | `UNLOCK <turnout>` | The Pi no longer needs the lock: it knows the train is in the block beyond, or that none was approaching. The hut still releases only by section 4.3. |
+| Pi → hut | `UNLOCK <turnout>` | The Pi no longer needs the lock: it knows the train is in the block beyond, or that none was approaching. The hut still releases a route lock only by section 4.3; a boot lock only on this (section 4.4). |
 | Pi → hut | `ASPECT <signal> <aspect>` | The aspect wanted: 439, 405, 411, 431, 435; 436 and 438 only from their gated paths (sections 6, 7); 409 if owner option 1 is chosen. |
 | Pi → hut | `APPROACH <signal> <EMPTY\|OCCUPIED\|UNKNOWN>` | The signal's approach section, as the Pi knows it. |
-| Pi → hut | `OS <turnout> <EMPTY\|OCCUPIED\|UNKNOWN>` | The detection section holding the points (section 4.3). EMPTY only from a fresh, commissioned detector. |
-| Pi → hut | `STOPPED <signal> <YES\|NO\|UNKNOWN>` | Whether the train approaching this signal is known stopped. Missing or stale = UNKNOWN. |
-| hut → Pi | `LOCK <turnout> <NONE\|ROUTE NORMAL\|ROUTE REVERSE\|REFUSED reason>` | The lock state, and which position is locked. |
+| Pi → hut | `OS <turnout> <EMPTY\|OCCUPIED\|UNKNOWN>` | The detection section holding the points, when its detector is not on this hut. EMPTY only from a fresh, commissioned detector. |
+| Pi → hut | `STOPPED <signal> <YES\|NO\|UNKNOWN>` | The train approaching this signal is known stopped: its speed has been 0 for at least the coast time (`coast_s`) with no detector change. Missing or stale = UNKNOWN. |
+| hut → Pi | `LOCK <turnout> <NONE\|BOOT\|ROUTE NORMAL\|ROUTE REVERSE\|REFUSED reason>` | The lock state, and which position is locked. |
 | hut → Pi | `SIG <signal> <shown> <WANTED\|FORCED reason>` | What the signal is really showing, and why. |
 
 - **Signal ids**: the turnout plus F, M or S, e.g. `T2F`, `T2M`, `T2S`. Each signal has its own approach section, so
   `APPROACH` and `STOPPED` are per signal.
+- **Refusal reasons** (PR 121's `TOREFUSED` list): FOULED, IR_UNKNOWN, POS_UNKNOWN, NOT_COMMISSIONED, ROUTE_LOCKED,
+  BOOT_LOCKED, OS_OCCUPIED, OS_UNKNOWN.
+- **Feed period and ages.** The Pi sends its lines every second and on every change (hut 0's USB link). The hut ages
+  each `APPROACH`, `OS` and `STOPPED` line on its own: older than 2.5 periods counts as UNKNOWN (section 5.2).
 - Proceed need 1 is met only by a fresh `LOCK <turnout> ROUTE <position>` matching the route.
 
 ### 4.2 Locking and the local permit
@@ -152,37 +160,55 @@ PR 121 `docs/dcc-accessory-turnouts.md` section 6 (Block Controller Hut) use the
   lock, no permit. While locked, a request for the **other** position, from any source (CSB1 accessory command,
   EX-RAIL route, right-of-way divert, KITT LINK, a developer), is refused with `ROUTE_LOCKED`. A request for the
   position the points already have, and DCC repeats of it, are answered, not refused.
+- **Detector locking.** Lock or no lock, the hut refuses every throw while the OS section reads OCCUPIED
+  (`OS_OCCUPIED`) or UNKNOWN (`OS_UNKNOWN`), by its own BD20 or the Pi's fresh `OS` line. So a train standing on
+  the points can never have them moved under it. Until the OS detectors are commissioned, every throw is refused;
+  see owner question 6.
 - **Local permit, no Pi needed.** For every signal governing that turnout the hut drops the permit, and shows 439 at
   once, when: the IR reads fouled or unknown; the position switch leaves its end or disagrees with the locked route;
   a request for the other position arrives (reported `SIG <signal> 439 FORCED THROW_REQUEST`); the Pi feed is older
-  than 2.5 expected report periods (section 5.2); and at boot. **Lamps shown = the Pi's aspect AND the hut's permit.**
+  than 2.5 expected periods (section 5.2); and at boot. **Lamps shown = the Pi's aspect AND the hut's permit.**
 - **Recovery** after a permit drop needs a fresh `LOCK <turnout> ROUTE <position>` and a fresh `ASPECT`.
 
 ### 4.3 Release: only when the train's tail is known clear
 
 A single IR beam can read clear over a coupler gap or the gap between a loco and its first car, so "the IR saw the
-train pass" is not enough. Once the signal is back at 439, the lock is released only on one of:
+train pass" is not enough. The **OS section** is the detection section holding the points: the turnout's own section
+if it is gapped, otherwise the block containing it. Once the signal is back at 439, a route lock is released only on
+one of these, and **every one needs the OS known EMPTY by a fresh, commissioned detector**:
 
-1. **The train has cleared:** the **OS section** (the detection section holding the points: the turnout's own
-   section if it is gapped, otherwise the block containing it) is known EMPTY by a fresh, commissioned detector
-   (`OS ... EMPTY`), AND the IR has read clear for the settle time, AND the train is known in the block beyond (the
-   Pi's `UNLOCK`). The IR clear must come after the signal was cleared.
-2. **Nothing was approaching:** the signal's approach section was known EMPTY when the signal was taken back, and
-   stays EMPTY.
-3. **Approach time:** a train in the approach section is known STOPPED short of the signal for a continuous 30 s
+1. **The train has cleared:** OS EMPTY, AND the IR has read clear for the settle time (the clear seen after the
+   signal was cleared), AND the Pi's `UNLOCK` (the train is in the block beyond).
+2. **Nothing was approaching:** the signal's approach section was known EMPTY when the signal was taken back and
+   stays EMPTY, AND OS EMPTY, AND no OS-occupied reading since the signal was cleared.
+3. **Approach time:** OS EMPTY, AND a train in the approach section has been `STOPPED YES` for a continuous 30 s
    (owner question, PR 121 Q11). The timer starts when the signal is taken back with the approach section not known
    empty; it restarts whenever `STOPPED` goes NO or UNKNOWN.
 
-Unknown is never empty or stopped. **With the Pi offline** the lock is released only when the hut's own detector (its
-BD20 on the OS section) shows the OS empty with the IR clear for the settle time, or by the owner's manual release
-(PR 121 Q10). Bench step B6b gets a case: a car gap stopped over the IR beam must **not** release the lock.
+Unknown is never empty or stopped.
+
+**With the Pi offline** (its feed older than 2.5 periods; the Pi's `APPROACH`, `OS` and `STOPPED` lines are then
+UNKNOWN), a route lock is released only on one of:
+
+- the hut itself saw its own OS detector (BD20) go OCCUPIED and then EMPTY, with the IR clear for the settle time,
+  since the signal was cleared: the train was seen to pass;
+- the approach section is on the same hut's own BD20 and was known EMPTY continuously for the approach time, with
+  the OS EMPTY on its own BD20;
+- the owner's manual release (PR 121 Q10).
+
+Otherwise the lock holds and the points stay put. A signal going to 439 because the Pi went offline never releases a
+lock by itself: the OS being empty and the IR clear before the train arrives proves nothing.
+
+Bench step B6b gets these cases: a car gap stopped over the IR beam must **not** release; the Pi going offline with a
+train approaching must **not** release.
 
 ### 4.4 Hut reboot
 
-A hut boots with its signals dark, then 439, and with every turnout it owns **locked in its sensed position**. While a
-turnout's position is UNKNOWN, throws are refused. The boot lock is released by the rules of section 4.3, or when the
-Pi confirms that the approach sections and the OS are known empty. Bench step B6b gets a case: a hut reset while a
-signal is cleared and a train approaching.
+A hut boots with its signals dark, then 439, and with every turnout it owns **locked in its sensed position**
+(`LOCK <turnout> BOOT`). Throws are refused with `BOOT_LOCKED`, and while a turnout's position is UNKNOWN with
+`POS_UNKNOWN`. A boot lock is released only by an explicit `UNLOCK` from the Pi, sent after the Pi has checked that
+the approach sections and the OS are known empty, or by the owner's manual release (PR 121 Q10). Bench step B6b gets
+a case: a hut reset while a signal is cleared and a train approaching.
 
 ### 4.5 Boards
 
@@ -215,7 +241,9 @@ A hung Mega, an unacknowledged I2C write or a reboot must never leave or bring b
   hardware: an **external keep-alive on OE** (the hut toggles its OE pin while signals are permitted; a retriggerable
   one-shot or charge pump holds the boards' OE low only while the toggling continues, and the boards' pull-ups make
   everything dark within about 50 ms when it stops), and the **AVR watchdog**, enabled after a bench test with the
-  owner's OK (PR 121 Q12).
+  owner's OK (PR 121 Q12). The OE toggle and `wdt_reset()` are called **only from the main loop, once per completed
+  cycle, never from an interrupt**, so a loop that hangs while interrupts still run also goes dark. Bench step B6b
+  gets a hang-with-interrupts-running case.
 - **Lamps.** The firmware never lights two lamps in one head at once. A head that should be lit but is dark (a failed
   LED cannot be sensed by the PCA9685) reads as Stop. Flashing lamps (435 on F, 438) flash about once a second
   (owner question).
@@ -230,7 +258,7 @@ Stale counts as unknown, and unknown means 439.
 | Block and OS occupancy, measured from the detector's reading | 2 s (the block lights' reader accepts 10 s; signals are stricter), to confirm against the detectors' report rate |
 | Lift STATE line | 2 s (Track Lift) |
 | Next signal's aspect | its latest computed aspect, from inputs within these ages |
-| The Pi's feed, as the hut sees it | 2.5 expected report periods (the hut's watchdog above) |
+| The Pi's feed, as the hut sees it | The Pi sends every second and on every change (hut 0's USB link). The feed is stale after 2.5 periods (the hut's watchdog above), and each `APPROACH`, `OS` and `STOPPED` line counts as UNKNOWN after 2.5 periods on its own. |
 
 After any restart, of the Pi, `mega_feed` or the Mega, everything stays at 439 until fresh reports arrive. A restored
 last-known state never clears a signal.
@@ -240,8 +268,9 @@ last-known state never clears a signal.
 Never automatic. Shown only when:
 
 - needs 1, 2 and 5 hold;
-- need 4 becomes: the block is reserved for this move, and its occupant is known stopped (`STOPPED` YES or speed 0
-  reported by the command station);
+- need 4 becomes: the block is reserved for this move, and its occupant is known stopped: its speed has been 0 for
+  at least the coast time (`coast_s`) with no detector change in that block. The command station reporting speed 0 is
+  not enough. This is the Pi's own occupant check, separate from `STOPPED <signal>`;
 - need 3 is replaced by: the block is **known occupied** by a fresh, commissioned detector, and the occupant is
   identified (not unknown, not an unidentified train);
 - a developer has authorised it for this signal and this one move (permission modes, password). The developer's occupied-block
@@ -280,7 +309,8 @@ Shown on the F that leads into the siding holding the spot, only when all of the
 - proceed needs 1, 2, 4 and 5, with the points locked reverse into that siding; and the siding known clear (need 3);
 - for the load spot: the elevator reports ready.
 
-Indication: enter the siding at Restricted speed and stop at the spot marker. KITT stops the train at the spot.
+Indication: enter the siding at Restricted speed, which applies until the train is stopped at the spot marker. KITT
+stops the train at the spot.
 
 ### SI-2 Stop while loading / unloading, then Leave Siding (S)
 
@@ -291,7 +321,8 @@ On the S at the end of the siding by which the beer train will leave:
   - delivery: from the lift's unlock, through the lowering, the unload at the bottom and the raising, until "lift
     ready" (need 5) is confirmed again.
 - **438 Leave Siding (flashing R)** when loading or unloading is complete and proceed needs 1-5 hold for the move onto
-  the main: the beer train leaves its spot and passes S at Restricted speed. KITT shows 438 in place of 431 or 435 for
+  the main: the beer train leaves its spot and passes S at Restricted speed, which applies until its leading end
+  reaches the next signal. KITT shows 438 in place of 431 or 435 for
   the beer train leaving a beer spot; other trains get the normal aspects.
 
 ### 7.3 A spot on a stub spur
@@ -336,14 +367,14 @@ spotted until loading or unloading is complete (the same conditions as SI-2), th
 | **Lamps / PCA9685 channels** | **12** | **48** |
 
 - Boards: one per turnout, sig1-sig4 at 0x48-0x4B (agreed with Pin Map). Channels 0-2 F upper R/Y/G, 3-5 F lower R/Y/G,
-  6-8 M R/Y/G, 9-11 S R/Y/G, 12-14 spare (12-13 if owner option 1 is chosen). On hut 0, 0x48 ch15 drives
+  6-8 M R/Y/G, 9-11 S R/Y/G, 12-14 spare (only 14 if owner option 1 takes 12-13). On hut 0, 0x48 ch15 drives
   the street lamps (Block Controller Hut; a MOSFET gate, steady, dark when undriven). OE: hut 0's A13 → keep-alive (section 5.1) → OE of every light board,
   with a pull-up at each board.
 - The block occupancy lights keep their own board (0x46, own OE on D4; PR 117).
 - A full-size hut with 2 turnouts needs 24 lamps on 2 boards, the same pattern.
 - **The old block-signal heads** (`kitt/layouts/oval-4x8/block_signals.toml`: 12 red/green heads, one per block end,
-  on PCA9685s at 0x40/0x41, never built) are **retired** by this design: every block end on the test table is at a
-  turnout, and these signals cover it. That frees 0x40/0x41, and the `pca9685_led1/led2` and `signal_heads`
+  on PCA9685s at 0x40/0x41, never built) would be **retired** by this design: every block end on the test table is
+  at a turnout, and these signals cover it. Until the owner answers question 5, 0x40/0x41 stay held; a yes frees them, and the `pca9685_led1/led2` and `signal_heads`
   inventory items go with them. Owner question (section 9).
 - Lamp tags (Equipment Tags' proposal): F keeps the stem of the move it guards, with light number 01 for the upper
   head and 02 for the lower, e.g. `L-B3-B4-T2-CCW-G-01` and `L-B3-B4-T2-CCW-G-02`; M and S keep the leg tags, e.g.
@@ -380,6 +411,9 @@ lights become CROR block signals is a separate owner question); lunar.
    - (a) the light boards are not fitted or not powered;
    - (b) they are lit and show 439, and KITT LINK marks the signals "not in force", so laps ignore them (recommended);
    - (c) laps obey them (no lap can run until the sensors are commissioned).
+   Detector locking (section 4.2) has the same effect on turnouts: once a hut decodes throws, it refuses every throw
+   while its OS detector is not commissioned. Until then, should huts keep that refusal (turnouts stay put), or not
+   be connected to the turnouts at all?
 7. The hung-hut reset (section 5.1, PR 121 Q12): the external keep-alive on OE plus the AVR watchdog after a bench
    test. OK?
 8. Flash rate for 435 and 438: about once a second?
