@@ -204,6 +204,12 @@ class SketchTests(unittest.TestCase):
         self.assertEqual(inv.firmware_pin(FAKE_SKETCH, "detectors:B1"), "D24")
         self.assertIsNone(inv.firmware_pin(FAKE_SKETCH, "detectors:B2"))
 
+    def test_ready_pins_skip_channels_and_addresses(self):
+        text = '"READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5"'
+        self.assertEqual(inv.ready_pins(text), ["D24", "D17", "D33", "D32", "D31", "D5"])
+        lights = '"READY kitt_mega 3 lamp 33,32,31 lights 0x46:0,1,2 lights_oe 4 pilost 12 megalost 14"'
+        self.assertEqual(inv.ready_pins(lights), ["D33", "D32", "D31", "D4"])
+
     def test_ready_pins(self):
         self.assertEqual(inv.ready_pins(FAKE_SKETCH), ["D24", "D17", "D33", "D32", "D31"])
 

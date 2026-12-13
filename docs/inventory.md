@@ -141,6 +141,12 @@ The test table's Mega is "hut 0" and every hut Mega uses the same pin map, so fi
 | D20/D21 | I2C: servo PCA9685 at 0x42 (OE D46), light PCA9685s |
 | D23 | IR emitters, pulsed together |
 | D24-D29, D34-D41 | block detectors, IR receivers |
+| A0-A5 | 6-bit bus address DIP, with pull-ups (0 hut 0, 1-47 block huts, 48 lift, 49 elevator, 50-62 spare, 63 never) |
+
+Rules for every node: any output that moves or powers something has an external pull resistor that holds it OFF at
+reset and while the bootloader runs. PCA9685 breakouts may pull OE low on the board, so a pull-up to OFF must win
+against it (about 1 kohm, or remove the board's pull-down), and each breakout's 10 kohm SDA/SCL pull-ups add up in
+parallel on one bus. The lift's own Mega is `board = "lift"`; a small enclosure Mega would be `"enclosure"`.
 
 Hut 0 only: the track-power lamp (D31-D33), the Pi temperature bar (PCA9685 0x43, OE D5), block occupancy lights
 (PCA9685 0x46, OE D4), turnout stop lights (0x48-0x4B, OE A13), EPICAC (D44, D50-D53, 0x58-0x5B). Whether hut 0 talks

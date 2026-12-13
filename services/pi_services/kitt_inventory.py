@@ -54,7 +54,7 @@ PROCUREMENT = ("to buy", "outstanding", "on hold", "acquired")
 
 KINDS = ("sensor", "light", "servo", "actuator", "controller", "board", "power", "peripheral", "cable")
 BOARDS = ("mega", "csb1", "maestro", "pca9685", "pi", "none", "?")
-HUT_BOARD = re.compile(r"hut[1-9][0-9]?")   # hut1, hut2 ...: a planned hut's own Mega 2560 (next stage)
+HUT_BOARD = re.compile(r"hut[1-9][0-9]?|lift|enclosure")   # hut1 ..., lift, enclosure: another node's own Mega 2560
 
 
 def is_mega_board(board: str) -> bool:
@@ -189,7 +189,7 @@ def _pin(raw: dict, item: str, where: str) -> PinUse:
         raise InventoryError(f"{where}: each pin is a table")
     board = _text(raw, "board", where)
     if not (is_mega_board(board) or board in ("csb1", "maestro", "pca9685", "pi")):
-        raise InventoryError(f"{where}: board {board!r} is not one of mega, hut1..hut99, csb1, maestro, pca9685, pi")
+        raise InventoryError(f"{where}: board {board!r} is not one of mega, hut1..hut99, lift, enclosure, csb1, maestro, pca9685, pi")
     pin = _text(raw, "pin", where)
     if is_mega_board(board) and pin not in MEGA_PINS:
         raise InventoryError(f"{where}: {pin!r} is not a Mega 2560 pin (D0-D53, A0-A15)")
@@ -229,7 +229,7 @@ def _date(raw: dict, where: str) -> str:
 def _item_board(raw: dict, where: str) -> str:
     board = _text(raw, "board", where, "?")
     if board not in BOARDS and not HUT_BOARD.fullmatch(board):
-        raise InventoryError(f"{where}: board {board!r} is not one of {', '.join(BOARDS)} or hut1..hut99")
+        raise InventoryError(f"{where}: board {board!r} is not one of {', '.join(BOARDS)}, hut1..hut99, lift or enclosure")
     return board
 
 
@@ -323,12 +323,33 @@ def firmware_pin(sketch_text: str, constant: str) -> Optional[str]:
     return f"D{match.group(1)}" if match else None
 
 
+# READY-line words whose values are Mega pins. Any other word (bar, bar_board, lights, pilost, ...) carries PCA9685
+# channels or I2C addresses, not pins; a word ending in _oe or _pin is a pin too.
+READY_PIN_WORDS = ("occ", "rfid", "lamp")
+
+
 def ready_pins(sketch_text: str) -> List[str]:
-    """The pins a sketch's READY line names ("READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31")."""
+    """The Mega pins a sketch's READY line names.
+
+    "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,...,11 bar_board 0x43 bar_oe 5"
+    gives D24, D17, D33, D32, D31, D5: the bar's channels and its board address are not Mega pins.
+    """
     match = re.search(r'"READY\s+\S+\s+\S+\s*([^"]*)"', sketch_text)
     if not match:
         return []
-    return [f"D{n}" for n in re.findall(r"(?<![A-Za-z\d])(\d+)", match.group(1))]
+    pins: List[str] = []
+    word = ""
+    for token in match.group(1).split():
+        if re.fullmatch(r"[a-z][a-z0-9_]*", token) and not re.fullmatch(r"serial\d", token):
+            word = token
+            continue
+        if not (word in READY_PIN_WORDS or word.endswith("_oe") or word.endswith("_pin")):
+            continue
+        for part in token.split(","):
+            value = part.rsplit(":", 1)[-1]          # "B1:24" -> 24, "serial2:17" -> 17
+            if re.fullmatch(r"\d+", value):
+                pins.append(f"D{value}")
+    return pins
 
 
 # ---- checks -------------------------------------------------------------------------------------
@@ -854,7 +875,7 @@ def main(argv=None) -> int:
     parser.add_argument("--system", default=str(ls.DEFAULT_SYSTEM))
     parser.add_argument("--sketch", help="the Mega sketch to check pins against (default: the file's `sketch`)")
     parser.add_argument("--pins", action="store_true", help="print the Mega pin map only")
-    parser.add_argument("--board", default="mega", help="with --pins: which Mega (mega = hut 0, or hut1 ...)")
+    parser.add_argument("--board", default="mega", help="with --pins: which Mega (mega = hut 0, hut1 ..., lift)")
     parser.add_argument("--shopping", action="store_true",
                         help="print the shopping list: to buy, confirm first, on hold, acquired")
     args = parser.parse_args(argv)
@@ -866,7 +887,7 @@ def main(argv=None) -> int:
         return 2
     if args.pins:
         if not is_mega_board(args.board):
-            print(f"inventory: --board {args.board!r} is not mega or hut1..hut99", file=sys.stderr)
+            print(f"inventory: --board {args.board!r} is not mega, hut1..hut99, lift or enclosure", file=sys.stderr)
             return 2
         print(pin_map_text(inv, args.board))
         return 0

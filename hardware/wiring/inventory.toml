@@ -138,6 +138,7 @@ pins = [
     { board = "mega", pin = "D21", role = "i2c-scl", item_pin = "SCL", assigned = "proposed" },
 ]
 notes = [
+    "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Drafted in kitt/layouts/oval-4x8/block_signals.toml. kitt_mega keeps D20/D21 free for them.",
     "Owner 2026-12-12 lifted the 2026-12-10 \"not for now\" hold on PCA9685 servo and light boards (memory: no-maestro-pca9685-hut0).",
 ]
@@ -159,6 +160,7 @@ pins = [
     { board = "mega", pin = "D21", role = "i2c-scl", item_pin = "SCL", assigned = "proposed" },
 ]
 notes = [
+    "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Drafted in kitt/layouts/oval-4x8/block_signals.toml. kitt_mega keeps D20/D21 free for them.",
     "Owner 2026-12-12 lifted the 2026-12-10 \"not for now\" hold on PCA9685 servo and light boards (memory: no-maestro-pca9685-hut0).",
 ]
@@ -547,6 +549,7 @@ pins = [
     { board = "hut1", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
 ]
 notes = [
+    "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Servos for T1 and T4. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
     "Signal boards for T1 and T4 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
     "owner's go and the IR foul-check gate first (as on hut 0).",
@@ -581,6 +584,7 @@ pins = [
     { board = "hut2", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
 ]
 notes = [
+    "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Servos for T2 and T3. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
     "Signal boards for T2 and T3 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
     "owner's go and the IR foul-check gate first (as on hut 0).",
@@ -592,16 +596,16 @@ confirm = [
 
 [[items]]
 id = "lift_board"
-title = "Track lift's own board"
+title = "Track lift's own board (Arduino Mega 2560)"
 kind = "controller"
-board = "none"
+board = "lift"
 stage = "planned"
 notes = [
     "Owner 2026-12-12: \"Yes, the lift gets its own board\". It needs 22-26 signals (docs/track-lift.md, PR 105), which the",
     "shared Mega cannot give. Board type and pins come from the Track Lift session; its limit switches and drive move here.",
 ]
 confirm = [
-    "Track lift board: which board (a Mega 2560 like the huts, or another)?",
+    "Track lift board: the exact Arduino Mega 2560 listing (genuine Rev3 or which compatible)?",
 ]
 
 [[items]]
@@ -610,9 +614,280 @@ title = "Track lift board's own power supply (logic)"
 kind = "power"
 board = "none"
 stage = "planned"
-notes = ["Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply. Separate from the lift motor's supply (PR 105)."]
+notes = ["Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply; Track Lift proposes 9 V into VIN/the barrel jack, like the huts. Separate from the lift motor's supply (PR 105)."]
 confirm = [
     "Lift board power supply: which input, rating and model?",
+]
+
+[[items]]
+id = "rs485_lift"
+title = "RS-485 transceiver, lift board"
+kind = "board"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "lift", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "lift", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Hut standard: Serial1 + DE/RE on D22; never Serial0. Bus address 48 (Block Controller Hut's range).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
+]
+
+[[items]]
+id = "dip_lift"
+title = "Bus address DIP switch, lift board (6-bit)"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "lift", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "lift", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "lift", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "lift", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "lift", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups; the lift is bus address 48.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
+]
+
+[[items]]
+id = "lift_stepper"
+title = "Lift stepper driver (STEP, DIR, EN, DIAG, UART)"
+kind = "actuator"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D3", role = "digital-out", item_pin = "STEP", assigned = "proposed", label = "STEP" },
+    { board = "lift", pin = "D4", role = "digital-out", item_pin = "DIR", assigned = "proposed", label = "DIR" },
+    { board = "lift", pin = "D5", role = "digital-out", item_pin = "EN", assigned = "proposed", label = "EN (pull-up = disabled)" },
+    { board = "lift", pin = "D6", role = "digital-in", item_pin = "DIAG", assigned = "proposed", label = "DIAG" },
+    { board = "lift", pin = "D16", role = "serial-tx", item_pin = "PDN_UART", assigned = "proposed", label = "driver UART TX2 (optional)" },
+    { board = "lift", pin = "D17", role = "serial-rx", item_pin = "PDN_UART", assigned = "proposed", label = "driver UART RX2 (optional)" },
+]
+notes = [
+    "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_locks"
+title = "Lift deck lock solenoid drivers (2)"
+kind = "actuator"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D7", role = "digital-out", item_pin = "IN1", assigned = "proposed", label = "lock 1" },
+    { board = "lift", pin = "D8", role = "digital-out", item_pin = "IN2", assigned = "proposed", label = "lock 2" },
+]
+notes = [
+    "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_relays"
+title = "Lift track-power relay module (4 channels)"
+kind = "actuator"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D9", role = "digital-out", item_pin = "IN1", assigned = "proposed", label = "main feed" },
+    { board = "lift", pin = "D10", role = "digital-out", item_pin = "IN2", assigned = "proposed", label = "approach" },
+    { board = "lift", pin = "D11", role = "digital-out", item_pin = "IN3", assigned = "proposed", label = "programming" },
+    { board = "lift", pin = "D12", role = "digital-out", item_pin = "IN4", assigned = "proposed", label = "second approach" },
+]
+notes = [
+    "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_lock_switches"
+title = "Lift lock position switches (2)"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D24", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "lock 1 switch" },
+    { board = "lift", pin = "D25", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "lock 2 switch" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_limit_up"
+title = "Lift limit switch, top"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D26", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed", label = "TOP limit" },
+]
+notes = [
+    "Moved from hut 0's A8 to the lift's own board (owner 2026-12-12).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Which limit switches for the track lift?",
+]
+
+[[items]]
+id = "lift_limit_down"
+title = "Lift limit switch, low"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D27", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed", label = "LOW limit" },
+]
+notes = [
+    "Moved from hut 0's A9 to the lift's own board (owner 2026-12-12).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Which limit switches for the track lift?",
+]
+
+[[items]]
+id = "lift_estop_sense"
+title = "Lift e-stop chain sense"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D28", role = "digital-in", item_pin = "SENSE", pullup = true, assigned = "proposed", label = "e-stop chain" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_dcc_sense"
+title = "Lift DCC presence sense (main, approach, programming, second approach)"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D29", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "DCC sense 1" },
+    { board = "lift", pin = "D30", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "DCC sense 2" },
+    { board = "lift", pin = "D31", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "DCC sense 3" },
+    { board = "lift", pin = "D34", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "DCC sense, second approach" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_joint_beam"
+title = "Lift rail-joint IR beams"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D32", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "joint beam" },
+    { board = "lift", pin = "D33", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "joint beam 2" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_deck_occupancy"
+title = "Lift deck occupancy sensor"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D36", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "deck occupied" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_buttons"
+title = "Lift control buttons (3)"
+kind = "sensor"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D37", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "button 1" },
+    { board = "lift", pin = "D38", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "button 2" },
+    { board = "lift", pin = "D39", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "button 3" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_status_leds"
+title = "Lift status LEDs (2)"
+kind = "light"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D40", role = "digital-out", item_pin = "A", assigned = "proposed", label = "status LED 1" },
+    { board = "lift", pin = "D41", role = "digital-out", item_pin = "A", assigned = "proposed", label = "status LED 2" },
+]
+notes = [
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
+]
+
+[[items]]
+id = "lift_beer_row"
+title = "Lift beer light row (PWM, through a MOSFET)"
+kind = "light"
+board = "lift"
+stage = "planned"
+pins = [
+    { board = "lift", pin = "D44", role = "pwm", item_pin = "GATE", assigned = "proposed", label = "beer light row" },
+]
+notes = [
+    "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
+    "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
+]
+confirm = [
+    "Track lift parts: see docs/track-lift.md section 11.2 for the exact questions (stepper, driver, locks, relays, sensors).",
 ]
 
 [[items]]
@@ -627,6 +902,132 @@ notes = [
 ]
 confirm = [
     "Enclosure Mega: which board (\"small Mega\": a Mega 2560 or another), and does it also get its own power supply or run from USB?",
+]
+
+[[items]]
+id = "dip_h1"
+title = "NEXT: bus address DIP switch, hut H1 (6-bit)"
+kind = "sensor"
+board = "hut1"
+stage = "planned"
+pins = [
+    { board = "hut1", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "hut1", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "hut1", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "hut1", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "hut1", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "hut1", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H1 is bus address 1.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
+]
+
+[[items]]
+id = "dip_h2"
+title = "NEXT: bus address DIP switch, hut H2 (6-bit)"
+kind = "sensor"
+board = "hut2"
+stage = "planned"
+pins = [
+    { board = "hut2", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "hut2", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "hut2", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "hut2", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "hut2", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "hut2", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H2 is bus address 2.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
+]
+
+[[items]]
+id = "dip_h3"
+title = "NEXT: bus address DIP switch, hut H3 (6-bit)"
+kind = "sensor"
+board = "hut3"
+stage = "planned"
+pins = [
+    { board = "hut3", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "hut3", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "hut3", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "hut3", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "hut3", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "hut3", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H3 is bus address 3.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
+]
+
+[[items]]
+id = "dip_h4"
+title = "NEXT: bus address DIP switch, hut H4 (6-bit)"
+kind = "sensor"
+board = "hut4"
+stage = "planned"
+pins = [
+    { board = "hut4", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "hut4", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "hut4", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "hut4", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "hut4", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "hut4", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H4 is bus address 4.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
+]
+
+[[items]]
+id = "dip_h5"
+title = "NEXT: bus address DIP switch, hut H5 (6-bit)"
+kind = "sensor"
+board = "hut5"
+stage = "planned"
+pins = [
+    { board = "hut5", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "hut5", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "hut5", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "hut5", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "hut5", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "hut5", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H5 is bus address 5.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
+]
+
+[[items]]
+id = "dip_h6"
+title = "NEXT: bus address DIP switch, hut H6 (6-bit)"
+kind = "sensor"
+board = "hut6"
+stage = "planned"
+pins = [
+    { board = "hut6", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "hut6", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "hut6", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "hut6", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "hut6", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "hut6", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H6 is bus address 6.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
 ]
 
 [[items]]
@@ -926,6 +1327,7 @@ pins = [
     { board = "mega", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
 ]
 notes = [
+    "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Hut-0 map (owner approved 2026-12-12): 0x42 is the servo board on every hut; its own OE on D46 with a pull-up, so the",
     "servos get no pulses at power-up or reset, and a refused throw can stop them without darkening the signals.",
     "SAFETY: a pin RESERVATION only. Moving turnouts from kitt_mega needs the owner's explicit go via Mom and a designed IR",
@@ -934,6 +1336,27 @@ notes = [
 part_choice = "PCA9685 16-channel PWM board"
 confirm = [
     "Which PCA9685 breakout board (maker and model)? The same board for servos and lights?",
+]
+
+[[items]]
+id = "dip_h0"
+title = "Bus address DIP switch, hut 0 (6-bit, kept free)"
+kind = "sensor"
+board = "mega"
+stage = "planned"
+pins = [
+    { board = "mega", pin = "A0", role = "digital-in", item_pin = "SW1", pullup = true, assigned = "proposed", label = "DIP bit 0" },
+    { board = "mega", pin = "A1", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "DIP bit 1" },
+    { board = "mega", pin = "A2", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "DIP bit 2" },
+    { board = "mega", pin = "A3", role = "digital-in", item_pin = "SW4", pullup = true, assigned = "proposed", label = "DIP bit 3" },
+    { board = "mega", pin = "A4", role = "digital-in", item_pin = "SW5", pullup = true, assigned = "proposed", label = "DIP bit 4" },
+    { board = "mega", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
+]
+notes = [
+    "Hut standard: 6-bit DIP on A0-A5 (bus address 0). Needed only if hut 0 moves to RS-485, which is still the owner's question; the pins are kept free either way.",
+]
+confirm = [
+    "Bus address DIP: which 6-position DIP switch?",
 ]
 
 [[items]]
@@ -1153,30 +1576,6 @@ confirm = [
 ]
 
 [[items]]
-id = "lift_limit_up"
-title = "Lift limit switch, up"
-kind = "sensor"
-device = "lift"
-board = "none"
-stage = "planned"
-notes = ["Owner 2026-12-12: the lift gets its own board (lift_board). Its pins come from the Track Lift session; it left hut 0's A8/A9."]
-confirm = [
-    "Which limit switches for the track lift?",
-]
-
-[[items]]
-id = "lift_limit_down"
-title = "Lift limit switch, down"
-kind = "sensor"
-device = "lift"
-board = "none"
-stage = "planned"
-notes = ["Owner 2026-12-12: the lift gets its own board (lift_board). Its pins come from the Track Lift session; it left hut 0's A8/A9."]
-confirm = [
-    "Which limit switches for the track lift?",
-]
-
-[[items]]
 id = "elevator_limit_top"
 title = "Elevator limit switch, top"
 kind = "sensor"
@@ -1277,19 +1676,6 @@ confirm = [
 ]
 
 [[items]]
-id = "lift_drive"
-title = "Lift motor, lock relay, lift-section track-power relay"
-kind = "actuator"
-device = "lift"
-board = "none"
-qty = 3
-stage = "planned"
-notes = ["On the lift's own board (lift_board, owner 2026-12-12). ? Motor type and driver not chosen. Needs its own safety review before it is wired (docs/sensor-pins.md)."]
-confirm = [
-    "Which motor, driver and relays for the track lift?",
-]
-
-[[items]]
 id = "elevator_drive"
 title = "Elevator motor enable and direction"
 kind = "actuator"
@@ -1336,6 +1722,7 @@ pins = [
     { board = "mega", pin = "D5", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "temp bar OE" },
 ]
 notes = [
+    "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "OE on D5 (its own, as Mega Firmware prefers), with a pull-up to OFF on the face board itself: a loose OE wire or a",
     "Mega reset leaves the bar dark. Fault lines from kitt_mega: \"FAULT bar i2c 0x43\" / \"OK bar i2c\".",
     "VDD and LED power from psu_acc; ground common with the Mega through the face cable.",
