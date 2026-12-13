@@ -99,7 +99,7 @@ own PCA9685 LED driver on the back of the central control enclosure's status fac
   stem at 10 mm pitch, LED 1 (blue) at the bottom in the bulb, "PI TEMP" engraved. A keyed 2x5 ribbon goes to the
   enclosure Mega: 1 5 V, 2 SDA, 3 GND, 4 SCL, 5 GND, 6 OE, 7 lamp G, 8 lamp R, 9 lamp Y, 10 spare (SDA and SCL
   each beside a GND). Address 0x43 = A0 and A1 bridged. The OE fix waits for the breakout model (owner question).
-- Inventory: `hardware/wiring/inventory.toml` (Pin Map session), stage planned.
+- Inventory: `hardware/wiring/inventory.toml` (Pin Map session, PR 132): `pi_temp_board` at 0x43 and `pi_temp_led_1` … `pi_temp_led_10` on CH0–CH9 (spares 11–12 on CH10–11), stage planned.
 
 **The LEDs:** the owner's own kit (Amazon ASIN B073QMYKDM), which comes with resistors (owner, 2026-12-11: "we
 have resistors"). The kit's resistor value and the LED size (3 mm or 5 mm) aren't recorded yet. Use 470 Ω–1 kΩ
