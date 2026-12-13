@@ -283,16 +283,19 @@ lift board as a planned board, and every pin is agreed with that session.
   time**; any number of read-only listeners (KITT LINK through `link_tap`). Anything not on the
   allowlist is dropped and logged.
 - **Frames** follow the hut bus (proposal, PR 122, pending the owner's OK): start byte `0x7E`,
-  address (bit 7 set in a reply), command, length (0–64), payload, CRC-16/CCITT-FALSE over address
+  address (bit 7 set in a reply), command, sequence, length (0–64), payload, CRC-16/CCITT-FALSE over address
   to payload, big-endian. Bytes `0x7E`/`0x7D` from the address through the CRC are byte-stuffed
   HDLC style (`0x7D`, then the byte XOR `0x20`); length and CRC cover the unstuffed bytes. A reply's
   address byte is the node address OR `0x80`. A bad CRC is dropped and counts as a missed poll. The lift answers only its
   own poll, within 5 ms, and never sends on its own. **Lift bus address: 48** (Block Controller Hut's
   plan: 0 = hut 0, 1–47 block huts, 48 lift, 49 Beer Elevator if it gets a board, 63 never used).
-- **Command sequence number** (asked of the hut bus): every command carries a sequence number, and
-  every reply echoes the last sequence number the lift accepted or refused. `hut_bus` retries a
-  command with the same number when a reply is lost, and the lift acts on each number once, so a
-  retried `LOW` or `MAIN ON` never runs twice or after the state has moved on. Logical messages:
+- **Command sequence number** (in the hut bus frame, PR 122): sequence 0 is a plain status poll;
+  commands use 1–255 per node, wrapping 255 → 1. Every reply echoes the last sequence the lift
+  accepted or refused, with the result. `hut_bus` resends with the **same** sequence when a reply is
+  lost, and the lift then re-sends the result without acting again, so a retried `LOW` or `MAIN ON`
+  never runs twice. After a lift reset its first command counts as new, and the reply's boot flag
+  tells the Pi, which treats the lift as UNKNOWN until it has a full state (section 8.1). Logical
+  messages:
 
 | Pi → lift (in a poll) | Meaning |
 |---|---|
