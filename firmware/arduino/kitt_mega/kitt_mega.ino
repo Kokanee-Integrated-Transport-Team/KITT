@@ -41,6 +41,7 @@
 //   WATCHDOG bar                         the bar went to unknown: no bar letter for 5 s
 //   FAULT bar i2c 0x43 <reason>          the bar's board stopped answering: its OE is let go (dark); retried each second
 //   OK bar i2c 0x43                      the bar's board answers again (after a FAULT line)
+//   BOOT <power|external|brownout|watchdog|unknown>   after READY at start-up: why the Mega (re)started
 //   OK lights <12 digits>                reply to a good block-lights line
 //   WATCHDOG lights                      no good block-lights line for 5 s: every light unknown, light 4 blinks
 //   BAD lights                           a block-lights line that was not exactly "L" + 12 digits 0-3 + line end
@@ -70,6 +71,19 @@
 
 #include <string.h>
 #include <Wire.h>
+#include <avr/wdt.h>
+
+// ---- watchdog (owner question in its PR: it changes how a stalled Mega resets) ----------------------
+// A stalled sketch would leave the LED boards' OE pins LOW and their lights frozen on a stale picture. The AVR
+// watchdog turns any stall longer than kWatchdog into a reset: OE pins are released, the pull-ups darken the
+// boards (light 5 flashes), and the sketch starts again. mega_feed's DTR recovery (PR 83) covers stalls only
+// while it runs; the watchdog also covers the Mega on its own.
+// Bootloader risk: after a watchdog reset the watchdog stays on with its shortest timeout until something turns
+// it off. An old Mega 2560 bootloader that doesn't would reset itself forever (only a power cycle ends it). This
+// board's bootloader must pass firmware/arduino/wdt_bench before this sketch is flashed.
+const uint8_t kWatchdog = WDTO_2S;
+uint8_t resetCause __attribute__((section(".noinit")));   // MCUSR as found at start-up
+
 
 // ---- identity -----------------------------------------------------------------------------------
 const char kHello[] =
@@ -379,6 +393,23 @@ bool lightsByte(uint8_t c) {
   return lineEnd;   // a line end is used up; any other byte is read as a command
 }
 
+// Runs before main(): keep the reset cause and turn the watchdog off at once, so setup() can't be cut short.
+void earlyWatchdogOff() __attribute__((naked, used, section(".init3")));
+void earlyWatchdogOff() {
+  resetCause = MCUSR;
+  MCUSR = 0;
+  wdt_disable();
+}
+
+void printBootCause() {
+  Serial.print(F("BOOT "));
+  if (resetCause & _BV(WDRF)) Serial.println(F("watchdog"));
+  else if (resetCause & _BV(BORF)) Serial.println(F("brownout"));
+  else if (resetCause & _BV(EXTRF)) Serial.println(F("external"));
+  else if (resetCause & _BV(PORF)) Serial.println(F("power"));
+  else Serial.println(F("unknown"));   // the bootloader may have cleared the flags
+}
+
 void printHex2(uint8_t v) {
   const char digits[] = "0123456789ABCDEF";
   Serial.print(digits[v >> 4]);
@@ -566,6 +597,7 @@ void setup() {
   RFID_SERIAL.begin(kReaderBaud);
   pinMode(kRfidRxPin, INPUT_PULLUP);   // idle high with the reader unplugged, so noise is not read as frames
   Serial.println(kHello);
+  printBootCause();
   for (uint8_t i = 0; i < kDetectorCount; i++) printOcc(detectors[i]);
 
   Wire.begin();
@@ -573,9 +605,11 @@ void setup() {
   tickLights(millis());                       // channel picture first: light 5 held dark, lights unknown
   boardStart(barBoard);                       // a missing board prints one FAULT line and is retried
   boardStart(lightsBoard);
+  wdt_enable(kWatchdog);                      // from here a stall of 2 s resets the Mega
 }
 
 void loop() {
+  wdt_reset();                                // the loop is alive
   unsigned long now = millis();
   tickLamp(now);
   tickBar(now);

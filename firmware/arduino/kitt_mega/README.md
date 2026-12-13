@@ -100,6 +100,7 @@ Mega → Pi, one line each:
 | `OK bar <n>` / `OK bar <n> blink` / `OK bar unknown` | reply to each bar letter |
 | `WATCHDOG bar` | the bar went to unknown: no bar letter for 5 s |
 | `FAULT bar i2c 0x43 <reason>` / `OK bar i2c 0x43` | the bar's board stopped answering (bar dark) / answers again |
+| `BOOT power` / `external` / `brownout` / `watchdog` / `unknown` | right after `READY`: why the Mega (re)started (`watchdog` = the sketch had stalled) |
 | `OK lights <12 digits>` | reply to a good block-lights line |
 | `WATCHDOG lights` | no good block-lights line for 5 s: every light unknown, light 4 blinks |
 | `BAD lights` | a block-lights line that wasn't exactly `L` + 12 digits 0-3 + a line end |
@@ -126,6 +127,34 @@ Pi → Mega, one character each (line ends and spaces ignored):
 to red flashing. The Pi repeats its letter every second. **Bar watchdog:** no bar letter for 5 s while the bar
 shows a level: unknown, so a stale temperature is never shown. `mega_feed` sends the bar letter about once a
 second, only right after a line from the Mega, and only to firmware whose READY lists `bar` pins.
+
+## Watchdog (needs the owner's yes and a bench test)
+
+A sketch that stalls would leave pins 5 and 4 LOW, so the temperature bar and the block lights would freeze on a
+stale picture. `mega_feed`'s DTR recovery (3 s of silence) only works while `mega_feed` runs. So `kitt_mega` turns
+on the AVR watchdog (2 s) at the end of `setup()` and feeds it at the top of every `loop()`. A stall of more than 2 s
+resets the Mega: the OE pins are released, the boards go dark, light 5 flashes, and the sketch starts again,
+printing `BOOT watchdog`. A function in `.init3` turns the watchdog off before anything else runs, so `setup()`
+always finishes.
+
+**The risk.** After a watchdog reset, the watchdog stays on with its shortest timeout (about 16 ms) until software
+turns it off. A Mega 2560 bootloader that doesn't turn it off resets itself again and again, so the sketch never
+starts; only unplugging the Mega ends it. We've already seen this board's bootloader get stuck on stray bytes
+(PR 83). So before this sketch is flashed with the watchdog on, flash `firmware/arduino/wdt_bench` and watch it:
+
+```bash
+arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/wdt_bench
+arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/wdt_bench
+arduino-cli monitor -p /dev/ttyACM0 -c baudrate=115200
+```
+
+- **PASS:** after three `stalling on purpose` lines, each followed by a new `READY wdt_bench 1`, it prints
+  `PASS: the Mega came back after 3 watchdog resets`. Then flash `kitt_mega`.
+- **FAIL:** the output stops after a `stalling` line. Unplug the Mega's USB for a few seconds, plug it back in, and
+  reflash `kitt_mega` with `wdt_enable(kWatchdog)` removed (or the backup in `~/firmware-backups`). That board then
+  doesn't get the watchdog; a newer bootloader (flashed with an ISP programmer) would be needed for it.
+
+Flash only with no lap running, `mega_feed` stopped, and the owner's yes.
 
 ## Who talks to the Mega
 

@@ -86,6 +86,14 @@ def _lights_words(digits: str) -> str:
                      for n, p in enumerate(pairs, start=1))
 
 
+_BOOT_WORDS = {
+    "power": ("the Mega started: power on", DIAG),
+    "external": ("the Mega started: reset button or DTR reset", DIAG),
+    "unknown": ("the Mega started (reset cause not known)", DIAG),
+    "brownout": ("the Mega restarted after a dip in its supply (brownout)", ERROR),
+    "watchdog": ("the Mega restarted by its watchdog: the sketch had stalled", ERROR),
+}
+
 _BOARD_REASONS = {"no_answer": "it does not answer", "refused": "it refused the data", "timeout": "the I2C bus timed out",
                   "bus_error": "I2C bus error"}
 
@@ -278,6 +286,9 @@ def describe_rfid(direction: str, line: str) -> Meaning:
                 return Meaning(f"{name} LED board (0x{addr.upper()}) fault: {why}; its lights are off until it answers",
                                ERROR)
             return Meaning(f"{name} LED board (0x{addr.upper()}) answers again; its lights are back", DIAG)
+        if line.startswith("BOOT ") and line[5:] in _BOOT_WORDS:
+            text, kind = _BOOT_WORDS[line[5:]]
+            return Meaning(text, kind)
         lights_ok = _LIGHTS_OK_RE.match(line)
         if lights_ok:
             return Meaning(f"block lights show {_lights_words(lights_ok.group(1))}", DIAG)

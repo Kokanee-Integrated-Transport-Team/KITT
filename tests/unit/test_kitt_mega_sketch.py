@@ -25,6 +25,7 @@ WIRING = REPO / "hardware/wiring/kitt-system.toml"
 # (2026-12-12) gives to other jobs: 2 DCC in, 46 the servo board's OE, 67 (A13) the turnout lights' OE.
 RESERVED = {0, 1, 18, 19, 2, 46, 67}
 I2C_PINS = {20: "I2C SDA", 21: "I2C SCL"}
+BOOT_WORDS = {"power", "external", "unknown", "brownout", "watchdog"}
 SERIAL_PINS = {"Serial1": (18, 19), "Serial2": (16, 17), "Serial3": (14, 15)}   # (TX, RX)
 
 
@@ -69,7 +70,8 @@ class SketchTests(unittest.TestCase):
     # ---- lines to the Pi ------------------------------------------------------------------------
     def test_every_printed_line_is_understood(self) -> None:
         printed = [line for line in re.findall(r'Serial\.println\(F\("([^"]+)"\)\)', self.code)
-                   if not line.startswith(" ")]   # " no_answer" etc. end a FAULT line; tested on their own
+                   if not line.startswith(" ")      # " no_answer" etc. end a FAULT line; tested on their own
+                   and line not in BOOT_WORDS]      # the end of a "BOOT " line; tested on their own
         self.assertTrue(printed)
         for line in printed:
             meaning = ld.describe_rfid("rx", line)
@@ -198,6 +200,37 @@ class SketchTests(unittest.TestCase):
         self.assertIn("(now / 250) % 2 == 0", tick)      # fast blink 0.25 s on / off: a train about to enter
         self.assertIn("now % 2000 < 100", tick)          # wink 0.1 s every 2 s: unknown
         self.assertIn("(now / 500) % 2 == 0", tick)      # light 4 (Pi lost) 0.5 s on / off
+
+    # ---- watchdog (owner question in its PR) ---------------------------------------------------------
+    def test_the_watchdog_is_off_until_setup_is_done_and_fed_every_loop(self) -> None:
+        early = self.code[self.code.index("void earlyWatchdogOff() {"):]
+        early = early[:early.index("}")]
+        self.assertIn('section(".init3")', self.code)
+        self.assertIn("wdt_disable();", early)
+        self.assertIn("MCUSR = 0;", early)
+        setup = self.code[self.code.index("void setup()"):self.code.index("void loop()")]
+        self.assertGreater(setup.index("wdt_enable(kWatchdog);"), setup.index("boardStart(lightsBoard);"))
+        loop = self.code[self.code.index("void loop()"):]
+        self.assertLess(loop.index("wdt_reset();"), loop.index("tickLamp(now);"))
+        self.assertIn("const uint8_t kWatchdog = WDTO_2S;", self.code)
+        self.assertNotIn("delay(", self.code)                      # nothing may sit near the watchdog's limit
+
+    def test_the_boot_cause_follows_ready_and_is_decoded(self) -> None:
+        setup = self.code[self.code.index("void setup()"):]
+        self.assertEqual(setup.index("printBootCause();"), setup.index("Serial.println(kHello);")
+                         + len("Serial.println(kHello);") + 3)
+        for word, kind in (("power", ld.DIAG), ("external", ld.DIAG), ("unknown", ld.DIAG),
+                           ("brownout", ld.ERROR), ("watchdog", ld.ERROR)):
+            self.assertIn(f'F("{word}")', self.code)
+            self.assertEqual(ld.describe_rfid("rx", f"BOOT {word}").kind, kind, word)
+
+    def test_the_bench_sketch_tests_the_bootloader_before_kitt_mega_uses_the_watchdog(self) -> None:
+        bench = re.sub(r"//[^\n]*", "", (REPO / "firmware/arduino/wdt_bench/wdt_bench.ino").read_text())
+        self.assertIn('section(".init3")', bench)
+        self.assertIn("wdt_enable(WDTO_2S);", bench)
+        self.assertLess(bench.index('Serial.println(F("stalling on purpose'), bench.index("wdt_enable(WDTO_2S);"))
+        self.assertIn("if (starts > kWatchdogResets)", bench)
+        self.assertNotIn("pinMode", bench)                         # it drives nothing
 
     def test_board_fault_lines_are_decoded_and_never_err(self) -> None:
         for reason in ("no_answer", "refused", "timeout", "bus_error"):
