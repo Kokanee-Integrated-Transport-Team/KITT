@@ -79,7 +79,7 @@ in the inventory.
 | Turnout position switches | 2 | digital inputs |
 | Temperature (thermistor, TMP36 or DS18B20) | 1 | an analog pin (or one digital pin for DS18B20) |
 | Fans, three in parallel via a logic-level MOSFET | 1 | a PWM pin |
-| Bus address (DIP switch, 6 bits = 0–63, see "Bus addresses") | 6 | digital inputs with pull-ups |
+| Bus address (DIP switch, 6 bits = 0–63, see "Bus addresses") | 6 | A0–A5 with pull-ups (Pin Map, PR 132) |
 | **Total** | **≈ 30** | **of 70; lights are on the PCA9685s, so ≈ 40 spare** |
 
 **What moves on the test table.** The Pi temperature bar (PR 86) used D2–D11. It moves onto its own
