@@ -165,6 +165,6 @@
     <text x="0" y="68" fill="#1565C0">L8</text><text x="50" y="68" class="t">Arduino Mega</text><text x="220" y="68" class="t">Elevator</text><text x="380" y="68" class="t">pins: ?</text><text x="1060" y="68" class="dim">PLACEHOLDER</text>
     <text x="0" y="88" fill="#1565C0" class="head">L9</text><text x="50" y="88" class="t head">Arduino Mega</text><text x="220" y="88" class="t head">Fridge</text><text x="380" y="88" class="t head">pins: ? (inventory proposes D47 door, D48 dispense)</text><text x="1060" y="88" class="dim head">PLACEHOLDER</text>
     <text x="0" y="108" fill="#1565C0">L10</text><text x="50" y="108" class="t">Arduino Mega</text><text x="220" y="108" class="t">Load cell</text><text x="380" y="108" class="t">pins: ?</text><text x="1060" y="108" class="dim">PLACEHOLDER</text>
-        <text x="0" y="160" class="dim">Wire numbers are illustrative in this mock-up.</text>
+        <text x="0" y="160" class="dim">Wire numbers and counts are illustrative in this mock-up. The built view also keeps every placeholder in sight ("N placeholders kept").</text>
   </g>
 </svg>
