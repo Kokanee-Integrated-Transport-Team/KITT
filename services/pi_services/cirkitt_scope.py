@@ -24,7 +24,6 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from services.pi_services import cirkitt_circuit as ccir
 from services.pi_services import cirkitt_dcc as dcc
-from services.pi_services import cirkitt_mna as mna
 from services.pi_services import cirkitt_model as cm
 
 ONE_HALF_BIT_S = 58e-6                         # NMRA S-9.1 nominal "1" half-bit
@@ -126,7 +125,10 @@ def run(wiring: cm.Wiring, channels: Sequence[Channel], window_s: float = 1e-3,
         wave = ones_wave if packets is None else dcc.waveform(packets)
     if steps is None:
         steps = max(STEPS_PER_WINDOW, math.ceil(window_s / MAX_STEP_S))
-    built = ccir.build(wiring, dcc_wave=wave)
+    try:
+        built = ccir.build(wiring, dcc_wave=wave)
+    except ccir.SOLVE_ERRORS as exc:
+        return ScopeResult([], {}, list(channels), signal=signal, error=f"cannot be built into a circuit: {exc}")
     result = ScopeResult([], {}, list(channels), notes=list(built.notes), signal=signal)
     probes = []
     for ch in channels:
@@ -145,10 +147,11 @@ def run(wiring: cm.Wiring, channels: Sequence[Channel], window_s: float = 1e-3,
                 probes.append(node)
     try:
         trace = built.circuit.transient(window_s, window_s / steps, method="trap", start="dc", probes=probes)
-    except mna.SolverError as exc:
+    except ccir.SOLVE_ERRORS as exc:
         result.error = str(exc)
         return result
     result.t = trace.t
+    tried_decode = False
     for ch in channels:
         label = ch.label or ch.ref
         values: Optional[List[float]] = None
@@ -168,8 +171,13 @@ def run(wiring: cm.Wiring, channels: Sequence[Channel], window_s: float = 1e-3,
         result.readouts[label] = measure(values, trace.t)
         peak = max(abs(result.readouts[label].minimum), abs(result.readouts[label].maximum))
         result.per_div[label] = per_division(peak)
-        if ch.kind == "v" and not result.decoded and result.readouts[label].peak_to_peak > 1.0:
-            result.decoded = dcc.decode_edges(dcc.edges_of(values, trace.t))
+        if ch.kind == "v" and not tried_decode and result.readouts[label].peak_to_peak > 1.0:
+            tried_decode = True
+            r = result.readouts[label]
+            result.decoded = dcc.decode_edges(dcc.edges_of(values, trace.t, (r.minimum + r.maximum) / 2))
+            if not result.decoded and signal != "1 bits only":
+                result.notes.append(f"No DCC packet could be read back from {label} (sliced at the middle of "
+                                    "its swing): the window may be too short for a whole packet.")
     return result
 
 

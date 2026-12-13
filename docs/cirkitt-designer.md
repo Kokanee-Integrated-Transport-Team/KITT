@@ -674,9 +674,9 @@ none of them can import a serial module or a command path, or open a device.
 | `cirkitt_mna.py` | The circuit solver (6.2) | No |
 | `cirkitt_gui.py`, `cirkitt_editor_gui.py` | The tab, and the editor's toolbar and dialogs | Yes |
 
-Still planned: `cirkitt_dcc.py` (DCC packets to a waveform, and the decoder under the scope trace),
-`cirkitt_scope.py` (scope traces, triggers, cursors), `cirkitt_live.py` (LIVE readings onto the model)
-and `cirkitt_test.py` (Test steps and results).
+Also built (one PR each): `cirkitt_scope.py` (scope traces, trigger and readouts; cursors not yet),
+`cirkitt_dcc.py` (DCC packets to a waveform, and the decoder under the scope trace),
+`cirkitt_live.py` (LIVE readings onto the model) and `cirkitt_test.py` (Test steps and results).
 
 Each text-only module has a command line (`python3 -m services.pi_services.cirkitt_checks`) and unit
 tests, as `link_system` does today. `link_monitor_gui.py` only gains one call that adds the tab when

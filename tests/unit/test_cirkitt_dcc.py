@@ -76,6 +76,15 @@ class DecoderTests(unittest.TestCase):
         self.assertFalse(found[0].ok)
         self.assertIn("ERROR BYTE WRONG", found[0].text())
 
+    def test_one_rail_against_ground_is_sliced_at_its_middle(self) -> None:
+        """0 to 24 V never crosses 0 V: sliced at the middle of the swing it still decodes (review of PR 92)."""
+        packets = [d.speed128(6313, 28), d.idle()]
+        values, t = sample(packets, d.stream_seconds(packets) * 1.05)
+        shifted = [12.0 + v for v in values]                              # one rail, 0..24 V
+        self.assertEqual(d.decode_edges(d.edges_of(shifted, t)), [])      # at 0 V: nothing
+        found = d.decode_edges(d.edges_of(shifted, t, (min(shifted) + max(shifted)) / 2))
+        self.assertEqual([p.data for p in found][:2], packets)
+
     def test_short_preamble_is_not_a_packet(self) -> None:
         # 9 ones then a zero: a decoder needs at least 10 (S-9.2).
         halves = []
@@ -96,6 +105,12 @@ class ScopeDecodeTests(unittest.TestCase):
         self.assertIn("loco 6313: forward speed 28 of 126", texts)
         self.assertIn("idle", texts)
         self.assertTrue(sc.readout_text(r)[0].startswith("Decoded:"))
+
+    def test_says_so_when_no_packet_reads_back(self) -> None:
+        r = sc.run(scope_bench.track_wiring(), [sc.Channel("v", "track:RAIL_1", "rail")], 1e-3,
+                   signal="loco 6313, forward speed 28")                 # 1 ms: shorter than one packet
+        self.assertEqual(r.decoded, [])
+        self.assertTrue(any("No DCC packet" in n for n in r.notes), r.notes)
 
     def test_signals_build(self) -> None:
         for name, packets in d.SIGNALS.items():
