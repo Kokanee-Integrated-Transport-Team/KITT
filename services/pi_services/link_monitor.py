@@ -1071,6 +1071,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "admin mode, which is entered on the Console tab)")
     p.add_argument("--demo-speed", type=float, default=1.0, help=argparse.SUPPRESS)
     p.add_argument("--snapshot", type=pathlib.Path, help=argparse.SUPPRESS)
+    p.add_argument("--theme", choices=("day", "night", "auto"), help=argparse.SUPPRESS)   # overrides the saved choice
     p.add_argument("--pick-route", help=argparse.SUPPRESS)                 # --snapshot: a route picked, "ROUTE:101"
     p.add_argument("--pick-loco", type=int, help=argparse.SUPPRESS)        # --snapshot: a loco picked   # --gui: save a PNG, off screen
     # TEST ONLY, honoured only with --snapshot: a sensor picked (Monitor: its info popover; Sensors: selected, its

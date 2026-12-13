@@ -100,6 +100,7 @@ from services.pi_services import link_decode as ld
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_occupancy as lo
+from services.pi_services import link_theme as lth
 from services.pi_services import link_firmware as lfw
 from services.pi_services import link_plan as lp
 from services.pi_services import link_roster as lr
@@ -136,6 +137,15 @@ ADMIN_PURPLE = "#6A1B9A"
 ROUTE_COLOURS = {lro.LAP: "#1A7F37", lro.NEEDS_DEBUG: "#B45309", lro.BLOCKED: "#C62828"}
 LAP_SCAN_S = 1.0          # how often the Test & routes tab and the MUTE button look for a running lap in /proc
 STOP_RED = "#C62828"
+DAY_CSS = (b"button.kitt-stop { background-image: none; background-color: #C62828; color: #FFFFFF; }"
+           b" button.kitt-stop:disabled { background-color: #E0B4B4; }"
+           b" button.kitt-muted { background-image: none; background-color: #B45309; color: #FFFFFF; }"
+           b" box.kitt-admin { background-color: #6A1B9A; border-radius: 4px; }"
+           b" box.kitt-focus { background-color: #FFF3C4; border-radius: 4px; }"
+           b" treeview.kitt-locos:selected { background-color: #F1E1F7; color: #202020; }"
+           b" frame.kitt-card { background-color: #FFFFFF; border: 2px solid #8E24AA;"
+           b" border-radius: 6px; }"
+           b" box.kitt-halt { background-color: #C62828; border-radius: 4px; }")
 CLOSE_WAIT_S = 30.0       # closing KITT LINK during a lap: wait this long for the lap's stop sequence
 SLOW_REFRESH_S = 5.0      # Schedule and Statistics read files and /proc: not every half second
 JOB_COLOURS = {lsc.RUNNING: "#1A7F37", lsc.STOPPED: "#B45309", lsc.ON_DEMAND: "#0B6E99", lsc.ON_CSB1: "#5F5F5F",
@@ -154,6 +164,7 @@ def _esc(text: str) -> str:
 def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Optional[str] = None,
           background: Optional[str] = None) -> str:
     attrs = []
+    colour, background = lth.fg(colour, background), lth.bg(background)   # night tones (link_theme)
     if colour:
         attrs.append(f'foreground="{colour}"')
     if background:
@@ -163,6 +174,38 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
     if size:
         attrs.append(f'size="{size}"')
     return f"<span {' '.join(attrs)}>{_esc(text)}</span>" if attrs else _esc(text)
+
+
+def _swatch_bg() -> Optional[str]:
+    """At night, a white chip behind a colour-key swatch, so it shows the light map's exact colour."""
+    return lth.CANVAS_WHITE if lth.active() == lth.NIGHT else None
+
+
+def toned_foreground(column, renderer, index: int) -> None:
+    """Colour a table column's text from model column ``index`` (a day colour), in the theme's tone."""
+    def tone(_column, cell, model, it, _data=None):
+        cell.set_property("foreground", lth.fg(model[it][index]) or None)
+    column.set_cell_data_func(renderer, tone)
+
+
+TONED_TAGS: List[Tuple[object, Dict[str, object]]] = []     # (text tag, its day colour props), for a theme switch
+_COLOUR_PROPS = ("foreground", "background", "paragraph_background")
+
+
+def toned_tag(buf, name: str, **props):
+    """buf.create_tag with night tones; kept so a theme switch can retone it."""
+    day = {k: v for k, v in props.items() if k in _COLOUR_PROPS and isinstance(v, str)}
+    now = {k: (lth.bg(v) if "background" in k else lth.fg(v)) for k, v in day.items()}
+    tag = buf.create_tag(name, **{**props, **now})
+    if day:
+        TONED_TAGS.append((tag, day))
+    return tag
+
+
+def retone_tags() -> None:
+    for tag, day in TONED_TAGS:
+        for key, colour in day.items():
+            tag.set_property(key.replace("_", "-"), lth.bg(colour) if "background" in key else lth.fg(colour))
 
 
 def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
@@ -236,7 +279,8 @@ def key_markup(state: lm.MonitorState) -> str:
         return ""
     parts = [_span("KEY", None, True, "small")]
     for colour, meaning in lp.KEY + lp.FOCUS_KEY:
-        parts.append(_span("━━\u00a0", colour, True, "small") + _span(_nowrap(meaning), DIM, size="small"))
+        parts.append(_span("━━\u00a0", colour, True, "small", background=_swatch_bg())   # the map's own colour
+                     + _span(_nowrap(meaning), DIM, size="small"))
     return "  ".join(parts) + "\n" + occupancy_key_markup()
 
 
@@ -249,7 +293,8 @@ def occupancy_key_markup() -> str:
     """The occupancy source tags drawn after each block's label (link_plan.OCCUPANCY_KEY), one short line."""
     parts = [_span("OCCUPANCY\u00a0FROM", None, True, "small")]
     for tag, colour, meaning in lp.OCCUPANCY_KEY:
-        parts.append(_span(tag, colour, True, "small") + "\u00a0" + _span(_nowrap(meaning), DIM, size="small"))
+        parts.append(_span(tag, colour, True, "small", background=_swatch_bg()) + "\u00a0"
+                     + _span(_nowrap(meaning), DIM, size="small"))
     return "  ".join(parts)
 
 
@@ -1494,11 +1539,11 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             self.view.set_indent(-indent)
             buf = self.view.get_buffer()
             for name, colour in TEXT_COLOURS.items():
-                buf.create_tag(name, foreground=colour, weight=Pango.Weight.BOLD if name == "refused" else Pango.Weight.NORMAL)
-            buf.create_tag("ts", foreground=DIM)
-            buf.create_tag("dim", foreground=DIM)
-            buf.create_tag("meaning", foreground="#202020")
-            buf.create_tag("reader", foreground=READER_COLOUR)
+                toned_tag(buf, name, foreground=colour, weight=Pango.Weight.BOLD if name == "refused" else Pango.Weight.NORMAL)
+            toned_tag(buf, "ts", foreground=DIM)
+            toned_tag(buf, "dim", foreground=DIM)
+            toned_tag(buf, "meaning", foreground="#202020")
+            toned_tag(buf, "reader", foreground=READER_COLOUR)
             self.end = buf.create_mark("end", buf.get_end_iter(), False)
             self.scroll = Gtk.ScrolledWindow()
             self.scroll.add(self.view)
@@ -1561,6 +1606,37 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                 self.holder.set_markup(marks[0])
                 self.counts.set_markup(marks[1])
 
+    # -- night mode (link_theme): the choice is applied before anything is built, so every colour starts right --
+    gtk_settings = Gtk.Settings.get_default()
+    desktop_theme = gtk_settings.get_property("gtk-theme-name") or ""
+    theme_ui = {"choice": getattr(args, "theme", None) or lth.load_choice(), "note": ""}
+
+    def installed_themes() -> List[str]:
+        names = []
+        for folder in (pathlib.Path("/usr/share/themes"), pathlib.Path.home() / ".themes"):
+            try:
+                names += [d.name for d in folder.iterdir() if (d / "gtk-3.0").is_dir()]
+            except OSError:
+                pass
+        return names
+
+    def theme_now() -> str:
+        return lth.resolve(theme_ui["choice"], lth.desktop_is_dark(
+            desktop_theme, bool(gtk_settings.get_property("gtk-application-prefer-dark-theme"))))
+
+    def apply_gtk_theme(theme: str) -> None:
+        lth.set_active(theme)
+        if theme == lth.NIGHT:
+            name = lth.night_theme_name(installed_themes(), desktop_theme)
+            if name:
+                gtk_settings.set_property("gtk-theme-name", name)
+            else:
+                gtk_settings.set_property("gtk-application-prefer-dark-theme", True)
+        else:
+            gtk_settings.set_property("gtk-theme-name", desktop_theme)
+
+    apply_gtk_theme(theme_now())
+
     # -- the window --
     window = Gtk.OffscreenWindow() if args.snapshot is not None else Gtk.Window(title="KITT LINK")
     if args.snapshot is not None:
@@ -1585,6 +1661,13 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     mute_button_label = Gtk.Label()
     mute_button.add(mute_button_label)
     top_bar.pack_start(mute_button, False, False, 0)
+    theme_combo = Gtk.ComboBoxText()             # night mode: Day, Night, or follow the desktop (remembered)
+    for key in lth.CHOICES:
+        theme_combo.append(key, lth.CHOICE_TITLES[key])
+    theme_combo.set_active_id(theme_ui["choice"])
+    theme_combo.set_tooltip_text("Night mode: a dark window. The drawings keep their light canvas and the agreed "
+                                 "colours. Remembered for this user.")
+    top_bar.pack_start(theme_combo, False, False, 0)
     outer.pack_start(top_bar, False, False, 0)
     outer.pack_start(facts_label, False, False, 0)
     # The admin mode banner: shown only while admin mode is on, with the way out.
@@ -1607,16 +1690,22 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     halt_box, halt_label, halt_ack, halt_note = build_halt_banner(Gtk, Pango)
     outer.pack_start(halt_box, False, False, 0)
     css = Gtk.CssProvider()
-    css.load_from_data(b"button.kitt-stop { background-image: none; background-color: #C62828; color: #FFFFFF; }"
-                       b" button.kitt-stop:disabled { background-color: #E0B4B4; }"
-                       b" button.kitt-muted { background-image: none; background-color: #B45309; color: #FFFFFF; }"
-                       b" box.kitt-admin { background-color: #6A1B9A; border-radius: 4px; }"
-                       b" box.kitt-focus { background-color: #FFF3C4; border-radius: 4px; }"
-                       b" treeview.kitt-locos:selected { background-color: #F1E1F7; color: #202020; }"
-                       b" frame.kitt-card { background-color: #FFFFFF; border: 2px solid #8E24AA;"
-                       b" border-radius: 6px; }"
-                       b" box.kitt-halt { background-color: #C62828; border-radius: 4px; }")
+    css.load_from_data(lth.night_css() if lth.active() == lth.NIGHT else DAY_CSS)
     Gtk.StyleContext.add_provider_for_screen(window.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    def theme_changed(combo) -> None:
+        choice = combo.get_active_id()
+        if not choice or choice == theme_ui["choice"]:
+            return
+        theme_ui["choice"] = choice
+        if args.snapshot is None:
+            theme_ui["note"] = lth.save_choice(choice)          # remembered for this user ("" when saved)
+        apply_gtk_theme(theme_now())
+        css.load_from_data(lth.night_css() if lth.active() == lth.NIGHT else DAY_CSS)
+        retone_tags()
+        refresh(clock(), force=True)
+
+    theme_combo.connect("changed", theme_changed)
 
     notebook = Gtk.Notebook()
     outer.pack_start(notebook, True, True, 0)
@@ -1828,7 +1917,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index)
         if index in (3, 4):
-            column.add_attribute(renderer, "foreground", 7)
+            toned_foreground(column, renderer, 7)
             renderer.set_property("weight", Pango.Weight.BOLD)
         if index != 3:
             renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
@@ -2030,7 +2119,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index, weight=8, cell_background=9)
         if index in (3, 4):
-            column.add_attribute(renderer, "foreground", 7)
+            toned_foreground(column, renderer, 7)
         if index == 4:
             renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
             column.set_expand(True)
@@ -2349,8 +2438,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
         view.get_style_context().add_class("kitt-code")
         buf = view.get_buffer()
-        buf.create_tag("num", foreground=DIM)
-        buf.create_tag("hl", background="#FFF3C4", weight=Pango.Weight.BOLD)
+        toned_tag(buf, "num", foreground=DIM)
+        toned_tag(buf, "hl", background="#FFF3C4", weight=Pango.Weight.BOLD)
         width = len(str(len(lines)))
         for number, text in enumerate(lines, 1):
             start = buf.get_end_iter().get_offset()
@@ -2414,7 +2503,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     wire_table = Gtk.TreeView(model=wire_store)
     for index, heading in enumerate(("No.", "From", "To", "What (pins, voltage, wire)", "Status")):
         renderer = Gtk.CellRendererText()
-        column = Gtk.TreeViewColumn(heading, renderer, text=index, foreground=5, weight=6)
+        column = Gtk.TreeViewColumn(heading, renderer, text=index, weight=6)
+        toned_foreground(column, renderer, 5)
         column.set_resizable(True)
         column.set_expand(index == 3)
         wire_table.append_column(column)
@@ -2448,7 +2538,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index)
         if index == 7:
-            column.add_attribute(renderer, "foreground", 8)
+            toned_foreground(column, renderer, 8)
             renderer.set_property("weight", Pango.Weight.BOLD)
         if index in (4, 6):
             renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
@@ -2488,10 +2578,10 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     code_view.get_style_context().add_class("kitt-code")
     code_view.set_left_margin(6)
     code_buf = code_view.get_buffer()
-    code_buf.create_tag("head", foreground=DIM, weight=Pango.Weight.BOLD)
-    code_buf.create_tag("comment", foreground="#6A737D")
-    code_buf.create_tag("link", foreground="#0B6E99", underline=Pango.Underline.SINGLE, weight=Pango.Weight.BOLD)
-    code_buf.create_tag("hl", paragraph_background="#FFF3C4")
+    toned_tag(code_buf, "head", foreground=DIM, weight=Pango.Weight.BOLD)
+    toned_tag(code_buf, "comment", foreground="#6A737D")
+    toned_tag(code_buf, "link", foreground="#0B6E99", underline=Pango.Underline.SINGLE, weight=Pango.Weight.BOLD)
+    toned_tag(code_buf, "hl", paragraph_background="#FFF3C4")
     code_scroll = Gtk.ScrolledWindow()
     code_scroll.add(code_view)
     code_box.pack_start(code_scroll, True, True, 0)
@@ -2737,7 +2827,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             (lad.STRING, {"foreground": look["string"]}),
             (ka.KIND_OK, {"foreground": look["string"]}),        # made last: these colour the whole line
             (ka.KIND_ERROR, {"foreground": look["error"]})):
-        console_buf.create_tag(name, **props)
+        toned_tag(console_buf, name, **props)
     console_end = console_buf.create_mark("end", console_buf.get_end_iter(), False)
     console_scroll = Gtk.ScrolledWindow()
     console_scroll.add(console_view)
@@ -2944,7 +3034,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index)
         if index == 5:
-            column.add_attribute(renderer, "foreground", 6)
+            toned_foreground(column, renderer, 6)
             renderer.set_property("weight", Pango.Weight.BOLD)
         if index in (2, 4):
             renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
@@ -3056,7 +3146,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index)
         if index in (3, 4):
-            column.add_attribute(renderer, "foreground", 7)
+            toned_foreground(column, renderer, 7)
             renderer.set_property("weight", Pango.Weight.BOLD)
         renderer.set_property("ellipsize", Pango.EllipsizeMode.END)
         column.set_resizable(True)
