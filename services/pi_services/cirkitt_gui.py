@@ -776,7 +776,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     simulate_note.set_line_wrap(True)
     simulate_note.set_text("Gauge and load checks and the electrical rules check, over the wiring files. Advice only: "
                            "thresholds as recommended in docs/cirkitt-designer.md (9.5), not yet decided. The "
-                           "animated current view and the oscilloscope come in steps 6 and 7.")
+                           "animated current is on Design (Animate current); the virtual oscilloscope is the Scope tab.")
     simulate.pack_start(simulate_note, False, False, 0)
     simulate.pack_start(results_scroll, True, True, 0)
     # Simulate holds the check list and the virtual oscilloscope.
