@@ -605,7 +605,7 @@ notes = [
     "shared Mega cannot give. Board type and pins come from the Track Lift session; its limit switches and drive move here.",
 ]
 confirm = [
-    "Track lift board: the exact Arduino Mega 2560 listing (genuine Rev3 or which compatible)?",
+    "Which exact Mega 2560 listing do you want for the lift board? It must be a genuine board with its own USB serial number, not a CH340 clone.",
 ]
 
 [[items]]
@@ -616,7 +616,10 @@ board = "none"
 stage = "planned"
 notes = ["Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply; Track Lift proposes 9 V into VIN/the barrel jack, like the huts. Separate from the lift motor's supply (PR 105)."]
 confirm = [
-    "Lift board power supply: which input, rating and model?",
+    "Lift board supply: the hut pattern feeds 9 V into the barrel jack/VIN. Is that right for the lift board too?",
+    "Lift board supply: its own plug-in adapter, or a converter fed from the lift's motor PSU (row 20)?",
+    "Lift board supply: which exact supply (make and model)? A photo of its label if you already have one.",
+    "Lift board supply: through the e-stop chain, or stays on so the board can still report the e-stop to the Pi? (Recommended: stays on; only the motor supply and the track relays are cut.)",
 ]
 
 [[items]]
