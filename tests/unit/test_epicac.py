@@ -86,6 +86,27 @@ class ConfigTests(unittest.TestCase):
                 ep.load_config(folder)                 # not a regular file
         self.assertEqual(opened, [])
 
+    def test_wrong_types_give_a_clean_exit_not_a_traceback(self) -> None:
+        folder = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(folder))
+        base = 'schema_version = 1\n[[groups]]\nid = "a"\n'
+        for extra, words in (('[activity]\nquiet_after_s = "soon"\n', "wrong type"),
+                             ('[activity]\ndecay_s = [1]\n', "wrong type"),
+                             ('beer_row = 3\n', "must be a table"),
+                             ('[beer_row]\nwhole_row = "yes"\n', "true or false")):
+            path = folder / "e.toml"
+            text = (extra + base) if not extra.startswith("[") else (base + extra)
+            path.write_text(text)
+            with self.assertRaises(ep.ConfigError) as ctx:
+                ep.load_config(path)
+            self.assertIn(words, str(ctx.exception))
+            with mock.patch("sys.stderr"):
+                self.assertEqual(ep.main(["--status", "--config", str(path)]), 2)
+        path = folder / "g.toml"
+        path.write_text('schema_version = 1\ngroups = ["not a table"]\n')
+        with self.assertRaises(ep.ConfigError):
+            ep.load_config(path)
+
     def test_bad_files_are_refused(self) -> None:
         import tomllib
         for text, words in (("schema_version = 2", "schema_version"),

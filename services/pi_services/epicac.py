@@ -134,10 +134,15 @@ def parse_config(data: dict) -> Config:
     beer_row = None
     if "beer_row" in data:
         raw = data["beer_row"]
+        if not isinstance(raw, dict):
+            raise ConfigError("beer_row must be a table ([beer_row])")
         leds = raw.get("leds", 8)
         if not isinstance(leds, int) or isinstance(leds, bool) or not 0 <= leds <= 64:
             raise ConfigError("beer_row: leds must be a whole number from 0 to 64")
-        beer_row = BeerRow(leds=leds, colour=str(raw.get("colour", "blue")), whole_row=bool(raw.get("whole_row", False)))
+        whole_row = raw.get("whole_row", False)
+        if not isinstance(whole_row, bool):
+            raise ConfigError("beer_row: whole_row must be true or false")
+        beer_row = BeerRow(leds=leds, colour=str(raw.get("colour", "blue")), whole_row=whole_row)
     return Config(groups=groups, quiet_after_s=quiet, decay_s=decay, min_bytes_per_s=floor_bps, board=board,
                   beer_row=beer_row)
 
@@ -150,9 +155,17 @@ def load_config(path=DEFAULT_CONFIG) -> Config:
         raise ConfigError(f"refusing {path}: not a regular file outside /dev")
     try:
         with open(real, "rb") as f:
-            return parse_config(tomllib.load(f))
+            data = tomllib.load(f)
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise ConfigError(f"cannot read {path}: {exc}") from exc
+    try:
+        return parse_config(data)
+    except ConfigError:
+        raise
+    except (TypeError, ValueError, AttributeError, KeyError) as exc:
+        # A value of the wrong type (a string where a number goes, a group that is not a table):
+        # a clean message and exit 2, not a traceback.
+        raise ConfigError(f"{path}: a value has the wrong type: {exc}") from exc
 
 
 # --------------------------------------------------------------------------------------------

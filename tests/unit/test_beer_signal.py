@@ -44,6 +44,18 @@ class SignalTests(unittest.TestCase):
         self.assertEqual((signal.state, signal.letter), (bs.UNKNOWN, "u"))
         self.assertEqual(bs.row_brightness(signal, 1.0, 4), [0.0] * 4)
 
+    def test_wrongly_typed_fields_are_unknown_not_a_crash(self) -> None:
+        for raw in ({"orders": {"1": {**order(1), "attention": 5, "seq": "x"}}},   # seq a string
+                    {"orders": {"1": order(1), "2": {**order(2), "seq": "x"}}},    # TypeError in load()
+                    {"orders": ["not", "a", "table"]},
+                    {"orders": {"1": "not a table"}},
+                    {"orders": {"x": order(1)}},                                   # id not a number
+                    [1, 2, 3]):
+            (self.dir / "beer_queue.json").write_text(json.dumps(raw))
+            signal = bs.Watcher(self.dir).poll(0.0)
+            self.assertEqual(signal.state, bs.UNKNOWN, raw)
+            self.assertIn("unreadable", signal.why)
+
     def test_a_new_order_is_announced_for_three_seconds(self) -> None:
         self.write(order(1))
         self.assertFalse(self.watcher.poll(0.0).new)                    # already there at start: not new

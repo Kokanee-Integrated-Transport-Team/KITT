@@ -84,18 +84,20 @@ class Watcher:
         self._new_id: Optional[int] = None
 
     def poll(self, now: float) -> Signal:
+        # A damaged queue (bad JSON, or a field of the wrong type that load() lets through) shows
+        # unknown, never a crash and never a guess.
         try:
             loaded = self.queue.load()
-        except bo.QueueError as exc:
-            return Signal(UNKNOWN, why=str(exc))
-        ids = frozenset(loaded.orders)
+            ids = frozenset(loaded.orders)
+            state, order_id = state_of(loaded)
+        except (bo.QueueError, TypeError, ValueError, AttributeError, RecursionError) as exc:
+            return Signal(UNKNOWN, why=f"beer queue unreadable: {exc}")
         if self._seen is not None:
             fresh = ids - self._seen
             if fresh:
                 self._new_until = now + NEW_ORDER_S
                 self._new_id = max(fresh)
         self._seen = ids if self._seen is None else self._seen | ids
-        state, order_id = state_of(loaded)
         new = now < self._new_until
         return Signal(state, new=new, order_id=self._new_id if new else order_id)
 
