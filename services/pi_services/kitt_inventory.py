@@ -53,7 +53,7 @@ NEEDS_EVIDENCE = ("tested", "confirmed")
 PROCUREMENT = ("to buy", "outstanding", "on hold", "acquired")
 
 KINDS = ("sensor", "light", "servo", "actuator", "controller", "board", "power", "peripheral", "cable")
-BOARDS = ("mega", "csb1", "maestro", "pi", "none", "?")
+BOARDS = ("mega", "csb1", "maestro", "pca9685", "pi", "none", "?")
 HUT_BOARD = re.compile(r"hut[1-9][0-9]?")   # hut1, hut2 ...: a planned hut's own Mega 2560 (next stage)
 
 
@@ -61,7 +61,7 @@ def is_mega_board(board: str) -> bool:
     """The hut-0 Mega ("mega") or a planned hut's Mega ("hut1" ...): both are Mega 2560s."""
     return board == "mega" or bool(HUT_BOARD.fullmatch(board))
 ROLES = ("digital-in", "digital-out", "pwm", "analog-in", "serial-rx", "serial-tx", "i2c-sda", "i2c-scl",
-         "spi-miso", "spi-mosi", "spi-sck", "spi-ss", "interrupt", "servo", "vpin")
+         "spi-miso", "spi-mosi", "spi-sck", "spi-ss", "interrupt", "servo", "vpin", "pwm-channel")
 ASSIGNED = ("firmware", "proposed")
 NEED_KEYS = ("digital", "analog", "pwm", "uart_rx", "interrupt", "servo")
 
@@ -76,6 +76,8 @@ MEGA_SPI = {"spi-miso": "D50", "spi-mosi": "D51", "spi-sck": "D52", "spi-ss": "D
 MEGA_LED = "D13"
 MEGA_USB_MA = 500        # the board's resettable polyfuse on USB power
 MAESTRO_CHANNELS = 12    # Pololu Mini Maestro 12
+PCA9685_CHANNELS = tuple(f"CH{n}" for n in range(16))   # LED0-LED15 on the NXP PCA9685
+PCA9685_ALLCALL = 0x70   # MODE1 ALLCALL is on at power-up: every PCA9685 also answers 0x70 (NXP datasheet)
 
 ERROR, CONFLICT, WARN, NOTE = "ERROR", "CONFLICT", "WARN", "NOTE"
 
@@ -95,6 +97,8 @@ class PinUse:
     firmware: str = ""
     pullup: bool = False
     label: str = ""
+    driver: str = ""                # board = "pca9685": the item id of the driver board
+    shared: bool = False            # several LEDs wired in parallel on one PCA9685 channel, one item each
 
 
 @dataclass(frozen=True)
@@ -184,16 +188,27 @@ def _pin(raw: dict, item: str, where: str) -> PinUse:
     if not isinstance(raw, dict):
         raise InventoryError(f"{where}: each pin is a table")
     board = _text(raw, "board", where)
-    if not (is_mega_board(board) or board in ("csb1", "maestro", "pi")):
-        raise InventoryError(f"{where}: board {board!r} is not one of mega, hut1..hut99, csb1, maestro, pi")
+    if not (is_mega_board(board) or board in ("csb1", "maestro", "pca9685", "pi")):
+        raise InventoryError(f"{where}: board {board!r} is not one of mega, hut1..hut99, csb1, maestro, pca9685, pi")
     pin = _text(raw, "pin", where)
     if is_mega_board(board) and pin not in MEGA_PINS:
         raise InventoryError(f"{where}: {pin!r} is not a Mega 2560 pin (D0-D53, A0-A15)")
+    driver = _text(raw, "driver", where, "")
+    role = _choice(raw, "role", where, ROLES)
+    if board == "pca9685":
+        if pin not in PCA9685_CHANNELS or role != "pwm-channel" or not driver:
+            raise InventoryError(f"{where}: a PCA9685 output is pin CH0-CH15, role pwm-channel, and names its "
+                                 "board's item id in `driver`")
+    elif role == "pwm-channel" or driver:
+        raise InventoryError(f"{where}: role pwm-channel and `driver` are only for board pca9685")
     assigned = _choice(raw, "assigned", where, ASSIGNED)
     firmware = _text(raw, "firmware", where, "")
     if assigned == "firmware" and not firmware:
         raise InventoryError(f"{where}: a pin assigned by firmware names its constant in `firmware`")
-    return PinUse(item=item, board=board, pin=pin, role=_choice(raw, "role", where, ROLES), assigned=assigned,
+    shared = raw.get("shared", False)
+    if not isinstance(shared, bool) or (shared and board != "pca9685"):
+        raise InventoryError(f"{where}: shared = true is only for a PCA9685 channel driving LEDs in parallel")
+    return PinUse(item=item, board=board, pin=pin, role=role, assigned=assigned, driver=driver, shared=shared,
                   item_pin=_text(raw, "item_pin", where), firmware=firmware, pullup=bool(raw.get("pullup", False)), label=_text(raw, "label", where, ""))
 
 
@@ -446,6 +461,29 @@ def check(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Optio
         if len(ids) > 1:
             on = "" if bus == "mega" else f" on {bus}"
             out.append(Finding(CONFLICT, f"I2C address 0x{addr:02X}{on} is used twice: {', '.join(ids)}"))
+    pcas = [i.id for i in inv.items if is_pca9685(i, inv)]
+    at_70 = sorted({i for (bus, addr), ids in owners.items() if addr == PCA9685_ALLCALL for i in ids})
+    if pcas and at_70:
+        out.append(Finding(WARN, f"0x{PCA9685_ALLCALL:02X} ({', '.join(at_70)}) is also the All Call "
+                                 f"address every PCA9685 answers at power-up ({', '.join(pcas)}): the sketch must "
+                                 "clear MODE1 ALLCALL on each PCA9685"))
+
+    channels: Dict[Tuple[str, str], List[PinUse]] = {}
+    for item in inv.items:
+        for use in item.pins:
+            if use.board != "pca9685":
+                continue
+            channels.setdefault((use.driver, use.pin), []).append(use)
+            board = inv.item(use.driver)
+            if board is None:
+                out.append(Finding(ERROR, f"{item.id}: {use.pin} is on driver {use.driver!r}, which is not an item"))
+            elif not board.i2c:
+                out.append(Finding(ERROR, f"{item.id}: driver {use.driver} has no I2C address (i2c = [\"0x40\"])"))
+    for (driver, channel), uses in sorted(channels.items()):
+        if len(uses) > 1 and not all(u.shared for u in uses):
+            ids = ", ".join(u.item for u in uses)
+            out.append(Finding(CONFLICT, f"{driver} {channel} is used twice: {ids} "
+                                         "(LEDs wired in parallel on purpose: shared = true on every row)"))
 
     servos = sum(1 for item in inv.items for p in item.pins if p.board == "maestro") + \
         sum(count for item in inv.items for key, count in item.needs if key == "servo")
@@ -613,7 +651,8 @@ def _pins_text(item: Item) -> str:
     parts = []
     for p in item.pins:
         mark = "" if p.assigned == "firmware" else "*"
-        parts.append(f"{p.pin}{mark}" if p.board in ("mega", "maestro") else f"{p.board}:{p.pin}")
+        where = p.driver if p.board == "pca9685" else p.board
+        parts.append(f"{p.pin}{mark}" if p.board in ("mega", "maestro") else f"{where}:{p.pin}{mark}")
     for key, count in item.needs:
         parts.append(f"needs {count} {key}")
     return " ".join(parts) or "-"
@@ -769,6 +808,23 @@ def shopping_text(inv: Inventory) -> str:
     return "\n".join(out)
 
 
+def is_pca9685(item: Item, inv: Inventory) -> bool:
+    """A PCA9685 board: a channel's driver, or an item with an address whose part or title says PCA9685."""
+    if any(u.board == "pca9685" and u.driver == item.id for i in inv.items for u in i.pins):
+        return True
+    return bool(item.i2c) and "PCA9685" in f"{item.part_choice} {item.title}".upper()
+
+
+def pca9685_use(inv: Inventory) -> Dict[str, List[Tuple[str, str]]]:
+    """Each PCA9685 driver item (an item that drivers' channels name) -> its used channels, in order."""
+    out: Dict[str, List[Tuple[str, str]]] = {}
+    for item in inv.items:
+        for use in item.pins:
+            if use.board == "pca9685":
+                out.setdefault(use.driver, []).append((use.pin, item.id))
+    return {d: sorted(t, key=lambda ct: int(ct[0][2:])) for d, t in sorted(out.items())}
+
+
 def pin_map_text(inv: Inventory, board: str = "mega") -> str:
     name = "hut 0 (now)" if board == "mega" else f"{board} (next stage, planned)"
     lines = [f"Arduino Mega 2560 pin map, {name}:"]
@@ -776,6 +832,9 @@ def pin_map_text(inv: Inventory, board: str = "mega") -> str:
         lines.append(f"  {pin:4} {caps:18} {use}")
     used = sorted((a, i.id) for i in inv.items for a in i.i2c)
     lines.append("I2C bus (D20/D21) addresses: " + (", ".join(f"0x{a:02X} {ident}" for a, ident in used) or "none"))
+    for driver, taken in pca9685_use(inv).items():
+        lines.append(f"PCA9685 {driver}: {len(taken)} of {len(PCA9685_CHANNELS)} channels used"
+                     + (f" ({', '.join(f'{ch} {ident}' for ch, ident in taken)})" if taken else ""))
     return "\n".join(lines)
 
 
