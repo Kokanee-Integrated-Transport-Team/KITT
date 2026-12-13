@@ -79,7 +79,7 @@ in the inventory.
 | Turnout position switches | 2 | digital inputs |
 | Temperature (thermistor, TMP36 or DS18B20) | 1 | an analog pin (or one digital pin for DS18B20) |
 | Fans, three in parallel via a logic-level MOSFET | 1 | a PWM pin |
-| Hut address (DIP switch, 5 bits = 32 huts) | 5 | digital inputs with pull-ups |
+| Bus address (DIP switch, 6 bits = 0–63, see "Bus addresses") | 6 | digital inputs with pull-ups |
 | **Total** | **≈ 30** | **of 70; lights are on the PCA9685s, so ≈ 40 spare** |
 
 **What moves on the test table.** The Pi temperature bar (PR 86) used D2–D11. It moves onto its own
@@ -199,6 +199,63 @@ adapter's `latency_timer` to 1 ms) and the transceiver turnaround: **about 4 ms 
 Rule: a hut that misses 3 polls in a row (≈ 3 cycles) is marked lost. All its blocks become
 **unknown (treated as occupied)** and its turnouts **unknown (treated as fouled)**, so the Pi stops
 and alerts, per CLAUDE.md. A cut cable loses every hut past the cut, which fails safe.
+
+### Bus addresses (proposal)
+
+One bus, one master on the Pi. Every node takes its address from a 6-bit DIP switch:
+
+| Address | Node |
+|---|---|
+| 0 | hut 0 (the test-table Mega, when it moves to RS-485) |
+| 1–47 | block huts (H1–H6 on the test table, then the full layout's huts) |
+| 48 | Track Lift's board (owner: "Yes, the lift gets its own board") |
+| 49 | Beer Elevator's board (if it gets one) |
+| 50–62 | spare, for other non-hut nodes |
+| 63 | never used (it's what an all-ones DIP reads, and a stuck bus floats high) |
+
+The hut's DCC accessory board address stays 200 + hut number (PR 121).
+
+### Frame and bus master (proposal, not written in code yet)
+
+- **Bus master:** one Pi program, proposed name `hut_bus` (`services/pi_services/hut_bus.py`, stdlib
+  only, `termios`). It is the single owner of the USB–RS-485 adapter (CLAUDE.md "one owner each"). It
+  holds the poll schedule, and it hands each node's payloads to and from that node's own client, for
+  example `lift_feed` for the lift, the occupancy engine for detectors, and the turnout/signal logic.
+  Nothing else opens the port.
+- **Frame, both directions:**
+  - 0x7E start byte;
+  - address (1 byte; the reply sets bit 7);
+  - command (1 byte);
+  - sequence number (1 byte);
+  - length (1 byte, 0–64);
+  - payload;
+  - CRC-16/CCITT-FALSE over address..payload (2 bytes, big-endian).
+
+  A frame that fails the CRC is dropped and counts as a missed poll.
+- **Byte stuffing (HDLC style):** inside a frame, any 0x7E or 0x7D byte (address through CRC) is sent as
+  0x7D followed by that byte XOR 0x20. So 0x7E only ever means "frame start", and a reader that joins
+  mid-stream resyncs at the next 0x7E and checks the CRC. Length and CRC are over the unstuffed bytes.
+- **Direction:** a reply's address byte is the node address OR 0x80; a poll's has bit 7 clear.
+- **Commands run once** (asked for by Track Lift; turnout throws need it too):
+  - Sequence 0 is a plain poll with no action. A command uses 1–255; the master steps it per node and
+    wraps 255 → 1.
+  - Every reply echoes the sequence number of the last command the node accepted or refused, with its
+    result.
+  - If a reply is lost, the master resends the command with the **same** number. A node that sees a
+    number it has already handled re-sends that result and doesn't act again. So a retried LOW, MAIN ON
+    or THROW never runs twice.
+  - After a node boots, the first command it sees is new, whatever its number. The boot flag in the
+    reply tells the master that.
+- **Adapter:** an isolated USB–RS-485 adapter with its own USB id and a unique serial number (an FTDI
+  chip, for example), **not a CH340**. The CSB1 is 1a86:7523, and udev and the EPICAC usbmon view map the
+  adapter by id plus serial. The model is chosen with the owner.
+- **Rules:**
+  - the master polls each address in turn;
+  - a node answers only its own poll, within 5 ms, and never sends on its own;
+  - 3 missed polls in a row mark the node lost, and its blocks, turnouts or lift state become UNKNOWN;
+  - a node's own safety timeouts (for example the lift stops if unpolled for 1 s during a move) are the
+    node's business, not the master's.
+- This is written as a spec with the firmware, once the first node (hut 0 or the lift) needs it.
 
 ### Wiring rules
 
