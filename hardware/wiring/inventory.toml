@@ -523,6 +523,113 @@ confirm = [
 ]
 
 [[items]]
+id = "dcc_in_h1"
+title = "NEXT: DCC input circuit, hut H1 (optocoupler, NmraDcc)"
+kind = "board"
+board = "hut1"
+stage = "planned"
+pins = [{ board = "hut1", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
+notes = ["Hut map (owner approved 2026-12-12): DCC in on D2. H1 decodes the accessory commands for T1 and T4 (address 201)."]
+confirm = [
+    "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
+]
+
+[[items]]
+id = "pca9685_servo_h1"
+title = "NEXT: turnout servo driver, hut H1 (PCA9685 at 0x42, 50 Hz)"
+kind = "board"
+board = "hut1"
+stage = "planned"
+i2c = ["0x42"]
+pins = [
+    { board = "hut1", pin = "D20", role = "i2c-sda", item_pin = "SDA", assigned = "proposed" },
+    { board = "hut1", pin = "D21", role = "i2c-scl", item_pin = "SCL", assigned = "proposed" },
+    { board = "hut1", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
+]
+notes = [
+    "Servos for T1 and T4. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
+    "Signal boards for T1 and T4 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
+    "owner's go and the IR foul-check gate first (as on hut 0).",
+]
+part_choice = "PCA9685 16-channel PWM board"
+confirm = [
+    "Which PCA9685 breakout board (maker and model)? The same board for servos and lights?",
+]
+
+[[items]]
+id = "dcc_in_h2"
+title = "NEXT: DCC input circuit, hut H2 (optocoupler, NmraDcc)"
+kind = "board"
+board = "hut2"
+stage = "planned"
+pins = [{ board = "hut2", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
+notes = ["Hut map (owner approved 2026-12-12): DCC in on D2. H2 decodes the accessory commands for T2 and T3 (address 202)."]
+confirm = [
+    "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
+]
+
+[[items]]
+id = "pca9685_servo_h2"
+title = "NEXT: turnout servo driver, hut H2 (PCA9685 at 0x42, 50 Hz)"
+kind = "board"
+board = "hut2"
+stage = "planned"
+i2c = ["0x42"]
+pins = [
+    { board = "hut2", pin = "D20", role = "i2c-sda", item_pin = "SDA", assigned = "proposed" },
+    { board = "hut2", pin = "D21", role = "i2c-scl", item_pin = "SCL", assigned = "proposed" },
+    { board = "hut2", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
+]
+notes = [
+    "Servos for T2 and T3. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
+    "Signal boards for T2 and T3 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
+    "owner's go and the IR foul-check gate first (as on hut 0).",
+]
+part_choice = "PCA9685 16-channel PWM board"
+confirm = [
+    "Which PCA9685 breakout board (maker and model)? The same board for servos and lights?",
+]
+
+[[items]]
+id = "lift_board"
+title = "Track lift's own board"
+kind = "controller"
+board = "none"
+stage = "planned"
+notes = [
+    "Owner 2026-12-12: \"Yes, the lift gets its own board\". It needs 22-26 signals (docs/track-lift.md, PR 105), which the",
+    "shared Mega cannot give. Board type and pins come from the Track Lift session; its limit switches and drive move here.",
+]
+confirm = [
+    "Track lift board: which board (a Mega 2560 like the huts, or another)?",
+]
+
+[[items]]
+id = "psu_lift"
+title = "Track lift board's own power supply (logic)"
+kind = "power"
+board = "none"
+stage = "planned"
+notes = ["Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply. Separate from the lift motor's supply (PR 105)."]
+confirm = [
+    "Lift board power supply: which input, rating and model?",
+]
+
+[[items]]
+id = "enclosure_mega"
+title = "NEXT: small Mega in the central control enclosure (on USB)"
+kind = "controller"
+board = "none"
+stage = "planned"
+notes = [
+    "Owner 2026-12-12: \"Keep a small Mega on USB in the enclosure\" for the enclosure's own lights once the huts take over",
+    "the blocks (track-power lamp, temp bar, fans, EPICAC). Which of hut 0's items move to it is not decided.",
+]
+confirm = [
+    "Enclosure Mega: which board (\"small Mega\": a Mega 2560 or another), and does it also get its own power supply or run from USB?",
+]
+
+[[items]]
 id = "psu_huts"
 title = "NEXT: power supplies for huts H1-H6 (one adapter each)"
 kind = "power"
@@ -776,35 +883,78 @@ title = "DCC input circuit for the T1 bench test (optocoupler, read by NmraDcc)"
 kind = "board"
 board = "mega"
 stage = "planned"
-pins = [{ board = "mega", pin = "D19", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
+pins = [{ board = "mega", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
 notes = [
     "Owner 2026-12-12 (memory: dcc-accessory-turnouts): turnouts are thrown by DCC accessory commands decoded on the Arduino",
     "(optocoupler + NmraDcc), with the IR foul check there and the real position reported back. Block Controller Hut leads.",
-    "Bench test: ONE test-table turnout (T1), one DCC input circuit, one IR pair. Then copied to the huts.",
-    "D19 is an external interrupt (NmraDcc needs one). D2/D3 go to the Pi temp bar and D20/D21 to I2C, so Serial1 gives up D19;",
-    "D18 (TX1) stays free while Serial1 is unused. The optocoupler isolates the Mega from the track's DCC.",
+    "Bench test: ONE test-table turnout (T1), one DCC input circuit, one IR pair, on hut 0 itself (Block Controller Hut). Then copied to the huts.",
+    "Hut-0 map (owner approved 2026-12-12): DCC in on D2 (INT4, NmraDcc needs an external interrupt), the same on every hut.",
+    "The optocoupler isolates the Mega from the track's DCC.",
     "Connecting it to the track is a hardware step with the owner's yes; any CSB1 accessory config change needs the owner's yes too.",
-    "BEFORE D19 is used: check where RFID reader 1's TX (yellow) is wired. kitt_mega reads D17, PR 62's sketch said D19, and",
-    "nobody has checked it (rfid_line_probe settles it, with the owner's yes). If it is on D19, move it to D17 first.",
+    "Before Serial1 (D18/D19) carries RS-485: check where RFID reader 1's TX (yellow) is wired. kitt_mega reads D17, PR 62's",
+    "sketch said D19, and nobody has checked it (rfid_line_probe settles it, with the owner's yes). If on D19, move it to D17.",
 ]
 confirm = [
     "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
-    "DCC input bench test: on the test-table Mega (kitt_mega would add NmraDcc), or on a separate board for the bench?",
 ]
 
 [[items]]
 id = "ir_t1_emitter"
-title = "IR foul pair for T1: the emitter (bench test)"
+title = "IR emitters, pulsed together (one transistor; T1 first for the bench test)"
 kind = "light"
 board = "mega"
 stage = "planned"
-pins = [{ board = "mega", pin = "A14", role = "digital-out", item_pin = "A", assigned = "proposed", label = "IR-T1 emitter" }]
+pins = [{ board = "mega", pin = "D23", role = "digital-out", item_pin = "GATE", assigned = "proposed", label = "IR emitters" }]
 notes = [
-    "The receiver is ir_t1 (D34). Pulsing the emitter from a pin lets the sketch reject room light; if it is simply",
-    "always on, it needs no pin and A14 goes back to the free list.",
+    "Hut-0 map (owner approved 2026-12-12): one pin pulses every IR emitter through one transistor, so the sketch can",
+    "reject room light. The receivers are the ir_* items (D34-D41). A14 went to the enclosure fans.",
 ]
 confirm = [
     "IR pair for T1: which emitter and receiver, and is the emitter pulsed from a pin or always on?",
+]
+
+[[items]]
+id = "pca9685_servo_h0"
+title = "Turnout servo driver, hut 0 (PCA9685 at 0x42, 50 Hz)"
+kind = "board"
+board = "mega"
+stage = "planned"
+i2c = ["0x42"]
+pins = [
+    { board = "mega", pin = "D20", role = "i2c-sda", item_pin = "SDA", assigned = "proposed" },
+    { board = "mega", pin = "D21", role = "i2c-scl", item_pin = "SCL", assigned = "proposed" },
+    { board = "mega", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
+]
+notes = [
+    "Hut-0 map (owner approved 2026-12-12): 0x42 is the servo board on every hut; its own OE on D46 with a pull-up, so the",
+    "servos get no pulses at power-up or reset, and a refused throw can stop them without darkening the signals.",
+    "SAFETY: a pin RESERVATION only. Moving turnouts from kitt_mega needs the owner's explicit go via Mom and a designed IR",
+    "foul-check gate first (Mega Firmware). Servo power from psu_acc on V+. ALLCALL cleared at init.",
+]
+part_choice = "PCA9685 16-channel PWM board"
+confirm = [
+    "Which PCA9685 breakout board (maker and model)? The same board for servos and lights?",
+]
+
+[[items]]
+id = "rs485_h0"
+title = "RS-485 port, hut 0 (reserved by the hut-0 map)"
+kind = "board"
+board = "mega"
+stage = "planned"
+pins = [
+    { board = "mega", pin = "D18", role = "serial-tx", item_pin = "DI", assigned = "proposed", label = "RS-485 TX1" },
+    { board = "mega", pin = "D19", role = "serial-rx", item_pin = "RO", assigned = "proposed", label = "RS-485 RX1" },
+    { board = "mega", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
+]
+notes = [
+    "Hut-0 map (owner approved 2026-12-12): every hut has RS-485 on Serial1 + DE/RE on D22, so the pins are kept free here.",
+    "OPEN: whether hut 0 talks RS-485 or stays on USB (owner: \"currently only one ... keeping the current one mega setup",
+    "functional\"; Mom tracks it). Today hut 0 talks USB to mega_feed. Never Serial0 for RS-485 (bootloader).",
+]
+confirm = [
+    "Does hut 0 move to RS-485 like the other huts, or stay on USB?",
+    "RS-485 transceiver: which module or chip (a 5 V one for the Mega, e.g. MAX485-type), and with or without isolation?",
 ]
 
 [[items]]
@@ -1007,9 +1157,9 @@ id = "lift_limit_up"
 title = "Lift limit switch, up"
 kind = "sensor"
 device = "lift"
-board = "mega"
+board = "none"
 stage = "planned"
-pins = [{ board = "mega", pin = "A8", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed" }]
+notes = ["Owner 2026-12-12: the lift gets its own board (lift_board). Its pins come from the Track Lift session; it left hut 0's A8/A9."]
 confirm = [
     "Which limit switches for the track lift?",
 ]
@@ -1019,9 +1169,9 @@ id = "lift_limit_down"
 title = "Lift limit switch, down"
 kind = "sensor"
 device = "lift"
-board = "mega"
+board = "none"
 stage = "planned"
-pins = [{ board = "mega", pin = "A9", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed" }]
+notes = ["Owner 2026-12-12: the lift gets its own board (lift_board). Its pins come from the Track Lift session; it left hut 0's A8/A9."]
 confirm = [
     "Which limit switches for the track lift?",
 ]
@@ -1131,11 +1281,10 @@ id = "lift_drive"
 title = "Lift motor, lock relay, lift-section track-power relay"
 kind = "actuator"
 device = "lift"
-board = "?"
+board = "none"
 qty = 3
 stage = "planned"
-needs = { digital = 3 }
-notes = ["? Motor type and driver not chosen. Needs its own safety review before it is wired (docs/sensor-pins.md)."]
+notes = ["On the lift's own board (lift_board, owner 2026-12-12). ? Motor type and driver not chosen. Needs its own safety review before it is wired (docs/sensor-pins.md)."]
 confirm = [
     "Which motor, driver and relays for the track lift?",
 ]

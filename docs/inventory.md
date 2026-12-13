@@ -128,6 +128,25 @@ The checks, for each Mega 2560:
 When the sketch is not in the checkout (`kitt_mega` is in PR 64, not yet on main), the firmware
 check is skipped with a note. Pass `--sketch <file>` to check against another copy.
 
+## The hut map (owner approved 2026-12-12)
+
+The test table's Mega is "hut 0" and every hut Mega uses the same pin map, so firmware and spares transfer:
+
+| Pins | Every hut |
+|---|---|
+| D0/D1 | Serial0: USB and the bootloader only, never a device or RS-485 |
+| D2 | DCC in (optocoupler, NmraDcc) |
+| D15, D17 | RFID readers 2 and 1 (Serial3, Serial2) |
+| D18/D19, D22 | RS-485 to the Pi (Serial1) and its driver enable |
+| D20/D21 | I2C: servo PCA9685 at 0x42 (OE D46), light PCA9685s |
+| D23 | IR emitters, pulsed together |
+| D24-D29, D34-D41 | block detectors, IR receivers |
+
+Hut 0 only: the track-power lamp (D31-D33), the Pi temperature bar (PCA9685 0x43, OE D5), block occupancy lights
+(PCA9685 0x46, OE D4), turnout stop lights (0x48-0x4B, OE A13), EPICAC (D44, D50-D53, 0x58-0x5B). Whether hut 0 talks
+RS-485 or stays on USB is still the owner's question; its RS-485 pins are kept free either way. The planned huts H1-H6
+use `board = "hut1"` ... `"hut6"`.
+
 ## Capacity
 
 The report answers: does everything planned fit on one Mega? It counts free pins by kind and tries

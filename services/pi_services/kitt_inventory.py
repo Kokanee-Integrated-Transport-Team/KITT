@@ -582,7 +582,10 @@ def capacity(inv: Inventory) -> Capacity:
     cap = Capacity()
     free = free_pins(inv)
     cap.used = len({u.pin for u in mega_uses(inv)})
-    other = {u.pin for u in mega_uses(inv) if u.role not in ("serial-rx", "serial-tx")}
+    kinds = {i.id: i.kind for i in inv.items}
+    # A UART is left for readers unless something other than a reader (a sensor) uses it: RS-485, a DCC interrupt ...
+    other = {u.pin for u in mega_uses(inv)
+             if u.role not in ("serial-rx", "serial-tx") or kinds.get(u.item) != "sensor"}
     cap.reader_uarts = sum(1 for n, (rx, tx) in MEGA_UARTS.items() if n and rx not in other and tx not in other)
     cap.claimed = len(set(claimed_pins(inv)) - {u.pin for u in mega_uses(inv)})
     cap.free = {
@@ -830,9 +833,12 @@ def pin_map_text(inv: Inventory, board: str = "mega") -> str:
     lines = [f"Arduino Mega 2560 pin map, {name}:"]
     for pin, caps, use in pin_map_rows(inv, board):
         lines.append(f"  {pin:4} {caps:18} {use}")
-    used = sorted((a, i.id) for i in inv.items for a in i.i2c)
+    on_bus = {i.id for i in inv.items for p in i.pins if p.board == board and p.role in MEGA_I2C}
+    used = sorted((a, i.id) for i in inv.items if i.id in on_bus for a in i.i2c)
     lines.append("I2C bus (D20/D21) addresses: " + (", ".join(f"0x{a:02X} {ident}" for a, ident in used) or "none"))
     for driver, taken in pca9685_use(inv).items():
+        if driver not in on_bus:
+            continue
         lines.append(f"PCA9685 {driver}: {len(taken)} of {len(PCA9685_CHANNELS)} channels used"
                      + (f" ({', '.join(f'{ch} {ident}' for ch, ident in taken)})" if taken else ""))
     return "\n".join(lines)

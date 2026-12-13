@@ -384,7 +384,11 @@ class HutBoardTests(unittest.TestCase):
         data = inv.load()
         for h in range(1, 7):
             uses = {u.pin: u.role for u in inv.mega_uses(data, f"hut{h}")}
-            self.assertEqual(uses, {"D18": "serial-tx", "D19": "serial-rx", "D22": "digital-out"})
+            self.assertEqual({p: uses[p] for p in ("D18", "D19", "D22")},
+                             {"D18": "serial-tx", "D19": "serial-rx", "D22": "digital-out"})
+        for h in (1, 2):                      # the huts with turnouts: hut map DCC in and servo board
+            uses = {u.pin: u.role for u in inv.mega_uses(data, f"hut{h}")}
+            self.assertEqual((uses["D2"], uses["D46"]), ("interrupt", "digital-out"))
         with redirect_stdout(io.StringIO()) as out:
             self.assertEqual(inv.main(["--pins", "--board", "hut3"]), 0)
         self.assertIn("hut3 (next stage", out.getvalue())
@@ -449,6 +453,29 @@ class Pca9685Tests(unittest.TestCase):
     def test_channels_do_not_touch_the_mega_map(self):
         data = build(self.board(), item("a", board="pca9685", pins=[self.ch(0)]))
         self.assertEqual(inv.capacity(data).used, 2)          # only D20/D21
+
+
+class Hut0MapTests(unittest.TestCase):
+    """Owner approved the hut-0 map on 2026-12-12: hut 0's planned pins follow the hut standard."""
+
+    def test_hut0_standard_pins(self):
+        data = inv.load()
+        by_pin = {u.pin: (u.item, u.role) for u in inv.mega_uses(data)}
+        self.assertEqual(by_pin["D2"], ("dcc_in_t1", "interrupt"))
+        self.assertEqual(by_pin["D23"][0], "ir_t1_emitter")
+        self.assertEqual(by_pin["D46"], ("pca9685_servo_h0", "digital-out"))
+        self.assertEqual(by_pin["D22"], ("rs485_h0", "digital-out"))
+        for n in range(3, 14):                # the temp bar left D3-D13 (D2 is DCC in)
+            self.assertNotIn(f"D{n}", by_pin if n != 5 else {})
+        self.assertEqual(by_pin["D5"], ("pi_temp_board", "digital-out"))
+
+    def test_temp_bar_on_its_own_board(self):
+        data = inv.load()
+        self.assertEqual(data.item("pi_temp_board").i2c, (0x43,))
+        self.assertEqual([c for c, _ in inv.pca9685_use(data)["pi_temp_board"]], [f"CH{n}" for n in range(12)])
+
+    def test_readers_lose_serial1_to_rs485(self):
+        self.assertEqual(inv.capacity(inv.load()).reader_uarts, 2)
 
 
 class ModelTests(unittest.TestCase):
