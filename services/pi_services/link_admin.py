@@ -1,14 +1,16 @@
 """KITT LINK's tabs, admin mode view rules, and the text for the Console, Users & totals, Roster and
 order-beer controls. No GTK here, so all of it can be tested; link_monitor_gui.py draws it.
 
-Admin mode itself (the Pi's sudo check, the 15 min idle re-lock, the Console commands) is in
+Admin mode itself (the Pi's sudo password check, the 15 min idle re-lock, the Console commands) is in
 kitt_admin.py; the users, orders and totals in kitt_users.py; the backups in kitt_backup.py; the
 roster, train types and history in link_locos.py.
 
-Tabs: eight are always shown (Monitor to Statistics, Orders and Console). Three are admin tabs, shown
-only while admin mode is on: Test & routes, Users & totals and Roster. The number keys count only the
-tabs that are shown (1 to 9, then 0, then - for the eleventh). ``--tab`` may open on an admin tab only
-for an off-screen test snapshot (``--snapshot`` together with ``--snapshot-admin``).
+Tabs: eight are always shown (Monitor to Statistics, Orders and Console). Two are admin tabs, shown
+only while admin mode is on (developer mode includes it): Users & totals and Roster. Test & routes is a
+developer tab (owner, 2026-12-12), shown only in developer mode, or while a lap runs so STOP LAP stays
+reachable. The number keys count only the tabs that are shown (1 to 9, then 0, then - for the eleventh).
+``--tab`` may open on an admin or developer tab only for an off-screen test snapshot (``--snapshot``
+together with ``--snapshot-admin``).
 
 Nothing here opens a device or sends anything. Python 3.11 compatible. Standard library only.
 """
@@ -34,11 +36,12 @@ TABS = ("monitor", "sensors", "system", "wiring", "schedule", "statistics", "ord
 TAB_TITLES = {"monitor": "Monitor", "sensors": "Sensors", "system": "System", "wiring": "Wiring (draft)",
               "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders", "console": "Console",
               "test": "Test & routes", "users": "Users & totals", "roster": "Roster", "cirkitt": "Cirkitt Designer"}
-ADMIN_TABS = ("test", "users", "roster")
-# Developer-mode tabs (docs/permission-modes.md, row X10). Developer mode is not built yet: until
-# kitt_modes.py exists, KITT LINK shows these only when started with --cirkitt-preview (a PLACEHOLDER gate).
-# They are read only.
-DEVELOPER_TABS = ("cirkitt",)
+ADMIN_TABS = ("users", "roster")
+# Developer-mode tabs (docs/permission-modes.md). Test & routes moved here from the admin tabs (owner,
+# 2026-12-12: the test lap tab "should only be in dev mode"). The Cirkitt Designer tab (row X10) is a
+# developer tab too, but KITT LINK builds its page only when started with --cirkitt-preview (a
+# PLACEHOLDER gate), so until the page is always built it is shown only with that flag, in any mode.
+DEVELOPER_TABS = ("test", "cirkitt")
 # Gdk key names: 1 is the first tab shown, 0 the tenth, - (minus) the eleventh.
 TAB_KEYS = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus")
 ORDER_BY = "KITT LINK"          # who placed an order from KITT LINK (the Pi user is added in brackets)
@@ -49,22 +52,32 @@ AUDIT_SHOWN = 8
 
 # -- tabs ------------------------------------------------------------------------------------------
 
-def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False) -> Tuple[str, ...]:
-    """The tabs shown, in order. Admin tabs only in admin mode. While a supervised lap runs, Test & routes
-    stays shown even outside admin mode, so its STOP LAP button never disappears under a running lap.
-    Developer tabs only with ``developer`` (today the --cirkitt-preview placeholder gate)."""
-    return tuple(t for t in TABS if (t not in ADMIN_TABS or admin or (t == "test" and lap_running))
-                 and (t not in DEVELOPER_TABS or developer))
+def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False,
+                 cirkitt_preview: bool = False) -> Tuple[str, ...]:
+    """The tabs shown, in order. Admin tabs only in admin mode (developer mode includes it); developer
+    tabs only in developer mode. While a supervised lap runs, Test & routes stays shown in every mode, so
+    its STOP LAP button never disappears under a running lap. The Cirkitt Designer tab is shown only with
+    ``cirkitt_preview`` (--cirkitt-preview), the only time its page is built; developer mode alone would
+    show an empty tab."""
+    def shown(t: str) -> bool:
+        if t in ADMIN_TABS:
+            return admin or developer
+        if t == "test":
+            return developer or lap_running
+        if t == "cirkitt":
+            return cirkitt_preview
+        return True
+    return tuple(t for t in TABS if shown(t))
 
 
 LAP_KEY_TO_LAP, LAP_KEY_STOP, LAP_KEY_DROP = "to lap", "stop", "drop"
 
 
-def lap_key(admin: bool, ctrl: bool, key: str) -> str:
-    """What a key typed while the lap's terminal has focus does. In admin mode it goes to the lap (and
-    counts as activity). Outside admin mode the lap's questions (checklist, ON, GO) cannot be answered:
-    only Ctrl-C works, and it does what STOP LAP does."""
-    if admin:
+def lap_key(developer: bool, ctrl: bool, key: str) -> str:
+    """What a key typed while the lap's terminal has focus does. In developer mode it goes to the lap (and
+    counts as activity). Outside developer mode (2026-12-12; admin mode before) the lap's questions
+    (checklist, ON, GO) cannot be answered: only Ctrl-C works, and it does what STOP LAP does."""
+    if developer:
         return LAP_KEY_TO_LAP
     if ctrl and key.lower() == "c":
         return LAP_KEY_STOP
@@ -90,28 +103,35 @@ def keys_text(shown: Sequence[str]) -> str:
     return text + f" (first {len(TAB_KEYS)})" if len(shown) > len(TAB_KEYS) else text
 
 
-def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool, developer: bool = False) -> str:
-    """'' if KITT LINK may open on ``tab``; otherwise why not. An admin tab needs admin mode, which is
-    entered only in the Console; the one exception is an off-screen test snapshot."""
+def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool, cirkitt_preview: bool = False) -> str:
+    """'' if KITT LINK may open on ``tab``; otherwise why not. Admin and developer tabs need those modes,
+    which are entered only in the Console; the one exception is an off-screen test snapshot
+    (--snapshot-admin draws the admin and developer views)."""
     if snapshot_admin and not snapshot:
         return "--snapshot-admin is for test snapshots only and needs --snapshot"
     if tab not in TABS:
         return f"there is no tab called {tab}"
-    if tab in DEVELOPER_TABS and not developer:
-        return (f"the {TAB_TITLES[tab]} tab is a developer-mode tab; until developer mode exists, start KITT "
-                "LINK with --cirkitt-preview to see it")
+    if tab == "cirkitt" and not cirkitt_preview:
+        return f"the {TAB_TITLES[tab]} tab is shown only when KITT LINK is started with --cirkitt-preview"
+    if tab in DEVELOPER_TABS and tab != "cirkitt" and not snapshot_admin:
+        return (f"the {TAB_TITLES[tab]} tab is shown only in developer mode: open KITT LINK, type dev on the "
+                "Console tab, then pick the tab")
     if tab in ADMIN_TABS and not snapshot_admin:
-        return (f"the {TAB_TITLES[tab]} tab is shown only in admin mode: open KITT LINK, type sudo on the "
+        return (f"the {TAB_TITLES[tab]} tab is shown only in admin mode: open KITT LINK, type admin on the "
                 "Console tab, then pick the tab")
     return ""
 
 
-def banner_text(user: str, remaining_s: float, snapshot: bool = False) -> str:
-    """The admin mode banner along the top."""
+def banner_text(user: str, remaining_s: float, snapshot: bool = False, developer: bool = False) -> str:
+    """The admin (or developer) mode banner along the top."""
+    name = "DEVELOPER MODE" if developer else "ADMIN MODE"
     if snapshot:
-        return f"ADMIN MODE · {user} · test snapshot only: nothing here can be changed"
+        return f"{name} · {user} · test snapshot only: nothing here can be changed"
     minutes = max(0, int(remaining_s + 59) // 60)
-    return f"ADMIN MODE · {user} · re-locks after {ka.IDLE_S // 60} min idle ({minutes} min left)"
+    if developer:
+        return (f"{name} · {user} · ends after {ka.DEV_IDLE_S // 60} min idle or {ka.DEV_MAX_S // 60} min in all "
+                f"({minutes} min left)")
+    return f"{name} · {user} · re-locks after {ka.IDLE_S // 60} min idle ({minutes} min left)"
 
 
 # -- the Console's look: KITT LINK's own light colours, Markdown-style output ----------------------
