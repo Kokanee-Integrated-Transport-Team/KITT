@@ -30,11 +30,13 @@ A Throttle window opened (loco double-click) while admin mode is on gets proof o
 environment (admin_token.py: a token, never a password), so its throttle debug needs only CONFIRM.
 
 Admin tabs, shown only in admin mode (a banner along the top says so, with a Leave button; it re-locks
-after 15 min idle):
+after 15 min idle). Developer mode (``dev`` in the Console) includes admin mode and adds the Test &
+routes tab (owner, 2026-12-12):
 
-- Test & routes: every route under a descriptive name, the last one run and quick-access pins; the
-  supervised lap in a terminal on the tab, with a Stop button; a live readout of both links and every
-  sensor. While a lap runs, this tab stays shown even outside admin mode, so STOP LAP stays in view;
+- Test & routes (developer mode): every route under a descriptive name, the last one run and
+  quick-access pins; the supervised lap in a terminal on the tab, with a Stop button; a live readout of
+  both links and every sensor. While a lap runs, this tab stays shown in every mode, so STOP LAP stays
+  in view;
 - Users & totals: Add user at the top (it asks for a category); a Show filter by people category; select
   a user, then "Edit <name>" to rename or delete them, set their category (our organisation, guest,
   special guest (client)), save a member's organisation email, or correct a total (recorded as a
@@ -1357,8 +1359,8 @@ def checked_by_eye_dialog(Gtk, window, blocks: Sequence[Tuple[str, str]], locos:
 
 def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     snapshot_admin = bool(getattr(args, "snapshot_admin", False))
-    # PLACEHOLDER gate for developer-mode tabs until developer mode (kitt_modes.py, docs/permission-modes.md)
-    # exists: the Cirkitt Designer tab is shown only when KITT LINK is started with --cirkitt-preview.
+    # PLACEHOLDER gate kept from before developer mode existed: --cirkitt-preview also shows the Cirkitt
+    # Designer tab (only that one). Developer mode itself is entered with dev in the Console.
     developer_preview = bool(getattr(args, "cirkitt_preview", False))
     refused = lad.check_tab_arg(args.tab, args.snapshot is not None, snapshot_admin, developer_preview)
     if refused:
@@ -1595,7 +1597,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     banner_label.set_margin_start(10)
     banner.pack_start(banner_label, True, True, 0)
     leave_button = Gtk.Button(label="Leave admin mode")
-    leave_button.set_tooltip_text("Turns admin mode off now and hides the admin tabs (same as exit in the Console).")
+    leave_button.set_tooltip_text("Turns admin mode (and developer mode) off now and hides their tabs.")
     leave_button.set_margin_top(3)
     leave_button.set_margin_bottom(3)
     leave_button.set_margin_end(6)
@@ -2609,11 +2611,15 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                               token_path=at.default_path() if args.snapshot is None else None)
     snapshot_admin = snapshot_admin and args.snapshot is not None     # test snapshots only: never admin mode
     admin_ui = {"shown": None, "checking": False, "history": [], "back": 0, "banner": "", "was_on": False,
-                "off_said": False}
+                "was_dev": False, "off_said": False}
 
     def admin_view() -> bool:
         """The admin tabs and banner are shown: admin mode is on (or a --snapshot-admin test picture)."""
         return snapshot_admin or session.is_admin()
+
+    def dev_view() -> bool:
+        """The developer tabs are shown: developer mode is on (or a --snapshot-admin test picture)."""
+        return snapshot_admin or session.is_developer()
 
     # -- Statistics tab: tiles, order beer, leaderboards, deliveries per train --
     stats_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -2791,7 +2797,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         console_scroll_end()
 
     def console_prompt_set(prompt: str, hidden: bool) -> None:
-        colour = look["admin"] if prompt.startswith(ka.Console.ADMIN_PROMPT) else look["fg"]
+        colour = look["admin"] if prompt.startswith((ka.Console.ADMIN_PROMPT, ka.Console.DEV_PROMPT)) else look["fg"]
         console_prompt.set_markup(f'<span font_family="monospace" weight="bold" foreground="{colour}">'
                                   f"{_esc(prompt)}</span>")
         console_entry.set_visibility(not hidden)          # the password is never shown
@@ -2800,13 +2806,13 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def console_show(result: ka.ConsoleResult) -> None:
         if result.action == ka.ACTION_CLEAR:
             console_buf.set_text("")
-        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF):
+        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_ON, ka.ACTION_DEV_OFF):
             console_write(result.lines, "admin")
         else:
             console_write(result.lines, None, result.kind)
         console_prompt_set(result.prompt, result.hidden)
-        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF):
-            admin_ui["off_said"] = result.action == ka.ACTION_ADMIN_OFF
+        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_ON, ka.ACTION_DEV_OFF):
+            admin_ui["off_said"] = result.action in (ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_OFF)
             apply_admin_view()
             refresh(clock(), force=True)
 
@@ -3025,7 +3031,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if colour.parse(lad.LAP_TERMINAL["fg"]) and background.parse(lad.LAP_TERMINAL["bg"]):
             terminal.set_colors(colour, background, None)       # dark (Darcula); default palette
         # Shown on the screen only (nothing runs): where the lap will appear. Start lap clears it.
-        terminal.feed(b"\x1b[38;2;128;128;128mThe supervised lap runs here. Press \"Run supervised test lap\" above (admin "
+        terminal.feed(b"\x1b[38;2;128;128;128mThe supervised lap runs here. Press \"Run supervised test lap\" above (developer "
                       b"mode), then answer its questions in this terminal.\r\nNothing is running now.\x1b[0m\r\n")
         term_scroll = Gtk.ScrolledWindow()
         term_scroll.add(terminal)
@@ -3540,22 +3546,28 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def lap_active() -> bool:
         """A lap runs, or has just ended and its last lines have not been looked at yet: Test & routes
-        stays shown (outside admin mode too) so STOP LAP and the lap's result never disappear."""
+        stays shown (outside developer mode too) so STOP LAP and the lap's result never disappear."""
         return (bool(debug["laps"]) or debug["lap_pid"] is not None or debug["closing"] is not None
                 or debug["show_result"])
 
     def apply_admin_view() -> None:
-        """Show the admin tabs only in admin mode (Test & routes also while a lap runs), and the banner."""
+        """Show the admin tabs only in admin mode, the developer tabs (Test & routes) only in developer mode
+        (Test & routes also while a lap runs), and the banner."""
         real = session.is_admin()
-        if real != admin_ui["was_on"]:
-            if not real and not admin_ui["off_said"]:     # re-locked while nobody was typing in the Console
-                console_write([f"Admin mode off: no activity for {ka.IDLE_S // 60} min."], "admin")
-            admin_ui["was_on"], admin_ui["off_said"] = real, False
+        real_dev = session.is_developer()
+        if (real, real_dev) != (admin_ui["was_on"], admin_ui["was_dev"]):
+            went_off = (admin_ui["was_on"] and not real) or (admin_ui["was_dev"] and not real_dev)
+            if went_off and not admin_ui["off_said"]:     # re-locked while nobody was typing in the Console
+                console_write([session.off_message or f"Admin mode off: no activity for {ka.IDLE_S // 60} min."],
+                              "admin")
+            admin_ui["was_on"], admin_ui["was_dev"], admin_ui["off_said"] = real, real_dev, False
             console_prompt_set(console.prompt(), console.awaiting_password)
         on = admin_view()
-        shown = lad.visible_tabs(on, lap_active(), developer_preview)
+        dev = dev_view()
+        shown = lad.visible_tabs(on, lap_active(), dev, cirkitt_preview=developer_preview)
         if on:
-            text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin())
+            text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin(),
+                                   developer=dev)
         else:
             text = ""
         if text != admin_ui["banner"]:
@@ -3563,7 +3575,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             banner_label.set_markup(_span(text, "#FFFFFF", True))
         banner.set_visible(on)
         if terminal is not None and hasattr(terminal, "set_input_enabled"):
-            terminal.set_input_enabled(real)     # outside admin mode nobody answers the lap's questions
+            terminal.set_input_enabled(session.is_developer())   # outside developer mode nobody answers the lap
         if shown == admin_ui["shown"]:
             return
         admin_ui["shown"] = shown
@@ -3718,7 +3730,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def route_selected(selection) -> None:
         model, it = selection.get_selected()
         ui["route"] = model[it][0] if it is not None else None
-        if session.is_admin():
+        if session.is_developer():
             session.touch()
         refresh(clock(), force=True)
 
@@ -3736,7 +3748,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def pin_selected(_button) -> None:
         nonlocal prefs
         key = ui["route"]
-        if key is None or not session.is_admin():
+        if key is None or not session.is_developer():
             return
         session.touch()
         changed = ldb.toggle_pin(prefs, key, default_pins)
@@ -3761,8 +3773,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def start_lap(_button) -> None:
         if time.monotonic() < debug["starting"]:
             return                          # a second click while the first lap is still starting
-        if not session.is_admin():
-            debug["lap_note"] = "Not started: admin mode is off (type admin on the Console tab)."
+        if not session.is_developer():
+            debug["lap_note"] = "Not started: developer mode is off (type dev on the Console tab)."
             refresh(clock(), force=True)
             return
         session.touch()
@@ -3829,7 +3841,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         refresh(clock(), force=True)
 
     def stop_lap(_button) -> None:
-        if session.is_admin():
+        if session.is_developer():
             session.touch()
         sent, failed = ldb.stop_laps()
         notes = []
@@ -3901,7 +3913,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if debug["show_result"] and isinstance(left, int) and 0 <= left < len(TABS) and TABS[left] == "test" \
                 and TABS[number] != "test":
             debug["show_result"] = False      # the lap's last lines have been seen
-        if TABS[number] in lad.ADMIN_TABS and session.is_admin():
+        if (TABS[number] in lad.ADMIN_TABS and session.is_admin()) or \
+                (TABS[number] in lad.DEVELOPER_TABS and session.is_developer()):
             session.touch()
         if TABS[number] == "console" and args.snapshot is None:
             GLib.idle_add(lambda: (console_entry.grab_focus(), False)[1])
@@ -3920,7 +3933,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                 + _span("→ Pi to board  ", TEXT_COLOURS["tx"]) + _span("← board to Pi  ", TEXT_COLOURS["rx"])
                 + _span("✖ refused  ", TEXT_COLOURS["refused"]) + _span("◆◇⚠ link", TEXT_COLOURS["open"]))
 
-    footer.set_markup(footer_markup(lad.visible_tabs(False, developer=developer_preview)))
+    footer.set_markup(footer_markup(lad.visible_tabs(False, cirkitt_preview=developer_preview)))
     outer.pack_start(footer, False, False, 0)
 
     # -- updating --
@@ -4030,9 +4043,9 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             row = next(r for r in rows if r.key == chosen.key)
             route_detail.set_markup(route_detail_markup(chosen, row.last))
             can, why = lro.run_rule(chosen)
-            run_button.set_sensitive(can == lro.LAP and session.is_admin())
-            run_button.set_tooltip_text(why if session.is_admin() else "Admin mode is off.")
-            pin_button.set_sensitive(session.is_admin())
+            run_button.set_sensitive(can == lro.LAP and session.is_developer())
+            run_button.set_tooltip_text(why if session.is_developer() else "Developer mode is off.")
+            pin_button.set_sensitive(session.is_developer())
             pin_button.set_label("Unpin" if chosen.key in (debug["pins"] or []) else "Pin")
         laps = scan_laps()
         here = debug["lap_pid"] is not None
@@ -4044,8 +4057,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             ok, why = False, str(exc)
         if ok and time.monotonic() < debug["starting"]:
             ok, why = False, "the lap is starting"
-        if ok and not session.is_admin():
-            ok, why = False, "admin mode is off: STOP LAP still works"
+        if ok and not session.is_developer():
+            ok, why = False, "developer mode is off: STOP LAP still works"
         start_lap_button.set_sensitive(ok and debug["closing"] is None)
         start_lap_button.set_tooltip_text(tip if ok else why)
         stop_lap_button.set_sensitive(bool(laps))
@@ -4382,13 +4395,13 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def on_key(_widget, event) -> bool:
         if terminal is not None and terminal.has_focus():
             ctrl = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
-            what = lad.lap_key(session.is_admin(), ctrl, Gdk.keyval_name(event.keyval) or "")
+            what = lad.lap_key(session.is_developer(), ctrl, Gdk.keyval_name(event.keyval) or "")
             if what == lad.LAP_KEY_TO_LAP:
-                session.touch()          # typing into the lap counts as activity in admin mode
+                session.touch()          # typing into the lap counts as activity in developer mode
                 return False             # every key goes to the lap's terminal, Ctrl-C included
             if what == lad.LAP_KEY_STOP:
-                stop_lap(None)           # outside admin mode Ctrl-C does what STOP LAP does
-            return True                  # outside admin mode nothing else reaches the lap
+                stop_lap(None)           # outside developer mode Ctrl-C does what STOP LAP does
+            return True                  # outside developer mode nothing else reaches the lap
         if session.is_admin():
             session.touch()              # any key in KITT LINK counts as activity in admin mode
         focus = window.get_focus()
@@ -4409,8 +4422,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             ui["loco"], ui["note"], ui["card"] = None, "", None
             refresh(clock(), force=True)
         elif name in lad.TAB_KEYS:
-            tab = lad.tab_for_key(name, admin_ui["shown"] or lad.visible_tabs(False, developer=developer_preview))
-            if tab is not None:          # only tabs that are shown: never an admin tab outside admin mode
+            tab = lad.tab_for_key(name, admin_ui["shown"] or lad.visible_tabs(False, cirkitt_preview=developer_preview))
+            if tab is not None:          # only tabs that are shown: never an admin or developer tab outside its mode
                 notebook.set_current_page(TABS.index(tab))
         return True
 

@@ -2,8 +2,14 @@
 
 Admin mode is the one privileged state in KITT. It shows the admin-only tabs (Test & routes,
 Users & totals, Roster). It is entered only by typing ``admin`` in KITT LINK's Console tab (it was
-``sudo`` until 2026-12-12); there is no button, and ``help`` does not list it. ``dev`` is reserved for
-developer mode (docs/permission-modes.md), which is not built yet.
+``sudo`` until 2026-12-12); there is no button, and ``help`` does not list it.
+
+Developer mode (docs/permission-modes.md) adds to admin mode. ``dev`` in the Console, from normal or
+admin mode, then the same password check, turns it on (owner, 2026-12-12). Today it only shows the
+Test & routes tab and lets the supervised lap be started and answered (owner, 2026-12-12: the test lap
+tab "should only be in dev mode"); the developer switches come later. It turns off after DEV_IDLE_S
+(10 min) without activity or DEV_MAX_S (60 min) in all, on ``exit`` (back to the mode ``dev`` was
+typed in), or with admin mode.
 
 The Pi decides who may enter, exactly like the Pi's own ``sudo`` command:
 - PAM service "sudo" must accept the password (the user's own Pi password), and
@@ -53,6 +59,8 @@ AUDIT = REPO / "services" / "data" / "admin_audit.jsonl"
 PAM_SERVICE = "sudo"
 ADMIN_GROUP = "sudo"
 IDLE_S = 15 * 60
+DEV_IDLE_S = 10 * 60               # developer mode: idle re-lock (docs/permission-modes.md, 4.2)
+DEV_MAX_S = 60 * 60                # developer mode: at most this long, then the password again
 MAX_ORDER_QTY = ku.MAX_BEERS        # 24: the one limit, shared with kitt_users and beer_orders
 # An audit record never carries a key containing one of these words, whatever a caller passes.
 _SECRET_KEYS = ("password", "passwd", "secret", "token")
@@ -62,6 +70,8 @@ TRY_AGAIN = "Sorry, try again."
 ACTION_PASSWORD = "password"    # show `prompt` and read the next line hidden (no echo, no history)
 ACTION_ADMIN_ON = "admin_on"    # show the admin tabs and the banner
 ACTION_ADMIN_OFF = "admin_off"  # hide the admin tabs and the banner
+ACTION_DEV_ON = "dev_on"        # developer mode on: show the developer tabs and banner
+ACTION_DEV_OFF = "dev_off"      # developer mode off, admin mode still on: hide the developer tabs
 ACTION_CLEAR = "clear"          # clear the Console's output
 
 
@@ -110,6 +120,10 @@ class AdminSession:
         self._on = False
         self.last_activity = 0.0
         self.since = 0.0
+        self._dev = False                  # developer mode (on top of admin mode)
+        self.dev_since = 0.0
+        self.dev_from_admin = False        # admin mode was already on when dev was typed: exit goes back to it
+        self.off_message = ""              # what the last automatic re-lock turned off, for the Console
         # Proof of admin mode for the Throttle window (admin_token.py). None: no proof is kept (tests, and
         # snapshots), so throttle debug cannot be opened from this session.
         self.token_path = token_path
@@ -133,26 +147,50 @@ class AdminSession:
         return bool(self._group(self.user, ADMIN_GROUP))
 
     def is_admin(self, now: Optional[float] = None) -> bool:
-        """True while admin mode is on. Turns it off (and audits it) once IDLE_S has passed."""
+        """True while admin mode is on (developer mode included). Turns it off (and audits it) once IDLE_S
+        has passed."""
         self.check_idle(now)
         return self._on
 
+    def is_developer(self, now: Optional[float] = None) -> bool:
+        """True while developer mode is on. It ends after DEV_IDLE_S idle, DEV_MAX_S in all, or with admin mode."""
+        self.check_idle(now)
+        return self._on and self._dev
+
     def check_idle(self, now: Optional[float] = None) -> bool:
-        """True if this call just turned admin mode off for being idle. The GUI calls it on a timer."""
+        """True if this call just turned admin or developer mode off. The GUI calls it on a timer;
+        ``off_message`` then says what went off and why."""
         now = self._now(now)
         if self._on and now - self.last_activity >= IDLE_S:
+            if self._dev:
+                self._dev = False
+                self.audit("developer_off", reason=f"admin mode idle {IDLE_S // 60} min")
             self._on = False
             self._drop_token()
             self.audit("admin_off", reason=f"idle {IDLE_S // 60} min")
+            self.off_message = f"Admin mode off: no activity for {IDLE_S // 60} min."
+            return True
+        if self._on and self._dev:
+            if now - self.last_activity >= DEV_IDLE_S:
+                why, text = f"idle {DEV_IDLE_S // 60} min", f"no activity for {DEV_IDLE_S // 60} min"
+            elif now - self.dev_since >= DEV_MAX_S:
+                why, text = f"{DEV_MAX_S // 60} min limit", f"it was on for {DEV_MAX_S // 60} min (type dev again)"
+            else:
+                return False
+            self.off_message = self._end_developer(why, f"Developer mode off: {text}.")
             return True
         return False
 
     def remaining_s(self, now: Optional[float] = None) -> float:
-        """Seconds left before the idle re-lock (0 when admin mode is off)."""
+        """Seconds left before the idle re-lock (0 when admin mode is off). In developer mode, before
+        developer mode ends (idle or its 60 min limit)."""
         now = self._now(now)
         if not self.is_admin(now):
             return 0.0
-        return max(0.0, IDLE_S - (now - self.last_activity))
+        left = IDLE_S - (now - self.last_activity)
+        if self._dev:
+            left = min(left, DEV_IDLE_S - (now - self.last_activity), DEV_MAX_S - (now - self.dev_since))
+        return max(0.0, left)
 
     def touch(self, now: Optional[float] = None) -> None:
         """Record activity: restarts the idle timer while admin mode is on."""
@@ -168,14 +206,32 @@ class AdminSession:
 
     # -- entering and leaving ---------------------------------------------------------------
 
-    def unlock(self, password: str, now: Optional[float] = None) -> Tuple[bool, str]:
-        """Try ``password``: (ok, message). Needs the "sudo" group and PAM service "sudo"."""
+    def unlock(self, password: str, now: Optional[float] = None, developer: bool = False) -> Tuple[bool, str]:
+        """Try ``password``: (ok, message). Needs the "sudo" group and PAM service "sudo". ``developer``:
+        turn developer mode on (and admin mode with it, if it was off)."""
         now = self._now(now)
         if not self.allowed():
-            self.audit("admin_refused", reason="not in the sudo group")
+            self.audit("developer_refused" if developer else "admin_refused", reason="not in the sudo group")
             return False, _group_message(self.user)
         was_locked = self.locked_for(now) > 0
         ok, message = self.gate.try_password(password)
+        if ok and developer:
+            self.dev_from_admin = self._on
+            self.last_activity = now               # before any proof is written: it reads the idle time
+            if not self._on:
+                self._on = True
+                self.since = now
+                self.audit("admin_on", via="dev")
+            self._dev = True
+            self.dev_since = now
+            if self._token:
+                self._write_token(now)             # the proof now says developer
+            else:
+                self._make_token(now)
+            self.audit("developer_on", from_mode="admin" if self.dev_from_admin else "normal")
+            return True, (f"Developer mode on for {self.user} (admin mode included). It turns off after "
+                          f"{DEV_IDLE_S // 60} min without activity or {DEV_MAX_S // 60} min in all; type exit to "
+                          f"leave it.")
         if ok:
             self._on = True
             self.since = self.last_activity = now
@@ -183,24 +239,47 @@ class AdminSession:
             self.audit("admin_on")
             return True, (f"Admin mode on for {self.user}. It turns off after {IDLE_S // 60} min "
                           "without activity; type exit to leave.")
+        mode = "developer" if developer else "admin"
         if was_locked:
-            self.audit("admin_refused", reason="locked after wrong passwords")
+            self.audit(f"{mode}_refused", reason="locked after wrong passwords")
         elif message.startswith("The password check is not available"):
-            self.audit("admin_refused", reason="password check not available")
+            self.audit(f"{mode}_refused", reason="password check not available")
         else:
-            self.audit("admin_wrong_password", locked=self.locked_for(now) > 0)
+            self.audit(f"{mode}_wrong_password", locked=self.locked_for(now) > 0)
             if message.startswith("Wrong password ("):
                 message = TRY_AGAIN
         return False, message
 
     def leave(self, now: Optional[float] = None, reason: str = "left") -> bool:
-        """Turn admin mode off (the Leave button, or exit in the Console). True if it was on."""
+        """Turn admin mode off, developer mode with it (the Leave button, exit in the Console, KITT LINK
+        closing). True if it was on."""
         if not self._on:
             return False
+        if self._dev:
+            self._dev = False
+            self.audit("developer_off", reason=reason)
         self._on = False
         self._drop_token()
         self.audit("admin_off", reason=reason)
         return True
+
+    def leave_developer(self, now: Optional[float] = None, reason: str = "left") -> str:
+        """Turn developer mode off: back to admin mode if dev was typed there, else back to normal.
+        Returns the message, or "" if developer mode was not on."""
+        if not (self._on and self._dev):
+            return ""
+        return self._end_developer(reason, "Developer mode off.")
+
+    def _end_developer(self, reason: str, message: str) -> str:
+        self._dev = False
+        self.audit("developer_off", reason=reason)
+        if self.dev_from_admin:
+            self._write_token(self.clock())        # the proof says admin again
+            return message + " Admin mode stays on."
+        self._on = False
+        self._drop_token()
+        self.audit("admin_off", reason=f"developer mode ended ({reason})")
+        return message + " Admin mode off too (dev was typed outside admin mode)."
 
     # -- the proof of admin mode for the Throttle window (admin_token.py) -------------------
 
@@ -224,9 +303,10 @@ class AdminSession:
     def _write_token(self, now: float) -> None:
         if not self._token or self.token_path is None:
             return
-        expires = self._wall() + max(0.0, IDLE_S - (now - self.last_activity))
+        expires = self._wall() + max(0.0, self.remaining_s(now) if self._on else 0.0)
+        level = at.DEVELOPER if (self._on and self._dev) else at.ADMIN
         try:
-            at.write(self.token_path, self._token, self.user, expires)
+            at.write(self.token_path, self._token, self.user, expires, level=level)
             self.token_problem = ""
         except OSError as exc:
             self.token_problem = f"the admin proof for the Throttle window could not be written: {exc}"
@@ -325,7 +405,7 @@ HELP = (
     ("whoami", "the Pi user KITT LINK runs as"),
     ("clear", "clear this console"),
 )
-HELP_ADMIN = (("exit", "leave admin mode (also: leave)"),)
+HELP_ADMIN = (("exit", "leave developer or admin mode (also: leave)"),)
 
 
 def _as_lines(text: Optional[Lines]) -> List[str]:
@@ -343,11 +423,13 @@ class Console:
 
     PROMPT = "kitt> "
     ADMIN_PROMPT = "kitt# "
+    DEV_PROMPT = "kitt! "
 
     def __init__(self, session: AdminSession, data: Optional[ConsoleData] = None) -> None:
         self.session = session
         self.data = data or ConsoleData()
         self.awaiting_password = False
+        self.password_for = "admin"            # which mode the password prompt is for: "admin" or "dev"
         # What "yes" confirms: ("name", qty, name, True) adds a new name; ("fridge", qty, name, new)
         # accepts the fridge rule's offer (a partial order, or 1 beer when nothing is free).
         self._pending_new: Optional[Tuple[str, int, str, bool]] = None
@@ -360,11 +442,14 @@ class Console:
     def prompt(self, now: Optional[float] = None) -> str:
         if self.awaiting_password:
             return self.password_prompt()
-        return self.ADMIN_PROMPT if self.session.is_admin(self._now(now)) else self.PROMPT
+        now = self._now(now)
+        if self.session.is_developer(now):
+            return self.DEV_PROMPT
+        return self.ADMIN_PROMPT if self.session.is_admin(now) else self.PROMPT
 
     def password_prompt(self) -> str:
         """Like the Pi's own sudo prompt; the password is the same (PAM service "sudo")."""
-        return f"[admin] password for {self.session.user}: "
+        return f"[{self.password_for}] password for {self.session.user}: "
 
     def _result(self, lines: Optional[Lines], now: float, action: Optional[str] = None,
                 kind: str = "") -> ConsoleResult:
@@ -378,16 +463,19 @@ class Console:
         return ConsoleResult(_as_lines(lines), ACTION_PASSWORD, self.password_prompt(), hidden=True, kind=kind)
 
     def poll(self, now: Optional[float] = None) -> Optional[ConsoleResult]:
-        """For the GUI's timer: a result with ACTION_ADMIN_OFF if admin mode just timed out."""
+        """For the GUI's timer: a result with ACTION_ADMIN_OFF (or ACTION_DEV_OFF, admin mode still on) if
+        admin or developer mode just timed out."""
         now = self._now(now)
         if self.session.check_idle(now):
-            return self._result(f"Admin mode off: no activity for {IDLE_S // 60} min.", now, ACTION_ADMIN_OFF)
+            action = ACTION_ADMIN_OFF if not self.session.is_admin(now) else ACTION_DEV_OFF
+            return self._result(self.session.off_message, now, action)
         return None
 
     def cancel_password(self, now: Optional[float] = None) -> ConsoleResult:
         """The user pressed Escape or Ctrl+C at the password prompt."""
         self.awaiting_password = False
-        return self._result("Cancelled. Admin mode stays off.", self._now(now))
+        what = "Developer" if self.password_for == "dev" else "Admin"
+        return self._result(f"Cancelled. {what} mode stays off.", self._now(now))
 
     # -- input ------------------------------------------------------------------------------
 
@@ -402,17 +490,18 @@ class Console:
         self.session.touch(now)
         result = self._command(line, now)
         if timed_out is not None:
-            # Say so first, then the command's own output, run as a normal user.
+            # Say so first, then the command's own output, run in the mode that is left.
             result.lines = timed_out.lines + result.lines
-            result.action = result.action or ACTION_ADMIN_OFF
+            result.action = result.action or timed_out.action
         return result
 
     def _password(self, password: str, now: float) -> ConsoleResult:
+        developer = self.password_for == "dev"
         if password == "":
-            return self._result("No password given. Admin mode stays off.", now)
-        ok, message = self.session.unlock(password, now)
+            return self._result(f"No password given. {'Developer' if developer else 'Admin'} mode stays off.", now)
+        ok, message = self.session.unlock(password, now, developer=developer)
         if ok:
-            return self._result(message, now, ACTION_ADMIN_ON, KIND_OK)
+            return self._result(message, now, ACTION_DEV_ON if developer else ACTION_ADMIN_ON, KIND_OK)
         if message == TRY_AGAIN:
             return self._ask_password(message, KIND_ERROR)    # like the Pi's sudo: ask again until the lock
         return self._error(message, now)
@@ -556,25 +645,39 @@ class Console:
         return self._result(None, now, ACTION_CLEAR)
 
     def _whoami(self, _args: List[str], now: float) -> ConsoleResult:
-        mode = " (admin mode)" if self.session.is_admin(now) else ""
+        mode = (" (developer mode)" if self.session.is_developer(now) else
+                " (admin mode)" if self.session.is_admin(now) else "")
         return self._result(f"{self.session.user}{mode}", now)
 
     def _dev(self, _args: List[str], now: float) -> ConsoleResult:
-        """Developer mode (owner, 2026-12-12: ``dev`` from normal or admin mode). Not built yet."""
-        return self._result("Developer mode is not built yet.", now)
+        """Developer mode (owner, 2026-12-12: ``dev`` from normal or admin mode, then the password)."""
+        if self.session.is_developer(now):
+            return self._result("Developer mode is already on.", now)
+        return self._ask_for("dev", now)
 
     def _admin(self, _args: List[str], now: float) -> ConsoleResult:
+        if self.session.is_developer(now):
+            return self._result("Developer mode is on, and it includes admin mode.", now)
         if self.session.is_admin(now):
             return self._result("Admin mode is already on.", now)
+        return self._ask_for("admin", now)
+
+    def _ask_for(self, mode: str, now: float) -> ConsoleResult:
+        """The group check and the lock, then the password prompt for ``mode`` ("admin" or "dev")."""
         if not self.session.allowed():
-            self.session.audit("admin_refused", reason="not in the sudo group")
+            self.session.audit("developer_refused" if mode == "dev" else "admin_refused", reason="not in the sudo group")
             return self._error(_group_message(self.session.user), now)
         wait = self.session.locked_for(now)
         if wait > 0:
             return self._error(f"Locked after {ta.MAX_FAILURES} wrong passwords: try again in {wait:.0f} s.", now)
+        self.password_for = mode
         return self._ask_password()
 
     def _exit(self, _args: List[str], now: float) -> ConsoleResult:
+        if self.session.is_developer(now):
+            message = self.session.leave_developer(now, reason="exit typed")
+            action = ACTION_DEV_OFF if self.session.is_admin(now) else ACTION_ADMIN_OFF
+            return self._result(message, now, action, KIND_OK)
         if self.session.leave(now, reason="exit typed"):
             return self._result("Admin mode off.", now, ACTION_ADMIN_OFF, KIND_OK)
         return self._result("Admin mode is not on.", now)

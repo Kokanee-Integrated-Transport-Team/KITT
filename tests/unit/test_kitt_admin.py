@@ -267,16 +267,120 @@ class ConsoleTests(AdminBase):
         self.assertIn("exit", help_text)
         self.assertFalse({"dev", "sudo"} & words(help_text))
 
-    def test_sudo_no_longer_enters_admin_mode_and_dev_is_not_built(self) -> None:
-        """Owner, 2026-12-12: ``admin`` enters admin mode; ``dev`` enters developer mode (not built yet)."""
+    def test_sudo_no_longer_enters_admin_mode(self) -> None:
+        """Owner, 2026-12-12: ``admin`` enters admin mode, ``dev`` developer mode; ``sudo`` is gone (no alias)."""
         result = self.c.feed("sudo")
         self.assertEqual(result.kind, ka.KIND_ERROR)
         self.assertIn("unknown command", self.text(result))
         self.assertFalse(self.c.awaiting_password)
+        self.assertEqual(self.pam.calls, 0)
+
+    def test_dev_from_normal_mode_turns_on_developer_and_admin_and_exit_turns_both_off(self) -> None:
         result = self.c.feed("dev")
-        self.assertEqual(result.lines, ["Developer mode is not built yet."])
-        self.assertFalse(self.c.awaiting_password)
+        self.assertEqual(result.action, ka.ACTION_PASSWORD)
+        self.assertEqual(result.prompt, "[dev] password for tester: ")
+        self.assertTrue(result.hidden)
+        self.assertEqual(self.c.feed(WRONG).lines, ["Sorry, try again."])
+        result = self.c.feed(GOOD)
+        self.assertEqual((result.action, result.kind), (ka.ACTION_DEV_ON, ka.KIND_OK))
+        self.assertNotIn(GOOD, self.text(result))
+        self.assertTrue(self.s.is_developer())
+        self.assertTrue(self.s.is_admin())
+        self.assertEqual(result.prompt, ka.Console.DEV_PROMPT)
+        self.assertEqual(self.c.feed("dev").lines, ["Developer mode is already on."])
+        self.assertIn("includes admin mode", self.text(self.c.feed("admin")))
+        result = self.c.feed("exit")
+        self.assertEqual(result.action, ka.ACTION_ADMIN_OFF)
+        self.assertIn("Admin mode off too", self.text(result))
+        self.assertFalse(self.s.is_developer())
         self.assertFalse(self.s.is_admin())
+        events = [r["event"] for r in self.records()]
+        self.assertEqual(events, ["developer_wrong_password", "admin_on", "developer_on", "developer_off", "admin_off"])
+        self.assertEqual(self.records()[2]["from_mode"], "normal")
+
+    def test_dev_from_admin_mode_asks_again_and_exit_goes_back_to_admin(self) -> None:
+        self.c.feed("admin")
+        self.c.feed(GOOD)
+        result = self.c.feed("dev")
+        self.assertEqual(result.action, ka.ACTION_PASSWORD)              # the password again, even in admin mode
+        self.assertEqual(self.c.feed(GOOD).action, ka.ACTION_DEV_ON)
+        self.assertEqual(self.pam.calls, 2)
+        result = self.c.feed("exit")
+        self.assertEqual(result.action, ka.ACTION_DEV_OFF)
+        self.assertIn("Admin mode stays on", self.text(result))
+        self.assertTrue(self.s.is_admin())
+        self.assertFalse(self.s.is_developer())
+        self.assertEqual(result.prompt, ka.Console.ADMIN_PROMPT)
+
+    def test_developer_mode_times_out_after_10_min_idle_and_60_min_in_all(self) -> None:
+        self.c.feed("admin")
+        self.c.feed(GOOD)
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        self.clock.t += ka.DEV_IDLE_S + 1
+        result = self.c.poll()
+        self.assertEqual(result.action, ka.ACTION_DEV_OFF)                # back to admin mode
+        self.assertIn("no activity for 10 min", self.text(result))
+        self.assertTrue(self.s.is_admin())
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        for _ in range(6):                                                  # busy (54 min), but 60 min is the limit
+            self.clock.t += 9 * 60
+            self.assertIsNone(self.c.poll())
+            self.c.feed("status")
+        self.assertGreater(self.s.remaining_s(), 0)
+        self.clock.t += 9 * 60
+        result = self.c.poll()
+        self.assertEqual(result.action, ka.ACTION_DEV_OFF)
+        self.assertIn("60 min", self.text(result))
+
+    def test_a_command_after_a_dev_only_timeout_reports_dev_off(self) -> None:
+        self.c.feed("admin")
+        self.c.feed(GOOD)
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        self.clock.t += ka.DEV_IDLE_S + 1
+        result = self.c.feed("whoami")                 # timed out before this command; admin mode stays on
+        self.assertEqual(result.action, ka.ACTION_DEV_OFF)
+        self.assertIn("Developer mode off", result.lines[0])
+        self.assertEqual(result.lines[-1], "tester (admin mode)")
+
+    def test_locked_dev_attempts_are_audited_as_developer(self) -> None:
+        self.c.feed("dev")
+        for _ in range(3):
+            self.c.feed(WRONG)
+        self.assertIn("Locked", self.text(self.c.feed("dev")))
+        events = [r["event"] for r in self.records()]
+        self.assertEqual(events.count("developer_wrong_password"), 3)
+        self.assertNotIn("admin_wrong_password", events)
+
+    def test_dev_timeout_from_normal_mode_turns_admin_off_too(self) -> None:
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        self.clock.t += ka.DEV_IDLE_S + 1
+        result = self.c.poll()
+        self.assertEqual(result.action, ka.ACTION_ADMIN_OFF)
+        self.assertFalse(self.s.is_admin())
+
+    def test_leaving_admin_mode_ends_developer_mode(self) -> None:
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        self.assertTrue(self.s.leave(reason="Leave button"))
+        self.assertFalse(self.s.is_developer())
+        self.assertFalse(self.s.is_admin())
+
+    def test_dev_outside_the_group_does_not_prompt(self) -> None:
+        c = ka.Console(self.session(group=not_in_sudo))
+        result = c.feed("dev")
+        self.assertIsNone(result.action)
+        self.assertFalse(c.awaiting_password)
+        self.assertIn("developer_refused", [r["event"] for r in self.records()])
+
+    def test_cancel_and_empty_password_for_dev(self) -> None:
+        self.c.feed("dev")
+        self.assertIn("Developer mode stays off", self.text(self.c.cancel_password()))
+        self.c.feed("dev")
+        self.assertIn("Developer mode stays off", self.text(self.c.feed("")))
         self.assertEqual(self.pam.calls, 0)
 
     def test_admin_prompts_like_the_pi_and_enters_admin_mode(self) -> None:
