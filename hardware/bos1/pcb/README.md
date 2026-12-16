@@ -1,10 +1,11 @@
-# KITT node board v1
+# KITT node board v2
 
 One circuit board for three jobs: the BOS-1 order station, RFID reader points and turnouts. All boards are ordered the same; you only fit the parts each job needs.
 
 Status: designed and checked in KiCad, **not yet built or tested**. Order a small batch first.
 
-- Size 40 x 38.9 mm, 2 layers, same outline and screw holes as the BOS-1 prototype board (hole positions measured from its drawing, so check against the box with a 1:1 print before ordering).
+- Size 40 x 46.4 mm, 2 layers. The BOS-1 back box must be reprinted for it, see "BOS-1 box".
+- All connectors stand upright on the top side.
 - Controller: Waveshare ESP32-S3-Zero in sockets, USB-C at the "USB END".
 - Power: 5 V only. BOS-1: 2 A supply. Two servos: 3 A supply.
 
@@ -15,16 +16,22 @@ Status: designed and checked in KiCad, **not yet built or tested**. Order a smal
 | ESP32-S3-Zero + two 1 x 9 sockets (J1, J2) | yes | yes | yes |
 | 5 V supply wires (J9) | yes | yes | yes |
 | Pi serial wires (J5) | yes | yes | yes |
-| PN532 reader A (J3) | yes | yes | if needed |
-| PN532 reader B (J4) | no | if needed | if needed |
-| LED ring (J6) | yes | no | no |
-| Servo 1, servo 2 (J7, J8) | no | no | yes |
-| C2, 470 uF 10 V, 8 mm wide, 3.5 mm lead spacing | **no, too tall for the box** | no | yes |
-| Buzzer, passive piezo only (J10) | optional | optional | optional |
+| PN532 reader A (J3), 1 x 6 header | yes | yes | if needed |
+| PN532 reader B (J4), 1 x 6 header | no | if needed | if needed |
+| LED ring (J6), 1 x 3 header | yes | no | no |
+| Servo 1, servo 2 (J7, J8), 1 x 3 headers | no | no | yes |
+| IR sensor 1, 2 (J10, J11), 1 x 3 headers | no | if needed | yes |
+| Spare 1, 2 (J12, J13), 1 x 3 headers | optional | optional | optional |
+| C2, 470 uF 10 V, 8 mm wide, 3.5 mm lead spacing | no | no | yes |
 
-On the BOS-1, solder wires straight into the holes: parts on the lower half must stay under 6 mm tall. On other boards, 2.54 mm pin headers fit the same holes. C2 sits close to J1, J6 and J7, so fit it last.
+J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in one way. Check the red wire lands on +5V before first use, because ready-made leads differ. J5 (Pi) is a 1 x 3 header. C2 sits close to J1 and J6, so fit it last.
 
-## What the factory fits (25 parts, top side only)
+**Pin order**
+
+- Readers, from the USB end: SCK, MISO, MOSI, SS, VCC, GND. This is meant to match the red PN532 V3's SPI header, with its last two pins (IRQ, RSTO) unused. **Check it against the print on your reader.**
+- Servos: S, V (5 V), G. Sensors and spares: S, V (**3.3 V**), G. Sensor outputs must not exceed 3.3 V.
+
+## What the factory fits (33 parts, top side only)
 
 | Ref | Part | Job | LCSC |
 |---|---|---|---|
@@ -35,12 +42,11 @@ On the BOS-1, solder wires straight into the holes: parts on the lower half must
 | U2 | 74AHCT1G125 | Lifts the LED data signal to 5 V | C7484 |
 | C1 | 220 uF 6.3 V | Steadies 5 V | C970693 |
 | C3, C7 | 22 uF | Steadies 5 V | C45783 |
-| C5, C6 | 10 uF | At each reader | C15850 |
+| C5, C6, C8 | 10 uF | At each reader and on 3.3 V | C15850 |
 | C4 | 100 nF | At U2 | C14663 |
-| R1, R4, R5 | 330 ohm | LED data and Pi serial | C23138 |
+| R1, R4, R5, R12, R14 to R16 | 330 ohm | LED data, Pi serial, sensors and spares | C23138 |
 | R7, R8 | 220 ohm | Servo signals | C22962 |
-| R12 | 100 ohm | Buzzer | C22775 |
-| R2, R3, R6, R9 to R11, R13 | 10 k | Hold signals steady at power-up | C25804 |
+| R2, R3, R6, R9 to R11, R13, R17 to R20 | 10 k | Hold signals steady at power-up | C25804 |
 
 F1, D1, U2 and C1 are "extended" parts at JLCPCB (extra loading fee each). All were in stock on 2026-12-15.
 
@@ -48,19 +54,20 @@ F1, D1, U2 and C1 are "extended" parts at JLCPCB (extra loading fee each). All w
 
 | ESP32-S3-Zero | Use | | ESP32-S3-Zero | Use |
 |---|---|---|---|---|
-| GP1 | Reader A SCK | | GP13 | Reader B SCK |
-| GP2 | Reader A MISO | | GP12 | Reader B MISO |
-| GP4 | Reader A MOSI | | GP11 | Reader B MOSI |
-| GP5 | Reader A SS | | GP10 | Reader B SS |
-| GP6 | LED ring data | | GP9 | Servo 2 signal |
-| GP3 | Servo 1 signal | | RX (GP44) | Buzzer |
-| GP7 | Serial out, to adapter **RXD** | | GP8 | Serial in, from adapter **TXD** |
+| GP1 | SCK, both readers | | TX (GP43) | Spare 2 |
+| GP2 | Reader A MISO | | RX (GP44) | Spare 1 |
+| GP3 | Servo 1 | | GP13 | IR sensor 1 |
+| GP4 | MOSI, both readers | | GP12 | Reader B MISO |
+| GP5 | Reader A SS | | GP11 | IR sensor 2 |
+| GP6 | LED ring data | | GP10 | Reader B SS |
+| GP7 | Serial out, to adapter **RXD** | | GP9 | Servo 2 |
+| | | | GP8 | Serial in, from adapter **TXD** |
 
-The BOS-1 pins are the same as on the prototype board, so the current BOS-1 `main.py` needs no pin changes. The labels TXD and RXD at J5 are the **adapter's** pins. Each reader has its own four signal wires, so one faulty reader cannot block the other.
+The BOS-1 pins are the same as on the prototype board, so `main.py` needs no pin changes. TXD and RXD at J5 are the **adapter's** pins. The readers share SCK and MOSI, so a short on one can stop both. Spare 2 may pulse for a moment at power-up, so do not put anything that moves on it. A passive piezo buzzer can go on a spare, between S and G.
 
 ## Wired link and wireless backup
 
-The 3-wire serial link to the Pi stays the main link. The Wi-Fi backup uses the ESP32-S3-Zero's own radio and needs no extra parts. **The firmware for Wi-Fi backup, reader B and the servos is not written yet.**
+The 3-wire serial link to the Pi stays the main link. The Wi-Fi backup uses the ESP32-S3-Zero's own radio and needs no extra parts. **The firmware for Wi-Fi backup, reader B, the servos and the sensors is not written yet.**
 
 ## Ordering (JLCPCB)
 
@@ -71,8 +78,20 @@ The 3-wire serial link to the Pi stays the main link. The Wi-Fi backup uses the 
 
 ## Check before ordering
 
+- Reader pin order, as above.
 - Antenna end: the copper-free area assumes the Zero's antenna is at the end away from the USB-C plug. Look at the module to confirm.
-- Print `kitt-node-top.png` at 40 mm wide and hold it against the box posts.
+
+## BOS-1 box
+
+Settings for `make_order_station.py` (box coordinates, mm):
+
+| | Old | New |
+|---|---|---|
+| Board outline | x -10 to 30, y 27.6 to 66.5 | x -10 to 30, **y 20.1 to 66.5** |
+| Top posts | unchanged (about x -8 and 28, y 64.5) | same |
+| Bottom posts | | **x -7.8 and 27.8, y 22.3** |
+
+**The box also needs to be deeper.** Only 6 mm is free above the lower part of the board. An upright header with a standard jumper plug needs about 22 mm including the wire bend (estimate, measure yours). That means about 16 mm more depth, roughly 46 mm in total instead of 30.
 
 ## First power-up
 
@@ -85,6 +104,6 @@ On USB alone the readers, LED ring and servos have no power, because D2 blocks i
 ## Check results (KiCad 10.0.8)
 
 - Schematic check: 0 errors. Missing connections: 0. Copper spacing errors: 0.
-- 6 "courtyard" errors accepted: parts closer than KiCad's standard margin. Three involve C2 (not used on the BOS-1), three are parts beside mounting screws. Use M2 screws with heads 4 mm wide or less, no washers.
+- 3 "courtyard" errors accepted: parts closer than KiCad's standard margin. Two involve C2 (not used on the BOS-1), one is D2 beside a mounting screw. Use M2 screws with heads 4 mm wide or less, no washers.
 
 Rebuild with `bash check.sh` then `bash export.sh`. Edit `design.py` to change parts or pins.

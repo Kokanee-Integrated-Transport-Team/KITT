@@ -42,9 +42,9 @@ def zone(n,pts,layers,prio,clr=0.25,solid=False):
     b.Add(z); return z
 FC,BC=pcbnew.F_Cu,pcbnew.B_Cu
 box=lambda a,c,d,e:[(a,c),(d,c),(d,e),(a,e)]
-Z5=(5.2,28.2,25.6,38.4); ZV=(31.3,29.9,34.6,38.4); ZF=(26.0,28.2,30.9,34.7)
+Z5=(5.2,28.2,25.6,35.4); Z5B=(5.2,35.4,11.5,41.5); ZV=(31.6,29.9,35.2,42.6); ZF=(26.0,28.2,30.9,34.7)
 zone("GND",box(0.55,0.55,W-0.55,HT-0.55),[FC,BC],0)
-zone("+5V",box(*Z5),[FC],2); zone("VIN",box(*ZV),[FC],3); zone("VIN_F",box(*ZF),[FC],4)
+zone("+5V",[(5.2,28.2),(25.6,28.2),(25.6,35.4),(11.5,35.4),(11.5,41.5),(5.2,41.5)],[FC],2); zone("VIN",box(*ZV),[FC],3); zone("VIN_F",box(*ZF),[FC],4)
 k=pcbnew.ZONE(b); k.SetIsRuleArea(True); ls=pcbnew.LSET(); ls.AddLayer(FC); ls.AddLayer(BC); k.SetLayerSet(ls)
 k.SetDoNotAllowZoneFills(True); k.SetDoNotAllowTracks(True); k.SetDoNotAllowVias(True); k.SetDoNotAllowPads(False); k.SetDoNotAllowFootprints(False)
 k.Outline().NewOutline(); [k.Outline().Append(mm(x+O),mm(y+O)) for x,y in box(14.5,23.0,25.5,27.8)]; k.SetZoneName("antenna keep-out"); b.Add(k)
@@ -71,7 +71,7 @@ def masks(n,w):
     e=0.55
     for m,rr in ((blk,w/2),(vb,VD/2)):
         bad=(X<e+rr)|(X>W-e-rr)|(Yy<e+rr)|(Yy>HT-e-rr); m|=bad
-    kz=(X>14.5-w/2)&(X<25.5+w/2)&(Yy>23.0-w/2)&(Yy<27.8+w/2); blk|=kz; vb|=kz
+    kz=(X>14.5-w/2)&(X<25.5+w/2)&(Yy>23.0-w/2)&(Yy<27.8+w/2); blk|=kz; vb|=(X>14.1)&(X<25.9)&(Yy>22.6)&(Yy<28.2)
     for L,nn,kind,d in obst:
         D=dist(kind,d)
         if nn!=n:
@@ -83,7 +83,7 @@ def masks(n,w):
 def inpad(q):
     cx,cy,a,c=(q[0]+q[2])/2,(q[1]+q[3])/2,max((q[2]-q[0])*.2,.08),max((q[3]-q[1])*.2,.08)
     return (abs(X-cx)<=a)&(abs(Yy-cy)<=c)
-zones={"+5V":Z5,"VIN":ZV,"VIN_F":ZF}
+zones={"+5V":[Z5,Z5B],"VIN":[ZV],"VIN_F":[ZF]}
 fail=[]
 def route(n,w):
     pads=[(L,q) for L,nn,kd,q in obst if nn==n and kd=="r"]
@@ -94,12 +94,12 @@ def route(n,w):
     for L,q in pads:
         cx,cy=(q[0]+q[2])/2,(q[1]+q[3])/2
         g=[(l,)+tuple(c) for l in L for c in np.argwhere(inpad(q)).tolist()]
-        if z and z[0]<=cx<=z[2] and z[1]<=cy<=z[3]: zg+=g
+        if z and any(q_[0]<=cx<=q_[2] and q_[1]<=cy<=q_[3] for q_ in z): zg+=g
         else: groups.append(g)
     if zg: groups.insert(0,zg)
     if len(groups)<2: return
     pen=np.zeros((2,NX,NY))
-    for zn,a in zones.items():
+    for zn,a in [(k_,v_) for k_,vs in zones.items() for v_ in vs]:
         if zn!=n: pen[0][(X>a[0])&(X<a[2])&(Yy>a[1])&(Yy<a[3])]=12
     pen[1]+=0.6
     tree=set(groups[0]); rest=groups[1:]
@@ -141,10 +141,9 @@ def route(n,w):
             while j<len(path)-1 and path[j+1][0]==a[0] and (path[j+1][1]-path[j][1],path[j+1][2]-path[j][2])==d: j+=1
             e=path[j]; t=pcbnew.PCB_TRACK(b); t.SetStart(V(a[1]*G,a[2]*G)); t.SetEnd(V(e[1]*G,e[2]*G)); t.SetWidth(mm(w)); t.SetLayer(FC if a[0]==0 else BC); t.SetNet(net(n)); b.Add(t)
             obst.append(([a[0]],n,"s",(a[1]*G,a[2]*G,e[1]*G,e[2]*G,w))); i=j
-order=[("SCK_A",.25),("MISO_A",.25),("MOSI_A",.25),("SCK_B",.25),("MISO_B",.25),("MOSI_B",.25),("SS_A",.25),("SS_B",.25),
- ("PI_TXD",.25),("PI_RXD",.25),("PI_TX",.25),("VZERO",.8),("LED_5V",.25),("GATE",.25),("BUZZER",.25),("BUZ_OUT",.25),
- ("+5V",.6),("PI_RX",.25),("LED_3V3",.25),("SERVO1",.25),("SERVO2",.25),("LED_DIN",.25),("SV1_SIG",.25),("SV2_SIG",.25),("+3V3",.25)]
-for n,w in order: route(n,w)
+order=[("MISO_A",.25),("SS_A",.25),("PI_TXD",.25),("PI_RXD",.25),("PI_TX",.25),("VZERO",.8),("LED_5V",.25),("GATE",.25),("MISO_B",.25),("SS_B",.25),
+ ("SCK",.25),("MOSI",.25),("IR1",.25),("IR2",.25),("SPARE1",.25),("SPARE2",.25),("+5V",.6),("PI_RX",.25),("LED_3V3",.25),("SERVO1",.25),("SERVO2",.25),("LED_DIN",.25),
+ ("+3V3",.3),("SV1_SIG",.25),("SV2_SIG",.25),("IR1_SIG",.25),("IR2_SIG",.25),("SP1_SIG",.25),("SP2_SIG",.25)]
 # ---------- GND: a via beside each surface pad, then stitching ----------
 blk,vb=masks("GND",.4)
 def addvia(i,j):
@@ -153,7 +152,7 @@ def addvia(i,j):
 keep=(X>14.2)&(X<25.8)&(Yy>22.6)&(Yy<28.1); vb|=keep
 for L,nn,kd,q in list(obst):
     if nn=="GND" and kd=="r" and L==[0]:
-        D=dist("r",q); ok=(~vb)&(D<1.6); c=np.argwhere(ok)
+        D=dist("r",q); ok=(~vb)&(D<3.2); c=np.argwhere(ok)
         c=sorted(map(tuple,c),key=lambda t:D[t])
         for i,j in c:
             cx,cy=min(max(i*G,q[0]+.2),q[2]-.2),min(max(j*G,q[1]+.2),q[3]-.2)
@@ -162,10 +161,12 @@ for L,nn,kd,q in list(obst):
                 addvia(i,j); t=pcbnew.PCB_TRACK(b); t.SetStart(V(cx,cy)); t.SetEnd(V(i*G,j*G)); t.SetWidth(mm(.4)); t.SetLayer(FC); t.SetNet(net("GND")); b.Add(t)
                 obst.append(([0],"GND","s",(cx,cy,i*G,j*G,.4))); break
         else: fail.append(("GND via",q))
+for n,w in order: route(n,w)
+blk,vb=masks("GND",.4); vb|=keep
 for a in np.arange(1.5,39,3.5):
     for c in np.arange(1.5,38,3.5):
         i,j=int(round(a/G)),int(round(c/G))
-        inz=any(z[0]-.5<a<z[2]+.5 and z[1]-.5<c<z[3]+.5 for z in zones.values())
+        inz=any(z[0]-.5<a<z[2]+.5 and z[1]-.5<c<z[3]+.5 for zs in zones.values() for z in zs)
         if not vb[i,j] and not inz: addvia(i,j)
 # ---------- silkscreen ----------
 def text(s,x,y,layer=pcbnew.F_SilkS,h=0.8,rot=0,just=0):
@@ -174,22 +175,25 @@ def text(s,x,y,layer=pcbnew.F_SilkS,h=0.8,rot=0,just=0):
     if layer==pcbnew.B_SilkS: t.SetMirrored(True)
     b.Add(t)
 BS=pcbnew.B_SilkS
-lab={"J3":["GND","SCK","MISO","5V","MOSI","SS"],"J4":["GND","SCK","MISO","5V","MOSI","SS"],"J5":["TXD","RXD","GND"],"J6":["DIN","GND","5V"]}
-for ref,ls_ in lab.items():
+RD=["SCK","MISO","MOSI","SS","VCC","GND"]
+for ref,ls_ in {"J3":RD,"J4":RD,"J5":["TXD","RXD","GND"],"J6":["DIN","GND","5V"]}.items():
     x,y=PARTS[ref][3:5]; left=x<20
-    for i,s in enumerate(ls_):
+    for i,t_ in enumerate(ls_):
         yy=y+2.54*i
-        text(s,x+(1.4 if left else -1.4),yy,BS,0.9,0,1 if left else -1)
-        if ref!="J6" or i==0: text(s,x+(1.5 if left else -1.5),yy,h=0.8,just=-1 if left else 1)
-for ref in ("J7","J8"):
+        text(t_,x+(1.4 if left else -1.4),yy,BS,0.9,0,1 if left else -1)
+        if ref!="J6" or i==0: text(t_,x+(1.5 if left else -1.5),yy,h=0.8,just=-1 if left else 1)
+for ref,nm,v in (("J7","SV1","5V"),("J8","SV2","5V"),("J10","IR1","3V3"),("J11","IR2","3V3"),("J12","SP1","3V3"),("J13","SP2","3V3")):
     x,y=PARTS[ref][3:5]
-    for i,s in enumerate(["SIG","5V","GND"]): text(s,x+2.54*i,y-1.9,BS,0.8)
-text("BUZ",31.2,5.2,BS,0.8); text("GND",33.9,5.2,BS,0.8); text("GND",27.2,34.7,BS,1.0); text("+5V IN",32.0,34.7,BS,1.0)
-text("READER A",8.6,17.3,BS,1.0,90); text("READER B",31.4,17.3,BS,1.0,90); text("LED",7.6,29.6,BS,1.0,90); text("PI",32.8,29.6,BS,1.0,90)
-text("SERVO 1",10.5,33.2,BS,1.0); text("SERVO 2",19.2,33.2,BS,1.0)
-text("KITT NODE v1",20,9,BS,1.2); text("BOS-1 / TURNOUT",20,11.2,BS,0.9); text("5 V ONLY",20,13.2,BS,1.0); text("USB END",20,2.2,BS,0.9)
+    for l_ in (BS,pcbnew.F_SilkS): text(nm,x,y-2.0,l_,0.8)
+    text(v,x,y+7.5,h=0.8); text(v,x,y+7.5,BS,0.8)
+text("S",4.4,37.9,h=0.8); text("V",4.4,40.44,h=0.8); text("G",4.4,42.98,h=0.8)
+text("S",4.4,37.9,BS,0.8); text("V",4.4,40.44,BS,0.8); text("G",4.4,42.98,BS,0.8)
+text("GND",28.8,38.4,BS,0.9); text("+5V IN",33.4,38.4,BS,0.9)
+text("READER A",8.6,17.3,BS,1.0,90); text("READER B",31.4,17.3,BS,1.0,90); text("LED",8.4,28.6,BS,1.0); text("PI",33,25.2,BS,1.0)
+text("KITT NODE v2",20,9,BS,1.2); text("BOS-1 / TURNOUT",20,11.2,BS,0.9); text("5 V ONLY",20,13.2,BS,1.0); text("USB END",20,2.2,BS,0.9)
 text("USB END",20,2.0,h=0.9)
-text("A",2.6,8.5,h=1.0); text("B",37.4,8.5,h=1.0); text("LED",6.4,25.6,h=0.9); text("PI",34.6,25.0,h=0.9); text("S1",12.7,34.7,h=0.8); text("S2",19.4,34.5,h=0.8); text("GND",27.2,35.0,h=0.8); text("+5V",34.6,35.3,h=0.8)
-pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+text("A",2.6,8.5,h=1.0); text("B",37.4,8.5,h=1.0); text("LED",6.4,25.6,h=0.9); text("PI",34.8,25.4,h=0.8)
+text("GND",28.9,35.9,h=0.8); text("+5V",33.6,35.9,h=0.8)
+b.BuildListOfNets(); b.BuildConnectivity(); b.SetFileName(OUT); pcbnew.SaveBoard(OUT,b); b=pcbnew.LoadBoard(OUT); pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.SetFileName(OUT); pcbnew.SaveBoard(OUT,b)
 print("failed:",fail); print("tracks",len(b.GetTracks()))

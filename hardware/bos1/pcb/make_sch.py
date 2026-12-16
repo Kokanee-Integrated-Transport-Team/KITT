@@ -54,14 +54,15 @@ BL=[("5 V POWER IN: fuse, reverse-polarity protection, surge clamp",20,22,[("J9"
  ("LED RING: 3.3 V to 5 V level shifter",215,22,[("U2",252,44,0),("C4",252,72,90),("R13",300,72,90),("R1",300,44,90),("J6",352,44,0),("C7",352,72,90)]),
  ("WIRED LINK TO THE PI: 3.3 V serial",215,92,[("R4",252,104,90),("R5",252,117,90),("R6",252,130,90),("J5",312,114,0)]),
  ("SERVOS (leave empty on the BOS-1)",215,146,[("R7",256,158,90),("R9",256,172,90),("J7",312,162,0),("R8",256,192,90),("R10",256,206,90),("J8",312,196,0)]),
- ("BUZZER (optional)",20,192,[("R12",52,206,90),("J10",102,206,0)])]
+ ("IR SENSORS AND SPARES: 3.3 V only",20,192,[("R15",52,204,90),("R19",52,217,90),("J10",92,210,0),("R16",132,204,90),("R20",132,217,90),("J11",172,210,0),
+   ("R14",52,234,90),("R18",52,247,90),("J12",92,240,0),("R12",132,234,90),("R17",132,247,90),("J13",172,240,0),("C8",212,240,90)])]
 seen=set()
 for title,tx,ty,items in BL:
     note(title,g(tx),g(ty))
     for ref,x,y,rot in items:
         sym,val,fp,_,_,_,nets,who,lcsc=PARTS[ref]; place(ref,sym,val,fp,g(x),g(y),rot,nets,who,lcsc); seen.add(ref)
 assert seen==set(PARTS),set(PARTS)-seen
-for i,n in enumerate(["VIN","GND","+5V","VIN_F","+3V3","VZERO"]): place("#FLG%02d"%(i+1),"PWR_FLAG","PWR_FLAG","",g(140+i*14),g(206),0,{1:n})
+for i,n in enumerate(["VIN","GND","+5V","VIN_F","+3V3","VZERO"]): place("#FLG%02d"%(i+1),"PWR_FLAG","PWR_FLAG","",g(250+i*14),g(240),0,{1:n})
 open(os.path.join(here,"kitt.kicad_sym"),"w",encoding="utf8").write('(kicad_symbol_lib (version 20241209) (generator "kitt") (generator_version "9.0")\n'+"\n".join(proj)+"\n)\n")
 L=["Connector_Generic","Device","power"]
 open(os.path.join(here,"sym-lib-table"),"w").write('(sym_lib_table\n  (version 7)\n  (lib (name "kitt")(type "KiCad")(uri "${KIPRJMOD}/kitt.kicad_sym")(options "")(descr ""))\n'+"".join('  (lib (name "%s")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/%s.kicad_sym")(options "")(descr ""))\n'%(l,l) for l in L)+')\n')
