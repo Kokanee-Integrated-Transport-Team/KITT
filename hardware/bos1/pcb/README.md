@@ -1,5 +1,7 @@
 # KITT node board v2
 
+**Plan (2026-12-15):** use this board at the turnouts, 4 boards. The BOS-1 may keep its existing prototype board, so its box stays as it is for now. No buzzer.
+
 One circuit board for three jobs: the BOS-1 order station, RFID reader points and turnouts. All boards are ordered the same; you only fit the parts each job needs.
 
 Status: designed and checked in KiCad, **not yet built or tested**. Order a small batch first.
@@ -63,7 +65,7 @@ F1, D1, U2 and C1 are "extended" parts at JLCPCB (extra loading fee each). All w
 | GP7 | Serial out, to adapter **RXD** | | GP9 | Servo 2 |
 | | | | GP8 | Serial in, from adapter **TXD** |
 
-The BOS-1 pins are the same as on the prototype board, so `main.py` needs no pin changes. TXD and RXD at J5 are the **adapter's** pins. The readers share SCK and MOSI, so a short on one can stop both. Spare 2 may pulse for a moment at power-up, so do not put anything that moves on it. A passive piezo buzzer can go on a spare, between S and G.
+The BOS-1 pins are the same as on the prototype board, so `main.py` needs no pin changes. TXD and RXD at J5 are the **adapter's** pins. The readers share SCK and MOSI, so a short on one can stop both. Spare 2 may pulse for a moment at power-up, so do not put anything that moves on it.
 
 ## Wired link and wireless backup
 
