@@ -47,7 +47,7 @@ def place(ref,sym,val,fp,x,y,rot,nets,who="",lcsc=""):
         out.append('(global_label "%s" (shape passive) (at %g %g %d) (fields_autoplaced yes) %s (uuid "%s") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at %g %g 0) (hide yes) %s))'%(net,ex,ey,d[2],eff(1.0,"right" if d[2] in(180,270) else "left"),U(ref+n+"l"),ex,ey,eff()))
 def note(t,x,y,h=2.0): out.append('(text "%s" (exclude_from_sim no) (at %g %g 0) %s (uuid "%s"))'%(t,x,y,eff(h,"left bottom"),U(t+str(x))))
 g=lambda v: round(v/1.27)*1.27
-BL=[("5 V POWER IN: fuse, reverse-polarity protection, surge clamp",20,22,[("J9",38,40,0),("F1",78,38,90),("Q1",122,38,0),("Q2",122,72,0),("R11",78,60,90),("D1",166,38,90),("C1",166,62,90),("C2",166,76,90)]),
+BL=[("5 V POWER IN: fuse, reverse-polarity protection, surge clamp",20,22,[("J9",38,40,0),("F1",78,38,90),("Q1",122,38,0),("Q2",122,72,0),("R11",78,60,90),("D1",166,38,90),("C1",166,62,90),("C9",196,62,90),("C2",166,76,90)]),
  ("CONTROLLER: ESP32-S3-Zero in sockets (antenna end away from metal)",20,92,[("J1",46,114,0),("J2",92,114,0),("D2",140,104,90),("C3",172,104,90)]),
  ("READER A",20,146,[("J3",46,166,0),("C5",92,158,90),("R2",92,172,90)]),
  ("READER B (leave empty on the BOS-1)",120,146,[("J4",146,166,0),("C6",192,158,90),("R3",192,172,90)]),

@@ -184,7 +184,7 @@ for ref,ls_ in {"J3":RD,"J4":RD,"J5":["TXD","RXD","GND"],"J6":["DIN","GND","5V"]
         if ref!="J6" or i==0: text(t_,x+(1.5 if left else -1.5),yy,h=0.8,just=-1 if left else 1)
 for ref,nm,v in (("J7","SV1","5V"),("J8","SV2","5V"),("J10","IR1","3V3"),("J11","IR2","3V3"),("J12","SP1","3V3"),("J13","SP2","3V3")):
     x,y=PARTS[ref][3:5]
-    for l_ in (BS,pcbnew.F_SilkS): text(nm,x,y-2.0,l_,0.8)
+    for l_ in (BS,pcbnew.F_SilkS): text(nm,x,y-1.97,l_,0.75)
     text(v,x,y+7.5,h=0.8); text(v,x,y+7.5,BS,0.8)
 text("S",4.4,37.9,h=0.8); text("V",4.4,40.44,h=0.8); text("G",4.4,42.98,h=0.8)
 text("S",4.4,37.9,BS,0.8); text("V",4.4,40.44,BS,0.8); text("G",4.4,42.98,BS,0.8)

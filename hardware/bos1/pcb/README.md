@@ -1,6 +1,15 @@
 # KITT node board v2
 
-**Plan (2026-12-15):** use this board at the turnouts, 4 boards. The BOS-1 may keep its existing prototype board, so its box stays as it is for now. No buzzer.
+**Plan (2026-12-15):** two boards per siding, one at each turnout, so 4 boards for the two sidings of the test layout. The BOS-1 may keep its existing prototype board and box. No buzzer.
+
+| Each siding | Board at one end | Board at the other end |
+|---|---|---|
+| Servo, SV1 | 1 | 1 |
+| PN532 reader A | 1 | 1 |
+| IR sensors (5 per siding) | 3: IR1, IR2, SP1 | 2: IR1, IR2 |
+| SV2 | free for a frog relay (5 V module with a 3.3 V signal input), if chosen | same |
+
+Open: frog power (relay or frog juicer), and whether the two cube readers are close enough to a board (cable about 30 cm or less) or need a fifth.
 
 One circuit board for three jobs: the BOS-1 order station, RFID reader points and turnouts. All boards are ordered the same; you only fit the parts each job needs.
 
@@ -26,14 +35,14 @@ Status: designed and checked in KiCad, **not yet built or tested**. Order a smal
 | Spare 1, 2 (J12, J13), 1 x 3 headers | optional | optional | optional |
 | C2, 470 uF 10 V, 8 mm wide, 3.5 mm lead spacing | no | no | yes |
 
-J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in one way. Check the red wire lands on +5V before first use, because ready-made leads differ. J5 (Pi) is a 1 x 3 header. C2 sits close to J1 and J6, so fit it last.
+J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in one way. Check the red wire lands on +5V before first use, because ready-made leads differ. J5 (Pi) is a 1 x 3 header. C2 sits close to J6 and the ESP32, so fit it last, upright, and use one no wider than 8 mm.
 
 **Pin order**
 
 - Readers, from the USB end: SCK, MISO, MOSI, SS, VCC, GND. This is meant to match the red PN532 V3's SPI header, with its last two pins (IRQ, RSTO) unused. **Check it against the print on your reader.**
 - Servos: S, V (5 V), G. Sensors and spares: S, V (**3.3 V**), G. Sensor outputs must not exceed 3.3 V.
 
-## What the factory fits (33 parts, top side only)
+## What the factory fits (34 parts, top side only)
 
 | Ref | Part | Job | LCSC |
 |---|---|---|---|
@@ -42,15 +51,14 @@ J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in o
 | D1 | SMAJ5.0A | Clamps voltage spikes | C10758 |
 | D2 | SS34 | Stops USB power feeding the 5 V rail | C8678 |
 | U2 | 74AHCT1G125 | Lifts the LED data signal to 5 V | C7484 |
-| C1 | 220 uF 6.3 V | Steadies 5 V | C970693 |
-| C3, C7 | 22 uF | Steadies 5 V | C45783 |
+| C1, C3, C7, C9 | 22 uF | Steadies 5 V | C45783 |
 | C5, C6, C8 | 10 uF | At each reader and on 3.3 V | C15850 |
 | C4 | 100 nF | At U2 | C14663 |
 | R1, R4, R5, R12, R14 to R16 | 330 ohm | LED data, Pi serial, sensors and spares | C23138 |
 | R7, R8 | 220 ohm | Servo signals | C22962 |
 | R2, R3, R6, R9 to R11, R13, R17 to R20 | 10 k | Hold signals steady at power-up | C25804 |
 
-F1, D1, U2 and C1 are "extended" parts at JLCPCB (extra loading fee each). All were in stock on 2026-12-15.
+F1, D1 and U2 are "extended" parts at JLCPCB (extra loading fee each). All were in stock on 2026-12-15.
 
 ## Pins
 
@@ -76,7 +84,7 @@ The 3-wire serial link to the Pi stays the main link. The Wi-Fi backup uses the 
 1. Upload `factory/kitt-node-gerbers.zip`. 2 layers, 1.6 mm, 1 oz copper.
 2. Turn on PCB Assembly, Economic, top side.
 3. Upload `factory/BOM.csv` and `factory/CPL.csv`.
-4. **Check part rotation in the preview against `kitt-node-top.png`**, mainly Q1, Q2, U2, C1, D1 and D2. KiCad and JLCPCB do not always agree on rotation, and a wrong one means a dead board.
+4. **Check part rotation in the preview against `kitt-node-top.png`**, mainly Q1, Q2, U2, D1 and D2. KiCad and JLCPCB do not always agree on rotation, and a wrong one means a dead board.
 
 ## Check before ordering
 
@@ -106,6 +114,6 @@ On USB alone the readers, LED ring and servos have no power, because D2 blocks i
 ## Check results (KiCad 10.0.8)
 
 - Schematic check: 0 errors. Missing connections: 0. Copper spacing errors: 0.
-- 3 "courtyard" errors accepted: parts closer than KiCad's standard margin. Two involve C2 (not used on the BOS-1), one is D2 beside a mounting screw. Use M2 screws with heads 4 mm wide or less, no washers.
+- 2 "courtyard" errors accepted: parts closer than KiCad's standard margin. One is C2 beside the LED header J6 (about 0.2 mm, the turnouts do not use J6), one is D2 beside a mounting screw. Use M2 screws with heads 4 mm wide or less, no washers.
 
 Rebuild with `bash check.sh` then `bash export.sh`. Edit `design.py` to change parts or pins.
