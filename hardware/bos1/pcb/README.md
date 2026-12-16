@@ -1,5 +1,13 @@
 # KITT node board v3
 
+> **Do not order yet (design review, 2026-12-15).** To settle first:
+>
+> 1. **Is this board wanted?** `hardware/wiring/inventory.toml` puts IR sensors and RFID on the Arduino Mega, and turnout servos on the Mini Maestro if servos are used.
+> 2. **Which RFID for the trains?** KITT lists 125 kHz readers. This board takes the 13.56 MHz PN532. They cannot read each other's tags.
+> 3. **An unplugged IR sensor may read as clear.** Each IR input is pulled up to 3.3 V, so with sensors that go low when they detect something, a broken wire looks clear. KITT's rule is that unknown counts as fouled. The fix depends on the sensor model, which is not chosen.
+> 4. **How does each board talk to the Pi?** Several boards need several serial links, or USB, or Wi-Fi.
+> 5. **Try it on a breadboard first:** one servo, one reader and one IR sensor together.
+
 **Plan (2026-12-15):** two boards per siding, one at each turnout, so 4 boards for the two sidings of the test layout. The BOS-1 may keep its existing prototype board and box. No buzzer.
 
 | Each siding | Board at one end | Board at the other end |
