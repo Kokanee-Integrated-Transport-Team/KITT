@@ -141,9 +141,13 @@ def route(n,w):
             while j<len(path)-1 and path[j+1][0]==a[0] and (path[j+1][1]-path[j][1],path[j+1][2]-path[j][2])==d: j+=1
             e=path[j]; t=pcbnew.PCB_TRACK(b); t.SetStart(V(a[1]*G,a[2]*G)); t.SetEnd(V(e[1]*G,e[2]*G)); t.SetWidth(mm(w)); t.SetLayer(FC if a[0]==0 else BC); t.SetNet(net(n)); b.Add(t)
             obst.append(([a[0]],n,"s",(a[1]*G,a[2]*G,e[1]*G,e[2]*G,w))); i=j
-order=[("MISO_A",.25),("SS_A",.25),("PI_TXD",.25),("PI_RXD",.25),("PI_TX",.25),("VZERO",.8),("LED_5V",.25),("GATE",.25),("MISO_B",.25),("SS_B",.25),
- ("SCK",.25),("MOSI",.25),("IR1",.25),("IR2",.25),("SPARE1",.25),("SPARE2",.25),("+5V",.6),("PI_RX",.25),("LED_3V3",.25),("SERVO1",.25),("SERVO2",.25),("LED_DIN",.25),
- ("+3V3",.3),("SV1_SIG",.25),("SV2_SIG",.25),("IR1_SIG",.25),("IR2_SIG",.25),("SP1_SIG",.25),("SP2_SIG",.25)]
+order=[("MISO",.25),("SS_A",.25),("PI_TXD",.25),("PI_RXD",.25),("PI_TX",.25),("VZERO",.8),("LED_5V",.25),("GATE",.25),("SS_B",.25),
+ ("SCK",.25),("MOSI",.25),("IR1",.25),("IR2",.25),("IR3",.25),("IR4",.25),("IR5",.25),("+5V",.6),("PI_RX",.25),("LED_3V3",.25),("SERVO1",.25),("SERVO2",.25),("LED_DIN",.25),
+ ("+3V3",.3),("SV1_SIG",.25),("SV2_SIG",.25),("IR1_SIG",.25),("IR2_SIG",.25),("IR3_SIG",.25),("IR4_SIG",.25),("IR5_SIG",.25)]
+# PLACE: "NET:before" pairs, moves a net earlier when the router cannot fit it last
+PLACE=os.environ.get("PLACE","IR5_SIG:+3V3")
+for pr in PLACE.split():
+    n_,bf=pr.split(":"); it=next(o for o in order if o[0]==n_); order.remove(it); order.insert(next(i for i,o in enumerate(order) if o[0]==bf),it)
 # ---------- GND: a via beside each surface pad, then stitching ----------
 blk,vb=masks("GND",.4)
 def addvia(i,j):
@@ -182,7 +186,7 @@ for ref,ls_ in {"J3":RD,"J4":RD,"J5":["TXD","RXD","GND"],"J6":["DIN","GND","5V"]
         yy=y+2.54*i
         text(t_,x+(1.4 if left else -1.4),yy,BS,0.9,0,1 if left else -1)
         if ref!="J6" or i==0: text(t_,x+(1.5 if left else -1.5),yy,h=0.8,just=-1 if left else 1)
-for ref,nm,v in (("J7","SV1","5V"),("J8","SV2","5V"),("J10","IR1","3V3"),("J11","IR2","3V3"),("J12","SP1","3V3"),("J13","SP2","3V3")):
+for ref,nm,v in (("J7","SV1","5V"),("J8","SV2","5V"),("J10","IR1","3V3"),("J11","IR2","3V3"),("J12","IR3","3V3"),("J13","IR4","3V3"),("J14","IR5","3V3")):
     x,y=PARTS[ref][3:5]
     for l_ in (BS,pcbnew.F_SilkS): text(nm,x,y-1.97,l_,0.75)
     text(v,x,y+7.5,h=0.8); text(v,x,y+7.5,BS,0.8)
@@ -190,7 +194,7 @@ text("S",4.4,37.9,h=0.8); text("V",4.4,40.44,h=0.8); text("G",4.4,42.98,h=0.8)
 text("S",4.4,37.9,BS,0.8); text("V",4.4,40.44,BS,0.8); text("G",4.4,42.98,BS,0.8)
 text("GND",28.8,38.4,BS,0.9); text("+5V IN",33.4,38.4,BS,0.9)
 text("READER A",8.6,17.3,BS,1.0,90); text("READER B",31.4,17.3,BS,1.0,90); text("LED",8.4,28.6,BS,1.0); text("PI",33,25.2,BS,1.0)
-text("KITT NODE v2",20,9,BS,1.2); text("BOS-1 / TURNOUT",20,11.2,BS,0.9); text("5 V ONLY",20,13.2,BS,1.0); text("USB END",20,2.2,BS,0.9)
+text("KITT NODE v3",20,9,BS,1.2); text("BOS-1 / TURNOUT",20,11.2,BS,0.9); text("5 V ONLY",20,13.2,BS,1.0); text("USB END",20,2.2,BS,0.9)
 text("USB END",20,2.0,h=0.9)
 text("A",2.6,8.5,h=1.0); text("B",37.4,8.5,h=1.0); text("LED",6.4,25.6,h=0.9); text("PI",34.8,25.4,h=0.8)
 text("GND",28.9,35.9,h=0.8); text("+5V",33.6,35.9,h=0.8)

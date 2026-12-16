@@ -1,4 +1,4 @@
-# KITT node board v2
+# KITT node board v3
 
 **Plan (2026-12-15):** two boards per siding, one at each turnout, so 4 boards for the two sidings of the test layout. The BOS-1 may keep its existing prototype board and box. No buzzer.
 
@@ -6,8 +6,10 @@
 |---|---|---|
 | Servo, SV1 | 1 | 1 |
 | PN532 reader A | 1 | 1 |
-| IR sensors (5 per siding) | 3: IR1, IR2, SP1 | 2: IR1, IR2 |
+| IR sensors (5 per siding) | 3: IR1 to IR3 | 2: IR1, IR2 |
 | SV2 | free for a frog relay (5 V module with a 3.3 V signal input), if chosen | same |
+
+Each board has 5 IR ports and the LED port, so one board could also take all 5 sensors of a siding if its cables reach.
 
 Open: frog power (relay or frog juicer), and whether the two cube readers are close enough to a board (cable about 30 cm or less) or need a fifth.
 
@@ -29,10 +31,9 @@ Status: designed and checked in KiCad, **not yet built or tested**. Order a smal
 | Pi serial wires (J5) | yes | yes | yes |
 | PN532 reader A (J3), 1 x 6 header | yes | yes | if needed |
 | PN532 reader B (J4), 1 x 6 header | no | if needed | if needed |
-| LED ring (J6), 1 x 3 header | yes | no | no |
+| WS2812 LED (J6), 1 x 3 header: DIN, GND, 5 V | yes | no | optional |
 | Servo 1, servo 2 (J7, J8), 1 x 3 headers | no | no | yes |
-| IR sensor 1, 2 (J10, J11), 1 x 3 headers | no | if needed | yes |
-| Spare 1, 2 (J12, J13), 1 x 3 headers | optional | optional | optional |
+| IR sensor 1 to 5 (J10 to J14), 1 x 3 headers | no | if needed | yes |
 | C2, 470 uF 10 V, 8 mm wide, 3.5 mm lead spacing | no | no | yes |
 
 J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in one way. Check the red wire lands on +5V before first use, because ready-made leads differ. J5 (Pi) is a 1 x 3 header. C2 sits close to J6 and the ESP32, so fit it last, upright, and use one no wider than 8 mm.
@@ -40,9 +41,9 @@ J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in o
 **Pin order**
 
 - Readers, from the USB end: SCK, MISO, MOSI, SS, VCC, GND. This is meant to match the red PN532 V3's SPI header, with its last two pins (IRQ, RSTO) unused. **Check it against the print on your reader.**
-- Servos: S, V (5 V), G. Sensors and spares: S, V (**3.3 V**), G. Sensor outputs must not exceed 3.3 V.
+- Servos: S, V (5 V), G. IR sensors: S, V (**3.3 V**), G. These seven ports are 3.0 mm apart, so plugs up to about 2.9 mm wide fit side by side. Sensor outputs must not exceed 3.3 V.
 
-## What the factory fits (34 parts, top side only)
+## What the factory fits (36 parts, top side only)
 
 | Ref | Part | Job | LCSC |
 |---|---|---|---|
@@ -54,9 +55,9 @@ J9 (5 V in) is a 2-pin JST VH 3.96 mm upright plug, B2P-VH, which only goes in o
 | C1, C3, C7, C9 | 22 uF | Steadies 5 V | C45783 |
 | C5, C6, C8 | 10 uF | At each reader and on 3.3 V | C15850 |
 | C4 | 100 nF | At U2 | C14663 |
-| R1, R4, R5, R12, R14 to R16 | 330 ohm | LED data, Pi serial, sensors and spares | C23138 |
+| R1, R4, R5, R12, R14 to R16, R21 | 330 ohm | LED data, Pi serial, IR sensors | C23138 |
 | R7, R8 | 220 ohm | Servo signals | C22962 |
-| R2, R3, R6, R9 to R11, R13, R17 to R20 | 10 k | Hold signals steady at power-up | C25804 |
+| R2, R3, R6, R9 to R11, R13, R17 to R20, R22 | 10 k | Hold signals steady at power-up | C25804 |
 
 F1, D1 and U2 are "extended" parts at JLCPCB (extra loading fee each). All were in stock on 2026-12-15.
 
@@ -64,16 +65,16 @@ F1, D1 and U2 are "extended" parts at JLCPCB (extra loading fee each). All were 
 
 | ESP32-S3-Zero | Use | | ESP32-S3-Zero | Use |
 |---|---|---|---|---|
-| GP1 | SCK, both readers | | TX (GP43) | Spare 2 |
-| GP2 | Reader A MISO | | RX (GP44) | Spare 1 |
+| GP1 | SCK, both readers | | TX (GP43) | IR sensor 4 |
+| GP2 | MISO, both readers | | RX (GP44) | IR sensor 3 |
 | GP3 | Servo 1 | | GP13 | IR sensor 1 |
-| GP4 | MOSI, both readers | | GP12 | Reader B MISO |
+| GP4 | MOSI, both readers | | GP12 | IR sensor 5 |
 | GP5 | Reader A SS | | GP11 | IR sensor 2 |
 | GP6 | LED ring data | | GP10 | Reader B SS |
 | GP7 | Serial out, to adapter **RXD** | | GP9 | Servo 2 |
 | | | | GP8 | Serial in, from adapter **TXD** |
 
-The BOS-1 pins are the same as on the prototype board, so `main.py` needs no pin changes. TXD and RXD at J5 are the **adapter's** pins. The readers share SCK and MOSI, so a short on one can stop both. Spare 2 may pulse for a moment at power-up, so do not put anything that moves on it.
+The BOS-1 pins are the same as on the prototype board, so `main.py` needs no pin changes. TXD and RXD at J5 are the **adapter's** pins. The readers share SCK, MOSI and MISO, so a fault on one can stop both. **Two readers on one board is not tested:** it needs each reader to let go of MISO when its SS is high. If they clash, use one reader per board. The IR4 pin may pulse for a moment at power-up, so do not put anything that moves on it.
 
 ## Wired link and wireless backup
 
@@ -114,6 +115,6 @@ On USB alone the readers, LED ring and servos have no power, because D2 blocks i
 ## Check results (KiCad 10.0.8)
 
 - Schematic check: 0 errors. Missing connections: 0. Copper spacing errors: 0.
-- 2 "courtyard" errors accepted: parts closer than KiCad's standard margin. One is C2 beside the LED header J6 (about 0.2 mm, the turnouts do not use J6), one is D2 beside a mounting screw. Use M2 screws with heads 4 mm wide or less, no washers.
+- 8 "courtyard" errors accepted: parts closer than KiCad's standard margin. Six are the bottom ports, set 3.0 mm apart on purpose. One is C2 beside the LED header J6 (about 0.2 mm), one is D2 beside a mounting screw. Use M2 screws with heads 4 mm wide or less, no washers.
 
 Rebuild with `bash check.sh` then `bash export.sh`. Edit `design.py` to change parts or pins.
