@@ -2,7 +2,7 @@
 
 MicroPython for the beer elevator (Waveshare ESP32-S3-Zero, control board Rev G). Messages to and from the Pi: `PI_PROTOCOL.md`.
 
-Status 2026-12-04: bench testing. The motor fault is still open, waiting on A4988 driver measurements. This folder is separate from the draft in `firmware/elevator_controller/`.
+Status 2026-12-04: bench testing. The motor runs on the breadboard (20 mm/s up and down test). Driver current still to be set, and the full sequence is not confirmed. This folder is separate from the draft in `firmware/elevator_controller/`.
 
 | File | Use |
 |---|---|
