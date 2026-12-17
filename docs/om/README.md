@@ -16,6 +16,7 @@ confirmed on the bench.
 | [installation.md](installation.md) | Blocks, gaps, bus and feeders, BD20 detectors, turnouts and frog relays, power supplies, wiring diagram |
 | [commissioning.md](commissioning.md) | Ordered checklist from the Mega pin test to per-block detector sign-off |
 | [maintenance.md](maintenance.md) | Routine checks and what to redo after a change |
+| [full-layout.md](full-layout.md) | Full layout, proposed: distributed nodes on a CAN bus, with the CSB1 as turnout authority |
 | [incident-2026-12-15.md](incident-2026-12-15.md) | 120 V on the rails: what failed, what was tested, what changed |
 
 ## Diagrams
@@ -24,6 +25,8 @@ confirmed on the bench.
 |---|---|---|
 | Track wiring (blocks, gaps, bus, BD20s, turnouts) | [img/track-wiring.svg](img/track-wiring.svg) | [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z) |
 | BD20 bench test wiring | [img/bd20-bench-test.svg](img/bd20-bench-test.svg) | [BD20 bench test sheet](https://claude.ai/artifact/7TPckzwax1QCgLHbqoFZgu) |
+| Full layout, proposed: distributed nodes | [img/full-layout-nodes.svg](img/full-layout-nodes.svg) | [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z) |
+| Zone node, proposed | [img/zone-node.svg](img/zone-node.svg) | [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z) |
 
 The printable pages are Flow Engineering artifact pages. The SVG files in `img/` are copies of their
 diagrams taken on 2026-12-16. If the two differ, the printable page is the later one; update the SVG
