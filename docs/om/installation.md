@@ -141,7 +141,7 @@ Sources: [EX-RAIL command reference](https://dcc-ex.com/exrail/exrail-command-re
 
 ## Full layout notes
 
-The full layout is a loop of about 100 ft. A proposed control design with distributed nodes is in
+The full layout is a loop of about 100 ft. A proposed control design with a node at each turnout is in
 [full-layout.md](full-layout.md). The same wiring rules apply: gaps in both rails at every
 block boundary, red on the inner rail, one BD20 per block on the red feeder, frog relays fed from
 the track side of the BD20.

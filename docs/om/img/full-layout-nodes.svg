@@ -1,115 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 790" width="1000" height="790" style="font-family: Arial, Helvetica, sans-serif; fill: #14182b; font-size: 13px">
-  <title>KITT full layout: distributed nodes (proposed)</title>
-  <desc>Proposed control and wiring for the full layout of about 100 ft. The Raspberry Pi 5 connects over isolated USB to the EX-CSB1 command station and the Arduino Mega. The CSB1 feeds the track bus and sends turnout commands as DCC on the rails. Zone, fridge and elevator nodes around the loop read DCC from their own rails, take 12 V from the accessory bus, and report sensors to the Mega over a CAN bus terminated at both ends.</desc>
-  <rect x="0" y="0" width="1000" height="790" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 820" width="1600" height="820" style="font-family: Arial, Helvetica, sans-serif; fill: #14182b; font-size: 13px">
+  <title>KITT full layout: turnout nodes (proposed)</title>
+  <desc>Proposed control and wiring for the full layout of about 100 ft, drawn on an example track plan: a stretched oval with a bypass on each straight and four turnouts. A node at each turnout drives its servo, frog relay and LEDs and reads nearby sensors. Lift, fridge and elevator nodes sit on the same buses. All nodes connect to a CAN bus to the Arduino Mega and a 12 V accessory bus. The EX-CSB1 feeds the track bus. The Raspberry Pi 5 connects to the CSB1 and the Mega over isolated USB.</desc>
+  <rect x="0" y="0" width="1600" height="820" fill="#ffffff"/>
 
   <!-- control area -->
-  <rect x="10" y="10" width="980" height="200" rx="8" fill="#f5f7f9" stroke="#d8dfe6"/>
-  <text x="22" y="30" style="font-size: 12px; fill: #5b6977">Control area, near the Pi</text>
+  <rect x="300" y="10" width="1280" height="172" rx="8" fill="#f5f7f9" stroke="#d8dfe6"/>
+  <text x="314" y="30" style="font-size: 12px; fill: #5b6977">Control area, near the Pi</text>
 
-  <rect x="400" y="24" width="200" height="46" rx="4" fill="#ffffff" stroke="#14182b" stroke-width="1.5"/>
-  <text x="500" y="44" text-anchor="middle" style="font-weight: 700">Raspberry Pi 5</text>
-  <text x="500" y="61" text-anchor="middle" style="font-size: 11px; fill: #5b6977">governs; authorizes moves</text>
+  <rect x="700" y="20" width="200" height="44" rx="4" fill="#ffffff" stroke="#14182b" stroke-width="1.5"/>
+  <text x="800" y="39" text-anchor="middle" style="font-weight: 700">Raspberry Pi 5</text>
+  <text x="800" y="56" text-anchor="middle" style="font-size: 11px; fill: #5b6977">governs; authorizes moves</text>
+  <path d="M760,64 V74 H600 V84 M600,108 V126 M840,64 V74 H1000 V84 M1000,108 V126" fill="none" stroke="#14182b" stroke-width="1.6"/>
+  <text x="680" y="71" text-anchor="middle" style="font-size: 11px; fill: #5b6977">USB</text>
+  <text x="920" y="71" text-anchor="middle" style="font-size: 11px; fill: #5b6977">USB</text>
+  <rect x="550" y="84" width="100" height="24" rx="3" fill="#ffffff" stroke="#14182b"/>
+  <text x="600" y="100" text-anchor="middle" style="font-size: 11px">USB isolator</text>
+  <rect x="950" y="84" width="100" height="24" rx="3" fill="#ffffff" stroke="#14182b"/>
+  <text x="1000" y="100" text-anchor="middle" style="font-size: 11px">USB isolator</text>
 
-  <g fill="none" stroke="#14182b" stroke-width="1.6">
-    <path d="M440,70 V83 H340 V96 M340,122 V136"/>
-    <path d="M560,70 V83 H660 V96 M660,122 V136"/>
+  <rect x="500" y="126" width="200" height="46" rx="4" fill="#ffffff" stroke="#14182b" stroke-width="1.5"/>
+  <text x="600" y="145" text-anchor="middle" style="font-weight: 700">EX-CSB1 command station</text>
+  <text x="600" y="162" text-anchor="middle" style="font-size: 11px; fill: #5b6977">trains, track power, turnouts</text>
+  <rect x="900" y="126" width="200" height="46" rx="4" fill="#ffffff" stroke="#14182b" stroke-width="1.5"/>
+  <text x="1000" y="145" text-anchor="middle" style="font-weight: 700">Arduino Mega</text>
+  <text x="1000" y="162" text-anchor="middle" style="font-size: 11px; fill: #5b6977">CAN gateway, sensor hub</text>
+
+  <rect x="320" y="134" width="140" height="30" rx="3" fill="#ffffff" stroke="#14182b"/>
+  <text x="390" y="153" text-anchor="middle" style="font-size: 11px">Track supply (GFCI)</text>
+  <path d="M460,149 H500" fill="none" stroke="#14182b" stroke-width="1.6"/>
+  <rect x="1380" y="134" width="180" height="30" rx="3" fill="#ffffff" stroke="#14182b"/>
+  <text x="1470" y="153" text-anchor="middle" style="font-size: 11px">12 V accessory supply (GFCI)</text>
+
+  <!-- 12 V accessory bus (outermost), open at the top centre, fed at x 1290 -->
+  <path d="M620,250 H1294 A210,210 0 0 1 1504,460 A210,210 0 0 1 1294,670 H306 A210,210 0 0 1 96,460 A210,210 0 0 1 306,250 H580" fill="none" stroke="#1f7a3a" stroke-width="3.5"/>
+  <path d="M1470,164 V196 H1290 V250" fill="none" stroke="#1f7a3a" stroke-width="3.5"/>
+  <circle cx="1290" cy="250" r="4" fill="#1f7a3a"/>
+
+  <!-- CAN bus, open line with a terminator at each end, Mega on a short stub -->
+  <path d="M620,262 H1292 A198,198 0 0 1 1490,460 A198,198 0 0 1 1292,658 H308 A198,198 0 0 1 110,460 A198,198 0 0 1 308,262 H580" fill="none" stroke="#0000DD" stroke-width="2.4"/>
+  <path d="M1000,172 V262" fill="none" stroke="#0000DD" stroke-width="2.4"/>
+  <circle cx="1000" cy="262" r="3.5" fill="#0000DD"/>
+  <rect x="573" y="255" width="14" height="14" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
+  <rect x="613" y="255" width="14" height="14" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
+  <text x="600" y="284" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD">120 Ω at each end</text>
+  <text x="1008" y="200" style="font-size: 10.5px; fill: #0000DD">short stub</text>
+
+  <!-- track: outer main loop, black outer rail and red inner rail -->
+  <rect x="160" y="290" width="1280" height="340" rx="170" fill="none" stroke="#14182b" stroke-width="2.5"/>
+  <rect x="168" y="298" width="1264" height="324" rx="162" fill="none" stroke="#c4161c" stroke-width="2.5"/>
+  <!-- bypasses inside each straight -->
+  <path d="M424,292 L484,330 H1116 L1176,292 M424,628 L484,590 H1116 L1176,628" fill="none" stroke="#14182b" stroke-width="2.5"/>
+  <path d="M416,298 L476,338 H1124 L1184,298 M416,622 L476,582 H1124 L1184,622" fill="none" stroke="#c4161c" stroke-width="2.5"/>
+  <!-- cut gaps, both rails, just past each frog -->
+  <g fill="#ffffff" stroke="#0000DD" stroke-width="1.5">
+    <rect x="497" y="283" width="6" height="22"/><rect x="497" y="323" width="6" height="22"/>
+    <rect x="1097" y="283" width="6" height="22"/><rect x="1097" y="323" width="6" height="22"/>
+    <rect x="497" y="615" width="6" height="22"/><rect x="497" y="575" width="6" height="22"/>
+    <rect x="1097" y="615" width="6" height="22"/><rect x="1097" y="575" width="6" height="22"/>
   </g>
-  <text x="390" y="80" text-anchor="middle" style="font-size: 11px; fill: #5b6977">USB</text>
-  <text x="610" y="80" text-anchor="middle" style="font-size: 11px; fill: #5b6977">USB</text>
-  <rect x="290" y="96" width="100" height="26" rx="3" fill="#ffffff" stroke="#14182b"/>
-  <text x="340" y="113" text-anchor="middle" style="font-size: 11px">USB isolator</text>
-  <rect x="610" y="96" width="100" height="26" rx="3" fill="#ffffff" stroke="#14182b"/>
-  <text x="660" y="113" text-anchor="middle" style="font-size: 11px">USB isolator</text>
 
-  <rect x="200" y="136" width="200" height="46" rx="4" fill="#ffffff" stroke="#14182b" stroke-width="1.5"/>
-  <text x="300" y="155" text-anchor="middle" style="font-weight: 700">EX-CSB1 command station</text>
-  <text x="300" y="172" text-anchor="middle" style="font-size: 11px; fill: #5b6977">trains, track power, turnouts</text>
+  <!-- track bus from the CSB1 to the block feeders -->
+  <path d="M640,172 V380 H330 A80,80 0 0 0 250,460 A80,80 0 0 0 330,540 H1270 A80,80 0 0 0 1350,460 A80,80 0 0 0 1270,380 H700" fill="none" stroke="#c4161c" stroke-width="2" stroke-dasharray="10 4"/>
+  <path d="M660,172 V386 H330 A74,74 0 0 0 256,460 A74,74 0 0 0 330,534 H1270 A74,74 0 0 0 1344,460 A74,74 0 0 0 1270,386 H720" fill="none" stroke="#14182b" stroke-width="2" stroke-dasharray="10 4"/>
+  <text x="800" y="526" text-anchor="middle" style="font-size: 11px; fill: #5b6977">Track bus to the block feeders, BD20 on each red feeder</text>
 
-  <rect x="600" y="136" width="200" height="46" rx="4" fill="#ffffff" stroke="#14182b" stroke-width="1.5"/>
-  <text x="700" y="155" text-anchor="middle" style="font-weight: 700">Arduino Mega</text>
-  <text x="700" y="172" text-anchor="middle" style="font-size: 11px; fill: #5b6977">CAN gateway, sensor hub</text>
+  <!-- turnout and block labels -->
+  <g style="font-family: Consolas, 'Courier New', monospace; font-size: 13px; fill: #0000DD; font-weight: 700">
+    <text x="404" y="280" text-anchor="end">T1</text>
+    <text x="1196" y="280">T2</text>
+    <text x="1196" y="650">T3</text>
+    <text x="404" y="650" text-anchor="end">T4</text>
+  </g>
+  <g text-anchor="middle" style="font-size: 12px">
+    <text x="800" y="284"><tspan style="font-weight: 700">B3</tspan> north main</text>
+    <text x="800" y="356"><tspan style="font-weight: 700">B4</tspan> north bypass</text>
+    <text x="800" y="574"><tspan style="font-weight: 700">B6</tspan> south bypass</text>
+    <text x="800" y="649"><tspan style="font-weight: 700">B5</tspan> south main</text>
+    <text x="212" y="456" style="font-weight: 700">B1</text>
+    <text x="212" y="471" style="font-size: 10.5px; fill: #5b6977">west curve</text>
+    <text x="1388" y="456" style="font-weight: 700">B2</text>
+    <text x="1388" y="471" style="font-size: 10.5px; fill: #5b6977">east curve</text>
+  </g>
 
-  <rect x="30" y="144" width="140" height="30" rx="3" fill="#ffffff" stroke="#14182b"/>
-  <text x="100" y="163" text-anchor="middle" style="font-size: 11px">Track supply (GFCI)</text>
-  <path d="M170,159 H200" fill="none" stroke="#14182b" stroke-width="1.6"/>
-
-  <rect x="830" y="96" width="150" height="30" rx="3" fill="#ffffff" stroke="#14182b"/>
-  <text x="905" y="115" text-anchor="middle" style="font-size: 11px">12 V accessory supply (GFCI)</text>
-
-  <!-- rails: black outer, red inner -->
-  <rect x="60" y="240" width="880" height="440" rx="150" fill="none" stroke="#14182b" stroke-width="2.5"/>
-  <rect x="68" y="248" width="864" height="424" rx="142" fill="none" stroke="#c4161c" stroke-width="2.5"/>
-
-  <!-- track bus from the CSB1: red and black, open at the top -->
-  <path d="M290,182 V280 H210 A110,110 0 0 0 100,390 V530 A110,110 0 0 0 210,640 H790 A110,110 0 0 0 900,530 V390 A110,110 0 0 0 790,280 H470" fill="none" stroke="#c4161c" stroke-width="3"/>
-  <path d="M310,182 V286 H210 A104,104 0 0 0 106,390 V530 A104,104 0 0 0 210,634 H790 A104,104 0 0 0 894,530 V390 A104,104 0 0 0 790,286 H480" fill="none" stroke="#14182b" stroke-width="3"/>
-
-  <!-- CAN bus from the Mega, open, terminated at both ends -->
-  <path d="M650,182 V310 H790 A80,80 0 0 1 870,390 V530 A80,80 0 0 1 790,610 H210 A80,80 0 0 1 130,530 V390 A80,80 0 0 1 210,310 H520" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-  <rect x="512" y="303" width="16" height="14" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
-  <text x="520" y="298" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD">120 Ω</text>
-  <text x="658" y="200" style="font-size: 10.5px; fill: #0000DD">120 Ω at the Mega</text>
-
-  <!-- 12 V accessory bus and 0 V -->
-  <path d="M905,126 V220 H760 V330 H790 A60,60 0 0 1 850,390 V530 A60,60 0 0 1 790,590 H210 A60,60 0 0 1 150,530 V390 A60,60 0 0 1 210,330 H540" fill="none" stroke="#1f7a3a" stroke-width="3.5"/>
+  <!-- local wiring from each turnout node to its turnout -->
+  <path d="M420,238 V290 M1180,238 V290 M420,682 V630 M1180,682 V630" fill="none" stroke="#a35a00" stroke-width="2" stroke-dasharray="5 3"/>
+  <g fill="#a35a00"><circle cx="420" cy="292" r="4"/><circle cx="1180" cy="292" r="4"/><circle cx="420" cy="628" r="4"/><circle cx="1180" cy="628" r="4"/></g>
 
   <!-- nodes -->
   <g fill="#ffffff" stroke="#14182b" stroke-width="1.5">
-    <rect x="370" y="224" width="120" height="40" rx="4"/>
-    <rect x="900" y="440" width="96" height="40" rx="4"/>
-    <rect x="10" y="440" width="100" height="40" rx="4"/>
-    <rect x="340" y="656" width="120" height="40" rx="4"/>
-    <rect x="640" y="656" width="120" height="40" rx="4"/>
+    <rect x="320" y="196" width="160" height="42" rx="4"/>
+    <rect x="1100" y="196" width="160" height="42" rx="4"/>
+    <rect x="320" y="682" width="160" height="42" rx="4"/>
+    <rect x="1100" y="682" width="160" height="42" rx="4"/>
+    <rect x="600" y="682" width="120" height="42" rx="4"/>
+    <rect x="760" y="682" width="120" height="42" rx="4"/>
+    <rect x="920" y="682" width="120" height="42" rx="4"/>
   </g>
   <g text-anchor="middle" style="font-size: 12px; font-weight: 700">
-    <text x="430" y="241">Zone node</text>
-    <text x="948" y="457">Zone node</text>
-    <text x="60" y="457">Zone node</text>
-    <text x="400" y="680">Elevator node</text>
-    <text x="700" y="680">Fridge node</text>
+    <text x="400" y="214">T1 node</text>
+    <text x="1180" y="214">T2 node</text>
+    <text x="400" y="700">T4 node</text>
+    <text x="1180" y="700">T3 node</text>
+    <text x="660" y="700">Lift node</text>
+    <text x="820" y="700">Fridge node</text>
+    <text x="980" y="700">Elevator node</text>
   </g>
   <g text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">
-    <text x="430" y="256">turnouts + sensors</text>
-    <text x="948" y="473">turnouts + sensors</text>
-    <text x="60" y="473">turnouts + sensors</text>
+    <text x="400" y="230">servo, frog relay, LEDs</text>
+    <text x="1180" y="230">servo, frog relay, LEDs</text>
+    <text x="400" y="716">servo, frog relay, LEDs</text>
+    <text x="1180" y="716">servo, frog relay, LEDs</text>
+    <text x="660" y="716">location TO CONFIRM</text>
+    <text x="820" y="716">location TO CONFIRM</text>
+    <text x="980" y="716">location TO CONFIRM</text>
   </g>
 
   <!-- node stubs: CAN (blue) and 12 V (green) -->
   <g fill="none" stroke-width="1.8">
-    <path d="M415,264 V310 M385,656 V610 M685,656 V610 M900,452 H870 M110,452 H130" stroke="#0000DD"/>
-    <path d="M445,264 V330 M415,656 V590 M715,656 V590 M900,468 H850 M110,468 H150" stroke="#1f7a3a"/>
+    <path d="M350,238 V262 M1130,238 V262 M350,682 V658 M1130,682 V658 M640,682 V658 M800,682 V658 M960,682 V658" stroke="#0000DD"/>
+    <path d="M450,238 V250 M1230,238 V250 M450,682 V670 M1230,682 V670 M680,682 V670 M840,682 V670 M1000,682 V670" stroke="#1f7a3a"/>
   </g>
   <g fill="#0000DD">
-    <circle cx="415" cy="310" r="3.5"/><circle cx="385" cy="610" r="3.5"/><circle cx="685" cy="610" r="3.5"/><circle cx="870" cy="452" r="3.5"/><circle cx="130" cy="452" r="3.5"/>
+    <circle cx="350" cy="262" r="3.5"/><circle cx="1130" cy="262" r="3.5"/><circle cx="350" cy="658" r="3.5"/><circle cx="1130" cy="658" r="3.5"/><circle cx="640" cy="658" r="3.5"/><circle cx="800" cy="658" r="3.5"/><circle cx="960" cy="658" r="3.5"/>
   </g>
   <g fill="#1f7a3a">
-    <circle cx="445" cy="330" r="3.5"/><circle cx="415" cy="590" r="3.5"/><circle cx="715" cy="590" r="3.5"/><circle cx="850" cy="468" r="3.5"/><circle cx="150" cy="468" r="3.5"/>
+    <circle cx="450" cy="250" r="3.5"/><circle cx="1230" cy="250" r="3.5"/><circle cx="450" cy="670" r="3.5"/><circle cx="1230" cy="670" r="3.5"/><circle cx="680" cy="670" r="3.5"/><circle cx="840" cy="670" r="3.5"/><circle cx="1000" cy="670" r="3.5"/>
   </g>
 
   <!-- centre notes -->
   <g text-anchor="middle">
-    <text x="500" y="408" style="font-weight: 700; font-size: 14px">Track loop, about 100 ft (not to scale)</text>
-    <text x="500" y="432">The CSB1 sends turnout commands as DCC on the rails.</text>
-    <text x="500" y="450">Each node reads them from its own rails.</text>
-    <text x="500" y="472">Nodes report sensors to the Mega over CAN.</text>
-    <text x="500" y="490">The Mega reports to the Pi over USB.</text>
-    <text x="500" y="516" style="font-size: 11px; fill: #a35a00">Example nodes only. Node count and placement TO CONFIRM.</text>
+    <text x="800" y="420" style="font-weight: 700; font-size: 15px">Full layout, about 100 ft (example track plan, not to scale)</text>
+    <text x="800" y="444">One node at each turnout drives its servo, frog relay and LEDs, and reads the BD20s and IR sensors near it.</text>
+    <text x="800" y="464">Turnout commands reach each node as DCC on the rails from the CSB1 (TO CONFIRM).</text>
+    <text x="800" y="484">Nodes report to the Mega over CAN; the Mega reports to the Pi over USB.</text>
   </g>
 
   <!-- key -->
   <g style="font-size: 12px">
-    <line x1="30" y1="730" x2="60" y2="730" stroke="#14182b" stroke-width="2.5"/>
-    <line x1="30" y1="736" x2="60" y2="736" stroke="#c4161c" stroke-width="2.5"/>
-    <text x="68" y="737">Rails: black outer, red inner</text>
-    <line x1="250" y1="730" x2="280" y2="730" stroke="#c4161c" stroke-width="3"/>
-    <line x1="250" y1="736" x2="280" y2="736" stroke="#14182b" stroke-width="3"/>
-    <text x="288" y="737">Track bus from the CSB1, to block feeders</text>
-    <line x1="560" y1="733" x2="590" y2="733" stroke="#0000DD" stroke-width="2.4"/>
-    <text x="598" y="737">CAN bus, twisted pair</text>
-    <line x1="760" y1="733" x2="790" y2="733" stroke="#1f7a3a" stroke-width="3.5"/>
-    <text x="798" y="737">12 V accessory bus and 0 V</text>
-    <text x="30" y="766" style="fill: #5b6977">Buses are open lines, not closed rings. CAN has a 120 Ω terminator at each end. Each block keeps its own gaps, feeders and BD20.</text>
+    <line x1="40" y1="757" x2="70" y2="757" stroke="#14182b" stroke-width="2.5"/>
+    <line x1="40" y1="763" x2="70" y2="763" stroke="#c4161c" stroke-width="2.5"/>
+    <text x="78" y="764">Rails: black outer, red inner</text>
+    <line x1="270" y1="757" x2="300" y2="757" stroke="#c4161c" stroke-width="2" stroke-dasharray="10 4"/>
+    <line x1="270" y1="763" x2="300" y2="763" stroke="#14182b" stroke-width="2" stroke-dasharray="10 4"/>
+    <text x="308" y="764">Track bus from the CSB1 (dashed)</text>
+    <rect x="527" y="749" width="6" height="22" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
+    <text x="542" y="764">Cut gap, both rails</text>
+    <line x1="690" y1="760" x2="720" y2="760" stroke="#0000DD" stroke-width="2.4"/>
+    <text x="728" y="764">CAN bus, twisted pair</text>
+    <line x1="890" y1="760" x2="920" y2="760" stroke="#1f7a3a" stroke-width="3.5"/>
+    <text x="928" y="764">12 V accessory bus and 0 V</text>
+    <line x1="1110" y1="760" x2="1140" y2="760" stroke="#a35a00" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="1148" y="764">Local wiring at the turnout: servo, frog relay, LEDs, DCC pick-up</text>
+    <text x="40" y="796" style="fill: #a35a00">Example track plan: the test oval layout stretched. Full layout track plan, node count and locations TO CONFIRM. Each block keeps its own gaps, feeders and BD20.</text>
   </g>
 </svg>

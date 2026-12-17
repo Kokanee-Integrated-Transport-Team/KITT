@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" style="font-family: Arial, Helvetica, sans-serif; fill: #14182b; font-size: 13px">
-  <title>KITT zone node (proposed)</title>
-  <desc>One zone node: a microcontroller reads DCC from its rails through an optoisolator, reads BD20 detectors, IR foul sensors and an RFID reader, drives servos, frog relays and signal LEDs, reports over an isolated CAN transceiver, and takes power from the 12 V accessory bus through a 5 V regulator.</desc>
+  <title>KITT turnout node (proposed)</title>
+  <desc>One turnout node: a microcontroller reads DCC from its rails through an optoisolator, reads BD20 detectors, IR foul sensors and an RFID reader, drives servos, frog relays and signal LEDs, reports over an isolated CAN transceiver, and takes power from the 12 V accessory bus through a 5 V regulator.</desc>
   <rect x="0" y="0" width="1000" height="470" fill="#ffffff"/>
 
   <!-- rails of this zone -->
@@ -18,7 +18,7 @@
   </g>
   <g style="font-weight: 700">
     <text x="122" y="59">DCC input, optoisolated</text>
-    <text x="122" y="129">BD20, one per block</text>
+    <text x="122" y="129">BD20s of nearby blocks</text>
     <text x="122" y="199">IR foul sensors</text>
     <text x="122" y="269">RFID reader</text>
   </g>
@@ -34,7 +34,7 @@
 
   <!-- node -->
   <rect x="400" y="110" width="200" height="150" rx="6" fill="#E8E9F7" stroke="#14182b" stroke-width="2"/>
-  <text x="500" y="168" text-anchor="middle" style="font-weight: 700; font-size: 15px">Zone node</text>
+  <text x="500" y="168" text-anchor="middle" style="font-weight: 700; font-size: 15px">Turnout node</text>
   <text x="500" y="188" text-anchor="middle" style="font-size: 11px; fill: #5b6977">Arduino Nano-class board</text>
   <text x="500" y="204" text-anchor="middle" style="font-size: 11px; fill: #a35a00">model TO CONFIRM</text>
 
@@ -51,13 +51,13 @@
     <rect x="680" y="250" width="300" height="46" rx="4"/>
   </g>
   <g style="font-weight: 700">
-    <text x="692" y="59">Servos, one per turnout</text>
+    <text x="692" y="59">Servo on the throw bar</text>
     <text x="692" y="129">Frog relays, SPDT</text>
     <text x="692" y="199">Signal LEDs</text>
     <text x="692" y="269">Fridge or elevator node only</text>
   </g>
   <g style="font-size: 11px; fill: #5b6977">
-    <text x="692" y="76">direct pins or a local servo driver</text>
+    <text x="692" y="76">one per turnout; position set per turnout</text>
     <text x="692" y="146">COM to frog; NO, NC to the block feeders</text>
     <text x="692" y="216">block entrance lamps</text>
     <text x="692" y="286">motor drivers and relays sized for the load</text>
