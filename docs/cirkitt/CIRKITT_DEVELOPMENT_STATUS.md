@@ -8,7 +8,8 @@ Updated 2026-12-17 (UTC) by the CIRKITT contributor session. Read this first whe
 |---|---|
 | Development branch | `feature/cirkitt-audit` (from `origin/main` `e35e4b9`) |
 | Last completed audit | full, `e35e4b9929c48ff66a96ee32c7ad3d9667f877ae`, 2026-12-17T18:32Z ([checkpoint](CIRKITT_AUDIT_STATE.json)) |
-| Last CIRKITT development commit | see `last_cirkitt_development_commit_sha` in the checkpoint after push; the commit that adds this file |
+| Last CIRKITT development commit | `61ab7c0a2c5ecbc75c1bb5f17c332abd8eef1ccc` (audit docs and launch-safety test) |
+| Push state | **not pushed.** `git push` from the agent shell failed: Git Credential Manager needs an interactive sign-in. Run `git push -u origin feature/cirkitt-audit` from a terminal in the repo |
 | Open PR for this branch | none yet |
 | Usage at checkpoint | 5-hour window 80 % used (resets 2026-12-17T21:30Z); weekly 21 % used (resets 2026-12-20T20:00Z) |
 
