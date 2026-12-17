@@ -63,11 +63,45 @@ and a change to the safety rules. **TO CONFIRM: which approach is used.**
 | Bus | Route | Notes |
 |---|---|---|
 | Track bus (red, black) | CSB1 to the block feeders, around the layout | 12 to 14 AWG; 20 to 22 AWG feeders. Each block keeps its own gaps, feeders and one BD20 on the red feeder, read by the local node |
-| CAN bus | Mega to every node, as one line | Twisted pair, 120 Ω terminator at each end. Isolated CAN transceiver at each node. Bit rate TO CONFIRM |
+| CAN bus | Mega to every node, one chain | Cat5e, node to node, never a star or branches. 120 Ω terminator at the two ends only. Isolated CAN transceiver at each node. See [CAN bus cabling](#can-bus-cabling) |
 | 12 V accessory bus and 0 V | 12 V supply to every node | Each node has its own 12 V to 5 V regulator for the node, servos, relays and LEDs. Wire size TO CONFIRM |
 
 The buses are open lines, not closed rings. I2C (used on the test oval for the servo driver and the
 MCP23017) only reaches a few feet, so on the full layout it stays inside a node.
+
+## CAN bus cabling
+
+- **Cable:** Cat5e, one cable with four twisted pairs. Wires land in screw terminals at each node;
+  RJ45 jacks are optional.
+- **One chain:** the cable runs node to node, from the Mega through every node to the last one.
+  Never a star or branches.
+- **Termination:** a 120 Ω resistor across CAN-H and CAN-L at the two far ends of the chain only.
+- **Workmanship:** keep the blue pair twisted to within about 1 cm of the terminal. Label each cable
+  end with the node it goes to.
+- **No power on the Cat5e:** it is for CAN, ground and low-current signals only. The 12 V accessory
+  power runs on its own heavier wire.
+- **Isolated CAN transceiver at each node,** so a fault at one node does not travel along the bus to
+  the others (the 2026-12-15 surge travelled over USB). Common MCP2515 boards are usually not
+  isolated: check when buying. TO CONFIRM: transceiver model and bit rate.
+
+Colour rule, the same at every node:
+
+| Wire | Use |
+|---|---|
+| Blue | CAN-H |
+| White/blue | CAN-L |
+| Brown and white/brown | Ground (both together) |
+| Orange and green pairs | Spare, left unconnected |
+
+## Commissioning and maintenance: CAN bus check
+
+With power off, a meter across CAN-H and CAN-L reads about 60 Ω (the two 120 Ω terminators in
+parallel). Any other reading means a terminator is missing or extra.
+
+- **Commissioning:** do the bus check before the first power-up of the chain, after the bench test of
+  the Mega and two nodes on 100 ft of Cat5e.
+- **Maintenance:** repeat the bus check after any change to the CAN wiring: a node added, moved or
+  replaced, or a cable re-terminated.
 
 ## Turnout node
 
@@ -99,7 +133,7 @@ the Pi on the layout's field bus and needs `mega_feed` rewritten. Decide once th
   controllers.
 - The current owner rule puts all sensor and light work on the Mega (`hardware/wiring/inventory.toml`).
   This design moves it to the nodes, so it needs the owner's OK.
-- Node board model, CAN transceiver, CAN bit rate and message format.
+- Node board model, isolated CAN transceiver model, CAN bit rate and message format.
 - 12 V supply size, bus wire size and the common ground point.
 - Booster need for the full layout.
 - Whether DCC-EX can talk to CAN nodes directly. This design does not rely on it.

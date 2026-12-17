@@ -98,6 +98,11 @@ Follow [`docs/commissioning.md`](../commissioning.md) for each BD20:
 - Lifted off: CLEAR.
 - Only then mark the detector commissioned in the layout's `occupancy.toml`.
 
+## Full layout
+
+The full layout (proposed) adds a CAN bus check: with power off, a meter across CAN-H and
+CAN-L reads about 60 Ω. See [full-layout.md](full-layout.md#commissioning-and-maintenance-can-bus-check).
+
 ## 8. Re-flash `kitt_mega`
 
 Re-flash `firmware/arduino/kitt_mega` after any bench sketch (steps 1 and 2). Confirm the READY line

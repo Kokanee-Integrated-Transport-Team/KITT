@@ -22,6 +22,7 @@ any change listed below.
 | A new or moved gap, feeder or joiner | Block isolation and polarity checks (steps 3 and 4) |
 | A servo replaced or re-linked | Servo end positions, relay delay and frog polarity (step 5) |
 | A BD20 replaced | BD20 bench test (step 2), then the detector check for its block (step 7) |
+| Any change to the CAN wiring (full layout) | CAN bus check: power off, about 60 Ω across CAN-H and CAN-L ([full-layout.md](full-layout.md#commissioning-and-maintenance-can-bus-check)) |
 | A board swap or firmware change that renames a pin | Detector check for every block on that board ([`docs/commissioning.md`](../commissioning.md)) |
 
 ## Repairs
