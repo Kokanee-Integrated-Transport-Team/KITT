@@ -1489,7 +1489,9 @@
   "development_branch": "feature/cirkitt-audit",
   "incomplete_audit": null,
   "push_state": {
-    "pushed": false,
-    "note": "2026-12-17: push from the agent shell failed (credential sign-in needs an interactive terminal). Commits are local on feature/cirkitt-audit."
+    "pushed": true,
+    "pushed_sha": "6cdddf5fd93974b77c888597f2d949cc4eda32f2",
+    "ci": "success, GitHub Actions run 50135738641 (ubuntu, Python 3.11), 2026-12-17",
+    "note": "First push made by the user from a terminal (credential sign-in)."
   }
 }

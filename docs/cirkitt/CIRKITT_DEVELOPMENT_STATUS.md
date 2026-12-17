@@ -9,7 +9,7 @@ Updated 2026-12-17 (UTC) by the CIRKITT contributor session. Read this first whe
 | Development branch | `feature/cirkitt-audit` (from `origin/main` `e35e4b9`) |
 | Last completed audit | full, `e35e4b9929c48ff66a96ee32c7ad3d9667f877ae`, 2026-12-17T18:32Z ([checkpoint](CIRKITT_AUDIT_STATE.json)) |
 | Last CIRKITT development commit | `61ab7c0a2c5ecbc75c1bb5f17c332abd8eef1ccc` (audit docs and launch-safety test) |
-| Push state | **not pushed.** `git push` from the agent shell failed: Git Credential Manager needs an interactive sign-in. Run `git push -u origin feature/cirkitt-audit` from a terminal in the repo |
+| Push state | pushed to `origin/feature/cirkitt-audit` at `6cdddf5`; CI run 50135738641 passed (ubuntu, Python 3.11) |
 | Open PR for this branch | none yet |
 | Usage at checkpoint | 5-hour window 80 % used (resets 2026-12-17T21:30Z); weekly 21 % used (resets 2026-12-20T20:00Z) |
 
@@ -28,8 +28,8 @@ the audit), not a standing session setting.
    every Cirkitt module, and fails if a `cirkitt_*.py` file is missing from the safety list.
    - Result: **simulated only.** Passed on Windows, Python 3.12, with stub `fcntl`/`grp`/`pwd`/`termios`
      modules and `PYTHONUTF8=1` (30 tests in `test_cirkitt_checks`, OK). A planted `subprocess.Popen`
-     and `os.kill` in a Cirkitt module made 3 of the 4 new tests fail, as intended. Not yet run on Linux
-     CI; CI runs on push.
+     and `os.kill` in a Cirkitt module made 3 of the 4 new tests fail, as intended. Linux CI (run
+     50135738641, Python 3.11) passed the full suite on `6cdddf5`.
 
 ## 3. In progress
 
@@ -79,7 +79,7 @@ commanded steps). No hardware test has been run by this contributor.
 
 ## 7. Next three actions
 
-1. Check CI on `feature/cirkitt-audit`; open the PR to main with the audit and the test, and ask the owner Q1, Q2 and Q3.
+1. Open the PR from `feature/cirkitt-audit` to main (CI passed) and ask the owner Q1, Q2 and Q3.
 2. Backlog task 2 (design doc and docstring refresh) on a new `docs/cirkitt-*` branch.
 3. Backlog task 3 (first three small code fixes) on a `fix/cirkitt-*` branch, with tests.
 
