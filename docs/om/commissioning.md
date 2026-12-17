@@ -30,7 +30,7 @@ needed.
 
 | From | Through | To |
 |---|---|---|
-| D22 (S) | 220 or 330 Ω (never less than 220 Ω), then a wire passed **once** through the BD20 hole | D23 (S) |
+| D22 (S) | 330 Ω recommended, 220 Ω minimum, then a wire passed **once** through the BD20 hole | D23 (S) |
 | BD20 1 (GND) | | G |
 | BD20 2 (LOGIC) | | D24 (S) |
 | BD20 4 (V+) | | V, and the BD20 LED long leg |
