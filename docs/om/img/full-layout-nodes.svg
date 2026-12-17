@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1340" width="2400" height="1340" style="font-family: Arial, Helvetica, sans-serif; fill: #14182b; font-size: 13px">
 <title>KITT full layout: wiring with turnout nodes (proposed)</title>
-<desc>Proposed wiring for the full layout of about 100 ft, on an example track plan: a long oval with a bypass on each straight and turnouts T1 to T4. A node at each turnout drives its servo, frog relay and signal LEDs and reads nearby BD20 detectors. Block nodes read BD20s along the straights. Block B6 on the south bypass is the fridge and elevator service block, shown as a black box. All nodes connect to a CAN bus to the Arduino Mega and to a 12 V accessory bus. The EX-CSB1 feeds the track bus. The Raspberry Pi 5 connects to the CSB1 and the Mega over isolated USB.</desc>
+<desc>Proposed wiring for the full layout of about 100 ft, on an example track plan: a long oval with a bypass on each straight and turnouts T1 to T4. A node at each turnout drives its servo, frog relay and signal LEDs and reads nearby BD20 detectors, so every block is read by the node nearest it. Block B6 on the south bypass is the fridge and elevator service block, shown as a black box. All nodes connect to a CAN bus to the Arduino Mega and to a 12 V accessory bus. The EX-CSB1 feeds the track bus. The Raspberry Pi 5 connects to the CSB1 and the Mega over isolated USB.</desc>
 <rect x="0" y="0" width="2400" height="1340" fill="#ffffff"/>
 <rect x="680" y="12" width="1100" height="190" rx="8" fill="#f5f7f9" stroke="#d8dfe6" stroke-width="1"/>
 <text x="694" y="32" text-anchor="start" style="font-size: 12px; fill: #5b6977">Control area, near the Pi</text>
@@ -30,8 +30,8 @@
 <path d="M1220,252 H2148 A140,140 0 0 1 2288,392 V908 A140,140 0 0 1 2148,1048 H252 A140,140 0 0 1 112,908 V392 A140,140 0 0 1 252,252 H1180" fill="none" stroke="#0000DD" stroke-width="2.4"/>
 <path d="M1220,266 H2148 A126,126 0 0 1 2274,392 V908 A126,126 0 0 1 2148,1034 H252 A126,126 0 0 1 126,908 V392 A126,126 0 0 1 252,266 H1180" fill="none" stroke="#c4161c" stroke-width="2.4" stroke-dasharray="10 4"/>
 <path d="M1220,274 H2148 A118,118 0 0 1 2266,392 V908 A118,118 0 0 1 2148,1026 H252 A118,118 0 0 1 134,908 V392 A118,118 0 0 1 252,274 H1180" fill="none" stroke="#14182b" stroke-width="2.4" stroke-dasharray="10 4"/>
-<path d="M1655,168 V240" fill="none" stroke="#2c6e44" stroke-width="4"/>
-<circle cx="1655" cy="240" r="4.5" fill="#2c6e44"/>
+<path d="M1720,168 V240" fill="none" stroke="#2c6e44" stroke-width="4"/>
+<circle cx="1720" cy="240" r="4.5" fill="#2c6e44"/>
 <path d="M1400,176 V252" fill="none" stroke="#0000DD" stroke-width="2.4"/>
 <circle cx="1400" cy="252" r="3.5" fill="#0000DD"/>
 <path d="M990,176 V266" fill="none" stroke="#c4161c" stroke-width="2.4" stroke-dasharray="10 4"/>
@@ -53,172 +53,183 @@
 <rect x="1797" y="503" width="6" height="22" rx="0" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
 <rect x="1797" y="775" width="6" height="22" rx="0" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
 <rect x="1797" y="815" width="6" height="22" rx="0" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
-<rect x="1180" y="744" width="520" height="70" rx="6" fill="#23273a" stroke="#14182b" stroke-width="1.5"/>
-<text x="1440" y="770" text-anchor="middle" style="font-size: 14px; fill: #ffffff; font-weight: 700">B6 service block: fridge and elevator</text>
-<text x="1440" y="790" text-anchor="middle" style="font-size: 11.5px; fill: #d8dfe6">nodes, loading and BD20 inside: black box, TO CONFIRM</text>
-<text x="1440" y="806" text-anchor="middle" style="font-size: 11px; fill: #d8dfe6">the beer car stops here</text>
-<path d="M1420,1048 V814" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<circle cx="1420" cy="1048" r="3.5" fill="#0000DD"/>
-<path d="M1460,1060 V814" fill="none" stroke="#2c6e44" stroke-width="4"/>
-<circle cx="1460" cy="1060" r="4.5" fill="#2c6e44"/>
-<text x="1470" y="960" text-anchor="start" style="font-size: 10.5px; fill: #5b6977">CAN + 12 V branch</text>
+<rect x="1200" y="668" width="480" height="72" rx="6" fill="#23273a" stroke="#14182b" stroke-width="1.5"/>
+<text x="1440" y="694" text-anchor="middle" style="font-size: 14px; fill: #ffffff; font-weight: 700">B6 service block: fridge and elevator</text>
+<text x="1440" y="713" text-anchor="middle" style="font-size: 11.5px; fill: #d8dfe6">own node and BD20 B6 inside: black box, TO CONFIRM</text>
+<text x="1440" y="730" text-anchor="middle" style="font-size: 11px; fill: #d8dfe6">the beer car stops on B6 beside it</text>
+<path d="M1440,740 V780" fill="none" stroke="#23273a" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="1432" y="768" text-anchor="end" style="font-size: 10.5px; fill: #5b6977">loading point</text>
+<path d="M1400,1048 V740" fill="none" stroke="#ffffff" stroke-width="7.4"/>
+<path d="M1400,1048 V740" fill="none" stroke="#0000DD" stroke-width="2.4"/>
+<circle cx="1400" cy="1048" r="3.5" fill="#0000DD"/>
+<path d="M1480,1060 V740" fill="none" stroke="#ffffff" stroke-width="9"/>
+<path d="M1480,1060 V740" fill="none" stroke="#2c6e44" stroke-width="4"/>
+<circle cx="1480" cy="1060" r="4.5" fill="#2c6e44"/>
+<text x="1490" y="960" text-anchor="start" style="font-size: 10.5px; fill: #5b6977">CAN + 12 V branch</text>
 <rect x="425" y="300" width="190" height="50" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.8"/>
 <text x="520" y="321" text-anchor="middle" style="font-size: 13px; fill: #14182b; font-weight: 700">T1 node</text>
-<text x="520" y="338" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, frog relay, 2 LEDs, BD20 B1</text>
+<text x="520" y="338" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, relay, LEDs, BD20 B1, B3</text>
 <path d="M460,300 V252" fill="none" stroke="#0000DD" stroke-width="1.8"/>
 <circle cx="460" cy="252" r="3.5" fill="#0000DD"/>
 <path d="M580,300 V240" fill="none" stroke="#2c6e44" stroke-width="2.2"/>
 <circle cx="580" cy="240" r="3.5" fill="#2c6e44"/>
 <rect x="450" y="388" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="470" y="407" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Servo</text>
+<path d="M470,350 V388" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M470,350 V388" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <path d="M470,418 V458 H518 V470" fill="none" stroke="#5b6977" stroke-width="1.6" stroke-dasharray="2 2"/>
 <rect x="540" y="388" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="560" y="407" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Relay</text>
+<path d="M560,350 V388" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M560,350 V388" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M560,418 V492" fill="none" stroke="#ffffff" stroke-width="7"/>
 <path d="M560,418 V492" fill="none" stroke="#a35a00" stroke-width="2"/>
 <circle cx="560" cy="492" r="4.5" fill="#a35a00"/>
-<circle cx="618" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<circle cx="634" cy="536" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<path d="M615,318 H618 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M615,332 H634 V530" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<text x="644" y="452" text-anchor="start" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
+<path d="M592,350 V446" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M592,350 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="592" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<path d="M606,350 V446" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M606,350 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="606" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<text x="616" y="456" text-anchor="start" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
+<path d="M330,266 V492.88857457205734" fill="none" stroke="#ffffff" stroke-width="6.8"/>
 <path d="M330,266 V492.88857457205734" fill="none" stroke="#c4161c" stroke-width="1.8"/>
+<path d="M318,274 V489.76267600836564" fill="none" stroke="#ffffff" stroke-width="6.8"/>
 <path d="M318,274 V489.76267600836564" fill="none" stroke="#14182b" stroke-width="1.8"/>
 <circle cx="330" cy="266" r="3" fill="#c4161c"/>
 <circle cx="318" cy="274" r="3" fill="#14182b"/>
 <circle cx="330" cy="492.889" r="3" fill="#c4161c"/>
 <circle cx="318" cy="489.763" r="3" fill="#14182b"/>
-<rect x="310" y="389" width="40" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
-<text x="330" y="404" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD; font-weight: 700">BD20</text>
-<text x="330" y="384" text-anchor="middle" style="font-size: 12px; fill: #0000DD; font-weight: 700">B1</text>
-<path d="M350,400 H377.5 V325 H425" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<rect x="298" y="314" width="64" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
+<text x="330" y="329" text-anchor="middle" style="font-size: 11px; fill: #0000DD; font-weight: 700">BD20 B1</text>
+<path d="M362,325 H425" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M362,325 H425" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M700,266 V478" fill="none" stroke="#ffffff" stroke-width="6.8"/>
+<path d="M700,266 V478" fill="none" stroke="#c4161c" stroke-width="1.8"/>
+<path d="M688,274 V470" fill="none" stroke="#ffffff" stroke-width="6.8"/>
+<path d="M688,274 V470" fill="none" stroke="#14182b" stroke-width="1.8"/>
+<circle cx="700" cy="266" r="3" fill="#c4161c"/>
+<circle cx="688" cy="274" r="3" fill="#14182b"/>
+<circle cx="700" cy="478" r="3" fill="#c4161c"/>
+<circle cx="688" cy="470" r="3" fill="#14182b"/>
+<rect x="668" y="314" width="64" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
+<text x="700" y="329" text-anchor="middle" style="font-size: 11px; fill: #0000DD; font-weight: 700">BD20 B3</text>
+<path d="M668,325 H615" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M668,325 H615" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <rect x="1785" y="300" width="190" height="50" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.8"/>
 <text x="1880" y="321" text-anchor="middle" style="font-size: 13px; fill: #14182b; font-weight: 700">T2 node</text>
-<text x="1880" y="338" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, frog relay, 2 LEDs, BD20 B2</text>
+<text x="1880" y="338" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, relay, LEDs, BD20 B2, B4</text>
 <path d="M1820,300 V252" fill="none" stroke="#0000DD" stroke-width="1.8"/>
 <circle cx="1820" cy="252" r="3.5" fill="#0000DD"/>
 <path d="M1940,300 V240" fill="none" stroke="#2c6e44" stroke-width="2.2"/>
 <circle cx="1940" cy="240" r="3.5" fill="#2c6e44"/>
 <rect x="1910" y="388" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="1930" y="407" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Servo</text>
+<path d="M1930,350 V388" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M1930,350 V388" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <path d="M1930,418 V458 H1882 V470" fill="none" stroke="#5b6977" stroke-width="1.6" stroke-dasharray="2 2"/>
 <rect x="1820" y="388" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="1840" y="407" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Relay</text>
+<path d="M1840,350 V388" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M1840,350 V388" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M1840,418 V492" fill="none" stroke="#ffffff" stroke-width="7"/>
 <path d="M1840,418 V492" fill="none" stroke="#a35a00" stroke-width="2"/>
 <circle cx="1840" cy="492" r="4.5" fill="#a35a00"/>
-<circle cx="1782" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<circle cx="1766" cy="536" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<path d="M1785,318 H1782 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M1785,332 H1766 V530" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<text x="1756" y="452" text-anchor="end" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
+<path d="M1808,350 V446" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M1808,350 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="1808" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<path d="M1794,350 V446" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M1794,350 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="1794" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<text x="1784" y="456" text-anchor="end" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
+<path d="M2070,266 V492.88857457205734" fill="none" stroke="#ffffff" stroke-width="6.8"/>
 <path d="M2070,266 V492.88857457205734" fill="none" stroke="#c4161c" stroke-width="1.8"/>
+<path d="M2058,274 V479.60046948421484" fill="none" stroke="#ffffff" stroke-width="6.8"/>
 <path d="M2058,274 V479.60046948421484" fill="none" stroke="#14182b" stroke-width="1.8"/>
 <circle cx="2070" cy="266" r="3" fill="#c4161c"/>
 <circle cx="2058" cy="274" r="3" fill="#14182b"/>
 <circle cx="2070" cy="492.889" r="3" fill="#c4161c"/>
 <circle cx="2058" cy="479.6" r="3" fill="#14182b"/>
-<rect x="2050" y="389" width="40" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
-<text x="2070" y="404" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD; font-weight: 700">BD20</text>
-<text x="2070" y="384" text-anchor="middle" style="font-size: 12px; fill: #0000DD; font-weight: 700">B2</text>
-<path d="M2050,400 H2022.5 V325 H1975" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<rect x="2038" y="314" width="64" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
+<text x="2070" y="329" text-anchor="middle" style="font-size: 11px; fill: #0000DD; font-weight: 700">BD20 B2</text>
+<path d="M2038,325 H1975" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M2038,325 H1975" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M1700,266 V518" fill="none" stroke="#ffffff" stroke-width="6.8"/>
+<path d="M1700,266 V518" fill="none" stroke="#c4161c" stroke-width="1.8"/>
+<path d="M1688,274 V510" fill="none" stroke="#ffffff" stroke-width="6.8"/>
+<path d="M1688,274 V510" fill="none" stroke="#14182b" stroke-width="1.8"/>
+<circle cx="1700" cy="266" r="3" fill="#c4161c"/>
+<circle cx="1688" cy="274" r="3" fill="#14182b"/>
+<circle cx="1700" cy="518" r="3" fill="#c4161c"/>
+<circle cx="1688" cy="510" r="3" fill="#14182b"/>
+<rect x="1668" y="314" width="64" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
+<text x="1700" y="329" text-anchor="middle" style="font-size: 11px; fill: #0000DD; font-weight: 700">BD20 B4</text>
+<path d="M1732,325 H1785" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M1732,325 H1785" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <rect x="425" y="950" width="190" height="50" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.8"/>
 <text x="520" y="971" text-anchor="middle" style="font-size: 13px; fill: #14182b; font-weight: 700">T4 node</text>
-<text x="520" y="988" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, frog relay, 2 LEDs</text>
+<text x="520" y="988" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, relay, LEDs, BD20 B5</text>
 <path d="M460,1000 V1048" fill="none" stroke="#0000DD" stroke-width="1.8"/>
 <circle cx="460" cy="1048" r="3.5" fill="#0000DD"/>
 <path d="M580,1000 V1060" fill="none" stroke="#2c6e44" stroke-width="2.2"/>
 <circle cx="580" cy="1060" r="3.5" fill="#2c6e44"/>
 <rect x="450" y="882" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="470" y="901" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Servo</text>
+<path d="M470,950 V912" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M470,950 V912" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <path d="M470,882 V842 H518 V830" fill="none" stroke="#5b6977" stroke-width="1.6" stroke-dasharray="2 2"/>
 <rect x="540" y="882" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="560" y="901" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Relay</text>
+<path d="M560,950 V912" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M560,950 V912" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M560,882 V808" fill="none" stroke="#ffffff" stroke-width="7"/>
 <path d="M560,882 V808" fill="none" stroke="#a35a00" stroke-width="2"/>
 <circle cx="560" cy="808" r="4.5" fill="#a35a00"/>
-<circle cx="618" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<circle cx="634" cy="764" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<path d="M615,982 H618 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M615,968 H634 V770" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<text x="644" y="856" text-anchor="start" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
+<path d="M592,950 V854" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M592,950 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="592" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<path d="M606,950 V854" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M606,950 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="606" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<text x="616" y="852" text-anchor="start" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
+<path d="M700,1034 V822" fill="none" stroke="#ffffff" stroke-width="6.8"/>
+<path d="M700,1034 V822" fill="none" stroke="#c4161c" stroke-width="1.8"/>
+<path d="M688,1026 V830" fill="none" stroke="#ffffff" stroke-width="6.8"/>
+<path d="M688,1026 V830" fill="none" stroke="#14182b" stroke-width="1.8"/>
+<circle cx="700" cy="1034" r="3" fill="#c4161c"/>
+<circle cx="688" cy="1026" r="3" fill="#14182b"/>
+<circle cx="700" cy="822" r="3" fill="#c4161c"/>
+<circle cx="688" cy="830" r="3" fill="#14182b"/>
+<rect x="668" y="964" width="64" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
+<text x="700" y="979" text-anchor="middle" style="font-size: 11px; fill: #0000DD; font-weight: 700">BD20 B5</text>
+<path d="M668,975 H615" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M668,975 H615" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <rect x="1785" y="950" width="190" height="50" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.8"/>
 <text x="1880" y="971" text-anchor="middle" style="font-size: 13px; fill: #14182b; font-weight: 700">T3 node</text>
-<text x="1880" y="988" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, frog relay, 2 LEDs</text>
+<text x="1880" y="988" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">servo, relay, LEDs</text>
 <path d="M1820,1000 V1048" fill="none" stroke="#0000DD" stroke-width="1.8"/>
 <circle cx="1820" cy="1048" r="3.5" fill="#0000DD"/>
 <path d="M1940,1000 V1060" fill="none" stroke="#2c6e44" stroke-width="2.2"/>
 <circle cx="1940" cy="1060" r="3.5" fill="#2c6e44"/>
 <rect x="1910" y="882" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="1930" y="901" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Servo</text>
+<path d="M1930,950 V912" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M1930,950 V912" fill="none" stroke="#5b6977" stroke-width="1.4"/>
 <path d="M1930,882 V842 H1882 V830" fill="none" stroke="#5b6977" stroke-width="1.6" stroke-dasharray="2 2"/>
 <rect x="1820" y="882" width="40" height="30" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
 <text x="1840" y="901" text-anchor="middle" style="font-size: 10.5px; fill: #14182b">Relay</text>
+<path d="M1840,950 V912" fill="none" stroke="#ffffff" stroke-width="6.4"/>
 <path d="M1840,950 V912" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M1840,882 V808" fill="none" stroke="#ffffff" stroke-width="7"/>
 <path d="M1840,882 V808" fill="none" stroke="#a35a00" stroke-width="2"/>
 <circle cx="1840" cy="808" r="4.5" fill="#a35a00"/>
-<circle cx="1782" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<circle cx="1766" cy="764" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<path d="M1785,982 H1782 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M1785,968 H1766 V770" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<text x="1756" y="856" text-anchor="end" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
-<rect x="1105" y="300" width="190" height="50" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.8"/>
-<text x="1200" y="321" text-anchor="middle" style="font-size: 13px; fill: #14182b; font-weight: 700">Block node N</text>
-<text x="1200" y="338" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">BD20 B3, B4; 2 LEDs</text>
-<path d="M1140,300 V252" fill="none" stroke="#0000DD" stroke-width="1.8"/>
-<circle cx="1140" cy="252" r="3.5" fill="#0000DD"/>
-<path d="M1260,300 V240" fill="none" stroke="#2c6e44" stroke-width="2.2"/>
-<circle cx="1260" cy="240" r="3.5" fill="#2c6e44"/>
-<path d="M1060,266 V478" fill="none" stroke="#c4161c" stroke-width="1.8"/>
-<path d="M1048,274 V470" fill="none" stroke="#14182b" stroke-width="1.8"/>
-<circle cx="1060" cy="266" r="3" fill="#c4161c"/>
-<circle cx="1048" cy="274" r="3" fill="#14182b"/>
-<circle cx="1060" cy="478" r="3" fill="#c4161c"/>
-<circle cx="1048" cy="470" r="3" fill="#14182b"/>
-<rect x="1040" y="399" width="40" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
-<text x="1060" y="414" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD; font-weight: 700">BD20</text>
-<text x="1060" y="394" text-anchor="middle" style="font-size: 12px; fill: #0000DD; font-weight: 700">B3</text>
-<path d="M1340,266 V518" fill="none" stroke="#c4161c" stroke-width="1.8"/>
-<path d="M1328,274 V510" fill="none" stroke="#14182b" stroke-width="1.8"/>
-<circle cx="1340" cy="266" r="3" fill="#c4161c"/>
-<circle cx="1328" cy="274" r="3" fill="#14182b"/>
-<circle cx="1340" cy="518" r="3" fill="#c4161c"/>
-<circle cx="1328" cy="510" r="3" fill="#14182b"/>
-<rect x="1320" y="399" width="40" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
-<text x="1340" y="414" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD; font-weight: 700">BD20</text>
-<text x="1340" y="394" text-anchor="middle" style="font-size: 12px; fill: #0000DD; font-weight: 700">B4</text>
-<path d="M1080,410 H1100 V325 H1105" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M1320,410 H1300 V325 H1295" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<circle cx="1150" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<circle cx="1250" cy="452" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<path d="M1150,350 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M1250,350 V446" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<rect x="755" y="950" width="190" height="50" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.8"/>
-<text x="850" y="971" text-anchor="middle" style="font-size: 13px; fill: #14182b; font-weight: 700">Block node S</text>
-<text x="850" y="988" text-anchor="middle" style="font-size: 10.5px; fill: #5b6977">BD20 B5; 2 LEDs</text>
-<path d="M790,1000 V1048" fill="none" stroke="#0000DD" stroke-width="1.8"/>
-<circle cx="790" cy="1048" r="3.5" fill="#0000DD"/>
-<path d="M910,1000 V1060" fill="none" stroke="#2c6e44" stroke-width="2.2"/>
-<circle cx="910" cy="1060" r="3.5" fill="#2c6e44"/>
-<path d="M760,1034 V822" fill="none" stroke="#c4161c" stroke-width="1.8"/>
-<path d="M748,1026 V830" fill="none" stroke="#14182b" stroke-width="1.8"/>
-<circle cx="760" cy="1034" r="3" fill="#c4161c"/>
-<circle cx="748" cy="1026" r="3" fill="#14182b"/>
-<circle cx="760" cy="822" r="3" fill="#c4161c"/>
-<circle cx="748" cy="830" r="3" fill="#14182b"/>
-<rect x="740" y="879" width="40" height="22" rx="2" fill="#ffffff" stroke="#0000DD" stroke-width="1.6"/>
-<text x="760" y="894" text-anchor="middle" style="font-size: 10.5px; fill: #0000DD; font-weight: 700">BD20</text>
-<text x="760" y="874" text-anchor="middle" style="font-size: 12px; fill: #0000DD; font-weight: 700">B5</text>
-<path d="M780,890 H745 V975 H755" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<circle cx="900" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<circle cx="980" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<path d="M900,950 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M980,950 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<path d="M945,962 H980" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<path d="M1808,950 V854" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M1808,950 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="1808" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<path d="M1794,950 V854" fill="none" stroke="#ffffff" stroke-width="6.4"/>
+<path d="M1794,950 V854" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<circle cx="1794" cy="848" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<text x="1784" y="852" text-anchor="end" style="font-size: 10.5px; fill: #5b6977">LEDs</text>
 <text x="506" y="502" text-anchor="end" style="font-size: 14px; fill: #0000DD; font-weight: 700; font-family: Consolas, 'Courier New', monospace">T1</text>
 <text x="1894" y="502" text-anchor="start" style="font-size: 14px; fill: #0000DD; font-weight: 700; font-family: Consolas, 'Courier New', monospace">T2</text>
 <text x="1894" y="808" text-anchor="start" style="font-size: 14px; fill: #0000DD; font-weight: 700; font-family: Consolas, 'Courier New', monospace">T3</text>
@@ -231,11 +242,8 @@
 <text x="300" y="662" text-anchor="middle" style="font-size: 11px; fill: #5b6977">west curve</text>
 <text x="2100" y="646" text-anchor="middle" style="font-size: 14px; fill: #14182b; font-weight: 700">B2</text>
 <text x="2100" y="662" text-anchor="middle" style="font-size: 11px; fill: #5b6977">east curve</text>
-<text x="1200" y="610" text-anchor="middle" style="font-size: 17px; fill: #14182b; font-weight: 700">Full layout, about 100 ft (example track plan, not to scale)</text>
-<text x="1200" y="636" text-anchor="middle" style="font-size: 13px; fill: #14182b">A node beside each turnout drives its servo, frog relay and signal LEDs. Block nodes read the BD20s along the straights.</text>
-<text x="1200" y="656" text-anchor="middle" style="font-size: 13px; fill: #14182b">Turnout commands reach each node as DCC on its own rails from the CSB1 (TO CONFIRM).</text>
-<text x="1200" y="676" text-anchor="middle" style="font-size: 13px; fill: #14182b">Every node reports to the Mega over CAN and takes 12 V from the accessory bus; the Mega reports to the Pi over USB.</text>
-<text x="1200" y="700" text-anchor="middle" style="font-size: 11.5px; fill: #5b6977">Which node reads which BD20 is an example. Frog relay NO and NC go to the block feeders on the track side of that block's BD20.</text>
+<text x="900" y="620" text-anchor="middle" style="font-size: 18px; fill: #14182b; font-weight: 700">Full layout, about 100 ft</text>
+<text x="900" y="642" text-anchor="middle" style="font-size: 12.5px; fill: #5b6977">example track plan, not to scale</text>
 <path d="M40,1117 H70" fill="none" stroke="#14182b" stroke-width="2.5"/>
 <path d="M40,1123 H70" fill="none" stroke="#c4161c" stroke-width="2.5"/>
 <text x="80" y="1124" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Rails: black outer, red inner</text>
@@ -252,17 +260,17 @@
 <rect x="1360" y="1109" width="6" height="22" rx="0" fill="#ffffff" stroke="#0000DD" stroke-width="1.5"/>
 <text x="1388" y="1124" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Cut gap, both rails</text>
 <rect x="40" y="1150" width="30" height="20" rx="4" fill="#E8E9F7" stroke="#14182b" stroke-width="1.5"/>
-<text x="80" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Node (microcontroller)</text>
-<rect x="263.4" y="1150" width="20" height="20" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
-<text x="298.4" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Servo or frog relay</text>
-<circle cx="470.2" cy="1160" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
-<text x="495.2" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Signal LED</text>
-<path d="M587.2,1160 H617.2" fill="none" stroke="#5b6977" stroke-width="1.4"/>
-<text x="627.2" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Local wiring from a node</text>
-<path d="M820.0,1160 H850.0" fill="none" stroke="#a35a00" stroke-width="2"/>
-<text x="860" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Frog feed from the relay</text>
-<path d="M1052.8,1160 H1082.8" fill="none" stroke="#5b6977" stroke-width="1.6" stroke-dasharray="2 2"/>
-<text x="1092.8" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Servo linkage to the throw bar</text>
-<text x="40" y="1212" text-anchor="start" style="font-size: 12px; fill: #a35a00">Example track plan: the test oval layout stretched, with B6 as the fridge and elevator service block. Full layout track plan, node count and assignments TO CONFIRM. Each block keeps its own gaps, feeders and BD20.</text>
+<text x="80" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Turnout node (microcontroller)</text>
+<rect x="321" y="1150" width="20" height="20" rx="3" fill="#ffffff" stroke="#14182b" stroke-width="1.4"/>
+<text x="356" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Servo or frog relay</text>
+<circle cx="527.8" cy="1160" r="6" fill="#f2c200" stroke="#14182b" stroke-width="1.2"/>
+<text x="552.8" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Signal LED</text>
+<path d="M644.8,1160 H674.8" fill="none" stroke="#5b6977" stroke-width="1.4"/>
+<text x="684.8" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Local wiring from a node</text>
+<path d="M877.5999999999999,1160 H907.5999999999999" fill="none" stroke="#a35a00" stroke-width="2"/>
+<text x="917.6" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Frog feed from the relay</text>
+<path d="M1110.3999999999999,1160 H1140.3999999999999" fill="none" stroke="#5b6977" stroke-width="1.6" stroke-dasharray="2 2"/>
+<text x="1150.4" y="1164" text-anchor="start" style="font-size: 12.5px; fill: #14182b">Servo linkage to the throw bar</text>
+<text x="40" y="1212" text-anchor="start" style="font-size: 12px; fill: #a35a00">Example track plan: the test oval layout stretched. Full layout track plan and node count TO CONFIRM. Each block keeps its own gaps, feeders and one BD20, read by the nearest node.</text>
 <text x="40" y="1234" text-anchor="start" style="font-size: 12px; fill: #5b6977">Buses are open lines, not closed rings: the 12 V, CAN and track buses are each open at the top centre, and the CAN bus has a 120 Ω terminator at each end.</text>
 </svg>
