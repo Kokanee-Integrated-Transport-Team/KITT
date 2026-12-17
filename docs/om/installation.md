@@ -19,6 +19,8 @@ Key:
 - Solid blue line: I2C from the command station to the servo driver and the MCP23017.
 - Dashed blue line: servo control from the servo driver. Dash-dot blue line: relay output from the
   MCP23017.
+- Thick green line: 5 V accessory rail. Dotted black line: 0 V (GND) return to the common ground
+  point (TO CONFIRM).
 - Orange line: frog feed and relay contacts; the orange dot is the frog or the tap.
 - Dotted grey line: servo linkage to the throw bar.
 
@@ -126,13 +128,16 @@ Sources: [EX-RAIL command reference](https://dcc-ex.com/exrail/exrail-command-re
 | Circuit | Source | Loads |
 |---|---|---|
 | Track | Command station and its supply | Rails, through the bus, feeders and BD20s |
-| Accessory 5 V | 5 V, 5 A plug-in supply | Servo driver V+, servos, relay coils, MCP23017 |
+| Accessory 5 V | 5 V, 5 A plug-in supply, on its own 5 V rail | Servo driver V+ (all 4 servos), relay module JD-VCC (relay coils), MCP23017 |
 | Mega | USB from the Pi | Mega, sensor shield, BD20 V+ |
 
 - Both mains supplies (track and accessory) plug into a GFCI outlet.
 - Recommended: a USB isolator between the command station and the Pi, and another between the Pi and
   the Mega.
-- TO CONFIRM: how the accessory supply ground, the Mega ground, the servo driver and the MCP23017 grounds are joined.
+- The relay coils (JD-VCC) are isolated from the relay module's logic side by its optocouplers. The
+  module's input VCC comes from the logic side; the coil supply comes from the 5 V rail.
+- The 0 V (GND) returns meet at one common ground point. TO CONFIRM: where that point is, and how
+  the accessory supply ground, the Mega ground, the servo driver and the MCP23017 grounds join it.
 
 ## Full layout notes
 

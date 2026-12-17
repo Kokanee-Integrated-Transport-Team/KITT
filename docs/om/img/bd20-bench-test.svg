@@ -35,8 +35,8 @@
       
       <path d="M145,100 H190 M250,100 H670 V60 H145" style="fill: none;stroke: #0000DD;stroke-width: 3.2" />
       <rect x="190" y="91" width="60" height="18" style="fill: #ffffff;stroke: #14182b;stroke-width: 2" />
-      <text x="220" y="85" text-anchor="middle">330 Ω</text>
-      <text x="408" y="52" text-anchor="middle" style="font-size: 12px;fill: #5b6977">Drive loop: 22 S, 330 Ω, through the hole, 23 S</text>
+      <text x="220" y="85" text-anchor="middle">330 Ω (220 Ω min)</text>
+      <text x="408" y="52" text-anchor="middle" style="font-size: 12px;fill: #5b6977">Drive loop: 22 S, 330 Ω (220 Ω min), through the hole, 23 S</text>
 
       
       <path d="M420,242 V280 H95" style="fill: none;stroke: #14182b;stroke-width: 2" />
