@@ -25,8 +25,8 @@ confirmed on the bench.
 |---|---|---|
 | Track wiring (blocks, gaps, bus, BD20s, turnouts) | [img/track-wiring.svg](img/track-wiring.svg) | [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z) |
 | BD20 bench test wiring | [img/bd20-bench-test.svg](img/bd20-bench-test.svg) | [BD20 bench test sheet](https://claude.ai/artifact/7TPckzwax1QCgLHbqoFZgu) |
-| Full layout, proposed: turnout nodes | [img/full-layout-nodes.svg](img/full-layout-nodes.svg) | [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z) |
-| Turnout node, proposed | [img/turnout-node.svg](img/turnout-node.svg) | [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z) |
+| Full layout, proposed: wiring with turnout and block nodes | [img/full-layout-nodes.svg](img/full-layout-nodes.svg) | [KITT full layout wiring page](https://claude.ai/artifact/QH7g62MkLHLEqJwTYLxR38) |
+| Turnout node, proposed | [img/turnout-node.svg](img/turnout-node.svg) | [KITT full layout wiring page](https://claude.ai/artifact/QH7g62MkLHLEqJwTYLxR38) |
 
 The printable pages are Flow Engineering artifact pages. The SVG files in `img/` are copies of their
 diagrams taken on 2026-12-16. If the two differ, the printable page is the later one; update the SVG

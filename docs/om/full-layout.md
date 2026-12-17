@@ -2,25 +2,28 @@
 
 **Status: proposal, 2026-12-16. Not built and not approved.** This page sets out how the full layout
 (a loop of about 100 ft) could be controlled and wired with a small microcontroller node at each
-turnout, and at the lift, fridge and elevator, instead of running every servo, relay, LED, detector
-and reader wire back to one board.
-The test oval ([installation.md](installation.md)) stays as it is.
+turnout and block nodes along the straights, instead of running every servo, relay, LED, detector
+and reader wire back to one board. The test oval ([installation.md](installation.md)) stays as it is.
+
+Printable version: [KITT full layout wiring page](https://claude.ai/artifact/QH7g62MkLHLEqJwTYLxR38).
 
 ## Overview
 
-![Full layout, proposed: example track plan with turnouts T1 to T4, a node at each turnout, lift, fridge and elevator nodes, the CAN bus and the 12 V accessory bus](img/full-layout-nodes.svg)
+![Full layout, proposed: example track plan with turnouts T1 to T4, each with a node, servo, frog relay and signal LEDs; block nodes reading BD20s on the straights; B6 as the fridge and elevator service block; track bus, CAN bus and 12 V accessory bus](img/full-layout-nodes.svg)
 
 The track plan is an example: the test oval layout (two bypasses, four turnouts, blocks B1 to B6)
-stretched to full length. **TO CONFIRM: the full layout track plan.** Each turnout on the real plan
-gets its own node.
+stretched to full length, with B6 on the south bypass as the fridge and elevator service block. That
+block is a black box until it is designed. **TO CONFIRM: the full layout track plan.** Each turnout
+on the real plan gets its own node. Which node reads which BD20 is an example.
 
 | Level | Equipment | Role |
 |---|---|---|
 | 1 | Raspberry Pi 5 | Governs the system. Authorizes moves; never drives motors, servos or relays directly |
 | 2 | EX-CSB1 command station | Drives the trains, track power and turnouts. Sends turnout commands as DCC on the rails |
 | 2 | Arduino Mega | Sensor hub and CAN gateway. Collects node reports over CAN and passes them to the Pi over USB |
-| 3 | Turnout nodes | One at each turnout, beside it under the table. Takes the turnout command and operates that turnout's servo, frog relay and LEDs; reads the BD20s, IR foul sensors and RFID readers near it |
-| 3 | Lift, fridge and elevator nodes | Same buses and reporting as the turnout nodes, with motor drivers and relays sized for their loads. The repo already plans ESP32 controllers for these (`hardware/wiring/inventory.toml`, `firmware/README.md`) |
+| 3 | Turnout nodes | One at each turnout, beside it under the table. Takes the turnout command and operates that turnout's servo, frog relay and signal LEDs; reads the BD20s, IR foul sensors and RFID readers near it |
+| 3 | Block nodes | Along long straights where there is no turnout: BD20s and signal LEDs |
+| 3 | Service block (B6) | Fridge and elevator, with their own nodes and BD20. A black box until it is designed. The repo already plans ESP32 controllers for the lift, fridge and elevator (`hardware/wiring/inventory.toml`, `firmware/README.md`) |
 
 The Pi connects to the CSB1 and to the Mega over USB, each through a USB isolator.
 
@@ -75,7 +78,8 @@ the Pi on the layout's field bus and needs `mega_feed` rewritten. Decide once th
 
 - Turnout authority (above).
 - The full layout track plan, and so the number of turnout nodes and which blocks each node reads.
-- Lift, fridge and elevator locations, and whether those nodes are the planned ESP32 controllers.
+- The service block design: fridge, elevator and lift, and whether their nodes are the planned ESP32
+  controllers.
 - The current owner rule puts all sensor and light work on the Mega (`hardware/wiring/inventory.toml`).
   This design moves it to the nodes, so it needs the owner's OK.
 - Node board model, CAN transceiver, CAN bit rate and message format.
