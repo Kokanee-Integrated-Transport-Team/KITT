@@ -32,7 +32,7 @@ Estimated draw on USB: about 0.5 A (LED cap 300 mA in `main.py`, PN532 and ESP32
 ## Check before ordering
 
 1. The Zero's 5V pin is tied to its USB VBUS (a third-party pinout guide says so; Waveshare's schematic not checked).
-2. The LED count on the ring (`RING_LEDS` in `main.py`).
+2. The LED count on the ring: 24 (confirmed 2026-12-18; `RING_LEDS = 24` in `firmware/bos1/main.py`).
 3. Firmware: move the Pi link from UART (GP7/GP8) to USB serial.
 
 ## Files

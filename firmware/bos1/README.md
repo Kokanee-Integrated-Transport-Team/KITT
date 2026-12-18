@@ -1,6 +1,6 @@
 # BOS-1 firmware
 
-MicroPython for the BOS-1 beer order station (Waveshare ESP32-S3-Zero). Message list: `BOS1_PROTOCOL.md`. Hardware: `hardware/bos1/`.
+MicroPython for the BOS-1 beer order station (Waveshare ESP32-S3-Zero). Message list: `BOS1_PROTOCOL.md`. Hardware and an overview of all BOS-1 parts: `hardware/bos1/README.md`. Wiring: `hardware/bos1/perfboard/`.
 
 | File | Use |
 |---|---|
@@ -12,3 +12,16 @@ MicroPython for the BOS-1 beer order station (Waveshare ESP32-S3-Zero). Message 
 | `led_bright_test.py` | LED ring only, full brightness, one colour at a time. For checking the ring's wiring |
 
 The fitted LED ring has **24 LEDs** (`RING_LEDS = 24`). The reader and ring get power only from the 5 V supply, not from USB.
+
+## Reader wiring
+
+| PN532 | ESP32-S3-Zero |
+| --- | --- |
+| SCK | GP1 |
+| MISO | GP2 |
+| MOSI | GP4 |
+| SS | GP5 |
+| VCC | 5 V |
+| GND | GND |
+
+Set the PN532 switches to SPI (1 OFF, 2 ON). Run tests from Thonny; only the program meant to start on its own is saved as `main.py`.
