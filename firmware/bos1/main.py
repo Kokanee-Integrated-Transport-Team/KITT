@@ -1,7 +1,7 @@
 # BOS-1 Beer Order Station (MicroPython for the Waveshare ESP32-S3-Zero)
 #
 # A card tapped on the window is read by the PN532 and sent to the Raspberry Pi as an order request.
-# The Pi decides; the station only shows the answer on the 16-LED ring. Message list: BOS1_PROTOCOL.md.
+# The Pi decides; the station only shows the answer on the 24-LED ring. Message list: BOS1_PROTOCOL.md.
 #
 # Wiring (prototype board, see order_station\perfboard):
 #   PN532 (switches set to SPI): SCK GP1, MISO GP2, MOSI GP4, SS GP5, VCC 5 V, GND
@@ -29,7 +29,7 @@ LED_PIN = 6
 PI_TX_PIN, PI_RX_PIN = 7, 8   # UART1
 PI_BAUD = 9600                # low speed for a reliable 5 m run; the Pi side must match
 
-RING_LEDS = 16
+RING_LEDS = 24
 BRIGHTNESS = 0.6              # overall, 0.0 to 1.0
 LED_LIMIT_MA = 300            # LED current cap (outlet supplies the ring)
 LED_MA_PER_CHANNEL = 20       # approx. current of one colour channel at full brightness

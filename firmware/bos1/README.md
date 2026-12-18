@@ -8,3 +8,7 @@ MicroPython for the BOS-1 beer order station (Waveshare ESP32-S3-Zero). Message 
 | `rfid_test.py`, `rfid_diag.py`, `pin_toggle.py` | Reader and wiring tests. Run from Thonny, do not save as `main.py` |
 | `rfid_beep_lights_test.py` | Bench test of reader, sounds and lights. Holds the IDs of two sample tags |
 | `pc_sounds.py` | Runs on a PC: plays the test's sounds |
+| `rfid_test_standalone.py` | Reader and LED ring test that runs without a computer: save it as `main.py`, power from the 5 V supply. A tap circles green (good) or red (bad card), flashes, holds 2 s and fades. The bad card is set in `BAD_CARD` |
+| `led_bright_test.py` | LED ring only, full brightness, one colour at a time. For checking the ring's wiring |
+
+The fitted LED ring has **24 LEDs** (`RING_LEDS = 24`). The reader and ring get power only from the 5 V supply, not from USB.
