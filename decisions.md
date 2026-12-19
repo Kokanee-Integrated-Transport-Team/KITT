@@ -89,6 +89,19 @@ as a record of intent only.
 | D-219 | 2026-12-19 06:55 UTC | `matthew-wahl-FLOW` | Q-045: replace the Claude Code onboarding guide `J3dJbveByiv_` (Mom's handbook) with a short Ron-era guide pointing at the `coordination` branch | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-045`, writer uid = owner |
 | D-220 | 2026-12-19 06:50 UTC | `matthew-wahl-FLOW` | Q-005: install the SessionStart and PreCompact hooks for Ron sessions on the host PC, local to the coordination folder | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-005`, writer uid = owner |
 | D-221 | 2026-12-19 06:51 UTC | `matthew-wahl-FLOW` | Q-007: create the fallback desktop scheduled check-in (exits if the lead heartbeat is under 45 minutes old) | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-007`, writer uid = owner |
+| D-222 | 2026-12-19 07:46 UTC | `matthew-wahl-FLOW` | **SAFETY.** Q-050: "Wait for per-block detection." Two trains running at once kept apart by timing only (PRs #137, #141, developer mode) is not allowed; D-001 ("never enter an occupied block", every mode) stands without exception. Two-train runs wait for per-block detection (D-213, D-214). U-08 (Mom's report of a timing exception) is not confirmed | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-050`, writer uid = owner |
+| D-223 | 2026-12-19 07:47 UTC | `matthew-wahl-FLOW` | **SAFETY, MAJOR.** Q-051: "Approve the rule change now." The `CLAUDE.md` rule "never add a command path to KITT LINK's viewer process" changes to allow one-word intents (up, down, stop, finish, estop) from the viewer to the drive process, which keeps the CSB1 port, the caps and the stop sequence (PR #130 design). Starts era v6.0 (Ron numbers it). The `CLAUDE.md` text changes only by a PR the owner approves at its head; nothing runs before D-215 is met and a new Pi is in; M-01 limits unchanged | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-051`, writer uid = owner |
+| D-224 | 2026-12-19 07:54 UTC | `matthew-wahl-FLOW` | Q-056: full layout about 100 ft now, with future expansion to about 170 ft. PR #147 (100 ft) and PRs #101 and #122 (170 ft) are brought in line: design for 100 ft, leave room for 170 ft | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-056`, writer uid = owner |
+| D-225 | 2026-12-19 07:55 UTC | `matthew-wahl-FLOW` | Q-057: the replacement Pi and CSB1 keep tags `PI-01` and `CSB-01`; CAN turnout nodes and other non-Mega microcontrollers use the prefix `NODE-` (beside D-210's `PWM-L-` and `PWM-S-`). PR #103 follow-up | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-057`, writer uid = owner |
+| D-226 | 2026-12-19 07:56 UTC | `matthew-wahl-FLOW` | Q-060: close PRs #85, #100, #104, #106, #110 and #119 as the Phase 1 review recommends (#85, #104, #110, #119 contained in #132; #100 in #127; #106 contradicts D-213 and D-214). The owner's 07:21 to 07:22 approvals of those PRs are superseded. Branches are kept | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-060`, writer uid = owner |
+
+## Votes (charter section 7)
+
+A refactor or removal passes with 3 of 4 core users (D-209). Each vote is from the voter's own login or own `members/<uid>/` row.
+
+| Id | Proposal | Voter | Vote | Date (UTC) | Proof | Tally |
+|---|---|---|---|---|---|---|
+| V-001 | Q-058: remove KITT LINK's Wiring tab (PR #127; the System tab replaces it) | `matthew-wahl-FLOW` | yes (also confirms U-10) | 2026-12-19 07:50 | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-058` ("Remove it (vote yes)"), writer uid = owner | 1 of 3 needed; `BD-FLOW`, `riley316`, `flowylinds` not yet voted. The `refactor-proposal` issue is not opened yet |
 
 ## From Mom's memory (handbook of 2026-12-12)
 
