@@ -97,6 +97,10 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
 4. The port opens and is checked again for other programs. The drive guardian starts and reports ready
    before anything is sent; if it does not start within 10 s, the port is closed again and nothing is sent. Leftover tasks and speeds are cleared with track power off (`</ KILL ALL>`, `<!>`,
    momentum reset, `</ FREE 1>`), the same clear step as the supervised lap. A CSB1 restart is waited out.
+   The clear step includes the safe start (owner, 2026-12-12; docs/lap-test.md, step 4): `<t 6313 0 1>`,
+   `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>` before the `<!>`, then every roster loco must be reported at
+   forward e-stop, or the drive stops before `ON`. It also leaves the drive's loco at e-stop, so GO's
+   `<t LOCO 0 1>` is a change the CSB1 answers (it does not answer a speed that does not change).
 5. Type `ON`. Track power comes on and is checked for faults. Then the mute answer is sent.
 6. `<m LOCO 120 56>` (`<m 6313 120 56>` or `<m 645 120 56>`) sets the lap's own momentum, so speed changes are gentle. If the CSB1 refuses it
    (`<X>`), the drive stops here.
@@ -234,7 +238,13 @@ These were read from the firmware source and have not been checked on the flashe
 (CommandStation-EX 5.6.6). The bench test must check each one:
 
 - [ ] `<m 6313 120 56>` is accepted (no `<X>`).
-- [ ] GO's `<t 6313 0 1>` is answered by `<l 6313 ...>` that reads forward, step 0.
+- [ ] The safe start: after a CSB1 restart (power the CSB1 off and on, track power off), the clear step's
+      `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>` print nothing: the CSB1 has just added those
+      locos at forward step 0, so there is no change to report. The `<!>` that follows then prints
+      `<l 6313 0 129 0>`, `<l 3176 0 129 0>`, `<l 645 0 129 0>`, `<l 688 0 129 0>` (forward e-stop; the second
+      number may differ), and the drive says "Every roster loco is stopped in the CSB1". Note the exact lines.
+- [ ] GO's `<t 6313 0 1>` is answered by `<l 6313 ...>` that reads forward, step 0 (speed byte 128: a change
+      from the safe start's e-stop, 129).
 - [ ] Every changed `<t>` is answered with `<l 6313 ...>` within 1 s. Note whether the CSB1 reports the
       momentum ramp or only the target step.
 - [ ] Command-station momentum (`<m 6313 120 56>`) applies to `<t>` speed commands (the train eases).

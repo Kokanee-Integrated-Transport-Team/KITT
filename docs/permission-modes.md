@@ -1,7 +1,8 @@
 # Permission modes: ADMIN and DEVELOPER (design for review)
 
-Status: **design only, 2026-12-11. Nothing here is built.** The owner answered all nine summary
-questions on 2026-12-11 (next section). Code follows only after that, in the small PRs of section 7.
+Status: **design approved 2026-12-11 (PR 55).** Step 2 of section 7 is built (PR 65). On 2026-12-12
+the owner changed the Console words: `admin` enters admin mode and `dev` enters developer mode (see
+"Owner answers (2026-12-12)"). The rest is built in the PRs of section 7.
 
 The owner's request (2026-12-11): *"figure out how we can split the permission of admin / debug
 into an admin mode and developer mode. admin should be able to change certain things, while
@@ -27,6 +28,37 @@ that, both may be switched off and on again until developer mode ends without as
 flip is still logged. A new developer session asks again. This is separate from the password typed
 at `dev`. Rows of sections 3 and 6 that the nine questions did not cover keep the recommendation
 unless the owner marks them.
+
+## Owner answers (2026-12-12): the Console words
+
+Passed on by Mom: *"if it hasn't been done, instead of sudo in the console revise to 'dev'. permissions
+etc remain the same."* Asked which word enters which mode, the owner answered:
+
+- *"admin for admin, dev for sudo mode. admin mode we just want to be able to make light changes. dev
+  allows for bigger permissions - essentially free reign."*
+- *"admin enters admin. dev enter developer mode. can access dev from console while in admin mode or
+  regular mode."*
+
+So:
+
+- **`admin`** enters admin mode. It replaces `sudo` (now an unknown command). The password, PAM
+  service `sudo`, the `sudo` group check, the lock and the audit are unchanged. Built in the PR that
+  made this change.
+- **`dev`** enters developer mode, typed in normal mode or in admin mode, then the Pi password (4.2).
+  (A first developer mode was built the same day, with the Test & routes move below; before that, `dev`
+  only said it was not built yet.)
+- This replaces Q5's "`dev` typed from admin mode": developer mode no longer needs admin mode first.
+
+**The Test & routes tab moves to developer mode** (owner, 2026-12-12, passed on by Mom: *"have someone
+start making admin mode lose the test lap tab. shoudl only be in dev mode"*). The Test & routes tab and
+everything on it that starts or answers a lap (Run supervised test lap, Run this route, the lap's
+terminal, pins) are shown and usable only in developer mode; the future Drive button (A4) goes there
+too. STOP LAP is never hidden: while a lap runs the tab stays shown in every mode, and after the lap
+ends it stays until the person leaves the tab. This needed a first, minimal developer mode, built in
+the same PR: `dev` and the password (4.2), the banner, `exit`, the 10 min idle and 60 min limits and
+the audit lines. It turns on no developer switch. Throttle debug still opens from admin mode until
+step 5. The other lap work that assumes developer mode (PR 134, a throttle test lap; PR 135, the LIVE
+TEST light; section 8, several laps at once) builds on this.
 
 ## In short
 
@@ -77,7 +109,7 @@ pinned tests), not behind a mode check.
 
 | Part | Where | Today |
 |---|---|---|
-| Enter: `sudo` typed in the Console (not in `help`) | `kitt_admin.py:561-570`; hidden from help `:317-327` | Group checked first (`:130-132`); a user outside it is refused without a password prompt |
+| Enter: `sudo` typed in the Console (not in `help`); `admin` since 2026-12-12 | `kitt_admin.py:561-570`; hidden from help `:317-327` | Group checked first (`:130-132`); a user outside it is refused without a password prompt |
 | Authentication | `kitt_admin.py:71-85`; `PAM_SERVICE="sudo"` `:52`, `ADMIN_GROUP="sudo"` `:53`; `throttle_auth.py:67-97` (PAM), `:104-118` (group) | The Pi decides. KITT stores no password |
 | Wrong passwords | `throttle_auth.py:25-26`, `Gate` `:121-149` | 3 wrong, then locked 60 s. In memory only: a KITT LINK restart clears it |
 | Idle re-lock | `IDLE_S` `kitt_admin.py:54`; `check_idle` `:139-147`; polled from the GUI tick `link_monitor_gui.py:3929` | 15 min without activity |
@@ -222,8 +254,8 @@ is OFF.
 |---|---|---|---|---|
 | A1 | Users & totals: add, rename, delete, correction, backup, restore | Admin | unchanged | |
 | A2 | Roster: types and priorities | Admin | unchanged | |
-| A3 | Start the supervised lap; answer its checklist, ON and GO; pins | Admin | unchanged; add an admin audit line for a lap start (gap 10) | |
-| A4 | Start the supervised drive from KITT LINK (future Drive button) | Admin | already decided 2026-12-11; within the approved limits only | |
+| A3 | Start the supervised lap; answer its checklist, ON and GO; pins | **Developer** (owner, 2026-12-12) | moved with the Test & routes tab; STOP LAP stays for everyone; add an audit line for a lap start (gap 10) | decided 2026-12-12 |
+| A4 | Start the supervised drive from KITT LINK (future Drive button) | **Developer** (with the Test & routes tab, 2026-12-12) | within the approved limits only | decided 2026-12-12 |
 | A5 | Acknowledge a HALT | Admin | unchanged | |
 | A6 | Put a released order back in the queue, or cancel it | Admin | unchanged | |
 | A7 | ~~Release a beer train from its order~~ | moved to developer (X15) | owner chose developer, 2026-12-11 (Q7). Putting the order back in the queue or cancelling it afterwards stays admin (A6) | decided (Q7) |
@@ -282,8 +314,9 @@ full-layout checklist (N12).
 
 ### 4.1 Admin (as today, two additions)
 
-- **Enter:** `sudo` in the Console. PAM service `sudo` + membership of the Pi's `sudo` group. KITT
-  stores no password. 3 wrong tries lock for 60 s.
+- **Enter:** `admin` in the Console (`sudo` until 2026-12-12), then `[admin] password for <user>:`.
+  PAM service `sudo` + membership of the Pi's `sudo` group. KITT stores no password. 3 wrong tries
+  lock for 60 s.
 - **Leave:** Leave button, `exit`/`leave`, 15 min idle, closing KITT LINK.
 - **On screen:** the purple banner and the `kitt#` prompt, as today.
 - **Additions:** (a) a lap start goes in the admin audit; (b) a refused HALT acknowledgement,
@@ -291,14 +324,15 @@ full-layout checklist (N12).
 
 ### 4.2 Developer (new)
 
-- **Only from admin mode.** Type `dev` in the Console while admin mode is on. Like `sudo`, it is not
-  listed in `help`. Outside admin mode `dev` answers "unknown command", the same as any other word.
-- **Password, the same check as admin (owner, Q5):** `dev`, then `[sudo] password for <user>:`. PAM
-  service `sudo` must accept it and the user must be in the Pi's `sudo` group, exactly as for `sudo`.
-  The same 3-tries, 60 s lock. KITT stores nothing. It is asked even though admin mode is on: admin
-  mode can be left on unattended for up to 15 min, and developer mode should need the person to be
-  there now. (This reverses "throttle debug needs admin mode, not a second password"; the owner
-  accepted that, Q8.) No separate `kitt-dev` group.
+- **From normal or admin mode (owner, 2026-12-12).** Type `dev` in the Console. Like `admin`, it is
+  not listed in `help`. Developer mode includes everything admin mode allows, so entering it from
+  normal mode turns admin on with it.
+- **Password, the same check as admin (owner, Q5):** `dev`, then `[dev] password for <user>:`. PAM
+  service `sudo` must accept it and the user must be in the Pi's `sudo` group, exactly as for
+  `admin`. The same 3-tries, 60 s lock. KITT stores nothing. It is asked even when admin mode is
+  already on: admin mode can be left on unattended for up to 15 min, and developer mode should need
+  the person to be there now. (This reverses "throttle debug needs admin mode, not a second
+  password"; the owner accepted that, Q8.) No separate `kitt-dev` group.
 - **At the layout only, best effort:** refused when KITT LINK's environment shows SSH
   (`SSH_CONNECTION`, `SSH_TTY`), when a parent process is sshd, tmux, screen or mosh (reusing the
   supervised drive's parent walk, `supervised_drive.py:186-200` on d2dadce), or when a known
@@ -318,8 +352,9 @@ full-layout checklist (N12).
   Console input, the banner, and a heartbeat each Throttle window in developer mode writes to the
   token record while a person uses it. A key typed in KITT LINK's Orders tab (anyone at the screen)
   keeps admin mode on today (`link_monitor_gui.py:4074-4075`) but does not keep developer mode on.
-- **Leaving:** `exit` in the Console (drops to admin, not to normal), the banner's **Leave developer
-  mode** button, a timeout, leaving admin mode, or closing KITT LINK. On leaving:
+- **Leaving:** `exit` in the Console (back to the mode `dev` was typed in: admin, or normal), the
+  banner's **Leave developer mode** button, a timeout, leaving admin mode, or closing KITT LINK. On
+  leaving:
   1. every switch goes back ON;
   2. every loco the session addressed is stopped (speed 0): the window's own, the added ones, and any
      loco a raw `<t>` or `<F>` named. If a raw `</ START>` was sent, `</ KILL ALL>` then `<!>` (the CSB1
@@ -416,7 +451,7 @@ recommendation. Mark each **Keep**, **Change** or a note.
 | D6 | **Every turnout throw needs its IR foul sensor clear**, every mode, debug included (2026-12-10) | let developer throw unchecked points | **Keep.** With no sensors fitted, no KITT throw happens at all; throw by hand. Revisit when servos are fitted before the IR sensors | **Changed (Q3):** developer switch X14, same as X13 |
 | D7 | **Full layout needs two people and e-stop access** for live tests (`docs/SAFETY.md`) | let developer run on the full layout alone | **Keep.** Also: developer switches that affect motion (X2, X4-X8) work on the **test track only** until the full layout has commissioned detectors. The test track is known from the layout KITT LINK loaded: its `layout.toml` gets `test_track = true` (oval-4x8 only), passed to the Throttle window with the layout folder. (Owner chose both layouts; the flag is then used to ask the full-layout checklist instead) | **Both layouts (Q6).** Full layout keeps the two-person and e-stop checklist |
 | D8 | **Supervised drive:** 6313, forward, step 24, test track; not widened without a new approval (2026-12-11) | let developer raise the cap, reverse, add locos | **Keep.** A mode never widens an approval; a new approval comes with its own PR and pinned test | **Changed (Q4):** developer may widen it, in its own PR |
-| D9 | **Throttle debug only from admin mode;** one `sudo` covers it, then CONFIRM; "throttle debug needs admin mode, not a second password"; 15 min timeout (2026-12-11) | (this split changes it) | **Change:** debug needs developer mode: `dev`, the Pi password again, `kitt-dev` group, a reason; 10 min idle, 60 min in all. Alternative if a second password is unwanted: `dev` + reason + CONFIRM with no password, and admin's idle re-lock shortened to 5 min while developer mode is on | **Change (Q5, Q8):** `dev` then password, same check as admin |
+| D9 | **Throttle debug only from admin mode;** one `sudo` (now `admin`, 2026-12-12) covers it, then CONFIRM; "throttle debug needs admin mode, not a second password"; 15 min timeout (2026-12-11) | (this split changes it) | **Change:** debug needs developer mode: `dev`, the Pi password again, `kitt-dev` group, a reason; 10 min idle, 60 min in all. Alternative if a second password is unwanted: `dev` + reason + CONFIRM with no password, and admin's idle re-lock shortened to 5 min while developer mode is on | **Change (Q5, Q8):** `dev` then password, same check as admin |
 | D10 | **Nothing automatic on UNKNOWN; never guess** (2026-12-11) | let developer run automation on unknown blocks | **Keep.** A developer drives UNKNOWN blocks by hand with a warning, as today | |
 | D11 | **Transport allowlists** change only with an owner approval date (pinned tests, 2026-12-09/10/11) | let developer send anything | **Keep.** Developer's raw box has its own tiers (X2, X3, N8); arming that box live is itself a future allowlist change for the owner to approve | **Changed (Q4):** developer may widen it, in its own PR |
 | D12 | **Debug may release a beer train mid-order** with a warning and CONFIRM (2026-12-11) | (this split changes it) | **Change:** move it to admin (A7). It ends KITT's control of an order; it lifts no safety rule. The warning and CONFIRM stay | **Keep (Q7):** stays in developer mode (X15) |
@@ -430,14 +465,12 @@ Steps 2-6 touch none of `supervised_lap.py`, `lap_scheduler.py`, `dccex_serial.p
 `supervised_drive.py` (the supervised drive build owns them), and every PR keeps the Throttle window
 in dry run. Each PR updates the docs it changes (`docs/link-monitor.md`, `docs/throttle-design.md`).
 Any step that edits `link_monitor_gui.py` (4, 6, and the plan marking in 5) waits for the KITT LINK
-restyle session to merge. Each step that makes a major change to KITT LINK gets a versioned desktop
-icon once it is merged to GitHub main (owner rules, 2026-12-11 and 2026-12-12): tag
-`kitt-link-vERA.MAJOR`, a worktree `.claude/worktrees/run-vERA.MAJOR`, and
-`~/Desktop/kitt-link-vERA.MAJOR.desktop` with `Name=KITT-LINK vERA.MAJOR`. Old icons stay; small
-fixes get no version; `git ls-remote --tags origin 'kitt-link-v*'` gives the next free number. Steps
-2-6 keep the Throttle window in dry run, so they stay in era 4 (can drive trains) and bump the second
-number. Arming the Throttle window (after step 8) and the widening of step 9 newly let KITT LINK send
-commands, so each starts a new era. No mode or permission here involves JMRI or the EX-WebThrottle, which are being removed
+restyle session to merge. **Mom assigns the version** (owner, 2026-12-12): when a step's PR is merged
+to GitHub main, the session that built it sends Mom the PR number and one line on what changed, and
+she makes the `kitt-link-vERA.MAJOR` tag, the `run-vERA.MAJOR` worktree and the desktop icon. Build
+sessions make none of these themselves. Steps 2-6 keep the Throttle window in dry run, so they stay in
+era 4 (can drive trains); arming the Throttle window (after step 8) and the widening of step 9 newly
+let KITT LINK send commands, so each starts a new era. No mode or permission here involves JMRI or the EX-WebThrottle, which are being removed
 from KITT (only DecoderPro stays on the Pi, for programming decoders).
 
 1. **This document** (design only).
@@ -452,7 +485,10 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
    entry. A pinned test lists the `NEVER` safeguards (section 3.4) so changing that list needs an
    edited test. `admin_token.py` gets the `level` field and the heartbeat/switch-state file. Bypass
    lines in the throttle audit become strict (gap 5).
-4. **Developer mode in KITT LINK.** `dev` in the Console, password again (same check as admin), SSH
+4. **Developer mode in KITT LINK.** *First part built 2026-12-12 with the Test & routes move: `dev`
+   and the password, the banner and prompt, `exit`, the 10/60 min limits, the audit, and the `level`
+   field in the admin proof (`admin_token.check(..., level="developer")`; step 3's part).* Still to
+   build: `dev` in the Console from normal or admin mode, then the password (same check as admin), SSH
    refusal, optional reason, the confirm screen, banner, timeouts, leaving, audit summary. Developer mode
    unlocks nothing yet. Waits for the KITT LINK restyle session (Console look, banner) to merge, as
    both touch the Console and the banner.
