@@ -183,3 +183,5 @@ All three wait for Ron's batch review, then owner approval at these heads. Next:
 Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12-19.md`) fixes applied; heads above are final for this round.
 
 Round 3 (2026-12-19 20:15 UTC): Ron's re-check (`review/recheck-round2-2026-12-19.md`) fixes applied; heads above are final.
+
+Round closed 2026-12-19 20:22 UTC: part B done.

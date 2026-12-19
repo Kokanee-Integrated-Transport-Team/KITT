@@ -312,7 +312,7 @@ Worker `inventory` (Opus, medium), worktree `KITT-inv`. No rebase or force-push 
 
 | PR | Branch | Head | CI | State |
 |---|---|---|---|---|
-| #132 | `feature/inventory-hut0-map` | 747c10f | tests pass | Retargeted to `main`; items 2 to 11 done; hut and lift rows kept (Ron Q1 = a) with Q-044 / Q-054 notes, a test, live-use check and a planned-rows section in the body; D-225 tags as notes on pi_2/csb1_2 (no tag field). Checker: 25 free of 70 |
+| #132 | `feature/inventory-hut0-map` | b243fdc | tests pass | Retargeted to `main`; items 2 to 11 done; hut and lift rows kept (Ron Q1 = a) with Q-044 / Q-054 notes, a test, live-use check and a planned-rows section in the body; D-225 tags as notes on pi_2/csb1_2 (no tag field). Checker: 25 free of 70 |
 | #113 | `feature/hardware-reference` | 1a68b45 | tests pass | Post-fault notes (D-206), Maestro per D-218; README conflict with #89 left for whichever merges second |
 | #123 | `feature/hardware-reference-2` | bd7d49e | tests pass | #113's head merged in (cdd5a57), base unchanged; decisions relabelled as M- records; max485 notes Q-044 |
 
@@ -322,3 +322,5 @@ Next: Ron's batch review and owner approvals; after #132 merges, #133, #108 and 
 Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12-19.md`) fixes applied; heads above are final for this round.
 
 Round 3 (2026-12-19 20:15 UTC): Ron's re-check (`review/recheck-round2-2026-12-19.md`) fixes applied; heads above are final.
+
+Round 4 (2026-12-19 20:22 UTC): Ron's focused check items applied to #132 (OPTIONS line, temperature-bar comment as U-03 Mom-reported, `rs485_lift` Q-044, Q-033 in the body). Round closed: all three heads final.

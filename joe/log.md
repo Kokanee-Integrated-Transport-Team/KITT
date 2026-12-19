@@ -50,3 +50,5 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 20:10 | track-docs | #101 | Round 3: new head 0fb0e0d, CI pass, for-ron last line (checked; no 'Arduino per block' left, section 6 heading now 'Pi to many boards'). Track-docs done |
 | 2026-12-19 20:12 | inventory | #132 #113 #123 | Round 3 done, checked: #132 747c10f, #113 1a68b45, #123 bd7d49e, CI pass, for-ron last line. Sent Ron the four round 3 heads (with #101 0fb0e0d) for his focused check |
 | 2026-12-19 20:19 | joe | focused check | Ron: #101 0fb0e0d, #113 1a68b45, #123 bd7d49e ready and with the owner. #132 needs one last tiny commit (OPTIONS line, temperature-bar comment as U-03 Mom-reported, rs485_lift Q-044, Q-033 in the body); relayed to inventory. Ron fixed the psu_csb1 H6 gap (361b27d). Round closes after #132, without #130 |
+| 2026-12-19 20:22 | inventory | #132 | Final head b243fdc, CI pass, for-ron last line (checked). Inventory done |
+| 2026-12-19 20:22 | joe | close | Round closed without #130 (Ron tracks it). Final report sent to Ron. Usage 38 % (5 h), 18 % weekly. Joe's estimate for the round including workers: about 750k to 800k tokens of the 1.2M cap |
