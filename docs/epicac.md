@@ -14,9 +14,9 @@ The CSB1 and the Mega links have the Pi at one end and are USB. The others are n
 
 | Group | Link | USB device |
 |---|---|---|
-| `csb1` | Pi - EX-CSB1 (supervised lap and drive, prog_reader, DecoderPro) | CH340 `1a86:7523` |
+| `csb1` | Pi - EX-CSB1 (supervised lap and drive, prog_reader, DecoderPro) | CH340 `1a86:7523` (the CSB1 that failed on 2026-12-15; confirm on the replacement, which is not chosen yet) |
 | `mega` | Pi - Arduino Mega (`mega_feed`: sensors, RFID, lamp letters) | Mega 2560 `2341:0042` |
-| `huts` | Pi - block huts over the RS-485 bus (docs/full-layout-block-control.md, branch feature/block-hut) | the isolated USB-RS-485 adapter, not chosen yet. **Proposed use of this row; the owner picks (1.1).** |
+| `huts` | Pi - block huts over a hut bus (RS-485 was the Mom-era design, M-04; CAN turnout nodes were approved in D-207; which bus is open, Q-044) (docs/full-layout-block-control.md, branch feature/block-hut) | the bus adapter, not chosen yet. **Proposed use of this row; the owner picks (1.1).** |
 | `fridge`, `lift`, `elevator` | not built; how they talk to the Pi is not decided | none yet |
 
 EPICAC reads the kernel's USB monitor, `/dev/usbmon0` (all buses), **read only**, through
@@ -35,15 +35,18 @@ plus data. Devices not in a group (the mouse receiver, hubs) are ignored. EPICAC
 gets one, is listed under `[board]` in `kitt/epicac.toml` and never counted, so the panel does not
 light itself.
 
-### 1.1 The third row: the Mini Maestro is gone
+### 1.1 The third row: what it shows now
 
-On 2026-12-12 the owner dropped the Mini Maestro from every design (it stays a spare and bench tool).
-Its row needs a new link. EPICAC can only light a row for traffic the Pi actually sees, so:
+On 2026-12-12 the owner dropped the Mini Maestro from the design (M-03, Mom era). On 2026-12-19 the
+owner allowed the Pololu Maestro again as one controller type for turnouts (D-218, which supersedes
+M-03; D-204 lets any controller type work). So the Maestro is no longer excluded, and the third row
+could show it again if it is used. The row also needs a link that exists on the full layout. EPICAC can
+only light a row for traffic the Pi actually sees, so:
 
 | Option | Can the Pi see it? | Notes |
 |---|---|---|
-| **A. Pi - block huts, RS-485 bus** (proposed) | Yes, once the isolated USB-RS-485 adapter is plugged in (usbmon, by its USB id) | The full layout's main link: the Pi polls every hut. Many cheap adapters use the CH340 chip, the CSB1's USB id: choose one with its own id and serial number, and set `usb_serial`. On hut 0 (the test table) the Mega may move onto this bus too, and then the `mega` row and this row share it. |
-| B. Turnout commands (DCC accessory, `<a ...>` / `<T ...>`) to the CSB1 | Yes, today: they are part of the CSB1's USB stream | Needs EPICAC to read the CSB1's lines (as `link_usbmon` already does) and split them off the `csb1` row. Turnout throws reach the huts this way (decided). |
+| **A. Pi - block huts, hut bus (RS-485 proposed, M-04; CAN approved for turnout nodes, D-207; open, Q-044)** (proposed) | Yes, once the isolated USB-RS-485 adapter is plugged in (usbmon, by its USB id) | The full layout's main link: the Pi polls every hut. Many cheap adapters use the CH340 chip, the CSB1's USB id: choose one with its own id and serial number, and set `usb_serial`. On hut 0 (the test table) the Mega may move onto this bus too, and then the `mega` row and this row share it. |
+| B. Turnout commands (DCC accessory, `<a ...>` / `<T ...>`) to the CSB1 | Yes, today: they are part of the CSB1's USB stream | Needs EPICAC to read the CSB1's lines (as `link_usbmon` already does) and split them off the `csb1` row. Turnout throws reach the huts this way (Mom-reported M-02, not an owner decision on record; D-228 says turnout commands start in EX-RAIL on the CSB1, which is consistent). |
 | C. The Mega's I2C bus (PCA9685 servo and light boards) | **No.** It runs between the Mega and its boards; no copy reaches the Pi | Would need the Mega to report its I2C writes: a firmware change and more bytes on the Mega link. Not advised. |
 
 The owner picks this along with whether the two spare rows stay dark.
@@ -99,7 +102,7 @@ the lamp (~13 mA) use about 70 mA.
 | Method | Mega pins | Lights | Notes |
 |---|---|---|---|
 | Direct, one pin per light | up to 14 | ~14 | Uses every spare pin; nothing left for the full layout. Not advised. |
-| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45; 0x40/0x41 are the signal boards; 0x48-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
+| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45; 0x40/0x41 are the signal boards; 0x48-0x4B are planned for turnout signal lights in the held PRs #121 and #129 (not on `main`, so the plan is open); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
 | **MAX7219** on the SPI pins D51/D52/D53 | 3 | 64 per chip; 8 chips = 512 | Hard on/off blink. LED power from a separate 5 V. |
 | 74HC595 shift registers | 3 | 8 per chip, chain as long as wanted | Cheapest chips, most soldering (one resistor per light). |
 | WS2812B addressable LEDs | 1 | — | **Not on the shared Mega**: sending to them switches interrupts off, which loses RFID bytes and letters from the Pi. |
@@ -179,7 +182,7 @@ Mega Firmware session to agree.
    one MAX7219 exactly).
 4. Colours. A photo of a panel the owner likes settles this best.
 5. Whether the Mega's once-a-second report should keep its group twinkling, or be hidden.
-6. What the third row shows now the Mini Maestro is gone (section 1.1; proposed: the hut RS-485 bus),
+6. What the third row shows (section 1.1; proposed: the hut bus, RS-485 or CAN, Q-044; the Maestro is allowed again, D-218),
    and whether the two spare rows stay dark.
 
 ## 7. The blue "beer being ordered" row (owner, 2026-12-12)
@@ -261,7 +264,7 @@ and no window per light. EPICAC's part, as in the first layout:
    col 1 ............................ col 8
    o  o  o  o  o  o  o  o    row 1  csb1      Pi - EX-CSB1
    o  o  o  o  o  o  o  o    row 2  mega      Pi - Arduino Mega
-   o  o  o  o  o  o  o  o    row 3  huts      Pi - block huts (RS-485), owner to confirm (1.1)
+   o  o  o  o  o  o  o  o    row 3  huts      Pi - block huts (bus open, Q-044), owner to confirm (1.1)
    o  o  o  o  o  o  o  o    row 4  fridge
    o  o  o  o  o  o  o  o    row 5  lift
    o  o  o  o  o  o  o  o    row 6  elevator
