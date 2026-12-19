@@ -18,7 +18,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 3. **Bundled doc PRs (D-235)** and **at most 5 open PRs per area (D-236):** in the charter (section 2, Merges), `FAMILY.md` step 4 and Joe's brief (`review/next-phase-2026-12-19.md`). To do: the PR map shows the open count per area and flags PRs ready but unmerged for more than 3 days (dashboard page change, v13).
 
 4. **Mom-era sweep done (21:23):** `review/mom-approvals-sweep-2026-12-19.md`; owner questions Q-067 (six design reports, multi-pick) and Q-068 (SAFETY: X13/X14 developer overrides in `docs/permission-modes.md` vs `CLAUDE.md` and D-222). Update U- and M- statuses in `decisions.md` when answered. No later Ron needs to reread Mom's history.
-5. **To do next (owner asked about efficiency, 21:2x):** (a) a standing Joe brief template on this branch (rules, exact worktree paths, budgets, bundling D-235, open-PR limit D-236), so each round adds only its PR list; (b) a short "start here" summary for a fresh Ron that cuts the reading-in (about 100k to 130k tokens today); (c) Joe round 2 brief (#133, #108, #114 after #132; fold single-document PRs per area; anything tonight's merges disturb), about 750k tokens, needs the owner's go.
+5. **Done 21:33: `handoff/joe-brief-template.md` and `handoff/start-here.md` (in MEMORY.md). Next:** (c) Joe round 2 brief (#133, #108, #114 after #132; fold single-document PRs per area; anything tonight's merges disturb), about 750k tokens, needs the owner's go.
 
 Batch progress (update after each step):
 - 20:44: #103 `5d53033` CLEAN, CI passed twice; put to the owner for approval.
