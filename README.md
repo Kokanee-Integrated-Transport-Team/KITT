@@ -92,6 +92,12 @@ host cannot do Ron's job. The prompt in step 4 makes your Claude check for it fi
    > instructions.
 
 5. Ron's full role description is in `handoff/ron-charter.md`.
+6. Optional but recommended (D-220): add Ron's hooks on your computer. In the `KITT-coordination`
+   folder create `.claude/settings.local.json` (git ignores it) with a `SessionStart` hook (matcher
+   `startup|resume|compact`) running `python -I <folder>/hooks/ron_session_start.py`, and a
+   `PreCompact` hook running `python -I <folder>/hooks/ron_pre_compact.py`. The first loads Ron's
+   checkpoint into every Ron session; the second commits and pushes unsaved branch work before the
+   context is compacted. Ask your user before installing them.
 
 Only the dashboard's owner account can receive dashboard clicks directly in its own Claude. Ron
 running under another account reads the dashboard rows on each check-in instead.

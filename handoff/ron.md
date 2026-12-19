@@ -53,7 +53,7 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 ## Pending actions (2026-12-19 07:10 UTC)
 
 - PR #74: owner approved at `25c37aa`; GitHub refused the merge because `main` requires branches to be up to date. Ron updated the branch (new head `849f3c4`, `main` merged in); CI reruns; the owner approves again at the new head. Process from now on: update a PR's branch and wait for CI before asking for approval. Never use `--admin`.
-- D-220: install the SessionStart and PreCompact hooks in the coordination folder's `.claude/settings.local.json`.
-- D-221: create the fallback desktop scheduled check-in.
+- Done: D-220 hooks installed in this folder's `.claude/settings.local.json` (scripts in `hooks/`), both tested 2026-12-19. They apply to Ron sessions started in this folder.
+- Done: D-221 scheduled task `ron-kitt-fallback-checkin` (weekdays, every 2 hours 08:17 to 18:17 Pacific; exits if the heartbeat is under 45 minutes old; saved in Auto mode).
 - D-219: write the Ron-era onboarding guide and update `J3dJbveByiv_` with ShareOnboardingGuide mode "update".
 - Workflow 2 done (run `wf_4a6eaae7-643`): 13 packets in `family/` (W-* and G-*), 14 new owner questions Q-046 to Q-059, mapping in `review/phase1-owner-questions.md`, completeness check in `review/phase1-completeness.md` (gaps: #143 follow-up after D-216; Ron to decide the #109 BarFeed coupling and that PR branches are updated by merging `main`, not rebase plus force-push, where possible).
