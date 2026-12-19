@@ -1,6 +1,7 @@
 """EPICAC: a panel of lights that blink at random while KITT's devices talk to each other.
 
-The Pi is one end of every link (Pi - CSB1, Pi - Mega, and later the block huts' RS-485 bus and the
+The Pi is one end of every link (Pi - CSB1, Pi - Mega, and later the block huts' bus (RS-485 as proposed, CAN for
+turnout nodes; open, Q-044) and the
 fridge, lift and elevator boards), and on the Pi's side every one of those links is USB. The kernel's USB monitor (usbmon) hands a copy
 of every USB transfer to a reader of ``/dev/usbmon0`` (all buses). EPICAC counts the bytes each device
 sends and receives, turns that into an activity level per group of lights (0 = quiet, 1..9 = busier),

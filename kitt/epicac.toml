@@ -48,11 +48,14 @@ colour = "amber"
 
 [[groups]]
 id = "huts"
+# The title says RS-485 as proposed (M-04). Which bus the huts use is open (Q-044; D-207 approves CAN
+# for turnout nodes). Left unchanged here so no displayed text changes.
 title = "Pi - block huts (RS-485 bus)"
-usb = []                 # the isolated USB-RS-485 adapter: not chosen yet. Set its id AND usb_serial
+usb = []                 # the USB adapter for the hut bus (an isolated USB-RS-485 adapter if RS-485): not chosen yet. Set its id AND usb_serial
                          # (many adapters are CH340, the same id as the CSB1's). Owner may pick another
                          # use for this row: docs/epicac.md section 1.1. (Was the Mini Maestro, dropped
-                         # from every design by the owner on 2026-12-12.)
+                         # on 2026-12-12 (M-03, Mom era); D-218 supersedes M-03: the Maestro is
+                         # allowed again as a turnout controller type.)
 leds = 8
 colour = "amber"
 

@@ -88,13 +88,14 @@ Pins (from `kitt_inventory --pins` on main, plus open PRs):
 
 | | free pins |
 |---|---|
-| free today | 34 |
-| Pi temperature bar: its own PCA9685 at 0x43 on I2C, so only its OE pin D5 (`docs/pi-temp-bar.md:88-90`, Q-035) | 33 |
-| lift, elevator, fridge actuators still to place (6 digital + 1 PWM) | 26 |
-| 1 analog sensor still to place | 25 |
+| free today (as `kitt_inventory --pins` counts it: the inventory has no D4 or D5 row, so both count as free) | 34 |
+| block lights: their PCA9685 at 0x46 has its OE on D4 (`docs/block-lights.md:5`) | 33 |
+| Pi temperature bar: its own PCA9685 at 0x43 on I2C, so only its OE pin D5 (`docs/pi-temp-bar.md:88-90`, Q-035) | 32 |
+| lift, elevator, fridge actuators still to place (6 digital + 1 PWM) | 25 |
+| 1 analog sensor still to place | 24 |
 | full-size layout detectors | not counted yet |
 
-(Mom's first figure took the bar's 12 pins off D2-D13. On `main` the bar is on the PCA9685 at 0x43, so it uses one pin, D5. The free-today figure of 34 is from `kitt_inventory --pins` and was not re-run for this update.)
+(Mom's first figure took the bar's 12 pins off D2-D13. On `main` the bar is on the PCA9685 at 0x43, so it uses one pin, D5. The free-today figure of 34 is from `kitt_inventory --pins` and was not re-run for this update; the D4 row is subtracted by hand.)
 
 Current: the ATmega2560 allows about 200 mA in total through its VCC/GND pins. The bar (~56 mA) and
 the lamp (~13 mA) use about 70 mA.
@@ -102,7 +103,7 @@ the lamp (~13 mA) use about 70 mA.
 | Method | Mega pins | Lights | Notes |
 |---|---|---|---|
 | Direct, one pin per light | up to 14 | ~14 | Uses every spare pin; nothing left for the full layout. Not advised. |
-| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: 0x42 is the turnout servo board, 0x43 is the Pi temperature bar's PCA9685 (`docs/pi-temp-bar.md:88`), and SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45 (0x46 is planned for the block lights, `docs/block-lights.md`); 0x40/0x41 are the signal boards; 0x48-0x4B are planned for turnout signal lights in the held PRs #121 and #129 (not on `main`, so the plan is open); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
+| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: 0x42 is the turnout servo board, 0x43 is the Pi temperature bar's PCA9685 (`docs/pi-temp-bar.md:88`), and SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45 (0x46 is planned for the block lights, `docs/block-lights.md`); 0x40/0x41 are the signal boards; 0x48-0x4B are reserved for turnout stop lights (`docs/block-lights.md:192-193`; the held PRs #121 and #129 may still change the plan); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
 | **MAX7219** on the SPI pins D51/D52/D53 | 3 | 64 per chip; 8 chips = 512 | Hard on/off blink. LED power from a separate 5 V. |
 | 74HC595 shift registers | 3 | 8 per chip, chain as long as wanted | Cheapest chips, most soldering (one resistor per light). |
 | WS2812B addressable LEDs | 1 | — | **Not on the shared Mega**: sending to them switches interrupts off, which loses RFID bytes and letters from the Pi. |
@@ -131,12 +132,12 @@ Mom's dedicated-board figures check out. Two things to know before buying one:
 2. **No bootloader gap on the Nano Every.** Its ATmega4809 is programmed through the USB chip (UPDI),
    so it has no serial bootloader that bytes can get stuck in, unlike the Mega.
 
-### 3.2a Later: a controller on the hut RS-485 bus
+### 3.2a Later: a controller on the hut bus (RS-485 proposed, M-04; CAN approved for turnout nodes, D-207; open, Q-044)
 
-Six block huts are coming, and the Mega later moves off the test table (owner via Mom, 2026-12-12).
-The enclosure keeps a 70 x 45 x 15 mm space in the tower corner for a small controller on the RS-485
-chain that could drive EPICAC, the temperature bar and the lamp. The owner decides. If EPICAC's
-frames travel on that bus, the Pi's RS-485 adapter carries them, so EPICAC would see its own frames
+Six block huts are coming, and the Mega later moves off the test table (owner via Mom, 2026-12-12; D-203: the original Mega becomes EPICAC's eventually, and separate microcontrollers are approved).
+The enclosure keeps a 70 x 45 x 15 mm space in the tower corner for a small controller on the hut bus
+that could drive EPICAC, the temperature bar and the lamp. The owner decides. If EPICAC's
+frames travel on that bus, the Pi's hut-bus adapter carries them, so EPICAC would see its own frames
 as hut traffic. Then EPICAC must count only hut replies and leave out its own frames (by bus address)
 before the `huts` row means anything. The `[board]` exclusion can't do this: it works per USB device,
 and the bus shares one adapter.
@@ -253,7 +254,7 @@ with 3D printed littled divisions separating the power/temp/blue/and EPICAC/WOPR
 So all the enclosure's lights share **one square panel**: the track-power lamp, the Pi temperature
 lights, the blue order row and EPICAC/WOPR. They are all the same size and type (the owner's kit), and
 3D-printed dividers separate the groups. The Central Control Enclosure session draws the panel and how
-each light is installed (`hardware/3d/control-enclosure/`, commit 79f29bb, approved by the owner): a
+each light is installed (`hardware/3d/control-enclosure/`, commit 79f29bb on `feature/control-enclosure`, not on `main`; Mom recorded the owner's approval, U-05, unproven): a
 114 x 114 mm panel on the front wall's west half. The Pi temperature lights run down the left column,
 with the LIVE TEST light in the cell above them (top-left). The track-power lamp (G R Y) has its own
 divided cell in the top-right corner, above grid columns 6-8. EPICAC's 8 x 8 grid is in the middle,
@@ -287,7 +288,7 @@ and no window per light. EPICAC's part, as in the first layout:
 
   | Option | Boards | Room needed |
   |---|---|---|
-  | MAX7219 on the enclosure Mega | MAX7219 (DIP-24) on a ~50 x 40 perfboard, the blue row's MOSFET, the 2x5 IDC | 60 x 40 x 15 mm |
+  | MAX7219 on the enclosure Mega (the Mom-era enclosure Mega, U-07, superseded by D-203) | MAX7219 (DIP-24) on a ~50 x 40 perfboard, the blue row's MOSFET, the 2x5 IDC | 60 x 40 x 15 mm |
   | PCA9685 (soft glow) | 5 boards at ~62 x 25 mm (4 for the grid, 1 for the blue row), 72 resistors | ~65 x 55 x 35 mm, two layers |
 
   Reserving 70 x 55 x 35 mm, plus ~10 mm behind the plate for the light leads, covers both.
