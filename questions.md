@@ -23,9 +23,11 @@ working on other steps while they wait.
 
 | Id | Since | Who answers | Question | Blocks | Status |
 |---|---|---|---|---|---|
-| Q-010 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY.** Record in `decisions.md` that the cause of the 120 V on the test-oval rails is found and the fix is in place. Until then no power returns to the layout, the test oval or any replacement command station. | all powered work | needs-owner (human task H2) |
+| Q-010 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY.** Record in `decisions.md` that the fix for the 120 V fault is in place. Cause recorded 2026-12-19 (D-206: vacuum wand power contact touched the rail). Still needed: the fix (`family/H2-find-120v-fault.md`, items 1 to 3) and the H6 checks. Until then no power returns to the layout, the test oval or any replacement command station. | all powered work | needs-owner (cause found, fix not in place) |
 | Q-011 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY.** Add GFCI protection on all supplies and USB isolators on CSB1-to-Pi and Pi-to-Mega (recommended in `BD-FLOW`'s post-incident sessions)? | power return, parts list | needs-owner |
 | Q-012 | 2026-12-13 | `matthew-wahl-FLOW` | **MAJOR (Mom era).** Power the enclosure only through certified plug-in products: a switched, breaker-protected power bar on a GFCI outlet, certified supplies (CSA/cUL/cETL), one per job, a fuse on every low-voltage branch; no home-built mains wiring (power option 4). Relevant to Q-010 and Q-011. | enclosure, power return | needs-owner |
+| Q-040 | 2026-12-19 | `matthew-wahl-FLOW` | **SAFETY.** (a) Take the vacuum wand and powered brush head with the exposed power contact out of service until it is checked or repaired; it is a shock hazard to people as well as to the layout. (b) Add a cleaning rule: how the track is cleaned (for example no mains-powered tool with exposed contacts on or near the track) and that the layout is disconnected before cleaning. | fix for Q-010 | needs-owner |
+| Q-041 | 2026-12-19 | `matthew-wahl-FLOW` or the person present | Fault facts that decide the current path: one rail or both touched; vacuum plugged in and running; outlet GFCI; any breaker or GFCI trip; anyone touching anything or shocked; the wand's condition now; the Pi power supply make and model. | the protection design (Q-011), Phase 5 | needs-owner |
 
 ## Hardware and firmware (Mom era, still open)
 

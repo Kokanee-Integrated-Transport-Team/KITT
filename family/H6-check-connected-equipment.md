@@ -1,0 +1,20 @@
+# H6: Check everything that was connected during the fault (human task)
+
+- State: open, nobody assigned (Q-016). Created 2026-12-19 from the owner's account of the fault (D-206).
+- Blocked by: nothing for visual checks; any powered test needs the owner's yes in the session doing it, and powering anything on the layout waits for H2.
+- Last checkpoint: 2026-12-19 (Ron)
+
+## Items
+
+| Item | Known state | Check before reuse |
+|---|---|---|
+| EX-CSB1 | burnt, replace (H3) | none; keep it for the record until H2 is closed |
+| Raspberry Pi 5 | red LED only (H3); NVMe to recover (H1) | none beyond H1 |
+| Arduino Mega 2560 | pin test passed 2026-12-16 (67 of 68) | re-flash (H4) |
+| NCE BD20 | bench test passed 2026-12-16 | DCC test after power returns |
+| Locomotive 6313 | on the track during the fault; untested | inspect, then test the decoder (for example on a programming track) once a command station is available; it may need replacing |
+| Track and feeders | spark at the feeder connection to the CSB1 | inspect rails, joiners, feeders and the CSB1 terminal for burn or melt damage; continuity and isolation between the rails with everything disconnected |
+| USB cables (CSB1 to Pi, Pi to Mega) | carried the fault path | inspect; replace if in doubt |
+| Pi power supply and power bar | on the Pi's side of the path | inspect; record the make and model (Q-041) |
+
+Not verified by Ron: any of the above on real hardware.
