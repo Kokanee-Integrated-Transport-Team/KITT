@@ -20,3 +20,4 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:32 | kitt-link-docs | #107 | New head c8635bd, CI tests pass, description updated. Needs owner approval |
 | 2026-12-19 19:32 | track-docs | #103 | New head bad732c, CI tests pass, description updated. Needs owner approval |
 | 2026-12-19 19:32 | kitt-link-docs | #130 | Plan agreed: drop `watching` (brief, #152 text); `hello`/`heartbeat` written as proposed, outside D-223, owner question no Q-id yet; raised to Ron |
+| 2026-12-19 19:32 | kitt-link-docs | #130 | Blocked: permission classifier denied the worker's doc-edit script twice; not retried another way. Waits for the host's decision in that session. Head unchanged 01e7b8f. CI runs: #102 50529994919, #107 50529998950 |
