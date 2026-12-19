@@ -1,0 +1,1301 @@
+[
+ {
+  "id": "C-001",
+  "date": "2026-12-18",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "charter",
+  "short": "Ron replaces Mom as KITT coordinator under the Ron charter; the coordination branch is Ron's memory",
+  "group": "settled",
+  "why_group": "Confirmed by the owner's Q-003 row (2026-12-19 05:51 UTC); nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "C-002",
+  "date": "2026-12-18",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "charter",
+  "short": "The GitHub CLI is required to host Ron; a new host checks for it, installs it on the host's yes, signs in",
+  "group": "settled",
+  "why_group": "Confirmed by the owner's Q-003 row; gh 2.108.0 installed and signed in on the current host (Q-008)",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-001",
+  "date": "before 2026-12-12",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "Safety: CSB1 sole authority for power and motion; dry run default; unknown = occupied or fouled; STOP on doubt",
+  "group": "settled",
+  "why_group": "Standing rule merged on main (CLAUDE.md:11-29); applies to all work with no separate task to put it in force",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-002",
+  "date": "before 2026-12-12",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "One owner per serial port; opening a port can reset a board; a feature needing an unowned port is off",
+  "group": "settled",
+  "why_group": "Standing rule merged on main (CLAUDE.md:31-43); no open task",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-003",
+  "date": "before 2026-12-12",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "Python services use the stdlib only; tests before every PR, CI on 3.11; tests never open real hardware",
+  "group": "settled",
+  "why_group": "Standing rule merged on main (CLAUDE.md:45-50); no open task",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-004",
+  "date": "before 2026-12-12",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "JMRI stays on the Pi for DecoderPro only; JMRI and EX-WebThrottle are being removed; nothing new uses them",
+  "group": "in force, work open",
+  "why_group": "Rule in force, but the removal is not done: the CLAUDE.md port table still names both (obsolete.md, not checked)",
+  "open_tasks": [
+   {
+    "what": "Check and remove JMRI and WebThrottle references (refactor proposal and 3 of 4 vote)",
+    "where": "obsolete.md"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-005",
+  "date": "before 2026-12-12",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "services/data/ never in git; made-up names in tests; no credentials anywhere",
+  "group": "settled",
+  "why_group": "Standing rule merged on main (CLAUDE.md:54-59); no open task",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-006",
+  "date": "2026-12-12",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "KITT LINK versions are vERA.MAJOR; a new command path starts a new era; the coordinator (Ron) sets them",
+  "group": "in force, work open",
+  "why_group": "Rule in force; Ron has version calls open: #117 merged without a version decision, and era v6.0 for D-223",
+  "open_tasks": [
+   {
+    "what": "Decide the KITT LINK version for merged #117",
+    "where": "handoff/ron.md"
+   },
+   {
+    "what": "Number era v6.0 for the viewer intents",
+    "where": "D-223, #152"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-007",
+  "date": "2026-12-11",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "standing rule",
+  "short": "Only one Mega for now; all sensor and light work lives on the Mega",
+  "group": "settled",
+  "why_group": "Holds today per D-203 point 1; D-203 also approves separate microcontrollers later; U-06/U-07 conflict settled by D-203",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-101",
+  "date": "2026-12-13 04:42",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Hut 0 (test-table Mega) stays on USB to the Pi for now; RS-485 later",
+  "group": "in force, work open",
+  "why_group": "In force; the inventory note for it is in #132, ready at b243fdc but not approved or merged",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #132 (rs485 rows note D-101)",
+    "where": "#132, Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-102",
+  "date": "2026-12-13 04:42",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "KITT LINK night mode: option B, drawings go dark too, with night track colours",
+  "group": "in force, work open",
+  "why_group": "#144 built option A (light canvas); rework to option B is in packet W-kitt-link-bms, not started",
+  "open_tasks": [
+   {
+    "what": "Rework #144 to option B night colours (track plan, Cirkitt)",
+    "where": "#144, W-kitt-link-bms"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-103",
+  "date": "2026-12-13 04:43",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Statistics: corrections stay out of the busiest hour, day and month peaks",
+  "group": "in force, work open",
+  "why_group": "#140 matches it and is approved at b9f986c, but is behind main and not merged (Q-062)",
+  "open_tasks": [
+   {
+    "what": "Land #140 (statistics peaks)",
+    "where": "#140, Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-104",
+  "date": "2026-12-13 04:39",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Throttle test lap (#134): first runs staged at steps 24, 36, 48, then 60, timing a lap at each",
+  "group": "in force, work open",
+  "why_group": "#134 does not record the staging yet and is held on Q-049 (which speed limits apply); no run before D-215",
+  "open_tasks": [
+   {
+    "what": "Owner answers which limits apply to the throttle lap",
+    "where": "Q-049"
+   },
+   {
+    "what": "Update #134 doc for D-104, D-206, D-215",
+    "where": "#134"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-105",
+  "date": "2026-12-13 04:41",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Street-lamp ends deferred until the owner says, once the spots are set; lamps stay off until then",
+  "group": "outstanding",
+  "why_group": "Waits on the owner to choose the lamp ends once the spots are set; U-11 (sun times by end) is unproven",
+  "open_tasks": [
+   {
+    "what": "Owner picks the street-lamp ends after the spots are set",
+    "where": "D-105, U-11"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-201",
+  "date": "2026-12-19 05:14 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "The Ron dashboard is owned by matthew-wahl-FLOW's account for now; ownership cannot move later",
+  "group": "settled",
+  "why_group": "Recorded from the owner's Q-001 row; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-202",
+  "date": "2026-12-19 05:18 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Merge PR #150: Ron section replaces Mom's in CLAUDE.md, with the power ban until the 120 V fix is recorded",
+  "group": "in force, work open",
+  "why_group": "Merged as 247f7bf; #150 follow-ups still on main at 187c13b: two docs still send version requests to Mom; audit F064",
+  "open_tasks": [
+   {
+    "what": "Remove Mom version routing at docs/cirkitt-designer.md:808-810",
+    "where": "handoff/ron.md, main"
+   },
+   {
+    "what": "Remove Mom version routing at docs/permission-modes.md:468-469",
+    "where": "handoff/ron.md, main"
+   },
+   {
+    "what": "Audit F064: launcher template points at the main checkout",
+    "where": "handoff/ron.md"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-203",
+  "date": "2026-12-19 05:26 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "One Mega for now; separate microcontrollers approved; Mega to EPICAC later; proceed with BD-FLOW's proposals",
+  "group": "in force, work open",
+  "why_group": "Which BD-FLOW proposals point 3 covers is not stated; Ron still owes that question (Q-023 narrowed)",
+  "open_tasks": [
+   {
+    "what": "Ask the owner whether MCP23017 frog relays are in scope",
+    "where": "Q-023"
+   },
+   {
+    "what": "Owner picks the default turnout controller type",
+    "where": "Q-033"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-204",
+  "date": "2026-12-19 05:32 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Turnout interface works with any controller type, all with the safety rules; default type picked after Phase 1",
+  "group": "in force, work open",
+  "why_group": "Default type not chosen: Ron's Q-033 comparison is ready and waits on the owner; Cirkitt backlog 8 and #121 wait on it",
+  "open_tasks": [
+   {
+    "what": "Owner picks the default turnout type",
+    "where": "Q-033, review/q033-turnout-controller-2026-12-19.md"
+   },
+   {
+    "what": "Turnout driver abstraction (Cirkitt backlog 8)",
+    "where": "T-cirkitt"
+   },
+   {
+    "what": "Turnout design doc held for the default type",
+    "where": "#121"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-205",
+  "date": "2026-12-19 05:37 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Protect the coordination branch: ruleset 29967026 blocks deletion and force pushes; main not affected",
+  "group": "settled",
+  "why_group": "Ruleset 29967026 created and active; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-206",
+  "date": "2026-12-19 05:42 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY: 120 V fault: a vacuum wand power contact touched the rail; fix not recorded, so the power ban stays",
+  "group": "in force, work open",
+  "why_group": "Cause recorded; H2 fix items 3 (protection, Q-011) and 4 (H6 checks) are open, so the power ban stays",
+  "open_tasks": [
+   {
+    "what": "Protection decision (GFCI, USB isolation)",
+    "where": "Q-011, H2 item 3"
+   },
+   {
+    "what": "Check everything connected during the fault",
+    "where": "H6"
+   },
+   {
+    "what": "Fault facts: vacuum on mains? GFCI added since?",
+    "where": "Q-046"
+   },
+   {
+    "what": "Incident record in #147 still says cause unknown",
+    "where": "#147, W-track-docs-refresh part A"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-207",
+  "date": "2026-12-19 05:47 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY: a CAN bus of turnout nodes on the full layout is approved; D-001 stands",
+  "group": "in force, work open",
+  "why_group": "Approved, but how CAN relates to the RS-485 hut link is open (Q-044) and no node design is settled",
+  "open_tasks": [
+   {
+    "what": "Owner decides whether CAN replaces RS-485 for the hut link",
+    "where": "Q-044"
+   },
+   {
+    "what": "Turnout design held for the bus answer",
+    "where": "#121"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-208",
+  "date": "2026-12-19",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY: the vacuum involved is thrown away; cleaning rule: unplug everything when vacuuming",
+  "group": "in force, work open",
+  "why_group": "Done in fact; the cleaning rule is not yet written into docs/SAFETY.md or the #147 O&M (H2 item 2)",
+  "open_tasks": [
+   {
+    "what": "Write the unplug-to-vacuum rule into docs/SAFETY.md",
+    "where": "H2"
+   },
+   {
+    "what": "Add the rule to the test-oval O&M",
+    "where": "#147"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-209",
+  "date": "2026-12-19 06:22 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "No fifth core user yet; core users are 4; a refactor or removal needs 3 of 4",
+  "group": "settled",
+  "why_group": "Recorded from the owner's Q-004 row; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-210",
+  "date": "2026-12-19 06:27 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "PCA9685 tag prefixes: PWM-L- for light boards, PWM-S- for servo boards",
+  "group": "in force, work open",
+  "why_group": "#103 applies it and is ready at 5d53033 but not approved or merged; #133 still needs the PWM-L- tag",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #103 (tag standard)",
+    "where": "#103, Q-062"
+   },
+   {
+    "what": "Add the PWM-L- tag to #133 after #132",
+    "where": "#133"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-211",
+  "date": "2026-12-19 06:27 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "KITT LINK v5.5 becomes the Stable icon after a track check on the new Pi",
+  "group": "in force, work open",
+  "why_group": "Track check not possible yet: no new Pi (H3) and the power ban holds (D-215)",
+  "open_tasks": [
+   {
+    "what": "Buy the replacement Pi and CSB1",
+    "where": "H3, Q-047"
+   },
+   {
+    "what": "Track check on the new Pi, then make v5.5 Stable",
+    "where": "D-215"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-212",
+  "date": "2026-12-19 06:28 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "The owner supervises all human tasks for now (H1 to H6, 3D printing, Mom-era hands-on tasks)",
+  "group": "settled",
+  "why_group": "In force; applies to each human task; no separate task needed",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-213",
+  "date": "2026-12-19 06:28 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "BD20 detectors on the red feeder, one per block; supersedes Mom-era black-rail wiring and the B1 rewire task",
+  "group": "in force, work open",
+  "why_group": "Docs not yet in line on main: #101 ready but not merged; #147 part A and the test-track branch not done",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #101",
+    "where": "#101, Q-062"
+   },
+   {
+    "what": "BD-FLOW updates #147 wiring and O&M text",
+    "where": "#147, W-track-docs-refresh part A"
+   },
+   {
+    "what": "Open a PR for the test-track sensor branch",
+    "where": "W-track-docs-refresh part B"
+   },
+   {
+    "what": "Add the D-213 note on B2 to B6 light 1",
+    "where": "#133"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-214",
+  "date": "2026-12-19 06:28 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Double rail gaps at every block boundary",
+  "group": "in force, work open",
+  "why_group": "#101 applies it and is ready at 0fb0e0d but not merged; #147 follow-ups open",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #101",
+    "where": "#101, Q-062"
+   },
+   {
+    "what": "BD-FLOW updates #147",
+    "where": "#147, W-track-docs-refresh part A"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-215",
+  "date": "2026-12-19 06:48 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY: power returns only once H6 checks pass and are recorded and the owner decides Q-011; each needs a yes",
+  "group": "in force, work open",
+  "why_group": "Neither condition met: H6 checks not done and Q-011 waits on the owner (study ready); the power ban stays",
+  "open_tasks": [
+   {
+    "what": "Run and record the H6 checks",
+    "where": "H6"
+   },
+   {
+    "what": "Owner decides protection (GFCI, USB isolation)",
+    "where": "Q-011"
+   },
+   {
+    "what": "Facts for the protection study",
+    "where": "Q-046"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-216",
+  "date": "2026-12-19 06:52 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Turn on the Mega watchdog (#143) after the wdt_bench test passes on this board; bench only, backup first",
+  "group": "in force, work open",
+  "why_group": "Bench test not run and its H-task not yet written; #143 not merged and waits on #109, #139 and Q-048",
+  "open_tasks": [
+   {
+    "what": "Write the wdt_bench H-task (backup first)",
+    "where": "#143"
+   },
+   {
+    "what": "Owner runs the wdt_bench bench test",
+    "where": "D-216"
+   },
+   {
+    "what": "Which build goes on the Mega next",
+    "where": "Q-048"
+   },
+   {
+    "what": "Land #109 and #139 before #143",
+    "where": "W-mega-firmware-chain"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-217",
+  "date": "2026-12-19 06:55 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "The Cirkitt tab requires developer mode now, replacing the --cirkitt-preview flag gate",
+  "group": "in force, work open",
+  "why_group": "Cirkitt backlog 7 not done; #93 and #94 still use the flag gate",
+  "open_tasks": [
+   {
+    "what": "Move the Cirkitt tab gate to developer mode (backlog 7)",
+    "where": "T-cirkitt"
+   },
+   {
+    "what": "Fix #94 for X12, developer level and audit",
+    "where": "#94, W-cirkitt-stack-a"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-218",
+  "date": "2026-12-19 06:55 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "The Pololu Maestro is allowed again as a turnout controller type under D-204; supersedes M-03",
+  "group": "in force, work open",
+  "why_group": "Open PRs still say no Maestro: #121, #98, #122 need edits; #102, #113, #123, #132 fixed but not merged",
+  "open_tasks": [
+   {
+    "what": "Drop the no-Maestro text in #121",
+    "where": "#121"
+   },
+   {
+    "what": "Reword #98 turnout notes as proposals",
+    "where": "#98, W-cirkitt-stack-b"
+   },
+   {
+    "what": "Drop the Maestro exclusion in #122",
+    "where": "#122"
+   },
+   {
+    "what": "Merge the fixed #102, #113, #123, #132",
+    "where": "Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-219",
+  "date": "2026-12-19 06:55 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Replace Mom's onboarding guide J3dJbveByiv_ with a short Ron-era guide pointing at the coordination branch",
+  "group": "in force, work open",
+  "why_group": "ONBOARDING.md is drafted; the upload over J3dJbveByiv_ waits on the owner's pick in Q-061",
+  "open_tasks": [
+   {
+    "what": "Upload ONBOARDING.md over guide J3dJbveByiv_",
+    "where": "Q-061"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-220",
+  "date": "2026-12-19 06:50 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Install SessionStart and PreCompact hooks for Ron sessions on the host PC, local to the coordination folder",
+  "group": "settled",
+  "why_group": "Hooks installed and tested 2026-12-19; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-221",
+  "date": "2026-12-19 06:51 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Create the fallback desktop scheduled check-in, which exits if the lead heartbeat is under 45 minutes old",
+  "group": "settled",
+  "why_group": "Scheduled task ron-kitt-fallback-checkin created 2026-12-19; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-222",
+  "date": "2026-12-19 07:46 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY: two trains kept apart by timing only is not allowed; two-train runs wait for per-block detection",
+  "group": "in force, work open",
+  "why_group": "#137 and #141 still open; closing them waits on the owner's yes (offered in Q-059)",
+  "open_tasks": [
+   {
+    "what": "Close #137 with a pointer to D-222",
+    "where": "#137, Q-059"
+   },
+   {
+    "what": "Close #141 with a pointer to D-222",
+    "where": "#141, Q-059"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-223",
+  "date": "2026-12-19 07:47 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY, MAJOR: viewer may send one-word intents (up, down, stop, finish, estop) to the drive process; v6.0",
+  "group": "in force, work open",
+  "why_group": "#152 approved at d943f2c but behind main and not merged (Q-062); #130 rework blocked; Q-065 open",
+  "open_tasks": [
+   {
+    "what": "Land #152 (CLAUDE.md rule text), approval at merged head",
+    "where": "#152, Q-062"
+   },
+   {
+    "what": "Rework #130 throttle panel design",
+    "where": "#130, W-kitt-link-bms"
+   },
+   {
+    "what": "Owner rules on hello and heartbeat messages",
+    "where": "Q-065"
+   },
+   {
+    "what": "Ron numbers era v6.0",
+    "where": "D-006"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-224",
+  "date": "2026-12-19 07:54 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Full layout about 100 ft now, room for about 170 ft; #147, #101 and #122 brought in line",
+  "group": "in force, work open",
+  "why_group": "#101 ready at 0fb0e0d but not merged; #122 still states 170 ft and is held on Q-033 and Q-044",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #101",
+    "where": "#101, Q-062"
+   },
+   {
+    "what": "Rebuild #122 for 100 ft if huts stay",
+    "where": "#122, Q-033, Q-044"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-225",
+  "date": "2026-12-19 07:55 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Replacement Pi and CSB1 keep tags PI-01 and CSB-01; CAN nodes and other non-Mega boards use NODE-",
+  "group": "in force, work open",
+  "why_group": "#103 (ready at 5d53033) and #132 (ready at b243fdc) apply it; neither is approved or merged",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #103",
+    "where": "#103, Q-062"
+   },
+   {
+    "what": "Owner approval and merge of #132",
+    "where": "#132, Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-226",
+  "date": "2026-12-19 07:56 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Close PRs #85, #100, #104, #106, #110 and #119 as the Phase 1 review recommends; branches kept",
+  "group": "settled",
+  "why_group": "Ron closed all six 2026-12-19 08:05 with comments; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-227",
+  "date": "2026-12-19 18:17 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Merge PR #117 (block occupancy lights, Pi side)",
+  "group": "settled",
+  "why_group": "Merged 2026-12-19 18:25 UTC as 187c13b; its KITT LINK version call is listed under D-006",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-228",
+  "date": "2026-12-19 06:49 UTC (recorded 18:40)",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "SAFETY: with CAN nodes, turnout commands start in EX-RAIL on the CSB1; no node or Pi service throws on its own",
+  "group": "in force, work open",
+  "why_group": "In force; designs that must follow it are not on main: #121 held on Q-033, #132 lift_relays note ready, not merged",
+  "open_tasks": [
+   {
+    "what": "Turnout design held for the default type",
+    "where": "#121, Q-033"
+   },
+   {
+    "what": "Merge #132 with its D-228 lift_relays note",
+    "where": "#132, Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-229",
+  "date": "2026-12-19 06:29 UTC (recorded 18:40)",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Accept the Cirkitt scope as written in docs/cirkitt/CIRKITT_SCOPE.md at c456b4b",
+  "group": "in force, work open",
+  "why_group": "Scope accepted; #98 still records open turnout and supply options as decided, against it",
+  "open_tasks": [
+   {
+    "what": "Reword #98 turnout and supply notes as proposals",
+    "where": "#98, W-cirkitt-stack-b"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-230",
+  "date": "2026-12-19 06:30 UTC (recorded 18:40)",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Ron, not the Cirkitt contributor, updates #89 to #98 and #120 by merging main, one PR at a time in plan order",
+  "group": "in force, work open",
+  "why_group": "No Cirkitt branch updated yet; #95 and stack A wait on Q-062; W-cirkitt-stack-a and -b not started",
+  "open_tasks": [
+   {
+    "what": "Land #95, then stack A #89 to #93",
+    "where": "W-cirkitt-stack-a, Q-062"
+   },
+   {
+    "what": "Fix #94 for X12 and D-217",
+    "where": "#94"
+   },
+   {
+    "what": "Rework stack B #96, #98, #120 and #97",
+    "where": "W-cirkitt-stack-b"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-231",
+  "date": "2026-12-19 19:15 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "How Ron writes: methodical, detailed and calm; big picture first; communicate early and proactively",
+  "group": "outstanding",
+  "why_group": "Given in Ron's session; waits on the owner's confirming dashboard row (Q-063)",
+  "open_tasks": [
+   {
+    "what": "Owner confirms D-231 on the dashboard",
+    "where": "Q-063"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "D-232",
+  "date": "2026-12-19 19:28 UTC",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "decision",
+  "short": "Finish Phase 1 first; Phase 2 review of main starts once the mergeable Phase 1 PRs are on main",
+  "group": "outstanding",
+  "why_group": "Given in Ron's session; waits on the owner's row on Q-064",
+  "open_tasks": [
+   {
+    "what": "Owner confirms option A on the dashboard",
+    "where": "Q-064"
+   },
+   {
+    "what": "How approved PRs land under the strict rule",
+    "where": "Q-062"
+   },
+   {
+    "what": "Ron gives the Phase 2 estimate after the merges",
+    "where": "review/next-phase-2026-12-19.md"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "V-001",
+  "date": "2026-12-19 07:50",
+  "decider": "matthew-wahl-FLOW",
+  "kind": "vote",
+  "short": "Vote to remove KITT LINK's Wiring tab (#127; the System tab replaces it): owner votes yes",
+  "group": "outstanding",
+  "why_group": "1 of 3 yes votes needed; BD-FLOW, riley316 and flowylinds have not voted and are not onboarded yet (Q-061)",
+  "open_tasks": [
+   {
+    "what": "Votes from BD-FLOW, riley316, flowylinds",
+    "where": "issue #151, Q-058"
+   },
+   {
+    "what": "Share the dashboard and send the reach-Ron message",
+    "where": "Q-061"
+   },
+   {
+    "what": "Fix #127's conflict with main, then owner re-approves",
+    "where": "#127, W-kitt-link-bms"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-01",
+  "date": "2026-12-11",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Supervised drive limits: test track only; 6313 forward to step 24; 645 to step 60; no widening unapproved",
+  "group": "in force, work open",
+  "why_group": "Restriction still applied; #134 and U-09 would widen it and wait on Q-049; #92 demo uses step 28 for 6313",
+  "open_tasks": [
+   {
+    "what": "Owner decides throttle lap limits",
+    "where": "Q-049"
+   },
+   {
+    "what": "Demo step within M-01 (follow-up after merge)",
+    "where": "#92"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-02",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Turnouts by DCC accessory command decoded by each hut's Arduino, IR check in the hut, addresses from 200",
+  "group": "outstanding",
+  "why_group": "CSB1-authority part matches D-228; the design itself is not picked: the default type waits on the owner (Q-033)",
+  "open_tasks": [
+   {
+    "what": "Owner picks the default turnout type",
+    "where": "Q-033"
+   },
+   {
+    "what": "DCC accessory turnout design held",
+    "where": "#121"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-03",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "No Maestro in any design; servos from the Mega via a PCA9685 at 50 Hz with the IR foul check on the Mega",
+  "group": "settled",
+  "why_group": "Superseded by D-218: the Maestro is allowed again",
+  "open_tasks": [],
+  "superseded_by": "D-218"
+ },
+ {
+  "id": "M-04",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Huts talk to the Pi over daisy-chained RS-485 on Cat5e, 12 V on a separate pair, Pi polls each hut by id",
+  "group": "outstanding",
+  "why_group": "Overlaps D-207 (CAN nodes); Q-044 asks the owner whether CAN replaces RS-485 for the hut link",
+  "open_tasks": [
+   {
+    "what": "Owner decides CAN or RS-485 for the hut link",
+    "where": "Q-044"
+   },
+   {
+    "what": "Lift and hut designs held on the bus answer",
+    "where": "#105, #122"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-05",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "A hut Mega's bus transceiver goes on Serial1, 2 or 3, never Serial0 (the bootloader listens there)",
+  "group": "in force, work open",
+  "why_group": "Technical restriction still applied, to CAN as well; no specific open task found beyond following it in bus designs",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-06",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Working setup stays one Mega (hut 0); six huts H1 to H6 are the next stage",
+  "group": "outstanding",
+  "why_group": "One-Mega part matches D-203; huts as the next stage are not confirmed and wait on Q-033 and Q-044",
+  "open_tasks": [
+   {
+    "what": "Owner picks the default turnout type",
+    "where": "Q-033"
+   },
+   {
+    "what": "Owner decides the hut bus",
+    "where": "Q-044"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-07",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "When huts come, keep a small USB Mega in the enclosure for EPICAC, the Pi temp bar and the track-power lamp",
+  "group": "settled",
+  "why_group": "Refined by D-203: the original Mega becomes EPICAC central command and control, eventually",
+  "open_tasks": [],
+  "superseded_by": "D-203"
+ },
+ {
+  "id": "M-08",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Each Arduino has its own supply; USB for data only; LED drivers and servos on own 5 V; buying is confirm-first",
+  "group": "outstanding",
+  "why_group": "Unproven; the supply rules wait on the owner through Q-011 and Q-012; G-certified-psu not started",
+  "open_tasks": [
+   {
+    "what": "Owner decides protection and certified supplies",
+    "where": "Q-011, Q-012"
+   },
+   {
+    "what": "Certified power supply shortlist",
+    "where": "G-certified-psu"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-09",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Safe restart: every roster loco at speed 0, track power off before power-up; only a typed ON powers the track",
+  "group": "in force, work open",
+  "why_group": "Restriction applies to the first power-on after D-215; safe-start design #107 is ready at 70a0325, not merged",
+  "open_tasks": [
+   {
+    "what": "Owner approval and merge of #107",
+    "where": "#107, Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-10",
+  "date": "2026-12-10 to 12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Permission modes Normal < Admin < Developer; safety stays on in every mode; X13 and X14 need the Pi password",
+  "group": "in force, work open",
+  "why_group": "Safety parts applied; parts from #115 and #142 on main; X13/X14 unproven; the timing multi-lap part refused by D-222",
+  "open_tasks": [
+   {
+    "what": "Fix #94 for X12 developer level and audit",
+    "where": "#94"
+   },
+   {
+    "what": "Gate #130 on developer mode, not admin",
+    "where": "#130, W-kitt-link-bms"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-11",
+  "date": "2026-12-10 to 11",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Roster: 6313 and 3176 beer, 645 and 688 freight; priority beer > freight > passenger; max 24 beers per order",
+  "group": "outstanding",
+  "why_group": "Unproven; G-delivery-runs lists it for the owner to confirm; 'never enter an occupied block' part is D-001",
+  "open_tasks": [
+   {
+    "what": "Owner confirms roster roles and priority",
+    "where": "G-delivery-runs"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-12",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Only the owner's answers are approvals unless the owner designates members or topics",
+  "group": "in force, work open",
+  "why_group": "Restriction still applied; compatible with the charter's proof rule; no specific open task found",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-13",
+  "date": "2026-12-11",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "main is branch-protected, following best practice",
+  "group": "in force, work open",
+  "why_group": "Protection in force (strict up to date, CI required); Q-062 asks the owner how approved PRs land under it",
+  "open_tasks": [
+   {
+    "what": "Owner decides how approved PRs land under strict protection",
+    "where": "Q-062"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-14",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Trackside signals follow the CROR chart (never committed); block lights stay status lights for people",
+  "group": "outstanding",
+  "why_group": "Unproven; the CROR design #129 (MAJOR) is held for the owner on Q-055",
+  "open_tasks": [
+   {
+    "what": "Owner: CROR chart still available? go now or wait?",
+    "where": "Q-055, #129"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-15",
+  "date": "2026-12-11 to 12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Decoders: 645 ESU LokPilot 5 (CV122 should be off), 6313 Tsunami2; B5 and B6 shorts not confirmed fixed",
+  "group": "in force, work open",
+  "why_group": "Open safety item: B5 and B6 shorts not confirmed fixed; 645 CV122 change and the 6313 test not done",
+  "open_tasks": [
+   {
+    "what": "Fix and confirm the B5 and B6 shorts (Mom-era hands-on task)",
+    "where": "Q-016, D-212"
+   },
+   {
+    "what": "Turn off 645 CV122 (safe-start step)",
+    "where": "#107"
+   },
+   {
+    "what": "Test loco 6313 after the fault",
+    "where": "H6"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-16",
+  "date": "2026-12-12",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "Pi peripherals: AVC VTF-6510 HDMI display, Genesys USB hub, Mega and CSB1 direct, BIWIN 512 GB NVMe",
+  "group": "in force, work open",
+  "why_group": "Survey facts for the fault path; the display was confirmed connected (Q-041); hub connection and checks open in H6",
+  "open_tasks": [
+   {
+    "what": "Check the display, hub and receiver before reuse",
+    "where": "H6"
+   },
+   {
+    "what": "Mark Pi peripherals as pre-fault evidence",
+    "where": "#114"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "M-17",
+  "date": "2026-12-11",
+  "decider": "Mom's record",
+  "kind": "Mom record",
+  "short": "The Mega's pre-kitt_mega firmware backup is on the Pi at ~/firmware-backups (now only on the NVMe)",
+  "group": "in force, work open",
+  "why_group": "Backup is reachable only after the NVMe is recovered (H1); #143 recovery text still points at the dead Pi",
+  "open_tasks": [
+   {
+    "what": "Recover the Pi's NVMe",
+    "where": "H1"
+   },
+   {
+    "what": "Fix #143 recovery text",
+    "where": "#143"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-01",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "No Pololu Maestro; servo work moved to the hut turnout design (PCA9685 pulses, point sensor per turnout)",
+  "group": "settled",
+  "why_group": "D-204 says U-01 is not a decision; D-218 allows the Maestro again",
+  "open_tasks": [],
+  "superseded_by": "D-218"
+ },
+ {
+  "id": "U-02",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Each Arduino has its own supply; USB data only; supplies on the CSB1's bar; LEDs and servos on their own 5 V",
+  "group": "outstanding",
+  "why_group": "No owner row; M-08 quotes it but is unproven; waits on the owner through Q-011 and Q-012",
+  "open_tasks": [
+   {
+    "what": "Owner decides protection and certified supplies",
+    "where": "Q-011, Q-012"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-03",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Hut-0 pin map approved (DCC in D2, IR emitters D23, temp bar on PCA9685 0x43, servo board 0x42 reserved)",
+  "group": "outstanding",
+  "why_group": "The owner's approval of #132 (ready at b243fdc) confirms U-03, limited to its five allocations; not yet approved",
+  "open_tasks": [
+   {
+    "what": "Owner approval of #132",
+    "where": "#132"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-04",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Equipment tag prefixes approved; no Maestro tag; huts HUT-01..06; test-table Mega MEGA-01; colour letter G",
+  "group": "outstanding",
+  "why_group": "The owner's approval of #103 (ready at 5d53033) confirms U-04; D-210 and D-225 already settle some prefixes",
+  "open_tasks": [
+   {
+    "what": "Owner approval of #103",
+    "where": "#103"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-05",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Enclosure status panel: one 114 mm square, equal lights, dividers, track power top right",
+  "group": "outstanding",
+  "why_group": "No owner row; no question or task found for it in the files read; waits on the owner to confirm",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-06",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Track lift gets its own Mega (RS-485 on Serial1, own 9 V supply, polled by the Pi)",
+  "group": "outstanding",
+  "why_group": "D-203 approves separate controllers, but the lift design follows BD-FLOW's proposals; #105 held on Q-054 and Q-044",
+  "open_tasks": [
+   {
+    "what": "Owner rules on the lift relay under D-001",
+    "where": "Q-054"
+   },
+   {
+    "what": "Owner decides the hut and lift bus",
+    "where": "Q-044"
+   },
+   {
+    "what": "Track lift design held",
+    "where": "#105"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-07",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "The enclosure keeps a small USB Mega for EPICAC",
+  "group": "settled",
+  "why_group": "Superseded by D-203: the original Mega becomes EPICAC central command and control, eventually",
+  "open_tasks": [],
+  "superseded_by": "D-203"
+ },
+ {
+  "id": "U-08",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Developer mode may separate trains by timing on the test track (off by default, logged); no sudo alias",
+  "group": "settled",
+  "why_group": "Not confirmed: D-222 refused timing-only separation; the no-sudo part is also in M-10",
+  "open_tasks": [],
+  "superseded_by": "D-222"
+ },
+ {
+  "id": "U-09",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "The throttle lap may use any roster loco up to step 60",
+  "group": "outstanding",
+  "why_group": "Conflicts with M-01 (6313 capped at step 24); Q-049 asks the owner which limits apply",
+  "open_tasks": [
+   {
+    "what": "Owner decides throttle lap limits",
+    "where": "Q-049, #134"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-10",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "KITT LINK System view shows grey stubs for hidden items; the Wiring tab is removed",
+  "group": "settled",
+  "why_group": "Owner confirmed it in the Q-058 row (V-001); the removal itself waits on the 3 of 4 vote, tracked as V-001",
+  "open_tasks": [],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-11",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "Street lamps: Creston sun times at the beer-loading end, Vancouver at the unloading end",
+  "group": "outstanding",
+  "why_group": "Unproven; D-105 defers the lamp ends until the owner says, once the spots are set",
+  "open_tasks": [
+   {
+    "what": "Owner picks the street-lamp ends",
+    "where": "D-105"
+   }
+  ],
+  "superseded_by": ""
+ },
+ {
+  "id": "U-12",
+  "date": "not recorded (Mom's dashboard, 2026-12-13)",
+  "decider": "Mom's record",
+  "kind": "unproven report",
+  "short": "KITT LINK v5.5 = PRs #115 and #142, merged and tagged 2026-12-15",
+  "group": "settled",
+  "why_group": "Checked by Ron: #142 merged 2026-12-15 and tag kitt-link-v5.5 exists; nothing left to do",
+  "open_tasks": [],
+  "superseded_by": ""
+ }
+]
