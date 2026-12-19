@@ -24,3 +24,4 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:33 | joe | #130 | Ron assigned Q-065 (SAFETY) to hello/heartbeat; relayed: doc says proposed, owner question Q-065, Ron's advice as advice only; CLAUDE.md wording left for the first build PR. #102, #107, #103 with Ron's reviewer |
 | 2026-12-19 19:35 | inventory | #132 | Pushed 4e74d7b, CI pass, checker 25 free of 70. Not final: the Q1 relay arrived late; Q-054 missing on lift rows. Worker adds one commit for Ron's 3 conditions; Ron told to hold |
 | 2026-12-19 19:35 | inventory | #113 | Pushed 3c693fe, CI running |
+| 2026-12-19 19:35 | joe | #132 | Ron added a D-225 check: PI-01/CSB-01 on pi_2/csb1_2 (notes, no tag field in #132), not on the retired rows; open point in the PR body if the model cannot express it. Relayed (queued behind the Q1 resend) |
