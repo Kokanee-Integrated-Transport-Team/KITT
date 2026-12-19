@@ -16,8 +16,8 @@ the part file records both.
 it describes were lost in the 120 V fault of 2026-12-15 (D-206: burn damage on the CSB1; the Pi is
 judged dead, red LED only, H3). The NVMe is under recovery (H1). Equipment connected during the fault
 is checked in H6 before reuse. H6 lists the Mega, the BD20, loco 6313, the track and feeders, the USB
-cables, the Pi's supply and power bar, and the HDMI display; the USB hub and the Logitech receiver were
-also on the Pi but are not on H6's list. Read the table
+cables, the Pi's supply and power bar, the HDMI display, the USB hub and the Logitech receiver; for the
+hub and the receiver, whether they were connected at the time is to be confirmed in H6. Read the table
 as what was there on 2026-12-12, not as the current setup. The part files still describe the boards'
 published designs; the replacement Pi and command station are not chosen yet (Q-047).
 
