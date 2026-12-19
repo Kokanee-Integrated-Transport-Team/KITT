@@ -1,14 +1,16 @@
 """KITT LINK's tabs, admin mode view rules, and the text for the Console, Users & totals, Roster and
 order-beer controls. No GTK here, so all of it can be tested; link_monitor_gui.py draws it.
 
-Admin mode itself (the Pi's sudo check, the 15 min idle re-lock, the Console commands) is in
+Admin mode itself (the Pi's sudo password check, the 15 min idle re-lock, the Console commands) is in
 kitt_admin.py; the users, orders and totals in kitt_users.py; the backups in kitt_backup.py; the
 roster, train types and history in link_locos.py.
 
-Tabs: eight are always shown (Monitor to Statistics, Orders and Console). Three are admin tabs, shown
-only while admin mode is on: Test & routes, Users & totals and Roster. The number keys count only the
-tabs that are shown (1 to 9, then 0, then - for the eleventh). ``--tab`` may open on an admin tab only
-for an off-screen test snapshot (``--snapshot`` together with ``--snapshot-admin``).
+Tabs: eight are always shown (Monitor to Statistics, Orders and Console). Two are admin tabs, shown
+only while admin mode is on (developer mode includes it): Users & totals and Roster. Test & routes is a
+developer tab (owner, 2026-12-12), shown only in developer mode, or while a lap runs so STOP LAP stays
+reachable. The number keys count only the tabs that are shown (1 to 9, then 0, then - for the eleventh).
+``--tab`` may open on an admin or developer tab only for an off-screen test snapshot (``--snapshot``
+together with ``--snapshot-admin``).
 
 Nothing here opens a device or sends anything. Python 3.11 compatible. Standard library only.
 """
@@ -30,11 +32,16 @@ from services.pi_services import link_locos as llo
 from services.pi_services import link_roster as lr
 
 TABS = ("monitor", "sensors", "system", "wiring", "schedule", "statistics", "orders", "console", "test", "users",
-        "roster")
+        "roster", "cirkitt")
 TAB_TITLES = {"monitor": "Monitor", "sensors": "Sensors", "system": "System", "wiring": "Wiring (draft)",
               "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders", "console": "Console",
-              "test": "Test & routes", "users": "Users & totals", "roster": "Roster"}
-ADMIN_TABS = ("test", "users", "roster")
+              "test": "Test & routes", "users": "Users & totals", "roster": "Roster", "cirkitt": "Cirkitt Designer"}
+ADMIN_TABS = ("users", "roster")
+# Developer-mode tabs (docs/permission-modes.md). Test & routes moved here from the admin tabs (owner,
+# 2026-12-12: the test lap tab "should only be in dev mode"). The Cirkitt Designer tab (row X10) is a
+# developer tab too, but KITT LINK builds its page only when started with --cirkitt-preview (a
+# PLACEHOLDER gate), so until the page is always built it is shown only with that flag, in any mode.
+DEVELOPER_TABS = ("test", "cirkitt")
 # Gdk key names: 1 is the first tab shown, 0 the tenth, - (minus) the eleventh.
 TAB_KEYS = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus")
 ORDER_BY = "KITT LINK"          # who placed an order from KITT LINK (the Pi user is added in brackets)
@@ -45,20 +52,32 @@ AUDIT_SHOWN = 8
 
 # -- tabs ------------------------------------------------------------------------------------------
 
-def visible_tabs(admin: bool, lap_running: bool = False) -> Tuple[str, ...]:
-    """The tabs shown, in order. Admin tabs only in admin mode. While a supervised lap runs, Test & routes
-    stays shown even outside admin mode, so its STOP LAP button never disappears under a running lap."""
-    return tuple(t for t in TABS if t not in ADMIN_TABS or admin or (t == "test" and lap_running))
+def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False,
+                 cirkitt_preview: bool = False) -> Tuple[str, ...]:
+    """The tabs shown, in order. Admin tabs only in admin mode (developer mode includes it); developer
+    tabs only in developer mode. While a supervised lap runs, Test & routes stays shown in every mode, so
+    its STOP LAP button never disappears under a running lap. The Cirkitt Designer tab is shown only with
+    ``cirkitt_preview`` (--cirkitt-preview), the only time its page is built; developer mode alone would
+    show an empty tab."""
+    def shown(t: str) -> bool:
+        if t in ADMIN_TABS:
+            return admin or developer
+        if t == "test":
+            return developer or lap_running
+        if t == "cirkitt":
+            return cirkitt_preview
+        return True
+    return tuple(t for t in TABS if shown(t))
 
 
 LAP_KEY_TO_LAP, LAP_KEY_STOP, LAP_KEY_DROP = "to lap", "stop", "drop"
 
 
-def lap_key(admin: bool, ctrl: bool, key: str) -> str:
-    """What a key typed while the lap's terminal has focus does. In admin mode it goes to the lap (and
-    counts as activity). Outside admin mode the lap's questions (checklist, ON, GO) cannot be answered:
-    only Ctrl-C works, and it does what STOP LAP does."""
-    if admin:
+def lap_key(developer: bool, ctrl: bool, key: str) -> str:
+    """What a key typed while the lap's terminal has focus does. In developer mode it goes to the lap (and
+    counts as activity). Outside developer mode (2026-12-12; admin mode before) the lap's questions
+    (checklist, ON, GO) cannot be answered: only Ctrl-C works, and it does what STOP LAP does."""
+    if developer:
         return LAP_KEY_TO_LAP
     if ctrl and key.lower() == "c":
         return LAP_KEY_STOP
@@ -75,32 +94,44 @@ def tab_for_key(key: str, shown: Sequence[str]) -> Optional[str]:
 
 
 def keys_text(shown: Sequence[str]) -> str:
-    """'1-8', '1-9, 0' or '1-9, 0, -', for the footer."""
+    """'1-8', '1-9, 0' or '1-9, 0, -', for the footer; '1-9, 0, - (first 11)' when more tabs are shown
+    than there are number keys (the Cirkitt preview tab is then the twelfth)."""
     count = min(len(shown), len(TAB_KEYS))
     if count <= 9:
         return f"1-{count}"
-    return "1-9, 0" if count == 10 else "1-9, 0, -"
+    text = "1-9, 0" if count == 10 else "1-9, 0, -"
+    return text + f" (first {len(TAB_KEYS)})" if len(shown) > len(TAB_KEYS) else text
 
 
-def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool) -> str:
-    """'' if KITT LINK may open on ``tab``; otherwise why not. An admin tab needs admin mode, which is
-    entered only in the Console; the one exception is an off-screen test snapshot."""
+def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool, cirkitt_preview: bool = False) -> str:
+    """'' if KITT LINK may open on ``tab``; otherwise why not. Admin and developer tabs need those modes,
+    which are entered only in the Console; the one exception is an off-screen test snapshot
+    (--snapshot-admin draws the admin and developer views)."""
     if snapshot_admin and not snapshot:
         return "--snapshot-admin is for test snapshots only and needs --snapshot"
     if tab not in TABS:
         return f"there is no tab called {tab}"
+    if tab == "cirkitt" and not cirkitt_preview:
+        return f"the {TAB_TITLES[tab]} tab is shown only when KITT LINK is started with --cirkitt-preview"
+    if tab in DEVELOPER_TABS and tab != "cirkitt" and not snapshot_admin:
+        return (f"the {TAB_TITLES[tab]} tab is shown only in developer mode: open KITT LINK, type dev on the "
+                "Console tab, then pick the tab")
     if tab in ADMIN_TABS and not snapshot_admin:
-        return (f"the {TAB_TITLES[tab]} tab is shown only in admin mode: open KITT LINK, type sudo on the "
+        return (f"the {TAB_TITLES[tab]} tab is shown only in admin mode: open KITT LINK, type admin on the "
                 "Console tab, then pick the tab")
     return ""
 
 
-def banner_text(user: str, remaining_s: float, snapshot: bool = False) -> str:
-    """The admin mode banner along the top."""
+def banner_text(user: str, remaining_s: float, snapshot: bool = False, developer: bool = False) -> str:
+    """The admin (or developer) mode banner along the top."""
+    name = "DEVELOPER MODE" if developer else "ADMIN MODE"
     if snapshot:
-        return f"ADMIN MODE · {user} · test snapshot only: nothing here can be changed"
+        return f"{name} · {user} · test snapshot only: nothing here can be changed"
     minutes = max(0, int(remaining_s + 59) // 60)
-    return f"ADMIN MODE · {user} · re-locks after {ka.IDLE_S // 60} min idle ({minutes} min left)"
+    if developer:
+        return (f"{name} · {user} · ends after {ka.DEV_IDLE_S // 60} min idle or {ka.DEV_MAX_S // 60} min in all "
+                f"({minutes} min left)")
+    return f"{name} · {user} · re-locks after {ka.IDLE_S // 60} min idle ({minutes} min left)"
 
 
 # -- the Console's look: KITT LINK's own light colours, Markdown-style output ----------------------
@@ -365,24 +396,59 @@ def beer_trains(roster: Dict[int, llo.RosterLoco]) -> Tuple[int, ...]:
 def queue_heading(queue: bo.BeerQueue) -> str:
     """The line above the live queue."""
     built = "" if queue.delivery_built else " Delivery is not built yet, so orders wait in the queue."
-    return ("First come, first served; one order at a time (one fridge, one elevator). The beer trains are "
+    return ("Special guests' (clients') orders first, then first come, first served; one order at a time (one fridge, one elevator). The beer trains are "
             + (", ".join(map(str, queue.beer_trains)) or "none on the roster")
             + ": an order uses one that nobody is driving." + built)
 
 
 # -- Users & totals ----------------------------------------------------------------------------------
 
-def user_rows(totals: ku.Totals) -> List[Tuple[str, str, str, str, str, str, bool]]:
-    """(name, this week, all time, on orders, corrections, note, registered) per row, most beers first."""
+# The category filter on Users & totals and Statistics: (value, label). ALL_CATEGORIES shows everyone.
+ALL_CATEGORIES = "all"
+CATEGORY_FILTERS = ((ALL_CATEGORIES, "Everyone"), (ku.MEMBER, "Our organisation"), (ku.GUEST, "Guests"),
+                    (ku.SPECIAL_GUEST, "Special guests (clients)"), (ku.NOT_SET, "Category not set"))
+
+
+def category_filter(value: Optional[str]) -> Optional[str]:
+    """The category to filter on for a CATEGORY_FILTERS value: None for everyone (or an unknown value)."""
+    return value if value in ku.CATEGORIES + (ku.NOT_SET,) else None
+
+
+def category_choices() -> List[Tuple[str, str]]:
+    """(value, label) for the admin's category picker (Add user, Edit): the three categories."""
+    return [(c, ku.category_label(c)) for c in ku.CATEGORIES]
+
+
+def user_rows(totals: ku.Totals, category: Optional[str] = None
+              ) -> List[Tuple[str, str, str, str, str, str, str, str, bool]]:
+    """(name, category, this week, all time, on orders, corrections, email, note, registered) per row,
+    most beers first. ``category``: only that category (None: everyone)."""
     rows = []
     for r in totals.rows:
+        if category is not None and r.category != category:
+            continue
         note = "" if r.registered else "not a saved user (web app order)"
         corrections = f"{r.adjusted:+d}" if r.adjusted else ""
         on_orders = f"{r.ordered} in {r.orders} order(s)"
         if r.web or r.web_orders:
             on_orders += f"; web app {r.web}" + (f" ({r.web_orders} order(s))" if r.web_orders else "")
-        rows.append((r.name, str(r.week), str(r.all_time), on_orders, corrections, note, r.registered))
+        label = ku.category_label(r.category) if r.registered else ""
+        rows.append((r.name, label, str(r.week), str(r.all_time), on_orders, corrections, r.email, note,
+                     r.registered))
     return rows
+
+
+def category_line(by_category: Iterable[Tuple[str, int, int, int]]) -> str:
+    """Beers per category (kitt_users.Totals.by_category), for Users & totals, Statistics and the Console:
+    "Our organisation: 3 people, 12 beers (2 this week) · ..."; categories nobody is in are left out."""
+    parts = []
+    for category, people, week, all_time in by_category:
+        if not people and not all_time:
+            continue
+        who = f"{people} {'person' if people == 1 else 'people'}, " if people else ""
+        parts.append(f"{ku.category_label(category)}: {who}{all_time} beer{'' if all_time == 1 else 's'} "
+                     f"({week} this week)")
+    return "By category: " + (" · ".join(parts) if parts else "nobody saved yet") + "."
 
 
 def totals_line(totals: ku.Totals) -> str:
@@ -470,10 +536,10 @@ def type_choices() -> List[Tuple[str, str]]:
 
 
 def type_cell(entry: Optional[llo.RosterLoco]) -> str:
-    """The loco table's Type column: 'PRECIOUS CARGO · 1 (highest)'."""
+    """The loco table's Type column: 'PRECIOUS CARGO · 2 (1 on a delivery)'."""
     if entry is None:
         return f"not on the roster · {llo.priority_text(None)}"
-    return f"{llo.type_name(entry.type)} · {llo.priority_text(llo.priority(entry))}"
+    return f"{llo.type_name(entry.type)} · {llo.rank_text(entry)}"
 
 
 def history_tooltip(entry: Optional[llo.RosterLoco], admin: bool = False) -> str:

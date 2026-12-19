@@ -17,12 +17,14 @@ HALT override), [commissioning.md](commissioning.md) (proving each sensor sits a
 
 ## Tabs (graphical window)
 
-The graphical window (`--gui`) has eight tabs for everyone, and three **admin tabs** that are shown
-only in **admin mode** (see "Admin mode" below). The number keys switch between the tabs that are
-shown: `1` is the first, `0` the tenth and `-` the eleventh (Roster, in admin mode). `--tab NAME`
-opens on one (`monitor`, `sensors`, `system`, `wiring`, `schedule`, `statistics`, `orders`,
-`console`); an admin tab (`test`, `users`, `roster`) is refused, because admin mode is entered only on
-the Console tab.
+The graphical window (`--gui`) has eight tabs for everyone, two **admin tabs** (Users & totals,
+Roster) shown only in **admin mode**, and the developer tab **Test & routes**, shown only in
+**developer mode**, which includes admin mode (see "Admin mode" and "Developer mode" below). The
+Cirkitt Designer tab, also a developer tab, is shown only with `--cirkitt-preview` for now (its page
+is built only then). The number keys switch between the tabs that are shown: `1` is the first,
+`0` the tenth and `-` the eleventh. `--tab NAME` opens on one (`monitor`, `sensors`, `system`,
+`wiring`, `schedule`, `statistics`, `orders`, `console`); an admin or developer tab (`users`,
+`roster`, `test`, `cirkitt`) is refused, because those modes are entered only on the Console tab.
 
 No tab can send anything to a board. Two controls reach *other programs* (never the CSB1): the
 Test & routes tab starts the supervised lap as its own program and can send it Ctrl-C, and the MUTE
@@ -41,15 +43,17 @@ was called Debug is now **Test & routes**.
 | **Schedule** | Every timed or automatic job and the train it drives: the timed lap test (run times, next run, last run, whether `lap_scheduler serve` is running and in which mode), the supervised lap (its log), the PROG track reader, the CSB1's own EX-RAIL routes and automations from the flashed sketch, and the beer delivery (PLACEHOLDER until it is built). Click a job to open its side panel with the written description (while it is open, the table hides When, Next and Last run, which the panel shows); **Show code** in it shows the job's EX-RAIL code, read-only. See "Schedule: a job's code" below. |
 | **Statistics** | Total beers, total volume, delivery distance and deliveries, the weekly and all-time leaderboards (every saved user, 0 too), deliveries per train, and the test laps run. An **Order beer… (Orders tab)** button opens the Orders tab. |
 | **Orders** | **Order beer** (a name box that completes saved names, 1 to 24 beers, Order), the fridge line, the big-order question when it applies, and the live beer queue: place, name, beers ordered, delivered and outstanding, state, train, and a **Cancel…** button per open order. See "Orders tab". |
-| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin mode is entered here. See "Console" and "Admin mode". |
+| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin and developer mode are entered here. See "Console", "Admin mode" and "Developer mode". |
 
-Admin tabs, shown only in admin mode:
+Admin tabs, shown only in admin mode, and the developer tab Test & routes, shown only in developer
+mode (or while a lap runs):
 
 | Tab | What it shows |
 |---|---|
-| **Test & routes** | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
-| **Users & totals** | **Add user…** at the top; every user with this week's and all-time beers; select a user, then **Edit <name>** to rename, delete or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
+| **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
+| **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
+| **Cirkitt Designer** | Developer-mode tab, shown only with `--cirkitt-preview` until developer mode exists. Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. Test and LIVE come in later steps (`docs/cirkitt-designer.md`). |
 
 The System and Wiring tabs both draw `hardware/wiring/kitt-system.toml`. **It is a draft.** Items
 taken from KITT's firmware and BOM notes are drawn solid, but they have not been checked against
@@ -195,7 +199,7 @@ The Console tab runs a few KITT commands. Type `help` for the list:
 | `stats` | the beer total, the top of both leaderboards and the test laps |
 | `whoami` | the Pi user KITT LINK runs as |
 | `clear` | clears the Console |
-| `exit` (or `leave`) | leaves admin mode (listed only while it is on) |
+| `exit` (or `leave`) | leaves developer mode (back to the mode `dev` was typed in), else admin mode (listed only while one is on) |
 
 **It is not a shell.** Nothing typed there is passed to the Pi's shell or to any program. The
 Up and Down keys bring back earlier commands (never a password).
@@ -203,7 +207,7 @@ Up and Down keys bring back earlier commands (never a password).
 **Look.** The Console matches the rest of KITT LINK: its normal light background, the same
 monospace font as the CSB1 and Mega panes, and KITT LINK's colours: headings, commands and numbers
 in blue `#0B6E99`, "ok" in green `#1A7F37`, errors in red `#C62828`, notes in grey `#8A8A8A`, and the
-lines that say admin mode is on or off (after `sudo`, `exit` or the Leave button) in bold admin
+lines that say admin mode is on or off (after `admin`, `exit` or the Leave button) in bold admin
 purple `#6A1B9A`, like the admin prompt `kitt#`. (From 2026-12-11 it was briefly a dark Darcula
 terminal; the owner asked for it back in LINK's colours the same day. The lap terminal on the Test &
 routes tab stays dark.) The output is formatted like a Markdown view: `# heading` is bold and
@@ -214,12 +218,13 @@ is shown exactly as typed. The formatting is worked out in
 
 ### Admin mode
 
-Admin mode is the one privileged state in KITT LINK. It shows the three admin tabs (Test & routes,
-Users & totals, Roster).
+Admin mode is for light changes (owner, 2026-12-12). It shows the two admin tabs (Users & totals,
+Roster). The Test & routes tab moved to developer mode on 2026-12-12 (below).
 
-- **Entering it:** type `sudo` on the Console tab. There is no button, and `help` does not list it.
-  The Console asks `[sudo] password for <user>:` like the Pi does, and the text box hides what is
-  typed. The Pi decides, exactly as for the `sudo` command: PAM service `sudo` must accept the
+- **Entering it:** type `admin` on the Console tab (it was `sudo` until 2026-12-12; `sudo` is now an
+  unknown command). There is no button, and `help` does not list it.
+  The Console asks `[admin] password for <user>:`, and the text box hides what is
+  typed. The Pi decides, exactly as for the Pi's own `sudo` command: PAM service `sudo` must accept the
   password, and the user KITT LINK runs as must be in the Pi's `sudo` group. The check runs in the
   background (PAM waits about 3 s after a wrong password), so the window keeps updating. A wrong
   password asks again ("Sorry, try again."); after 3 wrong passwords it locks for 60 s. Esc or
@@ -231,8 +236,8 @@ Users & totals, Roster).
   changes from `kitt>` to `kitt#`.
 - **Leaving it:** the Leave button, `exit` (or `leave`) in the Console, or 15 minutes without
   activity. Activity is a key in KITT LINK (keys typed into the lap's terminal included), a command,
-  or an action on an admin tab (selecting a route or a user, STOP LAP, an edit). The admin tabs
-  disappear.
+  or an action on an admin tab (selecting a user, an edit). The admin tabs disappear, and developer
+  mode ends with admin mode.
 - **Every admin change is checked again:** if admin mode re-locked in the meantime, nothing is
   changed and the tab says so. Delete and Restore check again after their question is answered, so a
   question left open past the re-lock changes nothing.
@@ -242,12 +247,36 @@ Users & totals, Roster).
   nothing is done (the HALT stays latched; the order stays released).
 - **Logged:** entering, a refused or wrong password, leaving, and every admin change go to
   `services/data/admin_audit.jsonl` (who, when, what; for edits the before and after).
-- **One exception to hiding:** while a supervised lap runs, the Test & routes tab stays shown even
-  outside admin mode, so its STOP LAP button never disappears under a running lap. After the lap
-  ends it stays shown until you leave the tab, so its last lines (power off confirmed or not) can be
-  read. Starting a lap needs admin mode, and so does answering its questions: outside admin mode the
-  lap's terminal takes no typing, and Ctrl-C in it does what STOP LAP does.
 - A user who is not in the `sudo` group is told so; no password is asked.
+
+### Developer mode
+
+Developer mode adds to admin mode (owner, 2026-12-12: "dev allows for bigger permissions"). The full
+design is `docs/permission-modes.md`; what is built so far is only this:
+
+- **Entering it:** type `dev` on the Console tab, in normal or admin mode. The Console asks
+  `[dev] password for <user>:` and checks it exactly as for `admin` (PAM service `sudo`, the Pi's
+  `sudo` group, the same 3-try lock). It asks even when admin mode is already on. `help` does not list
+  `dev`. Entering it from normal mode turns admin mode on with it.
+- **While it is on:** the banner says `DEVELOPER MODE · <user> · ends after 10 min idle or 60 min in
+  all`, with the minutes left. The Console prompt is `kitt!`. The admin tabs and the **Test & routes**
+  tab are shown (owner, 2026-12-12: the test lap tab "should only be in dev mode").
+- **Leaving it:** `exit` (or `leave`) goes back to the mode `dev` was typed in (admin, or normal); the
+  **Leave admin mode** button, admin mode's own re-lock, or closing KITT LINK turn both off. It also
+  ends after 10 min without activity, or after 60 min in all (type `dev` again).
+- **Logged:** `developer_on` (and from which mode), `developer_off` (and why), a refused `dev`, in
+  `services/data/admin_audit.jsonl`.
+- **Proof for other programs:** the admin proof file (`admin_token.py`) now carries a `level`:
+  `developer` while developer mode is on, `admin` otherwise (older files count as admin). A program
+  that needs developer mode asks `admin_token.check(token, path, level="developer")`; a developer proof
+  also passes an admin check.
+- **A running lap is never stranded.** While a supervised lap runs, the Test & routes tab stays
+  shown in every mode, so its STOP LAP button never disappears under a running lap. After the lap
+  ends it stays shown until you leave the tab, so its last lines (power off confirmed or not) can be
+  read; then it disappears. Starting a lap needs developer mode, and so does answering its questions:
+  outside developer mode the lap's terminal takes no typing, and Ctrl-C in it does what STOP LAP does.
+- **Not built yet:** the developer switches (right of way, interlocks and the rest), the confirm
+  screen, the SSH refusal and throttle debug moving here. Throttle debug still opens from admin mode.
 
 **Throttle debug opens only from admin mode (2026-12-11).** Double-clicking a loco while admin mode
 is on opens the Throttle window with proof of admin mode (a random token in its environment, checked
@@ -259,7 +288,7 @@ greyed. Full control still asks for the Pi login password. Details: `docs/thrott
 
 ### Test & routes tab
 
-An admin tab (see "Admin mode"); it used to be called the Debug tab.
+A developer tab (see "Developer mode"; an admin tab until 2026-12-12); it used to be called the Debug tab.
 
 **Routes (left).** Every `ROUTE` and `AUTOMATION` in the flashed sketch, under its descriptive name
 from `kitt/routes/routes.toml` (Pi only, see `docs/routes.md`). For each one:
@@ -278,7 +307,7 @@ pins are kept in `services/data/link_debug.json`; until someone changes them, th
 `pinned = true` in `routes.toml` are shown (101 and 1). KITT LINK only sees routes the Pi starts.
 A route started inside the CSB1 by another EX-RAIL task never crosses the serial link.
 
-**Supervised test lap (top right).** In admin mode, **▶ Run supervised test lap** (or **Run this
+**Supervised test lap (top right).** In developer mode, **▶ Run supervised test lap** (or **Run this
 route** on route 101) starts exactly the terminal command from `docs/lap-test.md`, with the loco
 picked in the **Loco** selector next to it (the roster's locos; it shows 6313 when the tab opens).
 Both buttons use the loco the selector shows, and neither changes it: pick 645 and **Run this route**
@@ -294,8 +323,8 @@ For any loco other than 6313 the lap reserves block 1 itself and does not set th
 
 It runs in a terminal on the tab, so the lap's own checks all stay: the test-track checklist, the
 Mute question, `ON`, `GO`, the CSB1's replies line by line, and the stop sequence with power off
-confirmed. In admin mode, type into the terminal as you would in any terminal (Ctrl-C works there
-too); each key counts as activity. If admin mode turns off during the lap, the terminal stops taking
+confirmed. In developer mode, type into the terminal as you would in any terminal (Ctrl-C works there
+too); each key counts as activity. If developer mode turns off during the lap, the terminal stops taking
 typing (so nobody else can answer `ON` or `GO`), and Ctrl-C there stops the lap like STOP LAP. The lap
 is its own program and owns the CSB1 port; KITT LINK never writes to the CSB1.
 
@@ -351,6 +380,46 @@ and EX-RAIL tasks carry on.
 - Not covered yet: when the Throttle window (or later the dispatch service) owns the port, it
   should apply the same saved setting. That comes with those programs.
 
+### Firmware check
+
+The Stable and Dev KITT LINK icons share the one Mega and the one CSB1, so a board flashed for one
+may not be what the other expects. KITT LINK checks the firmware from lines it already sees (owner,
+2026-12-11). **It never sends anything to ask**: a board that has not said what it runs is "not known
+yet", never guessed. `services/pi_services/link_firmware.py` does the check.
+
+| Check | What KITT LINK compares | Expected |
+|---|---|---|
+| **Mega firmware** | the Mega's `READY <firmware> <version> ...` line, printed when it starts or resets (kitt_mega also answers mega_feed's `?`, sent 3 s after mega_feed opens the port if no READY came; not sent with `--no-lamp`). After the port is opened or closed, or the link goes down, an earlier READY no longer counts. A READY reloaded from the log is shown as what the Mega last said, never as confirmed | `kitt_mega 1` (`MEGA_FIRMWARE`, `MEGA_VERSION`), as in firmware/arduino/kitt_mega's READY line (PR 64) |
+| **CSB1 firmware** | the CSB1's `<iDCC-EX ...>` line, printed when it starts or when the program that owns its port sends `<s>`. It names the DCC-EX build, not the EX-RAIL sketch | `DCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master-202609231425Z` (`CSB1_BUILD`), the build in [lap-test.md](lap-test.md) "Flashed build" |
+| **CSB1 sketch (routes)** | the CSB1's `<jA ...>` route list, its reply when a program sends `<JA>`. A list seen before the CSB1's last restart no longer counts | the ROUTE and AUTOMATION ids in the flashed sketch file `kitt/ex-csb1/myAutomation.ino` (today 1 2 3 101 10 20 30) |
+
+Where it shows:
+- **Sensors tab, Board links** (and the Monitor tab's SENSORS list): one row per check. Green OK when it
+  matches; amber when it differs, or when the Mega has not said in time (below); grey "not known yet"
+  otherwise. Select a row for the full sentence: what the board said, what was expected, and what it means.
+  KITT LINK usually opens while mega_feed already runs, after the Mega said READY, and its log rarely
+  still holds that line: the row then says "not known yet: KITT LINK started after the Mega", in grey.
+- **System tab:** the CSB1 and Mega boxes list the checks in their facts, and turn amber (not red)
+  when a check differs.
+- **Top bar,** in amber, only when something needs attention: a different Mega sketch or version; a
+  Mega that has not said which firmware it runs 10 s after a READY became due, while its link is alive
+  (sending lines); or a CSB1 build or route list that differs. A READY is due only after something
+  KITT LINK sees live that makes the Mega speak: mega_feed asking `?` (the old `mega_io` and
+  `rfid_reader_mega` sketches don't answer it, so they show here), or mega_feed resetting a silent Mega
+  with DTR. A port opening alone makes none due, so with `mega_feed --no-lamp` (which never asks) the
+  row stays grey "not known yet". While the Mega link is closed, down or silent, the Mega link row
+  shows that and the firmware check stays quiet; a normal mega_feed stop leaves "last said …" in grey.
+  A CSB1 that has not been seen saying its build is not shown there: KITT LINK cannot ask it.
+
+What it means: the readings from that board may be wrong or missing (a different sketch may use
+other pins or other line formats). It is not an alarm, and it changes nothing on the boards.
+
+Keep the expectations in step: after flashing the Mega with a new READY line, change `MEGA_FIRMWARE` /
+`MEGA_VERSION`; after reflashing the CSB1 with a new DCC-EX build, record its `<iDCC-EX ...>` line in
+lap-test.md "Flashed build" and change `CSB1_BUILD` (a test checks the two agree). The routes come from
+the sketch file itself. A reflash that only changes a route's contents (a lap time, say) does not
+change the route list, so the check cannot see it.
+
 ### Where the Schedule and Statistics figures come from
 
 `link_schedule.py` and `link_stats.py` only read files and `/proc`; they never import the lap
@@ -374,6 +443,14 @@ it says so.
   "This week" starts on Monday at 00:00 local time for orders and corrections; the web app's weekly
   board is taken as the web app keeps it. Deleted users are left off the leaderboards but their beers
   stay in the total.
+- **People categories** (the owner, 2026-12-12): each saved user is **our organisation**
+  (`member`), a **guest**, a **special guest (client)** (`special_guest`), or **not set**. The
+  category is an added field (`category`) on each user in `services/data/kitt_users.json`; older
+  KITT LINK versions ignore it and keep it when they save. A user saved without one (by an older
+  version, while ordering, or from the terminal) is "not set" until an admin picks one; a name only
+  on web app orders counts as "not set". The Statistics tab's **Leaderboards show** picker limits
+  both leaderboards to one category (the tiles always count everyone), and a line beside it adds up
+  each category: people, beers all time and this week.
 - **Deliveries, volume and distance:** `services/data/deliveries.jsonl`, one JSON object per
   completed delivery. Nothing writes it yet; the delivery service will. Format:
 
@@ -410,6 +487,13 @@ live beer queue. The queue's rules are in `services/pi_services/beer_orders.py`;
 
 The order is recorded through the order service (`services/data/orders.db`) with `by` set to
 `KITT LINK Orders tab (<Pi user>)`, then put at the back of the queue.
+
+**Special guests first.** The queue shows who each order is for with their category, for example
+"Pat Example (special guest, client)". An order for a special guest (a client) goes ahead of every
+other open order automatically (shown in gold, noted "served before other orders"); it never goes
+ahead of a started order: the one a beer train is on, or one waiting for a restock part-way through. Special guests' orders among themselves are first come,
+first served. The category is saved with the queued order when it is placed (`category` in
+`beer_queue.json`, and in the log line).
 
 **Fridge rules.** Until the fridge sensors are set up and commissioned, the fridge line says
 "fridge level unknown: fridge sensors not set up yet" and orders are accepted with no stock limit
@@ -467,12 +551,68 @@ after it is clicked, and hide again when another name is selected or **Done** is
   and still count in the grand total. Adding the same name again brings them back.
 - **Record a correction**: a number of beers (+ or -) and a reason, which is required. It is stored
   as a correction; orders are never rewritten.
+- **Set category**: our organisation, guest, or special guest (client). A special guest's beer
+  orders are served before everyone else's. A user who stops being a member loses their
+  organisation email (the audit line keeps what it was).
+- **Organisation email**: members only; empty removes it. Kept only in `kitt_users.json` on the Pi.
+
+**Add user…** asks for the category too. The **Show** picker above the table limits it to one
+category; the line under the totals adds up each category. Only admin mode sets a category (it
+sets queue priority); there is no terminal command for it.
 
 A name that only appears on web app orders is listed but cannot be edited here.
 
 The right side lists the backups (newest first) with **Backup now** (an extra backup,
 `backups/manual-<time>/`) and **Restore selected…**, which asks first, saves the current state as a
 pre-restore backup, then restores. Below that are the newest admin changes from the audit log.
+
+### Cirkitt Designer tab (developer preview)
+
+A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
+The tab appears only when KITT LINK is started with `--cirkitt-preview`, in any mode: KITT LINK
+builds its page only then. That flag is a placeholder gate; developer mode (`dev` in the Console,
+built 2026-12-12) will show it once the page is always built. The
+tab reads `hardware/wiring/kitt-system.toml`, the wiring files it includes, `hardware/parts/` and the
+device inventory. It never writes them: edits go to a draft on the Pi (Edit draft, below). Export
+patch writes only outside every git working tree (it offers `~/cirkitt-patches/`); Build's Export
+writes its lists into the folder you choose. It opens no port and sends nothing.
+
+```bash
+python3 -m services.pi_services.link_monitor --gui --cirkitt-preview --tab cirkitt
+```
+
+- **Design** draws every placed part with its wired pins, and every wire in its insulation colour
+  (grey when not recorded), wider for heavier gauges, dashed while a placeholder. Mouse wheel
+  zooms, drag pans, **Fit drawing** resets; click a part or a wire for its details. The wire
+  schedule underneath selects the same wire.
+- **Design → Devices & pins** shows the device inventory (`hardware/wiring/inventory.toml`, see
+  `docs/inventory.md`): every device with its stage (planned, acquired, installed, tested, confirmed
+  working), date and evidence, the Mega pin map, and whether everything fits on one Mega. In the
+  wiring drawing, each part the inventory knows carries a stage badge.
+- **Simulate** lists the gauge and load checks (`cirkitt_checks`), the electrical rules check
+  (`cirkitt_erc`) and the inventory cross-checks (`cirkitt_inventory`: a wire on a board pin must
+  match the inventory's assignment; a detector commissioned in `occupancy.toml` must be confirmed
+  working in the inventory), worst first. Advice only.
+- **Build** shows the wire list, the cut list (wire to buy per gauge and colour, with 15% slack),
+  the BOM and the netlist, all made from the wiring files. **Export files…** writes
+  `wire-list.csv`, `cut-list.csv`, `labels.svg` (a Letter sheet of 3 x 10 labels, one per wire
+  end), `bom.csv` and `netlist.txt` into a folder you choose. The same from a terminal:
+  `python3 -m services.pi_services.cirkitt_build --out DIR`. While wires are placeholders the lists
+  say DRAFT: do not wire from them.
+- **Edit draft** (Design → Wiring) edits the wiring as a draft: **Place part…** (from
+  `hardware/parts/`), **Add wire…** (from place and pin, to place and pin, net, colour, gauge, length
+  in m, cm, ft or in, status, the system link it details), **Edit selected…**, **Delete selected**,
+  **Undo** and **Redo**. Every change is checked against the whole model first; a refused change
+  says why and changes nothing, and Simulate updates at once. The repository's wiring files are
+  never written: **Save draft** keeps the draft on the Pi (`services/data/cirkitt/draft/`, not in
+  git; Edit draft resumes it after a restart), **Export patch…** writes a `.patch` to apply in a
+  worktree for a pull request, **Discard draft** deletes the saved draft.
+- **Per-wire checks** run on every wire, live while editing (`cirkitt_wirechecks`): current against
+  the gauge, voltage drop on each conductor (half a circuit's allowance each), terminal gauges a part
+  can take (the EX-CSB1's 16-28 AWG), and a note when track power is not red/black. A wire with a
+  WARN gets an amber halo in the drawing and a FAIL a red one; the wire schedule's **Checks** column
+  and the Simulate list give the details.
+- **Reload files** re-reads the files after an edit.
 
 ### Roster tab
 
@@ -483,7 +623,8 @@ the path ahead"), with edit controls added; everything the window shows is shown
   and priority. There is no history column. Types are shown in capitals: the beer type is
   **PRECIOUS CARGO** (its key in the files stays `beer`), then **FREIGHT**, **PASSENGER** and
   **NO TYPE**. Priority is shown as `1 (highest)`, `2`, `3 (lowest)`, with the key
-  "Priority: 1 is highest". A `*` marks a type or a priority changed in admin mode.
+  "Priority: 1 is highest". A beer train with no priority of its own shows its rank off a delivery first,
+  then on one: `2 (1 on a delivery)` (owner, 2026-12-12: off a delivery it ranks as freight). A `*` marks a type or a priority changed in admin mode.
 - **Side panel:** click a loco to see its picture (with a note when the picture is not confirmed),
   marks, model, road, type, priority and where it comes from, owner, serial number, built, built
   as, later numbers, decoder and notes. The **source** of these facts (a web address) is shown only
@@ -603,15 +744,18 @@ Decoded lines include `<p0>`/`<p1 MAIN>` (power), `<0>`/`<1 MAIN>` (power comman
 
 The Pi only sees the Mega's USB port, so the right pane can show:
 
-- **Pi → Mega**: anything the bridge writes (it writes nothing today), plus port open/close.
-- **Mega → Pi**: `READY`, `TAG <id>` and `ERR <reason>` from `rfid_reader_mega.ino`.
+- **Pi → Mega**: the track-power lamp's letters during a supervised lap (each change once; the
+  once-a-second repeats are sent but not shown), `?` if the Mega's start-up line was missed, plus port
+  open/close. Nothing else is ever sent to the Mega.
+- **Mega → Pi**: `READY`, `TAG <id>`, `ERR <reason>`, `OCC` and the lamp's `OK <colour>` /
+  `WATCHDOG flash` lines from `firmware/arduino/kitt_mega` (see its README).
 - **Reader → Mega**: only what the Mega forwards. The reader talks to the Mega on its own serial
   line (Serial1/Serial2), which the Pi cannot see. A Mega sketch that prints each burst of reader
   bytes as `BYTES: 02 30 41 ... 03` (the format of `rfid_raw_dump.ino`) has them shown in purple
   and decoded: *reader → Mega: tag frame 0A1B2C3D4E, checksum ok* (or *checksum BAD*, or *no
   complete tag frame*). The reader never receives anything from the Mega.
 
-Nothing reaches the pane until `rfid_bridge.py` has the tap hook ([below](#rfid-bridge-hook-to-add-on-pr-20)),
+Nothing reaches the pane unless `mega_feed` holds the Mega's port ([below](#rfid-reader-mega)),
 and the reader bytes also need the Mega sketch to forward them. The empty pane says so.
 
 ## Track diagram
@@ -727,7 +871,8 @@ block signal controller.
 Beside the plan, **LOCOS** lists every loco the CSB1 has reported or been told about in the
 last 30 minutes, with:
 - its picture, from `kitt/locos/roster.toml`;
-- its TYPE and priority (`PRECIOUS CARGO · 1 (highest)`); point at the row to see its model and
+- its TYPE and priority (`PRECIOUS CARGO · 2 (1 on a delivery)`: a beer train ranks as freight off a
+  delivery); point at the row to see its model and
   history (the source only in admin mode);
 - speed and direction, from the CSB1's `<l …>` reports;
 - the automated route driving it: a `</ START n>` of a route that sends that loco out, in the flashed
@@ -879,7 +1024,7 @@ Nothing in the code changes. In the layout folder:
    through the rfid link (see *Mega block detector* below).
 2. **RFID.** In `diagram.toml`, set `[rfid] block` to the block the reader sits in and list each
    tag under `[rfid.tags]` (`"0A1B2C3D4E" = "6313"`). An unlisted tag is shown by its number. The
-   reader's lines reach the monitor once the PR 20 tap hook (below) is in `rfid_bridge.py`.
+   reader's lines reach the monitor while `mega_feed` runs (see *RFID reader (Mega)* below).
 3. **Turnouts.** `[turnouts]` IDs must match the sketch. Then set `turnouts_reported = true`
    (above).
 
@@ -914,7 +1059,7 @@ off in the monitor.
 
 ## Mega block detector (B1 on the oval)
 
-A BD20 on an Arduino Mega reports through `firmware/arduino/bd20_occupancy` (pin 24): `OCC B1 OCCUPIED`
+A BD20 on an Arduino Mega reports through `firmware/arduino/kitt_mega` (pin 24): `OCC B1 OCCUPIED`
 or `OCC B1 CLEAR` on each change, and once a second. The monitor takes these from the rfid link, so a
 program has to hold the Mega's port and tap its lines:
 
@@ -922,9 +1067,14 @@ program has to hold the Mega's port and tap its lines:
 python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
 ```
 
-`mega_feed` sends every line the Mega prints (`TAG` and `OCC`) to the monitor and sends nothing back.
-It holds the port exclusively, so the lamp controller (`block_signals run`) cannot read the same port
-while it runs. The block's channel is the `mega` occupancy of `west_curve` in `block_signals.toml`.
+`mega_feed` sends every line the Mega prints (`TAG` and `OCC`) to the monitor. It also writes to the
+Mega: the track-power lamp's letters during a supervised lap, and `?` once if the Mega's start-up line
+was missed (see [RFID reader (Mega)](#rfid-reader-mega)). It writes nothing until the Mega's `READY`
+line has been read after each port opening, so a byte never lands during the bootloader's wait after a
+reset. If the Mega falls silent for 3 s (it was reset during lamp traffic and is stuck in its bootloader),
+`mega_feed` holds the letters and resets it with a DTR pulse; the RFID pane shows this as LINK DOWN with
+the reason. It holds the port exclusively: it is the Mega's one owner. On KITT's Pi HUPCL is off, so opening the port
+does not reset the Mega; `mega_feed`'s DTR pulse is the only reset it makes. The block's channel is the `mega` occupancy of `west_curve` in `block_signals.toml`.
 A cleared block drops its train label, as a CSB1 report does. The monitor shows the block as occupied,
 and a train name only when a tag or an occupied neighbour gives one.
 
@@ -937,7 +1087,7 @@ and a train name only when a tag or an occupied neighbour gives one.
 - **Power the CSB1 has not reported.** usbmon shows what crosses the cable. If power was switched
   before the monitor started and nothing has been said since, it reads NOT REPORTED YET. Only a
   sense circuit on the rails shows the rails themselves.
-- **The Arduino/RFID link, until PR 20 gets the tap hook** (below). `mega_feed` taps the Mega's lines
+- **The Arduino/RFID link while `mega_feed` is not running.** `mega_feed` taps the Mega's lines
   while it runs; without it running, nothing from the Mega is seen.
 - **The reader's own serial line**, unless the Mega forwards its bytes (see
   [RFID pane](#rfid-pane-pi--mega--reader)).
@@ -982,9 +1132,9 @@ Other options:
   with sample files to try the tabs without touching the real data.
 
 **Test snapshots only.** `--snapshot FILE.png` draws the window off screen and saves a picture.
-`--snapshot-admin` (only with `--snapshot`) draws it as in admin mode so the admin tabs can be
+`--snapshot-admin` (only with `--snapshot`) draws it as in admin and developer mode so those tabs can be
 checked; it never turns admin mode on, and nothing can be changed. `--console-input LINE`
-(repeatable, only with `--snapshot`) types Console commands before the picture; `sudo` is never
+(repeatable, only with `--snapshot`) types Console commands before the picture; `admin` and `dev` are never
 run there. `--pick-sensor KEY` (Monitor tab: the sensor's popover, saved as `<snapshot>-popover.png`;
 Sensors tab: the sensor selected and its group open), `--focus-sensor KEY` (the Sensors tab showing only
 that sensor), `--where-used` (with a picked sensor: its "Where this sensor is used" window, saved as
@@ -1059,40 +1209,21 @@ That copies it to `~/.local/share/icons/hicolor/scalable/apps/kitt-link.svg` (an
 including each version icon on the desktop (`~/Desktop/kitt-link-vX.Y.desktop`), uses
 `Icon=kitt-link`.
 
-## RFID bridge hook (to add on PR 20)
+## RFID reader (Mega)
 
-`services/pi_services/rfid_bridge.py` lives on the unmerged PR 20 branch.
-When it lands, add the tap to `open_serial_lines` (about 15 lines):
+The RFID reader is a Seeed Grove 125 kHz reader on an Arduino Mega running
+`firmware/arduino/kitt_mega` (pin map, protocol and flashing are in its README). It prints
+`TAG <id>` once per tag read. `mega_feed` reads the Mega's port, with an exclusive lock, and passes
+every line to the monitor; no separate RFID program is needed:
 
-```python
-from services.pi_services import link_tap as lt
-
-def open_serial_lines(path: str, baud: int, tap=lt.NULL_TAP) -> Iterator[str]:
-    ...
-    fd = os.open(path, os.O_RDONLY | os.O_NOCTTY)
-    lt.safe_emit(tap, "open", path, f"{baud} baud")
-    try:
-        ...
-            if not chunk:
-                lt.safe_emit(tap, "linkdown", "", f"{path} closed (EOF)")
-                raise EOFError(f"{path} closed")
-            ...
-                line = raw.decode("ascii", errors="replace").rstrip("\r")
-                lt.safe_emit(tap, "rx", line)
-                yield line
-    except OSError as exc:
-        lt.safe_emit(tap, "linkdown", "", str(exc))
-        raise
-    finally:
-        os.close(fd)
-        lt.safe_emit(tap, "close", path)
+```bash
+python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
 ```
 
-and in `main()`: `open_serial_lines(args.port, args.baud, tap=lt.LinkTap("rfid", program="rfid_bridge"))`.
-
-Also note: `open_serial_lines` opens the Mega port **without `flock`**, unlike the CSB1 transports.
-Two programs could open the reader at once and each would see only part of the byte stream. Adding
-`fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)` after the open would match `SerialTransport`.
+`kitt_mega` runs the BD20 detector, the RFID reader and the track-power lamp at once. `mega_feed` is
+the Mega's only owner: the supervised lap's `--lamp` sends its letters to `mega_feed`'s lamp socket
+instead of opening the port. `mega_feed --no-lamp` reads only and writes nothing; if the lamp socket
+cannot be served (another `mega_feed` holds it, or the path is taken), it carries on the same way.
 
 ## Tests
 
@@ -1115,7 +1246,7 @@ there, Go targets are real devices and Schedule jobs, the code behind a job and 
 `<Q n>` / `<q n>` readings, one row per turnout, and the Monitor, Sensors and Schedule text helpers.
 
 `tests/unit/test_link_admin.py` covers which tabs are shown (admin tabs only in admin mode, Test &
-routes also while a lap runs), the number keys, the `--tab` rule, ordering beer (saved, similar and
+routes only in developer mode or while a lap runs), the number keys, the `--tab` rule, ordering beer (saved, similar and
 new names, quantity limits), the Users & totals and Roster text, and that the daily backup never
 raises. `tests/unit/test_kitt_admin.py` covers admin mode and the Console with fake password checks
 only. `test_link_admin.py` also covers the Console's Markdown-style formatting and font choice.

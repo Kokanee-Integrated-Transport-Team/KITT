@@ -42,6 +42,7 @@ from typing import Callable, Deque, Dict, Iterable, List, Optional, Sequence, Tu
 
 from services.pi_services import link_admin as lad
 from services.pi_services import link_decode as ld
+from services.pi_services import link_firmware as lfw
 from services.pi_services import link_layout as lay
 from services.pi_services import link_locos as llo
 from services.pi_services import link_routes as lro
@@ -151,6 +152,7 @@ class MonitorState:
         routes, _ = lro.load_routes()
         self.routes = lro.RouteHistory(locos={r.id: r.loco for r in routes   # every </ START n> the Pi sent
                                               if r.kind == "ROUTE" and r.loco is not None})
+        self.firmware = lfw.FirmwareBook(r.id for r in routes)   # which sketch each board says it runs
 
     @property
     def filter(self) -> str:
@@ -164,6 +166,7 @@ class MonitorState:
         self.sensors.update(event.link, event.dir, event.line, event.ts)
         self.locos.update(event.link, event.dir, event.line, event.ts, event.prog)
         self.routes.update(event.link, event.dir, event.line, event.ts, event.prog)
+        self.firmware.update(event.link, event.dir, event.line, event.ts, event.history, event.note)
         if self.layout is not None:
             self.layout.update(event.link, event.dir, event.line, event.ts)
         if not event.history:
@@ -288,6 +291,21 @@ def is_decoderpro(holder: Holder) -> bool:
     return "java" in holder.comm.lower() or "jmri" in text or "decoderpro" in text
 
 
+DRIVE_GUARDIAN_MODULE = "services.pi_services.drive_guardian"
+
+
+def is_drive_guardian(holder: Holder) -> bool:
+    """The supervised drive's guardian (drive_guardian.py). It shares the drive's open CSB1 port and neither reads
+    nor writes it while the drive runs, so it hides no traffic. If it takes over, its commands and replies come
+    through the tap. It taps one event when it starts, which a KITT LINK started later never sees, so it is
+    recognised from its command line."""
+    return DRIVE_GUARDIAN_MODULE in holder.cmdline
+
+
+def counts_as_tapped(link: str, holder: Holder, tapped: Dict[int, str]) -> bool:
+    return holder.pid in tapped or (link == "csb1" and is_drive_guardian(holder))
+
+
 def describe_holders(link: str, dev_path: str, holders: Sequence[Holder], unreadable: int,
                      tapped: Dict[int, str]) -> Tuple[str, str]:
     """(text, style) for the line under each pane title."""
@@ -302,8 +320,15 @@ def describe_holders(link: str, dev_path: str, holders: Sequence[Holder], unread
             style = "bold yellow"
         elif h.pid in tapped:
             parts.append(f"{tapped[h.pid] or name} pid {h.pid}: tapped")
+        elif link == "csb1" and is_drive_guardian(h):
+            parts.append(f"drive guardian pid {h.pid}: tapped (waits; sends only if the drive ends without a "
+                         "confirmed stop)")
+        elif link == "rfid" and "mega_feed" in h.cmdline:
+            # mega_feed taps every line, but a holder counts as tapped only once a line arrives, and
+            # the RFID sketch is silent between tags. Not an alarm: its next line will be seen.
+            parts.append(f"mega_feed pid {h.pid}: no line received since KITT LINK started")
         else:
-            hint = " (add the PR 20 tap hook)" if link == "rfid" and "rfid_bridge" in h.cmdline else ""
+            hint = " (read the Mega with mega_feed instead)" if link == "rfid" else ""
             parts.append(f"{name} pid {h.pid}: not tapped, traffic not visible{hint}")
             style = "bold yellow"
     return f"{dev_path} held by " + "; ".join(parts), style
@@ -412,9 +437,9 @@ class SocketSource:
 # Diagram.with_demo_wiring(); the real map has no detectors yet.
 DEMO_SCRIPT: Tuple[Tuple[float, str, str, str, str], ...] = (
     (0.4, "rfid", "open", "/dev/ttyACM0", "115200 baud"),
-    (0.2, "rfid", "rx", "READY rfid_reader_mega", ""),
+    (0.2, "rfid", "rx", "READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31", ""),
     (0.4, "csb1", "open", "/dev/ttyUSB0", "115200 baud, flock held"),
-    (0.3, "csb1", "rx", "<iDCC-EX V-5.6.6 / MEGA / EX-CSB1 G-c389fe9>", ""),
+    (0.3, "csb1", "rx", "<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master-202609231425Z>", ""),
     (0.2, "csb1", "rx", "<* LCD3:Ready *>", ""),
     (0.6, "csb1", "tx", "<0>", ""),
     (0.1, "csb1", "rx", "<p0>", ""),
@@ -492,7 +517,7 @@ class DemoSource:
             self._due = now
         while now >= self._due and len(events) < 50:
             _, link, direction, line, note = DEMO_SCRIPT[self._index]
-            prog = "lap_scheduler supervised (demo)" if link == "csb1" else "rfid_bridge (demo)"
+            prog = "lap_scheduler supervised (demo)" if link == "csb1" else "mega_feed (demo)"
             events.append(Event(ts=self._clock(), link=link, dir=direction, line=line, note=note,
                                 pid=DEMO_PID if link == "csb1" else DEMO_PID + 1, prog=prog))
             self._index = (self._index + 1) % len(DEMO_SCRIPT)
@@ -800,7 +825,7 @@ class RichRenderer:
         events = state.visible(link, max(0, rows - 1))
         if not events:
             body.append("no traffic seen" if link == "csb1" else
-                        "no traffic seen (the RFID bridge needs the tap hook from PR 20)", style="dim")
+                        "no line seen since KITT LINK started (mega_feed reads the Mega; the RFID sketch is quiet between tags)", style="dim")
         for i, event in enumerate(events):
             style = "dim" if event.history else event_style(event)
             line = Text(no_wrap=True, overflow="ellipsis")
@@ -985,7 +1010,8 @@ def scan_holders(state: MonitorState, ports: Dict[str, str], proc_root: str = "/
         holders, unreadable = find_port_holders(dev, proc_root)
         state.holders[link] = describe_holders(link, dev, holders, unreadable, state.tapped_pids[link])
         state.untapped[link] = sorted({"DecoderPro" if is_decoderpro(h) else (h.comm or f"pid {h.pid}")
-                                       for h in holders if h.pid not in state.tapped_pids[link]})
+                                       for h in holders
+                                       if not counts_as_tapped(link, h, state.tapped_pids[link])})
         state.port_free[link] = not holders
         if link == "csb1" and state.usb is not None:
             text, style = state.holders[link]
@@ -999,7 +1025,7 @@ def scan_holders(state: MonitorState, ports: Dict[str, str], proc_root: str = "/
 
 def demo_holders(state: MonitorState) -> None:
     state.holders["csb1"] = (f"/dev/ttyUSB0 held by lap_scheduler supervised (demo) pid {DEMO_PID}: tapped", "green")
-    state.holders["rfid"] = (f"/dev/ttyACM0 held by rfid_bridge (demo) pid {DEMO_PID + 1}: tapped", "green")
+    state.holders["rfid"] = (f"/dev/ttyACM0 held by mega_feed (demo) pid {DEMO_PID + 1}: tapped", "green")
 
 
 class _Stop(Exception):
@@ -1037,6 +1063,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="--gui: services/data folder read by the Schedule and Statistics tabs")
     p.add_argument("--webapp-data", type=pathlib.Path, default=lsn.lst.WEBAPP_DATA, metavar="DIR",
                    help="--gui: the web app's data folder (leaderboards) for the Statistics and Users & totals tabs")
+    p.add_argument("--cirkitt-preview", action="store_true",
+                   help="show the Cirkitt Designer tab (a placeholder gate until developer mode exists)")
+    p.add_argument("--cirkitt-panel", help=argparse.SUPPRESS)        # --snapshot: open a Cirkitt panel (Build, ...)
     p.add_argument("--tab", choices=lad.TABS, default="monitor",
                    help="--gui: the tab to open on (test, users and roster are admin tabs: shown only in "
                         "admin mode, which is entered on the Console tab)")
@@ -1063,7 +1092,7 @@ def build_parser() -> argparse.ArgumentParser:
     # TEST ONLY, for screenshots: with --snapshot (off screen), draw the window as in admin mode so the admin
     # tabs can be checked. Refused without --snapshot. It never turns admin mode on: nothing can be changed.
     p.add_argument("--snapshot-admin", action="store_true", help=argparse.SUPPRESS)
-    # TEST ONLY, with --snapshot: lines typed into the Console before the picture (never sudo or a password).
+    # TEST ONLY, with --snapshot: lines typed into the Console before the picture (never admin, dev or a password).
     p.add_argument("--console-input", action="append", default=[], help=argparse.SUPPRESS)
     # TEST ONLY, with --snapshot --snapshot-admin: a user selected on the Users & totals tab, and with
     # --edit-user its edit controls opened (drawn only; nothing can be changed in a snapshot).

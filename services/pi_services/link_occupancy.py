@@ -22,7 +22,8 @@ Files (both in KITT LINK's data folder, services/data, which git ignores):
   acknowledged. Cleared only by ``Tracker.acknowledge`` (admin mode).
 - ``occupancy_report.json``: the newest report (blocks, trains, warnings, halt), rewritten at least
   every ``REPORT_EVERY_S``. The Throttle window reads it (``read_report``) for the halt banner and the
-  occupancy of the blocks ahead.
+  occupancy of the blocks ahead. It also lists ``approaching``: the blocks KITT LINK draws as the next
+  block ahead of a train (link_locos.next_block), for the block occupancy lights (block_lights.py).
 
 Python 3.11 compatible. Standard library only. No GTK.
 """
@@ -42,6 +43,7 @@ from services.pi_services.dccex_serial import parse_sensor_event
 HALT_FILE = "occupancy_halt.json"
 REPORT_FILE = "occupancy_report.json"
 REPORT_EVERY_S = 2.0            # the report is rewritten at least this often, so a reader can tell it is live
+APPROACHING_KEY = "approaching"  # the report file's list of blocks a train is about to enter (block_lights.py)
 REPORT_STALE_S = 10.0           # older than this: KITT LINK is not updating it (closed or stuck)
 
 _OCC_RE = re.compile(r"^OCC ([A-Za-z][A-Za-z0-9_-]{0,31}) (OCCUPIED|CLEAR)$")
@@ -165,6 +167,7 @@ class Tracker:
         self._saved_ts = -1e18
         self._halt_saved = json.dumps(oc.halt_to_dict(self.state.halt), sort_keys=True)
         self._turnouts_now: Dict[str, Optional[str]] = {}    # as last fed, for a report after an admin change
+        self.approaching: Tuple[str, ...] = ()               # next block ahead of a train, as last fed
         self._csb1: Dict[int, str] = {}
         self._mega: Dict[str, str] = {}
         for block, det in config.detectors.items():
@@ -256,10 +259,12 @@ class Tracker:
         return {name: None if seen is None or seen.assumed else oc.DIVERGING if seen.thrown else oc.STRAIGHT
                 for name, seen in layout.turnouts.items()}
 
-    def feed(self, mstate, now: float) -> Optional[oc.Report]:
+    def feed(self, mstate, now: float, approaching: Sequence[str] = ()) -> Optional[oc.Report]:
         """Apply what arrived since the last call; returns the new report. Never raises for bad data:
-        a problem is kept in ``error`` and the last report stays."""
+        a problem is kept in ``error`` and the last report stays. ``approaching``: the blocks KITT LINK
+        shows as the next block ahead of a train; only saved with the report, never fed to the engine."""
         try:
+            self.approaching = tuple(sorted({str(b) for b in approaching if b}))
             events, lost = self._new_events(mstate)
             first = not self.started
             self.started = True
@@ -313,11 +318,15 @@ class Tracker:
 
     def _apply(self, detectors, reads, resets, turnouts, trains, now: float) -> None:
         inputs = oc.Inputs(tuple(detectors), tuple(reads), turnouts, trains, tuple(resets))
-        self.state, self.report = oc.update(self.topo, self.state, inputs, now)
-        if self.csb1_blind and self.report is not None:
-            why = f"CSB1 link not visible ({self.csb1_blind}): its detectors count as UNKNOWN"
-            self.report = oc.Report(self.report.blocks, self.report.trains, (why,) + tuple(self.report.warnings),
-                                    self.report.halt, self.report.ts)
+        self.state, report = oc.update(self.topo, self.state, inputs, now)
+        self.report = self._with_blind(report)
+
+    def _with_blind(self, report: Optional[oc.Report]) -> Optional[oc.Report]:
+        """The report with the "CSB1 link not visible" warning first, while it cannot be seen."""
+        if not self.csb1_blind or report is None:
+            return report
+        why = f"CSB1 link not visible ({self.csb1_blind}): its detectors count as UNKNOWN"
+        return oc.Report(report.blocks, report.trains, (why,) + tuple(report.warnings), report.halt, report.ts)
 
     # the latch and the shared report
     def _save(self, now: float) -> None:
@@ -328,10 +337,12 @@ class Tracker:
             write_json_atomic(self.data_dir / HALT_FILE, {"halt": oc.halt_to_dict(self.state.halt)})
             self._halt_saved = halt
         body = oc.report_to_dict(self.report)
+        body[APPROACHING_KEY] = list(self.approaching)
+        stamped = dict(body)
         body.pop("ts", None)
         text = json.dumps(body, sort_keys=True)
         if text != self._last_saved or now - self._saved_ts >= REPORT_EVERY_S:
-            write_json_atomic(self.data_dir / REPORT_FILE, oc.report_to_dict(self.report))
+            write_json_atomic(self.data_dir / REPORT_FILE, stamped)
             self._last_saved, self._saved_ts = text, now
 
     def acknowledge(self, admin: bool, by: str, now: float, note: str = "",
@@ -387,7 +398,7 @@ class Tracker:
             except OSError as exc:
                 return False, f"Cannot write the admin audit log ({exc}), so nothing was changed: {unchanged}", None
         self.state = new
-        self.report = oc.report(self.topo, self.state, now, self._turnouts_now)
+        self.report = self._with_blind(oc.report(self.topo, self.state, now, self._turnouts_now))
         try:
             self._save(now)
         except OSError as exc:

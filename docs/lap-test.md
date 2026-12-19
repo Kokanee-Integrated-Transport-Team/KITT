@@ -18,8 +18,9 @@ At 08:00, 12:00 and 17:00 (Pi local time) loco 6313 does one lap of the main loo
 4. Forward at speed 25 for 45 seconds, the placeholder lap, with bell and lights still on. The
    command station eases the start (about 2.5-3 s to speed 25).
 5. Stop. The gentle stop takes about 1.6 s and runs inside a 2 s wait. Then set 6313 back to
-   abrupt stops, three horn blasts with the loco stopped, bell and lights off, and release the
-   main-loop block. The whole run is about 58 s from `GO`.
+   abrupt stops, bell and lights off, and release the main-loop block. There is no horn at the end
+   (owner, 2026-12-12: "remove the horn at the end from the test lap"; it used to sound three blasts
+   with the loco stopped). The whole run is about 54 s from `GO`.
 
 | Part | Where |
 |---|---|
@@ -94,6 +95,17 @@ What it does, step by step:
    task), `<!>` (every remembered loco speed set to stop), `<m 6313 0 0>` (momentum back to none),
    `</ FREE 1>`. Otherwise power-on would
    send the CSB1's remembered speeds to the rails at once. If any of these fails, it stops there.
+   The **safe start** is part of this step (design in PR 107; the owner approved these four commands on
+   2026-12-12, "Yes, approve all four"). Before the `<!>`, `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`,
+   `<t 688 0 1>` put every roster loco in the CSB1's table, whichever loco the lap runs. The CSB1 prints
+   nothing for a loco it did not know or whose speed does not change. The `<!>` then sets every loco in the
+   table to e-stop and reports each one (CommandStation-EX 5.6.6, `DCC::estopAll`). Every roster loco's last
+   report must be forward e-stop (`<l LOCO x 129 y>`), or the lap stops here with track power still off. It
+   prints "Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off."
+   Why: after a CSB1 restart the CSB1 has forgotten every loco, so `<!>` alone reaches none of them, and a
+   parked loco whose decoder remembers its last speed would run as soon as power came on. With them in the
+   table, the CSB1 sends each a stop from power-on. A CSB1 restart while `ON` is typed (its start-up lines
+   waiting when `ON` is answered) or at power-on also stops the lap before the train moves.
 5. Type `ON`: it sends `<1 MAIN>` and continues only if the CSB1 reports power on and no overload,
    fault or main-track power loss follows within a second. The CSB1 answers `<1 MAIN>` with
    `<p1 A>`, `<p0 B>`, `<p1 MAIN>` (seen 2026-12-10): `<p0 B>` only says output B, which `<1 MAIN>`
@@ -101,7 +113,7 @@ What it does, step by step:
    the lap. Before this was fixed on 2026-12-10, `<p0 B>` cancelled every lap at this step.
 6. Type `GO`: it sends `</ START 101>` and continues only if the CSB1 reports loco 6313 changing
    (the lap turns the lights on at once) and does not reply `<X>`. The lap runs: lights, bell,
-   horn x3, 45 s forward, stop, horn x3.
+   horn x3, 45 s forward, stop (no horn at the end since 2026-12-12).
 7. It watches for the expected time plus 5 s, then runs the stop sequence.
 8. **A short during the lap gets 5 s** (`FAULT_GRACE_S`). On a short the CSB1 cuts power itself and
    keeps retrying, with pauses growing from 40 ms to 10 s. The supervised run prints TRACK FAULT at
@@ -173,6 +185,33 @@ Safety is as before: one person on the oval test track, watching the whole lap, 
 emergency stop (Ctrl-C, **■ STOP LAP**, or pulling track power) within reach. Scheduled laps are
 not affected: they stay route 101 with 6313.
 
+## Track-power lamp (`--lamp`)
+
+`--lamp` drives the track-power LEDs on the Arduino Mega during the lap, from the CSB1's main-track
+report (`<p1 MAIN>` / `<p0 MAIN>`). The Mega must run `firmware/arduino/kitt_mega` (the older `mega_io` also
+works), and `mega_feed` must be running: it is the only program that opens the Mega's port, and the lap sends
+its letters to `mega_feed`'s lamp socket (`--lamp-socket`, default `$XDG_RUNTIME_DIR/kitt-mega-lamp.sock`).
+Its letters:
+
+- flashing red: unknown (the default, at power-up, and after the lap);
+- solid green: track power on, no train known to be running;
+- green blinking: track power on, the lap's train known to be running (from the start evidence until the
+  stop sequence's commands have been sent);
+- solid red: track power off.
+
+Nothing is shown as on unless the CSB1 said so.
+
+On the command line it is **off by default**. KITT LINK's Test & routes lap always passes `--lamp`. The
+lap never opens the Mega's port, so the sensors keep reporting during the lap and the Mega is not reset.
+If `mega_feed` is not running, the lap prints a note and runs without the lamp.
+
+The lap repeats its letter every second and `mega_feed` forwards each one. If the lap, `mega_feed` or the
+USB link stops, the Mega's 3-second watchdog shows red flashing. When the lap ends or disconnects,
+`mega_feed` sends red flashing at once.
+
+Code: `services/pi_services/power_lamp.py` (FeedLamp) and `services/pi_services/mega_feed.py` (LampRelay,
+LampServer). Tests: `tests/unit/test_power_lamp.py`, `tests/unit/test_mega_feed.py`.
+
 ## Serial port and track power
 
 **Why opening the port can restart the CSB1.** When a program opens a USB serial port, Linux raises
@@ -221,6 +260,9 @@ after every restart" explicit and keeps it true if a later firmware or config ch
 Not changed here.
 
 ## Flashed build
+
+KITT LINK's firmware check expects the `<iDCC-EX ...>` line recorded here (`CSB1_BUILD` in
+`services/pi_services/link_firmware.py`): after a reflash with a new DCC-EX build, update both.
 
 **Reflashed 2026-12-10 for the 45 s lap** (`LAP_TIME_MS` 30000 -> 45000, nothing else changed). Same
 toolchain, FQBN and `config.h` as below. It uses 459,197 bytes of flash (35%), and the uploader

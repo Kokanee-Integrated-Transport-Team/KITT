@@ -23,11 +23,48 @@ class TabTests(unittest.TestCase):
         self.assertEqual(normal, ("monitor", "sensors", "system", "wiring", "schedule", "statistics", "orders",
                                   "console"))
         self.assertEqual(lad.TAB_TITLES["orders"], "Orders")
-        self.assertEqual(lad.visible_tabs(True), lad.TABS)
+        self.assertEqual(lad.visible_tabs(True), tuple(t for t in lad.TABS if t not in lad.DEVELOPER_TABS))
+        self.assertEqual(lad.visible_tabs(True, developer=True, cirkitt_preview=True), lad.TABS)
         for tab in lad.ADMIN_TABS:
             self.assertNotIn(tab, normal)
         self.assertNotIn("debug", lad.TABS)
         self.assertEqual(lad.TAB_TITLES["test"], "Test & routes")
+
+    def test_developer_tabs(self) -> None:
+        """Test & routes is a developer tab (owner, 2026-12-12: the test lap tab "should only be in dev mode").
+        Cirkitt Designer is a developer tab that --cirkitt-preview also shows."""
+        self.assertEqual(lad.DEVELOPER_TABS, ("test", "cirkitt"))
+        self.assertEqual(lad.ADMIN_TABS, ("users", "roster"))
+        self.assertEqual(lad.TAB_TITLES["cirkitt"], "Cirkitt Designer")
+        admin = lad.visible_tabs(True)
+        self.assertNotIn("test", admin)                                  # admin mode no longer shows it
+        self.assertIn("users", admin)
+        developer = lad.visible_tabs(True, developer=True)
+        self.assertIn("test", developer)
+        # Its page is built only with --cirkitt-preview: developer mode alone must not show an empty tab.
+        self.assertNotIn("cirkitt", developer)
+        self.assertIn("cirkitt", lad.visible_tabs(True, developer=True, cirkitt_preview=True))
+        self.assertIn("users", lad.visible_tabs(False, developer=True))   # developer mode includes admin
+        preview = lad.visible_tabs(False, cirkitt_preview=True)
+        self.assertIn("cirkitt", preview)
+        self.assertNotIn("test", preview)                                 # the preview gate shows only Cirkitt
+        self.assertNotIn("test", lad.visible_tabs(True, cirkitt_preview=True))
+        self.assertIn("--cirkitt-preview", lad.check_tab_arg("cirkitt", False, False))
+        self.assertEqual(lad.check_tab_arg("cirkitt", False, False, cirkitt_preview=True), "")
+        self.assertIn("developer mode", lad.check_tab_arg("test", False, False))
+        self.assertIn("type dev", lad.check_tab_arg("test", False, False, cirkitt_preview=True))
+        self.assertEqual(lad.check_tab_arg("test", True, True), "")       # a --snapshot-admin test picture
+        everything = lad.visible_tabs(True, developer=True, cirkitt_preview=True)
+        self.assertEqual(everything, lad.TABS)
+        self.assertEqual(lad.keys_text(everything), "1-9, 0, - (first 11)")      # no key for the twelfth tab
+        self.assertIsNone(lad.tab_for_key("x", developer))
+        self.assertIn("admin mode", lad.check_tab_arg("users", False, False, cirkitt_preview=True))
+
+    def test_banner_says_which_mode(self) -> None:
+        self.assertTrue(lad.banner_text("tester", 600).startswith("ADMIN MODE · tester"))
+        text = lad.banner_text("tester", 300, developer=True)
+        self.assertTrue(text.startswith("DEVELOPER MODE · tester"))
+        self.assertIn("(5 min left)", text)
 
     def test_a_running_lap_keeps_its_stop_button_in_view(self) -> None:
         shown = lad.visible_tabs(False, lap_running=True)
@@ -35,11 +72,11 @@ class TabTests(unittest.TestCase):
         self.assertNotIn("users", shown)
         self.assertNotIn("roster", shown)
 
-    def test_lap_terminal_keys_only_in_admin_mode(self) -> None:
+    def test_lap_terminal_keys_only_in_developer_mode(self) -> None:
         self.assertEqual(lad.lap_key(True, False, "G"), lad.LAP_KEY_TO_LAP)
         self.assertEqual(lad.lap_key(True, True, "c"), lad.LAP_KEY_TO_LAP)     # Ctrl-C reaches the lap itself
         for key in ("G", "O", "N", "Return", "y"):
-            self.assertEqual(lad.lap_key(False, False, key), lad.LAP_KEY_DROP)  # no GO outside admin mode
+            self.assertEqual(lad.lap_key(False, False, key), lad.LAP_KEY_DROP)  # no GO outside developer mode
         self.assertEqual(lad.lap_key(False, True, "c"), lad.LAP_KEY_STOP)
         self.assertEqual(lad.lap_key(False, True, "C"), lad.LAP_KEY_STOP)
 
@@ -70,12 +107,16 @@ class TabTests(unittest.TestCase):
         self.assertIsNone(lad.tab_for_key("0", normal))
         self.assertIsNone(lad.tab_for_key("minus", normal))
         admin = lad.visible_tabs(True)
-        self.assertEqual(lad.tab_for_key("9", admin), "test")
-        self.assertEqual(lad.tab_for_key("0", admin), "users")
-        self.assertEqual(lad.tab_for_key("minus", admin), "roster")      # the eleventh tab
+        self.assertEqual(lad.tab_for_key("9", admin), "users")
+        self.assertEqual(lad.tab_for_key("0", admin), "roster")
+        self.assertIsNone(lad.tab_for_key("minus", admin))
+        developer = lad.visible_tabs(True, developer=True)
+        self.assertEqual(lad.tab_for_key("9", developer), "test")
+        self.assertEqual(lad.tab_for_key("0", developer), "users")
+        self.assertEqual(lad.tab_for_key("minus", developer), "roster")   # the eleventh tab
         self.assertIsNone(lad.tab_for_key("x", admin))
         self.assertEqual(lad.keys_text(normal), "1-8")
-        self.assertEqual(lad.keys_text(admin), "1-9, 0, -")
+        self.assertEqual(lad.keys_text(admin), "1-9, 0")
         self.assertEqual(lad.keys_text(lad.visible_tabs(False, lap_running=True)), "1-9")
         self.assertEqual(lad.check_tab_arg("orders", False, False), "")      # the Orders tab is for everyone
 
@@ -100,7 +141,8 @@ class TabTests(unittest.TestCase):
     def test_gui_refuses_an_admin_tab_without_a_snapshot(self) -> None:
         from services.pi_services import link_monitor_gui as gui
 
-        for argv in (["--gui", "--demo", "--tab", "test"], ["--gui", "--demo", "--tab", "users", "--snapshot-admin"]):
+        for argv in (["--gui", "--demo", "--tab", "test"], ["--gui", "--demo", "--tab", "users", "--snapshot-admin"],
+                     ["--gui", "--demo", "--tab", "test", "--cirkitt-preview"]):
             args = lm.build_parser().parse_args(argv)
             self.assertEqual(gui.run_gui(args), 2)
 
@@ -158,13 +200,34 @@ class OrderAndUsersTests(unittest.TestCase):
         self.users.rename("Jordan Hale", "Jordan H", by="admin")
         totals = self.users.totals()
         rows = {r[0]: r for r in lad.user_rows(totals)}
-        self.assertEqual(rows["Alex Moss"][1:5], ("2", "2", "3 in 1 order(s)", "-1"))
-        self.assertTrue(rows["Jordan H"][6])
+        self.assertEqual(rows["Alex Moss"][1:6], ("Not set", "2", "2", "3 in 1 order(s)", "-1"))
+        self.assertTrue(rows["Jordan H"][8])
         self.assertIn("2 beers all time", lad.totals_line(totals))
         lines = lad.audit_lines(self.data / ku.AUDIT_FILE)
         self.assertTrue(lines[0].endswith("rename: name Jordan Hale → name Jordan H"), lines)
         self.assertIn("adjust_total", lines[1])
         self.assertEqual(lad.audit_lines(self.data / "missing.jsonl"), [])
+
+    def test_user_rows_category_filter_and_category_line(self) -> None:
+        lad.place_order(self.users, 3, "Alex Moss", False, "test")
+        self.users.set_category("Alex Moss", ku.SPECIAL_GUEST, by="admin")
+        self.users.set_category("Jordan Hale", ku.MEMBER, by="admin")
+        self.users.set_email("Jordan Hale", "pat@example.org", by="admin")
+        totals = self.users.totals()
+        rows = {r[0]: r for r in lad.user_rows(totals)}
+        self.assertEqual(rows["Alex Moss"][1], "Special guest (client)")
+        self.assertEqual((rows["Jordan Hale"][1], rows["Jordan Hale"][6]), ("Our organisation", "pat@example.org"))
+        self.assertEqual([r[0] for r in lad.user_rows(totals, ku.SPECIAL_GUEST)], ["Alex Moss"])
+        self.assertEqual([r[0] for r in lad.user_rows(totals, ku.GUEST)], [])
+        self.assertEqual(lad.category_filter(lad.ALL_CATEGORIES), None)
+        self.assertEqual(lad.category_filter(ku.NOT_SET), ku.NOT_SET)
+        self.assertEqual(lad.category_filter("nonsense"), None)
+        self.assertEqual([v for v, _ in lad.category_choices()], list(ku.CATEGORIES))
+        line = lad.category_line(totals.by_category())
+        self.assertIn("Special guest (client): 1 person, 3 beers (3 this week)", line)
+        self.assertIn("Our organisation: 1 person, 0 beers", line)
+        self.assertNotIn("Guest:", line)
+        self.assertEqual(lad.category_line([]), "By category: nobody saved yet.")
 
     def test_backup_rows_and_daily_backup_never_raise(self) -> None:
         lad.place_order(self.users, 1, "Alex Moss", False, "test")
@@ -191,10 +254,10 @@ class RosterTextTests(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], [3176, 6313, 645, 688])
         by_id = {r[0]: r for r in rows}
         self.assertEqual(by_id[6313], (6313, "Kokanee Express 1", "EMD SD40-2", "EMDX", "PRECIOUS CARGO",
-                                       "1 (highest)"))
+                                       "2 (1 on a delivery)"))
         self.assertEqual(by_id[645][4:], ("FREIGHT", "2"))
         self.assertFalse(any("Squamish" in cell or "http" in cell for r in rows for cell in map(str, r)))
-        self.assertEqual(lad.type_cell(roster[3176]), "PRECIOUS CARGO · 1 (highest)")
+        self.assertEqual(lad.type_cell(roster[3176]), "PRECIOUS CARGO · 2 (1 on a delivery)")
         self.assertEqual(lad.type_cell(None), "not on the roster · none (last)")
         self.assertIn("Serial number: 6088-08", lad.history_tooltip(roster[688]))
         self.assertNotIn("Source:", lad.history_tooltip(roster[688]))          # sources only in admin mode
@@ -204,7 +267,7 @@ class RosterTextTests(unittest.TestCase):
         lines = "\n".join(lad.loco_lines(roster))
         self.assertIn("MLW M420B", lines)
         self.assertIn("Priority: 1 is highest", lines)
-        self.assertIn("PRECIOUS CARGO, priority 1 (highest)", lines)
+        self.assertIn("PRECIOUS CARGO, priority 2 (1 on a delivery)", lines)
 
     def test_audit_lines_name_the_type_of_a_type_priority_change(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
