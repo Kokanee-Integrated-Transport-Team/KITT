@@ -5,6 +5,8 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Last checkpoint:** 2026-12-19 20:31 UTC. Second handover: the second Ron session (in this folder, context about 88 %) hands the lead to a fresh Ron session started in this folder (owner's go: "hand over to a fresh ron when you see fit"). Read "Next steps for the third lead" just below first.
 - **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", now version 12; page source last published from the second session's scratchpad, re-read it with the Artifact `read` action before editing; large records break the live page: keep every record under about 30 KB),
 
+- **Lead now:** the third Ron session (host desktop app, this folder, hooks on) took the lead at 2026-12-19 20:32 UTC (heartbeat version 44). Check-in loop: cron job `6a987062`, every 20 minutes, session-only. First check at 20:33: no new owner rows, no PR head changes (47 open; the eight ready heads unchanged), branch up to date. Usage 43 % / 19 %.
+
 ## Next steps for the third lead (2026-12-19 20:31 UTC)
 
 Phase: between Phase 1 and Phase 2. The owner chose to finish Phase 1 first (D-232; Q-064). Brief: `review/next-phase-2026-12-19.md`.
