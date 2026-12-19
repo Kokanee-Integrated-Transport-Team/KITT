@@ -54,15 +54,22 @@ is a power-only device. The Mini Maestro 12 is not plugged in.
 | Display, NVMe adapter, fan, case | — | Pi survey | Models unknown: labels asked for |
 | Cables | — | — | Not recorded yet |
 
-## Owner decisions this reference follows (2026-12-12, through Mom and Block Controller Hut)
+## Mom-reported records this reference follows
 
-- **Every Arduino gets its own power supply** (the test-table Mega now, every hut Mega later). USB is
-  data only. The Arduino supplies plug into the same power bar as the CSB1. LED driver boards and
-  servos get their own 5 V supply.
-- **No Maestro in the design.** Turnout servos run from the Mega through a PCA9685 at 50 Hz
-  (ServoEasing), with the IR foul check on the Mega. The test table works like a full-size hut
-  ("hut 0").
-- **Turnouts by DCC accessory command:** each hut reads the track through an optocoupler and decodes
+Mom (the coordinator lost with the Pi) reported these as owner decisions on 2026-12-12, through Mom and
+Block Controller Hut. None has an owner-written record, so each is labelled with its record in
+`decisions.md` on the `coordination` branch; the original wording follows the label.
+
+- **Own supply (M-08, U-02; Mom-reported, unproven; supplies depend on Q-011 and Q-012).** Every
+  Arduino gets its own power supply (the test-table Mega now, every hut Mega later). USB is data only.
+  The Arduino supplies plug into the same power bar as the CSB1. LED driver boards and servos get their
+  own 5 V supply.
+- **No Maestro (M-03; superseded by D-218: the Maestro is allowed again as a turnout controller type
+  under D-204, not the default, Q-033).** Original record: no Maestro in the design. Turnout servos run
+  from the Mega through a PCA9685 at 50 Hz (ServoEasing), with the IR foul check on the Mega. The test
+  table works like a full-size hut ("hut 0").
+- **Turnouts by DCC accessory command (M-02; Mom-reported; matches D-228, which keeps the CSB1 as the
+  only authority for turnout commands).** Each hut reads the track through an optocoupler and decodes
   with NmraDcc (Block Controller Hut leads the design).
 
 ## Candidates (nothing below is chosen or bought)
@@ -72,12 +79,12 @@ point at them only from `planned` or `acquired` items (a test checks this).
 
 | Part | Part file | Sources | Notes |
 |---|---|---|---|
-| PCA9685 chip | `nxp-pca9685` | [NXP data sheet Rev. 4, 2015-04-16](https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf) | Not a candidate: the owner chose PCA9685 boards. Power-up: all outputs LOW; OE high gives MODE2 OUTNE's state; 25 mA max per output, 12 mA guaranteed sink at 0.5 V; 50 Hz = prescale 121 (derived) |
+| PCA9685 chip | `nxp-pca9685` | [NXP data sheet Rev. 4, 2015-04-16](https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf) | Not a candidate: PCA9685 boards were chosen (Mom-reported, M-03, U-01). Power-up: all outputs LOW; OE high gives MODE2 OUTNE's state; 25 mA max per output, 12 mA guaranteed sink at 0.5 V; 50 Hz = prescale 121 (derived) |
 | PCA9685 board | `adafruit-pca9685-815` | [Adafruit design files rev C](https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB) @32578c8; learn guide; product page | **Candidate**: KITT's board is not known. Exact outline, holes and every pad position (`xy`) for the hut CAD; 220 ohm output resistors; OE pulled low by 10 kohm; heights only from Adafruit's 3D model |
 | 6N137 optocoupler | `optocoupler-6n137` | onsemi HCPL2631M/D Rev. 3 (2024-10); Vishay 84732 Rev. 2.2 (2023-03-15) | **Candidate**. Pins agree; ratings differ (IF max 50 vs 20 mA). Needs a reverse diode on the LED (VR max 5 V) and a pull-up: Vishay say 330 ohm-4 kohm, the DCC circuits the NmraDcc author links use 10 kohm |
 | H11L1 optocoupler | `optocoupler-h11l1` | onsemi H11L3M/D Rev. 4 (2024-09); Isocom DB92224 | **Candidate**. Schmitt output; on at 1.6 mA; VR max 6 V |
 | 1N4148 diode | `diode-1n4148` | Vishay 81857 Rev. 1.6; onsemi 1N914/D Rev. 6 | **Candidate** reverse diode across the optocoupler LED |
-| MAX485 | `max485` | [MAX485 data sheet 19-0122 Rev 10](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487-MAX491.pdf) | **Candidate**, chip only. The blue MAX485 module has no maker datasheet |
+| MAX485 | `max485` | [MAX485 data sheet 19-0122 Rev 10](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487-MAX491.pdf) | **Candidate**, chip only. RS-485 or CAN for the hut bus is open (Q-044). The blue MAX485 module has no maker datasheet |
 | IR foul pair, throwbar position switch, bus modules, bucks | — | — | **Not chosen**: no part files until the owner picks (Block Controller Hut) |
 
 **DCC input circuit:** the NmraDcc library (v2.0.17, LGPL-2.1) publishes no schematic. Its author
@@ -116,7 +123,7 @@ or cited track voltage.
   110 °C/W, 125 °C junction (ST DocID2572 Rev 38). **Derived:** 12 V in with 200 mA of 5 V load is
   1.4 W, past the junction limit; 9 V in with 200 mA is 0.8 W. Safe dissipation is about 0.77 W at
   40 °C (Cirkitt checks it as `regulator_w`). So a 9 V supply suits a Mega better than 12 V, and
-  5 V loads (lights, servos) belong on their own supply, as the owner decided.
+  5 V loads (lights, servos) belong on their own supply (Mom-reported, unproven: M-08, U-02).
 - With VIN above about 6.6 V (derived from the switch-over divider) the board runs from VIN and
   ignores USB power, so USB stays data only.
 

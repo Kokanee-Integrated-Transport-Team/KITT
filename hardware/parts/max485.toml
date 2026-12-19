@@ -7,7 +7,7 @@ sources = [
 ]
 licence = "(c) 2014 Maxim Integrated; no licence to copy. Link only."
 notes = [
-    "CANDIDATE: the hut bus is not decided (RS-485 or CAN). This is the chip only: the common unbranded 'blue MAX485 module' has no maker datasheet, so its pin order, termination and bias resistors are unknown.",
+    "CANDIDATE: the hut bus is not decided (RS-485 or CAN): Q-044 is open (M-04 is Mom-reported; D-207 approves CAN turnout nodes). This is the chip only: the common unbranded 'blue MAX485 module' has no maker datasheet, so its pin order, termination and bias resistors are unknown.",
     "Half duplex, 2.5 Mbps, standard 12 kohm receiver input = 1 unit load, 32 transceivers per bus; fail-safe: RO high with the inputs open; cannot be shut down (MX pp.1, 8, 11).",
     "Supply current 500 uA typ, 900 uA max with DE high; 300/500 uA with DE low (MX p.3).",
     "Pin order is for DIP/SO; the uMAX package is different (MX p.7).",
