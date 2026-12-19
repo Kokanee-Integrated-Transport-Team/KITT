@@ -1,6 +1,6 @@
 # Turnouts: mixing controller types, the feedback gateway, refused throws (2026-12-19)
 
-Ron, on the owner's questions in Ron's session (2026-12-19 22:2x UTC, written by 22:30): "can it be both" (Q-033), "explore" the
+Ron, on the owner's questions in Ron's session (2026-12-19 22:2x UTC, written by 22:24): "can it be both" (Q-033), "explore" the
 gateway (Q-044) and how a refused throw reaches the CSB1. Basis: `review/q033-turnout-controller-2026-12-19.md`,
 `review/q033-open-facts-2026-12-19.md`, D-001, D-203, D-204, D-207, D-228, `CLAUDE.md`. Nothing here is
 verified on hardware; no decision is made here.
