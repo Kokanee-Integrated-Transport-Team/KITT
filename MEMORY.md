@@ -11,6 +11,7 @@
 - [handoff/reach-ron-message.md](handoff/reach-ron-message.md): draft "how to reach Ron" message for the owner to send
 - [family/](family/): one file per task (H1 to H6 human tasks, T-* contributor tasks)
 - [review/README.md](review/README.md): review note format; per-area notes go beside it
+- [review/pr-map-2026-12-19.md](review/pr-map-2026-12-19.md): Ron's recommendation, risks and order for every open PR (mirrors the dashboard PR map)
 - [obsolete.md](obsolete.md): Phase 4 candidates
 - [system-review.md](system-review.md): Phase 5 plan and findings
 - [history/mom-dashboard-2026-12-13.md](history/mom-dashboard-2026-12-13.md): Mom's dashboard, frozen, names removed
