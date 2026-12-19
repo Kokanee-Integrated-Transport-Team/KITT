@@ -12,7 +12,7 @@ D-213, D-214, D-215, D-218 and D-228 where marked below.
 This is a **plan, not a layout**. No floor plan, track plan or outlet list has arrived yet, so this file
 draws no blocks, picks no positions and sizes nothing that depends on the room. It goes through each
 thing KITT does on the 4' x 8' test table and says what changes at full size (about 100 ft of track now,
-room for about 170 ft later (D-224); one Arduino per block, with a turnout's main and siding sharing one:
+room for about 170 ft later (D-224); one board per block (type open, D-203); the main/siding board sharing is Mom's handbook record, unproven;
 the board count is open, see section 6). Each point ends as either:
 
 - **OWNER:** a decision for the owner, or
@@ -122,7 +122,7 @@ sits at its assigned block.
 Mega has only three spare hardware serial ports, so readers 4-8 don't fit on one Mega
 (rfid-reader-options memory; device inventory note).
 
-**Full size:** with one Arduino per block, the reader limit goes away. Each block that has a reader
+**Full size:** with one board per block (type open, D-203), the reader limit goes away. Each block that has a reader
 reads it on its own board.
 
 - **Where (OWNER, once the track plan arrives):** which blocks get readers. The occupancy design wants
@@ -199,13 +199,13 @@ placeholders.
   separate from the servo PCA9685. **ASK Block Controller Hut:** the lamp supply, once the LED specs
   are known.
 
-## 6. Pi to many Arduinos
+## 6. Pi to many boards
 
 **Test table:** one Mega over USB (`/dev/ttyACM0`), owned by `mega_feed`, which is the only program
 allowed to open it. A second Mega or CH340 clone can swap `/dev/tty*` names (EPICAC note), so boards
 are opened by `/dev/serial/by-id`.
 
-**Full size:** one Arduino per block means 20-plus boards. That figure is a guess at block count for
+**Full size:** one board per block (type open, D-203) means 20-plus boards. That figure is a guess at block count for
 planning only, not a layout. The boards are spread across about 100 ft now, with room for about 170 ft (D-224). Plain USB to each one doesn't
 work: USB cables are limited to about 5 m, the Pi lacks the ports, the device names swap, and every
 port open can reset a board.
