@@ -16,7 +16,7 @@ working on other steps while they wait.
 | Q-005 | 2026-12-18 | host | Install a `SessionStart` hook (loads `handoff/ron.md` on startup, resume and compact) and a `PreCompact` hook (forces a checkpoint) for Ron sessions on the host PC? | automatic memory load | needs-host |
 | Q-006 | 2026-12-18 | host | Run a `/loop` check-in about every 20 minutes while Ron's session is open, backing off when nothing moves? | continuous review and answers | needs-host |
 | Q-007 | 2026-12-18 | host | Create the fallback desktop scheduled task (one check-in when no Ron session has updated the heartbeat for 45 minutes)? | coverage when Ron is closed | needs-host |
-| Q-008 | 2026-12-18 | host | Install the GitHub CLI on the host PC (`winget install GitHub.cli`, then `gh auth login`). Ron needs it for issues, PR comments, reviews and merges; `git push` already works. | Q-003, PR comments, `for-ron` replies | needs-host |
+| Q-008 | 2026-12-18 | host | Install the GitHub CLI on the host PC. | Q-003, PR comments, `for-ron` replies | answered: `gh` 2.108.0 installed 2026-12-18, signed in as `matthew-wahl-FLOW` (admin on KITT); `gh` is now git's credential helper for github.com |
 | Q-009 | 2026-12-18 | `matthew-wahl-FLOW` | Mom's "KITT handbook" onboarding guide (https://claude.ai/claude-code/onboard/J3dJbveByiv_) may include her shared memory as of 2026-12-13. Ron's browser is not approved for claude.ai. Open it in Claude Code and save its text to a file for Ron, or approve the site in the browser pane. | recovering Mom's memory | needs-owner |
 
 ## Safety and power after the fault
@@ -53,7 +53,7 @@ proposal) and PR #147.
 
 | Id | Since | Who answers | Question | Blocks | Status |
 |---|---|---|---|---|---|
-| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. Branch `chore/claude-md-ron` pushed at `96f2047` (2026-12-18); the owner creates the PR from Ron's prefilled link (no GitHub CLI on the host) and approves at that head. | new sessions follow stale rules | needs-owner |
+| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. PR #150 (https://github.com/matthew-wahl-FLOW/KITT/pull/150), head `96f2047`, opened 2026-12-18. Approve at that head. | new sessions follow stale rules | needs-owner |
 
 ## From the Cirkitt contributor (`docs/cirkitt/CIRKITT_DEVELOPMENT_STATUS.md:59-71` at `c456b4b`)
 

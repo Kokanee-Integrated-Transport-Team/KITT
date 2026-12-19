@@ -8,7 +8,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Lead session:** host `matthew-wahl-FLOW`'s desktop app (Windows), first Ron session. Heartbeat written at seeding; no check-in loop yet (Q-006).
 - **Model / effort:** Opus 5.5, low effort setting, ultracode on for the session. No change proposed yet.
 - **Local paths on the host PC:** clone `%USERPROFILE%\Ron\KITT`, this worktree `%USERPROFILE%\Ron\KITT-coordination`. Dashboard page source and seed scripts are in the session's temporary folders; the page can be re-read with the Artifact `read` action.
-- **Host tooling:** git with Git Credential Manager (push works). No GitHub CLI (Q-008), so no issues or PR comments yet. The built-in browser is not approved for claude.ai.
+- **Host tooling:** GitHub CLI 2.108.0 (`C:/Program Files/GitHub CLI/gh.exe`), signed in as `matthew-wahl-FLOW`; it is also git's credential helper for github.com. The built-in browser is not approved for claude.ai.
 
 ## Facts checked 2026-12-18
 
@@ -33,7 +33,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 ## Next step
 
-1. When the host agrees: open the PR that replaces the Mom section of `CLAUDE.md` (Q-020).
+1. PR #150 (`CLAUDE.md` Ron section) is open at `96f2047`. Merge only after the owner approves at that head, then record the approval link and merged SHA in `decisions.md`.
 2. Phase 1 (integrate the uncoordinated work): give the host a workflow token estimate first, then audit every open PR and branch ahead of `main`, write the integration plan and interim packets.
 3. Each check-in: `git fetch`, `git log origin/coordination` (flag commits to Ron-only files not by Ron), read new `members/` rows, review new pushes, update heartbeat and `meta/usage`.
 
