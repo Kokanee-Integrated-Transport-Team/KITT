@@ -146,30 +146,35 @@ check is skipped with a note. Pass `--sketch <file>` to check against another co
 
 ## The hut map
 
-Mom-reported as owner-approved on 2026-12-12, unproven (U-03). The owner's approval of PR #132 at its
-head confirms it. The hut bus (RS-485 or CAN) is open: Q-044.
+Mom-reported as owner-approved on 2026-12-12, unproven (U-03). U-03 records five allocations: DCC in on
+D2, the IR emitters on D23, the temperature bar on PCA9685 0x43, the servo board at 0x42 (reserved), and the
+RS-485 pins kept free. The owner's approval of PR #132 at its head confirms those five, as recorded. It does
+not approve the rows marked "proposal" below: they are this file's suggestions, each with its open question.
+The hut bus (RS-485 or CAN) is open: Q-044.
 
 The test table's Mega is "hut 0" and every hut Mega uses the same pin map, so firmware and spares transfer:
 
-| Pins | Every hut |
-|---|---|
-| D0/D1 | Serial0: USB and the bootloader only, never a device or RS-485 |
-| D2 | DCC in (optocoupler, NmraDcc) |
-| D15, D17 | RFID readers 2 and 1 (Serial3, Serial2) |
-| D18/D19, D22 | RS-485 to the Pi (Serial1) and its driver enable |
-| D20/D21 | I2C: servo PCA9685 at 0x42 (OE D46), light PCA9685s |
-| D23 | IR emitters, pulsed together |
-| D24-D29, D34-D41 | block detectors, IR receivers |
-| A0-A5 | 6-bit bus address DIP, with pull-ups (0 hut 0, 1-47 block huts, 48 lift, 49 elevator, 50-62 spare, 63 never) |
+| Pins | Every hut | Basis |
+|---|---|---|
+| D0/D1 | Serial0: USB and the bootloader only, never a device or RS-485 | the board (M-05) |
+| D2 | DCC in (optocoupler, NmraDcc) | U-03 |
+| D15, D17 | RFID readers 2 and 1 (Serial3, Serial2) | `kitt_mega` (D17); D15 proposal |
+| D18/D19, D22 | RS-485 to the Pi (Serial1) and its driver enable | U-03 keeps them free; the bus is open (Q-044) |
+| D20/D21 | I2C: servo PCA9685 at 0x42 (OE D46), light PCA9685s | 0x42: U-03; OE on D46: proposal |
+| D23 | IR emitters, pulsed together | U-03 |
+| D24-D29, D34-D41 | block detectors, IR receivers | `kitt_mega` (D24); the rest proposal |
+| A0-A5 | 6-bit bus address DIP, with pull-ups (0 hut 0, 1-47 block huts, 48 lift, 49 elevator, 50-62 spare, 63 never) | proposal from PR #105 (lift design, held on Q-054); the bus is open (Q-044) |
 
 Rules for every node: any output that moves or powers something has an external pull resistor that holds it OFF at
 reset and while the bootloader runs. PCA9685 breakouts may pull OE low on the board, so a pull-up to OFF must win
 against it (about 1 kohm, or remove the board's pull-down), and each breakout's 10 kohm SDA/SCL pull-ups add up in
 parallel on one bus. The lift's own Mega is `board = "lift"`; a small enclosure Mega would be `"enclosure"`.
 
-Hut 0 only: the track-power lamp (D31-D33), the Pi temperature bar (PCA9685 0x43, OE D5), block occupancy lights
-(PCA9685 0x46, OE D4), turnout stop lights (0x48-0x4B, OE A13), EPICAC (D44, D50-D53, 0x58-0x5B). Hut 0 stays on USB
-to the Pi for now and moves to RS-485 later (D-101); its RS-485 pins are kept free. The planned huts H1-H6
+Hut 0 only: the track-power lamp (D31-D33, `kitt_mega`) and the Pi temperature bar (PCA9685 0x43, OE D5; U-03 and
+Q-035, on `main` in `docs/pi-temp-bar.md`). Proposals from other PRs, not approved by this one: block occupancy lights
+(PCA9685 0x46, OE D4, PR #133), turnout stop lights (0x48-0x4B, OE A13, their own PR) and EPICAC (D44, D50-D53,
+0x58-0x5B, PR #108; the EPICAC driver is an open owner question). Hut 0 stays on USB to the Pi for now and moves to
+RS-485 later (D-101); its RS-485 pins are kept free. The planned huts H1-H6
 use `board = "hut1"` ... `"hut6"`.
 
 ## Capacity

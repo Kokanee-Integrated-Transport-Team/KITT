@@ -796,7 +796,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
-    "SAFETY: lift-section track-power switching under a lift microcontroller conflicts with D-001 (the CSB1 is the only authority for track power and motion) and D-228 (no node and no Pi service acts on its own). It comes back as a separate safety change, with the owner's yes, before any design or firmware. The relay itself waits on Q-054 (is a relay that removes and restores lift track power allowed under D-001?); whether these relays stay at all is decided there.",
+    "SAFETY: lift-section track-power switching under a lift microcontroller conflicts with D-001 (the CSB1 is the only authority for track power and motion) and D-228 (no node and no Pi service commands a turnout on its own). It comes back as a separate safety change, with the owner's yes, before any design or firmware. The relay itself waits on Q-054 (is a relay that removes and restores lift track power allowed under D-001?); whether these relays stay at all is decided there.",
     "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -1471,6 +1471,8 @@ pins = [
     { board = "mega", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
+    "A proposal from PR #105 (the lift design, held on Q-054), not part of the hut-0 map U-03 records. It reserves A0-A5 on hut 0, so they count as used in the free-pin total.",
     "Hut standard: 6-bit DIP on A0-A5 (bus address 0). Needed once hut 0 moves to RS-485 (later, D-101); the pins are kept free until then.",
 ]
 confirm = [
@@ -1489,6 +1491,7 @@ pins = [
     { board = "mega", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): every hut has RS-485 on Serial1 + DE/RE on D22, so the pins are kept free here.",
     "D-101 (owner, 2026-12-13): hut 0 stays on USB to the Pi for now (mega_feed); RS-485 later, so these pins stay reserved.",
     "Hut bus RS-485 or CAN: open, Q-044. Never Serial0 for a bus transceiver (bootloader, M-05).",

@@ -109,14 +109,23 @@ class RealFileTests(unittest.TestCase):
 
     def test_next_stage_hut_and_lift_rows_are_planned_and_name_their_question(self):
         data = inv.load()
+        hut, lift = set(), set()
         for it in data.items:
             boards = {it.board} | {p.board for p in it.pins}
             if any(b.startswith("hut") for b in boards):
-                self.assertEqual(it.stage, "planned", it.id)
-                self.assertTrue(any("Q-044" in n for n in it.notes), it.id)
+                hut.add(it.id)
             if "lift" in boards or it.id.startswith("lift_"):
-                self.assertEqual(it.stage, "planned", it.id)
-                self.assertTrue(any("Q-054" in n for n in it.notes), it.id)
+                lift.add(it.id)
+        # rows on no board or on hut 0 that belong to the hut bus or the lift, named one by one
+        hut |= {"psu_huts", "rs485_pi", "cat5e_hut_bus", "rs485_h0", "dip_h0"}
+        lift |= {"psu_lift"}
+        self.assertGreaterEqual(len(hut), 27)
+        self.assertGreaterEqual(len(lift), 17)
+        for ident, question in [(i, "Q-044") for i in sorted(hut)] + [(i, "Q-054") for i in sorted(lift)]:
+            it = data.item(ident)
+            self.assertIsNotNone(it, ident)
+            self.assertEqual(it.stage, "planned", ident)
+            self.assertTrue(it.notes and it.notes[0].startswith(f"Planned, not decided: {question}"), ident)
         self.assertIn("Q-054", " ".join(data.item("lift_relays").notes))
 
     def test_missing_sketch_named_on_the_command_line_is_an_error(self):
