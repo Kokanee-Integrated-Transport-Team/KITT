@@ -33,3 +33,6 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:38 | track-docs | #101 | New head 8cb8de8, CI pass, for-ron line present (checked on GitHub) |
 | 2026-12-19 19:38 | track-docs | #99 | New head 234257f, CI pass, for-ron line present (checked on GitHub) |
 | 2026-12-19 19:38 | inventory | #123 | Head 7c9efaa, CI pass, for-ron line present (checked on GitHub) |
+| 2026-12-19 19:39 | kitt-link-docs | #102 | Review fixes pushed: new head 6f57186, CI pass, for-ron line at head (checked). "34 free today" pin figure carried over, matches main's checker (34 free of 70, inventory worker) |
+| 2026-12-19 19:39 | kitt-link-docs | #107 | Review fixes pushed: new head 24f8d2a, CI pass, for-ron line at head (checked) |
+| 2026-12-19 19:39 | inventory | #132 | New head fcd8200 on GitHub, CI pass; PR body still names 4e74d7b, so waiting for the worker's report before the batch to Ron |
