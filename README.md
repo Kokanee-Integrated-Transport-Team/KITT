@@ -30,7 +30,7 @@ Ron did not make. Ron's commits end with the trailer `Coordinator: Ron`.
 ## Live state
 
 The dashboard "KITT Control Room (Ron)", https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A, mirrors
-this branch and collects input. It is owned by `matthew-wahl-FLOW`'s account (provisional, Q-001) and
+this branch and collects input. It is owned by `matthew-wahl-FLOW`'s account (D-201, "for now") and
 shared with core users as Contributor. If the dashboard and this branch disagree, this branch is the
 record.
 

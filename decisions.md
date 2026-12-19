@@ -67,6 +67,7 @@ as a record of intent only.
 
 | Id | Date | Decider | What | Proof |
 |---|---|---|---|---|
+| D-201 | 2026-12-19 05:14 UTC | `matthew-wahl-FLOW` | The Ron dashboard (https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A) is owned by `matthew-wahl-FLOW`'s account "for now" (Q-001). Ownership cannot be moved; a later change means a new dashboard | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-001` ("matthew-wahl-FLOW for now"), writer uid `u_e0l3Dlyz9f3qWjWbT8TGCA` = owner in `people.md` |
 
 ## Unproven (Mom's reports of owner decisions, no owner-written row)
 

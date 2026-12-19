@@ -9,7 +9,7 @@ working on other steps while they wait.
 
 | Id | Since | Who answers | Question | Blocks | Status |
 |---|---|---|---|---|---|
-| Q-001 | 2026-12-18 | core users | Which account owns the Ron dashboard? Default and provisional: the host account (`matthew-wahl-FLOW`'s), because only the owner account's dashboard clicks reach Ron directly. Ownership cannot be moved later. | dashboard permanence | needs-core (built provisionally under the default) |
+| Q-001 | 2026-12-18 | core users | Which account owns the Ron dashboard? Default and provisional: the host account (`matthew-wahl-FLOW`'s), because only the owner account's dashboard clicks reach Ron directly. Ownership cannot be moved later. | dashboard permanence | answered 2026-12-19 by the owner: "matthew-wahl-FLOW for now" (D-201) |
 | Q-002 | 2026-12-18 | `matthew-wahl-FLOW` | Add a GitHub ruleset on branch `coordination` that blocks force-push and deletion (Settings → Rules → Rulesets → target `coordination`, enable "Restrict deletions" and "Block force pushes"). | protects Ron's memory | needs-owner |
 | Q-003 | 2026-12-18 | `matthew-wahl-FLOW` | Confirm Ron's charter (C-001) and the Mega rule wording with a comment from your own login on a GitHub issue, so `decisions.md` has a link. Ron opens the issue once Q-008 is done. | C-001 proof | needs-owner |
 | Q-004 | 2026-12-18 | `matthew-wahl-FLOW` | GitHub logins for `pending-login-1` (the Cirkitt contributor, PR #149) and `pending-login-2` (the fifth core user, a placeholder in Ron's brief). Majority stays 3 of 5 until this is settled. | votes, approvals from them | needs-owner |
