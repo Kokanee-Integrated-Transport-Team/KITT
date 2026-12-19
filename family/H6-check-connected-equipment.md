@@ -16,6 +16,8 @@
 | Track and feeders | spark at the feeder connection to the CSB1 | inspect rails, joiners, feeders and the CSB1 terminal for burn or melt damage; continuity and isolation between the rails with everything disconnected |
 | USB cables (CSB1 to Pi, Pi to Mega) | carried the fault path | inspect; replace if in doubt |
 | Pi power supply and power bar | on the Pi's side of the path | inspect; record the make and model (Q-041) |
+| Genesys USB hub (Pi survey, M-16) | on the Pi side of the fault path if it was plugged in at the time (to confirm) | confirm whether it was connected; inspect; test on another computer before reuse |
+| Logitech Unifying receiver (Pi peripherals, PR #113 and #114) | on the Pi side of the fault path if it was plugged in at the time (to confirm) | confirm whether it was connected; test on another computer before reuse |
 | HDMI display (AVC VTF-6510) and its HDMI cable | connected to the Pi during the fault; the likely return path to earth | check whether its power cord is 3-prong (earthed); inspect the HDMI cable and the Pi's HDMI port for damage; test the display on another computer before reuse |
 
 Not verified by Ron: any of the above on real hardware.
