@@ -39,6 +39,8 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 Dashboard version 3 (2026-12-19): every open question has clickable options plus free text; an "Ask Ron to explain" button; Ron's note and explanation shown on the card; resolved questions, done tasks and answered requests shrink to one line behind a "Show resolved" toggle.
 
+Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode keeps the Flow logo. Dark mode has a dark header and a blue neon FLOW sign in place of the logo, with no Flow Engineering reference. The owner decided 2026-12-19, in Ron's session, that the page is not a Flow-branded page for the Flow artifact brand gate, so it has `<meta name="flow-brand" content="exempt">`. Keep that tag on later versions; the gate refuses any dark theme without it.
+
 ## Token log
 
 | Task | Estimate | Actual | Note |
