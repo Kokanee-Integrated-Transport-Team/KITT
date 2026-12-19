@@ -61,7 +61,7 @@ proposal) and PR #147.
 |---|---|---|---|---|
 | Q-031 | Q1 | `matthew-wahl-FLOW` | Confirm Cirkitt scope as written in `docs/cirkitt/CIRKITT_SCOPE.md` | needs-owner |
 | Q-032 | Q2 | `matthew-wahl-FLOW` and Ron | May the Cirkitt contributor review, rebase and merge PRs #89 to #98 and #120 (made by Mom-era sessions on the dead Pi)? | partly answered: merges need the owner's approval at each PR's current head and Ron's review; Mom-era approvals do not apply to new heads (see `decisions.md`). Who rebases the stack is set in Ron's Phase 1 plan. Until then, do not modify those branches |
-| Q-033 | Q3 | `matthew-wahl-FLOW` | Turnout servo controller: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, other | needs-owner; related to U-01, Q-023, PR #121 |
+| Q-033 | Q3 | `matthew-wahl-FLOW` | Turnout servo controller: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, other | partly answered (D-204): build the interface so any type can work; Cirkitt may start the turnout driver abstraction now. Still open: the default type, to be picked after Phase 1 compares PR #121 with `BD-FLOW`'s proposals |
 | Q-034 | Q4 | `matthew-wahl-FLOW` | Cirkitt tab gate: keep `--cirkitt-preview` or require developer mode now | needs-owner |
 | Q-035 | Q5 | Ron | Temperature bar: Mega D2 to D11 direct (PR #96) or PCA9685 0x43 | answered: PCA9685 0x43 on the Mega's I2C. Basis: `docs/pi-temp-bar.md:84-88` at `c456b4b`, merged in PR #131 after the owner's row `pi-temp-lights-merge-131` (2026-12-13). PR #96 needs rebasing to match |
 | Q-036 | Q6 | Ron | Audit-line schema for `admin_audit.jsonl` | open; Ron answers after reviewing `kitt_admin.py` (Phase 2). Meanwhile use the `kitt_admin` shape `{ts, user, event}` plus fields, as the contributor proposed |
