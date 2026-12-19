@@ -118,6 +118,7 @@ the basis, or marks it `needs-owner` / `needs-vote`, adds it to the decisions in
 
 ## 10. Continuity
 
+- A computer can host Ron only with the GitHub CLI (`gh`) installed and signed in as the host's own login with write access to KITT (owner, 2026-12-18; `decisions.md` C-002). A new host's Claude checks this first and, on the host's yes, installs it; the host makes the sign-in choices and finishes the browser step. Steps: `README.md`, "Run Ron on your own computer".
 - Keep `handoff/ron.md` current enough for a fresh Ron to continue within one session.
 - While the main session is open, check in with `/loop` (created on the host's yes): pull GitHub, read new `members/` rows, review new pushes, update the heartbeat, answer, raise the rest. Back off when quiet.
 - A desktop scheduled task is only the fallback when no Ron session is open; it exits if the lead heartbeat is under 45 minutes old, and otherwise does one check-in as a check-in, never as the lead.

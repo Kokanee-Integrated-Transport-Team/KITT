@@ -11,6 +11,7 @@ Dashboard uid of `matthew-wahl-FLOW`: `u_e0l3Dlyz9f3qWjWbT8TGCA` (see `people.md
 | Id | Date | Decider | What | Proof |
 |---|---|---|---|---|
 | C-001 | 2026-12-18 | `matthew-wahl-FLOW` | Ron replaces Mom as KITT coordinator under `handoff/ron-charter.md`, with this branch as memory | Given directly in Ron's host session (host account = owner account). GitHub confirmation requested: `questions.md` Q-003 |
+| C-002 | 2026-12-18 | `matthew-wahl-FLOW` | The GitHub CLI is a requirement for hosting Ron. A new host's Claude checks for it, installs it if missing (on the host's yes), and has the host sign in | Given directly in Ron's host session ("CLI needs to be a requirement for hosting ron"). GitHub confirmation requested with C-001: Q-003 |
 
 ## Standing rules on `main` (`CLAUDE.md`)
 
