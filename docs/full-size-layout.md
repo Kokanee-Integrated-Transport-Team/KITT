@@ -4,10 +4,16 @@ Started 2026-12-12. Owner: "have someone begin thinking about designing everythi
 the new full size layout in parallel. we will give it a floor plan and wall power outlet locations with
 power specs."
 
+**Updated 2026-12-19 for later decisions.** Length: the full layout is about 100 ft now, with room left for
+about 170 ft later (D-224); this plan designs for 100 ft and leaves room for 170 ft. Detectors, gaps,
+turnouts, the hut link, microcontrollers and power are brought in line with D-203, D-204, D-206, D-207,
+D-213, D-214, D-215, D-218 and D-228 where marked below.
+
 This is a **plan, not a layout**. No floor plan, track plan or outlet list has arrived yet, so this file
 draws no blocks, picks no positions and sizes nothing that depends on the room. It goes through each
-thing KITT does on the 4' x 8' test table and says what changes at full size (about 170 ft of track,
-one Arduino per block, with a turnout's main and siding sharing one). Each point ends as either:
+thing KITT does on the 4' x 8' test table and says what changes at full size (about 100 ft of track now,
+room for about 170 ft later (D-224); one Arduino per block, with a turnout's main and siding sharing one:
+the board count is open, see section 6). Each point ends as either:
 
 - **OWNER:** a decision for the owner, or
 - **ASK <session>:** a question for the session that owns that part of KITT.
@@ -42,7 +48,8 @@ Once these arrive, section 13 lists what gets built from them.
 track. The CSB1 trips at about 5 A (the 4,998 mA limit seen in the lap logs). A short anywhere stops
 everything.
 
-**Full size:** about 170 ft of track will not run from one 5 A output.
+**Full size:** about 100 ft of track now (about 170 ft later, D-224) will not run from one 5 A output.
+Size the districts and boosters for 100 ft and leave room to add districts for the extra 70 ft.
 
 - **Districts.** Split the track into power districts, each with its own short-circuit protection, so
   a derailment stops one district instead of the whole layout. Size each district by the most locos
@@ -59,8 +66,8 @@ everything.
   booster, and whether a second CSB1 can run as a booster. This isn't verified here.
 - **Boundaries.** Gap **both rails** wherever two boosters meet. A loco crossing between boosters
   needs them in phase and on a common reference, following the booster maker's instructions. Inside a
-  district, the per-block detector gaps (section 2) stay single-rail as on the test table, unless the
-  booster maker says otherwise.
+  district, every block boundary gets a double (both-rail) gap (D-214), so the per-block detector gaps
+  (section 2) are double gaps, not single-rail as on the first test table.
 - **Reversing loops and wyes,** if the track plan has any, each need an auto-reverser (or a booster
   output set up for reversing). `occupancy.toml` already supports `reversing_sections`.
 - **Bus and feeders.** Run a heavy twisted bus along each district, with short feeders to every
@@ -91,8 +98,9 @@ now (2026-12-12). The other five blocks have no detector.
 guessed. Unknown counts as occupied, and the full-system commissioning test must prove every sensor
 sits at its assigned block.
 
-- **One detector per block,** for example a BD20 on one rail's feeder, read by that block's Arduino
-  (section 6). The BD20 is rated for boosters up to 12 A. Long blocks can false-trigger and need a
+- **One detector per block:** one BD20 per block, on the red feeder (D-213, which supersedes the earlier
+  rule that only the black wire wraps through the BD20), read by that block's Arduino (section 6).
+  Double rail gaps at every block boundary (D-214). The BD20 is rated for boosters up to 12 A. Long blocks can false-trigger and need a
   desensitising resistor. Cirkitt already checks BD20 turns against booster size.
 - **Block length (OWNER, once the track plan arrives):** each block needs to hold the longest train
   that must stop in it, plus stopping distance. That includes the beer trains with their momentum and
@@ -129,15 +137,25 @@ reads it on its own board.
 
 ## 4. Turnouts and servos
 
-**Decided by the owner, 2026-12-12** (no-maestro-pca9685-hut0 memory): "Drop the Mini Maestro from
-the design entirely — test table and full-size layout ... the test table should work exactly like a
-full-size hut ("hut 0")."
+**Recorded earlier, 2026-12-12** (M-02 and M-03, Mom-era records): "Drop the Mini Maestro from the
+design entirely", and the test table works like a full-size hut ("hut 0"). Status now:
 
-- **Command path (decided):** the CSB1 throws turnouts with **DCC accessory commands**. Each hut
+- **Authority (decided, D-001, D-228):** the CSB1 stays the only authority. Turnout commands start in
+  EX-RAIL on the CSB1 and reach the nodes (DCC accessory packets or a CSB1-side bridge); no node and no
+  Pi service commands a turnout on its own. CAN carries feedback (point position, IR foul state, node
+  health): D-207, D-228.
+- **Command path (design, M-02):** the CSB1 throws turnouts with **DCC accessory commands**. Each hut
   decodes them off the track signal through an optocoupler, checks its own IR foul sensor, then moves
-  the servo. This keeps the EX-CSB1 as the only authority and works with the Pi offline.
-- **Servos (decided):** driven from the hut's Mega through a PCA9685 at 50 Hz (ServoEasing for slow
-  motion). The Mini Maestro 12 is a spare and bench tool only. Nothing is designed around it.
+  the servo. This keeps the EX-CSB1 as the only authority and works with the Pi offline. It matches
+  D-228 and stays the recorded design until the default controller type is picked.
+- **Controller type (open, Q-033, D-204):** the turnout interface is built so any controller type can
+  work: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, others. The default is picked after
+  Phase 1 compares PR #121 with `BD-FLOW`'s node proposals. The Maestro is allowed again (D-218,
+  superseding M-03); it is not the default. Every type keeps D-001, the IR foul check, a point-position
+  sensor per turnout, and nothing moves at power-up.
+- **Servos (design, M-03 as refined by D-204):** in the hut-Mega option, driven through a PCA9685 at 50
+  Hz (ServoEasing for slow motion). The Mini Maestro 12 is one allowed controller type (D-218), not
+  excluded and not the default.
 - **Test table = hut 0:** the oval's T1-T4 (still `VIRTUAL_TURNOUT` placeholders in the candidate
   sketch) are thrown exactly as a full-size hut's would be, on the test table's one Mega. So
   everything proved on the oval transfers.
@@ -187,11 +205,13 @@ allowed to open it. A second Mega or CH340 clone can swap `/dev/tty*` names (EPI
 are opened by `/dev/serial/by-id`.
 
 **Full size:** one Arduino per block means 20-plus boards. That figure is a guess at block count for
-planning only, not a layout. The boards are spread across about 170 ft. Plain USB to each one doesn't
+planning only, not a layout. The boards are spread across about 100 ft now, with room for about 170 ft (D-224). Plain USB to each one doesn't
 work: USB cables are limited to about 5 m, the Pi lacks the ports, the device names swap, and every
 port open can reset a board.
 
-- **The link (OWNER, after ASK Block Controller Hut):**
+- **The link (OWNER, Q-044, after ASK Block Controller Hut):** the hut link was recorded as RS-485 on
+  Cat5e (M-04); D-207 approves a CAN bus of turnout nodes. Whether CAN replaces RS-485 for the hut link
+  or runs alongside it is open (Q-044). The options:
   - **RS-485 multidrop.** One twisted pair runs past every board, the Pi polls each board by address
     through one USB adapter, and one bus-owner program holds that adapter. This is the same idea as
     the classic model-railroad CMRI bus. It is cheap, long-range and simple.
@@ -210,8 +230,11 @@ port open can reset a board.
   board stuck in its bootloader) needs a full-size answer, because a bus with 20-plus boards must not
   hang on one board.
 - **Block Controller Hut's proposal (2026-12-12, not decided by the owner):** full text in
-  `docs/full-layout-block-control.md` on its branch.
-  - **Board and bus:** a Mega 2560 per hut (the board is decided by the owner; the bus is not), on an RS-485 daisy chain over Cat5e. The Pi is the only
+  `docs/full-layout-block-control.md` on its branch. The Mega per hut below is superseded as a settled
+  choice by D-203: one Mega runs everything now, separate microcontrollers are approved, the original
+  Mega goes to EPICAC eventually, and the owner said to proceed with `BD-FLOW`'s proposals. The board
+  type per hut is open until Phase 1 compares the proposals.
+  - **Board and bus:** a Mega 2560 per hut (as proposed; see above), on an RS-485 daisy chain over Cat5e (the bus is Q-044). The Pi is the only
     master and polls each hut through an isolated USB–RS-485 adapter, about 4 ms per hut.
   - **Addressing:** a 5-bit DIP switch, plus the hut's serial number, so a duplicate address shows up
     at start-up.
@@ -220,8 +243,8 @@ port open can reset a board.
     After a reset, a hut stays UNKNOWN until it has read every detector twice.
   - **Bootloader gap:** the bus runs on Serial1, so its traffic can't wedge the bootloader (which
     listens only on USB).
-  - **Turnouts:** DCC accessory decode in each hut, now decided (section 4). Throwbar switches give
-    each turnout's position.
+  - **Turnouts:** DCC accessory decode in each hut (the M-02 design, section 4; the controller type is
+    Q-033). Throwbar switches give each turnout's position.
   - **Runner-up bus:** CAN.
 - **ASK Block Controller Hut:** the report message format, once the owner picks the bus. 
 - **Ground between districts (answered in PR 121):** no hut ground touches a booster output. The DCC
@@ -235,6 +258,15 @@ port open can reset a board.
 
 **Test table:** not recorded yet. The repo shows the mains outlet, the Pi supply, the CSB1 supply and
 the accessory supply as placeholders (`hardware/wiring/kitt-system.toml`).
+
+**Safety status (2026-12-19).** On 2026-12-15 a 120 V fault destroyed the command station (EX-CSB1)
+and the Raspberry Pi (D-206). No power returns to the layout, the test oval or any replacement command
+station until both conditions of D-215 are recorded as met: the H6 checks of everything connected during
+the fault have passed, and the owner has decided Q-011 (GFCI and USB isolation, after the protection
+study). Q-012 (power the enclosure only through certified plug-in products) is also open. This plan does
+not choose any protection. Whatever Q-011 and Q-012 decide will be designed into the supplies below.
+The replacement CSB1's trip current must be read again; the 5 A figure above comes from the destroyed
+unit's lap logs.
 
 **Full size:** waits on the outlet list (section 0, item 5). Here is how the budget will be built:
 
@@ -273,7 +305,7 @@ These aren't built on the test table. At full size their positions come from the
 ## 9. EPICAC
 
 EPICAC (PR 87) reads the Pi's USB traffic, read only, and blinks lights per link: CSB1, Mega, fridge,
-lift, elevator. The Maestro was dropped on 2026-12-12.
+lift, elevator. The Maestro was dropped on 2026-12-12 and is allowed again as a turnout controller type (D-218).
 
 **Full size:** with a block bus, all block-board traffic crosses one USB adapter, so USB monitoring sees
 it as one group. To show traffic per board or per hut, EPICAC would read activity from the bus owner
@@ -322,7 +354,7 @@ From CLAUDE.md, docs/SAFETY.md, docs/commissioning.md and the permission-modes d
   for commissioning, and for live sign-off. One person makes the sensor read or the train move; the
   other watches KITT LINK and keeps the e-stop in reach. Announce live test start and end.
 - **A hardware e-stop is required** at full size, tested before live runs. **OWNER:** how many e-stop
-  buttons and where, so one is in reach from anywhere along the 170 ft. They should be wired as one
+  buttons and where, so one is in reach from anywhere along the 100 ft (and the 170 ft later, D-224). They should be wired as one
   loop that drops every booster's track power, and the lift and elevator.
 - **The EX-CSB1 stays the only authority** for track power and motion. EX-RAIL stays safe with the Pi
   offline.
@@ -332,9 +364,8 @@ From CLAUDE.md, docs/SAFETY.md, docs/commissioning.md and the permission-modes d
 - **Dry run by default:** the dispatcher, Throttle window and right-of-way planner send nothing until
   armed.
 - **Developer motion switches** are allowed on the full layout, but only by hand and only with the
-  two-person and e-stop checklist. These are X13 (enter a block known occupied) and X14 (throw with no
-  IR check). Each is ON by default, needs the Pi password once per developer session to switch off,
-  is logged, and never applies to anything automatic (permission-modes decisions, 2026-12-11).
+  two-person and e-stop checklist, and never for anything automatic. They are X13 and X14; what they
+  do and their rules are in `docs/permission-modes.md` on `main`, not restated here (M-10).
 - **Commissioning before automation:** scheduled runs, right-of-way diverts and beer runs need every
   block they use proved clear by commissioned detectors. Until then, only driving by hand is allowed.
 - The supervised-drive limits approved for the test track (6313 only, forward, cap 24) **do not carry
@@ -359,10 +390,10 @@ Each goes to the owner for decision. Nothing here is wired, flashed or powered.
 | 1 | Booster scheme: separate boosters, one booster with breakers, or a mix | 1 |
 | 2 | Block lengths, from the longest train that must stop in a block | 2 |
 | 3 | Which blocks get RFID readers and direction pairs, and the reader and tag model | 3 |
-| 4 | ~~Turnout command path~~ Decided 2026-12-12: CSB1 DCC accessory commands, Mega + PCA9685 in each hut, no Maestro | 4 |
+| 4 | Turnout controller type (Q-033, D-204; Maestro allowed again, D-218). Authority is decided: CSB1 only, commands start in EX-RAIL (D-228) | 4 |
 | 5 | Turnout position feedback switches (Block Hut proposes throwbar switches) | 4 |
 | 6 | Track-power lamps per district or one at the enclosure | 5 |
-| 7 | Board bus: RS-485 or CAN | 6 |
+| 7 | Board bus: RS-485 or CAN for the hut link (Q-044; D-207 approves CAN for turnout nodes) | 6 |
 | 8 | Supplies per hut or central DC distribution; fridge circuit; UPS for the Pi | 7 |
 | 9 | Ordering station position and network; parking siding | 8 |
 | 10 | Control enclosure position | 10 |
