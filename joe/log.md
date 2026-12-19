@@ -28,3 +28,5 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:36 | joe | #102 #107 #103 | Ron's review: clean merges, no safety weakening, small doc fixes needed (#102: D-203, 0x43 bar and pin counts, 0x42 to 0x47 reason, neutral bus wording; #107: PR #124 sequence per main, tense, D-215, R-24; #103: ESP32 into NODE-, CROR as Q-055 open, U-04 in the body). Relayed to kitt-link-docs and track-docs |
 | 2026-12-19 19:36 | inventory | #113 | New head 3c693fe, CI pass (checked), for-ron line present. Reported to Ron. Needs owner approval |
 | 2026-12-19 19:36 | inventory | #123 | Pushed 7c9efaa (#113 head merged in, base unchanged), CI running |
+| 2026-12-19 19:38 | track-docs | #103 | Review fixes pushed: new head 5d53033, CI pass (ESP32 into NODE-, CROR as Q-055 open, U-04 in the body). Held for Ron's batch |
+| 2026-12-19 19:38 | joe | - | Ron asked for one batch message when #113, #123 and the fixed #102, #107, #103 (and #132 if ready) are final with CI passed |
