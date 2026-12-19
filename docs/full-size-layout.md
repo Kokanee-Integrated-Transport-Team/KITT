@@ -99,14 +99,15 @@ guessed. Unknown counts as occupied, and the full-system commissioning test must
 sits at its assigned block.
 
 - **One detector per block:** one BD20 per block, on the red feeder (D-213, which supersedes the earlier
-  rule that only the black wire wraps through the BD20), read by that block's Arduino (section 6).
+  rule that only the black wire wraps through the BD20), read by that block's board (type open, section 6).
   Double rail gaps at every block boundary (D-214). The BD20 is rated for boosters up to 12 A. Long blocks can false-trigger and need a
   desensitising resistor. Cirkitt already checks BD20 turns against booster size.
 - **Block length (OWNER, once the track plan arrives):** each block needs to hold the longest train
   that must stop in it, plus stopping distance. That includes the beer trains with their momentum and
   the longest freight with 645 and 688.
 - **Turnout blocks:** a turnout's main and siding are separate blocks with separate detectors. They
-  share one Arduino, as the owner decided.
+  share one board. Mom's handbook recorded this as the owner's decision (2026-12-12, no D- entry), so it
+  is unproven; the board type is open (D-203, Q-033).
 - **Commissioning:** every detector goes in the layout's `occupancy.toml` with
   `commissioned = false` until the two-person loco on/off test passes (docs/commissioning.md).
 - **ASK Train Detection:** whether the BD20 stays the detector at full size, or whether something
@@ -153,13 +154,13 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
   Phase 1 compares PR #121 with `BD-FLOW`'s node proposals. The Maestro is allowed again (D-218,
   superseding M-03); it is not the default. Every type keeps D-001, the IR foul check, a point-position
   sensor per turnout, and nothing moves at power-up.
-- **Servos (design, M-03 as refined by D-204):** in the hut-Mega option, driven through a PCA9685 at 50
+- **Servos (design, M-03; M-03 is superseded by D-218):** in the hut-Mega option, driven through a PCA9685 at 50
   Hz (ServoEasing for slow motion). The Mini Maestro 12 is one allowed controller type (D-218), not
   excluded and not the default.
 - **Test table = hut 0:** the oval's T1-T4 (still `VIRTUAL_TURNOUT` placeholders in the candidate
   sketch) are thrown exactly as a full-size hut's would be, on the test table's one Mega. So
   everything proved on the oval transfers.
-- **IR foul check (required):** one IR foul sensor per turnout, read by that hut's Mega. **No throw,
+- **IR foul check (required):** one IR foul sensor per turnout, read by that hut's controller (the Mega in the hut-Mega option). **No throw,
   and no route through a turnout, unless its sensor reports clear. Unknown counts as fouled.** The hut
   refuses a fouled throw itself.
 - **Refused throw (answered in PR 121, `docs/dcc-accessory-turnouts.md`):** KITT trusts only the
@@ -194,7 +195,7 @@ placeholders.
   same meanings as the test table's lamp. Or keep one lamp at the enclosure.
 - **ASK Block Occupancy Lights and Turnout Stop Lights:** whether their test-table designs assume one
   Mega. At full size each block's lights come from that block's board.
-- **LED drivers (decided 2026-12-12):** lights go on their own PCA9685 boards on the hut's Mega,
+- **LED drivers (Mom-era record, 2026-12-12; board type open, D-203):** in the hut-Mega option, lights go on their own PCA9685 boards on the hut's Mega,
   separate from the servo PCA9685. **ASK Block Controller Hut:** the lamp supply, once the LED specs
   are known.
 
@@ -249,7 +250,7 @@ port open can reset a board.
 - **ASK Block Controller Hut:** the report message format, once the owner picks the bus. 
 - **Ground between districts (answered in PR 121):** no hut ground touches a booster output. The DCC
   input is opto-isolated and the BD20s are transformers. Huts share only the accessory-bus ground and
-  the RS-485 signal ground, through 100 Ω at each hut, so the Cat5e carries no return current.
+  the bus signal ground (RS-485 as proposed in PR 121; the bus is open, Q-044), through 100 Ω at each hut, so the Cat5e carries no return current.
   Isolated transceivers are the fallback, with an isolated USB-RS-485 adapter at the Pi.
 - **ASK Hardware Architecture & Pin Map:** how `inventory.toml` scales from one Mega to many boards
   (board id per row), and a per-hut pin template.
@@ -264,13 +265,14 @@ and the Raspberry Pi (D-206). No power returns to the layout, the test oval or a
 station until both conditions of D-215 are recorded as met: the H6 checks of everything connected during
 the fault have passed, and the owner has decided Q-011 (GFCI and USB isolation, after the protection
 study). Q-012 (power the enclosure only through certified plug-in products) is also open. This plan does
-not choose any protection. Whatever Q-011 and Q-012 decide will be designed into the supplies below.
+not choose any protection. Whatever Q-011 and Q-012 decide will be designed into the supplies below. Each power-on still needs
+the yes of the owner or the person at the hardware in that session (D-215).
 The replacement CSB1's trip current must be read again; the 5 A figure above comes from the destroyed
 unit's lap logs.
 
 **Full size:** waits on the outlet list (section 0, item 5). Here is how the budget will be built:
 
-- **Every load gets a measured or rated draw:** the Pi (5.1 V 5 A supply), the CSB1 and each booster
+- **Every load gets a measured or rated draw:** the replacement Pi's supply (model open, Q-047), the CSB1 and each booster
   supply, the servo and lamp supplies per hut, the block boards, the fridge (including its compressor
   start surge), the lift and elevator motors, the ordering station screen, EPICAC, and any room
   lighting on the same circuits.
@@ -296,8 +298,8 @@ These aren't built on the test table. At full size their positions come from the
   switches, its own isolatable supply, and a place on the e-stop loop. Software confirms each move from
   sensors (DEPLOYMENT_READINESS.md: safe travel limits). **ASK Track Lift:** whether its design
   depends on the test table's single Mega, and how it joins the block bus or the CSB1.
-- **Fridge:** the inventory sensors and the dispense mechanism (orders check fridge stock, as decided
-  2026-12-11). **ASK Fridge:** its controller, its power draw and surge, and how it talks to the Pi.
+- **Fridge:** the inventory sensors and the dispense mechanism (orders check fridge stock; Mom's record of 2026-12-11,
+  unproven). **ASK Fridge:** its controller, its power draw and surge, and how it talks to the Pi.
 - **Ordering station:** the KITT webapp on a screen, at a spot the owner chooses. It needs a network
   link to the Pi and one outlet. **OWNER:** where it goes, and whether it is wired or Wi-Fi.
 - **Parking siding** for the beer trains (still undefined): **OWNER**, from the track plan.
@@ -368,8 +370,8 @@ From CLAUDE.md, docs/SAFETY.md, docs/commissioning.md and the permission-modes d
   do and their rules are in `docs/permission-modes.md` on `main`, not restated here (M-10).
 - **Commissioning before automation:** scheduled runs, right-of-way diverts and beer runs need every
   block they use proved clear by commissioned detectors. Until then, only driving by hand is allowed.
-- The supervised-drive limits approved for the test track (6313 only, forward, cap 24) **do not carry
-  over**. The full layout needs its own approved limits.
+- The supervised-drive limits approved for the test track (M-01: 6313 forward only, cap step 24; 645 cap step 60; reverse only at speed 0 with a separate
+  approval) **do not carry over**. The full layout needs its own approved limits.
 
 ## 13. After the floor plan arrives
 
