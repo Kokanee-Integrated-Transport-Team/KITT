@@ -77,6 +77,34 @@ as a record of intent only.
 | D-207 | 2026-12-19 05:47 UTC | `matthew-wahl-FLOW` | Q-024: **SAFETY.** A CAN bus of turnout nodes on the full layout is approved. The answer does not change D-001, so D-001 stands: the CSB1 stays the only authority for track power and motion, and turnout commands must originate there and reach the nodes over CAN; a design that lets a node or the Pi command a turnout on its own comes back as a separate safety change (Q-042) | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-024` ("yes"), writer uid = owner |
 | D-208 | 2026-12-19 | `matthew-wahl-FLOW` | **SAFETY.** Q-040: the vacuum involved in the fault has been thrown away. Cleaning rule: unplug everything when vacuuming. These are fix items 1 and 2 for Q-010; the power ban stays until the owner records the whole fix | Given directly in Ron's host session 2026-12-19. Confirmed by the owner's row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-003` version 2 ("Confirmed: D-208", 2026-12-19 06:00 UTC), writer uid = owner |
 
+## From Mom's memory (handbook of 2026-12-12)
+
+Owner statements Mom quoted in her shared memory, copied from `history/mom-handbook-2026-12-12.md`
+(read 2026-12-19). They are Mom's records, not proof. Rule Ron applies: a **restriction** recorded
+here stays in force until the owner lifts it (safe by default); a **relaxation or design choice**
+counts only once the owner confirms it, or where it is already merged on `main`. Later decisions in
+this file win; conflicts are listed in `questions.md`.
+
+| Id | Mom's date | Kind | What Mom recorded | Status |
+|---|---|---|---|---|
+| M-01 | 2026-12-11 | restriction | Supervised drive limits: test track only; loco 6313 forward only, cap step 24; loco 645 cap step 60 (notches of 4); reverse only with a separate approval and only at speed 0; no widening (more locos, higher cap, reverse, full layout, remote access) without a new owner approval | in force |
+| M-02 | 2026-12-12 | design | Turnouts by DCC accessory command: the CSB1 sends accessory commands on the track; each hut's Arduino decodes them (optocoupler + NmraDcc), checks its own IR foul sensor and moves its servo; it refuses if IR is fouled or unknown; reports its real position, which KITT trusts over the command sent; works with the Pi offline; hut accessory addresses start at 200 (hut 0 = 200, T1 to T4 = subs 0 to 3); any CSB1 turnout or accessory config change needs the owner's yes | matches the recorded default for Q-042 (CSB1 stays the authority) |
+| M-03 | 2026-12-12 | design | "Drop the Mini Maestro from the design entirely", later "the maestro is eradicated": no Maestro in any design; servos from the Mega via a PCA9685 at 50 Hz with the IR foul check on the Mega | conflicts with D-204 (any controller type): Q-043 |
+| M-04 | 2026-12-12 | design | Huts talk to the Pi over RS-485 on Cat5e, daisy-chained, terminated at both ends; 12 V to each hut on a separate pair; the Pi polls each hut by id | overlaps D-207 (CAN turnout nodes): Q-044 |
+| M-05 | 2026-12-12 | restriction (technical) | A hut Mega's RS-485 transceiver goes on Serial1, 2 or 3, never Serial0: the stk500v2 bootloader listens on Serial0 and would stick on bus traffic after a brownout | in force; applies equally to any bus transceiver (CAN included) |
+| M-06 | 2026-12-12 | design | Working setup stays one Mega (hut 0); six huts H1 to H6 are the next stage; designs advance without breaking the one-Mega setup | consistent with D-203 |
+| M-07 | 2026-12-12 | design | When the huts come, keep a small Mega on USB in the enclosure for EPICAC, the Pi temperature bar and the track-power lamp | refined by D-203 (the original Mega becomes EPICAC central command eventually) |
+| M-08 | 2026-12-12 | design | Every Arduino gets its own supply; USB for data only, on the same power bar as the CSB1; LED drivers and servos on their own 5 V supply; buying is confirm-first; the physical swap needs the owner's yes | confirms U-02 with a quote; still unproven |
+| M-09 | 2026-12-12 | restriction | Safe restart: every roster loco set to speed 0 (`<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>`) with track power off before power-up, each confirmed; only a typed ON powers the track; nothing resumes on its own | in force |
+| M-10 | 2026-12-10 to 12 | mixed | Permission modes: Normal < Admin < Developer; e-stop, stop sequence, power-off on fault, deadman and audit stay on in every mode; Console words `admin` and `dev` (no `sudo` alias); developer switches X13 (drive into an occupied block by hand) and X14 (throw without IR check) need the Pi password and never apply to anything automatic; multi-lap in developer mode may rely on timing on the test track only | the parts built in PRs 115 and 142 are on `main`; the rest unproven |
+| M-11 | 2026-12-10 to 11 | design | Roster: 6313 = beer train 1, CEFX 3176 = beer train 2, BC Rail 645 and 688 = freight. Priority beer > freight > passenger; a beer train off delivery ranks as freight. Never enter an occupied block (automatic: absolute). Max 24 beers per order; partial orders and restock rules | unproven; "never enter an occupied block" is also D-001 |
+| M-12 | 2026-12-12 | restriction | Only the owner's answers are approvals unless the owner designates members or topics | in force; compatible with the charter's proof rule |
+| M-13 | 2026-12-11 | restriction | `main` is branch-protected ("take the necessary protections based on best practice") | in force |
+| M-14 | 2026-12-12 | design | Trackside signals follow the CROR Signal Rules chart (a third-party PDF on the Pi's desktop: read it, never commit it); block occupancy lights stay status lights for people, separate from CROR signals | unproven |
+| M-15 | 2026-12-11 to 12 | facts | Decoders: 645 is an ESU LokPilot 5 ("remember current speed", CV122, should be turned off); 6313 is a Tsunami2 (CV29=34 approved). B5 shorts with T3 and T4 closed and B6 with both thrown: not confirmed fixed | open safety item (B5/B6) |
+| M-16 | 2026-12-12 | facts | Pi peripherals (read-only survey): an HDMI display AVC VTF-6510, one Genesys USB hub, the Mega and the CSB1 (CH340) direct on the Pi, a BIWIN 512 GB NVMe | relevant to the fault path: Q-041 |
+| M-17 | 2026-12-11 | facts | The Mega's firmware before `kitt_mega` is backed up on the Pi at `~/firmware-backups/mega-2026-12-12-before-kitt_mega.hex` | on the NVMe (H1) |
+
 ## Unproven (Mom's reports of owner decisions, no owner-written row)
 
 Mom's family records say the owner decided these. There is no owner-written row or GitHub link, so

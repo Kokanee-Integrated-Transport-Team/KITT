@@ -12,3 +12,4 @@
 - [obsolete.md](obsolete.md): Phase 4 candidates
 - [system-review.md](system-review.md): Phase 5 plan and findings
 - [history/mom-dashboard-2026-12-13.md](history/mom-dashboard-2026-12-13.md): Mom's dashboard, frozen, names removed
+- [history/mom-handbook-2026-12-12.md](history/mom-handbook-2026-12-12.md): Mom's handbook with her shared memory, names removed

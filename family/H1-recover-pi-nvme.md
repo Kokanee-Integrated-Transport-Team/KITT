@@ -17,6 +17,10 @@ Nothing else in this project is as hard to replace.
 3. `/home/flowtrain/KITT/services/data/`: **private**. Copy it to the owner's private storage only. It never goes in git or on the dashboard.
 4. Unpushed work in `/home/flowtrain/KITT` and its worktrees (`.claude/worktrees/*`): note any branch with commits not on GitHub (`git log --branches --not --remotes --oneline`) and any untracked files, and tell Ron before copying them anywhere.
 
+## Known from Mom's handbook (2026-12-19)
+
+Mom's handbook (`history/mom-handbook-2026-12-12.md`) has the most important memories in full and the rest one line each. The full memory files, the onboarding build script (`/home/flowtrain/.claude/projects/-home-flowtrain-KITT/onboarding/build.py`), the session notes (`/home/flowtrain/.config/Claude/side-session-notes/`) and the Mega firmware backup (`~/firmware-backups/`) are still only on the NVMe.
+
 ## How
 
 1. Take the NVMe out of the Pi's adapter. Put it in a USB NVMe enclosure with an RTL9210 or JMS583 chip.
