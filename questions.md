@@ -53,7 +53,7 @@ proposal) and PR #147.
 
 | Id | Since | Who answers | Question | Blocks | Status |
 |---|---|---|---|---|---|
-| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. Ron opens it after the dashboard is live. | new sessions follow stale rules | needs-owner (PR not yet opened) |
+| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. Branch `chore/claude-md-ron` pushed at `96f2047` (2026-12-18); the owner creates the PR from Ron's prefilled link (no GitHub CLI on the host) and approves at that head. | new sessions follow stale rules | needs-owner |
 
 ## From the Cirkitt contributor (`docs/cirkitt/CIRKITT_DEVELOPMENT_STATUS.md:59-71` at `c456b4b`)
 
