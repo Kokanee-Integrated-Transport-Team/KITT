@@ -31,6 +31,9 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > `python -m unittest discover -s tests -p "test_*.py"`. Tests never open real hardware.
 > Use the model and effort your packet recommends; tell your user if you think it is wrong.
 >
+> **Money (D-247).** Write every amount with the "$" sign and the currency after it ("$97 CAD",
+> "$34.95 USD"), in prose and tables; prices default to Canadian dollars.
+>
 > **PR size (D-235, D-236).** Group related documentation and record changes into one PR per area
 > (for example track docs, hardware reference, KITT LINK designs), not one PR per document. Code,
 > firmware, anything that touches a serial port, the drive or dispatch paths, autostart services,
