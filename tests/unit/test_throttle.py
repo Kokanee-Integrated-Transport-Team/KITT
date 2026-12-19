@@ -63,7 +63,7 @@ class ModeTests(unittest.TestCase):
         self.assertTrue(options[tm.DEBUG].available)                   # admin mode covers it: no password
 
     def test_throttle_debug_only_from_admin_mode(self) -> None:
-        """Owner, 2026-12-11: one sudo in KITT LINK covers throttle debug; then only CONFIRM."""
+        """Owner, 2026-12-11: one admin login in KITT LINK (typed sudo until 2026-12-12) covers throttle debug; then only CONFIRM."""
         for on_automation in (False, True):
             debug = {o.mode: o for o in tm.mode_options(on_automation)}[tm.DEBUG]
             self.assertFalse(debug.available)
