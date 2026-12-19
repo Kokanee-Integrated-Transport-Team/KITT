@@ -15,3 +15,8 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:28 | joe | - | Second slip: the app started all three workers in Ron's folder KITT-coordination although use_worktree was true. track-docs moved to KITT-joe-docs and inventory to KITT-inv. kitt-link-docs is still there (HEAD detached at 2143afa, its main merge for #102, not pushed). Ron's `coordination` ref intact at 7b248e7 (not pushed). Told kitt-link-docs to move to KITT-joe-link and Ron not to use the folder until cleared |
 | 2026-12-19 19:31 | kitt-link-docs | #102 #107 | Pushed from Ron's folder before the move: #102 head 99ea328 (base retargeted to main), #107 head c8635bd. CI pending |
 | 2026-12-19 19:31 | joe | - | Stopped kitt-link-docs' turn (it was starting #130 in Ron's folder; unpushed merge 5079b31 dropped). It resumes in KITT-joe-link. Restored Ron's folder: `git checkout coordination` at 7b248e7, clean, nothing lost; told Ron. Lesson: worker briefs must name an explicit worktree path |
+| 2026-12-19 19:32 | joe | - | Correction (Ron): 7b248e7 was pushed; it is an ancestor of origin/coordination. Ron's folder confirmed on `coordination` at ad3b5c1, up to date |
+| 2026-12-19 19:32 | kitt-link-docs | #102 | New head 99ea328, base main, CI tests pass, description updated. Needs owner approval |
+| 2026-12-19 19:32 | kitt-link-docs | #107 | New head c8635bd, CI tests pass, description updated. Needs owner approval |
+| 2026-12-19 19:32 | track-docs | #103 | New head bad732c, CI tests pass, description updated. Needs owner approval |
+| 2026-12-19 19:32 | kitt-link-docs | #130 | Plan agreed: drop `watching` (brief, #152 text); `hello`/`heartbeat` written as proposed, outside D-223, owner question no Q-id yet; raised to Ron |
