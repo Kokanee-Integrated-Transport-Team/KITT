@@ -312,11 +312,13 @@ Worker `inventory` (Opus, medium), worktree `KITT-inv`. No rebase or force-push 
 
 | PR | Branch | Head | CI | State |
 |---|---|---|---|---|
-| #132 | `feature/inventory-hut0-map` | a881488 | tests pass | Retargeted to `main`; items 2 to 11 done; hut and lift rows kept (Ron Q1 = a) with Q-044 / Q-054 notes, a test, live-use check and a planned-rows section in the body; D-225 tags as notes on pi_2/csb1_2 (no tag field). Checker: 25 free of 70 |
-| #113 | `feature/hardware-reference` | 3d1ccb5 | tests pass | Post-fault notes (D-206), Maestro per D-218; README conflict with #89 left for whichever merges second |
-| #123 | `feature/hardware-reference-2` | dd4d253 | tests pass | #113's head merged in (cdd5a57), base unchanged; decisions relabelled as M- records; max485 notes Q-044 |
+| #132 | `feature/inventory-hut0-map` | 747c10f | tests pass | Retargeted to `main`; items 2 to 11 done; hut and lift rows kept (Ron Q1 = a) with Q-044 / Q-054 notes, a test, live-use check and a planned-rows section in the body; D-225 tags as notes on pi_2/csb1_2 (no tag field). Checker: 25 free of 70 |
+| #113 | `feature/hardware-reference` | 1a68b45 | tests pass | Post-fault notes (D-206), Maestro per D-218; README conflict with #89 left for whichever merges second |
+| #123 | `feature/hardware-reference-2` | bd7d49e | tests pass | #113's head merged in (cdd5a57), base unchanged; decisions relabelled as M- records; max485 notes Q-044 |
 
 Follow-up found: Cirkitt `stage_by_place` reads retired items, so the retired csb1 still shows "confirmed" in Cirkitt (a Cirkitt test asserts it); for Ron to place (Cirkitt stack B or T-cirkitt).
 Next: Ron's batch review and owner approvals; after #132 merges, #133, #108 and #114 (later round); Ron retargets #123 after #113 merges.
 
 Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12-19.md`) fixes applied; heads above are final for this round.
+
+Round 3 (2026-12-19 20:15 UTC): Ron's re-check (`review/recheck-round2-2026-12-19.md`) fixes applied; heads above are final.

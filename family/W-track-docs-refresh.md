@@ -175,9 +175,11 @@ Worker `track-docs` (Sonnet, medium), own worktrees. Part A (#147) and the test-
 | PR | Branch | Head | CI | State |
 |---|---|---|---|---|
 | #103 | `claude/equipment-tags` | 5d53033 | tests pass | D-210, D-225 applied; Ron's review fixes in (ESP32 into `NODE-`, CROR as Q-055 open, U-04 in the body) |
-| #101 | `feature/full-size-layout` | 2477cd7 | tests pass | Part B row applied with D-224 (100 ft, room for 170 ft) |
+| #101 | `feature/full-size-layout` | 0fb0e0d | tests pass | Part B row applied with D-224 (100 ft, room for 170 ft) |
 | #99 | `claude/fridge-research` | 102f7e6 | tests pass | Part B row applied |
 
 All three wait for Ron's batch review, then owner approval at these heads. Next: part A (`BD-FLOW`) and `feature/test-track-sensor-design` (`riley316`), not Joe's.
 
 Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12-19.md`) fixes applied; heads above are final for this round.
+
+Round 3 (2026-12-19 20:15 UTC): Ron's re-check (`review/recheck-round2-2026-12-19.md`) fixes applied; heads above are final.
