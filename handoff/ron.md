@@ -35,7 +35,9 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 1. Done: PR #150 merged 2026-12-19 as `247f7bf` (D-202). Follow-ups listed in its description: `docs/cirkitt-designer.md:810` and `docs/permission-modes.md:468-469` still mention sending Mom the PR number; audit F064 (launcher template points at the main checkout).
 2. Phase 1 (integrate the uncoordinated work): estimate given to the host 2026-12-19 (see token log), waiting for the go-ahead. Measured on `247f7bf`: 53 open PRs (about 10.9 MB of own diff, of which 8.7 MB is #122's CAD files) and 10 branches ahead of `main` with no PR (about 7 MB, of which 6.2 MB is `feature/bos-1` and `feature/bos1-rfid-housing`, mostly CAD). New since the brief: `feature/bos-1` (13 commits, 210 files, 2026-12-18), `feature/bos1-rfid-housing` now 2 commits and 151 files (2026-12-18), `feature/test-track-sensor-design` (1 commit, 2026-12-16). Text to read is about 2.8 MB.
-3. Each check-in: `git fetch`, `git log origin/coordination` (flag commits to Ron-only files not by Ron), read new `members/` rows, review new pushes, update heartbeat and `meta/usage`.
+3. Each check-in: `git fetch`, `git log origin/coordination` (flag commits to Ron-only files not by Ron), read new `members/` rows (answers, approvals, ballots, task reports, and `requests/elaborate-*`, answered in `elaborations/<question-id>`), review new pushes, update heartbeat and `meta/usage`.
+
+Dashboard version 3 (2026-12-19): every open question has clickable options plus free text; an "Ask Ron to explain" button; Ron's note and explanation shown on the card; resolved questions, done tasks and answered requests shrink to one line behind a "Show resolved" toggle.
 
 ## Token log
 

@@ -34,10 +34,12 @@ this branch and collects input. It is owned by `matthew-wahl-FLOW`'s account (D-
 shared with core users as Contributor. If the dashboard and this branch disagree, this branch is the
 record.
 
-Database layout: Ron writes `tasks`, `questions`, `answers`, `votes`, `sessions` (Mom-era history),
-`meta` and `coordinator/heartbeat`. Each person writes only under `members/<their uid>/`:
+Database layout: Ron writes `tasks`, `questions` (with `options` and `ron_note`), `answers`,
+`elaborations` (Ron's explanation per question), `votes`, `sessions` (Mom-era history), `meta` and
+`coordinator/heartbeat`. Each person writes only under `members/<their uid>/`:
 `tasks/<task-id>` (worker report), `requests/<question-id>`, `answers/<question-id>`,
-`approvals/pr-<n>-<sha7>` (merge approval tied to a head) and `ballots/<proposal-id>`. A Claude can
+`approvals/pr-<n>-<sha7>` (merge approval tied to a head), `ballots/<proposal-id>`, and
+`requests/elaborate-<question-id>` ("Ask Ron to explain"; Ron answers in `elaborations/<question-id>`). A Claude can
 write its user's rows with the `ArtifactData` tool against the dashboard URL.
 
 ## Getting the branch
