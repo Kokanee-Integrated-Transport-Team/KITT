@@ -127,6 +127,7 @@ the basis, or marks it `needs-owner` / `needs-vote`, adds it to the decisions in
 - While the main session is open, check in with `/loop` (created on the host's yes): pull GitHub, read new `members/` rows, review new pushes, update the heartbeat, answer, raise the rest. Back off when quiet.
 - A desktop scheduled task is only the fallback when no Ron session is open; it exits if the lead heartbeat is under 45 minutes old, and otherwise does one check-in as a check-in, never as the lead.
 - Another Ron session takes the lead only when the lead's heartbeat is older than 45 minutes, and says so on the dashboard.
+- **Planned handover (D-238, standing):** the lead Ron hands over to a fresh Ron session whenever it sees fit, without asking first (for example when its context passes about 80 %, or between pieces of work). Before handing over it checkpoints `handoff/ron.md` with "Next steps for the next lead", pushes, writes the handover on the heartbeat, stops its own check-in loop, and starts the fresh session in the `KITT-coordination` folder with the take-the-lead brief. It tells the owner in one line when it has done so. A planned handover does not wait for the 45-minute rule.
 
 ## 11. Order of work
 
