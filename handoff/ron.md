@@ -47,6 +47,7 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 |---|---|---|---|
 | Phase 0 whole | 300k | about 370k session context at the end of seeding; 5-hour window 0 % to 3 %, weekly 1 % to 2 % | Reading Mom's page in full (about 30k) and writing the dashboard (about 25k output) were as planned; the seed script saved retyping about 60 KB |
 | Phase 1, option A (two workflows) | about 2.2M (range 1.8M to 2.8M) | not run | Workflow 1: script pre-pass, 6 cluster reviewers, 3 adversarial verifiers (about 1.4M). Workflow 2: integration plan, 6 packet writers, completeness critic (about 0.6M). Ron's own handling about 0.15M |
+| Phase 1, option A, actual | 2.2M | about 3.8M subagent tokens (Workflow 1: 2.0M; Workflow 2: 1.77M) plus Ron's own handling | Workflow 2 was 2.7 times its estimate: packet writers read far more of the code than planned. 5-hour window 14 % to about 50 %, weekly 3 % to about 9 % |
 | Phase 1, option B (triage first) | about 0.9M | not run | Script pre-pass and PR descriptions for all; deep read and verify only the about 20 merge candidates; packets for the urgent ones |
 
 ## Pending actions (2026-12-19 07:10 UTC)
@@ -55,4 +56,4 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 - D-220: install the SessionStart and PreCompact hooks in the coordination folder's `.claude/settings.local.json`.
 - D-221: create the fallback desktop scheduled check-in.
 - D-219: write the Ron-era onboarding guide and update `J3dJbveByiv_` with ShareOnboardingGuide mode "update".
-- Workflow 2 (packets, question consolidation, completeness check) running: run `wf_4a6eaae7-643`.
+- Workflow 2 done (run `wf_4a6eaae7-643`): 13 packets in `family/` (W-* and G-*), 14 new owner questions Q-046 to Q-059, mapping in `review/phase1-owner-questions.md`, completeness check in `review/phase1-completeness.md` (gaps: #143 follow-up after D-216; Ron to decide the #109 BarFeed coupling and that PR branches are updated by merging `main`, not rebase plus force-push, where possible).
