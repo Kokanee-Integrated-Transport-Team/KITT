@@ -5,7 +5,7 @@
 - State: not started. Packet written from the verified Phase 1 records (`review/phase1-2026-12-19.md`, section "KITT LINK app and operations designs") at `main` `247f7bf`.
 - Proposed assignee: up for grabs
 - Items covered: PR #127 (branch `feature/bms-tab`, head `0e82468`), PR #125 (`feature/bms-model`, `e6c7a0b`), PR #100 (`docs/kitt-link-bms`, `afe17d0`), PR #144 (`feature/night-mode`, `e7e0553`), PR #130 (`docs/kitt-link-throttle-panels`, `01e7b8f`), PR #107 (`feature/safe-start-design`, `0f5605f`), PR #102 (`feature/epicac-beer-order`, `f93f8a1`)
-- Last checkpoint: 2026-12-19 (Ron)
+- Last checkpoint: 2026-12-19 19:41 UTC (Joe, round 1; section 11)
 
 ## 1. Goal and done means
 
@@ -165,3 +165,15 @@ colour table with contrast values.
 Dashboard card `members/<uid>/tasks/W-kitt-link-bms`: status, pct, branch (list the 5), pr (#102,
 #107, #130, #144, #127), checkpoint_at, next, model, effort, tokens_used, tokens_left, reserve_5h,
 reserve_week. Put each PR's CI state and "ready for owner approval at <head>" in `next`.
+
+## 11. Checkpoint (Joe, round 1, 2026-12-19 19:41 UTC)
+
+Worker `kitt-link-docs` (Sonnet, medium), worktree `KITT-joe-link`. Scope this round: #102, #107, #130 only (#127, #144 not started).
+
+| PR | Branch | Head | CI | State |
+|---|---|---|---|---|
+| #102 | `feature/epicac-beer-order` | 6f57186 | tests pass | Base retargeted to `main`; Ron's review fixes in; for-ron line at head; waits for Ron's batch review, then owner approval |
+| #107 | `feature/safe-start-design` | 24f8d2a | tests pass | Ron's review fixes in; for-ron line at head; waits for Ron's batch review, then owner approval |
+| #130 | `docs/kitt-link-throttle-panels` | 01e7b8f (unchanged) | - | Blocked: the permission classifier denied the worker's doc-edit script twice; waits for the host's decision in that session. Planned edits: developer-mode gate, Console word `dev`, D-223 decided, intent list as #152 (no `watching`), `hello`/`heartbeat` as proposed (Q-065), 6313 untested, D-215 |
+
+Next: #130 after the host decides; then #144 and #127 in a later round.

@@ -5,7 +5,7 @@
 - State: not started. Packet written from the verified Phase 1 records (`review/phase1-2026-12-19.md`) at `main` `247f7bf`.
 - Proposed assignee: part A (#147) `BD-FLOW` (its author); part B (#99, #101, #103, `feature/test-track-sensor-design`) up for grabs. `riley316` is the natural taker for the test-track branch, which is theirs.
 - Items covered: PR #147 (`docs/om-manual`, head `5def1ed`), PR #99 (`claude/fridge-research`, `58d3a62`), PR #101 (`feature/full-size-layout`, `8a43302`), PR #103 (`claude/equipment-tags`, `9d6242a`), branch `feature/test-track-sensor-design` (`cced23d`, no PR)
-- Last checkpoint: 2026-12-19 (Ron)
+- Last checkpoint: 2026-12-19 19:41 UTC (Joe, round 1; section 11)
 
 ## 1. Goal and done means
 
@@ -167,3 +167,15 @@ yet" and the request link. #147 lists items 1 to 6 of part A, each as fixed or o
 Dashboard card `members/<uid>/tasks/W-track-docs-refresh` (one card per worker, with `part` A or B in
 `next`): status, pct, branch, pr, checkpoint_at, next, model, effort, tokens_used, tokens_left,
 reserve_5h, reserve_week.
+
+## 11. Checkpoint (Joe, round 1, part B, 2026-12-19 19:41 UTC)
+
+Worker `track-docs` (Sonnet, medium), own worktrees. Part A (#147) and the test-track branch were out of scope.
+
+| PR | Branch | Head | CI | State |
+|---|---|---|---|---|
+| #103 | `claude/equipment-tags` | 5d53033 | tests pass | D-210, D-225 applied; Ron's review fixes in (ESP32 into `NODE-`, CROR as Q-055 open, U-04 in the body) |
+| #101 | `feature/full-size-layout` | 8cb8de8 | tests pass | Part B row applied with D-224 (100 ft, room for 170 ft) |
+| #99 | `claude/fridge-research` | 234257f | tests pass | Part B row applied |
+
+All three wait for Ron's batch review, then owner approval at these heads. Next: part A (`BD-FLOW`) and `feature/test-track-sensor-design` (`riley316`), not Joe's.

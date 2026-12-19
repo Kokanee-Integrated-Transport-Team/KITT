@@ -5,7 +5,7 @@
 - State: open, not started
 - Proposed assignee: up for grabs
 - Items covered: PR #132, PR #133, PR #108, PR #114, PR #113, PR #123. Closing #85, #104, #110, #119 and #128 as contained in #132 is Ron's batch (plan section 3, owner's yes), not this task.
-- Last checkpoint: 2026-12-19 (Ron)
+- Last checkpoint: 2026-12-19 19:41 UTC (Joe, round 1; section 11)
 
 Sources: `review/phase1-integration-plan.md` sections 2, 3 and 4; `review/phase1-2026-12-19.md`,
 section "Inventory and hardware reference" (lines 405 to 580). All SHAs and line numbers below were
@@ -305,3 +305,16 @@ PR description (each PR):
 Dashboard card `members/<uid>/tasks/W-inventory-132`: status, pct, branch (the PR branch in work),
 pr (132, 133, 108, 114, 113 or 123), checkpoint_at, next (one line), model, effort, tokens_used,
 tokens_left, reserve_5h, reserve_week.
+
+## 11. Checkpoint (Joe, round 1, 2026-12-19 19:41 UTC)
+
+Worker `inventory` (Opus, medium), worktree `KITT-inv`. No rebase or force-push was used: updates are merges of `origin/main` (Joe's brief overrides section 6).
+
+| PR | Branch | Head | CI | State |
+|---|---|---|---|---|
+| #132 | `feature/inventory-hut0-map` | fcd8200 | tests pass | Retargeted to `main`; items 2 to 11 done; hut and lift rows kept (Ron Q1 = a) with Q-044 / Q-054 notes, a test, live-use check and a planned-rows section in the body; D-225 tags as notes on pi_2/csb1_2 (no tag field). Checker: 25 free of 70 |
+| #113 | `feature/hardware-reference` | 3c693fe | tests pass | Post-fault notes (D-206), Maestro per D-218; README conflict with #89 left for whichever merges second |
+| #123 | `feature/hardware-reference-2` | 7c9efaa | tests pass | #113's head merged in (cdd5a57), base unchanged; decisions relabelled as M- records; max485 notes Q-044 |
+
+Follow-up found: Cirkitt `stage_by_place` reads retired items, so the retired csb1 still shows "confirmed" in Cirkitt (a Cirkitt test asserts it); for Ron to place (Cirkitt stack B or T-cirkitt).
+Next: Ron's batch review and owner approvals; after #132 merges, #133, #108 and #114 (later round); Ron retargets #123 after #113 merges.
