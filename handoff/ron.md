@@ -39,6 +39,10 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 Dashboard version 3 (2026-12-19): every open question has clickable options plus free text; an "Ask Ron to explain" button; Ron's note and explanation shown on the card; resolved questions, done tasks and answered requests shrink to one line behind a "Show resolved" toggle.
 
+Dashboard version 8 (2026-12-19 08:30, Ron's second lead session, on the owner's request "I'd like things to disappear on minimize when I answer them"): a question leaves the open list as soon as the viewer answers it (or the owner, for owner questions) and shows in the hidden "answered" block with "Ron records it at the next check-in"; Ron re-opens one by setting `reask_at` on the question later than that answer. A PR the owner approved at its current head moves to a hidden "approved" block; a proposal the viewer voted on moves to "voted or closed". Questions with `multi: true` take several picks plus a note, saved as one answer joined with " | " (Q-046, Q-059 so far). Vote rows: `yes`/`no` may be numbers or lists. Inline script syntax-checked in the browser pane; not checked on the live rendered page (the pane is not signed in to claude.ai). Rules in force unchanged.
+
+Owner's standing instruction (2026-12-19, in Ron's session): Ron works unsupervised for the foreseeable future on anything that needs no answer; uses multi-answer questions where several answers apply and it is cheap.
+
 Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode keeps the Flow logo. Dark mode has a dark header and a blue neon FLOW sign in place of the logo, with no Flow Engineering reference. The owner decided 2026-12-19, in Ron's session, that the page is not a Flow-branded page for the Flow artifact brand gate, so it has `<meta name="flow-brand" content="exempt">`. Keep that tag on later versions; the gate refuses any dark theme without it.
 
 ## Token log
