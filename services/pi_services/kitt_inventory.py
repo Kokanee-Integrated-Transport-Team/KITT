@@ -125,6 +125,8 @@ class Item:
     source: str = ""                # a candidate source, only for a part that is to buy
     price: str = ""                 # the price seen there, with the date
     i2c: Tuple[int, ...] = ()       # 7-bit I2C addresses it uses or holds on the Mega's bus
+    retired: str = ""               # the date it left service (destroyed, lost, replaced), YYYY-MM-DD
+    retired_reason: str = ""        # why, with the decision or task that records it
 
     @property
     def unsure(self) -> bool:
@@ -160,6 +162,17 @@ class Inventory:
 
     def item(self, ident: str) -> Optional[Item]:
         return next((i for i in self.items if i.id == ident), None)
+
+    def active(self) -> "Inventory":
+        """The items still in service. Retired items stay in the file as a record, but they hold no pins
+        and leave the checks, capacity, stage, procurement and shopping counts: every one of those reads
+        this. Calling it twice is the same as once."""
+        if not any(i.retired for i in self.items):
+            return self
+        return Inventory(items=[i for i in self.items if not i.retired], sketch=self.sketch)
+
+    def retired_items(self) -> List[Item]:
+        return [i for i in self.items if i.retired]
 
 
 @dataclass(frozen=True)
@@ -212,17 +225,17 @@ def _pin(raw: dict, item: str, where: str) -> PinUse:
                   item_pin=_text(raw, "item_pin", where), firmware=firmware, pullup=bool(raw.get("pullup", False)), label=_text(raw, "label", where, ""))
 
 
-def _date(raw: dict, where: str) -> str:
-    value = raw.get("stage_date", "")
+def _date(raw: dict, where: str, key: str = "stage_date") -> str:
+    value = raw.get(key, "")
     if isinstance(value, datetime.date):
         return value.isoformat()
     if not isinstance(value, str):
-        raise InventoryError(f"{where}: stage_date must be a date, YYYY-MM-DD")
+        raise InventoryError(f"{where}: {key} must be a date, YYYY-MM-DD")
     if value:
         try:
             datetime.date.fromisoformat(value)
         except ValueError as exc:
-            raise InventoryError(f"{where}: stage_date {value!r} is not YYYY-MM-DD") from exc
+            raise InventoryError(f"{where}: {key} {value!r} is not YYYY-MM-DD") from exc
     return value
 
 
@@ -274,6 +287,10 @@ def _item(raw: dict, where: str) -> Item:
     draw = raw.get("draw_ma")
     if draw is not None and (not isinstance(draw, (int, float)) or isinstance(draw, bool) or draw <= 0):
         raise InventoryError(f"{where}: draw_ma must be a number above 0")
+    retired = _date(raw, where, "retired")
+    retired_reason = _text(raw, "retired_reason", where, "")
+    if bool(retired) != bool(retired_reason):
+        raise InventoryError(f"{where}: retired (the date) and retired_reason go together; give both or neither")
     return Item(id=ident, title=_text(raw, "title", where), kind=_choice(raw, "kind", where, KINDS),
                 stage=_choice(raw, "stage", where, STAGES), board=_item_board(raw, where),
                 qty=qty, device=_text(raw, "device", where, ""), place=_text(raw, "place", where, ""),
@@ -283,7 +300,8 @@ def _item(raw: dict, where: str) -> Item:
                 part_choice=_text(raw, "part_choice", where, ""),
                 choice_confirmed=_text(raw, "choice_confirmed", where, ""), confirm=tuple(confirm),
                 on_hold=_text(raw, "on_hold", where, ""), source=_text(raw, "source", where, ""),
-                price=_text(raw, "price", where, ""), i2c=tuple(i2c))
+                price=_text(raw, "price", where, ""), i2c=tuple(i2c),
+                retired=retired, retired_reason=retired_reason)
 
 
 def parse(data: dict) -> Inventory:
@@ -355,11 +373,13 @@ def ready_pins(sketch_text: str) -> List[str]:
 # ---- checks -------------------------------------------------------------------------------------
 
 def mega_uses(inv: Inventory, board: str = "mega") -> List[PinUse]:
+    inv = inv.active()
     return [p for item in inv.items for p in item.pins if p.board == board]
 
 
 def mega_boards(inv: Inventory) -> List[str]:
     """Every Mega with pins in the inventory: "mega" (hut 0, now) first, then the planned huts."""
+    inv = inv.active()
     boards = {p.board for item in inv.items for p in item.pins if is_mega_board(p.board)} | {"mega"}
     return sorted(boards, key=lambda b: (b != "mega", len(b), b))
 
@@ -444,6 +464,7 @@ def _check_mega(inv: Inventory, board: str) -> List[Finding]:
 
 
 def check(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Optional[str] = None) -> List[Finding]:
+    inv = inv.active()
     out: List[Finding] = []
     for item in inv.items:
         if item.stage in NEEDS_EVIDENCE and not item.evidence:
@@ -600,6 +621,7 @@ def _allocate(free: List[str], needs: Dict[str, int]) -> Dict[str, int]:
 
 
 def capacity(inv: Inventory) -> Capacity:
+    inv = inv.active()
     cap = Capacity()
     free = free_pins(inv)
     cap.used = len({u.pin for u in mega_uses(inv)})
@@ -649,12 +671,14 @@ def _units(items: Sequence[Item]) -> str:
 
 
 def stage_counts(inv: Inventory) -> List[Tuple[str, int, str]]:
+    inv = inv.active()
     return [(stage, sum(1 for i in inv.items if i.stage == stage),
              _units([i for i in inv.items if i.stage == stage])) for stage in STAGES]
 
 
 def device_rows(inv: Inventory) -> List[Dict[str, object]]:
     """One plain row per item, most advanced stage first, for a table (Cirkitt's Devices & pins view)."""
+    inv = inv.active()
     rows = []
     for item in sorted(inv.items, key=lambda i: (-STAGES.index(i.stage), i.id)):
         rows.append({
@@ -736,18 +760,22 @@ OPTIONS = [
     "RFID readers 4-8, keeping one Mega: an I2C-to-UART bridge (for example NXP SC16IS752, two UARTs per "
     "chip, several addresses) on D20/D21, shared with the PCA9685s. Uses no more Mega pins. Check the "
     "chip's datasheet and a library before buying.",
-    "A second Mega on the Pi's USB: 3 more UARTs and 70 more pins. Simple, but against the current rule.",
+    "A second Mega or another microcontroller: 3 more UARTs and 70 more pins on a Mega. Separate "
+    "microcontrollers are approved (D-203), but for now the one Mega runs everything; the original Mega goes "
+    "to EPICAC central command and control eventually, and the lift and hut boards follow BD-FLOW's proposals.",
     "Readers straight to the Pi with USB-serial adapters (one per reader): no Mega pins; the Pi's ports and "
     "cable length set the limit.",
     "RS-485 nodes (one small board per reader cluster, one bus back to the Mega's spare UART): for a large "
     "layout with long runs. More to build.",
-    "Servos and lights on PCA9685 boards (owner 2026-12-12): channels on the I2C pins already reserved, not Mega pins.",
+    "Servos and lights on PCA9685 boards (Mom-reported, M-03, U-01): channels on the I2C pins already reserved, not Mega pins.",
     "ESP32 nodes for the lift, fridge and elevator (firmware/README.md): moves their pins off the Mega, but "
     "the owner's rule keeps sensors on the Mega for now.",
 ]
 
 
 def report(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Optional[str] = None) -> str:
+    retired = inv.retired_items()
+    inv = inv.active()
     out: List[str] = ["KITT device inventory (hardware/wiring/inventory.toml)", ""]
     out.append("Stages (devices / units):")
     for stage, n, units in stage_counts(inv):
@@ -764,6 +792,9 @@ def report(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Opti
                    f"{row['qty']!s:>3}  {row['pins']:28} {row['title']}{flag}")
         if row["evidence"]:
             out.append(f"  {'':16} evidence: {row['evidence']}")
+    if retired:
+        out += ["", "Retired (kept as a record; left out of every count, pin and check above and below):"]
+        out += [f"  {i.id:16} {i.retired:10} {i.title}: {i.retired_reason}" for i in retired]
     out += ["", pin_map_text(inv), ""]
     cap = capacity(inv)
     out.append("Capacity: does everything fit on ONE Mega?")
@@ -792,12 +823,14 @@ def report(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Opti
 
 
 def procurement_counts(inv: Inventory) -> List[Tuple[str, int, str]]:
+    inv = inv.active()
     return [(state, sum(1 for i in inv.items if i.procurement == state),
              _units([i for i in inv.items if i.procurement == state])) for state in PROCUREMENT]
 
 
 def open_questions(inv: Inventory) -> List[Tuple[str, List[str]]]:
     """Each question for the owner once, with the items waiting on it, in file order."""
+    inv = inv.active()
     asked: Dict[str, List[str]] = {}
     for item in inv.items:
         for question in item.questions:
@@ -806,6 +839,7 @@ def open_questions(inv: Inventory) -> List[Tuple[str, List[str]]]:
 
 
 def shopping_text(inv: Inventory) -> str:
+    inv = inv.active()
     out = ["KITT shopping list (hardware/wiring/inventory.toml)",
            "Rule: never buy a part whose choice the owner has not confirmed.", ""]
     for state, n, units in procurement_counts(inv):
@@ -841,6 +875,7 @@ def is_pca9685(item: Item, inv: Inventory) -> bool:
 
 def pca9685_use(inv: Inventory) -> Dict[str, List[Tuple[str, str]]]:
     """Each PCA9685 driver item (an item that drivers' channels name) -> its used channels, in order."""
+    inv = inv.active()
     out: Dict[str, List[Tuple[str, str]]] = {}
     for item in inv.items:
         for use in item.pins:
@@ -850,6 +885,7 @@ def pca9685_use(inv: Inventory) -> Dict[str, List[Tuple[str, str]]]:
 
 
 def pin_map_text(inv: Inventory, board: str = "mega") -> str:
+    inv = inv.active()
     name = "hut 0 (now)" if board == "mega" else f"{board} (next stage, planned)"
     lines = [f"Arduino Mega 2560 pin map, {name}:"]
     for pin, caps, use in pin_map_rows(inv, board):

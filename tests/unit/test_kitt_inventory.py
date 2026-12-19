@@ -88,6 +88,25 @@ class RealFileTests(unittest.TestCase):
             self.assertEqual(inv.main(["--pins"]), 0)
         self.assertIn("D24", out.getvalue())
 
+    def test_fault_losses_are_retired_and_replacements_confirm_first(self):
+        data = inv.load()
+        for ident in ("pi", "csb1"):
+            self.assertEqual(data.item(ident).retired, "2026-12-15", ident)
+            self.assertIn("D-206", data.item(ident).retired_reason, ident)
+            self.assertIsNone(data.active().item(ident), ident)
+        for ident in ("pi_2", "csb1_2"):
+            new = data.item(ident)
+            self.assertEqual(new.stage, "planned", ident)
+            self.assertFalse(new.part_choice or new.choice_confirmed, ident)   # H3: the owner confirms first
+            self.assertEqual(new.procurement, "outstanding", ident)
+            self.assertEqual(new.confirmation, "confirm first", ident)
+        for ident in ("psu_pi", "psu_csb1"):
+            self.assertEqual(data.item(ident).stage, "acquired", ident)   # check in H6 before reuse
+        self.assertEqual(data.item("mega").stage, "tested")
+        shopping = inv.shopping_text(data)
+        self.assertIn("pi_2", shopping)
+        self.assertNotIn("[pi]", shopping)
+
     def test_missing_sketch_named_on_the_command_line_is_an_error(self):
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
             self.assertEqual(inv.main(["--sketch", "/nonexistent/kitt_mega.ino"]), 2)
@@ -123,6 +142,26 @@ class ParseTests(unittest.TestCase):
         del row["item_pin"]
         with self.assertRaisesRegex(inv.InventoryError, "item_pin"):
             build(item(pins=[row]))
+
+    def test_retired_takes_a_date_and_a_reason(self):
+        it = build(item(stage="confirmed", stage_date="2026-12-10", evidence="seen",
+                        retired="2026-12-15", retired_reason="burnt")).items[0]
+        self.assertEqual((it.retired, it.retired_reason), ("2026-12-15", "burnt"))
+
+    def test_retired_toml_date_is_read(self):
+        import datetime
+        it = build(item(retired=datetime.date(2026, 12, 15), retired_reason="burnt")).items[0]
+        self.assertEqual(it.retired, "2026-12-15")
+
+    def test_retired_without_a_reason_is_refused(self):
+        with self.assertRaisesRegex(inv.InventoryError, "retired"):
+            build(item(retired="2026-12-15"))
+        with self.assertRaisesRegex(inv.InventoryError, "retired"):
+            build(item(retired_reason="burnt"))
+
+    def test_retired_bad_date_is_refused(self):
+        with self.assertRaisesRegex(inv.InventoryError, "retired"):
+            build(item(retired="15/12/2026", retired_reason="burnt"))
 
     def test_unknown_need_is_refused(self):
         with self.assertRaisesRegex(inv.InventoryError, "needs.relay"):
@@ -504,3 +543,47 @@ class ModelTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RetiredTests(unittest.TestCase):
+    """Retired items stay as a record, but Inventory.active() drops them from every count."""
+
+    def setUp(self):
+        self.data = build(
+            item("burnt_unit", stage="confirmed", stage_date="2026-12-10", evidence="seen", retired="2026-12-15",
+                 retired_reason="burnt (made-up test reason)", pins=[pin("D24")]),
+            item("new", pins=[pin("D24")], confirm=["Which model?"]),
+            item("spare", kind="board", stage="planned", board="none", qty=2),
+        )
+
+    def test_active_drops_retired_and_keeps_them_in_items(self):
+        self.assertEqual([i.id for i in self.data.active().items], ["new", "spare"])
+        self.assertEqual([i.id for i in self.data.items], ["burnt_unit", "new", "spare"])
+        self.assertEqual([i.id for i in self.data.retired_items()], ["burnt_unit"])
+        active = self.data.active()
+        self.assertIs(active.active(), active)
+
+    def test_a_retired_item_holds_no_pin(self):
+        self.assertFalse(inv.failed(inv.check(self.data)), levels(inv.check(self.data)))
+        self.assertEqual([u.item for u in inv.mega_uses(self.data)], ["new"])
+        self.assertNotIn("D24", inv.free_pins(self.data))
+
+    def test_counts_leave_retired_out(self):
+        stages = {stage: n for stage, n, _ in inv.stage_counts(self.data)}
+        self.assertEqual(stages["confirmed"], 0)
+        self.assertEqual(stages["planned"], 2)
+        procurement = {state: n for state, n, _ in inv.procurement_counts(self.data)}
+        self.assertEqual(procurement["acquired"], 0)
+        self.assertEqual([r["id"] for r in inv.device_rows(self.data)], ["new", "spare"])
+        self.assertEqual(inv.capacity(self.data).used, 1)
+
+    def test_report_and_shopping(self):
+        text = inv.report(self.data)
+        self.assertIn("Retired", text)
+        self.assertIn("burnt (made-up test reason)", text)
+        shopping = inv.shopping_text(self.data)
+        self.assertNotIn("burnt_unit", shopping)
+        self.assertIn("Which model?", shopping)
+
+    def test_no_retired_items_means_no_section(self):
+        self.assertNotIn("Retired", inv.report(build(item("a"))))

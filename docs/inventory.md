@@ -33,6 +33,22 @@ with a note that starts with `?`.
 The field is called `stage`, not `status`, because Cirkitt's `status` (`placeholder`, `known`,
 `verified`) says how sure a *fact* is, and `stage` says how far a *device* has got.
 
+## Retired items
+
+A device that leaves service (destroyed, lost, replaced) stays in the file as a record, with two
+fields that go together: `retired` (the date, YYYY-MM-DD) and `retired_reason` (why, with the
+decision or task that records it). Its `stage` and `evidence` stay as they were, as history.
+`Inventory.active()` drops retired items in one place, and every count reads it: the checks, the
+pin map, capacity, the stage and procurement counts, `--shopping` and `device_rows()`. So a retired
+item holds no pins and is never on a shopping list. The report lists retired items in a section of
+their own. A replacement is a new `planned` item with its own `confirm` questions; it gets a
+`part_choice` only once the owner confirms one. This is the scheme PR #103's tag standard drafts
+(`docs/equipment-tags.md`, section 4), so the two converge; the rule for reusing a retired tag is
+that standard's to decide.
+
+The Pi (`pi`) and the EX-CSB1 (`csb1`) are retired as of the 2026-12-15 fault (D-206); `pi_2` and
+`csb1_2` are their replacements (H3, Q-047).
+
 ## Procurement: what to buy, and what to confirm first
 
 The owner asked on 2026-12-12 for a list of components that are outstanding, acquired, and still to
@@ -101,7 +117,7 @@ channels.
 An item on the Mega's I2C bus lists its 7-bit addresses in `i2c = ["0x40"]` (addresses it uses, or
 holds for boards still to come). The report prints the bus's addresses under the pin map.
 
-Planned hut Megas (the next stage, owner 2026-12-12) use `board = "hut1"` ... `"hut6"`. Each hut's pins are
+Planned hut Megas (the next stage: Mom-reported, M-06; D-203) use `board = "hut1"` ... `"hut6"`. Each hut's pins are
 checked on their own, like hut 0's (`board = "mega"`), and each hut has its own I2C bus, so the same address on two
 huts is fine. The capacity answer is for hut 0, today's one Mega. `--pins --board hut3` prints a hut's pin map.
 
@@ -128,7 +144,10 @@ The checks, for each Mega 2560:
 When the sketch is not in the checkout (`kitt_mega` is in PR 64, not yet on main), the firmware
 check is skipped with a note. Pass `--sketch <file>` to check against another copy.
 
-## The hut map (owner approved 2026-12-12)
+## The hut map
+
+Mom-reported as owner-approved on 2026-12-12, unproven (U-03). The owner's approval of PR #132 at its
+head confirms it. The hut bus (RS-485 or CAN) is open: Q-044.
 
 The test table's Mega is "hut 0" and every hut Mega uses the same pin map, so firmware and spares transfer:
 
@@ -149,15 +168,16 @@ against it (about 1 kohm, or remove the board's pull-down), and each breakout's 
 parallel on one bus. The lift's own Mega is `board = "lift"`; a small enclosure Mega would be `"enclosure"`.
 
 Hut 0 only: the track-power lamp (D31-D33), the Pi temperature bar (PCA9685 0x43, OE D5), block occupancy lights
-(PCA9685 0x46, OE D4), turnout stop lights (0x48-0x4B, OE A13), EPICAC (D44, D50-D53, 0x58-0x5B). Whether hut 0 talks
-RS-485 or stays on USB is still the owner's question; its RS-485 pins are kept free either way. The planned huts H1-H6
+(PCA9685 0x46, OE D4), turnout stop lights (0x48-0x4B, OE A13), EPICAC (D44, D50-D53, 0x58-0x5B). Hut 0 stays on USB
+to the Pi for now and moves to RS-485 later (D-101); its RS-485 pins are kept free. The planned huts H1-H6
 use `board = "hut1"` ... `"hut6"`.
 
 ## Capacity
 
 The report answers: does everything planned fit on one Mega? It counts free pins by kind and tries
 to place every `needs`, first for sensors and lights (the owner's rule: "ONLY ONE MEGA FOR NOW. ALL
-SENSOR AND LIGHT STUFF MUST LIVE ON MEGA"), then with the actuators whose board is not decided. Items
+SENSOR AND LIGHT STUFF MUST LIVE ON MEGA", D-007; D-203 keeps it for now and approves separate
+microcontrollers later), then with the actuators whose board is not decided. Items
 with an unknown count (`qty = "?"`) are listed, never guessed. When something does not fit, the
 report lists the options; the owner decides.
 
