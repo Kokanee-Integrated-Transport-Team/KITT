@@ -1,0 +1,1497 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/matthew-wahl-FLOW/KITT",
+  "tracked_remote": "origin",
+  "audited_ref": "origin/main",
+  "completed_audit": {
+    "commit_sha": "e35e4b9929c48ff66a96ee32c7ad3d9667f877ae",
+    "completed_at_utc": "2026-12-17T18:32:26Z",
+    "audit_type": "full",
+    "coverage": {
+      "tracked_files_on_ref": 239,
+      "fully_read": 236,
+      "binary_metadata_only": [
+        "deploy/link-monitor/icon/kitt-link-128.png",
+        "deploy/link-monitor/icon/kitt-link-48.png",
+        "deploy/link-monitor/icon/kitt-link-64.png"
+      ],
+      "not_read": [],
+      "open_cirkitt_prs_reviewed": [
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        120
+      ],
+      "other_branches": "listed (136 remote refs, 63 with commits not on main); only CIRKITT PR branches read in full",
+      "issues": "none open (GitHub API, 2026-12-17)"
+    },
+    "files": [
+      {
+        "path": ".github/ISSUE_TEMPLATE.md",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": ".github/README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": ".gitignore",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "CLAUDE.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "CONTRIBUTING.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "LICENSE",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "_codeql_detected_source_root",
+        "status": "read",
+        "maturity": "obsolete",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/README-deploy.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/install.sh",
+        "status": "read",
+        "maturity": "pseudocode",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/icon/kitt-link-128.png",
+        "status": "binary-metadata",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/icon/kitt-link-48.png",
+        "status": "binary-metadata",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/icon/kitt-link-64.png",
+        "status": "binary-metadata",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/install-kitt-link-icon.sh",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/kitt-link-icon.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/kitt-link-monitor.desktop",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "deploy/link-monitor/kitt-prog-reader.desktop",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/link-monitor/run-link-monitor.sh",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "deploy/link-monitor/setup-usbmon.sh",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "deploy/mosquitto/kitt.conf",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/paths/kitt-layout.example",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/systemd/system/kitt-camera.service",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/systemd/system/kitt-health.service",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/systemd/system/kitt-mqtt.service",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/systemd/system/kitt-orchestrator.service",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/systemd/system/kitt.target",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "deploy/udev/99-kitt-devices.rules",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "deploy/uninstall.sh",
+        "status": "read",
+        "maturity": "pseudocode",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "docs/ARCHITECTURE.md",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "docs/DEPLOYMENT_READINESS.md",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "docs/MQTT_TOPICS.md",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "docs/README.md",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "docs/SAFETY.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "docs/TEST_PLAN.md",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "docs/cirkitt-designer.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "docs/commissioning.md",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "docs/dispatch-design.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "docs/epicac.md",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "docs/inventory.md",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "docs/lap-test.md",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "docs/link-monitor.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "docs/permission-modes.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "docs/pi-temp-bar.md",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "docs/routes.md",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "docs/sensor-pins.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "docs/supervised-drive.md",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "docs/throttle-design.md",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/arduino/kitt_mega/README.md",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "firmware/arduino/kitt_mega/kitt_mega.ino",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "firmware/arduino/mega_io/mega_io.ino",
+        "status": "read",
+        "maturity": "obsolete",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/arduino/rfid_reader_mega/README.md",
+        "status": "read",
+        "maturity": "obsolete",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/arduino/rfid_reader_mega/rfid_reader_mega.ino",
+        "status": "read",
+        "maturity": "obsolete",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/elevator_controller/elevator_controller.ino",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/fridge_controller/fridge_controller.ino",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/lift_controller/lift_controller.ino",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "firmware/rfid_reader/rfid_reader.ino",
+        "status": "read",
+        "maturity": "pseudocode",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "hardware/bom/parts.csv",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "hardware/parts/README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/arduino-mega-2560.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/ex-csb1.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/grove-rfid-125khz.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/led.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/nce-bd20.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/psu-dc.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/rail-section.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/raspberry-pi-5.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/resistor.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/parts/track-section.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/schematics/README.md",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "hardware/wiring/README.md",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/wiring/inventory.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "hardware/wiring/kitt-logic.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "hardware/wiring/kitt-power.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "hardware/wiring/kitt-system.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "hardware/wiring/kitt-system.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "hardware/wiring/test-track.toml",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "kitt/epicac.toml",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "kitt/ex-csb1/ROW_Yield_Test_Plan.md",
+        "status": "read",
+        "maturity": "obsolete",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/ex-csb1/myAutomation.ino",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "kitt/ex-csb1/myConfig.h",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/automation.toml",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/block_signals.toml",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/diagram.toml",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/map.toml",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/myAutomation.ino",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/occupancy.toml",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "kitt/layouts/oval-4x8/track-plan.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "kitt/locos/m420b-bcr-688.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/locos/m420w-bcr-645.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/locos/roster.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/locos/sd40-2-cefx-3176.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/locos/sd40-2-emdx-6313.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/locos/writeups.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "kitt/pi_temp_bar.toml",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "kitt/routes/routes.toml",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "requirements.txt",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/__init__.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/dispatch/map.example.toml",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/mqtt_broker_setup.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/orders/__init__.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/orders/api.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/orders/models.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/orders/storage.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/.env.example",
+        "status": "read",
+        "maturity": "config",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/__init__.py",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/admin_token.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/beer_orders.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/cirkitt_build.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_checks.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_edit.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_editor_gui.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_erc.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_gui.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_inventory.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_mna.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_model.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_scene.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_toml.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_wire.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/cirkitt_wirechecks.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/dccex_serial.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/dispatch_map.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/dispatcher.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/display_dashboard.py",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/drive_guardian.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/epicac.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/kitt_admin.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/kitt_backup.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/kitt_inventory.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/kitt_mute.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/kitt_users.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/lap_scheduler.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/link_admin.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_debug.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_decode.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_firmware.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_layout.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_locos.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_monitor.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_monitor_gui.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_occupancy.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_plan.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_roster.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/link_roster_view.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/link_routes.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/link_schedule.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/link_sensors.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_signals.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_stats.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/link_system.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "services/pi_services/link_tap.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/link_usbmon.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/link_xref.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/loadcell_monitor.py",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/mega_feed.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/occupancy.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "services/pi_services/pi_temp_bar.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/power_lamp.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/prog_reader.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/right_of_way.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/sensor_gateway.py",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/supervised_drive.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/supervised_lap.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/throttle_auth.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/pi_services/throttle_gui.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/throttle_modes.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "services/pi_services/train_orchestrator.py",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/utils/__init__.py",
+        "status": "read",
+        "maturity": "operational",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "services/utils/mqtt_topics.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/__init__.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/integration/__init__.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/integration/sim_train_run.py",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/__init__.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_admin_token.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_beer_orders.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_build.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_checks.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_edit.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_erc.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_gui_start.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_inventory.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_mna.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_scene.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_cirkitt_wirechecks.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "owned"
+      },
+      {
+        "path": "tests/unit/test_dispatch.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_drive_guardian.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_epicac.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_kitt_admin.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_kitt_backup.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_kitt_inventory.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_kitt_mega_sketch.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_kitt_users.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_lap_scheduler.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_admin.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_link_debug.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "tests/unit/test_link_decode.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_firmware.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "tests/unit/test_link_layout.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "tests/unit/test_link_locos.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_monitor.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_link_plan.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_roster.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_schedule_stats.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_signals.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_system.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_link_usbmon.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_link_xref.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "interface"
+      },
+      {
+        "path": "tests/unit/test_mega_feed.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "tests/unit/test_mqtt_topics.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_occupancy.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "context"
+      },
+      {
+        "path": "tests/unit/test_orders_service.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_oval_layout.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_pi_temp_bar.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_power_lamp.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_prog_reader.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_rfid_reader_mega.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_right_of_way.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_supervised_drive.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_supervised_lap.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_throttle.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_throttle_raw.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_webapp_api.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "tests/unit/test_webapp_orders_api.py",
+        "status": "read",
+        "maturity": "test",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/README.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/auth/rfid_integration.md",
+        "status": "read",
+        "maturity": "design-doc",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/backend/api.py",
+        "status": "read",
+        "maturity": "partial",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/backend/data/leaderboard_all_time.json",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/backend/data/leaderboard_weekly.json",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/backend/data/staff_roster.json",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/frontend/dashboard_stub.html",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/frontend/images/camera_feed_placeholder.svg",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/frontend/images/flow_engineering_logo.svg",
+        "status": "read",
+        "maturity": "data",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/frontend/images/switch_panel_placeholder.svg",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/frontend/images/track_map_placeholder.svg",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      },
+      {
+        "path": "webapp/frontend/images/train_status_placeholder.svg",
+        "status": "read",
+        "maturity": "placeholder",
+        "cirkitt_relevance": "none"
+      }
+    ],
+    "limitations": [
+      "Non-CIRKITT open PRs and branches were listed, not read line by line.",
+      "Shared owner memory on the Pi (~/.claude/projects/-home-flowtrain-KITT/memory/) is not reachable from this machine.",
+      "Tests were not run on Linux locally; CI (ubuntu, Python 3.11) result for this SHA is success."
+    ],
+    "findings": {
+      "total": 207,
+      "material_checked": 156,
+      "verdicts": {
+        "confirmed": 127,
+        "partly-correct": 27,
+        "refuted": 2
+      }
+    },
+    "audit_document": "docs/cirkitt/CIRKITT_REPOSITORY_AUDIT.md",
+    "appendix": "docs/cirkitt/CIRKITT_AUDIT_APPENDIX.md"
+  },
+  "last_cirkitt_development_commit_sha": "61ab7c0a2c5ecbc75c1bb5f17c332abd8eef1ccc",
+  "development_branch": "feature/cirkitt-audit",
+  "incomplete_audit": null,
+  "push_state": {
+    "pushed": true,
+    "pushed_sha": "6cdddf5fd93974b77c888597f2d949cc4eda32f2",
+    "ci": "success, GitHub Actions run 50135738641 (ubuntu, Python 3.11), 2026-12-17",
+    "note": "First push made by the user from a terminal (credential sign-in)."
+  }
+}
