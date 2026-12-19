@@ -1,0 +1,89 @@
+# Decisions
+
+Only Ron writes this file. Each entry: id, date, decider's login, what was decided, and the proof
+(a GitHub link, or a dashboard row id with its writer uid). An entry with no proof is not a decision;
+those are kept under "Unproven" at the end until the decider confirms them.
+
+Dashboard uid of `matthew-wahl-FLOW`: `u_e0l3Dlyz9f3qWjWbT8TGCA` (see `people.md`).
+
+## Charter
+
+| Id | Date | Decider | What | Proof |
+|---|---|---|---|---|
+| C-001 | 2026-12-18 | `matthew-wahl-FLOW` | Ron replaces Mom as KITT coordinator under `handoff/ron-charter.md`, with this branch as memory | Given directly in Ron's host session (host account = owner account). GitHub confirmation requested: `questions.md` Q-003 |
+
+## Standing rules on `main` (`CLAUDE.md`)
+
+These were merged to `main` by the owner, so the merged file is the proof. Line numbers are at
+`c456b4b`.
+
+| Id | Date | Decider | What | Proof |
+|---|---|---|---|---|
+| D-001 | before 2026-12-12 | `matthew-wahl-FLOW` | Safety rules: CSB1 sole authority for track power and motion; dry run by default; never enter an occupied block (unknown = occupied); turnout IR foul check (unknown = fouled); debug mode limits; ambiguous sensor state = STOP and alert; live-test staffing; KITT LINK is not a safety device | `CLAUDE.md:11-29` at `c456b4b` |
+| D-002 | before 2026-12-12 | `matthew-wahl-FLOW` | One owner per serial port; opening a port can reset the board; a new feature needing a port it does not own is off by default | `CLAUDE.md:31-43` |
+| D-003 | before 2026-12-12 | `matthew-wahl-FLOW` | Python services stdlib only; tests before every PR (`python -m unittest discover -s tests -p "test_*.py"`, CI on 3.11); tests never open real hardware | `CLAUDE.md:45-50` |
+| D-004 | before 2026-12-12 | `matthew-wahl-FLOW` | JMRI stays on the Pi for DecoderPro programming only; JMRI and EX-WebThrottle are being removed; nothing new may use them | `CLAUDE.md:51-52`, `CLAUDE.md:90-91` |
+| D-005 | before 2026-12-12 | `matthew-wahl-FLOW` | `services/data/` never in git; made-up names in tests; no credentials anywhere | `CLAUDE.md:54-59` |
+| D-006 | 2026-12-12 | `matthew-wahl-FLOW` | KITT LINK version scheme `vERA.MAJOR` (eras 1 to 4 as listed); a new command path starts a new era; the coordinator decides version numbers and tags | `CLAUDE.md:82-89`. Under C-001 the coordinator part is Ron's |
+
+| D-007 | 2026-12-11 | `matthew-wahl-FLOW` | "ONLY ONE MEGA FOR NOW. ALL SENSOR AND LIGHT STUFF MUST LIVE ON MEGA" | quoted as an owner rule in `docs/pi-temp-bar.md:6-8` and `docs/inventory.md:93-94` at `c456b4b`. Mom's later reports U-06 and U-07 (extra Megas for the lift and EPICAC) conflict with "one Mega for now": `questions.md` Q-025 |
+
+`CLAUDE.md:61-94` (the Mom section) still names Mom, her session id and Pi-only paths. It is
+replaced by PR once Ron's setup works (`questions.md` Q-020).
+
+## Owner answers on Mom's dashboard (Mom era)
+
+Rows in the shared `answers` collection of https://claude.ai/artifact/7RsDPgijtgSHBCysaAA8Et, whose
+write rule was `owner`. Rows from 2026-12-13 also record writer uid `u_e0l3Dlyz9f3qWjWbT8TGCA`. Full
+text in `history/mom-dashboard-2026-12-13.md`.
+
+| Id | Date (UTC) | Decider | What | Proof |
+|---|---|---|---|---|
+| D-101 | 2026-12-13 04:42 | `matthew-wahl-FLOW` | Hut 0 (test-table Mega) stays on USB to the Pi for now; RS-485 later | row `device-inventory-hut0-link`, uid `u_e0l3…TGCA` |
+| D-102 | 2026-12-13 04:42 | `matthew-wahl-FLOW` | KITT LINK night mode: option B, dark drawings too, with night track colours | row `kitt-link-app-night-mode`, uid `u_e0l3…TGCA` |
+| D-103 | 2026-12-13 04:43 | `matthew-wahl-FLOW` | Statistics: corrections stay out of the busiest hour/day/month peaks | row `people-supervisors-stats-correction`, uid `u_e0l3…TGCA` |
+| D-104 | 2026-12-13 04:39 | `matthew-wahl-FLOW` | Throttle test lap (PR #134): first runs staged at steps 24, 36, 48, then 60, timing a lap at each | row `track-laps-throttle-lap-staged`, uid `u_e0l3…TGCA` |
+| D-105 | 2026-12-13 04:41 | `matthew-wahl-FLOW` | Street-lamp ends: deferred ("I'll say once the spots are set"); lamps stay off until then | row `block-controller-hut-lamps-ends`, uid `u_e0l3…TGCA` |
+
+### Merge approvals given to Mom (superseded)
+
+These approved merges "after Mom's review", against heads from 2026-12-12 and 12-13. Under the merge
+rule in the charter, each open PR needs the owner's approval again at its current head. They are kept
+as a record of intent only.
+
+| Row | Date (UTC) | PRs approved | Status on 2026-12-18 |
+|---|---|---|---|
+| `mega-feed-autostart-merge-74` | 12-12 23:53 | #74 | open |
+| `epicac-merge-87-102` | 12-12 23:53 | #87, #102 | #87 merged 12-15 (`e35e4b9`); #102 open, base `feature/epicac` already merged |
+| `mega-combined-merge-111-86-109` | 12-12 23:53 | #111, #86, #109 | #111 and #86 merged; #109 open |
+| `cirkitt-designer-pr-89` to `-pr-92` | 12-12 20:57 | #89 to #92 | open |
+| `cirkitt-designer-merge-93-98` | 12-12 23:54 | #93 to #98, #120 | open |
+| `device-inventory-merge-inventory-chain` | 12-13 04:22 | #104, #110, #119, #128, #85, #132 | open |
+| `pi-temp-lights-merge-131` | 12-13 04:21 | #131 | merged 2026-12-13 04:39 UTC |
+| `block-occupancy-lights-merge-block-lights` | 12-13 04:42 | #117, #118, #133, #139 | open |
+
+## Recorded by Ron (from 2026-12-18)
+
+| Id | Date | Decider | What | Proof |
+|---|---|---|---|---|
+
+## Unproven (Mom's reports of owner decisions, no owner-written row)
+
+Mom's family records say the owner decided these. There is no owner-written row or GitHub link, so
+they are not decisions until the owner confirms. Workers treat them as likely, not settled. Source:
+`history/mom-dashboard-2026-12-13.md`.
+
+| Id | What Mom reported | Mom record |
+|---|---|---|
+| U-01 | No Pololu Maestro; servo work moved to the hut turnout design (PCA9685 pulses only, point-position sensor per turnout) | `servos-turnouts` |
+| U-02 | Every Arduino gets its own supply; USB for data only; Arduino supplies on the CSB1's power bar; LED drivers and servos on their own 5 V supply | `task-arduino-power` |
+| U-03 | Hut-0 pin map approved (DCC in D2, IR emitters D23, temperature bar on PCA9685 0x43, servo board 0x42 reserved, RS-485 pins free) | `device-inventory`, `pi-temp-lights` |
+| U-04 | Equipment tag prefixes approved; no Maestro tag; huts HUT-01..06; test-table Mega MEGA-01; colour letter G decided | `equipment-tags` |
+| U-05 | Enclosure status panel approved (one 114 mm square, equal lights, dividers, track power top right) | `control-enclosure` |
+| U-06 | Track lift gets its own Mega (RS-485 on Serial1, own 9 V supply, polled by the Pi) | `track-lift` |
+| U-07 | The enclosure keeps a small USB Mega for EPICAC | `epicac` |
+| U-08 | Developer mode may separate trains by timing on the test track (off by default, logged); no `sudo` alias | `admin-dev-modes`, `track-laps` |
+| U-09 | Throttle lap may use any roster loco up to step 60 | `track-laps` |
+| U-10 | KITT LINK System view: grey stubs for hidden items; Wiring tab removed | `kitt-link-app` |
+| U-11 | Street lamps: Creston sun times at the beer-loading end, Vancouver at the unloading end | `block-controller-hut` |
+| U-12 | KITT LINK v5.5 = PRs #115 and #142, merged and tagged 2026-12-15 (the tag exists: `kitt-link-v5.5`) | `mom` |

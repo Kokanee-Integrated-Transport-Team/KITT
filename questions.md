@@ -1,0 +1,70 @@
+# Open questions
+
+Only Ron writes this file. Each question: id, since, who must answer, what it blocks, and status
+(`needs-owner`, `needs-host`, `needs-core`, `needs-vote`, `answered`). **SAFETY** marks a safety-rule
+change and **FUNDAMENTALS** a change to the project goal; only the owner decides those. Workers keep
+working on other steps while they wait.
+
+## Setup (Ron)
+
+| Id | Since | Who answers | Question | Blocks | Status |
+|---|---|---|---|---|---|
+| Q-001 | 2026-12-18 | core users | Which account owns the Ron dashboard? Default and provisional: the host account (`matthew-wahl-FLOW`'s), because only the owner account's dashboard clicks reach Ron directly. Ownership cannot be moved later. | dashboard permanence | needs-core (built provisionally under the default) |
+| Q-002 | 2026-12-18 | `matthew-wahl-FLOW` | Add a GitHub ruleset on branch `coordination` that blocks force-push and deletion (Settings → Rules → Rulesets → target `coordination`, enable "Restrict deletions" and "Block force pushes"). | protects Ron's memory | needs-owner |
+| Q-003 | 2026-12-18 | `matthew-wahl-FLOW` | Confirm Ron's charter (C-001) and the Mega rule wording with a comment from your own login on a GitHub issue, so `decisions.md` has a link. Ron opens the issue once Q-008 is done. | C-001 proof | needs-owner |
+| Q-004 | 2026-12-18 | `matthew-wahl-FLOW` | GitHub logins for `pending-login-1` (the Cirkitt contributor, PR #149) and `pending-login-2` (the fifth core user, a placeholder in Ron's brief). Majority stays 3 of 5 until this is settled. | votes, approvals from them | needs-owner |
+| Q-005 | 2026-12-18 | host | Install a `SessionStart` hook (loads `handoff/ron.md` on startup, resume and compact) and a `PreCompact` hook (forces a checkpoint) for Ron sessions on the host PC? | automatic memory load | needs-host |
+| Q-006 | 2026-12-18 | host | Run a `/loop` check-in about every 20 minutes while Ron's session is open, backing off when nothing moves? | continuous review and answers | needs-host |
+| Q-007 | 2026-12-18 | host | Create the fallback desktop scheduled task (one check-in when no Ron session has updated the heartbeat for 45 minutes)? | coverage when Ron is closed | needs-host |
+| Q-008 | 2026-12-18 | host | Install the GitHub CLI on the host PC (`winget install GitHub.cli`, then `gh auth login`). Ron needs it for issues, PR comments, reviews and merges; `git push` already works. | Q-003, PR comments, `for-ron` replies | needs-host |
+| Q-009 | 2026-12-18 | `matthew-wahl-FLOW` | Mom's "KITT handbook" onboarding guide (https://claude.ai/claude-code/onboard/J3dJbveByiv_) may include her shared memory as of 2026-12-13. Ron's browser is not approved for claude.ai. Open it in Claude Code and save its text to a file for Ron, or approve the site in the browser pane. | recovering Mom's memory | needs-owner |
+
+## Safety and power after the fault
+
+| Id | Since | Who answers | Question | Blocks | Status |
+|---|---|---|---|---|---|
+| Q-010 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY.** Record in `decisions.md` that the cause of the 120 V on the test-oval rails is found and the fix is in place. Until then no power returns to the layout, the test oval or any replacement command station. | all powered work | needs-owner (human task H2) |
+| Q-011 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY.** Add GFCI protection on all supplies and USB isolators on CSB1-to-Pi and Pi-to-Mega (recommended in `BD-FLOW`'s post-incident sessions)? | power return, parts list | needs-owner |
+| Q-012 | 2026-12-13 | `matthew-wahl-FLOW` | **MAJOR (Mom era).** Power the enclosure only through certified plug-in products: a switched, breaker-protected power bar on a GFCI outlet, certified supplies (CSA/cUL/cETL), one per job, a fuse on every low-voltage branch; no home-built mains wiring (power option 4). Relevant to Q-010 and Q-011. | enclosure, power return | needs-owner |
+
+## Hardware and firmware (Mom era, still open)
+
+| Id | Since | Who answers | Question | Blocks | Status |
+|---|---|---|---|---|---|
+| Q-013 | 2026-12-13 | `matthew-wahl-FLOW` | Tag prefix for a PCA9685 board that drives servos and lights: `PWM-` for all, `LDRV-` for all, or `LDRV-` for lights and `SRVD-` for servo boards? | PR #103 | needs-owner |
+| Q-014 | 2026-12-13 | `matthew-wahl-FLOW` | Turn on the Mega's AVR watchdog (PR #143, 2 s) after a bench test that the bootloader survives a watchdog reset? Flashing stays a separate yes. | PR #143 | needs-owner |
+| Q-015 | 2026-12-15 | `matthew-wahl-FLOW` | Make KITT LINK v5.5 the Stable icon after a track check, instead of v5.4? Now also depends on a replacement Pi and on Q-010. | Stable icon | needs-owner, blocked |
+| Q-016 | 2026-12-13 | `matthew-wahl-FLOW` | Who supervises each human task (by GitHub login)? Mom era: fix the B5/B6 shorts, rewire B1's BD20 and retest, bench and track tests, wire the test table. New: H1 to H4 in `family/`. | human tasks | needs-owner |
+
+## Proposals from `BD-FLOW`'s post-incident sessions (contradict `main`)
+
+Proposals until the owner decides. Source: `BD-FLOW`'s artifacts (track wiring v13, full-layout wiring
+proposal) and PR #147.
+
+| Id | Since | Who answers | Question | Conflicts with | Status |
+|---|---|---|---|---|---|
+| Q-021 | 2026-12-17 | `matthew-wahl-FLOW` | BD20 detectors on the red feeder, one BD20 per block? | Mom-era task "rewire B1's BD20 (black outside rail through it)"; current wiring docs | needs-owner |
+| Q-022 | 2026-12-17 | `matthew-wahl-FLOW` | Double rail gaps at every block boundary? | current track wiring docs | needs-owner |
+| Q-023 | 2026-12-17 | `matthew-wahl-FLOW` | Servo turnouts with MCP23017-driven frog relays? | U-01 (PCA9685 in the hut), PR #121 (turnouts by DCC accessory command) | needs-owner |
+| Q-024 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY / FUNDAMENTALS.** A CAN bus of turnout nodes on the full layout? | D-001 (CSB1 sole authority for motion), D-007 (all sensor and light work on the Mega) | needs-owner |
+| Q-025 | 2026-12-18 | `matthew-wahl-FLOW` | D-007 says one Mega for now. Mom reported a separate lift Mega (U-06) and an EPICAC Mega (U-07). Does D-007 still stand, or has "for now" ended for those two? | PR #105, EPICAC, inventory | needs-owner |
+
+## Repo housekeeping
+
+| Id | Since | Who answers | Question | Blocks | Status |
+|---|---|---|---|---|---|
+| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. Ron opens it after the dashboard is live. | new sessions follow stale rules | needs-owner (PR not yet opened) |
+
+## From the Cirkitt contributor (`docs/cirkitt/CIRKITT_DEVELOPMENT_STATUS.md:59-71` at `c456b4b`)
+
+| Id | Cirkitt Q | Who answers | Question | Status and answer |
+|---|---|---|---|---|
+| Q-031 | Q1 | `matthew-wahl-FLOW` | Confirm Cirkitt scope as written in `docs/cirkitt/CIRKITT_SCOPE.md` | needs-owner |
+| Q-032 | Q2 | `matthew-wahl-FLOW` and Ron | May the Cirkitt contributor review, rebase and merge PRs #89 to #98 and #120 (made by Mom-era sessions on the dead Pi)? | partly answered: merges need the owner's approval at each PR's current head and Ron's review; Mom-era approvals do not apply to new heads (see `decisions.md`). Who rebases the stack is set in Ron's Phase 1 plan. Until then, do not modify those branches |
+| Q-033 | Q3 | `matthew-wahl-FLOW` | Turnout servo controller: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, other | needs-owner; related to U-01, Q-023, PR #121 |
+| Q-034 | Q4 | `matthew-wahl-FLOW` | Cirkitt tab gate: keep `--cirkitt-preview` or require developer mode now | needs-owner |
+| Q-035 | Q5 | Ron | Temperature bar: Mega D2 to D11 direct (PR #96) or PCA9685 0x43 | answered: PCA9685 0x43 on the Mega's I2C. Basis: `docs/pi-temp-bar.md:84-88` at `c456b4b`, merged in PR #131 after the owner's row `pi-temp-lights-merge-131` (2026-12-13). PR #96 needs rebasing to match |
+| Q-036 | Q6 | Ron | Audit-line schema for `admin_audit.jsonl` | open; Ron answers after reviewing `kitt_admin.py` (Phase 2). Meanwhile use the `kitt_admin` shape `{ts, user, event}` plus fields, as the contributor proposed |
+| Q-037 | Q7 | Ron | Signal PCA9685s on Pi I2C or Mega I2C | answered: Mega I2C. Basis: D-007; `docs/pi-temp-bar.md:88` lists 0x40/0x41 as signal/light boards on the Mega's I2C. Q-025 may change the number of Megas, not the rule |
+| Q-038 | Q8 | Ron | How does the contributor get owner decisions now that Mom and the Pi memory are gone? | answered: `decisions.md` on this branch, and the `answers` rows on Ron's dashboard. Questions go to the dashboard (`members/<uid>/requests/`) and a PR or issue comment tagged `for-ron` |
+| Q-039 | Q9 | Ron | JMRI: eliminated, or DecoderPro kept for programming? | answered: DecoderPro stays on the Pi for decoder programming only; no runtime use of JMRI or the WebThrottle. Basis: D-004 (`CLAUDE.md:51-52`, `CLAUDE.md:90-91`) |
