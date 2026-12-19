@@ -185,6 +185,25 @@ eight OTF styles (D-DIN Regular, Italic, Bold; Condensed Regular, Bold; Expanded
 
 To go back to the old font, delete `~/.local/share/fonts/D-DIN`, run `fc-cache -f` and reopen KITT LINK.
 
+### Night mode
+
+A **Day / Night / Follow the desktop** choice sits beside MUTE along the top (owner, 2026-12-12: "a night mode
+for kitt-link"). It is remembered for this Pi user in `~/.config/kitt-link/settings.json` (not in
+`services/data`). `services/pi_services/link_theme.py` holds the colours.
+
+- **Night** switches KITT LINK's window to the desktop's dark GTK theme (PiXonyx, the dark sibling of the Pi's
+  PiXtrix; else Adwaita-dark), and gives every coloured text and indicator a **night tone of the same colour**:
+  power ON green, OFF red, unknown yellow/amber, link blue, admin purple, the track list's occupied and next
+  block. Each night tone has a contrast of at least 4.5 on the dark background, and the state colours stay
+  clearly apart (both checked by tests). Strong coloured backgrounds (the KITT LINK badge, the HALT banner,
+  STOP) keep their colours.
+- **The drawings keep their light canvas** and the agreed colours (track `#C4C4F4`, occupied `#0000DD`, next
+  block `#7070EA`), inside a dimmed frame. The Key's colour swatches sit on a white chip at night, so they
+  match the map exactly. (Owner question: keep the drawings light (recommended) or give them night colours.)
+- **Terminals** (the lap terminal) stay dark monospace, as in day mode.
+- **Follow the desktop** is night when the desktop uses a dark theme or asks for dark.
+- View only: nothing here touches a board.
+
 ### Console
 
 The Console tab runs a few KITT commands. Type `help` for the list:
