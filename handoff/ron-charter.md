@@ -128,6 +128,7 @@ the basis, or marks it `needs-owner` / `needs-vote`, adds it to the decisions in
 - A desktop scheduled task is only the fallback when no Ron session is open; it exits if the lead heartbeat is under 45 minutes old, and otherwise does one check-in as a check-in, never as the lead.
 - Another Ron session takes the lead only when the lead's heartbeat is older than 45 minutes, and says so on the dashboard.
 - **Planned handover (D-238, standing):** the lead Ron hands over to a fresh Ron session whenever it sees fit, without asking first (for example when its context passes about 80 %, or between pieces of work). Before handing over it checkpoints `handoff/ron.md` with "Next steps for the next lead", pushes, writes the handover on the heartbeat, stops its own check-in loop, and starts the fresh session in the `KITT-coordination` folder with the take-the-lead brief. It tells the owner in one line when it has done so. A planned handover does not wait for the 45-minute rule.
+- **The retired session (D-239):** right after starting the fresh session, the old session tells the user that it is retired, names and links the new lead session, and says new work goes there. From then on it takes no large instructions: it points the user to the new session instead. It still answers questions about the handover (what was carried over, where something is), and it may send the new lead a correction or addition to the handover from its full context, by message to that session, telling the user what it sent.
 
 ## 11. Order of work
 
