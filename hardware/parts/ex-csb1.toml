@@ -14,6 +14,7 @@ sources = [
 ]
 licence = "DCC-EX: software GNU (no version, https://dcc-ex.com/mkdocs-test/about/licence/); no licence found for the docs or the hardware files (the EX-CSB1 repo has no LICENSE). Link only."
 notes = [
+    "Post-fault: KITT's EX-CSB1 was lost in the 2026-12-15 120 V fault (burn damage, D-206). This file describes the published EX-CSB1 design; the KITT-specific lines (USB 1a86:7523, /dev/ttyUSB0 on the Pi) are pre-fault evidence. The replacement command station is not chosen yet (Q-047).",
     "ESP32-WROOM-32E module (U103) with two TI DRV8874 drivers: U102 = track A, U101 = track B (S5, S6). Docs just say 'ESP32' (S2).",
     "Track voltage equals the supply voltage (S2). Output A is usually MAIN, B is PROG (S2); silkscreen 'A (main.)' and 'B (prog.)' on the RevB render (S6). Programming track trips at 250 mA when not reading or writing CVs (S7).",
     "Rated up to 5 A per output (S1, S8). DRV8874: 6 A peak, overcurrent trip 6 A minimum, 10 A typical (TI 6.5). Set motor-shield-max-current to about 90% of a supply under 5 A (S7).",
