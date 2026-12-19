@@ -184,7 +184,7 @@ pins = [
 notes = [
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Drafted in kitt/layouts/oval-4x8/block_signals.toml. kitt_mega keeps D20/D21 free for them.",
-    "Mom-reported (M-03, U-01). Owner 2026-12-12 lifted the 2026-12-10 \"not for now\" hold on PCA9685 servo and light boards (memory: no-maestro-pca9685-hut0).",
+    "Mom-reported (M-03, U-01); M-03 is superseded by D-218 and U-01 is not a decision (D-204); the turnout servo controller type is open (Q-033). Owner 2026-12-12 lifted the 2026-12-10 \"not for now\" hold on PCA9685 servo and light boards (memory: no-maestro-pca9685-hut0).",
     "Tag prefix PWM-L- (a PCA9685 that drives lights, D-210). The tag field comes with PR #103.",
 ]
 part_choice = "PCA9685 16-channel PWM board"
@@ -207,7 +207,7 @@ pins = [
 notes = [
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Drafted in kitt/layouts/oval-4x8/block_signals.toml. kitt_mega keeps D20/D21 free for them.",
-    "Mom-reported (M-03, U-01). Owner 2026-12-12 lifted the 2026-12-10 \"not for now\" hold on PCA9685 servo and light boards (memory: no-maestro-pca9685-hut0).",
+    "Mom-reported (M-03, U-01); M-03 is superseded by D-218 and U-01 is not a decision (D-204); the turnout servo controller type is open (Q-033). Owner 2026-12-12 lifted the 2026-12-10 \"not for now\" hold on PCA9685 servo and light boards (memory: no-maestro-pca9685-hut0).",
     "Tag prefix PWM-L- (a PCA9685 that drives lights, D-210). The tag field comes with PR #103.",
 ]
 part_choice = "PCA9685 16-channel PWM board"
@@ -595,7 +595,7 @@ stage = "planned"
 pins = [{ board = "hut1", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
 notes = [
     "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
-    "Hut map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2. H1 decodes the accessory commands for T1 and T4 (address 201).",
+    "Hut map: U-03 records DCC in on D2 for hut 0 (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it); the same pin on this hut is a proposal. H1 decodes the accessory commands for T1 and T4 (address 201), also a proposal.",
 ]
 confirm = [
     "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
@@ -616,7 +616,7 @@ pins = [
 notes = [
     "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
-    "Servos for T1 and T4. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
+    "Servos for T1 and T4. Proposal, not U-03: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
     "Signal boards for T1 and T4 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
     "owner's go and the IR foul-check gate first (as on hut 0).",
     "Tag prefix PWM-S- (a PCA9685 that drives servos, D-210). The tag field comes with PR #103.",
@@ -635,7 +635,7 @@ stage = "planned"
 pins = [{ board = "hut2", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
 notes = [
     "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
-    "Hut map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2. H2 decodes the accessory commands for T2 and T3 (address 202).",
+    "Hut map: U-03 records DCC in on D2 for hut 0 (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it); the same pin on this hut is a proposal. H2 decodes the accessory commands for T2 and T3 (address 202), also a proposal.",
 ]
 confirm = [
     "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
@@ -656,7 +656,7 @@ pins = [
 notes = [
     "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
-    "Servos for T2 and T3. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
+    "Servos for T2 and T3. Proposal, not U-03: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
     "Signal boards for T2 and T3 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
     "owner's go and the IR foul-check gate first (as on hut 0).",
     "Tag prefix PWM-S- (a PCA9685 that drives servos, D-210). The tag field comes with PR #103.",
@@ -1406,7 +1406,7 @@ notes = [
     "Mom-reported (M-02); D-228 keeps the CSB1 as the only authority for turnout commands. Owner 2026-12-12 (memory: dcc-accessory-turnouts): turnouts are thrown by DCC accessory commands decoded on the Arduino",
     "(optocoupler + NmraDcc), with the IR foul check there and the real position reported back. Block Controller Hut leads.",
     "Bench test: ONE test-table turnout (T1), one DCC input circuit, one IR pair, on hut 0 itself (Block Controller Hut). Then copied to the huts.",
-    "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2 (INT4, NmraDcc needs an external interrupt), the same on every hut.",
+    "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2 (INT4, NmraDcc needs an external interrupt). The same pin on every other hut is a proposal.",
     "The optocoupler isolates the Mega from the track's DCC.",
     "Connecting it to the track is a hardware step with the owner's yes; any CSB1 accessory config change needs the owner's yes too.",
     "Before Serial1 (D18/D19) carries RS-485: check where RFID reader 1's TX (yellow) is wired. kitt_mega reads D17, PR 62's",
@@ -1445,7 +1445,7 @@ pins = [
 ]
 notes = [
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
-    "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): 0x42 is the servo board on every hut; its own OE on D46 with a pull-up, so the",
+    "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): the servo board at 0x42, reserved. Proposal, not U-03: 0x42 on every other hut, and its own OE on D46 with a pull-up, so the",
     "servos get no pulses at power-up or reset, and a refused throw can stop them without darkening the signals.",
     "SAFETY: a pin RESERVATION only. Moving turnouts from kitt_mega needs the owner's explicit go and a designed IR",
     "foul-check gate first (Mega Firmware). Servo power from psu_acc on V+. ALLCALL cleared at init.",
@@ -1492,7 +1492,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
-    "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): every hut has RS-485 on Serial1 + DE/RE on D22, so the pins are kept free here.",
+    "Hut-0 map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): the RS-485 pins are kept free. Proposal, not U-03: every hut has RS-485 on Serial1 + DE/RE on D22. The bus is open (Q-044).",
     "D-101 (owner, 2026-12-13): hut 0 stays on USB to the Pi for now (mega_feed); RS-485 later, so these pins stay reserved.",
     "Hut bus RS-485 or CAN: open, Q-044. Never Serial0 for a bus transceiver (bootloader, M-05).",
 ]
@@ -1744,7 +1744,7 @@ board = "?"
 qty = 4
 stage = "planned"
 notes = [
-    "Mom-reported (M-02, M-03, U-01). Owner 2026-12-12 (dcc-accessory-turnouts, no-maestro-pca9685-hut0): servos on a PCA9685 at 50 Hz on the Mega's I2C,",
+    "Mom-reported (M-02, M-03, U-01); M-03 is superseded by D-218 and U-01 is not a decision (D-204); the turnout servo controller type is open (Q-033). Owner 2026-12-12 (dcc-accessory-turnouts, no-maestro-pca9685-hut0): servos on a PCA9685 at 50 Hz on the Mega's I2C,",
     "their own board apart from the light boards, moved by the Mega after it decodes the DCC accessory command and",
     "checks the IR foul sensor. Servo power from psu_acc (5 V) on that PCA9685's V+. Channels assigned once the board is.",
     "A servo pulse is not proof the points moved: see turnout_position.",
@@ -1817,7 +1817,7 @@ device = "signals"
 board = "?"
 qty = 24
 stage = "planned"
-notes = ["Driven by the PCA9685s, so no Mega pins of their own. Mom-reported (M-03, U-01): the 2026-12-10 hold was lifted by the owner on 2026-12-12."]
+notes = ["Driven by the PCA9685s, so no Mega pins of their own. Mom-reported (M-03, U-01): the 2026-12-10 hold was lifted by the owner on 2026-12-12; M-03 is superseded by D-218 and U-01 is not a decision (D-204); the turnout servo controller type is open (Q-033)."]
 confirm = [
     "Block signals: are the 12 red/green heads drafted in block_signals.toml still wanted, alongside the block occupancy lights?",
 ]

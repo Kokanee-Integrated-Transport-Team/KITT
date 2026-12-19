@@ -152,16 +152,16 @@ RS-485 pins kept free. The owner's approval of PR #132 at its head confirms thos
 not approve the rows marked "proposal" below: they are this file's suggestions, each with its open question.
 The hut bus (RS-485 or CAN) is open: Q-044.
 
-The test table's Mega is "hut 0" and every hut Mega uses the same pin map, so firmware and spares transfer:
+The test table's Mega is "hut 0". The proposal is that every hut Mega uses the same pin map, so firmware and spares transfer:
 
 | Pins | Every hut | Basis |
 |---|---|---|
 | D0/D1 | Serial0: USB and the bootloader only, never a device or RS-485 | the board (M-05) |
-| D2 | DCC in (optocoupler, NmraDcc) | U-03 |
+| D2 | DCC in (optocoupler, NmraDcc) | U-03 for hut 0; the other huts: proposal |
 | D15, D17 | RFID readers 2 and 1 (Serial3, Serial2) | `kitt_mega` (D17); D15 proposal |
-| D18/D19, D22 | RS-485 to the Pi (Serial1) and its driver enable | U-03 keeps them free; the bus is open (Q-044) |
-| D20/D21 | I2C: servo PCA9685 at 0x42 (OE D46), light PCA9685s | 0x42: U-03; OE on D46: proposal |
-| D23 | IR emitters, pulsed together | U-03 |
+| D18/D19, D22 | RS-485 to the Pi (Serial1) and its driver enable | U-03 keeps them free on hut 0; RS-485 on Serial1 and DE/RE on D22: proposal; the bus is open (Q-044) |
+| D20/D21 | I2C: servo PCA9685 at 0x42 (OE D46), light PCA9685s | 0x42 on hut 0: U-03 (reserved); 0x42 on the other huts and OE on D46: proposal |
+| D23 | IR emitters, pulsed together | U-03 for hut 0; the other huts: proposal |
 | D24-D29, D34-D41 | block detectors, IR receivers | `kitt_mega` (D24); the rest proposal |
 | A0-A5 | 6-bit bus address DIP, with pull-ups (0 hut 0, 1-47 block huts, 48 lift, 49 elevator, 50-62 spare, 63 never) | proposal from PR #105 (lift design, held on Q-054); the bus is open (Q-044) |
 

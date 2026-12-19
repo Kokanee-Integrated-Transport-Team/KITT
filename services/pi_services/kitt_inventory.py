@@ -767,7 +767,8 @@ OPTIONS = [
     "cable length set the limit.",
     "RS-485 nodes (one small board per reader cluster, one bus back to the Mega's spare UART): for a large "
     "layout with long runs. More to build.",
-    "Servos and lights on PCA9685 boards (Mom-reported, M-03, U-01): channels on the I2C pins already reserved, not Mega pins.",
+    "Servos and lights on PCA9685 boards (Mom-reported, M-03, U-01; for servos the controller type is open, Q-033): "
+    "channels on the I2C pins already reserved, not Mega pins.",
     "ESP32 nodes for the lift, fridge and elevator (firmware/README.md): moves their pins off the Mega, but "
     "the owner's rule keeps sensors on the Mega for now.",
 ]
