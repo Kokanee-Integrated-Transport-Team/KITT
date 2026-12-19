@@ -10,7 +10,7 @@ notes = [
     "Current transformer: one rail's feeder passes through the hole; no electrical contact with the track (B1 p.1).",
     "Works with DCC boosters up to 12 A (B1 p.1).",
     "Sensitivity (B1 p.3 Table 2, 0.7 V output, 10 kohm pull-up to 5 V): 1 turn 8 mA, 2 turns 4 mA, 3 turns 2.5 mA, 4 turns 1.9 mA, 5 turns 1.5 mA.",
-    "Turns allowed (B1 p.3 Table 1): 3 A and 4 A boosters 1-5 turns, 5 A booster 1-4 turns, 10 A booster 1-2 turns. KITT's CSB1 is rated 5 A per output: at most 4 turns.",
+    "Turns allowed (B1 p.3 Table 1): 3 A and 4 A boosters 1-5 turns, 5 A booster 1-4 turns, 10 A booster 1-2 turns. The EX-CSB1 is rated 5 A per output: at most 4 turns. KITT's CSB1 was lost in the 2026-12-15 fault (D-206); recheck against the replacement (Q-047).",
     "Long blocks can false-trigger from rail capacitance; desensitise with a 500 ohm to 10 kohm resistor or 5-10 kohm pot, 1/4 W or more (B1 pp.1-2).",
     "? Hole size, board dimensions and terminal pitch are not in the manual (Figure 3 shows a 4-way screw terminal and two mounting holes).",
 ]

@@ -14,8 +14,10 @@ the part file records both.
 
 **Post-fault note (2026-12-19).** This survey is pre-fault evidence. The Raspberry Pi 5 and the EX-CSB1
 it describes were lost in the 120 V fault of 2026-12-15 (D-206: burn damage on the CSB1; the Pi is
-judged dead, red LED only, H3). The NVMe is under recovery (H1). Everything that was connected during
-the fault (the Mega, the hub, the display, the supplies) is checked in H6 before reuse. Read the table
+judged dead, red LED only, H3). The NVMe is under recovery (H1). Equipment connected during the fault
+is checked in H6 before reuse. H6 lists the Mega, the BD20, loco 6313, the track and feeders, the USB
+cables, the Pi's supply and power bar, and the HDMI display; the USB hub and the Logitech receiver were
+also on the Pi but are not on H6's list. Read the table
 as what was there on 2026-12-12, not as the current setup. The part files still describe the boards'
 published designs; the replacement Pi and command station are not chosen yet (Q-047).
 
@@ -45,7 +47,7 @@ is a power-only device. The Mini Maestro 12 is not plugged in.
 | Mega Sensor Shield v1.3 | — | candidates only (Keyestudio KS0006 prints "MEGA Sensor Shield V1.3") | **Not identified.** Needs a photo of both sides; no part file until then |
 | EX-CSB1 | `ex-csb1` | [Full guide](https://dcc-ex.com/mkdocs-test/support/ex-csb1/ex-csb1-full-guide/); [schematic](https://dcc-ex.com/mkdocs-test/_static/images/schematics/csb1-schematic.pdf); [design files](https://github.com/DCC-EX/EX-CSB1) RevB; TI DRV8874 SLVSF66A | Power, track, RailSync, USB, OLED connectors. Corrected: the CH340C is on the board (USB-C), not an adapter. Open: shipped revision; barrel-jack polarity; 10-25 V vs 12-25 V |
 | NCE BD20 | `nce-bd20` | [NCE manual](https://ncedcc.zendesk.com/hc/en-us/article_attachments/200554199) rev 07/01/02; NCE price list 9-1-26 | Terminals 1-4, ratings, sensitivity and turn limits (at most 4 turns on a 5 A output). Open: dimensions, hole size |
-| Pololu Mini Maestro 12 | `pololu-mini-maestro-12` | [User's guide](https://www.pololu.com/docs/0J40) (PDF © 2001-2022); [dimension diagram](https://www.pololu.com/file/0J1173/mini-maestro-12-channel-usb-servo-controller-dimensions.pdf) 2017-07-10; product pages 1352/1353 | Every header pin, channel rows, servo power, jumper, holes. The Maestro is allowed again as a turnout controller type under D-204 (D-218, which supersedes Mom's M-03 "eradicated"); not the default type (Q-033). The inventory lists one as a spare (`maestro`, Mom-reported). Open: whether KITT has one on hand and which (1352 or 1353); servo-power polarity is from Pololu's labelled photo only |
+| Pololu Mini Maestro 12 | `pololu-mini-maestro-12` | [User's guide](https://www.pololu.com/docs/0J40) (PDF © 2001-2022); [dimension diagram](https://www.pololu.com/file/0J1173/mini-maestro-12-channel-usb-servo-controller-dimensions.pdf) 2017-07-10; product pages 1352/1353 | Every header pin, channel rows, servo power, jumper, holes. The Maestro is allowed again as a turnout controller type under D-204 (D-218, which supersedes Mom's M-03 "eradicated"); not the default type (Q-033). Mom reported that KITT owns one, kept as a spare (M-03 record); PR #132's inventory lists it that way, and the inventory on `main` has it as planned until #132 merges. Open: whether KITT has one on hand and which (1352 or 1353); servo-power polarity is from Pololu's labelled photo only |
 | Grove 125 kHz RFID reader | `grove-rfid-125khz` | [Seeed wiki](https://wiki.seeedstudio.com/Grove-125KHz_RFID_Reader/) (2022-01-06), Seeed product page and datasheet 113020002 | Grove pins, supply 4.75-5.25 V, UART 9600 8N1. Open: reader chip, current draw, output level, jumper default, holes |
 | Genesys USB 2.0 hub | `usb-hub-genesys-0610` | Pi survey; usb.ids; Genesys GL852G-60 datasheet rev 1.10 (default PID 0610) | Brand, model and power supply unknown |
 | Logitech Unifying receiver, keyboard, mouse | `logitech-unifying-receiver` | Pi survey; Logitech Unifying and MK540 pages | Logitech's MK540 page gives receiver C-U0007: the label will confirm. Keyboard and mouse models unknown |
@@ -98,5 +100,5 @@ files carry no licence to copy: link only.
 Photos or labels of: the second USB hub, both hubs' brand and power; the mouse and keyboard
 labels; the display; the Pi's case, fan and NVMe adapter; the sensor shield (both sides); every power
 supply and the power bar; whether the Mini Maestro 12 is on hand; the RFID reader's board; the LED box
-and the lamp resistors' colour bands; the USB cables; which Pi USB socket each plug is in; the revision
+and the lamp resistors' colour bands; the USB cables; which Pi USB socket each plug is in (moot for the lost Pi; it applies again to the replacement); the revision
 printed under the EX-CSB1.
