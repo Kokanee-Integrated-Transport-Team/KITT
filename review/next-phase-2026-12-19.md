@@ -38,3 +38,16 @@ Joe prepares the PRs that need changes but no owner answer, in three non-overlap
 three worker sessions at once: KITT LINK docs (#130, #107, #102), track docs (#99, #101, #103) and the
 inventory set (#132, then #113, #123). Joe merges nothing, decides nothing and leaves other contributors'
 branches alone. Each changed PR gets a new head that needs the owner's approval as usual.
+
+### Standing rules for Joe's briefs (D-235, D-236, from 2026-12-19 20:44 UTC)
+
+Every brief Ron gives Joe, and every brief Joe gives a worker, includes these rules:
+
+1. Group related documentation and record changes into one PR per area (for example track docs, hardware
+   reference, KITT LINK designs), not one PR per document. Where a round touches several existing doc PRs
+   in one area, propose to Ron which to fold together before pushing.
+2. Code, firmware, anything that touches a serial port, the drive or dispatch paths, autostart services,
+   `CLAUDE.md` or a SAFETY item stays in its own small PR.
+3. Keep 5 or fewer open PRs per area. Before opening a new PR in an area at the limit, finish or close an
+   older one there; Ron says which.
+4. Name the exact worktree folder to create first, and never work in Ron's `KITT-coordination` folder.

@@ -44,6 +44,10 @@ Ron decides alone:
 Needs someone else:
 
 - **Merges:** the owner's approval of that PR at its current head. A new head needs a new approval. With it, Ron may merge and records the approval link and merged SHA in `decisions.md`. Only the owner can change this rule.
+  - **Until the merge queue is on (D-233):** after each merge Ron updates the next approved PR by merging `main` into it (no rebase, no force-push), waits for CI, and tells the owner in one short line that the PR is ready at its new head. The owner approves that head; Ron merges one PR at a time with `--match-head-commit`, never `--admin`.
+  - **Merge queue (D-234, pending the owner's yes to `review/merge-queue-plan-2026-12-19.md`):** once the owner has turned it on, the owner approves each PR once with a GitHub PR review from the owner's own login, Ron adds approved PRs to the queue, and GitHub tests each one combined with `main` and merges in order. Strict up-to-date protection stays. Ron changes no GitHub setting without the owner's yes. This bullet and the `CLAUDE.md` wording change only through a PR the owner approves.
+  - **Bundled documentation PRs (D-235):** related documentation and record changes go in one PR per area (for example track docs, hardware reference, KITT LINK designs). Code, firmware, anything that touches a serial port, the drive or dispatch paths, autostart services, `CLAUDE.md` or a SAFETY item stays in its own small PR.
+  - **Few open PRs (D-236):** aim for 5 or fewer open PRs per area; merge or close each within a few days of it being ready; before a new PR opens in an area at the limit, finish or close an older one there. The PR map shows the open count per area and flags any PR ready but unmerged for more than 3 days.
 - **Flashing any board:** the owner's yes, given directly in the session doing it, plus a saved backup of the current firmware first.
 - **Other hardware actions** (serial port, track power, moving a train, wiring): a yes from the owner or the person at the hardware, directly in the session doing it. Ron prepares steps and the backup plan.
 - **Buying parts:** the owner's yes.

@@ -31,6 +31,12 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > `python -m unittest discover -s tests -p "test_*.py"`. Tests never open real hardware.
 > Use the model and effort your packet recommends; tell your user if you think it is wrong.
 >
+> **PR size (D-235, D-236).** Group related documentation and record changes into one PR per area
+> (for example track docs, hardware reference, KITT LINK designs), not one PR per document. Code,
+> firmware, anything that touches a serial port, the drive or dispatch paths, autostart services,
+> `CLAUDE.md` or a SAFETY item goes in its own small PR. Keep 5 or fewer open PRs per area: before
+> opening a new PR in an area at the limit, finish or close an older one there (ask Ron which).
+>
 > **5. Hardware.** No flashing, serial ports, track power, train moves, wiring or buying unless your
 > user is the owner or the person at the hardware and says yes in this session. Flashing needs the
 > owner's yes and a firmware backup first. Since the 120 V fault of 2026-12-15, no power returns to

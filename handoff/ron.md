@@ -8,6 +8,15 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Lead now:** the third Ron session (host desktop app, this folder, hooks on) took the lead at 2026-12-19 20:32 UTC (heartbeat version 44). Check-in loop: cron job `6a987062`, every 20 minutes, session-only. First check at 20:33: no new owner rows, no PR head changes (47 open; the eight ready heads unchanged), branch up to date. Usage 43 % / 19 %.
 - **Q-033 open facts (20:38):** committed by the second Ron session as `review/q033-open-facts-2026-12-19.md` (c3053a7); its last write to this branch. The 21:30 fallback is dropped. Ron checked the new SAFETY finding against DCC-EX `v5.6.6-Prod` `Turnouts.cpp:222-253`: `ServoTurnout::create` writes the closed (default) or thrown position with `PCA9685::Instant`, no IR check, so a CSB1 `SERVO_TURNOUT` moves at boot, against D-204. Dashboard updated: Q-033 card note and `elaborations/Q-033` (facts 1 to 7), `prmap/pr-147` why. Advice (a) unchanged. Not done: a comment on PR #147 for `BD-FLOW` (waits for the owner's yes, since it posts under the owner's login).
 
+## Merge rules from 2026-12-19 20:44 UTC (owner, D-233 to D-236; confirmation row Q-066)
+
+1. **Tonight's batch (D-233, Q-062 option 4):** one merge at a time with `--match-head-commit`, in this order: #103, #99, #101, #102, #107, #113, #123 (retarget to `main` after #113), #132, then #74, #136, #138, #140, #146, #148, #152. After each merge, merge `main` into the next PR (no rebase, no force-push), wait for CI, and tell the owner in one short line: PR number and head. Merge only on the owner's approval row (or GitHub review) at that head. The owner is online to approve each.
+2. **Merge queue (D-234):** plan in `review/merge-queue-plan-2026-12-19.md`. No GitHub setting changes before the owner's yes; the `CLAUDE.md` and charter wording go through a PR the owner approves.
+3. **Bundled doc PRs (D-235)** and **at most 5 open PRs per area (D-236):** in the charter (section 2, Merges), `FAMILY.md` step 4 and Joe's brief (`review/next-phase-2026-12-19.md`). To do: the PR map shows the open count per area and flags PRs ready but unmerged for more than 3 days (dashboard page change, v13).
+
+Batch progress (update after each step):
+- 20:44: #103 `5d53033` CLEAN, CI passed twice; put to the owner for approval.
+
 ## Next steps for the third lead (2026-12-19 20:31 UTC)
 
 Phase: between Phase 1 and Phase 2. The owner chose to finish Phase 1 first (D-232; Q-064). Brief: `review/next-phase-2026-12-19.md`.
