@@ -2,7 +2,7 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-19 06:40 UTC. Phase 1 option A started on the owner's go: mechanical pre-pass done (facts in the session scratchpad), Workflow 1 (6 reviewers, 3 verifiers) next. Context 69 %, 5-hour 14 %, weekly 3 %.
+- **Last checkpoint:** 2026-12-19 07:35 UTC. Phase 0 and Phase 1 done. Handover: the first Ron session (started outside this folder, context 83 %) hands the lead to a fresh Ron session started in this folder, which has the hooks (D-220). The new session re-creates the 20-minute check-in loop.
 - **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 4, checked live in the browser pane 2026-12-19 (it can view and screenshot claude.ai pages, not click), owner `matthew-wahl-FLOW`'s account, provisional per Q-001). Rules in force match the charter exactly; checked as `view` (reads nothing) and `interact` (reads, cannot write shared state).
 - **Mom's dashboard:** https://claude.ai/artifact/7RsDPgijtgSHBCysaAA8Et, history only. Never write to it.
 - **Lead session:** host `matthew-wahl-FLOW`'s desktop app (Windows), first Ron session. Heartbeat written at seeding; no check-in loop yet (Q-006).
@@ -58,3 +58,11 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 - D-219: write the Ron-era onboarding guide and update `J3dJbveByiv_` with ShareOnboardingGuide mode "update".
 - Workflow 2 done (run `wf_4a6eaae7-643`): 13 packets in `family/` (W-* and G-*), 14 new owner questions Q-046 to Q-059, mapping in `review/phase1-owner-questions.md`, completeness check in `review/phase1-completeness.md` (gaps: #143 follow-up after D-216; Ron to decide the #109 BarFeed coupling and that PR branches are updated by merging `main`, not rebase plus force-push, where possible).
 - 07:30: owner approved 12 PRs at their old heads. Branch protection needs them up to date, so none can merge at those heads. Ron updated #117, #136, #138, #140, #146, #148 (new heads, CI running) for re-approval; #74 is up to date and CI clean, waiting for re-approval at `849f3c4`. Held #85, #100, #104, #106, #110, #119 on Q-060. Lesson: update a PR's branch and wait for CI before showing it as ready.
+
+## Next steps for the new lead (2026-12-19 07:35 UTC)
+
+1. Take the lead: update the dashboard heartbeat (lead_session = the new session, last_check now) and start the 20-minute check-in loop with the same check-in prompt as before (see Next step 3 above).
+2. Merge queue: #74 is up to date and CI clean, waiting for the owner's approval again at `849f3c4`. #117, #136, #138, #140, #146, #148 were updated with `main` at 07:30 (new heads in the dashboard's meta/prs); after their CI passes they wait for the owner's approval again at the new heads. Merge each only with the owner's approval row at its current head, using `--match-head-commit`; never `--admin`. Record each merge in `decisions.md`.
+3. Q-060 (close or merge the six approved PRs the review says to close) and Q-046 to Q-059 wait on the owner.
+4. Ron's own work, in order: the protection study (`family/R-protection-study.md`, Q-011, Q-046); the Ron-era onboarding guide (D-219: write ONBOARDING.md and update share code `J3dJbveByiv_` with ShareOnboardingGuide mode "update"); the "how to reach Ron" message for core users (the owner sends it and shares the dashboard as Contributor); a Phase 2 estimate when the owner asks.
+5. From Phase 1: workflow agents write records to files and return compact summaries; token estimates ran 1.7 to 2.7 times low.
