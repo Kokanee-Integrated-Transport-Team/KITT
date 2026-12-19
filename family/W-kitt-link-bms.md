@@ -172,7 +172,7 @@ Worker `kitt-link-docs` (Sonnet, medium), worktree `KITT-joe-link`. Scope this r
 
 | PR | Branch | Head | CI | State |
 |---|---|---|---|---|
-| #102 | `feature/epicac-beer-order` | 54a4680 | tests pass | Base `main`; two review rounds of fixes in (round 2 by `track-docs`); for-ron line at head; waits for Ron, then owner approval. Open: displayed title string in `kitt/epicac.toml` still says RS-485 |
+| #102 | `feature/epicac-beer-order` | 83e8238 | tests pass | Base `main`; two review rounds of fixes in (round 2 by `track-docs`), huts title made neutral by Joe; for-ron line at head; waits for Ron, then owner approval |
 | #107 | `feature/safe-start-design` | 70a0325 | tests pass | Two review rounds of fixes in (round 2 by `track-docs`, CV29 as M-15); for-ron line at head; waits for Ron, then owner approval |
 | #130 | `docs/kitt-link-throttle-panels` | 01e7b8f (unchanged) | - | Blocked: the permission classifier denied the worker's doc-edit script twice; waits for the host's decision in that session. Planned edits: developer-mode gate, Console word `dev`, D-223 decided, intent list as #152 (no `watching`), `hello`/`heartbeat` as proposed (Q-065), 6313 untested, D-215 |
 

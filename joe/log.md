@@ -45,3 +45,4 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:56 | track-docs | #99 #101 | Round 2 heads seen on GitHub: #99 102f7e6, #101 2477cd7, CI pass. #102 at 54a4680 with CI queued; #107 not yet |
 | 2026-12-19 19:59 | track-docs | #99 #101 #102 #107 | Round 2 done, checked: #99 102f7e6, #101 2477cd7, #102 54a4680, #107 70a0325, CI pass, for-ron at head. Track-docs done |
 | 2026-12-19 19:59 | joe | batch 2 | Sent Ron the seven final heads (plus #103 5d53033 already with the owner). Open for Ron: #102 title string; H6 list lacks hub and receiver. #130 still blocked on the host |
+| 2026-12-19 20:02 | joe | #102 | Ron's one-line follow-up made by Joe in a temporary worktree: huts title "Pi - block huts (bus open, Q-044)"; new head 83e8238, CI pass (50533142293, 50533148235), body and for-ron updated. Ron added hub and receiver to H6 (2280066) |
