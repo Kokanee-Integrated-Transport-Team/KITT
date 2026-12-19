@@ -58,8 +58,9 @@ is a power-only device. The Mini Maestro 12 is not plugged in.
 
 ## Mom-reported records this reference follows
 
-Mom (the coordinator lost with the Pi) reported these as owner decisions on 2026-12-12, through Mom and
-Block Controller Hut. None has an owner-written record, so each is labelled with its record in
+Mom (the coordinator lost with the Pi) reported these as owner decisions on 2026-12-12, some of them with
+Block Controller Hut. The M- and U- records are Mom-reported, with no owner-written row of their own; where a
+later owner decision (a D- record) bears on one, it is named. Each is labelled with its record in
 `decisions.md` on the `coordination` branch; the original wording follows the label.
 
 - **Own supply (M-08, U-02; Mom-reported, unproven; supplies depend on Q-011 and Q-012).** Every
@@ -81,7 +82,7 @@ point at them only from `planned` or `acquired` items (a test checks this).
 
 | Part | Part file | Sources | Notes |
 |---|---|---|---|
-| PCA9685 chip | `nxp-pca9685` | [NXP data sheet Rev. 4, 2015-04-16](https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf) | Not a candidate: PCA9685 boards were chosen (Mom-reported, M-03, U-01). Power-up: all outputs LOW; OE high gives MODE2 OUTNE's state; 25 mA max per output, 12 mA guaranteed sink at 0.5 V; 50 Hz = prescale 121 (derived) |
+| PCA9685 chip | `nxp-pca9685` | [NXP data sheet Rev. 4, 2015-04-16](https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf) | Not a candidate for lights: PCA9685 boards drive lights on `main` (the Pi temperature bar at 0x43, `docs/pi-temp-bar.md`, Q-035; signal and light boards on the Mega's I2C, Q-037), tagged `PWM-L-` (lights) or `PWM-S-` (servos) under D-210. For turnout servos the controller type is open (Q-033): M-03 is superseded by D-218, and D-204 says U-01 is not a decision. Power-up: all outputs LOW; OE high gives MODE2 OUTNE's state; 25 mA max per output, 12 mA guaranteed sink at 0.5 V; 50 Hz = prescale 121 (derived) |
 | PCA9685 board | `adafruit-pca9685-815` | [Adafruit design files rev C](https://github.com/adafruit/Adafruit-16-Channel-PWM-Servo-Driver-PCB) @32578c8; learn guide; product page | **Candidate**: KITT's board is not known. Exact outline, holes and every pad position (`xy`) for the hut CAD; 220 ohm output resistors; OE pulled low by 10 kohm; heights only from Adafruit's 3D model |
 | 6N137 optocoupler | `optocoupler-6n137` | onsemi HCPL2631M/D Rev. 3 (2024-10); Vishay 84732 Rev. 2.2 (2023-03-15) | **Candidate**. Pins agree; ratings differ (IF max 50 vs 20 mA). Needs a reverse diode on the LED (VR max 5 V) and a pull-up: Vishay say 330 ohm-4 kohm, the DCC circuits the NmraDcc author links use 10 kohm |
 | H11L1 optocoupler | `optocoupler-h11l1` | onsemi H11L3M/D Rev. 4 (2024-09); Isocom DB92224 | **Candidate**. Schmitt output; on at 1.6 mA; VR max 6 V |
@@ -130,6 +131,8 @@ or cited track voltage.
   ignores USB power, so USB stays data only.
 
 ### Candidate supplies (Mean Well datasheets; the owner chooses)
+
+Open questions bear on this table: Q-012 (certified plug-in supplies only, no home-built mains wiring) would rule out the chassis and DIN-rail units that need mains wiring and earth, and Q-011 (GFCI and USB isolators, possibly with floating supplies) may change which supplies fit. Nothing here is chosen.
 
 | For | Candidate | Output | Plug / terminals | Datasheet |
 |---|---|---|---|---|
