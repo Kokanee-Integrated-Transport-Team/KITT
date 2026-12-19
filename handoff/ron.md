@@ -33,6 +33,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 Batch progress (update after each step):
 - 20:44: #103 `5d53033` CLEAN, CI passed twice; put to the owner for approval.
 - 23:22: owner's row `approvals/pr-103-5d53033` (head `5d53033a`, writer uid = owner). 23:23: #103 merged with `--merge --match-head-commit` as `5992734` (D-251; U-04 confirmed as far as the doc states it). 23:24: `main` merged into #99 with GitHub update-branch (merge commit, expected head `102f7e6`): new head `ba436a1` (parents `102f7e6`, `5992734`; only `docs/fridge-research.md` differs from main), CI running. Dashboard `meta/prs`, `prmap/pr-99`, `meta/prmap` and `dlog/D-251` updated; `prmap/pr-103` removed. Next: owner approves #99 at `ba436a1`; Ron merges once CI passes.
+- 23:31: owner's row `approvals/pr-99-ba436a1` (writer uid = owner). 23:33: #99 merged as `d1d1221` (D-252). 23:34: `main` merged into #101 (update-branch, expected head `0fb0e0d`): new head `f6dd9bd` (parents `0fb0e0d`, `d1d1221`; only `docs/README.md`, `docs/full-size-layout.md` differ from main), CI running. Next: owner approves #101 at `f6dd9bd`.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
