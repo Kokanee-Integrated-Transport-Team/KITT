@@ -48,6 +48,7 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 | Phase 0 whole | 300k | about 370k session context at the end of seeding; 5-hour window 0 % to 3 %, weekly 1 % to 2 % | Reading Mom's page in full (about 30k) and writing the dashboard (about 25k output) were as planned; the seed script saved retyping about 60 KB |
 | Phase 1, option A (two workflows) | about 2.2M (range 1.8M to 2.8M) | not run | Workflow 1: script pre-pass, 6 cluster reviewers, 3 adversarial verifiers (about 1.4M). Workflow 2: integration plan, 6 packet writers, completeness critic (about 0.6M). Ron's own handling about 0.15M |
 | Phase 1, option A, actual | 2.2M | about 3.8M subagent tokens (Workflow 1: 2.0M; Workflow 2: 1.77M) plus Ron's own handling | Workflow 2 was 2.7 times its estimate: packet writers read far more of the code than planned. 5-hour window 14 % to about 50 %, weekly 3 % to about 9 % |
+| R-protection-study | about 250k (range 180k to 400k) | about 60k of new session context (session 160k to 218k); 5-hour window 48 % to 49 % | Far under: the Phase 1 records, `POWER.md` and H2 already held the analysis, and 6 standard web searches covered parts and prices. Owner's go 2026-12-19 07:40 UTC |
 | Phase 1, option B (triage first) | about 0.9M | not run | Script pre-pass and PR descriptions for all; deep read and verify only the about 20 merge candidates; packets for the urgent ones |
 
 ## Pending actions (2026-12-19 07:10 UTC)
@@ -63,6 +64,7 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 
 - The second Ron session (host desktop app, started in this folder, hooks on) took the lead at 07:33 UTC; heartbeat version 9. Check-in loop: cron job `1e43f873`, every 20 minutes, session-only, expires after 30 days.
 - 07:34 check-in: no new commits on this branch; no new `members/` rows since 07:22. Open PRs 53. Merge queue, all up to date with `main` (`CLEAN`) and CI `tests` passing twice: #74 `849f3c4`, #117 `2101fa4`, #136 `f98e628`, #138 `96b52e5`, #140 `b9f986c`, #146 `e572d24`, #148 `2452410`. Each waits for the owner's approval row at that head.
+- 07:55: protection study written (`system-review.md`, "Protection study for Q-011"); Q-011 back to needs-owner with choices A to D on the dashboard card and `elaborations/Q-011`. Next from item 4: the Ron-era onboarding guide (D-219), when the owner says go.
 
 ## Next steps for the new lead (2026-12-19 07:35 UTC)
 

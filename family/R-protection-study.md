@@ -1,9 +1,9 @@
 # R-protection-study: GFCI and USB isolation for KITT (Ron)
 
 - Worker: Ron. Requested by the owner 2026-12-19 ("explore further" on Q-011).
-- State: not started. Part of the Phase 5 power and protection review, pulled forward.
+- State: comparison written 2026-12-19 in `system-review.md`, "Protection study for Q-011"; sent to the owner for the Q-011 decision. Open facts listed there (Q-046 among them).
 - Depends on: Q-041 (the fault facts decide the current path), D-206 (cause).
-- Last checkpoint: 2026-12-19 (Ron)
+- Last checkpoint: 2026-12-19 (Ron, second lead session; owner's go given in Ron's session)
 
 ## Goal
 

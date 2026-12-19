@@ -1,6 +1,6 @@
 # System review (Phase 5)
 
-Not started (2026-12-18). Order of work:
+Started 2026-12-19 with the protection study (item 1, pulled forward for Q-011). Order of work:
 
 1. **Power and protection**, first, after the 120 V fault: supplies, grounding, GFCI, isolation between CSB1, Pi and Mega, fusing, the track power stop, what is certified. Inputs: H2, Q-010 to Q-012, PR #147.
 2. **Communications**: USB, I2C, RS-485, the CAN proposals (Q-024), DCC.
@@ -11,6 +11,62 @@ Not started (2026-12-18). Order of work:
 Method: run Cirkitt's build, checks and ERC entry points (`cirkitt_build`, `cirkitt_checks`,
 `cirkitt_erc`) headless against the wiring model, raise findings with the Cirkitt contributor, and
 write each consideration here with its reason, cost and the decision needed.
+
+## Protection study for Q-011 (2026-12-19)
+
+Packet: `family/R-protection-study.md`. Engineering reasoning from the recorded facts (D-206, Q-041,
+H2, H6) and product listings read 2026-12-19. Nothing here is verified on hardware. No code or
+standard is cited for an installation requirement: the province and the code edition are not
+recorded (owner question 1 in `POWER.md` on `feature/control-enclosure`).
+
+### What the fault shows
+
+- Source: 120 V on probably one rail, from the power contact of the vacuum's wand or brush head (D-206).
+- Damage needs a return path. The CSB1's barrel jack was unplugged, so its only connections were the
+  rails and the USB cable to the Pi. Ron's reading (H2, not verified): rail, CSB1 track output, CSB1
+  circuitry, USB 0 V, Pi, HDMI shield, display's earthed cord (if 3-prong), building earth, back to
+  the source. The CSB1 burned where the current entered; the Pi was in the path.
+- So two separate things went wrong: a mains source reached the rail, and the low-voltage system
+  gave that source a path to earth. Each option below acts on one of these.
+- People: a rail at 120 V is a shock hazard to anyone touching it and something earthed, whatever the
+  layout's wiring. Only a device on the source's own outlet limits that (a Class A GFCI trips at 4 to
+  6 mA to earth, `POWER.md` [G1, G2]).
+
+### Options compared
+
+| # | Option | In the D-206 fault | In normal operation | Parts and price ($CAD, listings read 2026-12-19) | Limits |
+|---|---|---|---|---|---|
+| 1 | GFCI on the outlet any mains tool used near the layout plugs into (cleaning tools first) | Probably trips, because the current returned through earth, not the neutral. If that outlet was already GFCI and did not trip, the return path was not earth and this reading is wrong (Q-046 b) | Protects people from any plugged-in tool that leaks to earth | Plug-in GFCI adapter: Southwire Shock Shield single outlet, Home Depot Canada 1001012526, 26.99, listed "UL/CSA"; Leviton 20 A GFCI plug, 1001898916, 45.98. Certification mark to confirm on the package | Covers only tools plugged through it. Damage can start before it trips. A battery tool needs none |
+| 2 | GFCI on the layout's own outlet (the power bar) | No effect: the source was not on this outlet (H2) | Protects against a leak in the bar, a supply or a cord on the layout side | Same adapters, 26.99 to 45.98; a GFCI receptacle instead is mains work for an electrician | Several switch-mode supplies on one GFCI add leakage and may cause nuisance trips (not quantified) |
+| 3 | USB isolators on CSB1 to Pi and Pi to Mega, with floating (not earthed) supplies on the CSB1 and the Mega | Removes the path through the Pi and the display. With the CSB1 floating, the current would have been limited to leakage; the Pi and display would have been outside the path. Whether the CSB1 itself survives is not established | Stops a track-side fault or ground difference from reaching the Pi and the Mega; breaks ground loops | Adafruit 2107 (ADuM3160, low and full speed USB, 100 mA on the isolated side): US$34.95 at adafruit.com; DigiKey Canada 50.92 (0 in stock on the listing read). Two needed: about 102. ADuM3160 rating 2,500 V rms for 1 minute (UL 1577); ADuM4160 is the 5,000 V rms part. Working voltage 560 or 645 V peak by datasheet revision; 120 V rms is 170 V peak | Equipment isolation, not a certified barrier for people. Full speed only: the CSB1's CH340 and the Mega's 16U2 are full speed devices (to confirm on the replacement boards). The CSB1's USB current draw when barrel-powered is not known; the isolated side gives 100 mA. Works only if nothing else ties the track side to the Pi or to earth (see open facts) |
+| 4a | Fuse or DCC circuit breaker in each track feeder | The fault current went through the feeder. A fast fuse sized for track current might have blown; whether before the CSB1 was damaged is not calculated | Protects feeder wiring if the CSB1's own current limit fails | Inline blade fuse holder and fuse; price not searched (small). Sizing goes with `G-certified-psu` | Does not stop a source with a high-resistance path; does nothing for people |
+| 4b | TVS diode across the CSB1 track output | A TVS clamps short spikes. Against sustained 120 V AC it conducts every half cycle and fails, usually short; with a fuse ahead of it, it acts as a crowbar that blows the fuse. Not designed, not verified | Absorbs switching spikes | Not priced | DCC-EX documentation found says nothing about TVS on track outputs. Not proposed without a design and a bench test |
+| 4c | Disconnect the track feeders from the CSB1 before cleaning (a plug-in feeder connector at the CSB1 terminal) | Takes the CSB1 and everything behind it out of the path: the rails float alone | Also lets the track be isolated for inspection (`docs/SAFETY.md:12`, independently isolatable circuits) | Two-pole pluggable terminal or connector; small | Procedure-based. The TRACK POWER STOP in `POWER.md` (in the CSB1's DC input lead) does not do this: it cuts the supply but leaves the rails on the CSB1 outputs |
+| 5 | Procedure alone (D-208: vacuum gone, unplug everything when vacuuming) | Removes the known source | Relies on people every time; covers only cleaning | None | Does not cover another source (a different tool, a lamp cord, a spill) |
+
+### Ron's reading
+
+The fault had two causes, so one device does not cover it. The lowest-cost set that acts on both:
+option 1 for people (or battery-only cleaning tools), option 3 with floating supplies for the
+equipment, and option 4c added to the D-208 cleaning rule. Option 4a is cheap and goes with the
+supply shortlist. Option 2 is useful for the bar itself but did not apply to D-206. Rough parts cost
+for 1, 3 and 4c: about 130 to 160 $CAD before tax, plus the supplies already planned under
+`G-certified-psu`. Not verified on hardware; prices are listings, not quotes.
+
+### Open facts that change the answer
+
+1. Q-046 (a) and (b): whether the vacuum was on mains, and whether a GFCI outlet has been added.
+2. H6: is the HDMI display's cord 3-prong? If not, the return path in H2 is wrong and needs another look.
+3. Replacement CSB1 and Mega supplies (`G-certified-psu`, Q-012): Class I or Class II, and is DC 0 V tied to earth? Option 3 needs both floating.
+4. The replacement CSB1's USB current draw when powered from its barrel jack (100 mA limit on the isolated side). H3, Q-047.
+5. Anything else that ties the track side to the Pi bypasses option 3: the beer elevator on Pi GPIO (Q-053, `feature/bos-1`), the BOS-1 station powered from Pi USB, a servo board on the CSB1's I2C (PR #147) if anything on it also reaches the Pi. The NCE BD20 senses the feeder through a coil, so it adds no connection (to confirm).
+6. Province and building: who may install a GFCI receptacle, and whether the office outlets are already GFCI.
+
+### Decision asked (Q-011)
+
+(A) Options 1, 3 and 4c, with floating supplies. (B) A plus option 2 on the layout bar. (C)
+Procedure only (D-208). (D) Something else. Under D-215, power returns only after this is decided
+and the H6 checks pass; the chosen hardware would be fitted before the first power-on.
 
 ## Early note: who commands a CAN turnout node (Q-042, 2026-12-19)
 
