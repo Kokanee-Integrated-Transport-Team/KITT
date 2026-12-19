@@ -1,5 +1,5 @@
 id = "raspberry-pi-5"
-title = "Raspberry Pi 5 Model B (KITT's: Rev 1.1, 16 GB, revision code e04171)"
+title = "Raspberry Pi 5 Model B (KITT's, lost in the 2026-12-15 fault: Rev 1.1, 16 GB, revision code e04171)"
 datasheet = "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf"
 sources = [
     "DOC: https://www.raspberrypi.com/documentation/computers/raspberry-pi.html : Raspberry Pi documentation (repo raspberrypi/documentation at commit 743d086, 2026-12-08): GPIO header pin table, voltage specifications, GPIO pads (safe current), power supply, USB, fan connector pinout, RTC, PCIe, revision codes; read 2026-12-12",
@@ -13,6 +13,7 @@ sources = [
 ]
 licence = "Docs repo and website: CC BY-SA 4.0. RP1, PCIe and HAT+ specifications: CC BY-ND 4.0, use only with Raspberry Pi products. Product brief and mechanical drawing: no licence stated. Link only, never commit copies."
 notes = [
+    "Post-fault: KITT's Pi 5 was lost in the 2026-12-15 120 V fault (D-206; red LED only, H3); its NVMe is under recovery (H1). This file describes the published Pi 5 design; the KITT-specific lines (the PI survey, revision e04171) are pre-fault evidence. The replacement is not chosen yet (Q-047).",
     "GPIO pins are 3.3 V and not 5 V tolerant: never apply 5 V to a GPIO pin (DOC GPIO, Inputs). VIL <= 0.8 V, VIH >= 2.0 V, VOL <= 0.4 V, VOH >= 2.9 V; internal pulls 37-86 kohm up, 35-98 kohm down, 55 typical (DOC voltage specifications, RP1 products).",
     "Current: 50 mA total across all GPIO pins; per-pin maximum 'Not specified' for RP1 products (DOC GPIO pads, Safe current). The generic DOC text 'up to 16 mA' per pin conflicts with that; use the RP1 table. Drive strength settings 2/4/8/12 mA, default 4 mA (RP1 Table 21 p.33).",
     "? Per-pin default pull direction at reset: not published for RP1 (RP1 Table 21: 'varies').",
