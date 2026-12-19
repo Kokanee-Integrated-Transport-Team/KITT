@@ -1,7 +1,10 @@
 # Safe start after power loss (design)
 
-Status: **design only, for the owner's decisions.** Nothing here is built yet. The questions are at the
-end. Every new CSB1 command string listed here needs the owner's approval in its own PR before it is sent.
+Status: **partly built.** Step 2 of the order of work (speed 0 first, the four `<t LOCO 0 1>` strings) is
+built and merged in PR #124 (`eb7c37e`). The other steps are still design. Question 1 is answered (M-09,
+below). Questions 2, 3, 4 and 5 are open (section "Questions for the owner"). Every new CSB1 command string
+listed here still needs the owner's approval in its own PR before it is sent. No live step runs before D-215
+is met (see "What happens today").
 
 The owner asked, on 2026-12-12: "does anything currently remember the status of all sensors and locations
 of trains when power is lost? when restarting trains should be on speed 0 first with a manual confirmation
@@ -10,7 +13,22 @@ before trains resume"
 Short answer: no single place remembers it today. Track power never comes back on by itself. But one gap
 can move a parked train once a person types `ON`, and it should be closed first (see "A gap today").
 
-## What happens today (main at f00509c)
+## What happens today (main at 187c13b)
+
+### Since 2026-12-15
+
+- A 120 V fault on 2026-12-15 destroyed the command station (EX-CSB1) and the Raspberry Pi (D-206). The
+  Pi's `services/data/` files listed below were on the failed Pi; whether any can be recovered is not known.
+- The replacement Pi and CSB1 are not chosen yet (H3). The new CSB1 will also forget every loco when it
+  restarts, as described below, but this has not been checked on it.
+- **No power returns** to the layout, the test oval or a replacement command station until the H6 checks
+  have passed and the owner has decided Q-011 (D-215). Every live step in this design (a lap, a drive, the
+  four `<t LOCO 0 1>` strings on a real CSB1, a decoder read) waits for that. Nothing here is a hardware
+  action.
+- **Loco 6313 was on the track during the fault and has not been tested since** (D-206). It is not offered
+  in any lap or drive until it is inspected and its decoder is tested in H6 (R-20).
+- The decoder findings below were read from files on the failed Pi. Re-check them when the drive is
+  recovered or the decoders are read again.
 
 ### When the CSB1 loses power or restarts
 
@@ -56,7 +74,12 @@ The login autostart runs only KITT LINK and `prog_reader`.
 After a restart all of these are UNKNOWN until a sensor or the CSB1 reports them again. That is correct:
 occupancy is never guessed.
 
-### A gap today: a parked loco with speed memory can move when power comes on
+### The gap that step 2 closed: a parked loco with speed memory can move when power comes on
+
+This section describes the gap as it was before PR #124. Step 2 (section 1 below) is built in the lap and
+the drive: with power off, `<t LOCO 0 1>` puts every roster loco in the CSB1's table at speed 0 before `<!>`
+(`docs/lap-test.md`, "clear" step, on `main`). The gap remains for a loco that is not in the roster
+(question 5). It is untested on real hardware since the fault.
 
 Some decoders remember their last speed through a power loss. Once track power returns, they run at that
 speed until the command station sends them a speed.
@@ -67,7 +90,7 @@ In the CommandStation-EX 5.6.6 source that command creates the loco's entry in t
 (`LocoSlot::prepare`: `speedCode=128`). The CSB1 keeps sending speed to every entry
 (`DCC::issueReminders`), so from power-on that loco gets speed 0.
 
-**Every other loco on the track is not covered.** For example, 6313 parked on a bypass while 645 runs:
+**Before step 2, every other loco on the track was not covered.** For example, 6313 parked on a bypass while 645 runs:
 
 1. The CSB1 restarts and forgets every loco.
 2. The clear step's `<!>` (stop all) reaches only locos in the CSB1's table, and after a restart there are
@@ -104,7 +127,7 @@ completeness.
 
 ## Design
 
-### 1. Speed 0 first, every time the CSB1's owner starts
+### 1. Speed 0 first, every time the CSB1's owner starts (built, PR #124)
 
 In the clear step of the supervised lap and the supervised drive, track power is still OFF. After
 `</ KILL ALL>`, `<!>`, the momentum reset and `</ FREE 1>`, the program sends `<t LOCO 0 1>` for **every
@@ -119,7 +142,8 @@ roster loco**: 6313, 3176, 645 and 688.
   before `ON` with nothing powered.
 - **It is reported:** "Speed 0 set for 6313, 3176, 645, 688. Track power is still off."
 - **Direction.** DCC-EX's `<t>` needs a direction, so forward (`1`) is used. On a stopped loco this can
-  only change which headlight is lit. See question 1.
+  only change which headlight is lit. Answered (question 1): the owner approved all four strings on
+  2026-12-12 (M-09; `docs/lap-test.md:95-101` on `main`).
 - **Locos not in the roster** are not covered. The checklist gets the item "Only roster locos are on the
   track" (question 5).
 - **A CSB1 restart during a run** already stops the run (stop sequence, power off), and nothing restarts
@@ -127,7 +151,8 @@ roster loco**: 6313, 3176, 645 and 688.
 - **The dispatcher (later)** does the same step before any power-on, and never powers the track
   automatically after a restart.
 
-New command strings, for the owner's approval:
+Command strings. The owner approved all four on 2026-12-12 (M-09) and they are built in PR #124. The table
+shows what each change was:
 
 | String | Today | Change |
 |---|---|---|
@@ -216,8 +241,8 @@ on. It still matters if the track is ever powered by something else.
 ## Order of work
 
 1. This design (this PR).
-2. Speed 0 first in the lap and the drive: the four `<t LOCO 0 1>` strings and their tests. This closes the
-   gap above, so it comes first.
+2. Speed 0 first in the lap and the drive: the four `<t LOCO 0 1>` strings and their tests. **Built and
+   merged, PR #124 (`eb7c37e`).** Not run on real hardware since the fault; no run before D-215.
 3. The written power-on rule and its test (section 2).
 4. The last-known snapshot: the writer and the KITT LINK panel, with the KITT LINK App and Train Detection
    sessions.
@@ -226,10 +251,16 @@ on. It still matters if the track is ever powered by something else.
 
 ## Questions for the owner
 
-1. Approve the four strings `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>` and `<t 688 0 1>`, sent with
-   track power off in every lap's and drive's clear step? Is forward OK as the direction?
+1. **Answered.** The four strings `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>` and `<t 688 0 1>`, sent with
+   track power off in every lap's and drive's clear step, with forward as the direction: approved 2026-12-12
+   (M-09), built in PR #124.
+
+Open (owner questions, no Q-id yet):
+
 2. Ask for `CHECKED` only after signs of an unclean end, or before every lap and drive?
 3. Is KITT LINK the right writer of the snapshot, knowing that if it was closed when power was lost, the
    snapshot is older (and shows its time)?
-4. 645: will you read CV122 in DecoderPro and, if "Remember Current Speed" is on, turn it off?
-5. Add "Only roster locos are on the track" to the lap's and drive's checklists?
+4. 645: will you read CV122 in DecoderPro and, if "Remember Current Speed" is on, turn it off? This needs a
+   powered programming track, so it waits for D-215 (R-24: yes, with the yes of the person at the hardware).
+5. Add "Only roster locos are on the track" to the lap's and drive's checklists? (R-23 records Ron's answer
+   yes; the owner has not decided it.)
