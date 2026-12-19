@@ -7,6 +7,8 @@
 - [questions.md](questions.md): open questions, who answers, what they block
 - [people.md](people.md): logins, dashboard uids, roles, token reserves
 - [FAMILY.md](FAMILY.md): worker start-up prompt
+- [ONBOARDING.md](ONBOARDING.md): Ron-era onboarding guide for new contributors (draft for `J3dJbveByiv_`, Q-061)
+- [handoff/reach-ron-message.md](handoff/reach-ron-message.md): draft "how to reach Ron" message for the owner to send
 - [family/](family/): one file per task (H1 to H6 human tasks, T-* contributor tasks)
 - [review/README.md](review/README.md): review note format; per-area notes go beside it
 - [obsolete.md](obsolete.md): Phase 4 candidates

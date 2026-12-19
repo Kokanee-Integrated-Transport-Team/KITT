@@ -34,8 +34,9 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > **5. Hardware.** No flashing, serial ports, track power, train moves, wiring or buying unless your
 > user is the owner or the person at the hardware and says yes in this session. Flashing needs the
 > owner's yes and a firmware backup first. Since the 120 V fault of 2026-12-15, no power returns to
-> the layout, the test oval or a replacement command station until `decisions.md` records that the
-> cause is found and fixed. Never put `services/data/` or personal names in git.
+> the layout, the test oval or a replacement command station until `decisions.md` records the
+> conditions of D-215 as met (the H6 checks passed and Q-011 decided). Never put `services/data/` or
+> personal names in git.
 >
 > **6. Questions.** If you need a decision, write `members/<uid>/requests/<question-id>` on the
 > dashboard (task id, question, options, what it blocks, files and lines) and post the same text as a
