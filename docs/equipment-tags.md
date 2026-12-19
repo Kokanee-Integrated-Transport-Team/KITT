@@ -71,8 +71,7 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `SHLD-` | shield on a board | `SHLD-01` Mega sensor shield, `SHLD-02` EX-MotorShield8874 |
 | `PWM-L-` | PCA9685 board that drives lights (D-210, replaces `LDRV-`) | `PWM-L-01` (0x40), `PWM-L-02` (0x41) |
 | `PWM-S-` | PCA9685 board that drives servos (D-210) | `PWM-S-01` (a hut servo board) |
-| `NODE-` | CAN turnout node or other non-Mega microcontroller (D-225; CAN nodes approved in D-207) | `NODE-01` |
-| `ESP-` | ESP32 node | when one is chosen. An ESP32 is a non-Mega microcontroller, so `NODE-` (D-225) may cover it; *open* |
+| `NODE-` | CAN turnout node or other non-Mega microcontroller, an ESP32 included (D-225; CAN nodes approved in D-207). There is no `ESP-` class | `NODE-01` |
 | `HUB-` | USB hub | `HUB-01` |
 | `PSU-` | power supply | `PSU-01` Pi, `PSU-02` CSB1, `PSU-03` accessory |
 | `ESTOP-` | emergency stop | `ESTOP-01` |
@@ -128,7 +127,7 @@ the blocks the head guards:
 | on leg B3 (B3 into B2) | `L-B3-T2-CW-R-01`, `-Y-01`, `-G-01` |
 | on leg B4 (B4 into B2) | `L-B4-T2-CW-R-01`, `-Y-01`, `-G-01` |
 
-**CROR signals.** The owner moved trackside signals to CROR (draft PR 129, not approved yet): per
+**CROR signals.** PR 129 proposes CROR signals (Q-055 open; draft, not approved yet): per
 turnout a two-head facing signal plus a main-exit head and a siding-exit dwarf. Their tags wait for PR 129.
 Proposed then: the facing signal keeps the stem `L-B3-B4-T2-CCW`, with the upper (main) head `01` and the
 lower (diverging) head `02`; the exit heads keep `L-B3-T2-CW-…` and `L-B4-T2-CW-…`.
