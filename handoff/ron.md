@@ -65,6 +65,7 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 - The second Ron session (host desktop app, started in this folder, hooks on) took the lead at 07:33 UTC; heartbeat version 9. Check-in loop: cron job `1e43f873`, every 20 minutes, session-only, expires after 30 days.
 - 07:34 check-in: no new commits on this branch; no new `members/` rows since 07:22. Open PRs 53. Merge queue, all up to date with `main` (`CLEAN`) and CI `tests` passing twice: #74 `849f3c4`, #117 `2101fa4`, #136 `f98e628`, #138 `96b52e5`, #140 `b9f986c`, #146 `e572d24`, #148 `2452410`. Each waits for the owner's approval row at that head.
 - 07:55: protection study written (`system-review.md`, "Protection study for Q-011"); Q-011 back to needs-owner with choices A to D on the dashboard card and `elaborations/Q-011`. Next from item 4: the Ron-era onboarding guide (D-219), when the owner says go.
+- 07:45 check-in: no new commits; no PR head changes (53 open). New owner row `approvals/pr-90-0ad2166` (07:36, writer uid = owner, at #90's current head). Also on file from 07:10: #91 `b1d6e47`, #92 `d9681d9`, #93 `d504aac`, #95 `c8a158f`, all at current heads. None can merge: #95 is 94 behind `main`, #89 72 behind (`BEHIND`), #90 to #93 are stacked on #89 (base `feature/cirkitt-circuit`), #89 has no approval. Updating Cirkitt branches waits on Q-032 (dashboard note updated with the choices). Held; not recorded in `decisions.md` until merged.
 
 ## Next steps for the new lead (2026-12-19 07:35 UTC)
 
