@@ -5,7 +5,7 @@
 - State: not started. Packet written from the verified Phase 1 records (`review/phase1-2026-12-19.md`) at `main` `247f7bf`.
 - Proposed assignee: part A (#147) `BD-FLOW` (its author); part B (#99, #101, #103, `feature/test-track-sensor-design`) up for grabs. `riley316` is the natural taker for the test-track branch, which is theirs.
 - Items covered: PR #147 (`docs/om-manual`, head `5def1ed`), PR #99 (`claude/fridge-research`, `58d3a62`), PR #101 (`feature/full-size-layout`, `8a43302`), PR #103 (`claude/equipment-tags`, `9d6242a`), branch `feature/test-track-sensor-design` (`cced23d`, no PR)
-- Last checkpoint: 2026-12-19 19:41 UTC (Joe, round 1; section 11)
+- Last checkpoint: 2026-12-19 19:59 UTC (Joe, round 1; section 11)
 
 ## 1. Goal and done means
 
@@ -175,7 +175,9 @@ Worker `track-docs` (Sonnet, medium), own worktrees. Part A (#147) and the test-
 | PR | Branch | Head | CI | State |
 |---|---|---|---|---|
 | #103 | `claude/equipment-tags` | 5d53033 | tests pass | D-210, D-225 applied; Ron's review fixes in (ESP32 into `NODE-`, CROR as Q-055 open, U-04 in the body) |
-| #101 | `feature/full-size-layout` | 8cb8de8 | tests pass | Part B row applied with D-224 (100 ft, room for 170 ft) |
-| #99 | `claude/fridge-research` | 234257f | tests pass | Part B row applied |
+| #101 | `feature/full-size-layout` | 2477cd7 | tests pass | Part B row applied with D-224 (100 ft, room for 170 ft) |
+| #99 | `claude/fridge-research` | 102f7e6 | tests pass | Part B row applied |
 
 All three wait for Ron's batch review, then owner approval at these heads. Next: part A (`BD-FLOW`) and `feature/test-track-sensor-design` (`riley316`), not Joe's.
+
+Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12-19.md`) fixes applied; heads above are final for this round.

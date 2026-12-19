@@ -43,3 +43,5 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:51 | inventory | #132 #113 #123 | Round 2 fixes assigned (dip_h0 Q-044, docs/inventory.md U-03 split, D-228 wording; hub in H6; Maestro line in #123) |
 | 2026-12-19 19:56 | inventory | #132 #113 #123 | Round 2 fixes done, checked on GitHub: #132 a881488, #113 3d1ccb5, #123 dd4d253 (merge 3147fa5), CI pass, for-ron at head. Open point for Ron: the USB hub and the Logitech receiver are not on H6's list |
 | 2026-12-19 19:56 | track-docs | #99 #101 | Round 2 heads seen on GitHub: #99 102f7e6, #101 2477cd7, CI pass. #102 at 54a4680 with CI queued; #107 not yet |
+| 2026-12-19 19:59 | track-docs | #99 #101 #102 #107 | Round 2 done, checked: #99 102f7e6, #101 2477cd7, #102 54a4680, #107 70a0325, CI pass, for-ron at head. Track-docs done |
+| 2026-12-19 19:59 | joe | batch 2 | Sent Ron the seven final heads (plus #103 5d53033 already with the owner). Open for Ron: #102 title string; H6 list lacks hub and receiver. #130 still blocked on the host |

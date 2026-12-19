@@ -5,7 +5,7 @@
 - State: not started. Packet written from the verified Phase 1 records (`review/phase1-2026-12-19.md`, section "KITT LINK app and operations designs") at `main` `247f7bf`.
 - Proposed assignee: up for grabs
 - Items covered: PR #127 (branch `feature/bms-tab`, head `0e82468`), PR #125 (`feature/bms-model`, `e6c7a0b`), PR #100 (`docs/kitt-link-bms`, `afe17d0`), PR #144 (`feature/night-mode`, `e7e0553`), PR #130 (`docs/kitt-link-throttle-panels`, `01e7b8f`), PR #107 (`feature/safe-start-design`, `0f5605f`), PR #102 (`feature/epicac-beer-order`, `f93f8a1`)
-- Last checkpoint: 2026-12-19 19:41 UTC (Joe, round 1; section 11)
+- Last checkpoint: 2026-12-19 19:59 UTC (Joe, round 1; section 11)
 
 ## 1. Goal and done means
 
@@ -172,8 +172,10 @@ Worker `kitt-link-docs` (Sonnet, medium), worktree `KITT-joe-link`. Scope this r
 
 | PR | Branch | Head | CI | State |
 |---|---|---|---|---|
-| #102 | `feature/epicac-beer-order` | 6f57186 | tests pass | Base retargeted to `main`; Ron's review fixes in; for-ron line at head; waits for Ron's batch review, then owner approval |
-| #107 | `feature/safe-start-design` | 24f8d2a | tests pass | Ron's review fixes in; for-ron line at head; waits for Ron's batch review, then owner approval |
+| #102 | `feature/epicac-beer-order` | 54a4680 | tests pass | Base `main`; two review rounds of fixes in (round 2 by `track-docs`); for-ron line at head; waits for Ron, then owner approval. Open: displayed title string in `kitt/epicac.toml` still says RS-485 |
+| #107 | `feature/safe-start-design` | 70a0325 | tests pass | Two review rounds of fixes in (round 2 by `track-docs`, CV29 as M-15); for-ron line at head; waits for Ron, then owner approval |
 | #130 | `docs/kitt-link-throttle-panels` | 01e7b8f (unchanged) | - | Blocked: the permission classifier denied the worker's doc-edit script twice; waits for the host's decision in that session. Planned edits: developer-mode gate, Console word `dev`, D-223 decided, intent list as #152 (no `watching`), `hello`/`heartbeat` as proposed (Q-065), 6313 untested, D-215 |
 
 Next: #130 after the host decides; then #144 and #127 in a later round.
+
+Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12-19.md`) fixes applied; heads above are final for this round.
