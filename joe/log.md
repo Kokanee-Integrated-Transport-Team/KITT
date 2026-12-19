@@ -11,3 +11,5 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:27 | kitt-link-docs | #102 #107 #130 | Started (local_0a5e3b0d), Sonnet medium, budget 120k |
 | 2026-12-19 19:27 | track-docs | #99 #101 #103 | Started (local_84f62a60), Sonnet medium, budget 100k |
 | 2026-12-19 19:27 | inventory | #132 #113 #123 | Started (local_70a427be), Opus medium, budget 350k; hut/lift split waits on Ron |
+| 2026-12-19 19:28 | joe | - | Ron confirmed the 19:24 slip fixed (66a1577 pushed). Ron answered Q1 = (a) keep hut and lift rows in #132 on three conditions (planned + open Q named; no code uses them as live; own section in the PR body); Q2 = #123 as briefed. Relayed to inventory |
+| 2026-12-19 19:28 | joe | - | Second slip: the app started all three workers in Ron's folder KITT-coordination although use_worktree was true. track-docs moved to KITT-joe-docs and inventory to KITT-inv. kitt-link-docs is still there (HEAD detached at 2143afa, its main merge for #102, not pushed). Ron's `coordination` ref intact at 7b248e7 (not pushed). Told kitt-link-docs to move to KITT-joe-link and Ron not to use the folder until cleared |
