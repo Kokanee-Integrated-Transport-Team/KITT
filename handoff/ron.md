@@ -2,8 +2,8 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-18 (19 Dec 04:10 UTC), Phase 0 done except the items under "Waiting"
-- **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 1, owner `matthew-wahl-FLOW`'s account, provisional per Q-001). Rules in force match the charter exactly; checked as `view` (reads nothing) and `interact` (reads, cannot write shared state).
+- **Last checkpoint:** 2026-12-19 06:19 UTC. Phase 0 done. Phase 1 not started (estimate given, waiting for go). Session context 67 %, 5-hour window 13 %, weekly 3 %.
+- **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 4, checked live in the browser pane 2026-12-19 (it can view and screenshot claude.ai pages, not click), owner `matthew-wahl-FLOW`'s account, provisional per Q-001). Rules in force match the charter exactly; checked as `view` (reads nothing) and `interact` (reads, cannot write shared state).
 - **Mom's dashboard:** https://claude.ai/artifact/7RsDPgijtgSHBCysaAA8Et, history only. Never write to it.
 - **Lead session:** host `matthew-wahl-FLOW`'s desktop app (Windows), first Ron session. Heartbeat written at seeding; no check-in loop yet (Q-006).
 - **Model / effort:** Opus 5.5, low effort setting, ultracode on for the session. No change proposed yet.
