@@ -45,7 +45,7 @@ only light a row for traffic the Pi actually sees, so:
 
 | Option | Can the Pi see it? | Notes |
 |---|---|---|
-| **A. Pi - block huts, hut bus (RS-485 proposed, M-04; CAN approved for turnout nodes, D-207; open, Q-044)** (proposed) | Yes, once the isolated USB-RS-485 adapter is plugged in (usbmon, by its USB id) | The full layout's main link: the Pi polls every hut. Many cheap adapters use the CH340 chip, the CSB1's USB id: choose one with its own id and serial number, and set `usb_serial`. On hut 0 (the test table) the Mega may move onto this bus too, and then the `mega` row and this row share it. |
+| **A. Pi - block huts, hut bus (RS-485 proposed, M-04; CAN approved for turnout nodes, D-207; open, Q-044)** (proposed) | Yes, once the hut bus adapter (type open while Q-044 is open) is plugged in (usbmon, by its USB id) | The full layout's main link: the Pi polls every hut. Many cheap adapters use the CH340 chip, the CSB1's USB id: choose one with its own id and serial number, and set `usb_serial`. On hut 0 (the test table) the Mega may move onto this bus too, and then the `mega` row and this row share it. |
 | B. Turnout commands (DCC accessory, `<a ...>` / `<T ...>`) to the CSB1 | Yes, today: they are part of the CSB1's USB stream | Needs EPICAC to read the CSB1's lines (as `link_usbmon` already does) and split them off the `csb1` row. Turnout throws reach the huts this way (Mom-reported M-02, not an owner decision on record; D-228 says turnout commands start in EX-RAIL on the CSB1, which is consistent). |
 | C. The Mega's I2C bus (PCA9685 servo and light boards) | **No.** It runs between the Mega and its boards; no copy reaches the Pi | Would need the Mega to report its I2C writes: a firmware change and more bytes on the Mega link. Not advised. |
 
@@ -89,12 +89,12 @@ Pins (from `kitt_inventory --pins` on main, plus open PRs):
 | | free pins |
 |---|---|
 | free today | 34 |
-| Pi temperature bar (feature/inventory-pi-temp-bar) takes D2-D13 | 22 |
-| lift, elevator, fridge actuators still to place (6 digital + 1 PWM) | 15 |
-| 1 analog sensor still to place | 14 |
+| Pi temperature bar: its own PCA9685 at 0x43 on I2C, so only its OE pin D5 (`docs/pi-temp-bar.md:88-90`, Q-035) | 33 |
+| lift, elevator, fridge actuators still to place (6 digital + 1 PWM) | 26 |
+| 1 analog sensor still to place | 25 |
 | full-size layout detectors | not counted yet |
 
-(Mom's first figure took 7 off 34 for the actuators; it missed the bar's 12 pins.)
+(Mom's first figure took the bar's 12 pins off D2-D13. On `main` the bar is on the PCA9685 at 0x43, so it uses one pin, D5. The free-today figure of 34 is from `kitt_inventory --pins` and was not re-run for this update.)
 
 Current: the ATmega2560 allows about 200 mA in total through its VCC/GND pins. The bar (~56 mA) and
 the lamp (~13 mA) use about 70 mA.
@@ -102,7 +102,7 @@ the lamp (~13 mA) use about 70 mA.
 | Method | Mega pins | Lights | Notes |
 |---|---|---|---|
 | Direct, one pin per light | up to 14 | ~14 | Uses every spare pin; nothing left for the full layout. Not advised. |
-| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45; 0x40/0x41 are the signal boards; 0x48-0x4B are planned for turnout signal lights in the held PRs #121 and #129 (not on `main`, so the plan is open); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
+| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: 0x42 is the turnout servo board, 0x43 is the Pi temperature bar's PCA9685 (`docs/pi-temp-bar.md:88`), and SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45 (0x46 is planned for the block lights, `docs/block-lights.md`); 0x40/0x41 are the signal boards; 0x48-0x4B are planned for turnout signal lights in the held PRs #121 and #129 (not on `main`, so the plan is open); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
 | **MAX7219** on the SPI pins D51/D52/D53 | 3 | 64 per chip; 8 chips = 512 | Hard on/off blink. LED power from a separate 5 V. |
 | 74HC595 shift registers | 3 | 8 per chip, chain as long as wanted | Cheapest chips, most soldering (one resistor per light). |
 | WS2812B addressable LEDs | 1 | — | **Not on the shared Mega**: sending to them switches interrupts off, which loses RFID bytes and letters from the Pi. |
@@ -112,7 +112,7 @@ once, and must still work with KITT-LINK Stable); mega_feed has to send EPICAC l
 (new letters, a kitt_mega 3); more bytes flowing to the Mega is more exposure to the reset /
 stuck-bootloader gap (PR 83 recovers from it).
 
-### 3.2 A second board just for EPICAC (changes the one-Mega rule: owner's decision)
+### 3.2 A second board just for EPICAC (separate microcontrollers are approved, D-203; which board is open)
 
 | Board | Direct lights | With MAX7219 | With WS2812B |
 |---|---|---|---|
@@ -176,7 +176,7 @@ Mega Firmware session to agree.
 
 ## 6. Decisions for the owner
 
-1. Board: shared Mega (rule kept), a dedicated Nano Every or Mega (rule changed), or Pi GPIO.
+1. Board: shared Mega (rule kept for now, D-007), a dedicated Nano Every or Mega (separate microcontrollers are approved, D-203; the original Mega becomes EPICAC's central command and control eventually), or Pi GPIO.
 2. Driver: MAX7219 (hard blink, cheapest per light), PCA9685 (soft glow), 74HC595, direct, WS2812B.
 3. How many lights per group, and whether to keep two spare groups for later links (8 x 8 = 64 fits
    one MAX7219 exactly).
@@ -291,8 +291,9 @@ and no window per light. EPICAC's part, as in the first layout:
   | PCA9685 (soft glow) | 5 boards at ~62 x 25 mm (4 for the grid, 1 for the blue row), 72 resistors | ~65 x 55 x 35 mm, two layers |
 
   Reserving 70 x 55 x 35 mm, plus ~10 mm behind the plate for the light leads, covers both.
-- When the huts come, EPICAC stays on a small Mega on USB in the enclosure (owner, 2026-12-12). That
-  Mega has the same USB id as the sensor Mega, so both are told apart by serial number
+- When the huts come, the 2026-12-12 plan (M-07, U-07) kept EPICAC on a small Mega on USB in the enclosure.
+  D-203 supersedes it: separate microcontrollers are approved, and the original Mega eventually becomes
+  EPICAC's central command and control. If EPICAC is on a Mega, it has the same USB id as the sensor Mega, so both are told apart by serial number
   (`usb_serial`, `[board]` in `kitt/epicac.toml`), and each program opens its board only by its
   `/dev/serial/by-id` name, after the board's READY line names its sketch.
 - **Still open:** LED size (the owner's kit), the counts (changeable in `kitt/epicac.toml`), the third
