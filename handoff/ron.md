@@ -2,11 +2,13 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-18, Phase 0 in progress
-- **Lead session:** host `matthew-wahl-FLOW`'s desktop app (Windows), first Ron session. Dashboard heartbeat: not yet published.
+- **Last checkpoint:** 2026-12-18 (19 Dec 04:10 UTC), Phase 0 done except the items under "Waiting"
+- **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 1, owner `matthew-wahl-FLOW`'s account, provisional per Q-001). Rules in force match the charter exactly; checked as `view` (reads nothing) and `interact` (reads, cannot write shared state).
+- **Mom's dashboard:** https://claude.ai/artifact/7RsDPgijtgSHBCysaAA8Et, history only. Never write to it.
+- **Lead session:** host `matthew-wahl-FLOW`'s desktop app (Windows), first Ron session. Heartbeat written at seeding; no check-in loop yet (Q-006).
 - **Model / effort:** Opus 5.5, low effort setting, ultracode on for the session. No change proposed yet.
-- **Local paths on the host PC:** clone `%USERPROFILE%\Ron\KITT`, this worktree `%USERPROFILE%\Ron\KITT-coordination`. The Desktop `KITT` folder is not a clone (CommandStation-EX files only).
-- **Host tooling:** git with Git Credential Manager (push works over HTTPS). No GitHub CLI (Q-008), so no issues or PR comments yet. The built-in browser is not approved for claude.ai.
+- **Local paths on the host PC:** clone `%USERPROFILE%\Ron\KITT`, this worktree `%USERPROFILE%\Ron\KITT-coordination`. Dashboard page source and seed scripts are in the session's temporary folders; the page can be re-read with the Artifact `read` action.
+- **Host tooling:** git with Git Credential Manager (push works). No GitHub CLI (Q-008), so no issues or PR comments yet. The built-in browser is not approved for claude.ai.
 
 ## Facts checked 2026-12-18
 
@@ -19,26 +21,24 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 ## Done (Phase 0)
 
-1. Read `CLAUDE.md`, `README.md`, `docs/SAFETY.md`, `docs/README.md` at `c456b4b`; Mom's database and the first part of her page source.
+1. Read `CLAUDE.md`, `README.md`, `docs/SAFETY.md`, `docs/README.md` at `c456b4b`; Mom's database and page source in full.
 2. Created this branch with the section 5 files, seeded from the charter and Mom's database.
+3. Built and published the Ron dashboard (Flow branded, light theme). Seeded 93 records: 14 tasks (H1 to H5 human tasks on top, 3 contributor tasks, 6 Mom-era up-for-grabs items), 31 questions, Ron's answers to Cirkitt Q5/Q7/Q8/Q9, 53 open PRs with Mom-era notes, 37 Mom-era sessions, shopping, usage, people, heartbeat.
 
-## Half done
+## Waiting
 
-- Dashboard "KITT Control Room (Ron)": not started. Owner account provisional = host account (Q-001).
+- Host to share the dashboard as **Contributor** (never Editor) with `BD-FLOW`, `riley316`, `pending-login-1`, `pending-login-2`.
+- Host to send core users the "how to reach Ron" message (drafted in the session, not sent).
+- Host answers on Q-002 (ruleset), Q-005 to Q-008 (hooks, loop, fallback task, GitHub CLI).
 
 ## Next step
 
-1. Read the rest of Mom's page source (1379 lines, 103 KB; saved by the Artifact read in the host's
-   Claude project folder under `tool-results/`; re-read with the Artifact `read` action if missing).
-2. Build the Ron dashboard from it with Flow branding (`_artifact-brand.md`, light theme only) and the
-   charter's rules; publish; re-read the rules in force; import Mom's records as history; write the
-   heartbeat; put H1 to H4 at the top.
-3. Put the dashboard link in this file, `README.md` and `FAMILY.md`.
-4. Draft the "how to reach Ron" message for core users (the host sends it).
-5. Then Phase 1, with a workflow estimate first.
+1. When the host agrees: open the PR that replaces the Mom section of `CLAUDE.md` (Q-020).
+2. Phase 1 (integrate the uncoordinated work): give the host a workflow token estimate first, then audit every open PR and branch ahead of `main`, write the integration plan and interim packets.
+3. Each check-in: `git fetch`, `git log origin/coordination` (flag commits to Ron-only files not by Ron), read new `members/` rows, review new pushes, update heartbeat and `meta/usage`.
 
 ## Token log
 
 | Task | Estimate | Actual | Note |
 |---|---|---|---|
-| Phase 0 whole | 300k | in progress | |
+| Phase 0 whole | 300k | about 370k session context at the end of seeding; 5-hour window 0 % to 3 %, weekly 1 % to 2 % | Reading Mom's page in full (about 30k) and writing the dashboard (about 25k output) were as planned; the seed script saved retyping about 60 KB |

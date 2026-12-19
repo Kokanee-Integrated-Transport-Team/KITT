@@ -20,10 +20,11 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > keep it. In the desktop app read usage with `get_usage`; in the CLI ask the user to read `/usage`.
 > Record their choice on your dashboard card; Ron copies it to `people.md`.
 >
-> **3. Register.** On the Ron dashboard (link in `handoff/ron.md`), your user writes your card at
-> `members/<their uid>/tasks/<task-id>`: status, percent done, branch, PR, last checkpoint time,
-> next step, model and effort, tokens used and estimated remaining. If you cannot write the dashboard,
-> put the same report in a comment on your PR.
+> **3. Register.** On the Ron dashboard, https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A, write
+> your card at `members/<your user's uid>/tasks/<task-id>` (the `ArtifactData` tool, or your user's
+> "Report progress" form on the task card): status, pct, branch, pr, checkpoint_at, next, model,
+> effort, tokens_used, tokens_left, reserve_5h, reserve_week. If you cannot write the dashboard, put
+> the same report in a comment on your PR.
 >
 > **4. Work.** Branch `member/<your-github-login>/<topic>` from `origin/main`. Never push to `main`
 > or to another task's branch. Run the tests before every PR:

@@ -29,8 +29,16 @@ Ron did not make. Ron's commits end with the trailer `Coordinator: Ron`.
 
 ## Live state
 
-The dashboard "KITT Control Room (Ron)" mirrors this branch and collects input. Its link is in
-`handoff/ron.md`. If the dashboard and this branch disagree, this branch is the record.
+The dashboard "KITT Control Room (Ron)", https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A, mirrors
+this branch and collects input. It is owned by `matthew-wahl-FLOW`'s account (provisional, Q-001) and
+shared with core users as Contributor. If the dashboard and this branch disagree, this branch is the
+record.
+
+Database layout: Ron writes `tasks`, `questions`, `answers`, `votes`, `sessions` (Mom-era history),
+`meta` and `coordinator/heartbeat`. Each person writes only under `members/<their uid>/`:
+`tasks/<task-id>` (worker report), `requests/<question-id>`, `answers/<question-id>`,
+`approvals/pr-<n>-<sha7>` (merge approval tied to a head) and `ballots/<proposal-id>`. A Claude can
+write its user's rows with the `ArtifactData` tool against the dashboard URL.
 
 ## Getting the branch
 
