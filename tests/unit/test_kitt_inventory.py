@@ -107,6 +107,18 @@ class RealFileTests(unittest.TestCase):
         self.assertIn("pi_2", shopping)
         self.assertNotIn("[pi]", shopping)
 
+    def test_next_stage_hut_and_lift_rows_are_planned_and_name_their_question(self):
+        data = inv.load()
+        for it in data.items:
+            boards = {it.board} | {p.board for p in it.pins}
+            if any(b.startswith("hut") for b in boards):
+                self.assertEqual(it.stage, "planned", it.id)
+                self.assertTrue(any("Q-044" in n for n in it.notes), it.id)
+            if "lift" in boards or it.id.startswith("lift_"):
+                self.assertEqual(it.stage, "planned", it.id)
+                self.assertTrue(any("Q-054" in n for n in it.notes), it.id)
+        self.assertIn("Q-054", " ".join(data.item("lift_relays").notes))
+
     def test_missing_sketch_named_on_the_command_line_is_an_error(self):
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
             self.assertEqual(inv.main(["--sketch", "/nonexistent/kitt_mega.ino"]), 2)

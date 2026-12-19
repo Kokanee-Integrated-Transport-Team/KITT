@@ -60,6 +60,7 @@ stage_date = "2026-12-11"
 evidence = "ran KITT LINK and the KITT services every day until the fault; this inventory was written on it"
 retired = 2026-12-15
 retired_reason = "dead after the 120 V fault (D-206; red LED only, H3); NVMe under recovery (H1)"
+notes = ["Tag PI-01 passes to pi_2 (D-225). The tag field comes with PR #103."]
 
 [[items]]
 id = "csb1"
@@ -72,7 +73,10 @@ stage_date = "2026-12-10"
 evidence = "supervised laps with 6313 on 2026-12-10: track current and power reports on /dev/ttyUSB0"
 retired = 2026-12-15
 retired_reason = "burn damage in the 120 V fault (D-206)"
-notes = ["USB serial through a CH340, /dev/ttyUSB0. Track A main, track B programming."]
+notes = [
+    "Tag CSB-01 passes to csb1_2 (D-225). The tag field comes with PR #103.",
+    "USB serial through a CH340, /dev/ttyUSB0. Track A main, track B programming.",
+]
 
 [[items]]
 id = "pi_2"
@@ -81,7 +85,7 @@ kind = "controller"
 board = "pi"
 stage = "planned"
 notes = [
-    "Replaces pi, retired 2026-12-15 (D-206). It keeps the tag PI-01 (D-225). H3 replaces it; the owner supervises (D-212).",
+    "Replaces pi, retired 2026-12-15 (D-206). Tag PI-01 (D-225). H3 replaces it; the owner supervises (D-212).",
     "No power to it, or to anything it connects to, until D-215's conditions are met.",
 ]
 confirm = [
@@ -96,7 +100,7 @@ kind = "controller"
 board = "csb1"
 stage = "planned"
 notes = [
-    "Replaces csb1, retired 2026-12-15 (D-206). It keeps the tag CSB-01 (D-225) and stays the only authority for track power and motion (D-001).",
+    "Replaces csb1, retired 2026-12-15 (D-206). Tag CSB-01 (D-225). It stays the only authority for track power and motion (D-001).",
     "No power to it, to the layout or to the test oval until D-215's conditions are met. H3 replaces it; the owner supervises (D-212).",
 ]
 confirm = [
@@ -487,6 +491,7 @@ kind = "controller"
 board = "hut1"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Its own board, beside block B1. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 201 (Block Controller Hut, PR 121). RS-485 hut id 1 from the DIP switch.",
     "Its detector: bd20_b1, today on the hut-0 Mega's D24, moves to this hut. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h1).",
 ]
@@ -503,6 +508,7 @@ kind = "controller"
 board = "hut2"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Its own board, beside block B2. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 202 (Block Controller Hut, PR 121). RS-485 hut id 2 from the DIP switch.",
     "Its detector: det_b2. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h2).",
 ]
@@ -519,6 +525,7 @@ kind = "controller"
 board = "hut3"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Its own board, beside block B3. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 203, reserved (no turnouts; linear 809-812). RS-485 hut id 3 from the DIP switch.",
     "Its detector: det_b3. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h3).",
 ]
@@ -535,6 +542,7 @@ kind = "controller"
 board = "hut4"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Its own board, beside block B4. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 204, reserved (no turnouts; linear 813-816). RS-485 hut id 4 from the DIP switch.",
     "Its detector: det_b4. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h4).",
 ]
@@ -551,6 +559,7 @@ kind = "controller"
 board = "hut5"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Its own board, beside block B5. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 205, reserved (no turnouts; linear 817-820). RS-485 hut id 5 from the DIP switch.",
     "Its detector: det_b5. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h5).",
 ]
@@ -567,6 +576,7 @@ kind = "controller"
 board = "hut6"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Its own board, beside block B6. Hut pin map per hut (pending the owner; hut0-pin-map-proposal.md). DCC accessory address 206, reserved (no turnouts; linear 821-824). RS-485 hut id 6 from the DIP switch.",
     "Its detector: det_b6. Its own power supply (psu_huts) and RS-485 transceiver (rs485_h6).",
 ]
@@ -583,7 +593,10 @@ kind = "board"
 board = "hut1"
 stage = "planned"
 pins = [{ board = "hut1", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
-notes = ["Hut map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2. H1 decodes the accessory commands for T1 and T4 (address 201)."]
+notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
+    "Hut map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2. H1 decodes the accessory commands for T1 and T4 (address 201).",
+]
 confirm = [
     "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
 ]
@@ -601,6 +614,7 @@ pins = [
     { board = "hut1", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Servos for T1 and T4. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
     "Signal boards for T1 and T4 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
@@ -619,7 +633,10 @@ kind = "board"
 board = "hut2"
 stage = "planned"
 pins = [{ board = "hut2", pin = "D2", role = "interrupt", item_pin = "OUT", pullup = true, assigned = "proposed", label = "DCC in" }]
-notes = ["Hut map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2. H2 decodes the accessory commands for T2 and T3 (address 202)."]
+notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
+    "Hut map (Mom-reported, unproven (U-03); the owner's approval of PR #132 at its head confirms it): DCC in on D2. H2 decodes the accessory commands for T2 and T3 (address 202).",
+]
 confirm = [
     "DCC input circuit: which optocoupler and parts (the hut design uses a 6N137 with its input diode and resistor)?",
 ]
@@ -637,6 +654,7 @@ pins = [
     { board = "hut2", pin = "D46", role = "digital-out", item_pin = "OE", assigned = "proposed", label = "servo OE" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "OE: ready-made PCA9685 breakouts (Adafruit-style) are reported to pull OE LOW on the board; a 4.7-10 kohm pull-up then reaches only ~2.5-3.4 V, below VIH (0.7 x VDD = 3.5 V). Remove the board's OE pull-down or use ~1 kohm to 5 V; confirm on the chosen breakout's schematic.",
     "Servos for T2 and T3. Hut map: servo board 0x42 with its own OE on D46 (pull-up: no pulses at power-up or reset).",
     "Signal boards for T2 and T3 are 0x48/0x49 on this hut's bus (Turnout Stop Lights adds them). Servo control needs the",
@@ -655,6 +673,7 @@ kind = "controller"
 board = "lift"
 stage = "planned"
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Mom-reported (U-06); separate microcontrollers are approved by D-203; the design follows BD-FLOW's proposals. Owner 2026-12-12: \"Yes, the lift gets its own board\". It needs 22-26 signals (docs/track-lift.md, PR 105), which the",
     "shared Mega cannot give. Board type and pins come from the Track Lift session; its limit switches and drive move here.",
 ]
@@ -668,7 +687,10 @@ title = "Track lift board's own power supply (logic)"
 kind = "power"
 board = "none"
 stage = "planned"
-notes = ["Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply; Track Lift proposes 9 V into VIN/the barrel jack, like the huts. Separate from the lift motor's supply (PR 105)."]
+notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply; Track Lift proposes 9 V into VIN/the barrel jack, like the huts. Separate from the lift motor's supply (PR 105).",
+]
 confirm = [
     "Lift board supply: the hut pattern feeds 9 V into the barrel jack/VIN. Is that right for the lift board too?",
     "Lift board supply: its own plug-in adapter, or a converter fed from the lift's motor PSU (row 20)?",
@@ -688,6 +710,7 @@ pins = [
     { board = "lift", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Hut standard: Serial1 + DE/RE on D22; never Serial0. Bus address 48 (Block Controller Hut's range).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -710,6 +733,7 @@ pins = [
     { board = "lift", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups; the lift is bus address 48.",
 ]
 confirm = [
@@ -731,6 +755,7 @@ pins = [
     { board = "lift", pin = "D17", role = "serial-rx", item_pin = "PDN_UART", assigned = "proposed", label = "driver UART RX2 (optional)" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -749,6 +774,7 @@ pins = [
     { board = "lift", pin = "D8", role = "digital-out", item_pin = "IN2", assigned = "proposed", label = "lock 2" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -769,7 +795,8 @@ pins = [
     { board = "lift", pin = "D12", role = "digital-out", item_pin = "IN4", assigned = "proposed", label = "second approach" },
 ]
 notes = [
-    "SAFETY: lift-section track-power switching under a lift microcontroller conflicts with D-001 (the CSB1 is the only authority for track power and motion) and D-228 (no node and no Pi service acts on its own). It comes back as a separate safety change, with the owner's yes, before any design or firmware. Whether these relays stay at all is an owner question with no Q-id yet.",
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "SAFETY: lift-section track-power switching under a lift microcontroller conflicts with D-001 (the CSB1 is the only authority for track power and motion) and D-228 (no node and no Pi service acts on its own). It comes back as a separate safety change, with the owner's yes, before any design or firmware. The relay itself waits on Q-054 (is a relay that removes and restores lift track power allowed under D-001?); whether these relays stay at all is decided there.",
     "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -788,6 +815,7 @@ pins = [
     { board = "lift", pin = "D25", role = "digital-in", item_pin = "SW2", pullup = true, assigned = "proposed", label = "lock 2 switch" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -804,6 +832,7 @@ pins = [
     { board = "lift", pin = "D26", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed", label = "TOP limit" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Moved from hut 0's A8 to the lift's own board (Mom-reported (U-06); separate microcontrollers approved by D-203).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -821,6 +850,7 @@ pins = [
     { board = "lift", pin = "D27", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed", label = "LOW limit" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Moved from hut 0's A9 to the lift's own board (Mom-reported (U-06); separate microcontrollers approved by D-203).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -838,6 +868,7 @@ pins = [
     { board = "lift", pin = "D28", role = "digital-in", item_pin = "SENSE", pullup = true, assigned = "proposed", label = "e-stop chain" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -857,6 +888,7 @@ pins = [
     { board = "lift", pin = "D34", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "DCC sense, second approach" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -874,6 +906,7 @@ pins = [
     { board = "lift", pin = "D33", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "joint beam 2" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -890,6 +923,7 @@ pins = [
     { board = "lift", pin = "D36", role = "digital-in", item_pin = "OUT", assigned = "proposed", label = "deck occupied" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -908,6 +942,7 @@ pins = [
     { board = "lift", pin = "D39", role = "digital-in", item_pin = "SW3", pullup = true, assigned = "proposed", label = "button 3" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -925,6 +960,7 @@ pins = [
     { board = "lift", pin = "D41", role = "digital-out", item_pin = "A", assigned = "proposed", label = "status LED 2" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -941,6 +977,7 @@ pins = [
     { board = "lift", pin = "D44", role = "pwm", item_pin = "GATE", assigned = "proposed", label = "beer light row" },
 ]
 notes = [
+    "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
     "Moves or powers something: an external pull resistor holds it OFF at reset and while the bootloader runs (Track Lift rule).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -978,6 +1015,7 @@ pins = [
     { board = "hut1", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H1 is bus address 1.",
 ]
 confirm = [
@@ -999,6 +1037,7 @@ pins = [
     { board = "hut2", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H2 is bus address 2.",
 ]
 confirm = [
@@ -1020,6 +1059,7 @@ pins = [
     { board = "hut3", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H3 is bus address 3.",
 ]
 confirm = [
@@ -1041,6 +1081,7 @@ pins = [
     { board = "hut4", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H4 is bus address 4.",
 ]
 confirm = [
@@ -1062,6 +1103,7 @@ pins = [
     { board = "hut5", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H5 is bus address 5.",
 ]
 confirm = [
@@ -1083,6 +1125,7 @@ pins = [
     { board = "hut6", pin = "A5", role = "digital-in", item_pin = "SW6", pullup = true, assigned = "proposed", label = "DIP bit 5" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Hut standard: 6-bit DIP on A0-A5 with pull-ups (Block Controller Hut); H6 is bus address 6.",
 ]
 confirm = [
@@ -1096,7 +1139,10 @@ kind = "power"
 board = "none"
 qty = 6
 stage = "planned"
-notes = ["Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (arduino-own-power): every block Arduino has its own supply; USB for data and flashing only."]
+notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
+    "Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (arduino-own-power): every block Arduino has its own supply; USB for data and flashing only.",
+]
 confirm = [
     "Hut power supplies: which input (barrel/VIN 7-12 V or a regulated 5 V), rating and model? Same answer as psu_mega?",
 ]
@@ -1113,6 +1159,7 @@ pins = [
     { board = "hut1", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Mom-reported (M-04); open: Q-044 (RS-485 or CAN). Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
     "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
     "Termination at the two ends of the chain only.",
@@ -1133,6 +1180,7 @@ pins = [
     { board = "hut2", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Mom-reported (M-04); open: Q-044 (RS-485 or CAN). Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
     "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
     "Termination at the two ends of the chain only.",
@@ -1153,6 +1201,7 @@ pins = [
     { board = "hut3", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Mom-reported (M-04); open: Q-044 (RS-485 or CAN). Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
     "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
     "Termination at the two ends of the chain only.",
@@ -1173,6 +1222,7 @@ pins = [
     { board = "hut4", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Mom-reported (M-04); open: Q-044 (RS-485 or CAN). Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
     "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
     "Termination at the two ends of the chain only.",
@@ -1193,6 +1243,7 @@ pins = [
     { board = "hut5", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Mom-reported (M-04); open: Q-044 (RS-485 or CAN). Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
     "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
     "Termination at the two ends of the chain only.",
@@ -1213,6 +1264,7 @@ pins = [
     { board = "hut6", pin = "D22", role = "digital-out", item_pin = "DE_RE", assigned = "proposed", label = "RS-485 driver enable" },
 ]
 notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
     "Mom-reported (M-04); open: Q-044 (RS-485 or CAN). Owner 2026-12-12: \"Yes, RS-485\", Cat5e, daisy-chained. Serial1 + DE/RE on D22 (hut map proposal).",
     "Never Serial0 (D0/D1): the bootloader listens there, and bus traffic after a brownout would leave it stuck (Mega Firmware bench result).",
     "Termination at the two ends of the chain only.",
@@ -1227,7 +1279,10 @@ title = "NEXT: RS-485 adapter at the Pi (USB to RS-485)"
 kind = "peripheral"
 board = "none"
 stage = "planned"
-notes = ["The Pi's end of the hut bus. Hut 0 stays on USB for now and moves to RS-485 later (D-101). RS-485 or CAN for the hut bus: open, Q-044."]
+notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
+    "The Pi's end of the hut bus. Hut 0 stays on USB for now and moves to RS-485 later (D-101). RS-485 or CAN for the hut bus: open, Q-044.",
+]
 confirm = [
     "Pi RS-485 adapter: which USB-to-RS-485 adapter?",
 ]
@@ -1239,7 +1294,10 @@ kind = "cable"
 board = "none"
 qty = "?"
 stage = "planned"
-notes = ["One run per link in the daisy chain; lengths follow the hut positions, which are not set yet."]
+notes = [
+    "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
+    "One run per link in the daisy chain; lengths follow the hut positions, which are not set yet.",
+]
 confirm = [
     "Hut bus cable: how many runs and what lengths (from the hut positions)? Patch cables or bulk Cat5e with connectors?",
 ]
