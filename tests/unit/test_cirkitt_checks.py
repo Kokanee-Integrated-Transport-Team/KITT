@@ -2,6 +2,7 @@
 the wiring file (link_system.py) and the gauge and load checks (cirkitt_checks.py).
 Text only, no GTK window, no hardware."""
 
+import ast
 import contextlib
 import copy
 import io
@@ -12,6 +13,7 @@ import unittest
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_wire as cw
 from services.pi_services import link_system as ls
+from tests.unit import test_link_debug as tld
 from tests.unit import test_link_monitor as tlm
 
 # Copper resistance per gauge, mOhm/m, as printed in the Wikipedia AWG table (read 2026-12-11):
@@ -289,6 +291,45 @@ class CirkittStaticSafetyTests(tlm.StaticSafetyTests):
         for name in self.MODULES:
             source = (tlm.PI / name).read_text()
             yield name, source, ast.parse(source)
+
+
+class CirkittLaunchSafetyTests(unittest.TestCase):
+    """KITT LINK imports cirkitt_gui, so Cirkitt runs inside the viewer process. The viewer's launch check
+    (test_link_debug.LaunchSafetyTests) covers only VIEWER_MODULES; this applies the same rules, with the
+    same name lists, to Cirkitt's modules. Cirkitt starts no program and signals none: any new start or
+    signal needs the owner's say-so."""
+    LST = tld.LaunchSafetyTests
+    MODULES = CirkittStaticSafetyTests.MODULES
+
+    def calls(self, name: str):
+        return self.LST.calls(self, name)
+
+    def test_every_cirkitt_module_is_checked(self) -> None:
+        # A new cirkitt_*.py must be added to MODULES, or it would skip the static and launch checks.
+        on_disk = {p.name for p in tlm.PI.glob("cirkitt_*.py")}
+        self.assertTrue(on_disk)
+        self.assertLessEqual(on_disk, set(self.MODULES))
+
+    def test_no_process_starts(self) -> None:
+        starts = {(name, fn, func) for name in self.MODULES for fn, func, _ in self.calls(name)
+                  if self.LST.last_name(func) in self.LST.STARTERS or func in self.LST.QUALIFIED}
+        self.assertEqual(starts, set())
+
+    def test_no_signals(self) -> None:
+        signals = {(name, fn, func) for name in self.MODULES for fn, func, _ in self.calls(name)
+                   if self.LST.last_name(func) in self.LST.SIGNALLERS}
+        self.assertEqual(signals, set())
+
+    def test_no_process_module_imports(self) -> None:
+        for name in self.MODULES:
+            for node in ast.walk(ast.parse((tlm.PI / name).read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Import):
+                    found = {a.name for a in node.names} & self.LST.PROCESS_MODULES
+                elif isinstance(node, ast.ImportFrom):
+                    found = {node.module} & self.LST.PROCESS_MODULES
+                else:
+                    continue
+                self.assertEqual(found, set(), f"{name} imports {found}")
 
 
 if __name__ == "__main__":
