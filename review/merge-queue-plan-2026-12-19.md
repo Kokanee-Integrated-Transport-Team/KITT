@@ -21,6 +21,16 @@ latest `main` before it merges. Two facts found while writing this plan change t
    told apart from one Ron could write. The dashboard approval row has the same limit in principle;
    it works because only Ron and the owner write there and Ron never writes the owner's rows.
 
+## Step 0 result (2026-12-19 20:54 UTC): not offered
+
+Checked by Ron in the browser pane, signed in as the owner, nothing saved: the "New branch ruleset"
+page lists no "Require merge queue" rule (its rules are creations, updates, deletions, linear history,
+force pushes, pull request, Copilot review, deployments, status checks, code scanning, code quality,
+coverage, signed commits), and the classic protection rule for `main` has no "Require merge queue"
+checkbox. The GitHub API shows the repository owner type User, `isInOrganization: false`. Route A is
+not possible while KITT is user-owned: the choice is Route B (move to an organization, then A) or
+Route C.
+
 ## Step 0: check whether the option exists (owner, no change)
 
 On GitHub, open KITT, Settings, Rules, Rulesets, New ruleset, New branch ruleset, and look (without
