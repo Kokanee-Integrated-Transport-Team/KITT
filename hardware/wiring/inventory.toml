@@ -711,7 +711,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
-    "Hut standard: Serial1 + DE/RE on D22; never Serial0. Bus address 48 (Block Controller Hut's range).",
+    "Hut standard: Serial1 + DE/RE on D22; never Serial0. Bus address 48 (Block Controller Hut's range). The bus is open (Q-044).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -1824,9 +1824,10 @@ confirm = [
 
 # ---- Pi temperature bar (hut 0 only, on its own PCA9685) -----------------------------------------
 # Owner 2026-12-11: one line of LEDs, 2 blue, 2 green, 3 yellow, 3 red; LED 1 = coolest blue, LED 10 = top red,
-# which blinks when very hot. 12 positions (10 LEDs, 2 spare). Owner 2026-12-12 approved the hut-0 map: the bar
-# moves off Mega D2-D13 onto its own PCA9685 at 0x43 on the status face (channels 0-11), so hut 0's Mega pin map
-# matches every hut's. Wiring: SOURCED, channel -> 470 ohm-1 kohm -> LED -> GND, so it is dark when undriven
+# which blinks when very hot. 12 positions (10 LEDs, 2 spare). Mom-reported, unproven (U-03, which covers hut 0
+# only): "Owner 2026-12-12 approved the hut-0 map": the bar moves off Mega D2-D13 onto its own PCA9685 at 0x43 on
+# the status face (channels 0-11). That hut 0's Mega pin map then matches every hut's is a proposal, not U-03
+# (docs/inventory.md, "The hut map"). Wiring: SOURCED, channel -> 470 ohm-1 kohm -> LED -> GND, so it is dark when undriven
 # (lit would read "very hot"). Design: Pi Temperature Lights (PR 86 reads the bar from kitt_mega's READY line).
 
 [[items]]
