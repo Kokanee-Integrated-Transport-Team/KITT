@@ -11,7 +11,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 ## Merge rules from 2026-12-19 20:44 UTC (owner, D-233 to D-236; confirmation row Q-066)
 
 1. **Tonight's batch (D-233, Q-062 option 4):** one merge at a time with `--match-head-commit`, in this order: #103, #99, #101, #102, #107, #113, #123 (retarget to `main` after #113), #132, then #74, #136, #138, #140, #146, #148, #152. After each merge, merge `main` into the next PR (no rebase, no force-push), wait for CI, and tell the owner in one short line: PR number and head. Merge only on the owner's approval row (or GitHub review) at that head. The owner is online to approve each.
-2. **Merge queue (D-234):** plan in `review/merge-queue-plan-2026-12-19.md`. No GitHub setting changes before the owner's yes; the `CLAUDE.md` and charter wording go through a PR the owner approves.
+2. **Merge queue (D-234, D-237):** plan in `review/merge-queue-plan-2026-12-19.md`. Not offered on user-owned KITT (checked 20:54). The owner chose Route B: move KITT to a free organization after tonight's batch; each step needs the owner's explicit go at the time (organization name, GitHub CLI approval, transfer, invitations). A second owner from the core users comes later, not yet. No GitHub setting changes before the owner's yes; the `CLAUDE.md` and charter wording go through a PR the owner approves.
 3. **Bundled doc PRs (D-235)** and **at most 5 open PRs per area (D-236):** in the charter (section 2, Merges), `FAMILY.md` step 4 and Joe's brief (`review/next-phase-2026-12-19.md`). To do: the PR map shows the open count per area and flags PRs ready but unmerged for more than 3 days (dashboard page change, v13).
 
 Batch progress (update after each step):
