@@ -24,29 +24,47 @@ class TabTests(unittest.TestCase):
                                   "console"))
         self.assertEqual(lad.TAB_TITLES["orders"], "Orders")
         self.assertEqual(lad.visible_tabs(True), tuple(t for t in lad.TABS if t not in lad.DEVELOPER_TABS))
-        self.assertEqual(lad.visible_tabs(True, developer=True), lad.TABS)
+        self.assertEqual(lad.visible_tabs(True, developer=True, cirkitt_preview=True), lad.TABS)
         for tab in lad.ADMIN_TABS:
             self.assertNotIn(tab, normal)
         self.assertNotIn("debug", lad.TABS)
         self.assertEqual(lad.TAB_TITLES["test"], "Test & routes")
 
-    def test_developer_tabs_only_behind_the_preview_gate(self) -> None:
-        """Cirkitt Designer is a developer-mode tab; until developer mode exists it shows only with
-        --cirkitt-preview (the placeholder gate), in normal or admin mode alike."""
-        self.assertEqual(lad.DEVELOPER_TABS, ("cirkitt",))
+    def test_developer_tabs(self) -> None:
+        """Test & routes is a developer tab (owner, 2026-12-12: the test lap tab "should only be in dev mode").
+        Cirkitt Designer is a developer tab that --cirkitt-preview also shows."""
+        self.assertEqual(lad.DEVELOPER_TABS, ("test", "cirkitt"))
+        self.assertEqual(lad.ADMIN_TABS, ("users", "roster"))
         self.assertEqual(lad.TAB_TITLES["cirkitt"], "Cirkitt Designer")
-        self.assertNotIn("cirkitt", lad.visible_tabs(False))
-        self.assertNotIn("cirkitt", lad.visible_tabs(True))
-        self.assertIn("cirkitt", lad.visible_tabs(False, developer=True))
-        self.assertNotIn("users", lad.visible_tabs(False, developer=True))
+        admin = lad.visible_tabs(True)
+        self.assertNotIn("test", admin)                                  # admin mode no longer shows it
+        self.assertIn("users", admin)
+        developer = lad.visible_tabs(True, developer=True)
+        self.assertIn("test", developer)
+        # Its page is built only with --cirkitt-preview: developer mode alone must not show an empty tab.
+        self.assertNotIn("cirkitt", developer)
+        self.assertIn("cirkitt", lad.visible_tabs(True, developer=True, cirkitt_preview=True))
+        self.assertIn("users", lad.visible_tabs(False, developer=True))   # developer mode includes admin
+        preview = lad.visible_tabs(False, cirkitt_preview=True)
+        self.assertIn("cirkitt", preview)
+        self.assertNotIn("test", preview)                                 # the preview gate shows only Cirkitt
+        self.assertNotIn("test", lad.visible_tabs(True, cirkitt_preview=True))
         self.assertIn("--cirkitt-preview", lad.check_tab_arg("cirkitt", False, False))
-        self.assertIn("--cirkitt-preview", lad.check_tab_arg("cirkitt", True, True))
-        self.assertEqual(lad.check_tab_arg("cirkitt", False, False, developer=True), "")
-        twelve = lad.visible_tabs(True, developer=True)
-        self.assertEqual(len(twelve), 12)
-        self.assertEqual(lad.keys_text(twelve), "1-9, 0, - (first 11)")      # no key for the twelfth tab
-        self.assertIsNone(lad.tab_for_key("x", twelve))
-        self.assertIn("admin mode", lad.check_tab_arg("users", False, False, developer=True))
+        self.assertEqual(lad.check_tab_arg("cirkitt", False, False, cirkitt_preview=True), "")
+        self.assertIn("developer mode", lad.check_tab_arg("test", False, False))
+        self.assertIn("type dev", lad.check_tab_arg("test", False, False, cirkitt_preview=True))
+        self.assertEqual(lad.check_tab_arg("test", True, True), "")       # a --snapshot-admin test picture
+        everything = lad.visible_tabs(True, developer=True, cirkitt_preview=True)
+        self.assertEqual(everything, lad.TABS)
+        self.assertEqual(lad.keys_text(everything), "1-9, 0, - (first 11)")      # no key for the twelfth tab
+        self.assertIsNone(lad.tab_for_key("x", developer))
+        self.assertIn("admin mode", lad.check_tab_arg("users", False, False, cirkitt_preview=True))
+
+    def test_banner_says_which_mode(self) -> None:
+        self.assertTrue(lad.banner_text("tester", 600).startswith("ADMIN MODE · tester"))
+        text = lad.banner_text("tester", 300, developer=True)
+        self.assertTrue(text.startswith("DEVELOPER MODE · tester"))
+        self.assertIn("(5 min left)", text)
 
     def test_a_running_lap_keeps_its_stop_button_in_view(self) -> None:
         shown = lad.visible_tabs(False, lap_running=True)
@@ -54,11 +72,11 @@ class TabTests(unittest.TestCase):
         self.assertNotIn("users", shown)
         self.assertNotIn("roster", shown)
 
-    def test_lap_terminal_keys_only_in_admin_mode(self) -> None:
+    def test_lap_terminal_keys_only_in_developer_mode(self) -> None:
         self.assertEqual(lad.lap_key(True, False, "G"), lad.LAP_KEY_TO_LAP)
         self.assertEqual(lad.lap_key(True, True, "c"), lad.LAP_KEY_TO_LAP)     # Ctrl-C reaches the lap itself
         for key in ("G", "O", "N", "Return", "y"):
-            self.assertEqual(lad.lap_key(False, False, key), lad.LAP_KEY_DROP)  # no GO outside admin mode
+            self.assertEqual(lad.lap_key(False, False, key), lad.LAP_KEY_DROP)  # no GO outside developer mode
         self.assertEqual(lad.lap_key(False, True, "c"), lad.LAP_KEY_STOP)
         self.assertEqual(lad.lap_key(False, True, "C"), lad.LAP_KEY_STOP)
 
@@ -89,12 +107,16 @@ class TabTests(unittest.TestCase):
         self.assertIsNone(lad.tab_for_key("0", normal))
         self.assertIsNone(lad.tab_for_key("minus", normal))
         admin = lad.visible_tabs(True)
-        self.assertEqual(lad.tab_for_key("9", admin), "test")
-        self.assertEqual(lad.tab_for_key("0", admin), "users")
-        self.assertEqual(lad.tab_for_key("minus", admin), "roster")      # the eleventh tab
+        self.assertEqual(lad.tab_for_key("9", admin), "users")
+        self.assertEqual(lad.tab_for_key("0", admin), "roster")
+        self.assertIsNone(lad.tab_for_key("minus", admin))
+        developer = lad.visible_tabs(True, developer=True)
+        self.assertEqual(lad.tab_for_key("9", developer), "test")
+        self.assertEqual(lad.tab_for_key("0", developer), "users")
+        self.assertEqual(lad.tab_for_key("minus", developer), "roster")   # the eleventh tab
         self.assertIsNone(lad.tab_for_key("x", admin))
         self.assertEqual(lad.keys_text(normal), "1-8")
-        self.assertEqual(lad.keys_text(admin), "1-9, 0, -")
+        self.assertEqual(lad.keys_text(admin), "1-9, 0")
         self.assertEqual(lad.keys_text(lad.visible_tabs(False, lap_running=True)), "1-9")
         self.assertEqual(lad.check_tab_arg("orders", False, False), "")      # the Orders tab is for everyone
 
@@ -119,7 +141,8 @@ class TabTests(unittest.TestCase):
     def test_gui_refuses_an_admin_tab_without_a_snapshot(self) -> None:
         from services.pi_services import link_monitor_gui as gui
 
-        for argv in (["--gui", "--demo", "--tab", "test"], ["--gui", "--demo", "--tab", "users", "--snapshot-admin"]):
+        for argv in (["--gui", "--demo", "--tab", "test"], ["--gui", "--demo", "--tab", "users", "--snapshot-admin"],
+                     ["--gui", "--demo", "--tab", "test", "--cirkitt-preview"]):
             args = lm.build_parser().parse_args(argv)
             self.assertEqual(gui.run_gui(args), 2)
 

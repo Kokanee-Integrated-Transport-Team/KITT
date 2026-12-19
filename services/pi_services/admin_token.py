@@ -1,6 +1,6 @@
 """Proof of KITT LINK's admin mode for the Throttle window, without a password (owner, 2026-12-11).
 
-Throttle debug opens only from KITT LINK in admin mode: one ``sudo`` in the Console covers it, and the
+Throttle debug opens only from KITT LINK in admin mode: one ``admin`` in the Console covers it, and the
 Throttle window then asks only for typed CONFIRM. To prove admin mode to the Throttle window (its own
 program), KITT LINK hands it a token:
 
@@ -73,21 +73,29 @@ def _pid_running(pid: int) -> bool:
     return pid > 0 and pathlib.Path(f"/proc/{pid}").exists()
 
 
+ADMIN, DEVELOPER = "admin", "developer"
+LEVELS = (ADMIN, DEVELOPER)
+
+
 @dataclass
 class Record:
     digest: str
     user: str
     pid: int
     expires: float
+    level: str = ADMIN              # "developer" while developer mode is on (2026-12-12); older files: admin
 
 
-def write(path: pathlib.Path, token: str, user: str, expires: float, pid: Optional[int] = None) -> None:
-    """Write the proof file: the token's hash (never the token), the user, KITT LINK's pid and the expiry.
+def write(path: pathlib.Path, token: str, user: str, expires: float, pid: Optional[int] = None,
+          level: str = ADMIN) -> None:
+    """Write the proof file: the token's hash (never the token), the user, KITT LINK's pid, the expiry and
+    the level (admin, or developer while developer mode is on).
     Made with mode 0600 in the same folder, then moved over the old one, so a reader never sees half a
     file. Raises OSError when it cannot be written."""
     path = pathlib.Path(path)
     record = {"version": VERSION, "hash": token_hash(token), "user": user,
-              "pid": os.getpid() if pid is None else int(pid), "expires": float(expires)}
+              "pid": os.getpid() if pid is None else int(pid), "expires": float(expires),
+              "level": level if level in LEVELS else ADMIN}
     fd, temp = tempfile.mkstemp(prefix=".kitt-admin-", suffix=".tmp", dir=str(path.parent))   # mode 0600
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -121,15 +129,21 @@ def read(path: pathlib.Path) -> Tuple[Optional[Record], str]:
     try:
         with open(path, encoding="utf-8") as handle:
             raw = json.load(handle)
-        record = Record(str(raw["hash"]), str(raw["user"]), int(raw["pid"]), float(raw["expires"]))
+        level = str(raw.get("level", ADMIN))
+        if level not in LEVELS:
+            return None, "the admin proof is damaged"
+        record = Record(str(raw["hash"]), str(raw["user"]), int(raw["pid"]), float(raw["expires"]), level)
     except (OSError, ValueError, KeyError, TypeError):
         return None, "the admin proof is damaged"
     return record, ""
 
 
 def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
-          now: Optional[float] = None, pid_running: Callable[[int], bool] = _pid_running) -> Tuple[bool, str]:
-    """(ok, why not): does ``token`` prove KITT LINK is in admin mode for ``user`` now?"""
+          now: Optional[float] = None, pid_running: Callable[[int], bool] = _pid_running,
+          level: str = ADMIN) -> Tuple[bool, str]:
+    """(ok, why not): does ``token`` prove KITT LINK is in admin mode for ``user`` now? With
+    ``level="developer"``: in developer mode. Developer mode includes admin, so a developer proof also
+    passes ``level="admin"``; an admin proof never passes ``level="developer"``."""
     if not token:
         return False, "it was not opened from KITT LINK in admin mode"
     if path is None:
@@ -147,6 +161,8 @@ def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
         return False, "admin mode in KITT LINK has timed out"
     if not pid_running(record.pid):
         return False, "KITT LINK is no longer running"
+    if level == DEVELOPER and record.level != DEVELOPER:
+        return False, "developer mode is not on in KITT LINK (type dev on its Console tab)"
     return True, ""
 
 

@@ -17,12 +17,14 @@ HALT override), [commissioning.md](commissioning.md) (proving each sensor sits a
 
 ## Tabs (graphical window)
 
-The graphical window (`--gui`) has eight tabs for everyone, and three **admin tabs** that are shown
-only in **admin mode** (see "Admin mode" below). The number keys switch between the tabs that are
-shown: `1` is the first, `0` the tenth and `-` the eleventh (Roster, in admin mode). `--tab NAME`
-opens on one (`monitor`, `sensors`, `system`, `wiring`, `schedule`, `statistics`, `orders`,
-`console`); an admin tab (`test`, `users`, `roster`) is refused, because admin mode is entered only on
-the Console tab.
+The graphical window (`--gui`) has eight tabs for everyone, two **admin tabs** (Users & totals,
+Roster) shown only in **admin mode**, and the developer tab **Test & routes**, shown only in
+**developer mode**, which includes admin mode (see "Admin mode" and "Developer mode" below). The
+Cirkitt Designer tab, also a developer tab, is shown only with `--cirkitt-preview` for now (its page
+is built only then). The number keys switch between the tabs that are shown: `1` is the first,
+`0` the tenth and `-` the eleventh. `--tab NAME` opens on one (`monitor`, `sensors`, `system`,
+`wiring`, `schedule`, `statistics`, `orders`, `console`); an admin or developer tab (`users`,
+`roster`, `test`, `cirkitt`) is refused, because those modes are entered only on the Console tab.
 
 No tab can send anything to a board. Two controls reach *other programs* (never the CSB1): the
 Test & routes tab starts the supervised lap as its own program and can send it Ctrl-C, and the MUTE
@@ -41,13 +43,14 @@ was called Debug is now **Test & routes**.
 | **Schedule** | Every timed or automatic job and the train it drives: the timed lap test (run times, next run, last run, whether `lap_scheduler serve` is running and in which mode), the supervised lap (its log), the PROG track reader, the CSB1's own EX-RAIL routes and automations from the flashed sketch, and the beer delivery (PLACEHOLDER until it is built). Click a job to open its side panel with the written description (while it is open, the table hides When, Next and Last run, which the panel shows); **Show code** in it shows the job's EX-RAIL code, read-only. See "Schedule: a job's code" below. |
 | **Statistics** | Total beers, total volume, delivery distance and deliveries, the weekly and all-time leaderboards (every saved user, 0 too), deliveries per train, and the test laps run. An **Order beer… (Orders tab)** button opens the Orders tab. |
 | **Orders** | **Order beer** (a name box that completes saved names, 1 to 24 beers, Order), the fridge line, the big-order question when it applies, and the live beer queue: place, name, beers ordered, delivered and outstanding, state, train, and a **Cancel…** button per open order. See "Orders tab". |
-| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin mode is entered here. See "Console" and "Admin mode". |
+| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin and developer mode are entered here. See "Console", "Admin mode" and "Developer mode". |
 
-Admin tabs, shown only in admin mode:
+Admin tabs, shown only in admin mode, and the developer tab Test & routes, shown only in developer
+mode (or while a lap runs):
 
 | Tab | What it shows |
 |---|---|
-| **Test & routes** | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
+| **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
 | **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
 | **Cirkitt Designer** | Developer-mode tab, shown only with `--cirkitt-preview` until developer mode exists. Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. Test and LIVE come in later steps (`docs/cirkitt-designer.md`). |
@@ -209,7 +212,7 @@ The Console tab runs a few KITT commands. Type `help` for the list:
 | `stats` | the beer total, the top of both leaderboards and the test laps |
 | `whoami` | the Pi user KITT LINK runs as |
 | `clear` | clears the Console |
-| `exit` (or `leave`) | leaves admin mode (listed only while it is on) |
+| `exit` (or `leave`) | leaves developer mode (back to the mode `dev` was typed in), else admin mode (listed only while one is on) |
 
 **It is not a shell.** Nothing typed there is passed to the Pi's shell or to any program. The
 Up and Down keys bring back earlier commands (never a password).
@@ -217,7 +220,7 @@ Up and Down keys bring back earlier commands (never a password).
 **Look.** The Console matches the rest of KITT LINK: its normal light background, the same
 monospace font as the CSB1 and Mega panes, and KITT LINK's colours: headings, commands and numbers
 in blue `#0B6E99`, "ok" in green `#1A7F37`, errors in red `#C62828`, notes in grey `#8A8A8A`, and the
-lines that say admin mode is on or off (after `sudo`, `exit` or the Leave button) in bold admin
+lines that say admin mode is on or off (after `admin`, `exit` or the Leave button) in bold admin
 purple `#6A1B9A`, like the admin prompt `kitt#`. (From 2026-12-11 it was briefly a dark Darcula
 terminal; the owner asked for it back in LINK's colours the same day. The lap terminal on the Test &
 routes tab stays dark.) The output is formatted like a Markdown view: `# heading` is bold and
@@ -228,12 +231,13 @@ is shown exactly as typed. The formatting is worked out in
 
 ### Admin mode
 
-Admin mode is the one privileged state in KITT LINK. It shows the three admin tabs (Test & routes,
-Users & totals, Roster).
+Admin mode is for light changes (owner, 2026-12-12). It shows the two admin tabs (Users & totals,
+Roster). The Test & routes tab moved to developer mode on 2026-12-12 (below).
 
-- **Entering it:** type `sudo` on the Console tab. There is no button, and `help` does not list it.
-  The Console asks `[sudo] password for <user>:` like the Pi does, and the text box hides what is
-  typed. The Pi decides, exactly as for the `sudo` command: PAM service `sudo` must accept the
+- **Entering it:** type `admin` on the Console tab (it was `sudo` until 2026-12-12; `sudo` is now an
+  unknown command). There is no button, and `help` does not list it.
+  The Console asks `[admin] password for <user>:`, and the text box hides what is
+  typed. The Pi decides, exactly as for the Pi's own `sudo` command: PAM service `sudo` must accept the
   password, and the user KITT LINK runs as must be in the Pi's `sudo` group. The check runs in the
   background (PAM waits about 3 s after a wrong password), so the window keeps updating. A wrong
   password asks again ("Sorry, try again."); after 3 wrong passwords it locks for 60 s. Esc or
@@ -245,8 +249,8 @@ Users & totals, Roster).
   changes from `kitt>` to `kitt#`.
 - **Leaving it:** the Leave button, `exit` (or `leave`) in the Console, or 15 minutes without
   activity. Activity is a key in KITT LINK (keys typed into the lap's terminal included), a command,
-  or an action on an admin tab (selecting a route or a user, STOP LAP, an edit). The admin tabs
-  disappear.
+  or an action on an admin tab (selecting a user, an edit). The admin tabs disappear, and developer
+  mode ends with admin mode.
 - **Every admin change is checked again:** if admin mode re-locked in the meantime, nothing is
   changed and the tab says so. Delete and Restore check again after their question is answered, so a
   question left open past the re-lock changes nothing.
@@ -256,12 +260,36 @@ Users & totals, Roster).
   nothing is done (the HALT stays latched; the order stays released).
 - **Logged:** entering, a refused or wrong password, leaving, and every admin change go to
   `services/data/admin_audit.jsonl` (who, when, what; for edits the before and after).
-- **One exception to hiding:** while a supervised lap runs, the Test & routes tab stays shown even
-  outside admin mode, so its STOP LAP button never disappears under a running lap. After the lap
-  ends it stays shown until you leave the tab, so its last lines (power off confirmed or not) can be
-  read. Starting a lap needs admin mode, and so does answering its questions: outside admin mode the
-  lap's terminal takes no typing, and Ctrl-C in it does what STOP LAP does.
 - A user who is not in the `sudo` group is told so; no password is asked.
+
+### Developer mode
+
+Developer mode adds to admin mode (owner, 2026-12-12: "dev allows for bigger permissions"). The full
+design is `docs/permission-modes.md`; what is built so far is only this:
+
+- **Entering it:** type `dev` on the Console tab, in normal or admin mode. The Console asks
+  `[dev] password for <user>:` and checks it exactly as for `admin` (PAM service `sudo`, the Pi's
+  `sudo` group, the same 3-try lock). It asks even when admin mode is already on. `help` does not list
+  `dev`. Entering it from normal mode turns admin mode on with it.
+- **While it is on:** the banner says `DEVELOPER MODE · <user> · ends after 10 min idle or 60 min in
+  all`, with the minutes left. The Console prompt is `kitt!`. The admin tabs and the **Test & routes**
+  tab are shown (owner, 2026-12-12: the test lap tab "should only be in dev mode").
+- **Leaving it:** `exit` (or `leave`) goes back to the mode `dev` was typed in (admin, or normal); the
+  **Leave admin mode** button, admin mode's own re-lock, or closing KITT LINK turn both off. It also
+  ends after 10 min without activity, or after 60 min in all (type `dev` again).
+- **Logged:** `developer_on` (and from which mode), `developer_off` (and why), a refused `dev`, in
+  `services/data/admin_audit.jsonl`.
+- **Proof for other programs:** the admin proof file (`admin_token.py`) now carries a `level`:
+  `developer` while developer mode is on, `admin` otherwise (older files count as admin). A program
+  that needs developer mode asks `admin_token.check(token, path, level="developer")`; a developer proof
+  also passes an admin check.
+- **A running lap is never stranded.** While a supervised lap runs, the Test & routes tab stays
+  shown in every mode, so its STOP LAP button never disappears under a running lap. After the lap
+  ends it stays shown until you leave the tab, so its last lines (power off confirmed or not) can be
+  read; then it disappears. Starting a lap needs developer mode, and so does answering its questions:
+  outside developer mode the lap's terminal takes no typing, and Ctrl-C in it does what STOP LAP does.
+- **Not built yet:** the developer switches (right of way, interlocks and the rest), the confirm
+  screen, the SSH refusal and throttle debug moving here. Throttle debug still opens from admin mode.
 
 **Throttle debug opens only from admin mode (2026-12-11).** Double-clicking a loco while admin mode
 is on opens the Throttle window with proof of admin mode (a random token in its environment, checked
@@ -273,7 +301,7 @@ greyed. Full control still asks for the Pi login password. Details: `docs/thrott
 
 ### Test & routes tab
 
-An admin tab (see "Admin mode"); it used to be called the Debug tab.
+A developer tab (see "Developer mode"; an admin tab until 2026-12-12); it used to be called the Debug tab.
 
 **Routes (left).** Every `ROUTE` and `AUTOMATION` in the flashed sketch, under its descriptive name
 from `kitt/routes/routes.toml` (Pi only, see `docs/routes.md`). For each one:
@@ -292,7 +320,7 @@ pins are kept in `services/data/link_debug.json`; until someone changes them, th
 `pinned = true` in `routes.toml` are shown (101 and 1). KITT LINK only sees routes the Pi starts.
 A route started inside the CSB1 by another EX-RAIL task never crosses the serial link.
 
-**Supervised test lap (top right).** In admin mode, **▶ Run supervised test lap** (or **Run this
+**Supervised test lap (top right).** In developer mode, **▶ Run supervised test lap** (or **Run this
 route** on route 101) starts exactly the terminal command from `docs/lap-test.md`, with the loco
 picked in the **Loco** selector next to it (the roster's locos; it shows 6313 when the tab opens).
 Both buttons use the loco the selector shows, and neither changes it: pick 645 and **Run this route**
@@ -308,8 +336,8 @@ For any loco other than 6313 the lap reserves block 1 itself and does not set th
 
 It runs in a terminal on the tab, so the lap's own checks all stay: the test-track checklist, the
 Mute question, `ON`, `GO`, the CSB1's replies line by line, and the stop sequence with power off
-confirmed. In admin mode, type into the terminal as you would in any terminal (Ctrl-C works there
-too); each key counts as activity. If admin mode turns off during the lap, the terminal stops taking
+confirmed. In developer mode, type into the terminal as you would in any terminal (Ctrl-C works there
+too); each key counts as activity. If developer mode turns off during the lap, the terminal stops taking
 typing (so nobody else can answer `ON` or `GO`), and Ctrl-C there stops the lap like STOP LAP. The lap
 is its own program and owns the CSB1 port; KITT LINK never writes to the CSB1.
 
@@ -554,8 +582,9 @@ pre-restore backup, then restores. Below that are the newest admin changes from 
 ### Cirkitt Designer tab (developer preview)
 
 A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
-Developer mode is not built yet, so for now the tab appears only when KITT LINK is started with
-`--cirkitt-preview`. That flag is a placeholder gate, replaced by developer mode once it exists. The
+The tab appears only when KITT LINK is started with `--cirkitt-preview`, in any mode: KITT LINK
+builds its page only then. That flag is a placeholder gate; developer mode (`dev` in the Console,
+built 2026-12-12) will show it once the page is always built. The
 tab reads `hardware/wiring/kitt-system.toml`, the wiring files it includes, `hardware/parts/` and the
 device inventory. It never writes them: edits go to a draft on the Pi (Edit draft, below). Export
 patch writes only outside every git working tree (it offers `~/cirkitt-patches/`); Build's Export
@@ -1116,9 +1145,9 @@ Other options:
   with sample files to try the tabs without touching the real data.
 
 **Test snapshots only.** `--snapshot FILE.png` draws the window off screen and saves a picture.
-`--snapshot-admin` (only with `--snapshot`) draws it as in admin mode so the admin tabs can be
+`--snapshot-admin` (only with `--snapshot`) draws it as in admin and developer mode so those tabs can be
 checked; it never turns admin mode on, and nothing can be changed. `--console-input LINE`
-(repeatable, only with `--snapshot`) types Console commands before the picture; `sudo` is never
+(repeatable, only with `--snapshot`) types Console commands before the picture; `admin` and `dev` are never
 run there. `--pick-sensor KEY` (Monitor tab: the sensor's popover, saved as `<snapshot>-popover.png`;
 Sensors tab: the sensor selected and its group open), `--focus-sensor KEY` (the Sensors tab showing only
 that sensor), `--where-used` (with a picked sensor: its "Where this sensor is used" window, saved as
@@ -1230,7 +1259,7 @@ there, Go targets are real devices and Schedule jobs, the code behind a job and 
 `<Q n>` / `<q n>` readings, one row per turnout, and the Monitor, Sensors and Schedule text helpers.
 
 `tests/unit/test_link_admin.py` covers which tabs are shown (admin tabs only in admin mode, Test &
-routes also while a lap runs), the number keys, the `--tab` rule, ordering beer (saved, similar and
+routes only in developer mode or while a lap runs), the number keys, the `--tab` rule, ordering beer (saved, similar and
 new names, quantity limits), the Users & totals and Roster text, and that the daily backup never
 raises. `tests/unit/test_kitt_admin.py` covers admin mode and the Console with fake password checks
 only. `test_link_admin.py` also covers the Console's Markdown-style formatting and font choice.
