@@ -26,3 +26,5 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:35 | inventory | #113 | Pushed 3c693fe, CI running |
 | 2026-12-19 19:35 | joe | #132 | Ron added a D-225 check: PI-01/CSB-01 on pi_2/csb1_2 (notes, no tag field in #132), not on the retired rows; open point in the PR body if the model cannot express it. Relayed (queued behind the Q1 resend) |
 | 2026-12-19 19:36 | joe | #102 #107 #103 | Ron's review: clean merges, no safety weakening, small doc fixes needed (#102: D-203, 0x43 bar and pin counts, 0x42 to 0x47 reason, neutral bus wording; #107: PR #124 sequence per main, tense, D-215, R-24; #103: ESP32 into NODE-, CROR as Q-055 open, U-04 in the body). Relayed to kitt-link-docs and track-docs |
+| 2026-12-19 19:36 | inventory | #113 | New head 3c693fe, CI pass (checked), for-ron line present. Reported to Ron. Needs owner approval |
+| 2026-12-19 19:36 | inventory | #123 | Pushed 7c9efaa (#113 head merged in, base unchanged), CI running |
