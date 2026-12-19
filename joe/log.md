@@ -22,3 +22,5 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:32 | kitt-link-docs | #130 | Plan agreed: drop `watching` (brief, #152 text); `hello`/`heartbeat` written as proposed, outside D-223, owner question no Q-id yet; raised to Ron |
 | 2026-12-19 19:32 | kitt-link-docs | #130 | Blocked: permission classifier denied the worker's doc-edit script twice; not retried another way. Waits for the host's decision in that session. Head unchanged 01e7b8f. CI runs: #102 50529994919, #107 50529998950 |
 | 2026-12-19 19:33 | joe | #130 | Ron assigned Q-065 (SAFETY) to hello/heartbeat; relayed: doc says proposed, owner question Q-065, Ron's advice as advice only; CLAUDE.md wording left for the first build PR. #102, #107, #103 with Ron's reviewer |
+| 2026-12-19 19:35 | inventory | #132 | Pushed 4e74d7b, CI pass, checker 25 free of 70. Not final: the Q1 relay arrived late; Q-054 missing on lift rows. Worker adds one commit for Ron's 3 conditions; Ron told to hold |
+| 2026-12-19 19:35 | inventory | #113 | Pushed 3c693fe, CI running |
