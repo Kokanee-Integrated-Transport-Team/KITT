@@ -6,6 +6,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", now version 12; page source last published from the second session's scratchpad, re-read it with the Artifact `read` action before editing; large records break the live page: keep every record under about 30 KB),
 
 - **Lead now:** the third Ron session (host desktop app, this folder, hooks on) took the lead at 2026-12-19 20:32 UTC (heartbeat version 44). Check-in loop: cron job `6a987062`, every 20 minutes, session-only. First check at 20:33: no new owner rows, no PR head changes (47 open; the eight ready heads unchanged), branch up to date. Usage 43 % / 19 %.
+- **Q-033 open facts (20:33):** the second Ron session's research agent is still running (output in its own scratchpad). That session will commit it as `review/q033-open-facts-2026-12-19.md` and tell the lead; it writes nothing else to this branch. The third lead does not redo it unless nothing has arrived by 21:30 UTC.
 
 ## Next steps for the third lead (2026-12-19 20:31 UTC)
 
