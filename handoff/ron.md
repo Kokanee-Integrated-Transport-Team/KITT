@@ -34,7 +34,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 ## Next step
 
 1. Done: PR #150 merged 2026-12-19 as `247f7bf` (D-202). Follow-ups listed in its description: `docs/cirkitt-designer.md:810` and `docs/permission-modes.md:468-469` still mention sending Mom the PR number; audit F064 (launcher template points at the main checkout).
-2. Phase 1 (integrate the uncoordinated work): give the host a workflow token estimate first, then audit every open PR and branch ahead of `main`, write the integration plan and interim packets.
+2. Phase 1 (integrate the uncoordinated work): estimate given to the host 2026-12-19 (see token log), waiting for the go-ahead. Measured on `247f7bf`: 53 open PRs (about 10.9 MB of own diff, of which 8.7 MB is #122's CAD files) and 10 branches ahead of `main` with no PR (about 7 MB, of which 6.2 MB is `feature/bos-1` and `feature/bos1-rfid-housing`, mostly CAD). New since the brief: `feature/bos-1` (13 commits, 210 files, 2026-12-18), `feature/bos1-rfid-housing` now 2 commits and 151 files (2026-12-18), `feature/test-track-sensor-design` (1 commit, 2026-12-16). Text to read is about 2.8 MB.
 3. Each check-in: `git fetch`, `git log origin/coordination` (flag commits to Ron-only files not by Ron), read new `members/` rows, review new pushes, update heartbeat and `meta/usage`.
 
 ## Token log
@@ -42,3 +42,5 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 | Task | Estimate | Actual | Note |
 |---|---|---|---|
 | Phase 0 whole | 300k | about 370k session context at the end of seeding; 5-hour window 0 % to 3 %, weekly 1 % to 2 % | Reading Mom's page in full (about 30k) and writing the dashboard (about 25k output) were as planned; the seed script saved retyping about 60 KB |
+| Phase 1, option A (two workflows) | about 2.2M (range 1.8M to 2.8M) | not run | Workflow 1: script pre-pass, 6 cluster reviewers, 3 adversarial verifiers (about 1.4M). Workflow 2: integration plan, 6 packet writers, completeness critic (about 0.6M). Ron's own handling about 0.15M |
+| Phase 1, option B (triage first) | about 0.9M | not run | Script pre-pass and PR descriptions for all; deep read and verify only the about 20 merge candidates; packets for the urgent ones |
