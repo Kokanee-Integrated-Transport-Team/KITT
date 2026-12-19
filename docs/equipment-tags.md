@@ -22,7 +22,9 @@ for it on 2026-12-12:
 - Numbers count up from `01` within the same tag stem: `BEER-01`, `BEER-02`; `L-B3-B4-T2-CCW-G-01`,
   `L-B3-B4-T2-CCW-G-02` (the owner's "GREEN-LIGHT 1", "GREEN-LIGHT 2").
 - **A tag names a position or a job, not a particular unit.** A like-for-like swap (a dead LED, a new
-  servo in the same turnout) keeps the tag; the inventory records the swap. *(open: owner to confirm)*
+  servo in the same turnout) keeps the tag; the inventory records the swap. *(open: owner to confirm the
+  general rule.)* Decided for the two units destroyed in the 2026-12-15 fault (D-206): the replacement Pi
+  and the replacement EX-CSB1 keep `PI-01` and `CSB-01` (D-225), and the inventory records the swap.
 - **A tag is never reused.** When a position is removed for good, its tag is retired: it stays in the
   registry with `retired = "<date>"` and a reason, and the check refuses any new item that takes it.
   Renaming is retire + new tag.
@@ -63,12 +65,14 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `LSW-` | limit switch | `LIFT-01-LSW-01` (up), `LIFT-01-LSW-02` (down) |
 | `SEN-` | other sensor built into a machine (door, temperature, stock) | `COLD-01-SEN-01` (door) |
 | `LC-` | load cell (with its amplifier) | `BEER-01-LC-01` once it is known which car carries it |
-| `PI-` | Raspberry Pi | `PI-01` |
+| `PI-` | Raspberry Pi | `PI-01`. The Pi destroyed in the 2026-12-15 fault (D-206) is replaced; the replacement keeps `PI-01` (D-225) |
 | `MEGA-` | Arduino Mega | `MEGA-01` |
-| `CSB-` | EX-CSB1 command station | `CSB-01` |
+| `CSB-` | EX-CSB1 command station | `CSB-01`. The unit destroyed in the 2026-12-15 fault (D-206) is replaced; the replacement keeps `CSB-01` (D-225) |
 | `SHLD-` | shield on a board | `SHLD-01` Mega sensor shield, `SHLD-02` EX-MotorShield8874 |
-| `LDRV-` | LED driver board (PCA9685 or other) | `LDRV-01` (0x40), `LDRV-02` (0x41). *Open:* a PCA9685 that drives servos (huts) |
-| `ESP-` | ESP32 node | when one is chosen |
+| `PWM-L-` | PCA9685 board that drives lights (D-210, replaces `LDRV-`) | `PWM-L-01` (0x40), `PWM-L-02` (0x41) |
+| `PWM-S-` | PCA9685 board that drives servos (D-210) | `PWM-S-01` (a hut servo board) |
+| `NODE-` | CAN turnout node or other non-Mega microcontroller (D-225; CAN nodes approved in D-207) | `NODE-01` |
+| `ESP-` | ESP32 node | when one is chosen. An ESP32 is a non-Mega microcontroller, so `NODE-` (D-225) may cover it; *open* |
 | `HUB-` | USB hub | `HUB-01` |
 | `PSU-` | power supply | `PSU-01` Pi, `PSU-02` CSB1, `PSU-03` accessory |
 | `ESTOP-` | emergency stop | `ESTOP-01` |
@@ -79,6 +83,11 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `B` | track block | keeps its block name `B1` to `B6`, as in the light tags; the main track is its blocks |
 | `PROG-` | programming track | `PROG-01` |
 | `CBL-` | cable (one run from one tag to another) | `CBL-001`. The registry records both ends by tag |
+
+*Open:* a PCA9685 that drives both lights and servos has no decided prefix. *Open:* whether the Pololu
+Maestro gets a tag class. The Maestro is allowed again as a turnout controller type (D-218, which
+supersedes M-03), so "no Maestro" in the first version of this page no longer applies; the owner decides
+the class.
 
 A class the table doesn't cover gets a new prefix only with the owner's yes, added here first.
 
