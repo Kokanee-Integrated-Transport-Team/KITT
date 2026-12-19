@@ -43,3 +43,68 @@ Done means:
 - Q-055 (b): start after Q-033 (turnout controller) or not.
 - Signals for loading and delivering beer (M-14): which rules apply at the beer spots.
 - LED stock and colours (lunar white needed or not), flash rate, head mounting; buying confirm-first.
+
+## Rule index (from the owner's screenshots of the Transport Canada page, 2026-12-19 22:13 UTC)
+
+The owner sent three screenshots of "General Description and Location of Fixed Signals" (CROR
+2022-2023) because the site's browser check blocks Ron's browser. Names and meanings below are
+summarised in Ron's words; the screenshots stay out of git (Crown copyright). The light pictures in
+the screenshots are too small to read reliably: take each aspect's lights from the source at full size
+when the design starts.
+
+General: 401 location (signals above or to the right of the track they govern, exceptions by bulletin
+or special instructions); 401.1 the signal displayed governs to the next signal or block end; 401.2 no
+advance signal (approach prepared to stop where there is none); 402 positioning (dummy masts and
+cantilevers per company instructions); 403 appearance (colour, position, flashing, arrows, plates,
+number plates); 404 standard indications are rules 405 to 440.
+
+| Rule | Name | Meaning (short) |
+|---|---|---|
+| 405 | Clear | Proceed |
+| 406 | Clear to Limited | Proceed, approach next signal at Limited speed |
+| 407 | Clear to Medium | Same, at Medium speed |
+| 408 | Clear to Diverging | Same, at Diverging speed |
+| 409 | Clear to Slow | Same, at Slow speed |
+| 410 | Clear to Restricting | Proceed, next signal shows Restricting |
+| 411 | Clear to Stop | Proceed, prepare to stop at next signal |
+| 412 | Advance Clear to Limited | Proceed, approach the second signal at Limited speed |
+| 413 | Advance Clear to Medium | Same, at Medium speed |
+| 414 | Advance Clear to Slow | Same, at Slow speed |
+| 414A | Advance Clear to Diverging | Same, at Diverging speed |
+| 415 | Advance Clear to Stop | Proceed, prepared to stop at the second signal |
+| 416 | Limited to Clear | Limited speed past the signal and through turnouts |
+| 417 | Limited to Limited | Limited through; approach next signal at Limited |
+| 418 | Limited to Medium | Limited through; next at Medium |
+| 419 | Limited to Slow | Limited through; next at Slow |
+| 419A | Limited to Diverging | Limited through; next at Diverging |
+| 420 | Limited to Restricting | Limited through; next signal shows Restricting |
+| 421 | Limited to Stop | Limited through; prepare to stop at next signal |
+| 422 | Medium to Clear | Medium speed past the signal and through turnouts |
+| 423 | Medium to Limited | Medium through; next at Limited |
+| 424 | Medium to Medium | Medium through; next at Medium |
+| 425 | Medium to Slow | Medium through; next at Slow |
+| 425A | Medium to Diverging | Medium through; next at Diverging |
+| 426, 427 | not in the screenshots | to read from the source |
+| 428 | Diverging to Clear | Diverging speed past the signal and through turnouts |
+| 429 | Diverging to Stop | Diverging through; prepare to stop at next signal |
+| 430 | Diverging | Reduced speed, not over Diverging, past the signal and through turnouts |
+| 431 | Slow to Clear | Slow speed past the signal and through turnouts |
+| 432 | Slow to Limited | Slow through; next at Limited |
+| 432A | Diverging to Limited | Diverging through; next at Limited |
+| 433 | Slow to Medium | Slow through; next at Medium |
+| 433A | Diverging to Medium | Diverging through; next at Medium |
+| 434 | Slow to Slow | Slow through; next at Slow |
+| 434A | Diverging to Diverging | Diverging through; next at Diverging |
+| 435 | Slow to Stop | Slow through; prepare to stop at next signal |
+| 436 | Restricting | Proceed at Restricted speed |
+| 437 | Stop and Proceed | Stop, then proceed at Restricted speed |
+| 438 | Take or Leave Siding or Other Track | Indication set in special instructions for each use (candidate for the beer spur) |
+| 439 | Stop | Stop (an optional note on stopping short of the signal) |
+| 440 | Direction Indicator | Flashing arrow with block signals: the route at the next controlled location is lined and secured in the arrow's direction |
+
+Preliminary reading of the pictures, to verify at full size: aspects use up to three colour-light
+heads on one mast (red, yellow, green), some with flashing lights, dwarf signals, a "DV" (diverging)
+plate, and the 440 arrow board. A location that can show every aspect therefore needs about three
+three-colour heads with flashing control, the plate, and the arrow; the count per location is a design
+item. Speed values (Limited, Medium, Diverging, Slow, Restricted) are not in these screenshots; Mom's
+memory gave 45, 30, 25 and 15 mph from the lost chart: verify against the CROR definitions.
