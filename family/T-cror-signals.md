@@ -108,3 +108,13 @@ plate, and the 440 arrow board. A location that can show every aspect therefore 
 three-colour heads with flashing control, the plate, and the arrow; the count per location is a design
 item. Speed values (Limited, Medium, Diverging, Slow, Restricted) are not in these screenshots; Mom's
 memory gave 45, 30, 25 and 15 mph from the lost chart: verify against the CROR definitions.
+
+## Which lights flash (2026-12-19 22:19 UTC)
+
+The Wikimedia Commons chart (CC BY 4.0, Signalfanjack) is a two-frame GIF: lights that differ between
+the frames are the flashing ones. Ron read it in the browser pane by decoding both frames and marking
+every light that changes (for example 406 Clear to Limited: yellow over flashing green; 415 Advance
+Clear to Stop: flashing yellow over red). The chart also shows 426 (Medium to Restricting) and 427
+(Medium to Stop), which the Transport Canada screenshots did not include. When the design starts, Ron
+transcribes every aspect (heads, colours, solid or flashing, plates) from this chart and checks each
+against Transport Canada's text, which is the authority.

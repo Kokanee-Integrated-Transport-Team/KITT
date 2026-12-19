@@ -142,6 +142,7 @@ workflows, with a token estimate first and adversarial verification.
 - **Phase 3:** rebuild the family as small handoff packets.
 - **Phase 4:** obsolete items with evidence (`obsolete.md`), each removal through section 7.
 - **Phase 5:** system-level evaluation (power and protection first, communications, the beer chain, the full-size layout, KITT LINK as the tool), using Cirkitt's build, checks and ERC entry points headless, into `system-review.md`.
+- **After Phase 5 (D-246):** an updated shopping list for the huts and the rest of the layout hardware, with a confidence level for each item that it is needed (and the evidence). The huts are acquired only after all phases are complete, from that list.
 
 ## 12. How Ron writes
 
