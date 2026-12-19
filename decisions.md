@@ -27,7 +27,7 @@ These were merged to `main` by the owner, so the merged file is the proof. Line 
 | D-005 | before 2026-12-12 | `matthew-wahl-FLOW` | `services/data/` never in git; made-up names in tests; no credentials anywhere | `CLAUDE.md:54-59` |
 | D-006 | 2026-12-12 | `matthew-wahl-FLOW` | KITT LINK version scheme `vERA.MAJOR` (eras 1 to 4 as listed); a new command path starts a new era; the coordinator decides version numbers and tags | `CLAUDE.md:82-89`. Under C-001 the coordinator part is Ron's |
 
-| D-007 | 2026-12-11 | `matthew-wahl-FLOW` | "ONLY ONE MEGA FOR NOW. ALL SENSOR AND LIGHT STUFF MUST LIVE ON MEGA" | quoted as an owner rule in `docs/pi-temp-bar.md:6-8` and `docs/inventory.md:93-94` at `c456b4b`. Mom's later reports U-06 and U-07 (extra Megas for the lift and EPICAC) conflict with "one Mega for now": `questions.md` Q-025 |
+| D-007 | 2026-12-11 | `matthew-wahl-FLOW` | "ONLY ONE MEGA FOR NOW. ALL SENSOR AND LIGHT STUFF MUST LIVE ON MEGA" | quoted as an owner rule in `docs/pi-temp-bar.md:6-8` and `docs/inventory.md:93-94` at `c456b4b`. Mom's later reports U-06 and U-07 (extra Megas for the lift and EPICAC) conflict with "one Mega for now": `questions.md` Q-025 Updated 2026-12-19 by D-203 |
 
 `CLAUDE.md:61-94` (the Mom section) was replaced by the Ron section in PR #150 (D-202, merged
 `247f7bf`). Line numbers in D-001 to D-006 refer to `c456b4b`; the safety, port and code sections did
@@ -70,6 +70,7 @@ as a record of intent only.
 |---|---|---|---|---|
 | D-201 | 2026-12-19 05:14 UTC | `matthew-wahl-FLOW` | The Ron dashboard (https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A) is owned by `matthew-wahl-FLOW`'s account "for now" (Q-001). Ownership cannot be moved; a later change means a new dashboard | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-001` ("matthew-wahl-FLOW for now"), writer uid `u_e0l3Dlyz9f3qWjWbT8TGCA` = owner in `people.md` |
 | D-202 | 2026-12-19 05:18 UTC | `matthew-wahl-FLOW` | Merge PR #150: `CLAUDE.md` Mom section replaced by the Ron section, including the standing rule that no power returns to the layout, the test oval or a replacement command station until the owner records the 120 V fault cause and fix (safety-related addition approved with the PR) | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/approvals/pr-150-96f2047` (decision approve, head `96f20472b5a99b8e84f59030c76ee4b8960e8635`), writer uid = owner. CI `tests` passed twice on that head. Merged by Ron with `--match-head-commit` 2026-12-19 05:19 UTC as `247f7bf50acd8a523a56a310864245a24246ad23`: https://github.com/matthew-wahl-FLOW/KITT/pull/150 |
+| D-203 | 2026-12-19 05:26 UTC | `matthew-wahl-FLOW` | Q-025: (1) for now the one Mega still runs everything, so D-007 holds today; (2) separate microcontrollers are approved, and the original Mega will eventually be assigned solely to EPICAC central command and control; (3) proceed with `BD-FLOW`'s proposals for microcontrollers. Not stated, so not decided: which of `BD-FLOW`'s proposals (3) covers, and whether CAN turnout nodes (Q-024) change the rule that the CSB1 is the only authority for track power and motion (D-001); Ron puts that to the owner after Phase 1 reads the proposals | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-025`, writer uid = owner |
 
 ## Unproven (Mom's reports of owner decisions, no owner-written row)
 
@@ -84,8 +85,8 @@ they are not decisions until the owner confirms. Workers treat them as likely, n
 | U-03 | Hut-0 pin map approved (DCC in D2, IR emitters D23, temperature bar on PCA9685 0x43, servo board 0x42 reserved, RS-485 pins free) | `device-inventory`, `pi-temp-lights` |
 | U-04 | Equipment tag prefixes approved; no Maestro tag; huts HUT-01..06; test-table Mega MEGA-01; colour letter G decided | `equipment-tags` |
 | U-05 | Enclosure status panel approved (one 114 mm square, equal lights, dividers, track power top right) | `control-enclosure` |
-| U-06 | Track lift gets its own Mega (RS-485 on Serial1, own 9 V supply, polled by the Pi) | `track-lift` |
-| U-07 | The enclosure keeps a small USB Mega for EPICAC | `epicac` |
+| U-06 | Track lift gets its own Mega (RS-485 on Serial1, own 9 V supply, polled by the Pi) | `track-lift`. Separate microcontrollers approved by D-203; the lift controller's design follows `BD-FLOW`'s proposals |
+| U-07 | The enclosure keeps a small USB Mega for EPICAC | `epicac`. Superseded by D-203: the original Mega becomes EPICAC central command and control, eventually |
 | U-08 | Developer mode may separate trains by timing on the test track (off by default, logged); no `sudo` alias | `admin-dev-modes`, `track-laps` |
 | U-09 | Throttle lap may use any roster loco up to step 60 | `track-laps` |
 | U-10 | KITT LINK System view: grey stubs for hidden items; Wiring tab removed | `kitt-link-app` |

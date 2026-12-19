@@ -45,9 +45,9 @@ proposal) and PR #147.
 |---|---|---|---|---|---|
 | Q-021 | 2026-12-17 | `matthew-wahl-FLOW` | BD20 detectors on the red feeder, one BD20 per block? | Mom-era task "rewire B1's BD20 (black outside rail through it)"; current wiring docs | needs-owner |
 | Q-022 | 2026-12-17 | `matthew-wahl-FLOW` | Double rail gaps at every block boundary? | current track wiring docs | needs-owner |
-| Q-023 | 2026-12-17 | `matthew-wahl-FLOW` | Servo turnouts with MCP23017-driven frog relays? | U-01 (PCA9685 in the hut), PR #121 (turnouts by DCC accessory command) | needs-owner |
-| Q-024 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY / FUNDAMENTALS.** A CAN bus of turnout nodes on the full layout? | D-001 (CSB1 sole authority for motion), D-007 (all sensor and light work on the Mega) | needs-owner |
-| Q-025 | 2026-12-18 | `matthew-wahl-FLOW` | D-007 says one Mega for now. Mom reported a separate lift Mega (U-06) and an EPICAC Mega (U-07). Does D-007 still stand, or has "for now" ended for those two? | PR #105, EPICAC, inventory | needs-owner |
+| Q-023 | 2026-12-17 | `matthew-wahl-FLOW` | Servo turnouts with MCP23017-driven frog relays? | U-01 (PCA9685 in the hut), PR #121 (turnouts by DCC accessory command) | needs-owner, narrowed: the owner said proceed with `BD-FLOW`'s microcontroller proposals (D-203). After Phase 1 reads them, Ron asks only whether this item is in that scope |
+| Q-024 | 2026-12-17 | `matthew-wahl-FLOW` | **SAFETY / FUNDAMENTALS.** A CAN bus of turnout nodes on the full layout? | D-001 (CSB1 sole authority for motion), D-007 (all sensor and light work on the Mega) | needs-owner, narrowed: the owner said proceed with `BD-FLOW`'s microcontroller proposals (D-203). After Phase 1 reads them, Ron asks only whether this item is in that scope and whether it changes D-001 (CSB1 sole authority) |
+| Q-025 | 2026-12-18 | `matthew-wahl-FLOW` | D-007 says one Mega for now. Mom reported a separate lift Mega (U-06) and an EPICAC Mega (U-07). Does D-007 still stand, or has "for now" ended for those two? | PR #105, EPICAC, inventory | answered 2026-12-19: one Mega for now; separate microcontrollers approved; original Mega to EPICAC eventually; proceed with `BD-FLOW`'s microcontroller proposals (D-203) |
 
 ## Repo housekeeping
 
