@@ -47,11 +47,15 @@ Typical figures from the makers' datasheets; check the current datasheet before 
 | **DS18B20** (probe) | T only | Dallas 1-Wire, 1 pin, many on one wire | 3.0–5.5 V | ±0.5 °C (−10 to +85 °C) | Waterproof probes. Good for a second point: a can, or the Peltier hot side. Longer cables are fine. |
 
 Observations:
-- **I2C addresses on the Mega bus** (D20/D21, planned): 0x40/0x41 are the PCA9685s the inventory lists
-  for lights (tagged `PWM-L-01` and `PWM-L-02`, D-210). Earlier text called them signal boards; PRs #121
-  and #129 put the turnout signal boards at 0x48 to 0x4B, and both are held for the owner, so **the
-  address plan is open**. EPICAC's PCA9685s moved to **0x58–0x5B** (PR 102, 2026-12-12). So SHT3x/SHT4x at 0x44/0x45 is free,
-  and so is BME280 at 0x76/0x77. Whatever the fridge uses gets noted in `inventory.toml`.
+- **I2C addresses on the Mega bus** (D20/D21, planned). Main's `docs/block-lights.md` (lines 192-193)
+  already reserves: 0x40/0x41 lights (the PCA9685s the inventory lists; earlier text called them signal
+  boards; PR #103 proposes the tags `PWM-L-01` and `PWM-L-02`, D-210, not yet in the inventory), 0x42
+  turnout servos, 0x43 Pi temperature bar (also `docs/pi-temp-bar.md`), 0x44/0x45 held for the fridge
+  sensor, 0x46 block lights, 0x48 to 0x4B turnout stop lights, 0x50 to 0x57 EEPROMs, 0x58 to 0x5B
+  EPICAC (PR 102), 0x70 all-call. So SHT3x/SHT4x at 0x44/0x45 is free, and so is BME280 at 0x76/0x77.
+  PRs #121 and #129 (held for the owner) also plan turnout signal boards at 0x48 to 0x4B, so the
+  turnout address plan can still change; check this list again before taking an address. Whatever the
+  fridge uses gets noted in `inventory.toml`.
 - **Cable length.** I2C is meant for short runs inside one box (about 1 m or less without help). If
   the fridge is far from the Mega, it needs an I2C extender (e.g. PCA9615 differential) or a
   long-cable sensor (DHT22, DS18B20), or a small controller at the fridge.
@@ -120,8 +124,8 @@ The owner wants a blue order-light row on the fridge that matches EPICAC's. EPIC
 The fridge decides the row's LED count, where it sits and any fridge-only touch (e.g. brightest while
 dispensing). That waits for the fridge's shape and controller. A row needs pins or a driver: on
 the shared Mega that's either PWM pins or its own PCA9685 on I2C, tagged `PWM-L-nn` (D-210). That
-PCA9685 needs an address outside 0x40–0x41 (lights; the plan is open, see section 3), 0x58–0x5B (EPICAC) and the temperature sensor's address (e.g. 0x44/0x45),
-noted in `inventory.toml` (section 3).
+PCA9685 needs an address that is not in the reserved list in section 3 (0x40 to 0x4B, 0x50 to 0x5B,
+0x70, which includes the temperature sensor's 0x44/0x45), noted in `inventory.toml`.
 
 ## 7. Questions for the owner
 
@@ -133,6 +137,8 @@ Short ones now; the rest wait for the elevator handover.
 4. Where does the fridge sit relative to the Mega? Roughly how long is the cable run?
 5. Target temperature: is the draft's **3 °C** right?
 6. Restock: should KITT trust the stock sensor alone, or should an admin also confirm "restocked N" in KITT LINK?
+7. May the fridge have its own controller (separate microcontrollers are approved, D-203), and if so
+   which board? Owner question, no Q-id yet.
 
 After the elevator handover: can orientation, pickup point and handshake, and which dispenser.
 After the fridge's shape is known: the order-light row's count and placement.
