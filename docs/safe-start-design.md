@@ -10,8 +10,10 @@ The owner asked, on 2026-12-12: "does anything currently remember the status of 
 of trains when power is lost? when restarting trains should be on speed 0 first with a manual confirmation
 before trains resume"
 
-Short answer: no single place remembers it today. Track power never comes back on by itself. But one gap
-can move a parked train once a person types `ON`, and it should be closed first (see "A gap today").
+Short answer: no single place remembers it today. Track power never comes back on by itself. One gap could
+move a parked train once a person types `ON`; step 2 (PR #124) closed it for roster locos (see "The gap that
+step 2 closed"). What the design still adds is the last-known snapshot and the `CHECKED` gate (sections 3
+and 4).
 
 ## What happens today (main at 187c13b)
 
@@ -40,7 +42,10 @@ Checked in the CommandStation-EX 5.6.6 source (docs/lap-test.md, "Serial port an
 
 ### What can turn track power on
 
-Only a person typing `ON` in a supervised lap or a supervised drive, at the layout. Nothing else:
+Only a person typing `ON` in a supervised lap or a supervised drive, at the layout, once power is allowed
+again. Power returns only when the conditions of D-215 are recorded as met (the H6 checks passed and Q-011
+decided), and each power-on still needs a yes from the person at the hardware in that session. Nothing else
+can turn it on:
 
 | Program | Can it power the track? |
 |---|---|
@@ -52,7 +57,7 @@ Only a person typing `ON` in a supervised lap or a supervised drive, at the layo
 
 The login autostart runs only KITT LINK and `prog_reader`.
 
-### What the Pi keeps after a restart
+### What the Pi kept after a restart (the failed Pi; the same files are planned for the replacement)
 
 | Kept | Where | Notes |
 |---|---|---|
@@ -101,7 +106,7 @@ In the CommandStation-EX 5.6.6 source that command creates the loco's entry in t
 The person is watching and can cut power (Ctrl-C), but the lap does not expect it, and the checklist says
 only that the main loop is clear.
 
-### Decoder findings (read only, from the DecoderPro files on the Pi)
+### Decoder findings (read only, from DecoderPro files that were on the failed Pi)
 
 No decoder was read for this. These come from saved DecoderPro roster files and from JMRI's decoder
 definitions in `~/Desktop/JMRI/JMRI/xml/decoders`.
@@ -120,7 +125,7 @@ definitions in `~/Desktop/JMRI/JMRI/xml/decoders`.
 - Its saved CV29 = 38 (bit 2 on). The owner already approved CV29 = 34, which turns bit 2 off, but it has
   not been written yet.
 
-**3176 and 688:** no decoder is recorded on the Pi.
+**3176 and 688:** no decoder was recorded on the failed Pi.
 
 CV29 bit 2 lets a decoder run on DC. It does nothing while the CSB1 sends DCC, so it is noted here only for
 completeness.
@@ -129,21 +134,23 @@ completeness.
 
 ### 1. Speed 0 first, every time the CSB1's owner starts (built, PR #124)
 
-In the clear step of the supervised lap and the supervised drive, track power is still OFF. After
-`</ KILL ALL>`, `<!>`, the momentum reset and `</ FREE 1>`, the program sends `<t LOCO 0 1>` for **every
-roster loco**: 6313, 3176, 645 and 688.
+In the clear step of the supervised lap and the supervised drive, track power is still OFF. The program sends
+`<t LOCO 0 1>` for **every roster loco** (6313, 3176, 645 and 688) **before** the `<!>` (as `docs/lap-test.md`
+step 4 and `docs/supervised-drive.md` on `main` document it).
 
 - **Why `<t>` and not only `<!>`.** `<t LOCO 0 1>` puts each roster loco in the CSB1's table at speed 0.
   From the moment power comes on, the CSB1 keeps sending speed 0 to it, which overrides a decoder's
   remembered speed. `<!>` alone reaches only locos already in the table, and after a restart there are
-  none. `<m LOCO 0 0>` for every loco would also create the entries, but the CSB1 does not answer it, so
-  it could not be checked. `<t>` is answered with `<l LOCO ...>`.
-- **Each one is checked.** It must be answered by `<l LOCO ...>` at speed 0 within 1 s, or the run stops
-  before `ON` with nothing powered.
-- **It is reported:** "Speed 0 set for 6313, 3176, 645, 688. Track power is still off."
+  none. After the `<t>` strings, the `<!>` sets every loco in the table to e-stop and reports each one.
+- **The `<t>` strings print nothing.** The CSB1 has just added a loco at forward step 0, so there is no change
+  to report (it does not answer a speed that does not change).
+- **Each loco is checked after the `<!>`.** Its last report must be forward e-stop (`<l LOCO x 129 y>`), or the
+  run stops before `ON` with track power still off.
+- **It is reported:** "Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still
+  off."
 - **Direction.** DCC-EX's `<t>` needs a direction, so forward (`1`) is used. On a stopped loco this can
   only change which headlight is lit. Answered (question 1): the owner approved all four strings on
-  2026-12-12 (M-09; `docs/lap-test.md:95-101` on `main`).
+  2026-12-12 (M-09; `docs/lap-test.md:98-104` on `main`).
 - **Locos not in the roster** are not covered. The checklist gets the item "Only roster locos are on the
   track" (question 5).
 - **A CSB1 restart during a run** already stops the run (stop sequence, power off), and nothing restarts
@@ -261,6 +268,6 @@ Open (owner questions, no Q-id yet):
 3. Is KITT LINK the right writer of the snapshot, knowing that if it was closed when power was lost, the
    snapshot is older (and shows its time)?
 4. 645: will you read CV122 in DecoderPro and, if "Remember Current Speed" is on, turn it off? This needs a
-   powered programming track, so it waits for D-215 (R-24: yes, with the yes of the person at the hardware).
+   powered programming track, so it waits for D-215 (R-24 is Ron's recommendation, not an owner decision: do it once a programming track is powered again, with the yes of the person at the hardware).
 5. Add "Only roster locos are on the track" to the lap's and drive's checklists? (R-23 records Ron's answer
    yes; the owner has not decided it.)
