@@ -48,3 +48,11 @@ Dashboard version 4 (2026-12-19): theme switch (system, light, dark). Light mode
 | Phase 0 whole | 300k | about 370k session context at the end of seeding; 5-hour window 0 % to 3 %, weekly 1 % to 2 % | Reading Mom's page in full (about 30k) and writing the dashboard (about 25k output) were as planned; the seed script saved retyping about 60 KB |
 | Phase 1, option A (two workflows) | about 2.2M (range 1.8M to 2.8M) | not run | Workflow 1: script pre-pass, 6 cluster reviewers, 3 adversarial verifiers (about 1.4M). Workflow 2: integration plan, 6 packet writers, completeness critic (about 0.6M). Ron's own handling about 0.15M |
 | Phase 1, option B (triage first) | about 0.9M | not run | Script pre-pass and PR descriptions for all; deep read and verify only the about 20 merge candidates; packets for the urgent ones |
+
+## Pending actions (2026-12-19 07:10 UTC)
+
+- PR #74: owner approved at `25c37aa`; GitHub refused the merge because `main` requires branches to be up to date. Ron updated the branch (new head `849f3c4`, `main` merged in); CI reruns; the owner approves again at the new head. Process from now on: update a PR's branch and wait for CI before asking for approval. Never use `--admin`.
+- D-220: install the SessionStart and PreCompact hooks in the coordination folder's `.claude/settings.local.json`.
+- D-221: create the fallback desktop scheduled check-in.
+- D-219: write the Ron-era onboarding guide and update `J3dJbveByiv_` with ShareOnboardingGuide mode "update".
+- Workflow 2 (packets, question consolidation, completeness check) running: run `wf_4a6eaae7-643`.
