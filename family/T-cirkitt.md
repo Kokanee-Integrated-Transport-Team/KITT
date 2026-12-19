@@ -1,6 +1,6 @@
 # T-cirkitt: Cirkitt Designer
 
-- Worker: `pending-login-1`'s Claude (not Ron's family; coordinate through the dashboard and PRs; Ron does not edit its branches)
+- Worker: `flowylinds`'s Claude (not Ron's family; coordinate through the dashboard and PRs; Ron does not edit its branches)
 - State: PR #149 (audit, scope, launch-safety test) merged to `main` 2026-12-18 at `c456b4b`
 - Its own status file: `docs/cirkitt/CIRKITT_DEVELOPMENT_STATUS.md` on `main` (backlog, open questions Q1 to Q9)
 - Ron's answers to its questions: `questions.md` Q-031 to Q-039 (Q5, Q7, Q8, Q9 answered; Q2 partly)

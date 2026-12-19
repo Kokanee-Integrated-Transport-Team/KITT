@@ -27,7 +27,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 ## Waiting
 
-- Host to share the dashboard as **Contributor** (never Editor) with `BD-FLOW`, `riley316`, `pending-login-1`, `pending-login-2`.
+- Host to share the dashboard as **Contributor** (never Editor) with `BD-FLOW`, `riley316`, `flowylinds`, `pending-login-2`.
 - Host to send core users the "how to reach Ron" message (drafted in the session, not sent).
 - Host answers on Q-002 (ruleset), Q-005 to Q-008 (hooks, loop, fallback task, GitHub CLI).
 
