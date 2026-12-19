@@ -50,4 +50,4 @@ Pi at the time, which fits this reading. Still unverified: whether the display's
 
 ## Done means
 
-An owner entry in `decisions.md`: the fix for items 1 to 3, the H6 checks passed, and from when power may return.
+The owner set the conditions on 2026-12-19 (D-215): power may return once the H6 checks pass and Q-011 is decided. H2 is done when Ron records both as met in `decisions.md`; until then the power ban stays.
