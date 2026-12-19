@@ -18,6 +18,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Dashboard version 14 (23:11, owner's request):** the PR map panel lists the 16 branches ahead of main with no PR, below the chart, grouped by Ron's recommendation (needs a PR, salvage, base of an open PR, contained in a PR, delete); data in collection `prmap`, docs `br-<branch>` with `kind: branch`. The area filter shows the open-PR count per area and marks areas over 5 (D-236). `meta/prmap` order now follows tonight's batch. Still to do: the over-3-days flag for ready PRs needs a ready-since date per PR.
 
 - **Dashboard version 15 (23:21, owner's requests):** (a) the PR map chart draws the branches with no PR in a last column "Branches with no PR" in each area lane, styled by Ron's recommendation (needs PR, salvage, base, in a PR, delete); clicking a branch dims the other boxes, draws dotted links to the PRs its `note` names (`#n`), and opens and outlines its row in the list below (`brSel`, separate from `prSel`). (b) The PR detail card in the map has "Approve at <sha7>" and "Not yet" buttons that write the same row as the merge queue (`members/<owner>/approvals/pr-<n>-<sha7>`, full head from `meta/prs`), shown only when the map and the merge queue agree on the head, plus "Open in the merge queue", which scrolls to and highlights the PR's row (`mq-<n>`). Tested on a local copy with sample data (render, branch click, approve write, merge queue jump); live page loads without console errors, but Ron cannot click inside claude.ai, so the owner checks the live clicks. Page source: the fourth session's scratchpad `dash/kitt-control-room.html`.
+- **Dashboard version 16 (23:22, owner's request relayed by the third session):** PR map lane labels wrap at word breaks (at most 15 characters a line) and the label column is sized to the longest line, so "Inventory, hardware" no longer runs under #113's box. Measured on a local copy: widest label ends at 109 px, first box starts at 147 px.
 
 ## Merge rules from 2026-12-19 20:44 UTC (owner, D-233 to D-236; confirmation row Q-066)
 
@@ -30,6 +31,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 Batch progress (update after each step):
 - 20:44: #103 `5d53033` CLEAN, CI passed twice; put to the owner for approval.
+- 23:22: owner's row `approvals/pr-103-5d53033` (head `5d53033a`, writer uid = owner). 23:23: #103 merged with `--merge --match-head-commit` as `5992734` (D-251; U-04 confirmed as far as the doc states it). 23:24: `main` merged into #99 with GitHub update-branch (merge commit, expected head `102f7e6`): new head `ba436a1` (parents `102f7e6`, `5992734`; only `docs/fridge-research.md` differs from main), CI running. Dashboard `meta/prs`, `prmap/pr-99`, `meta/prmap` and `dlog/D-251` updated; `prmap/pr-103` removed. Next: owner approves #99 at `ba436a1`; Ron merges once CI passes.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
