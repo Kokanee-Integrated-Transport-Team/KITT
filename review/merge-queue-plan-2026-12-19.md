@@ -109,8 +109,51 @@ public repository, where the merge queue is reported available. Effects to weigh
   collaborators with write access.
 - The `coordination` ruleset (D-205), branch protection, Actions secrets, tags and open PRs move with
   the repository. Checked after the move.
-- This is a change to how the project is hosted; owner's decision only. Ron would prepare a checklist
-  first.
+- This is a change to how the project is hosted; owner's decision only.
+
+### Route B checklist (2026-12-19 21:00 UTC, from GitHub Docs "Transferring a repository" and "About OAuth app access restrictions", read 2026-12-19)
+
+What GitHub says moves or changes:
+
+- Issues, pull requests, wiki, stars and watchers transfer; webhooks, secrets and deploy keys stay
+  associated; commit history is preserved. Releases are named as administrable after the move;
+  branches and tags are part of the git repository. The docs do not say whether branch protection
+  rules and rulesets (D-205, ruleset 29967026) move: Ron checks both after the move.
+- Collaborators "remain intact" (today `riley316`, `BD-FLOW`, `flowylinds` with write; no pending
+  invitations). The organization's default repository permission then also applies.
+- Web links and `git clone`, `fetch` and `push` redirect from the old address. API redirects are not
+  stated. Creating a new repository or fork at the old address ends the redirects.
+- Issue assignees who are not organization members are cleared. KITT has no GitHub Pages site and no
+  webhooks.
+- A new organization has OAuth app access restrictions on by default; OAuth apps lose access to its
+  resources until approved. The docs do not say how this treats GitHub CLI, which Ron uses with the
+  owner's login. Check right after the move: `gh repo view <org>/KITT` and a test `gh pr list`; if
+  refused, the owner approves GitHub CLI in the organization's OAuth app policy.
+- Merge queue availability on the organization's free plan is reported, not verified: look for
+  "Require merge queue" again after the move before writing the CI PR.
+
+Steps (owner does 1 to 3; Ron does 4 to 6):
+
+1. Create a free organization (github.com, "+", New organization, Free plan), owned by the owner's
+   account. The name is the owner's choice and becomes the new address `github.com/<org>/KITT`.
+2. Optional: invite `BD-FLOW`, `riley316`, `flowylinds` as members, or leave them as collaborators.
+3. Transfer: KITT, Settings, General, Danger Zone, Transfer ownership, pick the organization, type the
+   name to confirm. Best done between merge batches, with no Joe round running.
+4. Ron checks: GitHub CLI access, branch protection on `main`, the `coordination` ruleset, required
+   check `tests`, collaborators, Actions, and the merge queue option.
+5. Ron updates references: `git remote set-url origin https://github.com/<org>/KITT.git` in every Ron
+   and Joe clone and worktree (`Ron\KITT` and its worktrees, `KITT-joe-*`, `KITT-inv`); the check-in
+   loop prompt and the fallback scheduled task `ron-kitt-fallback-checkin` (both name
+   `matthew-wahl-FLOW/KITT`); the `coordination` files that name the address (`README.md`,
+   `ONBOARDING.md`, `handoff/reach-ron-message.md`, open text in `questions.md`; history and past
+   decisions stay as written); the 5 documents on `main` (`docs/DEPLOYMENT_READINESS.md` and four
+   `docs/cirkitt/` audit files) in one small PR.
+6. Each core user updates their own clone's `origin` (one command, in the "how to reach Ron" message).
+   Until then the redirect keeps their clones working.
+
+Not affected: the dashboard (a claude.ai artifact, owned by the owner's account), Ron's dashboard
+rows and approvals (tied to PR numbers and commit SHAs, which do not change), open PR heads, CI
+history, and the layout hardware.
 
 ## Route C: stay user-owned, no queue
 
