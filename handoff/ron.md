@@ -2,8 +2,8 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-19 20:31 UTC. Second handover: the second Ron session (in this folder, context about 88 %) hands the lead to a fresh Ron session started in this folder (owner's go: "hand over to a fresh ron when you see fit"). Read "Next steps for the third lead" just below first.
-- **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", now version 12; page source last published from the second session's scratchpad, re-read it with the Artifact `read` action before editing; large records break the live page: keep every record under about 30 KB),
+- **Last checkpoint:** 2026-12-19 23:15 UTC. Third handover (D-238): the third Ron session (this folder, context about 75 %) hands the lead to a fresh Ron session started in this folder. Read "Next steps for the fourth lead" just below first, and `handoff/start-here.md` before this file.
+- **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 14; page source last published from the third session's scratchpad `dash/kitt-control-room.html`; re-read it with the Artifact `read` action before editing; keep every record under about 30 KB). The browser pane is now signed in to claude.ai and github.com.
 
 - **Lead now:** the third Ron session (host desktop app, this folder, hooks on) took the lead at 2026-12-19 20:32 UTC (heartbeat version 44). Check-in loop: cron job `6a987062`, every 20 minutes, session-only. First check at 20:33: no new owner rows, no PR head changes (47 open; the eight ready heads unchanged), branch up to date. Usage 43 % / 19 %.
 - **Q-033 open facts (20:38):** committed by the second Ron session as `review/q033-open-facts-2026-12-19.md` (c3053a7); its last write to this branch. The 21:30 fallback is dropped. Ron checked the new SAFETY finding against DCC-EX `v5.6.6-Prod` `Turnouts.cpp:222-253`: `ServoTurnout::create` writes the closed (default) or thrown position with `PCA9685::Instant`, no IR check, so a CSB1 `SERVO_TURNOUT` moves at boot, against D-204. Dashboard updated: Q-033 card note and `elaborations/Q-033` (facts 1 to 7), `prmap/pr-147` why. Advice (a) unchanged. Not done: a comment on PR #147 for `BD-FLOW` (waits for the owner's yes, since it posts under the owner's login).
@@ -28,6 +28,16 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 Batch progress (update after each step):
 - 20:44: #103 `5d53033` CLEAN, CI passed twice; put to the owner for approval.
+
+## Next steps for the fourth lead (2026-12-19 23:15 UTC)
+
+1. **Take the lead** as in `handoff/start-here.md` (heartbeat, `/loop 20m` with the check-in prompt there, read the clock first).
+2. **Tonight's merge batch (D-233, confirmed by Q-066):** nothing merged yet. #103 at `5d53033` is CLEAN, CI passed twice, and waits for the owner's dashboard approval row `approvals/pr-103-5d53033`. Then, one at a time: merge with `--match-head-commit` (never `--admin`), record in `decisions.md`, merge `main` into the next PR (no rebase, no force-push), wait for CI, tell the owner in one line: PR number and head. Order: #103, #99, #101, #102, #107, #113, #123 (retarget to `main` after #113), #132, then #74, #136, #138, #140, #146, #148, #152. A chat "yes" is not an approval; the dashboard row at the head is. Update "Batch progress" below and the dashboard merge queue (`meta/prs`) after each step.
+3. **Owner's last request (in progress at handover): draw the branches in the PR map chart itself**, not only the list below it. Data is ready: collection `prmap`, docs `br-<branch>` with `kind: branch`, `cluster`, `action` (needs-pr, salvage, base, contained, delete), `ahead`, `behind`, `last`, `author`, `note`. The chart is `prSvg(shown)` in the page (swimlanes by `cluster`, columns by action); branch boxes need their own column set or a marked style, and must not break the PR detail selection (`prSel` is a PR number). Check the edited page for script errors with a local copy in the browser pane before updating the artifact, then check it live.
+4. **After the batch:** move KITT into the organization `Kokanee-Integrated-Transport-Team` (D-237; owner's go for the transfer and for inviting `BD-FLOW`, `riley316`, `flowylinds` is given; read Route B in `review/merge-queue-plan-2026-12-19.md`), then the Route B checks, then the merge queue plan.
+5. **Open for the owner:** Q-059, Q-061, Q-067 (U-03, U-05 left), Q-068 (C/D widening path), Q-033, Q-044, Q-065, Q-011, Q-055 (b), the #130 permission decision, the owner's own GitHub two-factor (D-240).
+6. **Ron's own follow-ups:** the D-241 wording PR (`CLAUDE.md` and `docs/permission-modes.md`, SAFETY, owner approves at its head); the over-3-days flag on the PR map (needs a ready-since date per PR); a Joe round 2 brief from `handoff/joe-brief-template.md` (owner's go needed, about 750k tokens); D-004, D-006, D-202, D-208 notes from the earlier list.
+7. **Dashboard writes:** Decision log group keys are exactly `outstanding`, `in force, work open`, `settled`. Money as "$97 CAD" (D-247).
 
 ## Next steps for the third lead (2026-12-19 20:31 UTC)
 
