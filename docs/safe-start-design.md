@@ -55,7 +55,7 @@ can turn it on:
 | `prog_reader` | No: it borrows the port for about a second to read decoders. |
 | KITT LINK | No: it never sends anything. |
 
-The login autostart runs only KITT LINK and `prog_reader`.
+The login autostart on the Pi that failed ran only KITT LINK and `prog_reader`; the replacement Pi has none yet.
 
 ### What the Pi kept after a restart (the failed Pi; the same files are planned for the replacement)
 
@@ -122,8 +122,8 @@ definitions in `~/Desktop/JMRI/JMRI/xml/decoders`.
 **6313: SoundTraxx Tsunami2 (TSU-21PNEM8).**
 - JMRI's Tsunami2 definition has no setting labelled as remembering speed through a power loss.
 - That does not prove the decoder has none: the SoundTraxx manual should be checked.
-- Its saved CV29 = 38 (bit 2 on). The owner already approved CV29 = 34, which turns bit 2 off, but it has
-  not been written yet.
+- Its saved CV29 = 38 (bit 2 on). Mom recorded CV29 = 34 as approved (M-15, unproven; not on `main`), which turns bit 2 off.
+  It has not been written yet.
 
 **3176 and 688:** no decoder was recorded on the failed Pi.
 
@@ -142,8 +142,9 @@ step 4 and `docs/supervised-drive.md` on `main` document it).
   From the moment power comes on, the CSB1 keeps sending speed 0 to it, which overrides a decoder's
   remembered speed. `<!>` alone reaches only locos already in the table, and after a restart there are
   none. After the `<t>` strings, the `<!>` sets every loco in the table to e-stop and reports each one.
-- **The `<t>` strings print nothing.** The CSB1 has just added a loco at forward step 0, so there is no change
-  to report (it does not answer a speed that does not change).
+- **The `<t>` strings print nothing for a loco the CSB1 did not know, or whose speed does not change**
+  (`docs/lap-test.md:100-101`). The CSB1 has just added the loco at forward step 0, so there is no change
+  to report. A loco left at e-stop (129) without a CSB1 restart does answer.
 - **Each loco is checked after the `<!>`.** Its last report must be forward e-stop (`<l LOCO x 129 y>`), or the
   run stops before `ON` with track power still off.
 - **It is reported:** "Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still
@@ -238,7 +239,7 @@ facts to include, and the rule that the engine never reads the snapshot).
 1. **645:** in DecoderPro, read CV7, CV8, CV29 and CV122 on the programming track. If CV122 bit 1
    ("Remember Current Speed") is on, I recommend turning it off. That changes only bit 1 (for example
    3 becomes 1). Writing it needs your yes.
-2. **6313:** read it in DecoderPro and save, which is still open for the CV29 = 34 change. Check the
+2. **6313:** read it in DecoderPro and save, which is still open for the CV29 = 34 change (M-15, Mom's record, unproven). Check the
    SoundTraxx Tsunami2 manual for any power-loss speed memory.
 3. **3176 and 688:** read CV7 and CV8 to identify the decoders, then check them the same way.
 
