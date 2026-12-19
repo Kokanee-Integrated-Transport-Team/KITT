@@ -26,6 +26,7 @@ Q-010). A yes from the person at the hardware does not cover this.
 3. Nobody was touching the layout, the Pi or the vacuum's metal parts.
 4. The wand and brush head were thrown away, so they cannot be examined.
 5. Pi supply: a CanaKit unit (model not given).
+6. The HDMI display (AVC VTF-6510) was connected to the Pi.
 
 ## Likely current path (Ron's reading, not verified)
 
@@ -36,7 +37,9 @@ likely came through something earthed and connected to the Pi, for example an HD
 cable shield is earthed through its 3-prong cord (Mom's records list an HDMI display on the Pi). If
 so, the CSB1 failed where the current entered, the Pi was in the return path, and a GFCI on the
 vacuum's outlet would probably have tripped, because the current returned through earth instead of
-the neutral. Open: was a display or any other earthed device connected to the Pi?
+the neutral. The owner confirmed 2026-12-19 that the HDMI display (AVC VTF-6510) was connected to the
+Pi at the time, which fits this reading. Still unverified: whether the display's power cord is earthed
+(3-prong), and whether the display and its HDMI cable survived (H6).
 
 ## The fix (what "in place" has to cover; owner decides each)
 
