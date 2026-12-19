@@ -38,3 +38,6 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 19:39 | inventory | #132 | New head fcd8200 on GitHub, CI pass; PR body still names 4e74d7b, so waiting for the worker's report before the batch to Ron |
 | 2026-12-19 19:40 | inventory | #132 #123 | #132 final head fcd8200, CI pass, for-ron at head (checked). #123 7c9efaa final. Inventory worker done |
 | 2026-12-19 19:40 | joe | batch | Sent Ron one batch: #102 6f57186, #107 24f8d2a, #103 5d53033, #101 8cb8de8, #99 234257f, #113 3c693fe, #123 7c9efaa, #132 fcd8200. #130 still blocked. Follow-up raised: Cirkitt shows retired csb1 as confirmed. Packet checkpoints written (section 11 in each) |
+| 2026-12-19 19:51 | joe | batch | Ron's batch review (review/batch-review-2026-12-19.md, 31674ae): #103 ready at 5d53033 (Ron put it to the owner); #99, #101, #102, #107, #113, #123, #132 need small fixes |
+| 2026-12-19 19:51 | track-docs | #99 #101 #102 #107 | Round 2 fixes assigned. #102 and #107 moved from kitt-link-docs, which waits on the host for #130 and may not be messaged. Worktree KITT-joe-fix |
+| 2026-12-19 19:51 | inventory | #132 #113 #123 | Round 2 fixes assigned (dip_h0 Q-044, docs/inventory.md U-03 split, D-228 wording; hub in H6; Maestro line in #123) |
