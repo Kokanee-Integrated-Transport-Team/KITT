@@ -111,7 +111,7 @@ public repository, where the merge queue is reported available. Effects to weigh
   the repository. Checked after the move.
 - This is a change to how the project is hosted; owner's decision only.
 
-### Route B checklist (2026-12-19 21:00 UTC, from GitHub Docs "Transferring a repository" and "About OAuth app access restrictions", read 2026-12-19)
+### Route B checklist (2026-12-19 20:57 UTC, from GitHub Docs "Transferring a repository" and "About OAuth app access restrictions", read 2026-12-19)
 
 What GitHub says moves or changes:
 
