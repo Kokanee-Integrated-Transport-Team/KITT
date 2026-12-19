@@ -313,7 +313,10 @@ class LapSchedulerWiringTests(unittest.TestCase):
         # 2026-12-10 at the owner's request ("ask mute Y/N" before every test lap).
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>",
+            # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): every roster loco to
+            # speed 0 forward in the clear step, with track power off.
+            "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
         # Owner-authorised 2026-12-11: the supervised lap for any roster loco. Another loco gets the same
         # commands with its own cab, and "</ RESERVE 1>" + "</ START <cab> 201>" instead of "</ START 101>".
         # Exact strings, no patterns; ALLOWED_PATTERNS above is not used by the supervised transport.
@@ -321,7 +324,8 @@ class LapSchedulerWiringTests(unittest.TestCase):
         for cab in (3176, 645, 688):
             self.assertEqual(sl.plan_for(cab, roster).commands, frozenset({
                 "<1 MAIN>", "</ RESERVE 1>", f"</ START {cab} 201>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-                f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"}))
+                f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>",
+                "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
 
 
 # --------------------------------------------------------------------------------------------
@@ -734,6 +738,41 @@ class ViewerTests(unittest.TestCase):
         os.unlink(proc / "300" / "fd" / "7")
         lm.scan_holders(state, {"csb1": dev, "rfid": "/nonexistent/b"}, str(proc))
         self.assertEqual(state.blind_reason("csb1"), "no program has the port open")
+
+    def test_kitt_link_started_mid_drive_counts_the_guardian_as_tapped(self) -> None:
+        """The drive guardian taps one event when it starts. A KITT LINK started (or restarted) after that only
+        has it from history, which does not count a pid as tapped: the guardian is recognised from its command
+        line, so the CSB1 view stays live for the rest of the drive."""
+        no_device_open_guard(self)
+        proc = pathlib.Path(short_tmpdir(self))
+        dev = "/nonexistent/ttyKITT7"
+
+        def make(pid, comm, cmdline):
+            (proc / str(pid) / "fd").mkdir(parents=True)
+            (proc / str(pid) / "comm").write_text(comm + "\n")
+            (proc / str(pid) / "cmdline").write_bytes(cmdline.replace(" ", "\0").encode())
+            os.symlink(dev, proc / str(pid) / "fd" / "3")
+
+        make(100, "python3", "python3 -m services.pi_services.lap_scheduler supervised --drive --loco 645")
+        make(101, "python3", "python3 -m services.pi_services.drive_guardian --port-fd 3 --control-fd 4 --loco 645")
+        state = lm.MonitorState()
+        # From the log (history): the drive's open and the guardian's one event, before KITT LINK started.
+        state.ingest(lm.Event(ts=1.0, link="csb1", dir="open", line=dev, pid=100, prog="lap_scheduler", history=True))
+        state.ingest(lm.Event(ts=1.5, link="csb1", dir="open", line=dev, pid=101, prog="drive_guardian",
+                              history=True))
+        state.ingest(lm.Event(ts=5.0, link="csb1", dir="rx", line="<l 645 0 133 0>", pid=100))   # live
+        self.assertNotIn(101, state.tapped_pids["csb1"])
+        lm.scan_holders(state, {"csb1": dev, "rfid": "/nonexistent/b"}, str(proc))
+        self.assertEqual(state.untapped["csb1"], [])
+        self.assertEqual(state.blind_reason("csb1"), "")
+        text, style = state.holders["csb1"]
+        self.assertIn("drive guardian pid 101: tapped", text)
+        self.assertNotIn("not tapped", text)
+        self.assertEqual(style, "green")
+        # Only on the CSB1's port: the same command line on another port is not trusted.
+        guardian = lm.Holder(101, "python3", "python3 -m services.pi_services.drive_guardian --loco 645")
+        text, style = lm.describe_holders("rfid", "/dev/ttyACM0", [guardian], 0, {})
+        self.assertIn("not tapped", text)
 
     def test_track_power_colours(self) -> None:
         """Track power in the GUI header: ON green, OFF red, unknown yellow."""

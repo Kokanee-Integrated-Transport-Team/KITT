@@ -4,7 +4,7 @@
 # type     the train it pulls: "beer", "freight" or "passenger" (optional; no type = lowest priority).
 #          KITT LINK shows the types in capitals: beer is "PRECIOUS CARGO", then FREIGHT, PASSENGER,
 #          NO TYPE. The type sets right of way: by default beer 1 (highest), freight 2, passenger 3, no
-#          type last. In admin mode (type sudo on KITT LINK's Console tab) the Roster tab can change a
+#          type last. In admin mode (type admin on KITT LINK's Console tab) the Roster tab can change a
 #          loco's type, the priority of each type, and give one loco its own priority. Those changes are
 #          kept on the Pi in services/data/roster_overrides.json (not in git) and win over this file.
 # name     short name for the table (optional; the address is shown when empty)
