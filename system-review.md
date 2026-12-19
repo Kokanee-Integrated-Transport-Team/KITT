@@ -53,3 +53,19 @@ state, node health.
 
 **Ron's recommendation:** Option A, with commands over DCC accessory packets from the CSB1, CAN for
 feedback and health, local refusal in every node, and isolated transceivers. Owner decides (Q-042).
+
+**Does option A work at full-layout scale (about 170 ft)? (owner, 2026-12-19)**
+- Commands: yes. DCC accessory addressing covers about 2,000 addresses, far beyond the turnout
+  count; turnout commands are rare, so they use little DCC bandwidth; a longer layout gets power
+  districts with boosters, which repeat the CSB1's DCC signal, so the authority stays with the CSB1.
+  This is how large DCC layouts are normally run.
+- Feedback needs design: the CSB1 must know each turnout's IR and position state before it throws.
+  On the test table that comes through the Mega; at scale every hut needs a path (CAN or RS-485,
+  Q-044) into a gateway the CSB1 reads. That gateway is the main open design item.
+- EX-RAIL size: one CSB1 holds all routes and locking logic. How large a script it holds is not
+  verified. Hut-local refusals (IR fouled, route locked, power-up) keep the safety checks working
+  even with simple central logic.
+- Single point of failure: if the CSB1 stops, everything stops. That is the safe direction, and the
+  layout already depends on the CSB1 for track power.
+- To check in Phase 5: the feedback gateway design, EX-RAIL memory on the CSB1, booster and district
+  count.
