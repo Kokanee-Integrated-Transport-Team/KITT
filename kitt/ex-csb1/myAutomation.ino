@@ -140,18 +140,7 @@ SEQUENCE(201)
   DELAY(2000)              // let the loco come to rest before the bell stops
   MOMENTUM(ACCEL_MS, 0)    // back to abrupt stops (runs only if the lap is not killed first)
 
-  // Horn (F2): three short blasts at the end of the lap, with the loco stopped
-  FON(2)
-  DELAY(HORN_ON_MS)
-  FOFF(2)
-  DELAY(HORN_GAP_MS)
-  FON(2)
-  DELAY(HORN_ON_MS)
-  FOFF(2)
-  DELAY(HORN_GAP_MS)
-  FON(2)
-  DELAY(HORN_ON_MS)
-  FOFF(2)
+  // No horn at the end of the lap (owner, 2026-12-12: "remove the horn at the end from the test lap").
 
   // Leave the loco in a known state
   FOFF(1)                  // bell off
