@@ -33,7 +33,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 ## Next step
 
-1. PR #150 (`CLAUDE.md` Ron section) is open at `96f2047`. Merge only after the owner approves at that head, then record the approval link and merged SHA in `decisions.md`.
+1. Done: PR #150 merged 2026-12-19 as `247f7bf` (D-202). Follow-ups listed in its description: `docs/cirkitt-designer.md:810` and `docs/permission-modes.md:468-469` still mention sending Mom the PR number; audit F064 (launcher template points at the main checkout).
 2. Phase 1 (integrate the uncoordinated work): give the host a workflow token estimate first, then audit every open PR and branch ahead of `main`, write the integration plan and interim packets.
 3. Each check-in: `git fetch`, `git log origin/coordination` (flag commits to Ron-only files not by Ron), read new `members/` rows, review new pushes, update heartbeat and `meta/usage`.
 

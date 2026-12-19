@@ -29,8 +29,9 @@ These were merged to `main` by the owner, so the merged file is the proof. Line 
 
 | D-007 | 2026-12-11 | `matthew-wahl-FLOW` | "ONLY ONE MEGA FOR NOW. ALL SENSOR AND LIGHT STUFF MUST LIVE ON MEGA" | quoted as an owner rule in `docs/pi-temp-bar.md:6-8` and `docs/inventory.md:93-94` at `c456b4b`. Mom's later reports U-06 and U-07 (extra Megas for the lift and EPICAC) conflict with "one Mega for now": `questions.md` Q-025 |
 
-`CLAUDE.md:61-94` (the Mom section) still names Mom, her session id and Pi-only paths. It is
-replaced by PR once Ron's setup works (`questions.md` Q-020).
+`CLAUDE.md:61-94` (the Mom section) was replaced by the Ron section in PR #150 (D-202, merged
+`247f7bf`). Line numbers in D-001 to D-006 refer to `c456b4b`; the safety, port and code sections did
+not move.
 
 ## Owner answers on Mom's dashboard (Mom era)
 
@@ -68,6 +69,7 @@ as a record of intent only.
 | Id | Date | Decider | What | Proof |
 |---|---|---|---|---|
 | D-201 | 2026-12-19 05:14 UTC | `matthew-wahl-FLOW` | The Ron dashboard (https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A) is owned by `matthew-wahl-FLOW`'s account "for now" (Q-001). Ownership cannot be moved; a later change means a new dashboard | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-001` ("matthew-wahl-FLOW for now"), writer uid `u_e0l3Dlyz9f3qWjWbT8TGCA` = owner in `people.md` |
+| D-202 | 2026-12-19 05:18 UTC | `matthew-wahl-FLOW` | Merge PR #150: `CLAUDE.md` Mom section replaced by the Ron section, including the standing rule that no power returns to the layout, the test oval or a replacement command station until the owner records the 120 V fault cause and fix (safety-related addition approved with the PR) | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/approvals/pr-150-96f2047` (decision approve, head `96f20472b5a99b8e84f59030c76ee4b8960e8635`), writer uid = owner. CI `tests` passed twice on that head. Merged by Ron with `--match-head-commit` 2026-12-19 05:19 UTC as `247f7bf50acd8a523a56a310864245a24246ad23`: https://github.com/matthew-wahl-FLOW/KITT/pull/150 |
 
 ## Unproven (Mom's reports of owner decisions, no owner-written row)
 

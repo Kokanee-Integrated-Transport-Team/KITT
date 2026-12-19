@@ -53,7 +53,7 @@ proposal) and PR #147.
 
 | Id | Since | Who answers | Question | Blocks | Status |
 |---|---|---|---|---|---|
-| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. PR #150 (https://github.com/matthew-wahl-FLOW/KITT/pull/150), head `96f2047`, opened 2026-12-18. Approve at that head. | new sessions follow stale rules | needs-owner |
+| Q-020 | 2026-12-18 | `matthew-wahl-FLOW` | Approve a PR that replaces the Mom section of `CLAUDE.md` (lines 61-94: Mom's authority, session id, Pi-only paths) with a short Ron section pointing to this branch. PR #150, head `96f2047`. | new sessions follow stale rules | answered: approved and merged 2026-12-19 as `247f7bf` (D-202) |
 
 ## From the Cirkitt contributor (`docs/cirkitt/CIRKITT_DEVELOPMENT_STATUS.md:59-71` at `c456b4b`)
 
