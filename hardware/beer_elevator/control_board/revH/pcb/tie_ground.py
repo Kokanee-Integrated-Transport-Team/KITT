@@ -34,7 +34,7 @@ def foreign(layer):
     items = []
     for fp in board.GetFootprints():
         for pad in fp.Pads():
-            if pad.IsOnLayer(layer) and pad.GetNetCode() != g:
+            if pad.IsOnLayer(layer):      # every pad, GND too: no via on a pad
                 items.append(pad.GetEffectivePolygon(layer, pcbnew.ERROR_INSIDE))
             if pad.GetDrillSize().x > 0:
                 c = pad.GetPosition()

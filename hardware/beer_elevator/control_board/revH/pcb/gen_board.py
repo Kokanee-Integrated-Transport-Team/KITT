@@ -243,7 +243,7 @@ for ref, fp in fps.items():
 LABELS = {"J21": ("IN1 BTM", "IN1 SIG GND"), "J22": ("IN2 BEER", "IN2 SIG GND"), "J23": ("IN3 TOP", "IN3 SIG GND"),
           "J24": ("IN4 TRAIN", "IN4 V SIG GND"), "J25": ("IN5", "IN5 SIG GND"), "J26": ("IN6 RST", "IN6 SIG GND"),
           "J8": ("LED1", "LED1 5V D G"), "J9": ("LED2", "LED2 5V D G"),
-          "J6": ("STOP", "STOP BTN"), "J7": ("FAN 5V", "FAN + -"), "J5": ("SERIAL", "V G TX RX"),
+          "J6": ("STOP", "STOP BTN"), "J7": ("FAN 5V", "FAN + - (GP9)"), "J5": ("SERIAL", "V G TX RX"),
           "J3": ("MOTOR", "B1 B2 A1 A2"), "J2": ("MTR SW", "MOTOR SW"), "J1": ("24V + -", "24V + -")}
 
 
@@ -299,7 +299,9 @@ silk("ISOLATOR OR", 12.4, 20.0, 0.8, pcbnew.B_SilkS)
 silk("VBUS-CUT CABLE", 12.4, 21.4, 0.8, pcbnew.B_SilkS)
 silk("JP1: CUT = ZERO RUNS FROM USB ONLY", 66.0, 30.4, 0.8, pcbnew.B_SilkS)
 silk("JP1", 69.0, 30.4, 0.8, pcbnew.F_SilkS)
-for _r in ("U2", "U1", "U3", "U4", "L1", "JP1", "JP2", "D1", "D2", "C1"):
+silk("JP3 1-2: GP9=FAN", 35.0, 25.6, 0.8, pcbnew.B_SilkS)
+silk("JP3 2-3: GP9=IN5", 35.0, 27.0, 0.8, pcbnew.B_SilkS)
+for _r in ("U2", "U1", "U3", "U4", "L1", "JP1", "JP2", "JP3", "Q1", "D3", "D1", "D2", "C1"):
     fps[_r].Reference().SetLayer(pcbnew.F_Fab)
 
 

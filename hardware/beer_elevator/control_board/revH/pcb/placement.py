@@ -21,7 +21,9 @@ PLACEMENT = {
     "J8": (69.35, TOPY, 0, "F"), "J9": (81.25, TOPY, 0, "F"),
     # bottom edge
     "J6": (38.3, BOTY, 0, "F"),          # STOP BTN
-    "J7": (73.0, BOTY, 0, "F"),          # FAN
+    "J7": (71.8, BOTY, 0, "F"),          # FAN (moved 1.2 left to make room for Q1 and D3)
+    "D3": (79.6, 33.5, 0, "F"),          # diode across the fan
+    "Q1": (79.6, 37.0, 90, "F"),         # fan switch
     "J5": (24.0, BOTY, 0, "F"),          # SERIAL (isolated side)
     "J3": (47.0, BOTY, 0, "F"),          # MOTOR
     "J2": (62.5, BOTY, 0, "F"),          # MOTOR SW

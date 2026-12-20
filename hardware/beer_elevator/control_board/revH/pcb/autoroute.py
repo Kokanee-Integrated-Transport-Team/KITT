@@ -123,7 +123,7 @@ def net_class(name):
         return "Power"
     if name in motor_nets:
         return "Motor"
-    if name in ("+3V3", "VISO", "GND_ISO", "ZERO_5V", "Z5A", "VSENS"):
+    if name in ("+3V3", "VISO", "GND_ISO", "ZERO_5V", "Z5A", "VSENS", "FAN_N"):
         return "Rail"
     return "Default"
 
@@ -175,6 +175,16 @@ for fp in board.GetFootprints():
 PAD_COPPER = cu[0].copy()          # F.Cu pad copper only, for the near-pad penalty
 RD = int(cceil((CLR + SIG_W / 2) / P))
 dil = np.zeros((NL, NY, NX), dtype=np.int32)
+# No via may sit on or touch a pad (PCBWay: solder drains down a via in a pad).
+PAD_ALL = (cu[0] != 0) | (cu[1] != 0)
+VIA_PAD_GAP = float(os.environ.get("VIA_PAD_GAP", "0.1"))   # mm, via ring edge to pad edge
+_PADBLK = {}
+
+
+def pad_block(vd):
+    if vd not in _PADBLK:
+        _PADBLK[vd] = dilate(PAD_ALL, int(cceil((vd / 2 + VIA_PAD_GAP) / P)))
+    return _PADBLK[vd]
 
 
 CUR_REC = None      # list collecting the copper of the net being committed (for rip-up)
@@ -265,6 +275,7 @@ def maps_for(code, width, d_src=None, c_src=None):
     via_ok = np.ones((NY, NX), dtype=bool)
     for l in range(NL):
         via_ok &= erode(((d_src[l] == 0) | (d_src[l] == code)) & ~edge & region, via_r)
+    via_ok &= ~pad_block(via_size(code)[0])
     return full, neck, via_ok
 
 
@@ -501,7 +512,24 @@ print(f"GND fan-out {time.time() - t0:.0f}s; failed: {fan_fail}", flush=True)
 # 0.2 mm tracks and vias. The pours then add copper on top of a net that is already complete.
 gnd_unreached0 = []
 _gp = pads_by_net.get(GND, [])
-if _gp:
+if os.environ.get("GND_LAST"):
+    # With vias kept off pads, GND tracks laid first fence in the chip pins. Route GND after
+    # the other nets instead (the second GND stage below).
+    gnd_unreached0 = ["deferred"]
+    # Pads named in GND_EARLY (for example "C9.2,C12.2") get boxed in by later routing, so they
+    # are joined to a through-hole GND pad now, by track, before any other net is routed.
+    _early = [s for s in os.environ.get("GND_EARLY", "").split(",") if s]
+    _tht = [c for q in _gp if not q["smd"] for c in pad_cells(q)]
+    for q in _gp:
+        if f"{q['ref']}.{q['pad']}" not in _early:
+            continue
+        _full, _neck, _vok = maps_for(GND, SIG_W)
+        _path = astar(pad_cells(q), _tht, _full, _neck, _vok, code=GND)
+        if _path:
+            commit(GND, _path, SIG_W, _full)
+            _tht = _tht + _path
+        print(f"  GND early {q['ref']}.{q['pad']}: {'ok' if _path else 'FAILED'}", flush=True)
+elif _gp:
     CUR_REC = None
     _tree = pad_cells(_gp[0])
     _rem = list(_gp[1:])
@@ -568,6 +596,7 @@ def route_net(code):
             path = astar(tree, targets, full, neck, via_ok, code=code)
             if not path:
                 ok_all = False
+                print(f"    {name} w={width}: cannot reach {[p['ref'] + '.' + p['pad'] for p in remaining]}", flush=True)
                 break
             legs.append(path)
             hit = path[-1]
@@ -681,20 +710,23 @@ gnd_unreached = []
 _gp = pads_by_net.get(GND, [])
 if _gp and gnd_unreached0:
     CUR_REC = None
+    # Pad by pad: join each GND pad to the growing GND tree. A pad that cannot be joined yet is
+    # tried again after the others, and one boxed-in pad no longer stops the rest.
     _tree = pad_cells(_gp[0])
     _rem = list(_gp[1:])
-    while _rem:
-        _full, _neck, _vok = maps_for(GND, SIG_W)
-        _targets = [c for q in _rem for c in pad_cells(q)]
-        _path = astar(_tree, _targets, _full, _neck, _vok, code=GND)
-        if not _path:
-            gnd_unreached = [f"{q['ref']}.{q['pad']}" for q in _rem]
-            break
-        commit(GND, _path, SIG_W, _full)
-        _hit = _path[-1]
-        _got = next(q for q in _rem if _hit in pad_cells(q))
-        _rem.remove(_got)
-        _tree = _tree + _path + pad_cells(_got)
+    _progress = True
+    while _rem and _progress:
+        _progress = False
+        for q in list(_rem):
+            _full, _neck, _vok = maps_for(GND, SIG_W)
+            _path = astar(pad_cells(q), _tree, _full, _neck, _vok, code=GND, max_nodes=600000)
+            if not _path:
+                continue
+            commit(GND, _path, SIG_W, _full)
+            _rem.remove(q)
+            _tree = _tree + _path + pad_cells(q)
+            _progress = True
+    gnd_unreached = [f"{q['ref']}.{q['pad']}" for q in _rem]
 print(f"GND routed as a net; pads not reached: {gnd_unreached}  ({time.time() - t0:.0f}s)", flush=True)
 
 # ---------------------------------------------------------------- checkpoint

@@ -179,6 +179,7 @@ jp2 = Part("Jumper", "SolderJumper_3_Open", ref="JP2", value="IN4 PWR 3V3|5V",
 jp2[1] += v3
 jp2[2] += vsens
 jp2[3] += v5
+in5_g = Net("IN5_G")
 for i in range(1, 7):
     sig = Net(f"IN{i}_C")                    # connector side
     if i == 4:
@@ -190,9 +191,11 @@ for i in range(1, 7):
         j = xh(f"J{20 + i}", 2, f"IN{i} SIG GND")
         j[1] += sig
         j[2] += gnd
+    # IN5 shares GP9 with the fan switch: its filter sits behind solder jumper JP3 (see fan below)
+    pin_net = in5_g if i == 5 else io[PIN[f"IN{i}"]]
     R("10k", v3, sig, f"R{10 + i}")
-    R("4.7k", sig, io[PIN[f"IN{i}"]], f"R{20 + i}")
-    C("100nF", io[PIN[f"IN{i}"]], gnd, ref=f"C{10 + i}")
+    R("4.7k", sig, pin_net, f"R{20 + i}")
+    C("100nF", pin_net, gnd, ref=f"C{10 + i}")
 
 # ---------------------------------------------------------------- local STOP button (closed = run)
 stop_v, stop_c = Net("STOP_V"), Net("STOP_C")
@@ -229,7 +232,25 @@ for p_ in ("3Y", "4Y"):
     buf[p_] += NC
 j_fan = xh("J7", 2, "FAN 5V GND")
 j_fan[1] += v5
-j_fan[2] += gnd
+# Fan switched on its low side by Q1 from GP9, so the ESP32 can turn it on and off or PWM it.
+# JP3 (bridged 1-2 as made): GP9 drives the fan. Cut 1-2 and bridge 2-3: GP9 reads IN5 again and
+# the fan runs all the time (R36 holds the gate high). R36 also runs the fan while the ESP32 boots.
+fan_n, fan_g, fan_en = Net("FAN_N"), Net("FAN_G"), Net("FAN_EN")
+j_fan[2] += fan_n
+q1 = custom("AO3400A", "Q1", "AO3400A", "Package_TO_SOT_SMD:SOT-23", [(1, "G"), (2, "S"), (3, "D")])
+q1["G"] += fan_g
+q1["S"] += gnd
+q1["D"] += fan_n
+R("330R", fan_en, fan_g, "R35")
+R("10k", v3, fan_en, "R36")
+d3 = Part("Device", "D", ref="D3", value="1N4148WS", footprint="Diode_SMD:D_SOD-323")   # across the fan
+d3["A"] += fan_n
+d3["K"] += v5
+jp3 = Part("Jumper", "SolderJumper_3_Bridged12", ref="JP3", value="GP9 FAN|IN5",
+           footprint="Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm")
+jp3[1] += fan_en
+jp3[2] += io["GP9"]
+jp3[3] += in5_g
 
 # ---------------------------------------------------------------- backup serial link, isolated
 # ISO7742 (DW): side 1 = this board (3V3, GND), side 2 = the USB-to-serial adapter (VISO, GND_ISO).
