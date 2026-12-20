@@ -4,6 +4,13 @@ This document is the deployment readiness guide for the KITT codebase. It is int
 engineers commissioning a **fresh Raspberry Pi 5** (Raspberry Pi OS) and deploying all
 runtime services (Python orchestration, MQTT, and supporting hardware interfaces).
 
+**Power ban (D-215).** No power returns to the layout, the test oval or any replacement command
+station until the H6 checks of everything connected during the 2026-12-15 fault have passed and are
+recorded, and the owner has decided Q-011, on top of D-208 (see `CLAUDE.md`). Each power-on also needs
+the yes of the owner or the person at the hardware in that session. Every smoke test below that
+connects the CSB1, throws a turnout or moves a train is a live step and waits for both. Until then,
+commission the Pi only with the layout, the test oval and the CSB1 unpowered and disconnected.
+
 ---
 
 ## 1) Architecture Overview
@@ -210,11 +217,11 @@ runtime services (Python orchestration, MQTT, and supporting hardware interfaces
 - [ ] `systemctl is-active kitt.target` is `active`
 - [ ] MQTT broker reachable (`mosquitto_sub -t kitt/# -v`)
 - [ ] Orchestrator emits heartbeat topics (verify via MQTT)
-- [ ] EX‑CSB1 connected and KITT LINK shows its port and holder
-- [ ] Turnout commands issued from EX‑RAIL move hardware as expected
+- [ ] EX‑CSB1 connected and KITT LINK shows its port and holder (live step: only after the D-215 ban is lifted and with the yes for this power-on)
+- [ ] Turnout commands issued from EX‑RAIL move hardware as expected, and each throw is refused unless that turnout's IR foul check reports clear (unknown counts as fouled)
 - [ ] Sensors publish stable state updates to `kitt/sensor/<id>/state`
 - [ ] Load cells report readings and calibration is confirmed
-- [ ] Train can be dispatched in a controlled loop with emergency stop ready
+- [ ] Train can be dispatched in a controlled loop with emergency stop ready, and moves through a turnout only after a positive "lined" confirmation for that turnout (D-249); no confirmation means the train waits
 
 ---
 
@@ -229,8 +236,12 @@ runtime services (Python orchestration, MQTT, and supporting hardware interfaces
 - **Sensor uncertainty**:
   - Default to STOP; block new actions until state is confirmed.
 - **Safe stop**:
-  - `sudo systemctl stop kitt.target`
-  - Remove track power and actuator power if needed.
+  - Use the e-stop and the stop sequence in `CLAUDE.md` (the sequence is listed in `docs/lap-test.md`,
+    "Stopping"). Cutting track power and actuator power is required, not optional.
+  - `sudo systemctl stop kitt.target` does not stop a train. The processes that can drive the CSB1
+    (the supervised lap and the Throttle window started from KITT LINK, the dispatcher, `prog_reader`)
+    are not under that target.
+  - KITT LINK is not a safety device. Never use it to decide that power is off.
 - **Recover without reboot**:
   - Restart specific services in dependency order:
     - `sudo systemctl restart kitt-mqtt.service`
