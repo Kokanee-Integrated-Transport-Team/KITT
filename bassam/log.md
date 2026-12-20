@@ -113,3 +113,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 23:16 UTC: page relay: owner's approval of #170 at 3dffbf9 forwarded to Ron IX verbatim (#175 stacked on it).
 - 2026-12-20 23:17 UTC: page relay: owner's approval of #171 at 8e1f53c forwarded to Ron IX verbatim.
 - 2026-12-20 23:18 UTC: page relay: owner's approval of #175 at bd14536 forwarded to Ron IX verbatim (after #170).
+- 2026-12-20 23:23 UTC: owner page request (Open Questions & Decisions full width) built as r40 on v64 (one line: 'inbox' added to WIDE) and handed to Ron IX.
