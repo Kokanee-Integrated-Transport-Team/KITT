@@ -100,3 +100,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 22:50 UTC: owner: PRs ready count showed 0. Cause: behind-main PRs counted as updating, and the turn rule held on a step with nothing waiting on the owner. r38 (6 lines on v62) handed to Ron VIII; asked Ron to confirm the behind-main reading and consider parallel on step 2.
 - 2026-12-20 22:57 UTC: page relay: owner's approval of #162 at 8e60a77 (sent by the dashboard to Bassam) forwarded to Ron VIII verbatim.
 - 2026-12-20 22:58 UTC: owner page request (collapse approved PRs; track approved but unmerged) forwarded to Ron VIII with a proposal; held for the 00:50 UTC reset (5-hour 69 %).
+- 2026-12-20 22:58 UTC: Ron VIII go for the approved-PRs page round after the reset; one-shot reminder set for 00:53 UTC (17:53 local).
