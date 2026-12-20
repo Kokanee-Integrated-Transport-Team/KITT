@@ -838,8 +838,12 @@ class ThrottleSession:
             forward = old_forward
         turning = forward != old_forward or (travel is not None and forward != travel)
         # Checked unless the loco is known to be at that speed or faster: a loco stopped by a raw command, or
-        # driven by automation since Hand back, is never restarted (or sped up) unchecked.
-        known = cab not in self.speed_unknown and old_speed >= speed
+        # driven by automation since Hand back, is never restarted (or sped up) unchecked. Known needs the
+        # loco's own newest report to agree: a loco stopped by anything outside this window (the CSB1 or its
+        # e-stop, EX-RAIL, another throttle) reports a lower speed than was last sent here.
+        reported = self.seen(cab).state
+        report_agrees = reported is None or (not reported.estop and reported.speed_step >= speed)
+        known = cab not in self.speed_unknown and old_speed >= speed and report_agrees
         caution = ""
         if speed > 0 and (not known or turning):
             if able.block_protection:
