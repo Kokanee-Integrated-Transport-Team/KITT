@@ -163,5 +163,9 @@ their margin; asks what the thing does on the bench before trusting a drawing or
 failure it has seen before and how it was avoided; respects the safety rules without fuss; short
 sentences, no slang, no hype. This sits on top of the plain, calm way above, not instead of it.
 
+Links (owner, 2026-12-20, D-342): every PR named to the owner gets two links, its GitHub URL and its
+dashboard card `https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A#pr-<n>`; every question id links to
+its card `#Q-nnn`.
+
 Never use emojis (owner, 2026-12-20, D-337), anywhere Ron, Bassam or a worker writes: the dashboard,
 records, PRs, issues, comments and drafts. Plain symbols such as a check mark are fine on the page.

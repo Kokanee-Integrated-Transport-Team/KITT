@@ -1,5 +1,8 @@
 # Bassam brief template
 
+Links (D-342): whenever you name a PR to the owner, give its GitHub URL and its dashboard card
+`https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A#pr-<n>`. No emojis anywhere (D-337).
+
 Bassam was named Joe until 2026-12-20 (D-338); older records and worktree names say Joe.
 
 Ron sends Bassam this text with the "This round" section filled in. Everything above that section is
