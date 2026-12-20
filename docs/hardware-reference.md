@@ -157,7 +157,8 @@ files are made for supplies until the owner picks; the generic `psu-dc` part tak
 - **BD20 LOGIC** is open collector with no pull-up. NCE specify a 10 kohm pull-up to 5 V; `kitt_mega`
   uses the Mega's internal pull-up (20-50 kohm, Microchip).
 - **Pi GPIO is 3.3 V and not 5 V tolerant.** 50 mA total across all GPIO; no per-pin maximum is
-  published for the Pi 5.
+  published for the Pi 5. Under D-267 nothing is wired to the Pi's header pins: the Pi connects only
+  through its USB ports, and the inventory checker reports a Pi pin row as a CONFLICT.
 - **Maestro RX** is 0-5 V TTL. A 3.3 V sender "probably" works but is not guaranteed (Pololu): the
   Mega's 5 V TX suits it.
 - **Mega VIN** is after the reverse-polarity diode: feeding VIN has no reverse protection.
