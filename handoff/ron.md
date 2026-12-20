@@ -2,7 +2,7 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-20 01:36 UTC. Fourth handover (D-238): the fourth Ron session (`local_4e356f59`, context about 66 %) hands the lead to a fresh Ron session started in this folder. Read "Next steps for the fifth lead" just below first, and `handoff/start-here.md` before this file.
+- **Last checkpoint:** 2026-12-20 01:36 UTC. Fourth handover (D-238): the fourth Ron session (`local_4e356f59`, context about 66 %) hands the lead to a fresh Ron session started in this folder (`local_3e7e5db6`, "Ron (fifth lead): take over KITT coordination", started 01:36). Read "Next steps for the fifth lead" just below first, and `handoff/start-here.md` before this file.
 - **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 14; page source last published from the third session's scratchpad `dash/kitt-control-room.html`; re-read it with the Artifact `read` action before editing; keep every record under about 30 KB). The browser pane is now signed in to claude.ai and github.com.
 
 - **Lead now:** the fourth Ron session (`local_4e356f59`, "Ron: KITT coordinator (fourth lead)", started by the third Ron `local_bec604ea`, detached to top level 2026-12-20 01:34; host desktop app, this folder, hooks on) took the lead at 2026-12-19 23:16 UTC (heartbeat version 54). Check-in loop: cron job `66e91090` (replaced `279c3bc3` 2026-12-20 00:38 to add issues), every 20 minutes, session-only. First check at 23:17: no new owner rows, no PR head changes (47 open; #103 still `5d53033` CLEAN, no approval row yet), branch up to date. Usage 64 % / 22 %. (The third session held the lead 20:32 to 23:15, cron job `6a987062`, stopped.)
