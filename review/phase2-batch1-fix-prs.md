@@ -160,10 +160,10 @@ Findings are cited as note file and finding number from each note's section "Fin
 
 - Kind: safety code fix.
 - Area: motion and dispatch.
-- Files: `services/pi_services/supervised_lap.py` (:378-388, :486-488), tests.
-- Findings: `layouts-exrail.md` 2.
-- Change: the by-eye checklist asks for all four oval turnouts T1 to T4 for every loco, 6313 included, or the lap stays refused, as Q-073 decides.
-- Blocks on: Q-073.
+- Files: `services/pi_services/supervised_lap.py` (:378-388, :486-488), `services/pi_services/link_monitor_gui.py` (:3039-3042, the Loco selector tooltip), `services/pi_services/lap_scheduler.py` (:799-802, help text), tests (including the `test_supervised_lap.py:998` comment).
+- Findings: `layouts-exrail.md` 2; batch 2 adds `kitt-link.md` 38 (`phase2-batch2-fix-prs.md`, Coverage).
+- Change: the by-eye lap checklist asks for all four oval turnouts T1 to T4 for every loco, 6313 included, and states D-323: no lap through the south straight (B5, B6, T3, T4) until the B5/B6 shorts are fixed and the fix is recorded. The Loco selector tooltip names T1 to T4 and drops "as before". The drive checklist, which D-323 also named in this PR, is batch 2 S62, which does not wait on D-249.
+- Blocks on: D-302 (Q-073 answered): done with the D-249 work. Rebases on batch 2 S20 and S24 (same function).
 - Hardware or power: no.
 - Who: Joe.
 - Size: small.
@@ -184,22 +184,22 @@ Findings are cited as note file and finding number from each note's section "Fin
 
 - Kind: safety code fix.
 - Area: motion and dispatch.
-- Files: `services/pi_services/throttle_gui.py` (:20-22, :603-614), `throttle_modes.py` (:20-23, :484-486), `docs/commissioning.md` (:10-11), `docs/sensor-pins.md` (:69-71), `docs/throttle-design.md` (:103-105), `docs/permission-modes.md` (:226).
-- Findings: `docs.md` 2.
-- Change: if the owner withdraws the 2026-12-11 change, an UNKNOWN block is refused like an occupied one outside X13, and the docs say so. If the owner confirms it, the code limits it to the test track and logs each entry, and the `CLAUDE.md` wording goes in a separate `CLAUDE.md` PR that the owner approves at its head.
-- Blocks on: Q-074.
+- Files: `services/pi_services/throttle_gui.py` (:20-22, :32-34, :337, :466, :603-614), `throttle_modes.py` (:20-23, :454-459, :484-486, :499), `services/pi_services/right_of_way.py` (:20-24, :138-139, :418-423, :797-800), `services/pi_services/link_occupancy.py` (:125), `services/pi_services/occupancy.py` (:1126-1129), `docs/commissioning.md` (:10-11), `docs/sensor-pins.md` (:69-71), `docs/throttle-design.md` (:38-45, :57-58, :103-105, :162, :204-207, :236-238), `docs/permission-modes.md` (:226), `tests/unit/test_throttle.py` (:106-118, :524-544), `tests/unit/test_right_of_way.py` (:435-450).
+- Findings: `docs.md` 2; batch 2 adds `kitt-link.md` 37 and `motion-dispatch.md` 41, 42, 58 (`phase2-batch2-fix-prs.md`, Coverage).
+- Change: per D-296 (Q-074), driving by hand into a block whose occupancy is UNKNOWN is allowed only in throttle debug mode, with a clear warning. Semi-auto and full control treat UNKNOWN as occupied, and the right-of-way planner gives no PROCEED into an UNKNOWN block for them. The KITT LINK and occupancy-report texts (`link_occupancy.py:125`, `throttle_gui.py:337`, `occupancy.py:1126-1129`) say "throttle debug only, with a warning". The tests that pin the withdrawn behaviour change, and the docs say so. The `CLAUDE.md` wording (a named exception beside X13 and X14) goes in a separate `CLAUDE.md` PR that the owner approves at its head (D-296).
+- Blocks on: nothing (D-296 answered Q-074). D-298 put this PR in round 5 only if time allowed, and it was not opened; batch 2 S47, S48, C19, D12 and B11 wait on it, so batch 2 opens it early in the motion wave.
 - Hardware or power: no; the Throttle is dry run.
 - Who: Joe.
 - Size: medium.
 
-### S16. Supervised lap: drivable locos limited to 6313 and 645
+### S16. Supervised lap: drivable locos limited to the D-297 allowlist
 
 - Kind: safety code fix.
 - Area: motion and dispatch.
-- Files: `services/pi_services/supervised_lap.py` (:316-321), `docs/lap-test.md` (:141-142), tests; `kitt/locos/roster.toml` only if the allowlist lives there.
-- Findings: `layouts-exrail.md` 5.
-- Change: a pinned allowlist of 6313 and 645 under M-01; each other loco is added only after a recorded first test. PR #134 (throttle test lap design) names all four locos and needs the same answer.
-- Blocks on: Q-075; after S13 (same file).
+- Files: `services/pi_services/supervised_lap.py` (:1-2, :316-321), `docs/lap-test.md` (:141-144), `services/pi_services/link_debug.py` (:10-11, :88-95), `services/pi_services/link_monitor_gui.py` (:3031-3038), `tests/unit/test_link_debug.py` (:252-254), `tests/unit/test_link_monitor.py` (:320-328), tests. The allowlist is kept separate from `kitt/locos/roster.toml` (D-297).
+- Findings: `layouts-exrail.md` 5; batch 2 adds `kitt-link.md` 44 (`phase2-batch2-fix-prs.md`, Coverage).
+- Change: an explicit allowlist in `supervised_lap` of 6313, 645, 3176 and 688 (D-297), with a cap and direction per loco: 6313 forward only to step 24, and 645 to step 60 in the direction M-01 allows; 3176 and 688 forward only to step 24 until each passes a recorded first test (D-301). Widening needs a new owner approval. The Loco selector reads the allowlist, not the roster, and the test asserts the four locos with their caps and that any other roster loco is refused. PR #134 (throttle test lap design) names all four locos and follows the same answer.
+- Blocks on: nothing (D-297 and D-301 answered Q-075 and Q-079). It no longer waits on S13: they edit different lines of `supervised_lap.py`, and D-302 defers S13 to the D-249 work. D-298 put this PR in round 5 only if time allowed, and it was not opened; batch 2 S22, C33 and D10 wait on it, so batch 2 opens it early in the motion wave.
 - Hardware or power: no.
 - Who: Joe.
 - Size: small.
@@ -500,10 +500,10 @@ Findings are cited as note file and finding number from each note's section "Fin
 | S10 | ROW yield test plan: mark it retired | layouts and EX-RAIL | safety docs fix | nothing | small |
 | S11 | CSB1 sketch: power off at boot and the stuck reservations | layouts and EX-RAIL | safety code fix (firmware) | nothing | small |
 | S12 | Route 101 text: remove the unrecorded IR exemption | track docs | safety docs fix | Q-073 | small |
-| S13 | Supervised lap: the turnout check names T1 to T4 | motion and dispatch | safety code fix | Q-073 | small |
+| S13 | Supervised lap: the turnout check names T1 to T4 | motion and dispatch | safety code fix | D-249 work (D-302; Q-073 answered) | small |
 | S14 | CSB1 sketch: route 101 and routes 1 to 3 under D-249 | layouts and EX-RAIL | safety code fix (firmware) | Q-073, S11 | medium |
-| S15 | Throttle: driving by hand into UNKNOWN blocks | motion and dispatch | safety code fix | Q-074 | medium |
-| S16 | Supervised lap: drivable locos limited to 6313 and 645 | motion and dispatch | safety code fix | Q-075, S13 | small |
+| S15 | Throttle: driving by hand into UNKNOWN blocks | motion and dispatch | safety code fix | nothing (D-296 answered Q-074) | medium |
+| S16 | Supervised lap: drivable locos limited to the D-297 allowlist | motion and dispatch | safety code fix | nothing (D-297, D-301) | small |
 | C1 | CSB1 port: exclusive open on both lap paths | motion and dispatch | code fix | nothing | small |
 | C2 | KITT LINK: mode names in the route help text | KITT LINK | code fix | nothing | small |
 | C3 | Beer queue: lock between processes | orders and beer | code fix | nothing | small |
