@@ -91,3 +91,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 22:02 UTC: 7b: #183 (S21) new head 867a728, tests only, CI pass (50685661917); for-ron sent. About 115k worker tokens.
 - 2026-12-20 22:03 UTC: 7b: #187 (S38) new head 9d0617b, #188 (S40) new head d2a2895; CI pass; for-ron sent. About 137k worker tokens.
 - 2026-12-20 22:15 UTC: round 7b closed: Throttle chain new heads #176 034b0d0, #179 d9c946d, #181 2218420, #185 19edfa3, #178 5804958, #182 e611767; CI pass, chain verified. About 565k tokens of 1.6M; usage 5h 58 %, weekly 63 %.
+- 2026-12-20 22:15 UTC: Ron VIII: recheck of the 7b heads running; throttle_gui.py:19 docstring goes to the S34/S35 Throttle docs PR (checkpoint updated). Standing by; the next round may wait for the 00:50 UTC 5-hour reset.

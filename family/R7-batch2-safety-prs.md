@@ -58,5 +58,6 @@ Closed 2026-12-20 22:14 UTC. New heads, CI tests passed on each:
 
 Unchanged and ready: #177 (S19), #180 (S20), #184 (S26), #186 (S37).
 Follow-ups: S32 wording is done in #179 (no longer for S34); throttle_gui.py:19 docstring ("slowing down and STOP always
-work") needs the debug audit-failure exception (asked Ron); #188 finding 2 (diagram.toml [rfid] label not gated on reader
+work") needs the debug audit-failure exception: Ron VIII puts it in the S34/S35 Throttle docs PR, not a commit on #185 (it
+would rebuild the chain); #188 finding 2 (diagram.toml [rfid] label not gated on reader
 commissioning) is a follow-up entry. Tokens about 565k of 1.6M; usage 5-hour 58 %, weekly 63 %.
