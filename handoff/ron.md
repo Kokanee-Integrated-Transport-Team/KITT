@@ -41,6 +41,7 @@ Batch progress (update after each step):
 - 00:07: owner's row `approvals/pr-113-756d58f` (writer uid = owner). 00:07: #113 merged as `f0be92e` (D-259). 00:08: #123 retargeted to `main` (`gh pr edit --base main`), then `main` merged in (update-branch, expected head `bd7d49e`): new head `14cf19b` (parents `bd7d49e`, `f0be92e`; same 11 files against main as before), CI running. Stale label in #123: U-02 called unproven, but D-242 confirmed it (wording only; told the owner). Next: owner approves #123 at `14cf19b`.
 - 00:10: owner (in session): #123 merges as it is, label "fix later". Plan, owner's go: after #132, Ron opens one docs-only PR on `main` fixing two stale labels (D-235 bundle): `docs/hardware-reference.md` U-02 "unproven" -> confirmed by D-242; `docs/fridge-research.md` PWM-L "#103's proposal" -> the standard on main. It goes before #74; owner approves at its head.
 - 00:11: owner's row `approvals/pr-123-14cf19b` (writer uid = owner). 00:12: #123 merged as `71cdcce` (D-260). 00:12: `main` merged into #132 (update-branch, expected head `b243fdc`; base already `main`, the PR map's base was stale): new head `bc6a555` (parents `b243fdc`, `71cdcce`; same 4 files), CI running. Next: owner approves #132 at `bc6a555` (last of the batch), then the stale-label docs PR.
+- 00:20: owner moved #154 to straight after #132 (order step 2 in `meta/prmap`); the stale-label docs PR follows #154, then #74 onward. #132 CI passed at `bc6a555`.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
