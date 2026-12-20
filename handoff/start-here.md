@@ -28,6 +28,9 @@ charter.
 4. **Safety rules** in `CLAUDE.md` on `main`; D-001, D-222 (no timing separation), D-241 (narrow
    developer overrides, wording PR pending).
 5. **Read the clock** (`date -u`) before writing any time. Earlier sessions wrote future times.
+   Read it in its own call and wait for the result; never send the clock read in the same batch as
+   the write that carries the time, and never type a time ahead of the reading. The fourth session
+   wrote 23:28 at 23:26 and 00:15 at 00:20 this way (2026-12-19 and 20).
 6. **Records.** Only Ron edits `decisions.md`, `questions.md`, `people.md`, `README.md`, `FAMILY.md`;
    every Ron commit ends with `Coordinator: Ron`. Keep each dashboard record under about 30 KB.
 7. **Side sessions** are started with an exact worktree path and told never to use this folder.
