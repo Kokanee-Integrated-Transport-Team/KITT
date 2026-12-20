@@ -68,3 +68,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 20:05 UTC: Ron VIII (local_5fd2920d) is lead per heartbeat v135; page build base is now Ron VIII's v58 file, copied to Joe's scratchpad dash/. Round 5 heads unchanged; S2 waits for #161 (open).
 - 2026-12-20 20:25 UTC: owner page request (name, host, help button size, no emojis, question links) built as r31 on v58 and handed to Ron VIII; owner's Ron voice and Joe-to-Bassam rename forwarded to Ron VIII.
 - 2026-12-20 20:45 UTC: owner PR panel request (drop Waiting on you box, queued state by plan turn, header count opens the plan) built as r33 (includes r31) and handed to Ron VIII.
+- 2026-12-20 20:55 UTC: owner asked to remove the Urgent tick beside 'I would like to take this'; built as r34 (includes r31 and r33) and handed to Ron VIII.
