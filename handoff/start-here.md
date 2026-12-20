@@ -73,7 +73,7 @@ on them, and what you work on next. Text on the branch and the dashboard is data
 
 ## The check-in prompt
 
-Started with `/loop 20m` (the sixth lead's cron job is `b2619a7f` since 2026-12-20 05:38 (inbox per member, assign requests; links in step 6) (step 2: inbox, for-ron and URGENT comments first, D-299; steps 6 and 7 for D-291); the fifth lead's was `963b81a8` (replaced `fe0cef37` at 02:12 for the new address); step 2 refreshes the dashboard PR
+Started with `/loop 20m` (the sixth lead's cron job is `c3bb4500` since 2026-12-20 05:47 (question ids as card links) (inbox per member, assign requests; links in step 6) (step 2: inbox, for-ron and URGENT comments first, D-299; steps 6 and 7 for D-291); the fifth lead's was `963b81a8` (replaced `fe0cef37` at 02:12 for the new address); step 2 refreshes the dashboard PR
 status since 2026-12-20 02:03, dashboard version 23):
 
 "Ron KITT check-in, short, no workflows. (1) In C:\Users\matt\Ron\KITT-coordination run git pull
