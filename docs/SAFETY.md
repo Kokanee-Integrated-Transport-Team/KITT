@@ -8,8 +8,7 @@ Safety in KITT relies on hardware interlocks and conservative software defaults.
 always be able to override software, and loss of communication must result in a safe state.
 
 ## Safety rules from CLAUDE.md
-This list gives the safety rules in `CLAUDE.md` ("Safety rules") and the USB-only rule of D-267, which
-`CLAUDE.md` does not yet name. If this file and `CLAUDE.md` differ, `CLAUDE.md` governs and this file is out of date. Owner decisions are recorded in
+This list gives the safety rules in `CLAUDE.md` ("Safety rules"), with the USB-only rule of D-267 and D-333. If this file and `CLAUDE.md` differ, `CLAUDE.md` governs and this file is out of date. Owner decisions are recorded in
 `decisions.md` on the `coordination` branch.
 - **CSB1 sole authority.** The EX-CSB1 is the only authority for track power and motion. Pi services
   authorize actions and never actuate motors or servos directly. EX-RAIL stays safe with the Pi offline.
@@ -17,22 +16,31 @@ This list gives the safety rules in `CLAUDE.md` ("Safety rules") and the USB-onl
   nothing unless deliberately armed. KITT LINK's viewer sends no command, except the one-word intents
   to the drive process that `CLAUDE.md` names (D-223).
 - **Occupied block.** Never enter an occupied block, in any mode. The only exception is developer
-  switch X13 (D-241), with the limits in `CLAUDE.md`. Unknown counts as occupied. Nothing automatic
+  switch X13 (D-241), with the limits in `CLAUDE.md`. X13 and X14 are not built yet, and the Throttle
+  window refuses both in every mode until they are. Unknown counts as occupied. Nothing automatic
   ever enters an occupied or unknown block.
 - **Turnout IR foul check.** Any code that throws a turnout, or routes a train through one, refuses
-  unless that turnout's IR check reports clear. Unknown counts as fouled. The only exception is
-  developer switch X14 (D-241), with the limits in `CLAUDE.md`. Nothing automatic throws unchecked
-  points.
+  unless that turnout's IR check reports clear. Unknown counts as fouled. There are two exceptions.
+  Developer switch X14 (D-241) allows a throw by hand from the Throttle window, with the same limits
+  as X13: developer mode, the Pi password, no other component in the test, a warning, and a typed
+  reason logged before the throw. The named test-oval exception for the supervised drive (D-317)
+  applies on the test oval only: the operator's typed by-eye turnout checklist stands in for the IR
+  foul check and lined confirmation, within M-01's limits, and each use is logged. Nothing automatic
+  throws unchecked points. `CLAUDE.md` holds the full wording.
 - **Debug mode.** It may bypass software interlocks. It never bypasses the e-stop, the stop sequence
   or power-off on a fault, and it is always logged. It is entered only from admin mode. No mode
   widens an approval (D-255).
 - **Power ban (D-215).** No power returns to the layout, the test oval or any replacement command
-  station until the H6 checks of everything connected during the 2026-12-15 fault have passed and are
-  recorded and the owner has decided Q-011, on top of D-208 (see `CLAUDE.md`, "No power after the
-  fault"). Each power-on also needs the yes of the owner or the person at the hardware in that
-  session.
+  station until D-215 is met. The cause of the 2026-12-15 120 V fault is recorded in D-206. D-215
+  requires the H6 checks of everything connected during the fault to have passed and to be recorded,
+  on top of D-208 (the vacuum is gone; unplug to vacuum). Q-011 is decided (D-327, with D-331 adding
+  GFCI protection for the full layout). Ron records in `decisions.md` that the condition is met.
+  Until then the ban stays. A yes in a session does not cover this, and each power-on also needs the
+  yes of the owner or the person at the hardware in the session doing it (see `CLAUDE.md`, "No power
+  after the fault").
 - **USB only (D-267).** Nothing is wired to the Raspberry Pi's GPIO header pins. The Pi connects to
-  other boards only through its USB ports.
+  other boards only through its USB ports. On the layout the elevator control board (Rev H) connects
+  to the Pi only through J5 (ISO7742DWR, then a USB-to-serial adapter; D-266, D-287, D-333).
 - **KITT LINK is not a safety device.** Never use it to decide that power is off.
 
 ## Hardware Safety Checklist
