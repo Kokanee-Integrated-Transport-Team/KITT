@@ -42,7 +42,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
    Read every line but the two embedded-font lines 9 and 10), republish it unchanged with `url` set, and watch it
    (ArtifactComments watch). The page's buttons send to the session that last published it. From then on Joe
    (`local_81c56a67`, session titled 'Joe') builds and tests page rounds and hands Ron the file; Ron copies it into
-   its own scratchpad, diffs it against the last version, and publishes. Current page: **version 42**.
+   its own scratchpad, diffs it against the last version, and publishes. Current page: **version 43** (06:0x: D-, Q- and #n ids are links in every text field, owner's 'LINKS!' via Joe; Ron VI diffed and scanned it).
 3. **Phase 2 batch 2c (Cirkitt)** after the 09:50 UTC reset (owner's go D-285; Ron VI's one-shot does not carry over):
    script `phase2-run.js` and run file `run-2c-cirkitt.json` are on this branch in `handoff/phase2/` (also in Ron VI's scratchpad
    `C:\Users\matt\AppData\Local\Temp\claude\s\943836342872\scratchpad\phase2\` ); copy them to your own scratchpad;
