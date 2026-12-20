@@ -34,11 +34,11 @@ Worktrees left in place: KITT-bassam-lap, -throttle, -row, -dispatch, -occupancy
 
 ## Follow-ups from Ron VIII
 
-- S34: take S32's stop-latch wording. The text "Track power stays off ..." is wrong for the S32 stop, which sends only `<!>` and leaves power on (docs/throttle-design.md:109-110).
+- (Superseded in 7b: done in #179.) S34: take S32's stop-latch wording. The text "Track power stays off ..." is wrong for the S32 stop, which sends only `<!>` and leaves power on (docs/throttle-design.md:109-110).
 - S35: add S30's lost-train warning to set_speed's returned text.
-- D-321 occupancy fix: the Throttle's rules-off debug path does not run S29's IR plan check. #178's body says so.
+- (Superseded in 7b: #178 now refuses on the rules-off path; D-321 covers by-eye block clearance, not turnouts.) D-321 occupancy fix: the Throttle's rules-off debug path does not run S29's IR plan check.
 - S33: the idle timeout with no mode marks the speed unknown. Accepted by Ron VIII.
-- S36: amend so that in debug a lower non-zero speed in the same direction goes out with a warning when its audit record fails. A higher speed, a direction change and other actions stay refused.
+- (Withdrawn by Ron VIII in 7b, fit point 6: only a stop goes out on a failed audit.) S36: amend so that in debug a lower non-zero speed in the same direction goes out with a warning when its audit record fails.
 
 ## Round 7b (fixes from Ron VIII's review, review/round7-review-2026-12-20.md)
 
