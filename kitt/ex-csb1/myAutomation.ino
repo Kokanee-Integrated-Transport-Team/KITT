@@ -7,14 +7,17 @@
 // Blocks are logical reservations used by RESERVE/FREE to keep trains separated.
 // Update IDs/descriptions to match your physical occupancy plan.
 
-// These are logical blocks only; occupancy sensors are optional and configured elsewhere.
-// There is intentionally no runtime sensor wiring here.
+// These are logical blocks only. No occupancy sensor is wired to them on the CSB1, and nothing in
+// this sketch reads one.
 ALIAS(BLOCK_MAIN_LOOP, 1)
 ALIAS(BLOCK_STAGING_SIDING, 2)
 ALIAS(BLOCK_DELIVERY_SPUR, 3)
 
 // ---- Sensors (Optional) -------------------------------------------------------
 // Sensor IDs are VPINs. Update to match your wiring when used.
+// VPINs 40 to 42 are NOT configured: no device or input is set up for them on the CSB1, so they never
+// report. Nothing in this sketch may wait on them (AT, AFTER) until they are wired, configured and
+// tested. The names stay because the dispatch map's [sensors] refer to them.
 ALIAS(SENSOR_LOOP_EXIT, 40)
 ALIAS(SENSOR_STAGING_EXIT, 41)
 ALIAS(SENSOR_DELIVERY_EXIT, 42)
@@ -151,42 +154,54 @@ DONE
 // ---- Automation --------------------------------------------------------------
 // Automations should only coordinate safe movement on the command station.
 // They must not depend on Pi services or network messages.
+//
+// AUTOMATIONs 10, 20 and 30 are commented out until VPINs 40 to 42 exist (review/layouts-exrail.md
+// finding 11). Each one RESERVEs BLOCK_MAIN_LOOP and then waits in AFTER() on an exit sensor that
+// nothing configures, so a started one would hold the main-loop block for ever and every later
+// ROUTE(101) would be dropped by its IFRESERVE. Restore them only when the exit sensors are wired,
+// configured and tested, through a PR the owner approves, and reflash only with the owner's yes.
+// A timeout release was not used: freeing the block on a timer could free it while a train is
+// still on the main loop.
 
-AUTOMATION(10, "Interlock: main loop")
-  // Reserve the main loop before setting the loop route.
-  RESERVE(BLOCK_MAIN_LOOP)
-  CLOSE(1)                 // main loop path, same turnouts as ROUTE(1)
-  CLOSE(2)
-  // Release only after the train clears the loop exit.
-  AFTER(SENSOR_LOOP_EXIT)
-  FREE(BLOCK_MAIN_LOOP)
-DONE
+// AUTOMATION(10, "Interlock: main loop")
+//   // Reserve the main loop before setting the loop route.
+//   RESERVE(BLOCK_MAIN_LOOP)
+//   CLOSE(1)                 // main loop path, same turnouts as ROUTE(1)
+//   CLOSE(2)
+//   // Release only after the train clears the loop exit.
+//   AFTER(SENSOR_LOOP_EXIT)
+//   FREE(BLOCK_MAIN_LOOP)
+// DONE
 
-AUTOMATION(20, "Interlock: staging siding")
-  // Reserve the shared loop plus the staging block before entry.
-  RESERVE(BLOCK_MAIN_LOOP)
-  RESERVE(BLOCK_STAGING_SIDING)
-  THROW(1)                 // staging path, same turnouts as ROUTE(2)
-  CLOSE(2)
-  AFTER(SENSOR_STAGING_EXIT)
-  FREE(BLOCK_STAGING_SIDING)
-  FREE(BLOCK_MAIN_LOOP)
-DONE
+// AUTOMATION(20, "Interlock: staging siding")
+//   // Reserve the shared loop plus the staging block before entry.
+//   RESERVE(BLOCK_MAIN_LOOP)
+//   RESERVE(BLOCK_STAGING_SIDING)
+//   THROW(1)                 // staging path, same turnouts as ROUTE(2)
+//   CLOSE(2)
+//   AFTER(SENSOR_STAGING_EXIT)
+//   FREE(BLOCK_STAGING_SIDING)
+//   FREE(BLOCK_MAIN_LOOP)
+// DONE
 
-AUTOMATION(30, "Interlock: delivery spur")
-  // Reserve the shared loop plus the delivery block before entry.
-  RESERVE(BLOCK_MAIN_LOOP)
-  RESERVE(BLOCK_DELIVERY_SPUR)
-  THROW(1)                 // delivery path, same turnouts as ROUTE(3)
-  THROW(2)
-  AFTER(SENSOR_DELIVERY_EXIT)
-  FREE(BLOCK_DELIVERY_SPUR)
-  FREE(BLOCK_MAIN_LOOP)
-DONE
+// AUTOMATION(30, "Interlock: delivery spur")
+//   // Reserve the shared loop plus the delivery block before entry.
+//   RESERVE(BLOCK_MAIN_LOOP)
+//   RESERVE(BLOCK_DELIVERY_SPUR)
+//   THROW(1)                 // delivery path, same turnouts as ROUTE(3)
+//   THROW(2)
+//   AFTER(SENSOR_DELIVERY_EXIT)
+//   FREE(BLOCK_DELIVERY_SPUR)
+//   FREE(BLOCK_MAIN_LOOP)
+// DONE
 
 // ---- Startup Safety ----------------------------------------------------------
-// Startup keeps the track safe and predictable. Leave power off until manually enabled.
+// Startup keeps the track safe and predictable. Track power is off after every restart until it is
+// turned on by hand. CommandStation-EX 5.6.6 already starts every output off (docs/lap-test.md);
+// POWEROFF here makes that explicit and keeps it true if a later firmware or config changes the
+// default (M-09, docs/lap-test.md "Recommendation", review/layouts-exrail.md finding 10).
+// AUTOSTART must never turn power on or move anything.
 
 AUTOSTART
-// POWEROFF
+  POWEROFF
 DONE

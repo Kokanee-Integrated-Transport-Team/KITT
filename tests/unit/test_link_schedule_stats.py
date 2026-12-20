@@ -90,7 +90,8 @@ class ScheduleTests(unittest.TestCase):
     def test_flashed_sketch_routes_and_automations(self) -> None:
         entries = lsc.sketch_entries(lsc.SKETCH)
         self.assertIn(("ROUTE", 101, "Lap test (6313)", "6313"), entries)
-        self.assertIn(("AUTOMATION", 10, "Interlock: main loop", ""), entries)
+        # AUTOMATIONs 10, 20, 30 are out until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11).
+        self.assertFalse(any(kind == "AUTOMATION" for kind, *_ in entries))
         self.assertFalse(any(kind == "SEQUENCE" for kind, *_ in entries))
         self.assertEqual(self.jobs()["exrail:ROUTE:101"].status, lsc.ON_CSB1)
 
