@@ -18,8 +18,14 @@
 | S29 | #178 | dedc03a | none | right of way 1 |
 | S30 | #182 | 59f5798 | #178 | right of way 2, Throttle 5 |
 | S26 | #184 | e299738 | none | dispatch 3 |
+| S37 | #186 | 26ab0a7 | none | occupancy 3 |
+| S38 | #187 | eb4e6c6 | #186 | occupancy 4 |
+| S40 | #188 | 2eb9d38 | none | occupancy 5 |
 
-In progress: occupancy S37, S38 (on S37), S40.
+Closed 2026-12-20 21:34 UTC. Open-PR counts then (gh, 53 open): lap/drive 5, Throttle 5, occupancy 5, dispatch 3,
+right of way 2, KITT LINK 16, Cirkitt 10, CLAUDE.md 1. Right of way and dispatch have room but no unblocked entries.
+Tokens: about 830k of 2.5M (workers about 775k, Bassam about 60k). Usage at close: 5-hour 39 %, weekly 59 %.
+Worktrees left in place: KITT-bassam-lap, -throttle, -row, -dispatch, -occupancy.
 
 ## Held
 
