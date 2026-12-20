@@ -43,7 +43,10 @@ charter.
    level (`detach_session` "self"), files itself in the sidebar section "KITT", and moves the old lead
    (with whatever nests under it) into the section "Ron (past)", which stays folded.
 9. **Owner questions** go on the dashboard `questions/<id>` with options and Ron's advice, and in
-   `questions.md`. Mark SAFETY and MAJOR.
+   `questions.md`. Mark SAFETY and MAJOR. Write each card for easy reading (owner, 2026-12-20): the
+   question in one sentence first, then short labelled sections ('The board:', 'Price:', 'Open:')
+   with '- ' bullets and a blank line between them, `**bold**` for the key item; the same in
+   `ron_note` and `elaborations` (the page renders this from version 31, Joe round 4 item 9).
 
 ## Skip unless a task needs it
 
