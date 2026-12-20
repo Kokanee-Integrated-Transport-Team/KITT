@@ -8,7 +8,7 @@
 | Item | PR | Head | Notes |
 |---|---|---|---|
 | S2 | #174 | efbbd77 | CLAUDE.md only. D-215 release condition as recorded; cause D-206; Pi lost, replacement not chosen (Q-047). #161 section untouched. |
-| S3 | #163 | a4e60c5 | One commit on 08f03aa, no main merge (Ron VIII). X14 and D-317 exception, D-333 J5 wording, power ban as S2. Needs a new owner approval. |
+| S3 | #163 | 6a9797b | One commit on 08f03aa, no main merge (Ron VIII). X14 and D-317 exception, D-333 J5 wording, power ban as S2. Needs a new owner approval. |
 | S17 | #169 | daf6eef | Folded into S7 (inventory area at 5). Track lift rows require NC contacts (D-265). Needs a new owner approval. |
 | S18 | #175 | bd14536 | docs/lap-test.md. Stacked on fix-s11 (3dffbf9), base main: merge after #170. |
 
