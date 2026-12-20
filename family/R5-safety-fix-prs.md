@@ -4,4 +4,4 @@
 - Workers: docs (S1, S3, S4, S10, Sonnet), data (S5, S6, S7, Opus), code (S8, S11, S9, Opus). Worktrees C:/Users/matt/Ron/KITT-joe-s<n>, branches member/ron/fix-s<n> from origin/main.
 - S2 waits for #161 (CLAUDE.md) to merge; tell Ron if still open when reached.
 - Stop thresholds: 5-hour 60 %, weekly 58 %. Budget about 1.5M tokens.
-- Status: workers running. Heads: none yet.
+- Status: S1 #162 8e60a77, S3 #163 08f03aa, S4 #164 31a0c86, S10 #165 7a16422 open, CI pass, sent to Ron. Data and code workers running.
