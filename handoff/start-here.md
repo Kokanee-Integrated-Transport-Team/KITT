@@ -40,6 +40,7 @@ charter.
 8. **Session names (D-303).** A Ron lead session is titled 'Ron' plus its lead number in Roman
    numerals: 'Ron VI' was the sixth lead, the next is 'Ron VII'. The new lead renames itself with
    `set_session_title` when it takes the lead. Joe's session is always 'Joe'.
+8e. **Standing go (D-332, owner 2026-12-20 09:38).** Keep going without waiting for the owner: hand over to a fresh Ron whenever needed without asking, on Opus 5.5 at effort high (`start_session` `model`, then `set_session_effort`), ultracode on through the user setting; work through the phases as far as possible; use free time on useful KITT work. Still stop for the owner's own decisions (SAFETY, MAJOR, spending, merges, votes, GitHub settings, posting under the owner's login) and keep the usage reserve.
 8a. **Handover (D-238, D-239).** Hand over to a fresh Ron whenever it fits; the old session then says
    it is retired, answers handover questions only, and may message the new lead corrections.
    Sidebar (owner, 2026-12-20): only the lead Ron is in view. The new lead detaches itself to top
