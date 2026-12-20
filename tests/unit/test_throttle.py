@@ -1108,6 +1108,62 @@ class SessionTests(unittest.TestCase):
         self.assertIn("admin check failed", self.session.tick())
         self.assertNotEqual(self.session.mode, tm.DEBUG)
 
+    def test_no_debug_action_without_an_audit_record(self) -> None:
+        """A failed audit write refuses the debug action and says why; a stop or speed 0 still goes out."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        broken = pathlib.Path(self.tmp.name)                              # a folder: no record can be appended
+        self.session.audit = broken
+        ok, text = self.session.choose(tm.DEBUG, "", "CONFIRM")
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertNotEqual(self.session.mode, tm.DEBUG)
+        self.session.audit = self.audit
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.session.audit = broken
+        before = len(self.session.sent)
+        for what, action in {
+            "raw CONFIRM": lambda: self.session.raw("<C RESET>", "CONFIRM"),
+            "raw allowed": lambda: self.session.raw("<s>"),
+            "speed up": lambda: self.session.set_speed(6313, 30, True),
+            "function": lambda: self.session.function(6313, 2, True),
+            "add loco": lambda: self.session.add_loco(645),
+            "rules off": lambda: self.session.set_row_rules(False),
+        }.items():
+            with self.subTest(what):
+                ok, text = action()
+                self.assertFalse(ok, text)
+                self.assertIn("audit record could not be written", text)
+        self.assertEqual(len(self.session.sent), before)                  # nothing went out
+        self.assertEqual(self.session.wanted[6313], (20, True))
+        self.assertEqual(self.session.extra, [])
+        self.assertTrue(self.session.row_rules_on)
+        self.assertNotIn((6313, 2), self.session.functions)
+        self.assertFalse(self.session.set_speed(6313, 10, True)[0])       # a lower speed is not a stop
+        ok, text = self.session.stop(6313)                                # a stop goes out, with a warning
+        self.assertTrue(ok, text)
+        self.assertIn("Warning", text)
+        self.assertTrue(self.session.raw("<t 6313 0 1>")[0])
+        self.assertTrue(self.session.estop()[0])
+        self.assertEqual([c for _, c, _ in self.session.sent[before:]],
+                         ["<t 6313 0 1>", "<t 6313 0 1>", "<!>", "<0>"])
+        self.assertFalse(self.session.clear_stop("ON")[0])                # the stop stays latched in debug
+        self.assertTrue(self.session.stop_latch)
+
+    def test_a_halt_override_needs_its_audit_record(self) -> None:
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.session.audit = pathlib.Path(self.tmp.name)
+        ok, text = self.session.override_halt("CONFIRM")
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertIsNone(self.session.occ_override)
+
     def test_audit_never_holds_the_password(self) -> None:
         self.session.choose(tm.FULL, "wrong")
         self.session.choose(tm.FULL, GOOD)
