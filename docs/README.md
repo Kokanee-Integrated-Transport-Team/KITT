@@ -22,7 +22,7 @@ between hardware, firmware, and software teams.
 ## Data Flow (authoritative sources)
 - **Architecture**: `ARCHITECTURE.md` is authoritative.
 - **Messaging**: `MQTT_TOPICS.md` is authoritative.
-- **Safety**: `SAFETY.md` is authoritative.
+- **Safety**: `SAFETY.md` lists the safety rules; `CLAUDE.md` ("Safety rules") governs where the two differ.
 - **Testing**: `TEST_PLAN.md` is authoritative.
 
 ## Startup & Runtime Behavior
