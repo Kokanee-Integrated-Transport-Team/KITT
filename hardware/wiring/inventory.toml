@@ -368,6 +368,7 @@ evidence = "owner, 2026-12-11 (passed on by Mom): the BD20 for B1 is not wired r
 pins = [{ board = "mega", pin = "D24", role = "digital-in", item_pin = "LOGIC", pullup = true, assigned = "firmware", firmware = "detectors:B1" }]
 notes = [
     "Not wired now, so back to acquired. kitt_mega still reads D24 for B1; with nothing on it the pull-up reads CLEAR.",
+    "Design requirement, set by Ron at review (docs/full-size-layout.md:243): a presence wire in this detector's plug, so an unplugged or broken lead reads UNKNOWN, never CLEAR (D-001: unknown counts as occupied). The pull-up alone reads CLEAR with the lead off. The presence pin is not assigned yet.",
     "Earlier, while wired (2026-12-09/10): kitt_mega reported OCC B1 OCCUPIED with no loco on B1, even with fewer wraps.",
     "Uncommissioned in occupancy.toml (PR 75). Open: B5/B6 shorts fixed? Does B1's red rail have its own feed?",
     "Bench test passed 2026-12-16 (PR #148). It was wired to the rails during the 2026-12-15 fault; DCC test after power returns (H6).",
@@ -388,6 +389,7 @@ pins = [{ board = "mega", pin = "D25", role = "digital-in", item_pin = "OUT", pu
 notes = [
     "Detector type decided by D-213: one NCE BD20 per block, on the red feeder. Owner 2026-12-11: the test track has none for now.",
     "NEXT stage (Mom-reported (M-06); D-203): in the six-hut plan this block's BD20 is read by hut H2's own Mega (hut_h2), not this pin.",
+    "Design requirement, set by Ron at review (docs/full-size-layout.md:243): a presence wire in this detector's plug, so an unplugged or broken lead reads UNKNOWN, never CLEAR (D-001: unknown counts as occupied). The pull-up alone reads CLEAR with the lead off. The presence pin is not assigned yet.",
 ]
 confirm = [
     "BD20s for blocks B2-B6 (one per block, D-213): are any spares on hand, and may the rest be bought? Buying needs the owner's yes.",
@@ -405,6 +407,7 @@ pins = [{ board = "mega", pin = "D26", role = "digital-in", item_pin = "OUT", pu
 notes = [
     "Detector type decided by D-213: one NCE BD20 per block, on the red feeder. Owner 2026-12-11: the test track has none for now.",
     "NEXT stage (Mom-reported (M-06); D-203): in the six-hut plan this block's BD20 is read by hut H3's own Mega (hut_h3), not this pin.",
+    "Design requirement, set by Ron at review (docs/full-size-layout.md:243): a presence wire in this detector's plug, so an unplugged or broken lead reads UNKNOWN, never CLEAR (D-001: unknown counts as occupied). The pull-up alone reads CLEAR with the lead off. The presence pin is not assigned yet.",
 ]
 confirm = [
     "BD20s for blocks B2-B6 (one per block, D-213): are any spares on hand, and may the rest be bought? Buying needs the owner's yes.",
@@ -422,6 +425,7 @@ pins = [{ board = "mega", pin = "D27", role = "digital-in", item_pin = "OUT", pu
 notes = [
     "Detector type decided by D-213: one NCE BD20 per block, on the red feeder. Owner 2026-12-11: the test track has none for now.",
     "NEXT stage (Mom-reported (M-06); D-203): in the six-hut plan this block's BD20 is read by hut H4's own Mega (hut_h4), not this pin.",
+    "Design requirement, set by Ron at review (docs/full-size-layout.md:243): a presence wire in this detector's plug, so an unplugged or broken lead reads UNKNOWN, never CLEAR (D-001: unknown counts as occupied). The pull-up alone reads CLEAR with the lead off. The presence pin is not assigned yet.",
 ]
 confirm = [
     "BD20s for blocks B2-B6 (one per block, D-213): are any spares on hand, and may the rest be bought? Buying needs the owner's yes.",
@@ -439,6 +443,7 @@ pins = [{ board = "mega", pin = "D28", role = "digital-in", item_pin = "OUT", pu
 notes = [
     "Detector type decided by D-213: one NCE BD20 per block, on the red feeder. Owner 2026-12-11: the test track has none for now.",
     "NEXT stage (Mom-reported (M-06); D-203): in the six-hut plan this block's BD20 is read by hut H5's own Mega (hut_h5), not this pin.",
+    "Design requirement, set by Ron at review (docs/full-size-layout.md:243): a presence wire in this detector's plug, so an unplugged or broken lead reads UNKNOWN, never CLEAR (D-001: unknown counts as occupied). The pull-up alone reads CLEAR with the lead off. The presence pin is not assigned yet.",
 ]
 confirm = [
     "BD20s for blocks B2-B6 (one per block, D-213): are any spares on hand, and may the rest be bought? Buying needs the owner's yes.",
@@ -456,6 +461,7 @@ pins = [{ board = "mega", pin = "D29", role = "digital-in", item_pin = "OUT", pu
 notes = [
     "Detector type decided by D-213: one NCE BD20 per block, on the red feeder. Owner 2026-12-11: the test track has none for now.",
     "NEXT stage (Mom-reported (M-06); D-203): in the six-hut plan this block's BD20 is read by hut H6's own Mega (hut_h6), not this pin.",
+    "Design requirement, set by Ron at review (docs/full-size-layout.md:243): a presence wire in this detector's plug, so an unplugged or broken lead reads UNKNOWN, never CLEAR (D-001: unknown counts as occupied). The pull-up alone reads CLEAR with the lead off. The presence pin is not assigned yet.",
 ]
 confirm = [
     "BD20s for blocks B2-B6 (one per block, D-213): are any spares on hand, and may the rest be bought? Buying needs the owner's yes.",
@@ -833,6 +839,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Requirement (D-265, applied to the track lift by Ron VIII in round 6, S17): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen.",
     "Moved from hut 0's A8 to the lift's own board (Mom-reported (U-06); separate microcontrollers approved by D-203).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -851,6 +858,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Requirement (D-265, applied to the track lift by Ron VIII in round 6, S17): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen.",
     "Moved from hut 0's A9 to the lift's own board (Mom-reported (U-06); separate microcontrollers approved by D-203).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -869,6 +877,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Requirement (D-265, applied to the track lift by Ron VIII in round 6, S17): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
@@ -1703,7 +1712,7 @@ device = "elevator"
 board = "mega"
 stage = "planned"
 pins = [{ board = "mega", pin = "A10", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed" }]
-notes = ["? Switch contact (normally open or closed) not chosen."]
+notes = ["Requirement (D-265): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen."]
 confirm = [
     "Which limit switches and e-stop button for the elevator?",
 ]
@@ -1716,7 +1725,7 @@ device = "elevator"
 board = "mega"
 stage = "planned"
 pins = [{ board = "mega", pin = "A11", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed" }]
-notes = ["? Switch contact (normally open or closed) not chosen."]
+notes = ["Requirement (D-265): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen."]
 confirm = [
     "Which limit switches and e-stop button for the elevator?",
 ]
@@ -1729,7 +1738,7 @@ device = "elevator"
 board = "mega"
 stage = "planned"
 pins = [{ board = "mega", pin = "A12", role = "digital-in", item_pin = "SW", pullup = true, assigned = "proposed" }]
-notes = ["? Switch contact (normally open or closed) not chosen."]
+notes = ["Requirement (D-265): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen."]
 # ---- actuators: board not decided (the owner's Mega rule covers sensors and lights) --------------
 confirm = [
     "Which limit switches and e-stop button for the elevator?",
