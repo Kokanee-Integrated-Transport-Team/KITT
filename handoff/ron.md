@@ -115,6 +115,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
    - 23:15: **D-352** owner approved #166 (S8) at `7cf6e16` (row 23:15:00, writer uid = owner, relayed by Bassam): queued, position 2; meta/prs `queue` and dlog written.
    - 23:16: **D-353** owner approved #170 (S11) at `3dffbf9` (row 23:15:51, writer uid = owner, relayed by Bassam): queued, position 2; meta/prs `queue` and dlog written. **#168** merged 23:14 as `cd0422e` (D-350).
    - 23:17: **D-354** owner approved #171 (S9) at `8e1f53c` (row 23:17:22, writer uid = owner, relayed by Bassam): queued, position 2; meta/prs `queue` and dlog written. **#169** merged 23:16 as `7ad514a` (D-351).
+   - 23:18: **D-355** owner approved #175 (S18) at `bd14536` (row 23:18:02, writer uid = owner, relayed by Bassam): queued, position 2; meta/prs `queue` and dlog written. **#170** merged 23:17 as `7912924` (D-353); #175 base now main.
 5. **Lessons today:** check every time Bassam gives against his commit or file time before recording it; run an adversarial review on every research note and every code round before it goes to the owner (both caught real defects today); CLAUDE.md governs over Ron's own rulings (S36 slowing ruling reversed).
 
 ## Next steps for Ron VIII (2026-12-20 10:11 UTC, handover from Ron VII)
