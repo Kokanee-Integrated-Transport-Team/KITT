@@ -8,8 +8,9 @@
 // (CommandStation-EX MotorDrivers.h) and rebuild.
 #define MOTOR_SHIELD_TYPE EXCSB1
 
-// Safety: track power stays OFF until manually enabled.
-// Note: POWEROFF in the AUTOSTART block of myAutomation.ino is currently commented out.
+// Safety: track power stays OFF until manually enabled. This file does not set that: the firmware
+// starts every output off, and POWEROFF in the AUTOSTART block of myAutomation.ino makes it explicit.
+// STARTUP_DELAY only delays start-up.
 #define STARTUP_DELAY 3000
 
 // Reserve EX-RAIL table memory for the block/route/automation scaffold.

@@ -304,16 +304,52 @@ class SketchTests(unittest.TestCase):
         self.assertGreaterEqual(val("HORN_GAP_MS"), 1500, "gaps of 700 ms or less merged two blasts on 6313")
 
     def test_interlock_automations_keep_their_turnouts(self) -> None:
+        # Commented out until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11); the kept text still
+        # sets the same turnouts as ROUTEs 1 to 3 for when they come back.
+        text = SKETCH.read_text(encoding="utf-8")
         expected = {10: ["CLOSE(1)", "CLOSE(2)"], 20: ["THROW(1)", "CLOSE(2)"], 30: ["THROW(1)", "THROW(2)"]}
         for ident, turnouts in expected.items():
-            body = steps(body_of(rf'^AUTOMATION\({ident}, "[^"]*"\)'))
+            match = re.search(rf'^// AUTOMATION\({ident}, "[^"]*"\)\n(.*?)^// DONE$', text, re.MULTILINE | re.DOTALL)
+            self.assertIsNotNone(match, ident)
+            body = steps("\n".join(re.sub(r"^//\s*", "", l).split("//", 1)[0] for l in match.group(1).splitlines()))
             with self.subTest(automation=ident):
                 self.assertEqual([x for x in body if x.startswith(("CLOSE", "THROW"))], turnouts)
 
     def test_route_101_and_sequence_201_in_manifest(self) -> None:
         manifest = dm.load_sketch_manifest(SKETCH)
         self.assertIn(201, manifest.sequences)
-        self.assertIn(10, manifest.automations)
+        self.assertIn(101, manifest.routes)
+
+    def test_nothing_waits_on_the_unconfigured_vpins_40_to_42(self) -> None:
+        # review/layouts-exrail.md finding 11: an AUTOMATION that RESERVEs a block and then waits in AFTER() or
+        # AT() on a VPIN nothing configures holds the block for ever, and ROUTE(101)'s IFRESERVE then drops
+        # every lap. No live definition may wait on VPINs 40 to 42 until they are wired and configured.
+        code = sketch_code()
+        self.assertEqual(dm.load_sketch_manifest(SKETCH).automations, {})
+        self.assertNotRegex(code, r"^AUTOMATION\(", "AUTOMATIONs 10, 20 and 30 stay commented out")
+        for name in ("SENSOR_LOOP_EXIT", "SENSOR_STAGING_EXIT", "SENSOR_DELIVERY_EXIT", "40", "41", "42"):
+            with self.subTest(sensor=name):
+                self.assertNotRegex(code, rf"\b(AFTER|AT|ATTIMEOUT|IF|IFNOT)\(\s*-?{name}\s*[,)]")
+
+    def test_sequence_201_never_reverses_sets_raw_speed_or_turns_power_on(self) -> None:
+        # M-01 (forward lap at LAP_SPEED only) and M-09 (track power is turned on by hand, never by the sketch).
+        for name in ("REV(", "SPEED(", "POWERON", "ESTOP", "JOIN", "UNJOIN"):
+            with self.subTest(macro=name):
+                self.assertNotIn(name, self.seq)
+
+    def test_autostart_turns_power_off_and_nothing_else(self) -> None:
+        # M-09 and review/layouts-exrail.md finding 10: POWEROFF is live in AUTOSTART, which moves nothing.
+        self.assertEqual(steps(body_of(r"^AUTOSTART\b")) + re.findall(r"\b[A-Z]{3,}\b", body_of(r"^AUTOSTART\b")),
+                         ["POWEROFF"])
+        self.assertEqual(len(re.findall(r"^AUTOSTART\b", sketch_code(), re.MULTILINE)), 1)
+        self.assertNotIn("POWERON", sketch_code())
+
+    def test_config_keeps_wifi_and_ethernet_off(self) -> None:
+        config = SKETCH.with_name("myConfig.h").read_text(encoding="utf-8")
+        code = "\n".join(line.split("//", 1)[0] for line in config.splitlines())
+        self.assertRegex(code, r"(?m)^#define ENABLE_WIFI false\s*$")
+        self.assertRegex(code, r"(?m)^#define ENABLE_ETHERNET false\s*$")
+        self.assertNotRegex(code, r"(?m)^#define ENABLE_(WIFI|ETHERNET) true")
 
 
 def write_map(tmp: str, signoff: str = "", port: str = "/nonexistent/kitt-test-port", enabled: bool = True) -> pathlib.Path:

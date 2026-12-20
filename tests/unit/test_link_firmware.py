@@ -201,8 +201,14 @@ class KittLinkTests(unittest.TestCase):
         return state
 
     def test_monitor_state_feeds_the_book_from_the_flashed_sketch(self) -> None:
-        state = self.state(("csb1", "rx", "<jA 1 2 3 101 10 20 30>", 1.0))
+        state = self.state(("csb1", "rx", "<jA 1 2 3 101>", 1.0))
         self.assertEqual(state.firmware.csb1_sketch(2.0).status, lfw.MATCH)
+        # The CSB1 as last flashed (2026-12-10) still has AUTOMATIONs 10, 20, 30, which the file has commented
+        # out until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11): shown as different until a reflash.
+        state = self.state(("csb1", "rx", "<jA 1 2 3 101 10 20 30>", 1.0))
+        check = state.firmware.csb1_sketch(2.0)
+        self.assertEqual(check.status, lfw.DIFFERENT)
+        self.assertIn("not in the file: 10 20 30", check.text)
 
     def test_monitor_state_passes_history_on(self) -> None:
         state = lm.MonitorState()

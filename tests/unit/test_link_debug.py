@@ -176,12 +176,13 @@ class RouteHistoryTests(unittest.TestCase):
         self.assertEqual(rows["ROUTE:101"].last, "today 14:05, sent (lap)")   # the name's colon does not cut it
         self.assertEqual(rows["ROUTE:101"].can, lro.LAP)
         self.assertEqual(rows["ROUTE:2"].last, "never seen")
-        h.update("csb1", "tx", "</ START 10>", when.timestamp() + 60, "throttle")
+        h.update("csb1", "tx", "</ START 3>", when.timestamp() + 60, "throttle")
         rows = {r.key: r for r in gui.route_rows(routes, h, [], dt.datetime(2026, 12, 10, 15, 0))}
-        self.assertEqual(rows["AUTOMATION:10"].last, "today 14:06, sent (throttle)")   # automations too
-        markup = gui.route_detail_markup(next(r for r in routes if r.key == "AUTOMATION:10"), "never seen")
+        self.assertEqual(rows["ROUTE:3"].last, "today 14:06, sent (throttle)")
+        self.assertNotIn("AUTOMATION:10", rows)          # out until VPINs 40 to 42 exist (layouts-exrail.md 11)
+        markup = gui.route_detail_markup(next(r for r in routes if r.key == "ROUTE:3"), "never seen")
         self.assertIn("BLOCKED", markup)
-        self.assertIn("Interlock: main loop", markup)
+        self.assertIn("Route: Delivery spur", markup)
 
 
 class LapLogTests(Tmp):

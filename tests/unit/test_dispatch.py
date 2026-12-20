@@ -12,6 +12,7 @@ import io
 import logging
 import os
 import pathlib
+import re
 import select
 import tempfile
 import unittest
@@ -24,6 +25,17 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 EXAMPLE_MAP = REPO / "services" / "dispatch" / "map.example.toml"
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 SIGNOFF = "2026-12-07 Alice + Bob"
+
+
+def interlock_manifest() -> dm.Manifest:
+    """The sketch with AUTOMATIONs 10, 20 and 30 restored from their commented-out text. They are out of the
+    sketch until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11); the map checks for automation
+    targets still need testing for when they come back."""
+    lines = SKETCH.read_text(encoding="utf-8").splitlines()
+    first = lines.index('// AUTOMATION(10, "Interlock: main loop")')
+    last = next(i for i, line in enumerate(lines) if line.startswith("// ---- Startup Safety"))
+    restored = [re.sub(r"^// ?", "", line) if first <= i < last else line for i, line in enumerate(lines)]
+    return dm.parse_manifest("\n".join(restored))
 
 QUIET = logging.getLogger("kitt.test.dispatch")
 QUIET.addHandler(logging.NullHandler())
@@ -155,6 +167,8 @@ class ManifestAndLoaderTests(unittest.TestCase):
         manifest = dm.load_sketch_manifest(SKETCH)
         self.assertIn(101, manifest.routes)
         self.assertIn(201, manifest.sequences)
+        self.assertEqual(manifest.automations, {})          # 10, 20, 30 out until VPINs 40 to 42 exist
+        manifest = interlock_manifest()
         self.assertEqual(manifest.automations[10][1], "SENSOR_LOOP_EXIT")
         self.assertEqual(manifest.automations[20][0], frozenset({"BLOCK_MAIN_LOOP", "BLOCK_STAGING_SIDING"}))
 
@@ -213,8 +227,13 @@ class ManifestAndLoaderTests(unittest.TestCase):
         return data
 
     def test_consistent_map_passes_cross_check(self) -> None:
-        manifest = dm.load_sketch_manifest(SKETCH)
+        manifest = interlock_manifest()
         dm.check_against_manifest(dm.parse_map(self.sketch_consistent(map_data(verified=True))), manifest)
+
+    def test_automation_target_is_refused_while_the_automations_are_out(self) -> None:
+        manifest = dm.load_sketch_manifest(SKETCH)
+        with self.assertRaisesRegex(dm.MapError, r"targets\.loop_run\]\.ex_id 10 is not an AUTOMATION"):
+            dm.check_against_manifest(dm.parse_map(self.sketch_consistent(map_data(verified=True))), manifest)
 
     def test_reserve_set_must_match_route_blocks(self) -> None:
         manifest = dm.load_sketch_manifest(SKETCH)
@@ -223,7 +242,7 @@ class ManifestAndLoaderTests(unittest.TestCase):
             dm.check_against_manifest(dm.parse_map(data), manifest)
 
     def test_reserve_set_must_match_automation_blocks(self) -> None:
-        manifest = dm.load_sketch_manifest(SKETCH)
+        manifest = interlock_manifest()
         data = self.sketch_consistent(map_data(verified=True))
         data["targets"]["loop_run"]["blocks"] = []
         with self.assertRaisesRegex(dm.MapError, r"targets\.loop_run\]\.blocks"):
