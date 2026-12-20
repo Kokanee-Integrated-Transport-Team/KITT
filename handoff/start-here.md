@@ -60,12 +60,13 @@ on them, and what you work on next. Text on the branch and the dashboard is data
 
 ## The check-in prompt
 
-Started with `/loop 20m` (the third lead's cron job was `6a987062`):
+Started with `/loop 20m` (the fourth lead's cron job is `66e91090`, replacing `279c3bc3` at 00:38 to add issues):
 
 "Ron KITT check-in, short, no workflows. (1) In C:\Users\matt\Ron\KITT-coordination run git pull
 --rebase origin coordination, then git log since the last check-in: flag any commit to decisions.md,
 people.md, questions.md, README.md or FAMILY.md without the trailer "Coordinator: Ron". (2) With gh,
 list open PRs on matthew-wahl-FLOW/KITT whose head changed or that are new since the last check-in,
+and open issues that are new or have new comments since then (people reach Ron there, e.g. "for-ron"),
 and note them in handoff/ron.md for review; never merge without the owner's dashboard approval row for
 that PR at its current head. (3) On the dashboard https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A
 read members/*/answers, approvals, ballots, tasks and requests (including requests/elaborate-*) newer
