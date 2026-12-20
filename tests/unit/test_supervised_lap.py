@@ -1149,6 +1149,9 @@ class CommandLineTests(unittest.TestCase):
         os.environ["KITT_LAP_CONTROL_SOCKET"] = str(pathlib.Path(self.tmp.name) / "lap-control.sock")
         self.clock = FakeClock(0.0)
         self.transport = FakeTransport(self.clock)
+        refusal = mock.patch.object(ls, "LIVE_LAP_REFUSED", False)    # D-302/D-323 refusal: tested on its own
+        refusal.start()
+        self.addCleanup(refusal.stop)
 
     def run_cli(self, replies, stdin=None, extra=(), lamp=False):
         out, err = io.StringIO(), io.StringIO()
@@ -1202,6 +1205,20 @@ class CommandLineTests(unittest.TestCase):
             code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"], extra=("--lamp-socket", "/tmp/x.sock"), lamp=True)
         self.assertEqual(code, 0)
         lamp_cls.assert_called_once_with("/tmp/x.sock")
+
+    def test_live_lap_refused_under_d302_and_d323_before_anything_opens(self) -> None:
+        with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
+            code, out, err, made = self.run_cli(["N", "y", "ON", "GO"], lamp=True)
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised lap is refused under D-302", err)
+        self.assertIn("D-249", err)
+        self.assertIn("D-323", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(made, [])                    # no transport built, so no port opened
+        self.assertEqual(self.transport.sent, [])
+        lamp_cls.assert_not_called()
+        self.assertFalse(self.log.exists())
+        self.assertNotIn("SUPERVISED LIVE LAP", out)
 
     def test_full_supervised_run(self) -> None:
         code, out, _, made = self.run_cli(["N", "y", "ON", "GO"])

@@ -387,6 +387,9 @@ class CommandLineTests(unittest.TestCase):
         self.remote_parent = None     # what the /proc parent-process check finds (patched: no /proc read)
         self.guardians = []           # (port_fd, loco, log_path, FakeGuardianProc, our copy of its control end)
         self.addCleanup(self._close_guardian_fds)
+        refusal = mock.patch.object(ls, "LIVE_DRIVE_REFUSED", False)  # D-323 refusal: tested in its own tests
+        refusal.start()
+        self.addCleanup(refusal.stop)
 
     def _close_guardian_fds(self) -> None:
         for *_, fd in self.guardians:
@@ -681,6 +684,31 @@ class CommandLineTests(unittest.TestCase):
         # Every prompt was answered from empty: input() directly, no pre-typed answer anywhere.
         self.assertEqual(len(self.prompts), len(answers))
         self.assertTrue(self.prompts[-2].startswith("Type ON") and self.prompts[-1].startswith("Type GO"))
+
+    def test_live_drive_refused_under_d323_before_anything_opens(self) -> None:
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
+            code, out, err = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+                                          extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1)
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised drive is refused under D-323", err)
+        self.assertIn("B5, B6, T3, T4", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(self.built, [])
+        self.assertEqual(self.holders_called, [])     # refused before the port is even looked at
+        self.assertFalse(any(p.startswith("/dev") for p in self.opened_paths))
+        self.assert_nothing_opened()
+
+    def test_simulated_drive_still_runs_while_the_live_drive_is_refused(self) -> None:
+        answers = ["N", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
+            code, out, err = self.run_cli(answers, extra=("--drive", "--simulate"),
+                                          keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("refused", err)
+        self.assertEqual(len(self.fakes), 1)
+        self.assertEqual(self.fakes[0].sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sd.MOMENTUM, T0, T4, T8, T0] + STOP)
+        self.assertEqual(self.built, [])
+        self.assertIn("mode=simulate", self.drive_log.read_text())
 
     def test_simulated_drive_with_645_has_no_mute_and_logs_its_cap(self) -> None:
         answers = ["y", "y", "y", "y", "y", "y", "ON", "GO"]       # no mute question for 645

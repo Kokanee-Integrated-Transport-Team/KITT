@@ -628,10 +628,41 @@ def ask_with_default(prompt: str, default: str = "") -> str:
         readline.set_pre_input_hook(None)
 
 
+# Live supervised runs refused in code (D-302, D-323). D-302: test laps stay blocked until lined confirmation
+# (D-249) is built. D-323: no drive or lap goes through the south straight (B5, B6, T3, T4) until the M-15 shorts
+# are fixed and the fix is recorded; the oval's main loop passes it, so nothing goes round the oval until then.
+# Each flag is set False only by a PR the owner approves at its head: the lap once D-249 is built and the shorts
+# fix is recorded, the drive once the shorts fix is recorded and the drive checklist names T1 to T4 (S62).
+LIVE_LAP_REFUSED = True
+LIVE_DRIVE_REFUSED = True
+
+_SOUTH_STRAIGHT = ("D-323: no drive or lap goes round the test oval, which passes the south straight (B5, B6, T3, "
+                   "T4), until the M-15 shorts are fixed and the fix is recorded")
+
+
+def live_run_refusal(args) -> Optional[str]:
+    """Why this live supervised lap or drive is refused, or None. Checked before any port is opened.
+    A run with --simulate opens nothing and is not refused here (--simulate without --drive is refused later)."""
+    if getattr(args, "simulate", False):
+        return None
+    if getattr(args, "drive", False):
+        if not LIVE_DRIVE_REFUSED:
+            return None
+        return (f"the live supervised drive is refused under {_SOUTH_STRAIGHT}. --drive --simulate still runs. "
+                "Nothing was opened or sent")
+    if not LIVE_LAP_REFUSED:
+        return None
+    return ("the live supervised lap is refused under D-302 (test laps wait until lined confirmation, D-249, is "
+            f"built) and {_SOUTH_STRAIGHT}. Nothing was opened or sent")
+
+
 def cmd_supervised(args) -> int:
     """One live lap with a person at the terminal confirming each step (supervised_lap.py)."""
     if not sys.stdin.isatty():
         raise ScheduleError("supervised needs a terminal: a person must answer each step")
+    refusal = live_run_refusal(args)     # D-302 and D-323: before the drive branch and before any port opens
+    if refusal is not None:
+        raise ScheduleError(refusal)
     if getattr(args, "drive", False):      # the supervised drive (supervised_drive.py): its own checks and run
         return sd.cmd_drive(args)
     if getattr(args, "simulate", False):
