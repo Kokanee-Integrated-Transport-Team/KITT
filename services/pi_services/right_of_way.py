@@ -51,7 +51,8 @@ Rules (owner, 2026-12-10):
   (``debug=True``): every other train keeps its rules. That train then never gives way and may pass
   others, but still never enters a block that is occupied or holds a train (UNKNOWN only by hand,
   with a warning) and never needs a turnout thrown that is not confirmed clear. Off outside debug is
-  ignored, with a note.
+  ignored, with a note. Where a lost train may be (D-308), it goes in only when driven by hand, and
+  then only with a warning naming the lost train (``lost_train_warning``); every other train keeps out.
 - **A stopped train** (``moving=False``) is an obstacle, not a train on the move: it takes part in no
   head-on meeting, is given no next block, claims nothing and needs no turnout thrown. A train behind
   it still waits (no overtaking), and nothing enters its block.
@@ -212,6 +213,14 @@ class Plan:
 def yield_banner(to: str) -> str:
     """The banner the Throttle window shows on a train that must give way. ``to``: "688 (freight)"."""
     return f"YIELDING RIGHT OF WAY to {to}: control returns when it has passed"
+
+
+def lost_train_warning(cab: int, block: str, lost: str) -> str:
+    """The warning for a loco driven by hand in throttle debug with its rules off going into a block a
+    lost train may be in (D-308). ``lost``: the lost trains' numbers, "645" or "645, 688"."""
+    return (f"Warning: KITT does not know where {lost} is, and it may be in or next to {block}. "
+            f"{cab} may go in only because it is driven by hand in throttle debug with its right-of-way "
+            f"rules off: drive at caution and watch for {lost}.")
 
 
 # -- the track ------------------------------------------------------------------------------
@@ -396,6 +405,7 @@ class _Planner:
         self.located = {t.cab: t for t in self.trains if t.block is not None and t.leaving is not None}
         self.train_blocks = {t.block: t.cab for t in self.trains if t.block is not None}
         self.keep_out: Dict[str, str] = {}        # block -> why trains with the rules on keep out of it
+        self.lost_near: Dict[str, str] = {}       # block -> the lost trains that may be in or next to it
         self.acknowledged = frozenset(acknowledged)
         self.meets_in: Dict[FrozenSet[int], Meet] = {m.pair: m for m in meets}
         self.meets_out: Dict[FrozenSet[int], Meet] = {}
@@ -484,11 +494,14 @@ class _Planner:
         maybe = [b for b in self.topo.blocks if b not in self.train_blocks and self.occupancy.get(b, UNKNOWN) != CLEAR]
         if not maybe:
             maybe = list(self.topo.blocks)
-            self.notes.append(f"KITT does not know where {names} is and no block accounts for it: every train holds.")
+            self.notes.append(f"KITT does not know where {names} is and no block accounts for it: every train "
+                              f"keeps out of every block, except a loco driven by hand in throttle debug with "
+                              f"its right-of-way rules off, which may go on only with a warning naming {names}.")
         for block in maybe:
             for b in sorted({block} | self.topo.neighbours(block)):
                 self.keep_out.setdefault(b, f"keeping clear of {names}: KITT does not know where it is "
                                             f"(it may be in {block})")
+                self.lost_near[b] = names
 
     # pairs of trains
     def conflicts(self) -> None:
@@ -774,6 +787,12 @@ class _Planner:
             if self.rules(train) and route.block in self.keep_out:
                 result[cab] = held(f"before {route.block}, {self.keep_out[route.block]}")
                 continue
+            lost = "" if self.rules(train) else self.lost_near.get(route.block, "")
+            if lost and not train.manual:            # rules off, not by hand: the lost train's blocks count
+                result[cab] = held(f"before {route.block}, {self.keep_out[route.block]}")
+                continue
+            if lost:                                 # D-308: by hand, rules off, only with this warning
+                self.notices.append(f"{cab} into {route.block}: {lost_train_warning(cab, route.block, lost)}")
             problem = ""
             for turnout, position in route.needs:
                 taken = claimed_turnouts.get(turnout)
@@ -795,6 +814,8 @@ class _Planner:
                     authorised.append((turnout, position, cab))
             setting = (" once " + " and ".join(f"{t} is set {p}" for t, p in throws)) if throws else ""
             warning = (unknown_warning(cab, route.block) if not self.clear(route.block) else "")
+            if lost:
+                warning = " ".join(w for w in (warning, lost_train_warning(cab, route.block, lost)) if w)
             result[cab] = TrainPlan(cab, DIVERT if diverting else PROCEED, True, route.block, route.entered,
                                     route.needs, bypass, yields,
                                     lead + f"{cab} may go into {route.block}{setting}." + (f" {warning}" if warning else ""),

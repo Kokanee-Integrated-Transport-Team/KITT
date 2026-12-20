@@ -312,6 +312,34 @@ class UnknownAndDebugTests(SafetyChecks, unittest.TestCase):
         p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, IR_CLEAR)
         self.assertFalse(any(tp.speed_allowed for tp in p.trains.values()))
         self.assertTrue(p.notes)
+        self.assertNotIn("every train holds", " ".join(p.notes))
+        self.assertIn("with a warning naming 688", " ".join(p.notes))
+
+    def test_lost_train_blocks_rules_off_by_hand_only_with_a_warning(self) -> None:
+        """D-308: a loco driven by hand in throttle debug with its rules off may enter a block a lost
+        train may be in, only with a warning naming the lost train. Every other train keeps out."""
+        lost = rw.Train(688, 2, None, None)
+        for occupancy in (dict(ALL_CLEAR, north_main=rw.UNKNOWN, north_bypass=rw.UNKNOWN), ALL_CLEAR):
+            debug_off = rw.Train(6313, 1, "west_curve", "A", kind="beer", rules_enabled=False, debug=True,
+                                 manual=True)
+            p = rw.plan(TOPO, [debug_off, lost], occupancy, CLOSED, IR_CLEAR, debug=True)
+            self.check_plan(p, [debug_off, lost], occupancy, IR_CLEAR)
+            tp = p.trains[6313]
+            self.assertEqual((tp.action, tp.speed_allowed, tp.next_block), (rw.PROCEED, True, "north_main"))
+            self.assertIn("KITT does not know where 688 is", tp.warning)
+            self.assertIn("watch for 688", tp.warning)
+            self.assertTrue(any(n.startswith("6313 into north_main: Warning: KITT does not know where 688")
+                                for n in p.notices), p.notices)
+            # semi-auto or full control (rules on, by hand) and anything automatic keep out (D-001)
+            for other in (rw.Train(6313, 1, "west_curve", "A", kind="beer", manual=True),
+                          rw.Train(6313, 1, "west_curve", "A", kind="beer"),
+                          rw.Train(6313, 1, "west_curve", "A", kind="beer", rules_enabled=False, debug=True)):
+                p = rw.plan(TOPO, [other, lost], occupancy, CLOSED, IR_CLEAR, debug=True)
+                self.check_plan(p, [other, lost], occupancy, IR_CLEAR)
+                self.assertEqual(p.trains[6313].action, rw.HOLD, other)
+                reason = p.trains[6313].reason                  # not by hand: UNKNOWN is refused first
+                self.assertTrue("keeping clear of 688" in reason or "not known to be clear" in reason, reason)
+                self.assertFalse(any(n.startswith("6313 into") for n in p.notices), other)
 
     def test_unknown_direction_blocks_both_ways(self) -> None:
         trains = [beer(6313, "west_curve", "A"), freight(688, "east_curve", None),

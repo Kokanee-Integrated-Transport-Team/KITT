@@ -617,6 +617,31 @@ class SessionTests(unittest.TestCase):
         records = [json.loads(line) for line in self.audit.read_text().splitlines()]
         self.assertTrue(any(r["action"] == "halt override" and r["blocks"] == ["east_curve"] for r in records))
 
+    def test_a_lost_train_rules_off_debug_goes_only_with_a_warning_that_is_audited(self) -> None:
+        """D-308: 645 is reported but KITT cannot place it. Rules off in throttle debug, by hand: 6313 may go
+        on, with a warning naming 645, audited. Full control and debug with the rules on keep out."""
+        self.session.ir_clear = dict(IR_FITTED)
+        self.feed("<l 645 0 128 0>")                                      # 645 reported, location not known
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("keeping clear of 645", text)
+        self.session.leave()
+        self.assertTrue(self.session.choose(tm.DEBUG, GOOD, "CONFIRM")[0])
+        self.assertIn("keeping clear of 645", self.session.set_speed(6313, 20, True)[1])   # rules on
+        self.assertTrue(self.session.set_row_rules(False)[0])
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertTrue(ok, text)
+        shown = [w for w in self.session.warnings() if w.startswith("6313 into ")]
+        self.assertTrue(shown and "KITT does not know where 645 is" in shown[0], self.session.warnings())
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        warned = [r for r in records if r["action"] == "lost train warning"]
+        self.assertEqual(len(warned), 1, records)
+        self.assertEqual(warned[0]["cab"], 6313)
+        self.assertIn("645", warned[0]["warning"])
+
     # -- the occupancy engine's report (shared by KITT LINK) ---------------------------------
 
     def occ_report(self, states=None, halt=None) -> oc.Report:
