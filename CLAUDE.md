@@ -35,7 +35,8 @@ switch track power or reset boards.
 - **Turnout IR foul check:** any code that throws a turnout, or routes a train through one, must
   refuse unless that turnout's IR check reports clear. Unknown counts as fouled. Besides the named
   test-oval exception for the supervised drive (below), the one exception is developer switch X14
-  (owner, D-241): a throw by hand from the Throttle window, with the same limits as X13 (developer mode, Pi password, no other component in the test, a warning, and a typed reason
+  (owner, D-241): a throw by hand from the Throttle window, with the same limits as X13
+  (developer mode, Pi password, no other component in the test, a warning, and a typed reason
   logged before the throw). Nothing automatic ever throws unchecked points. The sensors aren't built
   yet, so flag this in designs and reviews.
 - **Debug mode** may bypass software interlocks. It never bypasses the e-stop, the stop sequence
