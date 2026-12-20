@@ -350,7 +350,7 @@ class Tracker:
         """Clear the HALT latch (admin mode only). Returns (ok, message, audit record). ``log`` writes the
         record to the admin audit log BEFORE the latch is cleared: if it raises OSError, nothing is
         changed and the halt stays latched (logged or not done). Without ``log`` the caller writes it."""
-        return self._admin_change(oc.acknowledge_halt(self.state, admin, by, now, note), now, log,
+        return self._admin_change(oc.acknowledge_halt(self.topo, self.state, admin, by, now, note), now, log,
                                   "KITT stays halted.")
 
     # an admin's check by eye (Monitor tab, admin mode): logged or not done, like acknowledge

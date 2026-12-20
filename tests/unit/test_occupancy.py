@@ -304,11 +304,11 @@ class HaltTests(unittest.TestCase):
         self.assertIn("<!>", report.halt.text)
         self.assertIn("track power stays on", report.halt.text)
         self.assertIsNotNone(rig.step([("east_curve", False)]).halt)       # latched: clearing does not end it
-        state, ok, text, record = oc.acknowledge_halt(rig.state, False, "Pat Example", rig.t)
+        state, ok, text, record = oc.acknowledge_halt(rig.topo, rig.state, False, "Pat Example", rig.t)
         self.assertFalse(ok)
         self.assertIn("admin mode", text)
         self.assertIsNone(record)
-        rig.state, ok, text, record = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, text, record = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         self.assertTrue(ok, text)
         self.assertEqual(record["by"], "Pat Example")
         self.assertEqual(record["blocks"], ["east_curve"])
@@ -317,7 +317,7 @@ class HaltTests(unittest.TestCase):
     def test_an_acknowledged_detection_stays_an_obstacle(self) -> None:
         rig = self.all_detected()
         rig.step([("east_curve", True)])
-        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         report = rig.step()
         self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
         self.assertEqual(report.blocks["east_curve"].source, oc.SENSOR_LOGIC)
@@ -327,7 +327,7 @@ class HaltTests(unittest.TestCase):
         rig = self.all_detected()
         rig.step([("east_curve", True)])
         rig.step([("east_curve", False)])                              # latched, but the block now reads clear
-        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         self.assertTrue(ok)
         self.assertFalse(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
         report = rig.step()
@@ -340,10 +340,46 @@ class HaltTests(unittest.TestCase):
         rig = self.all_detected(holdoff=5.0)
         rig.step([("east_curve", True)])
         rig.step([("east_curve", False)])                              # within the hold-off: still occupied
-        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         self.assertTrue(ok)
         self.assertTrue(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
         report = rig.step()
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+
+    def test_acknowledging_keeps_the_train_where_an_uncommissioned_detector_reads_clear(self) -> None:
+        # round 7 review, fit point 4: a CLEAR from a detector that is not commissioned is not trusted.
+        others = [b for b in BLOCKS if b != "east_curve"]
+        rig = Rig(config(detected=others, uncommissioned=["east_curve"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.step([(b, False) for b in BLOCKS])
+        self.assertIsNotNone(rig.step([("east_curve", True)]).halt)
+        rig.step([("east_curve", False)])
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertTrue(any("east_curve" in tr.footprint() for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertIsNone(report.halt)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+
+    def test_acknowledging_keeps_the_train_where_a_stale_reading_was_clear(self) -> None:
+        # round 7 review, #187 finding 1 and fit point 4: a repeating detector reads CLEAR, then goes
+        # stale before the acknowledgement. Its CLEAR is not trusted, so the block stays OCCUPIED.
+        rig = self.all_detected(repeats=True)
+        rig.step([(b, b == "east_curve") for b in BLOCKS])
+        self.assertIsNotNone(rig.report.halt)
+        rig.step([(b, False) for b in BLOCKS])                         # latched; east_curve reads clear
+        rig.t += 10.0                                                  # longer than stale_s: no reports
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertTrue(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertIsNone(report.halt)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+        self.assertEqual(report.blocks["east_curve"].source, oc.LOGIC)
+        report = rig.step([(b, False) for b in BLOCKS])                # fresh again: never CLEAR unchecked
+        self.assertEqual(report.blocks["east_curve"].state, oc.UNKNOWN)
+        self.assertIn("check it by eye", report.blocks["east_curve"].reason)
+        report = rig.step([(b, b == "east_curve") for b in BLOCKS])    # the kept train explains a detection
         self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
 
     def test_first_reading_is_not_a_change_and_never_halts(self) -> None:
@@ -607,7 +643,7 @@ class LongTrainTests(unittest.TestCase):
         self.assertEqual(set(report.halt.blocks), {"north_main", "south_main"})
         for block in ("north_main", "south_main"):
             self.assertEqual(report.blocks[block].state, oc.OCCUPIED, block)
-        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         self.assertTrue(ok)
         report = rig.step()
         for block in ("north_main", "south_main"):
