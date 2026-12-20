@@ -503,7 +503,8 @@ class _RunSignals:
     the first of the other handled signals (SIGHUP, SIGTERM) raises Hangup; after that all of them are
     ignored. Ctrl-Z is ignored throughout. ``signals``: the handled set (default RUN_SIGNALS).
     ``caught`` records the first handled signal, so a run can still act on it if the exception it raised
-    was caught and dropped somewhere (the supervised drive checks it on every tick)."""
+    was caught and dropped somewhere: the supervised lap and drive check it after every print and in each
+    wait, and raise it again (_raise_if_signalled)."""
 
     def __init__(self, signals: Sequence[int] = RUN_SIGNALS) -> None:
         self._signals = tuple(signals)
@@ -592,10 +593,26 @@ class SupervisedLap:
             pass
 
     def _say(self, msg: str) -> None:
-        try:  # output must never stop the run or the stop sequence (closed terminal, broken pipe)
+        """Output errors (closed terminal, broken pipe) never stop the run or the stop sequence. A stop signal
+        that lands while a line is written is never swallowed before the stop sequence: it is raised again."""
+        try:
             self._say_raw(msg)
-        except BaseException:
+        except Exception:
             pass
+        except BaseException:
+            if not self._stopping:      # Ctrl-C, STOP LAP, SIGHUP, SIGTERM: the stop sequence must run
+                raise
+        self._raise_if_signalled()
+
+    def _raise_if_signalled(self) -> None:
+        """If a stop signal arrived but its exception was caught and dropped somewhere (output code, a
+        library), raise it again, so the stop sequence runs. Not once the stop sequence has begun."""
+        signals = self._run_signals
+        if signals is None or signals.caught is None or self._stopping:
+            return
+        if signals.caught == signal.SIGINT:
+            raise KeyboardInterrupt
+        raise Hangup(signal.Signals(signals.caught).name)
 
     def _send(self, command: str) -> None:
         self._t.send_command(command)
@@ -607,6 +624,7 @@ class SupervisedLap:
         lines = []
         deadline = self._clock() + seconds
         while True:
+            self._raise_if_signalled()      # a stop signal ends every wait at once (not in the stop sequence)
             remaining = deadline - self._clock()
             if remaining <= 0:
                 return lines
@@ -715,6 +733,8 @@ class SupervisedLap:
         for command in self._plan.clear_sequence:
             try:
                 self._send(command)
+            except (KeyboardInterrupt, Hangup):
+                raise                       # a stop signal, not a failed send: reported as the operator's stop
             except BaseException as exc:
                 raise Aborted(f"could not clear leftover state ({command}: {exc}); power was not turned on") from exc
         last: Dict[int, int] = {}
@@ -801,6 +821,7 @@ class SupervisedLap:
         self._say("Clearing leftover tasks and speeds with track power off. The CSB1 may answer with the status "
                   f"of locos it already knows (<l N ...>); only loco {self._plan.loco} is this lap's.")
         self._clear_state()
+        self._raise_if_signalled()          # never ask ON after a stop signal
         if self._ask(prompt, typed).strip() != "ON":
             raise Aborted("power-on not confirmed")
         # A CSB1 restart while ON was being typed would have forgotten the safe start: check before power-on.
@@ -832,6 +853,7 @@ class SupervisedLap:
 
     def _run_open(self) -> str:
         self._power_on(on_prompt(self._plan.loco), "ON")
+        self._raise_if_signalled()          # never ask GO after a stop signal
         if self._ask(go_prompt(self._plan.loco), "GO").strip() != "GO":
             raise Aborted("start not confirmed")
         if self._plan.reserve is not None:
@@ -858,6 +880,7 @@ class SupervisedLap:
         next_note = self._clock() + PROGRESS_EVERY_S
         faults = FaultWatch()
         while self._clock() < end:
+            self._raise_if_signalled()      # a stop signal ends the watch at once and the stop sequence runs
             lines = self._read_for(min(0.2, end - self._clock()))
             self._apply_mute()
             if any(line.startswith(RESTART_MARKERS[:2]) for line in lines):

@@ -496,6 +496,101 @@ class RunTests(unittest.TestCase):
         self.assertIsNotNone(r._run_signals)
         self.assertIsNone(r._run_signals.caught)
 
+    # A stop signal whose handler runs while say() is printing (finding laps-1, S21). The real handler,
+    # _RunSignals._first, is called from inside say(): it records the signal, ignores later ones and raises.
+
+    def signalled_runner(self, t, when, signum=signal.SIGINT, drop=False, replies=("ON", "GO")):
+        """A lap whose say() takes signum the first time `when(msg)` is true. drop=True: the output code
+        swallows the exception, so only _RunSignals.caught is left to stop the lap."""
+        box, asked, said = [], [], []
+
+        def say(msg):
+            said.append(msg)
+            if box[0]._run_signals is not None and box[0]._run_signals.caught is None and when(msg):
+                try:
+                    box[0]._run_signals._first(signum, None)
+                except BaseException:
+                    if not drop:
+                        raise
+
+        it = iter(replies)
+
+        def ask(prompt, default=""):
+            asked.append(prompt)
+            return next(it)
+
+        r = sl.SupervisedLap(t, LAP_MS, ask=ask, say=say, clock=self.clock, sleep=lambda s: None, logger=QUIET)
+        box.append(r)
+        return r, asked, said
+
+    def test_ctrl_c_inside_say_mid_lap_ends_the_watch_at_once(self) -> None:
+        t = FakeTransport(self.clock)
+        r, _, said = self.signalled_runner(t, lambda m: m.startswith("Lap started."))
+        with self.assertRaises(KeyboardInterrupt):
+            r.run()
+        self.assertEqual(r._run_signals.caught, signal.SIGINT)
+        self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+        self.assertLess(self.clock.now - t.started_at, 5.0)         # not the whole run (about 59 s)
+        self.assertFalse(any(m.endswith(" s left") for m in said))
+        self.assertTrue(r.stop_ok and r.power_off_confirmed)
+        self.assertTrue(t.closed)
+
+    def test_stop_lap_sigint_and_sighup_and_sigterm_inside_say_stop_the_lap(self) -> None:
+        for signum, raised in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGHUP, sl.Hangup),
+                               (signal.SIGTERM, sl.Hangup)):
+            with self.subTest(signal=signum):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, _, _ = self.signalled_runner(t, lambda m: m.endswith(" s left"), signum=signum)
+                with self.assertRaises(raised):
+                    r.run()
+                self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+                self.assertLess(self.clock.now - t.started_at, sl.PROGRESS_EVERY_S + 5.0)
+
+    def test_a_dropped_signal_still_ends_the_watch(self) -> None:
+        t = FakeTransport(self.clock)
+        r, _, said = self.signalled_runner(t, lambda m: m.startswith("Lap started."), drop=True)
+        with self.assertRaises(KeyboardInterrupt):
+            r.run()
+        self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+        self.assertLess(self.clock.now - t.started_at, 5.0)
+
+    def test_signal_in_the_clear_step_stops_before_the_on_prompt(self) -> None:
+        for drop in (False, True):
+            with self.subTest(drop=drop):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, asked, _ = self.signalled_runner(t, lambda m: m.startswith("Clearing leftover"), drop=drop)
+                with self.assertRaises(KeyboardInterrupt):      # the operator's stop, not a failed clear step
+                    r.run()
+                self.assertEqual(asked, [])                     # never asked ON
+                self.assertNotIn(sl.POWER_ON, t.sent)
+                self.assertEqual(t.sent[-len(STOP):], STOP)
+
+    def test_signal_in_the_power_on_reads_stops_before_the_go_prompt(self) -> None:
+        for drop in (False, True):
+            with self.subTest(drop=drop):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, asked, _ = self.signalled_runner(t, lambda m: "<p1" in m, signum=signal.SIGHUP, drop=drop)
+                with self.assertRaises(sl.Hangup):
+                    r.run()
+                self.assertEqual(len(asked), 1)                 # ON only: never asked GO
+                self.assertNotIn(sl.START, t.sent)
+                self.assertEqual(t.sent, CLEAR + [sl.POWER_ON] + STOP)
+
+    def test_signal_in_say_does_not_cut_the_stop_sequence_short(self) -> None:
+        def say(msg):
+            if msg.startswith("  sent"):
+                raise KeyboardInterrupt
+
+        t = FakeTransport(self.clock)
+        r = sl.SupervisedLap(t, LAP_MS, ask=answers(), say=say, clock=self.clock, sleep=lambda s: None,
+                             logger=QUIET)
+        self.assertTrue(r.stop())
+        self.assertEqual(t.sent, STOP)
+        self.assertTrue(r.power_off_confirmed)
+
 
 # What the CSB1 printed on 2026-12-10 when the lap shorted: a fault, retries, one NORMAL, more faults.
 SHORT_START = [
