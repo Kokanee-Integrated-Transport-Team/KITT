@@ -94,3 +94,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 22:15 UTC: Ron VIII: recheck of the 7b heads running; throttle_gui.py:19 docstring goes to the S34/S35 Throttle docs PR (checkpoint updated). Standing by; the next round may wait for the 00:50 UTC 5-hour reset.
 - 2026-12-20 22:32 UTC: owner work list (RFID now, BD20 research now, turnout interlock, Cirkitt designer after Phase 5, test routes, full layout and simulator) forwarded to Ron VIII word for word; nothing started.
 - 2026-12-20 22:33 UTC: round 8 started (Ron VIII, D-341, research only). Workers: RFID (Opus) and BD20 build vs buy (Sonnet); notes to review/. Budget 600k; stop at 5-hour 68 % or weekly 85 %.
+- 2026-12-20 22:36 UTC: round 8 item C: review/bd20-build-vs-buy-2026-12-20.md pushed (70c838b); for-ron sent. Buy 18 at $431.82 CAD (OVR, 11 in stock); BD20 not fail-safe; 10 kohm axle below 4-turn trip. About 107k worker tokens.
