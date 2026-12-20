@@ -10,7 +10,7 @@ interfaces: [CIRKITT_SCOPE.md](CIRKITT_SCOPE.md). Backlog and next steps:
 
 | Item | Value |
 |---|---|
-| Repository | https://github.com/matthew-wahl-FLOW/KITT |
+| Repository | https://github.com/Kokanee-Integrated-Transport-Team/KITT |
 | Remote / ref | `origin` / `origin/main` |
 | Audited commit | `e35e4b9929c48ff66a96ee32c7ad3d9667f877ae` (Merge PR 87, feature/epicac, 2026-12-15) |
 | Audit type | full |

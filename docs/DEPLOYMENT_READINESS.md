@@ -109,7 +109,7 @@ runtime services (Python orchestration, MQTT, and supporting hardware interfaces
 ## 5) Codebase Installation
 
 1. **Clone the repository**
-   - `git clone https://github.com/matthew-wahl-FLOW/KITT.git /opt/kitt`
+   - `git clone https://github.com/Kokanee-Integrated-Transport-Team/KITT.git /opt/kitt`
 2. **Directory layout expectation**
    - `/opt/kitt` holds the repo (`deploy/`, `services/`, `webapp/`, etc.)
    - See `deploy/paths/kitt-layout.example` for the target filesystem layout.
