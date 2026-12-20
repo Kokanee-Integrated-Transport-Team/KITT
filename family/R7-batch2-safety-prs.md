@@ -39,3 +39,24 @@ Worktrees left in place: KITT-bassam-lap, -throttle, -row, -dispatch, -occupancy
 - D-321 occupancy fix: the Throttle's rules-off debug path does not run S29's IR plan check. #178's body says so.
 - S33: the idle timeout with no mode marks the speed unknown. Accepted by Ron VIII.
 - S36: amend so that in debug a lower non-zero speed in the same direction goes out with a warning when its audit record fails. A higher speed, a direction change and other actions stay refused.
+
+## Round 7b (fixes from Ron VIII's review, review/round7-review-2026-12-20.md)
+
+Closed 2026-12-20 22:14 UTC. New heads, CI tests passed on each:
+
+| Entry | PR | New head | Stacked on |
+|---|---|---|---|
+| S31 | #176 | 034b0d0 | none |
+| S32 | #179 | d9c946d | #176 |
+| S33 | #181 | 2218420 | #179 |
+| S36 | #185 | 19edfa3 | #181 (slowing exception 08ffd55 removed) |
+| S29 | #178 | 5804958 | #185 |
+| S30 | #182 | e611767 | #178 |
+| S21 | #183 | 867a728 | none |
+| S38 | #187 | 9d0617b | #186 |
+| S40 | #188 | d2a2895 | none |
+
+Unchanged and ready: #177 (S19), #180 (S20), #184 (S26), #186 (S37).
+Follow-ups: S32 wording is done in #179 (no longer for S34); throttle_gui.py:19 docstring ("slowing down and STOP always
+work") needs the debug audit-failure exception (asked Ron); #188 finding 2 (diagram.toml [rfid] label not gated on reader
+commissioning) is a follow-up entry. Tokens about 565k of 1.6M; usage 5-hour 58 %, weekly 63 %.
