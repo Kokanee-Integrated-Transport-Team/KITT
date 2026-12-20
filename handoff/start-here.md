@@ -37,7 +37,10 @@ charter.
 6. **Records.** Only Ron edits `decisions.md`, `questions.md`, `people.md`, `README.md`, `FAMILY.md`;
    every Ron commit ends with `Coordinator: Ron`. Keep each dashboard record under about 30 KB. The repository is public: never write an email address or other personal data on this branch (2026-12-20: one was written in `handoff/ron.md`; on the owner's word the branch history was rewritten at 03:42 to remove it, see `handoff/ron.md`).
 7. **Side sessions** are started with an exact worktree path and told never to use this folder.
-8. **Handover (D-238, D-239).** Hand over to a fresh Ron whenever it fits; the old session then says
+8. **Session names (D-303).** A Ron lead session is titled 'Ron' plus its lead number in Roman
+   numerals: 'Ron VI' was the sixth lead, the next is 'Ron VII'. The new lead renames itself with
+   `set_session_title` when it takes the lead. Joe's session is always 'Joe'.
+8a. **Handover (D-238, D-239).** Hand over to a fresh Ron whenever it fits; the old session then says
    it is retired, answers handover questions only, and may message the new lead corrections.
    Sidebar (owner, 2026-12-20): only the lead Ron is in view. The new lead detaches itself to top
    level (`detach_session` "self"), files itself in the sidebar section "KITT", and moves the old lead
@@ -58,7 +61,7 @@ charter.
 
 ## Take the lead (brief Ron sends a fresh session)
 
-"You are continuing as Ron, the KITT coordinator. Planned handover from session <id> at <time UTC>.
+"You are continuing as Ron, the KITT coordinator (title this session 'Ron <next lead number in Roman numerals>', D-303). Planned handover from session <id> at <time UTC>.
 1) Check `gh --version` and `gh auth status`; if either fails, tell the user and stop. 2) In
 `%USERPROFILE%\Ron\KITT-coordination` run `git pull --rebase origin coordination`; read
 `handoff/start-here.md`, then `handoff/ron.md` from the top through "Next steps". 3) Read the clock.
