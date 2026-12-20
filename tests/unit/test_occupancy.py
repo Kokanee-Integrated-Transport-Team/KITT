@@ -322,6 +322,30 @@ class HaltTests(unittest.TestCase):
         self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
         self.assertEqual(report.blocks["east_curve"].source, oc.SENSOR_LOGIC)
 
+    def test_acknowledging_anchors_no_train_where_the_detector_reads_clear(self) -> None:
+        # motion-dispatch finding 15 (occ-2): a ghost there would hide the next detection.
+        rig = self.all_detected()
+        rig.step([("east_curve", True)])
+        rig.step([("east_curve", False)])                              # latched, but the block now reads clear
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertFalse(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertIsNone(report.halt)
+        report = rig.step([("east_curve", True)])                      # a new train no one accounts for
+        self.assertIsNotNone(report.halt)
+        self.assertIn("east_curve", report.halt.blocks)
+
+    def test_acknowledging_during_the_clear_hold_off_keeps_the_block_occupied(self) -> None:
+        rig = self.all_detected(holdoff=5.0)
+        rig.step([("east_curve", True)])
+        rig.step([("east_curve", False)])                              # within the hold-off: still occupied
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertTrue(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+
     def test_first_reading_is_not_a_change_and_never_halts(self) -> None:
         rig = Rig(config(detected=BLOCKS))
         report = rig.step([("east_curve", True)])
