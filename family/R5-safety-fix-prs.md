@@ -6,3 +6,4 @@
 - Stop thresholds: 5-hour 60 %, weekly 58 %. Budget about 1.5M tokens.
 - Status: S1 #162, S3 #163, S4 #164, S10 #165 ready (Ron), with the owner. S5 #167 fe1ae17, S6 #168 580b8e7 (stacked on S5), S7 #169 b5d4eb5 sent to Ron. Code worker running (S8 #166, S11, S9).
 - Follow-ups after #161 merges: S3 #163 gets one clause beside X14 for the drive test-oval exception (D-317), and its USB-only "not yet in CLAUDE.md" clause and power ban wording are re-checked against S2. #147 gets S4's wording at its next head.
+- S17 (held for a later round, per Ron VII): track lift rows lift_limit_up, lift_limit_down, lift_estop_sense in inventory.toml require normally closed contacts like D-265.
