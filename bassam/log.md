@@ -117,3 +117,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 23:48 UTC: owner report: joe-braun-FLOW missing from the Who dropdown; cause meta/people.core lacks him (people.md has him as member). Sent Ron IX the one-row data fix.
 - 2026-12-20 23:49 UTC: owner rule (anyone on GitHub is added to the dashboard automatically) forwarded to Ron IX with a sync proposal; artifact sharing stays an owner action.
 - 2026-12-20 23:50 UTC: owner clarified D-356: anyone on the dashboard is in the dropdowns; page proposal (core logins + members uids with profile names) sent to Ron IX.
+- 2026-12-20 23:51 UTC: Ron IX go for the dropdown round (D-356) after the reset; one-shot reminder set for 00:53 UTC.
