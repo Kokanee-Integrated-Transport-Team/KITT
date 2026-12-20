@@ -49,7 +49,8 @@ Typical figures from the makers' datasheets; check the current datasheet before 
 Observations:
 - **I2C addresses on the Mega bus** (D20/D21, planned). Main's `docs/block-lights.md` (lines 192-193)
   already reserves: 0x40/0x41 lights (the PCA9685s the inventory lists; earlier text called them signal
-  boards; PR #103 proposes the tags `PWM-L-01` and `PWM-L-02`, D-210, not yet in the inventory), 0x42
+  boards; tagged `PWM-L-01` and `PWM-L-02` under the tag standard, `docs/equipment-tags.md`, D-210;
+  the inventory names the prefix but has no tag field yet), 0x42
   turnout servos, 0x43 Pi temperature bar (also `docs/pi-temp-bar.md`), 0x44/0x45 held for the fridge
   sensor, 0x46 block lights, 0x48 to 0x4B turnout stop lights, 0x50 to 0x57 EEPROMs, 0x58 to 0x5B
   EPICAC (PR 102), 0x70 all-call. So SHT3x/SHT4x at 0x44/0x45 is free, and so is BME280 at 0x76/0x77.
