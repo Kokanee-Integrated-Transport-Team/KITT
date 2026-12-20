@@ -43,6 +43,7 @@ Batch progress (update after each step):
 - 00:11: owner's row `approvals/pr-123-14cf19b` (writer uid = owner). 00:12: #123 merged as `71cdcce` (D-260). 00:12: `main` merged into #132 (update-branch, expected head `b243fdc`; base already `main`, the PR map's base was stale): new head `bc6a555` (parents `b243fdc`, `71cdcce`; same 4 files), CI running. Next: owner approves #132 at `bc6a555` (last of the batch), then the stale-label docs PR.
 - 00:20: owner moved #154 to straight after #132 (order step 2 in `meta/prmap`); the stale-label docs PR follows #154, then #74 onward. #132 CI passed at `bc6a555`.
 - 00:23: owner (in session): "inventory should be accessible from kitt-link" (D-261, to confirm). Today only in the Cirkitt developer preview. Ron proposed a read-only Inventory view in normal mode after #132 merges; scope waits on the owner.
+- 00:23: owner's row `approvals/pr-132-bc6a555` (writer uid = owner). 00:24: #132 merged as `fce36ef` (D-262; U-03 confirmed, five allocations). **Tonight's batch (D-233) is complete.** 00:24: `main` merged into #154 (update-branch, expected head `50fd91c`): new head `6d6241e` (parents `50fd91c`, `fce36ef`; only `CLAUDE.md`, `docs/permission-modes.md`), CI running. Next: owner approves #154 at `6d6241e`; then the stale-label docs PR; then #74 onward; then the move to the organization (D-237).
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
