@@ -341,6 +341,17 @@ class UnknownAndDebugTests(SafetyChecks, unittest.TestCase):
                 self.assertTrue("keeping clear of 688" in reason or "not known to be clear" in reason, reason)
                 self.assertFalse(any(n.startswith("6313 into") for n in p.notices), other)
 
+    def test_the_lost_train_notice_only_once_the_turnout_checks_pass(self) -> None:
+        """Round 7 fit point 8: a rules-off train held by the IR foul check gets no 'into' notice, but the
+        plan still names the blocks near the lost train."""
+        lost = rw.Train(688, 2, None, None)
+        debug_off = rw.Train(6313, 1, "west_curve", "A", kind="beer", rules_enabled=False, debug=True, manual=True)
+        p = rw.plan(TOPO, [debug_off, lost], ALL_CLEAR, CLOSED, {}, debug=True)
+        self.assertEqual(p.trains[6313].action, rw.HOLD)
+        self.assertIn("the route passes T1", p.trains[6313].turnout_hold)
+        self.assertFalse(any(n.startswith("6313 into") for n in p.notices), p.notices)
+        self.assertEqual(p.lost_near.get("north_main"), "688")
+
     def test_unknown_direction_blocks_both_ways(self) -> None:
         trains = [beer(6313, "west_curve", "A"), freight(688, "east_curve", None),
                   rw.Train(645, 2, "south_bypass", "B")]

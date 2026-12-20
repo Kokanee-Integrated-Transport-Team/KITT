@@ -201,6 +201,9 @@ class Plan:
     halt: str = ""                                    # set: everything holds (red banner, admin acknowledgement)
     unaccounted: Tuple[str, ...] = ()                 # the blocks behind a halt
     meets: Tuple[Meet, ...] = ()                      # pass into the next plan(): decisions in progress
+    # Block -> the lost trains that may be in or next to it (D-308). The Throttle warns and audits a rules-off
+    # debug loco going into one of these whatever the plan's action for it.
+    lost_near: Dict[str, str] = field(default_factory=dict)
 
     def get(self, cab: int) -> Optional[TrainPlan]:
         return self.trains.get(cab)
@@ -791,8 +794,6 @@ class _Planner:
             if lost and not train.manual:            # rules off, not by hand: the lost train's blocks count
                 result[cab] = held(f"before {route.block}, {self.keep_out[route.block]}")
                 continue
-            if lost:                                 # D-308: by hand, rules off, only with this warning
-                self.notices.append(f"{cab} into {route.block}: {lost_train_warning(cab, route.block, lost)}")
             problem = ""
             for turnout, position in route.needs:
                 taken = claimed_turnouts.get(turnout)
@@ -805,6 +806,8 @@ class _Planner:
             if problem:
                 result[cab] = held(problem)
                 continue
+            if lost:                                 # D-308: by hand, rules off, only with this warning
+                self.notices.append(f"{cab} into {route.block}: {lost_train_warning(cab, route.block, lost)}")
             claimed_blocks[route.block] = cab
             throws = []
             for turnout, position in route.needs:
@@ -835,7 +838,8 @@ class _Planner:
             elif pair <= present and not pair <= set(self.located):
                 meets[pair] = record
         kept = tuple(meets[k] for k in sorted(meets, key=lambda k: sorted(k)))
-        return Plan(result, tuple(authorised), tuple(self.notices), tuple(self.notes), meets=kept)
+        return Plan(result, tuple(authorised), tuple(self.notices), tuple(self.notes), meets=kept,
+                    lost_near=dict(self.lost_near))
 
 
 def unknown_warning(cab: int, block: str) -> str:

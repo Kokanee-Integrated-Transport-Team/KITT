@@ -642,6 +642,65 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(warned[0]["cab"], 6313)
         self.assertIn("645", warned[0]["warning"])
 
+    def lost_645_with_688_and_6313_into_north_main(self) -> None:
+        """645 reported but not placed; debug, rules off; 688 (freight) at east_curve and 6313 (passenger) at
+        west_curve, both heading into north_main, which the lost 645 may be in or next to."""
+        self.session.ir_clear = dict(IR_FITTED)
+        self.session.roster = {688: SimpleNamespace(name="", tag="", train_type="freight"),
+                               6313: SimpleNamespace(name="", tag="", train_type="passenger")}
+        for line in ("<l 645 0 128 0>", "<l 688 0 128 0>", "<l 6313 0 128 0>"):
+            self.feed(line)
+        self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.add_loco(688)[0])
+        self.assertTrue(self.session.set_row_rules(False)[0])
+
+    def test_a_lost_train_warning_whatever_the_plans_action(self) -> None:
+        """Round 7 finding 1 (#182): the plan holds 6313 for another reason (688 goes into north_main first),
+        but the rules are off: 6313 still gets the D-308 warning naming 645 and its audit record."""
+        self.lost_645_with_688_and_6313_into_north_main()
+        ok, text = self.session.set_speed(688, 20, True)
+        self.assertTrue(ok, text)
+        self.assertIn("KITT does not know where 645 is", text)
+        plan = self.session.row_plan((6313, 20, True))
+        self.assertEqual(plan.get(6313).action, tg.rw.HOLD)
+        self.assertIn("688 goes into north_main first", plan.get(6313).reason)
+        self.assertIn("north_main", plan.lost_near)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertTrue(ok, text)
+        self.assertIn("KITT does not know where 645 is", text)
+        self.assertIn("watch for 645", text)
+        shown = [w for w in self.session.warnings() if w.startswith("6313 into north_main: ")]
+        self.assertTrue(shown, self.session.warnings())
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        warned = {r["cab"]: r for r in records if r["action"] == "lost train warning"}
+        self.assertEqual(set(warned), {688, 6313})
+        self.assertEqual(warned[6313]["block"], "north_main")
+        self.assertIn("645", warned[6313]["warning"])
+
+    def test_a_lost_train_warning_that_cannot_be_audited_is_refused(self) -> None:
+        """Round 7 fit point 8: no audit record for the D-308 warning, no speed."""
+        self.lost_645_with_688_and_6313_into_north_main()
+        self.session.audit = pathlib.Path(self.tmp.name)                  # a folder: no record can be appended
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        ok, text = self.session.raw("<t 6313 20 1>")
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertEqual(len(self.session.sent), before)
+        self.assertEqual(self.session.wanted[6313][0], 0)
+
+    def test_a_lost_train_does_not_lift_the_ir_check(self) -> None:
+        """Fit point 1 kept: near a lost train, rules off, T1 with no IR reading is still refused."""
+        self.lost_645_with_688_and_6313_into_north_main()
+        self.session.ir_clear = {}
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("the route passes T1", text)
+        self.assertFalse(self.session.raw("<t 6313 20 1>")[0])
+
     # -- the occupancy engine's report (shared by KITT LINK) ---------------------------------
 
     def occ_report(self, states=None, halt=None) -> oc.Report:
