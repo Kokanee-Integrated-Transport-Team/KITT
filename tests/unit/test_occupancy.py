@@ -34,14 +34,15 @@ def oval_with_b1_commissioned():
 
 
 def config(detected=(), uncommissioned=(), readers=None, pairs=(), reversing=(), reference="north_main.B",
-           repeats=False, holdoff=0.0):
+           repeats=False, holdoff=0.0, uncommissioned_readers=()):
     """A made-up occupancy.toml. ``holdoff``: [timing] clear_holdoff_s (0 here, so a CLEAR counts at once;
-    the hold-off has its own tests)."""
+    the hold-off has its own tests). Readers are commissioned unless named in ``uncommissioned_readers``."""
     data = {"direction": {"cw_reference": reference}, "timing": {"clear_holdoff_s": holdoff},
             "detectors": [{"block": b, "sensor": f"csb1:{100 + i}", "commissioned": True, "repeats": repeats}
                           for i, b in enumerate(detected)]
             + [{"block": b, "sensor": f"csb1:{200 + i}", "commissioned": False} for i, b in enumerate(uncommissioned)],
-            "rfid_readers": [{"id": k, "block": v} for k, v in (readers or {}).items()],
+            "rfid_readers": [{"id": k, "block": v, "commissioned": k not in uncommissioned_readers}
+                             for k, v in (readers or {}).items()],
             "direction_pairs": list(pairs),
             "reversing_sections": list(reversing)}
     return oc.parse_config(data)
@@ -397,6 +398,28 @@ class HaltTests(unittest.TestCase):
         self.assertIsNotNone(report.halt)
         self.assertIn("DIR-1", report.halt.text)
 
+    def test_an_uncommissioned_reader_is_noted_but_places_no_train(self) -> None:
+        # motion-dispatch finding 17 (occ-4).
+        rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.step([(b, False) for b in BLOCKS])
+        report = rig.step(rfid=[("R1", 6313)])
+        self.assertIsNone(report.halt)
+        self.assertNotIn("6313", report.trains)
+        self.assertNotIn("6313", rig.state.trains)
+        self.assertTrue(any("R1" in w and "not commissioned" in w for w in report.warnings))
+        self.assertEqual(rig.state.rfid_seen, {})
+
+    def test_an_uncommissioned_reader_never_moves_a_placed_train(self) -> None:
+        rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.step([(b, b == "west_curve") for b in BLOCKS])
+        rig.place(6313, "west_curve", oc.CW)
+        rig.trains[6313] = (0, True, None, oc.CW)
+        report = rig.step(rfid=[("R1", 6313)], dt=30)
+        self.assertIsNone(report.halt)
+        self.assertEqual(report.trains["6313"].block, "west_curve")
+
     def test_a_train_read_in_two_places_halts(self) -> None:
         rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}))
         rig.turnouts = dict(ALL_STRAIGHT)
@@ -732,6 +755,18 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(steps[0].status, oc.PENDING)          # B1 uncommissioned until its retest (2026-12-12)
         self.assertEqual(oc.commissioning_checklist(oval_with_b1_commissioned())[0].status, oc.COMMISSIONED)
         self.assertTrue(all(s.trigger and s.expect for s in steps))
+        self.assertEqual({s.status for s in steps if s.kind == "rfid reader"}, {oc.PLACEHOLDER})
+
+    def test_a_reader_is_pending_until_commissioned(self) -> None:
+        cfg = config(readers={"R1": "east_curve", "R2": "west_curve"}, uncommissioned_readers=["R2"])
+        self.assertFalse(cfg.readers["R2"].commissioned)
+        steps = {s.sensor: s for s in oc.commissioning_checklist(cfg) if s.kind == "rfid reader"}
+        self.assertEqual(steps["R1"].status, oc.COMMISSIONED)
+        self.assertEqual(steps["R2"].status, oc.PENDING)
+        oval = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)
+        self.assertFalse(any(r.commissioned for r in oval.readers.values()))
+        with self.assertRaises(oc.OccupancyConfigError):
+            oc.parse_config({"rfid_readers": [{"id": "R1", "block": "east_curve", "commissioned": "yes"}]})
 
     def test_the_sign_off_table_lists_every_sensor(self) -> None:
         cfg = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)

@@ -32,6 +32,9 @@ Rules (owner, 2026-12-11; the owner calls this logic critical):
   is not proved to sit in that block). A detector that repeats its reading (the Mega) is UNKNOWN once
   ``stale_s`` passes with no report; a CSB1 detector is void while KITT LINK cannot see the CSB1 link
   (link_occupancy.py).
+- **Uncommissioned RFID reader:** a read is noted in the report's warnings and used for nothing (it
+  anchors no train and feeds no direction pair) until the reader's commissioning step passes and
+  ``commissioned = true`` is set for it in ``occupancy.toml``.
 - **HALT** (latched until an admin acknowledges it in admin mode, ``acknowledge_halt``): a detector
   goes occupied where no tracked train can be (and no lost train can explain it); a detector goes
   occupied where the only trains that can be there are on routes that do not use that block; a train
@@ -114,6 +117,8 @@ class Reader:
     position: str = ""
     placeholder: bool = False
     notes: str = ""
+    commissioned: bool = False        # set once its commissioning step passes; until then a read is not used
+    date: str = ""
 
 
 @dataclass(frozen=True)
@@ -169,7 +174,7 @@ class Config:
         detectors = {block: Detector(block, sensor, True, "", "DEMO wiring") for block, sensor in sensors.items()}
         readers = dict(self.readers)
         if reader_block:
-            readers = {"DEMO-RFID": Reader("DEMO-RFID", reader_block, "DEMO wiring")}
+            readers = {"DEMO-RFID": Reader("DEMO-RFID", reader_block, "DEMO wiring", commissioned=True)}
         return replace(self, detectors=detectors, readers=readers, pairs=())
 
 
@@ -252,7 +257,8 @@ def parse_config(data: Mapping, blocks: Optional[Sequence[str]] = None,
         if ident in readers:
             raise OccupancyConfigError(f"{where}: reader {ident} is listed twice")
         readers[ident] = Reader(ident, block_name(raw.get("block", ""), where, placeholder),
-                                _text(raw, "position", where, ""), placeholder, _text(raw, "notes", where, ""))
+                                _text(raw, "position", where, ""), placeholder, _text(raw, "notes", where, ""),
+                                _flag(raw, "commissioned", where), _text(raw, "date", where, ""))
     reversing = data.get("reversing_sections", [])
     if not isinstance(reversing, list):
         raise OccupancyConfigError("reversing_sections must be a list of blocks")
@@ -906,6 +912,10 @@ class _Engine:
             self.notes.append(f"RFID read of {read.cab} on reader {read.reader}, which is not placed: not used")
             return
         block = reader.block
+        if not reader.commissioned:
+            self.notes.append(f"RFID read of {read.cab} on reader {read.reader} in {block}, which is not "
+                              f"commissioned: not used")
+            return
         key = str(read.cab)
         tr = self.s.trains.get(key)
         if tr is None:
@@ -1373,7 +1383,9 @@ def commissioning_checklist(config: Config) -> List[Step]:
             + (f" in {reader.block} ({reader.position})" if reader.block else "") + "; then a loco with no tag.",
             f"One TAG line with that loco's tag on the RFID link, KITT places the loco in {reader.block or 'its block'}; "
             f"no read for the untagged loco.",
-            PLACEHOLDER if reader.placeholder else PENDING, reader.position if reader.placeholder else ""))
+            PLACEHOLDER if reader.placeholder else COMMISSIONED if reader.commissioned else PENDING,
+            reader.position if reader.placeholder else
+            (f"{reader.date}: {reader.notes}" if reader.commissioned else reader.notes)))
     for pair in config.pairs:
         out.append(Step(
             "direction pair", pair.id, pair.block or "not placed",
