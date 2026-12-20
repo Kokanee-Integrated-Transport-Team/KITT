@@ -54,10 +54,69 @@ class NightTonesTests(unittest.TestCase):
         self.assertEqual(lth.fg("#FFFFFF", "#0B6E99"), "#FFFFFF")          # the KITT LINK badge
         self.assertEqual(lth.fg("#000000", "#FFD54F"), "#000000")          # the PAUSED chip
         self.assertEqual(lth.bg("#FFF3C4"), lth.NIGHT_BACKGROUNDS["#FFF3C4"])
-        self.assertEqual(lth.fg("#0000DD", lth.CANVAS_WHITE), "#0000DD")   # a colour-key swatch: the map's colour
+        self.assertEqual(lth.fg("#0000DD", lth.NIGHT_CANVAS), lth.NIGHT_DRAWING["#0000DD"])   # a key swatch: the map's night colour
 
-    def test_the_drawings_keep_the_agreed_colours(self) -> None:
+    def test_the_drawings_keep_the_agreed_day_colours(self) -> None:
         self.assertEqual((lp.TRACK_WASHED, lp.OCCUPIED_BLUE, lp.PENDING_BLUE), ("#C4C4F4", "#0000DD", "#7070EA"))
+
+
+class NightDrawingTests(unittest.TestCase):
+    """Option B (D-102): dark drawings too, with night track colours."""
+
+    def tearDown(self) -> None:
+        lth.set_active(lth.DAY)
+
+    def test_every_drawing_state_is_visible_on_the_night_canvas(self) -> None:
+        for day in lth.DRAWING_STATES + (lp.STOP_AMBER, lp.GAP_BLACK, lp.TRAIN_MAGENTA):
+            night = lth.NIGHT_DRAWING[day]
+            self.assertGreaterEqual(lth.contrast(night, lth.NIGHT_CANVAS), 3.0, (day, night))
+
+    def test_occupied_next_and_unknown_stand_out_from_the_track(self) -> None:
+        track = lth.NIGHT_DRAWING[lp.TRACK_WASHED]
+        for day in (lp.OCCUPIED_BLUE, lp.PENDING_BLUE, lp.UNKNOWN_GREY, lp.PATH_GREEN):
+            self.assertGreaterEqual(lth.contrast(lth.NIGHT_DRAWING[day], track), 1.5, day)
+
+    def test_the_track_states_stay_told_apart(self) -> None:
+        for a, b in itertools.combinations(lth.DRAWING_STATES, 2):
+            self.assertGreaterEqual(lth.distance(lth.NIGHT_DRAWING[a], lth.NIGHT_DRAWING[b]), 100, (a, b))
+
+    def test_occupied_becomes_light_blue(self) -> None:
+        occupied = lth.NIGHT_DRAWING[lp.OCCUPIED_BLUE].lstrip("#")
+        r, g, b = (int(occupied[i:i + 2], 16) for i in (0, 2, 4))
+        self.assertTrue(b > r and b > g and min(r, g, b) > 0x60, occupied)
+
+    def test_drawing_text_is_readable(self) -> None:
+        for day in ("#202020", "#000000", lp.LOCO_GREY):
+            self.assertGreaterEqual(lth.contrast(lth.NIGHT_DRAWING[day], lth.NIGHT_CANVAS), 4.5, day)
+
+    def test_day_draws_the_svg_unchanged(self) -> None:
+        svg = '<svg viewBox="0 0 10 10"><rect fill="#0000DD"/></svg>'
+        lth.set_active(lth.DAY)
+        self.assertEqual(lth.drawing(svg), svg)
+
+    def test_night_recolours_and_adds_the_canvas(self) -> None:
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect fill="#FFFFFF"/>'
+               '<path stroke="#0000dd"/><text fill="black" stroke="white">A</text><path stroke="#123456"/></svg>')
+        lth.set_active(lth.NIGHT)
+        out = lth.drawing(svg)
+        self.assertIn(f'fill="{lth.NIGHT_CANVAS}" data-kitt-night="canvas"', out)
+        self.assertLess(out.index("data-kitt-night"), out.index("<path"))     # the canvas is drawn first
+        self.assertIn(f'stroke="{lth.NIGHT_DRAWING["#0000DD"]}"', out)
+        self.assertIn(f'fill="{lth.NIGHT_FG}"', out)
+        self.assertNotIn("#0000DD", out.upper().replace(lth.NIGHT_DRAWING["#0000DD"], ""))
+        self.assertIn('stroke="#123456"', out)                                   # unknown colours stay
+
+    def test_short_hex_colours_are_mapped(self) -> None:
+        self.assertEqual(lth.drawing_colour("#fff"), lth.NIGHT_CANVAS)
+        self.assertEqual(lth.drawing_colour("#000"), lth.NIGHT_FG)
+
+    def test_the_real_track_plan_goes_dark(self) -> None:
+        plan = pathlib.Path(__file__).resolve().parents[2] / "kitt" / "layouts" / "oval-4x8" / "track-plan.svg"
+        lth.set_active(lth.NIGHT)
+        out = lth.drawing(plan.read_text(encoding="utf-8"))
+        self.assertIn("data-kitt-night", out)
+        for day in (lp.TRACK_WASHED, lp.OCCUPIED_BLUE, lp.PENDING_BLUE, "#FFFFFF"):
+            self.assertNotIn(day, out.upper().replace(lth.NIGHT_DRAWING[day].upper(), "~"), day)
 
 
 class ChoiceTests(unittest.TestCase):

@@ -3,9 +3,10 @@
 Day is KITT LINK as it has always looked. Night darkens the window (the desktop's dark GTK theme, PiXonyx or
 Adwaita-dark) and gives every coloured text and indicator a **night tone of the same colour**, so a status
 keeps its meaning and stays readable on dark: power ON green, OFF red, unknown yellow/amber, link blue,
-admin purple. The drawings (track plan, System view, Cirkitt) keep their light canvas and the agreed colours
-(track #C4C4F4, occupied #0000DD, next block #7070EA) inside a dimmed frame: owner question, option A
-recommended; nothing here touches an SVG. Terminals stay dark monospace, as in day mode.
+admin purple. The drawings (track plan, System view, Cirkitt) go dark too (option B, D-102): a dark
+canvas and a night version of every drawing colour (``NIGHT_DRAWING``), so occupied, clear, next block and
+unknown stay told apart (tests check every pair). The SVG text is recoloured just before it is drawn
+(``drawing``); no SVG file changes, and day mode draws the agreed day colours unchanged. Terminals stay dark monospace, as in day mode.
 
 The choice (day, night, or follow the desktop) is remembered per user in
 ``$XDG_CONFIG_HOME/kitt-link/settings.json`` (``~/.config/...``), not in services/data.
@@ -18,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import tempfile
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 
@@ -59,8 +61,37 @@ NIGHT_TONES: Dict[str, str] = {
     "#B9B7AF": "#C6C4BC",     # unset leg grey
     "#111111": NIGHT_FG,      # gap black
 }
-CANVAS_WHITE = "#FEFEFE"      # a chip behind a drawing-colour swatch at night (not toned), so the colour key
-                              # shows exactly the colours on the light canvas
+NIGHT_CANVAS = "#1A1A22"      # the drawings' night canvas (option B, D-102); the colour key's swatches sit on it
+
+# Day drawing colour -> night drawing colour (option B, D-102: "dark drawings too, with night track colours";
+# Mom's question text: "occupied becomes light blue"). Checked by tests: every line or mark has a contrast
+# of at least 3 on NIGHT_CANVAS (graphics, WCAG 1.4.11), text at least 4.5, and the track states stay apart.
+NIGHT_DRAWING: Dict[str, str] = {
+    # the track plan
+    "#C4C4F4": "#6262AA",     # track (washed): a dim lavender that recedes, as by day
+    "#0000DD": "#80C8FF",     # occupied: light blue
+    "#7070EA": "#C890FF",     # next block ahead of a train: violet, apart from occupied and track
+    "#2E9E44": "#5CCB73",     # clear path of the picked loco
+    "#E69500": "#F2B13C",     # stop / unknown hatching
+    "#9A9890": "#A6A49C",     # unknown grey
+    "#B9B7AF": "#6E6C66",     # unset leg grey (dimmer than unknown)
+    "#111111": "#E6E6EA",     # insulated gaps: light on dark
+    "#3D4752": "#B8C2CC",     # loco grey
+    "#8E24AA": "#D08AE6",     # picked loco magenta
+    # canvases, chips and light tints -> dark
+    "#FFFFFF": NIGHT_CANVAS, "#FEFEFE": NIGHT_CANVAS, "#FAFAFA": "#22222B", "#F2F2F2": "#26262F",
+    "#FFF1D6": "#4A3A1C", "#FBE0E0": "#4A2626", "#E8F1FB": "#24344A", "#E3F4E6": "#21402A",
+    "#D3DAE3": "#3A4350", "#C9D3DE": "#424C59",
+    # ink and dark strokes -> light
+    "#202020": NIGHT_FG, "#000000": NIGHT_FG, "#2C2C2A": "#D6D6DA", "#2F3138": "#C8C8D0",
+    "#383A42": "#BEBEC6", "#5F5E5A": "#A8A7A2", "#5A6478": "#9AA4B8", "#534AB7": "#A79FF0",
+}
+# The track states that must stay told apart on the night canvas (day colours; tests check every pair).
+DRAWING_STATES = ("#C4C4F4", "#0000DD", "#7070EA", "#9A9890", "#2E9E44")
+_NAMED = {"white": "#FFFFFF", "black": "#000000"}
+_HEX = re.compile(r"#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})\b")
+_NAMED_ATTR = re.compile(r'((?:fill|stroke|stop-color|color)\s*[=:]\s*"?)(white|black)\b')
+
 # Light backgrounds used behind text -> night backgrounds. Strong coloured backgrounds (the KITT LINK badge,
 # the HALT banner, the paused chip) keep their colour and their own text colour.
 NIGHT_BACKGROUNDS: Dict[str, str] = {
@@ -87,6 +118,8 @@ def fg(colour: Optional[str], background: Optional[str] = None) -> Optional[str]
     """A text colour for the theme in force. On a strong coloured background the day colours stay."""
     if colour is None or _ACTIVE[0] == DAY:
         return colour
+    if background is not None and background.upper() == NIGHT_CANVAS:
+        return drawing_colour(colour)       # a colour-key swatch: the drawing's own night colour
     if background is not None and background.upper() not in NIGHT_BACKGROUNDS:
         return colour
     return NIGHT_TONES.get(colour.upper(), colour)
@@ -142,8 +175,33 @@ def night_css() -> bytes:
             f" treeview.kitt-locos:selected {{ background-color: {NIGHT_BACKGROUNDS['#F1E1F7']}; color: {NIGHT_FG}; }}"
             f" frame.kitt-card {{ background-color: {NIGHT_PANEL}; border: 2px solid #D08AE6; border-radius: 6px; }}"
             " box.kitt-halt { background-color: #C62828; border-radius: 4px; }"
-            # the light drawings sit in a dimmed frame (option A)
-            " .kitt-canvas { border: 2px solid #55555E; border-radius: 4px; }").encode("utf-8")
+            # the drawings' dark canvas (option B, D-102)
+            f" .kitt-canvas {{ background-color: {NIGHT_CANVAS}; border: 2px solid #55555E; border-radius: 4px; }}").encode("utf-8")
+
+
+def drawing_colour(colour: str) -> str:
+    """A drawing colour at night: its NIGHT_DRAWING colour, else its text night tone, else unchanged."""
+    c = colour.upper()
+    if len(c) == 4:
+        c = "#" + "".join(ch * 2 for ch in c[1:])
+    return NIGHT_DRAWING.get(c) or NIGHT_TONES.get(c) or colour
+
+
+def night_svg(svg: str) -> str:
+    """An SVG drawing in night colours: every colour through drawing_colour, on a NIGHT_CANVAS backdrop."""
+    out = _NAMED_ATTR.sub(lambda m: m.group(1) + _NAMED[m.group(2).lower()], svg)
+    out = _HEX.sub(lambda m: drawing_colour(m.group(0)), out)
+    start = re.search(r"<svg\b[^>]*>", out)
+    if start is None:
+        return out
+    backdrop = (f'<rect x="-100000" y="-100000" width="200000" height="200000" fill="{NIGHT_CANVAS}" '
+                'data-kitt-night="canvas"/>')
+    return out[:start.end()] + backdrop + out[start.end():]
+
+
+def drawing(svg: str) -> str:
+    """The SVG to draw for the theme in force (day: unchanged)."""
+    return night_svg(svg) if _ACTIVE[0] == NIGHT and svg else svg
 
 
 def console_look(day: Mapping[str, str]) -> Dict[str, str]:

@@ -177,8 +177,8 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
 
 
 def _swatch_bg() -> Optional[str]:
-    """At night, a white chip behind a colour-key swatch, so it shows the light map's exact colour."""
-    return lth.CANVAS_WHITE if lth.active() == lth.NIGHT else None
+    """At night, the drawings' dark canvas behind a colour-key swatch, so it shows the map's night colour."""
+    return lth.NIGHT_CANVAS if lth.active() == lth.NIGHT else None
 
 
 def toned_foreground(column, renderer, index: int) -> None:
@@ -1458,7 +1458,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             self.add(box)
             self.svg = ""
             self._size = (0, 0)
-            self._shown: Tuple[str, Tuple[int, int]] = ("", (0, 0))
+            self._shown: Tuple[str, Tuple[int, int], str] = ("", (0, 0), "")
             self._scale = 1.0
             self._origin = (0.0, 0.0)
             self._drawn = (0, 0)       # pixel size of the picture as drawn
@@ -1498,9 +1498,10 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
         def _render(self) -> bool:
             width, height = self._size
-            if not self.svg or width < 10 or height < 10 or self._shown == (self.svg, self._size):
+            shown = (self.svg, self._size, lth.active())     # a theme change redraws (night drawings, D-102)
+            if not self.svg or width < 10 or height < 10 or self._shown == shown:
                 return False
-            self._shown = (self.svg, self._size)
+            self._shown = shown
             loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
 
             def size_prepared(_loader, w, h):
@@ -1511,7 +1512,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
             loader.connect("size-prepared", size_prepared)
             try:
-                loader.write(self.svg.encode("utf-8"))
+                loader.write(lth.drawing(self.svg).encode("utf-8"))
                 loader.close()
                 self.image.set_from_pixbuf(loader.get_pixbuf())
             except GLib.Error:

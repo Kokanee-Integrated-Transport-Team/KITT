@@ -194,9 +194,15 @@ for kitt-link"). It is remembered for this Pi user in `~/.config/kitt-link/setti
   block. Each night tone has a contrast of at least 4.5 on the dark background, and the state colours stay
   clearly apart (both checked by tests). Strong coloured backgrounds (the KITT LINK badge, the HALT banner,
   STOP) keep their colours.
-- **The drawings keep their light canvas** and the agreed colours (track `#C4C4F4`, occupied `#0000DD`, next
-  block `#7070EA`), inside a dimmed frame. The Key's colour swatches sit on a white chip at night, so they
-  match the map exactly. (Owner question: keep the drawings light (recommended) or give them night colours.)
+- **The drawings go dark too** (option B, D-102: "dark drawings too, with night track colours"): the track
+  plan, the System view and Cirkitt are drawn on a dark canvas (`#1A1A22`) with a night version of each
+  colour. Track `#C4C4F4` becomes a dim lavender `#6262AA`, occupied `#0000DD` becomes light blue `#80C8FF`,
+  next block `#7070EA` becomes violet `#C890FF`; unknown, the clear path, stop hatching, gaps and loco marks
+  get their own night colours (`NIGHT_DRAWING` in `link_theme.py`). Tests check that every track state has a
+  contrast of at least 3 on the dark canvas, that occupied, next block, unknown and the clear path stand out
+  from the track, and that the track states stay clearly apart. The drawing's SVG is recoloured just before
+  it is drawn; no SVG file changes, and day mode draws the agreed day colours unchanged. The Key's colour
+  swatches sit on the dark canvas at night, so they match the map.
 - **Terminals** (the lap terminal) stay dark monospace, as in day mode.
 - **Follow the desktop** is night when the desktop uses a dark theme or asks for dark.
 - View only: nothing here touches a board.
