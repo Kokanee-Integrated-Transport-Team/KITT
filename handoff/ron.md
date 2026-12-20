@@ -102,6 +102,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
    - 22:56: joe-braun-FLOW's dashboard offer answered (`answers/offer-D341-C-bd20`): C and A done, R-turnout-interlock up for grabs; the GitHub reply draft on #144 is then optional. #144 new head `5ba6c0d` (night mode option B, joe-braun-FLOW): review it. Owner asked which Joe: joe-braun-FLOW is a third Joe (human member), not the owner and not Bassam; records name him by login only. Usage 5-hour 68 %: everything holds until 00:50 UTC. Context 77 %.
    - 22:58: **D-345** owner approved #162 (S1) at `8e60a77` (row checked, writer uid = owner); queued, position 1.
    - 22:59: owner page request (via Bassam): 'collapse or hide once approved. should easily be able to track unmerged but approved PRs'. Bassam builds after the 00:50 reset on v63: approved PRs collapsed in the plan, an 'Approved, waiting to merge (n)' row with head, queue state and both links, 'n approved' in the header. The lead diffs and publishes it.
+   - 23:00: **D-346** owner approved #163 (S3) at `6a9797b`; queued.
 5. **Lessons today:** check every time Bassam gives against his commit or file time before recording it; run an adversarial review on every research note and every code round before it goes to the owner (both caught real defects today); CLAUDE.md governs over Ron's own rulings (S36 slowing ruling reversed).
 
 ## Next steps for Ron VIII (2026-12-20 10:11 UTC, handover from Ron VII)
