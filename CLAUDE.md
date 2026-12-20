@@ -18,7 +18,12 @@ switch track power or reset boards.
   with one exception (owner, 2026-12-19, D-223): the viewer may send one-word intents (up, down,
   stop, finish, estop) to the drive process, which alone owns the CSB1 port and keeps the speed
   caps and the stop sequence. The viewer never opens a port or sends a DCC command itself. The
-  first build that uses this starts era v6.0.
+  first build that uses this starts era v6.0. The only other paths from the viewer to the drive
+  side are: `hello` and `heartbeat` link messages, which never act on a train (when heartbeats stop,
+  the drive runs its stop sequence; D-295); MUTE (D-318), a sound-only on/off request for the
+  loco's mute function, sent by the running lap's or drive's own allowlist and never a speed,
+  direction, turnout or power command; and the roster priority file `roster_overrides.json`
+  (D-325), a configuration file the drive reads that changes train ranking only.
 - **Never enter an occupied block.** This holds in every mode, debug included, with one exception:
   developer switch X13 (owner, D-241; `docs/permission-modes.md`). X13 applies only to a loco
   driven by hand from the Throttle window in developer mode, behind the Pi password, and only for a
@@ -28,9 +33,10 @@ switch track power or reset boards.
   mode. Nothing automatic ever enters an occupied or unknown block, in any mode. Occupancy is never
   guessed: it comes from sensors plus logic, and unknown counts as occupied.
 - **Turnout IR foul check:** any code that throws a turnout, or routes a train through one, must
-  refuse unless that turnout's IR check reports clear. Unknown counts as fouled. The one exception is
-  developer switch X14 (owner, D-241): a throw by hand from the Throttle window, with the same limits
-  as X13 (developer mode, Pi password, no other component in the test, a warning, and a typed reason
+  refuse unless that turnout's IR check reports clear. Unknown counts as fouled. Besides the named
+  test-oval exception for the supervised drive (below), the one exception is developer switch X14
+  (owner, D-241): a throw by hand from the Throttle window, with the same limits as X13
+  (developer mode, Pi password, no other component in the test, a warning, and a typed reason
   logged before the throw). Nothing automatic ever throws unchecked points. The sensors aren't built
   yet, so flag this in designs and reviews.
 - **Debug mode** may bypass software interlocks. It never bypasses the e-stop, the stop sequence
@@ -43,6 +49,16 @@ switch track power or reset boards.
 - **Live tests:** the full layout needs two people and e-stop access. On the test track, one
   person and no e-stop are allowed. The person answers the lap's checklist, ON and GO prompts;
   never pre-answer them or script around them.
+- **Named test-oval exceptions (owner-approved).** Exactly two, each on the test oval only, each
+  use logged (who, when, what was typed):
+  - The supervised drive (D-317): the operator's typed by-eye turnout checklist stands in for the
+    IR foul check and lined confirmation, within M-01's limits.
+  - The supervised lap's main loop with no occupancy sensor (D-315): only after lined confirmation
+    (D-249) is built and D-302 is lifted, on the operator's typed "main loop is clear".
+
+  Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before D-215 is met.
+  The lap's `--layout full` stays refused (D-316). No drive or lap goes through the oval's south
+  straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed (D-323).
 - KITT LINK (`link_monitor`) is **not a safety device**. Never use it to decide power is off.
 
 ## Serial ports: one owner each
