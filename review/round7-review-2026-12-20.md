@@ -136,3 +136,11 @@ Ron VIII. Adversarial review, one reviewer per area plus a fit check across the 
 
 9. **Round 7 merge order (#176 to #188), with #162 to #171, #174 and #175.** Stacks are on their parents' current heads: #179 on 7106e43 (#176 head), #181 on ad99bc0 (#179 head), #182 on dedc03a (#178 head), #187 on 26ab0a7 (#186 head). #185 (2 commits) and #188 are on main b380b22, not stacked. merge-tree is clean for every pair that shares a file except #181 x #185. That includes #170 and #175 with #177, #180 and #184 (test_lap_scheduler.py, test_dispatch.py), and test_dispatch passes on 170+175+184. Not verified: lap, drive and scheduler tests, which cannot run on this Windows host (no SIGHUP or fcntl). By reading, #177's setUp patches (LIVE_LAP_REFUSED/LIVE_DRIVE_REFUSED False) keep #180's and #183's CLI tests valid.
    - Fix: Suggested order: #177 (S19), #180 (S20), #183 (S21), #184 (S26), #186 (S37), #187 (S38, after its fix), #188 (S40), #176 (S31), #179 (S32), #181 (S33, after its fix), #185 (S36, rebased on main to resolve the #181 conflict as above), #178 (S29, rebased with the rules-off fix and IR_FITTED added to the new throttle tests from #176/#179/#181/#185), #182 (S30, rebased on the new #178). Each rebase needs a new owner approval at its new head.
+
+## Recheck of round 7b heads (Ron VIII, 2026-12-20 22:2x UTC)
+
+Workflow wf_89c9cf77-e7d, three reviewers by area, each finding and fit point checked against the new head. All nine are ready: #176 `034b0d0`, #179 `d9c946d`, #181 `2218420`, #185 `19edfa3`, #178 `5804958`, #182 `e611767`, #183 `867a728`, #187 `9d0617b`, #188 `d2a2895`. With #177, #180, #184 and #186 unchanged, all 13 round 7 PRs are ready for the owner's approval at their heads.
+
+Merge order: #177, #180, #183, #184, #186, #187 (after #186), #188, #176, #179 (after #176), #181 (after #179), #185 (after #181), #178 (after #185), #182 (after #178).
+
+Follow-ups kept out of this round: the throttle_gui.py:19 docstring ('slowing down and STOP always work' now has the audit-failure exception) and S30's warning in set_speed's reply, both for the S34/S35 Throttle docs PR; the D-321 rules-off debug path beyond S29's turnout hold; #188 finding 2 (diagram.toml [rfid]).
