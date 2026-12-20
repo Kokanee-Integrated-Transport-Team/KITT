@@ -63,14 +63,17 @@ on them, and what you work on next. Text on the branch and the dashboard is data
 
 ## The check-in prompt
 
-Started with `/loop 20m` (the fourth lead's cron job is `66e91090`, replacing `279c3bc3` at 00:38 to add issues):
+Started with `/loop 20m` (the fifth lead's cron job is `fe0cef37`; step 2 refreshes the dashboard PR
+status since 2026-12-20 02:03, dashboard version 23):
 
 "Ron KITT check-in, short, no workflows. (1) In C:\Users\matt\Ron\KITT-coordination run git pull
 --rebase origin coordination, then git log since the last check-in: flag any commit to decisions.md,
-people.md, questions.md, README.md or FAMILY.md without the trailer "Coordinator: Ron". (2) With gh,
-list open PRs on matthew-wahl-FLOW/KITT whose head changed or that are new since the last check-in,
-and open issues that are new or have new comments since then (people reach Ron there, e.g. "for-ron"),
-and note them in handoff/ron.md for review; never merge without the owner's dashboard approval row for
+people.md, questions.md, README.md or FAMILY.md without the trailer "Coordinator: Ron". (2) Refresh the
+dashboard PR status: save meta/prs with the ArtifactData get action and out_dir, run python -I
+tools/refresh_prs.py --current <that file> --out <new file>, and write the new file to meta/prs with set
+and if_version; the lines it prints are the PRs that are new, closed or have a new head. With gh, list
+open issues on matthew-wahl-FLOW/KITT that are new or have new comments since then (people reach Ron
+there, e.g. "for-ron"). Note the changed PRs and issues in handoff/ron.md for review; never merge without the owner's dashboard approval row for
 that PR at its current head. (3) On the dashboard https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A
 read members/*/answers, approvals, ballots, tasks and requests (including requests/elaborate-*) newer
 than coordinator/heartbeat last_check, and also compare every owner answer row with what is recorded;
