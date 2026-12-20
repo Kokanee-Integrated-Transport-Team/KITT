@@ -86,3 +86,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 21:28 UTC: Ron VIII answers: S33 kept; S36 amend sent to the Throttle worker; S32 wording to S34; S30 warning to S35; #178 body gets the D-321 line (done, head unchanged). Checkpoint family/R7-batch2-safety-prs.md started.
 - 2026-12-20 21:29 UTC: S36 #185 amended, new head 08ffd55, CI pass (50682300829); for-ron sent.
 - 2026-12-20 21:34 UTC: occupancy worker done: S37 #186 26ab0a7, S38 #187 eb4e6c6 (on #186), S40 #188 2eb9d38; CI pass, checked. Round 7 closed: 13 PRs (#176 to #188), about 830k tokens of 2.5M; usage 5h 39 %, weekly 59 %. End report sent to Ron VIII.
+- 2026-12-20 21:35 UTC: owner request (current detection for all rolling stock: resistive wheelsets bought vs homemade, cost and reliability, breadboard resistors, 6 locos + 30 cars, BD20 or similar) forwarded to Ron VIII word for word; not started.
