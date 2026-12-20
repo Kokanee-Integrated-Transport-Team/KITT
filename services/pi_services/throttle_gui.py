@@ -871,11 +871,11 @@ class ThrottleSession:
             why = self.row_refusal(cab, speed, forward)
             if why:
                 return False, why.rstrip(".") + "."
+        ok, text = self._send(tm.cmd_speed(cab, speed, forward), f"{cab} speed {speed} {'FWD' if forward else 'REV'}")
+        if not ok:                       # refused (no audit record in debug): what was last sent is unchanged
+            return ok, text
         self.wanted[cab] = (speed, forward)
         self.speed_unknown.discard(cab)
-        ok, text = self._send(tm.cmd_speed(cab, speed, forward), f"{cab} speed {speed} {'FWD' if forward else 'REV'}")
-        if not ok:
-            self.wanted[cab] = (old_speed, old_forward)
         return ok, text + (f"  Warning: {caution}." if caution else "")
 
     def stop(self, cab: int) -> Tuple[bool, str]:
@@ -944,14 +944,14 @@ class ThrottleSession:
         if refused:
             self._audit("raw refused", command=command, why=refused)
             return False, f"Refused even in debug: {refused}."
-        speed = tm.raw_speed(command)
-        if speed is not None:                       # an accepted raw speed or stop is what was last sent
-            self.wanted[speed[0]] = (max(0, speed[1]), speed[2])
-            self.speed_unknown.discard(speed[0])
         if tm.raw_estop(command):
             self._all_stopped()
             self._latch_stop(f"a raw {command} was sent")
         result = self._send(command, f"raw ({tier}): {why}")
+        speed = tm.raw_speed(command)
+        if speed is not None and result[0]:       # an accepted raw speed or stop, once sent, is what was last sent
+            self.wanted[speed[0]] = (max(0, speed[1]), speed[2])
+            self.speed_unknown.discard(speed[0])
         if command.upper() == "<! P>":
             self.csb1_estop_locked = True
             self._send("<!>", "every loco's stored speed set to stop, so releasing the e-stop lock resumes none")
@@ -1116,7 +1116,8 @@ class ThrottleSession:
         now = self.clock()
         failed = self._audit("would send" if DRY_RUN else "sent", command=command, what=what)
         if failed and self.mode == tm.DEBUG and not _is_stop(command):
-            return False, f"Refused: {failed}"
+            return False, (f"Refused: {failed}. Only a stop goes out without its record: press STOP (speed 0) or "
+                           "EMERGENCY STOP")
         self.last_action = now
         self.sent.append((now, command, what))
         return True, (f"{'Would send' if DRY_RUN else 'Sent'} {command}  ({what})"

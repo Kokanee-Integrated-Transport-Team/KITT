@@ -1140,7 +1140,9 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.session.extra, [])
         self.assertTrue(self.session.row_rules_on)
         self.assertNotIn((6313, 2), self.session.functions)
-        self.assertFalse(self.session.set_speed(6313, 10, True)[0])       # a lower speed is not a stop
+        ok, text = self.session.set_speed(6313, 10, True)                 # a lower speed is not a stop
+        self.assertFalse(ok)
+        self.assertIn("press STOP", text)
         ok, text = self.session.stop(6313)                                # a stop goes out, with a warning
         self.assertTrue(ok, text)
         self.assertIn("Warning", text)
@@ -1150,6 +1152,117 @@ class SessionTests(unittest.TestCase):
                          ["<t 6313 0 1>", "<t 6313 0 1>", "<!>", "<0>"])
         self.assertFalse(self.session.clear_stop("ON")[0])                # the stop stays latched in debug
         self.assertTrue(self.session.stop_latch)
+
+    def test_slowing_down_without_an_audit_record_is_refused_and_stop_still_goes_out(self) -> None:
+        """Fit point 6: on a failed audit in debug only a stop goes out. Slowing a loco known to be running
+        (it reports the speed) to a lower non-zero speed is refused, and the refusal offers STOP."""
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.session.audit = pathlib.Path(self.tmp.name)                  # a folder: no record can be appended
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 10, True)
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertIn("press STOP (speed 0)", text)
+        self.assertEqual(self.session.wanted[6313], (20, True))
+        self.assertEqual(len(self.session.sent), before)
+        ok, text = self.session.stop(6313)
+        self.assertTrue(ok, text)
+        self.assertIn("Warning", text)
+        self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<t 6313 0 1>"])
+        self.assertEqual(self.session.wanted[6313], (0, True))
+
+    def test_a_refused_send_leaves_wanted_and_speed_unknown_unchanged(self) -> None:
+        """Fit point 3: set_speed and raw() record a speed only once _send has sent it. With the audit broken
+        in debug, a refused speed leaves wanted and speed_unknown as they were, so a later lower speed is
+        still checked in full."""
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.session.leave()                                              # handed back: speed unknown
+        self.assertIn(6313, self.session.speed_unknown)
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.session.audit = pathlib.Path(self.tmp.name)
+        before = dict(self.session.wanted)
+        for what, action in {
+            "raw": lambda: self.session.raw("<t 6313 30 1>"),
+            "set_speed": lambda: self.session.set_speed(6313, 30, True),
+        }.items():
+            with self.subTest(what):
+                ok, text = action()
+                self.assertFalse(ok, text)
+                self.assertIn("audit record could not be written", text)
+                self.assertEqual(self.session.wanted, before)
+                self.assertIn(6313, self.session.speed_unknown)
+        self.session.audit = self.audit                                   # the audit works again
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        ok, text = self.session.set_speed(6313, 10, True)                 # checked in full: the HALT refuses it
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+
+    def test_more_debug_actions_without_an_audit_record(self) -> None:
+        """Round 7 finding 3 (#185): release from an order, the plan-halt override (no occupancy report),
+        raw <1 MAIN> refused for the audit alone, raw <! P> and <0 MAIN> going out with a warning."""
+        from services.pi_services import beer_orders as bo
+        from services.pi_services import kitt_users as ku
+
+        broken = pathlib.Path(self.tmp.name)
+        with self.subTest("release from order"):
+            data = pathlib.Path(self.tmp.name) / "data"
+            seed = pathlib.Path(self.tmp.name) / "staff.json"
+            seed.write_text(json.dumps({"staff": ["Pat Example"]}))
+            users = ku.Users(data, seed_file=seed)
+            queue = bo.BeerQueue(data)
+            placed = queue.place(users, "Pat Example", 3, "test")
+            self.assertTrue(placed.ok, placed.message)
+            queue.step()                                                   # 6313 takes the order
+            self.session.beer_queue = queue
+            self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+            self.session.audit = broken
+            ok, text = self.session.release_from_order("CONFIRM")
+            self.assertFalse(ok)
+            self.assertIn("audit record could not be written", text)
+            order = queue.load().orders[placed.order_id]
+            self.assertEqual(order.train, 6313)                            # the queue is unchanged
+            self.assertNotEqual(order.state, bo.RELEASED)
+            self.session.audit = self.audit
+            self.session.beer_queue = None
+            self.session.leave()
+        with self.subTest("halt override, no occupancy report"):
+            self.feed("<l 6313 0 128 0>")
+            self.place(c6313=("west_curve", "south_main"))
+            self.state.layout.update("csb1", "rx", "<Q 102>", self.clock.t)   # east curve: nobody there
+            self.assertIsNone(self.session.occupancy)
+            self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+            self.session.audit = broken
+            ok, text = self.session.override_halt("CONFIRM")
+            self.assertFalse(ok)
+            self.assertIn("audit record could not be written", text)
+            self.assertEqual(self.session.halt_override, ())
+            self.session.audit = self.audit
+            self.state.layout.update("csb1", "rx", "<q 102>", self.clock.t)
+        with self.subTest("raw power on refused for the audit alone"):
+            self.assertEqual(self.session.stop_latch, "")
+            self.session.audit = broken
+            before = len(self.session.sent)
+            ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
+            self.assertFalse(ok)
+            self.assertIn("audit record could not be written", text)
+            self.assertEqual(len(self.session.sent), before)
+        with self.subTest("raw stops go out with a warning"):
+            before = len(self.session.sent)
+            for command in ("<0 MAIN>", "<! P>"):
+                ok, text = self.session.raw(command, "CONFIRM")              # <! P> needs CONFIRM
+                self.assertTrue(ok, text)
+                self.assertIn("Warning", text)
+            self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<0 MAIN>", "<! P>", "<!>", "<0>"])
+            self.session.audit = self.audit
 
     def test_a_halt_override_needs_its_audit_record(self) -> None:
         self.feed("<l 6313 0 128 0>")
