@@ -4,9 +4,12 @@
 // has no AUTOSTART. It also has no lap test (ROUTE 101 / SEQUENCE 201): flashing it as is
 // would make the lap scheduler's lap_test target fail its sketch check.
 //
-// Turnouts are VIRTUAL_TURNOUT placeholders, so nothing moves until the real turnout
-// hardware is known. Replace each with TURNOUT(id, addr, subaddr, "...") for DCC accessory
-// decoders, SERVO_TURNOUT(...) or PIN_TURNOUT(...). Convention: CLOSE = main, THROW = bypass.
+// Turnouts are VIRTUAL_TURNOUT placeholders, so nothing moves. They stay placeholders until
+// every gate in README.md "Turnouts" is built, tested and recorded: the controller type (D-330
+// once the owner confirms it, Q-033, with D-329's fail-safes), the IR foul check (CLAUDE.md,
+// unknown = fouled), the positive lined confirmation (D-249) and a point-position sensor per
+// turnout (D-204). No drive or lap through the south straight (B5, B6, T3, T4) until the M-15
+// shorts are fixed and recorded (D-323). Convention: CLOSE = main, THROW = bypass.
 
 // ---- Blocks ------------------------------------------------------------------
 // Six electrically separate sections. Each curve block includes the two turnouts at its
