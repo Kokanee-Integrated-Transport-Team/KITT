@@ -193,7 +193,7 @@ A refactor or removal passes with 3 of 4 core users (D-209). Each vote is from t
 | Id | Proposal | Voter | Vote | Date (UTC) | Proof | Tally |
 |---|---|---|---|---|---|---|
 | V-001 | Q-058: remove KITT LINK's Wiring tab (PR #127; the System tab replaces it) | `matthew-wahl-FLOW` | yes (also confirms U-10) | 2026-12-19 07:50 | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-058` ("Remove it (vote yes)"), writer uid = owner; the same yes cast again as the ballot row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/ballots/Q-058` (2026-12-19 22:44 UTC), counted once | 1 of 3 needed; `BD-FLOW`, `riley316`, `flowylinds` not yet voted. Vote issue https://github.com/matthew-wahl-FLOW/KITT/issues/151 (opened by Ron 2026-12-19 on the owner's go) |
-| V-002 | Q-076: remove the standalone webapp (`webapp/backend/api.py`, `dashboard_stub.html`; D-313) | `matthew-wahl-FLOW` | yes | 2026-12-20 06:21 | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-076` ('obsolete. remove'), writer uid = owner | 1 of 3 needed |
+| V-002 | Q-076: remove the standalone webapp (`webapp/backend/api.py`, `dashboard_stub.html`; D-313) | `matthew-wahl-FLOW` | yes | 2026-12-20 06:21 | Ron dashboard row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/answers/Q-076` ('obsolete. remove'), writer uid = owner; the same yes cast again as the ballot row `members/u_e0l3Dlyz9f3qWjWbT8TGCA/ballots/Q-076` (2026-12-20 06:30 UTC), counted once | 1 of 3 needed |
 
 ## From Mom's memory (handbook of 2026-12-12)
 
