@@ -1,0 +1,11 @@
+{
+  "sha": "6c363dcf2e73d1e66c6e3899017acb139e406018",
+  "date": "2026-12-20",
+  "batch": "batch 2c",
+  "areas": { "cirkitt": "Cirkitt" },
+  "units": [
+    { "area": "cirkitt", "key": "cirkitt-model", "files": "services/pi_services/cirkitt_model.py, cirkitt_toml.py, cirkitt_wire.py, cirkitt_inventory.py, cirkitt_scene.py, cirkitt_edit.py", "tests": "tests/unit/test_cirkitt_inventory.py, test_cirkitt_scene.py, test_cirkitt_edit.py" },
+    { "area": "cirkitt", "key": "cirkitt-checks", "files": "services/pi_services/cirkitt_checks.py, cirkitt_erc.py, cirkitt_mna.py, cirkitt_wirechecks.py, cirkitt_build.py", "tests": "tests/unit/test_cirkitt_checks.py, test_cirkitt_erc.py, test_cirkitt_mna.py, test_cirkitt_wirechecks.py, test_cirkitt_build.py" },
+    { "area": "cirkitt", "key": "cirkitt-gui-docs", "files": "services/pi_services/cirkitt_gui.py, cirkitt_editor_gui.py, docs/cirkitt-designer.md, docs/cirkitt/CIRKITT_SCOPE.md, CIRKITT_DEVELOPMENT_STATUS.md (the audit files are input, not to be re-reviewed)", "tests": "tests/unit/test_cirkitt_gui_start.py" }
+  ]
+}

@@ -2,10 +2,11 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-20 02:49 UTC. Fifth handover (D-238): the fifth Ron session (`local_3e7e5db6`, context about 70 %) hands the lead to a fresh Ron session started in this folder, which takes the lead and begins **Phase 2 batch 1** on its own (D-285). Read "Next steps for the sixth lead" just below first, and `handoff/start-here.md` before this file.
+- **Last checkpoint:** 2026-12-20 06:00 UTC. Sixth handover (D-238): Ron VI (`local_aa199014`, context 82 %) hands the lead to a fresh session, **Ron VII** (D-303), which takes the lead, republishes the dashboard once (start-here item 9b) and starts Phase 2 batch 2c at 09:52 UTC. Read 'Next steps for Ron VII' just below first, and `handoff/start-here.md` before this file.
 - **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 20; page source last published from the fifth session's scratchpad `dash/kitt-control-room.html`; re-read it with the Artifact `read` action before editing; keep every record under about 30 KB). The browser pane is now signed in to claude.ai and github.com.
 
-- **Lead now (2026-12-20 03:15):** the sixth Ron session (`local_aa199014`, "Ron (sixth lead): take over KITT and run Phase 2", detached to top level and filed in sidebar section "KITT"; the fifth Ron moved to "Ron (past)"). Check-in loop: cron job `8b53bd3b` (minutes 7, 27, 47), session-only. Heartbeat version 78. Next: Phase 2 batch 1 (D-285).
+- **Lead now (2026-12-20 06:00):** handing over from Ron VI (`local_aa199014`) to Ron VII. Ron VI's check-in loop (cron `c3bb4500`) and its one-shot 2c start (`34185d3f`) are stopped at handover; Ron VII schedules its own.
+- **Lead before (2026-12-20 03:15 to 06:00):** Ron VI, the sixth lead (`local_aa199014`): Phase 2 batch 1, 2a and 2b; D-287 to D-308; dashboard v28 to v42 with Joe.
 - **Lead before (2026-12-20 01:36 to 02:49):** the fifth Ron session (`local_3e7e5db6`, "Ron (fifth lead): take over KITT coordination", detached to top level and filed in sidebar section "KITT"; the fourth Ron moved to "Ron (past)"). Check-in loop: cron job `ff15c6ae`, every 20 minutes, session-only. Heartbeat version 65.
 - **Previous lead:** the fourth Ron session (`local_4e356f59`, "Ron: KITT coordinator (fourth lead)", started by the third Ron `local_bec604ea`, detached to top level 2026-12-20 01:34; host desktop app, this folder, hooks on) took the lead at 2026-12-19 23:16 UTC (heartbeat version 54). Check-in loop: cron job `66e91090` (replaced `279c3bc3` 2026-12-20 00:38 to add issues), every 20 minutes, session-only. First check at 23:17: no new owner rows, no PR head changes (47 open; #103 still `5d53033` CLEAN, no approval row yet), branch up to date. Usage 64 % / 22 %. (The third session held the lead 20:32 to 23:15, cron job `6a987062`, stopped.)
 - **Q-033 open facts (20:38):** committed by the second Ron session as `review/q033-open-facts-2026-12-19.md` (c3053a7); its last write to this branch. The 21:30 fallback is dropped. Ron checked the new SAFETY finding against DCC-EX `v5.6.6-Prod` `Turnouts.cpp:222-253`: `ServoTurnout::create` writes the closed (default) or thrown position with `PCA9685::Instant`, no IR check, so a CSB1 `SERVO_TURNOUT` moves at boot, against D-204. Dashboard updated: Q-033 card note and `elaborations/Q-033` (facts 1 to 7), `prmap/pr-147` why. Advice (a) unchanged. Not done: a comment on PR #147 for `BD-FLOW` (waits for the owner's yes, since it posts under the owner's login).
@@ -30,6 +31,40 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Dashboard version 23 (2026-12-20 01:57, D-277):** one "Pull requests" panel (`prs`) replaces "PR map" and "Merge queue": a "Waiting on you" box (PRs ready for the owner, with Approve), tabs "The plan" (steps from `meta/prmap` order, each with `title`, `note`, `prs` and `done` = merged PR numbers; chips coloured by state), "All pull requests" (one card each) and "By area (chart)" (the old chart without the branch column; branches in a folded list). One card per PR everywhere (`prCard`). State comes from `prState`: Ron's `review` and `prmap` action, plus GitHub fields; an approval at a head that cannot merge (behind, CI not passed, conflicts, base not main) is not shown as "Ron merges it". GitHub fields come from `tools/refresh_prs.py` (on this branch; about 30 s; prints new, closed and changed PRs; keeps Ron's `review`, `note`, `mom`; sets `note_sha` when a head changes, and the card flags the note as written for an earlier head). The check-in prompt step 2 now runs it (start-here; cron `fe0cef37` replaced `ff15c6ae` at 02:03). Saved layouts: `prmap` and `merge` become `prs`. Seven open PRs are in no plan step (#95, #97, #118, #127, #130, #144, #147); the panel lists them as "Not in the plan yet" until Ron places them.
 - **Dashboard version 24 (2026-12-20 02:00, D-278):** "Human tasks first" (`now`) is gone; Up for grabs has a "Hands-on tasks: a person does these" section first (amber badge, edge and tint; every human task, with the report form and an "I will do this" claim when up for grabs) and a "Claude tasks" section (blue). Header button "hands-on tasks" opens Up for grabs. Saved layouts: `now` becomes `grabs` (pinned by default). Page source: the fifth session's scratchpad `dash/kitt-control-room.html`.
 - **Sidebar (01:34, owner chose 'Sidebar group'):** this session detached to top level and is filed in the section "KITT"; the first Ron session (`local_2211d23f`, with the second and third Rons, Joe and Joe's workers nested under it) moved to the new section "Ron (past)". The owner folds that section. Rule added to `handoff/start-here.md` item 8 for every later handover.
+
+## Next steps for Ron VII (2026-12-20 06:00 UTC, handover from Ron VI)
+
+1. **Take the lead** as in `handoff/start-here.md`: gh check, pull, read the clock, heartbeat, title this session
+   'Ron VII' (D-303), sidebar (detach to top level, file in 'KITT', move Ron VI `local_aa199014` to 'Ron (past)'),
+   and the 20-minute check-in with the prompt in start-here ('The check-in prompt'; it reads every member's inbox,
+   all for-ron comments, answers assign and task-assign requests, ends with linked owner items).
+2. **Take the dashboard answer route** (start-here 9b): read the live page with the Artifact read action (about 272 KB;
+   Read every line but the two embedded-font lines 9 and 10), republish it unchanged with `url` set, and watch it
+   (ArtifactComments watch). The page's buttons send to the session that last published it. From then on Joe
+   (`local_81c56a67`, session titled 'Joe') builds and tests page rounds and hands Ron the file; Ron copies it into
+   its own scratchpad, diffs it against the last version, and publishes. Current page: **version 42**.
+3. **Phase 2 batch 2c (Cirkitt)** after the 09:50 UTC reset (owner's go D-285; Ron VI's one-shot does not carry over):
+   script `phase2-run.js` and run file `run-2c-cirkitt.json` are on this branch in `handoff/phase2/` (also in Ron VI's scratchpad
+   `C:\Users\matt\AppData\Local\Temp\claude\s\943836342872\scratchpad\phase2\` ); copy them to your own scratchpad;
+   they may be cleared). Main is `6c363dc`; read-only worktree `C:/Users/matt/Ron/KITT-p2` is checked out there; update
+   the sha if main moved. Three units: cirkitt-model, cirkitt-checks, cirkitt-gui-docs. Stop at 5-hour 70 % / weekly 60 %.
+   Then put its questions on the dashboard in the readable card form (start-here item 9) and report to the owner.
+4. **Then Joe's round on safety fix PRs S1 to S11** (D-292, confirmed by Q-078), from `review/phase2-batch1-fix-prs.md`,
+   brief from `handoff/joe-brief-template.md`; S15 (D-296) and S16 (D-297, D-301) only if time (D-298). Batch 2a and 2b
+   findings (`review/kitt-link.md`, `review/motion-dispatch.md`) are not yet grouped into fix PRs: do that as free-time
+   work (D-291) like `phase2-batch1-fix-prs.md`, and fold in the decisions since (D-296, D-302, D-305 to D-308).
+5. **Review PR #160** (riley316, Rev H design files, head `5dc60dc`): check D-242 VBUS handling and the printed
+   isolator or VBUS-cut note, the ISO7742DWR (D-287), the NODE- tag box (D-225; turnout controllers are NODE-TC, D-304),
+   bench-only marking (D-264). Q-080 (Rev H price, $118 to $128 USD) waits on the owner.
+6. **Open owner questions** (link each as `https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A#Q-nnn`): SAFETY Q-082 to
+   Q-091 and Q-093 (Q-089 needs the owner's layout facts); Q-033 (turnout controller type; now also decides what drives
+   all signals, D-305); Q-080; Q-076, Q-077, Q-052; older Q-067, Q-044, Q-011. Q-081 is on hold (BOS-1 withdrawn).
+   Session decisions still 'to confirm with a dashboard row': D-298, D-299, D-300, D-303, D-304, D-305; put them on one
+   confirm card when convenient.
+7. **Standing (owner):** end each report with the owner's open items, each question id linked to its card (D-291, start-here
+   step 6); free time goes to helpful KITT work, documented here (D-291); signals and turnouts: D-304, D-305; the red
+   block lights' power is advice only (Ron VI's answer, 05:33 entry). Usage at handover: 5-hour 60 % (resets 09:50 UTC),
+   weekly 44 %; extra usage credits at 100 % of the monthly limit.
 
 ## Merge rules from 2026-12-19 20:44 UTC (owner, D-233 to D-236; confirmation row Q-066)
 
