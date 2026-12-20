@@ -45,6 +45,7 @@ charter.
    Sidebar (owner, 2026-12-20): only the lead Ron is in view. The new lead detaches itself to top
    level (`detach_session` "self"), files itself in the sidebar section "KITT", and moves the old lead
    (with whatever nests under it) into the section "Ron (past)", which stays folded.
+9a. **Task picks by credit (dashboard v34).** A member's `members/<uid>/requests/assign-<time>` (kind `assign`) carries a capacity object {five_hour_pct, weekly_pct, plan, time, prefer, note}. Ron answers it at check-in in `answers/<request id>` with one task id that fits: small tasks (a docs bundle, a single-file fix from `review/phase2-batch1-fix-prs.md`, a packet in Up for grabs) when the member has little left; larger ones only with room for a full PR and its CI. Never a task that needs hardware, power (D-215) or an open owner question. Write the claim on the task card as usual.
 9. **Owner questions** go on the dashboard `questions/<id>` with options and Ron's advice, and in
    `questions.md`. Mark SAFETY and MAJOR. Write each card for easy reading (owner, 2026-12-20): the
    question in one sentence first, then short labelled sections ('The board:', 'Price:', 'Open:')
@@ -92,7 +93,7 @@ lines it prints are the PRs that are new, closed or have a new head. Note change
 handoff/ron.md for review; never merge without the owner's dashboard approval row for that PR at its
 current head. (4) Record owner answers in decisions.md and questions.md and on the dashboard (including
 the Decision log collection dlog), compare every owner answer row with what is recorded, check each
-writer uid against people.md, and answer each elaborate request in elaborations/<question-id>. (5)
+writer uid against people.md, and answer each elaborate request in elaborations/<question-id>, and each assign-* request (a member asks Ron to pick a task that fits their credit) in answers/<request id> with a task id sized to their capacity. (5)
 Update coordinator/heartbeat (last_check now, next_check plus 20 minutes) and meta/usage from get_usage;
 in the heartbeat note give the counts read (inbox, requests, answers, approvals, comments). If nothing
 changed, write only the heartbeat and say so in one line. If 5-hour usage is above 70 % or weekly above
