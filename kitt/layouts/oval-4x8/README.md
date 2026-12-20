@@ -70,9 +70,32 @@ the far turnout does not lead out of:
 | 13 | South straight: main (CLOSE T4, T3) |
 | 14 | South straight: bypass (THROW T4, T3) |
 
-The turnouts are `VIRTUAL_TURNOUT` placeholders, so flashing this would move nothing. Replace
-each with the real definition (`TURNOUT` for a DCC accessory decoder, `SERVO_TURNOUT` or
-`PIN_TURNOUT`) once the turnout hardware is chosen.
+The turnouts are `VIRTUAL_TURNOUT` placeholders, so flashing this would move nothing. They stay
+placeholders until every gate below is built, tested and recorded:
+
+1. **Controller type.** The default turnout controller follows D-330 once the owner confirms it
+   (Q-033): one turnout controller per turnout (NODE-TC), with the test oval running first on the
+   test-table Mega as hut 0. D-204 still applies to every type. D-329's fail-safe requirement, that
+   a failed, hung or lying controller stops trains rather than moving them, is designed, approved
+   by the owner and established before further turnout-controller development. Which EX-RAIL
+   definition replaces each `VIRTUAL_TURNOUT` follows from that choice; do not assume the CSB1
+   drives the points.
+2. **IR foul check (CLAUDE.md).** Any code that throws a turnout, or routes a train through one,
+   refuses unless that turnout's IR check reports clear. Unknown counts as fouled. Nothing
+   automatic ever throws unchecked points. The IR sensors are not built.
+3. **Lined confirmation (D-249).** EX-RAIL moves a train through a turnout only after a positive
+   "lined" confirmation for that turnout. No confirmation (refused, lost, Pi or gateway down,
+   unknown) means the train waits.
+4. **Point-position sensor (D-204).** Each turnout has a sensor that reports where its points
+   are, and nothing moves at power-up.
+5. **South straight (D-323).** No drive or lap runs through the south straight (B5, B6, T3, T4)
+   until the M-15 shorts (B5 with T3 and T4 closed, B6 with both thrown) are fixed and the fix is
+   recorded. Routes 13 and 14 set T3 and T4; they stay placeholders, and no train is routed
+   through T3 or T4, until then. Since the main loop passes the south straight, no drive or lap
+   goes round the oval until then either.
+
+Each change to the turnout definitions comes through a PR the owner approves, and flashing the
+CSB1 needs the owner's yes in that session; nothing runs before D-215 is met.
 
 ## Insulated gaps (16)
 
