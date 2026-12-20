@@ -195,6 +195,9 @@ class ThrottleSession:
         # A fresh start clears it: the person types ON (clear_stop). The stop on a CSB1 fault, when it is
         # built, sets it too (docs/permission-modes.md, N3).
         self.stop_latch = ""
+        # Whether the latched stop turned track power off (EMERGENCY STOP, a raw <!> or <! P>). A stop on a HALT
+        # or an occupied block ahead sends <!> only and leaves track power ON; the text says which.
+        self.stop_power_off = False
         # True once a raw <! P> locked the CSB1's e-stop from this window. Only <! R> (blocked here: from a laptop)
         # releases it, and the CSB1 then resumes each loco's stored speed, so <!> follows every <! P>.
         self.csb1_estop_locked = False
@@ -749,18 +752,54 @@ class ThrottleSession:
             why = f"HALT: {halt}"
         else:
             for cab in running:
-                ahead = self.driven(cab, self.wanted.get(cab, (0, True))[1])
-                if ahead.next_clear is False and self._known_occupied(ahead.next_block):
-                    why = f"the block ahead of {cab} ({ahead.next_block}) is known occupied"
+                block = next((b for b in self._running_toward(cab) if self._known_occupied(b)), None)
+                if block is not None:
+                    why = f"the block ahead of {cab} ({block}) is known occupied"
                     break
         if not why:
             return ""
         for cab in self.wanted:
             self.wanted[cab] = (0, self.wanted[cab][1])
         self._send("<!>", f"every loco stopped: {why}")
-        self._latch_stop(why)
-        return (f"Every loco stopped (<!>): {why}. Running locos: {', '.join(str(c) for c in running)}. "
-                "Check the layout, then type ON under EMERGENCY STOP to clear the stop.")
+        self._latch_stop(why, power_off=False)
+        return (f"Every loco stopped (<!>): {why}. Track power is still ON. Running locos: "
+                f"{', '.join(str(c) for c in running)}. Check the layout, then type ON under EMERGENCY STOP to "
+                "clear the stop.")
+
+    def _running_toward(self, cab: int) -> List[str]:
+        """The first block at each end a running loco may be moving toward. Its decoder direction is the one
+        asked for here (wanted speed above 0) and the one it reports while it reports moving; a loco that
+        runs only by its report runs in the reported direction. When the two disagree, or KITT does not know
+        which decoder direction is which way or which way the loco is heading, both ends are checked."""
+        layout = self.state.layout
+        where = self.location(cab)
+        found = llo.paths(layout, where) if layout is not None else {}
+        if not found:
+            return []
+        seen = self.seen(cab)
+        speed, wanted_forward = self.wanted.get(cab, (0, True))
+        directions = set()
+        if speed > 0:
+            directions.add(wanted_forward)
+        if seen.state is not None and seen.state.speed_step > 0:
+            directions.add(seen.state.forward)
+        travel = self.travel_forward(cab)
+        if len(found) > 1:
+            ends = list(found)                                 # which way it is heading is not known
+        else:
+            leaving = next(iter(found))
+            behind = "B" if leaving == "A" else "A"
+            if len(directions) == 1 and travel is not None:
+                ends = [leaving] if directions == {travel} else [behind]
+            else:
+                ends = [leaving, behind]
+        out = []
+        for end in ends:
+            path = found[end] if end in found else llo.path_ahead(layout, where.block, end)
+            block, _ = _first_block(path)
+            if block is not None:
+                out.append(block)
+        return out
 
     # actions
     def set_speed(self, cab: int, speed: int, forward: Optional[bool] = None) -> Tuple[bool, str]:
@@ -883,26 +922,37 @@ class ThrottleSession:
         """Why no speed above 0 may be asked for now, or "": a stop latched in this window, or the CSB1's
         e-stop lock set from here (it keeps any speed asked for and resumes it when released)."""
         if self.stop_latch:
-            return (f"track power stays off after a stop ({self.stop_latch}). Check the layout, then type ON "
-                    "under EMERGENCY STOP to clear it")
+            return f"{self._stop_state()}. Check the layout, then type ON under EMERGENCY STOP to clear it"
         if self.csb1_estop_locked:
             return ("the CSB1's e-stop lock (<! P>) is on: this window asks for no speed until it is released "
                     "with <! R> from a laptop and the window is opened again")
         return ""
 
-    def _latch_stop(self, why: str) -> None:
+    def _stop_state(self, capital: bool = False) -> str:
+        """What the latched stop did, for every text that names it. Track power is called off only when this
+        window sent the power off with the stop; a stop that sent <!> alone says power is still ON."""
+        if self.stop_power_off:
+            text = f"track power stays off after a stop ({self.stop_latch})"
+        else:
+            text = f"every loco stopped (<!>); track power is still ON ({self.stop_latch})"
+        return text[:1].upper() + text[1:] if capital else text
+
+    def _latch_stop(self, why: str, power_off: bool = True) -> None:
+        """Latch a stop. ``power_off``: this stop also sent all track power off (<0>)."""
+        if power_off:
+            self.stop_power_off = True
         if not self.stop_latch:
             self.stop_latch = why
-            self._audit("stop latched", why=why)
+            self._audit("stop latched", why=why, power_off=power_off)
 
     def clear_stop(self, typed: str) -> Tuple[bool, str]:
         """A fresh start after an EMERGENCY STOP: typed ON lets a raw command turn track power on again."""
         if not self.stop_latch:
             return False, "No stop to clear."
         if typed.strip() != "ON":
-            return False, f"Track power stays off: {self.stop_latch}. Check the layout, then type ON to clear the stop."
+            return False, f"{self._stop_state(capital=True)}. Check the layout, then type ON to clear the stop."
         self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
-        self.stop_latch = ""
+        self.stop_latch, self.stop_power_off = "", False
         self.last_action = self.clock()
         text = "Stop cleared: track power may be turned on again (raw <1 MAIN> with CONFIRM, in debug)."
         if self.csb1_estop_locked:
@@ -934,8 +984,7 @@ class ThrottleSession:
         function command is only for a loco driven here (so leaving debug stops it), and no raw command
         turns track power on while a stop is latched."""
         if tm.raw_power_on(command) and self.stop_latch:
-            return (f"track power stays off after a stop ({self.stop_latch}). Check the layout, then type ON "
-                    "under EMERGENCY STOP to clear it")
+            return f"{self._stop_state()}. Check the layout, then type ON under EMERGENCY STOP to clear it"
         speed = tm.raw_speed(command)
         if speed is not None and speed[1] > 0 and self._stop_refusal():
             return self._stop_refusal()
@@ -1434,8 +1483,7 @@ def run(args) -> int:
             widget.set_sensitive(able.raw)
         stop_box.set_visible(bool(session.stop_latch))
         if session.stop_latch:
-            stop_note.set_markup(_span(f"Track power stays off: {session.stop_latch}. Check the layout, then type ON.",
-                                       AMBER))
+            stop_note.set_markup(_span(f"{session._stop_state(capital=True)}. Check the layout, then type ON.", AMBER))
         add_combo.set_sensitive(able.several_locos)
         add_button.set_sensitive(able.several_locos)
         speed_note.set_markup(_span(able.speed_note, AMBER) if able.speed_note else "")
