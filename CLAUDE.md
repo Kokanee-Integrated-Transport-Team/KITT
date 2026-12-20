@@ -15,13 +15,25 @@ switch track power or reset boards.
   actions and never actuate motors or servos directly. EX-RAIL must stay safe with the Pi offline.
 - **Dry run by default.** The dispatcher, the Throttle window and the right-of-way planner send
   nothing unless deliberately armed. Never add a command path to KITT LINK's viewer process.
-- **Never enter an occupied block.** This holds in every mode, debug included. Occupancy is never
+- **Never enter an occupied block.** This holds in every mode, debug included, with one exception:
+  developer switch X13 (owner, D-241; `docs/permission-modes.md`). X13 applies only to a loco
+  driven by hand from the Throttle window in developer mode, behind the Pi password, and only for a
+  test that involves no other component (no fridge, lift or elevator). Each time, KITT warns the
+  operator and the train does not move until the operator types a reason, which is logged first.
+  X13 and X14 (below) are not built yet; until they are, the Throttle window refuses both in every
+  mode. Nothing automatic ever enters an occupied or unknown block, in any mode. Occupancy is never
   guessed: it comes from sensors plus logic, and unknown counts as occupied.
 - **Turnout IR foul check:** any code that throws a turnout, or routes a train through one, must
-  refuse unless that turnout's IR check reports clear. Unknown counts as fouled. The sensors aren't
-  built yet, so flag this in designs and reviews.
+  refuse unless that turnout's IR check reports clear. Unknown counts as fouled. The one exception is
+  developer switch X14 (owner, D-241): a throw by hand from the Throttle window, with the same limits
+  as X13 (developer mode, Pi password, no other component in the test, a warning, and a typed reason
+  logged before the throw). Nothing automatic ever throws unchecked points. The sensors aren't built
+  yet, so flag this in designs and reviews.
 - **Debug mode** may bypass software interlocks. It never bypasses the e-stop, the stop sequence
   or power-off on a fault, and it is always logged. It is entered only from admin mode.
+- **No mode widens an approval.** The transport allowlists and the approved drive limits change only
+  through their own design and PR, approved by the owner before it is built (D-255). Developer mode
+  widens nothing today.
 - **Ambiguous sensor state → STOP and alert.** The orchestrator never assumes success without
   confirmation.
 - **Live tests:** the full layout needs two people and e-stop access. On the test track, one
