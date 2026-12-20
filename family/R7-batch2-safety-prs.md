@@ -1,0 +1,35 @@
+# Round 7: Phase 2 batch 2 SAFETY fix PRs, blocked on nothing (Bassam, under Ron VIII)
+
+- Started 2026-12-20 21:17 UTC on Ron VIII's brief (local_5fd2920d). Source: review/phase2-batch2-fix-prs.md at c50d58d.
+- Base main b380b22. Budget about 2.5 million tokens; stop at weekly 85 % or 5-hour 70 %.
+- Area counts are taken from `gh pr list` by the files each PR touches; the motion sub-areas are counted separately (Ron VIII, 21:19).
+
+## Opened (CI tests passed on each; nothing merged or approved by Bassam)
+
+| Entry | PR | Head | Stacked on | Area count after |
+|---|---|---|---|---|
+| S19 | #177 | c49a416 | none | lap/drive 3 |
+| S20 | #180 | f00b56f | none | lap/drive 4 |
+| S21 | #183 | ed9bff6 | none | lap/drive 5 |
+| S31 | #176 | 7106e43 | none | Throttle 1 |
+| S32 | #179 | ad99bc0 | #176 | Throttle 2 |
+| S33 | #181 | 729c545 | #179 | Throttle 3 |
+| S36 | #185 | 46e2b10 (amend in progress) | none | Throttle 4 |
+| S29 | #178 | dedc03a | none | right of way 1 |
+| S30 | #182 | 59f5798 | #178 | right of way 2, Throttle 5 |
+| S26 | #184 | e299738 | none | dispatch 3 |
+
+In progress: occupancy S37, S38 (on S37), S40.
+
+## Held
+
+- Area full: lap/drive (S23, S24, S25, S42, S43, S62), Throttle (S34, S35), KITT LINK at 16 open (S39, S46 to S56, S49), Cirkitt at 10 (S58 to S61).
+- Waiting on another PR: S22 (batch 1 S16), S27 (C11), S28 (C1, S27), S41 (#174, CLAUDE.md), S42 (also D11).
+
+## Follow-ups from Ron VIII
+
+- S34: take S32's stop-latch wording. The text "Track power stays off ..." is wrong for the S32 stop, which sends only `<!>` and leaves power on (docs/throttle-design.md:109-110).
+- S35: add S30's lost-train warning to set_speed's returned text.
+- D-321 occupancy fix: the Throttle's rules-off debug path does not run S29's IR plan check. #178's body says so.
+- S33: the idle timeout with no mode marks the speed unknown. Accepted by Ron VIII.
+- S36: amend so that in debug a lower non-zero speed in the same direction goes out with a warning when its audit record fails. A higher speed, a direction change and other actions stay refused.
