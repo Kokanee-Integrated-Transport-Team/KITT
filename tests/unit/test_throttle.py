@@ -798,6 +798,33 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(any(r["action"] == "debug ended" for r in records))
         self.assertFalse(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])  # greyed until admin mode is back
 
+    def test_every_way_out_of_debug_stops_the_extra_locos(self) -> None:
+        """Hand back, the idle timeout and choosing another mode send speed 0 to each extra loco, as
+        the end of admin mode does (docs/throttle-design.md: leaving debug stops it)."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])           # semi-auto and full control open later
+        ways = {
+            "hand back": lambda: self.session.leave(),
+            "timeout": lambda: (setattr(self.clock, "t", self.clock.t + tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1),
+                                self.session.tick()),
+            "full control": lambda: self.session.choose(tm.FULL, GOOD),
+            "semi-auto": lambda: self.session.choose(tm.SEMI),
+        }
+        for what, way in ways.items():
+            with self.subTest(what):
+                self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+                self.assertTrue(self.session.add_loco(645)[0])
+                self.assertTrue(self.session.set_speed(645, 20, True)[0])
+                self.assertEqual(self.session.wanted[645], (20, True))
+                before = len(self.session.sent)
+                way()
+                self.assertNotEqual(self.session.mode, tm.DEBUG)
+                self.assertEqual(self.session.extra, [])
+                self.assertEqual(self.session.wanted[645], (0, True))
+                self.assertIn("<t 645 0 1>", [c for _, c, _ in self.session.sent[before:]])
+                self.assertNotIn("<t 6313 0 1>", [c for _, c, _ in self.session.sent[before:]])
+
     def test_debug_only_actions_check_admin_mode_at_once(self) -> None:
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
         self.admin_on = False                                             # no time passes: still re-checked
