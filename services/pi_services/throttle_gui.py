@@ -585,9 +585,15 @@ class ThrottleSession:
         plan = self.row_plan((cab, speed, forward))
         if plan is not None and plan.halt:              # every mode, rules off included
             return plan.halt
-        if self.mode == tm.DEBUG and not self.row_rules_on:
-            return ""
         tp = plan.get(cab) if plan is not None else None
+        if self.mode == tm.DEBUG and not self.row_rules_on:
+            # Only the right-of-way rules are off (giving way, keep-out, the lost-train case). The IR foul
+            # check and the turnouts the route needs still apply (CLAUDE.md: only X14, not built, is excepted).
+            if tp is None:
+                return ""
+            if tp.turnout_hold:
+                return tp.turnout_hold
+            return self._turnouts_pending(cab, tp)
         if tp is None:
             return ""
         banner = ""
@@ -596,12 +602,17 @@ class ThrottleSession:
             banner = rw.yield_banner(f"{tp.yields_to} ({llo.type_name(kind)})" if kind else str(tp.yields_to)) + ". "
         if not tp.speed_allowed:
             return banner + tp.reason
+        pending = self._turnouts_pending(cab, tp)
+        return banner + pending if pending else ""
+
+    def _turnouts_pending(self, cab: int, tp: rw.TrainPlan) -> str:
+        """Why ``cab`` waits for a turnout on its route that is not set for it, or ""."""
         current = self._turnout_positions()
         pending = [(t, pos) for t, pos in tp.route if current.get(t) != pos]
         if pending:
             setting = " and ".join(f"{t} {pos}" for t, pos in pending)
-            return banner + (f"{cab} may go into {tp.next_block} only once {setting} is set; nothing sets "
-                             f"turnouts from here (dry run), so it waits")
+            return (f"{cab} may go into {tp.next_block} only once {setting} is set; nothing sets "
+                    f"turnouts from here (dry run), so it waits")
         return ""
 
     def driven(self, cab: int, forward: Optional[bool] = None) -> tm.Driven:
@@ -1077,7 +1088,8 @@ class ThrottleSession:
         self.row_rules_on = False
         self.last_action = self.clock()
         return True, ("Right-of-way rules OFF for the locos driven here: they will not give way. They still "
-                      "never enter a block that is not clear, and turnouts still need their IR sensor.")
+                      "never enter a block that is not clear, and every turnout on their route still needs its IR "
+                      "foul sensor to confirm it clear.")
 
     def add_loco(self, cab: int) -> Tuple[bool, str]:
         dropped = self.check_admin(force=True)

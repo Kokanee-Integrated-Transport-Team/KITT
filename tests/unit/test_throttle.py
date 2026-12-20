@@ -381,6 +381,28 @@ class SessionTests(unittest.TestCase):
         self.session.ir_clear = dict(IR_FITTED)
         self.assertTrue(self.session.set_speed(6313, 20, True)[0])
 
+    def test_rules_off_in_debug_still_refuses_a_turnout_with_no_ir_reading(self) -> None:
+        """Round 7 fit point 1: with the right-of-way rules off in debug, set_speed and a raw <t> through T1
+        are still refused while T1's IR foul sensor does not confirm it clear. Only the rules switch off."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north, through T1
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        ok, text = self.session.set_row_rules(False)
+        self.assertTrue(ok, text)
+        self.assertIn("IR foul sensor", text)
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("the route passes T1", text)
+        self.assertIn("IR foul sensor", text)
+        ok, text = self.session.raw("<t 6313 30 1>")
+        self.assertFalse(ok)
+        self.assertIn("the route passes T1", text)
+        self.assertEqual(len(self.session.sent), before)
+        self.session.ir_clear = dict(IR_FITTED)                           # IR reads clear: allowed
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.raw("<t 6313 30 1>")[0])
+
     def test_reversing_checks_the_block_behind_in_every_mode(self) -> None:
         """Owner, 2026-12-10: never into an occupied block, debug included; reversing is no way round it."""
         self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
@@ -566,6 +588,7 @@ class SessionTests(unittest.TestCase):
             self.assertTrue(any("UNKNOWN" in w for w in session.warnings()), mode)
 
     def test_a_detection_no_train_accounts_for_halts_until_overridden_in_debug(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))                    # heading north
         self.state.layout.update("csb1", "rx", "<Q 102>", self.clock.t)   # east curve: nobody there
@@ -700,6 +723,7 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(any(r["action"] == "halt override" and r.get("serial") == 1 for r in records))
 
     def test_a_halt_stops_a_running_loco_and_latches_the_stop(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))                    # heading north
         self.session.set_occupancy(self.occ_report())
@@ -738,6 +762,7 @@ class SessionTests(unittest.TestCase):
     def test_a_loco_running_only_by_its_report_is_stopped_before_an_occupied_block_ahead(self) -> None:
         """Wanted speed 0 here, but the loco reports it is moving: the block checked is the one ahead in the
         direction it reports, in either decoder direction (6313 at west_curve heading north)."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.place(c6313=("west_curve", "south_main"))
         for report in ("<l 6313 0 21 0>", "<l 6313 0 149 0>"):          # decoder reverse, then forward, step 20
             with self.subTest(report):
@@ -757,6 +782,7 @@ class SessionTests(unittest.TestCase):
                 self.session.leave()
 
     def test_a_loco_running_by_report_with_its_heading_unknown_checks_both_ends(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 149 0>")
         self.place(c6313=("west_curve", None))                           # which way it is heading: not known
         self.session.set_occupancy(self.occ_report({"south_main": oc.OCCUPIED}))
@@ -765,6 +791,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.session.sent[-1][1], "<!>")
 
     def test_an_extra_loco_running_into_an_occupied_block_is_stopped(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 645 0 128 0>")
         self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))   # 645 heads south
@@ -781,6 +808,7 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(self.session.stop_latch)
 
     def test_a_halt_overridden_in_debug_does_not_stop_the_locos_driven_here(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
@@ -797,6 +825,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.session.sent[-1][1], "<!>")
 
     def test_an_occupied_block_ahead_of_a_running_loco_stops_it(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
         for source in ("own reading", "engine"):
@@ -822,6 +851,7 @@ class SessionTests(unittest.TestCase):
 
     def test_a_raw_stop_is_recorded_so_a_lower_speed_is_checked(self) -> None:
         """Finding 10: 6313 at 20, raw <t 6313 0 1>, HALT latched: step 10 is refused, not sent unchecked."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report())
@@ -840,6 +870,7 @@ class SessionTests(unittest.TestCase):
 
     def test_an_accepted_raw_speed_is_what_was_last_sent(self) -> None:
         """Finding 29: the plan, the warnings and the slider see the raw speed."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
@@ -854,6 +885,7 @@ class SessionTests(unittest.TestCase):
     def test_after_hand_back_the_speed_is_unknown_and_checked_in_full(self) -> None:
         """Automation may drive the loco after Hand back: a lower speed than the last one sent here is
         checked, as a start would be."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report())
@@ -876,6 +908,7 @@ class SessionTests(unittest.TestCase):
     def test_after_the_timeout_to_no_mode_the_speed_is_unknown_and_checked_in_full(self) -> None:
         """Debug times out to no mode (full control not unlocked here): as after Hand back, automation may
         drive the loco, so a lower speed than the last one sent here is checked."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report())
@@ -897,6 +930,7 @@ class SessionTests(unittest.TestCase):
     def test_a_loco_reported_stopped_is_not_restarted_unchecked(self) -> None:
         """Wanted 20 here, but the loco reports step 0 (stopped by something outside this window): a lower
         speed is checked in full, so a lost location or a HALT refuses it."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report())
@@ -1052,6 +1086,7 @@ class SessionTests(unittest.TestCase):
     def test_every_way_out_of_debug_stops_the_extra_locos(self) -> None:
         """Hand back, the idle timeout and choosing another mode send speed 0 to each extra loco, as
         the end of admin mode does (docs/throttle-design.md: leaving debug stops it)."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
         self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])           # semi-auto and full control open later
@@ -1088,6 +1123,7 @@ class SessionTests(unittest.TestCase):
     def test_closing_the_window_in_debug_stops_every_loco_driven_here(self) -> None:
         """Closing the window, or SIGTERM, SIGHUP or SIGINT, in debug: speed 0 to the main loco and each
         extra loco, and the audit record (finish() calls session.close())."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
@@ -1136,6 +1172,7 @@ class SessionTests(unittest.TestCase):
 
     def test_no_debug_action_without_an_audit_record(self) -> None:
         """A failed audit write refuses the debug action and says why; a stop or speed 0 still goes out."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
         broken = pathlib.Path(self.tmp.name)                              # a folder: no record can be appended
@@ -1182,6 +1219,7 @@ class SessionTests(unittest.TestCase):
     def test_slowing_down_without_an_audit_record_is_refused_and_stop_still_goes_out(self) -> None:
         """Fit point 6: on a failed audit in debug only a stop goes out. Slowing a loco known to be running
         (it reports the speed) to a lower non-zero speed is refused, and the refusal offers STOP."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report())
@@ -1205,6 +1243,7 @@ class SessionTests(unittest.TestCase):
         """Fit point 3: set_speed and raw() record a speed only once _send has sent it. With the audit broken
         in debug, a refused speed leaves wanted and speed_unknown as they were, so a later lower speed is
         still checked in full."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report())
@@ -1235,6 +1274,7 @@ class SessionTests(unittest.TestCase):
     def test_more_debug_actions_without_an_audit_record(self) -> None:
         """Round 7 finding 3 (#185): release from an order, the plan-halt override (no occupancy report),
         raw <1 MAIN> refused for the audit alone, raw <! P> and <0 MAIN> going out with a warning."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         from services.pi_services import beer_orders as bo
         from services.pi_services import kitt_users as ku
 
@@ -1291,6 +1331,7 @@ class SessionTests(unittest.TestCase):
             self.session.audit = self.audit
 
     def test_a_halt_override_needs_its_audit_record(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),

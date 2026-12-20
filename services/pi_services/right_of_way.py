@@ -157,6 +157,10 @@ class TrainPlan:
     yields_to: Optional[int] = None               # the train it is giving way to
     reason: str = ""
     warning: str = ""                             # e.g. going by hand into a block whose occupancy is UNKNOWN
+    # The IR foul check on the turnouts of the route the train would take, whatever else holds it: why it
+    # may not pass them, or "". Set on every train the planner routes, before any right-of-way hold, so a
+    # debug loco with the rules off still gets it (CLAUDE.md IR foul check: only the rules switch off).
+    turnout_hold: str = ""
 
 
 @dataclass(frozen=True)
@@ -664,6 +668,18 @@ class _Planner:
         first = worst[0]
         return _Directive(first.kind, first.reason, first.section, first.track, yields)
 
+    def _ir_problem(self, route: Route) -> str:
+        """Why ``route`` may not be used for the IR foul check, or "": every turnout it passes, set or only
+        assumed, needs its IR foul sensor to confirm it clear (no reading counts as fouled)."""
+        for turnout, position in route.needs:
+            if self.ir_clear.get(turnout) is not True:
+                first = (f"{turnout} would have to be set {position}" if self.turnouts.get(turnout) != position
+                         else f"the route passes {turnout} ({position})")
+                return (first + ", but its IR foul sensor "
+                        + ("says it is fouled" if self.ir_clear.get(turnout) is False
+                           else "does not confirm it clear (no reading counts as fouled)"))
+        return ""
+
     def _choose(self, train: Train, routes: List[Route], track: Optional[str]) -> Optional[Route]:
         if track is not None:
             return next((r for r in routes if r.block == track), None)
@@ -716,28 +732,35 @@ class _Planner:
                 continue
             directive = self._directive(cab)
             yields = directive.yields_to if directive else None
-            if directive is not None and directive.kind in (HOLD, WAIT):
-                result[cab] = TrainPlan(cab, directive.kind, False, yields_to=yields, reason=directive.reason + ".")
-                continue
             routes = self.topo.routes(train.block, train.leaving)
-            diverting = directive is not None and directive.kind == DIVERT
             track = None
+            if (directive is not None and directive.section is not None
+                    and any(r.block in directive.section.tracks for r in routes)):
+                track = directive.track
+            route = self._choose(train, routes, track)
+            # The IR foul check for the route it would take, worked out before any right-of-way hold.
+            ir_problem = self._ir_problem(route) if route is not None else ""
+            turnout_hold = f"{cab} holds: {ir_problem}." if ir_problem else ""
+            if directive is not None and directive.kind in (HOLD, WAIT):
+                result[cab] = TrainPlan(cab, directive.kind, False, yields_to=yields, reason=directive.reason + ".",
+                                        turnout_hold=turnout_hold)
+                continue
+            diverting = directive is not None and directive.kind == DIVERT
             if directive is not None:
                 if train.block in directive.section.tracks:
                     text = (f"{cab} holds in {train.block} until {yields} has passed" if diverting
                             else f"{cab} holds in {train.block} until the other train is in {directive.section.other(train.block)}")
                     result[cab] = TrainPlan(cab, HOLD, False, bypass=directive.track if diverting else None,
-                                            yields_to=yields, reason=f"{directive.reason}. {text}.")
+                                            yields_to=yields, reason=f"{directive.reason}. {text}.",
+                                            turnout_hold=turnout_hold)
                     continue
-                if any(r.block in directive.section.tracks for r in routes):
-                    track = directive.track
-            route = self._choose(train, routes, track)
             lead = (directive.reason + ". ") if directive is not None else ""
             bypass = directive.track if diverting else None
 
             def held(why: str) -> TrainPlan:
                 return TrainPlan(cab, HOLD, False, route.block if route else None, route.entered if route else None,
-                                 route.needs if route else (), bypass, yields, lead + f"{cab} holds: {why}.")
+                                 route.needs if route else (), bypass, yields, lead + f"{cab} holds: {why}.",
+                                 turnout_hold=turnout_hold)
 
             if route is None:
                 result[cab] = held("the track ends ahead of it")
@@ -758,11 +781,7 @@ class _Planner:
                     problem = f"{turnout} is needed {taken[0]} for {taken[1]}"
                     break
                 if self.ir_clear.get(turnout) is not True:       # every turnout passed, set or assumed
-                    first = (f"{turnout} would have to be set {position}" if self.turnouts.get(turnout) != position
-                             else f"the route passes {turnout} ({position})")
-                    problem = (first + ", but its IR foul sensor "
-                               + ("says it is fouled" if self.ir_clear.get(turnout) is False
-                                  else "does not confirm it clear (no reading counts as fouled)"))
+                    problem = ir_problem
                     break
             if problem:
                 result[cab] = held(problem)

@@ -230,6 +230,18 @@ class HeadOnTests(SafetyChecks, unittest.TestCase):
         self.assertEqual(p.trains[6313].action, rw.HOLD)
         self.assertIn("the route passes T1", p.trains[6313].reason)
 
+    def test_a_rules_off_train_held_for_another_reason_still_has_its_turnout_hold(self) -> None:
+        """Round 7 fit point 1: the IR foul check is set on the plan before any right-of-way hold, so the
+        Throttle can refuse on it for a rules-off debug loco whatever else holds it."""
+        trains = [rw.Train(688, 1, "east_curve", "A", kind="beer", manual=True, debug=True),
+                  rw.Train(6313, 3, "west_curve", "A", kind="passenger", manual=True, debug=True)]
+        p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, {"T2": True, "T3": True}, rules_on=False, debug=True)
+        self.assertEqual(p.trains[688].action, rw.PROCEED)
+        self.assertEqual(p.trains[688].turnout_hold, "")
+        self.assertEqual(p.trains[6313].action, rw.HOLD)
+        self.assertIn("688 goes into north_main first", p.trains[6313].reason)     # a right-of-way hold
+        self.assertIn("the route passes T1", p.trains[6313].turnout_hold)          # and the IR foul check
+
     def test_unknown_turnout_position_needs_a_throw(self) -> None:
         trains = [beer(6313, "west_curve", "A")]
         p = rw.plan(TOPO, trains, ALL_CLEAR, {}, {})
