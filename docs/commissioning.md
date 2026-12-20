@@ -44,8 +44,13 @@ It prints one numbered step per sensor: what to do, and what KITT must show.
 
 Before you start:
 
-1. Open KITT LINK on the Monitor tab. Track power on only if a step needs a loco to move; otherwise
-   leave it off and place locos or resistor wheelsets by hand.
+1. Open KITT LINK on the Monitor tab. A BD20 detector senses current in a rail feeder, so with no
+   DCC on the rails no current flows and a detector step cannot show OCCUPIED. Every detector step
+   therefore needs DCC on the rails. Track power comes on only after the power ban (D-215) is met
+   (H6 checks passed and recorded, Q-011 decided, on top of D-208) and only with the yes of the owner
+   or the person at the hardware for that power-on. Until then, commissioning stops before the first
+   detector step. With power on and a step that does not need a loco to move, place locos or resistor
+   wheelsets by hand.
 2. Clear the layout of every loco and car (check by eye). Every commissioned detector must read
    CLEAR. A detector that reads OCCUPIED on an empty layout fails at once.
 
