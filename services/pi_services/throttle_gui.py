@@ -252,6 +252,15 @@ class ThrottleSession:
         return (f"Throttle debug ended: {why}. Every loco driven here was stopped (speed 0)"
                 + ("; back to full control." if self.mode == tm.FULL else "; " + self._locked_text()))
 
+    def close(self, why: str = "the Throttle window closed") -> str:
+        """The window is closing (closed, or the process got SIGTERM, SIGHUP or SIGINT). In throttle debug,
+        stop every loco driven here and write the audit record, as the end of admin mode does: only debug
+        drives an extra loco, and once the process exits nothing else would stop it. Returns the message,
+        or "" when not in debug."""
+        if self.mode != tm.DEBUG:
+            return ""
+        return self._drop_debug(why)
+
     def _stop_cabs(self, cabs: List[int], why: str) -> None:
         """Speed 0 to each of ``cabs`` (a would-be command in dry run), keeping its direction."""
         for cab in cabs:
@@ -1535,10 +1544,11 @@ def run(args) -> int:
     timing = {"start": time.monotonic()}
     result = {"code": 0, "done": False}
 
-    def finish() -> None:
+    def finish(why: str = "the Throttle window closed") -> None:
         if result["done"]:
             return
         result["done"] = True
+        session.close(why)              # in debug: speed 0 to every loco driven here, and the audit record
         refresh()
         if args.snapshot is not None:
             while Gtk.events_pending():
@@ -1571,7 +1581,8 @@ def run(args) -> int:
 
     window.connect("destroy", lambda *_: finish())
     for sig_number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig_number, lambda *_: (finish(), False)[1])
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig_number,
+                             lambda *_, name=signal.Signals(sig_number).name: (finish(f"{name} received"), False)[1])
     GLib.timeout_add(TICK_MS, tick)
     window.show_all()
     refresh()

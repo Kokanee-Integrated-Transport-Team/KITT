@@ -810,9 +810,15 @@ class SessionTests(unittest.TestCase):
                                 self.session.tick()),
             "full control": lambda: self.session.choose(tm.FULL, GOOD),
             "semi-auto": lambda: self.session.choose(tm.SEMI),
+            # semi-auto locked full control again: debug now times out to no mode (the other branch of tick)
+            "timeout to no mode": lambda: (setattr(self.clock, "t", self.clock.t + tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1),
+                                           self.session.tick()),
+            "window closed": lambda: self.session.close(),
         }
         for what, way in ways.items():
             with self.subTest(what):
+                if what == "timeout to no mode":
+                    self.assertFalse(self.session.full_unlocked)
                 self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
                 self.assertTrue(self.session.add_loco(645)[0])
                 self.assertTrue(self.session.set_speed(645, 20, True)[0])
@@ -823,7 +829,33 @@ class SessionTests(unittest.TestCase):
                 self.assertEqual(self.session.extra, [])
                 self.assertEqual(self.session.wanted[645], (0, True))
                 self.assertIn("<t 645 0 1>", [c for _, c, _ in self.session.sent[before:]])
-                self.assertNotIn("<t 6313 0 1>", [c for _, c, _ in self.session.sent[before:]])
+                if what != "window closed":          # closing stops the main loco too (see the test below)
+                    self.assertNotIn("<t 6313 0 1>", [c for _, c, _ in self.session.sent[before:]])
+                if what == "timeout to no mode":
+                    self.assertIsNone(self.session.mode)
+
+    def test_closing_the_window_in_debug_stops_every_loco_driven_here(self) -> None:
+        """Closing the window, or SIGTERM, SIGHUP or SIGINT, in debug: speed 0 to the main loco and each
+        extra loco, and the audit record (finish() calls session.close())."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.add_loco(645)[0])
+        self.assertTrue(self.session.set_speed(645, 20, True)[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        before = len(self.session.sent)
+        note = self.session.close("SIGTERM received")
+        self.assertIn("Throttle debug ended: SIGTERM received", note)
+        sent = [c for _, c, _ in self.session.sent[before:]]
+        self.assertIn("<t 645 0 1>", sent)
+        self.assertIn("<t 6313 0 1>", sent)
+        self.assertEqual(self.session.wanted[645], (0, True))
+        self.assertEqual(self.session.wanted[6313], (0, True))
+        self.assertNotEqual(self.session.mode, tm.DEBUG)
+        self.assertEqual(self.session.extra, [])
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        self.assertTrue(any(r["action"] == "debug ended" and r["reason"] == "SIGTERM received" for r in records))
+        self.assertEqual(self.session.close(), "")                   # not in debug: nothing to stop
 
     def test_debug_only_actions_check_admin_mode_at_once(self) -> None:
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
