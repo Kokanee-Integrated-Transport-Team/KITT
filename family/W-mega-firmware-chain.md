@@ -26,6 +26,13 @@ Order of work:
 3. PR #139 (only after #109 and #117 are both on `main`): rebuild `feature/kitt-mega-block-lights`
    as `origin/main` plus its own commit `91ff06a`, so its diff is only that commit and the conflict
    resolution.
+4. **Mega port by id (R-12; owner 2026-12-20: "don't forget"), only after PR #74 is on `main`:** one
+   small PR that stops `kitt-mega-feed` and `mega_feed` naming `/dev/ttyACM0`. The unit and the feed
+   take the Mega's `/dev/serial/by-id/...` path from one setting (the exact name is read on the new
+   Pi, since it carries the board's serial number), refuse to start when the setting is missing, and
+   never fall back to `ttyACM0`. Update `deploy/README-deploy.md`, the install script and the
+   kitt_mega README, with tests. Must be on `main` before the service is enabled on the new Pi;
+   enabling itself stays a hardware action with the owner's yes in that Pi's session (R-12).
 
 Check the preconditions with:
 `git merge-base --is-ancestor 25c37aa origin/main` (#74 merged),
@@ -59,7 +66,7 @@ Done means, per PR:
 - Each PR description updated as in section 10. The owner approves each at its new head; Ron merges.
 
 Out of scope: any change to #143 or its branch `feature/kitt-mega-watchdog`; any change to #74 or
-#117; the `kitt_mega` version number (owner question, section 9); flashing (H4).
+#117 before they merge (step 4 follows #74 in its own PR); the `kitt_mega` version number (owner question, section 9); flashing (H4).
 
 ## 2. Fundamentals and safety rules that apply
 
@@ -242,7 +249,7 @@ D-213, one BD20 per block on the red feeder). Ask Ron first; it is not required 
 | #109 and #139 both say `kitt_mega 2`. Bump #139 to 3? | Not decided. **Owner question, no Q-id yet** (Ron assigns one in the plan section 6 consolidation). Meanwhile change no version number. Nothing is flashed until the owner says (H4), and #109 and #139 merge back to back. Put the question in both PR descriptions. |
 | #74 is not merged yet. What now? | Do #118, then checkpoint and wait. The rebase needs #74 on `main` (plan section 2). |
 | Fix the coupling where `BarFeed` is lost if the lamp socket fails (`mega_feed.py:659-668` at `96d61c5`)? | No. The code says it on purpose: "keep reading the Mega, write nothing to it". The bar then shows unknown, which is safe. Note it in the PR description. |
-| Replace `/dev/ttyACM0` with the Mega's by-id path? | Not here. It is #74's follow-up before the service is enabled on the new Pi (plan section 1). |
+| Replace `/dev/ttyACM0` with the Mega's by-id path? | Yes, as step 4 of the order of work, after #74 merges and before the service is enabled on the new Pi (R-12). |
 | May I flash or bench test on the Mega? | No. H4, owner's yes and a backup first (`CLAUDE.md:80-83`). The watchdog bench test (`wdt_bench`, #143) is the owner's hardware step under D-216: bench only, firmware backup first, the owner's yes in the session doing it. Not this task. |
 | Turn on the watchdog, or rebase #143 too? | No. Q-014 is answered (D-216: yes, after the bench test passes on this board), but the bench test has not run and #143 is outside this task. Leave `feature/kitt-mega-watchdog` alone. |
 | Is the 0x46 / OE D4 / 0x43 / OE D5 map approved? | 0x43 and D5 are on `main` (Q-035, PR #131). The rest is U-03, Mom-reported and unproven. Keep the pins; do not relabel them in these PRs; the proof is the owner's approval of #132 (W-inventory-132). |
