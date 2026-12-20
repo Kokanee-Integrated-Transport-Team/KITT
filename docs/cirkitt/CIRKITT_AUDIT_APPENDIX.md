@@ -1,6 +1,6 @@
 # CIRKITT audit appendix: file-by-file coverage and findings
 
-Generated from the audit workflow output. Repository `https://github.com/matthew-wahl-FLOW/KITT`, ref `origin/main`, commit `e35e4b9929c48ff66a96ee32c7ad3d9667f877ae`, completed 2026-12-17T18:32:26Z. Main text: [CIRKITT_REPOSITORY_AUDIT.md](CIRKITT_REPOSITORY_AUDIT.md).
+Generated from the audit workflow output. Repository `https://github.com/Kokanee-Integrated-Transport-Team/KITT`, ref `origin/main`, commit `e35e4b9929c48ff66a96ee32c7ad3d9667f877ae`, completed 2026-12-17T18:32:26Z. Main text: [CIRKITT_REPOSITORY_AUDIT.md](CIRKITT_REPOSITORY_AUDIT.md).
 
 Columns: maturity (operational, partial, placeholder, pseudocode, obsolete, design-doc, data, test, config); CIRKITT relevance (owned, interface, context, none); read = every line read (binary files: metadata only).
 

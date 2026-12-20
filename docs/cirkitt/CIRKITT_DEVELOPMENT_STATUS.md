@@ -95,7 +95,7 @@ git diff --name-status -M <that SHA> origin/main
 ```
 
 Then read every changed file in full (not only the diff), check open PRs through the GitHub API
-(`https://api.github.com/repos/matthew-wahl-FLOW/KITT/pulls?state=open`), update the audit documents,
+(`https://api.github.com/repos/Kokanee-Integrated-Transport-Team/KITT/pulls?state=open`), update the audit documents,
 and advance `completed_audit` in the checkpoint only after that review is complete. If the old SHA
 is missing from history, run a fresh full audit. On Windows, run CIRKITT tests with the POSIX stubs:
 create `fcntl.py`, `grp.py`, `pwd.py`, `termios.py` each containing `def __getattr__(n): return 0`
