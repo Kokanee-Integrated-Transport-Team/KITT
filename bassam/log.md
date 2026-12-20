@@ -66,7 +66,8 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-20 10:26 | joe | S18 | New follow-up item, held for the next round with S17: docs/lap-test.md after S11 (POWEROFF now live at :233-238 and :258-260; AUTOMATIONs 10, 20, 30 not startable at :271 and :277) |
 | 2026-12-20 10:26 | joe | close | Round 5 closed apart from S2 (waits for #161). Ten PRs open, CI pass, all ready per Ron: #162 #163 #164 #165 #166 #167 #168 #169 #170 #171. Held: S2, S17, S18; #163 clause after #161; #147 gets S4 wording. Tokens: workers about 505k, Joe about 60k, total about 565k of 1.5M. Usage 18 % (5 h), 52 % weekly |
 - 2026-12-20 20:05 UTC: Ron VIII (local_5fd2920d) is lead per heartbeat v135; page build base is now Ron VIII's v58 file, copied to Joe's scratchpad dash/. Round 5 heads unchanged; S2 waits for #161 (open).
-- 2026-12-20 20:25 UTC: owner page request (name, host, help button size, no emojis, question links) built as r31 on v58 and handed to Ron VIII; owner's Ron voice and Joe-to-Bassam rename forwarded to Ron VIII.
-- 2026-12-20 20:45 UTC: owner PR panel request (drop Waiting on you box, queued state by plan turn, header count opens the plan) built as r33 (includes r31) and handed to Ron VIII.
-- 2026-12-20 20:55 UTC: owner asked to remove the Urgent tick beside 'I would like to take this'; built as r34 (includes r31 and r33) and handed to Ron VIII.
-- 2026-12-20 21:05 UTC: owner asked to show tasks only as full cards; built as r35 (includes r31 to r34) and handed to Ron VIII.
+- 2026-12-20 20:16 UTC: owner page request (name, host, help button size, no emojis, question links) built as r31 on v58 and handed to Ron VIII; owner's Ron voice and Joe-to-Bassam rename forwarded to Ron VIII.
+- 2026-12-20 20:19 UTC: owner PR panel request (drop Waiting on you box, queued state by plan turn, header count opens the plan) built as r33 (includes r31) and handed to Ron VIII.
+- 2026-12-20 20:20 UTC: owner asked to remove the Urgent tick beside 'I would like to take this'; built as r34 (includes r31 and r33) and handed to Ron VIII.
+- 2026-12-20 20:22 UTC: owner asked to show tasks only as full cards; built as r35 (includes r31 to r34) and handed to Ron VIII.
+- 2026-12-20 20:24 UTC: Joe is renamed Bassam (D-338). This log moved from joe/log.md to bassam/log.md; dashboard row coordinator/joe copied to coordinator/bassam and the old row deleted. Older records and the KITT-joe-* worktrees keep the name Joe. The four times above for r31, r33, r34 and r35 were estimates and are corrected here to the commit times (20:16, 20:19, 20:20, 20:22).
