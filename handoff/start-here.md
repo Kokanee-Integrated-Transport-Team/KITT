@@ -45,6 +45,7 @@ charter.
    Sidebar (owner, 2026-12-20): only the lead Ron is in view. The new lead detaches itself to top
    level (`detach_session` "self"), files itself in the sidebar section "KITT", and moves the old lead
    (with whatever nests under it) into the section "Ron (past)", which stays folded.
+9b. **Dashboard answer route.** The page's buttons send to the session that last published the page. The lead Ron publishes every page version (Joe builds and tests, then hands Ron the file); a new lead republishes the current page once, unchanged, after reading it, and watches it.
 9a. **Task picks by credit (dashboard v34).** A member's `members/<uid>/requests/assign-<time>` (kind `assign`) carries a capacity object {five_hour_pct, weekly_pct, plan, time, prefer, note}. Ron answers it at check-in in `answers/<request id>` with one task id that fits: small tasks (a docs bundle, a single-file fix from `review/phase2-batch1-fix-prs.md`, a packet in Up for grabs) when the member has little left; larger ones only with room for a full PR and its CI. Never a task that needs hardware, power (D-215) or an open owner question. Write the claim on the task card as usual.
 9. **Owner questions** go on the dashboard `questions/<id>` with options and Ron's advice, and in
    `questions.md`. Mark SAFETY and MAJOR. Write each card for easy reading (owner, 2026-12-20): the
