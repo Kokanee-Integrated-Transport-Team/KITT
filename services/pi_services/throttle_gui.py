@@ -692,11 +692,14 @@ class ThrottleSession:
         return "Handed back." if self.automation(self.cab) else "No mode: the controls are locked."
 
     def tick(self) -> str:
-        """Admin mode still on for throttle debug, then the idle timeouts. Returns a message when the mode
-        changed."""
+        """Admin mode still on for throttle debug, then a running loco stopped on a HALT or an occupied block
+        ahead, then the idle timeouts. Returns a message when the mode changed or a stop was sent."""
         dropped = self.check_admin()
         if dropped:
             return dropped
+        stopped = self.check_running()
+        if stopped:
+            return stopped
         limit = tm.IDLE_TIMEOUT_S.get(self.mode or "")
         if limit is None or self.clock() - self.last_action < limit:
             return ""
@@ -711,6 +714,53 @@ class ThrottleSession:
         self.halt_override, self.occ_override = (), None
         self._audit("timed out", mode=old or "")
         return f"{old} timed out after {limit / 60:.0f} min idle" + (f": back to {self.mode}." if self.mode else ".")
+
+    def _running(self) -> List[int]:
+        """The locos driven here that are running: asked for a speed above 0 here, or reported moving."""
+        if self.mode not in tm.MODES:
+            return []
+        out = []
+        for cab in self._driven_cabs():
+            seen = self.seen(cab)
+            if self.wanted.get(cab, (0, True))[0] > 0 or (seen.state is not None and seen.state.speed_step > 0):
+                out.append(cab)
+        return out
+
+    def _known_occupied(self, block: Optional[str]) -> bool:
+        """``block`` is known occupied: by the occupancy engine's report or this window's own newest reading."""
+        layout = self.state.layout
+        if block is None or layout is None:
+            return False
+        return self._block_occupancy(block) == oc.OCCUPIED or layout.block_state(block) == lay.OCCUPIED
+
+    def check_running(self) -> str:
+        """Run every tick. When KITT is halted (and throttle debug has not overridden that halt), or the block
+        ahead of a running loco driven here is known occupied, stop every loco (<!>, docs/throttle-design.md:
+        HALT) and latch the stop (D-001: ambiguous sensor state, STOP and alert). Returns why, or "". A stop
+        already latched here has stopped every loco: nothing is sent again until it is cleared."""
+        if self.stop_latch:
+            return ""
+        running = self._running()
+        if not running:
+            return ""
+        halt, overridden = self.current_halt()
+        why = ""
+        if halt and not (overridden and self.mode == tm.DEBUG):
+            why = f"HALT: {halt}"
+        else:
+            for cab in running:
+                ahead = self.driven(cab, self.wanted.get(cab, (0, True))[1])
+                if ahead.next_clear is False and self._known_occupied(ahead.next_block):
+                    why = f"the block ahead of {cab} ({ahead.next_block}) is known occupied"
+                    break
+        if not why:
+            return ""
+        for cab in self.wanted:
+            self.wanted[cab] = (0, self.wanted[cab][1])
+        self._send("<!>", f"every loco stopped: {why}")
+        self._latch_stop(why)
+        return (f"Every loco stopped (<!>): {why}. Running locos: {', '.join(str(c) for c in running)}. "
+                "Check the layout, then type ON under EMERGENCY STOP to clear the stop.")
 
     # actions
     def set_speed(self, cab: int, speed: int, forward: Optional[bool] = None) -> Tuple[bool, str]:
