@@ -45,6 +45,7 @@ Batch progress (update after each step):
 - 00:23: owner (in session): "inventory should be accessible from kitt-link" (D-261, to confirm). Today only in the Cirkitt developer preview. Ron proposed a read-only Inventory view in normal mode after #132 merges; scope waits on the owner.
 - 00:23: owner's row `approvals/pr-132-bc6a555` (writer uid = owner). 00:24: #132 merged as `fce36ef` (D-262; U-03 confirmed, five allocations). **Tonight's batch (D-233) is complete.** 00:24: `main` merged into #154 (update-branch, expected head `50fd91c`): new head `6d6241e` (parents `50fd91c`, `fce36ef`; only `CLAUDE.md`, `docs/permission-modes.md`), CI running. Next: owner approves #154 at `6d6241e`; then the stale-label docs PR; then #74 onward; then the move to the organization (D-237).
 - 00:30: owner set D-261's scope in session: both options (read-only view and editing as a draft), sensors link to the sensors page, Sensors tab becomes Sensors, lights and controls with a type filter; not developed now (no Pi); after all phases. Q-069 asks the owner to confirm on the dashboard. #154 CI passed at `6d6241e`.
+- 00:32: Q-069 confirmed (D-261). 00:33: owner's row `approvals/pr-154-6d6241e`; #154 merged as `57f03db` (D-263, SAFETY; D-241 'every time' confirmed). Worktree `C:/Users/matt/Ron/KITT-d241` can be removed. Next: the stale-label docs PR, then #74 onward.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
