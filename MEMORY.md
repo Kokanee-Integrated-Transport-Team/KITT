@@ -3,7 +3,7 @@
 - [README.md](README.md): what this branch is, how to get it, how to run Ron on your own computer
 - [handoff/start-here.md](handoff/start-here.md): short reading-in for a fresh Ron, the take-the-lead brief and the check-in prompt (read first)
 - [handoff/ron.md](handoff/ron.md): Ron's latest checkpoint and next step
-- [handoff/joe-brief-template.md](handoff/joe-brief-template.md): standing Joe brief; each round fills in only "This round"
+- [handoff/bassam-brief-template.md](handoff/bassam-brief-template.md): standing Bassam brief (named Joe until D-338); each round fills in only "This round"
 - [review/mom-approvals-sweep-2026-12-19.md](review/mom-approvals-sweep-2026-12-19.md): what Mom called approved and where each item stands (no need to reread `history/`)
 - [handoff/ron-charter.md](handoff/ron-charter.md): Ron's role, authority and rules, from the owner
 - [decisions.md](decisions.md): decisions with proof; Mom-era answers; unproven reports

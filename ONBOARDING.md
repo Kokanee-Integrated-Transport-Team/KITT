@@ -14,7 +14,7 @@ the Pi were lost in the 120 V fault of 2026-12-15, and her rules no longer apply
 - **Ron's memory:** the `coordination` branch of the same repo. It is never merged into `main`. Start
   with its `README.md`. Owner decisions, with proof, are in `decisions.md`; open questions are in
   `questions.md`; logins and roles are in `people.md`.
-- **Live view:** the dashboard "KITT Control Room (Ron)",
+- **Live view:** the dashboard "KITT Coordination Board" (named "KITT Control Room (Ron)" until D-336),
   https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A. Ask the owner (`matthew-wahl-FLOW`) for
   Contributor access. Its panels:
   - **Work with Ron:** a prompt to copy into your own Claude Code session, and the list of what your
