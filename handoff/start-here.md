@@ -94,7 +94,10 @@ tasks and requests for every uid in people.md and every uid listed under members
 per collection (never skip requests). Delete each inbox row once handled. (3) Refresh the dashboard PR
 status: save meta/prs with the ArtifactData get action and out_dir, run python -I tools/refresh_prs.py
 --current <that file> --out <new file>, and write the new file to meta/prs with set and if_version; the
-lines it prints are the PRs that are new, closed or have a new head. Note changed PRs and issues in
+lines it prints are the PRs that are new, closed or have a new head. Then sync people (D-356): save
+meta/people the same way, run python -I tools/sync_people.py --current <that file> --out <new file>,
+and write it to meta/people with set and if_version only if it prints ADDED or JOINED; tell the owner
+each new login so they can share the page with that person, and look into any GONE line. Note changed PRs and issues in
 handoff/ron.md for review; never merge without the owner's dashboard approval row for that PR at its
 current head. (4) Record owner answers in decisions.md and questions.md and on the dashboard (including
 the Decision log collection dlog), compare every owner answer row with what is recorded, check each
