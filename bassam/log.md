@@ -116,3 +116,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 23:23 UTC: owner page request (Open Questions & Decisions full width) built as r40 on v64 (one line: 'inbox' added to WIDE) and handed to Ron IX.
 - 2026-12-20 23:48 UTC: owner report: joe-braun-FLOW missing from the Who dropdown; cause meta/people.core lacks him (people.md has him as member). Sent Ron IX the one-row data fix.
 - 2026-12-20 23:49 UTC: owner rule (anyone on GitHub is added to the dashboard automatically) forwarded to Ron IX with a sync proposal; artifact sharing stays an owner action.
+- 2026-12-20 23:50 UTC: owner clarified D-356: anyone on the dashboard is in the dropdowns; page proposal (core logins + members uids with profile names) sent to Ron IX.
