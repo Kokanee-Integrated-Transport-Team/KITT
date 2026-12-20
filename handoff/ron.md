@@ -109,6 +109,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
    - 23:06: **D-347** owner approved #164 (S4) at `31a0c86` (row 23:05:14, writer uid = owner; the page sent it to Bassam's session, which relayed it): queued 23:06, position 1; meta/prs `queue` written (v70), dlog D-347. Ron VIII retired, loop `a3744de5` deleted.
    - 23:07: **D-348** owner approved #165 (S10) at `7a16422` (row 23:06:13, writer uid = owner, relayed by Bassam): queued, position 2; meta/prs `queue` and dlog written.
    - 23:10: **D-349** owner approved #167 (S5) at `fe1ae17` (row 23:09:56, writer uid = owner, relayed by Bassam): queued, position 1; meta/prs `queue` and dlog written. Merged by the queue: **#163** 23:03 as `67e0b7e` (D-346), **#164** 23:07 as `5410808` (D-347), **#165** 23:09 as `af4b46b` (D-348).
+   - 23:12: owner (via Bassam, about 23:11): a wiring and power view on the dashboard is deferred, "to be developed once appropriate": item H in `handoff/owner-work-list-2026-12-20.md`, after the Cirkitt stack (#89 onward) settles.
 5. **Lessons today:** check every time Bassam gives against his commit or file time before recording it; run an adversarial review on every research note and every code round before it goes to the owner (both caught real defects today); CLAUDE.md governs over Ron's own rulings (S36 slowing ruling reversed).
 
 ## Next steps for Ron VIII (2026-12-20 10:11 UTC, handover from Ron VII)
