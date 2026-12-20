@@ -2,7 +2,7 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
-- **Last checkpoint:** 2026-12-20 01:36 UTC. Fourth handover (D-238): the fourth Ron session (`local_4e356f59`, context about 66 %) hands the lead to a fresh Ron session started in this folder (`local_3e7e5db6`, "Ron (fifth lead): take over KITT coordination", started 01:36). Read "Next steps for the fifth lead" just below first, and `handoff/start-here.md` before this file.
+- **Last checkpoint:** 2026-12-20 02:49 UTC. Fifth handover (D-238): the fifth Ron session (`local_3e7e5db6`, context about 70 %) hands the lead to a fresh Ron session started in this folder, which takes the lead and begins **Phase 2 batch 1** on its own (D-285). Read "Next steps for the sixth lead" just below first, and `handoff/start-here.md` before this file.
 - **Dashboard:** https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A ("KITT Control Room (Ron)", version 20; page source last published from the fifth session's scratchpad `dash/kitt-control-room.html`; re-read it with the Artifact `read` action before editing; keep every record under about 30 KB). The browser pane is now signed in to claude.ai and github.com.
 
 - **Lead now (2026-12-20 01:36):** the fifth Ron session (`local_3e7e5db6`, "Ron (fifth lead): take over KITT coordination", detached to top level and filed in sidebar section "KITT"; the fourth Ron moved to "Ron (past)"). Check-in loop: cron job `ff15c6ae`, every 20 minutes, session-only. Heartbeat version 65.
@@ -66,6 +66,7 @@ Batch progress (update after each step):
 - 01:15: owner's row `approvals/pr-140-63b39ad`; #140 merged as `c6b0759` (D-272). 01:16: `main` merged into #146 (expected head `e572d24`): new head `837e844` (parents `e572d24`, `c6b0759`; same 2 files; README fits D-264 and D-267: PC USB, bench), CI running. Next: owner approves #146; then #148, #152.
 - 01:18: owner's row `approvals/pr-146-837e844`; #146 merged as `8024982` (D-273). 01:18: `main` merged into #148 (expected head `2452410`): new head `ea71961` (parents `2452410`, `8024982`; same 2 files; README fits D-264 and D-267), CI running. Next: owner approves #148; then #152 (CLAUDE.md, may conflict with #154).
 - 01:36 (fifth lead, `local_3e7e5db6`, took the lead 01:36, loop cron `ff15c6ae`): owner's row `approvals/pr-148-ea71961` (01:35:48, writer uid = owner). 01:37: #148 merged as `170e51b` (D-275). 01:38: `main` merged into #152 in worktree `C:/Users/matt/Ron/KITT-claude-md` (expected head `d943f2c`): `CLAUDE.md` conflicted with #154; resolved by keeping both texts (#152's D-223 viewer-intents sentence on the dry-run line, main's X13 text on the occupied-block line); against main only #152's own sentence differs. New head `a89d909` (parents `d943f2c`, `170e51b`), pushed; 01:44 CI passed, CLEAN. Next: owner approves #152 at `a89d909` (resolution shown to the owner in the session); then the move to the organization (D-237).
+- 02:48: #158 merged by the queue as `ae197b9` (D-286); worktree `KITT-mq-wording` removed; plan step marked done. 02:49: the fifth Ron stopped its check-in loop (cron `963b81a8`) and hands over (D-238, D-285): the sixth Ron takes the lead and begins Phase 2 batch 1.
 - 02:46 check-in: owner's row `approvals/pr-158-6b716d1` (02:42:39, writer uid = owner); #158 CLEAN, CI passed, added to the merge queue at `6b716d1` (GraphQL `enqueuePullRequest`), position 1. `riley316` accepted and is an organization member; `BD-FLOW` and `flowylinds` pending. No issue activity, all record commits carry the trailer. Usage 34 % / 28 %, context 68 %.
 - 02:45: **dashboard version 27** (owner's request): complete plan steps (Ron's `complete: true`, or merged PRs listed in `done` and none still open) leave the numbered list and fold into one closed "Completed (n steps)" box at the bottom; open steps are renumbered. Set `complete: false` on a step to keep it showing. Owner asked when Phase 2 is: by D-232 it starts once the mergeable Phase 1 PRs are on `main`, which is now true (the approved batches are merged; what is left needs rebuilding, changes or the owner's decisions). Estimate and options given to the owner in the session (02:45); waits for the owner's go.
 - 02:42: **dashboard version 26** (owner's report: a long question chip ran past the task card's edge, and #158 was not visible). Chips now wrap inside their card. New PR state "Tests running" (`testing`: review ready, base main, CI running or not run, not behind, no conflicts): it shows under "Waiting on you" as "Ready soon" instead of a pale plan chip. #158 was missing because at the 02:32 write its CI was still running; `meta/prs` refreshed at 02:42 (CI passed, CLEAN), so it is now under "Waiting on you". Lesson: after opening a PR, refresh `meta/prs` again once its CI has passed. Header note now says Ron adds approved PRs to the merge queue.
@@ -79,6 +80,44 @@ Batch progress (update after each step):
 - 02:06 to 02:08: owner's go for the organization move (D-280). Before the move: no Ron, Joe or worker session running, no CI running; repo user-owned, public; collaborators `riley316`, `BD-FLOW`, `flowylinds` (write), no invitations; `main` protection: check `tests`, strict, admins included, 0 reviews, conversation resolution, no force-push, no deletion; ruleset 29967026 "coordination protection" active; 0 secrets, 0 webhooks; org free plan, base permission read, members cannot create repositories, no 2FA requirement, member `matthew-wahl-FLOW` only. Old address found in: 5 docs on `main` (`docs/DEPLOYMENT_READINESS.md`, four `docs/cirkitt/` files), coordination `README.md`, `ONBOARDING.md`, `handoff/reach-ron-message.md`, `handoff/start-here.md`, `handoff/joe-brief-template.md`, `questions.md` (open text), `tools/refresh_prs.py`, the dashboard page (`REPO`, `DEC_URL`, prompts in `meta/prompts`), the check-in cron prompt, and the fallback task `~/.claude/scheduled-tasks/ron-kitt-fallback-checkin/SKILL.md`; one `git remote set-url` covers every Ron clone and worktree (all are worktrees of `Ron\KITT`). History files and past decisions stay as written. 02:08: the transfer call (`gh api -X POST repos/matthew-wahl-FLOW/KITT/transfer -f new_owner=Kokanee-Integrated-Transport-Team`) was stopped by the session's permission check; it waits for the owner to allow it. Inviting members needs the `admin:org` scope, which the CLI token lacks (it has `repo`, `read:org`): use the browser pane, or the owner runs `gh auth refresh -s admin:org`.
 - 02:04: owner's row `approvals/pr-152-a89d909` (02:02:26, writer uid = owner; the page also sent it to the session). #152 merged as `f5b94d9` (D-279, SAFETY as D-223 decided). **The earlier approvals batch is complete.** Dashboard: `meta/prs` refreshed (32 open), plan step 1 marked done, `prmap/pr-152` removed, `dlog/D-279`. Worktree `C:/Users/matt/Ron/KITT-claude-md` (branch of #152) can be removed. Open point from #152's record: #130 lists a sixth intent, "watching", that the merged text does not allow; one of them changes before the v6.0 build. Next: the move to the organization (D-237), after the owner's Q-071 row (D-276).
 - 01:50 check-in: owner's row `answers/Q-070` "Confirmed" (01:42, writer uid = owner): D-264, D-266, D-267 confirmed; recorded in `decisions.md`, `questions.md`, `answers/Q-070`, `dlog`. No PR head changes, no issue activity, all branch commits carry the trailer. Usage 23 % / 27 %, context 36 %. Waiting on the owner: #152 at `a89d909`, Q-071. Dashboard `meta/prs`, `meta/prmap`, `prmap/pr-152`, `dlog/D-275` updated; `prmap/pr-148` removed.
+
+## Next steps for the sixth lead (2026-12-20, handover from the fifth Ron)
+
+1. **Take the lead** as in `handoff/start-here.md`: `gh` check, pull, read the clock in its own call, heartbeat
+   (`coordinator/heartbeat`), sidebar (detach yourself to top level, file yourself in "KITT", move the fifth Ron
+   `local_3e7e5db6` into "Ron (past)"), and the 20-minute check-in loop with the check-in prompt in start-here
+   (it refreshes the PR status with `tools/refresh_prs.py`). The repository is now
+   `Kokanee-Integrated-Transport-Team/KITT` (D-280); the old address redirects.
+2. **Merges** go through the merge queue (D-281, D-282, D-284; start-here item 2): check the owner's row
+   `approvals/pr-<n>-<sha7>` at the PR's current head, then GraphQL `enqueuePullRequest` with `expectedHeadOid`.
+   Never `gh pr merge`, never merge `main` into a PR to update it. After opening a PR, refresh `meta/prs` again
+   once its CI has passed, so it shows under "Waiting on you".
+3. **Begin Phase 2 batch 1 now (D-285, the owner's go; no further go needed).** Phase 2 is the line-by-line review
+   of `main` (charter section 11), one note per area in `review/<area>.md` (layout and rules in `review/README.md`:
+   per file purpose, how it connects, safety-relevant logic, bugs, dead code, doc drift; each note names the `main`
+   SHA it was made against). Run it as a Workflow (the charter: Phases 1, 2 and 5 use workflows with adversarial
+   verification; the owner asked for it to start automatically). Batch 1 areas: **orders and beer**
+   (`services/orders/`, the order, beer, fridge, lift and elevator parts of `services/pi_services/`),
+   **deploy** (`deploy/`, `docs/DEPLOYMENT_READINESS.md`), **docs** (`docs/`, checked against the code and
+   `decisions.md`, not the area docs of later batches), **hardware data** (`hardware/`), **layouts and EX-RAIL**
+   (`kitt/layouts/`, `kitt/ex-csb1/`, `kitt/locos/`). Read each area's tests with its code (no separate tests pass).
+   Read-only: no code changes, no PR comments, no issues. Findings that need a decision go to the owner as
+   questions (dashboard `questions/<id>` and `questions.md`, SAFETY marked); bugs become a short list in the note
+   for later PRs. Estimate given to the owner: all of Phase 2 about 2 to 3 million tokens in three batches; check
+   `get_usage` before and during, and stop at the reserve (5-hour 70 %, weekly 60 %): checkpoint and resume after
+   the reset (04:50 UTC for the current window). Commit each finished note to `coordination` as it lands. Report
+   to the owner at the end of the batch (charter: report at the end of each phase and wait where a decision is
+   needed); batches 2 (KITT LINK, motion and dispatch) and 3 (Mega and serial, firmware, after the Mega chain
+   lands) follow, batch 3 not before the Mega chain merges.
+4. **Waiting on others:** `BD-FLOW` and `flowylinds` to accept their organization invitations (`riley316`
+   joined); Q-071 (the owner confirms the dashboard and D-276 to D-278, D-280, D-281, D-284, D-285); the open
+   questions on the Decisions panel.
+5. **Dashboard:** version 27; page source in the fifth session's scratchpad `dash/kitt-control-room.html` (re-read
+   the live page with the Artifact `read` action before editing). Prompts and the may / may-not list are data in
+   `meta/prompts` (keep `FAMILY.md` step 0 the same). The plan (`meta/prmap` order) folds a step once its PRs are
+   all merged. Seven open PRs are in no plan step (#95, #97, #118, #127, #130, #144, #147): place them.
+6. **Later:** the Mega chain (#109, #139, #143) needs rebuilding on today's `main` (200+ commits behind) and the
+   by-id port change (R-12); #130's sixth intent "watching" against the merged `CLAUDE.md` text (D-279).
 
 ## Next steps for the fifth lead (2026-12-20 01:36 UTC)
 
