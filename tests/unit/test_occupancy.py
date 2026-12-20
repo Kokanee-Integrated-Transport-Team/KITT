@@ -420,6 +420,19 @@ class HaltTests(unittest.TestCase):
         self.assertFalse(oc.override_active(override, later))
         self.assertEqual(len(later.reasons), 2)
 
+    def test_a_second_unexplained_detection_with_the_same_reason_ends_the_override(self) -> None:
+        # motion-dispatch finding 14 (occ-1): the same reason text must still give the halt a new serial.
+        rig = self.all_detected()
+        first = rig.step([("east_curve", True)]).halt
+        override, _, _ = oc.override_halt(first, True, "CONFIRM", "Pat Example", rig.t)
+        self.assertTrue(oc.override_active(override, first))
+        self.assertTrue(oc.override_active(override, rig.step([("east_curve", False)]).halt))   # no new event
+        second = rig.step([("east_curve", True)]).halt                 # a new train no one accounts for
+        self.assertEqual(second.reasons, first.reasons)                # the same text, listed once
+        self.assertEqual(second.since, first.since)
+        self.assertGreater(second.serial, first.serial)
+        self.assertFalse(oc.override_active(override, second))
+
     def test_two_trains_are_followed_separately(self) -> None:
         rig = self.all_detected(["west_curve", "east_curve"])
         rig.place(6313, "west_curve", oc.CW)

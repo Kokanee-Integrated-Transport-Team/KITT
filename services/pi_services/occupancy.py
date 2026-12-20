@@ -518,7 +518,7 @@ class TrainState:
 
 @dataclass(frozen=True)
 class Halt:
-    serial: int                                # grows each time a reason is added (an override covers one serial)
+    serial: int                                # grows with each new halt event (an override covers one serial)
     reasons: Tuple[str, ...]
     blocks: Tuple[str, ...]
     since: float
@@ -752,13 +752,16 @@ class _Engine:
 
     # halts
     def halt(self, reason: str, blocks: Sequence[str], at: float) -> None:
+        """Latch a halt. Every call is a new event and gives the halt a new serial, even when ``reason``
+        matches a reason already latched (a second unexplained detection in the same block reads the
+        same), so a throttle-debug override of the earlier serial no longer covers it."""
         self.s.serial += 1
         old = self.s.halt
         if old is None:
             self.s.halt = Halt(self.s.serial, (reason,), tuple(sorted(set(blocks))), at)
-        elif reason not in old.reasons:
-            self.s.halt = Halt(self.s.serial, old.reasons + (reason,), tuple(sorted(set(old.blocks) | set(blocks))),
-                               old.since)
+        else:
+            reasons = old.reasons if reason in old.reasons else old.reasons + (reason,)
+            self.s.halt = Halt(self.s.serial, reasons, tuple(sorted(set(old.blocks) | set(blocks))), old.since)
 
     def ghost(self, block: str, how: str) -> TrainState:
         self.s.ghosts += 1
