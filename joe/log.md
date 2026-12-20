@@ -52,3 +52,7 @@ One line per event: time UTC, worker, PR, what happened.
 | 2026-12-19 20:19 | joe | focused check | Ron: #101 0fb0e0d, #113 1a68b45, #123 bd7d49e ready and with the owner. #132 needs one last tiny commit (OPTIONS line, temperature-bar comment as U-03 Mom-reported, rs485_lift Q-044, Q-033 in the body); relayed to inventory. Ron fixed the psu_csb1 H6 gap (361b27d). Round closes after #132, without #130 |
 | 2026-12-19 20:22 | inventory | #132 | Final head b243fdc, CI pass, for-ron last line (checked). Inventory done |
 | 2026-12-19 20:22 | joe | close | Round closed without #130 (Ron tracks it). Final report sent to Ron. Usage 38 % (5 h), 18 % weekly. Joe's estimate for the round including workers: about 750k to 800k tokens of the 1.2M cap |
+| 2026-12-20 10:12 | joe | round 5 | Started from Ron VII's brief (D-292, Q-078): S1, S3 to S11. Lead check pass (heartbeat 10:00). Usage 12 % (5 h), 51 % weekly. Area counts before opening: inventory 3 (#108 #114 #133), KITT LINK 3 to 4, safety rules 1 (#161), deploy 0, layouts under 5. S2 waits: #161 still open |
+| 2026-12-20 10:12 | docs worker | S1 S3 S4 S10 | Started (Sonnet medium), worktrees KITT-joe-s1/s3/s4/s10 |
+| 2026-12-20 10:12 | data worker | S5 S6 S7 | Started (Opus medium), worktrees KITT-joe-s5/s6/s7; S6 may stack on S5 |
+| 2026-12-20 10:12 | code worker | S8 S11 S9 | Started (Opus medium), worktrees KITT-joe-s8/s11/s9 |
