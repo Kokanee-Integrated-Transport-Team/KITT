@@ -131,7 +131,7 @@ Batch progress (update after each step):
    the live page with the Artifact `read` action before editing). Prompts and the may / may-not list are data in
    `meta/prompts` (keep `FAMILY.md` step 0 the same). The plan (`meta/prmap` order) folds a step once its PRs are
    all merged. Seven open PRs are in no plan step (#95, #97, #118, #127, #130, #144, #147): place them.
-6. **After batch 2 (D-292):** start Joe's round on SAFETY fix PRs S1 to S11 (`review/phase2-batch1-fix-prs.md`), brief from `handoff/joe-brief-template.md`.
+6. **After batch 2 (D-292, D-298):** start Joe's round on SAFETY fix PRs S1 to S11 (`review/phase2-batch1-fix-prs.md`), brief from `handoff/joe-brief-template.md`; then S15 (D-296) and S16 (D-297, once Q-079 is answered) only if time allows.
 7. **Later:** the Mega chain (#109, #139, #143) needs rebuilding on today's `main` (200+ commits behind) and the
    by-id port change (R-12); #130's sixth intent "watching" against the merged `CLAUDE.md` text (D-279).
 
