@@ -20,13 +20,22 @@ This list gives the safety rules in `CLAUDE.md` ("Safety rules"), with the USB-o
   window refuses both in every mode until they are. Unknown counts as occupied. Nothing automatic
   ever enters an occupied or unknown block.
 - **Turnout IR foul check.** Any code that throws a turnout, or routes a train through one, refuses
-  unless that turnout's IR check reports clear. Unknown counts as fouled. There are two exceptions.
-  Developer switch X14 (D-241) allows a throw by hand from the Throttle window, with the same limits
-  as X13: developer mode, the Pi password, no other component in the test, a warning, and a typed
-  reason logged before the throw. The named test-oval exception for the supervised drive (D-317)
-  applies on the test oval only: the operator's typed by-eye turnout checklist stands in for the IR
-  foul check and lined confirmation, within M-01's limits, and each use is logged. Nothing automatic
-  throws unchecked points. `CLAUDE.md` holds the full wording.
+  unless that turnout's IR check reports clear. Unknown counts as fouled. Besides the named test-oval
+  exception for the supervised drive (below), the one exception is developer switch X14 (D-241): a
+  throw by hand from the Throttle window, with the same limits as X13 (developer mode, the Pi
+  password, no other component in the test, a warning, and a typed reason logged before the throw).
+  Nothing automatic throws unchecked points. `CLAUDE.md` holds the full wording.
+- **Named test-oval exceptions (owner-approved).** Exactly two, each on the test oval only, each use
+  logged (who, when, what was typed):
+  - The supervised drive (D-317): the operator's typed by-eye turnout checklist stands in for the IR
+    foul check and lined confirmation, within M-01's limits.
+  - The supervised lap's main loop with no occupancy sensor (D-315): only after lined confirmation
+    (D-249) is built and D-302 is lifted, on the operator's typed "main loop is clear".
+
+  Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before D-215 is met. The
+  lap's `--layout full` stays refused (D-316). Both exceptions are bound by D-323: no drive or lap
+  goes through the oval's south straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed, so
+  neither runs round the oval until they are fixed.
 - **Debug mode.** It may bypass software interlocks. It never bypasses the e-stop, the stop sequence
   or power-off on a fault, and it is always logged. It is entered only from admin mode. No mode
   widens an approval (D-255).
