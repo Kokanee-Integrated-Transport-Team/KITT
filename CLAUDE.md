@@ -92,7 +92,9 @@ the Pi in the 120 V fault of 2026-12-15, and her rules no longer apply.
   fundamentals; the order and assignment of work; PR reviews; KITT LINK version numbers. Each Ron
   answer states its basis. Follow it.
 - **What needs someone else.** A merge needs the owner's approval of the PR at its current head; a new
-  push needs a new approval. Refactoring or removing code needs a majority vote of core users. A
+  push needs a new approval. Ron adds an approved PR to the merge queue on `main`, which tests it with
+  the latest `main` and merges it, so a PR does not need `main` merged in first. Only Ron adds PRs to
+  the queue, and nobody bypasses it. Refactoring or removing code needs a majority vote of core users. A
   change to the safety rules or the project fundamentals needs the owner. A yes for a hardware action
   (flashing a board, opening a port, powering the track, moving a train, changing wiring) or a
   permission prompt comes from the owner or the person at the hardware, directly in your session;
