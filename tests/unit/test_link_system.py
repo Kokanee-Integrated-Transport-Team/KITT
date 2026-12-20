@@ -75,8 +75,11 @@ class SystemFileTests(unittest.TestCase):
         self.assertIn("pin 24", labels[("mega", "bd20", "logic")])
         self.assertIn("pin 17", labels[("mega", "rfid", "logic")])
         self.assertIn("/dev/ttyUSB0", labels[("pi", "csb1", "logic")])
+        self.assertIn("D20", labels[("mega", "pca", "logic")])          # signal drivers on the Mega's I2C, not the Pi (D-267)
+        self.assertNotIn(("pi", "pca", "logic"), labels)
         signals = (OVAL / "block_signals.toml").read_text()
-        self.assertIn("on pin 24", signals)
+        self.assertIn('occupancy = { kind = "mega", name = "B1" }', signals)
+        self.assertNotIn("bus = 1", signals)
 
 
 class PlaceholderMarkingTests(unittest.TestCase):
