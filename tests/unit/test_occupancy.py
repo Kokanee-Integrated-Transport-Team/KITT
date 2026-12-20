@@ -409,16 +409,40 @@ class HaltTests(unittest.TestCase):
         self.assertNotIn("6313", rig.state.trains)
         self.assertTrue(any("R1" in w and "not commissioned" in w for w in report.warnings))
         self.assertEqual(rig.state.rfid_seen, {})
+        self.assertNotEqual(report.blocks["east_curve"].state, oc.CLEAR)
 
     def test_an_uncommissioned_reader_never_moves_a_placed_train(self) -> None:
+        # round 7 review, #188 finding 1 and fit point 7: a contradicting read still halts, with a note,
+        # and anchors nothing.
         rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
         rig.turnouts = dict(ALL_STRAIGHT)
         rig.step([(b, b == "west_curve") for b in BLOCKS])
         rig.place(6313, "west_curve", oc.CW)
         rig.trains[6313] = (0, True, None, oc.CW)
         report = rig.step(rfid=[("R1", 6313)], dt=30)
-        self.assertIsNone(report.halt)
+        self.assertIsNotNone(report.halt)
+        self.assertIn("two places", report.halt.text)
+        self.assertIn("reader not commissioned", report.halt.text)
+        self.assertEqual(set(report.halt.blocks), {"east_curve", "west_curve"})
+        self.assertEqual(rig.state.trains["6313"].anchor, "west_curve")
         self.assertEqual(report.trains["6313"].block, "west_curve")
+        self.assertEqual(rig.state.rfid_seen, {})
+
+    def test_an_uncommissioned_reader_keeps_a_block_with_no_detector_from_reading_clear(self) -> None:
+        # round 7 review, #188 finding 1: on the oval most blocks have no detector, so the read can be the
+        # only evidence of a train there.
+        rig = Rig(config(detected=[], readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.confirm("east_curve")
+        self.assertEqual(rig.step().blocks["east_curve"].state, oc.CLEAR)
+        report = rig.step(rfid=[("R1", 6313)])
+        self.assertNotEqual(report.blocks["east_curve"].state, oc.CLEAR)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+        self.assertNotIn("6313", rig.state.trains)                 # no train is placed from the read
+        self.assertEqual(rig.state.rfid_seen, {})
+        report = rig.step(rfid=[("R1", 6313)])                       # a repeat read adds no second train
+        self.assertEqual(sum(1 for tr in rig.state.trains.values() if tr.ghost), 1)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
 
     def test_a_train_read_in_two_places_halts(self) -> None:
         rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}))

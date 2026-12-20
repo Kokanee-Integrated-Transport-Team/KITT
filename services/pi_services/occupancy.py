@@ -32,9 +32,12 @@ Rules (owner, 2026-12-11; the owner calls this logic critical):
   is not proved to sit in that block). A detector that repeats its reading (the Mega) is UNKNOWN once
   ``stale_s`` passes with no report; a CSB1 detector is void while KITT LINK cannot see the CSB1 link
   (link_occupancy.py).
-- **Uncommissioned RFID reader:** a read is noted in the report's warnings and used for nothing (it
-  anchors no train and feeds no direction pair) until the reader's commissioning step passes and
-  ``commissioned = true`` is set for it in ``occupancy.toml``.
+- **Uncommissioned RFID reader:** treated like an uncommissioned detector's OCCUPIED until the reader's
+  commissioning step passes and ``commissioned = true`` is set for it in ``occupancy.toml``. A read
+  anchors and narrows no train and feeds no direction pair, but it is kept as evidence: a train that can
+  be there is widened to include the block, a loco KITT does not track leaves an unidentified train
+  there, and a read that puts a tracked train somewhere KITT does not have it halts, with a "reader not
+  commissioned" note.
 - **HALT** (latched until an admin acknowledges it in admin mode, ``acknowledge_halt``): a detector
   goes occupied where no tracked train can be (and no lost train can explain it); a detector goes
   occupied where the only trains that can be there are on routes that do not use that block; a train
@@ -913,8 +916,7 @@ class _Engine:
             return
         block = reader.block
         if not reader.commissioned:
-            self.notes.append(f"RFID read of {read.cab} on reader {read.reader} in {block}, which is not "
-                              f"commissioned: not used")
+            self.uncommissioned_rfid(read, block)
             return
         key = str(read.cab)
         tr = self.s.trains.get(key)
@@ -955,6 +957,37 @@ class _Engine:
                 self.notes.append(f"{key} and {other.key} are both reported in {block}")
         self.s.rfid_seen[(read.reader, read.cab)] = read.ts
         self.direction_pair(read, tr)
+
+    def uncommissioned_rfid(self, read: RfidRead, block: str) -> None:
+        """A read from a reader that is not commissioned, treated like an uncommissioned detector's
+        OCCUPIED: it anchors and narrows no train, merges no unidentified train and feeds no direction
+        pair, but its positive evidence is kept. A tracked train that can be there is widened to include
+        the block; one KITT has elsewhere halts as on a commissioned reader, with a note; a loco KITT does
+        not track (or has lost) leaves an unidentified train in the block, so the block is not CLEAR."""
+        note = " (reader not commissioned)"
+        key = str(read.cab)
+        self.notes.append(f"RFID read of {read.cab} on reader {read.reader} in {block}, which is not commissioned: "
+                          f"it places no train; the block is kept occupied")
+        tr = self.s.trains.get(key)
+        if tr is None or tr.lost:
+            if not any(block in o.footprint() for o in self.s.trains.values()):
+                self.ghost(block, f"in {block}: {key} read by {read.reader}{note}, not identified")
+            return
+        positions = self.reach_now(tr, block)
+        if not positions and tr.anchor != block:
+            before = sorted(tr.footprint())
+            if self.reach(tr, block, True) and tr.facing is not None:
+                self.halt(f"{key} was read by {read.reader}{note} in {block}, which it can reach only by running "
+                          f"against its known direction", [block] + before, read.ts)
+            else:
+                where = tr.anchor or ", ".join(before)
+                self.halt(f"{key} was read by {read.reader}{note} in {block}, but KITT has it in {where}: a train "
+                          f"detected in two places", [block] + before, read.ts)
+            tr.states = frozenset(set(tr.states) | set(self.seeds(tr, block)))
+            tr.how = (f"read by {read.reader}{note} in {block}, but KITT also had it in "
+                      f"{', '.join(before) or 'no block'}: it may be in either place (halted)")
+        elif positions:
+            tr.states = frozenset(set(tr.states) | positions)       # only widen: not proven to sit there
 
     def direction_pair(self, read: RfidRead, tr: TrainState) -> None:
         for pair in self.c.pairs:
