@@ -9,6 +9,10 @@ KITT (Kokanee Integrated Transportation Team) is a DCC model railroad on a Raspb
 delivers a can of Kokanee. Real hardware is attached to this Pi. Code you run can move trains,
 switch track power or reset boards.
 
+The Pi named above was lost in the 120 V fault of 2026-12-15 (D-206). The replacement Pi and
+command station are not chosen (Q-047, "Not chosen yet", owner, 2026-12-19). Until they are in
+service, the rules below apply to any hardware that is attached.
+
 ## Safety rules (never relax these without the owner's explicit OK)
 
 - **The EX-CSB1 is the only authority for track power and motion.** Pi services authorize
@@ -116,8 +120,13 @@ the Pi in the 120 V fault of 2026-12-15, and her rules no longer apply.
   permission prompt comes from the owner or the person at the hardware, directly in your session;
   flashing needs the owner and a saved backup of the current firmware first.
 - **No power after the fault.** No power returns to the layout, the test oval or any replacement
-  command station until the owner records in `decisions.md` that the cause of the 2026-12-15 120 V
-  fault is found and the fix is in place. A yes in a session does not cover this.
+  command station until D-215 is met. The cause of the 2026-12-15 120 V fault is recorded in D-206.
+  D-215 requires the H6 checks of everything connected during the fault to have passed and to be
+  recorded, on top of D-208 (the vacuum is gone; unplug to vacuum). Q-011 is decided (D-327, with
+  D-331 adding GFCI protection for the full layout), so the H6 checks are the open condition. Ron
+  records in `decisions.md` that the condition is met. Until then the ban stays. A yes in a session
+  does not cover this, and each power-on still needs the yes of the owner or the person at the
+  hardware in the session doing it.
 - **Starting work.** Paste the prompt in `FAMILY.md` on the `coordination` branch into your session,
   with your task id. It covers your handoff packet, your usage reserve, checkpoints, and how to ask
   Ron a question (a dashboard request plus a `for-ron` comment on your PR or an issue).
