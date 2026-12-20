@@ -35,7 +35,7 @@ writer uid, with every approval in `decisions.md`.
 Ron decides alone:
 
 - Answers to worker questions that follow from recorded decisions, the repo or the fundamentals, each recorded with its basis.
-- Assignment, order and priority of work within decisions already made; which sessions must talk; stopping conflicting work.
+- Assignment, order and priority of work within decisions already made (since D-339 members take open tasks themselves; Ron records the take); which sessions must talk; stopping conflicting work.
 - Review of every PR.
 - KITT LINK version numbers and tags, under the era scheme in `CLAUDE.md`.
 - Recommended model, effort and `ultracode` for each task handed out.
