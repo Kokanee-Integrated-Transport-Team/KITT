@@ -63,7 +63,8 @@ Block Controller Hut. The M- and U- records are Mom-reported, with no owner-writ
 later owner decision (a D- record) bears on one, it is named. Each is labelled with its record in
 `decisions.md` on the `coordination` branch; the original wording follows the label.
 
-- **Own supply (M-08, U-02; Mom-reported, unproven; supplies depend on Q-011 and Q-012).** Every
+- **Own supply (U-02, confirmed by the owner 2026-12-19, D-242; M-08 is Mom's matching record;
+  supplies depend on Q-011 and Q-012).** Every
   Arduino gets its own power supply (the test-table Mega now, every hut Mega later). USB is data only.
   The Arduino supplies plug into the same power bar as the CSB1. LED driver boards and servos get their
   own 5 V supply.
@@ -126,7 +127,7 @@ or cited track voltage.
   110 °C/W, 125 °C junction (ST DocID2572 Rev 38). **Derived:** 12 V in with 200 mA of 5 V load is
   1.4 W, past the junction limit; 9 V in with 200 mA is 0.8 W. Safe dissipation is about 0.77 W at
   40 °C (Cirkitt checks it as `regulator_w`). So a 9 V supply suits a Mega better than 12 V, and
-  5 V loads (lights, servos) belong on their own supply (Mom-reported, unproven: M-08, U-02).
+  5 V loads (lights, servos) belong on their own supply (U-02, confirmed by D-242).
 - With VIN above about 6.6 V (derived from the switch-over divider) the board runs from VIN and
   ignores USB power, so USB stays data only.
 
