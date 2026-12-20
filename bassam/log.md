@@ -78,3 +78,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 20:31 UTC: round 6 closed. Heads: S2 #174 efbbd77, S3 #163 a4e60c5, S17 #169 daf6eef, S18 #175 bd14536 (after #170); CI pass on all. Open: lift firmware NC conflict, D-315 in SAFETY.md. About 255k tokens of 200k. Checkpoint family/R6-safety-docs-followups.md.
 - 2026-12-20 20:33 UTC: D-339 page round (members take tasks themselves) built as r37 on v61 (60 diff lines), tested, handed to Ron VIII.
 - 2026-12-20 20:35 UTC: #163 new head 6a9797b (D-315, D-323 as in CLAUDE.md), CI pass (50676606508); for-ron sent. r37 published by Ron VIII as v62. Round 6 complete; waiting for a brief.
+- 2026-12-20 20:37 UTC: Ron VIII: #163 at 6a9797b ready; occupied-block note recorded as F2 (one-line CLAUDE.md PR after #174). Round 6 closed by Ron VIII. Standing by.
