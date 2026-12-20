@@ -69,7 +69,7 @@ Use this when Ron's lead session is not running (its heartbeat on the dashboard 
 needs write access to KITT. Ron uses it for PRs, reviews, comments, issues and merges; without it a
 host cannot do Ron's job. The prompt in step 4 makes your Claude check for it first.
 
-1. Clone KITT if you have no clone: `git clone https://github.com/matthew-wahl-FLOW/KITT.git`
+1. Clone KITT if you have no clone: `git clone https://github.com/Kokanee-Integrated-Transport-Team/KITT.git`
 2. Add this branch as a worktree beside it (commands above).
 3. Start Claude Code (desktop app Code tab, or the CLI) in the `KITT-coordination` folder.
 4. Paste this prompt:
@@ -80,7 +80,7 @@ host cannot do Ron's job. The prompt in step 4 makes your Claude check for it fi
    > https://github.com/cli/cli#installation. If it is not signed in, start
    > `gh auth login --hostname github.com --git-protocol https --web` where I can see it (a terminal
    > tab), and let me make its choices and finish the browser step myself; never handle my password
-   > or token. Then run `gh repo view matthew-wahl-FLOW/KITT --json viewerPermission`: it must
+   > or token. Then run `gh repo view Kokanee-Integrated-Transport-Team/KITT --json viewerPermission`: it must
    > show WRITE, MAINTAIN or ADMIN. Until all of this passes, do not take the lead: tell me what is
    > missing and stop.
    >

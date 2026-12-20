@@ -70,7 +70,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--current", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--repo", default="matthew-wahl-FLOW/KITT")
+    ap.add_argument("--repo", default="Kokanee-Integrated-Transport-Team/KITT")
     a = ap.parse_args()
 
     cur = json.load(open(a.current, encoding="utf-8"))
