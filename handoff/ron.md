@@ -48,6 +48,7 @@ Batch progress (update after each step):
 - 00:32: Q-069 confirmed (D-261). 00:33: owner's row `approvals/pr-154-6d6241e`; #154 merged as `57f03db` (D-263, SAFETY; D-241 'every time' confirmed). Worktree `KITT-d241` removed. Next: the stale-label docs PR, then #74 onward.
 - 00:34: Ron opened **#155** (docs only, branch `ron/stale-labels`, worktree `C:/Users/matt/Ron/KITT-labels`, head `68e48b8`): U-02 confirmed (D-242) in `docs/hardware-reference.md`; PWM-L tags now the standard in `docs/fridge-research.md`. Not touched: `hardware/wiring/inventory.toml` notes still say "The tag field comes with PR #103" (no tag field yet). Next: owner approves #155; then #74 onward.
 - 00:37: found issue **#153** (riley316, 22:43, comment 23:18): "for-ron: beer elevator control board Rev H before ordering". Missed because the check-in listed PRs only; the check-in prompt now also lists issues (cron job replaced). Six questions: Pi link isolation (Q-011), STOP fail-safe via ISO7742F (W-bos1-split finding), Q-053, tag (NODE-, D-225), protocol (no change decided), file path. Ron's draft reply waits for the owner's yes to post under the owner's login.
+- 00:43: owner in session on the #153 draft: bench power for a new board allowed before D-215 (D-264); Q-053 yes (D-265); Rev H isolation "proceed as you see fit" (D-266, Q-011 not decided by it). Q-070 card and the Q-053 card to confirm. Draft reply in the fourth session's scratchpad `issue-153-reply.md`, updated; posting waits for the owner's yes.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
