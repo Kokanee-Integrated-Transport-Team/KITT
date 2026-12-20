@@ -89,3 +89,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 21:35 UTC: owner request (current detection for all rolling stock: resistive wheelsets bought vs homemade, cost and reliability, breadboard resistors, 6 locos + 30 cars, BD20 or similar) forwarded to Ron VIII word for word; not started.
 - 2026-12-20 21:57 UTC: round 7b started (Ron VIII, review 5a84660). Three Opus workers: Throttle chain (#176 > #179 > #181 > #185 > #178 > #182, rebased in that order per fit point 9; S36 slowing exception removed per Ron's correction), lap tests (#183), occupancy (#187, #188). Ready unchanged: #177, #180, #184, #186. Budget about 1.6M.
 - 2026-12-20 22:02 UTC: 7b: #183 (S21) new head 867a728, tests only, CI pass (50685661917); for-ron sent. About 115k worker tokens.
+- 2026-12-20 22:03 UTC: 7b: #187 (S38) new head 9d0617b, #188 (S40) new head d2a2895; CI pass; for-ron sent. About 137k worker tokens.
