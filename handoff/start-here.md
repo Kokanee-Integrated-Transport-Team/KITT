@@ -35,7 +35,7 @@ charter.
    the write that carries the time, and never type a time ahead of the reading. The fourth session
    wrote 23:28 at 23:26 and 00:15 at 00:20 this way (2026-12-19 and 20).
 6. **Records.** Only Ron edits `decisions.md`, `questions.md`, `people.md`, `README.md`, `FAMILY.md`;
-   every Ron commit ends with `Coordinator: Ron`. Keep each dashboard record under about 30 KB.
+   every Ron commit ends with `Coordinator: Ron`. Keep each dashboard record under about 30 KB. The repository is public: never write an email address or other personal data on this branch (2026-12-20: one was written in `handoff/ron.md` and is still in commit `c3b7b28`'s history).
 7. **Side sessions** are started with an exact worktree path and told never to use this folder.
 8. **Handover (D-238, D-239).** Hand over to a fresh Ron whenever it fits; the old session then says
    it is retired, answers handover questions only, and may message the new lead corrections.
