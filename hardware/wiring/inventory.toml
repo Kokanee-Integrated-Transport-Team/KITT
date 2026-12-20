@@ -839,6 +839,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Requirement (D-265, applied to the track lift by Ron VIII in round 6, S17): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen.",
     "Moved from hut 0's A8 to the lift's own board (Mom-reported (U-06); separate microcontrollers approved by D-203).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -857,6 +858,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Requirement (D-265, applied to the track lift by Ron VIII in round 6, S17): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen.",
     "Moved from hut 0's A9 to the lift's own board (Mom-reported (U-06); separate microcontrollers approved by D-203).",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
@@ -875,6 +877,7 @@ pins = [
 ]
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
+    "Requirement (D-265, applied to the track lift by Ron VIII in round 6, S17): a normally closed contact, so STOP fails safe. Closed reads LOW on the pull-up; an open contact or a broken or unplugged wire reads HIGH, and HIGH is STOP. An open or unpowered line reads STOP (D-265). The switch itself is not chosen.",
     "Track Lift's proposal, docs/track-lift.md section 11.4 (PR 105, d9f814f).",
 ]
 confirm = [
