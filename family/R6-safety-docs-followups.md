@@ -8,14 +8,15 @@
 | Item | PR | Head | Notes |
 |---|---|---|---|
 | S2 | #174 | efbbd77 | CLAUDE.md only. D-215 release condition as recorded; cause D-206; Pi lost, replacement not chosen (Q-047). #161 section untouched. |
-| S3 | #163 | 6a9797b | One commit on 08f03aa, no main merge (Ron VIII). X14 and D-317 exception, D-333 J5 wording, power ban as S2. Needs a new owner approval. |
+| S3 | #163 | 6a9797b | Two commits on 08f03aa (a4e60c5, then 6a9797b), no main merge (Ron VIII). X14, both named test-oval exceptions (D-317, D-315) bound by D-323, D-333 J5 wording, power ban as S2. Needs a new owner approval. |
 | S17 | #169 | daf6eef | Folded into S7 (inventory area at 5). Track lift rows require NC contacts (D-265). Needs a new owner approval. |
 | S18 | #175 | bd14536 | docs/lap-test.md. Stacked on fix-s11 (3dffbf9), base main: merge after #170. |
 
 ## Open for Ron
 
 - firmware/lift_controller/lift_controller.ino:168 and :170 read a limit as reached when the pin is LOW (normally open). This conflicts with the NC requirement now in #169. Needs its own code item before the lift is built.
-- SAFETY.md (#163) names the D-317 exception but not D-315. Ron decides whether to add it.
+- Done at 6a9797b on Ron VIII's request: SAFETY.md now names D-315 and D-317, both bound by D-323. The occupied-block bullet in both CLAUDE.md and SAFETY.md still calls X13 the one exception; changing that needs a CLAUDE.md PR first (Ron's call).
+- Lift firmware polarity is Ron VIII's follow-up F1 for batch 3.
 
 ## Worktrees
 
