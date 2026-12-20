@@ -36,6 +36,9 @@ charter.
 7. **Side sessions** are started with an exact worktree path and told never to use this folder.
 8. **Handover (D-238, D-239).** Hand over to a fresh Ron whenever it fits; the old session then says
    it is retired, answers handover questions only, and may message the new lead corrections.
+   Sidebar (owner, 2026-12-20): only the lead Ron is in view. The new lead detaches itself to top
+   level (`detach_session` "self"), files itself in the sidebar section "KITT", and moves the old lead
+   (with whatever nests under it) into the section "Ron (past)", which stays folded.
 9. **Owner questions** go on the dashboard `questions/<id>` with options and Ron's advice, and in
    `questions.md`. Mark SAFETY and MAJOR.
 
