@@ -5,3 +5,4 @@
 - S2 waits for #161 (CLAUDE.md) to merge; tell Ron if still open when reached.
 - Stop thresholds: 5-hour 60 %, weekly 58 %. Budget about 1.5M tokens.
 - Status: S1 #162 8e60a77, S3 #163 08f03aa, S4 #164 31a0c86, S10 #165 7a16422 open, CI pass, sent to Ron. Data and code workers running.
+- Follow-ups after #161 merges: S3 #163 gets one clause beside X14 for the drive test-oval exception (D-317), and its USB-only "not yet in CLAUDE.md" clause and power ban wording are re-checked against S2. #147 gets S4's wording at its next head.
