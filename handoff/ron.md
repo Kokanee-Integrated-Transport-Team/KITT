@@ -55,6 +55,7 @@ Batch progress (update after each step):
 - 01:04 check-in: owner's row `approvals/pr-74-2e3528d` (01:02). #74 merged as `bccf32d` (D-269); R-12 step 4 (by-id) now unblocked. 01:05: `main` merged into #136 (expected head `f98e628`): new head `fa35c10` (parents `f98e628`, `bccf32d`; same 6 files), CI running. Next: owner approves #136; then #138, #140, #146, #148, #152; then the Mega chain (#109 first, with the by-id step).
 - 01:07: owner's row `approvals/pr-136-fa35c10`; #136 merged as `716987c` (D-270). 01:08: `main` merged into #138 (expected head `96b52e5`): new head `53eb2fc` (parents `96b52e5`, `716987c`; only `docs/kitt-link-alarms.md`), CI running. Next: owner approves #138; then #140, #146, #148, #152.
 - 01:10: owner's row `approvals/pr-138-53eb2fc`; #138 merged as `8527d25` (D-271). 01:11: `main` merged into #140 (expected head `b9f986c`): new head `63b39ad` (parents `b9f986c`, `8527d25`; same 4 files), CI running. Next: owner approves #140; then #146, #148, #152.
+- 01:15: owner's row `approvals/pr-140-63b39ad`; #140 merged as `c6b0759` (D-272). 01:16: `main` merged into #146 (expected head `e572d24`): new head `837e844` (parents `e572d24`, `c6b0759`; same 2 files; README fits D-264 and D-267: PC USB, bench), CI running. Next: owner approves #146; then #148, #152.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
