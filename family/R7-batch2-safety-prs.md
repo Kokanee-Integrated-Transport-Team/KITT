@@ -14,7 +14,7 @@
 | S31 | #176 | 7106e43 | none | Throttle 1 |
 | S32 | #179 | ad99bc0 | #176 | Throttle 2 |
 | S33 | #181 | 729c545 | #179 | Throttle 3 |
-| S36 | #185 | 46e2b10 (amend in progress) | none | Throttle 4 |
+| S36 | #185 | 08ffd55 (amended per Ron VIII) | none | Throttle 4 |
 | S29 | #178 | dedc03a | none | right of way 1 |
 | S30 | #182 | 59f5798 | #178 | right of way 2, Throttle 5 |
 | S26 | #184 | e299738 | none | dispatch 3 |
