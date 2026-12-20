@@ -54,6 +54,7 @@ Batch progress (update after each step):
 - 00:57: owner's row `approvals/pr-155-68e48b8`; #155 merged as `6958eb5` (D-268). Worktree `KITT-labels` can be removed. 00:58: `main` merged into #74 (update-branch, expected head `849f3c4`): new head `2e3528d` (parents `849f3c4`, `6958eb5`; same 8 files), CI running. Next: owner approves #74 at `2e3528d`; then #136, #138, #140, #146, #148, #152.
 - 01:04 check-in: owner's row `approvals/pr-74-2e3528d` (01:02). #74 merged as `bccf32d` (D-269); R-12 step 4 (by-id) now unblocked. 01:05: `main` merged into #136 (expected head `f98e628`): new head `fa35c10` (parents `f98e628`, `bccf32d`; same 6 files), CI running. Next: owner approves #136; then #138, #140, #146, #148, #152; then the Mega chain (#109 first, with the by-id step).
 - 01:07: owner's row `approvals/pr-136-fa35c10`; #136 merged as `716987c` (D-270). 01:08: `main` merged into #138 (expected head `96b52e5`): new head `53eb2fc` (parents `96b52e5`, `716987c`; only `docs/kitt-link-alarms.md`), CI running. Next: owner approves #138; then #140, #146, #148, #152.
+- 01:10: owner's row `approvals/pr-138-53eb2fc`; #138 merged as `8527d25` (D-271). 01:11: `main` merged into #140 (expected head `b9f986c`): new head `63b39ad` (parents `b9f986c`, `8527d25`; same 4 files), CI running. Next: owner approves #140; then #146, #148, #152.
 
 ## Next steps for the fourth lead (2026-12-19 23:15 UTC)
 
