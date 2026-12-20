@@ -108,7 +108,9 @@ T5 sensor states just before the START write (section 12).
 - P3 `refused:target_disabled`.
 - P4 `refused:automation_unverified`.
 - P5 `refused:sensor_undeclared` (live, after handshake).
-- P6 `refused:no_occupancy_sensor` (live). No block has an occupancy sensor yet.
+- P6 `refused:no_occupancy_sensor` (live). No block has an occupancy sensor yet. Also refused
+  live: a target whose `blocks` list is empty and every `ex_kind = 'sequence'` target, so no target
+  runs live without an occupancy check on its blocks (D-001, D-222).
 - P7 `refused:interlock_route_direct`.
 - Expiry `expired` (permanent): monotonic age greater than `request_ttl_s`.
 - T1 `refused:halted`. T2 `refused:link_down` or `refused:heartbeat_stale`. T3
