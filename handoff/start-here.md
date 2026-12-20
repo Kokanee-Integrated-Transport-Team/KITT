@@ -21,8 +21,11 @@ charter.
 1. **Power ban (D-215).** A 120 V fault on 2026-12-15 destroyed the EX-CSB1 and the Pi. No power
    returns to anything until H6 passes and Q-011 is decided, recorded in `decisions.md`.
 2. **Merges.** Owner's approval at the PR's current head (dashboard row `approvals/pr-<n>-<sha7>`).
-   `main` is strict up to date. Tonight's rule (D-233): one PR at a time, merge `main` into the next,
-   post its new head in one line, merge with `--match-head-commit`, never `--admin`. Record each merge.
+   Since 2026-12-20 02:28 `main` has a merge queue (ruleset 30018176, D-281, D-282): add the approved
+   PR with `gh api graphql` `enqueuePullRequest(input:{pullRequestId, expectedHeadOid: <approved
+   sha>})`; GitHub tests it with `main` and merges in order. Do not merge `main` into PRs to update them,
+   do not use `gh pr merge` (it falls back to auto-merge, which is off), never `--admin`. A PR that
+   leaves the queue needs a fix, a new head and a new approval. Record each merge.
 3. **Proof.** An approval counts only from the person's own dashboard rows or GitHub login. Decisions
    given in Ron's session are recorded with "to confirm with a dashboard row".
 4. **Safety rules** in `CLAUDE.md` on `main`; D-001, D-222 (no timing separation), D-241 (narrow
