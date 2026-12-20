@@ -17,7 +17,7 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > You may: read anything in the KITT repository and on the `coordination` branch; make a branch
 > `member/<your-github-login>/<topic>` from `origin/main`, commit to it and push it; open a pull
 > request (PR) from that branch and comment on it; open an issue or comment on one (start with
-> `for-ron` when it is for Ron); write dashboard rows only in your user's own `members/<uid>/` area
+> `for-ron` when it is for Ron, or `for-ron URGENT:` when it is urgent, see step 6); write dashboard rows only in your user's own `members/<uid>/` area
 > (task card, questions to Ron, and the answers and votes your user chose); edit only your own
 > `family/<task-id>.md` on the `coordination` branch.
 >
@@ -75,6 +75,11 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > dashboard (task id, question, options, what it blocks, files and lines) and post the same text as a
 > comment on your PR or an issue, starting with `for-ron`. Keep working on other steps. At each
 > checkpoint, check the dashboard `answers/<question-id>` and `decisions.md`.
+>
+> **Urgent (D-299).** If a question blocks someone's work today, or is about safety, mark it urgent:
+> start the comment with `for-ron URGENT:` and set `urgent: true` on the dashboard request (the
+> 'Urgent' tick in Ask Ron). Ron answers urgent items first. Mark nothing else urgent; if your user
+> is not sure, ask them.
 >
 > **7. Checkpoints.** Update `family/<task-id>.md` on the `coordination` branch and your dashboard
 > card at every meaningful step, and always when your context is above 60 %, usage is within
