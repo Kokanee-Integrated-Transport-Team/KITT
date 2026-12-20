@@ -233,8 +233,8 @@ when it closes the port.
 **What a restart does (CommandStation-EX 5.6.6, checked in the source).**
 - Every track output starts with power OFF (`TrackManager.cpp:139`). Nothing in start-up turns it
   on, and the CSB1 announces `<p0>` when it is ready.
-- EX-RAIL starts fresh: no lap task, no reserved blocks. `AUTOSTART` runs, and it is empty because
-  `POWEROFF` is commented out.
+- EX-RAIL starts fresh: no lap task, no reserved blocks. `AUTOSTART` runs, and it now holds
+  `POWEROFF` (S11, #170): track power is off at start-up, explicitly as well as by default.
 - So a restart turns the track OFF and stops any train. It never turns power on by itself. An
   earlier note in docs/dispatch-design.md said power "may come on"; that was wrong for 5.6.6 and
   is corrected.
@@ -255,14 +255,19 @@ rails and a meter on outputs A and B: press the CSB1 reset button and confirm bo
 the whole boot; then turn power on (`<1 MAIN>`), press reset again, and confirm the voltage drops to
 0 V at once and stays there until the start-up messages appear.
 
-**Recommendation.** Uncomment `POWEROFF` in `AUTOSTART` (myAutomation.ino). It makes "track off
-after every restart" explicit and keeps it true if a later firmware or config changes the default.
-Not changed here.
+**Recommendation (done in S11, #170).** `POWEROFF` is live in `AUTOSTART` (myAutomation.ino). It makes
+"track off after every restart" explicit and keeps it true if a later firmware or config changes the
+default. The flashed builds recorded below were made before this change, with `POWEROFF` commented
+out; the sketch in the repo is not flashed until the owner says so.
 
 ## Flashed build
 
 KITT LINK's firmware check expects the `<iDCC-EX ...>` line recorded here (`CSB1_BUILD` in
 `services/pi_services/link_firmware.py`): after a reflash with a new DCC-EX build, update both.
+
+The flash records below describe the builds as flashed, with `AUTOMATION(10)`, `(20)` and `(30)`
+active and listed as routes 10, 20 and 30 in `<J A>` and `<jA ...>`. The sketch in the repo now
+comments those three out (S11, #170), so a build flashed from it lists only routes 1, 2, 3 and 101.
 
 **Reflashed 2026-12-10 for the 45 s lap** (`LAP_TIME_MS` 30000 -> 45000, nothing else changed). Same
 toolchain, FQBN and `config.h` as below. It uses 459,197 bytes of flash (35%), and the uploader
@@ -460,11 +465,13 @@ on the flashed firmware and needs a bench check.
 
 - `AUTOMATION(10)`, `(20)` and `(30)` called `ROUTE(1)`, `ROUTE(2)` and `ROUTE(3)` with one
   argument. EX-RAIL's `ROUTE` takes an id and a description, so the sketch would not compile.
-  They now set the same turnouts directly with `CLOSE`/`THROW`.
+  They now set the same turnouts directly with `CLOSE`/`THROW`. They are now commented out and
+  cannot be started (S11, #170): each reserves the main loop and then waits on an exit sensor that
+  nothing configures, so a started one would hold the block for ever. Do not start them.
 - `SEQUENCE(201)` had no `DONE` and ran on into `AUTOMATION(10)`. It now ends with `DONE`.
 - `dispatch_map.py` counts `IFRESERVE` as a reservation, so the map's `blocks` must match it.
-- `myConfig.h` comments corrected: the EX-RAIL file must be `myAutomation.h`, `POWEROFF` is
-  commented out, and `EXRAIL_STACK` has no effect in CommandStation-EX 5.6.6.
+- `myConfig.h` comments corrected: the EX-RAIL file must be `myAutomation.h`, `POWEROFF` was
+  commented out at the time (it is live since S11, #170), and `EXRAIL_STACK` has no effect in CommandStation-EX 5.6.6.
 - The dispatch target `noon_test` is renamed `lap_test`.
 
 ## Open items
