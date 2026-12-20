@@ -556,6 +556,18 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("DUE NOW", out)
 
+    def test_supervised_help_says_full_layout_is_refused(self) -> None:
+        # D-316: --layout full stays an option (removal waits for the D-209 vote, B9) and is refused.
+        self.assertIs(sl.FULL_LAYOUT_REFUSED, True)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as stop:
+            ls.main(["supervised", "--help"])
+        self.assertEqual(stop.exception.code, 0)
+        text = " ".join(out.getvalue().split())
+        self.assertIn("{test,full}", text)
+        self.assertIn("full is refused until the owner approves a full-layout lap (M-01, D-316)", text)
+        self.assertNotIn("two people, e-stop", text)
+
     def test_run_now_dry_run(self) -> None:
         code, out, _ = self.run_main(["run-now", "--no-wait", "--by", "unit-test", "--map", str(EXAMPLE_MAP)])
         self.assertEqual(code, 0)

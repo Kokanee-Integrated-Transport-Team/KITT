@@ -193,7 +193,26 @@ class PreflightTests(unittest.TestCase):
     def test_checked_flag_refused_on_the_full_layout(self) -> None:
         with self.assertRaisesRegex(sl.Aborted, "test track only"):
             sl.preflight(answers(), self.say, layout="full", name="Matt", checked=True)
+        with mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False), self.assertRaisesRegex(sl.Aborted, "--checked"):
+            sl.preflight(answers(), self.say, layout="full", name="Matt", checked=True)
 
+    def test_full_layout_refused_under_d316_before_any_question(self) -> None:
+        self.assertIs(sl.FULL_LAYOUT_REFUSED, True)
+        asked, said = [], []
+
+        def ask(prompt, default=""):
+            asked.append(prompt)
+            return {"Which layout is this, test or full? ": "full"}.get(prompt, default or "y")
+
+        for kw in ({"layout": "full", "name": "Matt"}, {"layout": "full"}, {}):
+            with self.subTest(kw=kw):
+                asked.clear()
+                with self.assertRaisesRegex(sl.Aborted, r"--layout full is refused: .*test track only \(M-01, D-316\)"):
+                    sl.preflight(ask, said.append, **kw)
+                self.assertEqual(asked, [] if "layout" in kw else ["Which layout is this, test or full? "])
+        self.assertEqual(said, [])
+
+    @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_still_asks_every_item(self) -> None:
         asked = []
 
@@ -204,6 +223,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(sl.preflight(ask, self.say, layout="full", name="Matt"), ("full", ["Matt", "Sam"], False))
         self.assertEqual(len(asked), 7)   # second name, e-stop, loco, loop clear, watching, mute, open port
 
+    @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_needs_two_people_and_estop(self) -> None:
         layout, names, mute = sl.preflight(answers("full", "Matt", "Sam", "y", "y", "y", "y", "N", "y"), self.say)
         self.assertEqual((layout, names, mute), ("full", ["Matt", "Sam"], False))
@@ -997,6 +1017,7 @@ class OtherLocoRunTests(unittest.TestCase):
         self.assertIn("Turnouts 1 and 2 are closed", checklist)
         self.assertNotIn("Turnouts", sl.TEST_CHECKLIST)                   # 6313: ROUTE 101 closes them
 
+    @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_asks_the_turnout_check(self) -> None:
         asked = []
 
@@ -1337,10 +1358,30 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("operators=Sam ", self.log.read_text())
 
     def test_full_layout_refuses_checked(self) -> None:
-        code, out, _, made = self.run_cli([], extra=["--layout", "full", "--checked"])
-        self.assertEqual(code, 1)
+        code, out, err, made = self.run_cli([], extra=["--layout", "full", "--checked"])
+        self.assertEqual(code, 2)                      # D-316 refuses --layout full first
         self.assertEqual(made, [])
-        self.assertIn("Nothing was sent", out)
+        self.assertIn("Nothing was opened or sent", err)
+
+    def test_full_layout_refused_under_d316_before_anything_opens(self) -> None:
+        with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls, \
+                mock.patch.object(ls.km, "ControlListener") as control_cls:
+            code, out, err, made = self.run_cli(["N", "y", "ON", "GO"], extra=["--layout", "full"], lamp=True)
+        self.assertEqual(code, 2)
+        self.assertIn("--layout full is refused: the supervised lap is for the test track only (M-01, D-316)", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(made, [])
+        self.assertEqual(self.transport.sent, [])
+        lamp_cls.assert_not_called()
+        control_cls.assert_not_called()               # not even KITT LINK's MUTE socket
+        self.assertFalse(self.log.exists())
+        self.assertNotIn("SUPERVISED LIVE LAP", out)
+
+    def test_test_track_lap_does_not_offer_the_full_layout(self) -> None:
+        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        self.assertEqual(code, 0)
+        self.assertIn("Layout: test (test track only: M-01, D-316).", " ".join(out.split()))
+        self.assertNotIn("use --layout full", out)
 
     def test_cancel_before_open_sends_nothing(self) -> None:
         code, out, _, made = self.run_cli(["N", "n"])
