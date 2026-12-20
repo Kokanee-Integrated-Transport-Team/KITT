@@ -13,6 +13,7 @@ artifacts owned by that account. Ids below are for dashboards owned by `matthew-
 | `BD-FLOW` | core | pending | not set | login from PRs #146 to #148 | Post-incident sessions, O&M, wiring proposals |
 | `riley316` | core | pending | not set | login from the brief | Branch `feature/bos1-rfid-housing` |
 | `flowylinds` | core | pending | not set | yes: named by the owner in Ron's host session 2026-12-19; GitHub account exists, write access to KITT | Cirkitt contributor; authored the PR #149 commits (merged 2026-12-18) |
+| `joe-braun-FLOW` | member (not core) | `u_kRtlj7w3P_BO2da0tCHCTA` (to confirm) | not set | login from his own for-ron comment on #144 (2026-12-20 22:39 UTC), which names him as 'Joe (W-kitt-link-bms)', the task that dashboard uid took at 15:03 | Took `W-kitt-link-bms` (D-339); #144 at 5ba6c0d (night mode option B) |
 
 Core users: 4 (D-209, 2026-12-19). A refactor or removal needs a majority: 3 of 4.
 
