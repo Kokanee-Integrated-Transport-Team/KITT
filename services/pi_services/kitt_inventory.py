@@ -54,6 +54,10 @@ PROCUREMENT = ("to buy", "outstanding", "on hold", "acquired")
 
 KINDS = ("sensor", "light", "servo", "actuator", "controller", "board", "power", "peripheral", "cable")
 BOARDS = ("mega", "csb1", "maestro", "pca9685", "pi", "none", "?")
+# D-267 (SAFETY): nothing is wired to the Raspberry Pi's GPIO header pins, not even the Pi side of an
+# isolator; the Pi connects to other boards only through its USB ports. board = "pi" names the Pi itself
+# (an item's board); a pin row on board "pi" is a CONFLICT, and so is a logic link to the Pi that is not USB.
+PI_HEADER_RULE = "nothing is wired to the Raspberry Pi's header pins; the Pi connects only through its USB ports (D-267)"
 HUT_BOARD = re.compile(r"hut[1-9][0-9]?|lift|enclosure")   # hut1 ..., lift, enclosure: another node's own Mega 2560
 
 
@@ -487,6 +491,13 @@ def check(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Optio
         for use in item.pins:
             if use.board != item.board and item.board != "?":
                 out.append(Finding(WARN, f"{item.id}: pin {use.pin} is on {use.board}, the item says {item.board}"))
+            if use.board == "pi":
+                out.append(Finding(CONFLICT, f"{item.id}: pin {use.pin} is on the Pi: {PI_HEADER_RULE}"))
+    if system is not None:
+        for link in system.links_of("pi"):
+            if link.kind == "logic" and link.name != "USB":
+                out.append(Finding(CONFLICT, f"kitt-system.toml: {link.src} -> {link.dst} is {link.name}, "
+                                             f"not USB: {PI_HEADER_RULE}"))
 
     for board in mega_boards(inv):
         out += _check_mega(inv, board)

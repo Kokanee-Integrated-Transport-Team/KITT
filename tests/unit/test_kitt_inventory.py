@@ -1,6 +1,7 @@
 """Tests for KITT's device inventory (services/pi_services/kitt_inventory.py, hardware/wiring/inventory.toml).
 Text only: a fake sketch string stands in for the Mega firmware; no board, no serial port."""
 
+import dataclasses
 import io
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -243,6 +244,18 @@ class CheckTests(unittest.TestCase):
     def test_unknown_system_device_is_an_error(self):
         found = inv.check(build(item(device="no_such_device")), ls.load_system())
         self.assertTrue(inv.failed(found))
+
+    def test_a_pin_on_the_pi_header_is_a_conflict(self):
+        found = inv.check(build(item(board="pi", pins=[pin("GPIO17", board="pi")])))
+        self.assertTrue(any(f.level == inv.CONFLICT and "D-267" in f.text for f in found), levels(found))
+
+    def test_a_non_usb_link_from_the_pi_is_a_conflict(self):
+        system = ls.load_system()
+        self.assertFalse([l for l in system.links_of("pi") if l.kind == "logic" and l.name != "USB"])
+        i2c = ls.Link(src="pi", dst="pca", kind="logic", name="I2C", label="I2C bus 1", status="placeholder")
+        found = inv.check(build(item()), dataclasses.replace(system, links=system.links + (i2c,)))
+        self.assertTrue(any(f.level == inv.CONFLICT and "pi -> pca" in f.text and "D-267" in f.text
+                            for f in found), levels(found))
 
     def test_item_with_pins_is_one_unit(self):
         found = inv.check(build(item(qty=2, pins=[pin("D24")])))
