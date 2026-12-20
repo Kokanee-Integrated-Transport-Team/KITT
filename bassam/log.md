@@ -93,3 +93,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 22:15 UTC: round 7b closed: Throttle chain new heads #176 034b0d0, #179 d9c946d, #181 2218420, #185 19edfa3, #178 5804958, #182 e611767; CI pass, chain verified. About 565k tokens of 1.6M; usage 5h 58 %, weekly 63 %.
 - 2026-12-20 22:15 UTC: Ron VIII: recheck of the 7b heads running; throttle_gui.py:19 docstring goes to the S34/S35 Throttle docs PR (checkpoint updated). Standing by; the next round may wait for the 00:50 UTC 5-hour reset.
 - 2026-12-20 22:32 UTC: owner work list (RFID now, BD20 research now, turnout interlock, Cirkitt designer after Phase 5, test routes, full layout and simulator) forwarded to Ron VIII word for word; nothing started.
+- 2026-12-20 22:33 UTC: round 8 started (Ron VIII, D-341, research only). Workers: RFID (Opus) and BD20 build vs buy (Sonnet); notes to review/. Budget 600k; stop at 5-hour 68 % or weekly 85 %.
