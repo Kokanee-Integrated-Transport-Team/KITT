@@ -33,7 +33,9 @@ Rules (owner, 2026-12-10):
   caller passes its halt in ``plan(halt=...)`` and this check is not used, so the two never disagree.
 - **Every turnout throw needs the turnout's IR foul sensor to say it is clear.** Those sensors are
   not fitted yet: a missing or unknown reading counts as fouled, so no throw is planned and the
-  train that needed it holds, with the reason.
+  train that needed it holds, with the reason. The same check applies to every turnout a route
+  passes, set or only assumed: no train is sent through a turnout whose IR sensor does not confirm it
+  clear.
 - **Head-on:** two trains heading towards each other. The lower-priority one (the higher number:
   beer 1 while on a delivery, freight 2, passenger 3, no type lowest; a beer train off a delivery ranks as
   freight, owner 2026-12-12) turns into the nearest free bypass between them and
@@ -755,8 +757,10 @@ class _Planner:
                 if taken is not None and taken[0] != position:
                     problem = f"{turnout} is needed {taken[0]} for {taken[1]}"
                     break
-                if self.turnouts.get(turnout) != position and self.ir_clear.get(turnout) is not True:
-                    problem = (f"{turnout} would have to be set {position}, but its IR foul sensor "
+                if self.ir_clear.get(turnout) is not True:       # every turnout passed, set or assumed
+                    first = (f"{turnout} would have to be set {position}" if self.turnouts.get(turnout) != position
+                             else f"the route passes {turnout} ({position})")
+                    problem = (first + ", but its IR foul sensor "
                                + ("says it is fouled" if self.ir_clear.get(turnout) is False
                                   else "does not confirm it clear (no reading counts as fouled)"))
                     break
