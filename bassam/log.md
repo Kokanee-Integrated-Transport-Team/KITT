@@ -98,3 +98,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-20 22:37 UTC: round 8 item A: review/rfid-13mhz-2026-12-20.md pushed (b6aac11); for-ron sent. Round 8 closed: about 255k tokens of 600k; usage 5h 64 %, weekly 63 %.
 - 2026-12-20 22:42 UTC: owner rule (give the dashboard and the GitHub link) forwarded to Ron VIII for the charter and template; applied by Bassam from now on.
 - 2026-12-20 22:50 UTC: owner: PRs ready count showed 0. Cause: behind-main PRs counted as updating, and the turn rule held on a step with nothing waiting on the owner. r38 (6 lines on v62) handed to Ron VIII; asked Ron to confirm the behind-main reading and consider parallel on step 2.
+- 2026-12-20 22:57 UTC: page relay: owner's approval of #162 at 8e60a77 (sent by the dashboard to Bassam) forwarded to Ron VIII verbatim.
