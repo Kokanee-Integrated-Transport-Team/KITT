@@ -314,6 +314,7 @@ def checklist(loco: int = DRIVE_LOCO) -> Tuple[str, ...]:
         # The owner, 2026-12-11: "shorts will be addressed. right now turnouts set to not short." (B5 shorted
         # with T3/T4 closed and B6 with T3/T4 thrown; not fixed yet.)
         "The turnouts are set so nothing shorts (check by eye): the B5/B6 shorts are not fixed yet.",
+        sl.ROSTER_ONLY_ITEM,   # D-307
         "The main loop is clear of people, hands, tools and other trains.",
         "You can see the whole oval from this keyboard.",
         "You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore it: "

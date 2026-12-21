@@ -1243,6 +1243,12 @@ class OtherLocoRunTests(unittest.TestCase):
         self.assertIn("Turnouts 1 and 2 are closed", checklist)
         self.assertNotIn("Turnouts", sl.TEST_CHECKLIST)                   # 6313: ROUTE 101 closes them
 
+    def test_both_checklists_say_only_roster_locos_are_on_the_track(self) -> None:
+        # D-307: a parked non-roster loco gets no speed 0 in the clear step and could move at power-on.
+        self.assertIn("Only roster locos are on the track", sl.TEST_CHECKLIST)
+        self.assertIn(sl.ROSTER_ONLY_ITEM, sl.checklist_items(3176))
+        self.assertIn(sl.ROSTER_ONLY_ITEM, sl.checklist_items(sl.LAP_LOCO))
+
     @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_asks_the_turnout_check(self) -> None:
         asked = []
