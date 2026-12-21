@@ -27,7 +27,7 @@ shown as an RFID reader error.
 | 20, 21 | I2C | SDA, SCL → the PCA9685 LED boards | owner-approved hut-0 pin map (2026-12-12) |
 | 5 | out | OE of the temperature bar's PCA9685 (`kBarOePin`) | LOW = lit, HIGH = dark. Pull-up to the board's VDD **at the board** |
 | 18, 19 | | **kept free** | Serial1 (RS-485 on later huts). PR 62's `rfid_reader_mega` read the reader on pin 19 |
-| 2, 46, A13 | | **not used here** | hut-0 map: DCC in, the servo board's OE, the turnout lights' OE |
+| 2 | | **not used here** | hut-0 map: DCC in |
 
 **Temperature bar board (PCA9685 at `kBarAddr` = 0x43).** Channels 0–9 are bar LEDs 1–10, LED 1 first:
 2 blue, 2 green, 3 yellow, 3 red. Channels 10 and 11 are spare positions, and 12–15 are unused. Every LED is

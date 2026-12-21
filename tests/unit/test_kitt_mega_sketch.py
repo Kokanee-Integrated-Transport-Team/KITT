@@ -21,9 +21,9 @@ WIRING = REPO / "hardware/wiring/kitt-system.toml"
 
 # Mega 2560 pins nothing may use: USB serial, Serial1 (kept free), I2C (for the signal drivers).
 # Mega 2560 pins nothing here may use: USB serial, Serial1 (kept free), and pins the owner-approved hut-0 pin map
-# (2026-12-12) gives to other jobs: 2 DCC in, 46 the servo board's OE, 67 (A13) the
-# turnout lights' OE.
-RESERVED = {0, 1, 18, 19, 22, 2, 46, 67}   # 18, 19, 22: RS-485 on hut 0 (Serial1 + DE/RE)
+# (2026-12-12) gives to other jobs: 2 DCC in. The block lights and turnouts are no longer on hut 0
+# (D-421, D-408), so 4, 46 and 67 (A13) are not reserved.
+RESERVED = {0, 1, 18, 19, 22, 2}   # 18, 19, 22: RS-485 on hut 0 (Serial1 + DE/RE)
 I2C_PINS = {20: "I2C SDA", 21: "I2C SCL"}
 SERIAL_PINS = {"Serial1": (18, 19), "Serial2": (16, 17), "Serial3": (14, 15)}   # (TX, RX)
 
