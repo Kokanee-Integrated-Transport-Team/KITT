@@ -188,20 +188,20 @@ a lap is already refused by the dispatcher (T4 `dispatch_active`, T7 `block_clai
 |---|---|---|---|
 | `SENSOR_DELIVERY_EXIT` (vpin 42, old scaffold) | Only once configured as a CSB1 input | As the sensor behind it | A name only; the scaffold's spur is not on the oval |
 | **Siding-end IR read by the CSB1** (CANDIDATE) | Yes: EX-RAIL `AT`/`ATTIMEOUT` on the CSB1 input | The beam is a line across the track: the nose stops within the overrun of 6.2 | A receiver stuck at "beam seen" never stops the train (covered by the timeout and the per-beam test below) |
-| BD20 at the siding | Only if wired to a CSB1 input; today the BD20s go to the Mega | Says the block is occupied, not where | Cannot place the can car |
-| RFID in the siding | No: read by the Mega and the Pi | Only as the tag passes | Confirms which train, not where it stopped |
+| BD20 at the siding | Only if wired to a CSB1 input; today the BD20s go to the hut 0 Mega (USB to the Pi) | Says the block is occupied, not where | Cannot place the can car |
+| RFID in the siding | No: read by the turnout Mega, which reports to the Pi over CAN (D-409, D-410) | Only as the tag passes | Confirms which train, not where it stopped |
 | BD20 + RFID agreement on the Pi | No: the Pi decides | As above | Breaks the Pi-offline rule if used to stop |
 
 **Proposal: the far siding-end IR is the stop authority; the BD20 and RFID confirm (section 3.1).** The
-IR reaches EX-RAIL as a CSB1 sensor, so the stop does not depend on the Pi, the Mega or a bus. Two ways
+IR reaches EX-RAIL as a CSB1 sensor, so the stop does not depend on the Pi, any Mega or CAN. Two ways
 to get it there (DR3):
 
 - **(a) A siding node does the per-beam test** (emitter on, emitter off; clearance doc 4.1) and drives
   one CSB1 input, wired so that a broken wire, an unpowered node or a failed test reads **"train at the
   stop"**. A fault therefore stops the train short of the spot, and the arrival check then fails and
   holds. This is the safe direction.
-- **(b) The receiver straight to a CSB1 input** (TSSP4038: output HIGH = no beam; broken wire = HIGH =
-  stop). Simpler, but nothing tests the beam, so a receiver stuck at "beam seen" is not caught before a
+- **(b) The receiver straight to a CSB1 input** (the D-416 pair, TSSP4038 receiver with the TSAL6200
+  emitter at 38 kHz: output HIGH = no beam; broken wire = HIGH = stop). Simpler, but nothing tests the beam, so a receiver stuck at "beam seen" is not caught before a
   run. If (b) is chosen, the run service's pre-run gate must see the far IR go FOULED and back to CLEAR
   on the previous arrival, or the run is refused.
 
@@ -275,7 +275,8 @@ it is not designed (DR7).
 | Can not loaded (`NOBEER`) | HOLD at the loading spot; a person checks the fridge and may retry `GO` once (DR5) | `in progress` |
 | Elevator `FAULT` or `STOPPED` | HOLD; nothing moves until a person resets the elevator and the run sees `STATE BOTTOM` | `in progress`, needs attention |
 | Pi offline mid-leg | The leg finishes on the CSB1 to its stop or timeout; no new leg starts. On return the dispatcher reconciles and halts (`unknown_after_restart`) | Unchanged in the file; the run step shows "interrupted: needs attention" |
-| Mega offline (BD20, RFID stale) | Stop is unaffected (stop IR on the CSB1); the arrival check and the next leg fail as UNKNOWN | needs attention |
+| Hut 0 Mega offline (BD20 stale) | Stop is unaffected (stop IR on the CSB1); the arrival check and the next leg fail as UNKNOWN | needs attention |
+| Turnout Mega or CAN offline (RFID stale, D-409, D-410; turnout state UNKNOWN) | Stop is unaffected (stop IR on the CSB1); the arrival check fails as UNKNOWN; no leg through that turnout starts, since unknown counts as fouled (D-001, D-413) | needs attention |
 | CSB1 restart mid-run | Track power off, EX-RAIL tasks lost (`docs/dispatch-design.md` section 6); safe start (M-09) before any power; the run does not resume by itself | needs attention; a person checks for a can on the train |
 | A person takes over the train | Only with the train stopped: `release_mid_order` with typed CONFIRM (`beer_orders.py:734-762`) ends the run | `released mid-order`, needs attention (existing) |
 | Cancel while a can is on the elevator | Existing `cancel pending`; the train goes to `PARK_SPOT` with the can | `cancelled`, note "the last beer dispensed is on the train" (existing) |
@@ -307,9 +308,11 @@ Times on the tab follow D-358 (`HH:MM UTC (HH:MM Vancouver, UTC-7)`). KITT LINK 
 
 Each step is its own small PR, dry run first, approved by the owner at its head.
 
-1. **Turnout IR foul sensors** (`G-turnout-clearance`, PR #193) and NODE-TC (D-395, D-403).
+1. **Turnout IR foul sensors** (`G-turnout-clearance`, PR #193; TSSP4038 with TSAL6200, D-416) on the
+   turnout controllers: one Arduino Mega 2560 per turnout, linked on CAN, for the test track (D-408;
+   D-395, D-403). Each takes its DCC from its own district's track bus (D-412).
 2. **Lined confirmation** (D-249) with the latch expiry (D-400).
-3. **One BD20 per block** (D-213), commissioned, and the resistor wheelsets (Q-103).
+3. **One BD20 per block** (D-213), commissioned, and the resistor wheelsets (D-385, D-386).
 4. **B5/B6 shorts fixed and recorded** (D-323), if a spot or the loop uses the south straight.
 5. **Stop-spot IRs** at the siding ends, as CSB1 inputs (section 6.1), and their commissioning step.
 6. **Dispatcher store and service loop** (`docs/dispatch-design.md` section 10).
@@ -338,8 +341,6 @@ then block detection, then the beer train with loading, before any multi-train a
 | DR8 (new) | Should the elevator's "cart at bottom" contact also be a CSB1 input that every leg checks? | Yes; Pi gate only | Yes | Elevator board, sketch |
 | DR9 (new) | Beer train 2 (3176) on delivery runs | Approve with a cap and direction after a recorded first test (like D-301); not yet | Not yet; 6313 only (M-01) | Second beer train |
 | Phase 1 (no Q-id) | BOS-1 card taps as orders, and where the card-to-user list lives (`services/data/`, D-005) | | Not part of this doc | Order intake |
-| Q-042 | Who commands a turnout node | Default recorded: the CSB1 (D-207) | n/a | Turnouts on the legs |
-| Q-103 | Resistor wheelsets on every car | | n/a | BD20 sees the can car |
 
 For riley316 (through Ron): the elevator protocol's `LOADED` restart text and GPIO link (6.3), and the
 alignment tolerance the elevator needs (6.2). For the D-399 basis of design: this doc's legs, gates and
@@ -358,4 +359,8 @@ failures, the wall hatches as further interlocked stations on a leg.
 
 D-001, D-002, D-003, D-005, D-203, D-206, D-207, D-213, D-215, D-222, D-249, D-255, D-265, D-266,
 D-267, D-287, D-294, D-301, D-307, D-312, D-315, D-317, D-323, D-358, D-395, D-399, D-400, D-403.
+Added after review: D-228 (the CSB1 is the only authority; Q-042), D-385 and D-386 (resistor wheelsets;
+Q-103), D-408 (one Mega 2560 per turnout on CAN), D-409 and D-410 (siding RFID on the turnout Megas),
+D-412 (DCC from each controller's own district bus), D-413 (a turnout fouled while moving stops where
+it is), D-416 (TSSP4038 with TSAL6200).
 Mom-era: M-01, M-09, M-11.
