@@ -933,3 +933,11 @@ class MonotonicStampTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PaneTimeNoteTests(unittest.TestCase):
+    """D-383: dense panes show UTC on each line, with the Vancouver reference in the pane header."""
+
+    def test_the_note_names_utc_and_vancouver(self) -> None:
+        self.assertEqual(lm.TIME_NOTE, "times UTC (Vancouver, UTC-7 for reference)")
+        self.assertTrue(lm.fmt_ts(0.0).endswith("Z"))

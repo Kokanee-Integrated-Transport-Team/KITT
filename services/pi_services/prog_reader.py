@@ -43,6 +43,7 @@ from services.pi_services import dccex_serial as dcc
 from services.pi_services import link_layout as lay
 from services.pi_services import link_tap as lt
 from services.pi_services import link_usbmon as um
+from services.utils import kitt_time as kt
 
 DEFAULT_PORT = "/dev/ttyUSB0"
 READ_TIMEOUT_S = 10.0          # a read with nothing on the track takes a few seconds to give up
@@ -233,6 +234,8 @@ def main(argv=None) -> int:
 
     def say(text: str) -> None:
         print(time.strftime("%H:%M:%SZ ", time.gmtime()) + text, flush=True)   # UTC (D-358)
+
+    print(f"Times are UTC ({kt.VANCOUVER_REF} for reference).", flush=True)    # D-383
 
     if not args.arm_live:
         holders = port_holders(args.port)

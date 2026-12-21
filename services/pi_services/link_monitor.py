@@ -49,6 +49,7 @@ from services.pi_services import link_routes as lro
 from services.pi_services import link_sensors as lsn
 from services.pi_services import link_tap as lt
 from services.pi_services import link_usbmon as um
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_LOG = REPO / "services" / "data" / "link_monitor.jsonl"
@@ -60,6 +61,8 @@ TICK_S = 0.1
 
 # Device names to look for in /proc/*/fd. These are only compared as strings; never opened.
 DEFAULT_PORTS = {"csb1": "/dev/ttyUSB0", "rfid": "/dev/ttyACM0"}
+TIME_NOTE = f"times UTC ({kt.VANCOUVER_REF} for reference)"   # D-383: dense panes name the zone
+
 TITLES = {"csb1": "CSB1  ·  DCC-EX command station",
           "rfid": "ARDUINO MEGA  ·  sensor link"}
 SHORT = {"csb1": "CSB1", "rfid": "RFID"}
@@ -888,7 +891,7 @@ class RichRenderer:
             if i < len(events) - 1:
                 body.append("\n")
         counts = state.counts[link]
-        subtitle = f"tx {counts['tx']} · rx {counts['rx']} · refused {counts['refused']}"
+        subtitle = f"tx {counts['tx']} · rx {counts['rx']} · refused {counts['refused']} · {TIME_NOTE}"
         border = "red" if counts["refused"] and events and events[-1].dir == "refused" else "bright_black"
         return Panel(body, title=f"[bold]{TITLES[link]}[/]", subtitle=subtitle, border_style=border,
                      title_align="left", subtitle_align="right")
