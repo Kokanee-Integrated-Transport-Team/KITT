@@ -723,7 +723,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(any("6313" in c for c in t.sent if c not in sl.SPEED_ZERO))
         self.assertIn("SUPERVISED DRIVE: loco 645, forward only, top speed step 60 in notches of 4", out)
         self.assertIn("No mute function known for loco 645", out)
-        self.assertIn("The turnouts are set so nothing shorts", out)
+        self.assertIn("T3 and T4 are set so nothing shorts", out)
         self.assertFalse(self.mute_state.exists())                   # no mute answer to save
         line = self.drive_log.read_text()
         self.assertIn("mode=simulate operators=Pat Example loco=645 cap=60 top_step=8", line)
@@ -1238,11 +1238,21 @@ class PreflightTests(unittest.TestCase):
         text = " ".join(sd.CHECKLIST)
         self.assertEqual(len(sd.CHECKLIST), 7)
         self.assertEqual(sd.checklist(645)[1:], sd.CHECKLIST[1:])     # only the loco number differs
-        for words in ("turnouts are set so nothing shorts", "B5/B6 shorts are not fixed yet",
-                      "forward only", "Turnouts 1 and 2 are closed", "bypass pair matching",
-                      "never sets or moves a turnout",
+        for words in ("T3 and T4 are set so nothing shorts", "B5/B6 shorts are not fixed",
+                      "forward only", "never sets or moves a turnout",
                       "Only roster locos are on the track", "clear of people", "whole oval", "press Ctrl-C before you restore it"):
             self.assertIn(words, text)
+
+    def test_checklist_names_t1_to_t4_and_keeps_off_the_south_straight(self) -> None:
+        # S62 (D-323, M-15): the oval's turnouts by name, not the scaffold's turnouts 1 and 2, and no drive
+        # through the south straight while the B5/B6 shorts are unfixed.
+        text = " ".join(sd.CHECKLIST)
+        for name in ("T1", "T2", "T3", "T4"):
+            self.assertIn(name, text)
+        self.assertNotIn("Turnouts 1 and 2", text)
+        self.assertIn("T1 and T2 (the north straight) are both closed", text)   # closed, as before: not widened
+        self.assertNotIn("bypass pair matching", text)          # a matching T3/T4 pair shorts B5 or B6 (M-15)
+        self.assertIn("does not go through the south straight (B5, B6, T3, T4) (D-323)", text)
 
     def test_empty_or_no_answer_cancels(self) -> None:
         for bad in ("", "n", "N", "maybe"):

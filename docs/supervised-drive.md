@@ -85,11 +85,14 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    and the MUTE button does not reach the drive.
 3. The checklist. Type `Y` to each item, one at a time. Nothing is pre-typed, and anything else cancels.
    1. The loco is on the main loop, stopped, and facing the way it should go (the drive runs forward only).
-   2. Turnouts 1 and 2 are closed and the main loop is lined, with both turnouts of each bypass pair
-      matching (check by eye). The drive never sets or moves a turnout.
-   3. The turnouts are set so nothing shorts (check by eye): the B5/B6 shorts are not fixed yet. Added
-      2026-12-11: B5 shorted with T3/T4 closed and B6 with T3/T4 thrown, and the owner has set the
-      turnouts to a position that does not short.
+   2. Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye).
+      The drive never sets or moves a turnout. The oval's turnouts are T1 to T4
+      (`kitt/layouts/oval-4x8/README.md`); the flashed scaffold's "turnouts 1 and 2" are addresses, not names.
+   3. The train does not go through the south straight (B5, B6, T3, T4) (D-323): the B5/B6 shorts are not
+      fixed and recorded yet. T3 and T4 are set so nothing shorts (check by eye): a matching T3/T4 pair
+      shorts B5 when both are closed and B6 when both are thrown (M-15). Since the oval's main loop passes
+      the south straight, no drive goes round the oval until the fix is recorded, and the live drive is
+      refused in code until then (`lap_scheduler.LIVE_DRIVE_REFUSED`).
    4. The main loop is clear of people, hands, tools and other trains.
    5. You can see the whole oval from this keyboard.
    6. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
@@ -254,8 +257,9 @@ These were read from the firmware source and have not been checked on the flashe
       `kill -TERM <pid>`.
 - [ ] The 20 s attention stop eases the train to 0 with power on.
 - [ ] What the physical power cut actually cuts (track, booster or the CSB1's own supply).
-- [ ] Which turnouts the train passes on today's test track, and whether checklist item 2 names them
-      correctly (the flashed sketch knows turnouts 1 and 2).
+- [ ] Which of T1 to T4 the train passes on today's test track, and that checklist items 2 and 3 name
+      them correctly (the flashed sketch knows the scaffold's turnouts 1 and 2, not T1 to T4). No check
+      through the south straight (T3, T4) until the B5/B6 shorts are fixed and recorded (D-323).
 
 Record:
 

@@ -309,11 +309,16 @@ def checklist(loco: int = DRIVE_LOCO) -> Tuple[str, ...]:
     return (
         f"Loco {loco} is on the main loop, stopped, and facing the way it should go (the drive runs forward "
         "only).",
-        "Turnouts 1 and 2 are closed and the main loop is lined, with both turnouts of each bypass pair matching "
-        "(check by eye). The drive never sets or moves a turnout.",
-        # The owner, 2026-12-11: "shorts will be addressed. right now turnouts set to not short." (B5 shorted
-        # with T3/T4 closed and B6 with T3/T4 thrown; not fixed yet.)
-        "The turnouts are set so nothing shorts (check by eye): the B5/B6 shorts are not fixed yet.",
+        # The oval's turnouts are T1 to T4 (kitt/layouts/oval-4x8): T1 and T2 on the north straight, T3 and T4 on
+        # the south straight.
+        "Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye). "
+        "The drive never sets or moves a turnout.",
+        # D-323 (owner, 2026-12-20): no drive through the south straight until the M-15 shorts are fixed and the
+        # fix is recorded. M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown, so a matching T3/T4
+        # pair is never "lined" here. The owner, 2026-12-11: "right now turnouts set to not short."
+        "The train does not go through the south straight (B5, B6, T3, T4) (D-323): the B5/B6 shorts are not "
+        "fixed and recorded yet. T3 and T4 are set so nothing shorts (check by eye): a matching T3/T4 pair "
+        "shorts B5 when both are closed and B6 when both are thrown.",
         sl.ROSTER_ONLY_ITEM,   # D-307
         "The main loop is clear of people, hands, tools and other trains.",
         "You can see the whole oval from this keyboard.",
