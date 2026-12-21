@@ -10,6 +10,13 @@ sends the stop sequence if this program dies without a confirmed stop. If the Pi
 at up to its cap until track power is cut.
 How to run it, the limits and the power-cut drill: docs/supervised-drive.md.
 
+Named test-oval exception (D-317, CLAUDE.md "Named test-oval exceptions"): on the test oval only, within M-01's
+limits, the operator's typed by-eye turnout checklist stands in for the turnout IR foul check and lined
+confirmation (D-249), which are not built. Everywhere else they are required. The refusals keep the drive to the
+test track (--layout full is refused), and D-323 keeps it off the oval while the B5/B6 shorts are unfixed (the
+live drive is refused in lap_scheduler until then). Each live drive is logged as a use of this exception: the
+drive log line carries exception=D-317 with who (operators) and when (its time), and checklist=typed.
+
 --simulate runs everything against an in-process stand-in for the CSB1 (FakeCSB1) and never opens a port or
 device. A live drive opens the CSB1 port through live_transport(), the only place in this module that builds
 a real link: exact commands only (the loco's DrivePlan.commands), the port held exclusively (flock plus TIOCEXCL), a
@@ -68,7 +75,8 @@ A stop signal is never lost: output code ignores only ordinary errors, and the f
 recorded and checked on every tick, so the stop sequence runs even if its exception was dropped somewhere.
 The status line is cut to the terminal's width so its in-place redraw never wraps.
 
-Each run writes one line to services/data/supervised_drives.log, apart from the lap log.
+Each run writes one line to services/data/supervised_drives.log, apart from the lap log. A live run's line records
+it as a use of the D-317 exception (exception=D-317 checklist=typed); a simulation's says exception=none.
 
 Python 3.11 compatible. Standard library only.
 """
@@ -1109,17 +1117,23 @@ class SupervisedDrive(sl.SupervisedLap):
 # ---- log -----------------------------------------------------------------------------------------------
 
 
+NAMED_EXCEPTION = "D-317"    # the supervised drive's named test-oval exception (CLAUDE.md)
+
+
 def append_drive_log(path, *, mode: str, names: Sequence[str], result: str, top_step: int, duration_s: float,
                      power_off_confirmed: Optional[bool], loco: int = DRIVE_LOCO, cap: int = SPEED_CAP,
                      wall: Callable[[], dt.datetime] = kt.utc_now) -> None:
-    """One line per drive, in its own file (never the lap log, so lap statistics are not changed)."""
+    """One line per drive, in its own file (never the lap log, so lap statistics are not changed). A live drive
+    is a use of the D-317 named exception, so its line says so (who: operators; when: the time; what was typed:
+    every checklist item, so checklist=typed). A simulation moves no train and uses no exception."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     confirmed = "n/a" if power_off_confirmed is None else ("yes" if power_off_confirmed else "no")
+    exception = f"exception={NAMED_EXCEPTION} checklist=typed" if mode == "live" else "exception=none"
     with open(path, "a", encoding="utf-8") as fh:
         fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} mode={mode} operators={'+'.join(names) or '?'} "
                  f"loco={loco} cap={cap} top_step={top_step} duration_s={duration_s:.0f} result={result} "
-                 f"power_off_confirmed={confirmed}\n")
+                 f"power_off_confirmed={confirmed} {exception}\n")
 
 
 # ---- command line --------------------------------------------------------------------------------------
