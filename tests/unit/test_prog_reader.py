@@ -128,6 +128,55 @@ class ReaderTests(unittest.TestCase):
         self.assertIsNone(result.cab)
         self.assertIn("no answer", self.said[-1])
 
+    def test_the_read_gives_up_at_the_deadline_even_if_other_lines_keep_coming(self) -> None:
+        clock = self.clock
+
+        class Chatty(FakeTransport):
+            def read_line(self, timeout):
+                clock.t += 4.0                    # each line takes 4 s, none is an <r ...> answer
+                return "<p1>"
+
+        self.make = lambda: Chatty([])            # noqa: E731
+        self.reader._open_transport = self.make
+        result = self.tick()
+        self.assertIsNone(result.cab)
+        self.assertIn("no answer", self.said[-1])
+
+    def test_a_transport_error_is_reported_and_the_port_is_closed(self) -> None:
+        transports = self.transports
+
+        class Failing(FakeTransport):
+            def send_command(self, command):
+                raise dcc.TransportError("write failed")
+
+        def make():
+            t = Failing([])
+            transports.append(t)
+            return t
+
+        self.reader._open_transport = make
+        result = self.tick()
+        self.assertIsNone(result.cab)
+        self.assertIn("read failed: write failed", self.said)
+        self.assertEqual(transports[0].closed, 1)
+
+    def test_r_minus_one_means_the_programming_track_looks_empty(self) -> None:
+        self.replies[:] = ["<r -1>"]
+        result = self.tick()
+        self.assertEqual(result.cab, -1)
+        self.assertIn("looks empty", self.said[-1])
+
+    def test_a_prog_change_in_watch_moves_the_watched_track(self) -> None:
+        self.tick()
+        self.reader.watch("<= A PROG>")
+        self.assertEqual(self.reader.track, "A")
+        self.reader.watch("<= B MAIN>")           # a MAIN assignment never moves it
+        self.assertEqual(self.reader.track, "A")
+        self.reader.watch("<* TRACK B NORMAL (after 20msec/20msec) 41mA *>")
+        self.assertEqual(self.reader.pending, "")  # B is no longer the programming track
+        self.reader.watch("<* TRACK A NORMAL (after 20msec/20msec) 41mA *>")
+        self.assertEqual(self.reader.pending, "track A drew 41 mA at power-on")
+
     def test_dry_run_opens_nothing(self) -> None:
         import contextlib
         import io
@@ -161,11 +210,15 @@ class HelperTests(unittest.TestCase):
                 f.write(b"python3\0-m\0services.pi_services.lap_scheduler\0supervised\0")
             self.assertTrue(pr.kitt_driver_running(proc))
 
+    def test_a_starting_supervised_drive_counts_as_a_driver(self) -> None:
+        with tempfile.TemporaryDirectory() as proc:
+            os.makedirs(f"{proc}/500")
+            with open(f"{proc}/500/cmdline", "wb") as f:
+                f.write(b"python3\0-m\0services.pi_services.supervised_drive\0--arm-live\0")
+            self.assertTrue(pr.kitt_driver_running(proc))
+
 
 import unittest.mock  # noqa: E402  (used by the dry-run test)
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class ExclusiveOpenTests(unittest.TestCase):
@@ -193,9 +246,80 @@ class ExclusiveOpenTests(unittest.TestCase):
         self.assertEqual(self._open(False), ["flock"])
 
 
+class SingleInstanceTests(unittest.TestCase):
+    def test_a_second_reader_does_not_get_the_lock(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            sock = os.path.join(tmp, "link.sock")
+            with unittest.mock.patch.object(pr.lt, "default_socket_path", lambda: sock):
+                first = pr._single_instance()
+                try:
+                    self.assertIsNotNone(first)
+                    self.assertIsNone(pr._single_instance())
+                finally:
+                    os.close(first)
+                again = pr._single_instance()      # free again once the first holder is gone
+                self.assertIsNotNone(again)
+                os.close(again)
+
+
+class MainFlagTests(unittest.TestCase):
+    """--arm-live and --once, with the transport, the lock and the proc scan replaced: no port is opened."""
+
+    def _run(self, argv, holders=(), driver=False):
+        import contextlib
+        import io
+
+        transports = []
+
+        class Transport(FakeTransport):
+            def __init__(self, *a, **k):
+                super().__init__(["<r 6313>"])
+                transports.append((a, k))
+
+        out = io.StringIO()
+        with unittest.mock.patch.object(pr.dcc, "SerialTransport", Transport), \
+                unittest.mock.patch.object(pr, "_single_instance", lambda: 99), \
+                unittest.mock.patch.object(pr, "port_holders", lambda dev: list(holders)), \
+                unittest.mock.patch.object(pr, "kitt_driver_running", lambda: driver), \
+                contextlib.redirect_stdout(out):
+            code = pr.main(argv)
+        return code, out.getvalue(), transports
+
+    def test_arm_live_once_reads_when_the_port_is_free(self) -> None:
+        code, out, transports = self._run(["--arm-live", "--once", "--port", "/nonexistent/ttyKITT"])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(transports), 1)
+        self.assertTrue(transports[0][1]["arm_live"])
+        self.assertIn("loco 6313", out)
+
+    def test_arm_live_once_leaves_a_held_port_alone(self) -> None:
+        code, out, transports = self._run(["--arm-live", "--once", "--port", "/nonexistent/ttyKITT"],
+                                          holders=["chromium"])
+        self.assertEqual(code, 0)
+        self.assertEqual(transports, [])
+
+    def test_arm_live_once_leaves_the_port_alone_while_a_drive_runs(self) -> None:
+        code, out, transports = self._run(["--arm-live", "--once", "--port", "/nonexistent/ttyKITT"], driver=True)
+        self.assertEqual(transports, [])
+
+    def test_a_second_reader_exits_without_reading(self) -> None:
+        with unittest.mock.patch.object(pr, "_single_instance", lambda: None):
+            import contextlib
+            import io
+
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(pr.main(["--arm-live", "--once", "--port", "/nonexistent/ttyKITT"]), 0)
+            self.assertIn("already running", out.getvalue())
+
+
 class DefaultClockTests(unittest.TestCase):
     """UL6 (audit row 50): the read timeout and busy retry are intervals, so they run on the monotonic clock."""
 
     def test_the_default_clock_is_monotonic(self) -> None:
         default = __import__("inspect").signature(pr.ProgReader.__init__).parameters["clock"].default
         self.assertIs(default, time.monotonic)
+
+
+if __name__ == "__main__":
+    unittest.main()

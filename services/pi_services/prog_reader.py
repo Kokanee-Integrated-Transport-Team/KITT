@@ -13,7 +13,7 @@ It never asks on a timer, so a loco on the programming track is not jolted every
 decoder answers a read by pulsing its motor). A read holds the port for about a second, through
 KITT's SerialTransport (flock, tap) opened in exclusive mode, so another program opening the port in that
 second gets "port busy" instead of losing its replies. It does not read while a KITT lap, the
-dispatcher or the orchestrator is running. <R> is the only command it sends; the transport's
+supervised drive, the dispatcher or the orchestrator is running. <R> is the only command it sends; the transport's
 allowlist permits it (added 2026-12-09 at the owner's request).
 
 The answer goes to the KITT Link Monitor like any tapped command, and the monitor shows the loco on
@@ -51,7 +51,7 @@ TICK_S = 1.0
 _PROG_READ_RE = re.compile(r"^<r (-?\d{1,5})>$")
 # KITT programs that may want the CSB1 port at any moment: never compete with them.
 # Matched as module names (python3 -m services.pi_services.lap_scheduler), not file paths an editor has open.
-_KITT_DRIVERS_RE = re.compile(rb"services\.pi_services\.(lap_scheduler|supervised_lap|dispatcher|train_orchestrator)\b")
+_KITT_DRIVERS_RE = re.compile(rb"services\.pi_services\.(lap_scheduler|supervised_lap|supervised_drive|dispatcher|train_orchestrator)\b")
 BUSY_RETRY_S = 30.0
 
 
