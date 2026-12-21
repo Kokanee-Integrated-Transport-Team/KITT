@@ -177,3 +177,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 03:22 UTC (20:22 Vancouver 2026-12-20, UTC-7): Ron X review of #192 (ff369b8): 3 findings plus tests; the US2 worker resumed with a 35-call cap (stop at 28). Usage 5-hour 53 %, weekly 76 %; stop if 5-hour passes 65 %.
 - 2026-12-21 03:26 UTC (20:26 Vancouver 2026-12-20, UTC-7): #192 new head 93e0ef3, CI pass, checked; for-ron sent (reload now UNKNOWN per D-310; overlap with the KITT LINK occupancy PR noted). Owner lamp question (no PWM needed on the Mega option) answered and sent to Ron X.
 - 2026-12-21 03:28 UTC (20:28 Vancouver 2026-12-20, UTC-7): Mega option repriced inline: PCA9685 out, 10 x TBD62083APG in (TI ULN2803A DIP not stocked on DigiKey.ca); six Mega rows recomputed (9c1b132).
+- 2026-12-21 03:40 UTC (20:40 Vancouver 2026-12-20, UTC-7): owner asked for the test oval RFID BOM (12 readers, locos and all cars); written inline, review/rfid-bom-test-oval-2026-12-21.md.
