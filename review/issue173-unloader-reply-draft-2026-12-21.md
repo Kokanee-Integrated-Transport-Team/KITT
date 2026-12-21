@@ -2,7 +2,7 @@
 
 Posted 01:41 UTC 2026-12-21 (18:41 Vancouver 2026-12-20, UTC-7) with the owner's yes ("Post it", in Ron IX's session): issuecomment-7898856070.
 
-Not posted. It posts under the owner's login, so it waits for the owner's yes. riley316's comment of 01:20 UTC 2026-12-21 (18:20 Vancouver 2026-12-20, UTC-7) asks Ron to agree four points. #173 itself is not yet approved by the owner.
+It posted under the owner's login, so it waited for the owner's yes. riley316's comment of 01:20 UTC 2026-12-21 (18:20 Vancouver 2026-12-20, UTC-7) asks Ron to agree four points. #173 itself is not yet approved by the owner.
 
 ## Ron's reading
 
