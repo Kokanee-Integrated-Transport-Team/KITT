@@ -725,13 +725,13 @@ class ViewerTests(unittest.TestCase):
         state = lm.MonitorState()
         self.assertEqual(state.blind_reason("csb1"), "port not open in a tapped program")
         state.ingest(lm.Event(ts=1.0, link="csb1", dir="open", line=dev, pid=42, prog="lap_scheduler"))
-        state.ingest(lm.Event(ts=2.0, link="csb1", dir="rx", line="<p0>", pid=42))
+        state.ingest(lm.Event(ts=2.0, link="csb1", dir="rx", line="<p0>", pid=42, mono=2.0))
         self.assertEqual(state.blind_reason("csb1"), "")
         self.assertIn("TRACK POWER (last seen)", gui.header_markup(state, 3.0)[1])
         state.ingest(lm.Event(ts=4.0, link="csb1", dir="close", line=dev, pid=42))
         lm.scan_holders(state, {"csb1": dev, "rfid": "/nonexistent/b"}, str(proc))
         self.assertEqual(state.blind_reason("csb1"), "chromium has the port, not tapped")
-        facts = gui.header_markup(state, 7205.0)[1]
+        facts = gui.header_markup(state, 7205.0, 7205.0)[1]
         self.assertIn("NOT VISIBLE", facts)
         self.assertIn("chromium has the port, not tapped", facts)
         self.assertIn("was OFF 2 h ago", facts)

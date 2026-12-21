@@ -323,6 +323,22 @@ def describe(link: str, direction: str, line: str, note: str = "") -> Meaning:
 class Fact:
     value: str
     ts: float
+    mono: Optional[float] = None    # monotonic stamp of the line (None: unstamped or reloaded)
+
+
+AGE_UNKNOWN = "time not known"
+
+
+def mono_age(now: float, mono: Optional[float]) -> Optional[float]:
+    """Seconds from a monotonic stamp to the monotonic ``now``, or None when the stamp is not known
+    (an unstamped line, or one reloaded from the log). A wall clock step never makes an age (UL6)."""
+    return None if mono is None else now - mono
+
+
+def age_text(fmt_age, now: float, mono: Optional[float]) -> str:
+    """``fmt_age`` of the monotonic age, or AGE_UNKNOWN when the stamp is not known."""
+    age = mono_age(now, mono)
+    return AGE_UNKNOWN if age is None else fmt_age(age)
 
 
 @dataclass
@@ -351,13 +367,13 @@ class LastSeen:
         parts += [f"{t} {v}" for t, v in self.power_tracks.items() if t and v != overall]
         return ", ".join(parts)
 
-    def update(self, link: str, direction: str, line: str, ts: float) -> None:
+    def update(self, link: str, direction: str, line: str, ts: float, mono: Optional[float] = None) -> None:
         line = line.strip()
         if direction in ("open", "close", "linkdown"):
-            self.links[link] = Fact({"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction], ts)
+            self.links[link] = Fact({"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction], ts, mono)
             return
         if link == "csb1" and direction == "tx" and line == "<!>":
-            self.estop_sent = Fact("e-stop sent", ts)
+            self.estop_sent = Fact("e-stop sent", ts, mono)
             return
         if direction != "rx":
             return
@@ -370,16 +386,16 @@ class LastSeen:
                 if not track:
                     self.power_tracks = {}
                 self.power_tracks[track] = state
-                self.power = Fact(self._power_text(), ts)
+                self.power = Fact(self._power_text(), ts, mono)
             elif line.startswith("<iDCC-EX"):
-                self.csb1_restart = Fact("restart seen", ts)
+                self.csb1_restart = Fact("restart seen", ts, mono)
                 self.power_tracks = {}
-                self.power = Fact("unknown (CSB1 restarted)", ts)
+                self.power = Fact("unknown (CSB1 restarted)", ts, mono)
             else:
                 loco = parse_loco(line)
                 if loco and loco.cab == WATCH_LOCO:
-                    self.loco = Fact(loco.describe(), ts)
+                    self.loco = Fact(loco.describe(), ts, mono)
         elif link == "rfid":
             match = _TAG_RE.match(line)
             if match:
-                self.tag = Fact(match.group(1).upper(), ts)
+                self.tag = Fact(match.group(1).upper(), ts, mono)

@@ -22,10 +22,11 @@ RESET_NOTE = ("the Mega has been silent for 3 s: lamp letters held, resetting it
 
 def book(*lines, history=False):
     """A FirmwareBook fed (link, direction, line, ts[, note]) tuples, live unless ``history`` (reloaded
-    from the log)."""
+    from the log). A reloaded line has no monotonic stamp, as in production (read_jsonl sets mono None);
+    a live line is stamped with mono equal to its ts."""
     b = lfw.FirmwareBook(SKETCH_ROUTES)
     for link, direction, line, ts, *note in lines:
-        b.update(link, direction, line, ts, history, note[0] if note else "")
+        b.update(link, direction, line, ts, history, note[0] if note else "", mono=None if history else ts)
     return b
 
 
@@ -33,7 +34,7 @@ def live_occ(b, start, end):
     """The Mega's OCC line every second, live."""
     t = start
     while t <= end:
-        b.update("rfid", "rx", "OCC B1 CLEAR", t)
+        b.update("rfid", "rx", "OCC B1 CLEAR", t, mono=t)
         t += 1.0
 
 
@@ -85,6 +86,7 @@ class MegaTests(unittest.TestCase):
         self.assertEqual(check.status, lfw.MATCH)
         self.assertFalse(check.attention)
         self.assertEqual(check.seen, "kitt_mega 1")
+        self.assertEqual(check.mono, 2.0)                       # the older MATCH path keeps the READY stamp
         self.assertIn("older firmware", check.text)
         self.assertIn("temperature bar", check.text)
         self.assertNotIn(lfw.MEGA_VERSION, lfw.MEGA_OLDER_OK)
@@ -111,12 +113,12 @@ class MegaTests(unittest.TestCase):
                  ("rfid", "rx", KITT_MEGA, 103.1))
         live_occ(b, 104.0, 200.0)
         self.assertEqual(b.mega(200.0).status, lfw.MATCH)
-        b.update("rfid", "close", "/dev/ttyACM0", 201.0)
+        b.update("rfid", "close", "/dev/ttyACM0", 201.0, mono=201.0)
         check = b.mega(1000.0)
         self.assertEqual((check.status, check.attention), (lfw.UNKNOWN, False))
         self.assertIn("last said kitt_mega 2", check.text)
         self.assertEqual(lfw.top_bar_text(b.attention(1000.0)), "")
-        b.update("rfid", "open", "/dev/ttyACM0", 1001.0)              # restarted: nothing flashes
+        b.update("rfid", "open", "/dev/ttyACM0", 1001.0, mono=1001.0)              # restarted: nothing flashes
         live_occ(b, 1002.0, 1003.0)
         self.assertFalse(b.mega(1003.0).attention)
 
@@ -126,7 +128,7 @@ class MegaTests(unittest.TestCase):
         self.assertIn("no longer counts", b.mega(52.0).text)
         live_occ(b, 53.0, 70.0)                                   # running again, but it never said READY
         self.assertTrue(b.mega(70.0).attention)
-        b.update("rfid", "rx", "READY mega_io B1 pin 24 power 33 32 31", 71.0)
+        b.update("rfid", "rx", "READY mega_io B1 pin 24 power 33 32 31", 71.0, mono=71.0)
         self.assertEqual(b.mega(72.0).status, lfw.DIFFERENT)
         for note in ("cannot open /dev/ttyACM0: [Errno 2] No such file; retrying",
                      "the Mega did not keep running after 3 resets in 60 s: lamp letters held",
@@ -163,7 +165,7 @@ class MegaTests(unittest.TestCase):
         check = b.mega(400.0)
         self.assertEqual(check.status, lfw.UNKNOWN)              # never "as expected" from the log
         self.assertFalse(check.attention)
-        self.assertIn("last said kitt_mega 2 5 min ago, before KITT LINK started", check.text)
+        self.assertIn("last said kitt_mega 2 at a time not known, before KITT LINK started", check.text)
         old = book(("rfid", "rx", "READY mega_io B1 pin 24 power 33 32 31", 100.0), history=True).mega(200.0)
         self.assertEqual((old.status, old.attention), (lfw.UNKNOWN, False))
         self.assertIn("last said mega_io", old.text)

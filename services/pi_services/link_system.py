@@ -314,8 +314,10 @@ def route(system: System, link: Link) -> List[Point]:
 
 # -- live status ----------------------------------------------------------------------------
 
-def _age(fmt_age, now: float, ts: Optional[float]) -> str:
-    return fmt_age(now - ts) if ts is not None else "never"
+def _age(fmt_age, now: float, ts: Optional[float], mono: Optional[float]) -> str:
+    """The age of a report on the monotonic ``now`` from its monotonic stamp; "never" when there was no
+    report, "time not known" when it has no stamp. Never a wall difference (UL6)."""
+    return "never" if ts is None else "time not known" if mono is None else fmt_age(now - mono)
 
 
 def live_health(state, now: float, fmt_age, stale_s: float = 5.0) -> Dict[str, Health]:
@@ -327,29 +329,29 @@ def live_health(state, now: float, fmt_age, stale_s: float = 5.0) -> Dict[str, H
 
     power = state.last.power
     view, reason = state.board_view("csb1", power)
-    heard = state.last_ts.get("csb1")
+    heard, heard_mono = state.last_ts.get("csb1"), getattr(state, "last_mono", {}).get("csb1")
     alerts = state.sensors.faults("csb1")
     if alerts:
         csb1 = Health(FAULT, f"{alerts[0]}")
     elif view == "live":
-        csb1 = Health(OK, f"power {power.value} · heard {_age(fmt_age, now, heard)}")
+        csb1 = Health(OK, f"power {power.value} · heard {_age(fmt_age, now, heard, heard_mono)}")
     elif view == "waiting":
         csb1 = Health(WAITING, "watching, no report yet")
     else:
         csb1 = Health(STALE, f"not visible: {reason}")
     csb1.facts = [f"Link: {'watched' if view != 'blind' else 'NOT VISIBLE (' + reason + ')'}",
                   f"Track power: {power.value if power else 'not seen'}",
-                  f"Last heard: {_age(fmt_age, now, heard)}"]
+                  f"Last heard: {_age(fmt_age, now, heard, heard_mono)}"]
     out["csb1"] = csb1
 
-    heard = state.sensors.heard_ts("rfid")
+    heard, heard_mono = state.sensors.heard_ts("rfid"), state.sensors.heard_mono("rfid")
     if heard is None:
         mega = Health(WAITING, "nothing heard yet")
-    elif now - heard > stale_s:
-        mega = Health(STALE, f"silent for {fmt_age(now - heard)}")
+    elif heard_mono is None or now - heard_mono > stale_s:
+        mega = Health(STALE, f"silent for {_age(fmt_age, now, heard, heard_mono)}")
     else:
-        mega = Health(OK, f"heard {fmt_age(now - heard)}")
-    mega.facts = [f"Last line: {_age(fmt_age, now, heard)}",
+        mega = Health(OK, f"heard {_age(fmt_age, now, heard, heard_mono)}")
+    mega.facts = [f"Last line: {_age(fmt_age, now, heard, heard_mono)}",
                   "Sends OCC lines once a second, so silence over "
                   f"{stale_s:.0f} s means the link or the sketch stopped"]
     firmware = getattr(state, "firmware", None)
@@ -365,7 +367,7 @@ def live_health(state, now: float, fmt_age, stale_s: float = 5.0) -> Dict[str, H
 
     tag = state.last.tag
     out["rfid"] = Health(OK if tag else WAITING,
-                         f"last tag {tag.value} {fmt_age(now - tag.ts)}" if tag else "no tag read yet",
+                         f"last tag {tag.value} {_age(fmt_age, now, tag.ts, tag.mono)}" if tag else "no tag read yet",
                          [f"Last tag: {tag.value if tag else 'none'}"])
 
     layout = state.layout
@@ -392,12 +394,12 @@ def live_health(state, now: float, fmt_age, stale_s: float = 5.0) -> Dict[str, H
             seen = state.sensors.reading(f"occ:{channel}")
             if seen is None:
                 health = Health(WAITING, "no report yet")
-            elif now - seen.ts > stale_s:
-                health = Health(STALE, f"was {seen.value} {fmt_age(now - seen.ts)}")
+            elif seen.mono is None or now - seen.mono > stale_s:
+                health = Health(STALE, f"was {seen.value} {_age(fmt_age, now, seen.ts, seen.mono)}")
             else:
                 health = Health(OK, f"{layout.diagram.blocks[name].title}: {seen.value}")
             health.facts = [f"Block: {layout.diagram.blocks[name].title}", f"Mega channel: {channel}",
-                            f"Last report: {seen.value + ' ' + fmt_age(now - seen.ts) if seen else 'none'}"]
+                            f"Last report: {seen.value + ' ' + _age(fmt_age, now, seen.ts, seen.mono) if seen else 'none'}"]
             out[f"occ:{channel}"] = health
     else:
         out["track:prog"] = Health(WAITING, "no layout loaded")

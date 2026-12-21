@@ -423,6 +423,7 @@ def load_layout(folder=DEFAULT_LAYOUT) -> Diagram:
 class BlockSeen:
     occupied: Optional[bool] = None
     ts: Optional[float] = None
+    mono: Optional[float] = None     # monotonic stamp of ts (None: not known)
     train: Optional[str] = None
     train_ts: Optional[float] = None
 
@@ -447,6 +448,7 @@ class ProgSeen:
     address: Optional[int] = None     # from an address read (<R> -> <r 6313>)
     how: str = ""                     # what said so
     ts: Optional[float] = None
+    mono: Optional[float] = None     # monotonic stamp of ts (None: not known)
 
 
 class LayoutState:
@@ -460,6 +462,7 @@ class LayoutState:
         self._by_channel = {channel: name for name, channel in diagram.mega_channels.items()}
         self._by_turnout_id = {ident: name for name, ident in diagram.turnouts.items()}
         self.prog = ProgSeen()
+        self._mono: Optional[float] = None     # the stamp of the line update() is reading
         self.prog_track = diagram.prog.track if diagram.prog is not None else ""
 
     def _fresh_turnouts(self) -> Dict[str, Optional[TurnoutSeen]]:
@@ -467,9 +470,10 @@ class LayoutState:
         start = None if self.diagram.turnouts_reported else ASSUMED_CLOSED
         return {name: start for name in self.diagram.turnouts}
 
-    def update(self, link: str, direction: str, line: str, ts: float) -> bool:
+    def update(self, link: str, direction: str, line: str, ts: float, mono: Optional[float] = None) -> bool:
         """Apply one tapped event. Returns True when something on the diagram changed. Only what a
         board said (rx) changes block or turnout state; a command sent is not a fact."""
+        self._mono = mono
         line = line.strip()
         if link == "csb1" and direction in ("open", "close", "linkdown"):
             self.csb1_link = {"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction]
@@ -540,18 +544,18 @@ class LayoutState:
         if read:
             cab = int(read.group(1))
             if cab > 0:
-                self.prog = ProgSeen(True, cab, "address read", ts)
+                self.prog = ProgSeen(True, cab, "address read", ts, self._mono)
             else:
-                self.prog = ProgSeen(False, None, "address read: nothing answered", ts)
+                self.prog = ProgSeen(False, None, "address read: nothing answered", ts, self._mono)
             return True
         current = _TRACK_CURRENT_RE.match(line)
         if current and current.group(1) == self.prog_track:
             ma = int(current.group(2))
             if ma >= self.diagram.prog.min_ma:
                 keep = self.prog.address if self.prog.present else None
-                self.prog = ProgSeen(True, keep, f"draws {ma} mA at power-on", ts)
+                self.prog = ProgSeen(True, keep, f"draws {ma} mA at power-on", ts, self._mono)
             else:
-                self.prog = ProgSeen(False, None, f"draws {ma} mA at power-on", ts)
+                self.prog = ProgSeen(False, None, f"draws {ma} mA at power-on", ts, self._mono)
             return True
         return False
 
@@ -572,7 +576,7 @@ class LayoutState:
         picks up a train from an occupied neighbour (see _follow_into)."""
         seen = self.blocks[name]
         was = seen.occupied
-        seen.occupied, seen.ts = occupied, ts
+        seen.occupied, seen.ts, seen.mono = occupied, ts, self._mono
         if not seen.occupied:
             seen.train = seen.train_ts = None
         elif not was and seen.train is None:

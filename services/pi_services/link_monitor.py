@@ -151,6 +151,7 @@ class MonitorState:
         self.last = ld.LastSeen()
         self.counts: Dict[str, collections.Counter] = {link: collections.Counter() for link in lt.LINKS}
         self.last_ts: Dict[str, float] = {}
+        self.last_mono: Dict[str, Optional[float]] = {}   # link -> monotonic stamp of last_ts
         self.tapped_pids: Dict[str, Dict[int, str]] = {link: {} for link in lt.LINKS}
         self.holders: Dict[str, Tuple[str, str]] = {link: ("not scanned yet", "dim") for link in lt.LINKS}
         self.filter_index = 0
@@ -182,16 +183,17 @@ class MonitorState:
         self.seq += 1
         event.seq = self.seq
         self.panes[event.link].append(event)
-        self.last.update(event.link, event.dir, event.line, event.ts)
-        self.sensors.update(event.link, event.dir, event.line, event.ts)
+        self.last.update(event.link, event.dir, event.line, event.ts, event.mono)
+        self.sensors.update(event.link, event.dir, event.line, event.ts, event.mono)
         self.locos.update(event.link, event.dir, event.line, event.ts, event.prog, event.mono)
         self.routes.update(event.link, event.dir, event.line, event.ts, event.prog)
-        self.firmware.update(event.link, event.dir, event.line, event.ts, event.history, event.note)
+        self.firmware.update(event.link, event.dir, event.line, event.ts, event.history, event.note, event.mono)
         if self.layout is not None:
-            self.layout.update(event.link, event.dir, event.line, event.ts)
+            self.layout.update(event.link, event.dir, event.line, event.ts, event.mono)
         if not event.history:
             self.counts[event.link][event.dir] += 1
             self.last_ts[event.link] = event.ts
+            self.last_mono[event.link] = event.mono    # None when unstamped (UL6)
             if event.pid:
                 self.tapped_pids[event.link][event.pid] = event.prog
         if self.paused:
