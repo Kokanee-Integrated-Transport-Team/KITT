@@ -5,8 +5,9 @@ equipment, how it is installed and wired, how it is commissioned, and how it is 
 wiring rules apply to the full layout (a loop of about 100 ft); see
 [Full layout notes](installation.md#full-layout-notes).
 
-Status: 2026-12-16. Items marked **TO CONFIRM** are not settled; do not build to them until they are
-confirmed on the bench.
+Status: 2026-12-16, updated 2026-12-21 for the owner's decisions to D-456. Items marked **TO CONFIRM**
+are not settled; do not build to them until they are confirmed on the bench. No power returns to the
+test oval until the power condition is met (D-215, as amended by D-451).
 
 ## Pages
 
@@ -16,7 +17,7 @@ confirmed on the bench.
 | [installation.md](installation.md) | Blocks, gaps, bus and feeders, BD20 detectors, turnouts and frog relays, power supplies, wiring diagram |
 | [commissioning.md](commissioning.md) | Ordered checklist from the Mega pin test to per-block detector sign-off |
 | [maintenance.md](maintenance.md) | Routine checks and what to redo after a change |
-| [full-layout.md](full-layout.md) | Full layout, proposed: a node at each turnout on a CAN bus, with the CSB1 as turnout authority |
+| [full-layout.md](full-layout.md) | Full layout, proposed: a turnout controller at each turnout on a CAN bus, with the CSB1 as turnout authority (D-228) |
 | [incident-2026-12-15.md](incident-2026-12-15.md) | 120 V on the rails: what failed, what was tested, what changed |
 
 ## Diagrams

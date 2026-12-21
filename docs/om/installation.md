@@ -10,6 +10,10 @@ How the 4' x 8' test oval is wired. Block and turnout numbers are from
 
 Printable version: [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z).
 
+**The diagram shows the first design** (servo driver and MCP23017 on the command station's I2C bus, a
+timed frog relay). The turnout part is superseded: see [Turnouts and frog relays](#turnouts-and-frog-relays).
+The blocks, gaps, bus, feeders and BD20s still apply. TO CONFIRM: redraw it.
+
 Key:
 
 - Black line: outer rail, bus (thick) and feeders (thin). Red line: inner rail, bus and feeders.
@@ -47,7 +51,9 @@ T1 and T4 belong to B1 (west curve). T2 and T3 belong to B2 (east curve).
 
 ## Bus and feeders
 
-- One red and one black bus, from the command station track output, run under the table.
+- One red and one black bus per power district, from that district's command station output, run under
+  the table. The test oval has three power districts plus a programming track on the two command
+  stations (D-440); which blocks each district feeds is set by D-440.
 - Each block has one red and one black feeder, soldered to that block's rails. No other wire connects
   to a block's rails, apart from the frog feeds.
 - Red is the inner rail and black the outer rail, on every block including the bypasses. The colours
@@ -74,77 +80,65 @@ T1 and T4 belong to B1 (west curve). T2 and T3 belong to B2 (east curve).
 
 ## Turnouts and frog relays
 
-- Each turnout (Peco SL-E89 Electrofrog) is a `SERVO_TURNOUT` on the servo driver, with the servo
-  beside the turnout and linked to the throw bar.
-- The servo driver and the MCP23017 are both on the command station's I2C bus. The command station
-  controls both.
-- Each frog is fed through one SPDT relay on the 4-channel relay module. The relay input is driven by
-  the MCP23017, from the turnout's ONTHROW and ONCLOSE handlers.
-- Relay COM goes to the frog. NO and NC go to the red and black feeders of the turnout's curve block
-  (T1 and T4 to B1, T2 and T3 to B2), taken on the **track side** of that block's BD20 so a loco on
-  the frog is still detected. Which contact takes which colour is set per turnout on the bench by
-  running a loco through both routes.
-- The relay coils are powered from the 5 V accessory supply, not from the track, so they add no
-  current through the BD20.
+Superseded on 2026-12-21. The first version of this section used a `SERVO_TURNOUT` on a servo driver
+on the command station's I2C bus, with a frog relay switched from ONTHROW and ONCLOSE after a fixed
+delay. That throws points with no foul check, no point-position sensor and no power-up rule, which
+D-001 and D-204 require, so it is not used. The owner's decided design:
+
+- **One turnout controller per turnout** (D-330, D-387, D-395): on the test oval, an Arduino Mega 2560
+  with sensor shield, tagged `MEGA-NODE-TC-01` to `-04` (D-408, D-444), in a box beside its turnout
+  (D-456), on CAN (MCP2515 with an ISO1042-class isolated transceiver, Cat5e chain, D-397). The hut 0
+  Mega stays on USB to the Pi and powers EPICAC (D-408).
+- **Commands:** turnout commands start in EX-RAIL on the command station (D-228). Each controller takes
+  them from its own district's track bus through an optocoupler, tapped upstream of every BD20 sense
+  loop; no DCC edges for a short window counts as a dead district (D-412). CAN is for feedback only.
+- **Foul check first:** every throw checks the IR foul beam, and unknown counts as fouled (D-001,
+  D-204). The beams are 38 kHz modulated (TSSP4038 with TSAL6200, D-416). Fouled while moving: the
+  points stop where they are, the position reads UNKNOWN, the frog-enable relay drops, and nothing
+  resumes until a fresh command (D-413). Nothing moves at power-up.
+- **Points proven:** two end-of-travel contacts per turnout; the turnout counts as lined only when one
+  is made and fresh (D-249, D-395).
+- **Frog:** a route relay (SPDT) sets the frog polarity from the sensed point position, switched by the
+  point contacts directly in hardware, not through an I2C expander (D-397). A frog-enable relay (SPST,
+  normally open) connects the frog only while the controller sees a proven position and its keep-alive
+  runs, so a stopped controller leaves the frog dead (D-395). The frog contacts must take a 5 A district
+  short until the command station trips (D-395): TO CONFIRM the rating of the relays fitted.
+- **Frog feed:** from the red and black feeders of the turnout's curve block (T1 and T4 to B1, T2 and T3
+  to B2), taken on the **track side** of that block's BD20 so a loco on the frog is still detected. Each
+  turnout, its frog and guard rails sit wholly inside one block and one power district.
 - Cut Peco's factory link between the point blades and the frog so the frog is fed only through the
-  relay. Check Peco's SL-E89 instructions before cutting.
+  relays. Check Peco's instructions for the model fitted first (SL-E88 or SL-E89, TO CONFIRM).
 - A train entering a turnout from the leg it is not set for shorts the track.
 
-### Relay delay
-
-**TO CONFIRM:** the relay switches 100 ms after the throw command (`DELAY(100)` in the ONTHROW and
-ONCLOSE handlers). This is a starting value. Time each turnout's servo travel on the bench and set the
-delay to about half the travel time. The DCC-EX servo profiles are Fast (0.5 s), Medium (1 s) and
-Slow (2 s).
-
-### EX-RAIL pattern (candidate, not flashed)
-
-The DCC-EX examples do not show `SET` inside `ONTHROW`, so this pattern is proved on the bench with
-one turnout before it is used on all four. Pin names, angles and the profile are TO CONFIRM.
-
-```cpp
-// T1 only. Not flashed. All values TO CONFIRM.
-SERVO_TURNOUT(1, T1_SERVO_PIN, T1_THROWN_POS, T1_CLOSED_POS, Medium, "T1 north-west")
-
-ONTHROW(1)
-  DELAY(100)            // TO CONFIRM: about half the servo travel time
-  SET(T1_RELAY_PIN)     // MCP23017 output to the relay input
-DONE
-
-ONCLOSE(1)
-  DELAY(100)
-  RESET(T1_RELAY_PIN)
-DONE
-```
-
-If the relay module input is active-low, `SET` releases the relay and `RESET` energizes it. Check the
-fitted module and the contact wiring together on the bench.
-
-Sources: [EX-RAIL command reference](https://dcc-ex.com/exrail/exrail-command-reference.html),
-[DCC-EX servo module reference](https://dcc-ex.com/reference/hardware/servo-module.html).
+The full design is in `review/turnout-interlock-2026-12-21.md` on the `coordination` branch.
 
 ## Power
 
 | Circuit | Source | Loads |
 |---|---|---|
 | Track | Command station and its supply | Rails, through the bus, feeders and BD20s |
-| Accessory 5 V | 5 V, 5 A plug-in supply, on its own 5 V rail | Servo driver V+ (all 4 servos), relay module JD-VCC (relay coils), MCP23017 |
+| Accessory 5 V | 5 V, 5 A plug-in supply, on its own 5 V rail | Servos and relay coils. TO CONFIRM per turnout controller box |
 | Mega | USB from the Pi | Mega, sensor shield, BD20 V+ |
 
-- Both mains supplies (track and accessory) plug into a GFCI outlet.
-- Recommended: a USB isolator between the command station and the Pi, and another between the Pi and
-  the Mega.
-- The relay coils (JD-VCC) are isolated from the relay module's logic side by its optocouplers. The
-  module's input VCC comes from the logic side; the coil supply comes from the 5 V rail.
+- Required (D-327): a USB isolator between the command station and the Pi, and another between the Pi
+  and the hut 0 Mega, with the command station and Mega supplies floating (DC 0 V not earthed). Power
+  returns only when these are procured and fitted (D-451). Not fitted yet.
+- Required for the full layout (D-331, D-451): GFCI on the layout's mains supply. Not fitted or
+  confirmed yet (D-436).
+- The track feeders are unplugged at the command station before any cleaning and before any mains tool
+  touches the track (D-208, D-327, D-436).
+- Certified plug-in products only, one supply per job and a fuse per low-voltage branch are still open
+  (Q-012): the supplies stay TO CONFIRM.
 - The 0 V (GND) returns meet at one common ground point. TO CONFIRM: where that point is, and how
-  the accessory supply ground, the Mega ground, the servo driver and the MCP23017 grounds join it.
+  the accessory supply ground and the Mega grounds join it.
 
 ## Full layout notes
 
 The full layout is a loop of about 100 ft. A proposed control design with a node at each turnout is in
 [full-layout.md](full-layout.md). The same wiring rules apply: gaps in both rails at every
 block boundary, red on the inner rail, one BD20 per block on the red feeder, frog relays fed from
-the track side of the BD20.
+the track side of the BD20. The full layout's length is open: design for about 100 ft with room for
+about 170 ft (D-224).
 
 - Bus: 12 to 14 AWG. Feeders: 20 to 22 AWG, every few feet.
 - TO CONFIRM: how a block with several red feeders is routed through its one BD20.
