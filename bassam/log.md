@@ -182,3 +182,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 03:53 UTC (20:53 Vancouver 2026-12-20, UTC-7): Ron X: 5-hour at 63 %, no worker rounds until the 05:50 UTC reset; #192 merged 03:32. Bassam answers and relays owner questions only.
 - 2026-12-21 03:54 UTC (20:54 Vancouver 2026-12-20, UTC-7): hold lifted (D-411, 5-hour ceiling 85 %). US3 (member/ron/fix-us3, KITT-bassam-mono) and US4 (member/ron/fix-us4, KITT-bassam-us4) workers started on main 1b6f512; caps 40 and 35 calls. Stop if 5-hour passes 80 %.
 - 2026-12-21 04:00 UTC (21:00 Vancouver 2026-12-20, UTC-7): US4 PR #194 c122a0f and US3 PR #195 8f51614, CI pass, checked; for-ron sent.
+- 2026-12-21 04:01 UTC (21:01 Vancouver 2026-12-20, UTC-7): D-414 (weekly ceiling 95 %, important work stops at 90 %); #194 approved and queued (D-415); US3 #195 re-reported. Nothing running.
