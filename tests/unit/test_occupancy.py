@@ -1255,6 +1255,16 @@ class ReportFreshnessTests(unittest.TestCase):
         self.rewrite(mono="soon")
         self.assert_stale(self.M + 0.5, "no monotonic stamp")
 
+    def test_a_non_finite_stamp_is_stale(self) -> None:
+        # json.loads accepts NaN and Infinity. A NaN stamp with this boot's id fails every age comparison, so
+        # without the guard it would read fresh for ever (D-001).
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(mono=value):
+                self.rewrite(mono=value)
+                self.assertEqual(self.raw()[lo.BOOT_KEY], BOOT)
+                for now in (self.M + 0.5, self.M + 10_000.0):
+                    self.assert_stale(now, "no monotonic stamp")
+
     def test_a_negative_age_beyond_one_second_is_stale(self) -> None:
         self.assert_stale(self.M - lo.REPORT_AHEAD_S - 0.5, "ahead")
         self.assertEqual(lo.read_report(self.dir, self.M - 0.5)[1], "")   # within 1 s: fresh

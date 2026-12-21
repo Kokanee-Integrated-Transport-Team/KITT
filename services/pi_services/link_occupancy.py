@@ -43,6 +43,7 @@ Python 3.11 compatible. Standard library only. No GTK.
 from __future__ import annotations
 
 import json
+import math
 import os
 import pathlib
 import re
@@ -102,9 +103,12 @@ def this_boot() -> Optional[str]:
 
 def report_age(raw: Mapping, now: float) -> Tuple[Optional[float], str]:
     """(age in seconds, "") when the report's ``mono`` stamp can be compared with ``now`` (the reader's
-    ``time.monotonic()``), else (None, why): no stamp, no boot id, another boot, or dated in the future."""
+    ``time.monotonic()``), else (None, why): no stamp or a non-finite one (NaN or infinity, which
+    json.loads accepts and which would fail every age comparison), no boot id, another boot, or dated in the
+    future."""
     mono, boot = raw.get(MONO_KEY), raw.get(BOOT_KEY)
-    if isinstance(mono, bool) or not isinstance(mono, (int, float)) or not isinstance(boot, str) or not boot:
+    if (isinstance(mono, bool) or not isinstance(mono, (int, float)) or not math.isfinite(mono)
+            or not isinstance(boot, str) or not boot):
         return None, "KITT LINK's occupancy report has no monotonic stamp"
     here = this_boot()
     if here is None or boot != here:
