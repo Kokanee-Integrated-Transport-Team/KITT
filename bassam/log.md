@@ -142,3 +142,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 01:05 UTC (18:05 Vancouver 2026-12-20, UTC-7): part B note written (worker about 115k); advice: two CSB1 (command station plus booster). Adversarial checker started (about 40k).
 - 2026-12-21 01:05 UTC (18:05 Vancouver 2026-12-20, UTC-7): step 4 UTC audit pushed (540973c): 71 findings, 7 SAFETY fixes; worker about 199k; for-ron sent with the PR id clash noted.
 - 2026-12-21 01:07 UTC (18:07 Vancouver 2026-12-20, UTC-7): page relay: owner answers Q-109 (leave old records; show them with a (local, old record) note); forwarded to Ron IX verbatim.
+- 2026-12-21 01:07 UTC (18:07 Vancouver 2026-12-20, UTC-7): page relay: owner answers Q-107 (UTC throughout; week starts Monday 00:00 UTC); forwarded to Ron IX verbatim.
