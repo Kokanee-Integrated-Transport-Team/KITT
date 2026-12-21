@@ -133,3 +133,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 00:32 UTC (17:32 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-delivery-runs to joe-braun-FLOW; forwarded to Ron IX verbatim.
 - 2026-12-21 00:32 UTC (17:32 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-turnout-clearance to joe-braun-FLOW; forwarded to Ron IX verbatim.
 - 2026-12-21 00:33 UTC (17:33 Vancouver 2026-12-20, UTC-7): owner: part A (interlock) to be revised if the node answer points to a Mega; part A now starts from part B's node finding (Mega case first if unanswered). Told Ron IX; reminder updated.
+- 2026-12-21 00:36 UTC (17:36 Vancouver 2026-12-20, UTC-7): pruned 11 merged worktrees (KITT-bassam-safety, KITT-joe-s1, s3 to s11), all clean and in main. Owner rule (tasks must use the recommended model; Ron to know when a task starts) forwarded to Ron IX with a start-report proposal.
