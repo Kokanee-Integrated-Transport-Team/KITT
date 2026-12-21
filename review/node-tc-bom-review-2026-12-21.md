@@ -25,3 +25,25 @@ Every line total and every seller subtotal recomputed: all correct. Total $996.4
 - **Later, once chosen:** frog relays (10), IR receivers (15), keep-alive parts (5), fuse holders if wanted.
 
 About $857 CAD now before tax and shipping. Read each seller's ship date at checkout and record it: D-404 sets the build order from those dates.
+
+## Frog relay (Bassam, 2026-12-21)
+
+**Pole count: one pole each.** D-397 addition 1 says "the frog route relay follows the point contacts directly in hardware, not through the MCP23017". D-395 puts the frog "on a position relay plus a keep-alive frog-enable relay". A frog has one feed, and one pole switches one frog feed. The route relay needs one changeover pole (the frog feed to one rail or the other). The frog-enable relay needs one pole (the frog feed opened when the keep-alive drops). Neither needs a second pole, so the 2-pole G2R-2 is not required. If the BD-FLOW (PR #147) design switches both rails to the frog, or isolates the frog from both rails, a second pole is needed; that is not stated in D-395 or D-397.
+
+**Chosen part: Omron G2R-1-E DC5**, DigiKey.ca 39-G2R-1-EDC5-ND, read 2026-12-20 (DigiKey.ca product page, the date is the day of the read per the BOM's other lines).
+
+- Contacts: 16 A, SPDT (1 Form C). This is above the 10 A typical DRV8874 hardware trip, and above the 6 A minimum.
+- Coil: 5 V, 47 ohm, 106 mA at 5 V (about 0.53 W).
+- Price: $11.36 CAD at 1, $10.12 CAD each at 10 ($101.21 CAD for 10).
+- Stock: 3,200 listed as factory stock, plus 100 expected 2026-12-24. This removes the 8 of 10 shortage on line 8.
+
+**Cost change against line 8:** 10 x $10.90 CAD = $109.00 CAD becomes 10 x $10.12 CAD = $101.21 CAD, a saving of $7.79 CAD. The quantity stays at 10 (route relay and enable relay on each of 5 nodes), so finding 1 on line 8 is cleared if the owner accepts one pole per relay.
+
+**Coil current and the driver.** 106 mA is far above the 20 mA a Nano pin gives, so a driver is required. The line 9 2N7000TA (200 mA continuous rating) can switch one coil, with a flyback diode across each coil (add a 1N4148 or similar to the BOM if not already there). Per node the two coils draw up to 212 mA at 5 V. Feed the coils from the 5 V supply rail, not the Nano's onboard regulator. Per D-397, the route relay driver gate is wired from the point contacts, not from the Nano or the MCP23017; the enable relay driver follows the keep-alive.
+
+**Unverified:**
+1. The 3,200 figure is labelled factory stock on the page; DigiKey's own on-hand count was not separated. Lead time is not read.
+2. The 16 A rating is the page's; the datasheet's rating at 5 V DC, and its rating on a DC load, were not read. A DC short at the trip level is a harder duty than the resistive AC rating; check the datasheet DC rating against 10 A before ordering.
+3. Whether one pole is enough depends on the BD-FLOW frog wiring (see pole count).
+4. The 2N7000TA at 106 mA per coil was not checked against its datasheet (on-resistance at 5 V gate drive).
+5. Currency is CAD per the page; the quantity price was read from one page fetch.
