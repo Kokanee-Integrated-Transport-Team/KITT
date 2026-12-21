@@ -187,3 +187,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 04:14 UTC (21:14 Vancouver 2026-12-20, UTC-7): wiring diagram v5: four Megas, autofit, labels clear; Ron X's five review points in. Owner: evaluate thoroughly in Phase 5 (sent to Ron X).
 - 2026-12-21 04:25 UTC (21:25 Vancouver 2026-12-20, UTC-7): owner: wiring diagram to the repo, reference only, not for building or purchasing, to be evaluated by Ron in Phase 5. Added review/turnout-wiring-preliminary-2026-12-21/.
 - 2026-12-21 04:39 UTC (21:39 Vancouver 2026-12-20, UTC-7): US5 PR #199 143eece, CI pass, checked; for-ron sent. Worker about 143k against 100k (43 % over), 34 calls.
+- 2026-12-21 04:41 UTC (21:41 Vancouver 2026-12-20, UTC-7): Ron X: #199 ready, goes to the owner; override_halt on wall confirmed. Weekly about 79 %. After the 05:50 reset: one PR at a time, cap 60k, inline under 40k; US6 then US1. Standing by.
