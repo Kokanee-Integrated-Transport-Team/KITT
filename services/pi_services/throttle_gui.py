@@ -189,6 +189,7 @@ class ThrottleSession:
         # no password (admin mode covers it), and full control always does.
         self.full_unlocked = False
         self.row_rules_on = True                   # right-of-way rules: only debug may switch them off
+        self.row_warning = ""                      # the D-308 lost-train warning for the last speed checked
         # Each turnout's IR foul sensor: True only when it confirms the turnout clear. None are fitted
         # yet, so this stays empty and every throw is refused (unknown counts as fouled).
         self.ir_clear: Dict[str, Optional[bool]] = {}
@@ -580,6 +581,7 @@ class ThrottleSession:
         """Why the right-of-way plan does not let ``cab`` speed up (or start) in that direction, or "".
         Only the moves the plan forbids are refused: a train giving way may still go into the bypass the
         plan sends it to, and then holds there. Off for the locos driven here in debug with the rules off."""
+        self.row_warning = ""
         if speed <= 0:
             return ""
         plan = self.row_plan((cab, speed, forward))
@@ -589,11 +591,13 @@ class ThrottleSession:
         if self.mode == tm.DEBUG and not self.row_rules_on:
             # Only the right-of-way rules are off (giving way, keep-out, the lost-train case). The IR foul
             # check and the turnouts the route needs still apply (CLAUDE.md: only X14, not built, is excepted).
-            if tp is None:
-                return ""
-            if tp.turnout_hold:
-                return tp.turnout_hold
-            return self._turnouts_pending(cab, tp)
+            if tp is not None:
+                if tp.turnout_hold:
+                    return tp.turnout_hold
+                pending = self._turnouts_pending(cab, tp)
+                if pending:
+                    return pending
+            return self._lost_train_check(cab, forward, plan, tp)
         if tp is None:
             return ""
         banner = ""
@@ -604,6 +608,35 @@ class ThrottleSession:
             return banner + tp.reason
         pending = self._turnouts_pending(cab, tp)
         return banner + pending if pending else ""
+
+    def _lost_warning(self, cab: int, forward: Optional[bool], plan: Optional[rw.Plan],
+                      tp: Optional[rw.TrainPlan]) -> Tuple[str, str]:
+        """(block, warning) when a rules-off debug loco's next block is one a lost train may be in or next
+        to (D-308), whatever the plan's action for it; ("", "") otherwise. The next block is the plan's, and
+        the block driven() finds the loco would enter."""
+        lost_near = plan.lost_near if plan is not None else {}
+        if not lost_near:
+            return "", ""
+        blocks = [tp.next_block] if tp is not None and tp.next_block else []
+        ahead = self.driven(cab, forward).next_block
+        if ahead and ahead not in blocks:
+            blocks.append(ahead)
+        block = next((b for b in blocks if b in lost_near), "")
+        return (block, rw.lost_train_warning(cab, block, lost_near[block])) if block else ("", "")
+
+    def _lost_train_check(self, cab: int, forward: Optional[bool], plan: Optional[rw.Plan],
+                          tp: Optional[rw.TrainPlan]) -> str:
+        """D-308: a loco driven by hand in throttle debug with its rules off goes into a block a lost train may
+        be in only with a warning naming the lost train, written to the audit log. Refused when the record
+        cannot be written. Returns the refusal, or "" (the warning is then in ``row_warning``)."""
+        block, warning = self._lost_warning(cab, forward, plan, tp)
+        if not warning:
+            return ""
+        failed = self._audit("lost train warning", cab=cab, block=block, warning=warning)
+        if failed:
+            return f"Refused: {failed}"
+        self.row_warning = warning
+        return ""
 
     def _turnouts_pending(self, cab: int, tp: rw.TrainPlan) -> str:
         """Why ``cab`` waits for a turnout on its route that is not set for it, or ""."""
@@ -672,6 +705,12 @@ class ThrottleSession:
         if plan is not None:
             mine = {str(c) for c in [self.cab] + self.extra}
             out += [n for n in plan.notices if mine & set(n.split()[:1] + n.split()[-1:])]
+            if self.mode == tm.DEBUG and not self.row_rules_on:     # D-308, whatever the plan's action
+                for c in [self.cab] + self.extra:
+                    block, warning = self._lost_warning(c, self.wanted.get(c, (0, True))[1], plan, plan.get(c))
+                    text = f"{c} into {block}: {warning}"
+                    if warning and text not in out:
+                        out.append(text)
         return out
 
     # choosing a mode
@@ -887,7 +926,8 @@ class ThrottleSession:
             return ok, text
         self.wanted[cab] = (speed, forward)
         self.speed_unknown.discard(cab)
-        return ok, text + (f"  Warning: {caution}." if caution else "")
+        lost = self.row_warning if speed > 0 and (not known or turning) else ""
+        return ok, text + (f"  Warning: {caution}." if caution else "") + (f"  {lost}" if lost else "")
 
     def stop(self, cab: int) -> Tuple[bool, str]:
         """Speed 0 is always allowed, in any mode."""
