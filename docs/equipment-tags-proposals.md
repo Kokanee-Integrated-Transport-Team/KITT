@@ -1,7 +1,7 @@
 # Equipment tags: proposals for the open rules
 
-**Status: PROPOSALS, for the owner's decisions. This page changes no standard.** The standard is
-`docs/equipment-tags.md` (PR #103, merged as D-251). Ron folds the accepted answers into it. Nothing here is
+**Status (2026-12-21, updated for D-444 to D-449): the owner answered the eight questions below. Approved rules are marked D-448; the RFID tag form (section 9) and the `DRV-` class still wait for the owner. This page still changes no standard.** The standard is
+`docs/equipment-tags.md` (PR #103, merged as D-251). Ron folds the accepted answers into it (D-448 and later). Nothing here is
 printed, labelled, bought, wired or coded, and `inventory.toml` is not touched. Task `G-equipment-tag-rules`.
 
 Written 2026-12-21 against `main` `1b6f512`. The task packet was written before PR #103 merged, so some of its
@@ -14,20 +14,26 @@ items are already settled; section 1 says which. Line numbers below are those of
 |---|---|---|
 | PCA9685 prefixes | D-210: `PWM-L-` (lights), `PWM-S-` (servos); replaces `LDRV-` | `equipment-tags.md:72-73` |
 | Replacement Pi and EX-CSB1 keep `PI-01` and `CSB-01` | D-225 (Q-057a), for these two units | `equipment-tags.md:26-27`, `:68`, `:70`; `inventory.toml` notes on `pi` and `csb1` |
-| Prefix for CAN turnout nodes and other non-Mega microcontrollers | D-225 (Q-057b): `NODE-`; D-304: the turnout controller is `NODE-TC-` (for example `NODE-TC-01`), "other small boards keep `NODE-`" | `equipment-tags.md:74` (D-304 not yet written there) |
+| Prefix for CAN turnout nodes and other non-Mega microcontrollers | D-225 (Q-057b): `NODE-`; D-304: the turnout controller is `NODE-TC-` (for example `NODE-TC-01`), "other small boards keep `NODE-`" | `equipment-tags.md:74` (D-304 not yet written there); **D-444 (2026-12-21) replaces `NODE-TC-` with `MEGA-NODE-TC-` for the Mega turnout controllers** |
 | The prefixes, `HUT-01` to `HUT-06`, `MEGA-01`, only colour `G` | U-04, confirmed by D-251 | `equipment-tags.md:3-6` |
-| The Maestro is allowed again as a turnout controller type | D-218 (supersedes M-03); its tag class is still open | `equipment-tags.md:86-89` |
+| The Maestro is allowed again as a turnout controller type | D-218 (supersedes M-03) | `equipment-tags.md:86-89` |
+| **New 2026-12-21** (owner, via D-444 to D-449) | | |
+| Colour letters, lights with no turnout, off-track job codes, swap and retire rule, a PCA9685 never mixed, `MAE-` | **D-448** (proposals 1, 2, 3, 4, 6, 7; owner: "ok" to each) | sections 2, 3, 4, 5, 7, 8 below |
+| Turnout controller prefix | **D-444**: `MEGA-NODE-TC-` replaces `NODE-TC-` (D-304) for the one-Mega-per-turnout boards (D-408); a separate `DRV-` class is not decided | section 6 |
+| RFID readers on the test track | **D-445**: numbered by block, replacing `RFID-01` to `RFID-08`; the exact form is proposed in section 9 | section 9 |
+| Full-layout RFID reader | **D-446**: the PN532 V3 (13.56 MHz, as BOS-1 and the test track), not the Grove 125 kHz; the Grove removal still needs the D-209 vote | section 9 |
+| Label maker | **D-449**: none is owned; one is to be procured. Model and price go to the owner as a purchase question | section 10 |
 
-So packet items 5 (D-210 applied) and 6 (new controller classes) shrink to the board list in section 7 and two
-small questions (section 8). The owner's general swap rule, colours, lights with no turnout, job codes and the
-label maker are still open.
+So packet items 5 (D-210 applied) and 6 (new controller classes) shrink to the board list in section 7 and the
+small rules in sections 6 and 8. The owner has since decided the rest (D-444 to D-449); what is still open is
+the `DRV-` class (section 6) and the exact RFID tag form (section 9).
 
 One change since the packet affects this page. **D-408 (2026-12-21 03:44 UTC)**: each of the test track's four
 turnouts gets its own Arduino Mega 2560, linked on CAN, with lamps on plain pins through TBD62083APG drivers and
 **no PCA9685** (the hut 0 Mega is not one of the four). D-409 puts the 12 RFID readers on those Megas. The tags
-affected are in sections 6 and 8.
+affected are in sections 6 and 9.
 
-## 2. Colour letters
+## 2. Colour letters (approved, D-448)
 
 **Lights KITT plans, and their colours:**
 
@@ -77,10 +83,10 @@ direction; or a turnout alone) **or** an off-track job code of 3 to 5 letters, t
 two-digit number. A direction on its own is not allowed, which is why `CCW` cannot be read as a job code.
 Tested against the examples in this page and against near misses (`L-B3-B-01`, `L-CCW-G-01`, `L-PWR-B-01`).
 
-**Owner question 1.** Approve the six letters `R Y G U W M`, with `U` for blue instead of the `B` that
-`equipment-tags.md:108` proposes?
+**Decided (D-448):** the six letters `R Y G U W M`, with `U` for blue instead of the `B` that
+`equipment-tags.md:108` proposes.
 
-## 3. Lights with no turnout
+## 3. Lights with no turnout (approved, D-448)
 
 `equipment-tags.md:137-138` asks whether to leave the field out (`L-B5-CW-R-01`).
 
@@ -106,10 +112,10 @@ numbers follow the engraved order 1 to 3); the registry's title does, as for eve
 *Alternative.* Put the LED's meaning in the tag (`L-B5-SNS-W-01`). Rejected: it breaks the field order and adds
 a fourth kind of field for five lights.
 
-**Owner question 2.** Leave out the fields that do not apply, in the fixed order, so block lights are
-`L-B1-W-01` to `L-B6-R-02`?
+**Decided (D-448):** a field that does not apply is left out, in the fixed order, so block lights are
+`L-B1-W-01` to `L-B6-R-02`.
 
-## 4. Off-track lights (job code)
+## 4. Off-track lights (job code) (approved, D-448)
 
 `equipment-tags.md:139-140` proposes a short job code in place of blocks, turnout and direction:
 `L-PWR-G-01`, `L-TEMP-B-01`, `L-EPI-...`.
@@ -129,10 +135,10 @@ code needs the owner's yes (the same rule as a new class prefix, `equipment-tags
 `IND-` for panel indicators, `IND-PWR-01`: cleaner if colour should not appear, but the owner said "every
 light" gets an `L-` tag. Not recommended.
 
-**Owner question 3.** Approve `PWR`, `TEMP`, `EPI` and `LIVE` as the off-track job codes, and the rule that a
-new code needs the owner's yes?
+**Decided (D-448):** `PWR`, `TEMP`, `EPI` and `LIVE` are the off-track job codes. The rule that a new code needs
+the owner's yes is part of the proposal and stays as proposed.
 
-## 5. Swap and retire rule
+## 5. Swap and retire rule (approved, D-448)
 
 Today (`equipment-tags.md:24-30`): a tag names a position or a job; a like-for-like swap keeps the tag
 (*open: owner to confirm the general rule*); **a tag is never reused**: a retired tag stays in the registry and
@@ -155,7 +161,7 @@ today say "Tag PI-01 passes to pi_2". The rule needs to say what *retires*: the 
    the same interface (same pins, bus, address, connector), and its model or revision may differ only if a
    drawing and the pin map still hold. Examples that keep the tag: a dead LED, a servo of another make, the
    replacement Pi 5 (`PI-01`), the replacement CSB1 (`CSB-01`), a turnout Mega that replaces a Nano node in
-   `NODE-TC-02` (same job).
+   `MEGA-NODE-TC-02` (same job).
 4. **When it does not:** a different job (a servo board that becomes a lamp board), a different place, or a
    changed interface (another I2C address, another bus): **retire the tag and issue a new one.** Renaming stays
    "retire + new tag" (`equipment-tags.md:29-30`).
@@ -169,28 +175,31 @@ changes; rejected. (b) Only an identical model keeps the tag: stricter, but the 
 decided by D-225 would need exceptions; rejected. (c) Rule 3 as written, but a different **model** needs the
 owner's yes each time: safer, one more question per swap; possible if the owner wants it.
 
-**Owner question 4.** Approve rules 1 to 6 as the general swap and retire rule (what D-225 already did for the
-Pi and CSB1), or choose alternative (c)?
+**Decided (D-448):** the unit retires, the tag retires only when its position goes, with a `replaces` field.
+Rules 1 to 6 are the proposed wording of that decision; alternative (c) was not chosen.
 
-## 6. Controllers after D-408
+## 6. Controllers after D-408 (tag decided, D-444; `DRV-` open)
 
-D-304: the small controller at each turnout is `NODE-TC-`. D-408 says that controller is a **Mega 2560** with
-a sensor shield, not a Nano, and `MEGA-` is the class for an Arduino Mega (`equipment-tags.md:69`).
+D-304 named the small controller at each turnout `NODE-TC-`. D-408 says that controller is a **Mega 2560** with
+a sensor shield, not a Nano. **D-444 (owner): these boards are tagged `MEGA-NODE-TC-`**, which replaces
+`NODE-TC-` for them. The one-per-turnout tags are therefore `MEGA-NODE-TC-01` to `MEGA-NODE-TC-04`.
 
-**Proposal.** Keep **`NODE-TC-01` to `NODE-TC-04`** for the four test-oval turnout controllers. Under rule 3 of
-section 5 the tag names the job (turnout T1's controller), not the chip, so a later change of board does not
-rename it. `MEGA-` stays for the hut Megas (`MEGA-01`, the hut 0 Mega). The `NODE-` row in
-`equipment-tags.md:74` ("non-Mega microcontroller") would read "CAN turnout node or other small controller,
-whatever the chip", with `NODE-TC-` as the turnout controller sub-prefix.
+**Effect (D-444).** Under rule 3 of section 5 the tag names the job (turnout T1's controller), not the chip.
+`MEGA-` stays for the hut Megas (`MEGA-01`, the hut 0 Mega, which stays on USB to the Pi, D-408). The
+`NODE-TC-` entry in the standard becomes `MEGA-NODE-TC-`, and the `NODE-` row
+(`equipment-tags.md:74`, "non-Mega microcontroller") keeps `NODE-` for other small boards that are not Megas.
+The class pattern is `^MEGA-NODE-TC-\d{2}$`. Note that it starts with `MEGA-`, so a check keyed on the first
+word must test `MEGA-NODE-TC-` before `MEGA-`.
 
-Parts built into a node use the parent form: `NODE-TC-01-DRV-01` (a TBD62083APG lamp driver, new class
-`DRV-`, proposed), `NODE-TC-01-RDR-01`, `-02` (the two PN532 readers per block it carries; `RDR-` is already
-the reader class inside the BOS, `BOS-01-RDR-01`). The existing track-fixed `RFID-` tags (`RFID-01` to `RFID-08`,
-`equipment-tags.md:58`) do not fit 12 readers, two per block (D-409); see section 9.
+Parts built into a controller use the parent form: `MEGA-NODE-TC-01-DRV-01` (a TBD62083APG lamp driver or a
+frog relay, new class `DRV-`, **still proposed**). The RFID readers are tagged by block, not by the controller
+that reads them (section 9).
 
-**Owner question 5.** Keep `NODE-TC-` for the turnout Megas of D-408, and add `DRV-` for lamp driver boards?
+**Open (owner):** is a separate `DRV-` class needed for the lamp driver chips and frog relays (D-444 leaves it
+open)? Proposal unchanged: yes, `DRV-`, as a part inside the controller; the alternative is to leave them untagged
+and show them as pins on the controller's inventory item.
 
-## 7. PCA9685 boards (D-210 applied)
+## 7. PCA9685 boards (D-210 applied; "never both" approved, D-448)
 
 Tags go by **job in address order**; an address is recorded in the inventory (`i2c`), not in the tag, so moving a
 board to another address does not rename it (section 5, rule 3).
@@ -213,26 +222,51 @@ separate (PR #121, PR #132). **Proposal: do not mix; one board, one job.** If a 
 the owner as a new class (for example `PWM-M-`), added to `equipment-tags.md` first. A mixed board also fights
 the OE rule (servo pulses at power-up versus lamps that fail dark), which is a second reason.
 
-**Owner question 6.** Approve "a PCA9685 drives lights or servos, never both; a mixed board needs the owner's
-yes and a new prefix"?
+**Decided (D-448):** a PCA9685 drives lights or servos, never both. The wording "a mixed board needs the owner's
+yes and a new prefix" stays as proposed.
 
-## 8. Maestro prefix
+## 8. Maestro prefix (approved, D-448)
 
 D-218 allows the Pololu Maestro again; PR #103's "no Maestro tag" rested on M-03, which D-218 superseded
 (`equipment-tags.md:86-89` leaves the class open). **Proposal: `MAE-`** (`MAE-01`), a servo and channel
 controller, which is not a microcontroller (so not `NODE-`) and not a PCA9685 (so not `PWM-S-`). If one drives
-turnouts under D-204 its servos use the existing `SRV-` (`SRV-T1-01`). Marked **proposed**.
+turnouts under D-204 its servos use the existing `SRV-` (`SRV-T1-01`). **Decided (D-448): `MAE-` for Maestro boards.**
 
 *Alternative.* `PWM-S-` with a note: reads wrongly (a Maestro is not a PCA9685, and `PWM-S-` is a prefix the
 owner approved for that chip, D-210). Not recommended.
 
-**Owner question 7.** Approve `MAE-` for the Pololu Maestro?
 
-## 9. Noticed, not proposed (for Ron)
+## 9. RFID reader tags, by block (D-445, exact form proposed)
 
-- `RFID-01` to `RFID-08` (`equipment-tags.md:58`) is a count for the old plan. D-409 has 12 readers, two per
-  block. A fit like `RFID-B1-E-01` and `RFID-B1-W-01` (block, then end, as the siding sensors do: `IR-B4-W-01`)
-  would follow the `IR-` shape. Not asked here: the RFID decisions are not final (Q-120 evaluation in Phase 5).
+D-445 (owner: "BY BLOCK"): the test track's 12 RFID readers (PN532 V3, two per block, D-409) are numbered by
+block, which replaces `RFID-01` to `RFID-08` (`equipment-tags.md:58`). D-446: the full layout uses the same
+reader kind, not the Grove. The readers sit on the turnout Megas (D-409), but the tag follows the **block**, the
+same way `DET-B1-01` and `IR-B4-W-01` do.
+
+**Proposal: `RFID-B<n>-<A|B>-01`.**
+
+- `B<n>` is the block, `B1` to `B6`, exactly as in the light tags.
+- The letter says which of the block's two readers: **`A` is the one a train meets first running clockwise (CW),
+  `B` the second**, CW as defined in `equipment-tags.md:111-114`. So a train heading CW reads A then B, and CCW reads B
+  then A, which is what the two readers are for (direction, D-341).
+- The `-01` is the rule 1 number ("ends with a number"); it stays `01` because the block and the letter already
+  make the tag unique. A spare or a third reader at the same spot would be `-02`.
+- Pattern: `^RFID-B[1-9]\d?-[AB]-\d{2}$`. Twelve tags: `RFID-B1-A-01`, `RFID-B1-B-01`, ... `RFID-B6-B-01`.
+- The tags on the locos still belong to their train (`BEER-01`), with no tag of their own
+  (`equipment-tags.md:58`). `RFID-` stays a **reader** class; BOS-1's reader stays `BOS-01-RDR-01`.
+
+*Alternatives.* (a) `RFID-B1A-01`: shorter, but `B1A` hides the block field and breaks the light-tag habit of
+`B<n>` standing alone. (b) `RFID-B1-01` and `-02`: follows the numbering rule with no new field, but the number
+carries no direction meaning, which is the point of the pair. (c) End letters like the siding sensors
+(`IR-B4-W-01`, west and east): needs a compass end for every block, and the loop blocks have no fixed west or east.
+Recommended: the A/B form above.
+
+**Owner question (new):** confirm `RFID-B<n>-<A|B>-01` with A as the first reader a clockwise train meets?
+If the owner prefers (b), the registry gets 12 tags `RFID-B1-01` to `RFID-B6-02` and nothing else changes.
+
+## 9a. Noticed, not proposed (for Ron)
+
+- RFID purchase and evaluation are not final (Q-120, evaluation in Phase 5, D-410); only the tag form is set here.
 - The `equipment-tags.md` text still says `LDRV-` is replaced and CROR tags wait for PR #129 (Q-055); both are
   still true today.
 - Cirkitt's Build labels and the `KITT LINK` System view read tags; neither is affected by anything here until
@@ -240,9 +274,10 @@ owner approved for that chip, D-210). Not recommended.
 
 ## 10. Label makers
 
-**Not a purchase and not a recommendation to buy.** The owner's own label maker is not known
-(`equipment-tags.md:189-190` waits for its model and tape width), so **ask first**: *which label maker, if any,
-does the owner already have, and what tape widths does it take?* Everything below comes from one round of search
+**D-449 (owner): no label maker is owned; one is to be procured.** The model and price go to the owner as a
+purchase question, which this page does not make: **nothing is bought or recommended for purchase here**, and no
+labelling happens before the owner buys and chooses (D-212). The comparison below is background for that
+question, and its prices are search results, unconfirmed. Everything below comes from one round of search
 results on 2026-12-21, from the retailers' and Brother's own pages as the search reported them. **No price
 was confirmed on the page**, so each must be rechecked at the link before anyone relies on it.
 
@@ -272,21 +307,22 @@ neater cable look and costs more; its heat-shrink support must be checked on the
 assumed. C is the cheapest but 12 mm only, so a servo body and a small board are awkward, and an unlaminated
 thermal print fades and rubs.
 
-**Owner question 8.** Which label maker does the owner already have, and may KITT plan to buy one (a confirm-first
-purchase, Q-id to be assigned) once the owner has measured the parts?
+**Decided (D-449):** a label maker is to be procured. The purchase question (model, tape and price, with the
+parts measured first) goes to the owner separately, as a confirm-first purchase.
 
-## 11. Owner questions, in one list
+## 11. The owner's answers, in one list
 
-| # | Question | Proposal | Needs |
+| # | Question | Answer | Record |
 |---|---|---|---|
-| 1 | Colour letters | `R Y G U W M`; `U` for blue (not `B`) | owner |
-| 2 | Lights with no turnout | leave out the field, order fixed; B1 to B6 = `L-Bn-W-01` to `-03`, `L-Bn-R-01`, `-02` | owner |
-| 3 | Off-track lights | job codes `PWR`, `TEMP`, `EPI`, `LIVE`; new code needs the owner's yes | owner |
-| 4 | Swap and retire rule | the unit retires, the tag only when its position goes; `replaces` field; keep the tag on the same job and interface | owner |
-| 5 | Turnout controllers under D-408 | stay `NODE-TC-01` to `-04`; new `DRV-` | owner |
-| 6 | A mixed PCA9685 board | not allowed; a new prefix needs the owner's yes | owner |
-| 7 | Maestro prefix | `MAE-` | owner |
-| 8 | Label maker | ask which the owner owns; none is bought here | owner |
+| 1 | Colour letters | `R Y G U W M`; `U` for blue (not `B`) | D-448 |
+| 2 | Lights with no turnout | leave out the field, order fixed; B1 to B6 = `L-Bn-W-01` to `-03`, `L-Bn-R-01`, `-02` | D-448 |
+| 3 | Off-track lights | job codes `PWR`, `TEMP`, `EPI`, `LIVE`; a new code needs the owner's yes (as proposed) | D-448 |
+| 4 | Swap and retire rule | the unit retires, the tag only when its position goes; `replaces` field | D-448 |
+| 5 | Turnout controllers under D-408 | tagged `MEGA-NODE-TC-01` to `-04`; `DRV-` class **still open** | D-444 |
+| 6 | A mixed PCA9685 board | never | D-448 |
+| 7 | Maestro prefix | `MAE-` | D-448 |
+| 8 | Label maker | none owned; one to be procured, purchase question to the owner | D-449 |
+| new | RFID reader tags | by block (D-445); exact form `RFID-B<n>-A-01` or `-B-01` **proposed**, section 9 | open |
 
 ## 12. What this page did not verify
 
@@ -295,4 +331,5 @@ purchase, Q-id to be assigned) once the owner has measured the parts?
 - The inventory and PR #129, #133, #135, #121 were read at their current heads but their open design may still
   change; the 0x48 to 0x4B and 0x58 to 0x5B rows especially.
 - No hardware, serial port, track power or flashing was involved; none was touched.
-- The regular expression was tested only against the examples in this page.
+- The regular expression was tested only against the examples in this page; the RFID and `MEGA-NODE-TC-` patterns
+  are untested beyond reading them.
