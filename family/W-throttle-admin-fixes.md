@@ -4,7 +4,7 @@
 |---|---|
 | Task id | `W-throttle-admin-fixes` |
 | Title | KITT LINK: S51 route reading, S52 developer idle, S53 Throttle proof (Phase 2 batch 2 fix PRs) |
-| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:41 UTC (Ron XII); **start after `W-drive-safety-fixes`** |
+| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:39 UTC (Ron XII); **start after `W-drive-safety-fixes`** |
 | Kind | SAFETY code and tests; three small PRs (D-235); nothing flashed or powered |
 | Model (D-359) | Opus, effort high |
 | Estimate | about 90k tokens for all three |

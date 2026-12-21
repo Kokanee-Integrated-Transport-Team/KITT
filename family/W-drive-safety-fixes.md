@@ -4,7 +4,7 @@
 |---|---|
 | Task id | `W-drive-safety-fixes` |
 | Title | Supervised drive and lap: S24, S62, S23, then D11 and S42 (Phase 2 batch 2 fix PRs) |
-| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:41 UTC (Ron XII) |
+| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:39 UTC (Ron XII) |
 | Kind | SAFETY code, tests and docs; five small PRs, one finding group each (D-235); nothing flashed or powered |
 | Model (D-359) | Opus, effort high |
 | Estimate | about 150k tokens for all five (about 30k each); stop and report at 80 % of your own reserve |

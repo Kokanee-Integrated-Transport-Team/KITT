@@ -4,7 +4,7 @@
 |---|---|
 | Task id | `G-tag-rules-fold` |
 | Title | Equipment tags: fold D-444 and D-448 into `docs/equipment-tags.md` |
-| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:41 UTC (Ron XII) |
+| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:39 UTC (Ron XII) |
 | Kind | docs only; one PR; no hardware, no code, no buying |
 | Model (D-359) | Sonnet, effort medium |
 | Estimate | about 40k tokens (read `docs/equipment-tags.md` and `docs/equipment-tags-proposals.md`, about 35 KB; one docs diff) |

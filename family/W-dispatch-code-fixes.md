@@ -4,7 +4,7 @@
 |---|---|
 | Task id | `W-dispatch-code-fixes` |
 | Title | Motion and dispatch code fixes C15, C16, C17, C18 (Phase 2 batch 2 fix PRs) |
-| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:41 UTC (Ron XII) |
+| State | assigned to `joe-braun-FLOW` by the owner, 2026-12-21 19:39 UTC (Ron XII) |
 | Kind | code and tests; four small PRs (D-235); nothing flashed or powered |
 | Model (D-359) | Sonnet, effort medium (C17 touches an admin check: keep it a refusal) |
 | Estimate | about 100k tokens for all four |
