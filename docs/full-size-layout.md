@@ -184,7 +184,7 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
   through drivers, no PCA9685. The hut 0 Mega is not one of the four: it stays on USB to the Pi (behind its
   isolator, D-327) and powers EPICAC. This was against Ron's advice (Nano nodes on CAN); where it differs
   from the NODE-TC design above (a Nano), the design needs a Mega version before anything is built
-  (owner, D-447). The test-track Mega boards are tagged `MEGA-NODE-TC-` (D-444); whether a separate `DRV-`
+  (owner, D-447). The test track has four track boxes, north, east, south and west, each holding one turnout Mega (D-450). The test-track Mega boards are tagged `MEGA-NODE-TC-` (D-444); whether a separate `DRV-`
   class is needed for their lamp drivers and frog relays is still open.
 - **DCC to the controller (D-412):** each turnout controller takes its DCC commands (throws and signal
   aspects) from its own district's track bus, through its optocoupler, tapped upstream of every BD20
@@ -255,7 +255,7 @@ port open can reset a board.
 - **The link (OWNER, Q-044, after ASK Block Controller Hut):** the hut link was recorded as RS-485 on
   Cat5e (M-04); D-207 approves a CAN bus of turnout nodes, and the test track's four turnout Megas are on
   CAN (D-408). Whether CAN replaces RS-485 for the full-layout hut link or runs alongside it is still open
-  (Q-044, deferred by the owner). The options:
+  (Q-044; the owner ruled on 2026-12-21 to wait until after Phase 5, which confirms the test track and the full-size plan for this item). The options:
   - **RS-485 multidrop.** One twisted pair runs past every board, the Pi polls each board by address
     through one USB adapter, and one bus-owner program holds that adapter. This is the same idea as
     the classic model-railroad CMRI bus. It is cheap, long-range and simple.

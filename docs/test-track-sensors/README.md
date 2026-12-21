@@ -11,7 +11,7 @@ It builds on open PRs 121 (turnouts), 122 (block huts), 128 (six huts) and 132 (
 
 | # | Question | Who |
 |---|---|---|
-| 1 | Four track boxes, as drawn, or six (one per block, PR 128)? The turnout controller is one Mega per turnout (D-408), which changes what a "box" holds. Still open, no Q-id yet | `matthew-wahl-FLOW` |
+| 1 | Four track boxes, as drawn, or six (one per block, PR 128)? **Answered (D-450, confirmed by Q-139):** four track boxes (north, east, south, west), and each holds one `MEGA-NODE-TC-` turnout Mega (D-408, D-444). The drawing puts T1 + T4 in the west box and T2 + T3 in the east box, which is two turnouts in one box and the north and south boxes between their turnouts; Ron checks the positions against T1 to T4 in the #214 review, and nothing on the drawing has moved | answered |
 | 2 | Are 8 IR sensors right (4 at turnouts, 4 at siding ends, which double as the stop spots)? Which model? | `matthew-wahl-FLOW` |
 | 3 | RFID: `riley316` wanted the red PN532 (13.56 MHz), the same as BOS-1; KITT listed 125 kHz. **Answered:** the PN532 13.56 MHz reader, 12 readers (2 per block) on the 4 turnout Megas, with plain stickers on the locos (D-409). The approach and its purchase are tentatively approved; Ron evaluates it in Phase 5 (D-410). | answered |
 | 4 | Does a PN532 read a tag under a moving train, at what speed, and through which track? | Bench test |
@@ -83,7 +83,7 @@ on, and the arm returns home. Only then may the train leave.
 
 - **One data cable, box to box:** Pi, north, east, south, west, fridge, unloader. The proposal was RS-485.
   The four turnout Megas are on CAN (MCP2515 + ISO1042, Cat5e daisy chain, D-408), and the hut 0 Mega stays on
-  USB to the Pi and powers EPICAC. Whether the rest of the link is RS-485 or CAN is open (Q-044).
+  USB to the Pi and powers EPICAC. Whether the rest of the link is RS-485 or CAN is open (Q-044, deferred by the owner on 2026-12-21: wait until after Phase 5, which confirms the test track and the full-size plan for this item).
 - **Turnout DCC feed:** each turnout controller takes its DCC from its own district's track bus, upstream of
   every BD20 (D-412). The Cat5e carries CAN only.
 - **Direct to the Pi for now:** BOS-1 and the elevator, because their current programs use their own
