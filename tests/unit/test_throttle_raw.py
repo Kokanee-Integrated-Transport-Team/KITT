@@ -242,6 +242,18 @@ class RawSessionTests(unittest.TestCase):
         self.assertIn("Blocked", self.session.raw("</ START 6313 6>")[1])
         self.assertEqual([c for c in self.sent() if c.startswith("</")], ["</ START 6>"])
 
+    def test_raw_start_of_an_unknown_route_is_refused(self) -> None:
+        """S51 (D-249): a route whose START, CALL, FOLLOW or SENDLOCO the sketch cannot follow is refused."""
+        self.session.routes = {20: False, 6: False}
+        self.session.route_locos = {20: None, 6: None}
+        self.session.route_unknown = {20: "START(999) names an entry that is not in the sketch"}
+        ok, text = self.session.raw("</ START 20>")
+        self.assertFalse(ok)
+        self.assertIn("cannot be read from the flashed sketch", text)
+        self.assertIn("START(999)", text)
+        self.assertTrue(self.session.raw("</ START 6>")[0])
+        self.assertEqual([c for c in self.sent() if c.startswith("</")], ["</ START 6>"])
+
     def test_the_flashed_lap_route_is_refused(self) -> None:
         self.assertFalse(self.session.raw("</ START 101>")[0])             # sets turnouts 1 and 2, sends 6313 out
 

@@ -101,9 +101,61 @@ class RouteCatalogueTests(Tmp):
         self.assertIn("IR foul check", lro.run_rule(routes[0])[1])     # turnouts need it, and it is not built
 
     def test_route_without_turnouts_or_sensors_needs_debug_mode(self) -> None:
-        sketch = self.write("s.ino", 'ROUTE(5, "Bell")\n  SENDLOCO(6313, 205)\nDONE\nROUTE(6, "Nothing")\nDONE\n')
+        sketch = self.write("s.ino", 'ROUTE(5, "Bell")\n  SENDLOCO(6313, 205)\nDONE\nROUTE(6, "Nothing")\nDONE\n'
+                                     'SEQUENCE(205)\n  FWD(10)\nDONE\n')
         routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
         self.assertEqual([lro.run_rule(r)[0] for r in routes], [lro.NEEDS_DEBUG, lro.NEEDS_DEBUG])
+
+    def test_start_call_and_follow_are_followed_into_sequences(self) -> None:
+        """S51 (D-249): what a route does in the SEQUENCEs it starts, calls or follows counts for the route,
+        nested and looping sequences included."""
+        sketch = self.write("s.ino", 'ALIAS(SEQ_SET, 300)\nTURNOUT(2, 101, 0, "Siding")\n'
+                                     'ROUTE(7, "Starts")\n  START(300)\nDONE\n'
+                                     'ROUTE(8, "Calls")\n  CALL(SEQ_SET)\nDONE\n'
+                                     'ROUTE(9, "Follows")\n  FOLLOW(301)\n'
+                                     'SEQUENCE(300)\n  THROW(2)\n  RETURN\n'
+                                     'SEQUENCE(301)\n  RESERVE(BLOCK_MAIN_LOOP)\n  FOLLOW(302)\n'
+                                     'SEQUENCE(302)\n  CALL(300)\n  FOLLOW(301)\n')
+        routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
+        by_id = {r.id: r for r in routes}
+        for ident in (7, 8, 9):
+            self.assertEqual(by_id[ident].turnouts, (("turnout 2 (Siding)", "thrown"),), ident)
+            self.assertEqual(by_id[ident].unknown, "")
+            self.assertEqual(lro.run_rule(by_id[ident])[0], lro.BLOCKED)
+        self.assertEqual(by_id[9].blocks, ("main loop (block)",))
+
+    def test_setloco_with_fwd_or_rev_drives_that_loco(self) -> None:
+        sketch = self.write("s.ino", 'ROUTE(11, "Forward")\n  SETLOCO(645)\n  FWD(20)\nDONE\n'
+                                     'ROUTE(12, "Back")\n  SETLOCO(6313)\n  START(310)\nDONE\n'
+                                     'SEQUENCE(310)\n  REV(15)\nDONE\n'
+                                     'ROUTE(13, "Only a loco")\n  SETLOCO(645)\nDONE\n')
+        routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
+        by_id = {r.id: r for r in routes}
+        self.assertEqual(by_id[11].loco, 645)
+        self.assertEqual(by_id[12].loco, 6313)                     # the REV is in the sequence it starts
+        self.assertIsNone(by_id[13].loco)                          # SETLOCO alone moves nothing
+        self.assertEqual(lro.run_rule(by_id[11])[0], lro.NEEDS_DEBUG)
+        self.assertIn("drives loco 645", lro.run_rule(by_id[11])[1])
+
+    def test_a_route_it_cannot_follow_is_unknown_and_blocked(self) -> None:
+        sketch = self.write("s.ino", 'ROUTE(20, "Missing")\n  START(999)\nDONE\n'
+                                     'ROUTE(21, "Word")\n  CALL(NOT_AN_ALIAS)\nDONE\n'
+                                     'ROUTE(22, "Lost loco")\n  SENDLOCO(6313, 998)\nDONE\n'
+                                     'ROUTE(23, "Fine")\nDONE\n')
+        routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
+        by_id = {r.id: r for r in routes}
+        self.assertIn("START(999)", by_id[20].unknown)
+        self.assertIn("CALL(NOT_AN_ALIAS)", by_id[21].unknown)
+        self.assertIn("SENDLOCO(998)", by_id[22].unknown)
+        self.assertEqual(by_id[23].unknown, "")
+        for ident in (20, 21, 22):
+            self.assertEqual(lro.run_rule(by_id[ident])[0], lro.BLOCKED, ident)
+            self.assertTrue(by_id[ident].does().startswith("unknown:"))
+        self.assertEqual(lro.run_rule(by_id[23])[0], lro.NEEDS_DEBUG)
+
+    def test_the_flashed_sketch_has_no_unknown_route(self) -> None:
+        routes, _ = lro.read_sketch()
+        self.assertEqual([(r.key, r.unknown) for r in routes if r.unknown], [])
 
     def test_repo_names_cover_every_entry_in_the_flashed_sketch(self) -> None:
         routes, problems = lro.load_routes()
