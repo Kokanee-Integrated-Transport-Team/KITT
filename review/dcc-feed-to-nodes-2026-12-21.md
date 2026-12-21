@@ -1,6 +1,6 @@
 # How the DCC commands reach each turnout controller
 
-Ron X, 03:5x UTC 2026-12-21 (20:5x Vancouver 2026-12-20, UTC-7). Owner asked to settle it ("Settle it now", in session). Research only; nothing built or powered (D-215). Workflow `wf_51375493-8b1`: a researcher (sources read 2026-12-20/21: DCC-EX docs and CommandStation-EX master `fbbcacf`, EX-CSB1 schematic, NMRA S-9.7.1.1 2024, TI DRV8874 SLVSF66A, TIA TSB-184-A via CommScope, TCS CS-105) and an adversarial checker. Owner question: Q-123.
+Ron X, 03:5x UTC 2026-12-21 (20:5x Vancouver 2026-12-20, UTC-7). Owner asked to settle it ("Settle it now", in session). Research only; nothing built or powered (D-215). Workflow `wf_51375493-8b1`: a researcher (sources read 2026-12-20/21: DCC-EX docs and CommandStation-EX master `fbbcacf`, EX-CSB1 schematic, NMRA S-9.7.1.1 2024, TI DRV8874 SLVSF66A, TIA TSB-184-A via CommScope, TCS CS-105) and an adversarial checker. Owner question: Q-123, answered 03:54 UTC: **A, the district tap (D-412)**.
 
 ## The question
 
