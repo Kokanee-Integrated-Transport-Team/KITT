@@ -6,6 +6,7 @@ tested only for refusal, with a port path that does not exist, so an attempted o
 
 import contextlib
 import datetime as dt
+import json
 import io
 import logging
 import os
@@ -20,6 +21,7 @@ from services.pi_services import dispatch_map as dm
 from services.pi_services import dispatcher as dp
 from services.pi_services import lap_scheduler as ls
 from services.pi_services import supervised_lap as sl
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
@@ -32,11 +34,11 @@ QUIET.propagate = False
 if not logging.getLogger().handlers:
     logging.getLogger().addHandler(logging.NullHandler())
 
-TIMES = ls.parse_times(ls.DEFAULT_TIMES)
+TIMES = ls.parse_times("08:00,12:00,17:00")  # slot logic tests; the times are UTC like any other
 
 
 def at(hh: int, mm: int, ss: int = 0, day: int = 8) -> dt.datetime:
-    return dt.datetime(2026, 12, day, hh, mm, ss)
+    return dt.datetime(2026, 12, day, hh, mm, ss, tzinfo=dt.timezone.utc)
 
 
 class FakeClock:
@@ -64,7 +66,8 @@ def steps(body: str):
 
 class ParseTimesTests(unittest.TestCase):
     def test_default_times_sorted(self) -> None:
-        self.assertEqual(TIMES, (dt.time(8, 0), dt.time(12, 0), dt.time(17, 0)))
+        # D-382: 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7)
+        self.assertEqual(ls.parse_times(ls.DEFAULT_TIMES), (dt.time(0, 0), dt.time(15, 0), dt.time(19, 0)))
 
     def test_string_spec_is_sorted(self) -> None:
         self.assertEqual(ls.parse_times("17:00, 08:00"), (dt.time(8, 0), dt.time(17, 0)))
@@ -207,11 +210,26 @@ class StateFileTests(unittest.TestCase):
     def test_damaged_file_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "state.json"
-            for text in ["", "{", '{"other": 1}', '{"last_fired": "noon"}', "[]",
-                         '{"last_fired": "2026-12-08T12:00:00+00:00"}']:
+            for text in ["", "{", '{"other": 1}', '{"last_fired": "noon"}', "[]"]:
                 path.write_text(text)
                 with self.subTest(text=text), self.assertRaises(ls.ScheduleError):
                     ls.load_last_fired(path)
+
+
+class StateFileOverflowTests(unittest.TestCase):
+    """Ron X review of #202: a date at the edge of the range is a damaged file, not a crash."""
+
+    def test_edge_dates_are_damaged(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            for text in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:00:00-05:00"):
+                path.write_text(json.dumps({"last_fired": text}))
+                with self.subTest(text=text), self.assertRaisesRegex(ls.ScheduleError, "damaged"):
+                    ls.load_last_fired(path)
+
+    def test_an_edge_date_still_prints(self) -> None:
+        edge = dt.datetime(1, 1, 1, 3, 0, tzinfo=dt.timezone.utc)   # Vancouver time would be year 0
+        self.assertIn("out of range", ls._ref(edge, edge))
 
 
 class SketchTests(unittest.TestCase):
@@ -587,7 +605,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("45 s", out)
 
     def test_next_shows_a_slot_due_now(self) -> None:
-        now = dt.datetime.now()
+        now = dt.datetime.now(dt.timezone.utc)
         code, out, _ = self.run_main(["next", "--times", f"{now:%H:%M}", "--state-file", str(self.state)])
         self.assertEqual(code, 0)
         self.assertIn("DUE NOW", out)
@@ -631,7 +649,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("needs a terminal", err)
 
     def test_serve_refuses_state_later_than_clock(self) -> None:
-        future = dt.datetime.now() + dt.timedelta(days=1)
+        future = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)
         ls.save_last_fired(self.state, future.replace(microsecond=0))
         code, _, err = self.run_main(["serve", "--map", str(EXAMPLE_MAP), "--state-file", str(self.state)],
                                      stdin=io.StringIO())
@@ -640,7 +658,7 @@ class CommandLineTests(unittest.TestCase):
 
 
     def test_next_grace_matches_serve(self) -> None:
-        slot = dt.datetime.now() - dt.timedelta(seconds=150)
+        slot = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=150)
         args = ["next", "--times", f"{slot:%H:%M}", "--state-file", str(self.state)]
         self.assertNotIn("DUE NOW", self.run_main(args)[1])                     # default 120 s grace
         self.assertIn("DUE NOW", self.run_main(args + ["--grace", "300"])[1])  # serve --grace 300 would still run it
@@ -652,7 +670,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("damaged", err)
 
     def test_state_later_than_unsynced_clock_keeps_the_file(self) -> None:
-        future = dt.datetime.now() + dt.timedelta(days=1)
+        future = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)
         ls.save_last_fired(self.state, future.replace(microsecond=0))
         with mock.patch.object(ls, "clock_synced", return_value=False):
             code, _, err = self.run_main(["serve", "--map", str(EXAMPLE_MAP), "--state-file", str(self.state)],
@@ -727,6 +745,81 @@ class LiveRunRefusalTests(unittest.TestCase):
                 self.assertIn(expected, err.getvalue())
                 self.assertIn("Nothing was opened or sent", err.getvalue())
                 self.assertEqual(out.getvalue(), "")
+
+
+class UtcScheduleTests(unittest.TestCase):
+    """US1 (audit S1, D-358, D-382): the lap schedule runs on UTC."""
+
+    DEFAULT = ls.parse_times(ls.DEFAULT_TIMES)
+
+    def test_default_slots_fall_at_15_19_and_00_utc(self) -> None:
+        slot, seen = at(1, 0), []
+        for _ in range(3):
+            slot = ls.next_slot(slot, self.DEFAULT)
+            seen.append(slot)
+        self.assertEqual(seen, [at(15, 0), at(19, 0), at(0, 0, day=9)])
+        self.assertTrue(all(s.utcoffset() == dt.timedelta(0) for s in seen))
+
+    def test_run_across_utc_midnight_finds_00_on_the_next_utc_day(self) -> None:
+        self.assertEqual(ls.next_slot(at(19, 30), self.DEFAULT), at(0, 0, day=9))
+        self.assertEqual(ls.due_slot(at(0, 1, day=9), self.DEFAULT, at(19, 0), 120), at(0, 0, day=9))
+        # 23:30 UTC is 16:30 Vancouver on the same date; the next slot is 00:00 UTC on 2026-12-09.
+        vancouver_now = dt.datetime(2026, 12, 8, 16, 30, tzinfo=dt.timezone(dt.timedelta(hours=-7)))
+        self.assertEqual(ls.next_slot(vancouver_now, self.DEFAULT), at(0, 0, day=9))
+
+    def test_naive_now_is_refused(self) -> None:
+        with self.assertRaises(ls.ScheduleError):
+            ls.next_slot(dt.datetime(2026, 12, 8, 12, 0), self.DEFAULT)
+
+    def test_missed_slot_after_a_gap_uses_utc(self) -> None:
+        # Ran 15:00 UTC, then the Pi was off until 20:00 UTC: the 19:00 UTC lap is missed, not run late.
+        self.assertEqual(ls.missed_slots(at(20, 0), self.DEFAULT, at(15, 0), 120, since=at(15, 0)), [at(19, 0)])
+        # Off from 19:00 UTC to 01:00 UTC next day: the 00:00 UTC lap on the next UTC day is missed.
+        self.assertEqual(ls.missed_slots(at(1, 0, day=9), self.DEFAULT, at(19, 0), 120, since=at(19, 0)),
+                         [at(0, 0, day=9)])
+        calls = []
+        s = ls.LapScheduler(self.DEFAULT, lambda slot: calls.append(slot) or 1, logger=QUIET,
+                            last_fired=at(15, 0), started=at(20, 0))
+        with self.assertLogs(QUIET, level="WARNING") as logs:
+            self.assertIsNone(s.tick(at(20, 0)))
+        self.assertTrue(any("19:00" in line and "skipped" in line for line in logs.output))
+        self.assertEqual(calls, [])
+
+    def test_state_is_written_as_utc_with_z_and_read_back(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            ls.save_last_fired(path, at(0, 0, day=9))
+            self.assertIn('"2026-12-09T00:00:00Z"', path.read_text(encoding="utf-8"))
+            self.assertEqual(ls.load_last_fired(path), at(0, 0, day=9))
+            path.write_text('{"last_fired": "2026-12-08T19:00:00Z"}', encoding="utf-8")
+            self.assertEqual(ls.load_last_fired(path), at(19, 0))
+
+    def test_naive_state_is_refused_not_converted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            path.write_text('{"last_fired": "2026-12-08T12:00:00"}', encoding="utf-8")
+            with self.assertRaises(ls.ScheduleError) as cm:
+                ls.load_last_fired(path)
+            self.assertIn(kt.OLD_RECORD_NOTE, str(cm.exception))
+            self.assertIn("so a reset cannot repeat a lap", str(cm.exception))
+
+
+class UtcStateCommandLineTests(unittest.TestCase):
+    setUp = CommandLineTests.setUp
+    run_main = CommandLineTests.run_main
+
+    def test_naive_state_stops_next_and_serve_with_a_message(self) -> None:
+        self.state.write_text('{"last_fired": "2026-12-08T12:00:00"}', encoding="utf-8")
+        code, out, err = self.run_main(["next", "--state-file", str(self.state)])
+        self.assertEqual(code, 2)
+        self.assertIn(kt.OLD_RECORD_NOTE, err)
+        with mock.patch.object(ls, "make_trigger") as trigger:
+            code, out, err = self.run_main(["serve", "--map", str(EXAMPLE_MAP), "--state-file", str(self.state)],
+                                           stdin=io.StringIO())
+        self.assertEqual(code, 2)
+        self.assertIn(kt.OLD_RECORD_NOTE, err)
+        trigger.assert_not_called()  # no lap is requested from an old local record
+        self.assertTrue(self.state.exists())  # the record is left for a person to check
 
 
 if __name__ == "__main__":

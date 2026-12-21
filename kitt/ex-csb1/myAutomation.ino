@@ -53,7 +53,8 @@ DONE
 // ---- Lap test: loco 6313 -----------------------------------------------------
 // One lap of the main loop with lights and bell on, after three horn blasts.
 // Started by ROUTE(101). The Pi lap scheduler (services/pi_services/lap_scheduler.py)
-// asks the dispatcher to start route 101 at 08:00, 12:00 and 17:00. By hand, send
+// asks the dispatcher to start route 101 at 15:00, 19:00 and 00:00 UTC
+// (08:00, 12:00 and 17:00 Vancouver, UTC-7). By hand, send
 // </ START 101> on the CSB1 serial console (WiFi is off in myConfig.h, so
 // no phone throttle such as Engine Driver can reach it).
 //
