@@ -199,3 +199,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 06:23 UTC (23:23 Vancouver 2026-12-20, UTC-7): #202 f6aee64 CI pass (review fixes); UL6 part 2 #207 6da617d CI pass. Worker about 148k against 60k; used git stash (reported). UL1 waits for #202. Nothing running.
 - 2026-12-21 06:23 UTC (23:23 Vancouver 2026-12-20, UTC-7): Ron X retired; Ron XI (local_eb7860e8) leads from 06:22 UTC (heartbeat v175). Open PR list sent to Ron XI. UL1 waits for #202.
 - 2026-12-21 06:58 UTC (23:58 Vancouver 2026-12-20, UTC-7): queue drained (main 3ac4a03). UL1 #208 0e955c7 CI pass, inline; for-ron sent to Ron XI. #207 fix worker running.
+- 2026-12-21 07:00 UTC (00:00 Vancouver 2026-12-21, UTC-7): #208 reviewed ready by Ron XI; waits on the owner. Note for L5: link_routes._utc (naive as host local) and read_supervised (naive as Vancouver) must agree, or refuse naive.
