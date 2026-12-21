@@ -69,6 +69,16 @@ class ScheduleTests(unittest.TestCase):
         self.assertIn("(local, old record)", job.details[0])
         self.assertEqual(job.last, "never")
 
+    def test_an_edge_date_is_a_problem_not_a_crash(self) -> None:
+        for text in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:00:00-05:00"):
+            with self.subTest(text=text):
+                (self.f.data / lsc.STATE_FILE).write_text(json.dumps({"last_fired": text}))
+                job = self.jobs()["lap_timed"]
+                self.assertEqual(job.status, lsc.PROBLEM)
+                self.assertIn("damaged", job.details[0])
+        (self.f.data / lsc.STATE_FILE).write_text(json.dumps({"last_fired": "0001-01-01T03:00:00Z"}))
+        self.assertIn("out of range", self.jobs()["lap_timed"].last)
+
     def test_damaged_state_file_is_a_problem(self) -> None:
         (self.f.data / lsc.STATE_FILE).write_text("{not json")
         job = self.jobs()["lap_timed"]

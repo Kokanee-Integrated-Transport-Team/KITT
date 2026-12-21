@@ -136,12 +136,20 @@ def read_last_fired(path: pathlib.Path) -> Tuple[Optional[dt.datetime], str]:
     try:
         text = json.loads(raw)["last_fired"]
         value = kt.parse_iso_utc(text, naive=kt.UTC)
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError) as exc:
         return None, f"{path.name} is damaged ({exc})"
     if not re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", text.strip()):
         return None, (f"{path.name} records {text!r} with no zone {kt.OLD_RECORD_NOTE}; the lap scheduler "
-                      "refuses it. Check when the last lap ran, then delete the file to reset (D-382)")
+                      "refuses it. Check when the last lap ran, then delete the file only after that slot's grace window has passed (to be safe, after the next slot time), so a reset cannot repeat a lap (D-382)")
     return value, ""
+
+
+def _ref(value: dt.datetime, now: dt.datetime) -> str:
+    """kt.fmt_ref, or a plain note for a date at the edge of the range (Vancouver time would overflow)."""
+    try:
+        return kt.fmt_ref(value, now)
+    except OverflowError:
+        return f"{value.isoformat()} (out of range)"
 
 
 def read_lap_settings(sketch: pathlib.Path) -> Tuple[Optional[int], Optional[int]]:
@@ -252,7 +260,7 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
     out.append(Job("lap_timed", "Lap test (timed)", "timed", "6313",
                    ", ".join(t.strftime("%H:%M") for t in times) + " UTC" if times else "",
                    kt.fmt_ref(next_slot(unow, times), unow) + ("" if serving else " (if started)") if times else "?",
-                   kt.fmt_ref(last, unow) if last is not None else "never", status, details))
+                   _ref(last, unow) if last is not None else "never", status, details))
 
     # Supervised lap
     runs = read_supervised(data_dir / SUPERVISED_LOG)

@@ -177,15 +177,22 @@ def load_last_fired(path: pathlib.Path) -> Optional[dt.datetime]:
     try:
         text = json.loads(raw.decode("utf-8"))["last_fired"]
         value = kt.parse_iso_utc(text, naive=kt.UTC)  # for a naive value this is a syntax check only
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError) as exc:
         raise ScheduleError(f"state file {path} is damaged ({exc}); check it, then delete it to reset") from exc
     if not _has_zone(text):
         # An old record written in Pi local time (before D-358). Its zone is not known, so it is refused,
         # not converted, and no lap runs from it (D-382).
         raise ScheduleError(f"state file {path} records last_fired {text!r} with no zone {kt.OLD_RECORD_NOTE}; "
-                            "no lap runs from it. Check when the last lap ran, then delete the file to reset "
-                            "(D-382)")
+                            "no lap runs from it. Check when the last lap ran, then delete the file only after that slot's grace window has passed (to be safe, after the next slot time), so a reset cannot repeat a lap (D-382)")
     return value
+
+
+def _ref(value: dt.datetime, now: dt.datetime) -> str:
+    """kt.fmt_ref (D-358), or a plain note for a date at the edge of the range."""
+    try:
+        return kt.fmt_ref(value, now)
+    except OverflowError:
+        return f"{value.isoformat()} (out of range)"
 
 
 def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
@@ -467,7 +474,7 @@ def cmd_next(args) -> int:
     now = kt.utc_now()
     print(f"Now: {kt.iso_utc(now.replace(microsecond=0))} ({kt.fmt_ref(now, now)})")
     print(f"Clock NTP-synchronized: {'yes' if clock_synced() else 'NO'}")
-    print(f"Last scheduled lap: {last or 'none recorded'}")
+    print(f"Last scheduled lap: {_ref(last, now) if last else 'none recorded'}")
     print(f"Lap: {describe_lap()}")
     print("Next runs:")
     slot, due = upcoming(now, times, last, args.grace)
@@ -553,7 +560,8 @@ def _console(line: str, dispatcher: dp.Dispatcher, scheduler: LapScheduler, wind
                 dispatcher.ack(active, " ".join(words[1:]))
         elif cmd == "status":
             st = dispatcher.status()
-            print(f"status: {st}; last scheduled lap: {scheduler.last_fired or 'none'}; "
+            last = scheduler.last_fired
+            print(f"status: {st}; last scheduled lap: {_ref(last, kt.utc_now()) if last else 'none'}; "
                   f"queued: {window.pending() or 'none'}")
         elif cmd == "next":
             slot, due = upcoming(kt.utc_now(), scheduler.times, scheduler.last_fired, scheduler.grace_s)
@@ -575,10 +583,10 @@ def cmd_serve(args) -> int:
     if last is not None and last > started + dt.timedelta(seconds=args.grace):
         if not clock_synced():
             # Usual after a power cut: the Pi has no battery clock. Keep the record; it is what stops a repeat.
-            raise ScheduleError(f"state file {args.state_file} records a lap at {last}, later than the clock "
+            raise ScheduleError(f"state file {args.state_file} records a lap at {_ref(last, started)}, later than the clock "
                                 f"({kt.iso_utc(started.replace(microsecond=0))}), and the clock is not NTP-synchronized; "
                                 "wait for sync, then start again (do not delete the state file)")
-        raise ScheduleError(f"state file {args.state_file} records a lap at {last}, later than the clock "
+        raise ScheduleError(f"state file {args.state_file} records a lap at {_ref(last, started)}, later than the clock "
                             f"({kt.iso_utc(started.replace(microsecond=0))}); check the clock, then delete the file")
     interactive = sys.stdin.isatty()
     if args.live and not interactive:

@@ -411,7 +411,12 @@ it uses 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7). Us
   or power cut cannot repeat it. If the save fails, the slot is skipped.
 - **Clock.** In live mode, scheduled laps wait until the clock is NTP-synchronized; the Pi has no
   battery clock. `serve` refuses to start if the state file records a lap later than the clock.
-  Before NTP sync it says to wait; keep the state file, because it is what stops a repeat.
+  Before NTP sync it says to wait; keep the state file, because it is what stops a repeat. The
+  state file records the last slot in UTC with a Z. A file written before D-358 holds a time with
+  no zone (an old local record): `next` and `serve` refuse it (exit 2) and no lap runs from it, and
+  KITT LINK's Schedule tab shows it as a PROBLEM. To reset, check when the last lap ran, wait until
+  that slot's grace window has passed (to be safe, until the next slot time), then delete the file.
+  A damaged file, including a date at the edge of the calendar, is refused the same way.
 - **Operator confirmation.** Every lap must be confirmed (`ack NAME`) before the next one can run.
   Without a terminal, `serve` warns that laps cannot be confirmed; `serve --live` refuses to start.
 - **No double lap.** A second `</ START 101>` while a lap is running is dropped on the CSB1 by the

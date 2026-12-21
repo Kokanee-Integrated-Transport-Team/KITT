@@ -6,6 +6,7 @@ tested only for refusal, with a port path that does not exist, so an attempted o
 
 import contextlib
 import datetime as dt
+import json
 import io
 import logging
 import os
@@ -213,6 +214,22 @@ class StateFileTests(unittest.TestCase):
                 path.write_text(text)
                 with self.subTest(text=text), self.assertRaises(ls.ScheduleError):
                     ls.load_last_fired(path)
+
+
+class StateFileOverflowTests(unittest.TestCase):
+    """Ron X review of #202: a date at the edge of the range is a damaged file, not a crash."""
+
+    def test_edge_dates_are_damaged(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            for text in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:00:00-05:00"):
+                path.write_text(json.dumps({"last_fired": text}))
+                with self.subTest(text=text), self.assertRaisesRegex(ls.ScheduleError, "damaged"):
+                    ls.load_last_fired(path)
+
+    def test_an_edge_date_still_prints(self) -> None:
+        edge = dt.datetime(1, 1, 1, 3, 0, tzinfo=dt.timezone.utc)   # Vancouver time would be year 0
+        self.assertIn("out of range", ls._ref(edge, edge))
 
 
 class SketchTests(unittest.TestCase):
@@ -784,7 +801,7 @@ class UtcScheduleTests(unittest.TestCase):
             with self.assertRaises(ls.ScheduleError) as cm:
                 ls.load_last_fired(path)
             self.assertIn(kt.OLD_RECORD_NOTE, str(cm.exception))
-            self.assertIn("delete the file to reset", str(cm.exception))
+            self.assertIn("so a reset cannot repeat a lap", str(cm.exception))
 
 
 class UtcStateCommandLineTests(unittest.TestCase):
