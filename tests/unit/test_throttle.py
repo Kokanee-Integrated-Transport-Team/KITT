@@ -676,6 +676,127 @@ class SessionTests(unittest.TestCase):
         records = [json.loads(line) for line in self.audit.read_text().splitlines()]
         self.assertTrue(any(r["action"] == "halt override" and r.get("serial") == 1 for r in records))
 
+    def test_a_halt_stops_a_running_loco_and_latches_the_stop(self) -> None:
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertEqual(self.session.tick(), "")                         # standing: nothing to stop
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertEqual(self.session.tick(), "")                         # running, nothing halted
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        before = len(self.session.sent)
+        note = self.session.tick()
+        self.assertIn("HALT", note)
+        self.assertIn("6313", note)
+        self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<!>"])   # track power stays on
+        self.assertEqual(self.session.wanted[6313], (0, True))
+        self.assertIn("HALT", self.session.stop_latch)
+        self.assertEqual(self.session.tick(), "")                         # latched: not sent again
+        self.assertEqual(len(self.session.sent), before + 1)
+        # The text never says track power is off: this stop sent <!> only.
+        self.assertIn("Track power is still ON", note)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("every loco stopped (<!>); track power is still ON", text)
+        self.assertNotIn("stays off", text)
+        self.assertIn("track power is still ON", self.session.clear_stop("no")[1])
+        self.assertIn("track power is still ON", self.session._stop_state())
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        self.assertTrue(any(r["action"] == "stop latched" and "HALT" in r["why"] and r["power_off"] is False
+                            for r in records))
+        self.session.estop()                                              # the e-stop then turns power off
+        self.assertIn("track power stays off", self.session.set_speed(6313, 20, True)[1])
+        self.assertTrue(self.session.clear_stop("ON")[0])
+        self.assertFalse(self.session.stop_power_off)
+
+    def test_a_loco_running_only_by_its_report_is_stopped_before_an_occupied_block_ahead(self) -> None:
+        """Wanted speed 0 here, but the loco reports it is moving: the block checked is the one ahead in the
+        direction it reports, in either decoder direction (6313 at west_curve heading north)."""
+        self.place(c6313=("west_curve", "south_main"))
+        for report in ("<l 6313 0 21 0>", "<l 6313 0 149 0>"):          # decoder reverse, then forward, step 20
+            with self.subTest(report):
+                self.session.stop_latch, self.session.stop_power_off = "", False
+                self.session.wanted.clear()
+                self.feed(report)
+                self.session.set_occupancy(self.occ_report())
+                self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+                self.assertEqual(self.session.wanted.get(6313, (0, True))[0], 0)
+                self.assertEqual(self.session.tick(), "")
+                self.session.set_occupancy(self.occ_report({"north_main": oc.OCCUPIED}))
+                before = len(self.session.sent)
+                note = self.session.tick()
+                self.assertIn("north_main", note)
+                self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<!>"])
+                self.assertTrue(self.session.stop_latch)
+                self.session.leave()
+
+    def test_a_loco_running_by_report_with_its_heading_unknown_checks_both_ends(self) -> None:
+        self.feed("<l 6313 0 149 0>")
+        self.place(c6313=("west_curve", None))                           # which way it is heading: not known
+        self.session.set_occupancy(self.occ_report({"south_main": oc.OCCUPIED}))
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertIn("south_main", self.session.tick())
+        self.assertEqual(self.session.sent[-1][1], "<!>")
+
+    def test_an_extra_loco_running_into_an_occupied_block_is_stopped(self) -> None:
+        self.feed("<l 6313 0 128 0>")
+        self.feed("<l 645 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))   # 645 heads south
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.add_loco(645)[0])
+        self.assertTrue(self.session.set_speed(645, 20, True)[0])
+        self.assertEqual(self.session.tick(), "")
+        self.session.set_occupancy(self.occ_report({"south_main": oc.OCCUPIED}))
+        note = self.session.tick()
+        self.assertIn("ahead of 645 (south_main)", note)
+        self.assertEqual(self.session.sent[-1][1], "<!>")
+        self.assertEqual(self.session.wanted[645][0], 0)
+        self.assertTrue(self.session.stop_latch)
+
+    def test_a_halt_overridden_in_debug_does_not_stop_the_locos_driven_here(self) -> None:
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.override_halt("CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertEqual(self.session.tick(), "")
+        self.assertEqual(self.session.stop_latch, "")
+        second = oc.Halt(2, halt.reasons + ("south_main reports a train",), ("east_curve", "south_main"), halt.since)
+        self.session.set_occupancy(self.occ_report(halt=second))          # a new reason: the override ends
+        self.assertIn("HALT", self.session.tick())
+        self.assertEqual(self.session.sent[-1][1], "<!>")
+
+    def test_an_occupied_block_ahead_of_a_running_loco_stops_it(self) -> None:
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        for source in ("own reading", "engine"):
+            with self.subTest(source):
+                self.state.layout.update("csb1", "rx", "<q 103>", self.clock.t)
+                self.session.set_occupancy(self.occ_report())
+                self.session.stop_latch = ""
+                self.session.leave()
+                self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+                self.assertTrue(self.session.add_loco(645)[0])
+                self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+                self.assertEqual(self.session.tick(), "")
+                if source == "engine":
+                    self.session.set_occupancy(self.occ_report({"north_main": oc.OCCUPIED}))
+                else:
+                    self.state.layout.update("csb1", "rx", "<Q 103>", self.clock.t)
+                note = self.session.tick()
+                self.assertIn("north_main", note)
+                self.assertEqual(self.session.sent[-1][1], "<!>")
+                self.assertTrue(self.session.stop_latch)
+                self.assertEqual(self.session.wanted[6313][0], 0)
+                self.session.leave()
+
     def test_known_occupied_from_the_engine_is_refused_even_in_debug_unknown_is_allowed(self) -> None:
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
