@@ -162,3 +162,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 02:35 UTC (19:35 Vancouver 2026-12-20, UTC-7): owner question on the Pi replacement (CanaKit Pi 5 16GB plus AI HAT+ 26 TOPS, salvage cooler, fan and case from PI5-16GB-PC512-C4-BLK) forwarded to Ron IX with H6, D-267 and fit points and a research-note proposal.
 - 2026-12-21 02:35 UTC (19:35 Vancouver 2026-12-20, UTC-7): Ron IX yes: Pi replacement note (about 60k; Sonnet worker, hard caps 50k and 20 tool calls; then a check by Bassam). Worker started.
 - 2026-12-21 02:38 UTC (19:38 Vancouver 2026-12-20, UTC-7): Pi replacement note pushed (48f4643) with a CAD section; price re-read at CanaKit; advice Pi plus supply, no HAT for now. Worker about 95k vs 50k cap (reported 40k); about 115k vs 60k total.
+- 2026-12-21 02:39 UTC (19:39 Vancouver 2026-12-20, UTC-7): owner: Claude sessions run on the Pi; supports 16 GB, the HAT cannot accelerate Claude; forwarded to Ron IX.
