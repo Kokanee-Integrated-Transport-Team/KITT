@@ -275,8 +275,10 @@ def last_run(run: Optional[RouteRun], now: dt.datetime,
     START's time is shown with the lap's result. A completed lap with no START seen (KITT LINK was not
     running) counts on its own, at the time it ended, if it is newer than ``run``. Any other lap line (a
     lap cancelled before GO, say) is not a route run and is ignored here."""
-    when = None if run is None else dt.datetime.fromtimestamp(run.ts)
+    now = _utc(now)
+    when = None if run is None else dt.datetime.fromtimestamp(run.ts, dt.timezone.utc)
     if lap is not None:
+        lap = (_utc(lap[0]), lap[1])
         if run is not None and run.id == LAP_ROUTE and dt.timedelta(0) <= lap[0] - when <= dt.timedelta(seconds=LAP_PAIR_S):
             return LAP_ROUTE, f"{_when(when, now)}, {lap[1]} (supervised lap)"
         if lap[1].startswith("completed") and (when is None or lap[0] > when):
@@ -297,6 +299,11 @@ def last_run_text(run: Optional[RouteRun], routes: Sequence[Route], now: dt.date
     return f"{ident}{' · ' + name if name else ''} — {text}"
 
 
+def _utc(value: dt.datetime) -> dt.datetime:
+    """Aware UTC. The lap log is aware UTC since UL1; a naive value here is this host's local time."""
+    return value.astimezone(dt.timezone.utc)
+
+
 def _when(value: dt.datetime, now: dt.datetime) -> str:
     if value.date() == now.date():
         day = "today"
@@ -304,4 +311,4 @@ def _when(value: dt.datetime, now: dt.datetime) -> str:
         day = "yesterday"
     else:
         day = value.strftime("%a %d %b")
-    return f"{day} {value.strftime('%H:%M')}"
+    return f"{day} {value.strftime('%H:%M')} UTC"

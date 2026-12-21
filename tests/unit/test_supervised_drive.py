@@ -2162,8 +2162,8 @@ class LogTests(unittest.TestCase):
             path = pathlib.Path(tmp) / "data" / "drives.log"
             sd.append_drive_log(path, mode="simulate", names=["Pat Example"], result="completed: finished with q",
                                 top_step=12, duration_s=95.4, power_off_confirmed=True,
-                                wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0))
-            self.assertEqual(path.read_text(), "2026-12-11T20:00:00 mode=simulate operators=Pat Example loco=6313 "
+                                wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0, tzinfo=dt.timezone.utc))
+            self.assertEqual(path.read_text(), "2026-12-11T20:00:00Z mode=simulate operators=Pat Example loco=6313 "
                                                "cap=24 top_step=12 duration_s=95 result=completed: finished with q "
                                                "power_off_confirmed=yes\n")
 

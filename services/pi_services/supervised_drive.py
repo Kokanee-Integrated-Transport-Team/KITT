@@ -94,6 +94,7 @@ from dataclasses import dataclass
 from typing import Callable, Deque, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
 from services.pi_services import dccex_serial as dcc
+from services.utils import kitt_time as kt
 from services.pi_services import drive_guardian as dg
 from services.pi_services import kitt_mute as km
 from services.pi_services import link_decode as ld
@@ -1102,13 +1103,13 @@ class SupervisedDrive(sl.SupervisedLap):
 
 def append_drive_log(path, *, mode: str, names: Sequence[str], result: str, top_step: int, duration_s: float,
                      power_off_confirmed: Optional[bool], loco: int = DRIVE_LOCO, cap: int = SPEED_CAP,
-                     wall: Callable[[], dt.datetime] = dt.datetime.now) -> None:
+                     wall: Callable[[], dt.datetime] = kt.utc_now) -> None:
     """One line per drive, in its own file (never the lap log, so lap statistics are not changed)."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     confirmed = "n/a" if power_off_confirmed is None else ("yes" if power_off_confirmed else "no")
     with open(path, "a", encoding="utf-8") as fh:
-        fh.write(f"{wall().isoformat(timespec='seconds')} mode={mode} operators={'+'.join(names) or '?'} "
+        fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} mode={mode} operators={'+'.join(names) or '?'} "
                  f"loco={loco} cap={cap} top_step={top_step} duration_s={duration_s:.0f} result={result} "
                  f"power_off_confirmed={confirmed}\n")
 
