@@ -7,8 +7,9 @@ heads (9 LEDs): one facing the points, and one for each leg (main and siding) si
 
 **This folder is the printed look only.** The lamp meanings and the driver follow PR #129 (CROR signals,
 `docs/cror-signals.md`) once the owner approves it; nothing here claims what any lamp means. The 9-lamp header pin map
-below is a draft until the F, M and S signals of #129 are settled (12 lamps per turnout there). Lamp boards use the
-`PWM-L-` tag prefix (D-210). Aspects other than Stop depend on the turnout IR foul check, whose sensors are not built
+below is a draft until the F, M and S signals of #129 are settled (12 lamps per turnout there). On the test track the turnout
+lamps run from the turnout Mega's own pins through driver chips, with no PCA9685 board (D-408), so no `PWM-L-`
+tag applies there; a PCA9685 lamp board elsewhere keeps `PWM-L-` (D-210). Aspects other than Stop depend on the turnout IR foul check, whose sensors are not built
 yet (D-001).
 
 **Status: design draft. The look and the LED size are waiting for the owner.** Nothing is wired or flashed.
