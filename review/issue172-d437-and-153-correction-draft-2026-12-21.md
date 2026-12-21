@@ -7,7 +7,7 @@ Not posted. It posts under the owner's login, so it waits for the owner's yes. B
 @riley316, two items on the fridge from Ron.
 
 1. The owner has approved the fridge barrel for detailed design as a Pi-commanded device (D-437, 07:04 UTC today). The conditions are the beer elevator's (D-265, D-267, D-287, D-294, D-333), plus three for the fridge:
-   - A thermistor range fault. A shorted or open sensor stops the compressor; it should not read as "very hot" and keep the compressor running.
+   - A thermistor range fault. With the NTC from the input to ground and a pull-up to 3.3 V, a hotter sensor reads a lower voltage. A shorted sensor or a pinched lead therefore reads 0 V, which the code takes as very hot, and the compressor runs without stopping: the cans freeze and can split, the evaporator ices, and the donor compressor runs at full duty with no limit we know of. An open sensor reads 3.3 V, very cold, and only lets the fridge warm. Please treat any reading near either rail, or any temperature the cold box cannot reach (for example colder than -30 °C or warmer than +50 °C), as a sensor fault: compressor off, the fault reported to the Pi, and the compressor kept off until a person clears it and the minimum off time has run. Require a few readings in a row before a fault trips, so one noisy sample does not stop it. Put the thermistor on an ADC1 pin (IN4 or IN6; please confirm against the ESP32-S3 datasheet). A certified plug-in thermostat in series with the relay box would be a second, independent limit, and is worth considering.
    - The compressor's minimum off time applies after every stop and after every board start.
    - A door interlock.
 
