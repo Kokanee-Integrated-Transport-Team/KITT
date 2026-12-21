@@ -66,6 +66,7 @@ from dataclasses import dataclass
 from typing import Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
 
 from services.pi_services import dispatch_map as dm
+from services.utils import kitt_time as kt
 from services.pi_services import link_locos as llo
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -921,7 +922,7 @@ class SupervisedLap:
 
 
 def append_log(path: pathlib.Path, layout: str, names: Sequence[str], result: str, restarted: Optional[bool],
-               wall: Callable[[], dt.datetime] = dt.datetime.now, checklist: str = "typed",
+               wall: Callable[[], dt.datetime] = kt.utc_now, checklist: str = "typed",
                mute: Optional[bool] = None, loco: int = LAP_LOCO) -> None:
     """One line per run. ``loco=N`` is written only for a loco other than 6313, so 6313's lines are as before."""
     path = pathlib.Path(path)
@@ -929,6 +930,6 @@ def append_log(path: pathlib.Path, layout: str, names: Sequence[str], result: st
     restart = "unknown" if restarted is None else ("yes" if restarted else "no")
     other = "" if loco == LAP_LOCO else f" loco={loco}"
     with open(path, "a", encoding="utf-8") as fh:
-        fh.write(f"{wall().isoformat(timespec='seconds')} layout={layout} operators={'+'.join(names)}{other} "
+        fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} layout={layout} operators={'+'.join(names)}{other} "
                  f"checklist={checklist} mute={'unknown' if mute is None else ('Y' if mute else 'N')} "
                  f"result={result} csb1_restart_on_open={restart}\n")

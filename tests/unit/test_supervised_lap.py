@@ -1063,11 +1063,11 @@ class TargetAndLogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sub" / "laps.log"
             sl.append_log(path, "test", ["Matt"], "completed", False,
-                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 0))
+                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 0, tzinfo=__import__("datetime").timezone.utc))
             sl.append_log(path, "full", ["Matt", "Sam"], "cancelled: x", None,
-                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 5))
+                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 5, tzinfo=__import__("datetime").timezone.utc))
             lines = path.read_text().splitlines()
-        self.assertEqual(lines[0], "2026-12-08T19:00:00 layout=test operators=Matt checklist=typed mute=unknown "
+        self.assertEqual(lines[0], "2026-12-08T19:00:00Z layout=test operators=Matt checklist=typed mute=unknown "
                                    "result=completed csb1_restart_on_open=no")
         self.assertIn("operators=Matt+Sam", lines[1])
         self.assertIn("csb1_restart_on_open=unknown", lines[1])

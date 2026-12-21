@@ -70,6 +70,7 @@ class LapRun:
     operators: str
     result: str
     mute: str = ""          # "Y", "N", "unknown", or "" for laps logged before the Mute question
+    old: bool = False       # logged before D-358 with no zone: read as Vancouver, UTC-7 (D-357, D-380)
 
     @property
     def completed(self) -> bool:
@@ -171,13 +172,20 @@ def read_supervised(path: pathlib.Path) -> List[LapRun]:
         match = _SUPERVISED_RE.match(line.strip())
         if match is None:
             continue
+        stamp = match.group(1)
         try:
-            when = dt.datetime.fromisoformat(match.group(1))
-        except ValueError:
+            when = kt.parse_iso_utc(stamp, naive=kt.VANCOUVER)   # aware UTC; old lines are local
+        except (ValueError, OverflowError):
             continue
+        old = not re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", stamp)
         runs.append(LapRun(when, match.group(2), match.group(3).replace("+", ", "), match.group(5),
-                           match.group(4) or ""))
+                           match.group(4) or "", old))
     return runs
+
+
+def lap_when(run: LapRun, now: Optional[dt.datetime] = None) -> str:
+    """When a supervised lap ended, in D-358 form, with the old-record note for a pre-D-358 line."""
+    return _ref(run.when, now or kt.utc_now()) + (f" {kt.OLD_RECORD_NOTE}" if run.old else "")
 
 
 def read_last_line(path: pathlib.Path) -> str:
@@ -267,10 +275,10 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
     done = [r for r in runs if r.completed]
     latest = runs[-1] if runs else None
     out.append(Job("lap_supervised", "Lap test (supervised)", "by hand", "6313", "when someone runs it", "—",
-                   f"{_when(latest.when, now)}: {latest.result}" if latest else "never", ON_DEMAND,
+                   f"{lap_when(latest, unow)}: {latest.result}" if latest else "never", ON_DEMAND,
                    [f"What it does: {lap_text}, with a person confirming ON and GO.",
                     f"Runs logged: {len(runs)}, completed: {len(done)}, cancelled or stopped: {len(runs) - len(done)}."]
-                   + [f"{_when(r.when, now)} · {r.layout} · {r.operators or '?'} · {r.result}" for r in runs[-8:][::-1]]
+                   + [f"{lap_when(r, unow)} · {r.layout} · {r.operators or '?'} · {r.result}" for r in runs[-8:][::-1]]
                    + ["Run it: python3 -m services.pi_services.lap_scheduler supervised --port /dev/ttyUSB0"]))
 
     # PROG track reader

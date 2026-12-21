@@ -150,39 +150,44 @@ class RouteHistoryTests(unittest.TestCase):
         self.assertEqual(state.routes.last().id, 101)
 
     def test_last_run_prefers_the_newer_lap_log(self) -> None:
-        now = dt.datetime(2026, 12, 10, 15, 0)
+        now = U(2026, 12, 10, 15, 0)
         routes, _ = lro.load_routes()
-        run = lro.RouteRun(1, dt.datetime(2026, 12, 10, 14, 0).timestamp(), "throttle", "sent")
-        lap = (dt.datetime(2026, 12, 10, 14, 30), "completed")
-        self.assertEqual(lro.last_run(run, now, lap), (101, "today 14:30, completed (supervised lap)"))
-        self.assertEqual(lro.last_run(run, now), (1, "today 14:00, sent (throttle)"))
-        cancelled = (dt.datetime(2026, 12, 10, 14, 30), "cancelled: start not confirmed")
-        self.assertEqual(lro.last_run(run, now, cancelled), (1, "today 14:00, sent (throttle)"))   # not a run
-        start = lro.RouteRun(101, dt.datetime(2026, 12, 10, 14, 20).timestamp(), "lap_scheduler supervised")
+        run = lro.RouteRun(1, U(2026, 12, 10, 14, 0).timestamp(), "throttle", "sent")
+        lap = (U(2026, 12, 10, 14, 30), "completed")
+        self.assertEqual(lro.last_run(run, now, lap), (101, "today 14:30 UTC, completed (supervised lap)"))
+        self.assertEqual(lro.last_run(run, now), (1, "today 14:00 UTC, sent (throttle)"))
+        cancelled = (U(2026, 12, 10, 14, 30), "cancelled: start not confirmed")
+        self.assertEqual(lro.last_run(run, now, cancelled), (1, "today 14:00 UTC, sent (throttle)"))   # not a run
+        start = lro.RouteRun(101, U(2026, 12, 10, 14, 20).timestamp(), "lap_scheduler supervised")
         self.assertEqual(lro.last_run(start, now, cancelled),
-                         (101, "today 14:20, cancelled: start not confirmed (supervised lap)"))    # pairs with START
-        old_lap = (dt.datetime(2026, 12, 10, 13, 0), "completed")
+                         (101, "today 14:20 UTC, cancelled: start not confirmed (supervised lap)"))    # pairs with START
+        old_lap = (U(2026, 12, 10, 13, 0), "completed")
         self.assertEqual(lro.last_run(run, now, old_lap)[0], 1)                                     # no slack
         text = lro.last_run_text(run, routes, now)
-        self.assertTrue(text.startswith("1 · Line up the main loop — today 14:00"), text)
+        self.assertTrue(text.startswith("1 · Line up the main loop — today 14:00 UTC"), text)
         self.assertEqual(lro.last_run_text(None, routes, now), "none seen")
 
     def test_route_rows_and_detail(self) -> None:
         routes, _ = lro.load_routes()
         h = lro.RouteHistory(locos={101: 6313})
-        when = dt.datetime(2026, 12, 10, 14, 5)
+        when = U(2026, 12, 10, 14, 5)
         h.update("csb1", "tx", "</ START 101>", when.timestamp(), "lap")
-        rows = {r.key: r for r in gui.route_rows(routes, h, [], dt.datetime(2026, 12, 10, 15, 0))}
-        self.assertEqual(rows["ROUTE:101"].last, "today 14:05, sent (lap)")   # the name's colon does not cut it
+        rows = {r.key: r for r in gui.route_rows(routes, h, [], U(2026, 12, 10, 15, 0))}
+        self.assertEqual(rows["ROUTE:101"].last, "today 14:05 UTC, sent (lap)")   # the name's colon does not cut it
         self.assertEqual(rows["ROUTE:101"].can, lro.LAP)
         self.assertEqual(rows["ROUTE:2"].last, "never seen")
         h.update("csb1", "tx", "</ START 3>", when.timestamp() + 60, "throttle")
-        rows = {r.key: r for r in gui.route_rows(routes, h, [], dt.datetime(2026, 12, 10, 15, 0))}
-        self.assertEqual(rows["ROUTE:3"].last, "today 14:06, sent (throttle)")
+        rows = {r.key: r for r in gui.route_rows(routes, h, [], U(2026, 12, 10, 15, 0))}
+        self.assertEqual(rows["ROUTE:3"].last, "today 14:06 UTC, sent (throttle)")
         self.assertNotIn("AUTOMATION:10", rows)          # out until VPINs 40 to 42 exist (layouts-exrail.md 11)
         markup = gui.route_detail_markup(next(r for r in routes if r.key == "ROUTE:3"), "never seen")
         self.assertIn("BLOCKED", markup)
         self.assertIn("Route: Delivery spur", markup)
+
+
+def U(*args) -> dt.datetime:
+    """An aware UTC datetime (UL1: the lap log and route times are UTC)."""
+    return dt.datetime(*args, tzinfo=dt.timezone.utc)
 
 
 class LapLogTests(Tmp):
@@ -195,6 +200,22 @@ class LapLogTests(Tmp):
         runs = lsc.read_supervised(path)
         self.assertEqual([(r.result, r.mute) for r in runs],
                          [("completed", ""), ("cancelled: start not confirmed", "Y")])
+        self.assertTrue(all(r.old for r in runs))                       # no zone: old local records
+        self.assertEqual(runs[0].when, U(2026, 12, 9, 17, 0))           # read as Vancouver, UTC-7
+
+    def test_utc_lines_and_the_old_record_note(self) -> None:
+        path = self.write("laps.log",
+                          "2026-12-09T10:00:00 layout=test operators=Matt checklist=typed result=completed "
+                          "csb1_restart_on_open=no\n"
+                          "2026-12-21T15:00:00Z layout=test operators=Matt checklist=typed mute=N "
+                          "result=completed csb1_restart_on_open=no\n")
+        old, new = lsc.read_supervised(path)
+        self.assertEqual((old.old, new.old), (True, False))
+        self.assertEqual(new.when, U(2026, 12, 21, 15, 0))
+        now = U(2026, 12, 21, 16, 0)
+        self.assertEqual(lsc.lap_when(new, now), "15:00 UTC (08:00 Vancouver, UTC-7)")
+        self.assertIn("(local, old record)", lsc.lap_when(old, now))
+        self.assertLess(old.when, new.when)                             # aware: comparable, no TypeError
 
 
 # -- the lap launcher -----------------------------------------------------------------------------

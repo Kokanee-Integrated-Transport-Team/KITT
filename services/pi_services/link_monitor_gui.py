@@ -4057,7 +4057,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             debug["runs_read"] = mono + SLOW_REFRESH_S
             debug["lap_runs"] = lsc.read_supervised(pathlib.Path(args.data_dir) / lsc.SUPERVISED_LOG)
         rebuild_pins()
-        wall = dt.datetime.fromtimestamp(now)
+        wall = dt.datetime.fromtimestamp(now, dt.timezone.utc)
         rows = route_rows(routes, state.routes, debug["lap_runs"], wall)
         values = [[r.key, r.ident, r.name, r.about, r.last, r.can, r.colour] for r in rows]
         if [v[0] for v in values] != [row[0] for row in route_store]:

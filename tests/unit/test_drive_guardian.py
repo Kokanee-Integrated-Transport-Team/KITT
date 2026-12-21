@@ -23,7 +23,7 @@ from services.pi_services import supervised_lap as sl
 REPO = pathlib.Path(__file__).resolve().parents[2]
 STOP_645 = [c for c in sd.DRIVE_PLANS[645].lap.stop_sequence if c is not None]
 STOP_6313 = [c for c in sd.DRIVE_PLANS[6313].lap.stop_sequence if c is not None]
-WALL = lambda: dt.datetime(2026, 12, 11, 23, 0, 0)   # noqa: E731
+WALL = lambda: dt.datetime(2026, 12, 11, 23, 0, 0, tzinfo=dt.timezone.utc)   # noqa: E731  (UL1: UTC)
 
 
 def read_all(sock: socket.socket, wait_s: float = 3.0, until: bytes = b"<F 645 2 0>") -> bytes:
@@ -117,7 +117,7 @@ class GuardianInProcessTests(unittest.TestCase):
         self.assertEqual(g.sent, STOP_645)
         self.assertEqual(read_all(self.csb1), "".join(STOP_645).encode())
         self.assertIn("<p0>", g.replies)
-        self.assertEqual(self.log.read_text(), "2026-12-11T23:00:00 mode=guardian loco=645 result=the drive ended "
+        self.assertEqual(self.log.read_text(), "2026-12-11T23:00:00Z mode=guardian loco=645 result=the drive ended "
                                                "without a confirmed stop; the guardian sent the stop sequence "
                                                "power_off_confirmed=yes\n")
         self.assertIn("the CSB1 confirmed track power is off", self.said[0])

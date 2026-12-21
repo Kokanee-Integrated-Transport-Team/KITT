@@ -92,7 +92,7 @@ class ScheduleTests(unittest.TestCase):
             "garbage line\n"
             "2026-12-10T05:48:46 layout=test operators=A+B checklist=typed result=completed csb1_restart_on_open=no\n")
         job = self.jobs()["lap_supervised"]
-        self.assertEqual(job.last, "today 05:48: completed")
+        self.assertEqual(job.last, "12:48 UTC (05:48 Vancouver, UTC-7) (local, old record): completed")   # UL1
         self.assertIn("Runs logged: 2, completed: 1, cancelled or stopped: 1.", job.details)
         self.assertTrue(any("A, B" in d for d in job.details))
 

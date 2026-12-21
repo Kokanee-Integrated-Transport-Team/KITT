@@ -182,7 +182,7 @@ def load_stats(data_dir: pathlib.Path = lsc.DATA_DIR, webapp_data: pathlib.Path 
     stats.laps_completed = sum(1 for r in runs if r.completed)
     stats.laps_stopped = len(runs) - stats.laps_completed
     if runs:
-        stats.last_lap = f"{runs[-1].when.strftime('%Y-%m-%d %H:%M')}: {runs[-1].result}"
+        stats.last_lap = f"{lsc.lap_when(runs[-1])}: {runs[-1].result}"
     return stats
 
 
