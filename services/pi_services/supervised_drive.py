@@ -18,12 +18,14 @@ copied to KITT LINK. A live drive also listens for KITT LINK's MUTE button, as t
 
 What a run does, in order:
 
-1. Refusals, before anything opens: input or output is not a terminal; an SSH session, or a tmux or screen
-   session (one can be attached from another computer), found from the environment or from this program's
-   parent processes in /proc (you must be at the layout); --layout full (the full-size layout needs real
+1. Refusals, before anything opens: input or output is not a terminal; an SSH or mosh session, or a tmux or
+   screen session (one can be attached from another computer), found from the environment variables those
+   set or from this program's parent processes in /proc. That is all it detects: a remote desktop (VNC, RDP
+   or the like) looks like a local terminal and is caught only by the typed checklist item "You can see the
+   whole oval from this keyboard". --layout full (the full-size layout needs real
    sensors); --checked (every answer is typed); any loco not in DRIVE_LIMITS (6313 and 645); for a live
    drive, another program holding the CSB1 port.
-2. Preflight: your name, the mute question (only for a loco with a known mute function: 6313's F8) and six
+2. Preflight: your name, the mute question (only for a loco with a known mute function: 6313's F8) and seven
    checklist items, one at a time. Nothing is pre-typed: you type every answer yourself, and so for ON and GO.
 3. The port opens. If another program also has it open (it opened the port during the checklist), the port
    is closed again and nothing is sent.

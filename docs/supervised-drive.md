@@ -47,7 +47,14 @@ the keys before a live drive. Each practice run writes a line with `mode=simulat
 
 ## Run it
 
-From the repo root, at the Pi, beside the oval:
+**Not today.** No live drive runs while the power ban stands (D-215). Power returns when the USB isolators are
+procured (D-451, which amends D-215); Ron's reading, to confirm with the owner, is that they are fitted in line
+first. Ron records in `decisions.md` when the condition is met. After that, each power-on still needs the yes
+of the owner or the person at the hardware, in the session doing it. D-323 also
+keeps the drive off the oval until the B5/B6 shorts are fixed and the fix is recorded: the oval's main loop
+passes the south straight, and the live drive is refused in code until then. `--simulate` (above) runs today.
+
+Once those conditions are met, from the repo root, at the Pi, beside the oval:
 
 ```bash
 python3 -m services.pi_services.lap_scheduler supervised --drive --port /dev/ttyUSB0
@@ -80,8 +87,9 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    killed, or this program is frozen (SIGSTOP): then loco 645 keeps going at up to step 60 until track power
    is cut. Keep a hand on the track power."), then "Nothing on the CSB1 stops the train if this Pi stops."
 2. Your name (from `--name`, else `KITT_OPERATOR`, else your login) and, for 6313 only, the mute question.
-   Type `Y` or `N`. The answer is saved for KITT LINK's **MUTE** button, and MUTE presses during the drive
-   reach it. For 645 the drive says "No mute function known for loco 645": no question, no mute command,
+   Type `Y` or `N`. The answer is saved for KITT LINK's **MUTE** button only when the drive's MUTE listener
+   opened; then MUTE presses during the drive reach it. If the listener cannot open, the drive says so, the
+   answer still applies to this drive, and it is not saved. A simulation never saves it. For 645 the drive says "No mute function known for loco 645": no question, no mute command,
    and the MUTE button does not reach the drive.
 3. The checklist. Type `Y` to each item, one at a time. Nothing is pre-typed, and anything else cancels.
    1. The loco is on the main loop, stopped, and facing the way it should go (the drive runs forward only).
@@ -93,9 +101,12 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
       shorts B5 when both are closed and B6 when both are thrown (M-15). Since the oval's main loop passes
       the south straight, no drive goes round the oval until the fix is recorded, and the live drive is
       refused in code until then (`lap_scheduler.LIVE_DRIVE_REFUSED`).
-   4. The main loop is clear of people, hands, tools and other trains.
-   5. You can see the whole oval from this keyboard.
-   6. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
+   4. Only roster locos are on the track (`kitt/locos/roster.toml`): any other loco is taken off first
+      (D-307: a loco not in the roster gets no speed 0 and could move at power-on).
+   5. The main loop is clear of people, hands, tools and other trains.
+   6. You can see the whole oval from this keyboard. This is also the only check against a remote desktop,
+      which the refusals cannot detect.
+   7. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
       it: the CSB1 keeps the last speed.
 4. The port opens and is checked again for other programs. The drive guardian starts and reports ready
    before anything is sent; if it does not start within 10 s, the port is closed again and nothing is sent. Leftover tasks and speeds are cleared with track power off (`</ KILL ALL>`, `<!>`,
@@ -232,7 +243,11 @@ drive as a lap.
 
 ## Bench test (build plan step 3): first real speed commands
 
-Not done yet. Put the loco (645 is on the track now) on the oval with your hand on track power. Use low
+Not done yet, and not before D-215 (as amended by D-451) is met: no power on the oval until then, and each
+power-on needs the yes of the owner or the person at the hardware in that session. D-323 keeps the drive off
+the oval until the B5/B6 shorts are fixed and recorded. Which loco is on the track is not recorded since the
+fault: D-206 records loco 6313 on the track during the 2026-12-15 fault, and it is untested, so check which
+loco is there before you start. Put the loco on the oval with your hand on track power. Use low
 notches only (step 8 at most). Record the results below. If `<l LOCO ...>` does not come back as expected,
 stop: the speed confirmation must be redesigned before any further driving. The examples below use 6313;
 for 645 read 645.
@@ -269,7 +284,9 @@ Record:
 
 ## Oval session (build plan step 4)
 
-Not done yet. Only after the bench test above passes.
+Not done yet. Only after the bench test above passes, with D-215 (as amended by D-451) met, the yes of the
+owner or the person at the hardware for that power-on, and the B5/B6 fix recorded (D-323: the oval's main
+loop passes the south straight).
 
 - [ ] Climb notch by notch to step 24. Check that 24 looks like the test lap's speed (`FWD(25)`).
 - [ ] 645 only, after the checks at 24 pass: climb on to step 60 one notch at a time, watching the curves.
