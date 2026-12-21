@@ -34,7 +34,10 @@ class Base(unittest.TestCase):
         os.chmod(self.dir, 0o700)
         self.path = self.dir / at.FILE_NAME
         self.clock = Clock(1000.0)              # monotonic, for the session
-        self.wall = Clock(1_700_000_000.0)      # wall clock, for the expiry
+        self.wall = Clock(1_700_000_000.0)      # wall clock, display and audit only (US6)
+        boot = mock.patch.object(at.kt, "boot_id", return_value="boot-a")
+        boot.start()
+        self.addCleanup(boot.stop)
 
     def session(self, token_path=None) -> ka.AdminSession:
         return ka.AdminSession(user="tester", audit=self.dir / "admin_audit.jsonl",
@@ -44,7 +47,7 @@ class Base(unittest.TestCase):
 
     def check(self, token: str, **kw):
         kw.setdefault("user", "tester")
-        kw.setdefault("now", self.wall.t)
+        kw.setdefault("mono", self.clock.t)
         return at.check(token, self.path, **kw)
 
     def advance(self, seconds: float) -> None:
@@ -92,7 +95,7 @@ class LifecycleTests(Base):
         s = self.session()
         s.unlock(GOOD)
         token = s.token()
-        ok, why = self.check(token, now=self.wall.t + ka.IDLE_S + 1)
+        ok, why = self.check(token, mono=self.clock.t + ka.IDLE_S + 1)
         self.assertFalse(ok)
         self.assertIn("timed out", why)
 
@@ -208,7 +211,8 @@ class CheckTests(Base):
     def setUp(self) -> None:
         super().setUp()
         self.token = at.new_token()
-        at.write(self.path, self.token, "tester", self.wall.t + 60)
+        at.write(self.path, self.token, "tester", self.wall.t + 60, mono=self.clock.t,
+                 mono_expires=self.clock.t + 60)
 
     def test_good_token(self) -> None:
         self.assertEqual(self.check(self.token), (True, ""))
@@ -225,7 +229,7 @@ class CheckTests(Base):
         self.assertFalse(self.check(self.token)[0])
 
     def test_no_runtime_folder_refused(self) -> None:
-        self.assertFalse(at.check(self.token, None, "tester", self.wall.t)[0])
+        self.assertFalse(at.check(self.token, None, "tester", self.clock.t)[0])
 
     def test_a_file_others_can_read_is_not_trusted(self) -> None:
         os.chmod(self.path, 0o644)
@@ -268,6 +272,90 @@ class CheckTests(Base):
         self.assertTrue(self.path.exists())
         self.assertTrue(at.remove(self.path, self.token))
         self.assertFalse(self.path.exists())
+
+
+class MonotonicExpiryTests(Base):
+    """US6 (audit S6): the proof's expiry uses the monotonic clock on the same boot, not the wall clock."""
+
+    def unlocked(self):
+        s = self.session()
+        s.unlock(GOOD)
+        return s, s.token()
+
+    def edit(self, **fields) -> None:
+        raw = json.loads(self.path.read_text())
+        raw.update(fields)
+        self.path.write_text(json.dumps(raw))
+        os.chmod(self.path, 0o600)
+
+    def test_a_backward_wall_step_does_not_extend_the_proof(self) -> None:
+        s, token = self.unlocked()
+        self.wall.t -= 600                              # the wall clock steps back 10 min
+        self.clock.t += ka.IDLE_S + 1                   # the real time passes
+        ok, why = self.check(token)
+        self.assertFalse(ok)
+        self.assertIn("timed out", why)
+
+    def test_a_forward_wall_step_does_not_end_it_early(self) -> None:
+        s, token = self.unlocked()
+        self.wall.t += 600                              # the wall clock steps forward 10 min
+        self.clock.t += 1
+        self.assertEqual(self.check(token), (True, ""))
+        s.touch()                                       # a rewrite with the stepped wall clock
+        self.assertEqual(self.check(token), (True, ""))
+
+    def test_another_boot_is_expired(self) -> None:
+        s, token = self.unlocked()
+        ok, why = self.check(token, boot="boot-b")
+        self.assertFalse(ok)
+        self.assertIn("another boot", why)
+        with mock.patch.object(at.kt, "boot_id", return_value=None):
+            self.assertFalse(self.check(token)[0])      # no boot id here: expired
+
+    def test_a_missing_stamp_is_expired(self) -> None:
+        for key in ("mono", "mono_expires", "boot"):
+            with self.subTest(key=key):
+                s, token = self.unlocked()
+                raw = json.loads(self.path.read_text())
+                del raw[key]
+                self.path.write_text(json.dumps(raw))
+                os.chmod(self.path, 0o600)
+                self.assertFalse(self.check(token)[0])
+
+    def test_nan_or_inf_stamps_are_expired(self) -> None:
+        for key in ("mono", "mono_expires"):
+            for bad in (float("nan"), float("inf"), float("-inf")):
+                with self.subTest(key=key, bad=bad):
+                    s, token = self.unlocked()
+                    self.edit(**{key: bad})
+                    ok, why = self.check(token)
+                    self.assertFalse(ok)
+                    self.assertIn("timed out", why)
+
+    def test_a_stamp_ahead_of_this_clock_is_expired(self) -> None:
+        s, token = self.unlocked()
+        self.edit(mono=self.clock.t + at.MONO_AHEAD_S + 5, mono_expires=self.clock.t + 3600)
+        ok, why = self.check(token)
+        self.assertFalse(ok)
+        self.assertIn("ahead", why)
+        self.edit(mono=self.clock.t + at.MONO_AHEAD_S / 2)   # within the allowance: still good
+        self.assertTrue(self.check(token)[0])
+
+    def test_the_proof_records_the_stamps(self) -> None:
+        s, token = self.unlocked()
+        raw = json.loads(self.path.read_text())
+        self.assertEqual(raw["boot"], "boot-a")
+        self.assertEqual(raw["mono"], self.clock.t)
+        self.assertAlmostEqual(raw["mono_expires"], self.clock.t + ka.IDLE_S)
+        self.assertAlmostEqual(raw["expires"], self.wall.t + ka.IDLE_S)
+
+    def test_the_idle_relock_still_deletes_the_proof_after_a_backward_step(self) -> None:
+        s, token = self.unlocked()
+        self.wall.t -= 600
+        self.clock.t += ka.IDLE_S + 1
+        self.assertTrue(s.check_idle())
+        self.assertFalse(self.path.exists())
+        self.assertFalse(self.check(token)[0])
 
 
 class EnvironmentTests(Base):
@@ -325,7 +413,7 @@ class ThrottleHandOverTests(Base):
         state = lm.MonitorState()
         state.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
         throttle = tg.ThrottleSession(6313, state, {}, {}, ta.Gate(check=lambda u, p: False, user="tester"), None,
-                                      self.wall, admin_check=lambda: at.check(token, self.path, "tester", self.wall.t))
+                                      self.wall, admin_check=lambda: at.check(token, self.path, "tester", self.clock.t))
         self.assertTrue(throttle.choose(tm.DEBUG, "", "CONFIRM")[0])
         self.advance(1)
         self.assertEqual(throttle.tick(), "")
