@@ -1,7 +1,9 @@
 # KITT equipment tags
 
-**Status (2026-12-12): prefixes approved by the owner ("Yes, approve the prefixes"); a few rules still
-open (marked *open*).** The tags the owner gave are fixed: `BEER-01`, `BEER-02`, `COLD-01`, `BOS-01`, and the
+**Status (2026-12-21): prefixes approved by the owner ("Yes, approve the prefixes", 2026-12-12); the tag
+rules of `docs/equipment-tags-proposals.md` decided in D-448 and the test-track turnout controller prefix in D-444 are
+folded in below. Two things are still open (marked *open*): the RFID reader tag form and the `DRV-` class.
+The reasoning for each decided rule is in `docs/equipment-tags-proposals.md`.** The tags the owner gave are fixed: `BEER-01`, `BEER-02`, `COLD-01`, `BOS-01`, and the
 light pattern `L-B3-B4-T2-CCW-G-01` (the owner dropped the lone `4` of their first example on
 2026-12-12: "Drop it").
 
@@ -22,8 +24,8 @@ for it on 2026-12-12:
 - Numbers count up from `01` within the same tag stem: `BEER-01`, `BEER-02`; `L-B3-B4-T2-CCW-G-01`,
   `L-B3-B4-T2-CCW-G-02` (the owner's "GREEN-LIGHT 1", "GREEN-LIGHT 2").
 - **A tag names a position or a job, not a particular unit.** A like-for-like swap (a dead LED, a new
-  servo in the same turnout) keeps the tag; the inventory records the swap. *(open: owner to confirm the
-  general rule.)* Decided for the two units destroyed in the 2026-12-15 fault (D-206): the replacement Pi
+  servo in the same turnout) keeps the tag; the inventory records the swap. The unit retires, the tag retires only when its
+  position goes, and the new unit's item carries a `replaces` field (D-448). Decided for the two units destroyed in the 2026-12-15 fault (D-206): the replacement Pi
   and the replacement EX-CSB1 keep `PI-01` and `CSB-01` (D-225), and the inventory records the swap.
 - **A tag is never reused.** When a position is removed for good, its tag is retired: it stays in the
   registry with `retired = "<date>"` and a reason, and the check refuses any new item that takes it.
@@ -55,7 +57,7 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `LIFT-` | track lift | `LIFT-01` |
 | `ELEV-` | elevator | `ELEV-01` |
 | `DET-` | block detector (BD20 or other) | `DET-<block>-<nn>`: `DET-B1-01` |
-| `RFID-` | loco ID RFID reader on the track (not the BOS) | `RFID-01` to `RFID-08` (full layout, not yet replaced). The tags on the locos belong to their train (`BEER-01`), no tag of their own. The test track now plans 12 PN532 13.56 MHz readers, 2 per block, on the turnout Megas (D-409, tentatively approved in D-410), and they are numbered by block (D-445), replacing `RFID-01` to `RFID-08` for the test track. The exact form (for example the block id plus a or b) goes in the tag rules doc (#215) |
+| `RFID-` | loco ID RFID reader on the track (not the BOS) | `RFID-01` to `RFID-08` (full layout, not yet replaced). The tags on the locos belong to their train (`BEER-01`), no tag of their own. The test track now plans 12 PN532 13.56 MHz readers, 2 per block, on the turnout Megas (D-409, tentatively approved in D-410), and they are numbered by block (D-445), replacing `RFID-01` to `RFID-08` for the test track. *Open:* the exact form (D-445 says by block; the form, for example `RFID-B<n>-A-01`, is not decided). The owner decides, through Ron's card |
 | `IR-` | IR sensor on the track (turnout foul, siding) | `IR-T1-01` (T1 foul); siding ends `IR-B4-W-01`, `IR-B4-E-01` |
 | `SPOT-` | spot sensor (a track position, e.g. delivery exit) | `SPOT-01` loop exit, `SPOT-02` staging exit, `SPOT-03` delivery exit |
 | `T` | turnout (track) | keeps its track name `T1` to `T4`, as in the light tags |
@@ -83,13 +85,13 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `PROG-` | programming track | `PROG-01` |
 | `CBL-` | cable (one run from one tag to another) | `CBL-001`. The registry records both ends by tag |
 
-*Open:* a PCA9685 that drives both lights and servos has no decided prefix. *Decided (D-444):* the test track's four
-turnout controllers are Arduino Mega 2560 boards on CAN (D-408), tagged `MEGA-NODE-TC-`. They
-use no PCA9685, so no `PWM-` tag. *Open:* whether their lamp driver chips and frog relays need a separate
-`DRV-` class (#215), and the numbering of the `RLY-` relays (the owner decides). *Open:* whether the Pololu
-Maestro gets a tag class. The Maestro is allowed again as a turnout controller type (D-218, which
-supersedes M-03), so "no Maestro" in the first version of this page no longer applies; the owner decides
-the class.
+*Decided (D-448):* a PCA9685 drives lights or servos, never both, so `PWM-L-` and `PWM-S-` stay separate; the Pololu
+Maestro board gets the class `MAE-` (`MAE-01`; the Maestro is allowed again as a turnout controller type, D-218). If a
+Maestro drives turnouts, their servos keep `SRV-`.
+*Decided (D-444):* the test track's four turnout controllers are Arduino Mega 2560 boards on CAN (D-408), tagged
+`MEGA-NODE-TC-`. They use no PCA9685, so no `PWM-` tag.
+*Open:* whether their lamp driver chips and frog relays need a separate `DRV-` class (D-444 leaves it open), and the
+numbering of the `RLY-` relays. The owner decides both, through Ron's card.
 
 A class the table doesn't cover gets a new prefix only with the owner's yes, added here first.
 
@@ -108,7 +110,7 @@ L  - B3-B4  - T2      - CCW                - G     - 01
 | blocks | the block or blocks it governs, lowest first, each `B<n>`: `B3-B4` = "BLOCK 3 & 4" |
 | turnout | the turnout it stands at, `T<n>` |
 | direction | the travel it is for: `CW` or `CCW` (below) |
-| colour | `G` green (the owner's). Proposed, *open*: `R` red, `Y` yellow, `B` blue, `W` white |
+| colour | one letter (D-448): `R`, `Y`, `G` (the owner's), `U` (blue; `B` is the block field), `W`, `M` |
 | number | `01`, `02` ... within the same stem |
 
 **Direction.** CW and CCW are as seen on the track plan from above, north at the top, the same
@@ -135,12 +137,14 @@ turnout a two-head facing signal plus a main-exit head and a siding-exit dwarf. 
 Proposed then: the facing signal keeps the stem `L-B3-B4-T2-CCW`, with the upper (main) head `01` and the
 lower (diverging) head `02`; the exit heads keep `L-B3-T2-CW-…` and `L-B4-T2-CW-…`.
 
-Open, for the owner:
+**Lights with no turnout and lights off the track** (D-448):
 
-1. A light with no turnout (a block occupancy light on plain track), or for both directions: leave the
-   field out (`L-B5-CW-R-01`)? *(open)*
-2. Lights that are not on the track (the track-power lamp, the Pi temperature bar, EPICAC): a short job
-   code in place of blocks/turnout/direction, `L-PWR-G-01`, `L-TEMP-B-01`, `L-EPI-...`? *(open)*
+1. A field that does not apply is left out, and the order of the remaining fields never changes (D-448). A light with
+   no turnout, on plain track, leaves the turnout out; a light for trains either way leaves the direction out (the
+   direction stays when the light is for one direction only). So a block occupancy light has no turnout and no direction: `L-B5-W-01`.
+2. A light that is not on the track takes a job code in place of blocks, turnout and direction. The codes are `PWR`
+   (track-power lamp), `TEMP` (temperature bar), `EPI` (EPICAC) and `LIVE` (live test window), for example
+   `L-PWR-G-01`. A new code needs the owner's yes, added here first.
 
 ## 4. Registry
 
