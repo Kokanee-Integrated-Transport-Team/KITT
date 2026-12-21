@@ -12,7 +12,9 @@ Rules this module keeps, because it sits beside the code that stops the train:
 - ``emit`` never changes what the transport does. If nobody listens, the datagram is dropped.
 - Nothing here opens a serial port or talks to a board.
 
-Datagram fields: ``ts`` (Unix time, float), ``link`` (``csb1`` or ``rfid``), ``dir`` (one of
+Datagram fields: ``ts`` (Unix time, float: the wall clock, for display and the log only), ``mono``
+(``time.monotonic()`` when the line was sent; CLOCK_MONOTONIC is one clock for every process on the
+Pi, so KITT LINK measures intervals with it; D-358), ``link`` (``csb1`` or ``rfid``), ``dir`` (one of
 DIRECTIONS), ``line``, ``note`` (reason or extra text, may be empty), ``pid`` and ``prog``.
 
 Socket path: ``$KITT_LINK_SOCKET`` if set, else ``$XDG_RUNTIME_DIR/kitt-link.sock``, else
@@ -52,8 +54,10 @@ def default_socket_path() -> str:
     return f"/tmp/kitt-link-{uid}.sock"
 
 
-def encode(link: str, direction: str, line: str, note: str = "", *, ts: float, pid: int, prog: str) -> bytes:
-    """One datagram. Long lines are cut so a datagram stays small."""
+def encode(link: str, direction: str, line: str, note: str = "", *, ts: float, pid: int, prog: str,
+           mono: Optional[float] = None) -> bytes:
+    """One datagram. Long lines are cut so a datagram stays small. ``mono``: the monotonic stamp
+    (left out of the datagram when None)."""
     record = {
         "ts": ts,
         "link": link,
@@ -63,6 +67,8 @@ def encode(link: str, direction: str, line: str, note: str = "", *, ts: float, p
         "pid": pid,
         "prog": prog,
     }
+    if mono is not None:
+        record["mono"] = mono
     return json.dumps(record, separators=(",", ":")).encode("utf-8", errors="replace")
 
 
@@ -80,11 +86,13 @@ class LinkTap:
     """Sends one datagram per emit to the monitor socket. Never blocks, never raises."""
 
     def __init__(self, link: str, path: Optional[str] = None, program: Optional[str] = None,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time,
+                 mono_clock: Callable[[], float] = time.monotonic) -> None:
         self._link = link
         self._path = path
         self._program = program
-        self._clock = clock
+        self._clock = clock                # wall clock: the ``ts`` shown and logged
+        self._mono_clock = mono_clock      # monotonic clock: the ``mono`` KITT LINK times intervals with
         self._sock: Optional[socket.socket] = None
         self.dropped = 0   # datagrams that could not be delivered (no monitor, buffer full, ...)
 
@@ -98,7 +106,7 @@ class LinkTap:
                 self._sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM | socket.SOCK_NONBLOCK
                                            | socket.SOCK_CLOEXEC)
             data = encode(self._link, direction, line, note, ts=self._clock(), pid=os.getpid(),
-                          prog=self._program)
+                          prog=self._program, mono=self._mono_clock())
             self._sock.sendto(data, self._path)
         except Exception:
             try:
