@@ -158,3 +158,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 01:43 UTC (18:43 Vancouver 2026-12-20, UTC-7): Ron IX yes: 3.3 kohm wheelset plan (about 80k; Sonnet worker plus a tool-call-capped check). Worker started.
 - 2026-12-21 01:46 UTC (18:46 Vancouver 2026-12-20, UTC-7): wheelset plan pushed (a3306de), math checked by Bassam; worker about 121k vs 80k (51 % over); task card text sent to Ron IX.
 - 2026-12-21 01:58 UTC (18:58 Vancouver 2026-12-20, UTC-7): owner asked if the 7c PRs are ready; told to wait for Ron IX's re-review; page shows Ready because review stays 'ready' after a head change; proposed a note_sha check (r44).
+- 2026-12-21 01:59 UTC (18:59 Vancouver 2026-12-20, UTC-7): correction: Ron IX had reviewed the 7c heads at 01:25 UTC (meta/prs v83); my 'not yet' was wrong (D-379). r44 (unreviewed head is not ready; 2 lines on v66) sent to Ron IX.
