@@ -48,6 +48,7 @@ class Base(unittest.TestCase):
     def check(self, token: str, **kw):
         kw.setdefault("user", "tester")
         kw.setdefault("mono", self.clock.t)
+        kw.setdefault("now", self.wall.t)
         return at.check(token, self.path, **kw)
 
     def advance(self, seconds: float) -> None:
@@ -304,6 +305,16 @@ class MonotonicExpiryTests(Base):
         s.touch()                                       # a rewrite with the stepped wall clock
         self.assertEqual(self.check(token), (True, ""))
 
+    def test_a_forward_wall_step_past_the_wall_expiry_ends_the_proof(self) -> None:
+        # Fail closed (US6): both deadlines are required. The wall clock jumps past the wall expiry while
+        # the monotonic deadline still has time left: the proof ends (a fresh login is the safe side).
+        s, token = self.unlocked()
+        self.wall.t += ka.IDLE_S + 1
+        self.clock.t += 1
+        ok, why = self.check(token)
+        self.assertFalse(ok)
+        self.assertIn("timed out", why)
+
     def test_another_boot_is_expired(self) -> None:
         s, token = self.unlocked()
         ok, why = self.check(token, boot="boot-b")
@@ -413,7 +424,7 @@ class ThrottleHandOverTests(Base):
         state = lm.MonitorState()
         state.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
         throttle = tg.ThrottleSession(6313, state, {}, {}, ta.Gate(check=lambda u, p: False, user="tester"), None,
-                                      self.wall, admin_check=lambda: at.check(token, self.path, "tester", self.clock.t))
+                                      self.wall, admin_check=lambda: at.check(token, self.path, "tester", self.clock.t, now=self.wall.t))
         self.assertTrue(throttle.choose(tm.DEBUG, "", "CONFIRM")[0])
         self.advance(1)
         self.assertEqual(throttle.tick(), "")

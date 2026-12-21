@@ -21,7 +21,8 @@ program), KITT LINK hands it a token:
 - Expiry (audit S6, US6): the check uses the monotonic clock (``mono``, ``mono_expires``) on the same
   boot (``boot``, kitt_time.boot_id), so a wall clock step cannot stretch or cut short the proof's
   life. Another boot, a missing or non-finite stamp, or a ``mono`` more than MONO_AHEAD_S ahead of
-  this boot's monotonic clock reads as expired. The wall ``expires`` is for display and audit only.
+  this boot's monotonic clock reads as expired. The wall ``expires`` is also required: the proof ends at
+  whichever deadline comes first (fail closed).
   This is a backstop: KITT LINK deletes the proof on its monotonic idle re-lock.
 
 Nothing here opens a device or sends anything. No password is ever handled here. Python 3.11
@@ -92,7 +93,7 @@ class Record:
     digest: str
     user: str
     pid: int
-    expires: float                  # wall clock epoch: display and audit only (US6)
+    expires: float                  # wall clock epoch: also required by check() (US6, fail closed)
     level: str = ADMIN              # "developer" while developer mode is on (2026-12-12); older files: admin
     mono: Optional[float] = None    # time.monotonic() when written (US6)
     mono_expires: Optional[float] = None   # time.monotonic() deadline; the expiry check uses this
@@ -164,12 +165,15 @@ def read(path: pathlib.Path) -> Tuple[Optional[Record], str]:
 
 def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
           mono: Optional[float] = None, pid_running: Callable[[int], bool] = _pid_running,
-          level: str = ADMIN, boot: Optional[str] = None) -> Tuple[bool, str]:
+          level: str = ADMIN, boot: Optional[str] = None, now: Optional[float] = None) -> Tuple[bool, str]:
     """(ok, why not): does ``token`` prove KITT LINK is in admin mode for ``user`` now? With
     ``level="developer"``: in developer mode. Developer mode includes admin, so a developer proof also
     passes ``level="admin"``; an admin proof never passes ``level="developer"``. ``mono`` (default
     time.monotonic()) and ``boot`` (default kitt_time.boot_id()) are this process's monotonic clock and
-    boot id; the wall clock is not used (audit S6)."""
+    boot id; ``now`` (default time.time()) is the wall clock. The proof grants privilege, so it fails
+    closed: it expires at whichever comes first, the wall ``expires`` or ``mono_expires`` on the same boot
+    (audit S6). A forward wall step can end it early (a fresh login, the safe side); a backward wall step
+    is caught by the monotonic deadline."""
     if not token:
         return False, "it was not opened from KITT LINK in admin mode"
     if path is None:
@@ -180,6 +184,7 @@ def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
     user = user or getpass.getuser()
     mono = time.monotonic() if mono is None else mono
     boot = kt.boot_id() if boot is None else boot
+    now = time.time() if now is None else now
     if not hmac.compare_digest(record.digest, token_hash(token)):
         return False, "admin mode in KITT LINK has ended or was entered again (the proof does not match)"
     if record.user != user:
@@ -192,6 +197,8 @@ def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
     if record.mono > mono + MONO_AHEAD_S:
         return False, "admin mode in KITT LINK has timed out (the proof's stamp is ahead of this clock)"
     if mono >= record.mono_expires:
+        return False, "admin mode in KITT LINK has timed out"
+    if not math.isfinite(now) or not math.isfinite(record.expires) or now >= record.expires:
         return False, "admin mode in KITT LINK has timed out"
     if not pid_running(record.pid):
         return False, "KITT LINK is no longer running"
