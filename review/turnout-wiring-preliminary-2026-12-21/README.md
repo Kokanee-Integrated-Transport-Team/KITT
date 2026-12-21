@@ -8,7 +8,7 @@
 
 `turnout-wiring.html` is a preliminary power and wiring diagram for the test oval's four turnout controllers, T1 to T4. It shows one Arduino Mega 2560 with a KEYESTUDIO KS0006 sensor shield per turnout, on CAN to the Pi (D-387, D-408), with each Mega's RFID readers (D-409). Open it in a browser; it is one self-contained file.
 
-The same page is on claude.ai: https://claude.ai/artifact/3ke3TT5beJuTdkyveW1WYS (version 8).
+The same page is on claude.ai: https://claude.ai/artifact/3ke3TT5beJuTdkyveW1WYS (version 9).
 
 It contains:
 
@@ -16,6 +16,10 @@ It contains:
 - Two one-node drawings: power (solid lines) and logic and data (dashed lines).
 - A cable schedule with wire types, gauges and connectors.
 - The point contact circuit, proposed Mega pins, a rough power budget, and the open points.
+
+## Rule added after the review
+
+- D-439 (Q-133): installed turnout Megas are flashed on the bench only, with the 12 V, DCC tap, frog feed and CAN unplugged first. The Pi never connects straight to a turnout Mega's USB port. Also written into docs/commissioning.md by PR #209.
 
 ## Status
 
