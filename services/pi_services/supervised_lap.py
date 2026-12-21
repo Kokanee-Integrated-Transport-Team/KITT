@@ -378,6 +378,10 @@ def _yes(ask: Ask, prompt: str) -> None:
 
 TURNOUT_ITEM = ("Turnouts 1 and 2 are closed: the main loop is lined (check by eye; the lap does not set them "
                 "for this loco).")
+# D-307 (owner, 2026-12-20): a parked loco that is not in the roster gets no speed 0 in the clear step, and a
+# decoder with speed memory could move it at power-on.
+ROSTER_ONLY_ITEM = ("Only roster locos are on the track (kitt/locos/roster.toml): any other loco is taken off "
+                    "first.")
 
 
 def checklist_items(loco: int = LAP_LOCO) -> Tuple[str, ...]:
@@ -386,7 +390,8 @@ def checklist_items(loco: int = LAP_LOCO) -> Tuple[str, ...]:
     items = (f"Loco {loco} is on the main loop and stopped.",)
     if loco != LAP_LOCO:
         items += (TURNOUT_ITEM,)
-    return items + ("The main loop is clear of people, hands, tools and other trains.",
+    return items + (ROSTER_ONLY_ITEM,
+                    "The main loop is clear of people, hands, tools and other trains.",
                     "You will watch the whole lap, ready to press Ctrl-C or pull track power.")
 
 

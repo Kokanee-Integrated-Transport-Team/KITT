@@ -2,7 +2,8 @@
 
 Status: **partly built.** Step 2 of the order of work (speed 0 first, the four `<t LOCO 0 1>` strings) is
 built and merged in PR #124 (`eb7c37e`). The other steps are still design. Question 1 is answered (M-09,
-below). Questions 2, 3, 4 and 5 are open (section "Questions for the owner"). Every new CSB1 command string
+below). Questions 2, 3 and 5 are answered (D-306, D-258, D-307) and question 4 is recorded and waits for D-215
+(section "Questions for the owner"). Every new CSB1 command string
 listed here still needs the owner's approval in its own PR before it is sent. No live step runs before D-215
 is met (see "What happens today").
 
@@ -84,7 +85,8 @@ occupancy is never guessed.
 This section describes the gap as it was before PR #124. Step 2 (section 1 below) is built in the lap and
 the drive: with power off, `<t LOCO 0 1>` puts every roster loco in the CSB1's table at speed 0 before `<!>`
 (`docs/lap-test.md`, "clear" step, on `main`). The gap remains for a loco that is not in the roster
-(question 5). It is untested on real hardware since the fault.
+(question 5): the checklist item "Only roster locos are on the track" covers it (D-307). It is untested
+on real hardware since the fault.
 
 Some decoders remember their last speed through a power loss. Once track power returns, they run at that
 speed until the command station sends them a speed.
@@ -160,7 +162,7 @@ step 4 and `docs/supervised-drive.md` on `main` document it).
   only change which headlight is lit. Answered (question 1): the owner approved all four strings on
   2026-12-12 (M-09; `docs/lap-test.md:98-104` on `main`).
 - **Locos not in the roster** are not covered. The checklist gets the item "Only roster locos are on the
-  track" (question 5).
+  track" (question 5, D-307).
 - **A CSB1 restart during a run** already stops the run (stop sequence, power off), and nothing restarts
   it. Unchanged.
 - **The dispatcher (later)** does the same step before any power-on, and never powers the track
@@ -203,7 +205,8 @@ not end cleanly:
 
 If any of these is true, the program shows the last-known snapshot and asks the person to type `CHECKED`
 ("I have looked at every train and the track") before the usual checklist. Nothing is pre-typed. `ON` and
-`GO` stay as they are. Question 2 asks whether to ask for `CHECKED` every time instead.
+`GO` stay as they are. Until these signals are built and tested, `CHECKED` is typed before every lap and
+drive (question 2, D-306); then this is reviewed.
 
 ### 4. The last-known snapshot
 
@@ -270,12 +273,15 @@ on. It still matters if the track is ever powered by something else.
    track power off in every lap's and drive's clear step, with forward as the direction: approved 2026-12-12
    (M-09), built in PR #124.
 
-Open (owner questions, no Q-id yet):
-
-2. Ask for `CHECKED` only after signs of an unclean end, or before every lap and drive?
-3. Is KITT LINK the right writer of the snapshot, knowing that if it was closed when power was lost, the
-   snapshot is older (and shows its time)?
-4. 645: will you read CV122 in DecoderPro and, if "Remember Current Speed" is on, turn it off? This needs a
-   powered programming track, so it waits for D-215 (R-24 is Ron's recommendation, not an owner decision: do it once a programming track is powered again, with the yes of the person at the hardware).
-5. Add "Only roster locos are on the track" to the lap's and drive's checklists? (R-23 records Ron's answer
-   yes; the owner has not decided it.)
+2. **Answered (D-306, 2026-12-20, Q-095).** The person types `CHECKED` before every lap and drive, until the
+   unclean-end signals (the power-on snapshot, stop not confirmed, a Pi restart, the CSB1 banner) are built
+   and tested; then it is reviewed. This sets how step 5 is built.
+3. **Answered (D-258).** KITT LINK writes the snapshot, as this design says (merged as PR #107). If KITT LINK
+   was closed when power was lost, the snapshot is older and shows its time.
+4. **Recorded, waits for D-215.** 645's CV122 ("Remember Current Speed") is M-15's open item; R-24, Ron's
+   recommendation, is to read it in DecoderPro and turn it off once a programming track is powered again,
+   with the yes of the person at the hardware. Nothing is read or written before power may return (D-215, as
+   amended by D-451).
+5. **Answered (D-307, 2026-12-20, Q-094): yes.** The lap's and the drive's checklists have the typed item
+   "Only roster locos are on the track" (a parked loco that is not in the roster gets no speed 0 and could
+   move at power-on with speed memory).

@@ -486,7 +486,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(self.lap_log.exists())
 
     def test_live_drive_end_to_end_with_a_fake_transport(self) -> None:
-        answers = ["N", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1,
                                       keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0, err)
@@ -515,7 +515,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_live_drive_sends_the_same_bytes_as_the_simulation(self) -> None:
         keys = [(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (2.0, sd.KEY_DOWN), (3.0, sd.KEY_FINISH)]
-        answers = ["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         self.run_cli(answers, extra=("--drive", "--simulate"), keys=keys)
         self.clock = FakeClock(0.0)
         self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0"), keys=keys, live_fake=sd.FakeCSB1)
@@ -527,7 +527,7 @@ class CommandLineTests(unittest.TestCase):
             def open(self):
                 raise dcc.TransportError("cannot open /dev/ttyUSB0: device busy")
 
-        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
+        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
                                     live_fake=NoPort)
         self.assertEqual(code, 2)
         self.assertEqual(self.fakes[0].sent, [])
@@ -543,7 +543,7 @@ class CommandLineTests(unittest.TestCase):
                 super().__init__(*a, **k)
                 self.silent.add(sl.POWER_OFF)
 
-        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
                                     extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=NoPowerOff,
                                     keys=[(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)])
         self.assertEqual(code, 2)
@@ -553,10 +553,10 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.guardian_heard(), b"")    # never released: the guardian sends the stop again
 
     def test_live_drive_saves_the_mute_answer_and_the_simulation_does_not(self) -> None:
-        self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                      keys=[(0.0, sd.KEY_FINISH)])
         self.assertFalse(self.mute_state.exists())
-        code, _, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+        code, _, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
                                   extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1,
                                   keys=[(0.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0)
@@ -595,7 +595,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(self.fakes[0].sent, [])
             return ["jmri"]
 
-        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
+        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
                                     live_fake=sd.FakeCSB1, holders=holders)
         self.assertEqual(code, 2)
         self.assertEqual(self.holders_called, ["/dev/ttyUSB0", "/dev/ttyUSB0"])
@@ -607,7 +607,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("The port was not opened; nothing was sent.", out)
         self.assertFalse(any("Type ON" in p for p in self.prompts))
         self.assertNotIn("STOP NOT CONFIRMED", out)
-        self.assertEqual(len(self.prompts), 7)          # mute, six checklist items: never asked for ON
+        self.assertEqual(len(self.prompts), 8)          # mute, seven checklist items: never asked for ON
         self.assertIn("power_off_confirmed=n/a", self.drive_log.read_text())
 
     def test_refusals_before_anything_opens(self) -> None:
@@ -665,7 +665,7 @@ class CommandLineTests(unittest.TestCase):
         self.assert_nothing_opened()
 
     def test_simulated_drive_end_to_end_opens_no_device(self) -> None:
-        answers = ["N", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--simulate"),
                                       keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0, err)
@@ -687,7 +687,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_live_drive_refused_under_d323_before_anything_opens(self) -> None:
         with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
-            code, out, err = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+            code, out, err = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
                                           extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1)
         self.assertEqual(code, 2)
         self.assertIn("the live supervised drive is refused under D-323", err)
@@ -699,7 +699,7 @@ class CommandLineTests(unittest.TestCase):
         self.assert_nothing_opened()
 
     def test_simulated_drive_still_runs_while_the_live_drive_is_refused(self) -> None:
-        answers = ["N", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
             code, out, err = self.run_cli(answers, extra=("--drive", "--simulate"),
                                           keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
@@ -711,7 +711,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("mode=simulate", self.drive_log.read_text())
 
     def test_simulated_drive_with_645_has_no_mute_and_logs_its_cap(self) -> None:
-        answers = ["y", "y", "y", "y", "y", "y", "ON", "GO"]       # no mute question for 645
+        answers = ["y", "y", "y", "y", "y", "y", "y", "ON", "GO"]       # no mute question for 645
         code, out, err = self.run_cli(answers, extra=("--drive", "--simulate", "--loco", "645"),
                                       keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0, err)
@@ -731,7 +731,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(any("Mute" in prompt for prompt in self.prompts))
 
     def test_live_drive_with_645_uses_its_own_allowlist_and_its_guardian(self) -> None:
-        answers = ["y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
                                       live_fake=functools.partial(sd.FakeCSB1, loco=645),
                                       keys=[(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)])
@@ -766,7 +766,7 @@ class CommandLineTests(unittest.TestCase):
         def short():
             self.fakes[0].inject("<* TRACK A POWER OVERLOAD 5668mA *>")
 
-        code, out, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        code, out, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                                     keys=[(0.0, sd.KEY_UP), (2.0, short)])
         self.assertEqual(code, 1)
         self.assertIn("Drive stopped: the CSB1 reported a track fault", out)
@@ -781,7 +781,7 @@ class CommandLineTests(unittest.TestCase):
             out.broken = True
             raise sl.Hangup("SIGHUP")
 
-        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                                   stdout=out, keys=[(0.0, sd.KEY_UP), (2.0, close_window)])
         self.assertEqual(code, 1)
         self.assertEqual(self.fakes[0].sent[-len(STOP):], STOP)
@@ -797,7 +797,7 @@ class CommandLineTests(unittest.TestCase):
             raise KeyboardInterrupt
 
         began = time.monotonic()
-        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                                   stdout=out, keys=[(0.0, sd.KEY_UP), (2.0, stall)])
         self.assertLess(time.monotonic() - began, 5.0)          # never waits on the terminal
         self.assertEqual(code, 1)
@@ -1215,10 +1215,10 @@ class PreflightTests(unittest.TestCase):
 
     def test_every_item_typed_with_nothing_pre_typed(self) -> None:
         said = []
-        names, mute = sd.drive_preflight(self.ask("Pat Example", "Y", "y", "y", "yes", "Y", "y", "y"), said.append,
+        names, mute = sd.drive_preflight(self.ask("Pat Example", "Y", "y", "y", "yes", "Y", "y", "y", "y"), said.append,
                                          mute_saved=True)
         self.assertEqual((names, mute), (["Pat Example"], True))
-        self.assertEqual([d for _, d in self.asked], [""] * 8)
+        self.assertEqual([d for _, d in self.asked], [""] * 9)
         self.assertIn("(saved setting: Y)", self.asked[1][0])
         self.assertEqual(len(self.asked), 2 + len(sd.CHECKLIST))   # one question per item, one at a time
         for (prompt, _), item in zip(self.asked[2:], sd.CHECKLIST):
@@ -1226,22 +1226,22 @@ class PreflightTests(unittest.TestCase):
 
     def test_645_has_no_mute_question_and_its_own_checklist(self) -> None:
         said = []
-        names, mute = sd.drive_preflight(self.ask("y", "y", "y", "y", "y", "y"), said.append, name="Pat Example",
+        names, mute = sd.drive_preflight(self.ask("y", "y", "y", "y", "y", "y", "y"), said.append, name="Pat Example",
                                          mute_saved=True, plan=PLAN_645)
         self.assertEqual((names, mute), (["Pat Example"], None))
-        self.assertEqual(len(self.asked), 6)
+        self.assertEqual(len(self.asked), 7)
         self.assertFalse(any("Mute" in prompt for prompt, _ in self.asked))
         self.assertIn("Loco 645 is on the main loop", self.asked[0][0])
         self.assertIn("No mute function known for loco 645", " ".join(said))
 
     def test_checklist_items(self) -> None:
         text = " ".join(sd.CHECKLIST)
-        self.assertEqual(len(sd.CHECKLIST), 6)
+        self.assertEqual(len(sd.CHECKLIST), 7)
         self.assertEqual(sd.checklist(645)[1:], sd.CHECKLIST[1:])     # only the loco number differs
         for words in ("turnouts are set so nothing shorts", "B5/B6 shorts are not fixed yet",
                       "forward only", "Turnouts 1 and 2 are closed", "bypass pair matching",
                       "never sets or moves a turnout",
-                      "clear of people", "whole oval", "press Ctrl-C before you restore it"):
+                      "Only roster locos are on the track", "clear of people", "whole oval", "press Ctrl-C before you restore it"):
             self.assertIn(words, text)
 
     def test_empty_or_no_answer_cancels(self) -> None:
@@ -1253,7 +1253,7 @@ class PreflightTests(unittest.TestCase):
             sd.drive_preflight(self.ask(""), lambda m: None, name="Pat Example")
 
     def test_name_from_the_command_line(self) -> None:
-        names, mute = sd.drive_preflight(self.ask("N", "y", "y", "y", "y", "y", "y"), lambda m: None, name="Pat Example")
+        names, mute = sd.drive_preflight(self.ask("N", "y", "y", "y", "y", "y", "y", "y"), lambda m: None, name="Pat Example")
         self.assertEqual((names, mute), (["Pat Example"], False))
 
 
