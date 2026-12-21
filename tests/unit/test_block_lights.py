@@ -13,11 +13,24 @@ import pathlib
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 from services.pi_services import block_lights as bl
 from services.pi_services import link_occupancy as lo
 from services.pi_services import occupancy as oc
 from tests.unit.test_occupancy import line, tracker
+
+
+BOOT = "11111111-2222-3333-4444-555555555555"   # this test run's boot id (lo.this_boot is patched to it)
+_boot_patch = mock.patch.object(lo, "this_boot", lambda: BOOT)
+
+
+def setUpModule() -> None:
+    _boot_patch.start()
+
+
+def tearDownModule() -> None:
+    _boot_patch.stop()
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 OVAL = REPO / "kitt" / "layouts" / "oval-4x8"
@@ -124,6 +137,7 @@ class SharedReportTests(unittest.TestCase):
 
     def write(self, rep, approaching=None) -> None:
         body = oc.report_to_dict(rep)
+        body[lo.MONO_KEY], body[lo.BOOT_KEY] = rep.ts, BOOT    # written at monotonic ``ts`` on this boot
         if approaching is not None:
             body[bl.APPROACHING_KEY] = approaching
         lo.write_json_atomic(self.dir / lo.REPORT_FILE, body)
@@ -195,6 +209,7 @@ class SourceTests(unittest.TestCase):
         blocks = [block("west_curve", oc.OCCUPIED, oc.SENSOR_LOGIC, ["6313"]),
                   block("east_curve", oc.UNKNOWN, oc.UNKNOWN)] + [block(b, oc.UNKNOWN, oc.UNKNOWN) for b in SIX[2:]]
         body = oc.report_to_dict(report(blocks, ts=100.0))
+        body[lo.MONO_KEY], body[lo.BOOT_KEY] = 100.0, BOOT
         body[bl.APPROACHING_KEY] = ["east_curve"]
         lo.write_json_atomic(self.dir / lo.REPORT_FILE, body)
         src = self.source()

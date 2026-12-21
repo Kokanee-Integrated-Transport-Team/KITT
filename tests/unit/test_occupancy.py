@@ -10,12 +10,25 @@ from dataclasses import replace
 import random
 import tempfile
 import unittest
+from unittest import mock
 
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_occupancy as lo
 from services.pi_services import link_signals as sig
 from services.pi_services import occupancy as oc
+
+
+BOOT = "11111111-2222-3333-4444-555555555555"   # this test run's boot id (lo.this_boot is patched to it)
+_boot_patch = mock.patch.object(lo, "this_boot", lambda: BOOT)
+
+
+def setUpModule() -> None:
+    _boot_patch.start()
+
+
+def tearDownModule() -> None:
+    _boot_patch.stop()
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 OVAL = REPO / "kitt" / "layouts" / "oval-4x8"
@@ -1172,6 +1185,79 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(lo.halt_banner(report), "")
         self.assertEqual(lo.unknown_text(None), "")
 
+
+
+class ReportFreshnessTests(unittest.TestCase):
+    """D-358, audit S3: the shared report's age is judged on the monotonic clock, on the same boot only."""
+
+    M, W = 100.0, 1_800_000_000.0     # KITT LINK's monotonic and wall clocks when it writes
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+        state, self.track = tracker(self.dir)
+        line(state, "rfid", "OCC B1 OCCUPIED", self.W)
+        self.track.feed(state, self.M, wall=self.W)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def raw(self) -> dict:
+        return json.loads((self.dir / lo.REPORT_FILE).read_text())
+
+    def rewrite(self, **changes) -> None:
+        raw = self.raw()
+        for key, value in changes.items():
+            if value is None:
+                raw.pop(key, None)
+            else:
+                raw[key] = value
+        lo.write_json_atomic(self.dir / lo.REPORT_FILE, raw)
+
+    def assert_stale(self, now: float, words: str) -> None:
+        report, problem = lo.read_report(self.dir, now)
+        self.assertIn(words, problem)
+        self.assertTrue(all(b.state == oc.UNKNOWN for b in report.blocks.values()))
+
+    def test_the_writer_stamps_mono_and_boot(self) -> None:
+        raw = self.raw()
+        self.assertEqual((raw[lo.MONO_KEY], raw[lo.BOOT_KEY], raw["ts"]), (self.M, BOOT, self.W))
+        self.assertEqual(lo.read_report(self.dir, self.M + 0.5)[1], "")
+
+    def test_a_backward_wall_step_does_not_make_a_stale_report_fresh(self) -> None:
+        # The wall clock steps back 10 min after the write: on the wall clock the report looks 585 s in the
+        # future (the old check passed it as fresh). On the monotonic clock it is 15 s old: stale.
+        self.assertLess((self.W - 600 + 15) - self.raw()["ts"], 0)
+        self.assert_stale(self.M + lo.REPORT_STALE_S + 5, "s old")
+
+    def test_a_forward_wall_step_does_not_make_a_fresh_report_stale(self) -> None:
+        # The wall clock jumps 10 min ahead (NTP sync after boot): 600 s old on the wall clock, 1 s on mono.
+        report, problem = lo.read_report(self.dir, self.M + 1.0)
+        self.assertEqual(problem, "")
+        self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
+
+    def test_a_report_from_another_boot_is_stale(self) -> None:
+        self.rewrite(boot="99999999-0000-0000-0000-000000000000")
+        self.assert_stale(self.M + 0.5, "another boot")
+
+    def test_no_boot_id_here_is_stale(self) -> None:
+        with mock.patch.object(lo, "this_boot", lambda: None):
+            self.assert_stale(self.M + 0.5, "another boot")
+
+    def test_a_missing_stamp_is_stale(self) -> None:
+        for key in (lo.MONO_KEY, lo.BOOT_KEY):
+            with self.subTest(key=key):
+                state, track = tracker(self.dir)
+                line(state, "rfid", "OCC B1 OCCUPIED", self.W)
+                track.feed(state, self.M, wall=self.W)
+                self.rewrite(**{key: None})
+                self.assert_stale(self.M + 0.5, "no monotonic stamp")
+        self.rewrite(mono="soon")
+        self.assert_stale(self.M + 0.5, "no monotonic stamp")
+
+    def test_a_negative_age_beyond_one_second_is_stale(self) -> None:
+        self.assert_stale(self.M - lo.REPORT_AHEAD_S - 0.5, "ahead")
+        self.assertEqual(lo.read_report(self.dir, self.M - 0.5)[1], "")   # within 1 s: fresh
 
 class PropertyTests(unittest.TestCase):
     """Simulated trains on the oval (and the balloon), with random detectors, turnout knowledge, speeds and

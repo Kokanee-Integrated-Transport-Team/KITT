@@ -1270,7 +1270,7 @@ def run(args) -> int:
     admin_check = (lambda: at.check(token, token_path, pi_user)) if token else None
     session = ThrottleSession(args.loco, state, roster, zones, ta.Gate(), admin_check=admin_check,
                               beer_queue=bo.BeerQueue(args.data_dir))   # read only: release button, beer priority
-    session.set_occupancy(*lo.read_report(args.data_dir, time.time()))
+    session.set_occupancy(*lo.read_report(args.data_dir, time.monotonic()))
     entry = roster.get(args.loco)
 
     window = Gtk.OffscreenWindow() if args.snapshot is not None else Gtk.Window(title=f"KITT THROTTLE · {args.loco}")
@@ -1797,7 +1797,7 @@ def run(args) -> int:
         for event in events:
             state.ingest(event)
         session.reload_roster()           # priorities changed in KITT LINK apply to the next decision
-        session.set_occupancy(*lo.read_report(args.data_dir, time.time()))
+        session.set_occupancy(*lo.read_report(args.data_dir, time.monotonic()))
         note = session.tick()
         if note:
             act(False, note)
