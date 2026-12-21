@@ -176,7 +176,10 @@ class ThrottleSession:
         self.mode: Optional[str] = None
         self.interlock_on = True
         self.extra: List[int] = []                 # debug: more locos driven at once
+        # What was last sent to each loco (speed, forward), raw commands included. A loco in speed_unknown may
+        # have been driven by something else since (automation after Hand back): its speed is not known.
         self.wanted: Dict[int, Tuple[int, bool]] = {cab: (0, True)}
+        self.speed_unknown: set = set()
         self.functions: Dict[Tuple[int, int], bool] = {}
         self.sent: List[Tuple[float, str, str]] = []   # (ts, command, what)
         self.last_action = clock()
@@ -269,6 +272,7 @@ class ThrottleSession:
         for cab in cabs:
             forward = self.wanted.get(cab, (0, True))[1]
             self.wanted[cab] = (0, forward)
+            self.speed_unknown.discard(cab)
             self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop: {why}")
 
     def _stop_extra(self, why: str) -> None:
@@ -692,6 +696,9 @@ class ThrottleSession:
         self.mode, self.extra, self.interlock_on, self.row_rules_on = None, [], True, True
         self.halt_override, self.occ_override = (), None
         self.full_unlocked = False
+        # Handed back, automation may drive it (now, or on a route started later): its speed is no longer
+        # what was last sent here, so the next speed asked for here is checked in full.
+        self.speed_unknown.add(self.cab)
         return "Handed back." if self.automation(self.cab) else "No mode: the controls are locked."
 
     def tick(self) -> str:
@@ -713,6 +720,7 @@ class ThrottleSession:
         else:
             self.mode, self.extra, self.interlock_on = None, [], True
             self.full_unlocked = False
+            self.speed_unknown.add(self.cab)        # no mode, as after Hand back: automation may drive it
         self.row_rules_on = True
         self.halt_override, self.occ_override = (), None
         self._audit("timed out", mode=old or "")
@@ -758,8 +766,7 @@ class ThrottleSession:
                     break
         if not why:
             return ""
-        for cab in self.wanted:
-            self.wanted[cab] = (0, self.wanted[cab][1])
+        self._all_stopped()
         self._send("<!>", f"every loco stopped: {why}")
         self._latch_stop(why, power_off=False)
         return (f"Every loco stopped (<!>): {why}. Track power is still ON. Running locos: "
@@ -830,8 +837,15 @@ class ThrottleSession:
         elif forward is None:
             forward = old_forward
         turning = forward != old_forward or (travel is not None and forward != travel)
+        # Checked unless the loco is known to be at that speed or faster: a loco stopped by a raw command, or
+        # driven by automation since Hand back, is never restarted (or sped up) unchecked. Known needs the
+        # loco's own newest report to agree: a loco stopped by anything outside this window (the CSB1 or its
+        # e-stop, EX-RAIL, another throttle) reports a lower speed than was last sent here.
+        reported = self.seen(cab).state
+        report_agrees = reported is None or (not reported.estop and reported.speed_step >= speed)
+        known = cab not in self.speed_unknown and old_speed >= speed and report_agrees
         caution = ""
-        if speed > 0 and (speed > old_speed or turning):
+        if speed > 0 and (not known or turning):
             if able.block_protection:
                 halt, overridden = self.current_halt()
                 self.wanted[cab] = (speed, forward)
@@ -845,6 +859,7 @@ class ThrottleSession:
             if why:
                 return False, why.rstrip(".") + "."
         self.wanted[cab] = (speed, forward)
+        self.speed_unknown.discard(cab)
         ok, text = self._send(tm.cmd_speed(cab, speed, forward), f"{cab} speed {speed} {'FWD' if forward else 'REV'}")
         return ok, text + (f"  Warning: {caution}." if caution else "")
 
@@ -852,6 +867,7 @@ class ThrottleSession:
         """Speed 0 is always allowed, in any mode."""
         forward = self.wanted.get(cab, (0, True))[1]
         self.wanted[cab] = (0, forward)
+        self.speed_unknown.discard(cab)
         return self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop")
 
     def function(self, cab: int, fn: int, on: bool) -> Tuple[bool, str]:
@@ -906,9 +922,12 @@ class ThrottleSession:
         if refused:
             self._audit("raw refused", command=command, why=refused)
             return False, f"Refused even in debug: {refused}."
+        speed = tm.raw_speed(command)
+        if speed is not None:                       # an accepted raw speed or stop is what was last sent
+            self.wanted[speed[0]] = (max(0, speed[1]), speed[2])
+            self.speed_unknown.discard(speed[0])
         if tm.raw_estop(command):
-            for cab in self.wanted:
-                self.wanted[cab] = (0, self.wanted[cab][1])
+            self._all_stopped()
             self._latch_stop(f"a raw {command} was sent")
         result = self._send(command, f"raw ({tier}): {why}")
         if command.upper() == "<! P>":
@@ -1049,13 +1068,18 @@ class ThrottleSession:
 
     def estop(self) -> Tuple[bool, str]:
         """Always allowed: every loco stopped, then all track power off."""
-        for cab in self.wanted:
-            self.wanted[cab] = (0, self.wanted[cab][1])
+        self._all_stopped()
         for command in tm.ESTOP:
             self._send(command, "EMERGENCY STOP" if command == "<!>" else "all track power off")
         self._latch_stop("the EMERGENCY STOP was pressed")
         return True, ("EMERGENCY STOP: every loco stopped and track power off. Power stays off until you type ON "
                       "under EMERGENCY STOP.")
+
+    def _all_stopped(self) -> None:
+        """<!> was sent: every loco is known to be at speed 0."""
+        for cab in self.wanted:
+            self.wanted[cab] = (0, self.wanted[cab][1])
+        self.speed_unknown.clear()
 
     def _send(self, command: str, what: str) -> Tuple[bool, str]:
         now = self.clock()
@@ -1504,6 +1528,9 @@ def run(args) -> int:
                 extra_box.pack_start(row, False, False, 0)
                 row.show_all()
                 extra_scales[cab] = scale
+        for cab, scale in extra_scales.items():      # after a refusal or a raw stop, show what was last sent
+            if int(scale.get_value()) != session.wanted.get(cab, (0, True))[0]:
+                scale.set_value(session.wanted.get(cab, (0, True))[0])
         for cab in list(extra_scales):
             # An extra loco's scale stays until its stop is sent (every way out of debug sends speed 0).
             if cab not in session.extra and session.wanted.get(cab, (0, True))[0] == 0:

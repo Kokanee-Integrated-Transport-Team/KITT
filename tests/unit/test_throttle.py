@@ -797,6 +797,110 @@ class SessionTests(unittest.TestCase):
                 self.assertEqual(self.session.wanted[6313][0], 0)
                 self.session.leave()
 
+    def test_a_raw_stop_is_recorded_so_a_lower_speed_is_checked(self) -> None:
+        """Finding 10: 6313 at 20, raw <t 6313 0 1>, HALT latched: step 10 is refused, not sent unchecked."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.raw("<t 6313 0 1>")[0])
+        self.assertEqual(self.session.wanted[6313], (0, True))
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 10, True)
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+        self.assertEqual(len(self.session.sent), before)
+
+    def test_an_accepted_raw_speed_is_what_was_last_sent(self) -> None:
+        """Finding 29: the plan, the warnings and the slider see the raw speed."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.raw("<t 6313 40 1>")[0])
+        self.assertEqual(self.session.wanted[6313], (40, True))
+        self.assertEqual(self.session.driven(6313).speed, 40)
+        self.assertFalse(self.session.raw("<t 645 30 1>")[0])             # refused: nothing recorded
+        self.assertNotIn(645, self.session.wanted)
+        self.assertTrue(self.session.raw("<t 645 0 0>")[0])               # stopping any loco always works
+        self.assertEqual(self.session.wanted[645], (0, False))
+
+    def test_after_hand_back_the_speed_is_unknown_and_checked_in_full(self) -> None:
+        """Automation may drive the loco after Hand back: a lower speed than the last one sent here is
+        checked, as a start would be."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.set_speed(6313, 10, True)[0])        # checked (it reports step 0), and clear
+        self.session.leave()
+        self.assertIn(6313, self.session.speed_unknown)
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        ok, text = self.session.set_speed(6313, 5, True)
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+        self.assertTrue(self.session.stop(6313)[0])                       # a stop sent: known again
+        self.assertNotIn(6313, self.session.speed_unknown)
+        self.assertFalse(self.session.set_speed(6313, 5, True)[0])        # from 0: still a start, refused
+
+    def test_after_the_timeout_to_no_mode_the_speed_is_unknown_and_checked_in_full(self) -> None:
+        """Debug times out to no mode (full control not unlocked here): as after Hand back, automation may
+        drive the loco, so a lower speed than the last one sent here is checked."""
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertFalse(self.session.full_unlocked)
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.clock.t += tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1
+        self.assertIn("timed out", self.session.tick())
+        self.assertIsNone(self.session.mode)
+        self.assertIn(6313, self.session.speed_unknown)
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        ok, text = self.session.set_speed(6313, 5, True)
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+
+    def test_a_loco_reported_stopped_is_not_restarted_unchecked(self) -> None:
+        """Wanted 20 here, but the loco reports step 0 (stopped by something outside this window): a lower
+        speed is checked in full, so a lost location or a HALT refuses it."""
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.set_speed(6313, 10, True)[0])        # it reports 19: known, slowing down
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.feed("<l 6313 0 128 0>")                                     # now it reports step 0
+        with self.subTest("location lost"):
+            self.place()
+            ok, text = self.session.set_speed(6313, 10, True)
+            self.assertFalse(ok)
+            self.assertIn("location is not known", text)
+        with self.subTest("HALT"):
+            self.place(c6313=("west_curve", "south_main"))
+            halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",),
+                           ("east_curve",), self.clock.t)
+            self.session.set_occupancy(self.occ_report(halt=halt))
+            before = len(self.session.sent)
+            ok, text = self.session.set_speed(6313, 10, True)
+            self.assertFalse(ok)
+            self.assertIn("HALT", text)
+            self.assertEqual(len(self.session.sent), before)
+        with self.subTest("reported at that speed: slowing down is not refused"):
+            self.feed("<l 6313 0 148 0>")
+            self.assertTrue(self.session.set_speed(6313, 10, True)[0])
+
     def test_known_occupied_from_the_engine_is_refused_even_in_debug_unknown_is_allowed(self) -> None:
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
