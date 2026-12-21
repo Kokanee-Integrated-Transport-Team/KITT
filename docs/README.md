@@ -42,3 +42,4 @@ between hardware, firmware, and software teams.
 - `MQTT_TOPICS.md` - Message bus topic hierarchy and QoS guidance.
 - `SAFETY.md` - Safety procedures and expectations.
 - `TEST_PLAN.md` - Testing scope and acceptance criteria.
+- `turnout-clearance-sensors.md` - Turnout IR foul check design: three beams per turnout, CLEAR/FOULED/UNKNOWN logic, per-controller refusal, bench procedure.
