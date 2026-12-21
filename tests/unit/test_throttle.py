@@ -250,7 +250,8 @@ class SessionTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def feed(self, line, direction="rx", prog=""):
-        self.state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir=direction, line=line, prog=prog))
+        self.state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir=direction, line=line, prog=prog,
+                                   mono=self.clock.t))
 
     def test_controls_are_locked_until_a_mode(self) -> None:
         self.assertFalse(self.session.set_speed(6313, 10, True)[0])
@@ -576,7 +577,8 @@ class SessionTests(unittest.TestCase):
         session.ir_clear = dict(IR_FITTED)                          # IR foul sensors fitted, reading clear (S29)
         session.location = lambda cab: llo.Location("west_curve", "test", "south_main") if cab == 6313 \
             else llo.Location(None, "unknown")
-        state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir="rx", line="<l 6313 0 128 0>"))
+        state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir="rx", line="<l 6313 0 128 0>",
+                              mono=self.clock.t))
         for mode in (tm.FULL, tm.DEBUG):
             session.leave()
             self.assertTrue(session.choose(mode, GOOD, "CONFIRM")[0], mode)
@@ -1478,6 +1480,54 @@ class DryRunSafetyTests(unittest.TestCase):
                     self.assertNotIn(ident, ("SerialTransport", "send_command", "_write_all"), name)
                 if isinstance(node, ast.Constant) and isinstance(node.value, str):
                     self.assertFalse(node.value.startswith("/dev/tty"), name)
+
+
+class AutomationWindowMonotonicTests(unittest.TestCase):
+    """Audit S5: the Throttle judges a running EX-RAIL lap on the monotonic clock, so a forward wall step
+    during the lap does not offer full control early, and a backward step does not hold it back longer."""
+
+    WALL0 = 1_766_275_200.0      # 2025-12-21 00:00 UTC
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.mono, self.wall = Clock(1000.0), Clock(self.WALL0)
+        self.state = lm.MonitorState()
+        self.state.layout = lay.LayoutState(lay.load_layout(OVAL).with_demo_wiring())
+        zones, _ = tm.load_zones(OVAL / "automation.toml")
+        self.session = tg.ThrottleSession(6313, self.state, {}, zones, gate(self.mono),
+                                          pathlib.Path(self.tmp.name) / "audit.jsonl", self.mono, wall=self.wall)
+        self.session.password_ok = True
+        self.state.ingest(lm.Event(ts=self.wall.t, link="csb1", dir="tx", line="</ START 101>",
+                                   prog="lap_scheduler", mono=self.mono.t))
+        self.until = self.state.locos.locos[6313].automation.until
+
+    def full(self) -> tm.ModeOption:
+        return {o.mode: o for o in self.session.options()}[tm.FULL]
+
+    def test_a_forward_wall_step_during_a_lap_still_refuses_full_control(self) -> None:
+        self.wall.t += 10 * 60                                   # NTP: the wall clock steps 10 min forward
+        self.mono.t += 5
+        self.assertIsNotNone(self.session.automation(6313))
+        self.assertFalse(self.full().available)
+        self.assertFalse(self.session.choose(tm.FULL, GOOD)[0])
+
+    def test_a_backward_wall_step_does_not_extend_the_lap_window(self) -> None:
+        self.wall.t -= 10 * 60
+        self.mono.t = self.until + 1
+        self.assertIsNone(self.session.automation(6313))
+        self.assertTrue(self.full().available)
+
+    def test_the_lap_window_ends_on_time_on_the_monotonic_clock(self) -> None:
+        self.mono.t = self.until
+        self.assertFalse(self.full().available)
+        self.mono.t = self.until + 0.001
+        self.assertTrue(self.full().available)
+
+    def test_the_session_reads_loco_activity_on_the_monotonic_clock(self) -> None:
+        self.wall.t += 10 * llo.ACTIVE_S                         # the wall clock alone moves far ahead
+        self.assertEqual([s.cab for s in self.state.locos.active(self.session.clock())], [6313])
+        self.assertIsNotNone(self.session.automation(6313))
 
 
 class TwoClockTests(unittest.TestCase):

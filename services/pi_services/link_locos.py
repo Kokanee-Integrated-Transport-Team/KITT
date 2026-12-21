@@ -512,10 +512,14 @@ def set_loco_priority(loco: int, rank: Optional[int], by: str, roster_path=ROSTE
 
 @dataclass
 class Automation:
+    """An EX-RAIL lap taken as running. ``since`` and ``until`` are monotonic (the START line's ``mono``
+    stamp, D-358, audit S5): a wall-clock step cannot end the window early or keep it open. ``wall``: the
+    wall clock of the START line, for display only."""
     name: str
     route: int
     since: float
     until: float
+    wall: Optional[float] = None
 
 
 @dataclass
@@ -528,6 +532,11 @@ class LocoSeen:
     automation: Optional[Automation] = None
     block: Optional[str] = None
     previous_block: Optional[str] = None
+    # Monotonic stamps (the event's ``mono``, D-358, audit S5) of the last report and the last command: the
+    # active window runs on these. ``ts`` and ``commanded_ts`` are the wall clock, for display only. None
+    # when every such line had no ``mono`` (reloaded from the log, D-310): never recent activity.
+    mono: Optional[float] = None
+    commanded_mono: Optional[float] = None
 
 
 @dataclass
@@ -609,7 +618,11 @@ class LocoBook:
     def _get(self, cab: int) -> LocoSeen:
         return self.locos.setdefault(cab, LocoSeen(cab))
 
-    def update(self, link: str, direction: str, line: str, ts: float, prog: str = "") -> None:
+    def update(self, link: str, direction: str, line: str, ts: float, prog: str = "",
+               mono: Optional[float] = None) -> None:
+        """``ts``: the line's wall clock (display only). ``mono``: its monotonic stamp (Event.mono), which the
+        active and automation windows run on; None for a line reloaded from the log, which then never counts
+        as recent activity or starts an automation window (D-310, audit S5)."""
         if link != "csb1":
             return
         line = line.strip()
@@ -624,6 +637,8 @@ class LocoBook:
                 # aged out while moving comes back as stopped (occupancy then sees speed 0).
                 if not (state.estop and first_sighting):
                     seen.ts = ts
+                    if mono is not None:
+                        seen.mono = mono
                 return
             if line.startswith("<iDCC-EX"):                # restart: every automation ended
                 for seen in self.locos.values():
@@ -640,23 +655,28 @@ class LocoBook:
         if throttle:
             seen = self._get(int(throttle.group(1)))
             seen.commanded_by, seen.commanded_ts = prog or "a program", ts
+            if mono is not None:
+                seen.commanded_mono = mono
             return
         start = _START_RE.match(line)
         if start and int(start.group(1)) in self._routes:
+            if mono is None:            # reloaded from the log: no time on this run's clock, not running now
+                return
             title, cab = self._routes[int(start.group(1))]
-            self._get(cab).automation = Automation(title, int(start.group(1)), ts, ts + self._run_s)
+            self._get(cab).automation = Automation(title, int(start.group(1)), mono, mono + self._run_s, ts)
             return
         if line in ("</ KILL ALL>", "<!>"):
             for seen in self.locos.values():
                 seen.automation = None
 
     def active(self, now: float) -> List[LocoSeen]:
-        """Locos reported or commanded within ACTIVE_S, or with an automation running, newest first."""
+        """Locos reported or commanded within ACTIVE_S, or with an automation running, newest first.
+        ``now`` is the monotonic clock (``time.monotonic()``), as are the stamps compared with it."""
         out = []
         for seen in self.locos.values():
-            times = [t for t in (seen.ts, seen.commanded_ts, seen.automation.since if seen.automation else None)
+            times = [t for t in (seen.mono, seen.commanded_mono, seen.automation.since if seen.automation else None)
                      if t is not None]
-            if not times:       # only e-stop reports (<!> lists every loco the CSB1 knows): not a sign it is here
+            if not times:       # only e-stop reports, or only lines reloaded from the log: not a sign it is here
                 continue
             last = max(times)
             if now - last <= ACTIVE_S or self.automation(seen, now) is not None:
@@ -665,6 +685,7 @@ class LocoBook:
 
     @staticmethod
     def automation(seen: LocoSeen, now: float) -> Optional[Automation]:
+        """The automation running for ``seen`` at ``now`` (monotonic), or None."""
         auto = seen.automation
         return auto if auto is not None and now <= auto.until else None
 

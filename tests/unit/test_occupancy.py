@@ -926,7 +926,7 @@ def tracker(data_dir=None, demo=False, persist=True, watch_csb1=False):
 
 
 def line(state, link, text, ts, history=False):
-    event = lm.Event(ts=ts, link=link, dir="rx", line=text)
+    event = lm.Event(ts=ts, link=link, dir="rx", line=text, mono=None if history else ts)
     event.history = history
     state.ingest(event)
 
@@ -1637,7 +1637,7 @@ class TrackerMonotonicClockTests(unittest.TestCase):
 
     def test_kitt_link_feeds_the_engine_the_monotonic_clock(self) -> None:
         source = (REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")
-        self.assertIn("occ.feed(state, occ_now, pending_blocks(state, roster, now), wall=now)", source)
+        self.assertIn("occ.feed(state, occ_now, pending_blocks(state, roster, occ_now), wall=now)", source)
         self.assertIn("occ_now = mono_clock()", source)
         self.assertIn("lm.pump(state, source, log, now, occ_now)", source)
         self.assertNotIn("occ.feed(state, now,", source)

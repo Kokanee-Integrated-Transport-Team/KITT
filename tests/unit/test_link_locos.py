@@ -22,7 +22,7 @@ def demo_state() -> lm.MonitorState:
 
 
 def feed(state, ts, line, direction="rx", prog=""):
-    state.ingest(lm.Event(ts=ts, link="csb1", dir=direction, line=line, prog=prog))
+    state.ingest(lm.Event(ts=ts, link="csb1", dir=direction, line=line, prog=prog, mono=ts))
 
 
 class LocoBookTests(unittest.TestCase):
@@ -63,6 +63,60 @@ class LocoBookTests(unittest.TestCase):
         feed(state, 3.0, "<t 6313 0 1>", "tx", "supervised_lap")
         self.assertEqual(llo.control(seen, 4.0), (llo.MANUAL, "manual: supervised_lap"))
         self.assertEqual(llo.control(llo.LocoSeen(1), 4.0)[0], llo.UNKNOWN_CONTROL)
+
+
+class MonotonicWindowTests(unittest.TestCase):
+    """Audit S5: the automation and active windows run on the events' ``mono`` stamps; the wall clock (``ts``)
+    is for display only, so a wall-clock step neither ends a lap window early nor extends one."""
+
+    WALL0 = 1_766_275_200.0      # 2025-12-21 00:00 UTC
+
+    @staticmethod
+    def event(state, wall, mono, line, direction="rx", prog="", history=False):
+        event = lm.Event(ts=wall, link="csb1", dir=direction, line=line, prog=prog, mono=mono)
+        event.history = history
+        state.ingest(event)
+
+    def test_a_forward_wall_step_does_not_end_the_lap_window_early(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, 100.0, "</ START 101>", "tx", "lap_scheduler")
+        seen = state.locos.locos[6313]
+        until = seen.automation.until
+        self.assertEqual(seen.automation.since, 100.0)
+        self.assertEqual(seen.automation.wall, self.WALL0)
+        # NTP steps the wall clock 10 min forward 5 s into the lap; the next report has the new wall time.
+        self.event(state, self.WALL0 + 600 + 5, 105.0, "<l 6313 0 151 0>")
+        self.assertIsNotNone(state.locos.automation(seen, 106.0))
+        self.assertEqual(llo.control(seen, 106.0)[0], llo.AUTOMATION)
+        self.assertIsNotNone(state.locos.automation(seen, until))
+        self.assertIsNone(state.locos.automation(seen, until + 0.001))
+
+    def test_a_backward_wall_step_does_not_extend_the_lap_window(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, 100.0, "</ START 101>", "tx", "lap_scheduler")
+        seen = state.locos.locos[6313]
+        until = seen.automation.until
+        self.event(state, self.WALL0 - 600, 110.0, "<l 6313 0 151 0>")      # wall stepped back 10 min
+        self.assertEqual(seen.automation.until, until)
+        self.assertIsNone(state.locos.automation(seen, until + 0.001))
+
+    def test_the_active_window_ends_on_time_on_mono(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, 100.0, "<l 3176 0 5 0>")
+        self.event(state, self.WALL0 + 3600, 101.0, "<t 1 3176 5 0>", "tx", "usbmon")   # wall an hour ahead
+        self.assertEqual([s.cab for s in state.locos.active(101.0 + llo.ACTIVE_S)], [3176])
+        self.assertEqual(state.locos.active(101.0 + llo.ACTIVE_S + 0.001), [])
+
+    def test_lines_with_no_mono_never_count_as_recent_activity(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, None, "<l 3176 0 5 0>", history=True)          # reloaded from the log
+        self.event(state, self.WALL0, None, "<t 1 6313 20 1>", "tx", "usbmon", history=True)
+        self.event(state, self.WALL0, None, "</ START 101>", "tx", "lap_scheduler", history=True)
+        self.assertEqual(state.locos.active(0.0), [])
+        self.assertIsNone(state.locos.automation(state.locos.locos[6313], 0.0))
+        self.assertEqual(llo.speed_text(state.locos.locos[3176]), ("4/126", "REV"))    # still shown
+        self.event(state, self.WALL0 + 1, 50.0, "<l 3176 0 5 0>")                  # then a live report
+        self.assertEqual([s.cab for s in state.locos.active(51.0)], [3176])
 
 
 class SafeStartTests(unittest.TestCase):

@@ -383,10 +383,10 @@ class ThrottleSession:
         return self.state.locos.locos.get(cab) or llo.LocoSeen(cab)
 
     def automation(self, cab: int) -> Optional[llo.Automation]:
-        return self.state.locos.automation(self.seen(cab), self.wall())
+        return self.state.locos.automation(self.seen(cab), self.clock())     # monotonic (audit S5)
 
     def location(self, cab: int) -> llo.Location:
-        return llo.locate(self.seen(cab), self.roster, self.state.layout, self.state.locos.active(self.wall()))
+        return llo.locate(self.seen(cab), self.roster, self.state.layout, self.state.locos.active(self.clock()))
 
     def zone(self, cab: int) -> Optional[str]:
         auto = self.automation(cab)
@@ -472,8 +472,7 @@ class ThrottleSession:
         if track is None:
             return None
         topo = rw.Topology(track)
-        now = self.wall()
-        cabs = [s.cab for s in self.state.locos.active(now)]
+        cabs = [s.cab for s in self.state.locos.active(self.clock())]     # monotonic (audit S5)
         for cab in self._driven_cabs():
             # A driven loco KITT has no sign of (not reported, not placed, not asked to move) is left out:
             # a "lost" train would hold every other train, and its own speed is refused anyway.
@@ -1525,7 +1524,7 @@ def run(args) -> int:
         from services.pi_services import link_admin as lad_font
         from services.pi_services import link_monitor_gui as gui
 
-        now = time.time()
+        now = session.clock()      # monotonic: the active loco window (audit S5)
         focus, note = gui.loco_focus(state, session.roster, args.loco, now)
         svg = lp.styled_svg(plan_text, state.layout, focus, gui.loco_marks(state, session.roster, now, args.loco),
                             lo.plan_marks(session.occupancy))
@@ -1621,7 +1620,7 @@ def run(args) -> int:
         add_combo.set_sensitive(able.several_locos)
         add_button.set_sensitive(able.several_locos)
         speed_note.set_markup(_span(able.speed_note, AMBER) if able.speed_note else "")
-        active = [s.cab for s in state.locos.active(now) if s.cab != args.loco and s.cab not in session.extra]
+        active = [s.cab for s in state.locos.active(session.clock()) if s.cab != args.loco and s.cab not in session.extra]
         if [r[0] for r in add_combo.get_model()] != [str(c) for c in active]:
             add_combo.remove_all()
             for cab in active:

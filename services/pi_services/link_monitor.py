@@ -184,7 +184,7 @@ class MonitorState:
         self.panes[event.link].append(event)
         self.last.update(event.link, event.dir, event.line, event.ts)
         self.sensors.update(event.link, event.dir, event.line, event.ts)
-        self.locos.update(event.link, event.dir, event.line, event.ts, event.prog)
+        self.locos.update(event.link, event.dir, event.line, event.ts, event.prog, event.mono)
         self.routes.update(event.link, event.dir, event.line, event.ts, event.prog)
         self.firmware.update(event.link, event.dir, event.line, event.ts, event.history, event.note)
         if self.layout is not None:

@@ -146,7 +146,7 @@ class RouteHistoryTests(unittest.TestCase):
 
     def test_monitor_state_feeds_the_history(self) -> None:
         state = lm.MonitorState()
-        state.ingest(lm.Event(ts=5.0, link="csb1", dir="tx", line="</ START 101>", prog="lap"))
+        state.ingest(lm.Event(ts=5.0, link="csb1", dir="tx", line="</ START 101>", prog="lap", mono=5.0))
         self.assertEqual(state.routes.last().id, 101)
 
     def test_last_run_prefers_the_newer_lap_log(self) -> None:
@@ -403,9 +403,9 @@ class MuteStateTests(Tmp):
     def test_last_mute_command_seen(self) -> None:
         state = lm.MonitorState()
         reach = ldb.MuteReach({6313: 8})
-        state.ingest(lm.Event(ts=1.0, link="csb1", dir="tx", line="<F 6313 2 1>", prog="lap"))
+        state.ingest(lm.Event(ts=1.0, link="csb1", dir="tx", line="<F 6313 2 1>", prog="lap", mono=1.0))
         self.assertIsNone(gui.last_mute_command(state, reach))
-        state.ingest(lm.Event(ts=2.0, link="csb1", dir="tx", line="<F 6313 8 1>", prog="lap"))
+        state.ingest(lm.Event(ts=2.0, link="csb1", dir="tx", line="<F 6313 8 1>", prog="lap", mono=2.0))
         self.assertEqual(gui.last_mute_command(state, reach).line, "<F 6313 8 1>")
 
 
