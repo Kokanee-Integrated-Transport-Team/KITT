@@ -459,8 +459,9 @@ def render_svg(routing: Routing) -> str:
                  f'fill="#FFFFFF" stroke="#2C2C2A" stroke-width="1.5"{dash}/>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 14:.1f}" font-size="10" font-weight="bold">CONTROL</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 26:.1f}" font-size="10">ENCLOSURE</text>')
-        inside_txt = "Pi, CSB1, Mega, PCA9685" if routing.stage == "now" else "Pi, CSB1, supplies"
-        o.append(f'  <text x="{x + 4:.1f}" y="{y + 38:.1f}" font-size="9" fill="#555">{inside_txt}</text>')
+        inside_txt = enc.get("contents", "")      # what sits inside is the file's to say, not the checker's
+        if inside_txt:
+            o.append(f'  <text x="{x + 4:.1f}" y="{y + 38:.1f}" font-size="9" fill="#555">{escape(inside_txt)}</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 49:.1f}" font-size="9" fill="#555">(draft position)</text>')
         o.append(f'  <text x="{x + 4:.1f}" y="{y + 60:.1f}" font-size="9" fill="#555">front faces south</text>')
         for ex in enc.get("exits", []):
