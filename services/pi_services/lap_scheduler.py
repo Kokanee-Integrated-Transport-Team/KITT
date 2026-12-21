@@ -678,7 +678,9 @@ def cmd_supervised(args) -> int:
         raise ScheduleError("LAP_TIME_MS was not found in the sketch")
     port = args.port or dmap.site.csb1_port
     baud = args.baud or dmap.site.csb1_baud
-    layout_note = " (use --layout full for the full-size layout)" if args.layout == "test" else ""
+    if args.layout == "full" and sl.FULL_LAYOUT_REFUSED:     # D-316, M-01: before anything is opened
+        raise ScheduleError(f"{sl.FULL_LAYOUT_REFUSAL}. Nothing was opened or sent")
+    layout_note = " (test track only: M-01, D-316)" if args.layout == "test" else ""
     print(sl.lap_loco_line(plan.loco, sl.roster_name(plan.loco)))     # first: which loco this lap drives
     print("SUPERVISED LIVE LAP: this drives the real train.")
     lap = describe_lap(loco=plan.loco)
@@ -818,7 +820,8 @@ def main(argv: Optional[list] = None) -> int:
     p_sup.add_argument("--port", help="CSB1 serial port, overriding the map (for example /dev/ttyUSB0)")
     p_sup.add_argument("--baud", type=int, choices=dcc.SUPPORTED_BAUDS, help="baud rate, overriding the map")
     p_sup.add_argument("--layout", choices=("test", "full"), default="test",
-                       help="test track (one person) or full-size layout (two people, e-stop) (default: %(default)s)")
+                       help="test track (one person); full is refused until the owner approves a full-layout "
+                            "lap (M-01, D-316) (default: %(default)s)")
     p_sup.add_argument("--name", default=os.environ.get("KITT_OPERATOR") or _login_name(),
                        help="operator name for the log (default: KITT_OPERATOR, else your login: %(default)s)")
     p_sup.add_argument("--checked", action="store_true",

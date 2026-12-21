@@ -4,8 +4,8 @@ default; any loco in kitt/locos/roster.toml with --loco (see "Other locos" below
 For early testing, before any occupancy sensor exists. It does not use the dispatcher, which stays
 locked for unattended runs. Instead a person at the terminal confirms each step:
 
-1. Layout and names. Test track: one person. Full-size layout: two people and an emergency stop
-   within reach (CONTRIBUTING.md).
+1. Layout and names. Test track only, one person (M-01, D-316). --layout full is refused until the
+   owner approves a full-layout lap.
 2. Checklist: the loco on the main loop and stopped, loop clear, the person watches the whole lap.
 3. The CSB1 serial port is opened. That may restart the CSB1 (CommandStation-EX 5.6.6 starts with
    track power OFF). A restart is detected and waited out. Everything the CSB1 prints is shown.
@@ -443,6 +443,14 @@ def _mute(ask: Ask, say: Callable[[str], None], plan: "LapPlan", default: bool,
     return mute
 
 
+# D-316: M-01's "test track only" binds the supervised lap. --layout full is refused before anything opens until
+# the owner approves a full-layout lap (CLAUDE.md: two people and an e-stop); only a PR the owner approves at its
+# head sets this False. The full-layout branch below stays in place, unreachable while refused.
+FULL_LAYOUT_REFUSED = True
+FULL_LAYOUT_REFUSAL = ("--layout full is refused: the supervised lap is for the test track only (M-01, D-316) "
+                       "until the owner approves a full-layout lap")
+
+
 def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = None,
               name: Optional[str] = None, checked: bool = False, mute_default: bool = False,
               on_mute: Optional[Callable[[bool], None]] = None,
@@ -451,7 +459,8 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
 
     layout and name are asked only when not given. On the test track (one person, CONTRIBUTING.md) the
     checklist is one statement answered once, and `checked` (the command line's --checked) answers it.
-    The full-size layout always asks every item, one at a time, and refuses `checked`.
+    The full-size layout is refused while FULL_LAYOUT_REFUSED (D-316); if allowed, it asks every item, one at
+    a time, and refuses `checked`.
     on_mute(answer) is called as soon as the Mute question is answered (the command line saves it there).
     plan: the loco's LapPlan (default 6313). A loco with no checked mute function is not asked about mute
     (mute is None) and on_mute is not called. A loco other than 6313 adds the turnout check."""
@@ -460,6 +469,8 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
         layout = ask("Which layout is this, test or full? ", "test").strip().lower()
     if layout not in ("test", "full"):
         raise Aborted("answer test or full")
+    if layout == "full" and FULL_LAYOUT_REFUSED:
+        raise Aborted(FULL_LAYOUT_REFUSAL)
     if layout == "full" and checked:
         raise Aborted("--checked is for the test track only; the full-size layout asks every item")
     if name is not None and name.strip() and name.strip().lower() != "unknown":
