@@ -87,3 +87,97 @@ Four sellers is more than the one or two wanted. DigiKey.ca can supply lines 7 (
 ## Latest-arriving line
 
 Not known. No seller stated a lead time on a page read, so every arrival date is unverified. The likely last line is the SH-C30G (line 23, no Canadian price or stock read, possible import) or the two missing G2R-2 relays (line 8, 8 of 10 in stock). The earliest date for a full 4-node install in hand is therefore the latest ship date among the four sellers after the owner places the orders, plus transit to Vancouver; it cannot be given until each seller's ship estimate is read at checkout.
+
+## Mega + sensor shield comparison (test oval, Bassam, 2026-12-21)
+
+Research and writing only. Nothing is bought, flashed, wired or powered (D-215). The 4 turnouts are the test oval's T1 to T4 (D-405). Owner change 03:08 UTC 2026-12-21: "one mega for each", so one Mega 2560 with a sensor shield per turnout, 4 in service plus one spare set for bench checks, as the Nano BOM has. Prices are CAD before tax, duty and shipping. Sources: the Nano lines above, review/node-tc-bom-review-2026-12-21.md (relay change, SMD adapters, the order list of about $958 CAD), review/turnout-interlock-2026-12-21.md part B (Keyestudio prices, read 2026-12-20, USD at 1.4426) and hardware/wiring/inventory.toml on origin/main. No seller page was read in this session (20-call limit), so every Mega price comes from those notes. Lines not read on a seller page on 2026-12-20 are marked unverified.
+
+### 1. Owned parts and new parts
+
+| Case | Mega + shield sets bought | Cost |
+|---|---|---|
+| New | 5 (4 turnouts plus 1 spare): 5 x KEYESTUDIO Mega 2560 R3 (KS0002, $35.63 CAD) + 5 x MEGA Sensor Shield V1 (KS0006, $12.12 CAD) = 5 x $47.75 CAD | $238.75 CAD |
+| Reuse | 4: the owned hut 0 Mega and shield are one of the four in service; 3 turnout sets plus 1 spare set are bought, 4 x $47.75 CAD | $191.00 CAD |
+
+The Keyestudio prices are Keyestudio direct, USD converted, shipping not shown, Amazon.ca not read: unverified. The reuse saving is one set, $47.75 CAD.
+
+Reuse conditions: the owned Mega (inventory "mega", stage tested 2026-12-16, 67 of 68 pins pass, D13 fails only the pull-up check, runs mega_pin_test, not kitt_mega) and shield (inventory "sensor_shield", v1.3, stage installed; port count and pins not recorded) both need their H6 checks, passed and recorded, and a reflash before use (D-215). The reflash and the firmware port are not priced. Per D-007 and D-203 the owned Mega is the only one and is intended for EPICAC central command eventually; using it on a turnout ties it to the oval until a replacement exists. The owned shield is a v1.3 and the new one a V1 (KS0006): the match is unverified.
+
+### 2. Pin count, per Mega (one turnout each)
+
+| Function | Pins |
+|---|---|
+| Servo | 1 |
+| End-of-travel contacts | 2 |
+| IR emitters | 3 |
+| IR receivers | 3 |
+| Frog-enable relay drive | 1 |
+| Keep-alive pulse output | 1 |
+| Total digital | 11 |
+| I2C to the PCA9685 (D20, D21) | 2 |
+
+A Mega has 54 digital pins; D0 and D1 are the USB serial link, so 50 are free after I2C. 11 used leaves 39 spare, and the 16 analog pins are unused. The frog route relay uses no pin (D-397 addition 1) and no MCP23017 is needed. Avoid D13 for a pull-up input on the owned Mega.
+
+Lamps: 16 per turnout (D-396), so **1 PCA9685 per Mega** (16 channels): 4 in service, 5 with the spare (Adafruit 815, $22.45 CAD each, repo price, unverified; same as Nano BOM line 3).
+
+What drops out per Mega: the MCP23017 (11 digital pins used of 50, so no expander) and the Nano. Whether the PCA9685 is still needed: Ron X's figure is 16 lamps at 10 mA = 160 mA against the ATmega2560's 200 mA package limit (datasheet figure, not re-read here), which is too close for direct drive. Driving 16 lamps from Mega pins would need lamp drivers or transistors anyway (39 pins are free, so the 16 lamp pins exist), so the PCA9685 is kept in every total below and a driver alternative is not priced. Either way D-397 holds: lamps dark on reset, and the lamp rail or the PCA9685 OE cut by the keep-alive.
+
+### 3. D-397 on each Mega
+
+Nothing changes from the Nano node. The frog route relay is gated from the point contacts in hardware. Lamps are wired dark on reset, with the PCA9685 OE cut by the node's own keep-alive. The per-node keep-alive stays one per Mega (it also cuts that Mega's servo supply and drops its frog-enable relay). The keep-alive does not depend on the Mega watchdog; older Mega 2560 bootloaders are reported to loop on a watchdog reset (unverified, bench check, part B). Power: the KS0002 input is recommended at 6.5 to 12 V (part B), so the Nano BOM's 5 V regulator (line 6, one per node) is kept; whether it feeds the Mega's 5 V pin or Vin, and whether 1.5 A covers a servo stall plus two relay coils, is not sized (unverified). The KS0006 power jumper is removed so the servo supply does not back-feed the Mega's 5 V rail.
+
+### 4. Run lengths
+
+Each Mega sits at its own turnout, so the servo, contact, IR, lamp and frog leads are short (about 1 m, assumption; the oval plan was not read). The PCA9685 sits beside its Mega with I2C under 0.3 m, so I2C never leaves the node box. The long run is only the link to the Pi, in section 5. Each node box is larger than the Nano's: the Mega is about 102 x 53 mm before the shield (part B).
+
+### 5. Pi link, three options
+
+(a1) USB, 4 isolators. Each Mega has its own USB link to the Pi through its own D-327 isolator, into a powered USB hub at the Pi. No CAN parts, no SH-C30G. One of the 4 isolators is the Pi-Mega isolator D-327 already plans; all 4 are priced here, so the added cost over D-327 is $153.00 CAD plus the hub if the owner counts that one as bought. The spare set needs no link.
+
+| Item | Qty | Unit | Amount |
+|---|---|---|---|
+| USB isolator board (Nano BOM line 25 figure, repo, unverified) | 4 | $51.00 CAD | $204.00 CAD |
+| Powered USB hub, 4 port (estimate, unverified) | 1 | $30.00 CAD | $30.00 CAD |
+| Total | | | $234.00 CAD |
+
+(a2) USB, one isolator and a hub (Ron X, 2026-12-21). One isolator sits between the Pi and one powered USB hub, with the 4 Megas behind the hub. Ron X's reading is that this meets D-327, because the Megas already share 0 V through the floating 12 V accessory supply, so the 4 Megas are one isolated group; it is a quarter of the isolator cost. The hub is powered from the layout side of the isolator, never from the Pi (its 5 V feed and adapter are not priced; unverified). Per the #159 rule as Ron X gives it (not read here), the CSB1 keeps its own isolator and never shares this hub: its 0 V is the track side. The isolator is the Pi-Mega isolator D-327 plans, so the added cost over D-327 is the hub, $30.00 CAD. Not confirmed: that a full-speed-only isolator board (for example an ADUM3160 board) passes a hub and 4 serial devices reliably, and the one-fault behaviour of a shared hub (a hub fault drops all 4 USB links; the Megas' own keep-alives still run).
+
+| Item | Qty | Unit | Amount |
+|---|---|---|---|
+| USB isolator board (repo, unverified) | 1 | $51.00 CAD | $51.00 CAD |
+| Powered USB hub, 4 port (estimate, unverified) | 1 | $30.00 CAD | $30.00 CAD |
+| Total | | | $81.00 CAD |
+
+A USB cable run is limited to 5 m per segment (USB 2.0 specification, from memory, unverified); each Mega is within a few metres of the hub on a 4x8 table. Whether an isolator's Mega side needs its own 5 V is not confirmed.
+
+(b) CAN, as in the Nano BOM. Each Mega has an isolated CAN transceiver (ISO1042, line 4) with an isolated DC-DC (R1SX, line 5), and 2 RJ45 jacks (line 17). The nodes are daisy chained over Cat5e: Pi gateway to node 1, node 1 to node 2, and so on, an RJ45 in and an RJ45 out on each node, 120 ohm terminators at the two physical ends only, and 12 V on its own cable (D-397). The SH-C30G gateway (listen-only, D-400), its RJ45 breakout and the gateway-side USB isolator board (lines 21 to 25, plus the SMD adapters) are as in the Nano BOM: $258.59 CAD. A Mega has no on-chip CAN controller; the Nano BOM has no line for a CAN controller or module (unverified whether it is priced elsewhere), so none is added here. Option (b) needs the CAN firmware and the same SH-C30G USB isolator on the Pi side.
+
+### 6. Lines removed and kept against the Nano BOM
+
+Removed in all options (Nano BOM amounts for 5 sets): line 1, Nano x 5, $193.40 CAD; line 2, MCP23017 x 5 (pins suffice, and the frog route relay no longer goes through it), $13.55 CAD. Subtotal $206.95 CAD.
+
+Removed in options (a1) and (a2) (the CAN parts): lines 4 ($49.20 CAD), 5 ($36.75 CAD), 17 ($17.80 CAD), 21 ($1.00 CAD), 22 ($51.00 CAD), 23 ($28.84 CAD, unverified), 24 ($8.00 CAD), 25 ($51.00 CAD) and the SMD adapters ($15.00 CAD): $258.59 CAD.
+
+Added: the Mega + shield sets (section 1); in (a1) $234.00 CAD and in (a2) $81.00 CAD for isolators and hub (section 5).
+
+Kept unchanged at 5 sets in all options: servos (line 7), G2R-1-E DC5 frog relays (line 8, 10 at $10.12 CAD each, $101.21 CAD), 2N7000 drivers (9), diodes (10), contacts (11), IR emitters and receivers (12, 13), keep-alive (14), LEDs (15), lamp resistors (16), PCA9685 (3), terminals and perfboard (18, may be lower with the shield's G-V-S headers), the 5 V regulators (6), the 12 V supply (19). These total $538.15 CAD (Nano BOM amounts; the unverified ones are as marked in the Nano table).
+
+### 7. D-387 and D-329
+
+One Mega per turnout keeps D-387 (one controller per turnout, close pairs included). The pairs T1 with T2 and T4 with T3 each have two controllers, so D-329 layer 5 (two independent confirmations) is kept, and one Mega fault stops only its own turnout, as with the Nano. No departure from D-387 or D-329 is needed. D-395 approved the fail-safe design for the Nano node; the Mega version uses the same hardware parts (keep-alive, point-contact relay gating, OE cut) and a different board, and D-330 gates turnout-controller development on the owner's approval of the fail-safe design. Choice of board is the owner's call; no advice is given.
+
+### Side-by-side total (CAD, before tax, duty and shipping)
+
+The Nano order list of about $958 CAD leaves out the held IR receivers ($15.00 CAD) and keep-alive parts ($30.00 CAD) and includes about $15 CAD of SMD adapters. The Nano figure with the held lines added is $1,003.69 CAD (from the Nano BOM total $996.48 CAD, less $7.79 CAD for the relay change, plus $15.00 CAD adapters). The Mega rows are built from that figure.
+
+| Option | Held lines left out (as the $958 list) | Held lines included |
+|---|---|---|
+| Nano BOM, 5 node sets | about $958 CAD | $1,003.69 CAD |
+| Mega per turnout, USB (a1) 4 isolators, new, 5 sets | $965.90 CAD | $1,010.90 CAD |
+| Mega per turnout, USB (a1) 4 isolators, reuse, 4 bought | $918.15 CAD | $963.15 CAD |
+| Mega per turnout, USB (a2) 1 isolator and hub, new, 5 sets | $812.90 CAD | $857.90 CAD |
+| Mega per turnout, USB (a2) 1 isolator and hub, reuse, 4 bought | $765.15 CAD | $810.15 CAD |
+| Mega per turnout, CAN (b), new, 5 sets | $990.49 CAD | $1,035.49 CAD |
+| Mega per turnout, CAN (b), reuse, 4 bought | $942.74 CAD | $987.74 CAD |
+
+Build-up (held lines included): (a1) $538.15 + $234.00; (a2) $538.15 + $81.00; (b) $1,003.69 - $206.95; each plus Mega sets $238.75 (new) or $191.00 (reuse). Against the Nano BOM with held lines, new: (a1) is about $7 CAD above, (a2) about $146 CAD below, (b) about $32 CAD above. Unverified in every row: the Keyestudio pair, servos, contacts, PCA9685, IR receivers, keep-alive, LEDs, resistors, terminals, diodes, SH-C30G, the USB isolator, the hub (an estimate), and the regulator sizing. Shipping and lead times are not known for any line. The reuse rows exclude the H6 check work and the reflash. No advice is given on which option to use.
