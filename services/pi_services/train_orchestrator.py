@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List
 
 # Import shared MQTT topic helpers for consistent topic construction.
+from services.utils import kitt_time as kt
 from services.utils import mqtt_topics
 
 
@@ -152,7 +153,7 @@ def main(argv: List[str] | None = None) -> int:
     # Parse CLI arguments or provided argv list.
     args = build_parser().parse_args(argv)
     # Initialize logging for stdout visibility in CLI runs.
-    logging.basicConfig(level=args.log_level, format="%(asctime)s %(levelname)s %(message)s")
+    kt.log_to_stderr(args.log_level, "%(asctime)s %(levelname)s %(message)s")   # times in UTC (D-358)
     # Build a named logger for this service.
     logger = logging.getLogger("kitt.train_orchestrator")
 

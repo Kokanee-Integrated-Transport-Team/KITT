@@ -99,6 +99,14 @@ class UTCFormatter(logging.Formatter):
         return dt.strftime("%Y-%m-%dT%H:%M:%S") + f".{int(record.msecs):03d}Z"
 
 
+def log_to_stderr(level: int | str, fmt: str = "%(asctime)s %(levelname)s %(message)s") -> None:
+    """``logging.basicConfig`` for a service, with record times in UTC (UTCFormatter, D-358). Like
+    basicConfig, it does nothing if the root logger already has handlers."""
+    handler = logging.StreamHandler()
+    handler.setFormatter(UTCFormatter(fmt))
+    logging.basicConfig(level=level, handlers=[handler])
+
+
 def boot_id(path: Path | str = BOOT_ID_PATH) -> str | None:
     """The Linux boot id, read from /proc/sys/kernel/random/boot_id. None where the file is absent
     or cannot be read (for example on Windows)."""
