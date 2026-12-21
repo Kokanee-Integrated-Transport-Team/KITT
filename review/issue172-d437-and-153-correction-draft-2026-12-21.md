@@ -1,6 +1,6 @@
 # Draft comment on #172 (D-437, and a correction to the #153 reply of 03:35 UTC)
 
-Not posted. It posts under the owner's login, so it waits for the owner's yes. Basis: D-215, D-264, D-265, D-267, D-287, D-294, D-319, D-331, D-333, D-377, D-437; `system-review.md` P5-11 and P5-37. Proposed place: #172, the fridge thread, with a link to the #153 reply it corrects.
+Posted on #172 at 07:22 UTC 2026-12-21 (00:22 Vancouver, UTC-7) under the owner's login, on the owner's yes in Ron XI's session ("Post it on #172"): https://github.com/Kokanee-Integrated-Transport-Team/KITT/issues/172#issuecomment-7904835912 Basis: D-215, D-264, D-265, D-267, D-287, D-294, D-319, D-331, D-333, D-377, D-437; `system-review.md` P5-11 and P5-37. Proposed place: #172, the fridge thread, with a link to the #153 reply it corrects.
 
 ---
 
