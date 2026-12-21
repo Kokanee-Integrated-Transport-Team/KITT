@@ -24,6 +24,11 @@ class MainTrackPowerTests(unittest.TestCase):
         self.assertIsNone(pl.main_track_power("<p1 A>"))
         self.assertIsNone(pl.main_track_power("<p0 B>"))
 
+    def test_join_and_lower_case_names_are_main_track(self):
+        self.assertIs(pl.main_track_power("<p0 JOIN>"), pl.Belief.OFF)
+        self.assertIs(pl.main_track_power("<p1 join>"), pl.Belief.ON)
+        self.assertIs(pl.main_track_power("<p0 main>"), pl.Belief.OFF)
+
     def test_overload_is_unknown(self):
         self.assertIs(pl.main_track_power("<p2 MAIN>"), pl.Belief.UNKNOWN)
 
@@ -47,11 +52,47 @@ class PowerBeliefTests(unittest.TestCase):
         self.assertTrue(belief.feed("<p0 MAIN>"))
         self.assertEqual(belief.letter(), "R")
 
-    def test_ignores_lines_for_other_outputs(self):
+    def test_join_and_lower_case_power_off_end_green(self):
+        for line in ("<p0 JOIN>", "<p0 main>", "<p0 join>", "<p0>"):
+            belief = pl.PowerBelief()
+            belief.feed("<p1 MAIN>")
+            belief.set_running(True)
+            self.assertTrue(belief.feed(line), line)
+            self.assertEqual(belief.letter(), "R", line)
+
+    def test_an_output_that_main_does_not_power_is_ignored(self):
+        # <1 MAIN> is answered <p1 A>, <p0 B>, <p1 MAIN>: B is not powered by it, so it is not a loss.
+        belief = pl.PowerBelief()
+        for line in ("<p1 A>", "<p0 B>", "<p1 MAIN>"):
+            belief.feed(line)
+        self.assertEqual(belief.letter(), "G")
+
+    def test_an_output_reported_on_going_off_is_a_loss(self):
+        belief = pl.PowerBelief()
+        for line in ("<p1 A>", "<p1 MAIN>"):
+            belief.feed(line)
+        belief.set_running(True)
+        self.assertTrue(belief.feed("<p0 a>"))
+        self.assertEqual(belief.letter(), "R")
+
+    def test_a_per_output_off_with_no_output_named_is_a_loss(self):
         belief = pl.PowerBelief()
         belief.feed("<p1 MAIN>")
-        self.assertFalse(belief.feed("<p0 B>"))
-        self.assertEqual(belief.letter(), "G")
+        self.assertTrue(belief.feed("<p0 B>"))
+        self.assertEqual(belief.letter(), "R")
+
+    def test_an_overload_on_a_named_output_is_never_on(self):
+        belief = pl.PowerBelief()
+        for line in ("<p1 A>", "<p1 MAIN>", "<p2 A>"):
+            belief.feed(line)
+        self.assertEqual(belief.letter(), "F")
+
+    def test_reset_forgets_the_outputs_that_were_on(self):
+        belief = pl.PowerBelief()
+        belief.feed("<p1 A>")
+        belief.reset()
+        belief.feed("<p1 MAIN>")
+        self.assertTrue(belief.feed("<p0 B>"))   # nothing named any more: a loss
 
     def test_overload_is_never_shown_as_on(self):
         belief = pl.PowerBelief()
@@ -105,6 +146,21 @@ class LampTapTests(unittest.TestCase):
         tap.emit("rx", "<p1 MAIN>")
         tap.emit("close", "/dev/ttyUSB0")
         self.assertEqual(lamp.shown, ["G", "F", "G", "F"])
+
+    def test_opening_the_port_resets_the_belief(self):
+        lamp = FakeLamp()
+        tap = pl.LampTap(FakeInner(), lamp)
+        tap.emit("rx", "<p1 MAIN>")
+        tap.emit("open", "/dev/ttyUSB0")
+        self.assertEqual(lamp.shown, ["G", "F"])
+        self.assertIs(tap.belief.belief, pl.Belief.UNKNOWN)
+
+    def test_a_per_output_power_off_reaches_the_lamp_as_red(self):
+        lamp = FakeLamp()
+        tap = pl.LampTap(FakeInner(), lamp)
+        for line in ("<p1 MAIN>", "<p0 JOIN>"):
+            tap.emit("rx", line)
+        self.assertEqual(lamp.shown, ["G", "R"])
 
     def test_a_failing_lamp_does_not_reach_the_transport(self):
         class BrokenLamp:
@@ -256,6 +312,17 @@ class FeedLampTests(unittest.TestCase):
         env["XDG_RUNTIME_DIR"] = "/run/user/1234"
         with mock.patch.dict(os.environ, env, clear=True):
             self.assertEqual(pl.lamp_socket_path(), "/run/user/1234/kitt-mega-lamp.sock")
+
+    def test_lamp_socket_path_run_user_and_tmp_fallbacks(self):
+        env = {k: v for k, v in os.environ.items() if k not in (pl.LAMP_SOCKET_ENV, "XDG_RUNTIME_DIR")}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(pl.os, "getuid", create=True, return_value=1234), \
+                mock.patch.object(pl.os.path, "isdir", return_value=True):
+            self.assertEqual(pl.lamp_socket_path(), os.path.join("/run/user/1234", "kitt-mega-lamp.sock"))
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(pl.os, "getuid", create=True, return_value=1234), \
+                mock.patch.object(pl.os.path, "isdir", return_value=False):
+            self.assertEqual(pl.lamp_socket_path(), "/tmp/kitt-mega-lamp-1234.sock")
 
     def test_nothing_here_opens_a_serial_port(self):
         source = pathlib.Path(pl.__file__).read_text()
