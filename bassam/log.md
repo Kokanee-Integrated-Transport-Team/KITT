@@ -130,3 +130,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 00:27 UTC (17:27 Vancouver 2026-12-20, UTC-7): owner: delete merged PR branches (auto-delete setting and bulk cleanup); forwarded to Ron IX.
 - 2026-12-21 00:28 UTC (17:28 Vancouver 2026-12-20, UTC-7): owner asked about #89 showing Ready for you. GitHub DIRTY/CONFLICTING, meta/prs UNKNOWN; my r38 rule lets UNKNOWN through. Told the owner to hold; sent Ron IX a one-line fix and the question.
 - 2026-12-21 00:31 UTC (17:31 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-equipment-tag-rules to joe-braun-FLOW; forwarded to Ron IX verbatim.
+- 2026-12-21 00:32 UTC (17:32 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-delivery-runs to joe-braun-FLOW; forwarded to Ron IX verbatim.
