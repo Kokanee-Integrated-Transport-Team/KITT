@@ -649,5 +649,73 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("do not delete", err)
         self.assertTrue(self.state.exists())
 
+
+class _Tty(io.StringIO):
+    def isatty(self):
+        return True
+
+
+class LiveRunRefusalTests(unittest.TestCase):
+    """D-302 and D-323: the live supervised lap and the live supervised drive are refused before any port opens."""
+
+    def args(self, **kw):
+        base = dict(drive=False, simulate=False)
+        base.update(kw)
+        return mock.Mock(**base)
+
+    def test_both_refusals_are_on(self) -> None:
+        self.assertIs(ls.LIVE_LAP_REFUSED, True)
+        self.assertIs(ls.LIVE_DRIVE_REFUSED, True)
+
+    def test_live_lap_names_d302_d249_and_d323(self) -> None:
+        text = ls.live_run_refusal(self.args())
+        for part in ("supervised lap", "D-302", "D-249", "D-323", "B5, B6, T3, T4", "M-15", "Nothing was opened"):
+            self.assertIn(part, text)
+
+    def test_live_drive_names_d323(self) -> None:
+        text = ls.live_run_refusal(self.args(drive=True))
+        for part in ("supervised drive", "D-323", "B5, B6, T3, T4", "--drive --simulate still runs",
+                     "Nothing was opened"):
+            self.assertIn(part, text)
+        self.assertNotIn("D-302", text)
+
+    def test_simulated_drive_is_not_refused(self) -> None:
+        self.assertIsNone(ls.live_run_refusal(self.args(drive=True, simulate=True)))
+
+    def test_each_refusal_is_lifted_only_by_its_own_flag(self) -> None:
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", False):
+            self.assertIsNone(ls.live_run_refusal(self.args(drive=True)))
+            self.assertIsNotNone(ls.live_run_refusal(self.args()))
+        with mock.patch.object(ls, "LIVE_LAP_REFUSED", False):
+            self.assertIsNone(ls.live_run_refusal(self.args()))
+            self.assertIsNotNone(ls.live_run_refusal(self.args(drive=True)))
+
+    def test_cli_refuses_live_lap_and_drive_before_anything_opens(self) -> None:
+        def forbidden(*a, **k):
+            raise AssertionError("nothing may be opened or built")
+
+        for extra, expected in (((), "the live supervised lap is refused"),
+                                (("--layout", "full"), "the live supervised lap is refused"),
+                                (("--drive",), "the live supervised drive is refused"),
+                                (("--drive", "--loco", "645"), "the live supervised drive is refused")):
+            with self.subTest(extra=extra):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.ExitStack() as stack:
+                    stack.enter_context(contextlib.redirect_stdout(out))
+                    stack.enter_context(contextlib.redirect_stderr(err))
+                    stack.enter_context(mock.patch.object(sys, "stdin", _Tty()))
+                    stack.enter_context(mock.patch("builtins.input", forbidden))
+                    stack.enter_context(mock.patch.object(ls, "ask_with_default", forbidden))
+                    stack.enter_context(mock.patch.object(ls.dcc, "SupervisedSerialTransport", forbidden))
+                    stack.enter_context(mock.patch.object(ls.dcc, "SerialTransport", forbidden))
+                    stack.enter_context(mock.patch.object(ls.sd, "cmd_drive", forbidden))
+                    stack.enter_context(mock.patch.object(ls.dm, "load_map", forbidden))
+                    code = ls.main(["supervised", "--port", "/dev/ttyUSB0", *extra])
+                self.assertEqual(code, 2)
+                self.assertIn(expected, err.getvalue())
+                self.assertIn("Nothing was opened or sent", err.getvalue())
+                self.assertEqual(out.getvalue(), "")
+
+
 if __name__ == "__main__":
     unittest.main()
