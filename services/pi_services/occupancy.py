@@ -1161,11 +1161,14 @@ def _audit(action: str, by: str, now: float, **extra) -> Dict[str, object]:
     return {"action": action, "by": by, "ts": now, **extra}
 
 
-def acknowledge_halt(state: EngineState, admin: bool, by: str, now: float, note: str = ""
+def acknowledge_halt(topo: Topo, state: EngineState, admin: bool, by: str, now: float, note: str = ""
                      ) -> Tuple[EngineState, bool, str, Optional[Dict[str, object]]]:
     """Clear the HALT latch. Only in KITT LINK's admin mode (``admin`` True). The blocks behind it stay
-    OCCUPIED, tracked as unidentified trains, until their detectors read clear. Returns (new state, ok,
-    message, audit record to write)."""
+    OCCUPIED, tracked as unidentified trains, until their detectors read clear. A halt block whose
+    detector is commissioned and whose reading is fresh and CLEAR gets no unidentified train: one there
+    would hide the next detection in that block, which then halts again. A CLEAR from a detector that is
+    not commissioned, or a stale one, is not trusted: that block keeps its unidentified train. Returns
+    (new state, ok, message, audit record to write)."""
     if not admin:
         return state, False, "A halt can be acknowledged only in admin mode (admin in the Console).", None
     if state.halt is None:
@@ -1174,6 +1177,12 @@ def acknowledge_halt(state: EngineState, admin: bool, by: str, now: float, note:
     halt = new.halt
     new.halt = None
     for block in halt.blocks:
+        det = topo.config.detectors.get(block)
+        reading = new.readings.get(block)
+        fresh = reading is not None and det is not None and (not det.repeats
+                                                             or now - reading[1] <= topo.config.stale_s)
+        if det is not None and det.commissioned and fresh and not reading[0]:
+            continue                   # a trusted CLEAR now (a clear in its hold-off still reads occupied)
         if not any(block in tr.footprint() for tr in new.trains.values()):
             new.ghosts += 1
             key = f"?{new.ghosts}"
