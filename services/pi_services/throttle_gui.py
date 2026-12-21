@@ -243,10 +243,7 @@ class ThrottleSession:
         return self._drop_debug(why or "admin mode is not on in KITT LINK")
 
     def _drop_debug(self, why: str) -> str:
-        for cab in self._driven_cabs():
-            forward = self.wanted.get(cab, (0, True))[1]
-            self.wanted[cab] = (0, forward)
-            self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop: throttle debug ended")
+        self._stop_cabs(self._driven_cabs(), "throttle debug ended")
         self.mode = tm.FULL if self._full_fallback() else None
         self.extra, self.interlock_on, self.row_rules_on = [], True, True
         self.halt_override, self.occ_override = (), None     # a HALT override ends with the debug session
@@ -254,6 +251,27 @@ class ThrottleSession:
         self._audit("debug ended", reason=why)
         return (f"Throttle debug ended: {why}. Every loco driven here was stopped (speed 0)"
                 + ("; back to full control." if self.mode == tm.FULL else "; " + self._locked_text()))
+
+    def close(self, why: str = "the Throttle window closed") -> str:
+        """The window is closing (closed, or the process got SIGTERM, SIGHUP or SIGINT). In throttle debug,
+        stop every loco driven here and write the audit record, as the end of admin mode does: only debug
+        drives an extra loco, and once the process exits nothing else would stop it. Returns the message,
+        or "" when not in debug."""
+        if self.mode != tm.DEBUG:
+            return ""
+        return self._drop_debug(why)
+
+    def _stop_cabs(self, cabs: List[int], why: str) -> None:
+        """Speed 0 to each of ``cabs`` (a would-be command in dry run), keeping its direction."""
+        for cab in cabs:
+            forward = self.wanted.get(cab, (0, True))[1]
+            self.wanted[cab] = (0, forward)
+            self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop: {why}")
+
+    def _stop_extra(self, why: str) -> None:
+        """Every way out of throttle debug stops the extra locos before the list is cleared: only debug
+        drives them, so nothing else would (docs/throttle-design.md, raw commands: leaving debug stops them)."""
+        self._stop_cabs(list(self.extra), why)
 
     def _full_fallback(self) -> bool:
         """Whether leaving throttle debug may fall back to full control: only when the Pi login password
@@ -648,6 +666,8 @@ class ThrottleSession:
             self.full_unlocked = bool(option.password)
         elif mode != tm.DEBUG:
             self.full_unlocked = False
+        if mode != tm.DEBUG:
+            self._stop_extra(f"throttle debug ended ({mode} chosen)")
         self.mode = mode
         self.interlock_on = True
         self.halt_override, self.occ_override = (), None     # a HALT override needs its own CONFIRM each time
@@ -665,6 +685,7 @@ class ThrottleSession:
     def leave(self) -> str:
         """Hand back: no mode. On an automated route the automation drives again."""
         self._audit("hand back", mode=self.mode or "")
+        self._stop_extra("handed back")
         self.mode, self.extra, self.interlock_on, self.row_rules_on = None, [], True, True
         self.halt_override, self.occ_override = (), None
         self.full_unlocked = False
@@ -680,6 +701,7 @@ class ThrottleSession:
         if limit is None or self.clock() - self.last_action < limit:
             return ""
         old = self.mode
+        self._stop_extra(f"{old} timed out")
         if old == tm.DEBUG and self._full_fallback():
             self.mode, self.extra, self.interlock_on = tm.FULL, [], True
         else:
@@ -1385,7 +1407,8 @@ def run(args) -> int:
                 row.show_all()
                 extra_scales[cab] = scale
         for cab in list(extra_scales):
-            if cab not in session.extra:
+            # An extra loco's scale stays until its stop is sent (every way out of debug sends speed 0).
+            if cab not in session.extra and session.wanted.get(cab, (0, True))[0] == 0:
                 extra_scales.pop(cab).get_parent().destroy()
         warns = session.warnings()
         warning_label.set_markup("\n".join(_span("⚠ " + w, RED, True) for w in warns))
@@ -1521,10 +1544,11 @@ def run(args) -> int:
     timing = {"start": time.monotonic()}
     result = {"code": 0, "done": False}
 
-    def finish() -> None:
+    def finish(why: str = "the Throttle window closed") -> None:
         if result["done"]:
             return
         result["done"] = True
+        session.close(why)              # in debug: speed 0 to every loco driven here, and the audit record
         refresh()
         if args.snapshot is not None:
             while Gtk.events_pending():
@@ -1557,7 +1581,8 @@ def run(args) -> int:
 
     window.connect("destroy", lambda *_: finish())
     for sig_number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig_number, lambda *_: (finish(), False)[1])
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig_number,
+                             lambda *_, name=signal.Signals(sig_number).name: (finish(f"{name} received"), False)[1])
     GLib.timeout_add(TICK_MS, tick)
     window.show_all()
     refresh()
