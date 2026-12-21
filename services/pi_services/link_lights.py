@@ -92,6 +92,31 @@ def _age(fmt_age, now: float, mono: Optional[float]) -> str:
     return fmt_age(now - mono) if mono is not None else "at a time not known"
 
 
+def newer_mono(a, b) -> Optional[bool]:
+    """Whether reading ``a`` came after reading ``b``, by monotonic stamp, never by wall ts (UL6).
+
+    ``b`` None: True. Both stamped: compare the stamps. A line with no stamp is one reloaded from the log
+    (production stamps every live line on receipt), so it is older than any stamped line. Neither stamped:
+    None, the order is not known."""
+    if b is None:
+        return True
+    if a.mono is not None and b.mono is not None:
+        return a.mono > b.mono
+    if a.mono is None and b.mono is None:
+        return None
+    return a.mono is not None
+
+
+def _maybe_after(event, answer) -> bool:
+    """``event`` may have come after the newest answer, by monotonic stamp (UL6). An order that is not
+    known counts as after, so the lamp says unknown rather than live."""
+    return newer_mono(event, answer) is not False
+
+
+def _order(reading) -> float:
+    """Sort key for the newest of several events: the monotonic stamp; an unstamped (reloaded) line first."""
+    return reading.mono if reading.mono is not None else float("-inf")
+
 def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
     """The track-power lamp, from ``book`` (link_sensors.SensorBook, duck-typed: ``reading(key)`` and
     ``heard_ts(link)``)."""
@@ -113,17 +138,17 @@ def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
 
     # What happened after the newest answer that could change the lamp unseen, newest first.
     since = []
-    if ready is not None and (answer is None or ready.ts > answer.ts):
-        since.append((ready.ts, f"the Mega said READY {_age(fmt_age, now, ready.mono)} (a restart, or its answer to "
+    if ready is not None and _maybe_after(ready, answer):
+        since.append((_order(ready), f"the Mega said READY {_age(fmt_age, now, ready.mono)} (a restart, or its answer to "
                                 "mega_feed's ?) and has not answered a letter since"))
-    if link is not None and link.value in ("close", "linkdown") and (answer is None or link.ts > answer.ts):
-        since.append((link.ts, f"the Mega's link {'closed' if link.value == 'close' else 'went down'} "
+    if link is not None and link.value in ("close", "linkdown") and _maybe_after(link, answer):
+        since.append((_order(link), f"the Mega's link {'closed' if link.value == 'close' else 'went down'} "
                                f"{_age(fmt_age, now, link.mono)}"))
-    if watchdog is not None and (answer is None or watchdog.ts > answer.ts):
-        since.append((watchdog.ts, f"the Mega's watchdog flashed it red {_age(fmt_age, now, watchdog.mono)} (no letter "
+    if watchdog is not None and _maybe_after(watchdog, answer):
+        since.append((_order(watchdog), f"the Mega's watchdog flashed it red {_age(fmt_age, now, watchdog.mono)} (no letter "
                                    "for 3 s); mega_feed shows the next answer only if it differs from the last one"))
     if since:
-        return row(UNKNOWN, "unknown: " + max(since)[1])
+        return row(UNKNOWN, "unknown: " + max(since, key=lambda item: item[0])[1])
     if answer is None:
         if asked is not None:
             return row(UNKNOWN, "unknown: letters sent, no answer seen (is the Mega running kitt_mega?)")

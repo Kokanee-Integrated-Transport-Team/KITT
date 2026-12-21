@@ -471,9 +471,9 @@ class LayoutState:
         return {name: start for name in self.diagram.turnouts}
 
     def update(self, link: str, direction: str, line: str, ts: float, mono: Optional[float] = None) -> bool:
-        self._mono = mono
         """Apply one tapped event. Returns True when something on the diagram changed. Only what a
         board said (rx) changes block or turnout state; a command sent is not a fact."""
+        self._mono = mono
         line = line.strip()
         if link == "csb1" and direction in ("open", "close", "linkdown"):
             self.csb1_link = {"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction]

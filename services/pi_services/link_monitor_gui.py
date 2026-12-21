@@ -2212,7 +2212,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         if key not in rows:
             return False
         popover_wait["key"] = key
-        markup = sensor_popover_markup(tree["rows"].get(key), xref.specs.get(key), xref.where_used(key), clock())
+        markup = sensor_popover_markup(tree["rows"].get(key), xref.specs.get(key), xref.where_used(key),
+                                       mono_clock())      # the rows age by mono stamps (UL6)
         popover_label.set_markup(markup)
         if args.snapshot is not None:
             # TEST ONLY: an off-screen window cannot show a popover, so its content is drawn on its own and

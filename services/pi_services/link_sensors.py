@@ -266,7 +266,7 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
     reader_where = "Mega Serial2 (pin 17)"
     if layout is not None and layout.diagram.rfid_block:
         reader_where += f", in {layout.diagram.blocks[layout.diagram.rfid_block].title}"
-    erring = error is not None and (tag is None or error.ts > tag.ts) and error.mono is not None and now - error.mono <= ERROR_SHOW_S
+    erring = error is not None and lights.newer_mono(error, tag) is True and error.mono is not None and now - error.mono <= ERROR_SHOW_S
     rows.append(SensorRow("rfid", "RFID reader", reader_where,
                           FAULT if erring else OK if tag else WAITING,
                           f"{error.value} {ld.age_text(fmt_age, now, error.mono)}" if erring

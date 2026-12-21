@@ -190,7 +190,7 @@ class SensorRowTests(unittest.TestCase):
         return {row.key: row for row in lsn.sensor_rows(state, now, lm.fmt_age, ls.load_system())}
 
     def test_a_backward_wall_step_does_not_make_a_silent_detector_fresh(self) -> None:
-        # UL6: the report's wall stamp is 10 min ahead of the wall clock after a step back; ages use mono.
+        # UL6: the report's wall stamp is 26 min (1560 s) ahead of the wall clock after a step back; ages use mono.
         state = monitor()
         state.ingest(lm.Event(ts=1600.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=10.0))
         row = self.rows(state, 40.0)["occ:B1"]
@@ -236,6 +236,13 @@ class SensorRowTests(unittest.TestCase):
         feed(state, 2.0, "rfid", "ERR checksum")
         self.assertEqual(self.rows(state, 3.0)["rfid"].health, lsn.FAULT)
         self.assertEqual(self.rows(state, 2.0 + lsn.ERROR_SHOW_S + 1)["rfid"].health, lsn.OK)
+
+    def test_rfid_error_after_a_tag_is_a_fault_after_a_backward_wall_step(self) -> None:
+        # UL6: the error's wall stamp (400) is behind the tag's (1000), but by mono it came after.
+        state = monitor()
+        state.ingest(lm.Event(ts=1000.0, link="rfid", dir="rx", line="TAG 0A1B2C3D4E", mono=1.0))
+        state.ingest(lm.Event(ts=400.0, link="rfid", dir="rx", line="ERR checksum", mono=2.0))
+        self.assertEqual(self.rows(state, 3.0)["rfid"].health, lsn.FAULT)
 
 
 class LiveHealthTests(unittest.TestCase):

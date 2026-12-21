@@ -47,11 +47,24 @@ class LampTests(unittest.TestCase):
 
     def test_a_mega_heard_with_no_monotonic_stamp_is_not_live(self) -> None:
         # UL6: an unstamped line (an old mega_feed, or the log) gives no age, so the lamp is not shown live.
+        # The unstamped line is 1 s before now (live if it counted, by mono or by wall ts); the stamped answer
+        # is far outside LAMP_LIVE_S, so only a lamp that ignores the unstamped line reads not live.
         st = state(("rx", "OK green", 10.0))
-        st.ingest(lm.Event(ts=11.0, link="rfid", dir="rx", line="OCC B1 CLEAR"))
+        st.ingest(lm.Event(ts=999.0, link="rfid", dir="rx", line="OCC B1 CLEAR"))
         row = lamp(st, 1000.0)
         self.assertNotEqual(row.health, lsn.OK)
         self.assertIn("silent for", row.now)            # the newest stamped line (10.0) gives the age
+
+    def test_a_ready_after_the_answer_wins_by_mono_after_a_backward_wall_step(self) -> None:
+        # The wall clock steps back between the answer (ts 1000) and the READY (ts 405): mono orders them.
+        st = state()
+        st.ingest(lm.Event(ts=1000.0, link="rfid", dir="rx", line="OK green", mono=10.0))
+        st.ingest(lm.Event(ts=405.0, link="rfid", dir="rx", line="READY kitt_mega 1 occ B1:24", mono=15.0))
+        for t in range(16, 20):
+            st.ingest(lm.Event(ts=405.0 + t, link="rfid", dir="rx", line="OCC B1 CLEAR", mono=float(t)))
+        row = lamp(st, 20.0)
+        self.assertEqual(row.health, lsn.WAITING)
+        self.assertIn("the Mega said READY 5.0 s ago", row.now)
 
     def test_an_unchanged_answer_stays_live_while_the_mega_is_heard(self) -> None:
         # mega_feed shows "OK green" once; the Mega keeps answering, and other lines keep coming.
