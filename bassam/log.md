@@ -143,3 +143,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 01:05 UTC (18:05 Vancouver 2026-12-20, UTC-7): step 4 UTC audit pushed (540973c): 71 findings, 7 SAFETY fixes; worker about 199k; for-ron sent with the PR id clash noted.
 - 2026-12-21 01:07 UTC (18:07 Vancouver 2026-12-20, UTC-7): page relay: owner answers Q-109 (leave old records; show them with a (local, old record) note); forwarded to Ron IX verbatim.
 - 2026-12-21 01:07 UTC (18:07 Vancouver 2026-12-20, UTC-7): page relay: owner answers Q-107 (UTC throughout; week starts Monday 00:00 UTC); forwarded to Ron IX verbatim.
+- 2026-12-21 01:08 UTC (18:08 Vancouver 2026-12-20, UTC-7): part B checked and pushed (2a5f890): one CSB1 is the minimum (A and B both MAIN); advice two. Part B about 281k vs 210k (34 % over): stopped and asked Ron IX before part A.
