@@ -723,7 +723,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(any("6313" in c for c in t.sent if c not in sl.SPEED_ZERO))
         self.assertIn("SUPERVISED DRIVE: loco 645, forward only, top speed step 60 in notches of 4", out)
         self.assertIn("No mute function known for loco 645", out)
-        self.assertIn("The turnouts are set so nothing shorts", out)
+        self.assertIn("T3 and T4 are set so nothing shorts", out)
         self.assertFalse(self.mute_state.exists())                   # no mute answer to save
         line = self.drive_log.read_text()
         self.assertIn("mode=simulate operators=Pat Example loco=645 cap=60 top_step=8", line)
