@@ -61,6 +61,7 @@ ADMIN_GROUP = "sudo"
 IDLE_S = 15 * 60
 DEV_IDLE_S = 10 * 60               # developer mode: idle re-lock (docs/permission-modes.md, 4.2)
 DEV_MAX_S = 60 * 60                # developer mode: at most this long, then the password again
+PROOF_WARN_S = 60.0                # a proof that could not be removed: the Console warns again this often
 MAX_ORDER_QTY = ku.MAX_BEERS        # 24: the one limit, shared with kitt_users and beer_orders
 # An audit record never carries a key containing one of these words, whatever a caller passes.
 _SECRET_KEYS = ("password", "passwd", "secret", "token")
@@ -125,6 +126,9 @@ class AdminSession:
         self.dev_since = 0.0
         self.dev_from_admin = False        # admin mode was already on when dev was typed: exit goes back to it
         self.off_message = ""              # what the last automatic re-lock turned off, for the Console
+        self._stale_tokens: List[str] = []  # proofs that could not be removed yet: tried again each tick
+        self.proof_warning = ""            # why one is left, for the Console, until it is gone
+        self.proof_cleared = False         # a left proof has just gone: the Console says so once
         # Proof of admin mode for the Throttle window (admin_token.py). None: no proof is kept (tests, and
         # snapshots), so throttle debug cannot be opened from this session.
         self.token_path = token_path
@@ -162,6 +166,7 @@ class AdminSession:
         """True if this call just turned admin or developer mode off. The GUI calls it on a timer;
         ``off_message`` then says what went off and why."""
         now = self._now(now)
+        self.retry_proof_removal()
         if self._on and now - self.last_activity >= IDLE_S:
             if self._dev:
                 self._dev = False
@@ -321,10 +326,32 @@ class AdminSession:
         self._token_written = now
 
     def _drop_token(self) -> None:
-        if self._token:
-            at.remove(self.token_path, self._token)
+        if self._token and not at.remove(self.token_path, self._token) and at.left(self.token_path, self._token):
+            self._stale_tokens.append(self._token)
+            self._warn_proof_left()
         self._token = ""
         self._token_written = 0.0
+
+    def retry_proof_removal(self) -> None:
+        """Try again to remove each proof that could not be removed when admin mode ended (remove() has
+        already overwritten it with an expired record if it could). Called each tick, from check_idle."""
+        if not self._stale_tokens:
+            return
+        self._stale_tokens = [t for t in self._stale_tokens
+                              if not at.remove(self.token_path, t) and at.left(self.token_path, t)]
+        if self._stale_tokens:
+            self._warn_proof_left()
+        else:
+            self.proof_warning = ""
+            self.proof_cleared = True
+            self.audit("admin_proof_removed", reason="retried")
+
+    def _warn_proof_left(self) -> None:
+        if not self.proof_warning:
+            self.audit("admin_proof_left", path=str(self.token_path))
+        self.proof_warning = (f"Warning: the admin proof file {self.token_path} could not be removed. It was "
+                              "made expired where it could be, so the Throttle window refuses it; KITT LINK "
+                              "keeps trying to remove it. Check the folder's permissions.")
 
     # -- audit ------------------------------------------------------------------------------
 
@@ -441,6 +468,7 @@ class Console:
         # What "yes" confirms: ("name", qty, name, True) adds a new name; ("fridge", qty, name, new)
         # accepts the fridge rule's offer (a partial order, or 1 beer when nothing is free).
         self._pending_new: Optional[Tuple[str, int, str, bool]] = None
+        self._proof_warned: Optional[float] = None   # when the left-proof warning was last shown
 
     # -- helpers ----------------------------------------------------------------------------
 
@@ -476,8 +504,29 @@ class Console:
         now = self._now(now)
         if self.session.check_idle(now):
             action = ACTION_ADMIN_OFF if not self.session.is_admin(now) else ACTION_DEV_OFF
-            return self._result(self.session.off_message, now, action)
+            lines = [self.session.off_message] + self._proof_lines(now)
+            return self._result(lines, now, action)
+        lines = self._proof_lines(now)
+        if lines:
+            return self._result(lines, now, kind=KIND_ERROR if self.session.proof_warning else "")
         return None
+
+    def _proof_lines(self, now: float) -> List[str]:
+        """The warning about an admin proof that could not be removed: when it starts, then every
+        PROOF_WARN_S until it is gone, and one line when it is. Never while the password prompt is open (the
+        normal prompt would come back while a password is being typed)."""
+        if self.awaiting_password:
+            return []
+        if self.session.proof_cleared:
+            self.session.proof_cleared = False
+            self._proof_warned = None
+            return ["The admin proof file left behind is gone now (removed, or replaced by a new one)."]
+        if not self.session.proof_warning:
+            return []
+        if self._proof_warned is not None and now - self._proof_warned < PROOF_WARN_S:
+            return []
+        self._proof_warned = now
+        return [self.session.proof_warning]
 
     def cancel_password(self, now: Optional[float] = None) -> ConsoleResult:
         """The user pressed Escape or Ctrl+C at the password prompt."""
