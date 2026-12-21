@@ -32,6 +32,12 @@ Rules (owner, 2026-12-11; the owner calls this logic critical):
   is not proved to sit in that block). A detector that repeats its reading (the Mega) is UNKNOWN once
   ``stale_s`` passes with no report; a CSB1 detector is void while KITT LINK cannot see the CSB1 link
   (link_occupancy.py).
+- **Uncommissioned RFID reader:** treated like an uncommissioned detector's OCCUPIED until the reader's
+  commissioning step passes and ``commissioned = true`` is set for it in ``occupancy.toml``. A read
+  anchors and narrows no train and feeds no direction pair, but it is kept as evidence: a train that can
+  be there is widened to include the block, a loco KITT does not track leaves an unidentified train
+  there, and a read that puts a tracked train somewhere KITT does not have it halts, with a "reader not
+  commissioned" note.
 - **HALT** (latched until an admin acknowledges it in admin mode, ``acknowledge_halt``): a detector
   goes occupied where no tracked train can be (and no lost train can explain it); a detector goes
   occupied where the only trains that can be there are on routes that do not use that block; a train
@@ -114,6 +120,8 @@ class Reader:
     position: str = ""
     placeholder: bool = False
     notes: str = ""
+    commissioned: bool = False        # set once its commissioning step passes; until then a read is not used
+    date: str = ""
 
 
 @dataclass(frozen=True)
@@ -169,7 +177,7 @@ class Config:
         detectors = {block: Detector(block, sensor, True, "", "DEMO wiring") for block, sensor in sensors.items()}
         readers = dict(self.readers)
         if reader_block:
-            readers = {"DEMO-RFID": Reader("DEMO-RFID", reader_block, "DEMO wiring")}
+            readers = {"DEMO-RFID": Reader("DEMO-RFID", reader_block, "DEMO wiring", commissioned=True)}
         return replace(self, detectors=detectors, readers=readers, pairs=())
 
 
@@ -252,7 +260,8 @@ def parse_config(data: Mapping, blocks: Optional[Sequence[str]] = None,
         if ident in readers:
             raise OccupancyConfigError(f"{where}: reader {ident} is listed twice")
         readers[ident] = Reader(ident, block_name(raw.get("block", ""), where, placeholder),
-                                _text(raw, "position", where, ""), placeholder, _text(raw, "notes", where, ""))
+                                _text(raw, "position", where, ""), placeholder, _text(raw, "notes", where, ""),
+                                _flag(raw, "commissioned", where), _text(raw, "date", where, ""))
     reversing = data.get("reversing_sections", [])
     if not isinstance(reversing, list):
         raise OccupancyConfigError("reversing_sections must be a list of blocks")
@@ -906,6 +915,9 @@ class _Engine:
             self.notes.append(f"RFID read of {read.cab} on reader {read.reader}, which is not placed: not used")
             return
         block = reader.block
+        if not reader.commissioned:
+            self.uncommissioned_rfid(read, block)
+            return
         key = str(read.cab)
         tr = self.s.trains.get(key)
         if tr is None:
@@ -945,6 +957,37 @@ class _Engine:
                 self.notes.append(f"{key} and {other.key} are both reported in {block}")
         self.s.rfid_seen[(read.reader, read.cab)] = read.ts
         self.direction_pair(read, tr)
+
+    def uncommissioned_rfid(self, read: RfidRead, block: str) -> None:
+        """A read from a reader that is not commissioned, treated like an uncommissioned detector's
+        OCCUPIED: it anchors and narrows no train, merges no unidentified train and feeds no direction
+        pair, but its positive evidence is kept. A tracked train that can be there is widened to include
+        the block; one KITT has elsewhere halts as on a commissioned reader, with a note; a loco KITT does
+        not track (or has lost) leaves an unidentified train in the block, so the block is not CLEAR."""
+        note = " (reader not commissioned)"
+        key = str(read.cab)
+        self.notes.append(f"RFID read of {read.cab} on reader {read.reader} in {block}, which is not commissioned: "
+                          f"it places no train; the block is kept occupied")
+        tr = self.s.trains.get(key)
+        if tr is None or tr.lost:
+            if not any(block in o.footprint() for o in self.s.trains.values()):
+                self.ghost(block, f"in {block}: {key} read by {read.reader}{note}, not identified")
+            return
+        positions = self.reach_now(tr, block)
+        if not positions and tr.anchor != block:
+            before = sorted(tr.footprint())
+            if self.reach(tr, block, True) and tr.facing is not None:
+                self.halt(f"{key} was read by {read.reader}{note} in {block}, which it can reach only by running "
+                          f"against its known direction", [block] + before, read.ts)
+            else:
+                where = tr.anchor or ", ".join(before)
+                self.halt(f"{key} was read by {read.reader}{note} in {block}, but KITT has it in {where}: a train "
+                          f"detected in two places", [block] + before, read.ts)
+            tr.states = frozenset(set(tr.states) | set(self.seeds(tr, block)))
+            tr.how = (f"read by {read.reader}{note} in {block}, but KITT also had it in "
+                      f"{', '.join(before) or 'no block'}: it may be in either place (halted)")
+        elif positions:
+            tr.states = frozenset(set(tr.states) | positions)       # only widen: not proven to sit there
 
     def direction_pair(self, read: RfidRead, tr: TrainState) -> None:
         for pair in self.c.pairs:
@@ -1382,7 +1425,9 @@ def commissioning_checklist(config: Config) -> List[Step]:
             + (f" in {reader.block} ({reader.position})" if reader.block else "") + "; then a loco with no tag.",
             f"One TAG line with that loco's tag on the RFID link, KITT places the loco in {reader.block or 'its block'}; "
             f"no read for the untagged loco.",
-            PLACEHOLDER if reader.placeholder else PENDING, reader.position if reader.placeholder else ""))
+            PLACEHOLDER if reader.placeholder else COMMISSIONED if reader.commissioned else PENDING,
+            reader.position if reader.placeholder else
+            (f"{reader.date}: {reader.notes}" if reader.commissioned else reader.notes)))
     for pair in config.pairs:
         out.append(Step(
             "direction pair", pair.id, pair.block or "not placed",

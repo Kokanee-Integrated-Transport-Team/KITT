@@ -245,11 +245,13 @@ class CommissionedTests(unittest.TestCase):
                 shutil.copy(OVAL / name, folder / name)
             self.assertEqual(lay.load_layout(folder).commissioned, frozenset())     # no file: nothing trusted
             text = (OVAL / "occupancy.toml").read_text(encoding="utf-8")
-            self.assertEqual(text.count("commissioned = false"), 1)
-            (folder / "occupancy.toml").write_text(text.replace("commissioned = false", "commissioned = true"),
+            # The B1 detector's flag; the RFID readers have their own (S40).
+            flag = 'sensor = "mega:B1"\nrepeats = true\ncommissioned = false'
+            self.assertEqual(text.count(flag), 1)
+            (folder / "occupancy.toml").write_text(text.replace(flag, flag.replace("false", "true")),
                                                    encoding="utf-8")
             self.assertEqual(lay.load_layout(folder).commissioned, frozenset({"west_curve"}))
-            (folder / "occupancy.toml").write_text(text.replace("commissioned = false", 'commissioned = "yes"'),
+            (folder / "occupancy.toml").write_text(text.replace(flag, flag.replace("false", '"yes"')),
                                                    encoding="utf-8")
             with self.assertRaisesRegex(lay.LayoutError, "commissioned must be true or false"):
                 lay.load_layout(folder)

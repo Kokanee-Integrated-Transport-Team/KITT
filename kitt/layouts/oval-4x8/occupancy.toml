@@ -55,18 +55,22 @@ notes = "Uncommissioned 2026-12-12 (owner): BD20 unwired, so its CLEAR is not a 
 # -- RFID readers -------------------------------------------------------------------------------
 # PLACEHOLDERS: no reader is mounted on the oval yet. A read identifies the train in the reader's block.
 # position: where along the block (free text, for the commissioning sheet).
+# commissioned: false until the reader's commissioning step passes (docs/commissioning.md); until then a read
+# is noted and anchors no train. Set true, with date and notes, once it passes.
 
 [[rfid_readers]]
 id = "RFID-A"
 block = ""
 position = "PLACEHOLDER: first reader of the direction pair"
 placeholder = true
+commissioned = false
 
 [[rfid_readers]]
 id = "RFID-B"
 block = ""
 position = "PLACEHOLDER: second reader, more than one tag's read range further on"
 placeholder = true
+commissioned = false
 
 # -- direction pairs ----------------------------------------------------------------------------
 # Two readers in a row in one block, spaced more than one tag's read range apart. Whichever reads a tag
