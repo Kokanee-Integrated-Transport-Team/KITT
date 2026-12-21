@@ -121,3 +121,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 00:01 UTC (17:01 Vancouver, UTC-7): Ron IX brief (D-358): after the reset, (1) D-356 dropdown round, (2) D-358 board time-format round, (3) D-358 code audit note (research, about 200k), (4) then interlock and S41/F2. Reminder reset for 00:53 UTC.
 - 2026-12-21 00:05 UTC (17:05 Vancouver 2026-12-20, UTC-7): owner request (second or third CSB1 as booster for the full layout, and how it works with turnout control) forwarded to Ron IX word for word; not started.
 - 2026-12-21 00:06 UTC (17:06 Vancouver 2026-12-20, UTC-7): Ron IX: CSB1 booster question folds into step 4 as part B of the turnout interlock note (one note, one adversarial check); step 4 budget to be stated to Ron IX before starting.
+- 2026-12-21 00:06 UTC (17:06 Vancouver 2026-12-20, UTC-7): Ron IX part A brief received (turnout interlock, review/turnout-interlock-2026-12-21.md); step 4 budget about 500k sent for Ron's yes.
