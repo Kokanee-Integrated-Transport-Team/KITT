@@ -17,7 +17,7 @@ def state(*lines):
     st = lm.MonitorState()
     st.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
     for direction, line, ts in lines:
-        st.ingest(lm.Event(ts=ts, link="rfid", dir=direction, line=line))
+        st.ingest(lm.Event(ts=ts, link="rfid", dir=direction, line=line, mono=ts))
     return st
 
 
@@ -45,11 +45,19 @@ class LampTests(unittest.TestCase):
         self.assertEqual(asked_only.health, lsn.WAITING)              # asked is not shown as lit
         self.assertIn("no answer seen", asked_only.now)
 
+    def test_a_mega_heard_with_no_monotonic_stamp_is_not_live(self) -> None:
+        # UL6: an unstamped line (an old mega_feed, or the log) gives no age, so the lamp is not shown live.
+        st = state(("rx", "OK green", 10.0))
+        st.ingest(lm.Event(ts=11.0, link="rfid", dir="rx", line="OCC B1 CLEAR"))
+        row = lamp(st, 1000.0)
+        self.assertNotEqual(row.health, lsn.OK)
+        self.assertIn("silent for", row.now)            # the newest stamped line (10.0) gives the age
+
     def test_an_unchanged_answer_stays_live_while_the_mega_is_heard(self) -> None:
         # mega_feed shows "OK green" once; the Mega keeps answering, and other lines keep coming.
         st = state(("rx", "OK green", 10.0))
         for t in range(11, 60):
-            st.ingest(lm.Event(ts=float(t), link="rfid", dir="rx", line="OCC B1 CLEAR"))
+            st.ingest(lm.Event(ts=float(t), link="rfid", dir="rx", line="OCC B1 CLEAR", mono=float(t)))
         self.assertEqual(lamp(st, 60.0).health, lsn.OK)
         silent = lamp(st, 60.0 + ll.LAMP_LIVE_S + 30)                 # then the Mega's link goes quiet
         self.assertEqual(silent.health, lsn.STALE)
@@ -78,7 +86,7 @@ class LampTests(unittest.TestCase):
         def mega(line: str, t: float) -> None:
             clock[0] = t
             if relay.mega_line(line):
-                st.ingest(lm.Event(ts=t, link="rfid", dir="rx", line=line))
+                st.ingest(lm.Event(ts=t, link="rfid", dir="rx", line=line, mono=t))
 
         mega("READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31", 100.0)
         for t in range(101, 131):                                      # the Mega answers every second

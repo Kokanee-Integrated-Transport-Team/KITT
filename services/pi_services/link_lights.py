@@ -87,8 +87,9 @@ class LightRow:
     details: List[str] = field(default_factory=list)
 
 
-def _age(fmt_age, now: float, ts: float) -> str:
-    return fmt_age(now - ts)
+def _age(fmt_age, now: float, mono: Optional[float]) -> str:
+    """The age of a monotonic stamp on the monotonic ``now``; never a wall difference (UL6)."""
+    return fmt_age(now - mono) if mono is not None else "at a time not known"
 
 
 def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
@@ -96,7 +97,7 @@ def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
     ``heard_ts(link)``)."""
     answer, watchdog = book.reading(LAMP_KEY), book.reading(LAMP_WATCHDOG_KEY)
     asked, ready, link = book.reading(LAMP_ASKED_KEY), book.reading("mega:ready"), book.reading(MEGA_LINK_KEY)
-    heard = book.heard_ts("rfid")
+    heard, heard_mono = book.heard_ts("rfid"), book.heard_mono("rfid")
     pins = ", ".join(f"{i.title.split(',')[-1].strip()} on {'/'.join(p.pin for p in i.pins)}"
                      for i in items if i.id in LAMP_ITEMS and i.pins)
     details = [f"LEDs: {pins}" if pins else "LEDs: not in the inventory",
@@ -104,7 +105,7 @@ def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
                "shows an answer only when it changes, so it counts as current while the Mega's link is heard."]
     if asked is not None:
         details.append(f"Last letter shown by mega_feed: {asked.value} ({LAMP_LETTERS.get(asked.value, '?')}) "
-                       f"{_age(fmt_age, now, asked.ts)}")
+                       f"{_age(fmt_age, now, asked.mono)}")
     where = "Mega D33 / D32 / D31"
 
     def row(health: str, text: str) -> LightRow:
@@ -113,13 +114,13 @@ def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
     # What happened after the newest answer that could change the lamp unseen, newest first.
     since = []
     if ready is not None and (answer is None or ready.ts > answer.ts):
-        since.append((ready.ts, f"the Mega said READY {_age(fmt_age, now, ready.ts)} (a restart, or its answer to "
+        since.append((ready.ts, f"the Mega said READY {_age(fmt_age, now, ready.mono)} (a restart, or its answer to "
                                 "mega_feed's ?) and has not answered a letter since"))
     if link is not None and link.value in ("close", "linkdown") and (answer is None or link.ts > answer.ts):
         since.append((link.ts, f"the Mega's link {'closed' if link.value == 'close' else 'went down'} "
-                               f"{_age(fmt_age, now, link.ts)}"))
+                               f"{_age(fmt_age, now, link.mono)}"))
     if watchdog is not None and (answer is None or watchdog.ts > answer.ts):
-        since.append((watchdog.ts, f"the Mega's watchdog flashed it red {_age(fmt_age, now, watchdog.ts)} (no letter "
+        since.append((watchdog.ts, f"the Mega's watchdog flashed it red {_age(fmt_age, now, watchdog.mono)} (no letter "
                                    "for 3 s); mega_feed shows the next answer only if it differs from the last one"))
     if since:
         return row(UNKNOWN, "unknown: " + max(since)[1])
@@ -128,9 +129,10 @@ def lamp_row(now: float, fmt_age, book, items: Sequence) -> LightRow:
             return row(UNKNOWN, "unknown: letters sent, no answer seen (is the Mega running kitt_mega?)")
         return row(UNKNOWN, "unknown: no lamp letter or answer seen (mega_feed sends them while it serves the lamp)")
     state = LAMP_STATES.get(answer.value, answer.value)
-    if heard is not None and now - heard <= LAMP_LIVE_S:
+    if heard_mono is not None and now - heard_mono <= LAMP_LIVE_S:
         return row(LIVE, state)
-    silent = f"the Mega silent for {fmt_age(now - heard)}" if heard is not None else "the Mega not heard"
+    silent = ("the Mega not heard" if heard is None else "the Mega last heard at a time not known"
+              if heard_mono is None else f"the Mega silent for {fmt_age(now - heard_mono)}")
     return row(LAST_KNOWN, f"last known ({silent}): {state}")
 
 
@@ -186,6 +188,9 @@ class _NoReadings:
         return None
 
     def heard_ts(self, _link):
+        return None
+
+    def heard_mono(self, _link):
         return None
 
 

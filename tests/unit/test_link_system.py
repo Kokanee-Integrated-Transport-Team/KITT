@@ -7,6 +7,7 @@ import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 
+from services.pi_services import link_decode as ld
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_sensors as lsn
@@ -30,7 +31,7 @@ def monitor(layout: bool = True) -> lm.MonitorState:
 
 
 def feed(state: lm.MonitorState, ts: float, link: str, line: str, direction: str = "rx") -> None:
-    state.ingest(lm.Event(ts=ts, link=link, dir=direction, line=line))
+    state.ingest(lm.Event(ts=ts, link=link, dir=direction, line=line, mono=ts))
 
 
 class SystemFileTests(unittest.TestCase):
@@ -187,6 +188,24 @@ class SensorBookTests(unittest.TestCase):
 class SensorRowTests(unittest.TestCase):
     def rows(self, state, now):
         return {row.key: row for row in lsn.sensor_rows(state, now, lm.fmt_age, ls.load_system())}
+
+    def test_a_backward_wall_step_does_not_make_a_silent_detector_fresh(self) -> None:
+        # UL6: the report's wall stamp is 10 min ahead of the wall clock after a step back; ages use mono.
+        state = monitor()
+        state.ingest(lm.Event(ts=1600.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=10.0))
+        row = self.rows(state, 40.0)["occ:B1"]
+        self.assertEqual(row.health, lsn.STALE)
+        self.assertIn("silent", row.now)
+        self.assertEqual(ls.live_health(state, 40.0, lm.fmt_age)["mega"].health, ls.STALE)
+
+    def test_a_report_with_no_monotonic_stamp_shows_its_age_as_not_known(self) -> None:
+        state = monitor()
+        state.ingest(lm.Event(ts=10.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED"))     # no mono
+        row = self.rows(state, 11.0)["occ:B1"]
+        self.assertEqual(row.health, lsn.STALE)
+        self.assertIn(ld.AGE_UNKNOWN, row.now)
+        self.assertIn(ld.AGE_UNKNOWN, lsn.row_cells(row, 11.0, lm.fmt_age)[4])
+        self.assertEqual(ld.age_text(lm.fmt_age, 11.0, None), "time not known")
 
     def test_b1_detector_live_then_stale(self) -> None:
         state = monitor()

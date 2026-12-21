@@ -168,8 +168,9 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
     return f"<span {' '.join(attrs)}>{_esc(text)}</span>" if attrs else _esc(text)
 
 
-def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
+def header_markup(state: lm.MonitorState, now: float, mono_now: Optional[float] = None) -> Tuple[str, str]:
     """(status line, facts line) as Pango markup."""
+    age_now = time.monotonic() if mono_now is None else mono_now    # ages on the monotonic clock (UL6)
     status = _span(" KITT LINK ", "#FFFFFF", True, background="#0B6E99") + "  "
     colour = {"green": "#1A7F37", "bold yellow": "#B45309", "bold magenta": "#8E24AA"}.get(state.status_style, DIM)
     status += _span(state.status, colour, state.status_style.startswith("bold"))
@@ -178,7 +179,7 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
     status += "   " + _span(f"filter: {state.filter}", None if state.filter != "all" else DIM, state.filter != "all")
     if state.log_error:
         status += "   " + _span(state.log_error, "#B45309")
-    firmware = lfw.top_bar_text(state.firmware.attention(now))     # KITT LINK checks the firmware (view only)
+    firmware = lfw.top_bar_text(state.firmware.attention(age_now))     # KITT LINK checks the firmware (view only)
     if firmware:
         status += "   " + _span(firmware, "#B45309", True)
 
@@ -188,7 +189,7 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
         text = _span(f"{label}: ", DIM)
         if value is None:
             return text + _span("not seen", DIM)
-        return text + _span(value.value, colour_of(value.value), True) + _span(f"  {lm.fmt_age(now - value.ts)}", DIM)
+        return text + _span(value.value, colour_of(value.value), True) + _span(f"  {ld.age_text(lm.fmt_age, age_now, value.mono)}", DIM)
 
     def power_colour(v: str) -> str:
         """Track power: ON green, OFF red, anything else (unknown, mixed, restarted) yellow."""
@@ -206,7 +207,7 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
         if why:
             text += _span(f" ({reason})", "#B45309")
         if value is not None:
-            text += _span(f"  was {value.value} {lm.fmt_age(now - value.ts)}", DIM)
+            text += _span(f"  was {value.value} {ld.age_text(lm.fmt_age, age_now, value.mono)}", DIM)
         return text
 
     facts = "     ".join((
@@ -214,10 +215,10 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
         board_fact(f"LOCO {ld.WATCH_LOCO}", last.loco, lambda v: "#C62828" if "EMERGENCY" in v else "#0B6E99", False),
         fact("LAST RFID TAG", last.tag, lambda v: lp.TRAIN_MAGENTA),
         _span("CSB1 restart / e-stop sent: ", DIM)
-        + _span(lm.fmt_age(now - last.csb1_restart.ts) if last.csb1_restart else "none seen",
+        + _span(ld.age_text(lm.fmt_age, age_now, last.csb1_restart.mono) if last.csb1_restart else "none seen",
                 "#B45309" if last.csb1_restart else DIM)
         + _span(" / ", DIM)
-        + _span(lm.fmt_age(now - last.estop_sent.ts) if last.estop_sent else "none seen",
+        + _span(ld.age_text(lm.fmt_age, age_now, last.estop_sent.mono) if last.estop_sent else "none seen",
                 "#B45309" if last.estop_sent else DIM),
     ))
     return status, facts
@@ -270,10 +271,10 @@ def sensor_detail_markup(row: lsn.SensorRow, now: float) -> str:
     if row.now != ls.HEALTH_WORDS[row.health]:       # the reading, unless it only repeats the status
         lines.append(_span(row.now, colour, row.health != ls.PLACEHOLDER))
     if row.last is not None:
-        lines.append(_span("LAST REPORT  ", DIM) + _esc(f"{row.last.value}, {lm.fmt_age(now - row.last.ts)}"
-                                                        f" (this value since {lm.fmt_age(now - row.last.since)})"))
+        lines.append(_span("LAST REPORT  ", DIM) + _esc(f"{row.last.value}, {ld.age_text(lm.fmt_age, now, row.last.mono)}"
+                                                        f" (this value since {ld.age_text(lm.fmt_age, now, row.last.since_mono)})"))
     if row.previous is not None:
-        lines.append(_span("BEFORE THAT  ", DIM) + _esc(f"{row.previous.value}, until {lm.fmt_age(now - row.previous.ts)}"))
+        lines.append(_span("BEFORE THAT  ", DIM) + _esc(f"{row.previous.value}, until {ld.age_text(lm.fmt_age, now, row.previous.mono)}"))
     if row.last is not None and row.last.raw:
         lines.append(_span("RAW  ", DIM) + _span(row.last.raw, TEXT_COLOURS["rx"]))
     if row.details:
@@ -501,9 +502,9 @@ def sensor_popover_markup(row: Optional[lsn.SensorRow], spec: Optional[lx.Sensor
     if row is not None:
         lines.append(_span("Now: ", DIM) + _span(row.now, HEALTH_COLOURS[row.health], True))
         if row.last is not None:
-            lines.append(_span("Last report: ", DIM) + _esc(f"{row.last.value}, {lm.fmt_age(now - row.last.ts)}"))
+            lines.append(_span("Last report: ", DIM) + _esc(f"{row.last.value}, {ld.age_text(lm.fmt_age, now, row.last.mono)}"))
         lines.append(_span("Before that: ", DIM) + _esc(
-            f"{row.previous.value}, until {lm.fmt_age(now - row.previous.ts)}" if row.previous is not None
+            f"{row.previous.value}, until {ld.age_text(lm.fmt_age, now, row.previous.mono)}" if row.previous is not None
             else "none seen"))
     lines.append(_span("Double-click the row to open it on the Sensors tab.", DIM))
     return "\n".join(lines)
@@ -2857,7 +2858,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         return ["# Status",
                 f"- KITT LINK: {ka.md_escape(state.status)}",
                 "- Track power, last seen: "
-                + (f"**{power.value}**, {lm.fmt_age(now - power.ts)}" if power else "not seen"),
+                + (f"**{power.value}**, {ld.age_text(lm.fmt_age, mono_clock(), power.mono)}" if power else "not seen"),
                 "- Locos reported in the last 30 min: " + (", ".join(str(s.cab) for s in active) or "none"),
                 "- Supervised lap: " + (f"**running** (pid {', '.join(map(str, laps))})" if laps else "not running"),
                 "> KITT LINK is not a safety device: look at the layout."]
@@ -3982,7 +3983,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         if not force and state.version == timing["panes_version"] and mono - timing["refreshed"] < REFRESH_S:
             return
         timing["refreshed"] = mono
-        status, facts = header_markup(state, now)
+        status, facts = header_markup(state, now, mono_clock())
         status_label.set_markup(status)
         facts_label.set_markup(facts)
         title = state.layout.diagram.title if state.layout is not None else "no layout"
@@ -4210,11 +4211,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             view.update(roster, roster_problem, writeups, writeups_problem, roster_type_ranks(), admin_view())
 
     def refresh_sensors(now: float, tab: str = "sensors") -> None:
-        rows = lsn.sensor_rows(state, now, lm.fmt_age, system, xref_vpins, xref_planned)
+        rows = lsn.sensor_rows(state, mono_clock(), lm.fmt_age, system, xref_vpins, xref_planned)
         tree["rows"] = {r.key: r for r in rows}
         values = []
         for row in rows:
-            cells = lsn.row_cells(row, now, lm.fmt_age)
+            cells = lsn.row_cells(row, mono_clock(), lm.fmt_age)
             values.append([row.key, *cells, HEALTH_COLOURS[row.health]])
         keys = [v[0] for v in values]
         if keys != [r[0] for r in sensor_store]:
@@ -4229,7 +4230,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             return
         refresh_sensor_tree(rows, now)
         chosen = next((r for r in rows if r.key == ui["sensor"]), None)
-        sensor_detail.set_markup(sensor_detail_markup(chosen, now) + "\n\n" + sensor_xref_markup(xref.specs.get(chosen.key))
+        sensor_detail.set_markup(sensor_detail_markup(chosen, mono_clock()) + "\n\n" + sensor_xref_markup(xref.specs.get(chosen.key))
                                  if chosen is not None else _span("Select a sensor to see its details.", DIM))
         focus = ui["sensor_focus"]
         focus_bar.set_visible(bool(focus))
@@ -4247,7 +4248,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         for group, title, summary, colour, members in groups:
             values[f"group:{group}"] = [f"group:{group}", title, "", summary, "", "", "", colour, 700, None]
             for r in members:
-                cells = lsn.row_cells(r, now, lm.fmt_age)
+                cells = lsn.row_cells(r, mono_clock(), lm.fmt_age)
                 back = "#FFF3C4" if r.key == ui["sensor_focus"] else None
                 values[r.key] = [r.key, *cells, HEALTH_COLOURS[r.health], 400, back]
         if shape != tree["shape"]:
@@ -4285,7 +4286,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         if system is None:
             system_detail.set_markup(_span(system_error, "#B45309", True))
             return
-        live = ls.live_health(state, now, lm.fmt_age)
+        live = ls.live_health(state, mono_clock(), lm.fmt_age)
         health = ls.device_health(system, live)
         system_view.set_svg(ls.render_svg(system, "system", health, live, ui["device"]))
         if ui["device"] is None:

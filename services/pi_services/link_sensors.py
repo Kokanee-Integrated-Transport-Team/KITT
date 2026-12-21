@@ -41,6 +41,8 @@ class Reading:
     ts: float             # newest report of this value
     since: float          # when this value began
     raw: str = ""
+    mono: Optional[float] = None          # monotonic stamp of the newest report (None: not known)
+    since_mono: Optional[float] = None    # monotonic stamp of when this value began
 
 
 @dataclass
@@ -62,21 +64,30 @@ class SensorBook:
         self.readings: Dict[str, Reading] = {}
         self.previous: Dict[str, Reading] = {}
         self._heard: Dict[str, float] = {}
+        self._heard_mono: Dict[str, float] = {}
+        self._mono: Optional[float] = None     # the stamp of the event update() is reading
 
-    def record(self, key: str, value: str, ts: float, raw: str = "") -> None:
+    def record(self, key: str, value: str, ts: float, raw: str = "", mono: Optional[float] = None) -> None:
+        mono = self._mono if mono is None else mono
         current = self.readings.get(key)
         if current is not None and current.value == value:
             current.ts, current.raw = max(current.ts, ts), raw
+            if mono is not None and (current.mono is None or mono > current.mono):
+                current.mono = mono
             return
         if current is not None:
             self.previous[key] = current
-        self.readings[key] = Reading(value, ts, ts, raw)
+        self.readings[key] = Reading(value, ts, ts, raw, mono, mono)
 
     def reading(self, key: str) -> Optional[Reading]:
         return self.readings.get(key)
 
     def heard_ts(self, link: str) -> Optional[float]:
         return self._heard.get(link)
+
+    def heard_mono(self, link: str) -> Optional[float]:
+        """The monotonic stamp of the newest stamped line heard on ``link`` (None: none stamped)."""
+        return self._heard_mono.get(link)
 
     def faults(self, link: str, track: Optional[str] = None) -> List[str]:
         """Track alerts the CSB1 reported and has not since reported NORMAL, e.g. "track A FAULT"."""
@@ -88,7 +99,14 @@ class SensorBook:
                 out.append(f"track {key[6:]} {reading.value}")
         return sorted(out)
 
-    def update(self, link: str, direction: str, line: str, ts: float) -> None:
+    def update(self, link: str, direction: str, line: str, ts: float, mono: Optional[float] = None) -> None:
+        self._mono = mono
+        try:
+            self._update(link, direction, line, ts)
+        finally:
+            self._mono = None
+
+    def _update(self, link: str, direction: str, line: str, ts: float) -> None:
         if link == "rfid" and direction == "tx":
             letter = lights.lamp_letter(line)          # the track-power lamp letter mega_feed sent
             if letter is not None:
@@ -101,6 +119,8 @@ class SensorBook:
             return
         line = line.strip()
         self._heard[link] = max(ts, self._heard.get(link, ts))
+        if self._mono is not None:
+            self._heard_mono[link] = max(self._mono, self._heard_mono.get(link, self._mono))
         if link == "csb1":
             current = _TRACK_CURRENT_RE.match(line)
             if current:
@@ -149,7 +169,7 @@ class SensorBook:
 
 
 def _ago(fmt_age, now: float, reading: Optional[Reading]) -> str:
-    return f"{reading.value} {fmt_age(now - reading.ts)}" if reading else "none"
+    return f"{reading.value} {ld.age_text(fmt_age, now, reading.mono)}" if reading else "none"
 
 
 def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
@@ -175,10 +195,10 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
             return "watching, no report yet"
         return f"NOT VISIBLE ({reason})"
 
-    power_last = ld.Fact(power.value, power.ts) if power else None
+    power_last = ld.Fact(power.value, power.ts, power.mono) if power else None
     rows.append(SensorRow("power", "Track power", "CSB1 (<p…> replies)", csb1_health(False),
                           board_now(power.value if power else None),
-                          Reading(power_last.value, power_last.ts, power_last.ts) if power_last else None,
+                          Reading(power_last.value, power_last.ts, power_last.ts, mono=power_last.mono, since_mono=power_last.mono) if power_last else None,
                           None, ["What the CSB1 last said about track power, for every track.",
                                  "NOT A SAFETY DEVICE: never decide that track power is off from this."]))
 
@@ -205,7 +225,7 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
                               OK if prog != "unknown" else WAITING,
                               {"LOCO": f"{layout.prog_text()} ({seen.how})", "empty": f"empty ({seen.how})"}.get(
                                   prog, "unknown"),
-                              Reading(layout.prog_text(), seen.ts, seen.ts) if seen.ts is not None else None,
+                              Reading(layout.prog_text(), seen.ts, seen.ts, mono=seen.mono, since_mono=seen.mono) if seen.ts is not None else None,
                               None, ["Read by prog_reader when the CSB1 port is free, and after power-on",
                                      "current on the programming track."]))
 
@@ -218,8 +238,10 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
                 seen = book.reading(f"occ:{channel}")
                 if seen is None:
                     health, text = WAITING, "no report yet"
-                elif now - seen.ts > STALE_S:
-                    health, text = STALE, f"silent {fmt_age(now - seen.ts)} (Mega link?)"
+                elif seen.mono is None:             # no monotonic stamp: its age is not known (UL6)
+                    health, text = STALE, f"last {seen.value}, {ld.AGE_UNKNOWN} (Mega link?)"
+                elif now - seen.mono > STALE_S:
+                    health, text = STALE, f"silent {fmt_age(now - seen.mono)} (Mega link?)"
                 else:
                     health, text = OK, seen.value
                 rows.append(SensorRow(f"occ:{channel}", f"{title} detector", f"Mega channel {channel}",
@@ -231,7 +253,7 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
                 state_word = layout.block_state(name)
                 rows.append(SensorRow(f"block:{name}", f"{title} detector", f"CSB1 sensor {info.sensor}",
                                       csb1_health(False) if seen.ts is not None else WAITING, board_now(state_word),
-                                      Reading(state_word, seen.ts, seen.ts) if seen.ts is not None else None, None,
+                                      Reading(state_word, seen.ts, seen.ts, mono=seen.mono, since_mono=seen.mono) if seen.ts is not None else None, None,
                                       ["Occupancy sensor reported by the CSB1 (<Q>/<q>)."]))
             else:
                 rows.append(SensorRow(f"block:{name}", f"{title} detector", "none fitted", PLACEHOLDER,
@@ -244,25 +266,25 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
     reader_where = "Mega Serial2 (pin 17)"
     if layout is not None and layout.diagram.rfid_block:
         reader_where += f", in {layout.diagram.blocks[layout.diagram.rfid_block].title}"
-    erring = error is not None and (tag is None or error.ts > tag.ts) and now - error.ts <= ERROR_SHOW_S
+    erring = error is not None and (tag is None or error.ts > tag.ts) and error.mono is not None and now - error.mono <= ERROR_SHOW_S
     rows.append(SensorRow("rfid", "RFID reader", reader_where,
                           FAULT if erring else OK if tag else WAITING,
-                          f"{error.value} {fmt_age(now - error.ts)}" if erring
-                          else f"last tag {tag.value} {fmt_age(now - tag.ts)}" if tag else "no tag read yet",
+                          f"{error.value} {ld.age_text(fmt_age, now, error.mono)}" if erring
+                          else f"last tag {tag.value} {ld.age_text(fmt_age, now, tag.mono)}" if tag else "no tag read yet",
                           tag, book.previous.get("rfid:tag"),
                           [f"Last frame: {_ago(fmt_age, now, frame)}", f"Last error: {_ago(fmt_age, now, error)}"]))
 
-    heard = book.heard_ts("rfid")
+    heard, heard_mono = book.heard_ts("rfid"), book.heard_mono("rfid")
     ready = book.reading("mega:ready")
     rows.append(SensorRow("mega", "Mega link", "USB /dev/ttyACM0",
-                          WAITING if heard is None else STALE if now - heard > STALE_S else OK,
-                          "nothing heard yet" if heard is None else f"heard {fmt_age(now - heard)}",
+                          WAITING if heard is None else STALE if heard_mono is None or now - heard_mono > STALE_S else OK,
+                          "nothing heard yet" if heard is None else f"heard {ld.age_text(fmt_age, now, heard_mono)}",
                           ready, None, [f"Last start-up line: {_ago(fmt_age, now, ready)}"]))
     firmware = getattr(state, "firmware", None)
     if firmware is not None:
         for check in firmware.checks(now):
             health = OK if check.status == "match" else STALE if check.attention else WAITING
-            said = Reading(check.seen, check.ts, check.ts) if check.seen and check.ts is not None else None
+            said = Reading(check.seen, check.ts, check.ts, mono=check.mono, since_mono=check.mono) if check.seen and check.ts is not None else None
             rows.append(SensorRow(check.key, check.name, "Mega USB (READY line)" if check.key == "firmware:mega"
                                   else "CSB1 USB (<iDCC-EX> line)" if check.key == "firmware:csb1"
                                   else "CSB1 USB (<jA> route list)",
@@ -311,6 +333,6 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
 
 def row_cells(row: SensorRow, now: float, fmt_age) -> Tuple[str, str, str, str, str, str]:
     """(name, where, status, now, last report, previous) as text for a table."""
-    last = f"{row.last.value} · {fmt_age(now - row.last.ts)}" if row.last else "—"
-    previous = f"{row.previous.value} · until {fmt_age(now - row.previous.ts)}" if row.previous else "—"
+    last = f"{row.last.value} · {ld.age_text(fmt_age, now, row.last.mono)}" if row.last else "—"
+    previous = f"{row.previous.value} · until {ld.age_text(fmt_age, now, row.previous.mono)}" if row.previous else "—"
     return row.name, row.where, ls.HEALTH_WORDS[row.health], row.now, last, previous
