@@ -232,7 +232,7 @@ def main(argv=None) -> int:
         return 2
 
     def say(text: str) -> None:
-        print(time.strftime("%H:%M:%S ") + text, flush=True)
+        print(time.strftime("%H:%M:%SZ ", time.gmtime()) + text, flush=True)   # UTC (D-358)
 
     if not args.arm_live:
         holders = port_holders(args.port)

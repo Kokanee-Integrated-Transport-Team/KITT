@@ -551,7 +551,7 @@ class ViewerTests(unittest.TestCase):
         self.assertIn(lm.DISCLAIMER, text)
         self.assertIn("EMERGENCY STOP all locos", text)
         self.assertIn("REFUSED", text)
-        self.assertRegex(text, r"\d\d:\d\d:\d\d\.\d{3} CSB1 → <0>")
+        self.assertRegex(text, r"\d\d:\d\d:\d\d\.\d{3}Z CSB1 → <0>")   # UTC with a Z (UL5)
 
     def test_demo_compact_headless(self) -> None:
         text = run_monitor(["--demo", "--compact", "--headless", "--duration", "0.5", "--demo-speed", "8"])

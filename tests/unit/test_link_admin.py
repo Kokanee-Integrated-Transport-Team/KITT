@@ -275,7 +275,16 @@ class RosterTextTests(unittest.TestCase):
             audit.write_text(json.dumps({"when": "2026-12-11T10:00:00", "by": "Pat Example", "what": "type priority",
                                          "type": "beer", "before": 1, "after": 2}) + "\n")
             self.assertEqual(lad.audit_lines(audit),
-                             ["2026-12-11 10:00:00  Pat Example  type priority PRECIOUS CARGO: 1 → 2"])
+                             ["2026-12-11 10:00:00 (local, old record)  Pat Example  type priority "
+                              "PRECIOUS CARGO: 1 → 2"])
+
+    def test_shown_time_is_utc_with_vancouver(self) -> None:
+        # UL5 (audit row 46): stored times shown in the D-358 form; old local records keep their note.
+        self.assertEqual(lad.shown_time("2026-12-11T10:00:00Z"),
+                         "10:00 UTC 2026-12-11 (03:00 Vancouver 2026-12-11, UTC-7)")
+        self.assertEqual(lad.shown_time(0), "00:00 UTC 1970-01-01 (17:00 Vancouver 1969-12-31, UTC-7)")
+        self.assertEqual(lad.shown_time("2026-12-11T10:00:00"), "2026-12-11 10:00:00 (local, old record)")
+        self.assertEqual(lad.shown_time(None), "?")
 
 
 class ConsoleLookTests(unittest.TestCase):

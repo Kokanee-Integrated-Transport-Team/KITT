@@ -651,8 +651,9 @@ class JsonlLog:
 
 
 def fmt_ts(ts: float) -> str:
-    t = dt.datetime.fromtimestamp(ts)
-    return t.strftime("%H:%M:%S.") + f"{t.microsecond // 1000:03d}"
+    """An event time for the dense panes: UTC with a Z, 17:52:03.123Z (D-358, audit row 47)."""
+    t = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+    return t.strftime("%H:%M:%S.") + f"{t.microsecond // 1000:03d}Z"
 
 
 def fmt_age(seconds: float) -> str:

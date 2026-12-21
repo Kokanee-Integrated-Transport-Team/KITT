@@ -1647,7 +1647,7 @@ def run(args) -> int:
         warns = session.warnings()
         warning_label.set_markup("\n".join(_span("⚠ " + w, RED, True) for w in warns))
         buf = sent_view.get_buffer()
-        buf.set_text("\n".join(f"{time.strftime('%H:%M:%S', time.localtime(ts))}  {cmd:<22} {what}"
+        buf.set_text("\n".join(f"{time.strftime('%H:%M:%SZ', time.gmtime(ts))}  {cmd:<22} {what}"
                                for ts, cmd, what in session.sent[-200:]))
         render_plan()
         ui["updating"] = False
