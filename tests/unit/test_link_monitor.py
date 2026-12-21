@@ -551,7 +551,7 @@ class ViewerTests(unittest.TestCase):
         self.assertIn(lm.DISCLAIMER, text)
         self.assertIn("EMERGENCY STOP all locos", text)
         self.assertIn("REFUSED", text)
-        self.assertRegex(text, r"\d\d:\d\d:\d\d\.\d{3} CSB1 → <0>")
+        self.assertRegex(text, r"\d\d:\d\d:\d\d\.\d{3}Z CSB1 → <0>")   # UTC with a Z (UL5)
 
     def test_demo_compact_headless(self) -> None:
         text = run_monitor(["--demo", "--compact", "--headless", "--duration", "0.5", "--demo-speed", "8"])
@@ -933,3 +933,11 @@ class MonotonicStampTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PaneTimeNoteTests(unittest.TestCase):
+    """D-383: dense panes show UTC on each line, with the Vancouver reference in the pane header."""
+
+    def test_the_note_names_utc_and_vancouver(self) -> None:
+        self.assertEqual(lm.TIME_NOTE, "times UTC (Vancouver, UTC-7 for reference)")
+        self.assertTrue(lm.fmt_ts(0.0).endswith("Z"))

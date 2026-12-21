@@ -28,6 +28,7 @@ from services.pi_services import beer_orders as bo
 from services.pi_services import kitt_admin as ka
 from services.pi_services import kitt_backup as kb
 from services.pi_services import kitt_users as ku
+from services.utils import kitt_time as kt
 from services.pi_services import link_locos as llo
 from services.pi_services import link_roster as lr
 
@@ -462,11 +463,31 @@ def totals_line(totals: ku.Totals) -> str:
     return text + "."
 
 
+def shown_time(when) -> str:
+    """A stored time for the admin lists in D-358 form. Epoch seconds and ISO text with a zone are UTC; ISO
+    text with no zone is an old local record, shown as written with the note (D-380, Q-109)."""
+    if isinstance(when, (int, float)) and not isinstance(when, bool):
+        try:
+            return kt.fmt_ref(dt.datetime.fromtimestamp(when, dt.timezone.utc))
+        except (OverflowError, OSError, ValueError):
+            return "?"
+    text = str(when or "").strip()
+    if not text:
+        return "?"
+    try:
+        return kt.fmt_ref(kt.parse_iso_utc(text))
+    except ValueError:
+        pass
+    except OverflowError:
+        return text
+    return f"{text.replace('T', ' ')[:19]} {kt.OLD_RECORD_NOTE}"
+
+
 def backup_rows(backups: Iterable[kb.Backup]) -> List[Tuple[str, str, str, str]]:
     """(name, kind, made, what it holds) per backup, newest first."""
     out = []
     for b in backups:
-        made = b.made.replace("T", " ")[:19] if b.made else b.day.isoformat()
+        made = shown_time(b.made) if b.made else b.day.isoformat()
         what = b.problem or (", ".join(b.files) if b.files else "nothing yet (no data files existed)")
         out.append((b.name, b.kind, made, what))
     return out
@@ -488,10 +509,7 @@ def audit_lines(path: pathlib.Path, count: int = AUDIT_SHOWN) -> List[str]:
             continue
         if not isinstance(rec, dict):
             continue
-        when = rec.get("when") or rec.get("ts")
-        if isinstance(when, (int, float)):
-            when = dt.datetime.fromtimestamp(when).isoformat(timespec="seconds")
-        when = str(when or "?").replace("T", " ")[:19]
+        when = shown_time(rec.get("when") or rec.get("ts"))
         who = rec.get("by") or rec.get("user") or "?"
         what = str(rec.get("action") or rec.get("event") or rec.get("what") or "?")
         if "loco" in rec:

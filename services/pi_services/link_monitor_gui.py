@@ -1486,7 +1486,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             super().__init__()
             self.link = link
             title = Gtk.Label(xalign=0)
-            title.set_markup(_span(lm.TITLES[link], None, True))
+            title.set_markup(_span(lm.TITLES[link], None, True) + _span(f"  ·  {lm.TIME_NOTE}", DIM))
+            title.set_tooltip_text(f"Each line's time is UTC; Vancouver is UTC-7 ({lm.TIME_NOTE}, D-383).")
             self.set_label_widget(title)
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             box.set_border_width(4)

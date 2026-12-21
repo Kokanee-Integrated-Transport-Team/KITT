@@ -74,6 +74,7 @@ from services.pi_services import occupancy as oc
 from services.pi_services import right_of_way as rw
 from services.pi_services import throttle_auth as ta
 from services.pi_services import throttle_modes as tm
+from services.utils import kitt_time as kt
 
 DRY_RUN = True                    # this version can only show what it would send
 AUDIT = lm.REPO / "services" / "data" / "throttle_audit.jsonl"
@@ -1487,8 +1488,9 @@ def run(args) -> int:
         widget.show()
     left.pack_start(stop_box, False, False, 0)
 
-    section("WOULD SEND (dry run)")
+    section(f"WOULD SEND (dry run) · times UTC ({kt.VANCOUVER_REF} for reference)")
     sent_view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
+    sent_view.set_tooltip_text("Each line's time is UTC; Vancouver is UTC-7 (D-383).")
     sent_scroll = Gtk.ScrolledWindow()
     sent_scroll.set_size_request(-1, 140)
     sent_scroll.add(sent_view)
@@ -1647,7 +1649,7 @@ def run(args) -> int:
         warns = session.warnings()
         warning_label.set_markup("\n".join(_span("⚠ " + w, RED, True) for w in warns))
         buf = sent_view.get_buffer()
-        buf.set_text("\n".join(f"{time.strftime('%H:%M:%S', time.localtime(ts))}  {cmd:<22} {what}"
+        buf.set_text("\n".join(f"{time.strftime('%H:%M:%SZ', time.gmtime(ts))}  {cmd:<22} {what}"
                                for ts, cmd, what in session.sent[-200:]))
         render_plan()
         ui["updating"] = False
