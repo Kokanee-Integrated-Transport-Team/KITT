@@ -120,7 +120,7 @@ def load(path: Path, stage: str = "now") -> Routing:
     """The routing for one stage: only the runs, huts and inside items of that stage."""
     if stage not in STAGES:
         raise RoutingError(f"unknown stage {stage!r} (one of {', '.join(STAGES)})")
-    data = tomllib.loads(Path(path).read_text())
+    data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     for kind in ("runs", "inside", "huts"):
         for entry in data.get(kind, []):
             bad = [x for x in entry.get("stages", STAGES) if x not in STAGES]
@@ -286,7 +286,7 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
                                             "of the cables on it run together at its start (checked on each cable).")]
     if group.net == "bus":
         return [Check(name, "signal", INFO, f"Signal only, no load check: {cw.metres_text(run_length_in(routing, run) / IN_PER_M)}"
-                                            " (RS-485 reaches about 1200 m at low speed).")]
+                                            " (a differential bus, RS-485 or CAN, runs much farther than this at low speed).")]
     if group.net == "ac":
         return [Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (Cirkitt never checks mains).")]
     length_m = run_length_in(routing, run) / IN_PER_M
@@ -344,7 +344,12 @@ def check_separation(routing: Routing) -> List[Check]:
     tol = float(routing.rules.get("cross_tolerance_deg", 10.0))
     out: List[Check] = []
     dcc = [r for r in routing.runs if routing.groups[r.group].net == "dcc"]
-    low = [r for r in routing.runs if r.group in LOW_VOLTAGE]
+    # Low-voltage runs are picked by the group's net, as the DCC runs are, so a group whose id is not one of
+    # the names in LOW_VOLTAGE is still checked (the id alone let such a group be skipped and read OK).
+    low = [r for r in routing.runs if routing.groups[r.group].net in LOW_VOLTAGE or r.group in LOW_VOLTAGE]
+    if not dcc or not low:
+        return [Check("all runs", "separation", INFO,
+                      "Nothing to compare: the file has no DCC run or no low-voltage run.")]
     for a in dcc:
         for b in low:
             for p1, p2 in _segments(a.path):

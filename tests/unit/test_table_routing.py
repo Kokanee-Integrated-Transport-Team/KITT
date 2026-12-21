@@ -87,6 +87,22 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual([c.check for c in checks], ["separation"])
         self.assertIn("2.0 in apart", checks[0].text)
 
+    def test_low_voltage_group_is_picked_by_its_net(self):
+        lv = """
+[[groups]]
+id = "lv"
+title = "Logic, other id"
+draw = "#1F5FBF"
+net = "logic"
+volts = 5.0
+"""
+        r = load_text(HEAD + lv + run("D", "dcc", "[[0, 5], [20, 5]]") + run("L", "lv", "[[0, 7], [20, 7]]", 22))
+        self.assertEqual([c.check for c in tr.check_separation(r)], ["separation"])
+
+    def test_nothing_to_compare_is_not_ok(self):
+        r = load_text(HEAD + run("D", "dcc", "[[0, 5], [20, 5]]"))
+        self.assertEqual(tr.worst(tr.check_separation(r)), tr.INFO)
+
 
 class BundleTests(unittest.TestCase):
     SPINE = """
