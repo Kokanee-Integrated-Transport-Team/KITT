@@ -509,6 +509,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("The CSB1 confirmed track power is off.", out)
         line = self.drive_log.read_text()
         self.assertIn("mode=live operators=Pat Example loco=6313 cap=24 top_step=8", line)
+        self.assertIn("exception=D-317 checklist=typed:7", line)               # S42: logged as that exception
         self.assertIn("result=completed: finished with q power_off_confirmed=yes", line)
         self.assertFalse(self.lap_log.exists())
         self.assertEqual(len(self.prompts), len(answers))     # every answer typed, none pre-typed
@@ -679,6 +680,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("confirmed track power is off. (Simulated.)", out)
         line = self.drive_log.read_text()
         self.assertIn("mode=simulate operators=Pat Example loco=6313 cap=24 top_step=8", line)
+        self.assertIn("exception=none", line)                                  # a simulation uses no exception
         self.assertIn("result=completed: finished with q power_off_confirmed=yes", line)
         self.assertFalse(self.lap_log.exists())      # never in the lap log: lap statistics stay right
         # Every prompt was answered from empty: input() directly, no pre-typed answer anywhere.
@@ -2196,7 +2198,22 @@ class LogTests(unittest.TestCase):
                                 wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0, tzinfo=dt.timezone.utc))
             self.assertEqual(path.read_text(), "2026-12-11T20:00:00Z mode=simulate operators=Pat Example loco=6313 "
                                                "cap=24 top_step=12 duration_s=95 result=completed: finished with q "
-                                               "power_off_confirmed=yes\n")
+                                               "power_off_confirmed=yes exception=none\n")
+
+    def test_live_log_line_records_the_d317_exception(self) -> None:
+        # S42: each live drive is a use of the D-317 named test-oval exception: who, when, and what was typed.
+        import datetime as dt
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "drives.log"
+            sd.append_drive_log(path, mode="live", names=["Pat Example"], result="completed: finished with q",
+                                top_step=8, duration_s=60, power_off_confirmed=True,
+                                wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0, tzinfo=dt.timezone.utc))
+            line = path.read_text()
+        self.assertTrue(line.startswith("2026-12-11T20:00:00Z mode=live operators=Pat Example "))
+        self.assertTrue(line.endswith(" exception=D-317 checklist=typed:7\n"))   # 7 items typed (S24, S62)
+        self.assertEqual(len(sd.CHECKLIST), 7)
+        self.assertEqual(sd.NAMED_EXCEPTION, "D-317")
+        self.assertIn("D-317", sd.__doc__)
 
     def test_own_log_file(self) -> None:
         self.assertEqual(sd.DEFAULT_LOG.name, "supervised_drives.log")

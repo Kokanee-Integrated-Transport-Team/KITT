@@ -24,7 +24,10 @@ The owner approved it on 2026-12-11 with these limits, which are fixed in the co
   sequence's bell, lights and horn off commands (`<F 645 1 0>`, `<F 645 0 0>`, `<F 645 2 0>`), the
   same as the lap sends for 645, are unverified for 645: they may do something else, or nothing.
 - Test track only. `--layout full` is refused: the full-size layout needs real occupancy and turnout
-  sensors, and your typed checklist stands in for them on the test track only.
+  sensors. On the test oval only, within M-01's limits, your typed by-eye turnout checklist stands in for
+  the turnout IR foul check and lined confirmation (D-249), which are not built. This is the drive's named
+  test-oval exception (D-317, `CLAUDE.md`, "Named test-oval exceptions"), and every live drive is logged as
+  a use of it (see "Log"). D-323 still keeps the drive off the oval while the B5/B6 shorts are unfixed.
 - No route, no EX-RAIL task, no turnout command. The drive never sets or moves a turnout.
 - Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is
   input or output that is not a terminal. There is no password.
@@ -238,7 +241,10 @@ at the speed it had.
 
 Each run writes one line to `services/data/supervised_drives.log` (not in git): time, `mode=live` or
 `mode=simulate`, operator, loco, cap, highest step confirmed, duration, how it ended, and whether
-power-off was confirmed. It is kept apart from `supervised_laps.log`, so lap statistics never count a
+power-off was confirmed. A live drive's line ends `exception=D-317 checklist=typed:7`: each live drive is a
+use of the D-317 named exception, recorded with who (operator) and when (the time), and the number of
+checklist items typed, so a record ties to the checklist it answered. A simulation's line ends
+`exception=none`. It is kept apart from `supervised_laps.log`, so lap statistics never count a
 drive as a lap.
 
 ## Bench test (build plan step 3): first real speed commands
