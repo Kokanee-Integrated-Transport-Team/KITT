@@ -5,7 +5,8 @@ device and never sends anything to a board.
 
 - Detector lines: CSB1 ``<Q n>`` / ``<q n>`` for a detector ``csb1:<n>``, and the Mega's
   ``OCC <channel> OCCUPIED|CLEAR`` for a detector ``mega:<channel>`` (occupancy.toml). Lines reloaded
-  from the log when KITT LINK starts only give each detector's first reading: they never halt.
+  from the log when KITT LINK starts are history only (D-310): they give no reading, so every detected
+  block is UNKNOWN until a live report arrives, and they never halt.
 - RFID: ``TAG <hex>`` from the reader link, for a reader occupancy.toml places (none on the test
   track yet). The tag's loco comes from the roster (``tag``) or the layout's ``[rfid.tags]``.
 - Trains: every loco the CSB1 reported lately (speed step and direction bit).
@@ -30,7 +31,7 @@ Files (both in KITT LINK's data folder, services/data, which git ignores):
   stale reading alive. The wall clock (``wall``) is kept for what is only shown or stored: the shared
   report's ``ts`` (block_lights.py and the Throttle judge its age on the wall clock), the halt's
   ``since``, the audit record's ``ts``, and which locos are active (link_locos, still on the wall clock).
-  A line with no ``mono`` stamp (reloaded from the log) is placed by its wall-clock age.
+  A line with no ``mono`` stamp is placed by its wall-clock age, never later than ``now``.
 
 Python 3.11 compatible. Standard library only. No GTK.
 """
@@ -165,10 +166,12 @@ class Tracker:
         self.csb1_blind = ""                      # why the CSB1 link cannot be seen now ("" while it can)
         self.state = oc.EngineState()
         saved = load_halt(self.data_dir)
-        self._halt_serial: Optional[int] = None  # the halt whose ``since`` is already on the wall clock
+        self._halt_serial: Optional[int] = None  # kept for callers that read it; no longer decides anything
+        self._halt_wall = False                  # True while the latched halt's ``since`` is on the wall clock
         if saved is not None:                    # a halt nobody acknowledged before KITT LINK closed
             self.state.halt, self.state.serial = saved, saved.serial
             self._halt_serial = saved.serial
+            self._halt_wall = True
         self._now = 0.0                          # monotonic: the engine's time at this call
         self._wall = 0.0                         # wall clock at the same moment: for display and files only
         self.report: Optional[oc.Report] = None
@@ -227,22 +230,29 @@ class Tracker:
 
     def _at(self, event) -> float:
         """The engine's (monotonic) time for one tapped line: its ``mono`` stamp; for a line with none,
-        or one reloaded from the log, its wall-clock age counted back from ``now``."""
+        or one reloaded from the log, its wall-clock age counted back from ``now``, and never later than
+        ``now``: a line dated after the wall clock (a boot before NTP sync) must not look fresher than now."""
         mono = getattr(event, "mono", None)
         if mono is not None and not event.history:
             return float(mono)
-        return event.ts + (self._now - self._wall)
+        return min(event.ts + (self._now - self._wall), self._now)
 
     def _stamp(self, report: Optional[oc.Report]) -> Optional[oc.Report]:
         """``report`` with the wall clock where it is shown or stored: its ``ts`` and the halt's
         ``since``. A new halt's ``since`` (monotonic, from the engine) is turned into wall-clock time
-        once, in the state too; the engine only copies it, it never times anything with it."""
+        once, in the state too; the engine only copies it, it never times anything with it. A latched
+        halt that gets another reason keeps its ``since`` (already wall clock) under a new serial, so the
+        test is whether a halt was latched before, not the serial."""
         if report is None:
             return None
         halt = self.state.halt
-        if halt is not None and halt.serial != self._halt_serial:
+        if halt is None:
+            self._halt_wall = False
+        elif not self._halt_wall:
             halt = replace(halt, since=self._wall - (self._now - halt.since))
             self.state.halt = halt
+            self._halt_wall = True
+        if halt is not None:
             self._halt_serial = halt.serial
         return oc.Report(report.blocks, report.trains, report.warnings,
                          halt if report.halt is not None else None, self._wall)
@@ -326,6 +336,8 @@ class Tracker:
                 # counts as its first report, which never halts. RFID reads from then are not used.
                 latest: Dict[str, oc.DetectorReading] = {}
                 for event in old:
+                    if event.history:            # D-310: a reloaded reading is history, never the block's state
+                        continue
                     reading, _, restart = self._parse(event)
                     if restart:
                         latest = {b: r for b, r in latest.items() if b not in self._csb1.values()}

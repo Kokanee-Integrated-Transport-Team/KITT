@@ -905,6 +905,31 @@ class MonotonicStampTests(unittest.TestCase):
         events = sorted((e for pane in state.panes.values() for e in pane), key=lambda e: e.seq)
         self.assertEqual([e.mono for e in events], [88.0, 77.0])
 
+    def test_usbmon_lines_in_one_drain_keep_their_own_moments(self) -> None:
+        wall, mono = 1_766_000_000.0, 5000.0
+
+        class Empty:
+            def drain(self, now):
+                return []
+
+            def describe(self):
+                return "TEST", ""
+
+        class Usb:
+            healthy = True
+
+            def drain(self, now):
+                # Two lines 1.5 s apart read in one drain after a stall, and one dated after the read.
+                return [(wall - 2.0, "rx", "<q 101>"), (wall - 0.5, "rx", "<Q 101>"), (wall + 3.0, "rx", "<Q 102>")]
+
+        state = lm.MonitorState()
+        state.usb = Usb()
+        lm.pump(state, Empty(), None, wall, mono)
+        events = sorted((e for pane in state.panes.values() for e in pane), key=lambda e: e.seq)
+        self.assertEqual([e.line for e in events], ["<q 101>", "<Q 101>", "<Q 102>"])
+        self.assertEqual([e.mono for e in events], [mono - 2.0, mono - 0.5, mono])   # never later than the read
+        self.assertAlmostEqual(events[1].mono - events[0].mono, 1.5)
+
 
 if __name__ == "__main__":
     unittest.main()

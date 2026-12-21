@@ -932,6 +932,12 @@ class TrackerTests(unittest.TestCase):
         line(state, "rfid", "OCC B1 OCCUPIED", 101.0, history=True)
         report = track.feed(state, 101.5)
         self.assertIsNone(report.halt)
+        # D-310: a reloaded reading is history only; the block is UNKNOWN until a live report.
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertNotIn("west_curve", track.state.readings)
+        line(state, "rfid", "OCC B1 OCCUPIED", 102.0)
+        report = track.feed(state, 102.2)
+        self.assertIsNone(report.halt)                       # the first live report never halts
         self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
 
     def test_a_live_detection_nobody_accounts_for_halts_and_is_shared(self) -> None:
@@ -1466,11 +1472,72 @@ class TrackerMonotonicClockTests(unittest.TestCase):
         state, track = self.b1_commissioned()
         old = lm.Event(ts=self.W - 2.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=123.0)
         old.history = True                     # its mono stamp (from another run) is not used
+        track._clocks(self.M, self.W)
+        self.assertAlmostEqual(track._at(old), self.M - 2.0, places=6)
         state.ingest(old)
         report = track.feed(state, self.M, wall=self.W)
         self.assertIsNone(report.halt)
-        self.assertAlmostEqual(track.state.readings["west_curve"][1], self.M - 2.0, places=6)
-        self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
+        self.assertNotIn("west_curve", track.state.readings)          # D-310: history only
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+
+    def test_a_reloaded_clear_dated_after_the_wall_clock_never_reads_clear(self) -> None:
+        # A boot before NTP sync: the wall clock is 5 min behind the last logged Mega CLEAR.
+        state, track = self.b1_commissioned()
+        old = lm.Event(ts=self.W + 300.0, link="rfid", dir="rx", line="OCC B1 CLEAR")
+        old.history = True
+        track._clocks(self.M, self.W)
+        self.assertLessEqual(track._at(old), self.M)                    # never stamped in the future
+        state.ingest(old)
+        report = track.feed(state, self.M, wall=self.W)
+        self.assertIn(report.blocks["west_curve"].state, (oc.UNKNOWN, oc.OCCUPIED))
+        # NTP steps the wall clock forward; no new reading from the Mega.
+        for when in (1.0, 3.0, track.config.stale_s + 1.0, 60.0):
+            report = track.feed(state, self.M + when, wall=self.W + when + self.STEP)
+            self.assertIn(report.blocks["west_curve"].state, (oc.UNKNOWN, oc.OCCUPIED), when)
+
+    def test_a_latched_halt_that_gets_another_reason_keeps_its_since(self) -> None:
+        state, track = self.b1_commissioned()
+        track.feed(state, self.M, wall=self.W)
+        base = track.report
+
+        def with_halt():
+            """A report holding the latched halt, as the engine returns one."""
+            return oc.Report(base.blocks, base.trains, (), track.state.halt, 0.0)
+
+        track._clocks(self.M + 1.0, self.W + 1.0)
+        track.state.halt = oc.Halt(1, ("first",), ("west_curve",), self.M + 1.0)   # as the engine latches it
+        track.state.serial = 1
+        self.assertAlmostEqual(track._stamp(with_halt()).halt.since, self.W + 1.0, places=6)
+        # A second reason: a new serial, the since copied (already wall clock), as Engine.halt does.
+        old = track.state.halt
+        track.state.halt = oc.Halt(2, old.reasons + ("second",), old.blocks, old.since)
+        track._clocks(self.M + 5.0, self.W + 5.0 + self.STEP)
+        stamped = track._stamp(with_halt())
+        self.assertAlmostEqual(stamped.halt.since, self.W + 1.0, places=6)
+        self.assertEqual(stamped.halt.serial, 2)
+        # Once acknowledged, the next halt is new and converted again.
+        track.state.halt = None
+        track._stamp(with_halt())
+        track.state.halt = oc.Halt(3, ("third",), ("west_curve",), self.M + 6.0)
+        self.assertAlmostEqual(track._stamp(with_halt()).halt.since, self.W + 6.0 + self.STEP, places=6)
+
+    def test_a_saved_halt_that_gets_a_new_reason_keeps_its_since(self) -> None:
+        state, track = self.b1_commissioned()
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M, self.W)
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        mono_line(state, "rfid", "OCC B1 OCCUPIED", self.M + 1.0, self.W + 1.0)
+        self.assertIsNotNone(track.feed(state, self.M + 1.2, wall=self.W + 1.2).halt)
+        # KITT LINK restarts (a new boot: another monotonic origin) and loads the latch.
+        state2, again = self.b1_commissioned()
+        saved = again.state.halt
+        self.assertAlmostEqual(saved.since, self.W + 1.0, places=6)
+        again.feed(state2, 50.0, wall=self.W + 100.0)
+        again.state.halt = oc.Halt(saved.serial + 1, saved.reasons + ("another",), saved.blocks, saved.since)
+        again._clocks(51.0, self.W + 101.0)
+        again.report = again._stamp(again.report)
+        again._save(51.0 + lo.REPORT_EVERY_S)
+        self.assertAlmostEqual(again.report.halt.since, self.W + 1.0, places=6)
+        self.assertAlmostEqual(lo.load_halt(self.dir).since, self.W + 1.0, places=6)
 
     def test_kitt_link_feeds_the_engine_the_monotonic_clock(self) -> None:
         source = (REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")

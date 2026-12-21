@@ -1217,7 +1217,11 @@ def pump(state: MonitorState, source, log: Optional[JsonlLog], now: float, mono:
         captured = usb.drain(now)
         if watching_before or usb.healthy:
             events = [e for e in events if not (e.link == "csb1" and e.dir in ("tx", "rx"))]
-        events += [Event(ts=ts, link="csb1", dir=direction, line=line, prog="usbmon")
+        # Each usbmon line keeps its own moment: its packet's kernel time counted back from the moment it
+        # was read, never later than that (a GUI stall must not bunch lines read seconds apart).
+        received = time.monotonic() if mono is None else mono
+        events += [Event(ts=ts, link="csb1", dir=direction, line=line, prog="usbmon",
+                         mono=min(received, received - max(0.0, now - ts)))
                    for ts, direction, line in captured]
         events.sort(key=lambda e: e.ts)
     if any(e.mono is None for e in events):
