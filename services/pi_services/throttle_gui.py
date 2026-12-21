@@ -223,6 +223,7 @@ class ThrottleSession:
         self.ir_clear: Dict[str, Optional[bool]] = {}
         self.routes: Optional[Dict[int, bool]] = None   # EX-RAIL route id -> sets turnouts (read when needed)
         self.route_locos: Optional[Dict[int, Optional[int]]] = None   # route id -> the loco it sends out, if any
+        self.route_unknown: Optional[Dict[int, str]] = None   # route id -> why the sketch cannot say what it does
         # Set by EMERGENCY STOP (the button or a raw <!>): while set, no raw command turns track power back on.
         # A fresh start clears it: the person types ON (clear_stop). The stop on a CSB1 fault, when it is
         # built, sets it too (docs/permission-modes.md, N3).
@@ -1086,12 +1087,14 @@ class ThrottleSession:
         return True, text
 
     def _read_routes(self) -> None:
-        if self.routes is None or self.route_locos is None:
+        if self.routes is None or self.route_locos is None or self.route_unknown is None:
             found, _ = lro.read_sketch()
             if self.routes is None:
                 self.routes = {r.id: bool(r.turnouts) for r in found}
             if self.route_locos is None:
                 self.route_locos = {r.id: r.loco for r in found}
+            if self.route_unknown is None:
+                self.route_unknown = {r.id: r.unknown for r in found if r.unknown}
 
     def route_sets_turnouts(self, route: int) -> Optional[bool]:
         """Whether EX-RAIL route ``route`` sets turnouts, from the flashed sketch; None if it is not there."""
@@ -1102,6 +1105,12 @@ class ThrottleSession:
         """The loco EX-RAIL route ``route`` sends out (SENDLOCO), from the flashed sketch, or None."""
         self._read_routes()
         return self.route_locos.get(route)
+
+    def route_unknown_why(self, route: int) -> str:
+        """Why the flashed sketch cannot say what EX-RAIL route ``route`` does (a START, CALL, FOLLOW or
+        SENDLOCO it cannot follow), or ""."""
+        self._read_routes()
+        return self.route_unknown.get(route, "")
 
     def _raw_refusal(self, command: str) -> str:
         """Block protection, right of way and the IR foul check apply to raw commands too. A raw speed or
@@ -1137,6 +1146,10 @@ class ThrottleSession:
             return tm.refuse_turnout(self.mode, False, None, {}, self.ir_clear.get(name), name)
         route = tm.raw_start(command)
         if route is not None:
+            unknown = self.route_unknown_why(route)
+            if unknown:
+                return (f"what route {route} does cannot be read from the flashed sketch ({unknown}), so it "
+                        "could set turnouts or drive a loco with no check")
             sets = self.route_sets_turnouts(route)
             return tm.refuse_start(route, sets, self.route_drives_loco(route) if sets is False else None)
         return ""
