@@ -334,6 +334,32 @@ class ConsoleTests(AdminBase):
         self.assertEqual(result.action, ka.ACTION_DEV_OFF)
         self.assertIn("60 min", self.text(result))
 
+    def test_developer_idle_counts_only_developer_activity(self) -> None:
+        """S52 (D-244, docs/permission-modes.md 4.2): a key typed elsewhere in KITT LINK (the Orders tab,
+        anyone at the screen) keeps admin mode on but not developer mode; Console input keeps both on."""
+        self.c.feed("admin")
+        self.c.feed(GOOD)
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        for _ in range(3):                              # 12 min of other keys, no Console input
+            self.clock.t += 4 * 60
+            self.s.touch()
+        self.assertIn("no activity for 10 min", self.s.off_message)   # ended by the idle check in touch()
+        self.assertTrue(self.s.is_admin())              # the other keys kept admin mode on
+        self.assertFalse(self.s.is_developer())
+        self.c.feed("dev")
+        self.c.feed(GOOD)
+        for _ in range(3):                              # 12 min of Console input keeps developer mode on
+            self.clock.t += 4 * 60
+            self.assertIsNone(self.c.poll())
+            self.c.feed("status")
+        self.assertTrue(self.s.is_developer())
+        self.clock.t += 4 * 60
+        self.s.touch()                                  # other keys again: 8 min since the last Console line
+        self.assertAlmostEqual(self.s.remaining_s(), ka.DEV_IDLE_S - 4 * 60, delta=1)
+        self.s.touch(developer=True)                    # the developer's own activity
+        self.assertAlmostEqual(self.s.remaining_s(), ka.DEV_IDLE_S, delta=1)
+
     def test_a_command_after_a_dev_only_timeout_reports_dev_off(self) -> None:
         self.c.feed("admin")
         self.c.feed(GOOD)

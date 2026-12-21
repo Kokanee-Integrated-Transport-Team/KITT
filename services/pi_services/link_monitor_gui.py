@@ -4448,13 +4448,13 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             ctrl = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
             what = lad.lap_key(session.is_developer(), ctrl, Gdk.keyval_name(event.keyval) or "")
             if what == lad.LAP_KEY_TO_LAP:
-                session.touch()          # typing into the lap counts as activity in developer mode
+                session.touch()          # typing into the lap keeps admin mode on, not developer mode (D-244)
                 return False             # every key goes to the lap's terminal, Ctrl-C included
             if what == lad.LAP_KEY_STOP:
                 stop_lap(None)           # outside developer mode Ctrl-C does what STOP LAP does
             return True                  # outside developer mode nothing else reaches the lap
         if session.is_admin():
-            session.touch()              # any key in KITT LINK counts as activity in admin mode
+            session.touch()              # any key in KITT LINK counts as admin activity, not developer (D-244)
         focus = window.get_focus()
         if isinstance(focus, Gtk.Entry) and focus.get_mapped():
             return False                 # typing in the Console, a name box or a number box on the tab shown

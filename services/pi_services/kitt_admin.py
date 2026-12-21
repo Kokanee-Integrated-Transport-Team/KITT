@@ -118,7 +118,8 @@ class AdminSession:
         # the group is checked before the Gate is used, so a user outside it never uses up tries.
         self.gate = ta.Gate(check=self._check, clock=clock, user=self.user)
         self._on = False
-        self.last_activity = 0.0
+        self.last_activity = 0.0           # any activity in admin mode (admin idle, IDLE_S)
+        self.dev_activity = 0.0            # the developer's own activity only (developer idle, DEV_IDLE_S)
         self.since = 0.0
         self._dev = False                  # developer mode (on top of admin mode)
         self.dev_since = 0.0
@@ -171,7 +172,7 @@ class AdminSession:
             self.off_message = f"Admin mode off: no activity for {IDLE_S // 60} min."
             return True
         if self._on and self._dev:
-            if now - self.last_activity >= DEV_IDLE_S:
+            if now - self.dev_activity >= DEV_IDLE_S:
                 why, text = f"idle {DEV_IDLE_S // 60} min", f"no activity for {DEV_IDLE_S // 60} min"
             elif now - self.dev_since >= DEV_MAX_S:
                 why, text = f"{DEV_MAX_S // 60} min limit", f"it was on for {DEV_MAX_S // 60} min (type dev again)"
@@ -189,14 +190,19 @@ class AdminSession:
             return 0.0
         left = IDLE_S - (now - self.last_activity)
         if self._dev:
-            left = min(left, DEV_IDLE_S - (now - self.last_activity), DEV_MAX_S - (now - self.dev_since))
+            left = min(left, DEV_IDLE_S - (now - self.dev_activity), DEV_MAX_S - (now - self.dev_since))
         return max(0.0, left)
 
-    def touch(self, now: Optional[float] = None) -> None:
-        """Record activity: restarts the idle timer while admin mode is on."""
+    def touch(self, now: Optional[float] = None, developer: bool = False) -> None:
+        """Record activity: restarts the admin idle timer while admin mode is on. Only the developer's own
+        activity (``developer``: Console input, the developer banner) also restarts the developer idle
+        timer; a key typed elsewhere in KITT LINK (the Orders tab, say) by anyone at the screen does not
+        keep developer mode on (docs/permission-modes.md 4.2, D-244)."""
         now = self._now(now)
         if self.is_admin(now):
             self.last_activity = now
+            if developer and self._dev:
+                self.dev_activity = now
             if self._token and now - self._token_written >= at.REFRESH_S:
                 self._write_token(now)
 
@@ -217,7 +223,7 @@ class AdminSession:
         ok, message = self.gate.try_password(password)
         if ok and developer:
             self.dev_from_admin = self._on
-            self.last_activity = now               # before any proof is written: it reads the idle time
+            self.last_activity = self.dev_activity = now   # before any proof is written: it reads the idle time
             if not self._on:
                 self._on = True
                 self.since = now
@@ -489,7 +495,7 @@ class Console:
             self.awaiting_password = False
             return self._password(line, now)
         timed_out = self.poll(now)
-        self.session.touch(now)
+        self.session.touch(now, developer=True)     # Console input is the developer's own activity
         result = self._command(line, now)
         if timed_out is not None:
             # Say so first, then the command's own output, run in the mode that is left.
