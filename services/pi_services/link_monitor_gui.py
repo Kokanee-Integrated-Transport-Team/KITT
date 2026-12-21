@@ -3990,7 +3990,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         facts_label.set_markup(facts)
         title = state.layout.diagram.title if state.layout is not None else "no layout"
         top_title.set_markup(_span(f"LAYOUT · {title}", None, True))
-        side_label.set_markup(side_markup(state, now))
+        side_label.set_markup(side_markup(state, mono))
         watch_label.set_markup(watch_markup(state))
         act = mono_clock()          # the loco active and automation windows run on the monotonic clock (audit S5)
         if state.layout is not None and plan_text:
@@ -4116,7 +4116,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         lap_status.set_markup(status + ("\n" + _span(note, DIM) if note else ""))
 
     def refresh_schedule() -> None:
-        found = lsc.jobs(dt.datetime.now(), args.data_dir)
+        found = lsc.jobs(dt.datetime.now(dt.timezone.utc), args.data_dir)
         values = [[j.key, j.name, j.kind, j.train, j.when, j.next, j.last, j.status, JOB_COLOURS[j.status]]
                   for j in found]
         if [v[0] for v in values] != [r[0] for r in job_store]:

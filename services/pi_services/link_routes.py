@@ -24,6 +24,8 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from services.utils import kitt_time as kt
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 NAMES = REPO / "kitt" / "routes" / "routes.toml"
@@ -300,15 +302,13 @@ def last_run_text(run: Optional[RouteRun], routes: Sequence[Route], now: dt.date
 
 
 def _utc(value: dt.datetime) -> dt.datetime:
-    """Aware UTC. The lap log is aware UTC since UL1; a naive value here is this host's local time."""
+    """Aware UTC. A naive value is an old local record, read as Vancouver UTC-7 like
+    link_schedule.read_supervised (D-357)."""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=kt.VANCOUVER)
     return value.astimezone(dt.timezone.utc)
 
 
 def _when(value: dt.datetime, now: dt.datetime) -> str:
-    if value.date() == now.date():
-        day = "today"
-    elif value.date() == now.date() - dt.timedelta(days=1):
-        day = "yesterday"
-    else:
-        day = value.strftime("%a %d %b")
-    return f"{day} {value.strftime('%H:%M')} UTC"
+    """D-358 form, '14:30 UTC (07:30 Vancouver, UTC-7)', with dates when not today (UL5)."""
+    return kt.fmt_ref(_utc(value), _utc(now))
