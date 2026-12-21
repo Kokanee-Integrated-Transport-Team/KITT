@@ -509,7 +509,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("The CSB1 confirmed track power is off.", out)
         line = self.drive_log.read_text()
         self.assertIn("mode=live operators=Pat Example loco=6313 cap=24 top_step=8", line)
-        self.assertIn("exception=D-317 checklist=typed", line)                 # S42: logged as that exception
+        self.assertIn("exception=D-317 checklist=typed:7", line)               # S42: logged as that exception
         self.assertIn("result=completed: finished with q power_off_confirmed=yes", line)
         self.assertFalse(self.lap_log.exists())
         self.assertEqual(len(self.prompts), len(answers))     # every answer typed, none pre-typed
@@ -2189,7 +2189,8 @@ class LogTests(unittest.TestCase):
                                 wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0, tzinfo=dt.timezone.utc))
             line = path.read_text()
         self.assertTrue(line.startswith("2026-12-11T20:00:00Z mode=live operators=Pat Example "))
-        self.assertTrue(line.endswith(" exception=D-317 checklist=typed\n"))
+        self.assertTrue(line.endswith(" exception=D-317 checklist=typed:7\n"))   # 7 items typed (S24, S62)
+        self.assertEqual(len(sd.CHECKLIST), 7)
         self.assertEqual(sd.NAMED_EXCEPTION, "D-317")
         self.assertIn("D-317", sd.__doc__)
 

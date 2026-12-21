@@ -241,9 +241,10 @@ at the speed it had.
 
 Each run writes one line to `services/data/supervised_drives.log` (not in git): time, `mode=live` or
 `mode=simulate`, operator, loco, cap, highest step confirmed, duration, how it ended, and whether
-power-off was confirmed. A live drive's line ends `exception=D-317 checklist=typed`: each live drive is a
-use of the D-317 named exception, recorded with who (operator) and when (the time). A simulation's line
-ends `exception=none`. It is kept apart from `supervised_laps.log`, so lap statistics never count a
+power-off was confirmed. A live drive's line ends `exception=D-317 checklist=typed:7`: each live drive is a
+use of the D-317 named exception, recorded with who (operator) and when (the time), and the number of
+checklist items typed, so a record ties to the checklist it answered. A simulation's line ends
+`exception=none`. It is kept apart from `supervised_laps.log`, so lap statistics never count a
 drive as a lap.
 
 ## Bench test (build plan step 3): first real speed commands
