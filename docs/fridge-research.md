@@ -55,7 +55,8 @@ Observations:
   sensor, 0x46 block lights, 0x48 to 0x4B turnout stop lights, 0x50 to 0x57 EEPROMs, 0x58 to 0x5B
   EPICAC (PR 102), 0x70 all-call. So SHT3x/SHT4x at 0x44/0x45 is free, and so is BME280 at 0x76/0x77.
   PRs #121 and #129 (held for the owner) also plan turnout signal boards at 0x48 to 0x4B, so the
-  turnout address plan can still change; check this list again before taking an address. Whatever the
+  turnout address plan can still change (the test track's turnout controllers, D-408, use no PCA9685, and the
+  turnout controller design is D-330 and D-395); check this list again before taking an address. Whatever the
   fridge uses gets noted in `inventory.toml`.
 - **Cable length.** I2C is meant for short runs inside one box (about 1 m or less without help). If
   the fridge is far from the Mega, it needs an I2C extender (e.g. PCA9615 differential) or a
@@ -100,8 +101,9 @@ disagree, show "no reading" and ask an admin. This follows the occupancy rule.
   board, `PWM-S-`, D-210, is the other).
   - Mega pins are tight. Ask the inventory session (Hardware Architecture & Pin Map) before taking new ones.
   - Power: USB still powers the Mega (owner: "dont change that until you are told"). That USB link came
-    from the Pi, which was destroyed in the 2026-12-15 fault (D-206); whether the replacement link gets
-    a USB isolator is open (Q-011). A separate power
+    from the Pi, which was destroyed in the 2026-12-15 fault (D-206). The owner decided that the Pi-to-Mega
+    link gets a USB isolator, with the Mega supply floating (D-327, Q-011); fitting it waits for D-215 and the
+    owner's yes to buy. A separate power
     supply for each Arduino is pending the owner's go-ahead. If that comes and the fridge gets its own
     board, add a `psu_<board>` item next to it (like `psu_mega`, PR 104).
   - If an SHT3x/SHT4x is chosen, add `i2c = ["0x44"]` to `fridge_temp` (0x44/0x45 are held for it);
