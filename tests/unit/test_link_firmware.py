@@ -22,10 +22,11 @@ RESET_NOTE = ("the Mega has been silent for 3 s: lamp letters held, resetting it
 
 def book(*lines, history=False):
     """A FirmwareBook fed (link, direction, line, ts[, note]) tuples, live unless ``history`` (reloaded
-    from the log)."""
+    from the log). A reloaded line has no monotonic stamp, as in production (read_jsonl sets mono None);
+    a live line is stamped with mono equal to its ts."""
     b = lfw.FirmwareBook(SKETCH_ROUTES)
     for link, direction, line, ts, *note in lines:
-        b.update(link, direction, line, ts, history, note[0] if note else "", mono=ts)
+        b.update(link, direction, line, ts, history, note[0] if note else "", mono=None if history else ts)
     return b
 
 
@@ -85,6 +86,7 @@ class MegaTests(unittest.TestCase):
         self.assertEqual(check.status, lfw.MATCH)
         self.assertFalse(check.attention)
         self.assertEqual(check.seen, "kitt_mega 1")
+        self.assertEqual(check.mono, 2.0)                       # the older MATCH path keeps the READY stamp
         self.assertIn("older firmware", check.text)
         self.assertIn("temperature bar", check.text)
         self.assertNotIn(lfw.MEGA_VERSION, lfw.MEGA_OLDER_OK)
@@ -163,7 +165,7 @@ class MegaTests(unittest.TestCase):
         check = b.mega(400.0)
         self.assertEqual(check.status, lfw.UNKNOWN)              # never "as expected" from the log
         self.assertFalse(check.attention)
-        self.assertIn("last said kitt_mega 2 5 min ago, before KITT LINK started", check.text)
+        self.assertIn("last said kitt_mega 2 at a time not known, before KITT LINK started", check.text)
         old = book(("rfid", "rx", "READY mega_io B1 pin 24 power 33 32 31", 100.0), history=True).mega(200.0)
         self.assertEqual((old.status, old.attention), (lfw.UNKNOWN, False))
         self.assertIn("last said mega_io", old.text)
