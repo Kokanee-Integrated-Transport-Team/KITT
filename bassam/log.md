@@ -148,3 +148,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 01:09 UTC (18:09 Vancouver 2026-12-20, UTC-7): page relay: owner answers Q-108 (UTC on each log line; Vancouver in the pane header and tooltip); forwarded to Ron IX verbatim.
 - 2026-12-21 01:09 UTC (18:09 Vancouver 2026-12-20, UTC-7): Ron IX go for part A (250k plus 80k check; district-power SAFETY item; G-turnout-clearance linked; Mega case first). Part A worker started. Q-110 (order, two advised) on the board.
 - 2026-12-21 01:15 UTC (18:15 Vancouver 2026-12-20, UTC-7): round 7c started (Ron IX yes, about 250k): one Opus worker rebuilds #187, #188, #179, #181, #185, #178, #182 on main; runs alongside part A.
+- 2026-12-21 01:16 UTC (18:16 Vancouver 2026-12-20, UTC-7): part A written (about 155k of 250k); adversarial check started (hard cap 80k).
