@@ -101,7 +101,7 @@ def _comm(proc_root: str, pid: str) -> str:
 
 @dataclass
 class ReadResult:
-    ts: float
+    ts: float                   # time.monotonic() when the read ended (UL6; not a wall time)
     cab: Optional[int]          # None: no answer in time
     why: str
 
@@ -111,7 +111,7 @@ class ProgReader:
 
     def __init__(self, prog: lay.ProgConfig, open_transport: Callable[[], object],
                  holders: Callable[[], List[str]], drivers: Callable[[], bool], usb=None,
-                 clock: Callable[[], float] = time.time, say: Callable[[str], None] = print) -> None:
+                 clock: Callable[[], float] = time.monotonic, say: Callable[[str], None] = print) -> None:
         self.prog = prog
         self.track = prog.track
         self._open_transport = open_transport

@@ -5,6 +5,7 @@ No CSB1 and no serial port: the transport, the port holders and usbmon are fakes
 
 import os
 import tempfile
+import time
 import unittest
 
 from services.pi_services import dccex_serial as dcc
@@ -190,3 +191,11 @@ class ExclusiveOpenTests(unittest.TestCase):
 
         self.assertEqual(self._open(True), ["flock", ("ioctl", termios.TIOCEXCL)])
         self.assertEqual(self._open(False), ["flock"])
+
+
+class DefaultClockTests(unittest.TestCase):
+    """UL6 (audit row 50): the read timeout and busy retry are intervals, so they run on the monotonic clock."""
+
+    def test_the_default_clock_is_monotonic(self) -> None:
+        default = __import__("inspect").signature(pr.ProgReader.__init__).parameters["clock"].default
+        self.assertIs(default, time.monotonic)
