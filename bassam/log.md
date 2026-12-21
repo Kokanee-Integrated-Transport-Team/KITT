@@ -153,3 +153,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 01:19 UTC (18:19 Vancouver 2026-12-20, UTC-7): part A and the owner sections pushed (fad7839); about 349k of 330k (6 % over); for-ron sent. Round 7c still running.
 - 2026-12-21 01:20 UTC (18:20 Vancouver 2026-12-20, UTC-7): Ron IX asked for a check of the four owner sections (about 40k) and the owner decision list; checker started.
 - 2026-12-21 01:22 UTC (18:22 Vancouver 2026-12-20, UTC-7): owner sections checked and pushed (9bf4f8a); 24 owner decisions sent to Ron IX. Checker about 113k vs 40k cap (third under-reporting overrun); future checks get a tool-call cap.
+- 2026-12-21 01:24 UTC (18:24 Vancouver 2026-12-20, UTC-7): round 7c done: #187 16c04eb, #188 bc31832, #179 78a8aea, #181 22d738b, #185 bf9d035, #178 7c3f0a0, #182 bb2f549; all CLEAN, CI pass; worker about 103k of 250k. for-ron sent with queue advice.
