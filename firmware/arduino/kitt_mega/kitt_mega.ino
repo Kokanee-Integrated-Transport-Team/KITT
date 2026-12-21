@@ -20,7 +20,7 @@
 //   20, 21  I2C SDA, SCL -> the PCA9685 LED boards (hut-0 pin map, owner-approved 2026-12-12)
 //   5       -> OE of the temperature bar's PCA9685 (0x43). Pull-up to the board's VDD at the board: HIGH = dark.
 //           Bar LED 1..10 on channels 0..9 (10, 11 spare): channel -> 470 ohm-1 kohm -> LED -> GND (sourced).
-// Not used here, reserved by the hut-0 map: 2 (DCC in), 4 (block lights' OE), 46 (servo board's OE), A13
+// Not used here, reserved by the hut-0 map: 2 (DCC in), 46 (servo board's OE), A13
 // (turnout lights' OE), 18, 19 (Serial1). Nothing here connects to a rail, the EX-CSB1 or the track.
 //
 // USB serial, 115200 baud, one line per message (lines end "\r\n").
