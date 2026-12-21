@@ -1238,6 +1238,23 @@ class SessionTests(unittest.TestCase):
         self.assertIn("Throttle debug ended", text)
         self.assertNotEqual(self.session.mode, tm.DEBUG)
 
+    def test_a_debug_turnout_throw_checks_admin_mode_at_once(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.admin_on = False                                             # no time passes: still re-checked
+        ok, text = self.session.turnout("T2", False)
+        self.assertFalse(ok)
+        self.assertIn("Throttle debug ended", text)
+        self.assertNotEqual(self.session.mode, tm.DEBUG)
+        self.assertFalse([c for _, c, _ in self.session.sent if c.startswith("<T")])   # no throw was sent
+
+    def test_a_debug_turnout_throw_with_admin_on_still_needs_the_ir_check(self) -> None:
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        ok, text = self.session.turnout("T2", True)                       # admin on, but no IR sensor reading
+        self.assertFalse(ok)
+        self.assertIn("IR foul sensor", text)
+        self.assertEqual(self.session.mode, tm.DEBUG)
+
     def test_on_an_automated_route_debug_ends_with_no_mode(self) -> None:
         self.session.automation = lambda cab: llo.Automation("lap", 1, 0.0, 1e12) if cab == 6313 else None
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
