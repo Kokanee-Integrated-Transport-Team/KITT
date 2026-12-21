@@ -5,7 +5,8 @@ Throttle window then asks only for typed CONFIRM. To prove admin mode to the Thr
 program), KITT LINK hands it a token:
 
 - On entering admin mode, kitt_admin.AdminSession makes a random token (``secrets``) and writes only
-  its SHA-256 hash, the Pi user, KITT LINK's process id and an expiry to ``kitt-admin-token.json`` in
+  its SHA-256 hash, the Pi user, KITT LINK's process id, the expiry, the monotonic stamps and the boot
+  id to ``kitt-admin-token.json`` in
   ``$XDG_RUNTIME_DIR`` (``/run/user/<uid>``: a RAM folder only this user can open). The file is made
   with mode 0600 and replaced atomically. The token itself is never written anywhere.
 - Activity in admin mode moves the expiry on (at most every REFRESH_S); leaving admin mode, the
@@ -17,6 +18,12 @@ program), KITT LINK hands it a token:
   while it is in debug. It is accepted only if: the file is a regular file owned by this user, readable
   and writable by nobody else; it names this user; it has not expired; the KITT LINK process that wrote
   it is still running; and the token's hash matches. Anything else refuses, with the reason.
+- Expiry (audit S6, US6): the check uses the monotonic clock (``mono``, ``mono_expires``) on the same
+  boot (``boot``, kitt_time.boot_id), so a wall clock step cannot stretch or cut short the proof's
+  life. Another boot, a missing or non-finite stamp, or a ``mono`` more than MONO_AHEAD_S ahead of
+  this boot's monotonic clock reads as expired. The wall ``expires`` is also required: the proof ends at
+  whichever deadline comes first (fail closed).
+  This is a backstop: KITT LINK deletes the proof on its monotonic idle re-lock.
 
 Nothing here opens a device or sends anything. No password is ever handled here. Python 3.11
 compatible. Standard library only.
@@ -28,6 +35,7 @@ import getpass
 import hashlib
 import hmac
 import json
+import math
 import os
 import pathlib
 import secrets
@@ -37,11 +45,14 @@ import time
 from dataclasses import dataclass
 from typing import Callable, Optional, Tuple
 
+from services.utils import kitt_time as kt
+
 ENV = "KITT_ADMIN_TOKEN"          # the child's environment variable that carries the token
 FILE_NAME = "kitt-admin-token.json"
 REFRESH_S = 30.0                  # activity moves the expiry on at most this often
 CHECK_S = 2.0                     # the Throttle window re-checks this often while in debug
 VERSION = 1
+MONO_AHEAD_S = 1.0               # a monotonic write stamp further ahead than this reads as expired
 
 
 def default_path() -> Optional[pathlib.Path]:
@@ -82,20 +93,29 @@ class Record:
     digest: str
     user: str
     pid: int
-    expires: float
+    expires: float                  # wall clock epoch: also required by check() (US6, fail closed)
     level: str = ADMIN              # "developer" while developer mode is on (2026-12-12); older files: admin
+    mono: Optional[float] = None    # time.monotonic() when written (US6)
+    mono_expires: Optional[float] = None   # time.monotonic() deadline; the expiry check uses this
+    boot: Optional[str] = None      # kitt_time.boot_id() when written
 
 
 def write(path: pathlib.Path, token: str, user: str, expires: float, pid: Optional[int] = None,
-          level: str = ADMIN) -> None:
+          level: str = ADMIN, mono: Optional[float] = None, mono_expires: Optional[float] = None,
+          boot: Optional[str] = None) -> None:
     """Write the proof file: the token's hash (never the token), the user, KITT LINK's pid, the expiry and
-    the level (admin, or developer while developer mode is on).
+    the level (admin, or developer while developer mode is on). ``mono`` (default time.monotonic()) and
+    ``mono_expires`` are monotonic stamps and ``boot`` (default kitt_time.boot_id()) the boot id; a
+    proof without ``mono_expires`` never passes check().
     Made with mode 0600 in the same folder, then moved over the old one, so a reader never sees half a
     file. Raises OSError when it cannot be written."""
     path = pathlib.Path(path)
     record = {"version": VERSION, "hash": token_hash(token), "user": user,
               "pid": os.getpid() if pid is None else int(pid), "expires": float(expires),
-              "level": level if level in LEVELS else ADMIN}
+              "level": level if level in LEVELS else ADMIN,
+              "mono": float(time.monotonic() if mono is None else mono),
+              "mono_expires": None if mono_expires is None else float(mono_expires),
+              "boot": kt.boot_id() if boot is None else str(boot)}
     fd, temp = tempfile.mkstemp(prefix=".kitt-admin-", suffix=".tmp", dir=str(path.parent))   # mode 0600
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -132,18 +152,28 @@ def read(path: pathlib.Path) -> Tuple[Optional[Record], str]:
         level = str(raw.get("level", ADMIN))
         if level not in LEVELS:
             return None, "the admin proof is damaged"
-        record = Record(str(raw["hash"]), str(raw["user"]), int(raw["pid"]), float(raw["expires"]), level)
+        def stamp(key: str) -> Optional[float]:
+            value = raw.get(key)
+            return None if value is None else float(value)
+        boot = raw.get("boot")
+        record = Record(str(raw["hash"]), str(raw["user"]), int(raw["pid"]), float(raw["expires"]), level,
+                        stamp("mono"), stamp("mono_expires"), None if boot is None else str(boot))
     except (OSError, ValueError, KeyError, TypeError):
         return None, "the admin proof is damaged"
     return record, ""
 
 
 def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
-          now: Optional[float] = None, pid_running: Callable[[int], bool] = _pid_running,
-          level: str = ADMIN) -> Tuple[bool, str]:
+          mono: Optional[float] = None, pid_running: Callable[[int], bool] = _pid_running,
+          level: str = ADMIN, boot: Optional[str] = None, now: Optional[float] = None) -> Tuple[bool, str]:
     """(ok, why not): does ``token`` prove KITT LINK is in admin mode for ``user`` now? With
     ``level="developer"``: in developer mode. Developer mode includes admin, so a developer proof also
-    passes ``level="admin"``; an admin proof never passes ``level="developer"``."""
+    passes ``level="admin"``; an admin proof never passes ``level="developer"``. ``mono`` (default
+    time.monotonic()) and ``boot`` (default kitt_time.boot_id()) are this process's monotonic clock and
+    boot id; ``now`` (default time.time()) is the wall clock. The proof grants privilege, so it fails
+    closed: it expires at whichever comes first, the wall ``expires`` or ``mono_expires`` on the same boot
+    (audit S6). A forward wall step can end it early (a fresh login, the safe side); a backward wall step
+    is caught by the monotonic deadline."""
     if not token:
         return False, "it was not opened from KITT LINK in admin mode"
     if path is None:
@@ -152,12 +182,23 @@ def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
     if record is None:
         return False, why
     user = user or getpass.getuser()
+    mono = time.monotonic() if mono is None else mono
+    boot = kt.boot_id() if boot is None else boot
     now = time.time() if now is None else now
     if not hmac.compare_digest(record.digest, token_hash(token)):
         return False, "admin mode in KITT LINK has ended or was entered again (the proof does not match)"
     if record.user != user:
         return False, f"admin mode is on for {record.user}, not {user}"
-    if now >= record.expires:
+    if not boot or record.boot != boot:
+        return False, "admin mode in KITT LINK has timed out (the proof is from another boot)"
+    if record.mono is None or record.mono_expires is None or not math.isfinite(record.mono) \
+            or not math.isfinite(record.mono_expires) or not math.isfinite(mono):
+        return False, "admin mode in KITT LINK has timed out (the proof has no valid monotonic stamp)"
+    if record.mono > mono + MONO_AHEAD_S:
+        return False, "admin mode in KITT LINK has timed out (the proof's stamp is ahead of this clock)"
+    if mono >= record.mono_expires:
+        return False, "admin mode in KITT LINK has timed out"
+    if not math.isfinite(now) or not math.isfinite(record.expires) or now >= record.expires:
         return False, "admin mode in KITT LINK has timed out"
     if not pid_running(record.pid):
         return False, "KITT LINK is no longer running"

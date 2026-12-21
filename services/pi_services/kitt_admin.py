@@ -303,10 +303,12 @@ class AdminSession:
     def _write_token(self, now: float) -> None:
         if not self._token or self.token_path is None:
             return
-        expires = self._wall() + max(0.0, self.remaining_s(now) if self._on else 0.0)
+        left = max(0.0, self.remaining_s(now) if self._on else 0.0)
+        expires = self._wall() + left       # display and audit only; check() uses the monotonic stamps
         level = at.DEVELOPER if (self._on and self._dev) else at.ADMIN
         try:
-            at.write(self.token_path, self._token, self.user, expires, level=level)
+            at.write(self.token_path, self._token, self.user, expires, level=level,
+                     mono=now, mono_expires=now + left)    # ``now`` is self._clock (time.monotonic)
             self.token_problem = ""
         except OSError as exc:
             self.token_problem = f"the admin proof for the Throttle window could not be written: {exc}"
