@@ -22,6 +22,12 @@ What an uncommissioned sensor does now:
 - **Siding IR sensor:** a yielding train's position in the bypass cannot be verified; it must be
   stopped by eye before the exit.
 
+## Turnout controllers: flashing (D-439)
+
+Installed turnout Megas are flashed on the bench only. Before a turnout Mega is taken to the bench, its
+12 V supply, DCC tap, frog feed and CAN lead are unplugged. The Pi never connects straight to a turnout
+Mega's USB port (D-439, P5-9). One more USB isolator is bought only if in-place updates become routine.
+
 ## Who and when
 
 - **Test track (the 4' x 8' oval):** one person may commission, as for any live test

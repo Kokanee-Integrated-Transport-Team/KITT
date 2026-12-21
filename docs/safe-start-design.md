@@ -127,8 +127,15 @@ definitions in `~/Desktop/JMRI/JMRI/xml/decoders`.
 
 **3176 and 688:** no decoder was recorded on the failed Pi.
 
-CV29 bit 2 lets a decoder run on DC. It does nothing while the CSB1 sends DCC, so it is noted here only for
-completeness.
+CV29 bit 2 lets a decoder run on DC. With DCC on the rails it has no effect. It matters when a district
+carries a steady DC level instead, from a fault or a hung booster or command station: a decoder with analog
+mode on then drives the loco past every software stop (`system-review.md` P5-5). Hence the standing rule
+below.
+
+**Standing rule (D-438).** Analog (DC) mode is off on every loco decoder: CV29 bit 2 off, and any
+decoder-specific analog CVs off. The values are recorded in the roster and re-checked after any decoder
+reset. The saved CV29 values above count as on until they are read from the decoders (D-001). This is
+done at the first decoder programming session (first power-on list, step 17).
 
 ## Design
 
