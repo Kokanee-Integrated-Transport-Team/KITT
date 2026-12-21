@@ -163,3 +163,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 02:35 UTC (19:35 Vancouver 2026-12-20, UTC-7): Ron IX yes: Pi replacement note (about 60k; Sonnet worker, hard caps 50k and 20 tool calls; then a check by Bassam). Worker started.
 - 2026-12-21 02:38 UTC (19:38 Vancouver 2026-12-20, UTC-7): Pi replacement note pushed (48f4643) with a CAD section; price re-read at CanaKit; advice Pi plus supply, no HAT for now. Worker about 95k vs 50k cap (reported 40k); about 115k vs 60k total.
 - 2026-12-21 02:39 UTC (19:39 Vancouver 2026-12-20, UTC-7): owner: Claude sessions run on the Pi; supports 16 GB, the HAT cannot accelerate Claude; forwarded to Ron IX.
+- 2026-12-21 02:54 UTC (19:54 Vancouver 2026-12-20, UTC-7): 4-node BOM pushed (510b679): $996.48 CAD ($527.34 read, $469.14 unverified); cap held (25 tool calls, about 120k); lead times not stated by sellers; relay stock and rating flagged.
