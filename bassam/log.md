@@ -124,3 +124,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 00:06 UTC (17:06 Vancouver 2026-12-20, UTC-7): Ron IX part A brief received (turnout interlock, review/turnout-interlock-2026-12-21.md); step 4 budget about 500k sent for Ron's yes.
 - 2026-12-21 00:06 UTC (17:06 Vancouver 2026-12-20, UTC-7): Ron IX yes to step 4 at about 500k after steps 1 to 3 (about 340k); stop if a step runs over 20 %. Reminder at 00:53 UTC updated with the full queue.
 - 2026-12-21 00:14 UTC (17:14 Vancouver 2026-12-20, UTC-7): owner adds to part B: DCC-EX 8874 motor board (owned), booster firmware and flashing a stock CSB1; deadline 19:00 UTC 2026-12-21 (12:00 Vancouver, UTC-7) to order CSB1s. Proposed to Ron IX: part B first after the reset.
+- 2026-12-21 00:15 UTC (17:15 Vancouver 2026-12-20, UTC-7): Ron IX yes: part B first after the reset (about 190k with its check), then steps 1 to 3, then part A. Reminder at 00:53 UTC updated.
