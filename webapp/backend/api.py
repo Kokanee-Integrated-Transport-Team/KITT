@@ -42,6 +42,7 @@ try:
     # Import the OrderService for order persistence.
     from services.orders.api import OrderService
     # Import MQTT topic helpers for response payloads.
+    from services.utils import kitt_time as kt
     from services.utils import mqtt_topics
 # Allow direct script execution by adjusting sys.path.
 except ModuleNotFoundError:  # pragma: no cover - allow direct script execution
@@ -52,6 +53,7 @@ except ModuleNotFoundError:  # pragma: no cover - allow direct script execution
     # Import the OrderService for order persistence.
     from services.orders.api import OrderService
     # Import MQTT topic helpers for response payloads.
+    from services.utils import kitt_time as kt
     from services.utils import mqtt_topics
 
 # Resolve the webapp directory for static asset lookup.
@@ -500,7 +502,7 @@ def main(argv: List[str] | None = None) -> int:
     # Parse CLI arguments or provided argv list.
     args = build_parser().parse_args(argv)
     # Initialize logging for stdout visibility in CLI runs.
-    logging.basicConfig(level=args.log_level, format="%(asctime)s %(levelname)s %(message)s")
+    kt.log_to_stderr(args.log_level, "%(asctime)s %(levelname)s %(message)s")   # times in UTC (D-358)
     # Build the order service for the server.
     order_service = build_order_service()
     # Create the HTTP server with the order service.

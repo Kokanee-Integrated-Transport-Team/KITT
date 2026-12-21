@@ -174,3 +174,32 @@ class BootId(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LogToStderrTests(unittest.TestCase):
+    """UL2 (audit row 38): services log record times in UTC through kt.log_to_stderr."""
+
+    def setUp(self) -> None:
+        self.root = logging.getLogger()
+        self.saved = (self.root.handlers[:], self.root.level)
+        self.root.handlers.clear()
+
+    def tearDown(self) -> None:
+        self.root.handlers[:], level = self.saved
+        self.root.setLevel(level)
+
+    def test_the_root_handler_formats_in_utc(self) -> None:
+        kt.log_to_stderr(logging.INFO, "%(asctime)s %(message)s")
+        (handler,) = self.root.handlers
+        self.assertIsInstance(handler.formatter, kt.UTCFormatter)
+        self.assertEqual(self.root.level, logging.INFO)
+        record = logging.LogRecord("t", logging.INFO, __file__, 1, "hello", None, None)
+        record.created = 0.0
+        self.assertTrue(handler.format(record).startswith("1970-01-01T00:00:00"))
+        self.assertIn("Z hello", handler.format(record))
+
+    def test_it_leaves_existing_handlers_alone(self) -> None:
+        existing = logging.NullHandler()
+        self.root.addHandler(existing)
+        kt.log_to_stderr(logging.INFO)
+        self.assertEqual(self.root.handlers, [existing])
