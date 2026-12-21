@@ -128,3 +128,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 00:20 UTC (17:20 Vancouver 2026-12-20, UTC-7): owner question (Keyestudio Mega 2560 B08V4RCRS2 and Mega Sensor Shield B0169YXYEY for the nodes) forwarded to Ron IX; proposed inside part B (+20k).
 - 2026-12-21 00:20 UTC (17:20 Vancouver 2026-12-20, UTC-7): Ron IX yes: node section added to part B (about 210k total). Reminder at 00:53 UTC updated.
 - 2026-12-21 00:27 UTC (17:27 Vancouver 2026-12-20, UTC-7): owner: delete merged PR branches (auto-delete setting and bulk cleanup); forwarded to Ron IX.
+- 2026-12-21 00:28 UTC (17:28 Vancouver 2026-12-20, UTC-7): owner asked about #89 showing Ready for you. GitHub DIRTY/CONFLICTING, meta/prs UNKNOWN; my r38 rule lets UNKNOWN through. Told the owner to hold; sent Ron IX a one-line fix and the question.
