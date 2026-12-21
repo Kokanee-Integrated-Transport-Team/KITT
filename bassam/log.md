@@ -189,3 +189,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 04:39 UTC (21:39 Vancouver 2026-12-20, UTC-7): US5 PR #199 143eece, CI pass, checked; for-ron sent. Worker about 143k against 100k (43 % over), 34 calls.
 - 2026-12-21 04:41 UTC (21:41 Vancouver 2026-12-20, UTC-7): Ron X: #199 ready, goes to the owner; override_halt on wall confirmed. Weekly about 79 %. After the 05:50 reset: one PR at a time, cap 60k, inline under 40k; US6 then US1. Standing by.
 - 2026-12-21 04:48 UTC (21:48 Vancouver 2026-12-20, UTC-7): Ron X: D-421 (block lights off hut 0, #139 superseded; inline check of #139 after the reset) and D-422 (Phase 5 after the weekly reset, 12:00 UTC 2026-12-25). Order after 05:50: US6, #109 to main, #139 check, US1; one at a time, cap 60k.
+- 2026-12-21 05:06 UTC (22:06 Vancouver 2026-12-20, UTC-7): D-423: weekly up to 95 % on this host; after 05:50 two items at once (US6 and #109, then #139 check and US1), cap about 100k each.
