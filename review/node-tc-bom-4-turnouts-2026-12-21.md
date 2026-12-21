@@ -47,6 +47,7 @@ Quantities below are for 5 node sets (4 nodes plus the spare node's parts for be
 | 23 | CAN-to-Pi gateway, DSD TECH SH-C30G (listen-only, D-400) | SH-C30G | 1 | $28.84 CAD | $28.84 CAD | Unverified: $19.99 USD (Amazon.com via a search summary dated 2026-04-23) x 1.4426. Best Buy Canada has a listing (page refused, HTTP 403) and Amazon.ca was not read. Stock and lead time unverified |
 | 24 | RJ45 breakout for the gateway | screw-terminal RJ45 board | 1 | $8.00 CAD | $8.00 CAD | Estimate, unverified (Amazon.ca) |
 | 25 | Pi-side USB isolator (D-327, D-400) | USB isolator board | 1 | $51.00 CAD | $51.00 CAD | Repo figure (system-review.md, "two for about $102 CAD", listings), unverified. DigiKey.ca ADUM3160BRWZ at $18.82 (currency not labelled, 27,340 in stock, read 2026-12-20) is a bare 16-SOIC chip, not a board |
+| 26 | CAN controller: MCP2515 plus crystal and load capacitors (5 sets: 5 controllers, 5 crystals, 10 capacitors). Crystal at 8 MHz, the frequency review/nano-node-lamps-i2c-can-2026-12-21.md gives as common for MCP2515 modules (the note marks it unverified); the library clock must match | MCP2515-I/P (MCP2515-I/P-ND) x 5 at $4.35 CAD = $21.75 CAD; Abracon ABL-8.000MHZ-B2 (HC-49/US, 18 pF load) x 5 at $0.51 CAD = $2.55 CAD; Vishay K220J15C0GF53L2 (22 pF C0G, radial) x 10 at $0.39 CAD = $3.90 CAD | 5 sets | $5.64 CAD | $28.20 CAD | DigiKey.ca, read 2026-12-20. Stock: MCP2515-I/P 1,256; crystal 1,710; capacitor 12,720. Prices are the price at 1 (the MCP2515 breaks are 1, 25 and 100; the page text read gave no price at 5 for the crystal or at 10 for the capacitor). The DigiKey part numbers of the crystal and capacitor were not shown on the page text read. The 22 pF capacitor is used as specified; the crystal's 18 pF load capacitance usually calls for about 27 to 33 pF with board stray, so confirm against the crystal datasheet. Lead time unverified |
 
 ## Optional
 
@@ -58,7 +59,7 @@ No seller lead time or shipping estimate to Vancouver was shown on any page read
 
 ## Order list by seller
 
-DigiKey.ca, read today (lines 1, 2, 4, 5, 6, 8, 9, 12, 17, 19): $193.40 + $13.55 + $49.20 + $36.75 + $42.60 + $109.00 + $26.10 + $12.00 + $17.80 + $26.94 = $527.34 CAD. Line 8 is priced for 10 relays; 8 are in stock.
+DigiKey.ca, read today (lines 1, 2, 4, 5, 6, 8, 9, 12, 17, 19, 26): $193.40 + $13.55 + $49.20 + $36.75 + $42.60 + $109.00 + $26.10 + $12.00 + $17.80 + $26.94 + $28.20 = $555.54 CAD. Line 8 is priced for 10 relays; 8 are in stock.
 
 DigiKey.ca, parts not yet read (lines 10, 11, 13, 14, 15, 16, 18, 21), all estimates, unverified: $10.00 + $17.30 + $15.00 + $30.00 + $24.00 + $40.00 + $60.00 + $1.00 = $197.30 CAD.
 
@@ -68,7 +69,7 @@ Servos (line 7), PiShop.ca or Amazon.ca, unverified: $20.75 CAD.
 
 Amazon.ca (lines 22, 23, 24, 25), unverified: $51.00 + $28.84 + $8.00 + $51.00 = $138.84 CAD.
 
-Total before tax, duty and shipping: $996.48 CAD, of which $527.34 CAD was read today and $469.14 CAD is unverified.
+Total before tax, duty and shipping: $1,024.68 CAD ($996.48 + $28.20), of which $555.54 CAD was read today and $469.14 CAD is unverified.
 
 Four sellers is more than the one or two wanted. DigiKey.ca can supply lines 7 (if a servo is found), 11 to 16 and 18 once read; that would leave PiShop.ca or Adafruit for line 3 and Amazon.ca for 22 to 25.
 

@@ -19,12 +19,12 @@ Every line total and every seller subtotal recomputed: all correct. Total $996.4
 
 ## Order list by seller (lines held under findings 1 and 2 left out)
 
-- **DigiKey.ca:** lines 1, 2, 4, 5, 6, 9, 12, 17, 19 (read 2026-12-20, $418.34 CAD), the frog relays (10 x G2R-1-E DC5, $101.21 CAD, read 2026-12-20), plus lines 10, 11, 15, 16, 18, 21 and the adapters (estimates, about $167 CAD). About $687 CAD.
+- **DigiKey.ca:** lines 1, 2, 4, 5, 6, 9, 12, 17, 19 (read 2026-12-20, $418.34 CAD), the CAN controller line 26 (5 x MCP2515-I/P, 5 x ABL-8.000MHZ-B2 crystal, 10 x 22 pF C0G capacitor, read 2026-12-20, $28.20 CAD), the frog relays (10 x G2R-1-E DC5, $101.21 CAD, read 2026-12-20), plus lines 10, 11, 15, 16, 18, 21 and the adapters (estimates, about $167 CAD). About $715 CAD.
 - **PiShop.ca:** line 3 (5 x PCA9685, Adafruit 815) and line 7 (5 servos): $133.00 CAD, unverified.
 - **Amazon.ca:** lines 22 to 25 (Cat5e, SH-C30G gateway, RJ45 breakout, USB isolator board): $138.84 CAD, unverified.
 - **Later, once chosen:** IR receivers (15), keep-alive parts (5), fuse holders if wanted.
 
-About $958 CAD now before tax and shipping (updated with the relays). Ron accepts one pole per relay; if BD-FLOW's #147 frog design needs both rails switched, the relay changes before ordering. Read each seller's ship date at checkout and record it: D-404 sets the build order from those dates.
+About $986 CAD now before tax and shipping (updated with the relays and the CAN controller line, $28.20 CAD). Ron accepts one pole per relay; if BD-FLOW's #147 frog design needs both rails switched, the relay changes before ordering. Read each seller's ship date at checkout and record it: D-404 sets the build order from those dates.
 
 ## Frog relay (Bassam, 2026-12-21)
 
