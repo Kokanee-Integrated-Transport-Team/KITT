@@ -318,13 +318,16 @@ class ThrottleSession:
             return False, f"{self.cab} is not working on a beer order"
         if confirm.strip() != tm.CONFIRM_WORD:
             return False, bo.RELEASE_WARNING
+        failed = self._audit("release from order", order=order.id, train=self.cab)
+        if failed:
+            return False, f"Not released: {failed}"
         try:
             text = self.beer_queue.release_mid_order(order.id, self.gate.user, confirmed=True)
         except (bo.QueueError, OSError, ValueError) as exc:
+            self._audit("release from order failed", order=order.id, train=self.cab, why=str(exc))
             return False, f"Not released: {exc}"
         self._order, self._order_at = None, self.clock()
         self.last_action = self.clock()
-        self._audit("release from order", order=order.id, train=self.cab)
         return True, text
 
     # occupancy (occupancy.py through KITT LINK; small functions so the rest reads as before)
@@ -529,18 +532,23 @@ class ThrottleSession:
             override, text, record = oc.override_halt(self._occ_halt(), True, confirm, self.gate.user, self.clock())
             if override is None:
                 return False, text
+            failed = self._audit("halt override", blocks=record["blocks"], reasons=record["reasons"],
+                                 serial=record["serial"])
+            if failed:
+                return False, f"Refused: {failed}"
             self.occ_override = override
             self.last_action = self.clock()
-            self._audit("halt override", blocks=record["blocks"], reasons=record["reasons"], serial=record["serial"])
             return True, text
         plan = self.row_plan(self._asking(self.cab), overridden=False)
         if plan is None or not plan.halt:
             return False, "nothing is halted"
         if confirm.strip() != tm.CONFIRM_WORD:
             return False, f"Type {tm.CONFIRM_WORD} to override the halt for the locos driven here."
+        failed = self._audit("halt override", blocks=list(plan.unaccounted))
+        if failed:
+            return False, f"Refused: {failed}"
         self.halt_override = tuple(plan.unaccounted)
         self.last_action = self.clock()
-        self._audit("halt override", blocks=list(plan.unaccounted))
         return True, (f"HALT overridden for the locos driven here: {', '.join(plan.unaccounted)} stay treated as "
                       f"occupied. KITT stays halted until an admin acknowledges it in admin mode.")
 
@@ -669,6 +677,10 @@ class ThrottleSession:
             if not ok:
                 self._audit("unlock refused", mode=mode)
                 return False, message
+        if mode == tm.DEBUG:                      # throttle debug opens only with its record written
+            failed = self._audit("mode", mode=mode)
+            if failed:
+                return False, f"Refused: {failed}"
         if mode == tm.FULL:
             self.full_unlocked = bool(option.password)
         elif mode != tm.DEBUG:
@@ -686,7 +698,8 @@ class ThrottleSession:
             if seen.state is not None:
                 self.wanted[self.cab] = (self.wanted.get(self.cab, (0, True))[0], seen.state.forward)
         self.last_action = self.clock()
-        self._audit("mode", mode=mode)
+        if mode != tm.DEBUG:
+            self._audit("mode", mode=mode)
         return True, f"{mode} for {self.cab}."
 
     def leave(self) -> str:
@@ -858,9 +871,11 @@ class ThrottleSession:
             why = self.row_refusal(cab, speed, forward)
             if why:
                 return False, why.rstrip(".") + "."
+        ok, text = self._send(tm.cmd_speed(cab, speed, forward), f"{cab} speed {speed} {'FWD' if forward else 'REV'}")
+        if not ok:                       # refused (no audit record in debug): what was last sent is unchanged
+            return ok, text
         self.wanted[cab] = (speed, forward)
         self.speed_unknown.discard(cab)
-        ok, text = self._send(tm.cmd_speed(cab, speed, forward), f"{cab} speed {speed} {'FWD' if forward else 'REV'}")
         return ok, text + (f"  Warning: {caution}." if caution else "")
 
     def stop(self, cab: int) -> Tuple[bool, str]:
@@ -873,8 +888,15 @@ class ThrottleSession:
     def function(self, cab: int, fn: int, on: bool) -> Tuple[bool, str]:
         if not self.abilities().functions:
             return False, "sound and functions are not allowed without a mode"
+        before = self.functions.get((cab, fn))
         self.functions[(cab, fn)] = on
-        return self._send(tm.cmd_function(cab, fn, on), f"{cab} F{fn} {'on' if on else 'off'}")
+        ok, text = self._send(tm.cmd_function(cab, fn, on), f"{cab} F{fn} {'on' if on else 'off'}")
+        if not ok:
+            if before is None:
+                self.functions.pop((cab, fn), None)
+            else:
+                self.functions[(cab, fn)] = before
+        return ok, text
 
     def turnout(self, name: str, thrown: bool) -> Tuple[bool, str]:
         able = self.abilities()
@@ -922,14 +944,14 @@ class ThrottleSession:
         if refused:
             self._audit("raw refused", command=command, why=refused)
             return False, f"Refused even in debug: {refused}."
-        speed = tm.raw_speed(command)
-        if speed is not None:                       # an accepted raw speed or stop is what was last sent
-            self.wanted[speed[0]] = (max(0, speed[1]), speed[2])
-            self.speed_unknown.discard(speed[0])
         if tm.raw_estop(command):
             self._all_stopped()
             self._latch_stop(f"a raw {command} was sent")
         result = self._send(command, f"raw ({tier}): {why}")
+        speed = tm.raw_speed(command)
+        if speed is not None and result[0]:       # an accepted raw speed or stop, once sent, is what was last sent
+            self.wanted[speed[0]] = (max(0, speed[1]), speed[2])
+            self.speed_unknown.discard(speed[0])
         if command.upper() == "<! P>":
             self.csb1_estop_locked = True
             self._send("<!>", "every loco's stored speed set to stop, so releasing the e-stop lock resumes none")
@@ -970,7 +992,9 @@ class ThrottleSession:
             return False, "No stop to clear."
         if typed.strip() != "ON":
             return False, f"{self._stop_state(capital=True)}. Check the layout, then type ON to clear the stop."
-        self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
+        failed = self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
+        if failed and self.mode == tm.DEBUG:
+            return False, f"The stop stays latched ({self._stop_state()}): {failed}"
         self.stop_latch, self.stop_power_off = "", False
         self.last_action = self.clock()
         text = "Stop cleared: track power may be turned on again (raw <1 MAIN> with CONFIRM, in debug)."
@@ -1047,9 +1071,11 @@ class ThrottleSession:
             return False, dropped
         if not self.abilities().row_switch:
             return False, "the right-of-way rules can be switched off only in debug"
+        failed = self._audit("right of way off")
+        if failed:
+            return False, f"Refused: {failed}"
         self.row_rules_on = False
         self.last_action = self.clock()
-        self._audit("right of way off")
         return True, ("Right-of-way rules OFF for the locos driven here: they will not give way. They still "
                       "never enter a block that is not clear, and turnouts still need their IR sensor.")
 
@@ -1061,9 +1087,11 @@ class ThrottleSession:
             return False, "several locos at once only in debug"
         if cab == self.cab or cab in self.extra:
             return False, f"{cab} is already being driven"
+        failed = self._audit("add loco", loco=cab)
+        if failed:
+            return False, f"Refused: {failed}"
         self.extra.append(cab)
         self.wanted.setdefault(cab, (0, True))
-        self._audit("add loco", loco=cab)
         return True, f"Also driving {cab}."
 
     def estop(self) -> Tuple[bool, str]:
@@ -1082,23 +1110,47 @@ class ThrottleSession:
         self.speed_unknown.clear()
 
     def _send(self, command: str, what: str) -> Tuple[bool, str]:
+        """Record the command, then send it (dry run: list it). In throttle debug a command whose record
+        could not be written is refused (debug is always logged), except a stop: speed 0, <!> and track
+        power off always go out, with a warning."""
         now = self.clock()
+        failed = self._audit("would send" if DRY_RUN else "sent", command=command, what=what)
+        if failed and self.mode == tm.DEBUG and not _is_stop(command):
+            return False, (f"Refused: {failed}. Only a stop goes out without its record: press STOP (speed 0) or "
+                           "EMERGENCY STOP")
         self.last_action = now
         self.sent.append((now, command, what))
-        self._audit("would send" if DRY_RUN else "sent", command=command, what=what)
-        return True, f"{'Would send' if DRY_RUN else 'Sent'} {command}  ({what})"
+        return True, (f"{'Would send' if DRY_RUN else 'Sent'} {command}  ({what})"
+                      + (f"  Warning: {failed}." if failed else ""))
 
-    def _audit(self, action: str, **extra) -> None:
+    def _audit(self, action: str, **extra) -> str:
+        """Append one record to the throttle audit. Returns "" when written (or no audit file is set), else
+        why not. A debug action whose record fails is refused by its caller, as kitt_admin's strict audit
+        does; outside debug the failure is ignored as before."""
         if self.audit is None:
-            return
+            return ""
         record = {"ts": dt.datetime.fromtimestamp(self.clock()).isoformat(timespec="seconds"), "user": self.gate.user,
                   "loco": self.cab, "mode": self.mode or "", "action": action, "dry_run": DRY_RUN, **extra}
         try:
             self.audit.parent.mkdir(parents=True, exist_ok=True)
             with open(self.audit, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record) + "\n")
-        except OSError:
-            pass
+        except OSError as exc:
+            return (f"the audit record could not be written ({exc}); throttle debug acts only with a record "
+                    "(debug is always logged)")
+        return ""
+
+
+def _is_stop(command: str) -> bool:
+    """A command that only stops: speed 0 (or an emergency stop) for one loco, <!> or <! P>, or track power
+    off. It goes out even when its audit record cannot be written."""
+    command = tm.canonical_raw(command)
+    speed = tm.raw_speed(command)
+    if speed is not None:
+        return speed[1] <= 0
+    if tm.raw_estop(command):
+        return True
+    return command == "<0>" or (command.startswith("<0 ") and command.endswith(">"))
 
 
 def _turnout_block(layout: lay.LayoutState, name: str) -> Optional[str]:
