@@ -38,6 +38,9 @@ charter.
    US Mountain Standard Time, UTC-7, on 2026-12-20; an assumed UTC-8 fired a job an hour early.
    The host is in BC; the owner set that zone on purpose (BC keeps UTC-7 all year and Windows has
    no correct BC zone), so do not treat it as an error or change it.
+   **Time format (D-358).** All KITT scheduling, train automation included, is in UTC, 24-hour
+   clock, with Vancouver for reference only: `00:52 UTC (17:52 Vancouver, UTC-7)`; add the Vancouver
+   date where it differs. Use it in every message to the owner and every record.
 6. **Records.** Only Ron edits `decisions.md`, `questions.md`, `people.md`, `README.md`, `FAMILY.md`;
    every Ron commit ends with `Coordinator: Ron`. Keep each dashboard record under about 30 KB. The repository is public: never write an email address or other personal data on this branch (2026-12-20: one was written in `handoff/ron.md`; on the owner's word the branch history was rewritten at 03:42 to remove it, see `handoff/ron.md`).
 7. **Side sessions** are started with an exact worktree path and told never to use this folder.
