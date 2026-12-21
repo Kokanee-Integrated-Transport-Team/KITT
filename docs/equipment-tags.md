@@ -139,8 +139,9 @@ lower (diverging) head `02`; the exit heads keep `L-B3-T2-CW-…` and `L-B4-T2-C
 
 **Lights with no turnout and lights off the track** (D-448):
 
-1. A light with no turnout (for example a block occupancy light on plain track) leaves the turnout field out and keeps
-   the fixed order: `L-B5-W-01`.
+1. A field that does not apply is left out, and the order of the remaining fields never changes (D-448). A light with
+   no turnout, on plain track, leaves the turnout out; a light for trains either way leaves the direction out (the
+   direction stays when the light is for one direction only). So a block occupancy light has no turnout and no direction: `L-B5-W-01`.
 2. A light that is not on the track takes a job code in place of blocks, turnout and direction. The codes are `PWR`
    (track-power lamp), `TEMP` (temperature bar), `EPI` (EPICAC) and `LIVE` (live test window), for example
    `L-PWR-G-01`. A new code needs the owner's yes, added here first.
