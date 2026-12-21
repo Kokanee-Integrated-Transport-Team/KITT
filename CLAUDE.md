@@ -62,10 +62,10 @@ service, the rules below apply to any hardware that is attached.
   - The supervised lap's main loop with no occupancy sensor (D-315): only after lined confirmation
     (D-249) is built and D-302 is lifted, on the operator's typed "main loop is clear".
 
-  Accepted gap, supervised drive on the test track only: if the Pi stops (power lost, kernel hung, USB pulled, the drive
-  and its guardian both killed, or the drive frozen), the loco keeps its last speed, up to its cap,
-  until track power is cut. A person stays within reach of the track power cut for every supervised
-  drive; that hand is the stop (`docs/supervised-drive.md`, "The gap when the Pi stops" and the
+  Accepted gap, supervised drive on the test track only: if the Pi stops (power lost, kernel hung,
+  USB pulled, the drive and its guardian both killed, or the drive frozen), the loco keeps its last
+  speed, up to its cap, until track power is cut. A person stays within reach of the track power cut
+  for every supervised drive; that hand is the stop (`docs/supervised-drive.md`, "The gap when the Pi stops" and the
   power-cut drill).
 
   Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before D-215 is met.
