@@ -186,3 +186,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 04:08 UTC (21:08 Vancouver 2026-12-20, UTC-7): #195 NaN fix dd33457 CI pass, sent to Ron X. Owner asked (priority) for a one-turnout power and wiring diagram: https://claude.ai/artifact/3ke3TT5beJuTdkyveW1WYS (preliminary, for Ron X's review).
 - 2026-12-21 04:14 UTC (21:14 Vancouver 2026-12-20, UTC-7): wiring diagram v5: four Megas, autofit, labels clear; Ron X's five review points in. Owner: evaluate thoroughly in Phase 5 (sent to Ron X).
 - 2026-12-21 04:25 UTC (21:25 Vancouver 2026-12-20, UTC-7): owner: wiring diagram to the repo, reference only, not for building or purchasing, to be evaluated by Ron in Phase 5. Added review/turnout-wiring-preliminary-2026-12-21/.
+- 2026-12-21 04:39 UTC (21:39 Vancouver 2026-12-20, UTC-7): US5 PR #199 143eece, CI pass, checked; for-ron sent. Worker about 143k against 100k (43 % over), 34 calls.
