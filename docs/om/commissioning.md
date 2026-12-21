@@ -9,7 +9,7 @@ with the emergency stop in reach of one of them (see [`docs/SAFETY.md`](../SAFET
 Steps 1, 2 and 5 replace `kitt_mega` on the Mega or need the bench. Step 8 puts it back.
 
 **Power ban (D-215, as amended by D-451).** No power returns to the test oval or a replacement
-command station until the USB isolators are procured and fitted (D-451; Ron's reading, to confirm with
+command station until the USB isolators are procured (D-451; Ron's reading, to confirm with
 the owner: fitted in line before power, and the H6 checks still apply to any equipment from the
 2026-12-15 fault that is powered again). After that, each power-on needs a yes from the owner or the
 person at the hardware in that session. Steps 6 and 7 need track power and wait for this.

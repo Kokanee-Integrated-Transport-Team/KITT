@@ -122,7 +122,8 @@ The full design is in `review/turnout-interlock-2026-12-21.md` on the `coordinat
 
 - Required (D-327): a USB isolator between the command station and the Pi, and another between the Pi
   and the hut 0 Mega, with the command station and Mega supplies floating (DC 0 V not earthed). Power
-  returns only when these are procured and fitted (D-451). Not fitted yet.
+  returns only when these are procured (D-451; Ron's reading, to confirm with the owner: fitted in line
+  before power). Not fitted yet.
 - Required for the full layout (D-331, D-451): GFCI on the layout's mains supply. Not fitted or
   confirmed yet (D-436).
 - The track feeders are unplugged at the command station before any cleaning and before any mains tool

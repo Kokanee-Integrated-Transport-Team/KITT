@@ -17,7 +17,7 @@ owner's yes.
 | 5 V, 5 A plug-in accessory supply | Servos, relay coils, turnout controller loads (TO CONFIRM per box) | 5 V DC, 5 A | Barrel-to-screw-terminal connector; no mains wiring. Certified plug-in products and one supply per job are still open (Q-012): TO CONFIRM |
 | Raspberry Pi 5 | Runs the KITT services and KITT LINK; host for the command station and the hut 0 Mega over USB | TO CONFIRM: supply | Destroyed on 2026-12-15. Replacement approved (D-401), tag `PI-01` kept (D-225) |
 | PN532 V3 RFID readers, 13.56 MHz (12) | Read loco tags, 2 per block, on the turnout controllers (D-409) | TO CONFIRM: interface and level shifting on a 5 V Mega | Replace the Grove 125 kHz reader, whose removal waits on the D-209 vote. Tentatively approved; evaluated in Phase 5 (D-410). Plain stickers on the locos, insulated by the owner's team (D-409) |
-| USB isolators (required, D-327) | Between the command station and the Pi, and between the Pi and the hut 0 Mega | TO CONFIRM: model and USB speed | Power returns only when these are procured and fitted (D-451). Not fitted yet |
+| USB isolators (required, D-327) | Between the command station and the Pi, and between the Pi and the hut 0 Mega | TO CONFIRM: model and USB speed | Power returns only when these are procured (D-451; Ron's reading, to confirm with the owner: fitted in line before power). Not fitted yet |
 | GFCI (required for the full layout, D-331, D-451) | Mains feed for the layout supplies | TO CONFIRM: rating; a plug-in GFCI adapter or a receptacle (a receptacle is electrician work) | Not fitted or confirmed yet (D-436). Several switch-mode supplies on one GFCI may trip it without a fault, so the fitting is tested for that |
 
 ## Sources
