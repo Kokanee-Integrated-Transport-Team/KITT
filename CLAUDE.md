@@ -17,7 +17,8 @@ service, the rules below apply to any hardware that is attached.
 
 - **The EX-CSB1 is the only authority for track power and motion.** Pi services authorize
   actions and never actuate motors or servos directly. EX-RAIL must stay safe with the Pi offline,
-  with one accepted gap (owner, 2026-12-11; D-317), named below with the test-oval exceptions.
+  with one accepted gap for the supervised drive on the test track (owner, 2026-12-11; D-317), named
+  below with the test-oval exceptions.
 - **Dry run by default.** The dispatcher, the Throttle window and the right-of-way planner send
   nothing unless deliberately armed. Never add a command path to KITT LINK's viewer process,
   with one exception (owner, 2026-12-19, D-223): the viewer may send one-word intents (up, down,
@@ -61,7 +62,7 @@ service, the rules below apply to any hardware that is attached.
   - The supervised lap's main loop with no occupancy sensor (D-315): only after lined confirmation
     (D-249) is built and D-302 is lifted, on the operator's typed "main loop is clear".
 
-  Accepted gap, supervised drive only: if the Pi stops (power lost, kernel hung, USB pulled, the drive
+  Accepted gap, supervised drive on the test track only: if the Pi stops (power lost, kernel hung, USB pulled, the drive
   and its guardian both killed, or the drive frozen), the loco keeps its last speed, up to its cap,
   until track power is cut. A person stays within reach of the track power cut for every supervised
   drive; that hand is the stop (`docs/supervised-drive.md`, "The gap when the Pi stops" and the
