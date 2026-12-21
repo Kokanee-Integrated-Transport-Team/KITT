@@ -869,7 +869,15 @@ class SupervisedDrive(sl.SupervisedLap):
         if line.startswith("<X"):
             raise sl.Aborted("the CSB1 refused a command (<X>)")
         state = ld.parse_loco(line)
-        if state is None or state.cab != self._dplan.loco:
+        if state is None:
+            return
+        if state.cab != self._dplan.loco:
+            # Only the driven loco may move (D-001: an unexplained report is ambiguous, so STOP and alert). A
+            # report of another loco above speed 0 is unexplained motion: stop, and name the loco. Stopped or
+            # emergency-stopped reports of other locos (the clear step's <!>) are not motion.
+            if state.speed_step > 0 and not state.estop:
+                raise sl.Aborted(f"unexplained motion: the CSB1 reported loco {state.cab} moving at step "
+                                 f"{state.speed_step} ({line}); only loco {self._dplan.loco} is driven")
             return
         self.last_report = line
         if state.estop:

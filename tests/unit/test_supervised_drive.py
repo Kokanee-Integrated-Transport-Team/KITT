@@ -1505,6 +1505,27 @@ class ConfirmationTests(DriveCase):
             d.run()
         self.assert_stop_ran(t, d)
 
+    def test_another_locos_motion_report_stops_and_names_it(self) -> None:
+        # S23 (D-001): FakeCSB1 sends a report of loco 3176 at step 10 during the drive.
+        d, t = self.make(keys=[(0.0, sd.KEY_UP), (2.0, lambda: t.inject("<l 3176 0 139 0>"))])   # 0x80 | 11
+        with self.assertRaisesRegex(sl.Aborted, r"unexplained motion: the CSB1 reported loco 3176 moving at "
+                                                r"step 10 .*only loco 6313 is driven"):
+            d.run()
+        self.assert_stop_ran(t, d)
+
+    def test_another_locos_reverse_motion_report_stops(self) -> None:
+        d, t = self.make(keys=[(0.0, sd.KEY_UP), (2.0, lambda: t.inject("<l 645 0 5 0>"))])      # reverse, step 4
+        with self.assertRaisesRegex(sl.Aborted, "loco 645 moving at step 4"):
+            d.run()
+        self.assert_stop_ran(t, d)
+
+    def test_another_loco_stopped_or_estopped_is_not_motion(self) -> None:
+        for line in ("<l 3176 0 128 0>", "<l 3176 0 129 0>", "<l 645 0 0 0>", "<l 645 0 1 0>"):
+            with self.subTest(line=line):
+                self.setUp()
+                d, t = self.make(keys=[(0.0, sd.KEY_UP), (1.0, lambda: t.inject(line)), (3.0, sd.KEY_FINISH)])
+                self.assertEqual(d.run(), "completed: finished with q")
+
     def test_one_speed_command_at_a_time(self) -> None:
         # Up and Down in the same tick: the target is back where it was, so nothing is sent.
         d, t = self.make(keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (1.0, sd.KEY_DOWN), (3.0, sd.KEY_FINISH)])
