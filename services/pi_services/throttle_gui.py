@@ -163,16 +163,22 @@ class ThrottleSession:
 
     def __init__(self, cab: int, state: lm.MonitorState, roster, zones: Dict[int, tm.RouteZones],
                  gate: ta.Gate, audit: Optional[pathlib.Path] = AUDIT,
-                 clock: Callable[[], float] = time.time,
+                 clock: Callable[[], float] = time.monotonic,
                  admin_check: Optional[Callable[[], Tuple[bool, str]]] = None,
-                 beer_queue: Optional[bo.BeerQueue] = None) -> None:
+                 beer_queue: Optional[bo.BeerQueue] = None,
+                 wall: Optional[Callable[[], float]] = None) -> None:
         self.cab = cab
         self.state = state
         self.roster = roster
         self.zones = zones
         self.gate = gate
         self.audit = audit
+        # Two clocks (audit S4): ``clock`` is monotonic and times the idle timeout, the admin check and the
+        # order check, so a wall clock step (NTP sync, date -s) cannot extend or cut short full control or
+        # debug. ``wall`` is epoch time for the audit stamps, the sent list and the loco activity times the
+        # monitor records. A test that passes one fake clock gets it for both.
         self.clock = clock
+        self.wall = wall if wall is not None else (time.time if clock is time.monotonic else clock)
         self.mode: Optional[str] = None
         self.interlock_on = True
         self.extra: List[int] = []                 # debug: more locos driven at once
@@ -377,10 +383,10 @@ class ThrottleSession:
         return self.state.locos.locos.get(cab) or llo.LocoSeen(cab)
 
     def automation(self, cab: int) -> Optional[llo.Automation]:
-        return self.state.locos.automation(self.seen(cab), self.clock())
+        return self.state.locos.automation(self.seen(cab), self.wall())
 
     def location(self, cab: int) -> llo.Location:
-        return llo.locate(self.seen(cab), self.roster, self.state.layout, self.state.locos.active(self.clock()))
+        return llo.locate(self.seen(cab), self.roster, self.state.layout, self.state.locos.active(self.wall()))
 
     def zone(self, cab: int) -> Optional[str]:
         auto = self.automation(cab)
@@ -466,7 +472,7 @@ class ThrottleSession:
         if track is None:
             return None
         topo = rw.Topology(track)
-        now = self.clock()
+        now = self.wall()
         cabs = [s.cab for s in self.state.locos.active(now)]
         for cab in self._driven_cabs():
             # A driven loco KITT has no sign of (not reported, not placed, not asked to move) is left out:
@@ -530,7 +536,7 @@ class ThrottleSession:
         if self.mode != tm.DEBUG:
             return False, "a halt can be overridden only in throttle debug"
         if self.occupancy is not None:
-            override, text, record = oc.override_halt(self._occ_halt(), True, confirm, self.gate.user, self.clock())
+            override, text, record = oc.override_halt(self._occ_halt(), True, confirm, self.gate.user, self.wall())
             if override is None:
                 return False, text
             failed = self._audit("halt override", blocks=record["blocks"], reasons=record["reasons"],
@@ -1171,7 +1177,7 @@ class ThrottleSession:
             return False, (f"Refused: {failed}. Only a stop goes out without its record: press STOP (speed 0) or "
                            "EMERGENCY STOP")
         self.last_action = now
-        self.sent.append((now, command, what))
+        self.sent.append((self.wall(), command, what))
         return True, (f"{'Would send' if DRY_RUN else 'Sent'} {command}  ({what})"
                       + (f"  Warning: {failed}." if failed else ""))
 
@@ -1181,7 +1187,7 @@ class ThrottleSession:
         does; outside debug the failure is ignored as before."""
         if self.audit is None:
             return ""
-        record = {"ts": dt.datetime.fromtimestamp(self.clock()).isoformat(timespec="seconds"), "user": self.gate.user,
+        record = {"ts": dt.datetime.fromtimestamp(self.wall()).isoformat(timespec="seconds"), "user": self.gate.user,
                   "loco": self.cab, "mode": self.mode or "", "action": action, "dry_run": DRY_RUN, **extra}
         try:
             self.audit.parent.mkdir(parents=True, exist_ok=True)

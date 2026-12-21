@@ -1480,5 +1480,60 @@ class DryRunSafetyTests(unittest.TestCase):
                     self.assertFalse(node.value.startswith("/dev/tty"), name)
 
 
+class TwoClockTests(unittest.TestCase):
+    """Audit S4: the idle timeout runs on the monotonic clock; a wall clock step neither extends nor ends full
+    control, and the audit stamps stay wall time."""
+
+    WALL0 = 1_766_275_200.0      # 2025-12-21 00:00 UTC
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.audit = pathlib.Path(self.tmp.name) / "audit.jsonl"
+        self.mono, self.wall = Clock(1000.0), Clock(self.WALL0)
+        state = lm.MonitorState()
+        state.layout = lay.LayoutState(lay.load_layout(OVAL).with_demo_wiring())
+        zones, _ = tm.load_zones(OVAL / "automation.toml")
+        self.session = tg.ThrottleSession(6313, state, {}, zones, gate(self.mono), self.audit, self.mono,
+                                          wall=self.wall)
+        self.session.password_ok = True
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+
+    def test_a_backward_wall_step_does_not_extend_full_control(self) -> None:
+        self.wall.t -= 10 * 60                                   # the wall clock steps back 10 min
+        self.mono.t += tm.IDLE_TIMEOUT_S[tm.FULL] + 1
+        self.assertIn("timed out", self.session.tick())
+        self.assertIsNone(self.session.mode)
+
+    def test_a_forward_wall_step_does_not_end_full_control_early(self) -> None:
+        self.wall.t += 3600                                      # NTP sync after boot: an hour forward
+        self.mono.t += 60
+        self.assertEqual(self.session.tick(), "")
+        self.assertEqual(self.session.mode, tm.FULL)
+
+    def test_the_idle_timeout_ends_on_time_on_the_monotonic_clock(self) -> None:
+        self.mono.t += tm.IDLE_TIMEOUT_S[tm.FULL] - 1
+        self.assertEqual(self.session.tick(), "")
+        self.assertEqual(self.session.mode, tm.FULL)
+        self.mono.t += 1
+        self.assertIn("timed out", self.session.tick())
+        self.assertIsNone(self.session.mode)
+
+    def test_audit_stamps_and_the_sent_list_stay_wall_time(self) -> None:
+        self.wall.t += 125.0
+        self.mono.t += 7.0
+        self.assertTrue(self.session.set_speed(6313, 0)[0])
+        self.assertEqual(self.session.sent[-1][0], self.wall.t)
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        self.assertTrue(records)
+        stamp = tg.dt.datetime.fromtimestamp(self.wall.t).isoformat(timespec="seconds")
+        self.assertEqual(records[-1]["ts"], stamp)
+
+    def test_default_clocks(self) -> None:
+        s = tg.ThrottleSession(6313, lm.MonitorState(), {}, {}, gate(), None)
+        self.assertIs(s.clock, tg.time.monotonic)
+        self.assertIs(s.wall, tg.time.time)
+
+
 if __name__ == "__main__":
     unittest.main()
