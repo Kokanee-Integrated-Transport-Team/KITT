@@ -4,10 +4,13 @@ Started 2026-12-12. Owner: "have someone begin thinking about designing everythi
 the new full size layout in parallel. we will give it a floor plan and wall power outlet locations with
 power specs."
 
-**Updated 2026-12-19 for later decisions.** Length: the full layout is about 100 ft now, with room left for
-about 170 ft later (D-224); this plan designs for 100 ft and leaves room for 170 ft. Detectors, gaps,
-turnouts, the hut link, microcontrollers and power are brought in line with D-203, D-204, D-206, D-207,
-D-213, D-214, D-215, D-218 and D-228 where marked below.
+**Updated 2026-12-21 for later decisions.** Length: the full layout is about 100 ft now, with room left for
+about 170 ft later (D-224); this plan designs for 100 ft and leaves room for 170 ft. The owner's decisions
+of 2026-12-19 are in (D-203, D-204, D-206, D-207, D-213, D-214, D-215, D-218, D-228). Of 2026-12-20 and 21,
+this update adds the turnout controller (D-328, D-330, D-387, D-395, D-408, D-412), the CAN link to the
+Pi (D-400), RFID (D-409, D-410), tags (D-225) and the protection decisions (D-319, D-327, D-331), each
+where marked below. Still open: Q-044 and the question of how long the full layout is (see
+section 0, item 7).
 
 This is a **plan, not a layout**. No floor plan, track plan or outlet list has arrived yet, so this file
 draws no blocks, picks no positions and sizes nothing that depends on the room. It goes through each
@@ -39,6 +42,9 @@ in them, or CAD/track-planning files are all fine.
    (fridge, heater, lights), and whether it is switched.
 6. **Track and trains:** rail code and brand, the most locos running at once, and which of them have
    sound.
+7. **Length (open):** the owner's answer (D-224) is about 100 ft now with room for about 170 ft later.
+   The full-layout length stays on the open list until the track plan arrives; this plan designs for
+   100 ft and leaves room for 170 ft.
 
 Once these arrive, section 13 lists what gets built from them.
 
@@ -129,8 +135,12 @@ reads it on its own board.
   at least one **direction pair** (two readers in one block, more than one tag's read range apart, not
   on a reversing section), plus readers where trains must be identified: at the fridge and dispense
   spot, at the parking siding, and at the entries to the main sidings.
-- **Reader and tag model (OWNER, still open):** keep the Grove reader, or move to the suggested
-  SparkFun ID-12LA with 16 mm 125 kHz button tags under the cars.
+- **Reader and tag model (full layout, OWNER, still open):** the test track has moved to the PN532 13.56
+  MHz reader: 12 readers (2 per block) on the 4 turnout Megas, with plain stickers that the owner's team insulates
+  on the locos (D-409). The approach and its purchase are tentatively approved in full, and Ron
+  evaluates it in Phase 5 (D-410). Whether the full layout uses the same reader, the old Grove 125 kHz
+  reader or the suggested SparkFun ID-12LA is not decided. Readers on a turnout Mega must never delay
+  the turnout loop (D-409, Ron's conditions 1 to 5).
 - **ASK Block Controller Hut:** a block with a direction pair needs two reader inputs on one board.
   Which board model allows that (spare UARTs, or a software serial port for a 9600-baud reader)?
 - **ASK Equipment Tags:** a tag number for every loco and car, held in KITT's roster rather than in
@@ -148,12 +158,37 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
 - **Command path (design, M-02):** the CSB1 throws turnouts with **DCC accessory commands**. Each hut
   decodes them off the track signal through an optocoupler, checks its own IR foul sensor, then moves
   the servo. This keeps the EX-CSB1 as the only authority and works with the Pi offline. It matches
-  D-228 and stays the recorded design until the default controller type is picked.
-- **Controller type (open, Q-033, D-204):** the turnout interface is built so any controller type can
-  work: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, others. The default is picked after
-  Phase 1 compares PR #121 with `BD-FLOW`'s node proposals. The Maestro is allowed again (D-218,
-  superseding M-03); it is not the default. Every type keeps D-001, the IR foul check, a point-position
-  sensor per turnout, and nothing moves at power-up.
+  D-228 and D-412 (the DCC feed comes from the district bus, below); the default controller type is
+  now picked (D-330, below).
+- **Controller type (Q-033 answered, D-330; D-204 still applies):** the turnout interface is built so any
+  controller type can work: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, others. The Maestro
+  is allowed again (D-218, superseding M-03); it is not the default. Every type keeps D-001, the IR foul
+  check, a point-position sensor per turnout, and nothing moves at power-up. The owner's answer (D-330,
+  Ron's reading, confirmed by the owner's row) makes the default the turnout controller, **NODE-TC**, one
+  per turnout and one design per turnout type, with the test oval first on the existing Mega as hut 0.
+  Strong interlock-failure protections were required before further development; the NODE-TC design is
+  approved as written (D-395), which passes that gate for the design only.
+- **NODE-TC design (D-395):** points are proven by two end-of-travel contacts, and a turnout counts as
+  lined only when that is sensed and fresh. The frog is switched by a position relay plus a keep-alive
+  frog-enable relay; this replaces the timed relay in `BD-FLOW`'s design (PR #147 follows). A district counts
+  as live only on a fresh DCC-presence proof, otherwise its blocks are occupied. The wye tail is the
+  reversing section. One controller per turnout, close pairs included, so each turnout of a pair keeps
+  its own controller and its own confirmation (D-387). The frog relay follows the point contacts in
+  hardware, not through an MCP23017 (D-397). MCP23017 frog-relay expanders are within D-203 (D-328); which
+  board drives them follows the design above, and every type keeps the rules in this section. **Nothing
+  is bought or built** before the bench checks (watchdog, Nano RAM, per-output short trip, overload events
+  on a booster, DCC signal packets), a frog relay rated for a 5 A district short, and the keep-alive part
+  are settled. D-215 stands.
+- **Test track (D-408):** the 4 turnouts T1 to T4 each get their own Arduino Mega 2560 with a sensor
+  shield, linked on CAN (MCP2515 + ISO1042, Cat5e daisy chain, D-397), bought new. Lamps go on plain pins
+  through drivers, no PCA9685. The hut 0 Mega is not one of the four: it stays on USB to the Pi (behind its
+  isolator, D-327) and powers EPICAC. This was against Ron's advice (Nano nodes on CAN); where it differs
+  from the NODE-TC design above (a Nano), the design needs a Mega version before anything is built.
+- **DCC to the controller (D-412):** each turnout controller takes its DCC commands (throws and signal
+  aspects) from its own district's track bus, through its optocoupler, tapped upstream of every BD20
+  sense loop at the far end of the bus. A dead district therefore delivers no throw and no proceed
+  aspect; the controller treats no DCC edges for a short window as a dead district (signals red, lined
+  confirmation lost). The Cat5e carries CAN only; pins 4 and 5 stay open.
 - **Servos (design, M-03; M-03 is superseded by D-218):** in the hut-Mega option, driven through a PCA9685 at 50
   Hz (ServoEasing for slow motion). The Mini Maestro 12 is one allowed controller type (D-218), not
   excluded and not the default.
@@ -167,14 +202,19 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
   hut's report (the throwbar switch), never the command or the CSB1's own turnout state. With the Pi
   offline, EX-RAIL can't see a refusal. **OWNER (Block Hut's Q3):**
   - (A, recommended) routes wait on a per-turnout "lined" sensor that only the Pi confirms, so trains
-    hold while the Pi is off;
+    hold while the Pi is off (D-249 is stricter: no positive "lined" confirmation means the train waits);
   - (B) a direct hut-to-CSB1 input where they are close (hut 0);
   - (C) no turnout routes without the Pi.
 - **Position feedback:** the Block Hut proposes throwbar switches on every turnout. KITT should trust
   the reported position, not the command ("the orchestrator never assumes success without
   confirmation").
-- **Servo power:** each hut needs a local servo supply sized for all its servos starting at once,
-  plus frog-polarity switching for powered frogs. Which PCA9685 breakout is used is not recorded yet.
+- **Servo power:** each hut or turnout controller needs a local servo supply sized for all its servos
+  starting at once, plus frog-polarity switching for powered frogs (the position relay and keep-alive
+  frog-enable relay of D-395, above). Which PCA9685 breakout is used is not recorded yet; the test-track
+  turnout Megas use no PCA9685 (D-408).
+- **Latch timeout (D-400):** until the CSB1-side CAN bridge exists (D-249 route c), the CSB1 "lined" latch
+  the Pi sets must expire on its own (an EX-RAIL timeout) before any automated run, so that a latch set by
+  the Pi does not stay set if the Pi stops.
 - **ASK Block Controller Hut / Hardware Architecture & Pin Map:** the per-hut pin plan (DCC input,
   PCA9685 on I2C D20/D21, IR foul sensors, throwbar switches, frog relays). DCC on D2 and RS-485 on
   Serial1 are proposed and pending with Pin Map.
@@ -211,8 +251,9 @@ work: USB cables are limited to about 5 m, the Pi lacks the ports, the device na
 port open can reset a board.
 
 - **The link (OWNER, Q-044, after ASK Block Controller Hut):** the hut link was recorded as RS-485 on
-  Cat5e (M-04); D-207 approves a CAN bus of turnout nodes. Whether CAN replaces RS-485 for the hut link
-  or runs alongside it is open (Q-044). The options:
+  Cat5e (M-04); D-207 approves a CAN bus of turnout nodes, and the test track's four turnout Megas are on
+  CAN (D-408). Whether CAN replaces RS-485 for the full-layout hut link or runs alongside it is still open
+  (Q-044, deferred by the owner). The options:
   - **RS-485 multidrop.** One twisted pair runs past every board, the Pi polls each board by address
     through one USB adapter, and one bus-owner program holds that adapter. This is the same idea as
     the classic model-railroad CMRI bus. It is cheap, long-range and simple.
@@ -220,6 +261,10 @@ port open can reset a board.
     Each board needs a CAN transceiver.
   - **Wi-Fi or Ethernet** to each board. Not recommended for safety signals, because dropouts are
     normal.
+- **CAN to the Pi (D-400):** the gateway is a DSD TECH SH-C30G isolated USB-to-CAN adapter in listen-only
+  mode behind the USB isolator (D-267), with the Innomaker USB2CAN as the fallback. There is no gateway
+  heartbeat: the gateway only listens and the nodes do not depend on hearing it. Nothing is bought before
+  D-215 is met and a Canadian price is read.
 - **One owner, as now:** the bus adapter gets exactly one owner program (the full-size successor to
   `mega_feed`), and everything else goes through it. That keeps CLAUDE.md's one-owner rule.
 - **Silence is a fault:** every board reports on a fixed period, as the Mega already does once a
@@ -260,13 +305,29 @@ port open can reset a board.
 **Test table:** not recorded yet. The repo shows the mains outlet, the Pi supply, the CSB1 supply and
 the accessory supply as placeholders (`hardware/wiring/kitt-system.toml`).
 
-**Safety status (2026-12-19).** On 2026-12-15 a 120 V fault destroyed the command station (EX-CSB1)
-and the Raspberry Pi (D-206). No power returns to the layout, the test oval or any replacement command
-station until both conditions of D-215 are recorded as met: the H6 checks of everything connected during
-the fault have passed, and the owner has decided Q-011 (GFCI and USB isolation, after the protection
-study). Q-012 (power the enclosure only through certified plug-in products) is also open. This plan does
-not choose any protection. Whatever Q-011 and Q-012 decide will be designed into the supplies below. Each power-on still needs
-the yes of the owner or the person at the hardware in that session (D-215).
+**Safety status (2026-12-21).** On 2026-12-15 a 120 V fault destroyed the command station (EX-CSB1)
+and the Raspberry Pi (D-206). The vacuum was plugged into a wall outlet (mains) at the time (D-319);
+whether the outlet was GFCI protected is not known. No power returns to the layout, the test oval or any
+replacement command station until both conditions of D-215 are recorded as met. Condition 2 is met: the
+owner decided Q-011 (D-327). Condition 1 is not: the H6 checks of everything connected during the fault
+have not been recorded as passed, so the power ban stays. Each power-on still needs the yes of the owner or
+the person at the hardware in that session (D-215).
+
+What the owner decided, and the supplies below must be designed to include:
+
+- A GFCI on the outlet that mains-powered cleaning tools use near the layout (D-327).
+- USB isolators between the CSB1 and the Pi and between the Pi and the Mega, with the CSB1 and Mega
+  supplies floating (DC 0 V not earthed) (D-327).
+- A plug-in feeder connector at the CSB1, with the track feeders unplugged before any cleaning (D-327,
+  adding to D-208).
+- GFCI protection on the whole layout's mains supply too, for example the switched power bar on a GFCI
+  outlet or adapter (D-331). Several switch-mode supplies on one GFCI may trip it for no reason, so the
+  fitting is tested for nuisance trips. A GFCI receptacle is mains work for an electrician; a plug-in GFCI
+  adapter is not.
+
+The rest of Q-012 (certified plug-in products only, one supply per job, a fuse per low-voltage branch)
+is still open. Buying the parts needs the owner's yes. The open facts (the display cord, the supplies'
+earthing class, the outlet GFCI check) shape the fitting.
 The replacement CSB1's trip current must be read again; the 5 A figure above comes from the destroyed
 unit's lap logs.
 
@@ -392,7 +453,7 @@ Each goes to the owner for decision. Nothing here is wired, flashed or powered.
 | 1 | Booster scheme: separate boosters, one booster with breakers, or a mix | 1 |
 | 2 | Block lengths, from the longest train that must stop in a block | 2 |
 | 3 | Which blocks get RFID readers and direction pairs, and the reader and tag model | 3 |
-| 4 | Turnout controller type (Q-033, D-204; Maestro allowed again, D-218). Authority is decided: CSB1 only, commands start in EX-RAIL (D-228) | 4 |
+| 4 | Turnout controller: default decided (NODE-TC, one per turnout, D-330, D-387, D-395; Maestro allowed again, D-218). Authority is decided: CSB1 only, commands start in EX-RAIL (D-228). The Mega version for the test track (D-408) still needs its design and bench checks | 4 |
 | 5 | Turnout position feedback switches (Block Hut proposes throwbar switches) | 4 |
 | 6 | Track-power lamps per district or one at the enclosure | 5 |
 | 7 | Board bus: RS-485 or CAN for the hut link (Q-044; D-207 approves CAN for turnout nodes) | 6 |
