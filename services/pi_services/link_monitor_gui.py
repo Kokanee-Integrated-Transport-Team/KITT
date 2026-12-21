@@ -414,7 +414,8 @@ def loco_rows(state: lm.MonitorState, roster, now: float, names: Optional[Dict[i
               admin: bool = False) -> List[LocoRow]:
     """One row per active loco for the table on the Monitor tab. ``names``: route id -> descriptive name
     (kitt/routes/routes.toml); a route without one shows the sketch's title. ``admin``: admin mode is
-    on, so the tooltip may show where the history came from."""
+    on, so the tooltip may show where the history came from. ``now`` is the monotonic clock (audit S5): the
+    active and automation windows and the age shown run on the events' ``mono`` stamps."""
     book = state.locos
     active = book.active(now)
     holders = state.untapped.get("csb1", [])
@@ -429,12 +430,12 @@ def loco_rows(state: lm.MonitorState, roster, now: float, names: Optional[Dict[i
             place = state.layout.diagram.blocks[where.block].title + ("" if where.how == "RFID tag" else " (assumed)")
         else:
             place = "unknown"
-        last = max(t for t in (seen.ts, seen.commanded_ts, -1.0) if t is not None)
+        last = max((t for t in (seen.mono, seen.commanded_mono) if t is not None), default=None)
         label = f"{seen.cab}" + (f" · {entry.model}" if entry and entry.model else "")
         rows.append(LocoRow(seen.cab, label, str(entry.picture) if entry and entry.picture else None, speed, direction,
                             f"{auto.route} · {(names or {}).get(auto.route) or auto.name}" if auto else "—",
                             control, level, place,
-                            lm.fmt_age(now - last) if last >= 0 else "",
+                            lm.fmt_age(now - last) if last is not None else "",
                             lad.type_cell(entry), lad.history_tooltip(entry, admin)))
     return rows
 
@@ -532,7 +533,7 @@ def card_rows(cab: int, roster, rows: List[LocoRow], admin: bool) -> List[Tuple[
 
 
 def loco_marks(state: lm.MonitorState, roster, now: float, picked: Optional[int] = None) -> Tuple[lp.LocoMark, ...]:
-    """Every active loco with a known block, for its icon on the plan."""
+    """Every active loco with a known block, for its icon on the plan. ``now``: monotonic (audit S5)."""
     active = state.locos.active(now)
     marks = []
     for seen in active:
@@ -546,7 +547,7 @@ def loco_marks(state: lm.MonitorState, roster, now: float, picked: Optional[int]
 
 
 def loco_focus(state: lm.MonitorState, roster, cab: int, now: float) -> Tuple[Optional[lp.Focus], str]:
-    """The plan highlight for a picked loco, and a line saying what it shows."""
+    """The plan highlight for a picked loco, and a line saying what it shows. ``now``: monotonic."""
     seen = state.locos.locos.get(cab)
     if seen is None or state.layout is None:
         return None, ""
@@ -571,7 +572,8 @@ def loco_focus(state: lm.MonitorState, roster, cab: int, now: float) -> Tuple[Op
 
 
 def pending_blocks(state: lm.MonitorState, roster, now: float) -> Tuple[str, ...]:
-    """The next block ahead of each active train, where nothing is guessed (link_locos.next_block)."""
+    """The next block ahead of each active train, where nothing is guessed (link_locos.next_block).
+    ``now``: monotonic (audit S5)."""
     if state.layout is None:
         return ()
     active = state.locos.active(now)
@@ -2850,7 +2852,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     def console_status() -> List[str]:
         now = clock()
         power = state.last.power
-        active = state.locos.active(now)
+        active = state.locos.active(mono_clock())       # monotonic (audit S5)
         laps = scan_laps()
         return ["# Status",
                 f"- KITT LINK: {ka.md_escape(state.status)}",
@@ -3713,7 +3715,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         session.touch()
         diagram = state.layout.diagram if state.layout is not None else None
         blocks = [(name, info.title) for name, info in diagram.blocks.items()] if diagram is not None else []
-        cabs = sorted(set(roster) | {seen.cab for seen in state.locos.active(clock())})
+        cabs = sorted(set(roster) | {seen.cab for seen in state.locos.active(mono_clock())})
         locos = [(cab, f"{cab} {getattr(roster.get(cab), 'name', '') or ''}".strip()) for cab in cabs]
         ok, message = checked_by_eye_dialog(Gtk, window, blocks, locos, occ.unidentified(), eye_apply)
         if message:
@@ -3936,7 +3938,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                 show_mute(saved.muted)
             debug["mute_problem"] = problem or (debug["mute_problem"] if debug["mute_problem"].startswith("not saved")
                                                 else "")
-        reach = ldb.mute_reach(roster, [seen.cab for seen in state.locos.active(now)])
+        reach = ldb.mute_reach(roster, [seen.cab for seen in state.locos.active(mono_clock())])
         line, tip = mute_markup(debug["muted"], reach, scan_laps(), debug["mute_sent"],
                                 last_mute_command(state, reach), debug["mute_problem"])
         mute_label.set_markup(line)
@@ -3987,20 +3989,21 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         top_title.set_markup(_span(f"LAYOUT · {title}", None, True))
         side_label.set_markup(side_markup(state, now))
         watch_label.set_markup(watch_markup(state))
+        act = mono_clock()          # the loco active and automation windows run on the monotonic clock (audit S5)
         if state.layout is not None and plan_text:
             focus, note = (None, "")
             if ui["loco"] is not None:
-                focus, note = loco_focus(state, roster, ui["loco"], now)
-            marks = loco_marks(state, roster, now, ui["loco"])
+                focus, note = loco_focus(state, roster, ui["loco"], act)
+            marks = loco_marks(state, roster, act, ui["loco"])
             ui["marks"] = lp.mark_positions(plan_text, marks)
             plan_view.set_svg(lp.panel_svg(lp.styled_svg(plan_text, state.layout, focus, marks,
                                                          lo.plan_marks(occ.report if occ is not None else None),
-                                                         pending_blocks(state, roster, now))))
+                                                         pending_blocks(state, roster, act))))
             loco_info.set_markup(_span(ui["note"] or note, "#8E24AA" if note and not ui["note"] else DIM)
                                  if (ui["note"] or note) else
                                  _span(roster_problem, "#B45309") if roster_problem else "")
         refresh_occupancy()
-        refresh_card(refresh_locos(now))
+        refresh_card(refresh_locos(act))
         refresh_roster_window()
         refresh_mute(now)
         apply_admin_view()
@@ -4296,7 +4299,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         occ_now = mono_clock()                  # monotonic: the occupancy engine's time (D-358)
         lm.pump(state, source, log, now, occ_now)
         if occ is not None:
-            occ.feed(state, occ_now, pending_blocks(state, roster, now), wall=now)   # approaching: block lights
+            occ.feed(state, occ_now, pending_blocks(state, roster, occ_now), wall=now)   # approaching: block lights
         mono = time.monotonic()
         if isinstance(source, lm.SocketSource) and mono >= timing["next_scan"]:
             lm.scan_holders(state, ports)

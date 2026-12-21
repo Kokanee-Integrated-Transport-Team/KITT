@@ -29,9 +29,9 @@ Files (both in KITT LINK's data folder, services/data, which git ignores):
   (``time.monotonic()``): ``feed`` and the admin calls take it as ``now``, and each tapped line's ``mono``
   stamp is its time. A wall-clock step (NTP, a manual set) therefore cannot clear a block early or keep a
   stale reading alive. The wall clock (``wall``) is kept for what is only shown or stored: the shared
-  report's ``ts``, the halt's ``since``, the audit record's ``ts``, and which locos are active
-  (link_locos, still on the wall clock). A line with no ``mono`` stamp is placed by its wall-clock age,
-  never later than ``now``.
+  report's ``ts``, the halt's ``since``, and the audit record's ``ts``. Which locos are active
+  (link_locos) is judged on the monotonic ``now`` too (audit S5). A line with no ``mono`` stamp is
+  placed by its wall-clock age, never later than ``now``.
 - The shared report's freshness (D-358, audit S3): the report also holds ``mono`` (KITT LINK's monotonic
   clock when it was written; CLOCK_MONOTONIC is one clock for every process on the Pi) and ``boot`` (the
   Linux boot id). ``read_report`` judges its age on ``mono``, and only when ``boot`` is this boot's id.
@@ -350,15 +350,15 @@ class Tracker:
         a problem is kept in ``error`` and the last report stays. ``approaching``: the blocks KITT LINK
         shows as the next block ahead of a train; only saved with the report, never fed to the engine.
         ``now``: the monotonic clock (``time.monotonic()``), which the engine times its windows on.
-        ``wall``: the wall clock (``time.time()``) at the same moment, for the report's ``ts`` and the
-        active locos only; ``now`` when not given."""
+        ``wall``: the wall clock (``time.time()``) at the same moment, for the report's ``ts`` only;
+        ``now`` when not given. Which locos are active is judged on ``now`` (audit S5)."""
         try:
             self._clocks(now, wall)
             self.approaching = tuple(sorted({str(b) for b in approaching if b}))
             events, lost = self._new_events(mstate)
             first = not self.started
             self.started = True
-            trains = self._trains(mstate, self._wall)     # loco activity is still on the wall clock
+            trains = self._trains(mstate, self._now)      # loco activity on the monotonic clock (audit S5)
             turnouts = self._turnouts(mstate.layout)
             self._turnouts_now = turnouts
             if first and not lost:               # lines reloaded from the log, then live ones (or a replay)
