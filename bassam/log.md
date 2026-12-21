@@ -191,3 +191,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 04:48 UTC (21:48 Vancouver 2026-12-20, UTC-7): Ron X: D-421 (block lights off hut 0, #139 superseded; inline check of #139 after the reset) and D-422 (Phase 5 after the weekly reset, 12:00 UTC 2026-12-25). Order after 05:50: US6, #109 to main, #139 check, US1; one at a time, cap 60k.
 - 2026-12-21 05:06 UTC (22:06 Vancouver 2026-12-20, UTC-7): D-423: weekly up to 95 % on this host; after 05:50 two items at once (US6 and #109, then #139 check and US1), cap about 100k each.
 - 2026-12-21 05:57 UTC (22:57 Vancouver 2026-12-20, UTC-7): US6 #201 0281604 and #109 rebuild #200 e242e9d, CI pass, checked. #139 check done inline: review/pr139-check-2026-12-21.md.
+- 2026-12-21 06:02 UTC (23:02 Vancouver 2026-12-20, UTC-7): #201 15c1a97 (both deadlines, inline) CI pass, ready per Ron X. #200 final 9851bc3 (pins 4, 46, A13 dropped) CI pass. US1 worker running (KITT-bassam-us1).
