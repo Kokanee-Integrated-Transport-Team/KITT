@@ -2,7 +2,7 @@
 
 From `riley316`, 2026-12-16; updated 2026-12-21 for the owner's decisions (the decision ids are in
 brackets). **Proposal for review. Nothing here is wired, bought or tested.** No power returns to the test
-track until D-215 is met.
+track until D-215, as amended by D-451, is met.
 It builds on open PRs 121 (turnouts), 122 (block huts), 128 (six huts) and 132 (pin map).
 
 ![Proposed sensors and wiring](sensor-layout.svg)
@@ -11,7 +11,7 @@ It builds on open PRs 121 (turnouts), 122 (block huts), 128 (six huts) and 132 (
 
 | # | Question | Who |
 |---|---|---|
-| 1 | Four track boxes, as drawn, or six (one per block, PR 128)? **Answered (D-450, confirmed by Q-139):** four track boxes (north, east, south, west), and each holds one `MEGA-NODE-TC-` turnout Mega (D-408, D-444). The drawing puts T1 + T4 in the west box and T2 + T3 in the east box, which is two turnouts in one box and the north and south boxes between their turnouts; Ron checks the positions against T1 to T4 in the #214 review, and nothing on the drawing has moved | answered |
+| 1 | Four track boxes, as drawn, or six (one per block, PR 128)? **Answered (D-450, D-456):** four track boxes, one beside each turnout (T1 to T4), each holding that turnout's `MEGA-NODE-TC-` Mega (D-408, D-444), so the servo, IR and point-contact wiring stays short. The drawing shows them (redrawn 2026-12-21; it first had north, east, south and west boxes with T1 + T4 and T2 + T3 sharing a box) | answered |
 | 2 | Are 8 IR sensors right (4 at turnouts, 4 at siding ends, which double as the stop spots)? Which model? | `matthew-wahl-FLOW` |
 | 3 | RFID: `riley316` wanted the red PN532 (13.56 MHz), the same as BOS-1; KITT listed 125 kHz. **Answered:** the PN532 13.56 MHz reader, 12 readers (2 per block) on the 4 turnout Megas, with plain stickers on the locos (D-409). The approach and its purchase are tentatively approved; Ron evaluates it in Phase 5 (D-410). | answered |
 | 4 | Does a PN532 read a tag under a moving train, at what speed, and through which track? | Bench test |
@@ -36,14 +36,14 @@ the track and is untested. The vacuum was plugged into a wall outlet, on mains (
 known. How the current reached the electronics is not established (Q-041).
 
 Cleaning rule: unplug everything when vacuuming (D-208), and unplug the track feeders from the command
-station before any cleaning (D-327). A GFCI on the outlet that cleaning tools use, and USB isolators, are
-decided (D-327, D-331) and not yet fitted.
+station before any cleaning (D-327). USB isolators are decided (D-327), and power returns when they are procured (D-451); GFCI is required
+for the full layout (D-331, D-451). Neither is fitted yet.
 
 ## What each sensor is for
 
 | Sensor | Count | Job |
 |---|---|---|
-| BD20 | 6 | Shows a section is in use. One per block, on the red feeder (D-213), mounted inside the boxes: B3 and B4 in the north box, B5 and B6 in the south box, B1 in the west box, B2 in the east box (block names as in `docs/equipment-tags.md`; to confirm against the drawing) |
+| BD20 | 6 | Shows a section is in use. One per block, on the red feeder (D-213), mounted inside the boxes, each in the box nearest its block's feeder (D-456); the split follows the feeder positions, which are not drawn yet (block names as in `docs/equipment-tags.md`) |
 | IR at each turnout | 4 | Blocks a throw while anything is over the moving rails. Aim the beam across them |
 | IR at each siding end | 4 | Stops the train: its nose reaches the far IR. One at each end covers both directions, and shows whether the train is fully inside the siding |
 | Position switch | 8 | Two per turnout, one at each end of the points' travel (D-395). One alone only proves one position |
@@ -51,7 +51,7 @@ decided (D-327, D-331) and not yet fitted.
 | RFID, optional | 3 | Both mains and the east curve. Tracking by block should cover these |
 
 The owner's later decision plans 12 PN532 readers, 2 per block, on the four turnout Megas (D-409), which
-replaces the counts in the two RFID rows above. The readers are numbered by block (D-445); the exact form is in the tag rules doc (#215). Reader polling must never delay the turnout checks (D-409,
+replaces the counts in the two RFID rows above. The readers are numbered by block (D-445) and sit at the block ends, about three per box (D-456); the exact form is in the tag rules doc (#215). Reader polling must never delay the turnout checks (D-409,
 Ron's conditions).
 
 - **Stop position:** place the elevator and unloader so the can car lines up when the train's nose is at the
@@ -81,7 +81,7 @@ on, and the arm returns home. Only then may the train leave.
 
 ## Wiring
 
-- **One data cable, box to box:** Pi, north, east, south, west, fridge, unloader. The proposal was RS-485.
+- **One data cable, box to box:** Pi, T2 box, T3 box, T4 box, T1 box, fridge, unloader. The proposal was RS-485.
   The four turnout Megas are on CAN (MCP2515 + ISO1042, Cat5e daisy chain, D-408), and the hut 0 Mega stays on
   USB to the Pi and powers EPICAC. Whether the rest of the link is RS-485 or CAN is open (Q-044, deferred by the owner on 2026-12-21: wait until after Phase 5, which confirms the test track and the full-size plan for this item).
 - **Turnout DCC feed:** each turnout controller takes its DCC from its own district's track bus, upstream of

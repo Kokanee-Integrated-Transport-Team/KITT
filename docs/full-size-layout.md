@@ -184,7 +184,7 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
   through drivers, no PCA9685. The hut 0 Mega is not one of the four: it stays on USB to the Pi (behind its
   isolator, D-327) and powers EPICAC. This was against Ron's advice (Nano nodes on CAN); where it differs
   from the NODE-TC design above (a Nano), the design needs a Mega version before anything is built
-  (owner, D-447). The test track has four track boxes, north, east, south and west, each holding one turnout Mega (D-450). The test-track Mega boards are tagged `MEGA-NODE-TC-` (D-444); whether a separate `DRV-`
+  (owner, D-447). The test track has four track boxes, one beside each turnout, each holding that turnout's Mega (D-450, D-456). The test-track Mega boards are tagged `MEGA-NODE-TC-` (D-444); whether a separate `DRV-`
   class is needed for their lamp drivers and frog relays is still open.
 - **DCC to the controller (D-412):** each turnout controller takes its DCC commands (throws and signal
   aspects) from its own district's track bus, through its optocoupler, tapped upstream of every BD20
@@ -310,9 +310,11 @@ the accessory supply as placeholders (`hardware/wiring/kitt-system.toml`).
 **Safety status (2026-12-21).** On 2026-12-15 a 120 V fault destroyed the command station (EX-CSB1)
 and the Raspberry Pi (D-206). The vacuum was plugged into a wall outlet (mains) at the time (D-319);
 whether the outlet was GFCI protected is not known. No power returns to the layout, the test oval or any
-replacement command station until both conditions of D-215 are recorded as met. Condition 2 is met: the
-owner decided Q-011 (D-327). Condition 1 is not: the H6 checks of everything connected during the fault
-have not been recorded as passed, so the power ban stays. Each power-on still needs the yes of the owner or
+replacement command station until D-215, as amended by D-451, is met. D-451 (2026-12-21): power returns when
+the USB isolators are procured, and GFCI is required for the full layout. Ron's reading, to confirm with the
+owner: the isolators are fitted in line before power, the H6 checks still apply to any equipment from the
+fault that is powered again, and the track feeders are unplugged before any mains tool touches the track
+(D-436). The power ban stays until then. Each power-on still needs the yes of the owner or
 the person at the hardware in that session (D-215).
 
 What the owner decided, and the supplies below must be designed to include:
