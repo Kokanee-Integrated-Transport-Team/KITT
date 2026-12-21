@@ -1,6 +1,6 @@
-# Draft note to BD-FLOW on PR #147 (frog relays after D-395), 2026-12-21
+# Note to BD-FLOW on PR #147 (frog relays after D-395), 2026-12-21
 
-Not posted. It posts under the owner's login, so it waits for the owner's yes.
+Posted 02:10 UTC 2026-12-21 (19:10 Vancouver 2026-12-20, UTC-7) with the owner's yes ("Post it", in Ron IX's session): issuecomment-7899326313.
 
 PR #147 (BD-FLOW, "docs: O&M section for the test oval", head `5def1ed`, last updated 2026-12-17) documents in `docs/om/installation.md` (lines 75 to 120) one SPDT relay per frog on a 4-channel relay module, driven from an MCP23017 output, switched by EX-RAIL 100 ms after the throw command (`DELAY(100)` in ONTHROW and ONCLOSE, marked TO CONFIRM). D-395 (owner, 02:05 UTC 2026-12-21) approved the turnout controller fail-safe design in `review/turnout-interlock-2026-12-21.md` part A, which switches the frog from the sensed point position instead of a timer, and adds a frog-enable relay on the node's keep-alive.
 
