@@ -12,7 +12,7 @@ Tag count: 36 cars (the D-386 wheelset plan, four chips per car for 36 cars) and
 |---|---|---|---|---|---|---|
 | 1 | RFID reader, 13.56 MHz, SPI | Generic red PN532 NFC RFID Module V3 (the BOS-1 reader type) | 13 (12 plus 1 spare) | $15.00 CAD | $195.00 CAD | **Estimate, unverified.** Amazon.ca (HTTP 503), Elmwood (429) and RobotShop (403) refused the reads on 2026-12-21; DigiKey.ca does not list the generic board |
 | 2 | Loco tags, anti-metal (ferrite backed) | 25 mm round MIFARE Classic 1K anti-metal sticker, 8 pack | 1 pack: 6 locos plus 10 % (7), 1 left over | $14.22 CAD | $14.22 CAD | eBay (YARONGTECH), USD 9.86, from the RFID note, read 2026-12-20 |
-| 3 | Car tags, plain | Olimex RFID1356-STI-25MM-MIFARE, 25 mm Classic 1K | 50 (40 needed: 36 cars plus 10 %) | $1.23 CAD | $61.50 CAD | Olimex, EUR 0.80 at 50+, from the RFID note, read 2026-12-20. 40 at the single-piece price, $1.54 CAD, is $61.60 CAD, so the lot of 50 costs less |
+| 3 | Car tags, plain | Olimex RFID1356-STI-25MM-MIFARE, 25 mm Classic 1K | 50: covers the 36 cars (D-386) plus spares (40 needed with 10 %) | $1.23 CAD | $61.50 CAD | Olimex, EUR 0.80 at 50+, from the RFID note, read 2026-12-20. 40 at the single-piece price, $1.54 CAD, is $61.60 CAD, so the lot of 50 costs less |
 | 4 | Wiring and connectors (reader leads, headers) | allowance | 1 | $30.00 CAD | $30.00 CAD | Estimate, unverified |
 | 5 | 5 V supply for the readers (13 x about 150 mA, about 2 A) | 5 V regulator off the 12 V accessory supply | 1 | $20.00 CAD | $20.00 CAD | Estimate, unverified; current per reader not measured |
 
@@ -30,20 +30,22 @@ The PN532's I2C address is fixed (0x24), so twelve boards cannot share one I2C b
 
 ## Reader controller as a CAN node
 
-Each reader controller is a CAN node like the turnout nodes: an MCP2515 with its crystal and capacitors, an isolated ISO1042 transceiver with its isolated DC-DC, and two RJ45 jacks, on the same Cat5e daisy chain and SH-C30G gateway as the turnout nodes (the gateway is not counted again). Per node, at Nano BOM prices (lines 26, 4, 5, 17): $5.64 + $9.84 + $7.35 + $3.56 = **$26.39 CAD**. As D-344 sets for riley316's builds: no wireless, and no power from the Pi; the readers and nodes take power from the layout's 12 V accessory supply. How tag IDs reach the Pi stays with Q-044.
+Each reader controller is a CAN node like the turnout nodes: an MCP2515 with its crystal and capacitors, an isolated ISO1042 transceiver with its isolated DC-DC, two RJ45 jacks and SMD adapters, on the same Cat5e daisy chain and SH-C30G gateway as the turnout nodes (the gateway is not counted again). Per node, at Nano BOM prices (lines 26, 4, 5, 17, and the adapters): $5.64 + $9.84 + $7.35 + $3.56 + $3.00 = **$29.39 CAD**. As D-344 sets for riley316's builds: no wireless (so no ESP32, which has a radio), and no power from the Pi; the readers and nodes take power from the layout's 12 V accessory supply. How tag IDs reach the Pi stays with Q-044.
 
 | Option | Controller | CAN parts | Amount | Notes |
 |---|---|---|---|---|
-| A. One node per block | 6 Nanos at $38.68 CAD (Nano BOM line 1), $232.08 CAD | 6 x $26.39, $158.34 CAD | $390.42 CAD | Two readers per Nano on SPI, short leads. Scales to the full layout one node per block. Nano SRAM with two PN532 plus the MCP2515 driver is tight (unverified); the RFID note suggests an ESP32 or RP2040 class board, not priced |
-| B. One node for the oval | 1 Mega 2560 (KEYESTUDIO KS0002), $35.63 CAD | 1 x $26.39 | $62.02 CAD | 12 chip selects fit, but SPI to readers spread round a 4x8 table (up to about 3 m) is outside SPI's normal reach; needs a bench check or line buffers (unverified). One fault stops all 12 readers. On the full layout it would need one Mega per area, not one in total |
+| A. One node per block | 6 Nanos at $38.68 CAD (Nano BOM line 1), $232.08 CAD | 6 x $29.39, $176.34 CAD | $408.42 CAD | Two readers per Nano on SPI, short leads. Scales to the full layout one node per block. Nano SRAM (2 KB) with two PN532 plus the MCP2515 driver is tight (unverified) |
+| A2. One node per block, if a Nano is too small | 6 Raspberry Pi Pico (RP2040, no radio, 264 KB SRAM) at about $6.00 CAD, $36.00 CAD | 6 x $29.39, $176.34 CAD | $212.34 CAD | Pico price is an estimate from memory, unverified. The Pico is 3.3 V: the PN532 V3 and the MCP2515 run at 3.3 V; check the ISO1042 logic side and the R1SX input at 3.3 V before ordering. Not the Pico W, which has a radio (D-344) |
+| B. One node for the oval | 1 Mega 2560 (KEYESTUDIO KS0002), $35.63 CAD | 1 x $29.39 | $65.02 CAD | **Test oval only.** 12 chip selects fit, but SPI to readers spread round a 4x8 table (up to about 3 m) is outside SPI's normal reach; needs a bench check or line buffers (unverified). One fault stops all 12 readers. It does not scale to the full layout |
 
 ## Totals
 
 | Case | Amount |
 |---|---|
-| Lines 1 to 5 with option A (6 Nano CAN nodes) | **$711.14 CAD** |
-| Lines 1 to 5 with option B (1 Mega CAN node) | **$382.74 CAD** |
-| Option B with the I2C multiplexers instead of SPI | $402.74 CAD |
+| Lines 1 to 5 with option A (6 Nano CAN nodes) | **$729.14 CAD** |
+| Lines 1 to 5 with option A2 (6 Pico CAN nodes) | **$533.06 CAD** |
+| Lines 1 to 5 with option B (1 Mega CAN node, test oval only) | **$385.74 CAD** |
+| Option B with the I2C multiplexers instead of SPI | $405.74 CAD |
 
 ## Bench lot first (RFID note, open point 4)
 
@@ -59,4 +61,4 @@ Before buying for every block, a bench lot proves read range through cork and ti
 
 ## Unverified
 
-The PN532 price (line 1), the wiring and supply allowances, the TCA9548A price, the reader current, SPI reach for option B, Nano SRAM for option A, the loco count (6 from the fleet note against 4 in the roster), shipping (Olimex ships from Bulgaria; eBay seller abroad), lead times, and every price older than 2026-12-21. Exchange rates are the RFID note's (Bank of Canada, 2026-12-18). No advice is given here on option A or B; that is the owner's call with Q-044.
+The PN532 price (line 1), the wiring and supply allowances, the TCA9548A price, the reader current, SPI reach for option B, Nano SRAM for option A, the Pico price and 3.3 V fit for option A2, the loco count (6 from the fleet note against 4 in the roster), shipping (Olimex ships from Bulgaria; eBay seller abroad), lead times, and every price older than 2026-12-21. Exchange rates are the RFID note's (Bank of Canada, 2026-12-18). No advice is given here on option A or B; that is the owner's call with Q-044.
