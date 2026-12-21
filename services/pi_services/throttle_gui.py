@@ -956,6 +956,9 @@ class ThrottleSession:
         return ok, text
 
     def turnout(self, name: str, thrown: bool) -> Tuple[bool, str]:
+        dropped = self.check_admin(force=True)      # a debug throw re-checks admin mode, like every debug-only action
+        if dropped:
+            return False, dropped
         able = self.abilities()
         layout = self.state.layout
         if not able.turnouts or layout is None:
