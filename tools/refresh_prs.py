@@ -22,9 +22,10 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 
-HAND_FIELDS = ("review", "note", "mom", "note_sha")
+HAND_FIELDS = ("review", "note", "mom", "note_sha", "queue")
 
 
 def gh_exe():
@@ -79,6 +80,18 @@ def main():
 
     prs = gh_json(["pr", "list", "-R", a.repo, "--state", "open", "--limit", "300", "--json",
                    "number,title,author,baseRefName,headRefName,headRefOid,isDraft,mergeStateStatus,statusCheckRollup,updatedAt"])
+    # GitHub computes mergeability lazily: the first read after a change can say UNKNOWN. Read those PRs once more after a
+    # short wait, so the board does not take UNKNOWN as a real state (Ron IX, 2026-12-21).
+    unknown = [p["number"] for p in prs if (p.get("mergeStateStatus") or "UNKNOWN") == "UNKNOWN"]
+    if unknown:
+        time.sleep(5)
+        for p in prs:
+            if p["number"] in unknown:
+                try:
+                    again = gh_json(["pr", "view", str(p["number"]), "-R", a.repo, "--json", "mergeStateStatus"])
+                    p["mergeStateStatus"] = again.get("mergeStateStatus") or p.get("mergeStateStatus")
+                except Exception:
+                    pass
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     items, changes = [], []
     for p in sorted(prs, key=lambda x: x["number"]):
