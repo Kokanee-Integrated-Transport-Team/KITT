@@ -1,6 +1,7 @@
 # R-protection-study: GFCI and USB isolation for KITT (Ron)
 
-- Worker: Ron. Requested by the owner 2026-12-19 ("explore further" on Q-011).
+- Worker: **BD-FLOW** (reassigned from Ron by the owner, row 06:28 UTC 2026-12-21, 23:28 Vancouver 2026-12-20, UTC-7). Requested by the owner 2026-12-19 ("explore further" on Q-011). Recommended model Opus 5.5, effort high; first action a start report on the task card (D-359).
+- Changed since this packet was written: Q-011 decided as option A (D-327) with GFCI on the full layout too (D-331); the rest of Q-012 (certified products) is open. Ron's Phase 5 step 1, power and protection, is the newest study: `review/phase5-power-protection-draft-2026-12-21.md`, corrected by Ron XI on 2026-12-21 and moving into `system-review.md` under '## Power and protection (Phase 5, step 1)'. Start from that section, not from the 2026-12-19 comparison. No power under D-215; nothing bought without the owner's yes.
 - State: comparison written 2026-12-19 in `system-review.md`, "Protection study for Q-011"; sent to the owner for the Q-011 decision. Open facts listed there (Q-046 among them).
 - Depends on: Q-041 (the fault facts decide the current path), D-206 (cause).
 - Last checkpoint: 2026-12-19 (Ron, second lead session; owner's go given in Ron's session)
