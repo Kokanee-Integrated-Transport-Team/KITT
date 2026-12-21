@@ -4,6 +4,7 @@ test with fixed seeds: the engine never says CLEAR for a block a simulated train
 halts a correct run. Pure logic: no window, no device, no clock. Then KITT LINK's tracker
 (link_occupancy.py), fed with made-up tapped lines, and the files it shares, in a temporary folder."""
 
+import json
 import pathlib
 from dataclasses import replace
 import random
@@ -1334,6 +1335,149 @@ class PropertyTests(unittest.TestCase):
     def test_balloon(self) -> None:
         for seed in range(30):
             self.simulate(1000 + seed, track=balloon(True), turnout_names=("R",), reference="M.B", reversing=("L",))
+
+
+def mono_line(state, link, text, mono, wall):
+    """A live tapped line with both stamps, as KITT LINK receives it since D-358."""
+    state.ingest(lm.Event(ts=wall, link=link, dir="rx", line=text, mono=mono))
+
+
+class TrackerMonotonicClockTests(unittest.TestCase):
+    """US2 (D-358): the engine's hold-off and stale windows run on the tapped lines' ``mono`` stamps and the
+    monotonic ``now``. A wall-clock step of ten minutes either way (an NTP correction, a manual set) between
+    the readings and the feed changes nothing; the monotonic clock still ends each window on time. The
+    wall clock is kept for the shared report's ``ts``, the halt's ``since`` and the audit record's ``ts``."""
+
+    M = 5000.0             # monotonic seconds since boot
+    W = 1_766_000_000.0    # wall clock (Unix seconds) at the same moment
+    STEP = 600.0           # the wall-clock step
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def b1_commissioned(self):
+        """The oval tracker with B1's BD20 commissioned (as in test_an_unidentified_train_is_removed...)."""
+        state, track = tracker(self.dir)
+        cfg = track.config
+        cfg = replace(cfg, detectors={**cfg.detectors,
+                                      "west_curve": replace(cfg.detectors["west_curve"], commissioned=True)})
+        return state, lo.Tracker(state.layout.diagram, cfg, self.dir, {}, True, False)
+
+    def occupied_then_clear(self, wall_at_clear):
+        """B1 reads OCCUPIED (first reading: no halt), then CLEAR one second later; the CLEAR's wall
+        stamp is ``wall_at_clear``. Returns (state, track, hold-off seconds)."""
+        state, track = self.b1_commissioned()
+        mono_line(state, "rfid", "OCC B1 OCCUPIED", self.M, self.W)
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M + 1.0, wall_at_clear)
+        return state, track, track.config.clear_holdoff_s
+
+    def test_a_forward_wall_step_does_not_end_the_clear_hold_off_early(self) -> None:
+        # The CLEAR is stamped before the step; the wall clock then jumps forward ten minutes.
+        state, track, holdoff = self.occupied_then_clear(self.W + 1.0)
+        self.assertGreater(holdoff, 0.2)
+        report = track.feed(state, self.M + 1.2, wall=self.W + 1.2 + self.STEP)
+        self.assertIn("west_curve", track.state.pending_clear)          # still in its hold-off
+        self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
+        # The monotonic clock ends the hold-off on time.
+        track.feed(state, self.M + 1.0 + holdoff + 0.1, wall=self.W + 1.1 + holdoff + self.STEP)
+        self.assertNotIn("west_curve", track.state.pending_clear)
+        self.assertFalse(track.state.readings["west_curve"][0])
+
+    def test_a_backward_wall_step_does_not_stretch_the_clear_hold_off(self) -> None:
+        # The CLEAR is stamped after the wall clock stepped back ten minutes.
+        state, track, holdoff = self.occupied_then_clear(self.W + 1.0 - self.STEP)
+        track.feed(state, self.M + 1.2, wall=self.W + 1.2 - self.STEP)
+        self.assertIn("west_curve", track.state.pending_clear)
+        track.feed(state, self.M + 1.0 + holdoff + 0.1, wall=self.W + 1.1 + holdoff - self.STEP)
+        self.assertNotIn("west_curve", track.state.pending_clear)       # ended on the monotonic clock
+        self.assertFalse(track.state.readings["west_curve"][0])
+
+    def test_a_wall_step_inside_the_hold_off_either_way_gives_the_same_result(self) -> None:
+        results = []
+        for step in (0.0, self.STEP, -self.STEP):
+            state, track, holdoff = self.occupied_then_clear(self.W + 1.0)
+            for when in (0.3, holdoff / 2, holdoff + 0.1):
+                track.feed(state, self.M + 1.0 + when, wall=self.W + 1.0 + when + step)
+                results.append((step, when, "west_curve" in track.state.pending_clear,
+                                track.report.blocks["west_curve"].state))
+            self.tmp.cleanup()
+            self.tmp = tempfile.TemporaryDirectory()
+            self.dir = pathlib.Path(self.tmp.name)
+        by_step = {}
+        for step, when, pending, shown in results:
+            by_step.setdefault(step, []).append((when, pending, shown))
+        self.assertEqual(by_step[self.STEP], by_step[0.0])
+        self.assertEqual(by_step[-self.STEP], by_step[0.0])
+        self.assertEqual([p for _, p, _ in by_step[0.0]], [True, True, False])
+
+    def test_a_backward_wall_step_does_not_keep_a_stale_reading_alive(self) -> None:
+        state, track = self.b1_commissioned()
+        stale = track.config.stale_s
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M, self.W)          # a trusted CLEAR: the unsafe one to keep
+        self.assertEqual(track.feed(state, self.M + 0.2, wall=self.W + 0.2).blocks["west_curve"].state, oc.CLEAR)
+        # The wall clock steps back ten minutes; no new reading from the Mega.
+        report = track.feed(state, self.M + stale + 1.0, wall=self.W + stale + 1.0 - self.STEP)
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertIn("(stale)", report.blocks["west_curve"].reason)
+
+    def test_a_forward_wall_step_does_not_make_a_fresh_reading_stale(self) -> None:
+        state, track = self.b1_commissioned()
+        stale = track.config.stale_s
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M, self.W)          # a trusted CLEAR: the unsafe one to keep
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        report = track.feed(state, self.M + 1.0, wall=self.W + 1.0 + self.STEP)
+        self.assertNotIn("stale", report.blocks["west_curve"].reason)
+        self.assertEqual(report.blocks["west_curve"].state, oc.CLEAR)
+        # The monotonic clock still makes it stale on time.
+        report = track.feed(state, self.M + stale + 1.0, wall=self.W + stale + 1.0 + self.STEP)
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertIn("(stale)", report.blocks["west_curve"].reason)
+
+    def test_the_shared_report_halt_and_audit_record_keep_the_wall_clock(self) -> None:
+        state, track = self.b1_commissioned()
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M, self.W)
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        mono_line(state, "rfid", "OCC B1 OCCUPIED", self.M + 1.0, self.W + 1.0)
+        report = track.feed(state, self.M + 1.2, wall=self.W + 1.2)
+        self.assertIsNotNone(report.halt)
+        self.assertEqual(report.ts, self.W + 1.2)
+        self.assertAlmostEqual(report.halt.since, self.W + 1.0, places=6)    # the reading's moment, wall clock
+        raw = json.loads((self.dir / lo.REPORT_FILE).read_text())
+        self.assertEqual(raw["ts"], self.W + 1.2)
+        self.assertAlmostEqual(lo.load_halt(self.dir).since, self.W + 1.0, places=6)
+        # The halt's since stays put on later feeds, after a wall step too.
+        report = track.feed(state, self.M + 2.0, wall=self.W + 2.0 + self.STEP)
+        self.assertAlmostEqual(report.halt.since, self.W + 1.0, places=6)
+        self.assertEqual(report.ts, self.W + 2.0 + self.STEP)
+        written = []
+        ok, message, record = track.acknowledge(True, "Pat Example", self.M + 3.0, log=written.append,
+                                                wall=self.W + 3.0 + self.STEP)
+        self.assertTrue(ok, message)
+        self.assertEqual(written, [record])
+        self.assertEqual(record["ts"], self.W + 3.0 + self.STEP)
+        self.assertEqual(track.report.ts, self.W + 3.0 + self.STEP)
+
+    def test_lines_reloaded_from_the_log_are_placed_by_their_wall_clock_age(self) -> None:
+        state, track = self.b1_commissioned()
+        old = lm.Event(ts=self.W - 2.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=123.0)
+        old.history = True                     # its mono stamp (from another run) is not used
+        state.ingest(old)
+        report = track.feed(state, self.M, wall=self.W)
+        self.assertIsNone(report.halt)
+        self.assertAlmostEqual(track.state.readings["west_curve"][1], self.M - 2.0, places=6)
+        self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
+
+    def test_kitt_link_feeds_the_engine_the_monotonic_clock(self) -> None:
+        source = (REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")
+        self.assertIn("occ.feed(state, occ_now, pending_blocks(state, roster, now), wall=now)", source)
+        self.assertIn("occ_now = mono_clock()", source)
+        self.assertIn("lm.pump(state, source, log, now, occ_now)", source)
+        self.assertNotIn("occ.feed(state, now,", source)
 
 
 if __name__ == "__main__":

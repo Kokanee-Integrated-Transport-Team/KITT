@@ -94,12 +94,12 @@ class LinkTapTests(unittest.TestCase):
         path = os.path.join(short_tmpdir(self), "t.sock")
         rx = Receiver(path)
         self.addCleanup(rx.close)
-        tap = lt.LinkTap("csb1", path=path, program="unit", clock=lambda: 123.25)
+        tap = lt.LinkTap("csb1", path=path, program="unit", clock=lambda: 123.25, mono_clock=lambda: 55.5)
         tap.emit("refused", "<1 MAIN>", "not allowed")
         tap.close()
         (record,) = rx.records()
         self.assertEqual(record, {"ts": 123.25, "link": "csb1", "dir": "refused", "line": "<1 MAIN>",
-                                  "note": "not allowed", "pid": os.getpid(), "prog": "unit"})
+                                  "note": "not allowed", "pid": os.getpid(), "prog": "unit", "mono": 55.5})
 
     def test_long_lines_are_cut(self) -> None:
         data = lt.encode("csb1", "rx", "<" + "x" * 5000 + ">", ts=0.0, pid=1, prog="p")
@@ -840,6 +840,70 @@ class RichRenderTests(unittest.TestCase):
             console = Console(file=io.StringIO(), width=150, height=30, color_system="standard")
             console.print(lm.RichRenderer(compact=False, console=console).render(state, 3.0))
             self.assertIn(expected, console.file.getvalue(), line)
+
+
+class MonotonicStampTests(unittest.TestCase):
+    """US2 (D-358): each tapped line has a ``mono`` stamp (time.monotonic()) besides its wall-clock ``ts``.
+    The occupancy engine times its windows on ``mono``; ``ts`` is only shown and logged."""
+
+    def test_encode_writes_mono_only_when_given(self) -> None:
+        with_mono = json.loads(lt.encode("csb1", "rx", "<p1>", ts=1.0, pid=1, prog="p", mono=7.5))
+        self.assertEqual(with_mono["mono"], 7.5)
+        self.assertEqual(with_mono["ts"], 1.0)
+        self.assertNotIn("mono", json.loads(lt.encode("csb1", "rx", "<p1>", ts=1.0, pid=1, prog="p")))
+
+    def test_event_reads_and_writes_mono(self) -> None:
+        base = {"ts": 10.0, "link": "csb1", "dir": "rx", "line": "<p1>"}
+        self.assertEqual(lm.Event.from_dict(dict(base, mono=42.5)).mono, 42.5)
+        self.assertIsNone(lm.Event.from_dict(base).mono)                      # an older sender
+        for bad in ("x", None, True, float("nan"), float("inf"), [1]):
+            event = lm.Event.from_dict(dict(base, mono=bad))
+            self.assertIsNotNone(event)                                         # the line is still shown
+            self.assertIsNone(event.mono, bad)
+        self.assertEqual(lm.Event.from_dict(dict(base, mono=42.5)).to_dict()["mono"], 42.5)
+        self.assertNotIn("mono", lm.Event.from_dict(base).to_dict())
+
+    def test_the_log_keeps_mono_but_a_reload_does_not_use_it(self) -> None:
+        path = pathlib.Path(short_tmpdir(self)) / "log.jsonl"
+        log = lm.JsonlLog(path)
+        log.append(lm.Event(ts=10.0, link="csb1", dir="rx", line="<p1>", mono=42.5))
+        log.close()
+        self.assertEqual(json.loads(path.read_text().splitlines()[0])["mono"], 42.5)
+        (event,) = lm.read_jsonl(path)
+        self.assertIsNone(event.mono)                  # a stamp from another run (or boot) means nothing now
+
+    def test_replay_gets_synthetic_monotonic_stamps(self) -> None:
+        path = pathlib.Path(short_tmpdir(self)) / "replay.jsonl"
+        rows = [(100.0, "<p1>"), (101.5, "<p0>"), (101.0, "<p1>"), (104.0, "<p0>")]   # ts steps back once
+        path.write_text("".join(json.dumps({"ts": ts, "link": "csb1", "dir": "rx", "line": text, "mono": 9e9})
+                                + "\n" for ts, text in rows))
+        source = lm.ReplaySource(path, mono_clock=lambda: 500.0)
+        events = source.drain(0.0)
+        self.assertEqual([e.mono for e in events], [495.5, 497.0, 497.0, 500.0])
+        self.assertEqual([e.ts for e in events], [ts for ts, _ in rows])        # wall stamps kept for display
+
+    def test_demo_lines_get_monotonic_stamps(self) -> None:
+        ticks = iter(range(1000, 2000))
+        source = lm.DemoSource(clock=lambda: 50.0, speed=50, mono_clock=lambda: float(next(ticks)))
+        events = source.drain(60.0)
+        self.assertTrue(events)
+        self.assertTrue(all(e.mono is not None and e.mono >= 1000.0 for e in events))
+        self.assertEqual([e.mono for e in events], sorted(e.mono for e in events))
+        self.assertTrue(all(e.ts == 50.0 for e in events))
+
+    def test_pump_stamps_a_line_without_mono_when_it_is_read(self) -> None:
+        class Source:
+            def drain(self, now):
+                return [lm.Event(ts=now, link="csb1", dir="rx", line="<p1>"),
+                        lm.Event(ts=now, link="csb1", dir="rx", line="<p0>", mono=77.0)]
+
+            def describe(self):
+                return "TEST", ""
+
+        state = lm.MonitorState()
+        lm.pump(state, Source(), None, 1_766_000_000.0, 88.0)
+        events = sorted((e for pane in state.panes.values() for e in pane), key=lambda e: e.seq)
+        self.assertEqual([e.mono for e in events], [88.0, 77.0])
 
 
 if __name__ == "__main__":

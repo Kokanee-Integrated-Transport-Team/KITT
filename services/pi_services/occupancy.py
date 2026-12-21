@@ -449,18 +449,26 @@ def route_blocks(topo: Topo, start: str, finish: str, via: Sequence[str] = (),
 
 # -- inputs, state and report -----------------------------------------------------------------
 
+# Clocks (D-358): every time the engine is given (a reading's or a read's ``ts``, ``now``) is on the
+# monotonic clock (time.monotonic(): CLOCK_MONOTONIC, one clock for every process on the Pi), never the
+# wall clock. The hold-off (clear_holdoff_s), coasting (coast_s), stale readings (stale_s) and RFID
+# direction pairs (pair_window_s) are differences of these times, so a wall-clock step (NTP, a manual
+# set) cannot clear a block early or keep a stale reading alive. KITT LINK (link_occupancy.Tracker)
+# feeds the tapped lines' ``mono`` stamps; the times in a Report, a Halt and an audit record come out on
+# the same clock, and the Tracker puts them back on the wall clock where they are shown or stored.
+
 @dataclass(frozen=True)
 class DetectorReading:
     block: str
     occupied: bool
-    ts: float
+    ts: float               # monotonic seconds (see Clocks above)
 
 
 @dataclass(frozen=True)
 class RfidRead:
     reader: str
     cab: int
-    ts: float
+    ts: float               # monotonic seconds (see Clocks above)
 
 
 @dataclass(frozen=True)
@@ -1189,7 +1197,8 @@ class _Engine:
 
 def update(topo: Topo, state: Optional[EngineState], inputs: Inputs, now: float) -> Tuple[EngineState, Report]:
     """One step: apply new readings and reads (in time order), the trains' speeds and directions and the
-    turnouts, then say what every block and train is. ``state`` is not changed: the new one is returned."""
+    turnouts, then say what every block and train is. ``state`` is not changed: the new one is returned.
+    ``now`` and the inputs' ``ts`` are monotonic seconds (see Clocks above the input classes)."""
     return _Engine(topo, state or EngineState(), inputs, now).run(inputs)
 
 

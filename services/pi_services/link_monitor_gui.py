@@ -1358,7 +1358,9 @@ def checked_by_eye_dialog(Gtk, window, blocks: Sequence[Tuple[str, str]], locos:
         dialog.destroy()
 
 
-def run_gui(args, clock: Callable[[], float] = time.time) -> int:
+def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[], float] = time.monotonic) -> int:
+    # ``clock``: the wall clock, for what is shown and logged. ``mono_clock``: the monotonic clock the
+    # occupancy engine times its hold-off, coasting, stale and RFID-pair windows on (D-358).
     snapshot_admin = bool(getattr(args, "snapshot_admin", False))
     # PLACEHOLDER gate kept from before developer mode existed: --cirkitt-preview also shows the Cirkitt
     # Designer tab (only that one). Developer mode itself is entered with dev in the Console.
@@ -1386,7 +1388,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         print("KITT Link Monitor: no display for the graphical window", file=sys.stderr)
         return 1
     try:
-        state, source, log, ports = lm.prepare(args, clock)
+        state, source, log, ports = lm.prepare(args, clock, mono_clock)
     except lm.SetupError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -1708,6 +1710,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     # The occupancy engine (occupancy.py): fed in tick(), drawn on the plan, HALT banner above. It shares
     # its report and HALT latch through files in data_dir, but never from a demo, a replay or a snapshot.
     # On a live tap, the CSB1's detectors count as UNKNOWN while the CSB1 link cannot be seen.
+    # It runs on mono_clock (monotonic); the wall clock goes with it only for the report's stamp (D-358).
     occ, occ_problem = lo.Tracker.build(state.layout.diagram if state.layout is not None else None, args.layout,
                                         bool(args.demo), data_dir, roster,
                                         persist=args.snapshot is None and not args.demo and args.replay is None,
@@ -3652,8 +3655,9 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             return
         session.touch()
         # Logged or not done: the audit line is written first; if it cannot be, the halt stays latched.
-        ok, message, record = occ.acknowledge(True, session.user, clock(), log=lambda rec: session.audit(
-            "occupancy_halt_acknowledged", strict=True, reasons=rec.get("reasons"), blocks=rec.get("blocks")))
+        ok, message, record = occ.acknowledge(True, session.user, mono_clock(), log=lambda rec: session.audit(
+            "occupancy_halt_acknowledged", strict=True, reasons=rec.get("reasons"), blocks=rec.get("blocks")),
+            wall=clock())
         occ_ui["note"] = "" if ok else message
         console_write([message], "admin")
         refresh(clock(), force=True)
@@ -3671,7 +3675,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def eye_apply(choice) -> Tuple[bool, str]:
         """Record one check by eye: the audit line first (strict), then the change; else nothing changes.
         A refusal (admin mode re-locked, or the engine says no) is logged as admin_action_refused."""
-        kind, now = choice[0], clock()
+        kind, now, wall = choice[0], mono_clock(), clock()     # monotonic for the engine, wall for the stamps
         event = EYE_EVENTS[kind]
         detail = ({"block": choice[1]} if kind == EYE_CLEAR else
                   {"loco": choice[1], "block": choice[2], "direction": choice[3]} if kind == EYE_PLACE else
@@ -3684,15 +3688,16 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         session.touch()
         if kind == EYE_CLEAR:
             ok, message, _ = occ.confirm_clear(choice[1], True, session.user, now, log=lambda rec: session.audit(
-                event, strict=True, block=rec.get("block")))
+                event, strict=True, block=rec.get("block")), wall=wall)
         elif kind == EYE_PLACE:
             ok, message, _ = occ.place_train(choice[1], choice[2], choice[3] or None, True, session.user, now,
                                              log=lambda rec: session.audit(event, strict=True, loco=rec.get("loco"),
                                                                            block=rec.get("block"),
-                                                                           direction=rec.get("direction")))
+                                                                           direction=rec.get("direction")),
+                                             wall=wall)
         else:
             ok, message, _ = occ.drop_train(choice[1], True, session.user, now, log=lambda rec: session.audit(
-                event, strict=True, train=rec.get("train"), blocks=rec.get("blocks")))
+                event, strict=True, train=rec.get("train"), blocks=rec.get("blocks")), wall=wall)
         if not ok:
             eye_refused(event, message, **detail)
         return ok, message
@@ -4288,9 +4293,10 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def tick() -> bool:
         now = clock()
-        lm.pump(state, source, log, now)
+        occ_now = mono_clock()                  # monotonic: the occupancy engine's time (D-358)
+        lm.pump(state, source, log, now, occ_now)
         if occ is not None:
-            occ.feed(state, now, pending_blocks(state, roster, now))     # approaching: for the block lights
+            occ.feed(state, occ_now, pending_blocks(state, roster, now), wall=now)   # approaching: block lights
         mono = time.monotonic()
         if isinstance(source, lm.SocketSource) and mono >= timing["next_scan"]:
             lm.scan_holders(state, ports)
