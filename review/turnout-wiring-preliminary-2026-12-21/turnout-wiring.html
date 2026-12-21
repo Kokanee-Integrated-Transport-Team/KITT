@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnout node wiring</title>
+<meta name="claude:search" content="A preliminary wiring and power diagram for the model railway test oval's four turnout controllers: four Arduino Megas with sensor shields on a CAN chain to a Raspberry Pi, and the detail of one node with its servo, frog relays, end-of-travel contacts, IR foul beams, signal lamps, RFID readers, DCC input and power supplies. Colour-coded block diagrams with a cable schedule listing wire types and connectors.">
+<meta name="flow-brand" content="exempt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e8ebef);--mute:light-dark(#5a6470,#9aa4b0);--line:light-dark(#d5dae0,#2c333b);--box:light-dark(#f4f6f8,#182028);--hi:light-dark(#ffd84a,#6b5a12);
+--p12:#d62828;--p5:#e07c00;--gnd:light-dark(#101418,#c8ced6);--can:#1c6dd0;--dcc:#8a3ffc;--trk:#8b5a2b;--sig:light-dark(#4b5563,#9aa4b0);--usb:#0f9d58}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:22px;margin:32px 0 10px}
+p{max-width:72ch;margin:0 0 10px}
+.note{background:var(--hi);color:var(--ink);padding:10px 14px;border-radius:6px;max-width:80ch;font-size:15px}
+.fig{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px}
+.fig svg{display:block;width:100%;height:auto}
+svg text{font-family:Manrope,system-ui,sans-serif;fill:var(--ink)}
+svg .lab{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0;font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:28px;height:4px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--box)}
+ul{margin:0 0 10px;padding-left:20px;max-width:80ch}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<div class="band">
+<p style="border:3px solid var(--p12);border-radius:6px;padding:10px 14px;font-weight:700;max-width:80ch">PRELIMINARY, FOR REFERENCE ONLY. Not to be built from, and not to be used for purchasing. To be evaluated by Ron in Phase 5 (owner, 2026-12-21).</p>
+<h1>Test oval turnout nodes: power and wiring</h1>
+<p>Preliminary, for the test oval's four turnouts, T1 to T4: one Arduino Mega 2560 with a KEYESTUDIO KS0006 sensor shield per turnout, on CAN to the Pi (D-387, D-408), each with its own RFID readers (D-409). Built from KITT's research notes and the owner's decisions to 2026-12-21. Nothing here is built or powered (D-215). Pin numbers, gauges and connector choices are proposals for review, not a design issued for construction. To be evaluated thoroughly in Phase 5.</p>
+<p class="note">Safety rules shown: the frog route relay follows the point contacts in hardware (D-397). The keep-alive cuts the frog-enable relay, servo supply and lamp rail when a Mega stops, so lamps go dark (D-397). DCC comes from each turnout's own district bus, tapped upstream of the BD20s (D-412). Each frog is fed from its block's detected side, so a loco on the frog is detected. No wireless, and nothing takes power from the Pi (D-344).</p>
+<div class="key" id="key"></div>
+
+<h2>The four nodes</h2>
+<div class="fig"><svg id="sys" viewBox="0 0 1240 670" role="img" aria-label="Four turnout Megas on a CAN chain to the Pi, with power and DCC feeds"></svg></div>
+
+<h2>One node in detail: power (T1; T2 to T4 are the same)</h2>
+<p>12 V, the 5 V rails, and track and frog power. Parts with no power connection are greyed out.</p>
+<div class="fig"><svg id="nodeP" viewBox="0 0 1240 900" role="img" aria-label="Power wiring of one turnout node"></svg></div>
+
+<h2>One node in detail: logic and data</h2>
+<p>Low-voltage signals, SPI, CAN, DCC and USB. Parts with no logic connection are greyed out.</p>
+<div class="fig"><svg id="nodeL" viewBox="0 0 1240 900" role="img" aria-label="Logic and data wiring of one turnout node"></svg></div>
+
+<h2>Cable schedule (one node)</h2>
+<p>One row per connection on one node; each of the four nodes repeats it. Lengths assume each node box sits beside its turnout on a 4x8 table.</p>
+<table class="stack"><thead><tr><th>No.</th><th>From</th><th>To</th><th>Cable</th><th>Connectors</th><th>Notes</th></tr></thead><tbody id="sched"></tbody></table>
+
+<h2>Point contact circuit</h2>
+<ul>
+<li>Each reed (normal, reverse) has its own 2-core lead and switches its node to ground. The node is pulled up to 5 V with 10 kohm, with 100 nF to ground at the node board.</li>
+<li>The Mega reads each node (D30, D31): LOW means that contact is closed. Lined only when exactly one is closed, it matches the command, and the reading is fresh (D-395).</li>
+<li>The reverse node also drives a P-MOSFET high-side switch for the frog route relay coil: contact closed, gate low, coil on, frog set for reverse. The Mega is not in this path (D-397).</li>
+<li>The frog is live only while the enable relay is held: D8 HIGH through a 2N7000, with the coil on the keep-alive rail.</li>
+<li>A broken lead, or a contact that never closes, leaves its node HIGH. The Mega then sees no closed contact (or a mismatch), the position reads UNKNOWN, D8 drops and the frog goes dead. The route relay falls to its normal side, but with the enable relay open the frog has no feed. Signals stay at stop (D-001).</li>
+<li>A short to ground on a lead reads as closed. With both contacts then closed the Mega reads UNKNOWN and drops D8; with only the wrong one closed the commanded route does not match, and D8 stays low.</li>
+</ul>
+
+<h2>Proposed Mega pins (each node)</h2>
+<table class="stack"><thead><tr><th>Function</th><th>Pins</th><th>Notes</th></tr></thead><tbody id="pins"></tbody></table>
+
+<h2>Power budget (rough)</h2>
+<table class="stack"><thead><tr><th>Rail</th><th>Loads</th><th>Estimate</th><th>Source</th></tr></thead><tbody id="pwr"></tbody></table>
+
+<h2>Open points before this becomes a build drawing</h2>
+<ul id="open"></ul>
+<p style="color:var(--mute);font-size:14px">Prepared by Bassam, reviewed by Ron X, 2026-12-21. Sources: review/node-tc-bom-4-turnouts-2026-12-21.md, review/rfid-bom-test-oval-2026-12-21.md, review/dcc-feed-to-nodes-2026-12-21.md, review/nano-node-lamps-i2c-can-2026-12-21.md, review/turnout-interlock-2026-12-21.md, decisions D-327, D-344, D-387, D-395 to D-397, D-400, D-408, D-409, D-412, D-413.</p>
+</div>
+
+<script>
+{
+const C={p12:'var(--p12)',p5:'var(--p5)',can:'var(--can)',dcc:'var(--dcc)',trk:'var(--trk)',sig:'var(--sig)',usb:'var(--usb)'};
+const key=[['p12','12 V accessory'],['p5','5 V rails'],['can','CAN on Cat5e'],['dcc','DCC signal'],['trk','Track and frog power'],['sig','Low-voltage signal'],['usb','USB']];
+const DASH=new Set(['can','dcc','sig','usb']);
+document.getElementById('key').innerHTML=key.map(([k,t])=>`<span><i style="${DASH.has(k)?`height:0;border-top:3px dashed ${C[k]}`:`background:${C[k]}`}"></i>${t}</span>`).join('')+'<span style="color:var(--mute)">Solid lines carry power; dashed lines carry logic and data.</span>';
+
+// draw(svg, boxes [id,x,y,w,h,title,...lines], wires [colour,points], labels [colour,text,x,y])
+function draw(id,B,W,L){
+  const wires=W.map(([c,pts])=>`<polyline points="${pts}" fill="none" stroke="${C[c]}" stroke-width="${c==='trk'||c==='p12'?4:3}" stroke-linejoin="round"${DASH.has(c)?' stroke-dasharray="7 5"':''}/>`+
+    pts.split(' ').filter((p,i,a)=>i===0||i===a.length-1).map(p=>{const [x,y]=p.split(',');return `<circle cx="${x}" cy="${y}" r="3.5" fill="${C[c]}"/>`}).join('')).join('');
+  const ends=W.flatMap(([c,pts])=>{const a=pts.split(' ');return [a[0],a[a.length-1]].map(p=>p.split(',').map(Number))});
+  const used=(x,y,w,h)=>ends.some(([px,py])=>px>=x-3&&px<=x+w+3&&py>=y-3&&py<=y+h+3);
+  const boxes=B.map(([k,x,y,w,h,t,...l])=>`<g opacity="${used(x,y,w,h)?1:0.3}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--box)" stroke="var(--line)" stroke-width="1.5"/><text x="${x+10}" y="${y+21}" font-size="14" font-weight="700">${t}</text>${l.map((s,i)=>`<text x="${x+10}" y="${y+40+i*16}" font-size="12">${s}</text>`).join('')}</g>`).join('');
+  const labels=L.map(([c,t,x,y])=>`<text class="lab" x="${x}" y="${y}" style="fill:${C[c]}">${t}</text>`).join('');
+  document.getElementById(id).innerHTML=`<g>${wires}</g><g>${boxes}</g><g>${labels}</g>`;
+}
+
+// ---------- four-node system ----------
+const N=[140,340,540,740];
+const sysB=[
+ ['termA',20,240,100,50,'120 ohm','chain end'],
+ ...N.map((x,i)=>['T'+(i+1),x,180,180,175,'T'+(i+1)+' Mega 2560','+ KS0006 shield','CAN: MCP2515, ISO1042','servo, 2 reeds, 3 IR','16 lamps, 2 TBD62083APG','about 3 PN532 readers','frog route + enable','DCC opto, keep-alive']),
+ ['gw',740,20,205,90,'CAN gateway','DSD TECH SH-C30G','listen-only (D-400)','RJ45 breakout, 120 ohm end'],
+ ['isoP',1000,20,220,60,'USB isolator','Pi side (D-327)'],
+ ['pi',1000,120,220,90,'Raspberry Pi 5','own 27 W USB-C supply','EPICAC, KITT LINK'],
+ ['iso0',1000,245,220,45,'USB isolator'],
+ ['hut0',1000,315,220,70,'Hut 0 Mega','USB only, not on CAN','feeds EPICAC'],
+ ['csb1',1000,420,220,90,'EX-CSB1','USB to the Pi through','its own isolator','district MAIN outputs'],
+ ['psu',10,395,120,105,'12 V supply','accessory,','floating,','60 W or more','(open point)'],
+ ['bus',140,525,800,55,'District track buses','each node taps its own district, upstream of every BD20 (D-412)'],
+ ['blk',140,610,800,50,'The oval\'s six blocks','2 readers per block in the roadbed; BD20 on each block feeder'],
+];
+const sysW=[
+ ['can','120,265 140,265'],['can','320,265 340,265'],['can','520,265 540,265'],['can','720,265 740,265'],
+ ['can','842,180 842,110'],
+ ['usb','945,50 1000,50'],['usb','1110,80 1110,120'],['usb','1110,245 1110,210'],['usb','1110,315 1110,290'],
+ ['usb','1220,465 1232,465 1232,165 1220,165'],
+ ['p12','130,445 930,445'],...N.map(x=>['p12',`${x+30},445 ${x+30},355`]),
+ ['dcc','1000,550 940,550'],...N.map(x=>['dcc',`${x+150},525 ${x+150},355`]),
+ ['trk','560,580 560,610'],
+];
+const sysL=[
+ ['can','Cat5e daisy chain: RJ45 IN and OUT at each node',140,170],
+ ['can','Cat5e',850,150],
+ ['usb','USB',952,42],['usb','USB',1118,104],['usb','USB',1118,232],
+ ['p12','12 V, 18 AWG pair, fused feed to each node',300,437],
+ ['dcc','DCC tap per node: 22 AWG twisted pair',300,516],
+ ['dcc','14 AWG',948,542],
+ ['trk','22 AWG feeders, through the BD20',570,600],
+];
+draw('sys',sysB,sysW,sysL);
+
+// ---------- one node ----------
+const B=[
+['mains',20,40,170,70,'Mains outlet','GFCI protected (D-327)'],
+['psu12',20,150,170,80,'12 V accessory supply','shared by the 4 nodes,','floating output'],
+['term12',20,280,170,70,'12 V terminal strip','screw terminals,','one fused feed per node'],
+['reg5',230,250,170,70,'5 V buck regulator','logic (servo: own','regulator, open point)'],
+['regr',230,350,170,70,'5 V buck regulator','RFID readers'],
+['ka',230,460,170,110,'Keep-alive','retriggerable timer,','needs a pulse from the','Mega; drops 3 switches'],
+['mega',470,230,230,330,'Arduino Mega 2560','+ KS0006 sensor shield','','G-V-S 3-pin headers','for servo, contacts, IR','','SPI: MCP2515 and readers','plain pins: 16 lamps','DCC input on D3'],
+['can',470,60,260,120,'CAN interface','MCP2515 + 8 MHz crystal (SPI)','ISO1042 isolated transceiver','R1SX isolated 5 V DC-DC'],
+['rj',800,60,170,80,'2 x RJ45 jacks','IN and OUT, in parallel','LCC pinout (S-9.7.1.1)'],
+['nodes',1010,40,210,70,'Other turnout nodes','T2, T3, T4 on the chain'],
+['term',1010,130,210,50,'120 ohm terminator','at each end of the chain'],
+['gw',1010,200,210,90,'CAN gateway','DSD TECH SH-C30G','listen-only (D-400)'],
+['iso',1010,310,210,70,'USB isolator','Pi side (D-327, D-400)'],
+['pi',1010,400,210,90,'Raspberry Pi 5','own 27 W USB-C supply','no power to the layout'],
+['hut0',1010,510,210,90,'Hut 0 Mega','on USB through its own','isolator; feeds EPICAC'],
+['dcc',470,620,230,80,'DCC input','6N137 optocoupler,','1 kohm 1 W, 1N4148, 0.1 uF'],
+['csb1',20,640,170,80,'EX-CSB1','district MAIN output','(5 A)'],
+['bus',230,640,200,80,'District track bus','tap here, upstream','of every BD20 (D-412)'],
+['bd20',230,770,200,80,'BD20 detector','feeder passes through','the sensing hole'],
+['rails',470,770,230,80,'Rails of the turnout','stock rails, closure,','frog (one district)'],
+['servo',800,250,170,60,'Turnout servo','points drive'],
+['reed',800,330,170,60,'End-of-travel','2 reeds + magnet'],
+['ir',800,410,170,70,'IR foul beams','3 emitters (MOSFET)','3 receivers'],
+['lamp',800,500,170,100,'Signal lamps','4 heads x 3 + 4 block','= 16 LEDs, 1 resistor','each; 2 TBD62083APG'],
+['frog',800,630,170,110,'Frog relays','route: G2R-1-E DC5,','coil from reverse','contact (P-MOSFET);','enable: G2R, on D8'],
+['rfid',800,160,170,70,'RFID readers','about 3 x PN532 V3','in the roadbed'],
+];
+const W=[
+['p12','105,110 105,150'],['p12','105,230 105,280'],
+['p12','190,300 230,285'],['p12','190,320 210,320 210,385 230,385'],['p12','190,340 200,340 200,515 230,515'],
+['p5','400,285 470,285'],
+['p5','400,385 440,385 440,205 790,205 790,215 800,215'],
+['sig','470,500 420,500 420,490 400,490'],
+['p5','400,530 445,530 445,585 762,585 762,295 800,295'],
+['p5','400,545 450,545 450,592 768,592 768,585 800,585'],
+['p5','400,560 455,560 455,599 774,599 774,710 800,710'],
+['can','600,180 600,230'],['can','730,100 800,100'],
+['can','970,75 1010,75'],['can','970,120 990,120 990,155 1010,155'],['can','970,130 995,130 995,245 1010,245'],
+['usb','1115,290 1115,310'],['usb','1115,380 1115,400'],['usb','1115,490 1115,510'],
+['sig','700,275 800,275'],['sig','700,355 800,355'],['sig','700,440 800,440'],['sig','700,540 800,540'],
+['sig','700,250 750,250 750,195 800,195'],
+['dcc','600,620 600,560'],
+['trk','105,720 105,740 230,740 230,720'],['trk','190,680 230,680'],
+['dcc','430,665 470,660'],
+['trk','330,720 330,770'],['trk','430,810 470,810'],
+['trk','430,835 450,835 450,760 785,760 785,725 800,725'],
+['trk','885,740 885,870 600,870 600,850'],
+['sig','970,360 985,360 985,660 970,660'],
+];
+const L=[
+['p12','mains lead',112,134],['p12','18 AWG pair',112,262],['p12','12 V to keep-alive',40,420],
+['p5','20 AWG',408,276],['p5','5 V reader rail, 20 AWG',480,198],
+['sig','pulse D7',405,484],
+['p5','keep-alive switched: servo, lamps, frog-enable',462,578],
+['can','SPI',570,221],['can','Cat5e on all CAN links',800,52],
+['usb','USB',1122,305],['usb','USB',1122,395],['usb','USB via own isolator',1122,505],
+['sig','servo lead',705,267],['sig','2-core',705,347],['sig','2/3-core',705,432],['sig','16 lines',705,532],['sig','6-core SPI per reader',756,243],
+['dcc','D3',608,612],
+['trk','14 AWG',196,632],['dcc','DCC tap: 22 AWG twisted pair',250,632],
+['trk','22 AWG feeder',338,758],
+['trk','detected side of the BD20 to frog relays, 18 AWG',462,752],
+['trk','18 AWG frog lead',680,888],
+['sig','point contacts to route coil',992,690],
+];
+const POWER=new Set(['p12','p5','trk']);
+draw('nodeP',B,W.filter(w=>POWER.has(w[0])),L.filter(l=>POWER.has(l[0])));
+draw('nodeL',B,W.filter(w=>!POWER.has(w[0])),L.filter(l=>!POWER.has(l[0])));
+
+const S=[
+['1','Mains outlet (GFCI)','12 V supply','Supply\'s own mains lead','Moulded plug','D-327 item 1'],
+['2','12 V supply','12 V terminal strip','18 AWG stranded pair, red and black','5.5 x 2.1 mm barrel to screw-terminal adapter; screw terminals','Floating output; one inline fuse per node feed'],
+['3','12 V strip','Node: 5 V regulators','18 AWG stranded pair','Screw terminals both ends','Buck (switching) regulators in the node box'],
+['4','5 V logic regulator','Mega 5 V and GND (shield power header)','20 AWG pair','Screw terminal to 2-pin header','KS0006 power jumper removed so servo power never back-feeds the Mega'],
+['5','Mega pin D7','Keep-alive input','Short hook-up wire on the node board','2.54 mm header','Pulse stops when the Mega hangs or resets'],
+['6','Keep-alive','Servo V+, lamp rail, frog-enable relay coil','20 AWG on the node board','Screw terminals','Three switches; all drop together'],
+['7','Mega SPI D50 to D53, INT D2','MCP2515 board','Hook-up wire, under 100 mm','2.54 mm header','MCP2515 chip select D53'],
+['8','MCP2515','ISO1042 and R1SX','PCB traces on the CAN board','Soldered; SOIC on adapters','Bus side isolated from the node'],
+['9','ISO1042 bus side','2 x RJ45 jacks (IN, OUT)','PCB traces','RJ45 8P8C, Wurth 615008144221','IN and OUT wired in parallel. S-9.7.1.1 (LCC) pinout, as the nano-node note: pin 1 CAN_H, pin 2 CAN_L, pins 3 and 6 CAN_GND and shield. Pins 4 and 5 not connected (no DCC on the Cat5e, D-412). Pins 7 and 8 not connected (no power on the Cat5e)'],
+['10','RJ45 OUT','Next node RJ45 IN','Cat5e patch lead','RJ45 8P8C both ends','Daisy chain T1 to T4, never a star'],
+['11','Chain ends','120 ohm terminator','In an RJ45 plug or across the breakout','RJ45 or screw terminal','One at each physical end'],
+['12','Last node RJ45','CAN gateway SH-C30G','Cat5e','RJ45 to screw-terminal breakout, then screw terminals on the gateway','Gateway listens only (D-400)'],
+['13','Gateway','Pi','USB lead','Per gateway (USB) to USB-A','Through the Pi-side USB isolator (D-327)'],
+['14','Hut 0 Mega','Pi','USB lead','USB-B to USB-A','Through its own isolator; feeds EPICAC (D-408). Not on the CAN chain'],
+['15','Pi','27 W supply','Supply\'s lead','USB-C','The Pi powers nothing on the layout (D-344)'],
+['16','Shield G-V-S (D9)','Turnout servo','3-core servo lead, 26 AWG, extend as needed','3-pin 2.54 mm (JR/Futaba)','V+ from the switched servo rail, not from the Mega'],
+['17','Shield inputs (D30 normal, D31 reverse)','2 reed end-of-travel contacts','2-core 24 AWG each, one lead per reed','2.54 mm Dupont at the shield; soldered at the reed','Each reed switches its node to ground; node pulled up to 5 V (10 kohm, 100 nF). The Mega reads LOW = closed. See the point contact circuit'],
+['18','Reverse contact node (D31)','Frog route relay coil','Node board wiring','Screw terminals on the relay board','The node drives a P-MOSFET high-side switch (coil from 5 V, flyback diode): contact closed, coil on. Hardware path, not through the Mega (D-397)'],
+['18a','Mega D8','Frog-enable relay coil','Node board wiring','Screw terminals on the relay board','2N7000 driver, coil on the keep-alive rail, flyback diode. D8 HIGH only while exactly one contact is closed, it matches the command, and no foul (D-395, D-413)'],
+['19','Turnout block feeder, detected side of its BD20','Frog relay contacts','18 AWG stranded','Screw terminals','Downstream of the BD20, so a loco standing on the frog is detected (as #147\'s frog). Rated for a 5 A district short'],
+['20','Frog relay output','Frog rail','18 AWG stranded','Screw terminal; soldered at the frog','Route relay picks the rail, enable relay connects it'],
+['21','Mega (D10 carrier, D34 to D36)','3 IR emitters and 3 receivers','Emitter 2-core, receiver 3-core, 24 to 26 AWG','2.54 mm Dupont at the shield; soldered at the parts','Emitters through a MOSFET; foul stop per D-413'],
+['22','Mega plain pins (16)','2 x TBD62083APG inputs','Hook-up wire on the node board','2.54 mm headers','Inputs have pull-downs: lamps off at reset'],
+['23','TBD62083APG outputs','16 LEDs','30 AWG decoder wire or magnet wire to each lamp','Screw terminals or 2.54 mm header at the node','LED common to the switched lamp rail, one resistor per lamp'],
+['24','Mega SPI + 1 chip select each','About 3 PN532 V3 readers','6-core shielded (SCK, MISO, MOSI, SS, 5 V, GND), as short as possible','2.54 mm Dupont at the reader\'s SPI header','5 V from the reader regulator. SPI reach beyond about 0.5 m to be bench checked (D-409)'],
+['25','CSB1 district output','District track bus','14 AWG stranded pair','Screw terminals','One district per bus; booster feed separate'],
+['26','District bus, upstream of every BD20','Node DCC input','22 AWG twisted pair','Screw terminals (2-pin) at the node','6N137 with 1 kohm 1 W resistor, anti-parallel 1N4148 (D-412). No DCC edges means a dead district: signals red'],
+['27','District bus','Block feeders through BD20','22 AWG, under 300 mm','Soldered to the rail; through the BD20 hole','BD20 output to the hut 0 Mega (existing path, to confirm)'],
+];
+const tb=t=>t.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+document.getElementById('sched').innerHTML=tb(S);
+document.getElementById('pins').innerHTML=tb([
+['DCC input (6N137)','D3','External interrupt for NmraDcc'],
+['CAN MCP2515','D50 MISO, D51 MOSI, D52 SCK, D53 CS, D2 INT','Shared SPI with the readers. The MCP2515 is MSB first and the PN532 LSB first, so the firmware wraps each device in SPI.beginTransaction with its own SPISettings (bit order, mode, clock)'],
+['RFID chip selects','D22, D23, D24','One per reader; one reader polled at a time'],
+['Servo','D9','Shield G-V-S header'],
+['End-of-travel contacts','D30 normal, D31 reverse','Also wired to the frog route relay in hardware'],
+['Frog-enable relay','D8','2N7000 driver; see the point contact circuit'],
+['IR carrier and receivers','D10 (Timer2, 38 kHz), D34 to D36','Carrier drives the emitter MOSFET'],
+['Lamps (16)','D37 to D49, A0 to A2','Plain on/off; no PWM needed'],
+['Keep-alive pulse','D7',''],
+['Free','about 19 digital and 13 analog','']
+]);
+document.getElementById('pwr').innerHTML=tb([
+['5 V logic','Mega, MCP2515, opto, drivers','about 0.2 A','5 V logic regulator'],
+['5 V servo (switched)','1 servo, stall','up to about 1 A','Own regulator (open point)'],
+['5 V lamp rail (switched)','16 LEDs at 10 mA','0.16 A','5 V logic regulator'],
+['Relay coils','2 x G2R-1-E DC5 at 106 mA','0.21 A','5 V logic regulator'],
+['IR emitters','3 at about 20 mA','0.06 A','5 V logic regulator'],
+['5 V reader rail','about 3 PN532 V3','about 0.45 A','Reader regulator (not measured)'],
+['Isolated CAN side','ISO1042','under 0.1 A','R1SX (200 mA)'],
+['12 V input, per node','All of the above through buck regulators at about 90 %','typical about 6 W (0.5 A); worst case about 12 W (1 A) with a servo stall and all readers','12 V accessory supply'],
+['12 V input, 4 nodes','T1 to T4','typical about 24 W; worst case about 48 W','Exceeds the 40 W GST40A12 at worst case']
+]);
+document.getElementById('open').innerHTML=[
+'The 12 V accessory supply: four nodes can draw about 48 W at worst case, more than the 40 W GST40A12. Choose a larger supply (60 W or more) or one supply per two nodes. The regulators must be buck (switching) types: a linear regulator taking 12 V down to 5 V at about 2 A would dissipate about 15 W.',
+'The 5 V logic regulator cannot also take a servo stall (about 1.7 A against 1.5 A): the servo gets its own regulator, or a larger one is chosen.',
+'The frog feed is taken from the turnout block\'s detected side, downstream of its BD20, so a loco on the frog is detected. Settle this against the BD20 detected-rail wiring of each turnout block.',
+'SPI to readers more than about 0.5 m from their Mega needs a bench check or line buffers (D-409 condition).',
+'Which district each of T1 to T4 sits in, and where the BD20 outputs land on the test oval (hut 0 Mega or the turnout Megas), are not settled in these notes.',
+'The SH-C30G terminal names need confirming against the part.',
+'The point contact circuit (P-MOSFET for the route coil, 10 kohm pull-ups, 100 nF) and the servo regulator add small parts not in the BOM.',
+'Track bus and feeder gauges (14 and 22 AWG) are common HO practice, not from a KITT decision.',
+'The TBD62083APG pinout against the ULN2803A, the IR receiver part and the keep-alive parts are still open (D-395 bench checks).',
+'Pins are proposals; the firmware design fixes them.'
+].map(t=>`<li>${t}</li>`).join('');
+}
+</script>
+
+</html>

@@ -185,3 +185,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 04:01 UTC (21:01 Vancouver 2026-12-20, UTC-7): D-414 (weekly ceiling 95 %, important work stops at 90 %); #194 approved and queued (D-415); US3 #195 re-reported. Nothing running.
 - 2026-12-21 04:08 UTC (21:08 Vancouver 2026-12-20, UTC-7): #195 NaN fix dd33457 CI pass, sent to Ron X. Owner asked (priority) for a one-turnout power and wiring diagram: https://claude.ai/artifact/3ke3TT5beJuTdkyveW1WYS (preliminary, for Ron X's review).
 - 2026-12-21 04:14 UTC (21:14 Vancouver 2026-12-20, UTC-7): wiring diagram v5: four Megas, autofit, labels clear; Ron X's five review points in. Owner: evaluate thoroughly in Phase 5 (sent to Ron X).
+- 2026-12-21 04:25 UTC (21:25 Vancouver 2026-12-20, UTC-7): owner: wiring diagram to the repo, reference only, not for building or purchasing, to be evaluated by Ron in Phase 5. Added review/turnout-wiring-preliminary-2026-12-21/.
