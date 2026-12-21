@@ -50,9 +50,10 @@ the keys before a live drive. Each practice run writes a line with `mode=simulat
 
 ## Run it
 
-**Not today.** No live drive runs while the power ban stands: no power returns to the test oval until D-215,
-as amended by D-451, is met (the USB isolators fitted, and recorded by Ron in `decisions.md`). After that, each
-power-on still needs the yes of the owner or the person at the hardware, in the session doing it. D-323 also
+**Not today.** No live drive runs while the power ban stands (D-215). Power returns when the USB isolators are
+procured (D-451, which amends D-215); Ron's reading, to confirm with the owner, is that they are fitted in line
+first. Ron records in `decisions.md` when the condition is met. After that, each power-on still needs the yes
+of the owner or the person at the hardware, in the session doing it. D-323 also
 keeps the drive off the oval until the B5/B6 shorts are fixed and the fix is recorded: the oval's main loop
 passes the south straight, and the live drive is refused in code until then. `--simulate` (above) runs today.
 
