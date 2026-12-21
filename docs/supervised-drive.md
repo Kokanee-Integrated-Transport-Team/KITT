@@ -85,8 +85,7 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    and the MUTE button does not reach the drive.
 3. The checklist. Type `Y` to each item, one at a time. Nothing is pre-typed, and anything else cancels.
    1. The loco is on the main loop, stopped, and facing the way it should go (the drive runs forward only).
-   2. Turnouts T1 and T2 (the north straight) are both closed or both thrown, so the train's path there is
-      lined (check by eye). The drive never sets or moves a turnout. The oval's turnouts are T1 to T4
+   2. Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye). The drive never sets or moves a turnout. The oval's turnouts are T1 to T4
       (`kitt/layouts/oval-4x8/README.md`); the flashed scaffold's "turnouts 1 and 2" are addresses, not names.
    3. The train does not go through the south straight (B5, B6, T3, T4) (D-323): the B5/B6 shorts are not
       fixed and recorded yet. T3 and T4 are set so nothing shorts (check by eye): a matching T3/T4 pair

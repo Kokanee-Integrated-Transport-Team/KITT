@@ -1250,6 +1250,7 @@ class PreflightTests(unittest.TestCase):
         for name in ("T1", "T2", "T3", "T4"):
             self.assertIn(name, text)
         self.assertNotIn("Turnouts 1 and 2", text)
+        self.assertIn("T1 and T2 (the north straight) are both closed", text)   # closed, as before: not widened
         self.assertNotIn("bypass pair matching", text)          # a matching T3/T4 pair shorts B5 or B6 (M-15)
         self.assertIn("does not go through the south straight (B5, B6, T3, T4) (D-323)", text)
 

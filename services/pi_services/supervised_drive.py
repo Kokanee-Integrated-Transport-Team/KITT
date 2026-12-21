@@ -311,8 +311,8 @@ def checklist(loco: int = DRIVE_LOCO) -> Tuple[str, ...]:
         "only).",
         # The oval's turnouts are T1 to T4 (kitt/layouts/oval-4x8): T1 and T2 on the north straight, T3 and T4 on
         # the south straight.
-        "Turnouts T1 and T2 (the north straight) are both closed or both thrown, so the train's path there is "
-        "lined (check by eye). The drive never sets or moves a turnout.",
+        "Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye). "
+        "The drive never sets or moves a turnout.",
         # D-323 (owner, 2026-12-20): no drive through the south straight until the M-15 shorts are fixed and the
         # fix is recorded. M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown, so a matching T3/T4
         # pair is never "lined" here. The owner, 2026-12-11: "right now turnouts set to not short."
