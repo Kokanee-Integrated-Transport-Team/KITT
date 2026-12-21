@@ -208,7 +208,11 @@ def check(token: str, path: Optional[pathlib.Path], user: Optional[str] = None,
 
 
 def remove(path: Optional[pathlib.Path], token: str) -> bool:
-    """Delete the proof file if it is ours (its hash matches ``token``). True if it was deleted."""
+    """Delete the proof file if it is ours (its hash matches ``token``). True if it was deleted.
+
+    If it cannot be deleted, it is overwritten with an expired record (both expiries 0, level admin) that
+    check() refuses, keeping the hash so a later remove() still knows it as ours; False then, and also if
+    that rewrite fails. Leaving admin mode must end the proof either way (D-241, S53): see left()."""
     if path is None or not token:
         return False
     record, _ = read(path)
@@ -217,8 +221,30 @@ def remove(path: Optional[pathlib.Path], token: str) -> bool:
     try:
         pathlib.Path(path).unlink()
     except OSError:
+        try:
+            write(path, token, record.user, 0.0, pid=record.pid, level=ADMIN, mono=0.0, mono_expires=0.0,
+                  boot=record.boot)
+        except OSError:
+            pass
         return False
     return True
+
+
+def left(path: Optional[pathlib.Path], token: str) -> bool:
+    """True while a proof file made with ``token`` is still there (so remove() should be tried again).
+    False once it is gone, or replaced by another token's proof."""
+    if path is None or not token:
+        return False
+    try:
+        pathlib.Path(path).lstat()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True                    # cannot tell: keep trying
+    record, _ = read(path)
+    if record is None:
+        return True                    # there but unreadable: check() refuses it, but it is not gone
+    return hmac.compare_digest(record.digest, token_hash(token))
 
 
 def take_from_environment(environ=None) -> str:

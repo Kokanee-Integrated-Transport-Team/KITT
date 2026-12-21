@@ -274,6 +274,98 @@ class CheckTests(Base):
         self.assertTrue(at.remove(self.path, self.token))
         self.assertFalse(self.path.exists())
 
+    def test_a_proof_that_cannot_be_deleted_is_made_expired(self) -> None:
+        """S53 (D-241): a failed unlink overwrites the proof with an expired record that check() refuses."""
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            self.assertFalse(at.remove(self.path, self.token))
+        self.assertTrue(self.path.exists())
+        ok, why = self.check(self.token)
+        self.assertFalse(ok)
+        self.assertIn("timed out", why)
+        self.assertFalse(self.check(self.token, level=at.DEVELOPER)[0])
+        self.assertTrue(at.left(self.path, self.token))            # still ours, so it is tried again
+        self.assertFalse(at.left(self.path, "another-token"))
+        self.assertTrue(at.remove(self.path, self.token))          # the retry deletes it
+        self.assertFalse(at.left(self.path, self.token))
+
+    def test_a_failed_unlink_and_rewrite_leaves_it_for_the_retry(self) -> None:
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")), \
+                mock.patch.object(at, "write", side_effect=OSError("disk full")):
+            self.assertFalse(at.remove(self.path, self.token))
+        self.assertTrue(at.left(self.path, self.token))
+        self.assertEqual([p.name for p in self.dir.iterdir() if p.name.startswith(".kitt-admin-")], [])
+
+
+class ProofLeftBehindTests(Base):
+    """S53 (D-241): leaving admin mode always ends the Throttle proof. One that cannot be removed is made
+    expired, retried each tick, and warned about on the Console until it is gone."""
+
+    def test_leaving_with_a_stuck_proof_warns_and_retries_until_it_is_gone(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("admin")
+        console.feed(GOOD)
+        token = s.token()
+        self.assertTrue(self.check(token)[0])
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            console.feed("exit")
+            self.assertFalse(self.check(token)[0])                  # made expired at once
+            self.assertTrue(self.path.exists())
+            result = console.poll()
+            self.assertIsNotNone(result)
+            self.assertEqual(result.kind, ka.KIND_ERROR)
+            self.assertIn("could not be removed", result.lines[0])
+            self.advance(5)
+            self.assertIsNone(console.poll())                      # not every tick
+            self.advance(ka.PROOF_WARN_S)
+            self.assertIn("could not be removed", console.poll().lines[0])
+            self.assertTrue(self.path.exists())
+        self.advance(1)
+        result = console.poll()                                    # the retry on this tick removes it
+        self.assertIn("gone now", result.lines[0])
+        self.assertFalse(self.path.exists())
+        self.assertEqual(s.proof_warning, "")
+        self.advance(ka.PROOF_WARN_S)
+        self.assertIsNone(console.poll())
+        events = [json.loads(line)["event"] for line in (self.dir / "admin_audit.jsonl").read_text().splitlines()]
+        self.assertIn("admin_proof_left", events)
+        self.assertIn("admin_proof_removed", events)
+
+    def test_a_stuck_proof_that_cannot_be_rewritten_is_still_retried(self) -> None:
+        s = self.session()
+        s.unlock(GOOD)
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")), \
+                mock.patch.object(at, "write", side_effect=OSError("disk full")):
+            s.leave()
+            self.assertTrue(s.proof_warning)
+            s.check_idle()
+            self.assertTrue(self.path.exists())
+        s.check_idle()
+        self.assertFalse(self.path.exists())
+        self.assertEqual(s.proof_warning, "")
+
+    def test_no_warning_while_a_password_is_being_typed(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("admin")
+        console.feed(GOOD)
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            console.feed("exit")
+            console.feed("admin")                                   # the password prompt is open
+            self.assertTrue(console.awaiting_password)
+            self.assertIsNone(console.poll())
+
+    def test_entering_again_replaces_a_stuck_proof(self) -> None:
+        s = self.session()
+        s.unlock(GOOD)
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            s.leave()
+            self.assertTrue(s.unlock(GOOD)[0])                     # the new proof is written over the old one
+            new = s.token()
+            s.check_idle()
+        self.assertEqual(s.proof_warning, "")
+        self.assertTrue(self.check(new)[0])
+
 
 class MonotonicExpiryTests(Base):
     """US6 (audit S6): the proof's expiry uses the monotonic clock on the same boot, not the wall clock."""
