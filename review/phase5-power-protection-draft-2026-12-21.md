@@ -1,4 +1,6 @@
-# Phase 5 step 1, power and protection: workflow draft (not yet corrected)
+# Phase 5 step 1, power and protection: workflow draft (superseded)
+
+Superseded 2026-12-21 by the corrected section in `system-review.md` under '## Power and protection (Phase 5, step 1)' (Ron XI, workflow `wf_ad7c3386-37a`; log in `review/phase5-power-protection-corrections-log-2026-12-21.md`). Kept as the record of the check.
 
 Workflow `wf_181aeed0-abd` (Ron X, launched 05:52 UTC 2026-12-21; 5 area readers, a synthesis, an adversarial check; about 1.63 million subagent tokens). **This is the raw draft plus the check's corrections. Ron applies the corrections, then moves the section into `system-review.md` and raises the PQ questions as cards.** Nothing built, bought or powered (D-215).
 
