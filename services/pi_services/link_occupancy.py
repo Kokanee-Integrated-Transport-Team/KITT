@@ -30,8 +30,8 @@ Files (both in KITT LINK's data folder, services/data, which git ignores):
   stamp is its time. A wall-clock step (NTP, a manual set) therefore cannot clear a block early or keep a
   stale reading alive. The wall clock (``wall``) is kept for what is only shown or stored: the shared
   report's ``ts``, the halt's ``since``, and the audit record's ``ts``. Which locos are active
-  (link_locos) is judged on the monotonic ``now`` too (audit S5). A line with no ``mono`` stamp is placed by its wall-clock age,
-  never later than ``now``.
+  (link_locos) is judged on the monotonic ``now`` too (audit S5). A line with no ``mono`` stamp is
+  placed by its wall-clock age, never later than ``now``.
 - The shared report's freshness (D-358, audit S3): the report also holds ``mono`` (KITT LINK's monotonic
   clock when it was written; CLOCK_MONOTONIC is one clock for every process on the Pi) and ``boot`` (the
   Linux boot id). ``read_report`` judges its age on ``mono``, and only when ``boot`` is this boot's id.
