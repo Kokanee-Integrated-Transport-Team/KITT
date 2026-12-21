@@ -135,11 +135,11 @@ reads it on its own board.
   at least one **direction pair** (two readers in one block, more than one tag's read range apart, not
   on a reversing section), plus readers where trains must be identified: at the fridge and dispense
   spot, at the parking siding, and at the entries to the main sidings.
-- **Reader and tag model (full layout, OWNER, still open):** the test track has moved to the PN532 13.56
+- **Reader and tag model (full layout; reader decided, D-446):** the test track has moved to the PN532 13.56
   MHz reader: 12 readers (2 per block) on the 4 turnout Megas, with plain stickers that the owner's team insulates
   on the locos (D-409). The approach and its purchase are tentatively approved in full, and Ron
-  evaluates it in Phase 5 (D-410). Whether the full layout uses the same reader, the old Grove 125 kHz
-  reader or the suggested SparkFun ID-12LA is not decided. Readers on a turnout Mega must never delay
+  evaluates it in Phase 5 (D-410). The full layout uses the same reader, the PN532 V3 at 13.56 MHz as on
+  BOS-1, not the Grove 125 kHz reader (D-446). Removing the Grove still needs the D-209 vote (D-341). Readers on a turnout Mega must never delay
   the turnout loop (D-409, Ron's conditions 1 to 5).
 - **ASK Block Controller Hut:** a block with a direction pair needs two reader inputs on one board.
   Which board model allows that (spare UARTs, or a software serial port for a 9600-baud reader)?
@@ -164,7 +164,7 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
   controller type can work: hut Mega + PCA9685, Pololu Maestro, DCC accessory decoder, others. The Maestro
   is allowed again (D-218, superseding M-03); it is not the default. Every type keeps D-001, the IR foul
   check, a point-position sensor per turnout, and nothing moves at power-up. The owner's answer (D-330,
-  Ron's reading, confirmed by the owner's row) makes the default the turnout controller, **NODE-TC**, one
+  Ron's reading, confirmed by the owner's row) makes the default the turnout controller, **NODE-TC** (the Mega boards on the test track are tagged `MEGA-NODE-TC-`, D-444), one
   per turnout and one design per turnout type, with the test oval first on the existing Mega as hut 0.
   Strong interlock-failure protections were required before further development; the NODE-TC design is
   approved as written (D-395), which passes that gate for the design only.
@@ -183,7 +183,9 @@ design entirely", and the test table works like a full-size hut ("hut 0"). Statu
   shield, linked on CAN (MCP2515 + ISO1042, Cat5e daisy chain, D-397), bought new. Lamps go on plain pins
   through drivers, no PCA9685. The hut 0 Mega is not one of the four: it stays on USB to the Pi (behind its
   isolator, D-327) and powers EPICAC. This was against Ron's advice (Nano nodes on CAN); where it differs
-  from the NODE-TC design above (a Nano), the design needs a Mega version before anything is built.
+  from the NODE-TC design above (a Nano), the design needs a Mega version before anything is built
+  (owner, D-447). The test-track Mega boards are tagged `MEGA-NODE-TC-` (D-444); whether a separate `DRV-`
+  class is needed for their lamp drivers and frog relays is still open.
 - **DCC to the controller (D-412):** each turnout controller takes its DCC commands (throws and signal
   aspects) from its own district's track bus, through its optocoupler, tapped upstream of every BD20
   sense loop at the far end of the bus. A dead district therefore delivers no throw and no proceed
@@ -453,7 +455,7 @@ Each goes to the owner for decision. Nothing here is wired, flashed or powered.
 | 1 | Booster scheme: separate boosters, one booster with breakers, or a mix | 1 |
 | 2 | Block lengths, from the longest train that must stop in a block | 2 |
 | 3 | Which blocks get RFID readers and direction pairs, and the reader and tag model | 3 |
-| 4 | Turnout controller: default decided (NODE-TC, one per turnout, D-330, D-387, D-395; Maestro allowed again, D-218). Authority is decided: CSB1 only, commands start in EX-RAIL (D-228). The Mega version for the test track (D-408) still needs its design and bench checks | 4 |
+| 4 | Turnout controller: default decided (NODE-TC, one per turnout, D-330, D-387, D-395; Maestro allowed again, D-218). Authority is decided: CSB1 only, commands start in EX-RAIL (D-228). The Nano-based design (D-395) needs a Mega version before anything is built (D-447); tag `MEGA-NODE-TC-` (D-444) | 4 |
 | 5 | Turnout position feedback switches (Block Hut proposes throwbar switches) | 4 |
 | 6 | Track-power lamps per district or one at the enclosure | 5 |
 | 7 | Board bus: RS-485 or CAN for the hut link (Q-044; D-207 approves CAN for turnout nodes) | 6 |

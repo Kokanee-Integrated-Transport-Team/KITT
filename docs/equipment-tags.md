@@ -55,7 +55,7 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `LIFT-` | track lift | `LIFT-01` |
 | `ELEV-` | elevator | `ELEV-01` |
 | `DET-` | block detector (BD20 or other) | `DET-<block>-<nn>`: `DET-B1-01` |
-| `RFID-` | loco ID RFID reader on the track (not the BOS) | `RFID-01` to `RFID-08`. The tags on the locos belong to their train (`BEER-01`), no tag of their own. The test track now plans 12 PN532 13.56 MHz readers, 2 per block, on the turnout Megas (D-409, tentatively approved in D-410), so the range needs to grow past `RFID-08` (*open*: owner to confirm the numbering) |
+| `RFID-` | loco ID RFID reader on the track (not the BOS) | `RFID-01` to `RFID-08` (full layout, not yet replaced). The tags on the locos belong to their train (`BEER-01`), no tag of their own. The test track now plans 12 PN532 13.56 MHz readers, 2 per block, on the turnout Megas (D-409, tentatively approved in D-410), and they are numbered by block (D-445), replacing `RFID-01` to `RFID-08` for the test track. The exact form (for example the block id plus a or b) goes in the tag rules doc (#215) |
 | `IR-` | IR sensor on the track (turnout foul, siding) | `IR-T1-01` (T1 foul); siding ends `IR-B4-W-01`, `IR-B4-E-01` |
 | `SPOT-` | spot sensor (a track position, e.g. delivery exit) | `SPOT-01` loop exit, `SPOT-02` staging exit, `SPOT-03` delivery exit |
 | `T` | turnout (track) | keeps its track name `T1` to `T4`, as in the light tags |
@@ -71,7 +71,7 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `SHLD-` | shield on a board | `SHLD-01` Mega sensor shield, `SHLD-02` EX-MotorShield8874 |
 | `PWM-L-` | PCA9685 board that drives lights (D-210, replaces `LDRV-`) | `PWM-L-01` (0x40), `PWM-L-02` (0x41) |
 | `PWM-S-` | PCA9685 board that drives servos (D-210) | `PWM-S-01` (a hut servo board) |
-| `NODE-` | CAN turnout node or other non-Mega microcontroller, an ESP32 included (D-225; CAN nodes approved in D-207). The turnout controller design is called NODE-TC (D-330, D-395). There is no `ESP-` class | `NODE-01` |
+| `NODE-` | CAN turnout node or other non-Mega microcontroller, an ESP32 included (D-225; CAN nodes approved in D-207). The turnout controller design is called NODE-TC (D-330, D-395); on the test track each is an Arduino Mega tagged `MEGA-NODE-TC-` (D-444). There is no `ESP-` class | `NODE-01` |
 | `HUB-` | USB hub | `HUB-01` |
 | `PSU-` | power supply | `PSU-01` Pi, `PSU-02` CSB1, `PSU-03` accessory |
 | `ESTOP-` | emergency stop | `ESTOP-01` |
@@ -83,11 +83,10 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `PROG-` | programming track | `PROG-01` |
 | `CBL-` | cable (one run from one tag to another) | `CBL-001`. The registry records both ends by tag |
 
-*Open:* a PCA9685 that drives both lights and servos has no decided prefix. *Open:* the test track's four
-turnout controllers are Arduino Mega 2560 boards on CAN (D-408), not Nano nodes. D-225 gives `NODE-` to
-non-Mega boards and `MEGA-` to a Mega, so whether they are `MEGA-nn` or `NODE-nn` is the owner's call. They
-use no PCA9685, so no `PWM-` tag, and their lamp driver chips and frog relays (`RLY-`) have no class
-or numbering rule yet (the owner decides). *Open:* whether the Pololu
+*Open:* a PCA9685 that drives both lights and servos has no decided prefix. *Decided (D-444):* the test track's four
+turnout controllers are Arduino Mega 2560 boards on CAN (D-408), tagged `MEGA-NODE-TC-`. They
+use no PCA9685, so no `PWM-` tag. *Open:* whether their lamp driver chips and frog relays need a separate
+`DRV-` class (#215), and the numbering of the `RLY-` relays (the owner decides). *Open:* whether the Pololu
 Maestro gets a tag class. The Maestro is allowed again as a turnout controller type (D-218, which
 supersedes M-03), so "no Maestro" in the first version of this page no longer applies; the owner decides
 the class.

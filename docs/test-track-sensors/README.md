@@ -51,7 +51,7 @@ decided (D-327, D-331) and not yet fitted.
 | RFID, optional | 3 | Both mains and the east curve. Tracking by block should cover these |
 
 The owner's later decision plans 12 PN532 readers, 2 per block, on the four turnout Megas (D-409), which
-replaces the counts in the two RFID rows above. Reader polling must never delay the turnout checks (D-409,
+replaces the counts in the two RFID rows above. The readers are numbered by block (D-445); the exact form is in the tag rules doc (#215). Reader polling must never delay the turnout checks (D-409,
 Ron's conditions).
 
 - **Stop position:** place the elevator and unloader so the can car lines up when the train's nose is at the
