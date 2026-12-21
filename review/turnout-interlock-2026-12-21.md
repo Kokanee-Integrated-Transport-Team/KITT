@@ -588,7 +588,7 @@ Changed:
 
 Still unconfirmed: USCB price and stock; Atlas interconnect cable count; whether `ONOVERLOAD` fires on a booster CSB1; whether `ONRAILSYNCON` exists in the firmware that will run; Mega and Nano watchdog bootloader behaviour; repo-sourced part prices from `review/q033-open-facts-2026-12-19.md` (not re-read); BD-FLOW PR #147 frog relay description (not re-read).
 
-## Owner follow-up sections (Q-110 reply, 2026-12-21; written after the adversarial check)
+## Owner follow-up sections (Q-110 reply, 2026-12-21; checked separately on 2026-12-21)
 
 # Part A: answers to the owner's follow-up (Q-110 reply, 2026-12-21 01:16 UTC)
 
@@ -603,7 +603,7 @@ A Nano has 18 usable pins after the two serial pins. One turnout with CAN, DCC i
 - **I2C** is a two-wire bus on the Nano's A4 (SDA, data) and A5 (SCL, clock), plus 5 V and ground. Several small chips share those two wires. Each chip has an address, and the Nano talks to one address at a time. The bus stays on the node's own board, a few centimetres long.
 - **MCP23017** (Microchip, $2.71 CAD at DigiKey.ca, read 2026-12-20): 16 extra digital pins, each set as an input or an output, about 25 mA per pin. Address 0x20 to 0x27, set by three address pins, so up to 8 on one bus. It can raise an interrupt line to the Nano when an input changes, so a moved point contact is seen at once. Used here for the point contacts, the frog relays and the street lamp switch.
 - **PCA9685** (Adafruit 815 board, $22.45 CAD at PiShop, from the repo): 16 PWM channels. Each channel can dim an LED (sinks up to 25 mA) or drive a servo. Address 0x40 up to 0x7F, set by six address pins; avoid 0x70, which is the chip's all-call address by default. An output-enable (OE) pin turns every channel off at once; the node uses it as the safety cut for lamps. Used here for the signal heads and the block detection lights.
-- D-328 already names the MCP23017 for frog relays and D-320 already names one PCA9685 per controller for lamps. Nothing new is added by "expanding the Nano"; it is the design already approved in principle.
+- D-328 already names the MCP23017 for frog relays and D-320 already names one PCA9685 per controller for lamps. "Expanding the Nano" adds no new part type. Two points are not yet approved: a pair node needs a second PCA9685, which D-320's rule of one PCA9685 per controller does not cover, and D-330's gate requires the owner to approve the fail-safe design before further turnout-controller development.
 
 Nano pins in the recommended node (pair node shown; a single-turnout node leaves the "B" pins unused):
 
@@ -635,7 +635,7 @@ Assumptions (layout facts not on `main`; see open points):
 1. Signal heads at each turnout: 4 heads of 3 lamps (a two-head mast at the facing points and one head on each trailing route, as in Atlas's single-turnout example), so 12 lamps per turnout.
 2. Block detection lights: lights 2 to 5 of `docs/block-lights.md`, 4 per turnout, on the turnout's controller (D-320); light 1 stays on the BD20.
 3. Street lamps: 3 warm-white lamps per hut, switched together. D-243 and D-250 allow street lamps on any hut and give every controller its own hut. The count of 3 is from Mom's 2026-12-13 dashboard note (`history/mom-dashboard-2026-12-13.md` line 119), not an owner decision. On or off only, so they use one MCP23017 pin and a transistor, not PCA9685 channels.
-4. Each LED lamp draws 10 mA; each street lamp 20 mA; each frog relay coil 70 mA (top of part B's 30 to 70 mA range); a micro servo up to 0.7 A at stall. All estimates; none measured.
+4. Each LED lamp draws 10 mA; each street lamp 20 mA; each frog relay coil 70 mA (top of part B's 30 to 70 mA range); a micro servo up to 0.7 A at stall; one IR foul pair 0.05 A; the Nano, CAN controller, transceiver, DCC opto and expander chips together 0.20 A. All estimates; none measured.
 
 ### Single turnout
 
@@ -648,7 +648,7 @@ Assumptions (layout facts not on `main`; see open points):
 | Signal heads, 4 x 3 lamps | | | 12 | 0.12 A | |
 | Block detection lights, 4 | | | 4 | 0.04 A | |
 | Street lamps, 3 | | 1 output, through a transistor | | 0.06 A | |
-| Board, CAN, DCC input, district-live input, keep-alive, I2C | 12 | | | 0.20 A | |
+| Board, CAN (5), DCC input, MCP23017 interrupt, district-live input, keep-alive, PCA9685 output enable, I2C (2) | 12 | | | 0.20 A | |
 | **Total** | **15 of 18** | **6 of 16** | **16 of 16 (one PCA9685)** | **0.61 A** | **0.7 A, size 1 A** |
 
 ### Pair (two close turnouts on one node)
@@ -659,9 +659,9 @@ Assumptions (layout facts not on `main`; see open points):
 | MCP23017 pins | 11 of 16 (6 per turnout less the shared street lamp output: 3 + 3 contacts, 2 + 2 relays, 1 lamp group) |
 | PCA9685 channels | 32 on two boards, addresses 0x40 and 0x41 (12 signal lamps + 4 block lights per turnout) |
 | 5 V current, worst | 0.20 A board + 0.10 A two IR + 0.24 A signal lamps + 0.08 A block lights + 0.28 A four relays + 0.06 A street lamps = 0.96 A |
-| Servo supply | 1.4 A if both servos stall together; the firmware moves one servo at a time, so size 1 A to 1.5 A |
+| Servo supply | 1.4 A if both servos stall together; the firmware moves one servo at a time, but a firmware fault could drive both, so size 1.5 A (estimate) |
 
-Supply: two regulators per node from the 12 V accessory bus, one for 5 V logic and lamps (the 1.5 A part in the repo, Murata OKI-78SR-5/1.5, $8.52 CAD) and one for the servos, switched by the keep-alive. At the 12 V bus a pair node draws roughly 1.2 A at peak (estimate, about 90% regulator efficiency). Worst case "all lamps lit" does not occur in service: a head shows one lamp at a time, so normal lamp current is about a third of the figure above.
+Supply: two regulators per node from the 12 V accessory bus, one for 5 V logic and lamps (the 1.5 A part in the repo, Murata OKI-78SR-5/1.5, $8.52 CAD) and one for the servos, switched by the keep-alive. At the 12 V bus a pair node draws roughly 1.2 A at peak (estimate, about 90% regulator efficiency). Worst case "all lamps lit" does not occur in service: a head shows one lamp at a time, so normal signal lamp current is about a third of the figure above (0.04 A single, 0.08 A pair). Block lights and street lamps can all be lit at once, so their figures stand.
 
 If the real layout has more heads or lamps than assumed, the fix is one more PCA9685 ($22.45 CAD) per 16 lamps, or two-lamp heads where CROR allows.
 
@@ -701,7 +701,8 @@ Sequence for one route through a turnout:
 3. CSB1 sends the throw as a DCC accessory packet
         |
 4. Node checks its IR foul sensor (G-turnout-clearance): CLEAR for the settle time?
-        |  FOULED or UNKNOWN -> throw refused, report TOREFUSED, signals stay at stop
+   And no non-red aspect it shows leads over these points (route in use, part A 4.1)?
+        |  FOULED, UNKNOWN or route in use -> throw refused, report TOREFUSED, signals stay at stop
         v
 5. Node moves the servo; points travel
         |
@@ -710,9 +711,12 @@ Sequence for one route through a turnout:
         v
 7. Node sets the frog from the sensed position, then reports "lined" and repeats it
         |
-8. Pi and CSB1 count the turnout lined only while the repeats are fresh (D-249)
+8. The Pi sets the turnout's latch on the CSB1 (</ LATCH id>) and clears it when a repeat
+   is missed (</ UNLATCH id>, D-249); EX-RAIL counts the turnout lined only while the latch is set
         |
-9. CSB1 sends the proceed aspect as a DCC signal packet (D-320)
+9. With every turnout on the route latched (both turnouts of a pair, D-329 layer 5) and the
+   blocks still clear, the CSB1 sends the proceed aspect as a DCC signal packet (D-320)
+        |  any turnout not latched -> no proceed aspect, signals stay at stop
         |
 10. Node shows the aspect only if: its points are lined for that head, the aspect is fresh,
     its IR is clear, and its district is live. Otherwise red.
@@ -736,3 +740,15 @@ Still open: the DCC path gives EX-RAIL no direct report of a node's refusal. The
 2. Street lamps per hut: 3 is assumed from Mom's note, not a decision. Confirm the count, and whether the sun-time switching (D-243) reaches the node from the Pi over CAN or from EX-RAIL as a DCC accessory packet.
 3. The lead length or distance that makes two turnouts "close" enough for one node.
 4. Measured servo, relay and lamp currents on the bench, to replace the estimates in section 2.
+5. A pair node uses two PCA9685; D-320's design rule names one per controller. Confirm two are acceptable on a pair node.
+6. Accepting a shared pair controller against D-329 layer 5 (part A open point 11), and approving the NODE-TC fail-safe design for the D-330 gate, both stand as before.
+
+### Check of the owner sections (2026-12-21)
+
+Checked separately against part A's pin table (part B section 7), part A's fail-safe table (4.2) and D-320, D-329 and D-330 on `origin/coordination`.
+
+- Pins: 15 of 18 Nano pins (single) and 17 of 18 (pair), 6 and 11 MCP23017 pins, 16 and 32 PCA9685 channels all recount correctly from the pin list and the loads. The "board" row label now names all 12 pins it counts (it left out the MCP23017 interrupt and the PCA9685 output enable). Part A 2.2 put the pair's second servo on PCA9685 channel 15; these sections put it on D8, with the reason given, and the counts follow the D8 layout.
+- Current: 0.61 A and 0.96 A recompute correctly. The 0.05 A IR and 0.20 A board figures were used without being stated; they are now listed as estimates in assumption 4. The pair servo supply is now sized at 1.5 A, since a firmware fault could stall both servos. The "a third of the figure" note now applies to signal lamps only.
+- Sequence: matches layers 1 to 7 and D-001, D-249, D-320 and D-329. Changed: step 4 now includes the route-in-use check from part A 4.1; step 8 now states the CSB1 counts a turnout lined through the Pi's latch (D-249), which matches the "still open" note; step 9 now requires every turnout on the route, both of a pair, to be latched before a proceed aspect.
+- Approval: section 1 said the node was "the design already approved in principle". Changed to state that the second PCA9685 on a pair node is outside D-320's rule and that D-330's gate still requires owner approval. Open point 5 added.
+- Assumptions: the 4 three-lamp heads, 4 block lights and 3 street lamps are marked as assumptions; all current figures are marked as estimates.
