@@ -8,7 +8,7 @@ Every line total and every seller subtotal recomputed: all correct. Total $996.4
 
 ## Findings
 
-1. **Frog relays (line 8): hold.** D-395 and D-403 require frog relays rated for a 5 A district short. The CSB1's software trip is about 5 A (4,998 mA in the old lap logs), but its DRV8874 hardware trip is 6 A minimum, 10 A typical (`hardware/parts/ex-csb1.toml`). The Omron G2R-2 has 5 A contacts, below the current a short can drive through it before the hardware trips. Use a relay with 10 A or more on its contacts. If one pole is enough for the frog, a single-pole relay such as the Omron G2R-1-E (16 A) fits; Bassam confirms the pole count D-397 needs and the stock. The G2R-2 is also short of stock (8 of 10).
+1. **Frog relays (line 8): settled 03:0x UTC, see 'Frog relay' below: Omron G2R-1-E DC5, one pole each, 10 at $101.21 CAD.** Was held: D-395 and D-403 require frog relays rated for a 5 A district short. The CSB1's software trip is about 5 A (4,998 mA in the old lap logs), but its DRV8874 hardware trip is 6 A minimum, 10 A typical (`hardware/parts/ex-csb1.toml`). The Omron G2R-2 has 5 A contacts, below the current a short can drive through it before the hardware trips. Use a relay with 10 A or more on its contacts. If one pole is enough for the frog, a single-pole relay such as the Omron G2R-1-E (16 A) fits; Bassam confirms the pole count D-397 needs and the stock. The G2R-2 is also short of stock (8 of 10).
 2. **Lines 13 and 14: hold.** The IR receiver and the keep-alive part are not chosen (D-395 settles the keep-alive at the bench). Order them once chosen.
 3. **Missing line: SMD adapters.** The ISO1042BDWR (SOIC-16 wide) and the R1SX-0505 (SMD) need adapter boards for perfboard; the BOM notes this but has no line. Add 5 SOIC-16W adapters and 5 for the R1SX (estimate about $15 CAD).
 4. **Missing line: a fuse per node.** Each node takes 12 V from the shared supply. A blade fuse holder on each node's 12 V feed limits a fault to one node. Q-012's 'a fuse per low-voltage branch' is still open, so this is advice, about $3 CAD per node.
@@ -19,12 +19,12 @@ Every line total and every seller subtotal recomputed: all correct. Total $996.4
 
 ## Order list by seller (lines held under findings 1 and 2 left out)
 
-- **DigiKey.ca:** lines 1, 2, 4, 5, 6, 9, 12, 17, 19 (read 2026-12-20, $418.34 CAD without line 8), plus lines 10, 11, 15, 16, 18, 21 and the adapters (estimates, about $167 CAD). About $585 CAD.
+- **DigiKey.ca:** lines 1, 2, 4, 5, 6, 9, 12, 17, 19 (read 2026-12-20, $418.34 CAD), the frog relays (10 x G2R-1-E DC5, $101.21 CAD, read 2026-12-20), plus lines 10, 11, 15, 16, 18, 21 and the adapters (estimates, about $167 CAD). About $687 CAD.
 - **PiShop.ca:** line 3 (5 x PCA9685, Adafruit 815) and line 7 (5 servos): $133.00 CAD, unverified.
 - **Amazon.ca:** lines 22 to 25 (Cat5e, SH-C30G gateway, RJ45 breakout, USB isolator board): $138.84 CAD, unverified.
-- **Later, once chosen:** frog relays (10), IR receivers (15), keep-alive parts (5), fuse holders if wanted.
+- **Later, once chosen:** IR receivers (15), keep-alive parts (5), fuse holders if wanted.
 
-About $857 CAD now before tax and shipping. Read each seller's ship date at checkout and record it: D-404 sets the build order from those dates.
+About $958 CAD now before tax and shipping (updated with the relays). Ron accepts one pole per relay; if BD-FLOW's #147 frog design needs both rails switched, the relay changes before ordering. Read each seller's ship date at checkout and record it: D-404 sets the build order from those dates.
 
 ## Frog relay (Bassam, 2026-12-21)
 
