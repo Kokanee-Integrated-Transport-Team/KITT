@@ -99,13 +99,21 @@ class LogTail:
         self._partial = ""
 
     def history(self, limit: int = HISTORY) -> List[lm.Event]:
+        """The last ``limit`` events in the file. The same handle goes on from where this read stopped, so a
+        line written between the read and the first drain() is not lost, and a half-written last line is
+        finished by the next drain()."""
+        self._close()
+        events: List[lm.Event] = []
         try:
-            events = lm.read_jsonl(self.path, limit)
+            self._f = open(self.path, "r", encoding="utf-8", errors="replace")
+            self._ino = os.fstat(self._f.fileno()).st_ino
+            events = self._parse(self._f.read(), keep_partial=True)[-limit:]
         except OSError:
+            self._close()
             events = []
         for event in events:
+            event.mono = None          # a stamp from another run (or boot) means nothing now
             event.history = True
-        self._open(at_end=True)
         return events
 
     def _open(self, at_end: bool) -> None:
@@ -117,21 +125,15 @@ class LogTail:
         except OSError:
             self._f, self._ino = None, None
 
-    def drain(self) -> List[lm.Event]:
-        try:
-            replaced = os.stat(self.path).st_ino != self._ino
-        except OSError:
-            return []
-        if self._f is None or replaced:
-            if self._f is not None:
-                self._f.close()
-            self._open(at_end=False)
-            self._partial = ""
-            if self._f is None:
-                return []
-        text = self._partial + self._f.read()
-        lines = text.split("\n")
-        self._partial = lines.pop()
+    def _close(self) -> None:
+        if self._f is not None:
+            self._f.close()
+        self._f, self._ino, self._partial = None, None, ""
+
+    def _parse(self, text: str, keep_partial: bool) -> List[lm.Event]:
+        lines = (self._partial + text).split("\n")
+        last = lines.pop()
+        self._partial = last if keep_partial else ""
         out = []
         for raw in lines:
             try:
@@ -141,6 +143,25 @@ class LogTail:
             if event is not None:
                 out.append(event)
         return out
+
+    def drain(self) -> List[lm.Event]:
+        out: List[lm.Event] = []
+        try:
+            replaced = os.stat(self.path).st_ino != self._ino
+        except OSError:
+            replaced = False          # the file is gone for now: still finish reading the old one
+            if self._f is None:
+                return []
+        if self._f is not None and replaced:
+            out = self._parse(self._f.read(), keep_partial=False)    # the old file to its end, then the new one
+            self._f.close()
+            self._f, self._ino, self._partial = None, None, ""
+        if self._f is None:
+            self._open(at_end=False)
+            self._partial = ""
+            if self._f is None:
+                return out
+        return out + self._parse(self._f.read(), keep_partial=True)
 
     def close(self) -> None:
         if self._f is not None:
@@ -1728,8 +1749,19 @@ def run(args) -> int:
     def interlock_toggled(button) -> None:
         if ui["updating"]:
             return
-        act(*session.set_interlock(button.get_active(), password.get_text()))
+        on, secret = button.get_active(), password.get_text()
         password.set_text("")
+        if on:
+            act(*session.set_interlock(True))
+            return
+        ui["busy"] = True                         # switching it off asks PAM, which pauses about 3 s on a
+        message.set_markup(_span("Checking…", DIM))   # wrong password: off the main thread, so STOP stays live
+
+        def work():
+            ok, text = session.set_interlock(False, secret)
+            GLib.idle_add(lambda: (ui.update(busy=False), act(ok, text), False)[2])
+
+        threading.Thread(target=work, daemon=True).start()
 
     interlock.connect("toggled", interlock_toggled)
     row_switch.connect("toggled", lambda b: None if ui["updating"] else act(*session.set_row_rules(b.get_active())))

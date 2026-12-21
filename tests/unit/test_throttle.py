@@ -4,6 +4,7 @@ the window (throttle_gui.ThrottleSession). No window, no device."""
 
 import ast
 import json
+import os
 import pathlib
 import tempfile
 import unittest
@@ -1477,6 +1478,67 @@ class LogTailTests(unittest.TestCase):
             path.write_text(line("<iDCC-EX V-5.6.6>"))
             self.assertEqual([e.line for e in tail.drain()], ["<iDCC-EX V-5.6.6>"])
             tail.close()
+
+    def test_a_rotation_loses_no_line_written_to_the_old_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "link_monitor.jsonl"
+            line = lambda text: json.dumps({"ts": 1.0, "link": "csb1", "dir": "rx", "line": text}) + "\n"
+            path.write_text(line("<p1 MAIN>"))
+            tail = tg.LogTail(path)
+            tail.history()
+            with open(path, "a") as f:
+                f.write(line("<p0 MAIN>"))                   # written after the last drain, then the file rotates
+            old = pathlib.Path(tmp) / "old"
+            os.replace(path, old)
+            path.write_text(line("<iDCC-EX V-5.6.6>"))
+            self.assertEqual([e.line for e in tail.drain()], ["<p0 MAIN>", "<iDCC-EX V-5.6.6>"])
+            self.assertEqual(tail.drain(), [])
+            tail.close()
+
+    def test_history_goes_on_from_where_it_stopped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "link_monitor.jsonl"
+            line = lambda text: json.dumps({"ts": 1.0, "link": "csb1", "dir": "rx", "line": text}) + "\n"
+            path.write_text(line("<a>") + line("<b>") + line("<c>") + '{"ts": 2, "link": "csb1", "dir": "rx", "li')
+            tail = tg.LogTail(path)
+            events = tail.history(limit=2)
+            self.assertEqual([e.line for e in events], ["<b>", "<c>"])      # only the last two
+            self.assertTrue(all(e.history for e in events))
+            with open(path, "a") as f:
+                f.write('ne": "<d>"}\n' + line("<e>"))
+            self.assertEqual([e.line for e in tail.drain()], ["<d>", "<e>"])   # the half line is finished, none lost
+            tail.close()
+
+    def test_a_missing_file_is_empty_and_picked_up_when_it_appears(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "link_monitor.jsonl"
+            tail = tg.LogTail(path)
+            self.assertEqual(tail.history(), [])
+            self.assertEqual(tail.drain(), [])
+            path.write_text(json.dumps({"ts": 1.0, "link": "csb1", "dir": "rx", "line": "<p1>"}) + "\n")
+            self.assertEqual([e.line for e in tail.drain()], ["<p1>"])
+            tail.close()
+
+
+class ReloadRosterTests(unittest.TestCase):
+    def test_an_unreadable_roster_keeps_the_one_in_use(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "roster.toml"
+            overrides = pathlib.Path(tmp) / "roster_overrides.json"
+            path.write_text('[[locos]]\nid = 6313\nname = "A"\ntype = "beer"\n')
+            roster, _ = tg.llo.load_roster(path, overrides)
+            now = [100.0]
+            session = tg.ThrottleSession(6313, lm.MonitorState(), roster, {}, ta.Gate(check=lambda u, p: False),
+                                         None, lambda: now[0])
+            self.assertFalse(session.reload_roster(path, overrides))               # first look: nothing new
+            now[0] += 5.0
+            path.write_text("[[locos]\nthis is not toml")
+            self.assertFalse(session.reload_roster(path, overrides))               # damaged: the old roster stays
+            self.assertIn(6313, session.roster)
+            now[0] += 5.0
+            path.write_text('[[locos]]\nid = 6313\nname = "B"\ntype = "beer"\n')
+            self.assertTrue(session.reload_roster(path, overrides))
+            self.assertEqual(session.roster[6313].name, "B")
 
 
 class DryRunSafetyTests(unittest.TestCase):
