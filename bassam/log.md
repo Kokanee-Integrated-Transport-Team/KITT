@@ -132,3 +132,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 00:31 UTC (17:31 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-equipment-tag-rules to joe-braun-FLOW; forwarded to Ron IX verbatim.
 - 2026-12-21 00:32 UTC (17:32 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-delivery-runs to joe-braun-FLOW; forwarded to Ron IX verbatim.
 - 2026-12-21 00:32 UTC (17:32 Vancouver 2026-12-20, UTC-7): page relay: owner assigns G-turnout-clearance to joe-braun-FLOW; forwarded to Ron IX verbatim.
+- 2026-12-21 00:33 UTC (17:33 Vancouver 2026-12-20, UTC-7): owner: part A (interlock) to be revised if the node answer points to a Mega; part A now starts from part B's node finding (Mega case first if unanswered). Told Ron IX; reminder updated.
