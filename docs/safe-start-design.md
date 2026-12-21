@@ -130,6 +130,11 @@ definitions in `~/Desktop/JMRI/JMRI/xml/decoders`.
 CV29 bit 2 lets a decoder run on DC. It does nothing while the CSB1 sends DCC, so it is noted here only for
 completeness.
 
+**Standing rule (D-438).** Analog (DC) mode is off on every loco decoder: CV29 bit 2 off, and any
+decoder-specific analog CVs off. The values are recorded in the roster and re-checked after any decoder
+reset. The saved CV29 values above count as on until they are read from the decoders (D-001). This is
+done at the first decoder programming session (first power-on list, step 17).
+
 ## Design
 
 ### 1. Speed 0 first, every time the CSB1's owner starts (built, PR #124)

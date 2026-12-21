@@ -63,6 +63,13 @@ This list gives the safety rules in `CLAUDE.md` ("Safety rules"), with the USB-o
 - Test track layout: one person may run live tests, and an emergency stop is not required.
 - Use a dry-run (no beverage) before any user-facing demo.
 
+## Cleaning and power-off procedure (P5-41)
+- Before the track is cleaned, and before any mains-powered tool touches the track (soldering iron,
+  rotary tool, heat gun, vacuum), unplug the track feeders at the EX-CSB1 (D-208, D-327 item 3,
+  D-436).
+- A GFCI requirement for these tools is to be added later, when a GFCI is fitted (D-331). No GFCI is
+  fitted or confirmed yet (D-319, D-436).
+
 ## Software Safety Expectations
 - Commands require explicit confirmation from sensors where possible.
 - Services must log all safety-related events.
