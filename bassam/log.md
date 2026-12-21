@@ -180,3 +180,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 03:40 UTC (20:40 Vancouver 2026-12-20, UTC-7): owner asked for the test oval RFID BOM (12 readers, locos and all cars); written inline, review/rfid-bom-test-oval-2026-12-21.md.
 - 2026-12-21 03:46 UTC (20:46 Vancouver 2026-12-20, UTC-7): owner: readers on the turnout Megas, 4 Megas on CAN, hut 0 on USB powers EPICAC, anti-metal tags removed. Relayed to Ron X; RFID BOM rewritten to $306.50 CAD.
 - 2026-12-21 03:53 UTC (20:53 Vancouver 2026-12-20, UTC-7): Ron X: 5-hour at 63 %, no worker rounds until the 05:50 UTC reset; #192 merged 03:32. Bassam answers and relays owner questions only.
+- 2026-12-21 03:54 UTC (20:54 Vancouver 2026-12-20, UTC-7): hold lifted (D-411, 5-hour ceiling 85 %). US3 (member/ron/fix-us3, KITT-bassam-mono) and US4 (member/ron/fix-us4, KITT-bassam-us4) workers started on main 1b6f512; caps 40 and 35 calls. Stop if 5-hour passes 80 %.
