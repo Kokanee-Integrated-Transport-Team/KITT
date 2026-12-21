@@ -1,6 +1,6 @@
-# Draft follow-up to BD-FLOW on PR #147 (hardware frog path, D-397), 2026-12-21
+# Follow-up to BD-FLOW on PR #147 (hardware frog path, D-397), 2026-12-21
 
-Not posted. It posts under the owner's login, and D-398's standing permission covers only assignment notices, so it waits for the owner's yes.
+Posted 02:16 UTC 2026-12-21 (19:16 Vancouver 2026-12-20, UTC-7) with the owner's yes ("Post it", in Ron IX's session): issuecomment-7899428636.
 
 Follows the 02:10 UTC note (issuecomment-7899326313), which asked BD-FLOW to switch the frog from the sensed point position. D-397 (owner, 02:10 UTC 2026-12-21, Q-115) then added that the route relay follows the point contacts directly in hardware, not through the MCP23017. PR #147's `docs/om/installation.md` (lines 81 and 111) drives each frog relay from an MCP23017 output (`SET(T1_RELAY_PIN)`). Basis: `review/nano-node-lamps-i2c-can-2026-12-21.md`, section 3 and adversarial check item 10; D-328 (a mismatched pair cannot short).
 
