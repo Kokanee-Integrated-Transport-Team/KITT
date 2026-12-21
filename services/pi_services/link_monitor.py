@@ -685,14 +685,15 @@ def plain_line(event: Event) -> str:
 
 
 def fact_text(fact: Optional[ld.Fact], now: float) -> str:
-    return f"{fact.value} ({fmt_age(now - fact.ts)})" if fact else "not seen"
+    """``now`` is the monotonic clock (UL5, #207 F4)."""
+    return f"{fact.value} ({ld.age_text(fmt_age, now, fact.mono)})" if fact else "not seen"
 
 
 def compact_line(state: MonitorState, link: str, now: float) -> str:
     holder, _ = state.holders[link]
     counts = state.counts[link]
     last = state.panes[link][-1] if state.panes[link] else None
-    last_text = f"last {ARROWS[last.dir]} {last.line or last.meaning.text} {fmt_age(now - last.ts)}" if last else "no traffic"
+    last_text = f"last {ARROWS[last.dir]} {last.line or last.meaning.text} {ld.age_text(fmt_age, now, last.mono)}" if last else "no traffic"
     if link == "csb1":
         seen = f"power {fact_text(state.last.power, now)} | loco {ld.WATCH_LOCO} {fact_text(state.last.loco, now)}"
         if state.blind_reason(link):
@@ -725,6 +726,7 @@ class PlainRenderer:
         self.out.flush()
 
     def update(self, state: MonitorState, now: float, force: bool = False) -> None:
+        # ``now`` is the monotonic clock: every age in this view is measured on it (UL5, #207 F4).
         if self.compact:
             if force or now - self._last_status >= 1.0:
                 self._last_status = now
@@ -818,7 +820,7 @@ class RichRenderer:
                 text.append("not seen", style="dim")
             else:
                 text.append(fact.value, style=hot(fact.value))
-                text.append(f"  {fmt_age(now - fact.ts)}", style="dim")
+                text.append(f"  {ld.age_text(fmt_age, now, fact.mono)}", style="dim")
             return text
 
         def power_style(v: str) -> str:
@@ -828,9 +830,9 @@ class RichRenderer:
         restart = last.csb1_restart
         estop = last.estop_sent
         extra = Text("CSB1 restart / e-stop sent\n", style="dim")
-        extra.append(fmt_age(now - restart.ts) if restart else "none seen", style="yellow" if restart else "dim")
+        extra.append(ld.age_text(fmt_age, now, restart.mono) if restart else "none seen", style="yellow" if restart else "dim")
         extra.append(" / ", style="dim")
-        extra.append(fmt_age(now - estop.ts) if estop else "none seen", style="yellow" if estop else "dim")
+        extra.append(ld.age_text(fmt_age, now, estop.mono) if estop else "none seen", style="yellow" if estop else "dim")
         def board_cell(label: str, fact: Optional[ld.Fact], hot) -> Text:
             view, _ = state.board_view("csb1", fact)
             if view == "live":
@@ -838,7 +840,7 @@ class RichRenderer:
             text = Text(f"{label}\n", style="dim")
             text.append("NOT VISIBLE" if view == "blind" else "NOT REPORTED YET", style="bold yellow")
             if fact is not None:
-                text.append(f"  was {fact.value} {fmt_age(now - fact.ts)}", style="dim")
+                text.append(f"  was {fact.value} {ld.age_text(fmt_age, now, fact.mono)}", style="dim")
             return text
 
         grid.add_row(board_cell("TRACK POWER", last.power, power_style),
@@ -920,14 +922,14 @@ class RichRenderer:
                 art.append(text, style=style)
 
         info: List[Text] = []
-        for title, block_state, ts, train in layout.block_lines():
+        for title, block_state, mono, train in layout.block_lines():
             line = Text(no_wrap=True, overflow="ellipsis")
             line.append(f"{title:<16}", style=lay.LABEL_STYLE[block_state] if block_state == lay.OCCUPIED else "")
             line.append(f" {block_state}", style=lay.STATE_STYLE[block_state])
             if train:
                 line.append(f" {train}", style="bold magenta")
-            if ts is not None:
-                line.append(f" {fmt_age(now - ts).replace(' ago', '')}", style="dim")
+            if mono is not None:
+                line.append(f" {fmt_age(now - mono).replace(' ago', '')}", style="dim")
             info.append(line)
         names = list(layout.turnouts)
         for i in range(0, len(names), 2):
@@ -1288,12 +1290,12 @@ def run(args, out=None, clock: Callable[[], float] = time.time) -> int:
                     state.toggle_pause()
                 elif ch in "fF":
                     state.cycle_filter()
-            renderer.update(state, now)
+            renderer.update(state, now_mono)
             if isinstance(source, ReplaySource) and not interactive and source.finished:
-                renderer.update(state, now, force=True)
+                renderer.update(state, now_mono, force=True)
                 return 0
             if args.duration is not None and now_mono - start >= args.duration:
-                renderer.update(state, now, force=True)
+                renderer.update(state, now_mono, force=True)
                 return 0
             fds = [fd for fd in (source.fileno(), keys.fd) if fd is not None]
             try:

@@ -659,12 +659,12 @@ class LayoutState:
         return ch, STATE_STYLE[state]
 
     def block_lines(self) -> List[Tuple[str, str, Optional[float], str]]:
-        """(title, state, ts of the state, train) per block, in ID order."""
+        """(title, state, monotonic stamp of the state (None: not known), train) per block, in ID order."""
         out = []
         for name, info in self.diagram.blocks.items():
             seen = self.blocks[name]
             train = seen.train or ""
-            out.append((info.title, self.block_state(name), seen.ts, train))
+            out.append((info.title, self.block_state(name), seen.mono, train))
         return out
 
     def turnout_word(self, name: str) -> str:
