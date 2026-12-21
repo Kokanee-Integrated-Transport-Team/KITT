@@ -23,7 +23,8 @@ When two apply, ON beats APPROACHING, which beats UNKNOWN. OFF is shown only for
 
 **Never guess.** Every state comes from KITT LINK's shared occupancy report (``occupancy_report.json``,
 link_occupancy.py), which already labels each block SENSOR / LOGIC / SENSOR+LOGIC / UNKNOWN. A report that
-is missing, damaged or older than ``link_occupancy.REPORT_STALE_S`` makes every light UNKNOWN. The blocks
+is missing, damaged, from another boot or older than ``link_occupancy.REPORT_STALE_S`` on the monotonic
+clock (``link_occupancy.read_report``; ``LightsSource`` reads ``time.monotonic()``) makes every light UNKNOWN. The blocks
 about to be entered are the ones KITT LINK draws mid blue (``link_locos.next_block``: the train was placed by
 RFID, its direction is known, and no unknown or assumed turnout is on the way); KITT LINK writes them into
 the same report file as ``approaching``.
@@ -243,7 +244,7 @@ class LightsSource:
     """
 
     def __init__(self, config_path: pathlib.Path = CONFIG_PATH, data_dir: Optional[pathlib.Path] = DATA_DIR,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.monotonic) -> None:
         self.config_path = pathlib.Path(config_path)
         self.data_dir = data_dir
         self.clock = clock

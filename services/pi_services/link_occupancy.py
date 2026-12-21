@@ -29,9 +29,13 @@ Files (both in KITT LINK's data folder, services/data, which git ignores):
   (``time.monotonic()``): ``feed`` and the admin calls take it as ``now``, and each tapped line's ``mono``
   stamp is its time. A wall-clock step (NTP, a manual set) therefore cannot clear a block early or keep a
   stale reading alive. The wall clock (``wall``) is kept for what is only shown or stored: the shared
-  report's ``ts`` (block_lights.py and the Throttle judge its age on the wall clock), the halt's
-  ``since``, the audit record's ``ts``, and which locos are active (link_locos, still on the wall clock).
-  A line with no ``mono`` stamp is placed by its wall-clock age, never later than ``now``.
+  report's ``ts``, the halt's ``since``, the audit record's ``ts``, and which locos are active
+  (link_locos, still on the wall clock). A line with no ``mono`` stamp is placed by its wall-clock age,
+  never later than ``now``.
+- The shared report's freshness (D-358, audit S3): the report also holds ``mono`` (KITT LINK's monotonic
+  clock when it was written; CLOCK_MONOTONIC is one clock for every process on the Pi) and ``boot`` (the
+  Linux boot id). ``read_report`` judges its age on ``mono``, and only when ``boot`` is this boot's id.
+  Another boot, a missing stamp, or an age below -1 s means stale: every block UNKNOWN (D-001, D-310).
 
 Python 3.11 compatible. Standard library only. No GTK.
 """
@@ -39,6 +43,7 @@ Python 3.11 compatible. Standard library only. No GTK.
 from __future__ import annotations
 
 import json
+import math
 import os
 import pathlib
 import re
@@ -48,12 +53,16 @@ from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from services.pi_services import occupancy as oc
 from services.pi_services.dccex_serial import parse_sensor_event
+from services.utils import kitt_time as kt
 
 HALT_FILE = "occupancy_halt.json"
 REPORT_FILE = "occupancy_report.json"
 REPORT_EVERY_S = 2.0            # the report is rewritten at least this often, so a reader can tell it is live
 APPROACHING_KEY = "approaching"  # the report file's list of blocks a train is about to enter (block_lights.py)
 REPORT_STALE_S = 10.0           # older than this: KITT LINK is not updating it (closed or stuck)
+REPORT_AHEAD_S = 1.0            # dated more than this after the reader's monotonic now: stale
+MONO_KEY = "mono"               # the report file's monotonic stamp (time.monotonic() when written)
+BOOT_KEY = "boot"               # the report file's Linux boot id when written
 
 _OCC_RE = re.compile(r"^OCC ([A-Za-z][A-Za-z0-9_-]{0,31}) (OCCUPIED|CLEAR)$")
 _TAG_RE = re.compile(r"^TAG ([0-9A-Fa-f]{10})$")
@@ -87,10 +96,35 @@ def load_halt(data_dir: Optional[pathlib.Path]) -> Optional[oc.Halt]:
     return oc.halt_from_dict(raw.get("halt") if isinstance(raw, dict) else None)
 
 
+def this_boot() -> Optional[str]:
+    """This boot's Linux boot id (None where there is none, e.g. Windows). Tests replace it."""
+    return kt.boot_id()
+
+
+def report_age(raw: Mapping, now: float) -> Tuple[Optional[float], str]:
+    """(age in seconds, "") when the report's ``mono`` stamp can be compared with ``now`` (the reader's
+    ``time.monotonic()``), else (None, why): no stamp or a non-finite one (NaN or infinity, which
+    json.loads accepts and which would fail every age comparison), no boot id, another boot, or dated in the
+    future."""
+    mono, boot = raw.get(MONO_KEY), raw.get(BOOT_KEY)
+    if (isinstance(mono, bool) or not isinstance(mono, (int, float)) or not math.isfinite(mono)
+            or not isinstance(boot, str) or not boot):
+        return None, "KITT LINK's occupancy report has no monotonic stamp"
+    here = this_boot()
+    if here is None or boot != here:
+        return None, "KITT LINK's occupancy report is from another boot"
+    age = now - float(mono)
+    if age < -REPORT_AHEAD_S:
+        return None, f"KITT LINK's occupancy report is dated {-age:.0f} s ahead"
+    return age, ""
+
+
 def read_report(data_dir: Optional[pathlib.Path], now: float) -> Tuple[Optional[oc.Report], str]:
-    """(report, problem) from KITT LINK's shared file. A report older than REPORT_STALE_S comes back
-    with every block UNKNOWN (nobody is watching the detectors), keeping its HALT: a latched halt holds
-    until an admin acknowledges it. (None, why) when there is no usable report."""
+    """(report, problem) from KITT LINK's shared file. ``now`` is the reader's ``time.monotonic()``. A
+    report older than REPORT_STALE_S, from another boot, without its ``mono`` and ``boot`` stamps, or dated
+    more than REPORT_AHEAD_S ahead comes back with every block UNKNOWN (nobody is watching the detectors),
+    keeping its HALT: a latched halt holds until an admin acknowledges it. (None, why) when there is no
+    usable report."""
     if data_dir is None:
         return None, "no data folder"
     path = pathlib.Path(data_dir) / REPORT_FILE
@@ -103,10 +137,11 @@ def read_report(data_dir: Optional[pathlib.Path], now: float) -> Tuple[Optional[
     report = oc.report_from_dict(raw)
     if report is None:
         return None, f"{REPORT_FILE} is damaged"
-    age = now - report.ts
-    if age > REPORT_STALE_S:
-        return blind(report, f"KITT LINK's occupancy report is {age:.0f} s old"), (
-            f"KITT LINK's occupancy report is {age:.0f} s old: every block counts as UNKNOWN")
+    age, why = report_age(raw, now)
+    if age is not None and age > REPORT_STALE_S:
+        why = f"KITT LINK's occupancy report is {age:.0f} s old"
+    if why:
+        return blind(report, why), f"{why}: every block counts as UNKNOWN"
     return report, ""
 
 
@@ -400,6 +435,7 @@ class Tracker:
         body.pop("ts", None)
         text = json.dumps(body, sort_keys=True)
         if text != self._last_saved or now - self._saved_ts >= REPORT_EVERY_S:
+            stamped[MONO_KEY], stamped[BOOT_KEY] = now, this_boot()   # the reader judges age on these
             write_json_atomic(self.data_dir / REPORT_FILE, stamped)
             self._last_saved, self._saved_ts = text, now
 
