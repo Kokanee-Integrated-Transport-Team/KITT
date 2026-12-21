@@ -4,6 +4,8 @@ Written 01:05 UTC 2026-12-21 (18:05 Vancouver 2026-12-20, UTC-7) by Bassam's res
 
 Rules applied: D-358 (all scheduling in UTC, Vancouver UTC-7 shown for reference only, 24-hour clock, stored values ISO UTC), D-357 (never assume a host's zone; Vancouver is UTC-7 fixed all year), D-222 (timing is never relied on to separate trains), D-321 (the "checked by eye" clear expires at session end or after a short fixed time), D-235 (each SAFETY item in its own PR).
 
+**Ids (Ron, 01:06 UTC 2026-12-21 (18:06 Vancouver 2026-12-20, UTC-7)):** the proposed PR ids below clash with the batch 1 and 2 fix plans, so Ron records them as UT0, US1 to US7, UL1 to UL6 and UD1 (T0 is UT0, S1 is US1, L1 is UL1, D1 is UD1). Owner questions from the open points: Q-106 (lap times, point 1), Q-107 (weeks and buckets, point 3), Q-108 (dense displays, point 4), Q-109 (old records, point 5). Point 2: the Pi was destroyed in the 2026-12-15 fault (D-215), so there is no Pi to read; UD1 makes the install script set the zone to UTC and check NTP, and the replacement Pi is checked with timedatectl at commissioning.
+
 ## Answer
 
 71 findings (rows) in the table below, each counted once under its main category.
