@@ -205,3 +205,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 07:44 UTC (00:44 Vancouver 2026-12-21, UTC-7): docs PR #209 (D-436, D-438, D-439) opened inline; D-439 added to the wiring diagram (page v9, repo copy).
 - 2026-12-21 07:54 UTC (00:54 Vancouver 2026-12-21, UTC-7): #209 4498d81 (wording fix) and #210 44a3b68 (D-383 notes) ready per Ron XI. L5b #211 44a6bde CI pass, inline. Nothing running.
 - 2026-12-21 07:55 UTC (00:55 Vancouver 2026-12-21, UTC-7): #211 44a6bde ready per Ron XI; #210 and #211 merge cleanly together. #209, #210, #211 wait on the owner. UTC audit fixes done. Weekly 88 %; standing by.
+- 2026-12-21 16:46 UTC (09:46 Vancouver 2026-12-21, UTC-7): page round (answered-question links stay on the board) built and tested inline; file handed to Ron XI: scratchpad/qlink/board.html. Sent a time correction (16:45, not 16:47).
