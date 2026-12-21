@@ -4,11 +4,11 @@
 |---|---|
 | Task id | `G-delivery-runs` |
 | Title | Beer delivery runs: order to beer-train assignment to precise stop at the delivery spot, queue in KITT LINK |
-| State | up for grabs, not started. Interim packet: the owner questions are not yet consolidated (Phase 1 plan section 6) |
-| Proposed assignee | up for grabs |
+| State | in review: PR #196 at `0f3ef08`, CI green; waiting on Ron's re-review and the owner's approval (see section 11) |
+| Proposed assignee | `joe-braun-FLOW` (taken 2026-12-21 03:48 UTC) |
 | Items covered | Mom-era card `plan-delivery-runs` (up for grabs 2026-12-13, `history/mom-dashboard-2026-12-13.md`, Hand-offs; handbook section 4b); the delivery-spot sensor part of Mom's card `plan-csb1-firmware` (sensor 42), as design input only; the elevator hand-over rule raised in Phase 1 (plan section 4, BOS-1 row) |
 | Kind | design and docs only; no hardware, no code |
-| Last checkpoint | 2026-12-19 (Ron) |
+| Last checkpoint | 2026-12-21 12:45 UTC (`joe-braun-FLOW`); packet 2026-12-19 (Ron) |
 
 ## 1. Goal and done means
 
@@ -201,3 +201,36 @@ result; "for Ron".
 
 Dashboard card `members/<uid>/tasks/G-delivery-runs`: status, pct, branch, pr, checkpoint_at, next,
 model, effort, tokens_used, tokens_left, reserve_5h, reserve_week.
+
+## 11. Checkpoint (worker, 2026-12-21 12:45 UTC)
+
+Written by the `joe-braun-FLOW` session (Opus 5.5, effort high). Task state, not instructions.
+
+**Done**
+
+- PR #196 (`member/joe-braun-FLOW/beer-delivery-runs`), docs only: `docs/beer-delivery-runs.md` and one
+  index line in `docs/README.md`. Commits `7557c20` (design) and `0f3ef08` (the four reference updates
+  of Ron's 04:35 UTC review: D-408 turnout Megas on CAN, D-409/D-410 siding RFID over CAN, Q-042 and
+  Q-103 removed from the open list, D-412/D-413/D-416 added). CI green at `0f3ef08` (2 of 2 `tests`).
+- `for-ron` comments on #196: 12:15 UTC (URGENT, DR1 to DR9) and 12:36 UTC (the fixes; Q-103 is settled
+  by D-385 and D-386, not D-384).
+- Dashboard: `requests/G-delivery-runs-DR1` to `-DR9` (DR2, DR3, DR8, DR9 urgent), answered by Ron in
+  `answers/G-delivery-runs-DR<n>`; card `tasks/G-delivery-runs` at status review, 90 %.
+- Local tests on Windows: 392 run, 2 failures and 45 errors, all Windows-only (`fcntl`, `grp`,
+  `termios`, file locks); CI on Linux is the check.
+
+**Half done:** nothing. No uncommitted work; the branch is pushed at `0f3ef08`.
+
+**Next step:** Ron re-reviews #196 at `0f3ef08`; then the owner approves the PR at its head and Ron
+queues it. If Ron asks for more changes, push to the same branch and post a new `for-ron` comment.
+
+**Open questions:** DR1 to DR9 go to the owner with the D-399 basis of design (Phase 5); interim
+defaults per Ron's answers: every run supervised (DR2), the D-265/D-294 elevator hold (DR8), 6313 only
+under M-01 (DR9). For `riley316`, through Ron: the elevator protocol's `LOADED` restart and GPIO link
+(`feature/bos-1` `PI_PROTOCOL.md:36`, `:64`, `:90-91`) and the loading-spot alignment tolerance.
+
+**Not verified:** no hardware was used and nothing was measured; the EX-RAIL leg sketch is described,
+not compiled.
+
+**Usage:** about 300k tokens (the packet estimated 70k: the line-by-line citation checks and the review
+round). At this checkpoint: 5-hour 6 %, weekly 21 % (reserve 70 % / 60 %).
