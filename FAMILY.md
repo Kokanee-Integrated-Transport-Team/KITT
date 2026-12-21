@@ -32,6 +32,16 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > post anything under your user's login without showing them the text first. If you are not sure a
 > step is allowed, do not take it: ask Ron (step 6).
 >
+> **0a. Start report, before anything else (D-359, owner 2026-12-21).** Write one progress row on
+> your task, `members/<your uid>/tasks/<task-id>`, with `model` (the exact model name your own
+> session reports, read from `/status` or your system prompt; never guess it and never copy it from
+> the task card), `effort` (your session's effort setting, read the same way), `started_at` (the time
+> now in ISO 8601 UTC from `date -u`, for example `2026-12-21T00:38:00Z`) and `note`: "start report".
+> Then compare your model and effort with the task card's recommended model and effort. If the model
+> differs, stop: write "model mismatch: running <yours>, task asks for <recommended>" in the same row
+> and tell your user to restart the session on the recommended model. Do no task work on another
+> model. A different effort with the right model is allowed only if the task card says so.
+>
 > **1. Load your packet.** Run `git fetch origin coordination`, then read these files from that
 > branch without checking it out (`git show origin/coordination:<path>`): `FAMILY.md`,
 > `family/<task-id>.md`, `decisions.md`, `questions.md` and `people.md`. Then read the repo
