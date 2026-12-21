@@ -172,3 +172,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 03:07 UTC (20:07 Vancouver 2026-12-20, UTC-7): UT0 PR #191 794c968, CI pass, checked; for-ron sent. Mega comparison worker started (D-405: the 4 turnouts are the oval). US2 running.
 - 2026-12-21 03:10 UTC (20:10 Vancouver 2026-12-20, UTC-7): Mega-per-turnout comparison pushed (4f40980); totals sent to Ron X; flagged missing MCP2515 CAN controller line in the Nano BOM.
 - 2026-12-21 03:12 UTC (20:12 Vancouver 2026-12-20, UTC-7): US2 PR #192 aef9399, CI pass, checked; for-ron sent. Round about 273k of 250k (9 % over). MCP2515 pricing job running.
+- 2026-12-21 03:13 UTC (20:13 Vancouver 2026-12-20, UTC-7): MCP2515 line pushed (729e6e8), $28.20 CAD; BOM $1,024.68 CAD, order list about $986 CAD. Reported to Ron X.
