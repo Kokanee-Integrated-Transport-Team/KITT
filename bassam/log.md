@@ -151,3 +151,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-21 01:16 UTC (18:16 Vancouver 2026-12-20, UTC-7): part A written (about 155k of 250k); adversarial check started (hard cap 80k).
 - 2026-12-21 01:17 UTC (18:17 Vancouver 2026-12-20, UTC-7): owner's Q-110 reply (Nano on I2C, all five loads per node, two turnouts per node, what interlocking looks like) sent to the part A worker as four owner sections in a separate file, to merge after the check.
 - 2026-12-21 01:19 UTC (18:19 Vancouver 2026-12-20, UTC-7): part A and the owner sections pushed (fad7839); about 349k of 330k (6 % over); for-ron sent. Round 7c still running.
+- 2026-12-21 01:20 UTC (18:20 Vancouver 2026-12-20, UTC-7): Ron IX asked for a check of the four owner sections (about 40k) and the owner decision list; checker started.
