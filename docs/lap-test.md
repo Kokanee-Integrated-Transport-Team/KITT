@@ -6,7 +6,7 @@ checks below come first.
 
 ## What it does
 
-At 08:00, 12:00 and 17:00 (Pi local time) loco 6313 does one lap of the main loop:
+At 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7; D-358, D-382) loco 6313 does one lap of the main loop:
 
 1. `ROUTE(101)` takes the main-loop block with `IFRESERVE`, which never waits. If the block is
    already held, the lap is dropped and the loco is not touched.
@@ -385,9 +385,9 @@ step and the `</ START 101>` that would be sent, then asks for an operator name 
 python3 -m services.pi_services.lap_scheduler serve --times 14:05 --state-file /tmp/lap.json
 ```
 
-Tests the scheduling itself: set `--times` a minute or two ahead and watch it fire. While
+Tests the scheduling itself: set `--times` (UTC) a minute or two ahead and watch it fire. While
 `serve` runs, type `run`, `ack NAME`, `status`, `next`, `resume` or `quit`. Without `--times`
-it uses 08:00, 12:00 and 17:00. Use a separate `--state-file` for tests so the real record in
+it uses 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7). Use a separate `--state-file` for tests so the real record in
 `services/data/lap_scheduler_state.json` (gitignored) is left alone.
 
 ## Safety behaviour
@@ -454,7 +454,7 @@ on the flashed firmware and needs a bench check.
   `IFTIMEOUT ... ENDIF` that stops the loco, so a missed sensor cannot leave the train circling.
   Plain `AT()` has no timeout. `ATTIMEOUT` ends at once if the loco starts on the sensor, so pass
   the sensor first (`AFTER`). The dispatch target can then move to `confirm = "sensor"`, so no manual `ack` is needed.
-- **Times:** `--times 08:00,12:00,17:00` on `serve`.
+- **Times:** `--times 15:00,19:00,00:00` on `serve`, in UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7).
 - **Momentum:** `ACCEL_MS` and `LAP_DECEL_MS` in `myAutomation.ino`. A longer lap stop must still
   finish inside the `DELAY(2000)` after `STOP` and the supervised run's `STOP_SETTLE_S` (2 s). The
   ramp takes about `LAP_SPEED` x `LAP_DECEL_MS` plus some overhead, so raising `LAP_SPEED` lengthens

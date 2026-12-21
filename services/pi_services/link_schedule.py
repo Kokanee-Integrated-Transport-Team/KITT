@@ -26,11 +26,14 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Sequence, Tuple
 
 from services.pi_services import link_routes as lro
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA_DIR = REPO / "services" / "data"
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
-DEFAULT_TIMES = ("08:00", "12:00", "17:00")       # lap_scheduler.DEFAULT_TIMES
+# lap_scheduler.DEFAULT_TIMES, in UTC (D-358, D-382): 15:00, 19:00 and 00:00 UTC are
+# 08:00, 12:00 and 17:00 Vancouver (UTC-7, D-357). 00:00 UTC is on the next UTC day.
+DEFAULT_TIMES = ("15:00", "19:00", "00:00")
 STATE_FILE = "lap_scheduler_state.json"
 SUPERVISED_LOG = "supervised_laps.log"
 PROG_LOG = "prog_reader.log"
@@ -114,13 +117,16 @@ def parse_times(text: str) -> Tuple[dt.time, ...]:
 
 
 def next_slot(now: dt.datetime, times: Sequence[dt.time]) -> dt.datetime:
-    """The first run time strictly after now (as lap_scheduler.next_slot)."""
+    """The first run time strictly after now, as an aware UTC datetime (as lap_scheduler.next_slot).
+    `now` must be aware; the slots are built per UTC day."""
+    now = now.astimezone(kt.UTC)
     days = (now.date(), now.date() + dt.timedelta(days=1))
-    return min(s for s in (dt.datetime.combine(d, t) for d in days for t in times) if s > now)
+    return min(s for s in (dt.datetime.combine(d, t, tzinfo=kt.UTC) for d in days for t in times) if s > now)
 
 
 def read_last_fired(path: pathlib.Path) -> Tuple[Optional[dt.datetime], str]:
-    """(last slot run, problem). A missing file is no run yet; a damaged one is a problem."""
+    """(last slot run, problem). A missing file is no run yet; a damaged one is a problem. The value is
+    ISO UTC with Z; a value with no zone is an old local record, which the scheduler refuses (D-382)."""
     try:
         raw = pathlib.Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -128,9 +134,14 @@ def read_last_fired(path: pathlib.Path) -> Tuple[Optional[dt.datetime], str]:
     except OSError as exc:
         return None, f"cannot read {path.name}: {exc}"
     try:
-        return dt.datetime.fromisoformat(json.loads(raw)["last_fired"]), ""
+        text = json.loads(raw)["last_fired"]
+        value = kt.parse_iso_utc(text, naive=kt.UTC)
     except (ValueError, KeyError, TypeError) as exc:
         return None, f"{path.name} is damaged ({exc})"
+    if not re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", text.strip()):
+        return None, (f"{path.name} records {text!r} with no zone {kt.OLD_RECORD_NOTE}; the lap scheduler "
+                      "refuses it. Check when the last lap ran, then delete the file to reset (D-382)")
+    return value, ""
 
 
 def read_lap_settings(sketch: pathlib.Path) -> Tuple[Optional[int], Optional[int]]:
@@ -198,6 +209,12 @@ def _when(value: Optional[dt.datetime], now: dt.datetime) -> str:
     return f"{day} {value.strftime('%H:%M')}"
 
 
+def _utc_ref(t: dt.time) -> str:
+    """A UTC run time with Vancouver (fixed UTC-7, D-357) for reference: 15:00 UTC (08:00 Vancouver, UTC-7)."""
+    v = (t.hour * 60 + t.minute - 7 * 60) % (24 * 60)
+    return f"{t:%H:%M} UTC ({v // 60:02d}:{v % 60:02d} Vancouver, UTC-7)"
+
+
 def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Path = SKETCH,
          proc_root: str = "/proc", names: pathlib.Path = lro.NAMES) -> List[Job]:
     data_dir = pathlib.Path(data_dir)
@@ -206,7 +223,8 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
     lap_text = (f"lights and bell on, horn x3, forward at speed {speed if speed is not None else '?'} for "
                 f"{lap_ms / 1000:g} s, stop, bell and lights off" if lap_ms else "the lap in the CSB1 sketch")
 
-    # Timed lap test
+    # Timed lap test, in UTC. A naive `now` has no known zone, so the UTC clock is read instead.
+    unow = now.astimezone(kt.UTC) if now.tzinfo is not None else kt.utc_now()
     argv = find_process("services.pi_services.lap_scheduler", proc_root)
     serving = argv is not None and "serve" in argv
     times_text = (_flag(argv, "--times") if serving else None) or ",".join(DEFAULT_TIMES)
@@ -224,16 +242,17 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
     else:
         status = STOPPED
     details = [f"What it does: {lap_text} (ROUTE 101 starts SEQUENCE 201).",
-               f"Run times: {', '.join(t.strftime('%H:%M') for t in times)}"
+               f"Run times: {', '.join(_utc_ref(t) for t in times)}"
                + ("" if serving and _flag(argv, "--times") else " (the default)"),
                "Mode: " + ("LIVE" if live else "dry run (nothing sent)" if serving else "not running"),
                "Live laps are refused by the dispatcher until its store exists (docs/dispatch-design.md).",
                "Start it: python3 -m services.pi_services.lap_scheduler serve"]
     if problem:
         details.insert(0, f"PROBLEM: {problem}")
-    out.append(Job("lap_timed", "Lap test (timed)", "timed", "6313", ", ".join(t.strftime("%H:%M") for t in times),
-                   _when(next_slot(now, times), now) + ("" if serving else " (if started)") if times else "?",
-                   _when(last, now), status, details))
+    out.append(Job("lap_timed", "Lap test (timed)", "timed", "6313",
+                   ", ".join(t.strftime("%H:%M") for t in times) + " UTC" if times else "",
+                   kt.fmt_ref(next_slot(unow, times), unow) + ("" if serving else " (if started)") if times else "?",
+                   kt.fmt_ref(last, unow) if last is not None else "never", status, details))
 
     # Supervised lap
     runs = read_supervised(data_dir / SUPERVISED_LOG)

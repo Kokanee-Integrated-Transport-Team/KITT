@@ -11,7 +11,7 @@ from services.pi_services import link_schedule as lsc
 from services.pi_services import link_stats as lst
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-NOW = dt.datetime(2026, 12, 10, 9, 30)
+NOW = dt.datetime(2026, 12, 10, 9, 30, tzinfo=dt.timezone.utc)
 
 
 class Folder:
@@ -45,22 +45,29 @@ class ScheduleTests(unittest.TestCase):
     def test_timed_lap_not_running_shows_default_times(self) -> None:
         job = self.jobs()["lap_timed"]
         self.assertEqual(job.status, lsc.STOPPED)
-        self.assertEqual(job.when, "08:00, 12:00, 17:00")
-        self.assertEqual(job.next, "today 12:00 (if started)")
+        self.assertEqual(job.when, "00:00, 15:00, 19:00 UTC")
+        self.assertEqual(job.next, "15:00 UTC (08:00 Vancouver, UTC-7) (if started)")
         self.assertEqual(job.last, "never")
         self.assertEqual(job.train, "6313")
 
     def test_timed_lap_running_uses_its_own_times_and_state(self) -> None:
         state = self.f.root / "state.json"
-        state.write_text(json.dumps({"last_fired": "2026-12-10T08:00:00"}))
+        state.write_text(json.dumps({"last_fired": "2026-12-10T08:00:00Z"}))
         self.f.process(4242, "python3", "-m", "services.pi_services.lap_scheduler", "serve",
                        "--times", "09:00,18:30", "--state-file", str(state))
         job = self.jobs()["lap_timed"]
         self.assertEqual(job.status, lsc.RUNNING)
-        self.assertEqual(job.when, "09:00, 18:30")
-        self.assertEqual(job.next, "today 18:30")
-        self.assertEqual(job.last, "today 08:00")
+        self.assertEqual(job.when, "09:00, 18:30 UTC")
+        self.assertEqual(job.next, "18:30 UTC (11:30 Vancouver, UTC-7)")
+        self.assertEqual(job.last, "08:00 UTC (01:00 Vancouver, UTC-7)")
         self.assertIn("Mode: dry run (nothing sent)", job.details)
+
+    def test_naive_state_file_is_a_problem(self) -> None:
+        (self.f.data / lsc.STATE_FILE).write_text(json.dumps({"last_fired": "2026-12-10T08:00:00"}))
+        job = self.jobs()["lap_timed"]
+        self.assertEqual(job.status, lsc.PROBLEM)
+        self.assertIn("(local, old record)", job.details[0])
+        self.assertEqual(job.last, "never")
 
     def test_damaged_state_file_is_a_problem(self) -> None:
         (self.f.data / lsc.STATE_FILE).write_text("{not json")
@@ -103,7 +110,9 @@ class ScheduleTests(unittest.TestCase):
 
     def test_next_slot_wraps_to_tomorrow(self) -> None:
         times = lsc.parse_times("08:00,17:00")
-        self.assertEqual(lsc.next_slot(dt.datetime(2026, 12, 10, 17, 0), times), dt.datetime(2026, 12, 11, 8, 0))
+        utc = dt.timezone.utc
+        self.assertEqual(lsc.next_slot(dt.datetime(2026, 12, 10, 17, 0, tzinfo=utc), times),
+                         dt.datetime(2026, 12, 11, 8, 0, tzinfo=utc))
         with self.assertRaises(ValueError):
             lsc.parse_times("25:00")
 

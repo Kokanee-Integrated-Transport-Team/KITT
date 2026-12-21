@@ -1,4 +1,7 @@
-"""Lap scheduler: starts the loco 6313 lap test at set times of day (default 08:00, 12:00, 17:00).
+"""Lap scheduler: starts the loco 6313 lap test at set times of day, in UTC (D-358, D-382).
+
+Default run times: 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver (UTC-7), D-357). 00:00 UTC
+belongs to the next UTC day: slots are built per UTC day, from an aware UTC clock.
 
 The lap itself runs on the CSB1 as EX-RAIL SEQUENCE(201), started by ROUTE(101): lights and
 bell on, three horn blasts, one lap (a timed placeholder, LAP_TIME_MS in myAutomation.ino),
@@ -11,7 +14,7 @@ Commands, from the repo root:
     python3 -m services.pi_services.lap_scheduler next
     python3 -m services.pi_services.lap_scheduler run-now
     python3 -m services.pi_services.lap_scheduler serve
-    python3 -m services.pi_services.lap_scheduler serve --times 14:05
+    python3 -m services.pi_services.lap_scheduler serve --times 21:05   (UTC)
 
 `run-now` runs one lap through the same path as a scheduled run, at any time of day (dry run).
 `supervised --drive --simulate` practises the supervised drive (supervised_drive.py) against a stand-in for the
@@ -60,9 +63,12 @@ from services.pi_services import link_tap as lt
 from services.pi_services import power_lamp as pl
 from services.pi_services import supervised_drive as sd
 from services.pi_services import supervised_lap as sl
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_TIMES = ("08:00", "12:00", "17:00")
+# Run times in UTC (D-358, D-382, Q-106): 15:00 UTC is 08:00 Vancouver, 19:00 UTC is 12:00 Vancouver and
+# 00:00 UTC (next UTC day) is 17:00 Vancouver, at the fixed UTC-7 of D-357.
+DEFAULT_TIMES = ("15:00", "19:00", "00:00")
 DEFAULT_TARGET = "lap_test"
 DEFAULT_GRACE_S = 120.0
 MAX_GRACE_S = 900.0
@@ -85,7 +91,7 @@ class ScheduleError(ValueError):
 
 
 def parse_times(spec) -> Tuple[dt.time, ...]:
-    """Parse "08:00,12:00" or a sequence of "HH:MM" strings. Strict: 24-hour HH:MM, no duplicates."""
+    """Parse "15:00,19:00" (UTC) or a sequence of "HH:MM" strings. Strict: 24-hour HH:MM, no duplicates."""
     items = spec.split(",") if isinstance(spec, str) else list(spec)
     out = []
     for item in items:
@@ -115,11 +121,18 @@ def check_grace(grace_s: float, times: Optional[Sequence[dt.time]] = None) -> No
         raise ScheduleError("--grace must be shorter than the gap between run times")
 
 
+def _utc(value: dt.datetime, what: str) -> dt.datetime:
+    """An aware datetime as UTC. A naive one is refused: its zone is not known (D-358)."""
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ScheduleError(f"{what}: naive time {value!r} refused; the schedule is in UTC")
+    return value.astimezone(kt.UTC)
+
+
 def _slots_around(now: dt.datetime, times: Sequence[dt.time]) -> List[dt.datetime]:
-    """Slots yesterday, today and tomorrow, so a grace window may cross midnight."""
-    today = now.date()
+    """Aware UTC slots on the UTC day before, of and after `now`, so a grace window may cross UTC midnight."""
+    today = _utc(now, "now").date()
     days = (today - dt.timedelta(days=1), today, today + dt.timedelta(days=1))
-    return [dt.datetime.combine(day, t) for day in days for t in times]
+    return [dt.datetime.combine(day, t, tzinfo=kt.UTC) for day in days for t in times]
 
 
 def next_slot(now: dt.datetime, times: Sequence[dt.time]) -> dt.datetime:
@@ -162,12 +175,17 @@ def load_last_fired(path: pathlib.Path) -> Optional[dt.datetime]:
     except FileNotFoundError:
         return None
     try:
-        value = dt.datetime.fromisoformat(json.loads(raw.decode("utf-8"))["last_fired"])
-        if value.tzinfo is not None:
-            raise ValueError("timestamp has a UTC offset; expected naive local time")
-        return value
+        text = json.loads(raw.decode("utf-8"))["last_fired"]
+        value = kt.parse_iso_utc(text, naive=kt.UTC)  # for a naive value this is a syntax check only
     except (ValueError, KeyError, TypeError) as exc:
         raise ScheduleError(f"state file {path} is damaged ({exc}); check it, then delete it to reset") from exc
+    if not _has_zone(text):
+        # An old record written in Pi local time (before D-358). Its zone is not known, so it is refused,
+        # not converted, and no lap runs from it (D-382).
+        raise ScheduleError(f"state file {path} records last_fired {text!r} with no zone {kt.OLD_RECORD_NOTE}; "
+                            "no lap runs from it. Check when the last lap ran, then delete the file to reset "
+                            "(D-382)")
+    return value
 
 
 def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
@@ -176,7 +194,7 @@ def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump({"last_fired": slot.isoformat(timespec="seconds")}, fh)
+        json.dump({"last_fired": kt.iso_utc(_utc(slot, "slot").replace(microsecond=0))}, fh)
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, path)
@@ -185,6 +203,10 @@ def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
         os.fsync(dir_fd)
     finally:
         os.close(dir_fd)
+
+
+def _has_zone(text: str) -> bool:
+    return bool(re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", text.strip()))
 
 
 def clock_synced(flag: pathlib.Path = TIMESYNC_FLAG) -> bool:
@@ -393,13 +415,13 @@ def pump_until_settled(dispatcher: dp.Dispatcher, request_id: int, timeout_s: fl
 
 def make_trigger(dispatcher: dp.Dispatcher, window: SendWindow, grace_s: float, *,
                  target: str = DEFAULT_TARGET,
-                 wall: Callable[[], dt.datetime] = dt.datetime.now) -> Callable[[dt.datetime], int]:
+                 wall: Callable[[], dt.datetime] = kt.utc_now) -> Callable[[dt.datetime], int]:
     """The scheduler's trigger: request the lap and give it a send window that ends SEND_WINDOW_S from now,
     or at slot + grace if that is sooner."""
     def trigger(slot: dt.datetime) -> int:
-        rid = dispatcher.enqueue(target, f"lap-scheduler {slot:%H:%M}")
+        rid = dispatcher.enqueue(target, f"lap-scheduler {slot:%H:%M} UTC")
         left = (slot + dt.timedelta(seconds=grace_s) - wall()).total_seconds()
-        window.add(rid, f"lap at {slot:%H:%M}", min(SEND_WINDOW_S, left))
+        window.add(rid, f"lap at {slot:%H:%M} UTC", min(SEND_WINDOW_S, left))
         return rid
     return trigger
 
@@ -425,16 +447,25 @@ def _who(by: Optional[str]) -> str:
 
 def _slot_text(slot: dt.datetime, due: bool, grace_s: float) -> str:
     if due:
-        return f"DUE NOW ({slot:%H:%M} slot, within {grace_s:.0f}s grace)"
-    return f"{slot:%a %Y-%m-%d %H:%M}"
+        return f"DUE NOW ({kt.fmt_ref(slot, slot)} slot, within {grace_s:.0f}s grace)"
+    return f"{slot:%a} {kt.fmt_ref(slot)}"
+
+
+def times_text(times: Sequence[dt.time]) -> str:
+    """Run times as "15:00 UTC (08:00 Vancouver, UTC-7)", in the D-358 form."""
+    out = []
+    for t in times:
+        v = (t.hour * 60 + t.minute - 7 * 60) % (24 * 60)
+        out.append(f"{t:%H:%M} UTC ({v // 60:02d}:{v % 60:02d} Vancouver, UTC-7)")
+    return ", ".join(out)
 
 
 def cmd_next(args) -> int:
     times = parse_times(args.times)
     check_grace(args.grace, times)
     last = load_last_fired(args.state_file)
-    now = dt.datetime.now()
-    print(f"Now: {now:%Y-%m-%d %H:%M:%S} (system local time)")
+    now = kt.utc_now()
+    print(f"Now: {kt.iso_utc(now.replace(microsecond=0))} ({kt.fmt_ref(now, now)})")
     print(f"Clock NTP-synchronized: {'yes' if clock_synced() else 'NO'}")
     print(f"Last scheduled lap: {last or 'none recorded'}")
     print(f"Lap: {describe_lap()}")
@@ -525,7 +556,7 @@ def _console(line: str, dispatcher: dp.Dispatcher, scheduler: LapScheduler, wind
             print(f"status: {st}; last scheduled lap: {scheduler.last_fired or 'none'}; "
                   f"queued: {window.pending() or 'none'}")
         elif cmd == "next":
-            slot, due = upcoming(dt.datetime.now(), scheduler.times, scheduler.last_fired, scheduler.grace_s)
+            slot, due = upcoming(kt.utc_now(), scheduler.times, scheduler.last_fired, scheduler.grace_s)
             print(f"next scheduled lap: {_slot_text(slot, due, scheduler.grace_s)}")
         elif cmd == "resume":
             dispatcher.resume()
@@ -539,16 +570,16 @@ def _console(line: str, dispatcher: dp.Dispatcher, scheduler: LapScheduler, wind
 def cmd_serve(args) -> int:
     times = parse_times(args.times)
     check_grace(args.grace, times)
-    started = dt.datetime.now()
+    started = kt.utc_now()
     last = load_last_fired(args.state_file)
     if last is not None and last > started + dt.timedelta(seconds=args.grace):
         if not clock_synced():
             # Usual after a power cut: the Pi has no battery clock. Keep the record; it is what stops a repeat.
             raise ScheduleError(f"state file {args.state_file} records a lap at {last}, later than the clock "
-                                f"({started:%Y-%m-%d %H:%M:%S}), and the clock is not NTP-synchronized; "
+                                f"({kt.iso_utc(started.replace(microsecond=0))}), and the clock is not NTP-synchronized; "
                                 "wait for sync, then start again (do not delete the state file)")
         raise ScheduleError(f"state file {args.state_file} records a lap at {last}, later than the clock "
-                            f"({started:%Y-%m-%d %H:%M:%S}); check the clock and timezone, then delete the file")
+                            f"({kt.iso_utc(started.replace(microsecond=0))}); check the clock, then delete the file")
     interactive = sys.stdin.isatty()
     if args.live and not interactive:
         raise ScheduleError("serve --live needs a terminal: 'resume' and 'ack' are typed at its console")
@@ -571,14 +602,14 @@ def cmd_serve(args) -> int:
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
     slot, due = upcoming(started, times, last, args.grace)
     print(f"Mode: {'LIVE' if args.live else 'dry run (nothing is written to hardware)'}")
-    print(f"Lap times: {', '.join(t.strftime('%H:%M') for t in times)}; next: {_slot_text(slot, due, args.grace)}")
+    print(f"Lap times: {times_text(times)}; next: {_slot_text(slot, due, args.grace)}")
     print(f"Lap: {describe_lap()}")
     if interactive:
         print(_HELP)
     by = _who(args.by)
     try:
         while True:
-            serve_iteration(dt.datetime.now(), window, dispatcher, scheduler)
+            serve_iteration(kt.utc_now(), window, dispatcher, scheduler)
             printer.flush()
             if interactive:
                 ready, _, _ = select.select([sys.stdin], [], [], TICK_S)
@@ -852,7 +883,9 @@ def main(argv: Optional[list] = None) -> int:
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)  # status lines appear at once under pipes and systemd
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    handler = logging.StreamHandler()
+    handler.setFormatter(kt.UTCFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.basicConfig(level=logging.INFO, handlers=[handler])
     try:
         if args.command == "next":
             return cmd_next(args)
