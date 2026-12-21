@@ -28,7 +28,8 @@ service, the rules below apply to any hardware that is attached.
   loco's mute function, sent by the running lap's or drive's own allowlist and never a speed,
   direction, turnout or power command; and the roster priority file `roster_overrides.json`
   (D-325), a configuration file the drive reads that changes train ranking only.
-- **Never enter an occupied block.** This holds in every mode, debug included, with one exception:
+- **Never enter an occupied block.** This holds in every mode, debug included. Besides the named
+  test-oval exception for the supervised lap's main loop (D-315, below), the one exception is
   developer switch X13 (owner, D-241; `docs/permission-modes.md`). X13 applies only to a loco
   driven by hand from the Throttle window in developer mode, behind the Pi password, and only for a
   test that involves no other component (no fridge, lift or elevator). Each time, KITT warns the
