@@ -115,21 +115,21 @@ Reuse conditions: the owned Mega (inventory "mega", stage tested 2026-12-16, 67 
 | Frog-enable relay drive | 1 |
 | Keep-alive pulse output | 1 |
 | Total digital | 11 |
-| I2C to the PCA9685 (D20, D21) | 2 |
+| Lamp driver inputs (16 lamps, no I2C needed) | 16 |
 
 A Mega has 54 digital pins; D0 and D1 are the USB serial link, so 50 are free after I2C. 11 used leaves 39 spare, and the 16 analog pins are unused. The frog route relay uses no pin (D-397 addition 1) and no MCP23017 is needed. Avoid D13 for a pull-up input on the owned Mega.
 
-Lamps: 16 per turnout (D-396), so **1 PCA9685 per Mega** (16 channels): 4 in service, 5 with the spare (Adafruit 815, $22.45 CAD each, repo price, unverified; same as Nano BOM line 3).
+Lamps: 16 per turnout (D-396), on 16 plain digital pins (on/off, no PWM). Owner question 2026-12-21: the lamps need PWM only for dimming or fades, so the PCA9685 is dropped on the Mega option (Ron X, 03:30 UTC). **2 eight-channel sink drivers per Mega** take the lamp current: 10 for 5 sets. The TI ULN2803A DIP-18 showed no price or stock on DigiKey.ca (read 2026-12-21), so the line uses Toshiba TBD62083APG (DigiKey TBD62083APG-ND, 18-DIP, $4.41 CAD at 1, 5,763 in stock, 20-week factory lead time, read 2026-12-21 from a search page summary; no 10-piece break shown). It is Toshiba's DMOS replacement for the ULN2803A; pin compatibility is from memory and must be checked on the datasheet.
 
-What drops out per Mega: the MCP23017 (11 digital pins used of 50, so no expander) and the Nano. Whether the PCA9685 is still needed: Ron X's figure is 16 lamps at 10 mA = 160 mA against the ATmega2560's 200 mA package limit (datasheet figure, not re-read here), which is too close for direct drive. Driving 16 lamps from Mega pins would need lamp drivers or transistors anyway (39 pins are free, so the 16 lamp pins exist), so the PCA9685 is kept in every total below and a driver alternative is not priced. Either way D-397 holds: lamps dark on reset, and the lamp rail or the PCA9685 OE cut by the keep-alive.
+What drops out per Mega: the MCP23017 (11 digital pins used of 50, so no expander) and the Nano. The PCA9685 also drops out: 16 lamps at 10 mA = 160 mA is too close to the ATmega2560's 200 mA package limit (datasheet figure, not re-read here) for direct drive, so the sink drivers take the current and the Mega pins only switch them (27 of 50 digital pins then used). Lost: dimming and fade effects only. Either way D-397 holds: lamps dark on reset, and the lamp rail or the PCA9685 OE cut by the keep-alive.
 
 ### 3. D-397 on each Mega
 
-Nothing changes from the Nano node. The frog route relay is gated from the point contacts in hardware. Lamps are wired dark on reset, with the PCA9685 OE cut by the node's own keep-alive. The per-node keep-alive stays one per Mega (it also cuts that Mega's servo supply and drops its frog-enable relay). The keep-alive does not depend on the Mega watchdog; older Mega 2560 bootloaders are reported to loop on a watchdog reset (unverified, bench check, part B). Power: the KS0002 input is recommended at 6.5 to 12 V (part B), so the Nano BOM's 5 V regulator (line 6, one per node) is kept; whether it feeds the Mega's 5 V pin or Vin, and whether 1.5 A covers a servo stall plus two relay coils, is not sized (unverified). The KS0006 power jumper is removed so the servo supply does not back-feed the Mega's 5 V rail.
+Nothing changes from the Nano node. The frog route relay is gated from the point contacts in hardware. Lamps are dark on reset: the Mega pins float at reset and the driver inputs have internal pull-downs, so every lamp is off (datasheet check). The lamp rail is cut by the node's own keep-alive. The per-node keep-alive stays one per Mega (it also cuts that Mega's servo supply and drops its frog-enable relay). The keep-alive does not depend on the Mega watchdog; older Mega 2560 bootloaders are reported to loop on a watchdog reset (unverified, bench check, part B). Power: the KS0002 input is recommended at 6.5 to 12 V (part B), so the Nano BOM's 5 V regulator (line 6, one per node) is kept; whether it feeds the Mega's 5 V pin or Vin, and whether 1.5 A covers a servo stall plus two relay coils, is not sized (unverified). The KS0006 power jumper is removed so the servo supply does not back-feed the Mega's 5 V rail.
 
 ### 4. Run lengths
 
-Each Mega sits at its own turnout, so the servo, contact, IR, lamp and frog leads are short (about 1 m, assumption; the oval plan was not read). The PCA9685 sits beside its Mega with I2C under 0.3 m, so I2C never leaves the node box. The long run is only the link to the Pi, in section 5. Each node box is larger than the Nano's: the Mega is about 102 x 53 mm before the shield (part B).
+Each Mega sits at its own turnout, so the servo, contact, IR, lamp and frog leads are short (about 1 m, assumption; the oval plan was not read). The lamp drivers sit beside their Mega, and with no PCA9685 there is no I2C bus. The long run is only the link to the Pi, in section 5. Each node box is larger than the Nano's: the Mega is about 102 x 53 mm before the shield (part B).
 
 ### 5. Pi link, three options
 
@@ -161,7 +161,7 @@ Removed in options (a1) and (a2) (the CAN parts): lines 4 ($49.20 CAD), 5 ($36.7
 
 Added: the Mega + shield sets (section 1); in (a1) $234.00 CAD and in (a2) $81.00 CAD for isolators and hub (section 5).
 
-Kept unchanged at 5 sets in all options: servos (line 7), G2R-1-E DC5 frog relays (line 8, 10 at $10.12 CAD each, $101.21 CAD), 2N7000 drivers (9), diodes (10), contacts (11), IR emitters and receivers (12, 13), keep-alive (14), LEDs (15), lamp resistors (16), PCA9685 (3), terminals and perfboard (18, may be lower with the shield's G-V-S headers), the 5 V regulators (6), the 12 V supply (19). These total $538.15 CAD (Nano BOM amounts; the unverified ones are as marked in the Nano table).
+Kept unchanged at 5 sets in all options: servos (line 7), G2R-1-E DC5 frog relays (line 8, 10 at $10.12 CAD each, $101.21 CAD), 2N7000 drivers (9), diodes (10), contacts (11), IR emitters and receivers (12, 13), keep-alive (14), LEDs (15), lamp resistors (16), terminals and perfboard (18, may be lower with the shield's G-V-S headers), the 5 V regulators (6), the 12 V supply (19). Swapped in all Mega options: PCA9685 x 5 (line 3, $112.25 CAD) out, TBD62083APG x 10 ($44.10 CAD) in. These total $470.00 CAD (Nano BOM amounts; the unverified ones are as marked in the Nano table).
 
 ### 7. D-387 and D-329
 
@@ -174,11 +174,11 @@ The Nano order list of about $958 CAD leaves out the held IR receivers ($15.00 C
 | Option | Held lines left out (as the $958 list) | Held lines included |
 |---|---|---|
 | Nano BOM, 5 node sets | about $958 CAD | $1,003.69 CAD |
-| Mega per turnout, USB (a1) 4 isolators, new, 5 sets | $965.90 CAD | $1,010.90 CAD |
-| Mega per turnout, USB (a1) 4 isolators, reuse, 4 bought | $918.15 CAD | $963.15 CAD |
-| Mega per turnout, USB (a2) 1 isolator and hub, new, 5 sets | $812.90 CAD | $857.90 CAD |
-| Mega per turnout, USB (a2) 1 isolator and hub, reuse, 4 bought | $765.15 CAD | $810.15 CAD |
-| Mega per turnout, CAN (b), new, 5 sets | $990.49 CAD | $1,035.49 CAD |
-| Mega per turnout, CAN (b), reuse, 4 bought | $942.74 CAD | $987.74 CAD |
+| Mega per turnout, USB (a1) 4 isolators, new, 5 sets | $897.75 CAD | $942.75 CAD |
+| Mega per turnout, USB (a1) 4 isolators, reuse, 4 bought | $850.00 CAD | $895.00 CAD |
+| Mega per turnout, USB (a2) 1 isolator and hub, new, 5 sets | $744.75 CAD | $789.75 CAD |
+| Mega per turnout, USB (a2) 1 isolator and hub, reuse, 4 bought | $697.00 CAD | $742.00 CAD |
+| Mega per turnout, CAN (b), new, 5 sets | $922.34 CAD | $967.34 CAD |
+| Mega per turnout, CAN (b), reuse, 4 bought | $874.59 CAD | $919.59 CAD |
 
-Build-up (held lines included): (a1) $538.15 + $234.00; (a2) $538.15 + $81.00; (b) $1,003.69 - $206.95; each plus Mega sets $238.75 (new) or $191.00 (reuse). Against the Nano BOM with held lines, new: (a1) is about $7 CAD above, (a2) about $146 CAD below, (b) about $32 CAD above. Unverified in every row: the Keyestudio pair, servos, contacts, PCA9685, IR receivers, keep-alive, LEDs, resistors, terminals, diodes, SH-C30G, the USB isolator, the hub (an estimate), and the regulator sizing. Shipping and lead times are not known for any line. The reuse rows exclude the H6 check work and the reflash. No advice is given on which option to use.
+Build-up (held lines included): (a1) $470.00 + $234.00; (a2) $470.00 + $81.00; (b) $1,003.69 - $206.95 - $112.25 + $44.10; each plus Mega sets $238.75 (new) or $191.00 (reuse). Against the Nano BOM with held lines, new: (a1) is about $61 CAD below, (a2) about $214 CAD below, (b) about $36 CAD below. The (b) rows do not include the MCP2515 line added to the Nano BOM on 2026-12-21; with it, (b) is $28.20 CAD higher. Unverified in every row: the Keyestudio pair, servos, contacts, the TBD62083APG pinout and price at 10, IR receivers, keep-alive, LEDs, resistors, terminals, diodes, SH-C30G, the USB isolator, the hub (an estimate), and the regulator sizing. Shipping and lead times are not known for any line. The reuse rows exclude the H6 check work and the reflash. No advice is given on which option to use.
