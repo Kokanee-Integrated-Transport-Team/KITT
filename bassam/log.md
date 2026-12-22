@@ -281,3 +281,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 10:58 UTC: #243 round 4 0b3908b (M1b supply minus, Z2 own bridge closure, minors), CI pass; sent to Ron XVII with a ruling asked (cool-chain id) and the lookalike breadth.
 - 2026-12-22 11:00 UTC: #242 round 9 6b2e7bf (DCC groups regardless of direction; passes through split devices over DCC links, departure flagged), CI pass; sent to Ron XVII. No workers running.
 - 2026-12-22 11:09 UTC: #247 round 6 91d4124 (GMIN scaled only on inductor-only nodes), CI pass; asked Ron to check whether the -1e9 V zero-start trap follow-up comes from the PR; sent.
+- 2026-12-22 11:11 UTC: Ron XVII: #247 ready at 91d4124 (the -1e9 V and 1024 V follow-ups confirmed on main 8f52c19); prmap v105. #242 round 10 (reversed DCC links give CANNOT) started with its worker, cap 40 calls.
