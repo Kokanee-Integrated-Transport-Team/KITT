@@ -162,7 +162,7 @@ gates. Default in this doc: **every run is a supervised live test** (DR2).
 |---|---|
 | Dry run by default: the run service and the dispatcher send nothing until armed | `CLAUDE.md:20-21`, `docs/dispatch-design.md` section 7 |
 | Dispatcher live only with a sign-off in the map, an armed `SerialTransport` and a store; starts HALTED(startup) | `docs/dispatch-design.md` sections 7, 10 |
-| A person present on the test track (two and an e-stop on the full layout); checklist, `ON` and `GO` typed, never pre-answered or scripted | `CLAUDE.md:53-55` |
+| A person present on the test track (two and an e-stop on the full layout); checklist, `ON` and `GO` answered by the person, never pre-answered or scripted. They may keep Enter defaults, as the lap's prompts may (D-374, D-498); `CHECKED` (D-306) is still typed in full, with nothing shown | `CLAUDE.md:56-58`; D-374, D-498 |
 | Safe start: every roster loco at speed 0, power off, only a typed `ON` | M-09, `docs/lap-test.md` step 4 |
 | Only roster locos on the track (checklist item) | D-307 |
 | 6313 only, forward only, step 24 or below, test oval only | M-01 |
