@@ -513,7 +513,16 @@ def _usb_ground_ends(wiring: cm.Wiring, nets: List[cm.Net]) -> List[Tuple[str, c
             continue
         ground: Set[cm.PinRef] = {(pi.id, pin.name) for pin in wiring.part_of(pi.id).pins if _is_ground(pin.name)}
         for place in usb_tied_places(wiring, pi.id, nets):
-            ground |= {(place, pin.name) for pin in wiring.part_of(place).pins if _is_ground_pin(pin)}
+            part = wiring.part_of(place)
+            ground |= {(place, pin.name) for pin in part.pins if _is_ground_pin(pin)}
+            # A power source on the path (a charger or supply whose USB pin is power_out or a drives plus), on a
+            # hub's downstream port or any USB pin of the path, can back-feed 5 V into the Pi.
+            pluses = {port.plus for port in part.drives}
+            for pin in part.pins:
+                ref = (place, pin.name)
+                if (pin.name.upper().startswith("USB") and ref in net_of
+                        and (pin.type == "power_out" or pin.name in pluses)):
+                    out.append((_wire_at(wiring, ref), (pi.id, "USB_1"), ref))
         for ref in list(ground):
             if ref in net_of:
                 ground |= set(net_of[ref].pins)

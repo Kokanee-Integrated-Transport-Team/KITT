@@ -564,7 +564,8 @@ class PiUsbGroundTests(unittest.TestCase):
                             drives=[{"plus": p, "minus": m, "volts": 5.0} for p, m in (("A", "AN"), ("B", "BN"), ("C", "CN"))])
         parts["raspberry-pi-psu-27w"] = part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")],
                                              drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}])
-        names = {"sup": "raspberry-pi-psu-27w", "pi": "raspberry-pi-5", "m": "arduino-mega-2560", "c": "ex-csb1", "hub": "usb-hub-genesys-0610",
+        parts["charger"] = part("charger", [("USB", "power_out"), ("GND", "passive")])
+        names = {"chg": "charger", "sup": "raspberry-pi-psu-27w", "pi": "raspberry-pi-5", "m": "arduino-mega-2560", "c": "ex-csb1", "hub": "usb-hub-genesys-0610",
                  "dc": "psu-dc", "tri": "tri", "iso1": "adafruit-usb-isolator-2107", "iso2": "adafruit-usb-isolator-2107"}
         places = [{"id": ident, "part": part_id, "ref": f"U{i}", "title": ident} for i, (ident, part_id) in enumerate(names.items(), 1)]
         if isolated:
@@ -598,6 +599,13 @@ class PiUsbGroundTests(unittest.TestCase):
     def test_a_supply_powering_a_usb_device_is_allowed(self) -> None:
         self.assertFalse(self.d267([("dc:V_POS", "m:VIN"), ("dc:V_NEG", "m:GND1")] + self.MU))
         self.assertFalse(self.d267([("dc:V_POS", "c:PWR_IN_POS"), ("dc:V_NEG", "c:PWR_IN_NEG")] + self.CU))
+
+    def test_a_power_source_on_a_hub_port_is_an_error(self) -> None:
+        # A charger on a hub's downstream port, the hub on a Pi port, can back-feed 5 V into the Pi.
+        hub = [("pi:USB_2", "hub:USB_UP")]
+        found = self.d267(hub + [("chg:USB", "hub:USB_DS_2")])
+        self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
+        self.assertFalse(self.d267(hub + [("m:USB", "hub:USB_DS_2")]))
 
     def test_the_usb_path_stops_at_an_isolator_and_passes_a_hub(self) -> None:
         w = cm.parse_wiring(system(), dict(cm.load_parts(), **{
