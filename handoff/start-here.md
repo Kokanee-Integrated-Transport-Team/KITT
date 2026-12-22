@@ -29,6 +29,7 @@ charter.
    given in Ron's session are recorded with "to confirm with a dashboard row".
 4. **Safety rules** in `CLAUDE.md` on `main`; D-001, D-222 (no timing separation), D-241 (narrow
    developer overrides, wording PR pending).
+4a. **Physical possibility first (D-527, owner: 'This is the most important thing').** A proposed solution is no good if it is not physically possible across the whole system. Before proposing or approving any design, option or card, confirm from datasheets or the parts themselves the actual power input (connector, voltage, current) and every data port (connector or pins, protocol, logic level, count) of every piece of hardware involved, and check every link and power path end to end as built: both ends mate, levels match, pins are free and not double-used (shields, shared buses), port counts and current budgets hold, cable lengths suit the bus. Mark anything not verified UNVERIFIED with what must be checked. Safe, functional code does not matter if the hardware cannot be connected as drawn.
 5. **Read the clock** (`date -u`) before writing any time. Earlier sessions wrote future times.
    Read it in its own call and wait for the result; never send the clock read in the same batch as
    the write that carries the time, and never type a time ahead of the reading. The fourth session
