@@ -45,9 +45,11 @@ _TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 _DEFINE_RE = re.compile(r"^\s*#define\s+(LAP_TIME_MS|LAP_SPEED)\s+(\d+)\b", re.M)
 _ENTRY_RE = re.compile(r'^\s*(ROUTE|AUTOMATION|SEQUENCE)\((\d+)(?:\s*,\s*"([^"]*)")?\)', re.M)
 _SENDLOCO_RE = re.compile(r"SENDLOCO\((\d+),\s*(\d+)\)")
-# loco=N is written only for a lap with a loco other than 6313 (supervised_lap.append_log).
+# loco=N is written only for a lap with a loco other than 6313; the D-315 fields (exception=D-315 loop=...
+# clear_typed_by=... clear_typed_at=...) only for a lap that used that named exception (supervised_lap.append_log).
 _SUPERVISED_RE = re.compile(r"^(\S+) layout=(\S+) operators=(\S*)(?: loco=\d+)?(?: checklist=\S+)?(?: mute=(\S+))? "
-                            r"result=(.*?) csb1_restart_on_open=\S+$")
+                            r"result=(.*?) csb1_restart_on_open=\S+(?: exception=D-315 loop=\S+ clear_typed_by=\S+ "
+                            r"clear_typed_at=\S+ clear_typed=\"[^\"]*\")?$")
 
 
 @dataclass

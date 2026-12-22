@@ -184,19 +184,48 @@ class PreflightTests(unittest.TestCase):
         pass
 
     def test_test_track_needs_one_person(self) -> None:
-        layout, names, mute = sl.preflight(answers("test", "Matt", "N", "y"), self.say)
+        layout, names, mute = sl.preflight(answers("test", "Matt", "N", "y", sl.MAIN_LOOP_CLEAR), self.say)
         self.assertEqual((layout, names, mute), ("test", ["Matt"], False))
 
     def test_test_track_checklist_is_one_question(self) -> None:
         said = []
-        layout, names, mute = sl.preflight(answers("Y", "Y"), said.append, layout="test", name="Matt")
+        layout, names, mute = sl.preflight(answers("Y", "Y", sl.MAIN_LOOP_CLEAR), said.append, layout="test", name="Matt")
         self.assertEqual((layout, names, mute), ("test", ["Matt"], True))
         self.assertIn(sl.TEST_CHECKLIST, said)
 
+    def test_main_loop_clear_is_typed_and_recorded(self) -> None:
+        # D-315: the typed "main loop is clear" is the named exception for the sensorless main loop: typed by the
+        # operator (nothing pre-typed, --checked does not answer it) and handed on with who and when.
+        utc = __import__("datetime").timezone.utc
+        at = __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, 456, tzinfo=utc)
+        for checked, replies in ((False, ("Y", "Y")), (True, ("Y",))):
+            with self.subTest(checked=checked):
+                defaults, cleared = {}, []
+                it = iter(replies + ("  Main loop is clear ",))
+
+                def ask(prompt, default=""):
+                    defaults[prompt] = default
+                    return next(it)
+                sl.preflight(ask, lambda m: None, layout="test", name="Matt", checked=checked,
+                             on_clear=cleared.append, wall=lambda: at)
+                prompt = next(p for p in defaults if sl.MAIN_LOOP_CLEAR in p)
+                self.assertEqual(defaults[prompt], "")                         # nothing pre-typed
+                self.assertEqual(cleared, [sl.LoopClear("Matt", at.replace(microsecond=0), "test-oval-main",
+                                                        "Main loop is clear")])
+
+    def test_anything_but_main_loop_clear_cancels(self) -> None:
+        for typed in ("", "y", "Y", "yes", "main loop clear", "loop is clear"):
+            with self.subTest(typed=typed):
+                cleared = []
+                with self.assertRaisesRegex(sl.Aborted, "D-315"):
+                    sl.preflight(answers("Y", "Y", typed), lambda m: None, layout="test", name="Matt",
+                                 on_clear=cleared.append)
+                self.assertEqual(cleared, [])
+
     def test_checked_flag_asks_nothing_on_the_test_track(self) -> None:
         said = []
-        layout, names, mute = sl.preflight(answers("N"), said.append, layout="test", name="Matt", checked=True)
-        self.assertEqual((layout, names, mute), ("test", ["Matt"], False))   # only the mute question
+        layout, names, mute = sl.preflight(answers("N", sl.MAIN_LOOP_CLEAR), said.append, layout="test", name="Matt", checked=True)
+        self.assertEqual((layout, names, mute), ("test", ["Matt"], False))   # the mute question and D-315
         self.assertIn(sl.TEST_CHECKLIST, said)
         self.assertTrue(any("--checked" in line for line in said))
 
@@ -989,7 +1018,7 @@ class MuteButtonTests(unittest.TestCase):
 
         def ask(prompt, default=""):
             seen.append(default)
-            return default
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default
         self.assertTrue(sl.ask_mute(ask, True))
         self.assertFalse(sl.ask_mute(ask, False))
         self.assertEqual(seen, ["Y", "N"])
@@ -1068,6 +1097,33 @@ class TargetAndLogTests(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
             with self.assertRaises(sl.Aborted):
                 sl.check_lap_target(dm.load_map(path, dm.load_sketch_manifest(SKETCH)))
+
+    def test_log_line_records_the_d315_exception(self) -> None:
+        utc = __import__("datetime").timezone.utc
+        at = __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, tzinfo=utc)
+        clear = sl.LoopClear("Matt Wahl", at)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "laps.log"
+            sl.append_log(path, "test", ["Matt Wahl"], "completed", False, clear=clear,
+                          wall=lambda: __import__("datetime").datetime(2026, 12, 22, 1, 9, tzinfo=utc))
+            line = path.read_text().splitlines()[0]
+        self.assertTrue(line.endswith(" exception=D-315 loop=test-oval-main clear_typed_by=Matt_Wahl "
+                                      'clear_typed_at=2026-12-22T01:02:03Z clear_typed="main loop is clear"'), line)
+
+    def test_d315_use_is_logged_when_typed(self) -> None:
+        utc = __import__("datetime").timezone.utc
+        clear = sl.LoopClear("Matt", __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, tzinfo=utc),
+                             typed="Main loop is clear")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "sub" / "laps.log"
+            sl.log_exception_use(path, clear)
+            self.assertEqual(path.read_text(), '2026-12-22T01:02:03Z layout=test use exception=D-315 '
+                             'loop=test-oval-main clear_typed_by=Matt clear_typed_at=2026-12-22T01:02:03Z '
+                             'clear_typed="Main loop is clear"\n')
+            from services.pi_services import link_schedule as lsc
+            self.assertEqual(lsc.read_supervised(path), [])          # KITT LINK lists runs, not uses
+            with self.assertRaisesRegex(sl.Aborted, "D-315 use could not be logged"):
+                sl.log_exception_use(pathlib.Path(tmp), clear)        # a folder: no record, so refused
 
     def test_log_line(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1312,7 +1368,7 @@ class OtherLocoRunTests(unittest.TestCase):
 
     def test_preflight_has_no_mute_question_and_checks_turnouts(self) -> None:
         said, muted = [], []
-        layout, names, mute = sl.preflight(answers("Y"), said.append, layout="test", name="Matt",
+        layout, names, mute = sl.preflight(answers("Y", sl.MAIN_LOOP_CLEAR), said.append, layout="test", name="Matt",
                                            on_mute=muted.append, plan=self.plan)
         self.assertEqual((layout, names, mute, muted), ("test", ["Matt"], None, []))
         self.assertIn(sl.no_mute_note(3176), said)
@@ -1528,21 +1584,21 @@ class CommandLineTests(unittest.TestCase):
     def test_lamp_failure_does_not_stop_the_lap(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
             lamp_cls.return_value.open.side_effect = ConnectionRefusedError("mega_feed is not running")
-            code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"], lamp=True)
+            code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], lamp=True)
         self.assertEqual(code, 0)
         self.assertIn("Track-power lamp not running", out)
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
 
     def test_no_lamp_unless_asked(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+            code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         lamp_cls.assert_not_called()                 # the Mega's port stays with the sensor feed
         self.assertNotIn("Track-power lamp", out)
 
     def test_lamp_is_released_at_the_end_of_the_lap(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"], lamp=True)
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], lamp=True)
         self.assertEqual(code, 0)
         lamp_cls.assert_called_once_with(None)         # mega_feed's default lamp socket, never the Mega's port
         lamp_cls.return_value.open.assert_called_once()
@@ -1550,13 +1606,13 @@ class CommandLineTests(unittest.TestCase):
 
     def test_lamp_socket_can_be_chosen(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"], extra=("--lamp-socket", "/tmp/x.sock"), lamp=True)
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=("--lamp-socket", "/tmp/x.sock"), lamp=True)
         self.assertEqual(code, 0)
         lamp_cls.assert_called_once_with("/tmp/x.sock")
 
     def test_live_lap_refused_under_d302_and_d323_before_anything_opens(self) -> None:
         with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, out, err, made = self.run_cli(["N", "y", "ON", "GO"], lamp=True)
+            code, out, err, made = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], lamp=True)
         self.assertEqual(code, 2)
         self.assertIn("the live supervised lap is refused under D-302", err)
         self.assertIn("D-249", err)
@@ -1569,7 +1625,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("SUPERVISED LIVE LAP", out)
 
     def test_full_supervised_run(self) -> None:
-        code, out, _, made = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, made = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertEqual(made[0][0], "/dev/ttyUSB0")
         self.assertEqual(made[0][2]["allowed_commands"], sl.SUPERVISED_COMMANDS)
@@ -1577,9 +1633,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
         self.assertIn("confirmed track power is off", out)
         self.assertIn("layout=test operators=Matt checklist=typed mute=N result=completed", self.log.read_text())
+        lines = self.log.read_text().splitlines()
+        self.assertRegex(lines[0], r"^\S+Z layout=test use exception=D-315 loop=test-oval-main clear_typed_by=Matt ")
+        self.assertRegex(lines[-1], r" exception=D-315 loop=test-oval-main clear_typed_by=Matt "
+                                    r'clear_typed_at=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ clear_typed="main loop is clear"$')
 
     def test_mute_sends_f8_on_after_power_on_and_before_start(self) -> None:
-        code, out, _, _ = self.run_cli(["Y", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["Y", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_ON, sl.START] + STOP)
         self.assertNotIn(sl.MUTE_OFF, self.transport.sent)   # the stop sequence leaves the mute as chosen
@@ -1592,7 +1652,7 @@ class CommandLineTests(unittest.TestCase):
 
         def fake_ask(prompt, default=""):
             seen.append(default)
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, out, _, _ = self.run_cli([])
@@ -1605,7 +1665,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_typed_answer_is_saved_for_the_mute_button(self) -> None:
         from services.pi_services import kitt_mute as km
-        code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertFalse(km.read_state(self.mute_state)[0].muted)
 
@@ -1618,7 +1678,7 @@ class CommandLineTests(unittest.TestCase):
             if command == sl.START:      # KITT LINK's button, pressed while the lap runs
                 self.assertTrue(km.send_request(True))
         self.transport.send_command = send
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         start = self.transport.sent.index(sl.START)
         self.assertEqual(self.transport.sent[start + 1], sl.MUTE_ON)
@@ -1634,7 +1694,7 @@ class CommandLineTests(unittest.TestCase):
             if "Mute" in prompt:
                 sent_early.append(km.send_request(True))      # pressed while the question is on screen
                 return "N"                                    # ...but the person then types N
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, _, _, _ = self.run_cli([])
@@ -1648,7 +1708,7 @@ class CommandLineTests(unittest.TestCase):
             if "Open the port" in prompt:                     # the Mute question was already answered N
                 km.write_state(True, "KITT LINK", self.mute_state)   # what KITT LINK's button does
                 self.assertTrue(km.send_request(True))
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, _, _, _ = self.run_cli([])
@@ -1664,7 +1724,7 @@ class CommandLineTests(unittest.TestCase):
         first = km.ControlListener()                          # another lap is already listening
         first.open()
         self.addCleanup(first.close)
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertIn("cannot reach this lap", out)
         self.assertTrue(km.read_state(self.mute_state)[0].muted)          # this lap's N was not saved
 
@@ -1673,31 +1733,32 @@ class CommandLineTests(unittest.TestCase):
 
         def fake_ask(prompt, default=""):
             seen.append((prompt.strip(), default))
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, out, _, _ = self.run_cli([])
         self.assertEqual(code, 0)
-        self.assertEqual([d for _, d in seen], ["N", "Y", "ON", "GO"])   # mute, checklist, ON, GO
+        self.assertEqual([d for _, d in seen], ["N", "Y", "", "ON", "GO"])   # mute, checklist, D-315 (nothing pre-typed), ON, GO
         self.assertTrue(all("(Y/N)" in p for p, d in seen if d in ("Y", "N")))
 
     def test_short_during_lap_is_logged_as_cancelled(self) -> None:
         self.transport.during_lap = [(10.0, SHORT_START[2])] + [(10.5 + i, FAULT_AGAIN) for i in range(8)]
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 1)
         self.assertIn("Lap cancelled: a short or overload on the track did not clear within 5 s", out)
         self.assertIn("confirmed track power is off", out)
         self.assertIn("result=cancelled: a short or overload", self.log.read_text())
 
     def test_checked_run_asks_only_mute_on_and_go(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "ON", "GO"], extra=["--checked"])
+        code, out, _, _ = self.run_cli(["N", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--checked"])
         self.assertEqual(code, 0)
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
         self.assertIn(sl.TEST_CHECKLIST, out)
         self.assertIn("checklist=flag mute=N result=completed", self.log.read_text())
+        self.assertIn("exception=D-315 loop=test-oval-main clear_typed_by=Matt ", self.log.read_text())  # typed with --checked
 
     def test_name_flag_overrides_kitt_operator(self) -> None:
-        code, _, _, _ = self.run_cli(["N", "ON", "GO"], extra=["--checked", "--name", "Sam"])
+        code, _, _, _ = self.run_cli(["N", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--checked", "--name", "Sam"])
         self.assertEqual(code, 0)
         self.assertIn("operators=Sam ", self.log.read_text())
 
@@ -1710,7 +1771,7 @@ class CommandLineTests(unittest.TestCase):
     def test_full_layout_refused_under_d316_before_anything_opens(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls, \
                 mock.patch.object(ls.km, "ControlListener") as control_cls:
-            code, out, err, made = self.run_cli(["N", "y", "ON", "GO"], extra=["--layout", "full"], lamp=True)
+            code, out, err, made = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--layout", "full"], lamp=True)
         self.assertEqual(code, 2)
         self.assertIn("--layout full is refused: the supervised lap is for the test track only (M-01, D-316)", err)
         self.assertIn("Nothing was opened or sent", err)
@@ -1722,7 +1783,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotIn("SUPERVISED LIVE LAP", out)
 
     def test_test_track_lap_does_not_offer_the_full_layout(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertIn("Layout: test (test track only: M-01, D-316).", " ".join(out.split()))
         self.assertNotIn("use --layout full", out)
@@ -1736,7 +1797,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(self.log.exists())
 
     def test_cancel_after_open_is_logged(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "y", "no"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "no"])
         self.assertEqual(code, 1)
         self.assertEqual(self.transport.sent, CLEAR + STOP)
         self.assertIn("result=cancelled", self.log.read_text())
@@ -1755,7 +1816,7 @@ class CommandLineTests(unittest.TestCase):
             if command == plan.start:           # KITT LINK's MUTE button, pressed while the lap runs
                 listening.append(km.send_request(True))
         self.transport.send_command = send
-        code, out, _, made = self.run_cli(["y", "ON", "GO"], extra=["--loco", "3176"])   # no Mute question
+        code, out, _, made = self.run_cli(["y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--loco", "3176"])   # no Mute question
         self.assertEqual(code, 0)
         self.assertEqual(made[0][2]["allowed_commands"], plan.commands)
         self.assertEqual(self.transport.sent, list(plan.clear_sequence)
@@ -1797,7 +1858,7 @@ class CommandLineTests(unittest.TestCase):
 
         def fake_ask(prompt, default=""):
             seen.append(prompt)
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask), \
                 mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)), \
@@ -1840,7 +1901,7 @@ class CommandLineTests(unittest.TestCase):
         def never(loco):
             raise AssertionError("the CV122 record was read")
         with mock.patch.object(ls.sd, "read_cv122_record", never), mock.patch.object(ls.pl, "FeedLamp"):
-            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"])          # 6313: no record needed
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])          # 6313: no record needed
         self.assertEqual(code, 0)
         with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), \
                 mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)):
@@ -1850,7 +1911,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(made, [])
 
     def test_default_lap_names_6313_first(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertEqual(out.splitlines()[0], "LAP LOCO: 6313 (Kokanee Express 1)")
 
