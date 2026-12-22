@@ -303,3 +303,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:12 UTC: Ron XVII: #242 round 13 (H1 logic links with a power net; Q2 DCC between boosters) started with its worker, cap 25 calls.
 - 2026-12-22 12:16 UTC: #242 round 13 8238f6e (H1 logic links with a power net, Q2 DCC between boosters), CI pass; sent to Ron XVII. Board meta/prs v195, prmap v106 (#251 placed). No workers running.
 - 2026-12-22 12:23 UTC: Ron XVII: #243 READY at 5253c24 (merges after #92 and #93; owner's approval). #251 back-feed fold-in (charger on a hub DS port) and #248 merge of #243's head started with their workers.
+- 2026-12-22 12:25 UTC: #248 updated onto #243 5253c24 at 8be6455 (no conflicts), CI pass; #251 hub back-feed fold-in c9df964, CI pass; both sent to Ron XVII. No workers running.
