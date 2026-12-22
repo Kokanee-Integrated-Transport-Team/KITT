@@ -274,3 +274,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 10:38 UTC: #247 round 4 9c1f37a (GMIN scaled at t=0, relative pivot), CI pass; 10 kF at 1 ns still SolverError (open, in the body); sent to Ron XVII.
 - 2026-12-22 10:40 UTC: #242 round 8 7db8add (Y1 to Y3 and minors; same-output MAIN/PROG follow-up noted), CI pass; sent to Ron XVII.
 - 2026-12-22 10:41 UTC: #243 round 3 30d7940 (Z1, M1 to M3, one device per Pi USB net), CI pass; sent to Ron XVII with two rulings asked (P5c, RTC battery minus). No workers running.
+- 2026-12-22 10:41 UTC: Ron XVII rulings on #243: one device per Pi USB net stands (P5c superseded); RTC battery minus false ERROR accepted, fix in raspberry-pi-5.toml after #243 merges (follow-up). Re-check of 30d7940 running.
