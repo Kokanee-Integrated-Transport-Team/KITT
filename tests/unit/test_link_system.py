@@ -149,6 +149,18 @@ class SystemParseTests(unittest.TestCase):
         with self.assertRaises(ls.SystemError_):
             ls.parse_system(data)
 
+    def test_dcc_source_is_true_false_or_unset(self) -> None:
+        # S58 round 11: dcc_source says whether a device makes DCC track power; unset is None.
+        data = raw_system()
+        self.assertIsNone(ls.parse_system(data).devices[data["devices"][0]["id"]].elec.dcc_source)
+        for value in (True, False):
+            data["devices"][0]["dcc_source"] = value
+            self.assertIs(ls.parse_system(data).devices[data["devices"][0]["id"]].elec.dcc_source, value)
+        for bad in ("yes", 1):
+            data["devices"][0]["dcc_source"] = bad
+            with self.assertRaises(ls.SystemError_, msg=bad):
+                ls.parse_system(data)
+
     def test_rejects_a_box_outside_the_drawing(self) -> None:
         data = raw_system()
         data["devices"][0]["x"] = data["width"]

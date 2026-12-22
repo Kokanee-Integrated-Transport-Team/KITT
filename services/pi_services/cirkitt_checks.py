@@ -28,7 +28,11 @@ checks every link that carries power, plus every resistor-and-LED link:
   group (or into a booster at its edge) from a track section with no DCC in, into a device that is not a
   track section, is most likely recorded the wrong way round: the trip, short and drop rows read CANNOT
   CHECK, naming the link to re-record (a drop that already FAILs over the chains known stays FAIL, with
-  the facts listed). Such a link into a booster does not make it stop being a booster;
+  the facts listed);
+- booster identity: a device recorded dcc_source = true is a booster whatever its link directions, and
+  every DCC link at it counts as one of its outputs; false, never a booster. Unset, a device that is not a
+  track section with DCC links out and none in is a booster; with a DCC link in it may or may not be one,
+  so the trip, short and drop rows of its DCC group read CANNOT CHECK, naming dcc_source on it;
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -341,12 +345,22 @@ def _direction_unknown(system: ls.System, link: ls.Link) -> bool:
 
 
 def _booster_source(system: ls.System, ident: str) -> bool:
-    """A booster: DCC links out of it and none into it, and not a track section (a track link recorded
-    the other way round does not make the track a booster). A DCC link into it whose direction is unknown
-    (_direction_unknown) does not count against it."""
-    return (system.devices[ident].kind != "track"
-            and all(_direction_unknown(system, l) for l in _incoming_power(system, ident) if l.elec.net == "dcc")
+    """A booster (a command station or booster output stage): a device recorded dcc_source = true,
+    whatever its link directions. Recorded false, never. Not recorded: a device that is not a track
+    section with DCC links out and none in."""
+    device = system.devices[ident]
+    if device.elec.dcc_source is not None:
+        return device.elec.dcc_source
+    return (device.kind != "track" and not _dcc_fed(system, ident)
             and any(l.elec.net == "dcc" for l in _power_out(system, ident)))
+
+
+def _ambiguous(system: ls.System, ident: str) -> bool:
+    """A device that may or may not make DCC track power: dcc_source not recorded, not a track section,
+    with a DCC link into it (DCC links both in and out, or a DCC link in that may be a booster output
+    recorded the wrong way round). Its group cannot be graded until dcc_source is recorded."""
+    device = system.devices[ident]
+    return device.elec.dcc_source is None and device.kind != "track" and _dcc_fed(system, ident)
 
 
 def _is_root(system: ls.System, link: ls.Link) -> bool:
@@ -434,19 +448,32 @@ def group_untagged(system: ls.System, link: ls.Link) -> List[ls.Link]:
 
 DIRECTION_FACT = ("direction (from, to): this DCC link does not run from the booster side, so the feeder "
                   "path is not known; record it from the booster toward the track")
+TOP_FACT = ("direction (from, to): the feeder chain up from here does not reach a booster; record this link "
+            "from the booster toward the track (an upstream link may be recorded backwards)")
+SOURCE_FACT = ("dcc_source: true if it makes DCC track power (a command station or booster output stage), "
+               "false if it only passes or uses DCC (a detector, reverse-loop module or rectifier)")
 
 
 def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
     """What to re-record before a DCC link's trip, short and drop can be graded: a DCC link in its group,
     or into a booster at its edge, whose direction is unknown (_direction_unknown), and the top link of any
-    chain up from it that does not start at a booster. Empty when every direction is plain."""
+    chain up from it that does not start at a booster; and every device in the group that may or may not
+    be a booster (_ambiguous), naming the dcc_source field to record. Empty when all of it is plain."""
     facts: List[str] = []
     _, _, edge, links = dcc_group(system, link)
     # Into a booster at the group's edge too: until it is re-recorded, the booster may not be one.
     links = links + [l for node in edge for l in _incoming_power(system, node) if all(l is not k for k in links)]
     suspects = [l for l in links if _direction_unknown(system, l)]
-    for l in suspects + _dcc_walk(system, link)[3]:
-        for fact in _need(system, l, [DIRECTION_FACT]):
+    named = [(l, DIRECTION_FACT) for l in suspects] + [(l, TOP_FACT) for l in _dcc_walk(system, link)[3]]
+    for l, text in named:
+        for fact in _need(system, l, [text]):
+            if fact not in facts:
+                facts.append(fact)
+    # A device in the group that may be a booster: record which it is.
+    inner, split, _, _ = dcc_group(system, link)
+    for node in inner + split:
+        if _ambiguous(system, node):
+            fact = f"{system.devices[node].title}: {SOURCE_FACT}"
             if fact not in facts:
                 facts.append(fact)
     return facts
@@ -466,6 +493,10 @@ def _group_findings(system: ls.System, link: ls.Link) -> Tuple[List[str], List[s
     for l in links:
         if _is_root(system, l):
             outputs.setdefault(output_identity(l), l)
+        elif l.elec.net == "dcc" and l.dst in edge:
+            # A DCC link into a booster, whatever its recorded direction, is on that booster's output side
+            # (a booster's DCC signal input is recorded as a logic link).
+            outputs.setdefault(("into", id(l)), l)
     if len(outputs) > 1:
         order = list(system.devices)
         titles = [system.devices[n].title for n in sorted(inner or split or edge, key=order.index)]
@@ -521,6 +552,7 @@ def dcc_fault_result(system: ls.System, link: ls.Link, subject: str, check: str)
     if faults:
         return Result(subject, check, FAIL, "Wiring fault: " + ". ".join(faults) + ".")
     if notes:
+        notes += [fact for fact in direction_facts(system, link) if fact not in notes]
         return Result(subject, check, CANNOT, "A device on this DCC feed joins it to another net on one node.", notes)
     return None
 

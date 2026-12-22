@@ -82,7 +82,7 @@ class WireCheckTests(unittest.TestCase):
     def test_feeder_wire_takes_the_booster_trip(self) -> None:
         # Review C4: a feeder wire whose link records no trip uses the booster output's, for its drop too.
         data = load_bench.bench()
-        data["devices"].append(load_bench.device("hub", "power", 600))
+        data["devices"].append(load_bench.device("hub", "power", 600, dcc_source=False))
         data["links"][2]["to"] = "hub"                                          # csb1 -> hub, trip 5 A
         data["links"].append(load_bench.link("hub", "track", net="dcc", awg=22, length_m=0.3))
         system = ls.parse_system(data)

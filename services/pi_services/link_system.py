@@ -80,6 +80,8 @@ class DeviceElec:
     supply_v: Optional[float] = None     # a supply's output voltage
     supply_a: Optional[float] = None     # a supply's current rating
     draw_a: Optional[float] = None       # what the device itself draws, worst case
+    dcc_source: Optional[bool] = None    # true: makes DCC track power (command station, booster output
+                                         # stage); false: only passes or uses it (detector, rectifier)
 
 
 @dataclass(frozen=True)
@@ -190,8 +192,11 @@ def _amount(raw: dict, key: str, where: str) -> Optional[float]:
 
 
 def _device_elec(raw: dict, where: str) -> DeviceElec:
+    dcc_source = raw.get("dcc_source")
+    if dcc_source is not None and not isinstance(dcc_source, bool):
+        raise SystemError_(f"{where}: dcc_source must be true or false")
     return DeviceElec(_amount(raw, "supply_v", where), _amount(raw, "supply_a", where),
-                      _amount(raw, "draw_a", where))
+                      _amount(raw, "draw_a", where), dcc_source)
 
 
 def _link_elec(raw: dict, where: str) -> LinkElec:
