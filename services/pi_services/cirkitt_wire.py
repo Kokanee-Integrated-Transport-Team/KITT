@@ -7,7 +7,7 @@ Sources (docs/cirkitt-designer.md section 2.9):
   "length-specific resistance" column of https://en.wikipedia.org/wiki/American_wire_gauge.
 - Ampacity: two ratings per gauge, whose meaning depends on the gauge (RATING_BASIS):
   - 10 to 14 AWG: the 60 degC and 75 degC columns of the Wikipedia AWG table, read 2026-12-11 (its
-    footnote: NFPA 70, NEC 2014, Table 310.15(B)(16): up to three current-carrying conductors in a
+    footnote: NFPA 70, NEC 2014, Table 310.15(B)(16): up to three conductors with load current in a
     raceway, cable or earth, 30 degC ambient).
   - 16 and 18 AWG: the same Wikipedia table, whose footnote gives "Reference Data for Engineers" Table 11
     (single unbundled wire in equipment); NEC 310.16 has no 60 or 75 degC value for them. That book
