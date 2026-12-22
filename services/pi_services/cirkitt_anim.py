@@ -7,7 +7,7 @@ dots are and what colour each wire is.
   No current, no dots.
 - **Voltage colour**: a wire is shaded from red (negative) through grey (0 V) to green (positive), by
   the mean of its two ends' voltages over the largest voltage in the circuit.
-- **Current colour**: a wire is shaded by its current against its gauge's 60 degC rating: grey when
+- **Current colour**: a wire is shaded by its current against its gauge's lower rating (cirkitt_wire): grey when
   far below, amber near it, red above it (unknown gauge: blue for "flowing, rating unknown").
 
 These are advice pictures of the DC solution (cirkitt_circuit.py), not measurements.

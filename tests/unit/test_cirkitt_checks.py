@@ -71,9 +71,9 @@ class WireTableTests(unittest.TestCase):
         self.assertGreater(cw.ohm_per_m(22, 60.0), cw.ohm_per_m(22))
 
     def test_ampacity_and_bundle_derating(self) -> None:
-        self.assertEqual(cw.ampacity(22), (3.0, 7.0))
+        self.assertEqual(cw.ampacity(22), (5.0, 7.0))      # chassis table, confined / free air (vaden p.3)
         low, high = cw.ampacity(22, bundle=3)
-        self.assertAlmostEqual(low, 3.0 * 0.89)
+        self.assertAlmostEqual(low, 5.0 * 0.89)
         self.assertAlmostEqual(high, 7.0 * 0.89)
         self.assertEqual(cw.derating(12), 0.76)
         self.assertEqual(cw.GAUGES, tuple(sorted(PUBLISHED_MOHM_PER_M)))
@@ -142,9 +142,9 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(report.count(cc.FAIL), 1)
 
     def test_gauge_limits(self) -> None:
-        for amps, verdict in ((2.9, cc.OK), (5.0, cc.WARN), (8.0, cc.FAIL)):
+        for amps, verdict in ((1.9, cc.OK), (3.0, cc.WARN), (4.0, cc.FAIL)):   # 24 AWG: 2.1 / 3.5 A
             data = bench()
-            data["links"][1].update(awg=22, current_a=amps)
+            data["links"][1].update(awg=24, current_a=amps)
             got, _ = results(data)
             self.assertEqual(got["P2", "wire current"].verdict, verdict, amps)
 
@@ -163,9 +163,1027 @@ class CheckTests(unittest.TestCase):
         got, _ = results(data)
         self.assertEqual(got["P3", "short at the far end"].verdict, cc.FAIL)
 
+    def test_short_over_the_whole_feeder_path(self) -> None:
+        # S58, cirkitt.md finding 1: a feeder hung off a DCC bus is judged over the path from the booster.
+        # Each link alone: 26 AWG, 4 m one way, 1.071 ohm loop, 11.2 A from 12 V, OK against 2 x 5 A.
+        # Through both: 2.142 ohm, 5.6 A, under 2 x 5 A: WARN. The feeder records no trip_a of its own.
+        data = bench()
+        data["links"][2].update(awg=26, length_m=4.0)
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=26, length_m=4.0))
+        got, _ = results(data)
+        self.assertEqual(got["P3", "short at the far end"].verdict, cc.OK)
+        self.assertIn("11.20 A through the wire alone", got["P3", "short at the far end"].text)
+        far = got["P4", "short at the far end"]
+        self.assertEqual(far.verdict, cc.WARN)
+        self.assertIn("5.60 A through the 2 links from the booster output", far.text)
+        self.assertIn("the most resistance is in P3", far.text)                  # review M3
+        self.assertNotIn("((", far.text)
+        self.assertIn("5.00 A trip", far.text)                               # the booster's trip, inherited
+        drop = got["P4", "voltage drop at trip current"]                     # 5 A x 2.142 ohm = 10.71 V
+        self.assertEqual(drop.verdict, cc.FAIL)
+        self.assertIn("10.71 V", drop.text)
+
+    def test_a_missing_fact_up_the_chain_is_named(self) -> None:
+        data = bench()
+        data["links"][2].pop("awg")
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        far = got["P4", "short at the far end"]
+        self.assertEqual(far.verdict, cc.CANNOT)
+        self.assertTrue(any(fact.startswith("P3 ") and "wire gauge" in fact for fact in far.missing))
+
+    def test_an_untagged_link_up_the_chain_is_never_read_as_the_booster(self) -> None:
+        # Review C1 (#242): csb1 -> track with no net, then a DCC feeder with its own trip. The untagged
+        # link used to end the chain, so the short read OK at 377 A through 0.3 m; it is CANNOT CHECK now.
+        data = bench()
+        data["links"][2].pop("net")
+        data["links"][2].update(awg=26, length_m=4.0)
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3, trip_a=5.0))
+        got, _ = results(data)
+        for check in ("short at the far end", "voltage drop at trip current"):
+            row = got["P4", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertTrue(any(fact.startswith("P3 ") and "net (dc or dcc)" in fact for fact in row.missing), check)
+        net = got["P3", "net"]
+        self.assertEqual(net.verdict, cc.CANNOT)
+        self.assertEqual(net.missing, ["P3 CSB1 -> TRACK (csb1-track): net (dc or dcc)"])
+
+    def _two_boosters(self, second_trip=3.0, middle_trip=None):
+        """csb1 -> track (26 AWG, 4 m, trip 5 A) and boost -> track (22 AWG, 0.3 m), then track -> hub
+        -> bd20, the last two with no trip of their own unless middle_trip is given."""
+        data = bench()
+        data["links"][2].update(awg=26, length_m=4.0)
+        data["devices"] += [device("boost", "power", 600), device("hub", "power", 620), device("bd20", "sensor", 640)]
+        extra = {} if second_trip is None else {"trip_a": second_trip}
+        data["links"].append(link("boost", "track", net="dcc", awg=22, length_m=0.3, **extra))
+        hub = {"trip_a": middle_trip} if middle_trip is not None else {}
+        data["links"].append(link("track", "hub", net="dcc", awg=22, length_m=0.3, **hub))
+        data["links"].append(link("hub", "bd20", net="dcc", awg=22, length_m=0.3))
+        return data
+
+    def test_two_booster_outputs_into_one_node_is_a_fault(self) -> None:
+        # Round 5, T3: two booster outputs feeding one node is a wiring fault, named, not graded on one trip.
+        data = self._two_boosters()
+        system = ls.parse_system(data)
+        far = system.links[-1]
+        self.assertEqual(len(cc.dcc_chains(system, far)), 2)
+        self.assertEqual(cc.dcc_trip(system, far), 5.0)                    # the function still reports the highest
+        got, _ = results(data)
+        for check in ("short at the far end", "voltage drop at trip current", "wire at trip current"):
+            row = got["P6", check]
+            self.assertEqual(row.verdict, cc.FAIL, check)
+            self.assertIn("TRACK and HUB, joined by DCC links, are fed by more than one booster output", row.text)
+            # Round 7: an output is named by its link (the link name is free text, not an identity).
+            self.assertIn("CSB1 -> TRACK (csb1-track)", row.text)
+            self.assertIn("BOOST -> TRACK (boost-track)", row.text)
+            self.assertEqual(row.text.count("more than one booster output"), 1, check)   # once, where they meet
+
+    def test_the_nearest_trip_up_the_chain_applies(self) -> None:
+        system = ls.parse_system(self._two_boosters(middle_trip=2.0))
+        self.assertEqual(cc.dcc_trip(system, system.links[-1]), 2.0)     # hub's 2 A, not the boosters'
+
+    def test_a_chain_with_no_trip_is_not_checked(self) -> None:
+        # Review M1: one source records no trip, so the trip is not known (and two sources are a fault, T3).
+        system = ls.parse_system(self._two_boosters(second_trip=None))
+        self.assertIsNone(cc.dcc_trip(system, system.links[-1]))
+        got, _ = results(self._two_boosters(second_trip=None))
+        self.assertEqual(got["P6", "wire at trip current"].verdict, cc.FAIL)
+
+    def test_a_length_missing_up_the_chain_is_named(self) -> None:
+        data = bench()
+        data["links"][2].update(awg=22)
+        data["links"][2].pop("length_m")
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("short at the far end", "voltage drop at trip current"):
+            row = got["P4", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertTrue(any(fact.startswith("P3 ") and "length" in fact for fact in row.missing), check)
+
+    def test_a_loop_of_dcc_links_is_not_a_booster_path(self) -> None:
+        # Review M2: a path cut where a loop closes does not start at a booster.
+        data = bench()
+        data["devices"] += [device("bd20", "sensor", 540, dcc_source=False)]
+        data["links"] += [link("track", "bd20", net="dcc", awg=22, length_m=0.3),
+                          link("bd20", "track", net="dcc", awg=22, length_m=0.3)]
+        got, _ = results(data)
+        row = got["P4", "short at the far end"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("loop" in fact for fact in row.missing))
+
+    def test_wire_at_trip_current(self) -> None:
+        # S58, cirkitt.md finding 2: the booster trip is the only overcurrent protection on track power.
+        # 5 A trip, no bundle recorded: 24 AWG 2.1 / 3.5 A FAIL, 22 AWG 5.0 / 7.0 A OK at the limit;
+        # UNVERIFIED rows keep the 94% pair derating (S3): 20 AWG 4.70 / 10.34 A WARN, 18 AWG 9.40 A OK.
+        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.OK), (20, cc.WARN), (18, cc.OK)):
+            data = bench()
+            data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+            data["links"].append(link("track", "bd20", net="dcc", awg=awg, length_m=0.2))
+            got, _ = results(data)
+            self.assertEqual(got["P4", "wire at trip current"].verdict, verdict, awg)
+        self.assertIn("only overcurrent protection", got["P4", "wire at trip current"].text)
+
+    def test_a_recorded_bundle_derates_the_trip_check(self) -> None:
+        data = bench()
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.2, bundle=3))
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]                          # 5.0 x 0.89 = 4.45 A < 5 A
+        self.assertEqual(row.verdict, cc.WARN)
+        self.assertIn("derated for 3 wires run together", row.text)
+
+    def test_fuse_on_a_single_link_by_rating_basis(self) -> None:
+        # Review R3 (#242 round 2): no false FAIL on one DC link for NEC and chassis gauges.
+        for awg, fuse in ((14, 15.0), (22, 5.0)):
+            data = bench()
+            data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
+            got, _ = results(data)
+            self.assertEqual(got["P2", "fuse"].verdict, cc.OK, awg)
+        # Round 3, S3 (D-001): an UNVERIFIED rating keeps the 94% pair derating, so these read FAIL.
+        for awg, fuse in ((18, 10.0), (20, 5.0)):
+            data = bench()
+            data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
+            got, _ = results(data)
+            self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL, awg)
+            self.assertIn("240.4(D)" if awg == 18 else "UNVERIFIED", got["P2", "fuse"].text, awg)   # 18 AWG: 7 A ceiling first
+
+    def test_a_missing_trip_names_the_booster_output(self) -> None:
+        # Review R1: a chain with no trip names its booster output link, not the feeder under test.
+        data = bench()
+        data["links"][2].pop("trip_a")
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P4", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            trip_facts = [f for f in row.missing if "trip_a" in f]
+            self.assertEqual(len(trip_facts), 1, check)
+            self.assertTrue(trip_facts[0].startswith("P3 CSB1 -> TRACK"), (check, trip_facts))
+
+    def test_an_untagged_link_reads_no_dc_rows(self) -> None:
+        # Review R2: an untagged power link's own current and drop rows are not done.
+        data = bench()
+        data["links"][2].pop("net")                                         # 22 AWG, 3 m
+        got, _ = results(data)
+        for check in ("wire current", "voltage drop", "net"):
+            row = got["P3", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertEqual(row.text, cc.NO_NET_TEXT, check)
+            self.assertTrue(any("net (dc or dcc)" in fact for fact in row.missing), check)
+
+    def test_fuse_above_the_nec_small_conductor_ceiling(self) -> None:
+        # Round 4, N2: NEC 240.4(D) limits the fuse on small conductors.
+        for awg, fuse in ((18, 9.0), (16, 11.0), (14, 16.0)):
+            data = bench()
+            data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
+            got, _ = results(data)
+            self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL, awg)
+            self.assertIn("240.4(D)", got["P2", "fuse"].text, awg)
+
+    def test_nec_rows_use_nec_adjustment_factors(self) -> None:
+        # Round 4, N3: 14 AWG with 10 wires together is 50% (7.5 A); 3 wires is not derated.
+        self.assertEqual(cw.ampacity(14, bundle=3), (15.0, 20.0))
+        self.assertEqual(cw.ampacity(14, bundle=6), (12.0, 16.0))
+        self.assertEqual(cw.ampacity(14, bundle=9), (15.0 * 0.70, 20.0 * 0.70))
+        data = bench()
+        data["links"][1].update(awg=14, bundle=10, current_a=10.0)
+        got, _ = results(data)
+        self.assertNotEqual(got["P2", "wire current"].verdict, cc.OK)
+        self.assertIn("derated to 50% for 10 wires run together (NEC)", got["P2", "wire current"].text)
+
+    def _untagged_into_the_middle(self, other_trip):
+        """csb1 -> x (DCC, trip 5 A), b2 -> x with no net (trip other_trip or none), x -> track (DCC 22 AWG)."""
+        data = bench()
+        data["devices"] += [device("x", "power", 600), device("b2", "power", 620)]
+        data["links"][2]["to"] = "x"
+        extra = {} if other_trip is None else {"trip_a": other_trip}
+        data["links"].append(link("b2", "x", awg=22, length_m=0.3, **extra))
+        data["links"].append(link("x", "track", net="dcc", awg=22, length_m=0.3))
+        return data
+
+    def test_an_untagged_link_into_the_middle_of_a_chain(self) -> None:
+        # Round 4, N1: the trip-based rows are CANNOT, naming the untagged link's net, with or without its trip.
+        for other in (8.0, None):
+            got, _ = results(self._untagged_into_the_middle(other))
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P5", check]
+                self.assertEqual(row.verdict, cc.FAIL if "drop" in check else cc.CANNOT, (other, check))
+                nets = [f for f in row.missing if f.startswith("P4 ") and "net (dc or dcc)" in f]
+                self.assertEqual(len(nets), 1, (other, check, row.missing))   # named once, not twice
+
+    def test_trip_above_the_nec_ceiling_fails(self) -> None:
+        # Round 5, T1: 18 AWG behind an 8 A trip is above NEC 240.4(D)'s 7 A.
+        data = bench()
+        data["links"][2]["trip_a"] = 8.0
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=18, length_m=0.2))
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertIn("240.4(D)", row.text)
+
+    def test_another_net_into_the_middle_of_a_chain_is_a_fault(self) -> None:
+        # Round 5, T2: csb1 -> x (DCC, trip 5), b2 -> x tagged dc, x -> track (DCC 22 AWG).
+        data = bench()
+        data["devices"] += [device("x", "power", 600), device("b2", "power", 620, supply_v=15.0, supply_a=10.0)]
+        data["links"][2]["to"] = "x"
+        data["links"].append(link("b2", "x", net="dc", awg=22, length_m=0.3))
+        data["links"].append(link("x", "track", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P5", check]
+            self.assertEqual(row.verdict, cc.FAIL, check)
+            self.assertIn("P4 B2 -> X", row.text, check)
+            self.assertIn("track power and another net are joined", row.text, check)
+
+    def test_two_boosters_onto_the_last_node(self) -> None:
+        # Round 6, U1: csb1 -> track (trip 5) and b2 -> track (trip 8), nothing below: both links FAIL.
+        data = bench()
+        data["devices"].append(device("b2", "power", 600, supply_v=15.0, supply_a=10.0))
+        data["links"].append(link("b2", "track", net="dcc", awg=22, length_m=0.3, trip_a=8.0))
+        got, _ = results(data)
+        for ref in ("P3", "P4"):
+            row = got[ref, "wire at trip current"]
+            self.assertEqual(row.verdict, cc.FAIL, ref)
+            self.assertIn("TRACK is fed by more than one booster output", row.text)
+
+    def test_another_net_into_the_far_node(self) -> None:
+        # Round 6, U2: csb1 -> hub (DCC), b2 -> hub tagged dc, nothing below hub: the DCC link FAILs.
+        data = bench()
+        data["devices"] += [device("hub", "power", 600), device("b2", "power", 620, supply_v=15.0, supply_a=10.0)]
+        data["links"][2]["to"] = "hub"
+        data["links"].append(link("b2", "hub", net="dc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertIn("track power and another net are joined", row.text)
+
+    def _bus_from(self, second_name, outputs=("OUT_1", "OUT_1")):
+        """csb1 feeds bus_a and bus_b (the second link named second_name, the two links recorded on the
+        given output terminals, None for not recorded); both feed blk."""
+        data = bench()
+        data["devices"] += [device("bus_a", "power", 600), device("bus_b", "power", 620), device("blk", "power", 640)]
+        data["links"][2].update(to="bus_a", name="track A")
+        data["links"].append(link("csb1", "bus_b", net="dcc", awg=22, length_m=0.3, trip_a=5.0, name=second_name))
+        for raw, out in zip((data["links"][2], data["links"][-1]), outputs):
+            if out:
+                raw["output"] = out
+        data["links"] += [link("bus_a", "blk", net="dcc", awg=22, length_m=0.3),
+                          link("bus_b", "blk", net="dcc", awg=22, length_m=0.3)]
+        return data
+
+    def test_one_output_feeding_a_bus_from_both_ends_is_graded(self) -> None:
+        # Round 6, U3: two feeders from the same output count once; no fault.
+        got, _ = results(self._bus_from("track A"))
+        self.assertNotEqual(got["P5", "wire at trip current"].verdict, cc.FAIL)
+        self.assertNotIn("Wiring fault", got["P5", "wire at trip current"].text)
+
+    def test_main_joined_to_prog_still_fails(self) -> None:
+        got, _ = results(self._bus_from("track B", ("OUT_1", "OUT_2")))
+        row = got["P5", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertIn("BUS_A, BUS_B and BLK, joined by DCC links, are fed by more than one booster output", row.text)
+
+    def test_feeders_with_different_names_from_one_recorded_output_are_graded(self) -> None:
+        # Round 7, V6: descriptive link names on two feeders from OUT_1 do not make two outputs.
+        got, _ = results(self._bus_from("track A far end"))
+        self.assertNotIn("Wiring fault", got["P5", "wire at trip current"].text)
+
+    def test_feeders_with_no_recorded_output_count_as_two_outputs(self) -> None:
+        # Round 7, V1: with no output terminal recorded, each booster output link is its own output.
+        for outputs in ((None, None), ("OUT_1", None)):
+            got, _ = results(self._bus_from("track A", outputs))
+            row = got["P5", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.FAIL, outputs)
+            self.assertIn("BUS_A, BUS_B and BLK, joined by DCC links, are fed by more than one booster output",
+                          row.text)
+
+    def test_one_recorded_output_with_two_trips_is_two_outputs(self) -> None:
+        # Round 7, V1: links with different trip_a are never one output, whatever the record says.
+        data = self._bus_from("track A")
+        data["links"][4]["trip_a"] = 0.25           # csb1 -> bus_b
+        got, _ = results(data)
+        self.assertEqual(got["P5", "wire at trip current"].verdict, cc.FAIL)
+
+    def _main_and_prog(self, straight):
+        """CSB1 MAIN (trip 5) and PROG (trip 0.25), both links named '?', joined at blk or onto track."""
+        data = bench()
+        data["links"][2]["name"] = "?"
+        if straight:
+            data["links"].append(link("csb1", "track", net="dcc", awg=22, length_m=1.0, trip_a=0.25, name="?"))
+            return data, ("P3", "P4")
+        data["devices"] += [device("prog", "track", 600), device("blk", "track", 620)]
+        data["links"] += [link("csb1", "prog", net="dcc", awg=22, length_m=1.0, trip_a=0.25, name="?"),
+                          link("track", "blk", net="dcc", awg=22, length_m=0.3),
+                          link("prog", "blk", net="dcc", awg=22, length_m=0.3)]
+        return data, ("P5", "P6")
+
+    def test_main_and_prog_with_equal_names_fail_when_joined(self) -> None:
+        # Round 7, V1: MAIN and PROG both named '?', joined at a block or wired straight onto one node.
+        for straight in (False, True):
+            data, refs = self._main_and_prog(straight)
+            got, _ = results(data)
+            for ref in refs:
+                for check in ("wire at trip current", "short at the far end"):
+                    row = got[ref, check]
+                    self.assertEqual(row.verdict, cc.FAIL, (straight, ref, check))
+                    self.assertIn("more than one booster output", row.text)
+            # The same, per wire, on the last link into the joined node.
+            system = ls.parse_system(data)
+            row = cc.dcc_fault_result(system, system.links[-1], "W1", "wire at trip current")
+            self.assertEqual(row.verdict, cc.FAIL, straight)
+
+    def test_equal_names_on_separate_tracks_are_not_a_fault(self) -> None:
+        data = bench()
+        data["devices"].append(device("prog", "track", 600))
+        data["links"][2]["name"] = "?"
+        data["links"].append(link("csb1", "prog", net="dcc", awg=22, length_m=1.0, trip_a=0.25, name="?"))
+        got, _ = results(data)
+        for ref in ("P3", "P4"):
+            self.assertNotIn("Wiring fault", got[ref, "wire at trip current"].text, ref)
+
+    def test_an_untagged_link_into_the_far_node_names_its_net(self) -> None:
+        # Round 7, V2: b2 -> track with no net; csb1 -> track cannot be graded until that net is known.
+        data = bench()
+        data["devices"].append(device("b2", "power", 600, supply_v=15.0, supply_a=10.0))
+        data["links"].append(link("b2", "track", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P3", check]
+            self.assertEqual(row.verdict, cc.FAIL if "drop" in check else cc.CANNOT, check)
+            self.assertTrue(any(f.startswith("P4 ") and "net (dc or dcc)" in f for f in row.missing), check)
+
+    def test_an_ac_link_into_a_dcc_fed_node_is_a_fault(self) -> None:
+        # Round 7, V3: an AC transformer onto the track, and onto a DCC-fed power hub.
+        for node, kind in (("track", None), ("hub", "power")):
+            data = bench()
+            data["devices"].append(device("xfmr", "power", 600, supply_v=16.0, supply_a=5.0))
+            if kind:
+                data["devices"].append(device(node, kind, 620))
+                data["links"][2]["to"] = node
+            data["links"].append(link("xfmr", node, net="ac", awg=22, length_m=0.3))
+            got, _ = results(data)
+            row = got["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.FAIL, node)
+            self.assertIn("(ac) feeds", row.text)
+            self.assertEqual(got["P4", "net"].verdict, cc.FAIL, node)
+
+    def test_a_dc_or_logic_link_onto_a_track_node_is_a_fault(self) -> None:
+        # Round 7, V4: a track section has no separate supply terminal, so this is not a split-node CANNOT.
+        for net in ("dc", "logic"):
+            data = bench()
+            data["devices"].append(device("b2", "power", 600, supply_v=15.0, supply_a=10.0))
+            data["links"].append(link("b2", "track", net=net, awg=22, length_m=0.3))
+            got, _ = results(data)
+            row = got["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.FAIL, net)
+            self.assertIn("track power and another net are joined", row.text)
+            self.assertEqual(got["P4", "net"].verdict, cc.FAIL, net)
+
+    def test_a_dc_link_out_of_a_dcc_fed_node_is_a_fault(self) -> None:
+        # Round 7, V5: hub fed by DCC, hub -> load tagged dc: both the DCC link and the dc link FAIL.
+        data = bench()
+        data["devices"] += [device("hub", "power", 600), device("load", "output", 620, draw_a=0.1)]
+        data["links"][2]["to"] = "hub"
+        data["links"].append(link("hub", "load", net="dc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertIn("P4 HUB -> LOAD (hub-load) (dc) is taken from HUB", row.text)
+        self.assertEqual(got["P4", "net"].verdict, cc.FAIL)
+        # Round 8: its drop is not graded against the 12 V supply above the DCC link.
+        self.assertEqual(got["P4", "voltage drop"].verdict, cc.CANNOT)
+
+    def test_a_dcc_fed_supply_feeding_a_dc_load_asks_to_be_modelled(self) -> None:
+        # Round 8: a rectifier or regulator (supply_v recorded) fed from the track, feeding a dc load.
+        data = bench()
+        data["devices"] += [device("rect", "power", 600, supply_v=12.0, supply_a=1.0),
+                            device("load", "output", 620, draw_a=0.1)]
+        data["links"][2]["to"] = "rect"
+        data["links"].append(link("rect", "load", net="dc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("model its supply terminal as its own node" in f for f in row.missing))
+        self.assertEqual(got["P4", "net"].verdict, cc.CANNOT)
+
+    def test_an_untagged_link_out_of_a_dcc_fed_node_names_its_net(self) -> None:
+        # Round 8, Y2: csb1 -> track, then track -> load with no net: the DCC link cannot be graded.
+        data = bench()
+        data["devices"].append(device("load", "output", 600, draw_a=0.1))
+        data["links"].append(link("track", "load", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P3", check]
+            self.assertEqual(row.verdict, cc.FAIL if "drop" in check else cc.CANNOT, check)
+            self.assertTrue(any(f.startswith("P4 ") and "net (dc or dcc)" in f for f in row.missing), check)
+
+    def test_boosters_meeting_below_a_link_fail_it(self) -> None:
+        # Round 8, Y3: csb1 -> x -> y <- b2: current between the outputs flows through csb1 -> x too.
+        data = bench()
+        data["devices"] += [device("x", "track", 600), device("y", "track", 620),
+                            device("b2", "power", 640, supply_v=15.0, supply_a=10.0)]
+        data["links"][2]["to"] = "x"
+        data["links"] += [link("x", "y", net="dcc", awg=22, length_m=0.5),
+                          link("b2", "y", net="dcc", awg=22, length_m=0.3, trip_a=8.0)]
+        got, _ = results(data)
+        for ref in ("P3", "P4", "P5"):
+            for check in ("wire at trip current", "short at the far end"):
+                row = got[ref, check]
+                self.assertEqual(row.verdict, cc.FAIL, (ref, check))
+                self.assertIn("X and Y, joined by DCC links, are fed by more than one booster output", row.text)
+
+    def test_a_detector_with_a_dc_supply_is_not_a_fault(self) -> None:
+        # Round 6, U4: a block detector (not a power source) with a DCC feed and a DC supply on one node.
+        data = bench()
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"] += [link("track", "bd20", net="dcc", awg=22, length_m=0.3),
+                          link("psu", "bd20", net="dc", awg=22, length_m=0.3)]
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("model its supply terminal as its own node" in f for f in row.missing))
+        self.assertEqual(got["P5", "net"].verdict, cc.CANNOT)        # the dc link itself, round 7
+
+    def _x_y(self, reverse, *extra_devices):
+        """csb1 -> x, then x and y joined by a DCC link recorded x -> y, or y -> x when reverse."""
+        data = bench()
+        data["devices"] += [device("x", "track", 600), device("y", "track", 620)] + list(extra_devices)
+        data["links"][2]["to"] = "x"
+        data["links"].append(link("y", "x", net="dcc", awg=22, length_m=0.5) if reverse
+                             else link("x", "y", net="dcc", awg=22, length_m=0.5))
+        return data
+
+    def test_another_net_below_the_link_fails_it_either_way_round(self) -> None:
+        # Round 9, AA1: a dc supply into y, or a dc load out of y, below csb1 -> x, links recorded both ways.
+        for reverse in (False, True):
+            for extra, new in ((device("psu2", "power", 640, supply_v=12.0, supply_a=2.0),
+                                link("psu2", "y", net="dc", awg=22, length_m=0.3)),
+                               (device("load", "output", 640, draw_a=0.1),
+                                link("y", "load", net="dc", awg=22, length_m=0.3))):
+                data = self._x_y(reverse, extra)
+                data["links"].append(new)
+                got, _ = results(data)
+                for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                    row = got["P3", check]
+                    self.assertEqual(row.verdict, cc.FAIL, (reverse, new["to"], check))
+                    self.assertIn("track power and another net are joined", row.text)
+
+    def test_an_untagged_link_below_the_link_names_its_net_either_way_round(self) -> None:
+        # Round 9, AA1: an untagged link into or out of y, below csb1 -> x.
+        for reverse in (False, True):
+            for into in (True, False):
+                data = self._x_y(reverse, device("other", "output", 640, draw_a=0.1))
+                data["links"].append(link("other", "y", awg=22, length_m=0.3) if into
+                                     else link("y", "other", awg=22, length_m=0.3))
+                got, _ = results(data)
+                row = got["P3", "wire at trip current"]
+                self.assertEqual(row.verdict, cc.CANNOT, (reverse, into))
+                self.assertTrue(any(f.startswith("P5 ") and "net (dc or dcc)" in f for f in row.missing))
+
+    def test_two_boosters_joined_through_a_side_link_fail_either_way_round(self) -> None:
+        # Round 9, AA2: csb1 -> x, x -> y, b2 -> z, and x and z joined, recorded x -> z or z -> x.
+        for reverse in (False, True):
+            data = self._x_y(False, device("z", "track", 640), device("b2", "power", 660, supply_v=15.0, supply_a=10.0))
+            data["links"] += [link("b2", "z", net="dcc", awg=22, length_m=0.3, trip_a=8.0),
+                              link("z", "x", net="dcc", awg=22, length_m=0.3) if reverse
+                              else link("x", "z", net="dcc", awg=22, length_m=0.3)]
+            got, _ = results(data)
+            for ref in ("P3", "P4", "P5", "P6"):
+                for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                    row = got[ref, check]
+                    self.assertEqual(row.verdict, cc.FAIL, (reverse, ref, check))
+                    self.assertIn("fed by more than one booster output", row.text)
+
+    def test_a_dc_link_between_two_dcc_nodes_fails_its_net_row(self) -> None:
+        # Round 9 minor: rect (DCC-fed, supply_v) -> track (DCC-fed) dc: the track end cannot be split.
+        data = bench()
+        data["devices"].append(device("rect", "power", 600, supply_v=12.0, supply_a=1.0))
+        data["links"] += [link("csb1", "rect", net="dcc", awg=22, length_m=0.3, trip_a=5.0, output="OUT_1"),
+                          link("rect", "track", net="dc", awg=22, length_m=0.3)]
+        data["links"][2]["output"] = "OUT_1"
+        got, _ = results(data)
+        self.assertEqual(got["P5", "net"].verdict, cc.FAIL)
+
+    def test_a_track_with_supply_v_is_not_a_split_supply(self) -> None:
+        # Round 9 minor: a dc load out of a track that records supply_v still FAILs.
+        data = bench()
+        data["devices"][3]["supply_v"] = 12.0
+        data["devices"].append(device("load", "output", 600, draw_a=0.1))
+        data["links"].append(link("track", "load", net="dc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        self.assertEqual(got["P3", "wire at trip current"].verdict, cc.FAIL)
+        self.assertEqual(got["P4", "net"].verdict, cc.FAIL)
+
+    def test_a_booster_with_a_reversed_link_into_it_is_still_a_booster(self) -> None:
+        # Round 10, AB1: b2 -> track beside csb1 -> track, and b2's second output recorded t4 -> b2 (or right).
+        # Round 11: with b2's second output recorded backwards, b2 is a booster only when recorded
+        # dcc_source = true; unset, its group reads CANNOT naming dcc_source on B2.
+        for kind, extra in (("power", {"supply_v": 15.0, "supply_a": 10.0}), ("controller", {})):
+            for reverse in (True, False):
+                if reverse:
+                    data = bench()
+                    data["devices"] += [device("b2", kind, 600, **extra), device("t4", "track", 620, draw_a=0.3)]
+                    data["links"] += [link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                                      link("t4", "b2", net="dcc", awg=22, length_m=0.3)]
+                    row = results(data)[0]["P3", "wire at trip current"]
+                    self.assertEqual(row.verdict, cc.CANNOT, kind)
+                    self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), row.missing)
+                    extra = dict(extra, dcc_source=True)
+                data = bench()
+                data["devices"] += [device("b2", kind, 600, **extra), device("t4", "track", 620, draw_a=0.3)]
+                data["links"] += [link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                                  link("t4", "b2", net="dcc", awg=22, length_m=0.3) if reverse
+                                  else link("b2", "t4", net="dcc", awg=22, length_m=0.3)]
+                got, _ = results(data)
+                for ref in ("P3", "P4"):
+                    for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                        self.assertEqual(got[ref, check].verdict, cc.FAIL, (kind, reverse, ref, check))
+                if reverse:
+                    row = got["P5", "wire at trip current"]
+                    self.assertEqual(row.verdict, cc.CANNOT, kind)
+                    self.assertTrue(any(f.startswith("P5 ") and "direction (from, to)" in f for f in row.missing))
+
+    def test_a_reversed_link_between_a_track_and_a_device_is_not_graded(self) -> None:
+        # Round 10, AB1: b2 -> t4 -> track with b2-t4 recorded t4 -> b2: b2 has no DCC out, so is not read
+        # as a booster; the direction is unknown, so csb1 -> track's trip and short read CANNOT, naming it.
+        data = bench()
+        data["devices"] += [device("b2", "power", 600, supply_v=15.0, supply_a=10.0), device("t4", "track", 620)]
+        data["links"] += [link("t4", "b2", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                          link("t4", "track", net="dcc", awg=14, length_m=0.3)]
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end"):
+            row = got["P3", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertTrue(any(f.startswith("P4 ") and "direction (from, to)" in f for f in row.missing), check)
+        # Its drop already fails on the known 3 m (1.59 V at 5 A), so it stays FAIL with the fact listed.
+        row = got["P3", "voltage drop at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertTrue(any("direction (from, to)" in f for f in row.missing))
+
+    def test_a_power_kind_csb1_with_prog_recorded_backwards_is_still_a_booster(self) -> None:
+        # Round 10, AB1: csb1 of kind power, PROG recorded prog -> csb1, b2 -> track beside MAIN.
+        for reverse in (True, False):
+            data = bench()
+            data["devices"][2] = device("csb1", "power", 220, supply_v=14.0, supply_a=5.0, dcc_source=True)
+            data["links"].pop(1)
+            data["devices"] += [device("b2", "power", 600, supply_v=15.0, supply_a=10.0), device("prog", "track", 620)]
+            data["links"][1]["output"] = "MAIN"
+            data["links"] += [link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                              link("prog", "csb1", net="dcc", awg=22, length_m=0.3, trip_a=0.5, output="PROG")
+                              if reverse else
+                              link("csb1", "prog", net="dcc", awg=22, length_m=0.3, trip_a=0.5, output="PROG")]
+            got, _ = results(data)
+            for ref in ("P2", "P3"):
+                self.assertEqual(got[ref, "wire at trip current"].verdict, cc.FAIL, (reverse, ref))
+            if reverse:
+                # Round 11: unset, a CSB1 with a DCC link in may not be a booster: CANNOT, naming it.
+                data["devices"][2] = device("csb1", "power", 220, supply_v=14.0, supply_a=5.0)
+                row = results(data)[0]["P2", "wire at trip current"]
+                self.assertEqual(row.verdict, cc.CANNOT)
+                self.assertTrue(any(f.startswith("CSB1: dcc_source") for f in row.missing), row.missing)
+
+    def test_prog_recorded_backwards_is_named_on_main(self) -> None:
+        # Round 10: MAIN alone, PROG recorded prog -> csb1: MAIN's trip rows ask for PROG's direction.
+        data = bench()
+        data["devices"].append(device("prog", "track", 600))
+        data["links"].append(link("prog", "csb1", net="dcc", awg=22, length_m=0.3, trip_a=0.5))
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any(f.startswith("P4 ") and "direction (from, to)" in f for f in row.missing))
+
+    def test_a_chain_that_does_not_start_at_a_booster_is_not_graded(self) -> None:
+        # Round 10, AB2: csb1 -> hub (20 m), hub -> t2 (1 m, own trip): right way round the 21 m path is
+        # graded (drop FAIL); recorded t2 -> hub, t2 -> hub's own rows read CANNOT, naming it.
+        for reverse in (False, True):
+            data = bench()
+            data["devices"] += [device("hub", "power", 600, dcc_source=False), device("t2", "track", 620, draw_a=0.5)]
+            data["links"][2] = link("csb1", "hub", net="dcc", awg=22, length_m=20.0, trip_a=5.0, volts=14.0)
+            data["links"].append(link("t2", "hub", net="dcc", awg=22, length_m=1.0, trip_a=5.0, volts=14.0) if reverse
+                                 else link("hub", "t2", net="dcc", awg=22, length_m=1.0, trip_a=5.0, volts=14.0))
+            got, _ = results(data)
+            if not reverse:
+                self.assertEqual(got["P4", "voltage drop at trip current"].verdict, cc.FAIL)
+                self.assertEqual(got["P4", "short at the far end"].verdict, cc.WARN)
+                continue
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P4", check]
+                self.assertEqual(row.verdict, cc.CANNOT, check)
+                self.assertTrue(any(f.startswith("P4 ") and "direction (from, to)" in f for f in row.missing), check)
+
+    def test_a_reversed_link_above_leaves_the_link_below_ungraded(self) -> None:
+        # Round 10, E1: csb1 -> a (20 m), a-b recorded b -> a, b -> c (1 m, own trip): b -> c is not graded
+        # over 1 m only; recorded a -> b it is graded over 22 m (drop FAIL, short WARN).
+        for reverse in (False, True):
+            data = bench()
+            data["devices"] += [device("a", "track", 600), device("b", "track", 620), device("c", "track", 640)]
+            data["links"][2] = link("csb1", "a", net="dcc", awg=22, length_m=20.0, trip_a=5.0, volts=14.0)
+            data["links"] += [link("b", "a", net="dcc", awg=22, length_m=1.0, volts=14.0) if reverse
+                              else link("a", "b", net="dcc", awg=22, length_m=1.0, volts=14.0),
+                              link("b", "c", net="dcc", awg=22, length_m=1.0, trip_a=5.0, volts=14.0)]
+            got, _ = results(data)
+            if not reverse:
+                self.assertEqual(got["P5", "voltage drop at trip current"].verdict, cc.FAIL)
+                self.assertEqual(got["P5", "short at the far end"].verdict, cc.WARN)
+                continue
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P5", check]
+                self.assertEqual(row.verdict, cc.CANNOT, check)
+                # The chain up from b -> c ends at b, a track section: b -> c is the top link named.
+                self.assertTrue(any(f.startswith("P5 ") and "direction (from, to)" in f for f in row.missing), check)
+
+    # -- round 11: booster identity from the recorded dcc_source, not from link direction ----------
+
+    def _heavy(self, *devices):
+        data = bench()
+        data["links"][2] = link("csb1", "track", net="dcc", awg=14, length_m=2.0, trip_a=5.0, volts=14.0)
+        data["devices"] += list(devices)
+        return data
+
+    def _b2(self, source, kind="power"):
+        extra = {"supply_v": 15.0, "supply_a": 10.0} if kind == "power" else {}
+        if source is not None:
+            extra["dcc_source"] = source
+        return device("b2", kind, 620, **extra)
+
+    def _second_booster_cases(self, source):
+        """(name, reversed, data) for HF3, HA, V1, V2 and V5, with b2 recorded dcc_source = source.
+        Each joins b2's track power to csb1 -> track (P3), so P3 must FAIL once b2 is known to be a booster."""
+        for rev in (True, False):
+            d = self._heavy(self._b2(source), device("t4", "track", 640))
+            d["links"] += [link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                           link("track", "t4", net="dcc", awg=14, length_m=0.3),
+                           link("t4", "b2", net="dcc", awg=14, length_m=0.3) if rev
+                           else link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+            yield "HF3", rev, d
+            d = self._heavy(self._b2(source), device("t4", "track", 640, draw_a=0.3))
+            d["links"][2]["output"] = "MAIN"
+            d["links"] += [link("csb1", "t4", net="dcc", awg=14, length_m=1.0, trip_a=5.0, volts=14.0, output="MAIN"),
+                           link("t4", "b2", net="dcc", awg=14, length_m=0.3) if rev
+                           else link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                           link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+            yield "HA", rev, d
+            d = self._heavy(self._b2(source), device("t4", "track", 640), device("t5", "track", 660))
+            d["links"].append(link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0))
+            d["links"] += ([link("t5", "t4", net="dcc", awg=14, length_m=0.3),
+                            link("t4", "b2", net="dcc", awg=14, length_m=0.3)]
+                           if rev else [link("t4", "t5", net="dcc", awg=14, length_m=0.3),
+                                        link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0)])
+            yield "V1", rev, d
+            d = self._heavy(self._b2(source), device("t4", "track", 640), device("t5", "track", 660))
+            d["links"] += [link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                           link("t5", "t4", net="dcc", awg=14, length_m=0.3),
+                           link("t4", "b2", net="dcc", awg=14, length_m=0.3) if rev
+                           else link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                           link("b2", "t5", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+            yield "V2", rev, d
+            for kind in ("controller", "sensor", "output"):
+                d = self._heavy(self._b2(source, kind), device("t4", "track", 640))
+                d["links"] += [link("track", "b2", net="dcc", awg=14, length_m=0.3) if rev
+                               else link("b2", "track", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                               link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                               link("track", "t4", net="dcc", awg=14, length_m=0.3)]
+                yield f"V5 {kind}", rev, d
+
+    def test_a_second_booster_is_found_whatever_the_link_directions(self) -> None:
+        # Round 11, HF3, HA, V1, V2, V5: recorded dcc_source = true, b2 is a booster: P3 FAILs both ways.
+        for name, rev, data in self._second_booster_cases(True):
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                self.assertEqual(got["P3", check].verdict, cc.FAIL, (name, rev, check))
+
+    def test_an_unrecorded_booster_reached_backwards_asks_for_dcc_source(self) -> None:
+        # Round 11: unset, recorded the right way round b2 is a booster (FAIL); recorded backwards it may
+        # not be, so P3 reads CANNOT, naming dcc_source on B2. Never OK.
+        for name, rev, data in self._second_booster_cases(None):
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                if not rev:
+                    self.assertEqual(row.verdict, cc.FAIL, (name, rev, check))
+                    continue
+                self.assertIn(row.verdict, (cc.CANNOT, cc.FAIL), (name, rev, check))
+                if row.verdict == cc.CANNOT:
+                    self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), (name, rev, check))
+
+    def test_a_booster_recorded_false_with_dcc_out_and_none_in_is_asked_about(self) -> None:
+        # Round 12, AD1 forward: b2 recorded dcc_source = false, yet DCC links out and none in: the record
+        # contradicts itself, so csb1 -> track reads CANNOT naming dcc_source on B2, never OK.
+        for name, rev, data in self._second_booster_cases(False):
+            if rev:
+                continue
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (name, check))
+                self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), (name, check))
+        data = self._heavy(device("det", "sensor", 600, dcc_source=False), self._b2(False))
+        data["links"][2] = link("csb1", "det", net="dcc", awg=14, length_m=2.0, trip_a=5.0, volts=14.0)
+        data["links"] += [link("det", "track", net="dcc", awg=14, length_m=1.0),
+                          link("b2", "det", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+        row = results(data)[0]["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)                                   # V3 forward
+        self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), row.missing)
+
+    def test_a_chain_top_anywhere_in_the_group_is_named(self) -> None:
+        # Round 12, AD1 reversed (V1): b2 recorded false, its chain recorded t5 -> t4 -> b2: the chain up from
+        # b2 -> track ends at t5, so csb1 -> track reads CANNOT naming that top link. A false device with a
+        # DCC link in (HF3, V2, V5, V3, HB reversed) is out of reach, like a wrong gauge (Ron's ruling).
+        for name, rev, data in self._second_booster_cases(False):
+            if name != "V1" or not rev:
+                continue
+            row = results(data)[0]["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.CANNOT)
+            self.assertTrue(any("an upstream link may be recorded backwards" in f for f in row.missing), row.missing)
+
+    def test_a_logic_link_with_a_power_net_on_the_track_is_asked_about(self) -> None:
+        # Round 13, H1: b2 -> track recorded as kind logic with net dcc (b2 unset or true), and PROG recorded
+        # as a logic net-dcc link onto MAIN's track: csb1 -> track reads CANNOT naming the link's kind.
+        cases = []
+        for source in (None, True):
+            data = self._heavy(self._b2(source))
+            data["links"].append(link("b2", "track", "logic", net="dcc", awg=14, length_m=0.3, trip_a=8.0))
+            cases.append(data)
+        data = self._heavy()
+        data["links"].append(link("csb1", "track", "logic", net="dcc", awg=22, length_m=0.3, trip_a=0.25))
+        cases.append(data)
+        for data in cases:
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, check)
+                self.assertTrue(any("kind: a logic link with net dcc on TRACK" in f for f in row.missing), row.missing)
+
+    def test_a_booster_signal_input_with_net_dcc_still_grades(self) -> None:
+        # Round 13: csb1 -> b2 as a logic link with net dcc (the booster's signal input) touches only boosters,
+        # so csb1 -> track and b2 -> tB grade.
+        data = self._heavy(self._b2(None), device("tB", "track", 640, draw_a=1.0))
+        data["links"] += [link("b2", "tB", net="dcc", awg=14, length_m=2.0, trip_a=8.0, volts=14.0),
+                          link("csb1", "b2", "logic", net="dcc", volts=5.0)]
+        got, _ = results(data)
+        self.assertEqual(got["P3", "wire at trip current"].verdict, cc.OK)
+        self.assertNotEqual(got["P4", "wire at trip current"].verdict, cc.CANNOT)
+
+    def test_a_dcc_link_between_two_boosters(self) -> None:
+        # Round 13, Q2: csb1 (true) -> track, and b2 (true, or unset with DCC out and none in) -> csb1 net dcc:
+        # the link between the boosters is an output of each (FAIL); csb1 -> track reads CANNOT until its
+        # output terminal is recorded, then grades.
+        for source in (True, None):
+            data = self._heavy(self._b2(source))
+            data["devices"][2]["dcc_source"] = True
+            data["links"].append(link("b2", "csb1", net="dcc", awg=14, length_m=0.3, trip_a=8.0))
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P4", check]
+                self.assertEqual(row.verdict, cc.FAIL, (source, check))
+                self.assertIn("fed by more than one booster output", row.text)
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (source, check))
+                self.assertTrue(any(f.startswith("P3 ") and "output (the output terminal)" in f for f in row.missing))
+            data["links"][2]["output"] = "MAIN"
+            self.assertEqual(results(data)[0]["P3", "wire at trip current"].verdict, cc.OK, source)
+
+    def test_an_untagged_link_out_of_a_booster_is_asked_about(self) -> None:
+        # Round 14, QU and N1: csb1 (true) -> track, plus an untagged link out of csb1 to b2 (b2 -> tB),
+        # or to t4 with b2 -> t4: csb1 -> track reads CANNOT naming that link's net.
+        for target in ("b2", "t4"):
+            data = self._heavy(self._b2(True), device("tB", "track", 640), device("t4", "track", 660))
+            data["devices"][2]["dcc_source"] = True
+            data["links"] += [link("csb1", target, awg=22, length_m=0.3),
+                              link("b2", "tB" if target == "b2" else "t4", net="dcc", awg=14, length_m=1.0, trip_a=8.0)]
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (target, check))
+                self.assertTrue(any(f.startswith("P4 ") and "net (dc or dcc)" in f for f in row.missing), row.missing)
+
+    def test_a_booster_fed_from_a_group_with_two_outputs_is_not_graded(self) -> None:
+        # Round 14, QI: csb1 (true) -> track, and b2 -> t4 -> csb1: the b2 chain joins two outputs at csb1,
+        # so csb1 -> track reads CANNOT until that fault is cleared.
+        for mid in (device("t4", "track", 640), device("t4", "sensor", 640, dcc_source=False),
+                    device("t4", "sensor", 640)):
+            data = self._heavy(self._b2(True), mid)
+            data["devices"][2]["dcc_source"] = True
+            data["links"][2]["output"] = "MAIN"
+            data["links"] += [link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                              link("t4", "csb1", net="dcc", awg=14, length_m=0.3)]
+            row = results(data)[0]["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.CANNOT, mid["kind"])
+            self.assertTrue(any(f.startswith("P3 ") and "more than one booster output" in f for f in row.missing))
+
+    def test_a_booster_feeding_a_group_with_two_outputs_is_not_graded(self) -> None:
+        # Round 15, QO: csb1 (true) -> track, csb1 -> t4 (one deep) or csb1 -> t5 -> t4 (two deep), and
+        # b2 -> t4: csb1 -> track reads CANNOT unless the two csb1 links record different outputs.
+        for mid in (device("t4", "track", 640), device("t4", "sensor", 640, dcc_source=False),
+                    device("t4", "sensor", 640)):
+            for deep in (False, True):
+                for outputs in ((None, None), ("MAIN", "MAIN"), ("MAIN", "PROG")):
+                    data = self._heavy(self._b2(True), mid, device("t5", "track", 660))
+                    data["devices"][2]["dcc_source"] = True
+                    data["links"][2]["awg"] = 22
+                    second = link("csb1", "t5" if deep else "t4", net="dcc", awg=14, length_m=0.3, trip_a=5.0)
+                    for raw, out in zip((data["links"][2], second), outputs):
+                        if out:
+                            raw["output"] = out
+                    data["links"] += [second, link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+                    if deep:
+                        data["links"].append(link("t5", "t4", net="dcc", awg=14, length_m=0.3))
+                    row = results(data)[0]["P3", "wire at trip current"]
+                    key = (mid["kind"], mid.get("dcc_source"), deep, outputs)
+                    if outputs == ("MAIN", "PROG"):
+                        self.assertEqual(row.verdict, cc.OK, key)           # MAIN is its own output: graded
+                    else:
+                        self.assertEqual(row.verdict, cc.CANNOT, key)
+                        self.assertTrue(any(f.startswith("P3 ") and "more than one booster output" in f
+                                            for f in row.missing), key)
+
+    def _csb1_and_t4(self, outputs, *devices):
+        """csb1 (true) -> track 22 AWG (P3) and csb1 -> t4 (P4), the two links recording ``outputs``."""
+        data = self._heavy(device("t4", "track", 640), *devices)
+        data["devices"][2]["dcc_source"] = True
+        data["links"][2]["awg"] = 22
+        second = link("csb1", "t4", net="dcc", awg=14, length_m=0.3, trip_a=5.0)
+        for raw, out in zip((data["links"][2], second), outputs):
+            if out:
+                raw["output"] = out
+        data["links"].append(second)
+        return data
+
+    def _p3_cannot(self, data, key):
+        row = results(data)[0]["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT, key)
+        self.assertTrue(any(f.startswith("P3 ") and "wiring: P4 CSB1 -> T4" in f for f in row.missing), (key, row.missing))
+
+    def test_another_net_in_a_sibling_group_stops_the_booster(self) -> None:
+        # Round 16, QD: psu2 -> t4 as dc, ac or untagged, in the group of csb1's other link: csb1 -> track
+        # reads CANNOT unless the two csb1 links record different outputs. Outputs compare without case or
+        # extra spaces, so "MAIN" and " main" are one output.
+        for net in ("dc", "ac", None):
+            for outputs in ((None, None), ("MAIN", "MAIN"), ("MAIN", " main"), ("MAIN", "PROG")):
+                data = self._csb1_and_t4(outputs, device("psu2", "power", 700, supply_v=15.0, supply_a=10.0))
+                data["links"].append(link("psu2", "t4", awg=18, length_m=0.3, **({"net": net} if net else {})))
+                if outputs[1] == "PROG":
+                    self.assertEqual(results(data)[0]["P3", "wire at trip current"].verdict, cc.OK, net)
+                else:
+                    self._p3_cannot(data, (net, outputs))
+
+    def test_an_unrecorded_device_in_a_sibling_group_stops_the_booster(self) -> None:
+        # Round 16, X1: csb1 -> t4 -> dev (unset, DCC in and out) -> t6.
+        for kind in ("power", "controller", "sensor"):
+            data = self._csb1_and_t4((None, None), device("dev", kind, 660), device("t6", "track", 680))
+            data["links"] += [link("t4", "dev", net="dcc", awg=14, length_m=0.3),
+                              link("dev", "t6", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+            self._p3_cannot(data, kind)
+
+    def test_an_unknown_direction_in_a_sibling_group_stops_the_booster(self) -> None:
+        # Round 16, X4b: csb1 -> t4 <- s (unset) <- t6.
+        data = self._csb1_and_t4((None, None), device("s", "sensor", 660), device("t6", "track", 680))
+        data["links"] += [link("s", "t4", net="dcc", awg=14, length_m=0.3),
+                          link("t6", "s", net="dcc", awg=14, length_m=0.3)]
+        self._p3_cannot(data, "X4b")
+
+    def test_a_link_to_another_booster_on_the_same_output(self) -> None:
+        # Round 17, HA: csb1 MAIN -> track and csb1 -> b2 (b2 true) on the same output (case and spaces
+        # ignored): MAIN is joined to b2, so csb1 -> track reads CANNOT. On different outputs it grades.
+        for outputs, verdict in ((("MAIN", "MAIN"), cc.CANNOT), (("OUT_1", "out_1"), cc.CANNOT),
+                                 (("MAIN", "PROG"), cc.OK)):
+            data = self._heavy(self._b2(True))
+            data["devices"][2]["dcc_source"] = True
+            data["links"][2].update(awg=22, output=outputs[0])
+            data["links"].append(link("csb1", "b2", net="dcc", awg=14, length_m=0.3, trip_a=5.0, output=outputs[1]))
+            row = results(data)[0]["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, verdict, outputs)
+            if verdict == cc.CANNOT:
+                self.assertTrue(any("wiring: P4 CSB1 -> B2" in f for f in row.missing), row.missing)
+
+    def test_a_logic_power_net_link_out_of_a_booster_is_asked_about(self) -> None:
+        # Round 14, N2: csb1 -logic dcc-> t4 with b2 -> t4: csb1 -> track reads CANNOT naming the kind.
+        # HZ: track -logic dcc-> b2 (a booster taking its signal from the rails) still grades.
+        data = self._heavy(self._b2(True), device("t4", "track", 640))
+        data["links"] += [link("csb1", "t4", "logic", net="dcc", volts=14.0),
+                          link("b2", "t4", net="dcc", awg=14, length_m=1.0, trip_a=8.0)]
+        row = results(data)[0]["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("kind: a logic link with net dcc out of CSB1" in f for f in row.missing), row.missing)
+        data = self._heavy(self._b2(True), device("tB", "track", 640, draw_a=1.0))
+        data["links"] += [link("track", "b2", "logic", net="dcc", volts=14.0),
+                          link("b2", "tB", net="dcc", awg=14, length_m=2.0, trip_a=8.0, volts=14.0)]
+        got, _ = results(data)
+        self.assertEqual(got["P3", "wire at trip current"].verdict, cc.OK)
+        self.assertEqual(got["P4", "wire at trip current"].verdict, cc.OK)
+
+    def test_a_trip_already_over_the_gauge_stays_fail(self) -> None:
+        # Round 14 minor: csb1 -> det (unset) -> track on 24 AWG: det's dcc_source is missing, but the 5 A
+        # trip already exceeds 24 AWG, so the row is FAIL with the fact listed, not CANNOT.
+        data = self._heavy(device("det", "sensor", 600))
+        data["links"][2] = link("csb1", "det", net="dcc", awg=14, length_m=1.0, trip_a=5.0, volts=14.0)
+        data["links"].append(link("det", "track", net="dcc", awg=24, length_m=0.3))
+        row = results(data)[0]["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertTrue(any(f.startswith("DET: dcc_source") for f in row.missing), row.missing)
+
+    def test_a_booster_fed_its_signal_from_the_track(self) -> None:
+        # Round 11, HB: b2 takes its DCC signal from the track over a dcc power link, b2 -> tB with no trip:
+        # unset, B2's dcc_source is asked for; recorded true, b2 -> tB asks for its own trip, not the 5 A.
+        for source in (None, True):
+            data = self._heavy(self._b2(source), device("tB", "track", 640, draw_a=1.0))
+            data["links"] += [link("track", "b2", net="dcc", awg=22, length_m=0.3),
+                              link("b2", "tB", net="dcc", awg=22, length_m=1.0, volts=14.0)]
+            row = results(data)[0]["P5", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.CANNOT, source)
+            want = "B2: dcc_source" if source is None else "P5 "
+            self.assertTrue(any(f.startswith(want) for f in row.missing), (source, row.missing))
+            if source:
+                self.assertTrue(any("trip_a" in f for f in row.missing), row.missing)
+
+    def test_a_booster_recorded_backwards_from_a_detector(self) -> None:
+        # Round 11, V3: csb1 -> det -> track, and b2's output recorded det -> b2 (or b2 -> det).
+        for rev in (True, False):
+            for source in (None, True):
+                data = self._heavy(device("det", "sensor", 600, **({} if source is None else {"dcc_source": False})),
+                                   self._b2(source))
+                data["links"][2] = link("csb1", "det", net="dcc", awg=14, length_m=2.0, trip_a=5.0, volts=14.0)
+                data["links"] += [link("det", "track", net="dcc", awg=14, length_m=1.0),
+                                  link("det", "b2", net="dcc", awg=14, length_m=0.3) if rev
+                                  else link("b2", "det", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+                row = results(data)[0]["P3", "wire at trip current"]
+                if source or not rev:
+                    self.assertEqual(row.verdict, cc.FAIL, (rev, source))
+                else:
+                    self.assertEqual(row.verdict, cc.CANNOT, (rev, source))
+                    self.assertTrue(any(f.startswith("DET: dcc_source") for f in row.missing), row.missing)
+
+    def test_bus_to_detector_to_block_grades_once_the_detector_is_recorded(self) -> None:
+        # Round 11: csb1 -> track -> det -> b1: graded with the detector recorded dcc_source = false,
+        # CANNOT naming it when unset.
+        for source in (False, None):
+            data = self._heavy(device("det", "sensor", 600, **({} if source is None else {"dcc_source": source})),
+                               device("b1", "track", 640, draw_a=0.5))
+            data["links"] += [link("track", "det", net="dcc", awg=14, length_m=1.0),
+                              link("det", "b1", net="dcc", awg=14, length_m=1.0)]
+            got, _ = results(data)
+            for ref in ("P3", "P5"):
+                row = got[ref, "wire at trip current"]
+                if source is False:
+                    self.assertEqual(row.verdict, cc.OK, ref)
+                else:
+                    self.assertEqual(row.verdict, cc.CANNOT, ref)
+                    self.assertTrue(any(f.startswith("DET: dcc_source") for f in row.missing), row.missing)
+
+    def test_rating_labels_follow_the_source(self) -> None:
+        # Review R4 and S3: which rows are NEC, chassis or UNVERIFIED, and what the messages call them.
+        self.assertEqual({a for a, b in cw.RATING_BASIS.items() if b == cw.UNVERIFIED}, {16, 18, 20, 30})
+        self.assertEqual({a for a, b in cw.RATING_BASIS.items() if b == cw.CHASSIS}, {22, 24, 26, 28})
+        self.assertIn("confined", cw.rating_text(22, 5.0, 7.0))
+        self.assertIn("in free air", cw.rating_text(22, 5.0, 7.0))
+        self.assertIn("at 60 degC", cw.rating_text(14, 15.0, 20.0))
+        self.assertIn("source UNVERIFIED", cw.rating_text(20, 5.0, 11.0))
+        self.assertEqual(cw.ampacity(14), (15.0, 20.0))                       # NEC pair: not derated
+        self.assertEqual(cw.ampacity(20), (5.0 * 0.94, 11.0 * 0.94))          # UNVERIFIED pair: 94%
+        self.assertEqual(cw.ampacity(22, bundle=2), (5.0, 7.0))               # a recorded 2 is the pair alone
+        self.assertAlmostEqual(cw.ampacity(22, bundle=4)[0], 5.0 * 0.83)
+
+    def test_a_feeder_behind_an_untagged_link_asks_for_the_net(self) -> None:
+        # Round 3, S4: the chain stops at an untagged link, so ask for its net, not a trip on the feeder.
+        data = bench()
+        data["links"][2].pop("net")
+        data["links"][2].pop("trip_a")
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any(f.startswith("P3 ") and "net (dc or dcc)" in f for f in row.missing))
+        self.assertFalse(any(f.startswith("P4 ") and "trip_a" in f for f in row.missing))
+
+    def test_untagged_rows_list_every_missing_fact(self) -> None:
+        data = bench()
+        data["links"][2].pop("net")
+        data["links"][2].pop("awg")
+        data["links"][2]["fuse_a"] = 5.0
+        got, _ = results(data)
+        self.assertTrue(any("wire gauge" in f for f in got["P3", "wire current"].missing))
+        self.assertTrue(any("wire gauge" in f for f in got["P3", "voltage drop"].missing))
+        self.assertEqual(got["P3", "fuse"].verdict, cc.CANNOT)
+        self.assertEqual(got["P3", "fuse"].text, cc.NO_NET_TEXT)
+
+    def test_wire_at_trip_current_needs_the_gauge(self) -> None:
+        data = bench()
+        data["links"][2].pop("awg")
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("wire gauge" in fact for fact in row.missing))
+
     def test_fuse(self) -> None:
         data = bench()
-        data["links"][1].update(awg=22, fuse_a=5.0)
+        data["links"][1].update(awg=24, fuse_a=5.0)                    # 24 AWG is rated 2.1 A confined
         got, _ = results(data)
         self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL)
         self.assertIn("will not protect", got["P2", "fuse"].text)
@@ -173,7 +1191,7 @@ class CheckTests(unittest.TestCase):
         got, _ = results(data)
         self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL)
         self.assertIn("will blow", got["P2", "fuse"].text)
-        data["links"][1].update(fuse_a=2.5)
+        data["links"][1].update(fuse_a=2.0)                                       # above the 1.7 A load, within 2.1 A
         got, _ = results(data)
         self.assertEqual(got["P2", "fuse"].verdict, cc.OK)
 
@@ -223,7 +1241,7 @@ class CheckTests(unittest.TestCase):
 
     def test_feeders_need_their_own_current(self) -> None:
         data = bench()
-        data["devices"].append(device("bd20", "sensor", 540))
+        data["devices"].append(device("bd20", "sensor", 540, dcc_source=False))
         data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3, trip_a=5.0))
         got, _ = results(data)
         feeder = got["P4", "wire current"]

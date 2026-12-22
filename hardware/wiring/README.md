@@ -76,15 +76,17 @@ metres (the report also shows feet and inches).
 |---|---|---|
 | device | `supply_v`, `supply_a` | a supply's output voltage and current rating |
 | device | `draw_a` | worst-case current the device draws; on a track, the trains on it |
+| device | `dcc_source` | `true` for a command station or booster output stage (makes DCC track power), `false` for a device that only passes or uses DCC (a detector, reverse-loop module or rectifier). Unset: a device that is not a track section with DCC links out and none in is taken as a booster; one with a DCC link in reads CANNOT CHECK on its DCC group until this is recorded. Recorded `false` with DCC links out and none in also reads CANNOT CHECK (the record contradicts itself). A booster's DCC signal input is recorded as a logic link |
 | link | `net` | `dc`, `ac` (mains: not checked), `dcc` (track power) or `logic` |
 | link | `volts` | voltage on the link, when there is no supply upstream with `supply_v` |
 | link | `awg` | wire gauge, 10 to 30 |
 | link | `colour` | insulation colour(s) as bought, e.g. `"red/black"` |
 | link | `length_m` | one-way length in metres |
-| link | `bundle` | current-carrying wires sharing the bundle or cable (derates the gauge) |
+| link | `bundle` | every wire with load current run together in the bundle or cable, the link's own out-and-back pair included; 2 or fewer means the pair alone (derates the gauge; `cirkitt_wire.factor`) |
 | link | `current_a` | running current, when known or measured (otherwise worked out from `draw_a`) |
 | link | `fuse_a` | fuse rating on this link |
 | link | `trip_a` | the booster output's short-circuit trip current (DCC links) |
+| link | `output` | on a booster output link, its output terminal (e.g. `"OUT_1"`): Cirkitt tells booster outputs apart by this with `trip_a`, never by the link name; with none recorded, each output link counts as its own output |
 | link | `resistor_ohm`, `resistor_w` | a series resistor and its power rating |
 | link | `led_vf`, `led_if_a` | the LED's forward voltage and current rating |
 | link | `pin_limit_a` | the driving pin's recommended current limit |

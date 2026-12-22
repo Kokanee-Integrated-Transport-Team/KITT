@@ -237,8 +237,9 @@ These come from the same research and are cited again in the code when it is wri
 
 - **Copper wire** (solid, 20 °C): diameter `d = 0.127 × 92^((36 − AWG)/39)` mm. Resistance per
   metre: 14 AWG 8.29 mΩ, 16 13.2, 18 20.9, 20 33.3, 22 53.0, 24 84.2, 26 134, 28 213, 30 339.
-  Resistance rises about 0.39% per °C. Ampacity: the 60 °C / 75 °C columns of the AWG table
-  (NEC 310.15(B)(16) and *Reference Data for Engineers*), e.g. 22 AWG 3 / 7 A, 24 AWG 2.1 / 3.5 A,
+  Resistance rises about 0.39% per °C. Ampacity: two ratings per gauge (`cirkitt_wire.RATING_BASIS`):
+  60 °C / 75 °C for 10 to 14 AWG (NEC 310.15(B)(16)); "confined" / "free air" for 22 to 28 AWG from the
+  chassis-wiring Table 10 (vaden_1_1100.pdf p.3); 16, 18, 20 and 30 AWG UNVERIFIED. E.g. 22 AWG 5 / 7 A, 24 AWG 2.1 / 3.5 A,
   18 AWG 10 / 14 A; bundle derating 2 wires 94%, 3 89%, 4 83%, 5 76% (MIL-W-5088, *secondary
   source, unconfirmed*). <https://en.wikipedia.org/wiki/American_wire_gauge>
 - **EX-CSB1** (dcc-ex.com product page and full guide): input 10–25 V (the product page says
@@ -358,6 +359,7 @@ include = ["test-track.toml"]      # wiring files in the same folder
 supply_v = 12.0                    # a supply's output voltage
 supply_a = 5.0                     # a supply's current rating
 draw_a = 0.2                       # worst-case draw of the device itself (on a track: its trains)
+dcc_source = false                 # true: a command station or booster output stage; false: passes or uses DCC
 
 [[links]]                          # existing fields unchanged; optional electrical facts:
 net = "dcc"                        # dc | ac (mains: not checked) | dcc | logic
@@ -365,10 +367,11 @@ volts = 5.0                        # when no supply upstream records supply_v
 awg = 14                           # 10-30
 colour = "red/black"
 length_m = 1.8                     # one way, metres (shown in feet and inches too)
-bundle = 3                         # current-carrying wires in the bundle (derates the gauge)
+bundle = 3                         # wires with load current run together, this link's own pair included
 current_a = 2.0                    # running current, when known or measured
 fuse_a = 5.0
 trip_a = 5.0                       # a booster output's short-circuit trip
+output = "OUT_1"                   # on a booster output link: its output terminal (tells outputs apart)
 resistor_ohm = 220.0               # with resistor_w, led_vf, led_if_a, pin_limit_a for LED checks
 ```
 
@@ -535,6 +538,7 @@ CANNOT CHECK (with the missing fact named). Runs in milliseconds, re-runs on eve
 | PSU vs booster trip | A CSB1 supply rated below the trip current (about 5 A) means a short may never trip it: warn unless the trip limit was lowered to about 90% of the supply (DCC-EX guidance) |
 | Fuse coordination | Each fuse below the smallest wire it protects can carry; above the normal load |
 | Short-circuit "quarter test", predicted | Loop resistance from booster to the farthest point of each block; predicted short current must be at least twice the CSB1's trip current, or a short at that spot may not trip it. Cross-checked against Gartner's measured feeder limits (2.9), because Ohm's law alone is optimistic |
+| DCC wiring faults (as built) | Each DCC link is checked over its group: every node joined to it by power links tagged `dcc` or with no net, link direction ignored. The group passes a device with its own supply terminal (sensor, controller or output board) over DCC links only, and stops at a booster (DCC links out, none in, not a track section). Two or more booster outputs in a group FAIL every DCC link in it. A power link of another net (dc, ac or logic) into or out of any node of the group with a DCC link FAILs those links, and its own "net" row FAILs, per link and per wire; its drop is not graded against a supply above the DCC link. Outputs are told apart by the recorded `output` terminal with `trip_a`, never by the link name: with no `output` recorded each booster output link is its own output, so a bus fed twice from one output needs `output` on both links. A device with its own supply terminal with a DCC link and a supply on one node reads CANNOT CHECK until that terminal is modelled as its own node, and so does a DCC-fed supply with `supply_v` (a rectifier or regulator, not a track section) feeding another net out; a track section has no such terminal, so it FAILs. A power link with no net anywhere in the group makes the trip rows CANNOT CHECK, naming that link. A feeder chain that does not start at a booster, or a DCC link from a track section with no DCC in into another device, is taken as recorded the wrong way round: the trip, short and drop rows read CANNOT CHECK, naming the link to re-record (a drop that already FAILs over the known chains stays FAIL). A booster is a device recorded `dcc_source = true`, whatever its link directions (every DCC link at it counts as its output; its DCC signal input is a logic link); `false` is never one. Unset, a device that is not a track section with DCC links out and none in is a booster, and one with a DCC link in (a detector, a hub, a booster recorded backwards) makes its group's trip, short and drop rows CANNOT CHECK, naming `dcc_source` on it; so does a device recorded `false` with DCC links out and none in, which contradicts itself. A feeder chain up from any DCC link in the group that does not reach a booster is named on every link of the group. A DCC link between two boosters is an output of each (FAIL); the other DCC links out of either read CANNOT CHECK until their `output` is recorded. A link of another kind with net `dcc`, `dc` or `ac` at a track section or a non-booster device of the group makes the group's trip, short and drop rows CANNOT CHECK, naming its kind and so does one out of a booster at the group's edge onto a track or a non-booster device (a booster's signal input, from another booster or from the rails, is not affected). A booster with another DCC link, in or out, in a group fed by more than one output or with any fault or fact of its own to record (unless the two links record different `output` values; values compare without case or extra spaces), or an untagged power link in or out of it, makes its DCC links CANNOT CHECK. A DCC wire whose known trip already exceeds its gauge stays FAIL, with the missing facts listed |
 | Resistor | Power I²R vs rating, derated to 50% |
 | LED | I = (V − Vf) / R vs the LED's If and the driving pin's limit |
 | Board pin limits | Mega: per-pin and per-port current; total 5 V draw from the Pi's USB ports. Nothing is wired to the Pi header (D-267). The Pi connects to other boards only through its USB-A host ports (J5 and a USB-to-serial adapter, D-333); a USB-A pin joins only a USB device port of another part (its single `USB` port pin, or a hub's `USB_UP`), never a hub's downstream port, another host, a VBUS pin or a supply pin (power_out or a `[[drives]]` plus), and joins only one device. Its USB-C port is its own power input only, from its own supply, never data: a data use would make the Pi a USB device, against D-553. PWR_IN takes only the plus pin of a dc `[[drives]]` port of 4.75 to 5.25 V on a Pi supply part, and GND only that port's minus, on the same part (one supply on PWR_IN); pins are compared by conductor (a supply's bridged VBUS or GND pins are one), and PWR_IN and GND take the plus and minus of one 5 V port (two 5 V ports, a split rail or a stacked supply are refused). With a supply on PWR_IN or on the Pi's GND net, every wired conductor of that supply is its 5 V plus on PWR_IN or the minus of a 5 V port, on the Pi's GND net, whose plus is on PWR_IN or unwired; anything else (the lower minus of a stacked supply, a second port's minus) is refused wherever it is wired. For every drives port of the supply, whatever its voltage: a plus on PWR_IN has its minus on the Pi's GND net or unwired, a minus on the GND net has its plus on PWR_IN or unwired, and a split rail's COM on the GND net has its other rail unwired. A listed accessory has wires only on its table pins (an RTC battery's BAT_NEG wired anywhere is refused), and any part's drives port whose plus is on a Pi pin has its minus, if wired, on the Pi's GND net. Inside a listed supply or accessory, a source pin (power_out or a drives port pin) reached through its bridges is checked like any other pin, apart from the accessory's own table pins and the supply's 5 V port. The fan, NVMe base and RTC battery connect only to their own accessory parts, pin by pin (FAN_5V to the cooler's FAN_5V, and so on). Every other pin on such a net, through other wires and bridges (followed to the end), must be allowed there; a net other than ground must hold only one Pi conductor (pins the Pi part bridges, such as PCIE_5V_1 and PCIE_5V_2, are one), so a jumper on the accessory side is refused. Pi boards, supplies and accessories are named by exact part id in tables in `cirkitt_erc.py` (the parts library has no field for this); a part id that looks like a Pi or a Pi accessory but is in no table is an ERROR until it is added to one (D-001); the pattern, matched in lower case with `_` read as `-`, catches ids such as `RPi-5`, `raspi-5`, `pi-5`, `cm5`, `raspberry-pi5`, `raspberrypi-4b` and `compute-module-5`; a Pico board itself (`raspberry-pico`, `rpi-pico`, `raspberry-pi-pico-w`) is not caught. A HAT on J8 counts as a wire to Pi header pins. Anything else is an ERC ERROR; the draft editor refuses a change that adds one, even to a draft already holding one, and will not export a draft holding one. No supply or accessory part file exists yet, so every wire on PWR_IN, GND, FAN, J20 or RTC_BAT reads ERROR until one is added |
@@ -855,8 +859,11 @@ set in `docs/permission-modes.md`, PR 55.)
 model-railway wiring guidance and track lengths are mostly in feet. A setting can flip it.
 
 **9.5 How strict are the gauge checks?**
-*Recommendation:* warn, don't block. Wire current: **WARN above the 60 °C ampacity, FAIL above the 75 °C
-ampacity** of the AWG table (2.9), derated for bundles. Voltage drop: **WARN above 3%** of the
+*Recommendation:* warn, don't block. Wire current: **WARN above the gauge's lower rating, FAIL above its
+higher rating** (2.9; 60 °C / 75 °C for 10 to 14 AWG, confined / free air for 22 to 28 AWG), derated for
+the bundle recorded. A link's `bundle` counts every wire with load current run together, its own
+out-and-back pair included: 2 or fewer is the pair alone, not derated on the NEC and chassis rows (their
+values allow for it) and derated to 94 % on an UNVERIFIED row (16, 18, 20, 30 AWG; D-001). Voltage drop: **WARN above 3%** of the
 supply on power nets, **FAIL above 5%**; on the DCC bus at the booster's full trip current, **WARN
 above 0.5 V, FAIL above 1 V**. Short-circuit check: predicted short current must be **at least twice
 the CSB1 trip current** at every point (Ohm's law alone is optimistic). Wire colours: keep

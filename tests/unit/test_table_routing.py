@@ -136,11 +136,44 @@ class CheckTests(unittest.TestCase):
         verdicts = {c.check: c.verdict for c in tr.check_run(r, r.run("D"))}
         self.assertEqual(verdicts["drop at trip current"], cc.FAIL)
 
+    def test_dcc_run_with_a_current_is_still_checked_at_the_trip(self):
+        # S58: a recorded running current does not replace the trip check on track power.
+        r = load_text(HEAD + run("D", "dcc", "[[0, 0], [40, 0]]", 24, "current_a = 0.5"))
+        verdicts = {c.check: c.verdict for c in tr.check_run(r, r.run("D"))}
+        self.assertEqual(verdicts["gauge at trip current"], cc.FAIL)
+        self.assertEqual(verdicts["gauge vs current"], cc.OK)
+
+    def test_a_circuits_own_pair_is_not_derated(self):
+        # Review R5: a lone DCC pair is rated as one circuit; derating starts when other conductors join it.
+        r = load_text(HEAD + run("D", "dcc", "[[0, 0], [40, 0]]", 22, "current_a = 0.5"))
+        self.assertEqual(tr.shared_bundle(r, r.run("D")), 2)
+        verdicts = {c.check: c for c in tr.check_run(r, r.run("D"))}
+        self.assertEqual(verdicts["gauge at trip current"].verdict, cc.OK)   # 5 A on 22 AWG: 5.0 A confined
+        self.assertIn("5.00 A confined", verdicts["gauge at trip current"].text)
+
+    def test_a_lone_multi_conductor_run_is_derated(self):
+        # Round 3, S1: a run's own conductors count; a lone 4-conductor 22 AWG run at 5 A is derated (83%).
+        r = load_text(HEAD + run("D", "dcc", "[[0, 0], [40, 0]]", 22, "carrying = 4"))
+        (c,) = [c for c in tr.check_run(r, r.run("D")) if c.check == "gauge at trip current"]
+        self.assertEqual(c.verdict, cc.WARN)                                   # 4.15 A confined < 5 A
+        self.assertIn("derated for 4 wires run together", c.text)
+        r = load_text(HEAD + run("P", "dcc", "[[0, 0], [40, 0]]", 14, "carrying = 6" + chr(10) + "current_a = 13.0"))
+        (g,) = [c for c in tr.check_run(r, r.run("P")) if c.check == "gauge vs current"]
+        self.assertEqual(g.verdict, cc.WARN)                                   # NEC: 15 A x 80% = 12 A < 13 A
+        self.assertIn("derated to 80% for 6 wires run together (NEC)", g.text)
+
+    def test_trip_above_the_nec_ceiling_fails(self):
+        # Round 5, T1 per routing run: 18 AWG at the HEAD's 5 A is fine; at an 8 A trip it is above 7 A.
+        r = load_text(HEAD.replace("dcc_trip_a = 5.0", "dcc_trip_a = 8.0") + run("D", "dcc", "[[0, 0], [40, 0]]", 18))
+        (c,) = [c for c in tr.check_run(r, r.run("D")) if c.check == "gauge at trip current"]
+        self.assertEqual(c.verdict, cc.FAIL)
+        self.assertIn("240.4(D)", c.text)
+
     def test_unknown_current_is_never_guessed(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))
         (c,) = tr.check_run(r, r.run("L"))
         self.assertEqual(c.verdict, cc.CANNOT)
-        self.assertIn("carries up to", c.text)
+        self.assertIn("can take up to", c.text)
 
     def test_known_logic_current_is_checked(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22, "current_a = 0.1"))

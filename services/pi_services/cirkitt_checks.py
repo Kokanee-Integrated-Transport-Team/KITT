@@ -3,9 +3,49 @@
 Reads hardware/wiring/kitt-system.toml (the one wiring model, see docs/cirkitt-designer.md) and
 checks every link that carries power, plus every resistor-and-LED link:
 
-- wire current against the gauge's rating (60 degC rating, 75 degC rating, derated for bundles);
+- wire current against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are), derated
+  by cirkitt_wire.factor: a link's bundle counts every wire with load current run together, its own
+  out-and-back pair included (2 or fewer: a pair alone, derated only on an UNVERIFIED row);
 - voltage drop out and back (DC: percent of the supply; DCC: volts at the booster's trip current);
-- predicted short-circuit current at the far end of a DCC wire against the booster's trip current;
+- predicted short-circuit current at the far end of a DCC wire against the booster's trip current,
+  over the whole feeder path from the booster output (every DCC link in the chain, not one wire);
+- a DCC wire's gauge against the booster's trip current: on track power the booster trip is the only
+  overcurrent protection, so the wire must be rated for it (docs/cirkitt-designer.md);
+- a power link with no net recorded: CANNOT CHECK, since DC and DCC are checked differently; one in a DCC
+  link's group (below) makes that link's trip rows CANNOT CHECK too, naming it;
+- wiring faults over a DCC link's group, FAIL on its trip, short and drop rows: the group is every node
+  joined to the link by power links tagged dcc or with no net, link direction ignored; it passes a device
+  with its own supply terminal (kind sensor, controller or output, not a power source) over DCC links
+  only, and stops at a booster (DCC links out, none in, not a track section). Two or more booster outputs
+  in the group FAIL every DCC link in it. A power link of another net (dc, ac or logic) into or out of
+  any node of the group with a DCC link FAILs (that link also FAILs on its "net" row, and its drop is not
+  graded against a supply above the DCC link); at a device with its own supply terminal, or out of a
+  supply with supply_v that is not a track section, it reads CANNOT CHECK until that terminal is its own
+  node. A booster output is told apart by its recorded output terminal (``output``, e.g. OUT_1) with its
+  trip_a, never by the link name (free text): with no output recorded, each booster output link counts
+  as its own output, and links with different trip_a are never one output;
+- DCC link direction: a chain up from a DCC link that does not start at a booster, or a DCC link in its
+  group (or into a booster at its edge) from a track section with no DCC in, into a device that is not a
+  track section, is most likely recorded the wrong way round: the trip, short and drop rows read CANNOT
+  CHECK, naming the link to re-record (a drop that already FAILs over the chains known stays FAIL, with
+  the facts listed);
+- booster identity: a device recorded dcc_source = true is a booster whatever its link directions, and
+  every DCC link at it counts as one of its outputs; false, never a booster. Unset, a device that is not a
+  track section with DCC links out and none in is a booster; with a DCC link in it may or may not be one,
+  so the trip, short and drop rows of its DCC group read CANNOT CHECK, naming dcc_source on it. Recorded
+  false with DCC links out and none in contradicts itself and reads the same. A chain up from any DCC
+  link in the group that does not reach a booster is named on every link of the group. A DCC link
+  between two boosters is an output of each (FAIL), and the other DCC links out of either read CANNOT
+  CHECK until their output terminal is recorded. A link of another kind (logic, say) with net dcc, dc or
+  ac at a track section or a device of the group that is not a booster reads CANNOT CHECK on the group,
+  naming its kind, and so does one out of a booster at the group's edge onto a track section or a
+  non-booster device; a booster's signal input (between boosters, or from the rails into a booster) is
+  not affected. A booster with another DCC link, in or out, in a group fed by more than one output (unless the
+  two links record different output terminals), or whose group has any fault or fact of its own to
+  record (another net, an untagged link, an ambiguous device, an unknown direction, a logic link with a
+  power net), or with an
+  untagged power link in or out, makes its DCC links CANNOT CHECK too. A DCC wire whose known trip
+  already exceeds its gauge stays FAIL, with the missing facts listed;
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -143,6 +183,8 @@ def supply_volts(system: ls.System, link: ls.Link, _depth: int = 0) -> Optional[
     if _depth > len(system.links):
         return None
     for up in _incoming_power(system, src.id):
+        if up.elec.net == "dcc" and link.elec.net != "dcc":
+            continue                     # track power is not this link's supply (a mixed-net fault)
         volts = supply_volts(system, up, _depth + 1)
         if volts is not None:
             return volts
@@ -194,35 +236,581 @@ def _need(system: ls.System, link: ls.Link, names: Sequence[str]) -> List[str]:
     return [f"{describe(system, link)}: {name}" for name in names]
 
 
+def circuit_bundle(link: ls.Link) -> Optional[int]:
+    """Wires with load current run together on a link, its own out-and-back pair included: the bundle
+    recorded on it (cirkitt_wire.factor treats 2 or fewer as the pair alone)."""
+    return link.elec.bundle
+
+
+def _derated(awg: int, bundle: Optional[int]) -> str:
+    text = cw.bundle_text(awg, bundle)
+    return f", {text}" if text else ""
+
+
+def _untagged(link: ls.Link) -> bool:
+    return link.kind == "power" and not link.elec.net
+
+
+NO_NET_TEXT = ("A power link with no net: DC and DCC are checked differently, so its own checks and the DCC "
+               "paths through it are not done.")
+
+
+def _net_fact(system: ls.System, up: ls.Link) -> List[str]:
+    return _need(system, up, ["net (dc or dcc): a power link joined to this DCC chain, so the chain is not traced past it"])
+
+
+def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
+    """What to record so a DCC link's trip is known for certain: the net of every untagged power link
+    into any node of its chains (its current and trip are unknown, so a trip found elsewhere does not
+    cover it), and the booster output link at the root of each chain that has no trip_a, never the link
+    under test (a trip copied onto a feeder would hide the other booster's). Empty when nothing is missing."""
+    chains, _, untagged, unrooted = _dcc_walk(system, link)
+    facts: List[str] = direction_facts(system, link)
+    for up in untagged:
+        for fact in _net_fact(system, up):
+            if fact not in facts:
+                facts.append(fact)
+    if dcc_trip(system, link) is not None:
+        return facts
+    if not chains:
+        return facts + ([] if unrooted else _need(system, link, ["the booster output's trip current (trip_a)"]))
+    for chain in chains:
+        if all(l.elec.trip_a is None for l in chain):
+            root = chain[0]
+            untagged = [u for u in _incoming_power(system, root.src) if _untagged(u)]
+            if untagged:
+                # The chain stops at a link with no net, not at a booster output: ask for that net first.
+                need = [f for u in untagged for f in _net_fact(system, u)]
+            else:
+                need = _need(system, root, ["the booster output's trip current (trip_a)"])
+            for fact in need:
+                if fact not in facts:
+                    facts.append(fact)
+    return facts
+
+
 # -- checks -----------------------------------------------------------------------------------
+
+def check_net(system: ls.System, link: ls.Link) -> Optional[Result]:
+    """A power link with no net recorded cannot be checked: DC and DCC links get different checks, and a
+    DCC feeder's whole path is traced only through links recorded as DCC."""
+    if not _untagged(link):
+        return None
+    return Result(describe(system, link), "net", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
+
 
 def check_wire_current(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power" and link.elec.awg is None:
         return None
     subject = describe(system, link)
+    if _untagged(link):
+        need = _need(system, link, ["net (dc or dcc)"] + (["wire gauge (awg)"] if link.elec.awg is None else []))
+        amps, lack = link_current(system, link)      # asks for current_a only when the loads do not give it
+        need += [fact for fact in lack if fact not in need]
+        return Result(subject, "wire current", CANNOT, NO_NET_TEXT, need)
     amps, missing = link_current(system, link)
     if link.elec.awg is None:
         missing = _need(system, link, ["wire gauge (awg)"]) + missing
     if missing:
         return Result(subject, "wire current", CANNOT, "Needs the gauge and the current.", missing)
-    low, high = cw.ampacity(link.elec.awg, link.elec.bundle)
-    where = f"{_amps(amps)} on {link.elec.awg} AWG (rated {low:.2f} A at 60 degC, {high:.2f} A at 75 degC"
-    where += f", {link.elec.bundle} in a bundle)" if link.elec.bundle and link.elec.bundle > 1 else ")"
+    awg, bundle = link.elec.awg, circuit_bundle(link)
+    low, high = cw.ampacity(awg, bundle)
+    where = f"{_amps(amps)} on {awg} AWG, {cw.rating_text(awg, low, high)}" + _derated(awg, bundle)
     if amps <= low:
         return Result(subject, "wire current", OK, where)
     if amps <= high:
-        return Result(subject, "wire current", WARN, where + ": above the 60 degC rating. Use a heavier gauge.")
-    return Result(subject, "wire current", FAIL, where + ": above the 75 degC rating. Use a heavier gauge.")
+        return Result(subject, "wire current", WARN, where + f": above {cw.lower_rating(awg)}. Use a heavier gauge.")
+    return Result(subject, "wire current", FAIL, where + f": above {cw.higher_rating(awg)}. Use a heavier gauge.")
 
 
 def _loop_ohm(link: ls.Link) -> float:
     return cw.ohm_per_m(link.elec.awg) * link.elec.length_m * 2
 
 
+def _dcc_incoming(system: ls.System, link: ls.Link) -> List[ls.Link]:
+    return [l for l in _incoming_power(system, link.src) if l.elec.net == "dcc"]
+
+
+def _power_in(system: ls.System, ident: str) -> List[ls.Link]:
+    """Every power link into ``ident``, mains (ac) included."""
+    return [l for l in system.links if l.dst == ident and l.kind == "power"]
+
+
+def _power_out(system: ls.System, ident: str) -> List[ls.Link]:
+    """Every power link out of ``ident``, mains (ac) included."""
+    return [l for l in system.links if l.src == ident and l.kind == "power"]
+
+
+def _dcc_fed(system: ls.System, ident: str) -> bool:
+    return any(l.elec.net == "dcc" for l in _incoming_power(system, ident))
+
+
+def _dcc_touched(system: ls.System, ident: str) -> bool:
+    """A DCC link at ``ident``, in either recorded direction."""
+    return any(l.elec.net == "dcc" for l in _power_in(system, ident) + _power_out(system, ident))
+
+
+def _direction_unknown(system: ls.System, link: ls.Link) -> bool:
+    """A DCC link from a track section with no DCC link into it, into a device that is not a track
+    section: most likely recorded the wrong way round, so its direction is not taken as fact."""
+    return (link.elec.net == "dcc" and system.devices[link.src].kind == "track"
+            and system.devices[link.dst].kind != "track" and not _dcc_fed(system, link.src))
+
+
+def _booster_source(system: ls.System, ident: str) -> bool:
+    """A booster (a command station or booster output stage): a device recorded dcc_source = true,
+    whatever its link directions. Recorded false, never. Not recorded: a device that is not a track
+    section with DCC links out and none in."""
+    device = system.devices[ident]
+    if device.elec.dcc_source is not None:
+        return device.elec.dcc_source
+    return (device.kind != "track" and not _dcc_fed(system, ident)
+            and any(l.elec.net == "dcc" for l in _power_out(system, ident)))
+
+
+def _ambiguous(system: ls.System, ident: str) -> bool:
+    """A device that may or may not make DCC track power: dcc_source not recorded, not a track section,
+    with a DCC link into it (DCC links both in and out, or a DCC link in that may be a booster output
+    recorded the wrong way round); or recorded false (only passes or uses DCC) with DCC links out and none
+    in, which contradicts itself. Its group cannot be graded until dcc_source is recorded rightly."""
+    device = system.devices[ident]
+    if device.kind == "track":
+        return False
+    if device.elec.dcc_source is False:
+        # Recorded as only passing or using DCC, yet DCC links out and none in: the record contradicts itself.
+        return not _dcc_fed(system, ident) and any(l.elec.net == "dcc" for l in _power_out(system, ident))
+    return device.elec.dcc_source is None and _dcc_fed(system, ident)
+
+
+def _is_root(system: ls.System, link: ls.Link) -> bool:
+    """A booster output link: a DCC link out of a booster."""
+    return link.elec.net == "dcc" and _booster_source(system, link.src)
+
+
+def output_identity(link: ls.Link) -> tuple:
+    """Which booster output a root DCC link comes from, from recorded data only. With ``output``
+    recorded (the output terminal, e.g. OUT_1), links from one device with the same output and the same
+    trip_a are one output. Otherwise each link is its own output, since a link name is free text. Links
+    with different trip_a are never one output."""
+    if link.elec.output:
+        return ("output", link.src, _norm_output(link.elec.output), link.elec.trip_a)
+    return ("link", id(link))
+
+
+def _output_text(system: ls.System, link: ls.Link) -> str:
+    text = describe(system, link)
+    return text + (f" output {link.elec.output}" if link.elec.output else "")
+
+
+def _is_power_source(device: ls.Device) -> bool:
+    return device.kind == "power" or _is_supply(device)
+
+
+# Devices with their own supply terminal (a sensor, controller or output board): a DCC feed through one
+# and a supply into it may be two separate terminals, joined here only because a device is one node.
+SUPPLY_TERMINAL_KINDS = ("sensor", "controller", "output")
+
+
+def _split_node(device: ls.Device) -> bool:
+    return not _is_power_source(device) and device.kind in SUPPLY_TERMINAL_KINDS
+
+
+def _other_net(link: ls.Link) -> bool:
+    return bool(link.elec.net) and link.elec.net != "dcc"
+
+
+def _split_out(device: ls.Device) -> bool:
+    """A DCC-fed power source with supply_v (a rectifier or regulator, never a track section) may feed
+    another net from a separate output terminal: that output must be modelled, not FAILed."""
+    return device.kind != "track" and device.elec.supply_v is not None
+
+
+def dcc_group(system: ls.System, link: ls.Link) -> Tuple[List[str], List[str], List[str], List[ls.Link]]:
+    """The DCC-connected group of ``link``, with link direction ignored: (its plain nodes, its devices with
+    their own supply terminal, the boosters it stops at, its links). Plain nodes are joined by power links
+    tagged dcc or with no net. A device with its own supply terminal (a block detector) passes DCC links
+    only, so its other links stay out of the group and are asked about (dcc_notes). A booster (DCC links
+    out, none in) is not passed through, so two outputs of one booster are not joined through it."""
+    inner: List[str] = []
+    split: List[str] = []
+    edge: List[str] = []
+    links: List[ls.Link] = [link]
+    stack = [link.src, link.dst]
+    while stack:
+        node = stack.pop()
+        if node in inner or node in split or node in edge:
+            continue
+        if _booster_source(system, node):
+            edge.append(node)
+            continue
+        joins = ("dcc",) if _split_node(system.devices[node]) else ("dcc", "")
+        (split if joins == ("dcc",) else inner).append(node)
+        for other in _power_in(system, node) + _power_out(system, node):
+            if other.elec.net in joins:
+                if all(other is not k for k in links):
+                    links.append(other)
+                stack.append(other.src if other.dst == node else other.dst)
+    return inner, split, edge, links
+
+
+def group_untagged(system: ls.System, link: ls.Link) -> List[ls.Link]:
+    """Power links with no net in ``link``'s DCC group or at a device of it with its own supply terminal,
+    or into or out of a booster at its edge (not ``link`` itself): each may be another supply, a load of
+    another net, or another output of that booster on this track power."""
+    inner, split, edge, links = dcc_group(system, link)
+    found = [l for l in links if l is not link and _untagged(l)]
+    for node in split + edge:
+        at = _incoming_power(system, node) + _outgoing_power(system, node)
+        found += [l for l in at if l is not link and _untagged(l) and all(l is not f for f in found)]
+    return found
+
+
+DIRECTION_FACT = ("direction (from, to): this DCC link does not run from the booster side, so the feeder "
+                  "path is not known; record it from the booster toward the track")
+TOP_FACT = ("direction (from, to): the feeder chain up from here does not reach a booster; record this link "
+            "from the booster toward the track (an upstream link may be recorded backwards)")
+SOURCE_FACT = ("dcc_source: true if it makes DCC track power (a command station or booster output stage), "
+               "false if it only passes or uses DCC (a detector, reverse-loop module or rectifier)")
+
+
+def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
+    """What to record before a DCC link can be graded (_group_facts), siblings at a booster included."""
+    return _group_facts(system, link, siblings=True)
+
+
+def _sibling_issue(system: ls.System, other: ls.Link) -> Optional[str]:
+    """Why the DCC group of ``other`` (another DCC link at a booster) cannot be graded on its own: more than
+    one booster output, a wiring fault, a fact to record, or an untagged link. None when it is clear. It
+    does not look at that group's own siblings, so it never recurses."""
+    _, _, edge, links = dcc_group(system, other)
+    if len(_group_outputs(system, edge, links)) > 1:
+        return "is in a DCC group fed by more than one booster output; clear that fault first"
+    faults, notes = _group_findings(system, other)
+    if faults or notes or group_untagged(system, other) or _group_facts(system, other, siblings=False):
+        return "is in a DCC group with a wiring fault or a missing fact of its own; clear that first"
+    return None
+
+
+def _same_output(a: str, b: str) -> bool:
+    return _norm_output(a) == _norm_output(b)
+
+
+def _norm_output(value: str) -> str:
+    """An output terminal as recorded, compared without case or extra spaces ('MAIN', 'main ', 'Main')."""
+    return " ".join(value.split()).upper()
+
+
+def _group_facts(system: ls.System, link: ls.Link, siblings: bool) -> List[str]:
+    """What to re-record before a DCC link's trip, short and drop can be graded: a DCC link in its group,
+    or into a booster at its edge, whose direction is unknown (_direction_unknown), and the top link of any
+    chain up from it that does not start at a booster; and every device in the group that may or may not
+    be a booster (_ambiguous), naming the dcc_source field to record. Empty when all of it is plain."""
+    facts: List[str] = []
+    _, _, edge, links = dcc_group(system, link)
+    # Into a booster at the group's edge too: until it is re-recorded, the booster may not be one.
+    links = links + [l for node in edge for l in _incoming_power(system, node) if all(l is not k for k in links)]
+    suspects = [l for l in links if _direction_unknown(system, l)]
+    # The top of every chain up from any DCC link in the group, not only from this one: a chain that does
+    # not reach a booster may be another booster recorded wrongly, feeding this group.
+    tops: List[ls.Link] = []
+    for l in [link] + [k for k in dcc_group(system, link)[3] if k.elec.net == "dcc" and k is not link]:
+        tops += [t for t in _dcc_walk(system, l)[3] if all(t is not u for u in tops)]
+    named = [(l, DIRECTION_FACT) for l in suspects] + [(l, TOP_FACT) for l in tops]
+    for l, text in named:
+        for fact in _need(system, l, [text]):
+            if fact not in facts:
+                facts.append(fact)
+    # A device in the group that may be a booster: record which it is.
+    inner, split, edge, links = dcc_group(system, link)
+    for node in inner + split:
+        if _ambiguous(system, node):
+            fact = f"{system.devices[node].title}: {SOURCE_FACT}"
+            if fact not in facts:
+                facts.append(fact)
+    # A link of another kind with a power net at a track section or a device of the group that is not a
+    # booster: it may be track power recorded as a signal. A booster's signal input touches only boosters.
+    for node in inner + split:
+        for other in system.links:
+            if (other.kind != "power" and other.elec.net in ("dcc", "dc", "ac") and node in (other.src, other.dst)
+                    and not (other.src == node and _booster_source(system, other.dst))):
+                # (one from here into a booster is its signal input, taken from the rails: it grades)
+                fact = _need(system, other, [f"kind: a {other.kind} link with net {other.elec.net} on "
+                                             f"{system.devices[node].title}; record it as a power link, or "
+                                             "remove its net"])[0]
+                if fact not in facts:
+                    facts.append(fact)
+    # The same at a booster at the group's edge, for such a link out of the booster onto a track section
+    # or a device that is not a booster (it may be another output). One into the booster (its signal
+    # input, taken from the rails or from another booster) is not affected.
+    for node in edge:
+        for other in system.links:
+            if (other.kind != "power" and other.elec.net in ("dcc", "dc", "ac") and other.src == node
+                    and not _booster_source(system, other.dst)):
+                fact = _need(system, other, [f"kind: a {other.kind} link with net {other.elec.net} out of "
+                                             f"{system.devices[node].title}; record it as a power link, or "
+                                             "remove its net"])[0]
+                if fact not in facts:
+                    facts.append(fact)
+    # A booster with another DCC link, in or out, in a group fed by more than one booster output: its own
+    # outputs may be joined to that group, so links out of it cannot be graded until that fault is cleared,
+    # unless the two links record different output terminals.
+    for l in (links if siblings else []):
+        if l.elec.net != "dcc" or l.src not in edge:
+            continue
+        booster = l.src
+        for other in _power_in(system, booster) + _power_out(system, booster):
+            far = other.dst if other.src == booster else other.src
+            same = (other.src == booster and l.elec.output and other.elec.output
+                    and _same_output(l.elec.output, other.elec.output))
+            if other is l or other.elec.net != "dcc" or (_booster_source(system, far) and not same):
+                continue                   # straight to another booster on another output: the rule below
+            if (other.src == booster and l.elec.output and other.elec.output
+                    and not _same_output(l.elec.output, other.elec.output)):
+                continue                   # a different output of this booster
+            issue = _sibling_issue(system, other)
+            if issue:
+                fact = _need(system, l, [f"wiring: {describe(system, other)} at {system.devices[booster].title} "
+                                         + issue])[0]
+                if fact not in facts:
+                    facts.append(fact)
+    # A booster that also has a DCC link with another booster: its outputs cannot be told apart until
+    # each link out of it records its output terminal.
+    for l in links:
+        if l.elec.net != "dcc" or l.src not in edge or l.elec.output:
+            continue
+        for other in _power_in(system, l.src) + _power_out(system, l.src):
+            ends = (other.src, other.dst)
+            if (other is not l and other.elec.net == "dcc" and all(_booster_source(system, e) for e in ends)):
+                peer = other.src if other.dst == l.src else other.dst
+                fact = _need(system, l, [f"output (the output terminal): {system.devices[l.src].title} also has "
+                                         f"a DCC link with booster {system.devices[peer].title} "
+                                         f"({describe(system, other)})"])[0]
+                if fact not in facts:
+                    facts.append(fact)
+    return facts
+
+
+def _group_outputs(system: ls.System, edge: List[str], links: List[ls.Link]) -> Dict[tuple, ls.Link]:
+    """The booster outputs among a DCC group's links, one per output identity."""
+    outputs: Dict[tuple, ls.Link] = {}
+    for l in links:
+        if _is_root(system, l):
+            outputs.setdefault(output_identity(l), l)
+        if l.elec.net == "dcc" and l.dst in edge:
+            # A DCC link into a booster, whatever its recorded direction, is on that booster's output side
+            # (a booster's DCC signal input is recorded as a logic link). Between two boosters it is an
+            # output of each, so two outputs are joined.
+            outputs.setdefault(("into", id(l)), l)
+    return outputs
+
+
+def _and(words: List[str]) -> str:
+    return words[0] if len(words) == 1 else ", ".join(words[:-1]) + " and " + words[-1]
+
+
+def _group_findings(system: ls.System, link: ls.Link) -> Tuple[List[str], List[str]]:
+    """(wiring faults, facts to record) for ``link``'s DCC group: two or more booster outputs in the
+    group, and power links of another net at any node of it."""
+    inner, split, edge, links = dcc_group(system, link)
+    faults: List[str] = []
+    notes: List[str] = []
+    outputs = _group_outputs(system, edge, links)
+    if len(outputs) > 1:
+        order = list(system.devices)
+        titles = [system.devices[n].title for n in sorted(inner or split or edge, key=order.index)]
+        where = (f"{titles[0]} is" if len(titles) == 1 else f"{_and(titles)}, joined by DCC links, are")
+        faults.append(f"{where} fed by more than one booster output: "
+                      + "; ".join(_output_text(system, out) for out in outputs.values()))
+    for node in inner:
+        if not _dcc_touched(system, node):
+            continue
+        device = system.devices[node]
+        for up in _power_in(system, node):
+            if _other_net(up):
+                faults.append(f"{describe(system, up)} ({up.elec.net}) feeds {device.title}, which DCC links "
+                              "also feed: track power and another net are joined")
+        for out in _power_out(system, node):
+            if not _other_net(out):
+                continue
+            if _split_out(device):
+                notes.append(f"{describe(system, out)}: {device.title} has a DCC feed and a {out.elec.net} "
+                             "output on one node; model its supply terminal as its own node")
+            else:
+                faults.append(f"{describe(system, out)} ({out.elec.net}) is taken from {device.title}, which "
+                              "DCC links feed: track power and another net are joined")
+    for node in split:
+        device = system.devices[node]
+        if not _dcc_touched(system, node):
+            continue
+        for other in _power_in(system, node) + _power_out(system, node):
+            if _other_net(other):
+                notes.append(f"{describe(system, other)}: {device.title} has a DCC feed and a {other.elec.net} "
+                             "link on one node; model its supply terminal as its own node")
+    return list(dict.fromkeys(faults)), list(dict.fromkeys(notes))
+
+
+def dcc_faults(system: ls.System, link: ls.Link) -> List[str]:
+    """Wiring faults on a DCC link, over its whole DCC group (dcc_group, direction ignored): two or more
+    booster outputs in the group (told apart by output_identity), and a power link of another net (dc,
+    ac or logic) into or out of any DCC node of it, unless that node has its own supply terminal or is a
+    supply with supply_v feeding another net out (dcc_notes). Each is a sentence naming the links."""
+    return _group_findings(system, link)[0]
+
+
+def dcc_notes(system: ls.System, link: ls.Link) -> List[str]:
+    """Facts to record before a DCC link can be graded: a device with its own supply terminal (a block
+    detector, say), or a supply with supply_v feeding another net out, with both a DCC link and a link of
+    another net is one node here, so its supply terminal must be modelled as its own node first."""
+    return _group_findings(system, link)[1]
+
+
+def dcc_fault_result(system: ls.System, link: ls.Link, subject: str, check: str) -> Optional[Result]:
+    """FAIL for a wiring fault on the DCC feed; CANNOT CHECK while a node must be split first; else None."""
+    faults, notes = _group_findings(system, link)
+    if faults:
+        return Result(subject, check, FAIL, "Wiring fault: " + ". ".join(faults) + ".")
+    if notes:
+        notes += [fact for fact in direction_facts(system, link) if fact not in notes]
+        return Result(subject, check, CANNOT, "A device on this DCC feed joins it to another net on one node.", notes)
+    return None
+
+
+def check_mixed_net(system: ls.System, link: ls.Link) -> Optional[Result]:
+    """A power link of another net (dc, ac or logic) at a node with DCC links (either direction, not a
+    booster): FAIL when either end cannot be split; CANNOT CHECK when the node has its own supply
+    terminal, or is a supply with supply_v and this link is its output."""
+    if link.kind != "power" or not _other_net(link):
+        return None
+    cannot = None
+    for node in (link.src, link.dst):
+        if not _dcc_touched(system, node) or _booster_source(system, node):
+            continue
+        device = system.devices[node]
+        if _split_node(device) or (node == link.src and _split_out(device)):
+            cannot = cannot or Result(describe(system, link), "net", CANNOT,
+                                      f"{device.title} has a DCC link and this {link.elec.net} link on one node.",
+                                      _need(system, link,
+                                            [f"{device.title}: model its supply terminal as its own node"]))
+            continue
+        return Result(describe(system, link), "net", FAIL,
+                      f"Wiring fault: a {link.elec.net} link joined to {device.title}, which DCC links feed: "
+                      "track power and another net are joined.")
+    return cannot
+
+
+def _fault_result(system: ls.System, link: ls.Link, check: str) -> Optional[Result]:
+    return dcc_fault_result(system, link, describe(system, link), check)
+
+
+def _dcc_walk(system: ls.System, link: ls.Link
+              ) -> Tuple[List[List[ls.Link]], bool, List[ls.Link], List[ls.Link]]:
+    """(chains from a booster output to ``link``, whether a loop cut some path short, the power links
+    with no net that feed into any chain or sit in its DCC group). A booster output is a DCC link with no DCC
+    link into its source.
+    A path cut where a loop closes does not start at a booster, so it is not a chain. Fourth: the top link
+    of each path up that ends at a device that is not a booster and has no untagged link into it (a link
+    recorded the wrong way round): such a path is not a chain either."""
+    chains: List[List[ls.Link]] = []
+    untagged: List[ls.Link] = []
+    unrooted: List[ls.Link] = []
+    looped = False
+
+    def walk(current: ls.Link, below: List[ls.Link], seen: Set[int]) -> None:
+        nonlocal looped
+        path = [current] + below
+        for up in _incoming_power(system, current.src):
+            if _untagged(up) and all(up is not u for u in untagged):
+                untagged.append(up)
+        if _booster_source(system, current.src):
+            chains.append(path)
+            return
+        incoming = _dcc_incoming(system, current)
+        ups = [u for u in incoming if id(u) not in seen]
+        if len(ups) < len(incoming):
+            looped = True
+        if not incoming:
+            if any(_untagged(u) for u in _incoming_power(system, current.src)):
+                chains.append(path)      # stops at a link with no net: trip_facts asks for that net
+            elif all(current is not u for u in unrooted):
+                unrooted.append(current)
+        for up in ups:
+            walk(up, path, seen | {id(up)})
+
+    walk(link, [], {id(link)})
+    # Every power link with no net in or at the edge of the link's DCC group (dcc_group), either direction.
+    untagged += [u for u in group_untagged(system, link) if all(u is not k for k in untagged)]
+    return chains, looped, untagged, unrooted
+
+
+def dcc_chains(system: ls.System, link: ls.Link) -> List[List[ls.Link]]:
+    """Every chain of DCC power links from a booster output down to ``link``, booster end first. A feeder
+    hung off a bus is judged over the whole path a short current takes, not on its own wire
+    (docs/cirkitt-designer.md)."""
+    return _dcc_walk(system, link)[0]
+
+
+def dcc_trip(system: ls.System, link: ls.Link) -> Optional[float]:
+    """The booster trip current that protects a DCC link: its own trip_a, else the nearest one recorded
+    up each feeder chain (the booster output's), the highest when chains disagree (the worst case).
+    None when any chain has no trip recorded, or there is no chain: then it cannot be checked."""
+    if link.elec.trip_a is not None:
+        return link.elec.trip_a
+    found = []
+    for chain in dcc_chains(system, link):
+        trips = [l.elec.trip_a for l in reversed(chain) if l.elec.trip_a is not None]
+        if not trips:
+            return None
+        found.append(trips[0])
+    return max(found) if found else None
+
+
+def _dcc_path(system: ls.System, link: ls.Link) -> Tuple[Optional[float], List[ls.Link], List[str]]:
+    """The worst-case (highest) loop resistance from the booster output to the far end of ``link``,
+    the chain it runs through, and the facts missing on any link of any chain (gauge, length, a net on
+    a power link feeding the chain, or a loop with no booster output)."""
+    chains, looped, untagged, unrooted = _dcc_walk(system, link)
+    missing: List[str] = []
+    for up in untagged:
+        missing += _net_fact(system, up)
+    missing += [fact for fact in direction_facts(system, link) if fact not in missing]
+    if not chains and not unrooted:
+        missing += _need(system, link, ["a booster output up its DCC links (they form a loop)"])
+    elif looped:
+        missing += _need(system, link, ["its DCC links form a loop: record which link the booster feeds"])
+    worst, worst_chain = None, [link]
+    for chain in chains:
+        for l in chain:
+            lack = [name for name, value in (("wire gauge (awg)", l.elec.awg),
+                                             ("one-way length (length_m)", l.elec.length_m)) if value is None]
+            for fact in _need(system, l, lack):
+                if fact not in missing:
+                    missing.append(fact)
+        if any(l.elec.awg is None or l.elec.length_m is None for l in chain):
+            continue
+        ohm = sum(_loop_ohm(l) for l in chain)
+        if worst is None or ohm > worst:
+            worst, worst_chain = ohm, chain
+    # With facts missing, worst is the highest over the complete chains only: a lower bound.
+    return worst, worst_chain, missing
+
+
+def _path_text(system: ls.System, chain: List[ls.Link], awg_text: str) -> str:
+    if len(chain) == 1:
+        return awg_text
+    metres = sum(l.elec.length_m for l in chain)
+    worst = max(chain, key=_loop_ohm)
+    return (f"the {len(chain)} links from the booster output, {cw.metres_text(metres)} one way; the most "
+            f"resistance is in {describe(system, worst)}, {cw.metres_text(worst.elec.length_m)} of {worst.elec.awg} AWG")
+
+
 def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power":
         return None
     subject = describe(system, link)
+    if _untagged(link):
+        lack = [name for name, value in (("wire gauge (awg)", link.elec.awg),
+                                         ("one-way length (length_m)", link.elec.length_m)) if value is None]
+        return Result(subject, "voltage drop", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"] + lack))
     e = link.elec
     missing = _need(system, link, [name for name, value in (("wire gauge (awg)", e.awg),
                                                             ("one-way length (length_m)", e.length_m))
@@ -231,14 +819,26 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     if volts is None:
         missing += _need(system, link, ["voltage (volts on the link, or supply_v on its supply)"])
     if e.net == "dcc":
-        if e.trip_a is None:
-            missing += _need(system, link, ["the booster output's trip current (trip_a)"])
+        fault = _fault_result(system, link, "voltage drop at trip current")
+        if fault:
+            return fault
+        trip = dcc_trip(system, link)
+        missing += [fact for fact in trip_facts(system, link) if fact not in missing]
+        ohm, chain, lack = _dcc_path(system, link)
+        missing += [fact for fact in lack if fact not in missing]
+        if missing and trip is not None and ohm is not None and trip * ohm > DCC_DROP_FAIL_V:
+            # The chains known in full already lose too much; what is missing can only add to it.
+            return Result(subject, "voltage drop at trip current", FAIL,
+                          f"at least {trip * ohm:.2f} V lost out and back at {_amps(trip)} over "
+                          + _path_text(system, chain, f"{cw.metres_text(e.length_m)} of {e.awg} AWG")
+                          + f" (fail above {DCC_DROP_FAIL_V} V), before the facts listed are known."
+                          " Shorter run or heavier gauge.", missing)
         if missing:
             return Result(subject, "voltage drop at trip current", CANNOT,
-                          "Needs gauge, length, voltage and trip current.", missing)
-        drop = e.trip_a * _loop_ohm(link)
-        text = (f"{drop:.2f} V lost out and back at {_amps(e.trip_a)} over {cw.metres_text(e.length_m)} "
-                f"of {e.awg} AWG")
+                          "Needs gauge, length, voltage and trip current, on every link from the booster.", missing)
+        drop = trip * ohm
+        text = (f"{drop:.2f} V lost out and back at {_amps(trip)} over "
+                + _path_text(system, chain, f"{cw.metres_text(e.length_m)} of {e.awg} AWG"))
         verdict = OK if drop <= DCC_DROP_WARN_V else WARN if drop <= DCC_DROP_FAIL_V else FAIL
         if verdict != OK:
             text += f" (limit {DCC_DROP_WARN_V} V, fail above {DCC_DROP_FAIL_V} V). Shorter run or heavier gauge."
@@ -264,26 +864,83 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power" or link.elec.net != "dcc":
         return None
     subject = describe(system, link)
-    e = link.elec
+    fault = _fault_result(system, link, "short at the far end")
+    if fault:
+        return fault
     volts = supply_volts(system, link)
-    missing = _need(system, link, [name for name, value in (("wire gauge (awg)", e.awg),
-                                                            ("one-way length (length_m)", e.length_m),
-                                                            ("the booster output's trip current (trip_a)", e.trip_a))
-                                   if value is None])
+    trip = dcc_trip(system, link)
+    ohm, chain, missing = _dcc_path(system, link)
+    missing += [fact for fact in trip_facts(system, link) if fact not in missing]
     if volts is None:
         missing += _need(system, link, ["peak track voltage (volts, or supply_v on its supply)"])
     if missing:
-        return Result(subject, "short at the far end", CANNOT, "Needs gauge, length, voltage and trip current.",
-                      missing)
-    amps = volts / _loop_ohm(link)
-    text = (f"a short at the far end would draw about {_amps(amps)} through the wire alone, "
-            f"against a {_amps(e.trip_a)} trip (wiring only: rail and joiners not included)")
-    if amps >= SHORT_MARGIN * e.trip_a:
+        return Result(subject, "short at the far end", CANNOT,
+                      "Needs gauge, length, voltage and trip current, on every link from the booster.", missing)
+    amps = volts / ohm
+    through = "the wire alone" if len(chain) == 1 else _path_text(system, chain, "")
+    text = (f"a short at the far end would draw about {_amps(amps)} through {through}, "
+            f"against a {_amps(trip)} trip (wiring only: rail and joiners not included)")
+    if amps >= SHORT_MARGIN * trip:
         return Result(subject, "short at the far end", OK, text)
-    if amps >= e.trip_a:
+    if amps >= trip:
         return Result(subject, "short at the far end", WARN,
                       text + f": under {SHORT_MARGIN:g} x the trip current. Do the quarter test there.")
     return Result(subject, "short at the far end", FAIL, text + ": a short there may never trip the booster.")
+
+
+def nec_ceiling_text(amps: float, awg: int, what: str) -> str:
+    """The FAIL text when ``amps`` (a fuse, or a booster trip) is above NEC 240.4(D)'s ceiling for this
+    gauge, else ''. The same wording for the fuse, the trip, per wire and per routing run."""
+    ceiling = cw.NEC_FUSE_MAX.get(awg)
+    if ceiling is None or amps <= ceiling:
+        return ""
+    return (f"{what} {_amps(amps)}, above the {_amps(ceiling)} that NEC 240.4(D) allows on {awg} AWG: it will not "
+            "protect this wire (NEC is a US reference; the CEC governs in BC).")
+
+
+def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
+    """On track power the booster trip is the only overcurrent protection, so each DCC wire must be
+    rated for the trip current, as a fuse must be below the rating of the wire it protects
+    (docs/cirkitt-designer.md). WARN above the gauge's lower rating, FAIL above its higher rating."""
+    if link.kind != "power" or link.elec.net != "dcc":
+        return None
+    subject = describe(system, link)
+    fault = _fault_result(system, link, "wire at trip current")
+    if fault:
+        return fault
+    trip = dcc_trip(system, link)
+    missing = _need(system, link, ["wire gauge (awg)"] if link.elec.awg is None else []) + trip_facts(system, link)
+    if missing and link.elec.awg is not None and trip is not None:
+        # The trip found already exceeds this gauge: what is missing could only raise it.
+        verdict = check_trip_vs_wire_at(link, trip)
+        if verdict.verdict == FAIL:
+            return Result(subject, "wire at trip current", FAIL,
+                          verdict.text + " Other facts are missing; see the list.", missing)
+    if missing:
+        return Result(subject, "wire at trip current", CANNOT, "Needs the gauge and the trip current.", missing)
+    return Result(subject, "wire at trip current", *_trip_grade(link, trip))
+
+
+def check_trip_vs_wire_at(link: ls.Link, trip: float) -> Result:
+    verdict, text = _trip_grade(link, trip)
+    return Result("", "wire at trip current", verdict, text)
+
+
+def _trip_grade(link: ls.Link, trip: float) -> Tuple[str, str]:
+    """(verdict, text) for a DCC wire of a known gauge against a trip current."""
+    awg, bundle = link.elec.awg, circuit_bundle(link)
+    over = nec_ceiling_text(trip, awg, "the booster trips at")
+    if over:
+        return FAIL, over
+    low, high = cw.ampacity(awg, bundle)
+    text = (f"the booster trips at {_amps(trip)}, the only overcurrent protection on track power; "
+            f"{awg} AWG is {cw.rating_text(awg, low, high)}" + _derated(awg, bundle))
+    if trip <= low:
+        return OK, text
+    if trip <= high:
+        return WARN, text + f": an overload under the trip runs it above {cw.lower_rating(awg)}. Use a heavier gauge."
+    return FAIL, (text + f": an overload under the trip, above {cw.higher_rating(awg)}, can overheat it without "
+                  "tripping. Use a heavier gauge.")
 
 
 def check_fuse(system: ls.System, link: ls.Link) -> Optional[Result]:
@@ -291,13 +948,22 @@ def check_fuse(system: ls.System, link: ls.Link) -> Optional[Result]:
     if e.fuse_a is None:
         return None
     subject = describe(system, link)
+    if _untagged(link):
+        return Result(subject, "fuse", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
     if e.awg is None:
         return Result(subject, "fuse", CANNOT, f"{_amps(e.fuse_a)} fuse: needs the wire gauge.",
                       _need(system, link, ["wire gauge (awg)"]))
-    low, _ = cw.ampacity(e.awg, e.bundle)
+    over = nec_ceiling_text(e.fuse_a, e.awg, "the fuse is")
+    if over:
+        return Result(subject, "fuse", FAIL, over)
+    bundle = circuit_bundle(link)
+    low, _ = cw.ampacity(e.awg, bundle)
     if e.fuse_a > low:
-        return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above what {e.awg} AWG may carry "
-                      f"({low:.2f} A): it will not protect this wire.")
+        how = cw.bundle_text(e.awg, bundle)
+        unverified = cw.RATING_BASIS[e.awg] == cw.UNVERIFIED and "UNVERIFIED" not in how
+        note = (f", {how}" if how else "") + (", source UNVERIFIED" if unverified else "")
+        return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above the {e.awg} AWG rating "
+                      f"({low:.2f} A{note}): it will not protect this wire.")
     amps, missing = link_current(system, link)
     if amps is None:
         return Result(subject, "fuse", CANNOT, f"{_amps(e.fuse_a)} fuse protects the wire; needs the load to "
@@ -408,12 +1074,15 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
 def run_checks(system: ls.System, source: str = "") -> Report:
     results: List[Result] = []
     for link in system.links:
+        mixed = check_mixed_net(system, link)
+        if mixed is not None:
+            results.append(mixed)
         if link.kind == "power" and link.elec.net == "ac":
             results.append(Result(describe(system, link), "mains", SKIP,
                                   "Mains wiring follows the electrical code; it is outside these checks."))
             continue
-        for check in (check_wire_current, check_voltage_drop, check_short, check_fuse, check_led,
-                      check_trip_vs_supply):
+        for check in (check_net, check_wire_current, check_voltage_drop, check_short, check_trip_vs_wire,
+                      check_fuse, check_led, check_trip_vs_supply):
             result = check(system, link)
             if result is not None:
                 results.append(result)

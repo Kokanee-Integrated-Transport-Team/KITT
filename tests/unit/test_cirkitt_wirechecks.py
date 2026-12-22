@@ -39,6 +39,21 @@ def by_check(results, wire):
 
 
 class WireCheckTests(unittest.TestCase):
+    def test_a_wire_of_another_net_on_a_dcc_fed_node_fails(self) -> None:
+        # Round 8, Y1: the dc wire itself (b2 -> track) shows the wiring fault, not only the DCC wire.
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("b2", "power", 600, supply_v=15.0, supply_a=10.0))
+        data["links"].append(load_bench.link("b2", "track", net="dc", awg=22, length_m=0.3))
+        system = ls.parse_system(data)
+        place = [{"id": "b2", "part": "psu", "ref": "PS2"}, {"id": "track", "part": "rail", "ref": "TR1"}]
+        wires = [{"id": "W1", "from": "b2:V_POS", "to": "track:RAIL_1", "awg": 22, "length_m": 0.3,
+                  "link": "b2 -> track"}]
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {"schema_version": 1, "place": place, "wires": wires})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["net"].verdict, cc.FAIL)
+        self.assertIn("track power and another net are joined", got["net"].text)
+        self.assertEqual(wc.worst_by_wire(wc.run(w))["W1"], cc.FAIL)
+
     def test_current_from_the_link(self) -> None:
         w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {"awg": 18, "length_m": 1.0, "link": "psu -> csb1"}))
         got = by_check(wc.run(w), "W1")
@@ -54,6 +69,80 @@ class WireCheckTests(unittest.TestCase):
         self.assertEqual(got["wire current"].verdict, cc.FAIL)              # 28 AWG: 0.83 / 1.4 A
         self.assertEqual(got["wire voltage drop"].verdict, cc.FAIL)         # 3 A x 0.213 x 2 = 1.28 V = 10.6%
         self.assertEqual(wc.worst_by_wire(wc.run(w)), {"W1": cc.FAIL})
+
+    def test_dcc_wire_against_the_trip(self) -> None:
+        # S58: each DCC conductor against the booster trip (5 A), the only overcurrent protection.
+        for awg, verdict in ((24, cc.FAIL), (22, cc.OK), (20, cc.WARN), (18, cc.OK)):
+            w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": awg, "length_m": 0.2, "link": "csb1 -> track"}))
+            got = by_check(wc.run(w), "W1")
+            self.assertEqual(got["wire at trip current"].verdict, verdict, awg)
+        w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"length_m": 0.2, "link": "csb1 -> track"}))
+        self.assertEqual(by_check(wc.run(w), "W1")["wire at trip current"].verdict, cc.CANNOT)
+
+    def test_feeder_wire_takes_the_booster_trip(self) -> None:
+        # Review C4: a feeder wire whose link records no trip uses the booster output's, for its drop too.
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("hub", "power", 600, dcc_source=False))
+        data["links"][2]["to"] = "hub"                                          # csb1 -> hub, trip 5 A
+        data["links"].append(load_bench.link("hub", "track", net="dcc", awg=22, length_m=0.3))
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 22, "length_m": 1.0,
+                       "link": "hub -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertNotEqual(got["wire voltage drop"].verdict, cc.CANNOT)
+        self.assertIn("5.00 A (trip)", got["wire voltage drop"].text)
+        trip = got["wire at trip current"]
+        self.assertEqual(trip.verdict, cc.OK)                                  # 22 AWG 5.0 A confined, at the limit
+        self.assertNotIn("derated", trip.text)                                 # no bundle recorded
+
+    def test_a_wire_below_an_untagged_link_is_not_graded(self) -> None:
+        # Round 4, N1 per wire: a feeder below a node fed by an untagged link gets no trip verdict.
+        data = load_bench.bench()
+        data["devices"] += [load_bench.device("x", "power", 600), load_bench.device("b2", "power", 620)]
+        data["links"][2]["to"] = "x"
+        data["links"].append(load_bench.link("b2", "x", awg=22, length_m=0.3, trip_a=8.0))
+        data["links"].append(load_bench.link("x", "track", net="dcc", awg=22, length_m=0.3))
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 22, "length_m": 1.0,
+                       "link": "x -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["wire at trip current"].verdict, cc.CANNOT)
+        self.assertEqual(got["wire voltage drop"].verdict, cc.CANNOT)
+
+    def test_wire_above_the_nec_ceiling_fails(self) -> None:
+        # Round 5, T1 per wire: 18 AWG behind an 8 A trip.
+        data = load_bench.bench()
+        data["links"][2]["trip_a"] = 8.0
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 18, "length_m": 0.5,
+                       "link": "csb1 -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["wire at trip current"].verdict, cc.FAIL)
+        self.assertIn("240.4(D)", got["wire at trip current"].text)
+
+    def test_untagged_link_wires_are_not_checked(self) -> None:
+        # Review R2: a wire on a power link with no net gets no current or drop verdict.
+        data = load_bench.bench()
+        data["links"][2].pop("net")
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 22, "length_m": 1.0,
+                       "link": "csb1 -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["wire current"].verdict, cc.CANNOT)
+        self.assertEqual(got["wire voltage drop"].verdict, cc.CANNOT)
+        self.assertTrue(any("net (dc or dcc)" in f for f in got["wire current"].missing))
 
     def test_dcc_drop_at_trip_current(self) -> None:
         w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": 22, "length_m": 1.0, "link": "csb1 -> track"}))
@@ -88,11 +177,11 @@ class WireCheckTests(unittest.TestCase):
             "schema_version": 1,
             "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"},
                       {"id": "track", "part": "rail", "ref": "TR1"}],
-            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 22, "current_a": 2.5,
+            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 24, "current_a": 2.5,
                        "link": "psu -> csb1"}]})])
         got = by_check(wc.run(w), "W1")["wire current"]
-        self.assertEqual(got.verdict, cc.WARN)              # 2.5 A > 3 A x 0.76 = 2.28 A
-        self.assertIn("5 in a bundle", got.text)
+        self.assertEqual(got.verdict, cc.WARN)              # 24 AWG: 2.5 A > 2.1 A x 0.76 = 1.60 A, < 2.66 A
+        self.assertIn("derated for 5 wires run together", got.text)
 
     def test_missing_facts_are_named(self) -> None:
         w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {}))
