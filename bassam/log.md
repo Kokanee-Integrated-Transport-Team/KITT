@@ -342,3 +342,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 20:17 UTC: owner page click relayed to Ron XVIII word for word: Q-188 answer 'JQ-4 (a): microswitches | JQ-5 (a): block occupied while a frog is dead | JQ-7 (a): modify the laid turnouts | JQ-8 (a): rename; main district'.
 - 2026-12-22 20:18 UTC: Ron XVIII: #250 round 3 changes (R3-1 GUI tests with real verdicts and mutants, R3-2 routing SVG header lines and repo-relative path, minors) sent to the worker, cap 35 calls.
 - 2026-12-22 20:24 UTC: #250 round 3 0425bd6 (GUI tests with real verdicts, mutants A4 B2 B4 A8 A9 killed; routing SVG header lines, repo-relative path; minors), CI pass; sent to Ron XVIII. No workers running.
+- 2026-12-22 20:40 UTC: Ron XVIII: #250 READY at 0425bd6 (record d199c94). prmap v112: #250 after #244; owner's approval also approves the ranges (D-557) with the Q-192 answer. Ten minor items wait for the round after Q-192.
