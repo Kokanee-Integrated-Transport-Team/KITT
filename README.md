@@ -78,7 +78,7 @@ firmware/    — Microcontroller firmware for mechanical subsystems
 hardware/    — Mechanical and electrical design artifacts
 services/    — Raspberry Pi orchestration and support services
 tests/       — Simulation, validation, and safety tests
-webapp/      — User interface and monitoring components
+webapp/      — Leaderboard and staff roster data files read by KITT LINK (the web UI was removed)
 
 ## EX‑CSB1 / EX‑RAIL Production Skeleton
 

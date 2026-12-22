@@ -365,7 +365,7 @@ These aren't built on the test table. At full size their positions come from the
   depends on the test table's single Mega, and how it joins the block bus or the CSB1.
 - **Fridge:** the inventory sensors and the dispense mechanism (orders check fridge stock; Mom's record of 2026-12-11,
   unproven). **ASK Fridge:** its controller, its power draw and surge, and how it talks to the Pi.
-- **Ordering station:** the KITT webapp on a screen, at a spot the owner chooses. It needs a network
+- **Ordering station:** KITT LINK on a screen, at a spot the owner chooses. It needs a network
   link to the Pi and one outlet. **OWNER:** where it goes, and whether it is wired or Wi-Fi.
 - **Parking siding** for the beer trains (still undefined): **OWNER**, from the track plan.
 
