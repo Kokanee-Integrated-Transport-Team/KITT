@@ -84,7 +84,7 @@ class CircuitTests(unittest.TestCase):
         self.assertAlmostEqual(flows.wire_amps["W1"], 1.5, places=6)
         self.assertAlmostEqual(flows.wire_amps["W2"], 1.5, places=6)
 
-    def test_chained_bridges_carry_current(self) -> None:
+    def test_chained_bridges_conduct_current(self) -> None:
         w = wiring([("W1", "csb1:OUT_1", "probe:A"), ("W2", "probe:D", "track:RAIL_1"),
                     ("W3", "csb1:OUT_2", "track:RAIL_2")],
                    [{"id": "probe", "title": "Probe", "part": "probe", "ref": "U9"}])
