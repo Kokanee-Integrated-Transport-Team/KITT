@@ -1,0 +1,515 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1170" viewBox="0 0 1440 1170">
+<rect x="0" y="0" width="1440" height="1170" fill="#ffffff"/>
+<text x="20" y="32" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#000000">Turnout Mega node: every pin (Keyestudio KS0002 Mega 2560 + KS0006 shield; one per turnout)</text>
+<text x="20" y="52" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#333333">Source: review/turnout-wiring-preliminary-2026-12-21/turnout-wiring.html:232-243 (drawn), review/physical-audit-2026-12-22.md TM-1 to TM-15 and PA-17 to PA-21 (proposals, issues). 5 V logic.</text>
+<rect x="20" y="70" width="92" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="85" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Pin</text>
+<rect x="112" y="70" width="210" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="85" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Function</text>
+<rect x="322" y="70" width="398" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="85" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Connects to (part, pin)</text>
+<rect x="20" y="92" width="92" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="25" y="107" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D0 RX0</text>
+<rect x="112" y="92" width="210" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="117" y="107" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">16U2 USB-serial via 1 k</text>
+<rect x="322" y="92" width="398" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="327" y="107" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">bench flashing only (D-439); no runtime use</text>
+<rect x="20" y="114" width="92" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="25" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D1 TX0</text>
+<rect x="112" y="114" width="210" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="117" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">16U2 USB-serial via 1 k</text>
+<rect x="322" y="114" width="398" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="327" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">bench flashing only (D-439)</text>
+<rect x="20" y="136" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D2 INT4</text>
+<rect x="112" y="136" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 INT</text>
+<rect x="322" y="136" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 pin 12 (driven output)</text>
+<rect x="20" y="158" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D3 INT5</text>
+<rect x="112" y="158" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">DCC input</text>
+<rect x="322" y="158" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">6N137 VO pin 6; needs 1 to 4.7 k pull-up to 5 V (none drawn)</text>
+<rect x="20" y="180" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D4</text>
+<rect x="112" y="180" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 loop-back out 1</text>
+<rect x="322" y="180" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">330 ohm, wire through BD20 hole to 0 V (D-378)</text>
+<rect x="20" y="202" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D5</text>
+<rect x="112" y="202" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 loop-back out 2</text>
+<rect x="322" y="202" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">330 ohm, wire through BD20 hole to 0 V (D-378)</text>
+<rect x="20" y="224" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D6</text>
+<rect x="112" y="224" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="322" y="224" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="246" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D7 OC4B</text>
+<rect x="112" y="246" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">keep-alive pulse out</text>
+<rect x="322" y="246" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">keep-alive timer (part not chosen)</text>
+<rect x="20" y="268" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D8 OC4C</text>
+<rect x="112" y="268" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">frog-enable relay</text>
+<rect x="322" y="268" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2N7000 gate &gt; G2R-1-E coil (106 mA)</text>
+<rect x="20" y="290" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D9 OC2B</text>
+<rect x="112" y="290" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">servo signal (Servo lib, Timer5)</text>
+<rect x="322" y="290" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">KS0006 G-V-S: V = servo rail (no regulator chosen)</text>
+<rect x="20" y="312" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D10 OC2A</text>
+<rect x="112" y="312" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">38 kHz IR drive, Timer2 CTC</text>
+<rect x="322" y="312" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2N7000 &gt; 3 x TSAL6200 (gate per beam needed)</text>
+<rect x="20" y="334" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D11</text>
+<rect x="112" y="334" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="322" y="334" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="356" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D12</text>
+<rect x="112" y="356" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="322" y="356" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="378" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="393" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D13</text>
+<rect x="112" y="378" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="393" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free (L LED on reference board)</text>
+<rect x="322" y="378" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="393" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="400" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="415" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D14 TX3</text>
+<rect x="112" y="400" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="415" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 3 HSU (PQ-110 a)</text>
+<rect x="322" y="400" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="415" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 RXD, 4-core lead, 5 V TTL</text>
+<rect x="20" y="422" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="437" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D15 RX3</text>
+<rect x="112" y="422" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="437" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 3 HSU</text>
+<rect x="322" y="422" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="437" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 TXD</text>
+<rect x="20" y="444" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D16 TX2</text>
+<rect x="112" y="444" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 2 HSU</text>
+<rect x="322" y="444" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 RXD</text>
+<rect x="20" y="466" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="481" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D17 RX2</text>
+<rect x="112" y="466" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="481" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 2 HSU</text>
+<rect x="322" y="466" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="481" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 TXD</text>
+<rect x="20" y="488" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D18 TX1</text>
+<rect x="112" y="488" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 1 HSU</text>
+<rect x="322" y="488" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 RXD</text>
+<rect x="20" y="510" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D19 RX1</text>
+<rect x="112" y="510" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 1 HSU</text>
+<rect x="322" y="510" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 TXD</text>
+<rect x="20" y="532" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D20 SDA</text>
+<rect x="112" y="532" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free (10 k pull-up on ref board)</text>
+<rect x="322" y="532" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="554" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D21 SCL</text>
+<rect x="112" y="554" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free (10 k pull-up on ref board)</text>
+<rect x="322" y="554" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="576" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="591" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D22</text>
+<rect x="112" y="576" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="591" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 1 SPI CS (SPI option)</text>
+<rect x="322" y="576" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="591" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 SS; freed if readers use HSU</text>
+<rect x="20" y="598" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="613" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D23</text>
+<rect x="112" y="598" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="613" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 2 SPI CS (SPI option)</text>
+<rect x="322" y="598" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="613" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 SS; freed under HSU</text>
+<rect x="20" y="620" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="635" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D24</text>
+<rect x="112" y="620" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="635" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reader 3 SPI CS (SPI option)</text>
+<rect x="322" y="620" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="635" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532 SS; freed under HSU</text>
+<rect x="20" y="642" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="657" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D25</text>
+<rect x="112" y="642" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="657" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">beam P enable (P5-113)</text>
+<rect x="322" y="642" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="657" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">gate part to emitter P driver</text>
+<rect x="20" y="664" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D26</text>
+<rect x="112" y="664" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">beam S enable</text>
+<rect x="322" y="664" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">gate part to emitter S driver</text>
+<rect x="20" y="686" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="701" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D27</text>
+<rect x="112" y="686" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="701" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">beam D enable</text>
+<rect x="322" y="686" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="701" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">gate part to emitter D driver</text>
+<rect x="20" y="708" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D28</text>
+<rect x="112" y="708" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">keep-alive readback (P5-121)</text>
+<rect x="322" y="708" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">switched rail sense</text>
+<rect x="20" y="730" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D29</text>
+<rect x="112" y="730" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="322" y="730" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="752" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="767" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D30</text>
+<rect x="112" y="752" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="767" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">normal end-of-travel contact</text>
+<rect x="322" y="752" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="767" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reed to 0 V; 10 k pull-up, 100 nF (parts not listed)</text>
+<rect x="20" y="774" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="789" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D31</text>
+<rect x="112" y="774" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="789" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reverse end-of-travel contact</text>
+<rect x="322" y="774" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="789" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reed to 0 V; SAME NODE as route relay P-MOSFET gate (P5-147)</text>
+<rect x="20" y="796" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="811" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D32</text>
+<rect x="112" y="796" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="811" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 LOGIC in 1 (PQ-115)</text>
+<rect x="322" y="796" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="811" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 TB2; 10 k to 5 V + 0.47 uF</text>
+<rect x="20" y="818" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="25" y="833" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D33</text>
+<rect x="112" y="818" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="117" y="833" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 LOGIC in 2 (PQ-115)</text>
+<rect x="322" y="818" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="327" y="833" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 TB2; 10 k to 5 V + 0.47 uF</text>
+<rect x="20" y="840" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="855" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D34</text>
+<rect x="112" y="840" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="855" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IR receiver beam P</text>
+<rect x="322" y="840" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="855" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TSSP4038 pin 1 OUT; VS from logic 5 V, not G-V-S V</text>
+<rect x="20" y="862" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="877" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D35</text>
+<rect x="112" y="862" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="877" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IR receiver beam S</text>
+<rect x="322" y="862" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="877" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TSSP4038 OUT (pin order OUT, GND, VS)</text>
+<rect x="20" y="884" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D36</text>
+<rect x="112" y="884" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="117" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IR receiver beam D</text>
+<rect x="322" y="884" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="327" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TSSP4038 OUT</text>
+<rect x="20" y="906" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="921" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D37</text>
+<rect x="112" y="906" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="921" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 1</text>
+<rect x="322" y="906" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="921" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="20" y="928" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="943" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D38</text>
+<rect x="112" y="928" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="943" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 2</text>
+<rect x="322" y="928" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="943" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="20" y="950" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D39</text>
+<rect x="112" y="950" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="117" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 3</text>
+<rect x="322" y="950" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="327" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="70" width="92" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="735" y="85" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Pin</text>
+<rect x="822" y="70" width="210" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="827" y="85" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Function</text>
+<rect x="1032" y="70" width="398" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="85" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Connects to (part, pin)</text>
+<rect x="730" y="92" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="107" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D40</text>
+<rect x="822" y="92" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="107" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 4</text>
+<rect x="1032" y="92" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="107" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="114" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D41</text>
+<rect x="822" y="114" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 5</text>
+<rect x="1032" y="114" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="136" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D42</text>
+<rect x="822" y="136" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 6</text>
+<rect x="1032" y="136" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="158" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D43</text>
+<rect x="822" y="158" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 7</text>
+<rect x="1032" y="158" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="180" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D44</text>
+<rect x="822" y="180" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 8</text>
+<rect x="1032" y="180" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="202" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D45</text>
+<rect x="822" y="202" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 9</text>
+<rect x="1032" y="202" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="224" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D46</text>
+<rect x="822" y="224" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 10</text>
+<rect x="1032" y="224" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="246" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D47</text>
+<rect x="822" y="246" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 11</text>
+<rect x="1032" y="246" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="268" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D48</text>
+<rect x="822" y="268" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 12</text>
+<rect x="1032" y="268" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="290" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D49</text>
+<rect x="822" y="290" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 13</text>
+<rect x="1032" y="290" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input; lamp on switched lamp rail</text>
+<rect x="730" y="312" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="735" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D50 MISO</text>
+<rect x="822" y="312" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="827" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SPI MISO</text>
+<rect x="1032" y="312" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 SO pin 15; readers too if SPI kept (shared bus)</text>
+<rect x="730" y="334" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="735" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D51 MOSI</text>
+<rect x="822" y="334" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="827" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SPI MOSI</text>
+<rect x="1032" y="334" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 SI pin 14; readers too if SPI kept</text>
+<rect x="730" y="356" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="735" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D52 SCK</text>
+<rect x="822" y="356" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="827" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SPI SCK</text>
+<rect x="1032" y="356" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 SCK pin 13; readers too if SPI kept</text>
+<rect x="730" y="378" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="393" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">D53 SS</text>
+<rect x="822" y="378" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="393" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 CS (set OUTPUT first)</text>
+<rect x="1032" y="378" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="393" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">MCP2515 CS pin 16; add pull-up</text>
+<rect x="730" y="400" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="415" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A0</text>
+<rect x="822" y="400" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="415" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 14</text>
+<rect x="1032" y="400" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="415" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input</text>
+<rect x="730" y="422" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="437" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A1</text>
+<rect x="822" y="422" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="437" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 15</text>
+<rect x="1032" y="422" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="437" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input</text>
+<rect x="730" y="444" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A2</text>
+<rect x="822" y="444" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">lamp 16</text>
+<rect x="1032" y="444" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TBD62083APG input</text>
+<rect x="730" y="466" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="481" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A3</text>
+<rect x="822" y="466" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="481" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="466" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="481" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="488" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A4</text>
+<rect x="822" y="488" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="488" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="503" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="510" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A5</text>
+<rect x="822" y="510" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="510" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="525" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="532" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A6</text>
+<rect x="822" y="532" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="532" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="547" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="554" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A7</text>
+<rect x="822" y="554" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="554" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="576" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="735" y="591" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A8</text>
+<rect x="822" y="576" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="827" y="591" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">node id strap 1 (P5-106)</text>
+<rect x="1032" y="576" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="591" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">strap to 0 V</text>
+<rect x="730" y="598" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="735" y="613" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A9</text>
+<rect x="822" y="598" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="827" y="613" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">node id strap 2 (P5-106)</text>
+<rect x="1032" y="598" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="613" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">strap to 0 V</text>
+<rect x="730" y="620" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="735" y="635" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A10</text>
+<rect x="822" y="620" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="827" y="635" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">node id strap 3 (P5-106)</text>
+<rect x="1032" y="620" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="635" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">strap to 0 V</text>
+<rect x="730" y="642" width="92" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="735" y="657" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A11</text>
+<rect x="822" y="642" width="210" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="827" y="657" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">node id strap 4 (P5-106)</text>
+<rect x="1032" y="642" width="398" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="657" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">strap to 0 V</text>
+<rect x="730" y="664" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A12</text>
+<rect x="822" y="664" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="664" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="679" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="686" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="701" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A13</text>
+<rect x="822" y="686" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="701" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="686" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="701" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="708" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A14</text>
+<rect x="822" y="708" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="708" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="730" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">A15</text>
+<rect x="822" y="730" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<rect x="1032" y="730" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="745" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="752" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="735" y="767" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">5V pin</text>
+<rect x="822" y="752" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="827" y="767" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">logic 5 V IN</text>
+<rect x="1032" y="752" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="767" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">OKI-78SR-5/1.5 out; drawn via shield terminal: not a path</text>
+<rect x="730" y="774" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="789" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">5V_2, 5V_3</text>
+<rect x="822" y="774" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="789" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">alternative 5 V entry</text>
+<rect x="1032" y="774" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="789" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2x18 header top</text>
+<rect x="730" y="796" width="92" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="811" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">GND (all)</text>
+<rect x="822" y="796" width="210" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="811" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">node 0 V</text>
+<rect x="1032" y="796" width="398" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="811" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">OKI out -, shield, BD20 TB1 if read here</text>
+<rect x="730" y="818" width="92" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="735" y="833" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">VIN, barrel</text>
+<rect x="822" y="818" width="210" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="827" y="833" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="1032" y="818" width="398" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="833" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">7 to 12 V; KS0002 regulator not identified</text>
+<rect x="730" y="840" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="855" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">3V3</text>
+<rect x="822" y="840" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="855" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused (50 mA)</text>
+<rect x="1032" y="840" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="855" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="862" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="877" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">IOREF, AREF</text>
+<rect x="822" y="862" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="877" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="1032" y="862" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="877" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="884" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">RESET</text>
+<rect x="822" y="884" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="1032" y="884" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="906" width="92" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="735" y="921" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">ICSP x2</text>
+<rect x="822" y="906" width="210" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="827" y="921" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="1032" y="906" width="398" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="921" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="730" y="928" width="92" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="735" y="943" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">USB-B</text>
+<rect x="822" y="928" width="210" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="827" y="943" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">bench PC only</text>
+<rect x="1032" y="928" width="398" height="22" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="943" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unplug 12 V, tap, frog, CAN and node 5 V first</text>
+<rect x="730" y="950" width="92" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="735" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="start" fill="#000000">KS0006 term.</text>
+<rect x="822" y="950" width="210" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="827" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">switched servo rail only</text>
+<rect x="1032" y="950" width="398" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1037" y="965" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">jumper removed: feeds every digital-side V pin</text>
+<rect x="20" y="992" width="1400" height="152" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="30" y="1010" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Legend and counts</text>
+<rect x="30" y="1022" width="22" height="16" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="58" y="1035" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">drawn use (turnout-wiring.html)</text>
+<rect x="310" y="1022" width="22" height="16" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="338" y="1035" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">proposal from this audit</text>
+<rect x="590" y="1022" width="22" height="16" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="618" y="1035" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">drawn, with a physical issue to fix</text>
+<rect x="870" y="1022" width="22" height="16" fill="#ffe9cc" stroke="#888888" stroke-width="1"/>
+<text x="898" y="1035" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reserved or unused by rule</text>
+<rect x="1150" y="1022" width="22" height="16" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1178" y="1035" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free</text>
+<text x="30" y="1062" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Drawn: 34 pins (31 digital, 3 analog), none assigned twice; the drawing&#x27;s &#x27;about 19 digital free&#x27; should read 21. With every proposal and readers on HSU (D22 to D24 freed): 49 of 68 usable pins.</text>
+<text x="30" y="1078" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Interrupts used: D2, D3 only. Timers: Timer0 millis and micros (NmraDcc), Timer2 for D10, Timer5 for the Servo library; tone() must not be used. D44 to D46 are plain outputs.</text>
+<text x="30" y="1094" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Issues: D50 to D52 shared by the MCP2515 and the readers (PA-17); D31 node shared with the route relay gate (PA-19); D34 to D36 receivers need logic 5 V (PA-18);</text>
+<text x="30" y="1110" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">D3 opto output has no pull-up (PA-21); D9 servo rail has no regulator and the keep-alive switch cannot cut it (PA-3); logic 5 V must land on a Mega 5V pin (PA-18).</text>
+<text x="30" y="1126" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Not verified: which KS0006 headers bring out D14 to D19, D50 to D53 and the Mega power pins (image only); KS0002 regulator and USB switch-over.</text>
+</svg>

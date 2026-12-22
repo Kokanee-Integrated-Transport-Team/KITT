@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1300" viewBox="0 0 1700 1300">
+<rect x="0" y="0" width="1700" height="1300" fill="#ffffff"/>
+<text x="20" y="32" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#000000">KITT ground and isolation domains: where they join and what separates them (as designed, 2026-12-22)</text>
+<text x="20" y="52" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#333333">Source: review/physical-audit-2026-12-22.md (Whole-system sums, USB and isolation; PA-14, PA-42). Desk audit; ratings not read are marked.</text>
+<rect x="30" y="70" width="560" height="150" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="40" y="90" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Legend</text>
+<rect x="59" y="104" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="61" y1="104" x2="61" y2="126" stroke="#000000" stroke-width="2.5"/>
+<line x1="69" y1="104" x2="69" y2="126" stroke="#000000" stroke-width="2.5"/>
+<polyline points="42,115 88,115" fill="none" stroke="#000000" stroke-width="2"/>
+<rect x="59" y="104" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="61" y1="104" x2="61" y2="126" stroke="#000000" stroke-width="2.5"/>
+<line x1="69" y1="104" x2="69" y2="126" stroke="#000000" stroke-width="2.5"/>
+<text x="100" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">barrier with a read rating (label gives part and rating)</text>
+<polyline points="42,142 88,142" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="59" y="131" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="61" y1="131" x2="61" y2="153" stroke="#000000" stroke-width="2.5"/>
+<line x1="69" y1="131" x2="69" y2="153" stroke="#000000" stroke-width="2.5"/>
+<text x="100" y="146" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">barrier whose rating is not read or not published</text>
+<line x1="42" y1="168" x2="88" y2="168" stroke="#000000" stroke-width="5"/>
+<text x="96" y="172" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">conductive join between domains (label says how)</text>
+<line x1="42" y1="192" x2="88" y2="192" stroke="#c00000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="96" y="196" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">physically possible join by mis-cabling: must not happen</text>
+<text x="42" y="212" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000">Each plug-in supply is also a mains-to-output barrier from [E] to its domain (marks and classes not read).</text>
+<rect x="650" y="70" width="420" height="110" fill="#f2f2f2" stroke="#333333" stroke-width="1.5"/>
+<text x="657" y="88" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[E] Building earth and mains, 120 V AC</text>
+<text x="657" y="104" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GFCI required on the full layout (D-451); none chosen</text>
+<text x="657" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">supply barriers to each domain: marks not read</text>
+<text x="657" y="134" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GST40A12: -V not tied to FG; O/P-FG 0.5 kVAC</text>
+<rect x="1150" y="70" width="300" height="80" fill="#f2f2f2" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1157" y="88" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Fridge relay box (not chosen)</text>
+<text x="1157" y="104" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">mains side to trigger side: P5-11</text>
+<text x="1157" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">trigger from fridge Rev H J8/J9</text>
+<rect x="650" y="270" width="420" height="180" fill="#eef4ff" stroke="#333333" stroke-width="1.5"/>
+<text x="657" y="288" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[P] Pi domain</text>
+<text x="657" y="304" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi 0 V, USB shells, 27 W supply output (2-pin plug)</text>
+<text x="657" y="319" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">hub H1 and H2 0 V and hub supply outputs</text>
+<text x="657" y="334" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">keyboard and mouse</text>
+<text x="657" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">upstream side of 2107 #1 to #4</text>
+<text x="657" y="364" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">every J5 adapter 0 V and VCC</text>
+<text x="657" y="379" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  (= Rev H GND_ISO and VISO)</text>
+<text x="657" y="394" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Earthed only through a 3-prong display, if any</text>
+<text x="657" y="409" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Full size: H2 brings [P] into the stations</text>
+<rect x="40" y="250" width="380" height="130" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="47" y="268" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[T1] Command-station track</text>
+<text x="47" y="284" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2107 #1 isolated side = CSB1 GND</text>
+<text x="47" y="299" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= J114 shell = J201 negative</text>
+<text x="47" y="314" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= B2 and PROG rails</text>
+<text x="47" y="329" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">supply floating (D-327), not chosen</text>
+<rect x="40" y="520" width="380" height="120" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="47" y="538" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[T2] Booster track</text>
+<text x="47" y="554" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">booster GND = its supply negative</text>
+<text x="47" y="569" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= A1 and A2 rails = booster logic</text>
+<text x="47" y="584" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no Pi link (flash from a PC only)</text>
+<rect x="1290" y="250" width="380" height="80" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1297" y="268" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[G] Gateway USB side</text>
+<text x="1297" y="284" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SH-C30G USB 0 V = 2107 #2 isolated side</text>
+<rect x="1290" y="450" width="380" height="100" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1297" y="468" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[C] CAN island</text>
+<text x="1297" y="484" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">every ISO1042 side 2 and R1SX output</text>
+<text x="1297" y="499" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Cat5e pins 1, 2, 3, 6</text>
+<text x="1297" y="514" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SH-C30G CAN-side isolated GND</text>
+<rect x="1290" y="730" width="380" height="130" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1297" y="748" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[N] Turnout node domain (T1 to T4)</text>
+<text x="1297" y="764" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">shared GST40A12 0 V joins every node</text>
+<text x="1297" y="779" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Mega, MCP2515, ISO1042 side 1, R1SX in,</text>
+<text x="1297" y="794" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">coils, servo, lamps, readers, 6N137 out,</text>
+<text x="1297" y="809" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 GND where a node reads it</text>
+<rect x="40" y="790" width="380" height="120" fill="#f6eefc" stroke="#333333" stroke-width="1.5"/>
+<text x="47" y="808" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[H] Hut 0 domain</text>
+<text x="47" y="824" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Mega 0 V = psu_mega and psu_acc 0 V</text>
+<text x="47" y="839" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= EPICAC, PCA9685, hut-0-read BD20 GND</text>
+<text x="47" y="854" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= 2107 #3 isolated side</text>
+<rect x="470" y="1010" width="300" height="100" fill="#fffbe6" stroke="#333333" stroke-width="1.5"/>
+<text x="477" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[B] BOS-1 domain</text>
+<text x="477" y="1044" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">outlet 5 V negative = Zero, PN532,</text>
+<text x="477" y="1059" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ring = adapter 0 V</text>
+<text x="477" y="1074" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= 2107 #4 isolated side</text>
+<rect x="840" y="1010" width="380" height="120" fill="#fdeeee" stroke="#333333" stroke-width="1.5"/>
+<text x="847" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[R1 to R4] Rev H, one per board</text>
+<text x="847" y="1044" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">24 V supply negative = board GND</text>
+<text x="847" y="1059" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= Zero GND = TMC2209 GND, J3 phases</text>
+<text x="847" y="1074" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">= inputs, J6, LEDs, fan</text>
+<text x="847" y="1089" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">D-506 relay (not designed) would bridge</text>
+<text x="847" y="1104" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">R(elevator) and [T1]</text>
+<rect x="1290" y="1010" width="380" height="100" fill="#f2f2f2" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1297" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">[S] E-stop loop and master relay</text>
+<text x="1297" y="1044" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">not designed; one isolated contact per</text>
+<text x="1297" y="1059" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J2 and J6 (P5-40); relay contacts in</text>
+<text x="1297" y="1074" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">both CSB1 DC leads ([T1], [T2])</text>
+<polyline points="860,180 860,270" fill="none" stroke="#000000" stroke-width="3" stroke-dasharray="9 5"/>
+<text x="870" y="212" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">display 3-prong cord joins [P] to earth</text>
+<text x="870" y="225" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">through the HDMI shield (H6, UNVERIFIED)</text>
+<polyline points="1070,110 1150,110" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="1104" y="99" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="1106" y1="99" x2="1106" y2="121" stroke="#000000" stroke-width="2.5"/>
+<line x1="1114" y1="99" x2="1114" y2="121" stroke="#000000" stroke-width="2.5"/>
+<polyline points="650,320 420,320" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="529" y="309" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="531" y1="309" x2="531" y2="331" stroke="#000000" stroke-width="2.5"/>
+<line x1="539" y1="309" x2="539" y2="331" stroke="#000000" stroke-width="2.5"/>
+<text x="535" y="344" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">2107 #1: ADuM4160 + ADuM5000</text>
+<text x="535" y="357" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(ratings not read)</text>
+<polyline points="1070,300 1290,300" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="1174" y="289" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="1176" y1="289" x2="1176" y2="311" stroke="#000000" stroke-width="2.5"/>
+<line x1="1184" y1="289" x2="1184" y2="311" stroke="#000000" stroke-width="2.5"/>
+<text x="1180" y="324" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">2107 #2</text>
+<text x="1180" y="337" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(ratings not read)</text>
+<polyline points="1480,330 1480,450" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="1469" y="384" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="1469" y1="386" x2="1491" y2="386" stroke="#000000" stroke-width="2.5"/>
+<line x1="1469" y1="394" x2="1491" y2="394" stroke="#000000" stroke-width="2.5"/>
+<text x="1500" y="386" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">SH-C30G internal isolation</text>
+<text x="1500" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(no rating published)</text>
+<polyline points="1480,550 1480,730" fill="none" stroke="#000000" stroke-width="2"/>
+<rect x="1469" y="634" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="1469" y1="636" x2="1491" y2="636" stroke="#000000" stroke-width="2.5"/>
+<line x1="1469" y1="644" x2="1491" y2="644" stroke="#000000" stroke-width="2.5"/>
+<text x="1500" y="628" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">ISO1042 5000 Vrms in parallel with</text>
+<text x="1500" y="641" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">R1SX-0505 1 kVDC 1 s, 500 VAC:</text>
+<text x="1500" y="654" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">the R1SX sets this barrier</text>
+<polyline points="120,380 120,520" fill="none" stroke="#000000" stroke-width="5"/>
+<text x="128" y="440" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">JOINED: wheels</text>
+<text x="128" y="453" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">across district gaps</text>
+<polyline points="340,380 340,520" fill="none" stroke="#000000" stroke-width="2"/>
+<rect x="329" y="444" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="329" y1="446" x2="351" y2="446" stroke="#000000" stroke-width="2.5"/>
+<line x1="329" y1="454" x2="351" y2="454" stroke="#000000" stroke-width="2.5"/>
+<text x="358" y="440" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">RailSync</text>
+<text x="358" y="453" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">TLP2361</text>
+<text x="358" y="466" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">3750 Vrms</text>
+<polyline points="420,360 470,360 470,600" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<polyline points="420,600 1200,600 1200,795 1290,795" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<circle cx="470" cy="600" r="3.5" fill="#000000"/>
+<rect x="1189" y="694" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="1189" y1="696" x2="1211" y2="696" stroke="#000000" stroke-width="2.5"/>
+<line x1="1189" y1="704" x2="1211" y2="704" stroke="#000000" stroke-width="2.5"/>
+<text x="1215" y="650" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">6N137 taps 5000 Vrms;</text>
+<text x="1215" y="663" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">BD20 transformers (not rated);</text>
+<text x="1215" y="676" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">G2R relays 5,000 VAC coil to</text>
+<text x="1215" y="689" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">contact, perfboard creepage</text>
+<text x="1215" y="702" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">not read (P5-27)</text>
+<text x="800" y="592" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">[T1] and [T2] to every turnout node: DCC taps, BD20 sense, frog relay contacts</text>
+<polyline points="230,640 230,790" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="219" y="709" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="219" y1="711" x2="241" y2="711" stroke="#000000" stroke-width="2.5"/>
+<line x1="219" y1="719" x2="241" y2="719" stroke="#000000" stroke-width="2.5"/>
+<text x="248" y="711" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">BD20 transformers</text>
+<text x="248" y="724" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(not rated)</text>
+<polyline points="700,450 700,740 330,740 330,790" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="514" y="729" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="516" y1="729" x2="516" y2="751" stroke="#000000" stroke-width="2.5"/>
+<line x1="524" y1="729" x2="524" y2="751" stroke="#000000" stroke-width="2.5"/>
+<text x="520" y="764" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">2107 #3</text>
+<text x="520" y="777" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(ratings not read)</text>
+<polyline points="780,450 780,960 620,960 620,1010" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="694" y="949" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="696" y1="949" x2="696" y2="971" stroke="#000000" stroke-width="2.5"/>
+<line x1="704" y1="949" x2="704" y2="971" stroke="#000000" stroke-width="2.5"/>
+<text x="700" y="984" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">2107 #4 (ratings not read)</text>
+<polyline points="900,450 900,1010" fill="none" stroke="#000000" stroke-width="2"/>
+<rect x="889" y="874" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="889" y1="876" x2="911" y2="876" stroke="#000000" stroke-width="2.5"/>
+<line x1="889" y1="884" x2="911" y2="884" stroke="#000000" stroke-width="2.5"/>
+<text x="892" y="860" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">ISO7742</text>
+<text x="892" y="873" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">5000 Vrms</text>
+<text x="892" y="886" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">VIOWM 1500 Vrms</text>
+<polyline points="970,450 970,1010" fill="none" stroke="#c00000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="1048" y="815" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">Left red line, BYPASS:</text>
+<text x="1048" y="828" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">Zero USB-C to a hub or the Pi</text>
+<text x="1048" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(VBUS and GND direct; PA-7)</text>
+<polyline points="1040,450 1040,1010" fill="none" stroke="#c00000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="1048" y="910" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">Right red line, BYPASS:</text>
+<text x="1048" y="923" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">J5 lead fitted to J3</text>
+<text x="1048" y="936" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(motor phases up to 24 V; PA-6)</text>
+<polyline points="1290,1070 1220,1070" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="1255" y="1063" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#7b3fa0" stroke="#ffffff" stroke-width="3" paint-order="stroke">isolated contacts</text>
+<rect x="30" y="1160" width="1640" height="125" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="40" y="1180" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Barriers between each domain and the Pi domain [P]</text>
+<text x="40" y="1200" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">[T1] command-station track: 1 (2107 #1, ratings not read). [T2] booster track: joined to [T1] by wheels, so also 1 (2107 #1). A mains fault in either CSB1 supply reaches [P] through 2107 #1 alone.</text>
+<text x="40" y="1217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">[N] turnout nodes: 3 in series via the CAN path (R1SX 1 kVDC with ISO1042; SH-C30G unrated; 2107 #2), or via the track and then 2107 #1.</text>
+<text x="40" y="1234" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">[H] hut 0: 1 (2107 #3). [B] BOS-1: 1 (2107 #4). [R] Rev H: 1 (ISO7742, the only barrier to [P] with a read rating), or 0 by either red path.</text>
+<text x="40" y="1251" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">None of these is in the P5-24 barrier table with a rating. Every 2107 is ADuM4160 + ADuM5000 per Adafruit&#x27;s schematic; the records name ADuM3160 (PA-14).</text>
+<text x="40" y="1268" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">[S] must stay isolated from every board: J6 inputs are fed from each board&#x27;s own 3V3 and cannot share one loop.</text>
+</svg>

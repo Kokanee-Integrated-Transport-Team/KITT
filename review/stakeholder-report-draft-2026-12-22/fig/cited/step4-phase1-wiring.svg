@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1820 1260" width="1820" height="1260" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<rect width="1820" height="1260" fill="#ffffff"/>
+<text x="30.0" y="32.0" font-size="17" fill="#111" text-anchor="start" font-weight="bold">Phase 5 step 4, figure (b). Phase 1 (kitchen and wellness room, D-554): wiring with the reversing section</text>
+<text x="30.0" y="54.0" font-size="10.5" fill="#444" text-anchor="start" font-weight="normal">Wiring schematic, not to scale and not a track plan. Track topology from study 6.3c and Figure 9; part ids P-n, links L-n and findings PA-n from the physical audit, J-n from item J. Names PD-1 to PD-3, block names and node names other than T-W, T-L, T-E, T-S are this review's proposals.</text>
+<text x="30.0" y="71.0" font-size="10.5" fill="#444" text-anchor="start" font-weight="normal">Paper only: nothing is bought, built, wired or powered (D-215 as amended by D-451). Enclosure drawn at E1 (print area); position open (D-543, Q-184). T-W and T-S laid as turnouts with the later route stopped (Q-190 open; Ron's advice).</text>
+<rect x="30.0" y="95.0" width="540.0" height="900.0" rx="0" fill="#fffdf5" fill-opacity="1.0" stroke="#333" stroke-width="1.8"/>
+<text x="42.0" y="117.0" font-size="12" fill="#111" text-anchor="start" font-weight="bold">Control enclosure E1 (print area, about X 52 to 56, Y 17 to 20; study 6.7)</text>
+<rect x="42.0" y="133.0" width="250.0" height="62.0" rx="0" fill="#f3f3f3" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="147.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">Mains in</text>
+<text x="48.0" y="159.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">receptacle at E1 not confirmed (D-542, U-410)</text>
+<text x="48.0" y="172.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">120 V, circuit N17 or other (breaker U-34)</text>
+<text x="48.0" y="184.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">plug-in supplies only (Q-012 rest open)</text>
+<rect x="308.0" y="133.0" width="250.0" height="62.0" rx="0" fill="#f3f3f3" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="314.0" y="147.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">GFCI and switched bar</text>
+<text x="314.0" y="159.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">required for the full layout (D-331, D-451)</text>
+<text x="314.0" y="172.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">devices and grouping: Q-129 (open)</text>
+<text x="314.0" y="184.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">leakage sum per device (P5-21, P5-415)</text>
+<line x1="292.0" y1="164.0" x2="308.0" y2="164.0" stroke="#000" stroke-width="1.2" stroke-linecap="round"/>
+<rect x="42.0" y="210.0" width="160.0" height="74.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="224.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">Pi 5 (P-1)</text>
+<text x="48.0" y="236.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">27 W USB-C supply (P-2)</text>
+<text x="48.0" y="249.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">4 USB-A, all USB 2.0</text>
+<text x="48.0" y="261.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">no GPIO links (D-267)</text>
+<rect x="216.0" y="210.0" width="160.0" height="74.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="222.0" y="224.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">2107 isolators (P-4)</text>
+<text x="222.0" y="236.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">#1 to CS J114 (VBUS open)</text>
+<text x="222.0" y="249.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">#2 to SH-C30G</text>
+<text x="222.0" y="261.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">#3 hut 0 (oval) or spare</text>
+<rect x="390.0" y="210.0" width="168.0" height="74.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="396.0" y="224.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">Hub H1, self-powered</text>
+<text x="396.0" y="236.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">&gt;= 7 ports, no back-feed</text>
+<text x="396.0" y="249.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">(PA-15); keyboard, mouse</text>
+<text x="396.0" y="261.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">repeater to H2 (PA-16)</text>
+<line x1="202.0" y1="247.0" x2="216.0" y2="247.0" stroke="#1f5fbf" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1,3"/>
+<line x1="376.0" y1="247.0" x2="390.0" y2="247.0" stroke="#1f5fbf" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1,3"/>
+<rect x="42.0" y="300.0" width="250.0" height="62.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="314.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">SH-C30G CAN gateway (P-6)</text>
+<text x="48.0" y="326.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">USB-B, 1 m lead (PA-44); listen-only (D-400)</text>
+<text x="48.0" y="339.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">RJ45 breakout with fixed 120 ohm</text>
+<text x="48.0" y="351.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">chain starts here (P5-139)</text>
+<rect x="42.0" y="380.0" width="250.0" height="112.0" rx="0" fill="#fbf4ff" fill-opacity="1.0" stroke="#7d3c98" stroke-width="1.2"/>
+<text x="48.0" y="394.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">EX-CSB1 command station (P-10)</text>
+<text x="48.0" y="406.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J201 5.5 x 2.1 mm, floating DC &lt;= 24 V</text>
+<text x="48.0" y="419.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J114 via 2107 #1; VBUS-open if PAQ-1 (a)</text>
+<text x="48.0" y="431.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J101 A: RailSync feed only (MAIN, no track)</text>
+<text x="48.0" y="444.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J103 B: PD-2, MAIN_AUTO (PQ-401)</text>
+<text x="48.0" y="456.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">AUTOSTART sets A MAIN, B MAIN_AUTO;</text>
+<text x="48.0" y="469.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">read back &lt;=&gt;, mode lock (P5-401)</text>
+<text x="48.0" y="481.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">MAX_CURRENT set; Wi-Fi off (D-553)</text>
+<rect x="308.0" y="380.0" width="250.0" height="112.0" rx="0" fill="#fff4f2" fill-opacity="1.0" stroke="#c0392b" stroke-width="1.2"/>
+<text x="314.0" y="394.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">EX-CSB1 booster 1 (P-11)</text>
+<text x="314.0" y="406.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J201 5.5 x 2.1 mm, floating DC &lt;= 24 V</text>
+<text x="314.0" y="419.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J110 RailSync in via ~1.8 k 0.25 W (PA-24)</text>
+<text x="314.0" y="431.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J101 A: PD-1 inner loop (BOOST)</text>
+<text x="314.0" y="444.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">J103 B: PD-3 stations (BOOST)</text>
+<text x="314.0" y="456.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">&lt;= 2250 mA; one jack, one supply (U-420)</text>
+<text x="314.0" y="469.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">P5-110 fix gates turnout blocks (J-7)</text>
+<text x="314.0" y="481.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">USB for flashing only, from a PC</text>
+<polyline points="167.0,492.0 167.0,507.0 433.0,507.0 433.0,492.0" fill="none" stroke="#555" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="180.0" y="521.0" font-size="9.5" fill="#444" text-anchor="start" font-weight="normal">RailSync pair under 0.5 m (L-25), CS A to booster J110</text>
+<rect x="42.0" y="535.0" width="250.0" height="62.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="549.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">CSB1 DC supplies x2 (P-13)</text>
+<text x="48.0" y="561.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">certified, floating 0 V (D-327)</text>
+<text x="48.0" y="574.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">14 to 16 V advised (P5-19), &lt;= 24 V jack</text>
+<text x="48.0" y="586.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">rating above output sum (PA-2)</text>
+<rect x="308.0" y="535.0" width="250.0" height="62.0" rx="0" fill="#fdeeee" fill-opacity="1.0" stroke="#a33" stroke-width="1.2"/>
+<text x="314.0" y="549.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">Master e-stop relay (D-509)</text>
+<text x="314.0" y="561.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">latching, DC-rated contact in each J201</text>
+<text x="314.0" y="574.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">lead, manual reset (PA-1; Q-181 deferred)</text>
+<text x="314.0" y="586.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">opens station relays (PA-30)</text>
+<rect x="42.0" y="613.0" width="516.0" height="48.0" rx="0" fill="#f3f3f3" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="627.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">Terminal blocks TB-1 to TB-3 (PA-23)</text>
+<text x="48.0" y="639.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">16 or 18 AWG pigtail from each CSB1 output plug to its 14 AWG twisted district bus, one block per district</text>
+<rect x="42.0" y="677.0" width="516.0" height="74.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="691.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">12 V node supplies (P-53 class)</text>
+<text x="48.0" y="703.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">4 x GST60A12-P1J (48 W each at 80 %), 5 with hut fans; constant-power check (P5-409); grouping Q-187, Q-132</text>
+<text x="48.0" y="716.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">barrel-to-screw adapters rated &gt;= supply current (J-10); C13 cords (PA-22)</text>
+<text x="48.0" y="728.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">one supply per zone Z1 to Z4 (Z5 with fans); 2 A fast-blow at each node (J-13); PQ-406 asks where</text>
+<rect x="42.0" y="767.0" width="516.0" height="62.0" rx="0" fill="#f2e6f8" fill-opacity="1.0" stroke="#7d3c98" stroke-width="1.2"/>
+<text x="48.0" y="781.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">District presence proof (D-395, P5-32)</text>
+<text x="48.0" y="793.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">PD-1 and PD-3: the turnout nodes' 6N137 taps at each bus far end (D-412)</text>
+<text x="48.0" y="806.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">PD-2: M-PD2 tap at the single far end of one unbranched PD-2 bus (PQ-403); every bus one run (P5-403)</text>
+<rect x="42.0" y="845.0" width="516.0" height="62.0" rx="0" fill="#f3f3f3" fill-opacity="1.0" stroke="#333" stroke-width="1.2"/>
+<text x="48.0" y="859.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="bold">Current per district (unmeasured, full-size-layout.md section 1)</text>
+<text x="48.0" y="871.5" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">trip at 2.25 A per output; coin test needs 4.5 A at the far end</text>
+<text x="48.0" y="884.0" font-size="9.8" fill="#111" text-anchor="start" font-weight="normal">14 AWG loop: PD-1 about 0.51 ohm (31 m), PD-2 about 0.40 ohm (24 m), PD-3 about 0.20 ohm (12 m)</text>
+<text x="42.0" y="935.0" font-size="9.5" fill="#444" text-anchor="start" font-weight="normal">Isolation domains as the physical audit: [P] Pi, [T1] CS track, [T2] booster track,</text>
+<text x="42.0" y="948.0" font-size="9.5" fill="#444" text-anchor="start" font-weight="normal">[N] nodes, [C] CAN island, [R] each Rev H (isolation-domains.svg). No hut ground</text>
+<text x="42.0" y="961.0" font-size="9.5" fill="#444" text-anchor="start" font-weight="normal">touches a rail; DCC taps by 6N137, BD20 by transformer (full-size-layout.md section 6).</text>
+<rect x="1080.0" y="120.0" width="520.0" height="320.0" rx="0" fill="#f4f0f8" fill-opacity="1.0" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="1250.0" y="290.0" font-size="11" fill="#888" text-anchor="start" font-weight="normal">wellness room</text>
+<text x="1090.0" y="112.0" font-size="9" fill="#888" text-anchor="start" font-weight="normal">wall W1 and wellness south wall: not rated (D-546)</text>
+<text x="760.0" y="640.0" font-size="10" fill="#999" text-anchor="start" font-weight="normal">kitchen and print area</text>
+<text x="1335.0" y="466.0" font-size="10" fill="#999" text-anchor="start" font-weight="normal">pool table room</text>
+<text x="800.0" y="250.0" font-size="10" fill="#999" text-anchor="start" font-weight="normal">lounge</text>
+<polyline points="725.0,480.0 620.0,480.0" fill="none" stroke="#c8c8c8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="600.0" y="470.0" font-size="9" fill="#999" text-anchor="end" font-weight="normal">to PD-4 (later)</text>
+<polyline points="690.0,880.0 620.0,880.0" fill="none" stroke="#c8c8c8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="600.0" y="884.0" font-size="9" fill="#999" text-anchor="end" font-weight="normal">to W2, T-J (later)</text>
+<polyline points="725.0,480.0 1475.0,480.0 1500.0,505.0 1500.0,585.0" fill="none" stroke="#c0392b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1500.0,835.0 1500.0,860.0 1480.0,880.0 690.0,880.0" fill="none" stroke="#c0392b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="690.0,880.0 690.0,510.0 725.0,480.0" fill="none" stroke="#c0392b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="985.0,480.0 950.0,460.0 940.0,440.0 940.0,430.0" fill="none" stroke="#c0392b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1545.0,470.0 1545.0,540.0 1500.0,560.0" fill="none" stroke="#c0392b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="940.0,430.0 940.0,200.0 970.0,170.0 1515.0,170.0 1545.0,200.0 1545.0,470.0" fill="none" stroke="#7d3c98" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1500.0,585.0 1500.0,835.0" fill="none" stroke="#138d75" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1500.0,605.0 1450.0,625.0 1450.0,695.0 1500.0,715.0" fill="none" stroke="#138d75" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1500.0,735.0 1450.0,755.0 1450.0,805.0 1500.0,825.0" fill="none" stroke="#138d75" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="1492.0" y1="582.5" x2="1508.0" y2="582.5" stroke="#000" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1492.0" y1="587.5" x2="1508.0" y2="587.5" stroke="#000" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1492.0" y1="832.5" x2="1508.0" y2="832.5" stroke="#000" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1492.0" y1="837.5" x2="1508.0" y2="837.5" stroke="#000" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="932.0" y1="427.5" x2="948.0" y2="427.5" stroke="#7d3c98" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="932.0" y1="432.5" x2="948.0" y2="432.5" stroke="#7d3c98" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1537.0" y1="467.5" x2="1553.0" y2="467.5" stroke="#7d3c98" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1537.0" y1="472.5" x2="1553.0" y2="472.5" stroke="#7d3c98" stroke-width="2.5" stroke-linecap="butt"/>
+<text x="926.0" y="425.0" font-size="10" fill="#7d3c98" text-anchor="end" font-weight="bold">G1</text>
+<text x="1557.0" y="474.0" font-size="10" fill="#7d3c98" text-anchor="start" font-weight="bold">G2</text>
+<line x1="1442.0" y1="637.5" x2="1458.0" y2="637.5" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1442.0" y1="642.5" x2="1458.0" y2="642.5" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1442.0" y1="679.5" x2="1458.0" y2="679.5" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1442.0" y1="684.5" x2="1458.0" y2="684.5" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="1004.5" y1="473.0" x2="1004.5" y2="487.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="1009.5" y1="473.0" x2="1009.5" y2="487.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="1107.5" y1="873.0" x2="1107.5" y2="887.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="1112.5" y1="873.0" x2="1112.5" y2="887.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="683.0" y1="837.5" x2="697.0" y2="837.5" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="683.0" y1="842.5" x2="697.0" y2="842.5" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="1067.5" y1="163.0" x2="1067.5" y2="177.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="1072.5" y1="163.0" x2="1072.5" y2="177.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<rect x="1073.0" y="163.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.8"/>
+<rect x="1538.0" y="433.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#333" stroke-width="1.8"/>
+<text x="1080.0" y="156.0" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal">hatch 1 (Rev H 5)</text>
+<text x="1427.0" y="436.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">hatch 2 (Rev H 6)</text>
+<circle cx="725.0" cy="480.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="985.0" cy="480.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="1500.0" cy="560.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="1500.0" cy="605.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="1500.0" cy="715.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="1500.0" cy="735.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="1500.0" cy="825.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<circle cx="690.0" cy="880.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<text x="850.0" y="470.0" font-size="10.5" fill="#c0392b" text-anchor="start" font-weight="bold">NS1</text>
+<text x="1225.0" y="502.0" font-size="10.5" fill="#c0392b" text-anchor="start" font-weight="bold">NS2</text>
+<text x="910.0" y="330.0" font-size="10.5" fill="#7d3c98" text-anchor="start" font-weight="bold">WR1</text>
+<text x="1300.0" y="160.0" font-size="10.5" fill="#7d3c98" text-anchor="start" font-weight="bold">WR2</text>
+<text x="1508.0" y="650.0" font-size="10.5" fill="#138d75" text-anchor="start" font-weight="bold">SM1</text>
+<text x="1428.0" y="632.0" font-size="10.5" fill="#138d75" text-anchor="start" font-weight="bold">LDS</text>
+<text x="1428.0" y="802.0" font-size="10.5" fill="#138d75" text-anchor="start" font-weight="bold">UNS</text>
+<text x="1300.0" y="898.0" font-size="10.5" fill="#c0392b" text-anchor="start" font-weight="bold">SG1</text>
+<text x="900.0" y="898.0" font-size="10.5" fill="#c0392b" text-anchor="start" font-weight="bold">SG2</text>
+<text x="660.0" y="700.0" font-size="10.5" fill="#c0392b" text-anchor="start" font-weight="bold">IW1</text>
+<rect x="620.0" y="95.0" width="300.0" height="116.0" rx="0" fill="#fbf4ff" fill-opacity="1.0" stroke="#7d3c98" stroke-width="1"/>
+<text x="628.0" y="112.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">PD-2 reversing section (D-554)</text>
+<text x="628.0" y="124.5" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">gaps G1 (position UNVERIFIED, U-422) and G2,</text>
+<text x="628.0" y="137.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">both rails, clear of the T-L and T-E fouling points;</text>
+<text x="628.0" y="149.5" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">about 34 ft (10.4 m) between gaps; longest train</text>
+<text x="628.0" y="162.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">shorter (UNVERIFIED, P5-404); CS B MAIN_AUTO</text>
+<text x="628.0" y="174.5" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">inverts on overcurrent (P5-401), inside PD-1's</text>
+<text x="628.0" y="187.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">5 ms window (P5-402); hatches inside: no close</text>
+<text x="628.0" y="199.5" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">unless PD-2 is proven live (P5-403)</text>
+<rect x="728.0" y="425.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="747.0" y="436.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-W node</text>
+<rect x="998.0" y="503.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1017.0" y="514.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-L node</text>
+<rect x="1593.0" y="483.0" width="14.0" height="14.0" rx="0" fill="#f2e6f8" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1612.0" y="494.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">M-PD2 monitor node</text>
+<rect x="1548.0" y="553.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1567.0" y="564.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-E node</text>
+<rect x="1548.0" y="598.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1567.0" y="609.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-LD1 node</text>
+<rect x="1548.0" y="698.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1567.0" y="709.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-LD2 node</text>
+<rect x="1548.0" y="738.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1567.0" y="749.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-UN1 node</text>
+<rect x="1548.0" y="813.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="1567.0" y="824.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-UN2 node</text>
+<rect x="693.0" y="918.0" width="14.0" height="14.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="712.0" y="929.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">T-S node</text>
+<polyline points="292.0,331.0 640.0,331.0 640.0,432.0 735.0,432.0 1005.0,432.0 1005.0,510.0 1600.0,510.0 1600.0,490.0 1555.0,560.0 1555.0,605.0 1555.0,705.0 1555.0,745.0 1555.0,820.0 1555.0,925.0 700.0,925.0" fill="none" stroke="#222" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>
+<text x="688.0" y="947.0" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal">120 ohm end</text>
+<text x="650.0" y="325.0" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal">CAN, Cat5e, 125 kbit/s, about 28 m installed (P5-410)</text>
+<rect x="860.0" y="492.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="886.0" y="503.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 NS1</text>
+<line x1="884.0" y1="492.0" x2="735.0" y2="432.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="1300.0" y="492.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="1326.0" y="503.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 NS2</text>
+<line x1="1324.0" y1="507.0" x2="1005.0" y2="510.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="952.0" y="370.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="978.0" y="381.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 WR1</text>
+<line x1="976.0" y1="385.0" x2="1005.0" y2="510.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="1612.0" y="518.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="1638.0" y="529.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 WR2</text>
+<line x1="1636.0" y1="518.0" x2="1600.0" y2="490.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="1512.0" y="670.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="1538.0" y="681.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 SM1</text>
+<line x1="1536.0" y1="685.0" x2="1555.0" y2="705.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="1380.0" y="630.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="1406.0" y="641.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 LDS</text>
+<line x1="1404.0" y1="630.0" x2="1555.0" y2="605.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="1380.0" y="770.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="1406.0" y="781.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 UNS</text>
+<line x1="1404.0" y1="770.0" x2="1555.0" y2="745.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="1300.0" y="838.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="1326.0" y="849.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 SG1</text>
+<line x1="1324.0" y1="838.0" x2="1555.0" y2="820.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="900.0" y="838.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="926.0" y="849.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 SG2</text>
+<line x1="924.0" y1="853.0" x2="700.0" y2="925.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<rect x="704.0" y="750.0" width="52.0" height="15.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="730.0" y="761.0" font-size="8.5" fill="#5c4d00" text-anchor="middle" font-weight="normal">BD20 IW1</text>
+<line x1="728.0" y1="765.0" x2="700.0" y2="925.0" stroke="#8a7500" stroke-width="0.8" stroke-linecap="round" stroke-dasharray="1,2"/>
+<polyline points="570.0,627.0 612.0,627.0 612.0,552.0 1180.0,552.0 1180.0,905.0 628.0,905.0 628.0,640.0" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7,3"/>
+<line x1="800.0" y1="552.0" x2="800.0" y2="480.0" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="800.0" cy="480.0" r="5" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
+<line x1="1120.0" y1="552.0" x2="1120.0" y2="480.0" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="1120.0" cy="480.0" r="5" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
+<line x1="1180.0" y1="905.0" x2="1180.0" y2="880.0" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="1180.0" cy="880.0" r="5" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
+<line x1="900.0" y1="905.0" x2="900.0" y2="880.0" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="900.0" cy="880.0" r="5" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
+<line x1="628.0" y1="700.0" x2="690.0" y2="700.0" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="690.0" cy="700.0" r="5" fill="#ffffff" stroke="#c0392b" stroke-width="2"/>
+<rect x="622.0" y="632.0" width="12.0" height="12.0" rx="0" fill="#c0392b" fill-opacity="1.0" stroke="#c0392b" stroke-width="1"/>
+<line x1="634.0" y1="640.0" x2="698.0" y2="662.0" stroke="#c0392b" stroke-width="0.8" stroke-linecap="round"/>
+<text x="700.0" y="668.0" font-size="8.5" fill="#c0392b" text-anchor="start" font-weight="normal">PD-1 bus far end:</text>
+<text x="700.0" y="679.0" font-size="8.5" fill="#c0392b" text-anchor="start" font-weight="normal">all PD-1 taps (D-412)</text>
+<text x="1195.0" y="872.0" font-size="9.5" fill="#c0392b" text-anchor="start" font-weight="normal">PD-1 bus: one unbranched run, about 31 m (P5-406)</text>
+<polyline points="570.0,615.0 600.0,615.0 600.0,535.0 906.0,535.0 906.0,250.0 918.0,250.0 918.0,525.0 1400.0,525.0 1400.0,505.0 1539.0,505.0" fill="none" stroke="#7d3c98" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7,3"/>
+<line x1="918.0" y1="330.0" x2="940.0" y2="330.0" stroke="#7d3c98" stroke-width="1.2" stroke-linecap="round"/>
+<circle cx="940.0" cy="330.0" r="5" fill="#ffffff" stroke="#7d3c98" stroke-width="2"/>
+<circle cx="1545.0" cy="505.0" r="5" fill="#ffffff" stroke="#7d3c98" stroke-width="2"/>
+<rect x="1551.0" y="499.0" width="12.0" height="12.0" rx="0" fill="#7d3c98" fill-opacity="1.0" stroke="#7d3c98" stroke-width="1"/>
+<line x1="1563.0" y1="505.0" x2="1593.0" y2="492.0" stroke="#7d3c98" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2,2"/>
+<text x="1090.0" y="455.0" font-size="9.5" fill="#7d3c98" text-anchor="start" font-weight="normal">PD-2 bus: one run, WR1 feeders upstream,</text>
+<text x="1090.0" y="467.0" font-size="9.5" fill="#7d3c98" text-anchor="start" font-weight="normal">far end + M-PD2 tap at WR2 south (P5-403)</text>
+<polyline points="570.0,645.0 590.0,645.0 590.0,960.0 1470.0,960.0 1470.0,650.0 1494.0,650.0" fill="none" stroke="#138d75" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7,3"/>
+<text x="1000.0" y="975.0" font-size="9.5" fill="#138d75" text-anchor="start" font-weight="normal">PD-3 bus, 14 AWG twisted, about 12 m</text>
+<circle cx="1500.0" cy="650.0" r="5" fill="#ffffff" stroke="#138d75" stroke-width="2"/>
+<polyline points="570.0,700.0 660.0,700.0 660.0,400.0 1030.0,400.0 1030.0,510.0 1012.0,510.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1030.0,510.0 1030.0,590.0 1650.0,590.0 1650.0,560.0 1562.0,560.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1650.0,560.0 1650.0,490.0 1607.0,490.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>
+<text x="668.0" y="394.0" font-size="9.5" fill="#8d5a2b" text-anchor="start" font-weight="normal">Z2: T-L, T-E, M-PD2 (Z5 with fans), about 20 m</text>
+<polyline points="570.0,712.0 670.0,712.0 670.0,940.0 700.0,940.0 700.0,932.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="693.0,925.0 680.0,925.0 680.0,420.0 735.0,420.0 735.0,425.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="775.0" y="952.0" font-size="9.5" fill="#8d5a2b" text-anchor="start" font-weight="normal">Z1: T-S, T-W, about 10 m</text>
+<polyline points="570.0,724.0 650.0,724.0 650.0,1000.0 1690.0,1000.0 1690.0,705.0 1562.0,705.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1690.0,705.0 1690.0,605.0 1562.0,605.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1696.0" y="660.0" font-size="10" fill="#8d5a2b" text-anchor="start" font-weight="bold">Z3</text>
+<polyline points="570.0,736.0 640.0,736.0 640.0,1015.0 1720.0,1015.0 1720.0,820.0 1562.0,820.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1720.0,820.0 1720.0,745.0 1562.0,745.0" fill="none" stroke="#8d5a2b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1726.0" y="790.0" font-size="10" fill="#8d5a2b" text-anchor="start" font-weight="bold">Z4</text>
+<text x="1000.0" y="1062.0" font-size="9.5" fill="#8d5a2b" text-anchor="start" font-weight="normal">Z3 (T-LD1, T-LD2) about 22 m and Z4 (T-UN1, T-UN2) about 25 m: 14 AWG, two worst-case nodes each, no zone tees off another (P5-409)</text>
+<rect x="1215.0" y="600.0" width="205.0" height="108.0" rx="0" fill="#eef6ee" fill-opacity="1.0" stroke="#5a8f5a" stroke-width="1.2"/>
+<text x="1222.0" y="615.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">Loading station (#172, #173)</text>
+<text x="1222.0" y="627.5" font-size="9" fill="#111" text-anchor="start" font-weight="normal">fridge: Rev H 2, compressor via</text>
+<text x="1222.0" y="640.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">relay box (P-44, PA-12, PA-37)</text>
+<text x="1222.0" y="652.5" font-size="9" fill="#111" text-anchor="start" font-weight="normal">elevator: Rev H 1 (P-43)</text>
+<text x="1222.0" y="665.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">24 V supplies (P-37), station relay</text>
+<text x="1222.0" y="677.5" font-size="9" fill="#111" text-anchor="start" font-weight="normal">ES1; D-506 relay on 2nd contact (PA-8)</text>
+<text x="1222.0" y="690.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">fridge mains: own GFCI circuit (L-85)</text>
+<rect x="1215.0" y="722.0" width="205.0" height="100.0" rx="0" fill="#eef6ee" fill-opacity="1.0" stroke="#5a8f5a" stroke-width="1.2"/>
+<text x="1222.0" y="737.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">Unloading station (#173)</text>
+<text x="1222.0" y="749.5" font-size="9" fill="#111" text-anchor="start" font-weight="normal">unloader: Rev H 3, 8 inputs needed</text>
+<text x="1222.0" y="762.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">on a 5-input board (PA-28)</text>
+<text x="1222.0" y="774.5" font-size="9" fill="#111" text-anchor="start" font-weight="normal">wall lift: Rev H 4 (P-46, D-524)</text>
+<text x="1222.0" y="787.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">pickup, BOS-1 perfboard (P-41)</text>
+<text x="1222.0" y="799.5" font-size="9" fill="#111" text-anchor="start" font-weight="normal">ES2; station relays (PA-30)</text>
+<line x1="1442.0" y1="661.0" x2="1420.0" y2="661.0" stroke="#2e7d32" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3,2"/>
+<text x="1448.0" y="700.0" font-size="8.5" fill="#2e7d32" text-anchor="start" font-weight="normal">cut-out</text>
+<rect x="1230.0" y="540.0" width="150.0" height="40.0" rx="0" fill="#eaf1fc" fill-opacity="1.0" stroke="#1f5fbf" stroke-width="1.2"/>
+<text x="1236.0" y="555.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">Hub H2 + J5 adapters</text>
+<text x="1236.0" y="567.0" font-size="9" fill="#111" text-anchor="start" font-weight="normal">self-powered, labelled ports</text>
+<polyline points="558.0,260.0 580.0,260.0 580.0,1030.0 1200.0,1030.0 1200.0,560.0 1230.0,560.0" fill="none" stroke="#1f5fbf" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1,3"/>
+<text x="700.0" y="1045.0" font-size="9.5" fill="#1f5fbf" text-anchor="start" font-weight="normal">USB 2.0 full speed through an active repeater: stations 9.4 to 10.9 m by route from E1 (L-20, PA-16; Q-184 open)</text>
+<line x1="1305.0" y1="580.0" x2="1305.0" y2="600.0" stroke="#1f5fbf" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1,3"/>
+<line x1="1380.0" y1="560.0" x2="1440.0" y2="560.0" stroke="#1f5fbf" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1,3"/>
+<text x="1384.0" y="552.0" font-size="8.5" fill="#1f5fbf" text-anchor="start" font-weight="normal">hatch links ?</text>
+<rect x="985.0" y="225.0" width="80.0" height="30.0" rx="0" fill="#eaf1fc" fill-opacity="1.0" stroke="#1f5fbf" stroke-width="1.2"/>
+<text x="990.0" y="238.0" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">Rev H 5</text>
+<text x="990.0" y="249.0" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">hatch 1 board</text>
+<rect x="1405.0" y="443.0" width="80.0" height="28.0" rx="0" fill="#eaf1fc" fill-opacity="1.0" stroke="#1f5fbf" stroke-width="1.2"/>
+<text x="1410.0" y="455.0" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">Rev H 6</text>
+<text x="1410.0" y="466.0" font-size="8.5" fill="#111" text-anchor="start" font-weight="normal">hatch 2 board</text>
+<text x="985.0" y="270.0" font-size="8.5" fill="#1f5fbf" text-anchor="start" font-weight="normal">link: Q-155, PA-34</text>
+<polyline points="433.0,597.0 433.0,1080.0 1760.0,1080.0 1760.0,735.0 1430.0,735.0 1430.0,615.0 1760.0,615.0 1760.0,463.0 1588.0,463.0 1588.0,300.0 1450.0,250.0 1130.0,250.0 1060.0,200.0 1060.0,86.0 433.0,86.0 433.0,95.0" fill="none" stroke="#d0021b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8,3,2,3"/>
+<circle cx="1430.0" cy="615.0" r="8" fill="#d0021b" stroke="#800" stroke-width="1"/>
+<text x="1441.0" y="607.0" font-size="9.5" fill="#d0021b" text-anchor="start" font-weight="bold">ES1</text>
+<circle cx="1430.0" cy="735.0" r="8" fill="#d0021b" stroke="#800" stroke-width="1"/>
+<text x="1441.0" y="727.0" font-size="9.5" fill="#d0021b" text-anchor="start" font-weight="bold">ES2</text>
+<circle cx="1588.0" cy="463.0" r="8" fill="#d0021b" stroke="#800" stroke-width="1"/>
+<text x="1599.0" y="455.0" font-size="9.5" fill="#d0021b" text-anchor="start" font-weight="bold">ES4</text>
+<circle cx="1450.0" cy="250.0" r="8" fill="#d0021b" stroke="#800" stroke-width="1"/>
+<text x="1461.0" y="242.0" font-size="9.5" fill="#d0021b" text-anchor="start" font-weight="bold">ES5</text>
+<circle cx="1060.0" cy="200.0" r="8" fill="#d0021b" stroke="#800" stroke-width="1"/>
+<text x="1071.0" y="192.0" font-size="9.5" fill="#d0021b" text-anchor="start" font-weight="bold">ES3</text>
+<circle cx="900.0" cy="860.0" r="8" fill="#ffffff" stroke="#d0021b" stroke-width="2"/>
+<text x="912.0" y="864.0" font-size="9" fill="#d0021b" text-anchor="start" font-weight="normal">ES-K proposed (P5-414)</text>
+<text x="1460.0" y="270.0" font-size="8.5" fill="#d0021b" text-anchor="start" font-weight="normal">inside the room: cable route PAQ-8</text>
+<text x="440.0" y="84.0" font-size="8.5" fill="#d0021b" text-anchor="start" font-weight="normal">return to the master relay</text>
+<text x="1460.0" y="281.0" font-size="8.5" fill="#d0021b" text-anchor="start" font-weight="normal">(Q-184 deferred)</text>
+<text x="760.0" y="1095.0" font-size="9.5" fill="#d0021b" text-anchor="start" font-weight="normal">E-stop loop (D-509, D-518): master at E1, ES1 to ES5 (study 6.6); isolated contacts per Rev H J2 and J6 (PA-30)</text>
+<rect x="20.0" y="1107.0" width="1780.0" height="128.0" rx="0" fill="#ffffff" fill-opacity="1.0" stroke="#999" stroke-width="1"/>
+<text x="30.0" y="1125.0" font-size="12" fill="#111" text-anchor="start" font-weight="bold">Legend</text>
+<line x1="30.0" y1="1143.0" x2="64.0" y2="1143.0" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+<text x="74.0" y="1147.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">PD-1 inner loop (booster 1 A)</text>
+<line x1="475.0" y1="1143.0" x2="509.0" y2="1143.0" stroke="#7d3c98" stroke-width="5" stroke-linecap="round"/>
+<text x="519.0" y="1147.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">PD-2 reversing section (CS B, MAIN_AUTO)</text>
+<line x1="920.0" y1="1143.0" x2="954.0" y2="1143.0" stroke="#138d75" stroke-width="5" stroke-linecap="round"/>
+<text x="964.0" y="1147.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">PD-3 station district (booster 1 B)</text>
+<line x1="1365.0" y1="1143.0" x2="1399.0" y2="1143.0" stroke="#c8c8c8" stroke-width="5" stroke-linecap="round"/>
+<text x="1409.0" y="1147.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">later phases (not built in phase 1)</text>
+<line x1="44.5" y1="1159.0" x2="44.5" y2="1175.0" stroke="#000" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="49.5" y1="1159.0" x2="49.5" y2="1175.0" stroke="#000" stroke-width="2.5" stroke-linecap="butt"/>
+<text x="74.0" y="1171.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">district gap, both rails (D-214)</text>
+<line x1="489.5" y1="1159.0" x2="489.5" y2="1175.0" stroke="#7d3c98" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="494.5" y1="1159.0" x2="494.5" y2="1175.0" stroke="#7d3c98" stroke-width="2.5" stroke-linecap="butt"/>
+<text x="519.0" y="1171.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">reversing gap G1, G2 (D-554)</text>
+<line x1="934.5" y1="1159.0" x2="934.5" y2="1175.0" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="butt"/>
+<line x1="939.5" y1="1159.0" x2="939.5" y2="1175.0" stroke="#2e7d32" stroke-width="2.5" stroke-linecap="butt"/>
+<text x="964.0" y="1171.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">D-506 loading cut-out gaps</text>
+<line x1="1379.5" y1="1160.0" x2="1379.5" y2="1174.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<line x1="1384.5" y1="1160.0" x2="1384.5" y2="1174.0" stroke="#9aa0a6" stroke-width="2" stroke-linecap="butt"/>
+<text x="1409.0" y="1171.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">block gap, both rails (D-214)</text>
+<line x1="30.0" y1="1191.0" x2="64.0" y2="1191.0" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-dasharray="7,3"/>
+<circle cx="64.0" cy="1191.0" r="5" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+<text x="74.0" y="1195.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">district bus 14 AWG, one run; feed; square = far end</text>
+<line x1="475.0" y1="1191.0" x2="509.0" y2="1191.0" stroke="#222" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2,3"/>
+<text x="519.0" y="1195.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">CAN Cat5e (D-397); S-9.7.1.1 if JQ-14 (a), Q-189</text>
+<line x1="920.0" y1="1191.0" x2="954.0" y2="1191.0" stroke="#8d5a2b" stroke-width="2" stroke-linecap="round"/>
+<text x="964.0" y="1195.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">12 V zone run, one supply each (fuse per node)</text>
+<line x1="1365.0" y1="1191.0" x2="1399.0" y2="1191.0" stroke="#1f5fbf" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1,3"/>
+<text x="1409.0" y="1195.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">USB, isolated where the audit requires</text>
+<line x1="30.0" y1="1215.0" x2="64.0" y2="1215.0" stroke="#d0021b" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="8,3,2,3"/>
+<text x="74.0" y="1219.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">e-stop loop, hardwired, not via the Pi</text>
+<rect x="475.0" y="1207.0" width="34.0" height="13.0" rx="0" fill="#fffbe6" fill-opacity="1.0" stroke="#8a7500" stroke-width="1"/>
+<text x="519.0" y="1219.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">BD20 on the block feeder, LOGIC to its node</text>
+<rect x="930.0" y="1208.0" width="14.0" height="14.0" rx="0" fill="#fff" fill-opacity="1.0" stroke="#222" stroke-width="1.4"/>
+<text x="964.0" y="1219.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">node hut (D-250), one per turnout</text>
+<circle cx="1382.0" cy="1215.0" r="4.5" fill="#000" stroke="none" stroke-width="1"/>
+<text x="1409.0" y="1219.0" font-size="9.5" fill="#111" text-anchor="start" font-weight="normal">turnout (Peco SL-E88 or SL-E89, D-541)</text>
+</svg>

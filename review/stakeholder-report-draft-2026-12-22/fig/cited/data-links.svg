@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1360" viewBox="0 0 2000 1360">
+<rect x="0" y="0" width="2000" height="1360" fill="#ffffff"/>
+<text x="20" y="32" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#000000">KITT data links: every link with its medium and isolation (as designed, 2026-12-22, desk audit)</text>
+<text x="20" y="52" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#333333">Source: review/physical-audit-2026-12-22.md (Links L-1 to L-123). Pi links by USB only (D-267). Dashed = proposal, not designed or not checked.</text>
+<rect x="30" y="70" width="250" height="900" fill="#eef4ff" stroke="#333333" stroke-width="1.5"/>
+<text x="37" y="88" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Raspberry Pi 5 (pi_2)</text>
+<text x="40" y="450" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">KITT services, KITT LINK</text>
+<text x="40" y="466" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">No motion authority (D-001)</text>
+<text x="40" y="482" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Links by USB only (D-267)</text>
+<text x="40" y="498" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">40-pin J8: unused</text>
+<text x="40" y="514" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB-A x4 share 1.6 A</text>
+<text x="40" y="530" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(5 A supply required)</text>
+<text x="272" y="114" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="end" fill="#000000">USB-A port A (RP1 ctrl 1)</text>
+<text x="272" y="254" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="end" fill="#000000">USB-A port B (RP1 ctrl 2)</text>
+<text x="272" y="394" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="end" fill="#000000">USB-A port C</text>
+<text x="272" y="624" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="end" fill="#000000">USB-A port D</text>
+<text x="272" y="839" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="end" fill="#000000">Ethernet RJ45 / Wi-Fi</text>
+<text x="272" y="909" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="bold" text-anchor="end" fill="#000000">micro-HDMI 0</text>
+<rect x="400" y="75" width="220" height="70" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="407" y="93" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Adafruit 2107 #1</text>
+<text x="407" y="109" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ADuM4160 + ADuM5000</text>
+<text x="407" y="124" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SW1 full speed; 100 mA iso</text>
+<rect x="400" y="215" width="220" height="70" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="407" y="233" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Adafruit 2107 #2</text>
+<text x="407" y="249" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ADuM4160 + ADuM5000</text>
+<text x="407" y="264" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SW1 full speed; 100 mA iso</text>
+<rect x="400" y="355" width="220" height="70" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="407" y="373" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Adafruit 2107 #3</text>
+<text x="407" y="389" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ADuM4160 + ADuM5000</text>
+<text x="407" y="404" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SW1 full speed; 100 mA iso</text>
+<rect x="400" y="480" width="220" height="280" fill="#eef4ff" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="407" y="498" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Self-powered hub H1</text>
+<text x="407" y="514" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">7 or more ports (9 with</text>
+<text x="407" y="529" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Rev H hatch boards);</text>
+<text x="407" y="544" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">must not back-feed VBUS</text>
+<text x="407" y="559" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">owned Genesys hub has 4:</text>
+<text x="407" y="574" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">too few</text>
+<text x="407" y="589" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<text x="407" y="604" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Ports to the right:</text>
+<text x="407" y="619" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J5 adapters, 2107 #4,</text>
+<text x="407" y="634" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">keyboard and mouse</text>
+<rect x="400" y="805" width="220" height="60" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="407" y="823" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Office network</text>
+<text x="407" y="839" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PQ-113 open; no drop</text>
+<text x="407" y="854" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">recorded at enclosure</text>
+<rect x="400" y="878" width="220" height="60" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="407" y="896" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Display or KITT LINK TV</text>
+<text x="407" y="912" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3-prong cord earths Pi</text>
+<text x="407" y="927" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">via HDMI shield (H6)</text>
+<polyline points="280,110 400,110" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="340" y="91" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB 2.0 full speed,</text>
+<text x="340" y="104" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to Micro-B (likely)</text>
+<polyline points="280,250 400,250" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="340" y="231" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB 2.0 full speed,</text>
+<text x="340" y="244" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to Micro-B (likely)</text>
+<polyline points="280,390 400,390" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="340" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB 2.0 full speed,</text>
+<text x="340" y="384" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to Micro-B (likely)</text>
+<polyline points="280,620 400,620" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="340" y="601" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB 2.0,</text>
+<text x="340" y="614" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to hub B</text>
+<polyline points="280,835 400,835" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="340" y="816" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">RJ45 Gigabit</text>
+<text x="340" y="829" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">or 802.11ac</text>
+<polyline points="280,905 400,905" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="340" y="886" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">micro-HDMI</text>
+<text x="340" y="899" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">to HDMI</text>
+<rect x="730" y="60" width="250" height="100" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="737" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Command station EX-CSB1</text>
+<text x="737" y="94" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J114 USB-C, CH340C (3.3 V),</text>
+<text x="737" y="109" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">UART0 115200; DTR/RTS reset</text>
+<text x="737" y="124" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Wi-Fi off only by config</text>
+<text x="737" y="139" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113 pins 7, 8 = this UART</text>
+<rect x="730" y="210" width="250" height="80" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="737" y="228" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">DSD TECH SH-C30G gateway</text>
+<text x="737" y="244" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB-B, STM32F072, gs_usb</text>
+<text x="737" y="259" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">can0 listen-only, 125 kbit/s</text>
+<text x="737" y="274" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">terminator: one per chain end</text>
+<rect x="730" y="345" width="250" height="90" fill="#f6eefc" stroke="#333333" stroke-width="1.5"/>
+<text x="737" y="363" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Hut 0 Mega 2560</text>
+<text x="737" y="379" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB-B, 16U2, ttyACM0, 115200</text>
+<text x="737" y="394" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20 inputs (PQ-115)</text>
+<text x="737" y="409" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Grove 125 kHz on Serial2</text>
+<text x="737" y="424" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(UNVERIFIED)</text>
+<rect x="730" y="480" width="250" height="60" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="737" y="498" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">USB-to-serial adapters x4 (+2)</text>
+<text x="737" y="514" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">FT232R or CP2102N class;</text>
+<text x="737" y="529" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">VCC = logic level; serial no.</text>
+<rect x="730" y="590" width="250" height="60" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="737" y="608" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Adafruit 2107 #4</text>
+<text x="737" y="624" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ADuM4160 + ADuM5000</text>
+<text x="737" y="639" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">SW1 full speed (D-503, D-520)</text>
+<rect x="730" y="695" width="250" height="50" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="737" y="713" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Keyboard and mouse</text>
+<text x="737" y="729" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB HID, no isolator (PQ-118)</text>
+<polyline points="620,110 730,110" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="675" y="91" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to USB-C lead,</text>
+<text x="675" y="104" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">VBUS open</text>
+<rect x="626" y="99" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="628" y1="99" x2="628" y2="121" stroke="#000000" stroke-width="2.5"/>
+<line x1="636" y1="99" x2="636" y2="121" stroke="#000000" stroke-width="2.5"/>
+<polyline points="620,250 730,250" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="675" y="231" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to B,</text>
+<text x="675" y="244" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">1 m supplied</text>
+<rect x="626" y="239" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="628" y1="239" x2="628" y2="261" stroke="#000000" stroke-width="2.5"/>
+<line x1="636" y1="239" x2="636" y2="261" stroke="#000000" stroke-width="2.5"/>
+<polyline points="620,390 730,390" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="675" y="371" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to B,</text>
+<text x="675" y="384" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB 5 V</text>
+<rect x="626" y="379" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="628" y1="379" x2="628" y2="401" stroke="#000000" stroke-width="2.5"/>
+<line x1="636" y1="379" x2="636" y2="401" stroke="#000000" stroke-width="2.5"/>
+<polyline points="620,510 730,510" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="675" y="504" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB 2.0 FS</text>
+<polyline points="620,620 730,620" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="675" y="614" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">A to Micro-B</text>
+<polyline points="620,720 730,720" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="675" y="714" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB HID</text>
+<text x="632" y="140" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">2107 barrier</text>
+<text x="632" y="153" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(rating unread)</text>
+<rect x="1060" y="55" width="260" height="80" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="1067" y="73" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Booster EX-CSB1</text>
+<text x="1067" y="89" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J110 RailSync in &gt; TLP2361 &gt; IO32</text>
+<text x="1067" y="104" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(BOOST passes it in hardware)</text>
+<text x="1067" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no Pi link; PC flashing only</text>
+<polyline points="980,85 1060,85" fill="none" stroke="#b35900" stroke-width="2"/>
+<text x="1020" y="66" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#b35900" stroke="#ffffff" stroke-width="3" paint-order="stroke">RailSync pair</text>
+<text x="1020" y="79" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#b35900" stroke="#ffffff" stroke-width="3" paint-order="stroke">3.5 mm, track V</text>
+<rect x="1039" y="74" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="1041" y1="74" x2="1041" y2="96" stroke="#000000" stroke-width="2.5"/>
+<line x1="1049" y1="74" x2="1049" y2="96" stroke="#000000" stroke-width="2.5"/>
+<text x="1020" y="110" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">TLP2361</text>
+<text x="1020" y="123" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">3750 Vrms</text>
+<rect x="1060" y="210" width="170" height="70" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="1067" y="228" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">RJ45 breakout</text>
+<text x="1067" y="244" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">screw terminals to RJ45</text>
+<text x="1067" y="259" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">1, 2, 3/6; 7, 8 unused</text>
+<polyline points="980,245 1060,245" fill="none" stroke="#2e7d32" stroke-width="2"/>
+<text x="1020" y="226" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#2e7d32" stroke="#ffffff" stroke-width="3" paint-order="stroke">4-pin</text>
+<text x="1020" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#2e7d32" stroke="#ffffff" stroke-width="3" paint-order="stroke">terminal</text>
+<rect x="994" y="234" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="996" y1="234" x2="996" y2="256" stroke="#000000" stroke-width="2.5"/>
+<line x1="1004" y1="234" x2="1004" y2="256" stroke="#000000" stroke-width="2.5"/>
+<text x="985" y="303" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">SH-C30G isolation</text>
+<text x="985" y="316" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">(no rating)</text>
+<rect x="1060" y="345" width="200" height="70" fill="#f6eefc" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1067" y="363" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">PCA9685 temp bar 0x43</text>
+<text x="1067" y="379" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">and EPICAC boards</text>
+<text x="1067" y="394" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(not audited, PA-48)</text>
+<polyline points="980,380 1060,380" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="1020" y="374" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#555555" stroke="#ffffff" stroke-width="3" paint-order="stroke">I2C 5 V</text>
+<rect x="1060" y="470" width="220" height="128" fill="#fdeeee" stroke="#333333" stroke-width="1.5"/>
+<text x="1067" y="488" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Rev H boards x4 (+2 hatch)</text>
+<text x="1067" y="504" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J5 XH-4: 1 VISO, 2 GND_ISO,</text>
+<text x="1067" y="519" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3 TXO, 4 RXI; ISO7742</text>
+<text x="1067" y="534" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">5000 Vrms; 115200 8N1</text>
+<text x="1067" y="549" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">elevator, fridge, unloader</text>
+<text x="1067" y="564" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">pusher, wall lift; J3 motor:</text>
+<text x="1067" y="579" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">same XH-4 part (PA-6)</text>
+<polyline points="980,510 1060,510" fill="none" stroke="#6a1b9a" stroke-width="2"/>
+<text x="1020" y="491" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#6a1b9a" stroke="#ffffff" stroke-width="3" paint-order="stroke">XH-4 lead</text>
+<text x="1020" y="504" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#6a1b9a" stroke="#ffffff" stroke-width="3" paint-order="stroke">VCC to VISO</text>
+<rect x="1039" y="499" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="1041" y1="499" x2="1041" y2="521" stroke="#000000" stroke-width="2.5"/>
+<line x1="1049" y1="499" x2="1049" y2="521" stroke="#000000" stroke-width="2.5"/>
+<text x="1020" y="537" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">ISO7742</text>
+<rect x="1060" y="680" width="220" height="50" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="1067" y="698" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">3.3 V USB-serial adapter</text>
+<text x="1067" y="714" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">power pins NOT connected</text>
+<polyline points="980,620 1010,620 1010,705 1060,705" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="1030" y="699" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB</text>
+<rect x="989" y="609" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="991" y1="609" x2="991" y2="631" stroke="#000000" stroke-width="2.5"/>
+<line x1="999" y1="609" x2="999" y2="631" stroke="#000000" stroke-width="2.5"/>
+<rect x="1430" y="675" width="300" height="70" fill="#fffbe6" stroke="#333333" stroke-width="1.5"/>
+<text x="1437" y="693" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">BOS-1 perfboard (ESP32-S3-Zero)</text>
+<text x="1437" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">UART1 GP7 TX, GP8 RX, 9600 8N1</text>
+<text x="1437" y="724" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">own 5 V supply (D-242, D-311)</text>
+<polyline points="1280,705 1430,705" fill="none" stroke="#6a1b9a" stroke-width="2"/>
+<text x="1360" y="686" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#6a1b9a" stroke="#ffffff" stroke-width="3" paint-order="stroke">3-wire TTL 3.3 V,</text>
+<text x="1360" y="699" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#6a1b9a" stroke="#ffffff" stroke-width="3" paint-order="stroke">5 m max</text>
+<rect x="1700" y="40" width="280" height="100" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="1707" y="58" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Rails: district buses</text>
+<text x="1707" y="74" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B2, PROG (command station)</text>
+<text x="1707" y="89" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">A1, A2 (booster)</text>
+<text x="1707" y="104" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">14 AWG bus via 16 AWG pigtail</text>
+<text x="1707" y="119" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">and terminal block (PA-23)</text>
+<polyline points="1320,85 1700,85" fill="none" stroke="#b35900" stroke-width="2"/>
+<text x="1510" y="79" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#b35900" stroke="#ffffff" stroke-width="3" paint-order="stroke">J101 A1, J103 A2: 3.5 mm plugs, track voltage</text>
+<polyline points="855,160 855,180 1840,180 1840,140" fill="none" stroke="#b35900" stroke-width="2"/>
+<text x="1350" y="174" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#b35900" stroke="#ffffff" stroke-width="3" paint-order="stroke">J101 B2 MAIN, J103 PROG: 3.5 mm plugs, track voltage</text>
+<rect x="1290" y="215" width="150" height="60" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1297" y="233" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">T1 turnout Mega</text>
+<text x="1297" y="249" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ISO1042 + R1SX-0505</text>
+<text x="1297" y="264" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2 x RJ45 (IN, OUT)</text>
+<rect x="1460" y="215" width="150" height="60" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1467" y="233" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">T2 turnout Mega</text>
+<text x="1467" y="249" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ISO1042 + R1SX-0505</text>
+<text x="1467" y="264" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2 x RJ45 (IN, OUT)</text>
+<rect x="1630" y="215" width="150" height="60" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1637" y="233" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">T3 turnout Mega</text>
+<text x="1637" y="249" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ISO1042 + R1SX-0505</text>
+<text x="1637" y="264" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2 x RJ45 (IN, OUT)</text>
+<rect x="1800" y="215" width="150" height="60" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1807" y="233" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">T4 turnout Mega</text>
+<text x="1807" y="249" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ISO1042 + R1SX-0505</text>
+<text x="1807" y="264" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2 x RJ45 (IN, OUT)</text>
+<polyline points="1230,245 1290,245" fill="none" stroke="#2e7d32" stroke-width="2"/>
+<text x="1260" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#2e7d32" stroke="#ffffff" stroke-width="3" paint-order="stroke">Cat5e</text>
+<polyline points="1440,245 1460,245" fill="none" stroke="#2e7d32" stroke-width="2"/>
+<polyline points="1610,245 1630,245" fill="none" stroke="#2e7d32" stroke-width="2"/>
+<polyline points="1780,245 1800,245" fill="none" stroke="#2e7d32" stroke-width="2"/>
+<text x="1095" y="300" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#2e7d32">120 ohm here (one only)</text>
+<text x="1875" y="292" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#2e7d32">120 ohm plug at T4 OUT</text>
+<text x="1620" y="205" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#2e7d32">Cat5e: pin 1 CAN_H, 2 CAN_L, 3/6 CAN_GND; 125 kbit/s; 12 V on its own cable</text>
+<rect x="1290" y="320" width="690" height="245" fill="#f4fbf4" stroke="#333333" stroke-width="1.5"/>
+<text x="1297" y="338" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Typical turnout node, each of T1 to T4: local links</text>
+<text x="1297" y="354" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">CAN: Mega SPI D50-D53 + INT D2 &gt; MCP2515 &gt; ISO1042 (5000 Vrms, in parallel with R1SX 1 kVDC) &gt; RJ45</text>
+<text x="1297" y="369" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Readers as drawn: 3 x PN532 on the same SPI, CS D22-D24 (PA-17); proposed: HSU Serial1-3</text>
+<text x="1297" y="384" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">DCC tap: bus far end &gt; 22 AWG pair &gt; 1 k 1 W + 1N4148 &gt; 6N137 (5000 Vrms) &gt; D3</text>
+<text x="1297" y="399" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BD20: feeder through the sense hole (transformer, not rated) &gt; LOGIC &gt; D32/D33 (proposal)</text>
+<text x="1297" y="414" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IR: D10 38 kHz drive + D25-D27 enables &gt; 3 TSAL6200; 3 TSSP4038 &gt; D34-D36</text>
+<text x="1297" y="429" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Servo D9; reeds D30, D31; frog relays D8 and reverse contact (G2R 5,000 VAC)</text>
+<text x="1297" y="444" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Lamps D37-D49, A0-A2 &gt; 2 x TBD62083APG; keep-alive pulse D7</text>
+<text x="1297" y="459" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Full pin map: mega-node-pinmap.svg</text>
+<text x="1297" y="474" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Full size: readers in blocks with no turnout need their own CAN nodes (PA-39)</text>
+<text x="1297" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<text x="1297" y="504" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Cat5e chain length: oval about 5 to 7 m; D-528 about 60 to 65 m for about 20 nodes</text>
+<polyline points="1980,140 1990,140 1990,470 1980,470" fill="none" stroke="#b35900" stroke-width="2"/>
+<text x="1985" y="500" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#b35900" stroke="#ffffff" stroke-width="3" paint-order="stroke">DCC tap</text>
+<text x="1985" y="513" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#b35900" stroke="#ffffff" stroke-width="3" paint-order="stroke">22 AWG</text>
+<rect x="1979" y="419" width="22" height="12" fill="#ffffff" stroke="none"/>
+<line x1="1979" y1="421" x2="2001" y2="421" stroke="#000000" stroke-width="2.5"/>
+<line x1="1979" y1="429" x2="2001" y2="429" stroke="#000000" stroke-width="2.5"/>
+<text x="1972" y="448" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">6N137 5000 Vrms</text>
+<polyline points="1280,585 1300,585 1300,790 460,790 460,760" fill="none" stroke="#c00000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="900" y="783" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">Zero USB-C to a hub port: no barrier, back-feeds VBUS (PA-7, D-333 bars it)</text>
+<polyline points="1280,575 1320,575 1320,770" fill="none" stroke="#c00000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="1327" y="768" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">J5 lead fitted to J3: motor phases onto the Pi side (PA-6)</text>
+<rect x="400" y="980" width="600" height="70" fill="#eef4ff" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="407" y="998" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Full size (proposal, PAQ-6): H1 &gt; active USB repeater &gt; station hub H2</text>
+<text x="407" y="1014" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J5 adapters and 2107 #4 at the stations (9.4 to 10.9 m by route);</text>
+<text x="407" y="1029" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">keyboard stays on H1; hatches are not within 5 m of H2</text>
+<polyline points="620,745 660,745 660,980" fill="none" stroke="#000000" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="666" y="900" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB, repeater</text>
+<rect x="1060" y="870" width="920" height="180" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="1067" y="888" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Proposals and options not drawn as lines (see Links)</text>
+<text x="1067" y="904" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Route c (PQ-103): adapter listen-only on Cat5e, UART 115200 into command station IO16/IO17 at 3.3 V; impossible with the 8874 fitted (L-29, L-30)</text>
+<text x="1067" y="919" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">EX-MotorShield8874 (PQ-111 a): track C to booster J110 as a dedicated RailSync output (L-26 to L-28)</text>
+<text x="1067" y="934" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">CSB1 district detectors: 6N137 to command station IO4/IO13/IO18/IO26, or Qwiic I2C expander with the 8874 (L-33 to L-35)</text>
+<text x="1067" y="949" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">RS-485 station bus (PQ-114): isolated USB-RS-485 at the Pi; pins must not mate with the CAN chain (L-110, L-113)</text>
+<text x="1067" y="964" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Not audited: DCC to decoders, hut 0 I2C, Grove reader, camera stream (PA-48)</text>
+<text x="1067" y="979" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">BOS-1 board v1 native USB behind 2107 #4: not possible (L-12)</text>
+<text x="1067" y="994" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Booster USB to the Pi: not possible; flash from a PC through its own isolator (L-14)</text>
+<rect x="20" y="1080" width="1960" height="270" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="30" y="1100" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Legend</text>
+<line x1="40" y1="1125" x2="86" y2="1125" stroke="#000000" stroke-width="2.5"/>
+<text x="94" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB (connector on the line label)</text>
+<line x1="40" y1="1150" x2="86" y2="1150" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="94" y="1154" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">CAN on Cat5e (S-9.7.1.1)</text>
+<line x1="40" y1="1175" x2="86" y2="1175" stroke="#6a1b9a" stroke-width="2.5"/>
+<text x="94" y="1179" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TTL UART</text>
+<line x1="40" y1="1200" x2="86" y2="1200" stroke="#b35900" stroke-width="2.5"/>
+<text x="94" y="1204" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">DCC: track output, RailSync, tap</text>
+<line x1="40" y1="1225" x2="86" y2="1225" stroke="#555555" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="94" y="1229" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">I2C or SPI on a board (dashed: not audited)</text>
+<line x1="520" y1="1125" x2="566" y2="1125" stroke="#000000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="574" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">proposal, not designed or not checked (any colour)</text>
+<line x1="520" y1="1150" x2="566" y2="1150" stroke="#c00000" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="574" y="1154" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">physically possible path that must not exist</text>
+<rect x="537" y="1174" width="12" height="22" fill="#ffffff" stroke="none"/>
+<line x1="539" y1="1174" x2="539" y2="1196" stroke="#000000" stroke-width="2.5"/>
+<line x1="547" y1="1174" x2="547" y2="1196" stroke="#000000" stroke-width="2.5"/>
+<text x="574" y="1189" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">isolation barrier on that line (rating on the label)</text>
+<text x="520" y="1220" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Box fill: blue Pi domain, orange track domains, green CAN and nodes, violet hut 0, red Rev H, yellow BOS-1.</text>
+<text x="40" y="1260" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Isolators: Adafruit 2107 = ADuM4160 (data) + ADuM5000 (isolated 5 V, 100 mA); the records name ADuM3160. Every SW1 at full speed. Ratings not read (PA-14).</text>
+<text x="40" y="1280" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi port plan is a proposal: A, B, C to isolators #1 to #3 directly; D to hub H1. 9 to 12 devices against 4 ports (PA-15).</text>
+<text x="40" y="1300" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Leads on no list: 4 x USB-A to Micro-B, 1 x USB-A to USB-C with VBUS open, 3 x USB-A to USB-B, 1 XH-4 lead per J5.</text>
+<text x="40" y="1320" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Every figure here is from the audit; UNVERIFIED items are listed in the report.</text>
+</svg>

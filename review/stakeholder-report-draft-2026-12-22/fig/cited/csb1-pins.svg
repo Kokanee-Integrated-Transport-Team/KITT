@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1730" height="1390" viewBox="0 0 1730 1390">
+<rect x="0" y="0" width="1730" height="1390" fill="#ffffff"/>
+<text x="20" y="32" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#000000">EX-CSB1 command station and booster: connectors and every header pin, without and with the EX-MotorShield8874</text>
+<text x="20" y="52" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#333333">Source: DCC-EX/EX-CSB1 KiCad 1551b3c (pad nets), CommandStation-EX v5.6.6 MotorDrivers.h:109-118, ESP32-WROOM-32E v2.1 Table 3; review/physical-audit-2026-12-22.md. Board RevB; shipped revision not checked.</text>
+<text x="20" y="82" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="start" fill="#000000">Board connectors (both boards are the same hardware)</text>
+<rect x="20" y="92" width="90" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="107" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Ref</text>
+<rect x="110" y="92" width="420" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="115" y="107" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Part and pins</text>
+<rect x="530" y="92" width="600" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="535" y="107" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Command station use</text>
+<rect x="1130" y="92" width="590" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="107" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Booster use</text>
+<rect x="20" y="114" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J201</text>
+<rect x="110" y="114" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Barrel jack XKB DC-005-5A-2.0: 5 A, 24 V max, 2.0 mm pin</text>
+<rect x="530" y="114" width="600" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="535" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">14 to 16 V floating supply via master relay; B2+PROG+logic &lt; 5 A</text>
+<rect x="1130" y="114" width="590" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="129" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">own supply via master relay; A1+A2+logic &lt; 5 A: MAX_CURRENT 2250 mA or less</text>
+<rect x="20" y="136" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J114</text>
+<rect x="110" y="136" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB-C, CH340C (1a86:7523), UART0 115200, DTR/RTS reset</text>
+<rect x="530" y="136" width="600" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="535" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi via 2107 #1; A-to-C lead with VBUS OPEN; SW1 full speed</text>
+<rect x="1130" y="136" width="590" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="151" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PC flashing only, through its own isolator</text>
+<rect x="20" y="158" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J101</text>
+<rect x="110" y="158" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Track A: Phoenix MC 1,5/2-G-3,5, 3.5 mm, 16-28 AWG (U102)</text>
+<rect x="530" y="158" width="600" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="535" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B2 MAIN (one output each; D-440 does not fix which)</text>
+<rect x="1130" y="158" width="590" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="173" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">A1, 5000 mA firmware trip</text>
+<rect x="20" y="180" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J103</text>
+<rect x="110" y="180" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Track B: same terminal (U101 DRV8874)</text>
+<rect x="530" y="180" width="600" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="535" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PROG, 250 mA idle trip</text>
+<rect x="1130" y="180" width="590" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="195" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">A2, 5000 mA firmware trip</text>
+<rect x="20" y="202" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B2 pole</text>
+<rect x="110" y="202" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B2 output pigtail (16 or 18 AWG) to a terminal block</text>
+<rect x="530" y="202" width="600" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="535" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">14 AWG bus + RailSync pair + B2 6N137 tap (PA-23)</text>
+<rect x="1130" y="202" width="590" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="217" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">n/a</text>
+<rect x="20" y="224" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J110</text>
+<rect x="110" y="224" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">RailSync in: R115 1 k 0402 to TLP2361; D106 SS14 reverse</text>
+<rect x="530" y="224" width="600" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="535" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="1130" y="224" width="590" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="239" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">from command station B2; add about 1.8 k series (PA-24)</text>
+<rect x="20" y="246" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J105-J106</text>
+<rect x="110" y="246" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Qwiic (GND, 3V3, SDA, SCL); J106 2x4 I2C; 3.3 V only</text>
+<rect x="530" y="246" width="600" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="535" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">proposed detector expander (PA-26)</text>
+<rect x="1130" y="246" width="590" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="261" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="268" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J111</text>
+<rect x="110" y="268" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">OLED header 1x4 (GND, 3V3, SCL, SDA)</text>
+<rect x="530" y="268" width="600" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="535" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused; covered by a stacked 8874</text>
+<rect x="1130" y="268" width="590" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="283" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="290" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J204</text>
+<rect x="110" y="290" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">1x4 v_conn x3, GND: DNP, so no VM path to a shield</text>
+<rect x="530" y="290" width="600" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="535" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">n/a</text>
+<rect x="1130" y="290" width="590" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="305" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">n/a</text>
+<rect x="20" y="312" width="90" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Radio</text>
+<rect x="110" y="312" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="115" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ESP32 Wi-Fi/BT, ships in AP mode</text>
+<rect x="530" y="312" width="600" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="535" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">off by KITT config.h (PA-11)</text>
+<rect x="1130" y="312" width="590" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="1135" y="327" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">off: booster config.h not written</text>
+<text x="20" y="354" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="start" fill="#000000">Uno-shaped headers (2.54 mm female sockets), 3.3 V logic</text>
+<rect x="20" y="364" width="88" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="379" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Pin</text>
+<rect x="108" y="364" width="100" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="113" y="379" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Net</text>
+<rect x="208" y="364" width="160" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="213" y="379" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">ESP32</text>
+<rect x="368" y="364" width="420" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="373" y="379" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Command station, no shield (KITT)</text>
+<rect x="788" y="364" width="420" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="793" y="379" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Command station with 8874</text>
+<rect x="1208" y="364" width="220" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="379" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Booster</text>
+<rect x="20" y="386" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="401" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-1</text>
+<rect x="108" y="386" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="401" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/scl</text>
+<rect x="208" y="386" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="401" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO22</text>
+<rect x="368" y="386" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="401" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">I2C SCL (5.1 k pull-up)</text>
+<rect x="788" y="386" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="793" y="401" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">I2C SCL, passed through</text>
+<rect x="1208" y="386" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="401" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="408" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="423" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-2</text>
+<rect x="108" y="408" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="423" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/sda</text>
+<rect x="208" y="408" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="423" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO21</text>
+<rect x="368" y="408" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="423" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">I2C SDA (5.1 k pull-up)</text>
+<rect x="788" y="408" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="793" y="423" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">I2C SDA, passed through</text>
+<rect x="1208" y="408" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="423" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="430" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="445" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-3</text>
+<rect x="108" y="430" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="445" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">AREF</text>
+<rect x="208" y="430" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="445" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="430" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="445" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="430" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="445" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="430" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="445" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="452" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-4</text>
+<rect x="108" y="452" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GND</text>
+<rect x="208" y="452" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GND</text>
+<rect x="368" y="452" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground for route c adapter</text>
+<rect x="788" y="452" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground (shared 0 V)</text>
+<rect x="1208" y="452" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="467" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="474" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-5</text>
+<rect x="108" y="474" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d13</text>
+<rect x="208" y="474" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO4</text>
+<rect x="368" y="474" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free: detector input (proposal)</text>
+<rect x="788" y="474" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track D direction</text>
+<rect x="1208" y="474" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="496" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-6</text>
+<rect x="108" y="496" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d12</text>
+<rect x="208" y="496" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO5 strap</text>
+<rect x="368" y="496" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free: avoid pulled-up input</text>
+<rect x="788" y="496" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track C direction</text>
+<rect x="1208" y="496" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="511" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="518" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="533" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-7</text>
+<rect x="108" y="518" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="533" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d11</text>
+<rect x="208" y="518" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="533" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO16 U2RXD</text>
+<rect x="368" y="518" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="533" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">route c RX, 3.3 V (proposal)</text>
+<rect x="788" y="518" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="533" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track D power (enable)</text>
+<rect x="1208" y="518" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="533" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="540" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="555" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-8</text>
+<rect x="108" y="540" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="555" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d10</text>
+<rect x="208" y="540" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="555" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="540" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="555" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="540" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="555" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="540" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="555" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="562" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-9</text>
+<rect x="108" y="562" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/brake_c</text>
+<rect x="208" y="562" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO13</text>
+<rect x="368" y="562" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free: detector input (proposal)</text>
+<rect x="788" y="562" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track C brake</text>
+<rect x="1208" y="562" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="577" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="584" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J107-10</text>
+<rect x="108" y="584" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/brake_d</text>
+<rect x="208" y="584" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO12 MTDI</text>
+<rect x="368" y="584" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="373" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free: must be low at reset</text>
+<rect x="788" y="584" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track D brake (shield pull-down)</text>
+<rect x="1208" y="584" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="599" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="606" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="621" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J112-1</text>
+<rect x="108" y="606" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="621" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/a0</text>
+<rect x="208" y="606" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="621" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO36 in only</text>
+<rect x="368" y="606" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="621" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free input (R116 22 k DNP)</text>
+<rect x="788" y="606" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="621" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track C current sense</text>
+<rect x="1208" y="606" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="621" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="628" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="643" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J112-2</text>
+<rect x="108" y="628" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="643" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/a1</text>
+<rect x="208" y="628" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="643" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO39 in only</text>
+<rect x="368" y="628" width="420" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="643" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free input (R117 22 k DNP)</text>
+<rect x="788" y="628" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="643" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track D current sense</text>
+<rect x="1208" y="628" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="643" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="650" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="665" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J112-3</text>
+<rect x="108" y="650" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="665" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/a2</text>
+<rect x="208" y="650" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="665" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="650" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="665" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="650" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="665" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="650" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="665" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="672" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="687" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J112-4</text>
+<rect x="108" y="672" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="687" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/a3</text>
+<rect x="208" y="672" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="687" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="672" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="687" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="672" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="687" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="672" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="687" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="694" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J112-5</text>
+<rect x="108" y="694" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/a4</text>
+<rect x="208" y="694" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO18</text>
+<rect x="368" y="694" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free: detector input (proposal)</text>
+<rect x="788" y="694" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track C fault</text>
+<rect x="1208" y="694" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="709" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="716" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="731" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J112-6</text>
+<rect x="108" y="716" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="731" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/a5</text>
+<rect x="208" y="716" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="731" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO17 U2TXD</text>
+<rect x="368" y="716" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="731" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">route c TX, 3.3 V (proposal)</text>
+<rect x="788" y="716" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="731" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track D fault</text>
+<rect x="1208" y="716" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="731" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="738" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="753" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-1</text>
+<rect x="108" y="738" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="753" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d7</text>
+<rect x="208" y="738" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="753" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO33</text>
+<rect x="368" y="738" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="753" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">blue LED via R112 3k3 (WIFI_LED)</text>
+<rect x="788" y="738" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="793" y="753" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">blue LED (only pin left)</text>
+<rect x="1208" y="738" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="753" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">blue LED</text>
+<rect x="20" y="760" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="775" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-2</text>
+<rect x="108" y="760" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="775" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d6</text>
+<rect x="208" y="760" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="775" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="760" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="775" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="760" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="775" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="760" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="775" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="782" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="797" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-3</text>
+<rect x="108" y="782" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="797" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d5</text>
+<rect x="208" y="782" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="797" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="782" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="797" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="782" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="797" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">8874 alt pwm_b lands here: no net</text>
+<rect x="1208" y="782" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="797" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="804" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-4</text>
+<rect x="108" y="804" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d4</text>
+<rect x="208" y="804" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="804" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="804" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="804" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="826" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-5</text>
+<rect x="108" y="826" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d3</text>
+<rect x="208" y="826" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO26</text>
+<rect x="368" y="826" width="420" height="22" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="373" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free: detector input (proposal)</text>
+<rect x="788" y="826" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track C PWM</text>
+<rect x="1208" y="826" width="220" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="841" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">unused</text>
+<rect x="20" y="848" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-6</text>
+<rect x="108" y="848" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">/d2</text>
+<rect x="208" y="848" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="848" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="848" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="848" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="863" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="870" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-7</text>
+<rect x="108" y="870" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">D1 pos.</text>
+<rect x="208" y="870" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO3 U0RXD</text>
+<rect x="368" y="870" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="373" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi UART from CH340C TXD: keep empty</text>
+<rect x="788" y="870" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="793" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi UART (8874 alt fault_n_b: not usable)</text>
+<rect x="1208" y="870" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="885" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">CH340C (flashing)</text>
+<rect x="20" y="892" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="907" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J113-8</text>
+<rect x="108" y="892" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="907" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">D0 pos.</text>
+<rect x="208" y="892" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="907" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO1 U0TXD</text>
+<rect x="368" y="892" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="373" y="907" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi UART to CH340C RXD: keep empty</text>
+<rect x="788" y="892" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="793" y="907" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Pi UART</text>
+<rect x="1208" y="892" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="907" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">CH340C (flashing)</text>
+<rect x="20" y="914" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-1</text>
+<rect x="108" y="914" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NC</text>
+<rect x="208" y="914" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="914" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="788" y="914" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="793" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no connection</text>
+<rect x="1208" y="914" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<rect x="20" y="936" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="951" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-2</text>
+<rect x="108" y="936" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="951" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IOREF</text>
+<rect x="208" y="936" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="951" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">+3V3</text>
+<rect x="368" y="936" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="951" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3.3 V</text>
+<rect x="788" y="936" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="951" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">shield IOREF = 3.3 V</text>
+<rect x="1208" y="936" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="951" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3.3 V</text>
+<rect x="20" y="958" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="973" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-3</text>
+<rect x="108" y="958" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="973" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">RESET</text>
+<rect x="208" y="958" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="973" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">EN</text>
+<rect x="368" y="958" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="973" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reset (SW101)</text>
+<rect x="788" y="958" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="973" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">shield reset button</text>
+<rect x="1208" y="958" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="973" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reset</text>
+<rect x="20" y="980" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="995" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-4</text>
+<rect x="108" y="980" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="995" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">+3V3</text>
+<rect x="208" y="980" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="995" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">+3V3</text>
+<rect x="368" y="980" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="995" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3.3 V out</text>
+<rect x="788" y="980" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="995" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3.3 V</text>
+<rect x="1208" y="980" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="995" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3.3 V</text>
+<rect x="20" y="1002" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1017" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-5</text>
+<rect x="108" y="1002" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="1017" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">+5V</text>
+<rect x="208" y="1002" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="1017" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">buck out</text>
+<rect x="368" y="1002" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="373" y="1017" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">5 V only on barrel power</text>
+<rect x="788" y="1002" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="1017" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">shield 5 V logic</text>
+<rect x="1208" y="1002" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="1017" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">5 V on barrel power</text>
+<rect x="20" y="1024" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-6</text>
+<rect x="108" y="1024" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GND</text>
+<rect x="208" y="1024" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GND</text>
+<rect x="368" y="1024" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground</text>
+<rect x="788" y="1024" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground</text>
+<rect x="1208" y="1024" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground</text>
+<rect x="20" y="1046" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-7</text>
+<rect x="108" y="1046" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GND</text>
+<rect x="208" y="1046" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GND</text>
+<rect x="368" y="1046" width="420" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="373" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground</text>
+<rect x="788" y="1046" width="420" height="22" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="793" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground</text>
+<rect x="1208" y="1046" width="220" height="22" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">ground</text>
+<rect x="20" y="1068" width="88" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J108-8</text>
+<rect x="108" y="1068" width="100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="113" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">VIN</text>
+<rect x="208" y="1068" width="160" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="213" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">none</text>
+<rect x="368" y="1068" width="420" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="373" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">connects to nothing on the CSB1</text>
+<rect x="788" y="1068" width="420" height="22" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="793" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">shield 7.2 V out goes nowhere; shield VM needs own J201</text>
+<rect x="1208" y="1068" width="220" height="22" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1213" y="1083" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<text x="20" y="1110" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold" text-anchor="start" fill="#000000">ESP32 pins not on any header (fixed by the board; CS 5.6.6 EXCSB1 map)</text>
+<rect x="20" y="1120" width="300" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1135" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Function</text>
+<rect x="320" y="1120" width="1100" height="22" fill="#e6e6e6" stroke="#888888" stroke-width="1"/>
+<text x="325" y="1135" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">ESP32 pins</text>
+<rect x="20" y="1142" width="300" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1157" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Track A (J101, U102)</text>
+<rect x="320" y="1142" width="1100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="325" y="1157" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO25 nSleep (100 k pull-down), IO0 PH/IN2 (also the boot strap driven by CH340C), IO14 brake, IO34 sense, IO19 fault</text>
+<rect x="20" y="1164" width="300" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1179" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Track B (J103, U101)</text>
+<rect x="320" y="1164" width="1100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="325" y="1179" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO27 nSleep (100 k pull-down), IO15 signal, IO2 brake, IO35 sense, IO23 fault; IMODE grounded: DRV8874 retries every 2 ms</text>
+<rect x="20" y="1186" width="300" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1201" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">RailSync</text>
+<rect x="320" y="1186" width="1100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="325" y="1201" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO32 from TLP2361 (BOOSTER_INPUT 32 on the booster; routed in hardware to the output in BOOST mode)</text>
+<rect x="20" y="1208" width="300" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="25" y="1223" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">UART0 and flash</text>
+<rect x="320" y="1208" width="1100" height="22" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="325" y="1223" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">IO1, IO3 to CH340C through 470 ohm (R120, R121); module pads 17 to 22 (flash) unconnected</text>
+<rect x="20" y="1255" width="1680" height="118" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="30" y="1273" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Legend and counts</text>
+<rect x="30" y="1285" width="22" height="16" fill="#dbe8ff" stroke="#888888" stroke-width="1"/>
+<text x="58" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">used as designed</text>
+<rect x="300" y="1285" width="22" height="16" fill="#dff3df" stroke="#888888" stroke-width="1"/>
+<text x="328" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">proposal (no shield)</text>
+<rect x="570" y="1285" width="22" height="16" fill="#fff0d9" stroke="#888888" stroke-width="1"/>
+<text x="598" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">taken by the 8874</text>
+<rect x="840" y="1285" width="22" height="16" fill="#ffd6d6" stroke="#888888" stroke-width="1"/>
+<text x="868" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">issue or rule (see report)</text>
+<rect x="1110" y="1285" width="22" height="16" fill="#eeeeee" stroke="#888888" stroke-width="1"/>
+<text x="1138" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">no ESP32 net / not applicable</text>
+<rect x="1380" y="1285" width="22" height="16" fill="#ffffff" stroke="#888888" stroke-width="1"/>
+<text x="1408" y="1298" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">free or unused</text>
+<text x="30" y="1323" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Without a shield: 10 header GPIO free (IO4, 5, 12, 13, 16, 17, 18, 26; IO36, 39 input only). Route c (IO16, IO17) plus three detectors (IO4, IO13, IO18 or IO26) fit; keep IO12 and IO5 free (strap pins).</text>
+<text x="30" y="1339" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">With the 8874 (EXCSB1_WITH_EX8874): all ten taken; only IO33 (LED) and I2C remain. Route c on Serial2 and direct detector inputs are not possible (L-30); the shield needs its own supply at 26 V or less.</text>
+<text x="30" y="1355" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Both boards: J201 is the 5 A, 24 V limit for everything on that board. A DC cut alone does not latch track power off (PA-1).</text>
+</svg>

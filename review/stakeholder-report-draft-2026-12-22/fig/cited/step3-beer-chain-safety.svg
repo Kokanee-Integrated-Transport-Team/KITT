@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1500" viewBox="0 0 1560 1500" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1560" height="1500" fill="#ffffff"/>
+<defs>
+<marker id="m_hw" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b00020"/></marker>
+<marker id="m_hwp" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b00020"/></marker>
+<marker id="m_csb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#7a3fb0"/></marker>
+<marker id="m_pi" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#777777"/></marker>
+<marker id="m_dcc" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c06000"/></marker>
+</defs>
+<text x="30" y="34" font-size="20" font-weight="bold" text-anchor="start" fill="#111">KITT beer chain: interlocks and safe states per stage (Phase 5 step 3, paper only, 2026-12-22)</text>
+<text x="30" y="56" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">Each stage box gives who commands it, what its e-stop does (D-509), its state on loss of the Pi link (D-545, D-267) and on loss of power (D-540, D-511), and its interlock with the train.</text>
+<text x="30" y="73" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">No interlock may rely on time to keep a train and a machine apart (D-222): every release below is a sensor or a person. Solid border: decided. Dashed border: open or proposed.</text>
+<rect x="30" y="92" width="470" height="92" fill="#fdf1f1" stroke="#333" stroke-width="1.2"/>
+<text x="40" y="112" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Master e-stop (at the control enclosure, study 6.6)</text>
+<text x="40" y="131" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Hardwired master relay drops CSB1 and booster DC and every station 24 V.</text>
+<text x="40" y="147" font-size="11" font-weight="normal" text-anchor="start" fill="#111">As drawn it does not latch: CSB1 logic runs on from USB and retries (PA-1).</text>
+<text x="40" y="163" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Latch method waits for the stakeholder report (Q-181). Station supplies</text>
+<text x="40" y="179" font-size="11" font-weight="normal" text-anchor="start" fill="#111">returning restart elevator homing (PA-5).</text>
+<rect x="520" y="92" width="520" height="92" fill="#fdf1f1" stroke="#333" stroke-width="1.2"/>
+<text x="530" y="112" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Station e-stops ES1 to ES5 (+ ES6, ES7 for reach), D-509, D-518</text>
+<text x="530" y="131" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Relay per station, de-energised = stop: one isolated contact in each Rev H J2</text>
+<text x="530" y="147" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(motor supply) and one in J6 (STOP input, 3.3 V, about 0.66 mA) (PA-30).</text>
+<text x="530" y="163" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Opening J2 removes holding torque: each machine needs a passive hold (D-540).</text>
+<text x="530" y="179" font-size="11" font-weight="normal" text-anchor="start" fill="#111">A station button stops its own station only (D-509; D-518; P5-308).</text>
+<rect x="1060" y="92" width="470" height="92" fill="#f4f4f4" stroke="#333" stroke-width="1.2"/>
+<text x="1070" y="112" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Raspberry Pi 5: sequencing only</text>
+<text x="1070" y="131" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Starts each leg and each machine step after a sensor or a person confirms the</text>
+<text x="1070" y="147" font-size="11" font-weight="normal" text-anchor="start" fill="#111">step before. Not a safety device; no e-stop runs through it (D-509). Links: USB</text>
+<text x="1070" y="163" font-size="11" font-weight="normal" text-anchor="start" fill="#111">only, each behind an isolator (D-267, D-327, D-503); Rev H through J5 (D-333).</text>
+<text x="1070" y="179" font-size="11" font-weight="normal" text-anchor="start" fill="#111">No Pi program exists for any station link on main 8f52c19.</text>
+<rect x="30" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2"/>
+<rect x="30" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2"/>
+<text x="134.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">BOS-1 order station</text>
+<text x="38" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="38" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Person taps a card; the Pi</text>
+<text x="38" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">answers OK, QUEUED or NO</text>
+<text x="38" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="38" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">None needed: no actuator;</text>
+<text x="38" y="348" font-size="11" font-weight="normal" text-anchor="start" fill="#111">ES2 stands beside it (L-83)</text>
+<text x="38" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="38" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Offline pulse after 3.5 s;</text>
+<text x="38" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">taps ignored (protocol :13)</text>
+<text x="38" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="38" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Nothing moves; order ids</text>
+<text x="38" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">restart at 1 (P5-138)</text>
+<text x="38" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="38" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">None: a tap is a request;</text>
+<text x="38" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">the Pi decides deliveries</text>
+<text x="38" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="38" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Board v1 cannot be fitted</text>
+<text x="38" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(PA-33); Pi owner not built</text>
+<rect x="245" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<rect x="245" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="349.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Fridge (Rev H board 2)</text>
+<text x="253" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="253" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi, only after elevator</text>
+<text x="253" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">STATE ARMED</text>
+<text x="253" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="253" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">ES1 opens J2 and J6;</text>
+<text x="253" y="348" font-size="11" font-weight="normal" text-anchor="start" fill="#111">compressor mains not stated</text>
+<text x="253" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="253" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Barrel stops and latches;</text>
+<text x="253" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">cooling on own rules (P5-137)</text>
+<text x="253" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="253" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Barrel must hold (D-540):</text>
+<text x="253" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">back-drive 0.92 &gt; 0.59 N.m</text>
+<text x="253" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="253" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">None direct; release onto</text>
+<text x="253" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">cart via Pi only (P5-311)</text>
+<text x="253" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="253" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Whole-fridge control basis</text>
+<text x="253" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(PA-37); GFCI (Q-129)</text>
+<rect x="460" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2"/>
+<rect x="460" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2"/>
+<text x="564.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Elevator (Rev H board 1)</text>
+<text x="468" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="468" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi sends GO; then the</text>
+<text x="468" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">board runs its own trip</text>
+<text x="468" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="468" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">ES1 opens J2 (hold lost)</text>
+<text x="468" y="348" font-size="11" font-weight="normal" text-anchor="start" fill="#111">and J6 STOP</text>
+<text x="468" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="468" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Required stop and latch</text>
+<text x="468" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">not in firmware (P5-13)</text>
+<text x="468" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="468" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Belt holds only with driver</text>
+<text x="468" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">on: brake or counterweight</text>
+<text x="468" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="468" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">D-506 cut-out (hardwired);</text>
+<text x="468" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">DR8: method open (D-510 (1))</text>
+<text x="468" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="468" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Homes at power-up and local</text>
+<text x="468" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">reset (PA-5, P5-304)</text>
+<rect x="675" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2"/>
+<rect x="675" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2"/>
+<text x="779.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Train run (EX-CSB1, 6313)</text>
+<text x="683" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="683" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">EX-RAIL leg on the CSB1;</text>
+<text x="683" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi only asks START n</text>
+<text x="683" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="683" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Master drops CSB1 DC;</text>
+<text x="683" y="348" font-size="11" font-weight="normal" text-anchor="start" fill="#111">no latch as drawn (PA-1)</text>
+<text x="683" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="683" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Leg runs to its stop; no</text>
+<text x="683" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">new leg; D-441 not built</text>
+<text x="683" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="683" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Train stops; tasks lost;</text>
+<text x="683" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">safe start first (BDR:280)</text>
+<text x="683" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="683" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Far IR stop (CSB1 input,</text>
+<text x="683" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">P5-301); IFRESERVE; lined</text>
+<text x="683" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="683" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Cut section blinds its BD20</text>
+<text x="683" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(P5-305); IR path (DR3)</text>
+<rect x="890" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<rect x="890" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="994.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Unloader (Glacier Station)</text>
+<text x="898" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="898" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi, only after it confirms</text>
+<text x="898" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">the train stopped (D-425)</text>
+<text x="898" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="898" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">ES2 opens J2 and J6;</text>
+<text x="898" y="348" font-size="11" font-weight="normal" text-anchor="start" fill="#111">plates must open (D-511)</text>
+<text x="898" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="898" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Plates open, can lowered</text>
+<text x="898" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(D-511 (2)); not written</text>
+<text x="898" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="898" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Spring opens plates (D-540);</text>
+<text x="898" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">links by commissioning</text>
+<text x="898" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="898" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">S7 via Pi (D-425); not-home</text>
+<text x="898" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">hold: no pin; cut-out PQ-301</text>
+<text x="898" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="898" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">8 inputs on 5 (PA-28);</text>
+<text x="898" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">one board in tower (P5-309)</text>
+<rect x="1105" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<rect x="1105" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1209.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Wall lift and pickup</text>
+<text x="1113" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="1113" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi lowers and returns it;</text>
+<text x="1113" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">a person takes the can</text>
+<text x="1113" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="1113" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">ES2 opens J2 and J6</text>
+<text x="1113" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="1113" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Stops and latches</text>
+<text x="1113" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(P5-102 item 1)</text>
+<text x="1113" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="1113" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">T8 screw not self-locking:</text>
+<text x="1113" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">brake or counterweight</text>
+<text x="1113" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="1113" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Gondola-at-top reaches the</text>
+<text x="1113" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">unloader via Pi only (PA-10)</text>
+<text x="1113" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="1113" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Crush force; D-540 hold can</text>
+<text x="1113" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">trap a hand (P5-303, PQ-304)</text>
+<rect x="1320" y="208" width="208" height="432" fill="#ffffff" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<rect x="1320" y="208" width="208" height="30" fill="#e8eef7" stroke="#333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1424.0" y="228" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Wellness room hatches (2)</text>
+<text x="1328" y="258" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Commanded by</text>
+<text x="1328" y="273" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Open: Pi, CSB1 or both</text>
+<text x="1328" y="287" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(Q-155, R-wall-hatch)</text>
+<text x="1328" y="319" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">E-stop</text>
+<text x="1328" y="334" font-size="11" font-weight="normal" text-anchor="start" fill="#111">ES3, ES4; ES5 inside</text>
+<text x="1328" y="348" font-size="11" font-weight="normal" text-anchor="start" fill="#111">the room (D-518)</text>
+<text x="1328" y="380" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Pi link lost</text>
+<text x="1328" y="395" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Not stated</text>
+<text x="1328" y="409" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(R-wall-hatch, D-502)</text>
+<text x="1328" y="441" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Power lost</text>
+<text x="1328" y="456" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Concept: holds open; closes</text>
+<text x="1328" y="470" font-size="11" font-weight="normal" text-anchor="start" fill="#111">by own weight (Q-156)</text>
+<text x="1328" y="502" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Train interlock</text>
+<text x="1328" y="517" font-size="11" font-weight="normal" text-anchor="start" fill="#111">OPEN proven before entry;</text>
+<text x="1328" y="531" font-size="11" font-weight="normal" text-anchor="start" fill="#111">never closes on a train</text>
+<text x="1328" y="563" font-size="11" font-weight="bold" text-anchor="start" fill="#1f3f7f">Open</text>
+<text x="1328" y="578" font-size="11" font-weight="normal" text-anchor="start" fill="#111">In the reversing section</text>
+<text x="1328" y="592" font-size="11" font-weight="normal" text-anchor="start" fill="#111">(D-554); cables (PA-38)</text>
+<text x="30" y="698" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Track side: where each hold acts (D-506 dedicated loading and unloading sidings; full-size phase 1 places both in the pool table room, study 6.3c)</text>
+<text x="30" y="714" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333">Schematic. Topology after the study's loading cut-out (FS:708-711): a siding with a turnout at each end, both rails gapped at both ends, the turnouts and fouling points outside the cut-out.</text>
+<text x="30" y="727" font-size="10.5" font-weight="normal" text-anchor="start" fill="#333">Positions of gaps, IRs and boxes are not to scale; which siding-end IR is near or far depends on the direction of travel. Oval IRs: IR-NB-W, IR-NB-E, IR-SB-W, IR-SB-E (BDR:30-34).</text>
+<rect x="70" y="740" width="240" height="96" fill="#fff7ec" stroke="#333333" stroke-width="1.2"/>
+<text x="80" y="758" font-size="12.5" font-weight="bold" text-anchor="start" fill="#111">EX-CSB1 command station</text>
+<text x="80" y="774" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Sole authority (D-001); EX-RAIL legs</text>
+<text x="80" y="789" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Free header GPIO: about 5, none</text>
+<text x="80" y="804" font-size="11" font-weight="normal" text-anchor="start" fill="#111">with the 8874 shield (PAQ-2, PA-25)</text>
+<text x="80" y="819" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Wanted: 4 beam + up to 4 more (BC-301)</text>
+<text x="80" y="832" font-size="10.5" font-weight="normal" text-anchor="start" fill="#111">3.3 V logic, not 5 V tolerant (P-10)</text>
+<polyline points="190,836 190,896" fill="none" stroke="#c06000" stroke-width="2" marker-end="url(#m_dcc)"/>
+<text x="196" y="872" font-size="10.5" font-weight="normal" text-anchor="start" fill="#c06000">DCC</text>
+<polyline points="70,900 1535,900" fill="none" stroke="#c06000" stroke-width="2"/>
+<text x="1420" y="893" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#c06000">Main line (live)</text>
+<polyline points="330,900 370,975 750,975 790,900" fill="none" stroke="#c06000" stroke-width="2"/>
+<text x="324" y="918" font-size="10" font-weight="normal" text-anchor="end" fill="#111">turnout</text>
+<text x="796" y="918" font-size="10" font-weight="normal" text-anchor="start" fill="#111">turnout</text>
+<rect x="404" y="968" width="312" height="14" fill="#fde0e0" stroke="none"/>
+<polyline points="404,975 716,975" fill="none" stroke="#c06000" stroke-width="3"/>
+<line x1="397" y1="965" x2="397" y2="985" stroke="#111" stroke-width="2"/>
+<line x1="403" y1="965" x2="403" y2="985" stroke="#111" stroke-width="2"/>
+<text x="400" y="961" font-size="10" font-weight="normal" text-anchor="middle" fill="#111">gap</text>
+<line x1="717" y1="965" x2="717" y2="985" stroke="#111" stroke-width="2"/>
+<line x1="723" y1="965" x2="723" y2="985" stroke="#111" stroke-width="2"/>
+<text x="720" y="961" font-size="10" font-weight="normal" text-anchor="middle" fill="#111">gap</text>
+<text x="410" y="997" font-size="10.5" font-weight="normal" text-anchor="start" fill="#111">Loading cut-out section (D-506)</text>
+<rect x="415" y="930" width="90" height="22" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="460.0" y="945.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#111">siding-end IR</text>
+<rect x="615" y="930" width="90" height="22" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="660.0" y="945.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#111">siding-end IR</text>
+<rect x="430" y="846" width="290" height="34" fill="#ffffff" stroke="#333333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="575.0" y="860.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Loading siding node (D-517 DR3 (a))</text>
+<text x="575.0" y="875.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">near and far IR, per-beam test</text>
+<polyline points="460,930 460,882" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<polyline points="660,930 660,882" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<polyline points="575,846 575,810 312,810" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<text x="330" y="806" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">2 inputs: loading near and far IR (DR3 (a), BC-301)</text>
+<text x="368" y="1036" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#c06000">feed</text>
+<polyline points="345,1040 382,1040" fill="none" stroke="#c06000" stroke-width="2"/>
+<rect x="382" y="1026" width="100" height="28" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="432.0" y="1044.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#111">BD20 (upstream)</text>
+<polyline points="482,1040 500,1040" fill="none" stroke="#c06000" stroke-width="2"/>
+<rect x="500" y="1014" width="150" height="52" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="575.0" y="1037.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">D-506 cut-out relay</text>
+<text x="575.0" y="1052.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">feed live: cart at bottom</text>
+<polyline points="630,1014 630,983" fill="none" stroke="#c06000" stroke-width="2" marker-end="url(#m_dcc)"/>
+<rect x="700" y="1030" width="250" height="84" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="825" y="1047" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Elevator bottom switch (cart at bottom)</text>
+<text x="708" y="1063" font-size="10.5" font-weight="normal" text-anchor="start" fill="#111">pole 1 NC: IN1, Rev H board 1 (3.3 V)</text>
+<text x="708" y="1078" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b00020">pole 2: D-506 coil, 24 V (PA-8, L-67)</text>
+<text x="708" y="1093" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">pole 3 or relay aux: CSB1 input,</text>
+<text x="708" y="1107" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">3.3 V, candidate only (BC-302)</text>
+<polyline points="700,1074 675,1074 675,1040 652,1040" fill="none" stroke="#b00020" stroke-width="2" marker-end="url(#m_hw)"/>
+<polyline points="950,1100 965,1100 965,790 312,790" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<text x="330" y="786" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">cart at bottom: candidate CSB1 input, method open (D-510 (1)); the D-506 cut-out is another candidate</text>
+<polyline points="1030,900 1070,975 1420,975 1460,900" fill="none" stroke="#c06000" stroke-width="2"/>
+<text x="1024" y="918" font-size="10" font-weight="normal" text-anchor="end" fill="#111">turnout</text>
+<text x="1466" y="918" font-size="10" font-weight="normal" text-anchor="start" fill="#111">turnout</text>
+<rect x="1104" y="968" width="282" height="14" fill="#fff0f0" stroke="#b00020" stroke-width="0.8" stroke-dasharray="4,3"/>
+<polyline points="1104,975 1386,975" fill="none" stroke="#c06000" stroke-width="3"/>
+<line x1="1097" y1="965" x2="1097" y2="985" stroke="#111" stroke-width="2"/>
+<line x1="1103" y1="965" x2="1103" y2="985" stroke="#111" stroke-width="2"/>
+<text x="1100" y="961" font-size="10" font-weight="normal" text-anchor="middle" fill="#111">gap</text>
+<line x1="1387" y1="965" x2="1387" y2="985" stroke="#111" stroke-width="2"/>
+<line x1="1393" y1="965" x2="1393" y2="985" stroke="#111" stroke-width="2"/>
+<text x="1390" y="961" font-size="10" font-weight="normal" text-anchor="middle" fill="#111">gap</text>
+<text x="1110" y="997" font-size="10.5" font-weight="normal" text-anchor="start" fill="#111">Unloading cut-out section (proposed, PQ-301)</text>
+<rect x="1115" y="930" width="90" height="22" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="1160.0" y="945.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#111">siding-end IR</text>
+<rect x="1285" y="930" width="90" height="22" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="1330.0" y="945.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#111">siding-end IR</text>
+<rect x="1105" y="846" width="290" height="34" fill="#ffffff" stroke="#333333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1250.0" y="860.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Unloading siding node (D-517 DR3 (a))</text>
+<text x="1250.0" y="875.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">near and far IR, per-beam test</text>
+<polyline points="1160,930 1160,882" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<polyline points="1330,930 1330,882" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<polyline points="1250,846 1250,770 312,770" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<text x="330" y="766" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">2 inputs: unloading near and far IR (DR3 (a), BC-301)</text>
+<text x="1012" y="1036" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#c06000">feed</text>
+<polyline points="995,1040 1030,1040" fill="none" stroke="#c06000" stroke-width="2"/>
+<rect x="1030" y="1026" width="100" height="28" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="1080.0" y="1044.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#111">BD20 (upstream)</text>
+<polyline points="1130,1040 1150,1040" fill="none" stroke="#c06000" stroke-width="2"/>
+<rect x="1150" y="1014" width="170" height="52" fill="#ffffff" stroke="#b00020" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1235.0" y="1037.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Proposed cut-out relay</text>
+<text x="1235.0" y="1052.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">PQ-301 (a), UNVERIFIED</text>
+<polyline points="1365,1014 1365,983" fill="none" stroke="#c06000" stroke-width="2" marker-end="url(#m_dcc)"/>
+<polyline points="1320,1022 1365,1022" fill="none" stroke="#c06000" stroke-width="2"/>
+<rect x="1000" y="1090" width="150" height="40" fill="#ffffff" stroke="#b00020" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1075.0" y="1107.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Plates open and clear</text>
+<text x="1075.0" y="1122.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">contact, D-511 (3); 24 V</text>
+<rect x="1170" y="1090" width="150" height="40" fill="#ffffff" stroke="#b00020" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1245.0" y="1107.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Pickup key switch</text>
+<text x="1245.0" y="1122.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">RUN closed, PICKUP open</text>
+<rect x="1340" y="1090" width="150" height="40" fill="#ffffff" stroke="#b00020" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1415.0" y="1107.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">ES2 relay contact</text>
+<text x="1415.0" y="1122.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">design note (BC-309)</text>
+<polyline points="1150,1110 1168,1110" fill="none" stroke="#b00020" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#m_hwp)"/>
+<polyline points="1320,1110 1338,1110" fill="none" stroke="#b00020" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#m_hwp)"/>
+<polyline points="1415,1090 1415,1050 1322,1050" fill="none" stroke="#b00020" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#m_hwp)"/>
+<text x="420" y="1146" font-size="10.5" font-weight="normal" text-anchor="start" fill="#b00020">Coil chain in series, any contact open = siding dead. 24 V (unloader supply, held, D-426) enters at the plates contact; a recorded link stands in until the unloader is fitted.</text>
+<rect x="1170" y="1160" width="150" height="40" fill="#ffffff" stroke="#333333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="1245.0" y="1177.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Not-home contact</text>
+<text x="1245.0" y="1192.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">D-511 (4), separate from (3)</text>
+<polyline points="1320,1180 1525,1180 1525,750 312,750" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<text x="330" y="746" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">not home: separate contact to a CSB1 input (D-511 (4)); not designed (L-72, P5-301)</text>
+<rect x="1000" y="1215" width="150" height="40" fill="#ffffff" stroke="#333333" stroke-width="1.2"/>
+<text x="1075.0" y="1232.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Gondola at top, empty</text>
+<text x="1075.0" y="1247.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">wall lift board 4 (J5)</text>
+<rect x="790" y="1215" width="180" height="40" fill="#f4f4f4" stroke="#333333" stroke-width="1.2"/>
+<text x="880.0" y="1232.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Pi: holds unloader start</text>
+<text x="880.0" y="1247.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">and next leg (D-425)</text>
+<polyline points="1000,1235 972,1235" fill="none" stroke="#777777" stroke-width="2" stroke-dasharray="2,4" marker-end="url(#m_pi)"/>
+<text x="1160" y="1240" font-size="10.5" font-weight="normal" text-anchor="start" fill="#555">PA-10: no hardwired permissive</text>
+<rect x="70" y="1160" width="300" height="58" fill="#ffffff" stroke="#333333" stroke-width="1.2" stroke-dasharray="6,4"/>
+<text x="220.0" y="1186.0" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">Hatch blocks (wellness route, full size)</text>
+<text x="220.0" y="1201.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#111">Pi, CSB1 input or both (Q-155)</text>
+<polyline points="110,1160 110,838" fill="none" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#m_csb)"/>
+<text x="118" y="1150" font-size="10.5" font-weight="normal" text-anchor="start" fill="#7a3fb0">OPEN proof, Q-155 deferred (D-502)</text>
+<rect x="30" y="1280" width="1500" height="205" fill="#fafafa" stroke="#333333" stroke-width="1.2"/>
+<text x="42" y="1302" font-size="14" font-weight="bold" text-anchor="start" fill="#111">Legend</text>
+<line x1="46" y1="1322" x2="106" y2="1322" stroke="#b00020" stroke-width="2.4"/>
+<text x="120" y="1326" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Hardwired relay or contact, decided (D-506 loading cut-out; e-stop relays, D-509). 24 V coil circuits.</text>
+<line x1="46" y1="1344" x2="106" y2="1344" stroke="#b00020" stroke-width="2.4" stroke-dasharray="7,4"/>
+<text x="120" y="1348" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Hardwired relay or contact, proposed (unloading cut-out and its coil chain, PQ-301 (a); ES2 contact, design note).</text>
+<line x1="46" y1="1366" x2="106" y2="1366" stroke="#7a3fb0" stroke-width="2.4" stroke-dasharray="4,3"/>
+<text x="120" y="1370" font-size="12" font-weight="normal" text-anchor="start" fill="#111">CSB1 input that EX-RAIL checks, 3.3 V logic: decided, accepted in principle or candidate; no pin, cable or isolation designed (P5-301).</text>
+<line x1="46" y1="1388" x2="106" y2="1388" stroke="#777777" stroke-width="2.4" stroke-dasharray="2,4"/>
+<text x="120" y="1392" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Interlock through the Pi over USB or J5: holds the next step only; with the Pi offline nothing new starts.</text>
+<line x1="46" y1="1410" x2="106" y2="1410" stroke="#c06000" stroke-width="2.4"/>
+<text x="120" y="1414" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Track feed (DCC from the CSB1 or booster through the BD20); thick orange with a pink band: cut-out section.</text>
+<line x1="73" y1="1426" x2="73" y2="1446" stroke="#111" stroke-width="2"/>
+<line x1="79" y1="1426" x2="79" y2="1446" stroke="#111" stroke-width="2"/>
+<text x="76" y="1422" font-size="10" font-weight="normal" text-anchor="middle" fill="#111">gap</text>
+<text x="120" y="1440" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Rail gap, both rails (FS:708-711). Each contact feeds one domain only: a 24 V coil circuit or a 3.3 V logic input, never both (D-527).</text>
+<text x="46" y="1458" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Box border solid: decided (design may still be unbuilt). Box border dashed: open, proposed or not designed. Ids in brackets point to findings (P5-, PA-, BC-), questions (PQ-, Q-) and decisions (D-).</text>
+<text x="46" y="1476" font-size="12" font-weight="normal" text-anchor="start" fill="#111">Sources: system-review.md physical audit and steps 1 and 2; review/delivery-basis-of-design-2026-12-22.md; review/full-size-layout-study-2026-12-22.md 6.3c, 6.6; PR #160 a6d956c; PR #189 681375a; #172; #173.</text>
+</svg>

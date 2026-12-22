@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1482" height="1590" viewBox="0 0 1482 1590" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1482" height="1590" fill="#ffffff"/>
+<defs>
+<marker id="ah_usb" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f5fbf"/></marker>
+<marker id="ah_j5" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f5fbf"/></marker>
+<marker id="ah_dcc" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c06000"/></marker>
+<marker id="ah_csbin" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#7a3fb0"/></marker>
+<marker id="ah_hw" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b00020"/></marker>
+<marker id="ah_can" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
+<marker id="ah_person" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#444444"/></marker>
+<marker id="ah_mech" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#6d4c41"/></marker>
+</defs>
+<text x="30" y="34" font-size="20" font-weight="bold" fill="#111">KITT beer chain, order to delivery: hand-offs and who commands each step (Phase 5 step 3, paper only, 2026-12-22)</text>
+<text x="30" y="58" font-size="13" fill="#333">Read top to bottom. Each arrow is one hand-off, labelled with the message or action; the grey text under it names who commands it. Nothing here is built or powered (D-215, D-451).</text>
+<text x="30" y="76" font-size="13" fill="#333">The CSB1 is the only authority for track power and motion (D-001, D-228); the Pi only decides whether to start the next leg after a sensor or a person confirms the step before.</text>
+<rect x="36" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="109.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Person</text>
+<text x="109.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">office user / supervisor</text>
+<line x1="109.0" y1="142" x2="109.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="194" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="267.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">BOS-1</text>
+<text x="267.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">ESP32-S3-Zero, PN532 V3, ring</text>
+<line x1="267.0" y1="142" x2="267.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="352" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="425.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Pi 5</text>
+<text x="425.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">queue, run service, port owners</text>
+<line x1="425.0" y1="142" x2="425.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="510" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="583.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">EX-CSB1</text>
+<text x="583.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">command station, EX-RAIL</text>
+<line x1="583.0" y1="142" x2="583.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="668" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="741.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Train 6313</text>
+<text x="741.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">siding IRs, BD20, RFID tag</text>
+<line x1="741.0" y1="142" x2="741.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="826" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="899.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Fridge</text>
+<text x="899.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">Rev H board 2, barrel</text>
+<line x1="899.0" y1="142" x2="899.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="984" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="1057.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Elevator</text>
+<text x="1057.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">Rev H board 1, cart</text>
+<line x1="1057.0" y1="142" x2="1057.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="1142" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="1215.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Unloader</text>
+<text x="1215.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">Glacier Station, Rev H 3</text>
+<line x1="1215.0" y1="142" x2="1215.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<rect x="1300" y="90" width="146" height="52" fill="#f3f6fa" stroke="#333" stroke-width="1.2"/>
+<text x="1373.0" y="110" font-size="14" font-weight="bold" text-anchor="middle" fill="#111">Wall lift</text>
+<text x="1373.0" y="128" font-size="10.5" text-anchor="middle" fill="#333">gondola, Rev H 4</text>
+<line x1="1373.0" y1="142" x2="1373.0" y2="1220" stroke="#999" stroke-width="1" stroke-dasharray="3,4"/>
+<line x1="109.0" y1="180" x2="259.0" y2="180" stroke="#444444" stroke-width="2" marker-end="url(#ah_person)"/>
+<text x="115.0" y="175" font-size="11.5" fill="#111">1  Card tap, 13.56 MHz ISO 14443A</text>
+<text x="115.0" y="193" font-size="10" fill="#666">Person</text>
+<line x1="267.0" y1="220" x2="417.0" y2="220" stroke="#1f5fbf" stroke-width="2" marker-end="url(#ah_usb)"/>
+<text x="273.0" y="215" font-size="11.5" fill="#111">2  TAP &lt;id&gt; &lt;uid&gt;</text>
+<text x="273.0" y="233" font-size="10" fill="#666">BOS-1</text>
+<line x1="425.0" y1="260" x2="275.0" y2="260" stroke="#1f5fbf" stroke-width="2" marker-end="url(#ah_usb)"/>
+<text x="273.0" y="255" font-size="11.5" fill="#111">3  OK / QUEUED / NO within 4 s</text>
+<text x="273.0" y="273" font-size="10" fill="#666">Pi (BOS-1 owner: not built)</text>
+<rect x="355.0" y="286" width="140" height="20" fill="#eeeeee" stroke="#666" stroke-width="1"/>
+<text x="505.0" y="300" font-size="11.5" fill="#111">4  Queue write (beer_orders.py), train picked, pre-run gates</text>
+<text x="505.0" y="313" font-size="10" fill="#666">Pi run service (not built)</text>
+<text x="425.0" y="300" font-size="10.5" text-anchor="middle" fill="#111">Pi internal</text>
+<line x1="425.0" y1="340" x2="575.0" y2="340" stroke="#1f5fbf" stroke-width="2" marker-end="url(#ah_usb)"/>
+<text x="431.0" y="335" font-size="11.5" fill="#111">5  &lt;/ START LEG_LOAD&gt;</text>
+<text x="431.0" y="353" font-size="10" fill="#666">Pi dispatcher (dry run only today)</text>
+<line x1="583.0" y1="380" x2="733.0" y2="380" stroke="#c06000" stroke-width="2" marker-end="url(#ah_dcc)"/>
+<text x="589.0" y="375" font-size="11.5" fill="#111">6  Leg A: run, creep at near IR</text>
+<text x="589.0" y="393" font-size="10" fill="#666">CSB1 / EX-RAIL</text>
+<line x1="741.0" y1="420" x2="591.0" y2="420" stroke="#7a3fb0" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#ah_csbin)"/>
+<text x="589.0" y="415" font-size="11.5" fill="#111">7  Far IR: stop (ATTIMEOUT backstop)</text>
+<text x="589.0" y="433" font-size="10" fill="#666">CSB1 / EX-RAIL</text>
+<line x1="741.0" y1="460" x2="433.0" y2="460" stroke="#2e7d32" stroke-width="2" stroke-dasharray="2,3" marker-end="url(#ah_can)"/>
+<text x="431.0" y="455" font-size="11.5" fill="#111">8  Arrival check: IR, BD20, RFID, speed 0</text>
+<text x="431.0" y="473" font-size="10" fill="#666">Pi (HOLD on any miss)</text>
+<line x1="425.0" y1="500" x2="1049.0" y2="500" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="495" font-size="11.5" fill="#111">9  GO; ACK GO, STATE ARMED</text>
+<text x="431.0" y="513" font-size="10" fill="#666">Pi elevator owner (not built)</text>
+<line x1="425.0" y1="540" x2="891.0" y2="540" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="535" font-size="11.5" fill="#111">10  Release one can (after ARMED)</text>
+<text x="431.0" y="553" font-size="10" fill="#666">Pi fridge owner (not built)</text>
+<line x1="899.0" y1="580" x2="1049.0" y2="580" stroke="#6d4c41" stroke-width="2" stroke-dasharray="8,4" marker-end="url(#ah_mech)"/>
+<text x="905.0" y="575" font-size="11.5" fill="#111">11  Can rolls onto the cart; BEER 1 held 1 s</text>
+<text x="905.0" y="593" font-size="10" fill="#666">Fridge barrel</text>
+<line x1="1057.0" y1="620" x2="749.0" y2="620" stroke="#b00020" stroke-width="2" marker-end="url(#ah_hw)"/>
+<text x="747.0" y="615" font-size="11.5" fill="#111">12  Cart leaves bottom: D-506 cut-out opens siding feed</text>
+<text x="747.0" y="633" font-size="10" fill="#666">Bottom switch pole 2, 24 V coil (PA-8, L-67)</text>
+<line x1="1057.0" y1="660" x2="749.0" y2="660" stroke="#6d4c41" stroke-width="2" stroke-dasharray="8,4" marker-end="url(#ah_mech)"/>
+<text x="747.0" y="655" font-size="11.5" fill="#111">13  Cart up, can rolls down ramp onto car</text>
+<text x="747.0" y="673" font-size="10" fill="#666">Elevator firmware</text>
+<line x1="1057.0" y1="700" x2="433.0" y2="700" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="695" font-size="11.5" fill="#111">14  LOADED, then DONE n and STATE BOTTOM</text>
+<text x="431.0" y="713" font-size="10" fill="#666">Elevator firmware</text>
+<line x1="1057.0" y1="740" x2="749.0" y2="740" stroke="#b00020" stroke-width="2" marker-end="url(#ah_hw)"/>
+<text x="747.0" y="735" font-size="11.5" fill="#111">15  Cart at bottom: cut-out recloses</text>
+<text x="747.0" y="753" font-size="10" fill="#666">Bottom switch pole 2</text>
+<line x1="425.0" y1="780" x2="575.0" y2="780" stroke="#1f5fbf" stroke-width="2" marker-end="url(#ah_usb)"/>
+<text x="431.0" y="775" font-size="11.5" fill="#111">16  &lt;/ START LEG_DELIVER&gt; only after BOTTOM</text>
+<text x="431.0" y="793" font-size="10" fill="#666">Pi dispatcher (D-265, D-294)</text>
+<line x1="583.0" y1="820" x2="733.0" y2="820" stroke="#c06000" stroke-width="2" marker-end="url(#ah_dcc)"/>
+<text x="589.0" y="815" font-size="11.5" fill="#111">17  Leg B, stop at far IR, arrival check</text>
+<text x="589.0" y="833" font-size="10" fill="#666">CSB1 / EX-RAIL, then Pi</text>
+<line x1="1373.0" y1="860" x2="433.0" y2="860" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="855" font-size="11.5" fill="#111">18  Gondola at top and empty (PA-10: via Pi only)</text>
+<text x="431.0" y="873" font-size="10" fill="#666">Wall lift board</text>
+<line x1="425.0" y1="900" x2="1207.0" y2="900" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="895" font-size="11.5" fill="#111">19  Grip and lift</text>
+<text x="431.0" y="913" font-size="10" fill="#666">Pi unloader owner (D-425); the D-511 (4) not-home hold is a CSB1 input, not this link (P5-301)</text>
+<line x1="1215.0" y1="940" x2="1365.0" y2="940" stroke="#6d4c41" stroke-width="2" stroke-dasharray="8,4" marker-end="url(#ah_mech)"/>
+<text x="1221.0" y="935" font-size="11.5" fill="#111">20  Can rolls over wall-side plate into gondola</text>
+<text x="1221.0" y="953" font-size="10" fill="#666">Unloader firmware</text>
+<line x1="1215.0" y1="980" x2="433.0" y2="980" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="975" font-size="11.5" fill="#111">21  Plates open and clear (S7), train released</text>
+<text x="431.0" y="993" font-size="10" fill="#666">Unloader firmware</text>
+<line x1="425.0" y1="1020" x2="1365.0" y2="1020" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="431.0" y="1015" font-size="11.5" fill="#111">22  Lower to pickup (hand clear, S6 open item)</text>
+<text x="431.0" y="1033" font-size="10" fill="#666">Pi lift owner (not built)</text>
+<line x1="1373.0" y1="1060" x2="117.0" y2="1060" stroke="#6d4c41" stroke-width="2" stroke-dasharray="8,4" marker-end="url(#ah_mech)"/>
+<text x="115.0" y="1055" font-size="11.5" fill="#111">23  Person lifts the can out at about 1.06 m</text>
+<text x="115.0" y="1073" font-size="10" fill="#666">Person</text>
+<line x1="109.0" y1="1100" x2="417.0" y2="1100" stroke="#444444" stroke-width="2" marker-end="url(#ah_person)"/>
+<text x="115.0" y="1095" font-size="11.5" fill="#111">24  Types TAKEN at the Pi keyboard, until the unloader is commissioned (D-511 (1))</text>
+<text x="115.0" y="1113" font-size="10" fill="#666">Person, local session only (D-497); confirmation after commissioning not decided (PQ-306)</text>
+<line x1="425.0" y1="1140" x2="275.0" y2="1140" stroke="#1f5fbf" stroke-width="2" marker-end="url(#ah_usb)"/>
+<text x="273.0" y="1135" font-size="11.5" fill="#111">25  DONE &lt;id&gt;; gondola returns when empty</text>
+<text x="273.0" y="1153" font-size="10" fill="#666">Pi</text>
+<line x1="425.0" y1="1180" x2="575.0" y2="1180" stroke="#1f5fbf" stroke-width="2" marker-end="url(#ah_usb)"/>
+<text x="431.0" y="1175" font-size="11.5" fill="#111">26  &lt;/ START LEG_PARK&gt; or next can (one per trip, D-517)</text>
+<text x="431.0" y="1193" font-size="10" fill="#666">Pi dispatcher</text>
+<rect x="30" y="1240" width="1422" height="310" fill="#fafafa" stroke="#333" stroke-width="1"/>
+<text x="42" y="1262" font-size="14" font-weight="bold" fill="#111">Legend (link type of each arrow)</text>
+<line x1="46" y1="1280" x2="106" y2="1280" stroke="#1f5fbf" stroke-width="2.4" marker-end="url(#ah_usb)"/>
+<text x="120" y="1284" font-size="12" fill="#111">USB serial through an isolator (BOS-1: UART 9600 3.3 V to adapter to 2107-class isolator; CSB1: USB 115200 via isolator)</text>
+<line x1="46" y1="1304" x2="106" y2="1304" stroke="#1f5fbf" stroke-width="2.4" stroke-dasharray="6,3" marker-end="url(#ah_j5)"/>
+<text x="120" y="1308" font-size="12" fill="#111">Rev H J5: USB-to-serial adapter (FTDI or CP2102N, D-545) to ISO7742DWR, UART 115200 3.3 V</text>
+<line x1="46" y1="1328" x2="106" y2="1328" stroke="#c06000" stroke-width="2.4" marker-end="url(#ah_dcc)"/>
+<text x="120" y="1332" font-size="12" fill="#111">DCC on the rails (EX-RAIL drives and stops the loco)</text>
+<line x1="46" y1="1352" x2="106" y2="1352" stroke="#7a3fb0" stroke-width="2.4" stroke-dasharray="4,3" marker-end="url(#ah_csbin)"/>
+<text x="120" y="1356" font-size="12" fill="#111">CSB1 sensor input (stop-spot IR, DR3 (a), D-517): no pin, cable or isolation designed (P5-301)</text>
+<line x1="46" y1="1376" x2="106" y2="1376" stroke="#b00020" stroke-width="2.4" marker-end="url(#ah_hw)"/>
+<text x="120" y="1380" font-size="12" fill="#111">Hardwired relay or contact, no software (D-506 cut-out)</text>
+<line x1="46" y1="1400" x2="106" y2="1400" stroke="#2e7d32" stroke-width="2.4" stroke-dasharray="2,3" marker-end="url(#ah_can)"/>
+<text x="120" y="1404" font-size="12" fill="#111">Sensor reports to the Pi: BD20 via hut 0 Mega USB; RFID and turnout state via CAN gateway (listen-only)</text>
+<line x1="46" y1="1424" x2="106" y2="1424" stroke="#444444" stroke-width="2.4" marker-end="url(#ah_person)"/>
+<text x="120" y="1428" font-size="12" fill="#111">Person action (card tap, typed TAKEN, lifting the can)</text>
+<line x1="46" y1="1448" x2="106" y2="1448" stroke="#6d4c41" stroke-width="2.4" stroke-dasharray="8,4" marker-end="url(#ah_mech)"/>
+<text x="120" y="1452" font-size="12" fill="#111">Mechanical hand-off of the can (rolls or is placed)</text>
+<text x="46" y="1480" font-size="12" fill="#111">Grey box: a step inside the Pi. "not built": no Pi program exists on main 8f52c19 for that link. Sources: docs/beer-delivery-runs.md section 3; BOS1_PROTOCOL.md and PI_PROTOCOL.md (PR #189 681375a); #173; D-425, D-506, D-511, D-517.</text>
+<text x="46" y="1500" font-size="12" fill="#111">Two phases: before the unloader is commissioned, steps 18 to 23 are replaced by a person taking the can from the car at the unloading siding, then step 24 (D-511 (1)).</text>
+<text x="46" y="1518" font-size="12" fill="#111">After commissioning, steps 18 to 23 run as drawn and what confirms the pickup is not decided (PQ-306). At full size every live run has two people (CLAUDE.md:56-57).</text>
+<text x="46" y="1536" font-size="12" fill="#111">Step 10: the Pi releases the fridge only after STATE ARMED (PI_PROTOCOL.md:59-61); the protocol example code releases right after GO (:87-89), so the link spec (D-545) must require ARMED.</text>
+</svg>
