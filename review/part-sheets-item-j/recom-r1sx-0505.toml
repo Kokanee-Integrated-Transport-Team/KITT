@@ -1,0 +1,173 @@
+id = "recom-r1sx-0505"
+title = "RECOM R1SX-0505-R 1 W isolated DC-DC, 5 V in, 5 V 200 mA out, unregulated, SMD (ISO1042 bus-side supply, BOM line 5)"
+datasheet = "https://recom-power.com/pdf/Econoline/R1SX.pdf"
+sources = [
+    "RE: https://recom-power.com/pdf/Econoline/R1SX.pdf : RECOM R1SX series datasheet REV.: 7/2023; p.1 description and selection guide, p.2 basic characteristics, regulations and tolerance envelope, p.3 protections and environmental, p.4 safety and dimensions, p.5 pin connection and dimension drawing; read 2026-12-22",
+]
+licence = "RECOM datasheet: no licence to copy. Link only."
+notes = [
+    "BOM line 5 (coord:review/node-tc-bom-4-turnouts-2026-12-21.md:24): R1SX-0505-R, DigiKey 945-R1SX-0505-RCT-ND, 5 units, $7.35 CAD (read 2026-12-20). SMD. Nothing bought (D-215).",
+    "No minimum load (RE p.1, p.2), but the output is specified only from 10 % to 100 % load: the tolerance envelope reaches +15 % at 10 % load for 5 V output (RE p.2). The ISO1042 bus side idles at 2.8 typ / 4.1 max mA, about 2 % of 200 mA, below the specified range (DERIVED; system-review J-21).",
+    "At 10 % load the output can be up to 5 V x 1.15 = 5.75 V (DERIVED), above the ISO1042 VCC2 recommended 5.5 V and below its 6 V absolute maximum. Item J JQ-16 proposes a preload of about 20 mA (about 250 ohm).",
+    "Insulation grade is functional (RE p.3): it is not a safety barrier.",
+]
+
+[audit]
+sheet = 1
+area = "turnout node CAN"
+read = "2026-12-22"
+status = "partial"
+unit = "published R1SX-0505 design (RE REV 7/2023); no unit in hand"
+unverified = { unit_in_hand = "No unit bought: read the case marking on arrival", v_out_at_idle = "Output voltage at the ISO1042 idle load (about 2 %): measure VCC2 on the bench before fitting the ISO1042 (J-21)" }
+
+[ratings]
+v_in = [4.5, 5.5]
+derived = { v_in = "RE p.2 input voltage range +/-10.0 % of 5 V nominal" }
+
+[[connectors]]
+id = "SMD5"
+kind = "SMD module, 12.75 x 11.10 x 5.80 mm, pins 1, 2, 4, 5, 8 on a 2.54 mm grid"
+pins = ["NEG_IN", "POS_IN", "NEG_OUT", "POS_OUT", "NC8"]
+type = "smd-module"
+pitch_mm = 2.54
+positions = 5
+verified = { type = "RE p.1 '1W Power in SMD package'", pitch_mm = "RE p.5 dimension drawing 2.54 and 3 x 2.54 = 7.62", positions = "RE p.5 pin connection table" }
+
+[[pins]]
+name = "NEG_IN"
+number = "1"
+type = "passive"
+connector = "SMD5"
+position = 1
+notes = ["-Vin (RE p.5)."]
+
+[[pins]]
+name = "POS_IN"
+number = "2"
+type = "power_in"
+v_min = 4.5
+v_max = 5.5
+connector = "SMD5"
+position = 2
+derived = { v_min = "RE p.2 +/-10 % of 5 V", v_max = "RE p.2 +/-10 % of 5 V" }
+notes = ["+Vin (RE p.5)."]
+
+[[pins]]
+name = "NEG_OUT"
+number = "4"
+type = "passive"
+connector = "SMD5"
+position = 3
+notes = ["-Vout (RE p.5). Isolated from the input."]
+
+[[pins]]
+name = "POS_OUT"
+number = "5"
+type = "power_out"
+i_max_a = 0.200
+connector = "SMD5"
+position = 4
+verified = { i_max_a = "RE p.1 selection guide, R1SX-0505 200 mA" }
+notes = ["+Vout (RE p.5)."]
+
+[[pins]]
+name = "NC8"
+number = "8"
+type = "no_connect"
+connector = "SMD5"
+position = 5
+notes = ["No connection (RE p.5)."]
+
+[[power_inputs]]
+id = "IN"
+plus = "POS_IN"
+minus = "NEG_IN"
+v_nom = 5.0
+v_range = [4.5, 5.5]
+i_quiescent_a_max = 0.040
+fuse = "slow blow, if input over-current protection is required"
+feeds = ["OUT"]
+verified = { v_nom = "RE p.1 selection guide", i_quiescent_a_max = "RE p.2 quiescent current 40 mA (max column)", fuse = "RE p.3 note 6", feeds = "RE p.1" }
+derived = { v_range = "RE p.2 +/-10.0 %" }
+conflict = ["i_quiescent_a_max: RE p.1 says quiescent consumption is less than 150 mW; 40 mA at 5 V is 200 mW. The 40 mA table maximum is kept as the conservative figure."]
+unverified = { i_full_load_a = "Input current at 200 mA out not tabulated; RE p.2 efficiency curve not read as numbers (78 % typical at full load, RE p.1)", short_circuit = "No short-circuit protection row found in RE pp.1-3: treat the output as unprotected until RECOM confirm" }
+
+[[rails]]
+id = "OUT"
+kind = "dc"
+pins = ["POS_OUT", "NEG_OUT"]
+v_nom = 5.0
+i_max_a = 0.200
+i_min_a = 0.0
+accuracy_pct = 5.0
+load_regulation_pct_max = 15.0
+v_max_at_10pct_load = 5.75
+ripple_mvpp_max = 100
+c_load_max_uf = 2200
+efficiency_pct = 78
+f_sw_khz = [20, 60, 100]
+verified = { v_nom = "RE p.1 selection guide", i_max_a = "RE p.1", i_min_a = "RE p.2 minimum load 0 %", accuracy_pct = "RE p.2 output accuracy +/-5.0 % max.", load_regulation_pct_max = "RE p.2 load regulation 10 % to 100 %, 5 Vout 7.0 % typ / 15.0 % max.", ripple_mvpp_max = "RE p.2 ripple and noise 20 MHz BW max", c_load_max_uf = "RE p.1 selection guide", efficiency_pct = "RE p.1 typical, nominal input, full load (note 1)", f_sw_khz = "RE p.2 internal operating frequency min / typ / max" }
+derived = { v_max_at_10pct_load = "RE p.2 tolerance envelope +15 % at 10 % load, times 5 V" }
+unverified = { below_10pct = "Output below 10 % load is not specified (RE p.2 envelope starts at 10 %)" }
+
+[[drives]]
+plus = "POS_OUT"
+minus = "NEG_OUT"
+kind = "dc"
+volts = 5.0
+verified = { volts = "RE p.1 selection guide, R1SX-0505 output 5 V" }
+notes = ["Unregulated output: the real voltage follows input and load inside the RE p.2 tolerance envelope (up to +15 % at 10 % load, see [[rails]] OUT)."]
+
+[[barriers]]
+id = "IN_OUT"
+side_a = ["NEG_IN", "POS_IN"]
+side_b = ["NEG_OUT", "POS_OUT"]
+v_test_vdc_1s = 1000
+v_rated_vac_1min = 500
+r_iso_ohm_min = 10000000000
+c_iso_pf_max = 70
+leakage_a_max = 0.000001
+grade = "functional"
+verified = { v_test_vdc_1s = "RE p.3 standard, tested for 1 second", v_rated_vac_1min = "RE p.3 standard, rated for 1 minute", r_iso_ohm_min = "RE p.3 10 Gohm min.", c_iso_pf_max = "RE p.3 70 pF max.", leakage_a_max = "RE p.3 leakage current standard 1 uA max.", grade = "RE p.3 insulation grade" }
+
+[environment]
+t_ambient_c = [-40, 100]
+certifications = "IEC/EN/UL 62368-1; CAN/CSA C22.2 No. 62368-1-14 (file E224736)"
+verified = { t_ambient_c = "RE p.3 operating temperature, natural convection, full load", certifications = "RE p.4 safety and certifications" }
+
+[mechanical]
+size_mm = [12.75, 11.10, 5.80]
+verified = { size_mm = "RE p.4 dimension L x W x H" }
+
+[[variants]]
+id = "r1sx-0505-r"
+title = "R1SX-0505-R, 1 kVDC/1 s isolation, tape and reel (the BOM part)"
+default = true
+verified = { title = "RE p.1 model numbering and ordering examples" }
+unverified = { identify = "Case marking text not given in RE: photograph the unit" }
+
+[[variants]]
+id = "r1sx-0505-h-r"
+title = "R1SX-0505/H-R, 3 kVDC/1 s isolation (item J JQ-16 option (b), not on the BOM)"
+verified = { title = "RE p.1 ordering example R1SX-0505/H-R" }
+
+[[variants.override]]
+record = "barriers.IN_OUT"
+field = "v_test_vdc_1s"
+value = 3000
+verified = { value = "RE p.3 with suffix /H, 3 kVDC tested 1 s, 1.5 kVAC rated 1 min" }
+
+[[variants.override]]
+record = "barriers.IN_OUT"
+field = "v_rated_vac_1min"
+value = 1500
+verified = { value = "RE p.3 suffix /H rated for 1 minute 1.5 kVAC" }
+
+[[variants.override]]
+record = "barriers.IN_OUT"
+field = "leakage_a_max"
+value = 0.000003
+verified = { value = "RE p.3 leakage current with suffix /H 3 uA max." }
+
+[footprint]
+kicad = ""

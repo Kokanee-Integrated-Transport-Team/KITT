@@ -1,0 +1,242 @@
+id = "mcp2515-i-p"
+title = "Microchip MCP2515-I/P stand-alone CAN controller, PDIP-18, with 8 MHz crystal and 2 x 22 pF (the BOM line 26 set; a bare chip, not a module)"
+datasheet = "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Family-Data-Sheet-DS20001801K.pdf"
+sources = [
+    "MC: https://ww1.microchip.com/downloads/en/DeviceDoc/MCP2515-Family-Data-Sheet-DS20001801K.pdf : Microchip MCP2515 Stand-Alone CAN Controller with SPI Interface, DS20001801K (2003-2021); p.1 features and package types, Table 1-1 p.4 pinout, section 5 bit timing pp.40-43, Table 8-2 p.56 crystal capacitors, section 9 p.57 reset, Table 13-1 p.74 DC characteristics, Table 13-2 p.75 oscillator, Table 13-4 p.75 reset, Figures 12-2 to 12-4 p.68 SPI instruction timing, Table 13-6 p.77 SPI, section 14 p.79 marking; read 2026-12-22",
+    "BOM: https://github.com/Kokanee-Integrated-Transport-Team/KITT/blob/1db944733a04f22f7986f2b8b8009a1a8d904bc0/review/node-tc-bom-4-turnouts-2026-12-21.md (coord:review/node-tc-bom-4-turnouts-2026-12-21.md, branch coordination, commit 1db9447) : node BOM, line 26 (MCP2515-I/P, Abracon ABL-8.000MHZ-B2, 2 x 22 pF), read 2026-12-22; a selection record, not a maker document",
+]
+licence = "Microchip datasheet: no licence to copy. Link only."
+notes = [
+    "Identity: BOM line 26 (coord:review/node-tc-bom-4-turnouts-2026-12-21.md:50) and order list line 26 name the bare MCP2515-I/P (DigiKey MCP2515-I/P-ND, $4.35 CAD), an Abracon ABL-8.000MHZ-B2 crystal and Vishay K220J15C0GF53L2 22 pF C0G capacitors, 5 sets, $28.20 CAD. No MCP2515 module is on either list. Nothing bought (D-215).",
+    "The system review cites revision DS20001801J; the revision on Microchip's site read here is K.",
+    "Reset: provide a hardware reset (RC on RESET, held low at least 2 us after VDD reaches operating voltage) or the SPI RESET command after power-up (MC section 9 p.57, Table 13-4). Item J J-42 asks for both.",
+    "Bit timing: TQ = 2 x (BRP + 1) / FOSC (MC Register 5-1). With FOSC 8 MHz and BRP = 1, TQ = 0.5 us and a 16 TQ bit is 8 us, 125 kbit/s (DERIVED). The library clock setting must match the 8 MHz crystal (BOM line 26 note).",
+    "Ceramic resonators suit up to about 125 kbit/s; a quartz crystal is needed for the full speed range; node-to-node oscillator variation at most 1.7 % (MC 5.6).",
+]
+
+[audit]
+sheet = 1
+area = "turnout node CAN"
+read = "2026-12-22"
+status = "partial"
+unit = "published MCP2515 design (MC DS20001801K); no unit in hand"
+unverified = { crystal = "Abracon CL (18 pF per DigiKey, BOM line 26) not read from the maker; compare CL with C1*C2/(C1+C2) + stray, and check drive level (MC Table 8-2 note 3, RS may be needed)", unit_in_hand = "No unit bought: read the marking MCP2515-I/P (MC p.79) on arrival" }
+
+[ratings]
+v_in = [2.7, 5.5]
+verified = { v_in = "MC Table 13-1 VDD 2.7 to 5.5 V" }
+
+[[connectors]]
+id = "PDIP18"
+kind = "PDIP-18, 300 mil"
+pins = ["TXCAN", "RXCAN", "CLKOUT", "TX0RTS", "TX1RTS", "TX2RTS", "OSC2", "OSC1", "VSS", "RX1BF", "RX0BF", "INT", "SCK", "SI", "SO", "CS", "RESET", "VDD"]
+type = "dip"
+positions = 18
+verified = { type = "MC p.79 '18-Lead PDIP (300 mil)'", positions = "MC Table 1-1 PDIP/SOIC pin numbers" }
+unverified = { pitch_mm = "Lead pitch not read from the MC package drawing" }
+
+[[pins]]
+name = "TXCAN"
+number = "1"
+type = "output"
+connector = "PDIP18"
+position = 1
+notes = ["Transmit output to the transceiver TXD (MC Table 1-1). VOL 0.6 V at 6 mA; VOH VDD - 0.7 V at -3 mA, VDD 4.5 V (MC Table 13-1)."]
+
+[[pins]]
+name = "RXCAN"
+number = "2"
+type = "input"
+connector = "PDIP18"
+position = 2
+notes = ["Receive input from the transceiver RXD. VIH 2 V min; VIL 0.15 x VDD max (MC Table 13-1)."]
+
+[[pins]]
+name = "CLKOUT"
+number = "3"
+type = "output"
+connector = "PDIP18"
+position = 3
+notes = ["Clock output with prescaler, or start-of-frame (MC Table 1-1). Active at reset at divide-by-8 (MC 8.2)."]
+
+[[pins]]
+name = "TX0RTS"
+number = "4"
+type = "input"
+connector = "PDIP18"
+position = 4
+notes = ["Request-to-send or digital input, 100 kohm internal pull-up to VDD (MC Table 1-1)."]
+
+[[pins]]
+name = "TX1RTS"
+number = "5"
+type = "input"
+connector = "PDIP18"
+position = 5
+notes = ["As TX0RTS."]
+
+[[pins]]
+name = "TX2RTS"
+number = "6"
+type = "input"
+connector = "PDIP18"
+position = 6
+notes = ["As TX0RTS."]
+
+[[pins]]
+name = "OSC2"
+number = "7"
+type = "output"
+connector = "PDIP18"
+position = 7
+notes = ["Oscillator output (MC Table 1-1)."]
+
+[[pins]]
+name = "OSC1"
+number = "8"
+type = "input"
+connector = "PDIP18"
+position = 8
+notes = ["Oscillator input or external clock (MC Table 1-1). VIH 0.85 x VDD (MC Table 13-1)."]
+
+[[pins]]
+name = "VSS"
+number = "9"
+type = "passive"
+connector = "PDIP18"
+position = 9
+notes = ["Ground (MC Table 1-1)."]
+
+[[pins]]
+name = "RX1BF"
+number = "10"
+type = "output"
+connector = "PDIP18"
+position = 10
+notes = ["RXB1 buffer-full interrupt or digital output; high impedance when disabled (MC 4.4)."]
+
+[[pins]]
+name = "RX0BF"
+number = "11"
+type = "output"
+connector = "PDIP18"
+position = 11
+notes = ["RXB0 buffer-full interrupt or digital output; high impedance when disabled (MC 4.4)."]
+
+[[pins]]
+name = "INT"
+number = "12"
+type = "output"
+connector = "PDIP18"
+position = 12
+notes = ["Interrupt output, active low (MC Table 1-1). VOL 0.6 V at 1.6 mA; VOH VDD - 0.7 V at -1.0 mA (MC Table 13-1)."]
+
+[[pins]]
+name = "SCK"
+number = "13"
+type = "input"
+connector = "PDIP18"
+position = 13
+notes = ["SPI clock input, 10 MHz max (MC Table 13-6)."]
+
+[[pins]]
+name = "SI"
+number = "14"
+type = "input"
+connector = "PDIP18"
+position = 14
+notes = ["SPI data input."]
+
+[[pins]]
+name = "SO"
+number = "15"
+type = "tri_state"
+connector = "PDIP18"
+position = 15
+notes = ["SPI data output. VOH VDD - 0.5 V at -400 uA; VOL 0.6 V at 2.1 mA (MC Table 13-1).", "High impedance with CS high (MC Figures 12-2 to 12-4 p.68; TDIS 100 ns max, Table 13-6)."]
+
+[[pins]]
+name = "CS"
+number = "16"
+type = "input"
+connector = "PDIP18"
+position = 16
+notes = ["SPI chip select, active low; held low for any operation (MC 12.1)."]
+
+[[pins]]
+name = "RESET"
+number = "17"
+type = "input"
+connector = "PDIP18"
+position = 17
+notes = ["Active-low reset. VIH 0.85 x VDD, VIL 0.15 x VDD (MC Table 13-1); low at least 2 us (MC Table 13-4)."]
+
+[[pins]]
+name = "VDD"
+number = "18"
+type = "power_in"
+v_min = 2.7
+v_max = 5.5
+connector = "PDIP18"
+position = 18
+verified = { v_min = "MC Table 13-1", v_max = "MC Table 13-1" }
+notes = ["Supply; absolute maximum 7.0 V (MC 13.1)."]
+
+[[power_inputs]]
+id = "VDD"
+plus = "VDD"
+minus = "VSS"
+v_range = [2.7, 5.5]
+v_abs_max = 7.0
+i_max_a = 0.010
+i_sleep_a_max = 0.000005
+verified = { v_range = "MC Table 13-1", v_abs_max = "MC 13.1 absolute maximum", i_max_a = "MC Table 13-1 IDD max 10 mA at VDD 5.5 V, FOSC 25 MHz, FCLK 1 MHz", i_sleep_a_max = "MC Table 13-1 IDDS 5 uA, -40 to +85 C" }
+
+[logic]
+level_ref = "VDD"
+level_v = 5.0
+vih_min_x_vdd = 0.7
+vil_max_x_vdd = 0.4
+vin_abs_max_over_vdd_v = 1.0
+vin_abs_max = 6.0
+so_voh_drop_v = 0.5
+so_vol_max = 0.6
+vih_min = 3.5
+vil_max = 2.0
+notes = ["Numeric 4.3 keys (level_v, vih_min, vil_max, vin_abs_max) are at the node supply, VDD 5.0 V. At any other VDD use the ratio keys."]
+verified = { level_ref = "MC Table 13-1", vih_min_x_vdd = "MC Table 13-1 SCK, CS, SI, TXnRTS", vil_max_x_vdd = "MC Table 13-1 SCK, CS, SI", vin_abs_max_over_vdd_v = "MC 13.1 all inputs and outputs -0.6 V to VDD + 1.0 V", so_voh_drop_v = "MC Table 13-1 SO VOH = VDD - 0.5 V at -400 uA, VDD 4.5 V", so_vol_max = "MC Table 13-1 SO VOL at 2.1 mA, VDD 4.5 V" }
+derived = { level_v = "node supply 5.0 V on VDD (notes)", vih_min = "0.7 x 5.0 V from MC Table 13-1", vil_max = "0.4 x 5.0 V from MC Table 13-1", vin_abs_max = "5.0 V + 1.0 V from MC 13.1" }
+
+[[data_ports]]
+id = "SPI"
+protocol = "spi"
+role = "peripheral"
+pins = { sck = "SCK", mosi = "SI", miso = "SO", cs = "CS" }
+modes = ["0,0", "1,1"]
+f_max_mhz = 10
+verified = { modes = "MC p.1 SPI modes 0,0 and 1,1", f_max_mhz = "MC Table 13-6 FCLK max 10 MHz" }
+
+[[data_ports]]
+id = "CAN"
+protocol = "can-controller"
+role = "controller"
+pins = { tx = "TXCAN", rx = "RXCAN" }
+standard = "CAN 2.0B"
+max_rate_kbps = 1000
+rx_buffers = 2
+tx_buffers = 3
+filters = 6
+masks = 2
+verified = { standard = "MC p.1", max_rate_kbps = "MC p.1 'CAN V2.0B at 1 Mb/s'", rx_buffers = "MC p.1", tx_buffers = "MC p.1", filters = "MC p.1", masks = "MC p.1" }
+unverified = { transceiver = "No transceiver inside: pairs with the ISO1042 (ti-iso1042-dw.toml)" }
+
+[oscillator]
+f_osc_mhz = 8.0
+f_osc_range_mhz = [1, 40]
+c1_c2_pf = 22
+ost_cycles = 128
+verified = { f_osc_range_mhz = "MC Table 13-2 clock in 1 to 40 MHz at VDD 4.5 to 5.5 V (25 MHz below 4.5 V)", c1_c2_pf = "MC Table 8-2 p.56: 8 MHz crystal tested with 22 pF / 22 pF, 'for design guidance only'", f_osc_mhz = "BOM line 26 ABL-8.000MHZ-B2", ost_cycles = "MC 8.1 oscillator start-up timer 128 OSC1 cycles" }
+notes = ["c1_c2_pf is the value of each of C1 and C2, not a crystal load capacitance. In series they give about 11 pF plus stray, the figure to compare with the crystal CL.", "f_osc_mhz is a selection (BOM line 26), not a maker rating."]
+
+[footprint]
+kicad = ""

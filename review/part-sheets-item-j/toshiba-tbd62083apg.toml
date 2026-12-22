@@ -1,0 +1,218 @@
+id = "toshiba-tbd62083apg"
+title = "Toshiba TBD62083APG 8-channel sink DMOS transistor array, P-DIP18 (turnout node lamp drivers, two per Mega)"
+datasheet = "https://toshiba.semicon-storage.com/info/docget.jsp?did=29893"
+sources = [
+    "TO: https://toshiba.semicon-storage.com/info/docget.jsp?did=29893 : Toshiba TBD62083A series, TBD62084A series datasheet dated 2026-05-13; p.1 features and packages, p.2 pin explanations and equivalent circuit, p.3 absolute maximum ratings, p.4 operating ranges, p.5 electrical characteristics, p.7 precautions; read 2026-12-22",
+]
+licence = "Toshiba datasheet: no licence to copy. Link only."
+notes = [
+    "Mega option lamp drivers (coord:review/node-tc-bom-4-turnouts-2026-12-21.md:122): DigiKey TBD62083APG-ND, 18-DIP, $4.41 CAD at 1, 10 for 5 sets, read 2026-12-21. Nothing bought (D-215).",
+    "The BOM note says ULN2803A pin compatibility was from memory; on TO p.2 the TBD62083APG has inputs I1 to I8 on pins 1 to 8, GND on 9, COMMON on 10 and outputs O8 to O1 on pins 11 to 18. The ULN2803A datasheet was not read, so compatibility stays UNVERIFIED.",
+    "No supply pin: the part has inputs, outputs, GND and COMMON only (TO p.2).",
+    "Inputs: the equivalent circuit (TO p.2 figure) shows a resistor from the input node to GND; input current with the input at 0 V is 1 uA max (TO p.5). A floating Mega pin therefore leaves the output off (item J J-44).",
+    "No built-in protection against excess current or overvoltage (TO p.7).",
+    "Input threshold: TO p.4 (operating range, VIN(ON) 2.5 V min) and TO p.5 (electrical characteristics, VIN(ON) 2.5 V max at IOUT 100 mA) agree that 2.5 V turns the output on. Item J J-44 reads the table value as a maximum against a p.1 minimum; correction to raise on J-44: p.4 and p.5 agree.",
+    "COMMON is the clamp-diode common (TO p.2 equivalent circuit); the clamp diodes are for switching inductive loads (TO p.1). Whether COMMON may be left open with LED lamps is not stated in the TO text read: keep it at the lamp supply until checked.",
+]
+
+[audit]
+sheet = 1
+area = "turnout node lamps"
+read = "2026-12-22"
+status = "partial"
+unit = "published TBD62083APG design (TO 2026-05-13); no unit in hand"
+unverified = { uln2803a_compat = "ULN2803A pinout not read: do not assume drop-in substitution", unit_in_hand = "No unit bought: read the marking on arrival" }
+
+[[connectors]]
+id = "DIP18"
+kind = "P-DIP18-300-2.54-001"
+pins = ["I1", "I2", "I3", "I4", "I5", "I6", "I7", "I8", "GND", "COMMON", "O8", "O7", "O6", "O5", "O4", "O3", "O2", "O1"]
+type = "dip"
+positions = 18
+pitch_mm = 2.54
+verified = { type = "TO p.1 package PG type P-DIP18-300-2.54-001", positions = "TO p.2 pin explanations" }
+derived = { pitch_mm = "Toshiba package code P-DIP18-300-2.54-001 names 2.54 mm; the TO p.8 drawing was not read as numbers" }
+
+[[pins]]
+name = "I1"
+number = "1"
+type = "input"
+connector = "DIP18"
+position = 1
+notes = ["Input for O1 (TO p.2)."]
+
+[[pins]]
+name = "I2"
+number = "2"
+type = "input"
+connector = "DIP18"
+position = 2
+notes = ["Input for O2."]
+
+[[pins]]
+name = "I3"
+number = "3"
+type = "input"
+connector = "DIP18"
+position = 3
+notes = ["Input for O3."]
+
+[[pins]]
+name = "I4"
+number = "4"
+type = "input"
+connector = "DIP18"
+position = 4
+notes = ["Input for O4."]
+
+[[pins]]
+name = "I5"
+number = "5"
+type = "input"
+connector = "DIP18"
+position = 5
+notes = ["Input for O5."]
+
+[[pins]]
+name = "I6"
+number = "6"
+type = "input"
+connector = "DIP18"
+position = 6
+notes = ["Input for O6."]
+
+[[pins]]
+name = "I7"
+number = "7"
+type = "input"
+connector = "DIP18"
+position = 7
+notes = ["Input for O7."]
+
+[[pins]]
+name = "I8"
+number = "8"
+type = "input"
+connector = "DIP18"
+position = 8
+notes = ["Input for O8."]
+
+[[pins]]
+name = "GND"
+number = "9"
+type = "passive"
+connector = "DIP18"
+position = 9
+notes = ["GND (TO p.2); the sink current of all eight outputs returns here."]
+
+[[pins]]
+name = "COMMON"
+number = "10"
+type = "passive"
+v_max = 50.0
+connector = "DIP18"
+position = 10
+verified = { v_max = "TO p.3 VCOM -0.5 to 50 V" }
+notes = ["Clamp-diode common (TO p.2 equivalent circuit)."]
+
+[[pins]]
+name = "O8"
+number = "11"
+type = "open_collector"
+i_max_a = 0.4
+i_abs_max_a = 0.5
+v_max = 50.0
+connector = "DIP18"
+position = 11
+verified = { i_max_a = "TO p.4 operating IOUT 400 mA/ch, PG, 1 circuit on, Ta 25 C (390 or 170 mA with 8 on, [outputs])", i_abs_max_a = "TO p.3 IOUT 500 mA/ch absolute", v_max = "TO p.3 VOUT 50 V" }
+notes = ["Open-drain DMOS sink output (TO p.1, p.2)."]
+
+[[pins]]
+name = "O7"
+number = "12"
+type = "open_collector"
+connector = "DIP18"
+position = 12
+notes = ["As O8."]
+
+[[pins]]
+name = "O6"
+number = "13"
+type = "open_collector"
+connector = "DIP18"
+position = 13
+notes = ["As O8."]
+
+[[pins]]
+name = "O5"
+number = "14"
+type = "open_collector"
+connector = "DIP18"
+position = 14
+notes = ["As O8."]
+
+[[pins]]
+name = "O4"
+number = "15"
+type = "open_collector"
+connector = "DIP18"
+position = 15
+notes = ["As O8."]
+
+[[pins]]
+name = "O3"
+number = "16"
+type = "open_collector"
+connector = "DIP18"
+position = 16
+notes = ["As O8."]
+
+[[pins]]
+name = "O2"
+number = "17"
+type = "open_collector"
+connector = "DIP18"
+position = 17
+notes = ["As O8."]
+
+[[pins]]
+name = "O1"
+number = "18"
+type = "open_collector"
+connector = "DIP18"
+position = 18
+notes = ["As O8."]
+
+[logic]
+vih_min = 2.5
+vil_max = 0.6
+vin_max = 25.0
+vin_abs_max = 30.0
+iin_on_a_max = 0.0001
+iin_off_a_max = 0.000001
+input_pulldown = true
+verified = { vih_min = "TO p.4 VIN(ON) min 2.5 V at IOUT 100 mA or more, VOUT 2 V; TO p.5 VIN(ON) max 2.5 V at IOUT 100 mA, VOUT 2 V gives the same threshold", vin_max = "TO p.4 VIN(ON) max 25 V", vil_max = "TO p.4 VIN(OFF) max 0.6 V at IOUT 100 uA or less", vin_abs_max = "TO p.3 VIN -0.5 to 30 V", iin_on_a_max = "TO p.5 IIN(ON) max 0.1 mA at VIN 2.5 V", iin_off_a_max = "TO p.5 IIN(OFF) max 1.0 uA at VIN 0 V, 85 C", input_pulldown = "TO p.2 equivalent circuit, resistor from input node to GND" }
+unverified = { iin_at_5v = "Input current at VIN 5 V not tabulated (TO p.5 gives 2.5 V only)" }
+
+[outputs]
+v_out_max = 50.0
+i_out_abs_a = 0.5
+i_out_one_on_a = 0.400
+i_out_all_on_10pct_a = 0.390
+i_out_all_on_50pct_a = 0.170
+r_on_ohm = [2.0, 3.25]
+leakage_a_max = 0.000001
+clamp_vf_max = 2.0
+clamp_if_a = 0.400
+t_on_us = 0.4
+t_off_us = 0.8
+verified = { v_out_max = "TO p.3", i_out_abs_a = "TO p.3", i_out_one_on_a = "TO p.4 PG, 1 circuit on, Ta 25 C", i_out_all_on_10pct_a = "TO p.4 PG, tpw 25 ms, 8 circuits on, Ta 85 C, duty 10 %", i_out_all_on_50pct_a = "TO p.4 PG, same, duty 50 %", r_on_ohm = "TO p.5 TBD62083A at IOUT 100 mA, VIN 5 V: typ 2.0, max 3.25 ohm", leakage_a_max = "TO p.5 VOUT 50 V, Ta 85 C", clamp_vf_max = "TO p.5 VF at IF 350 mA", clamp_if_a = "TO p.4 operating clamp diode forward current", t_on_us = "TO p.5 typ, VOUT 50 V, RL 125 ohm", t_off_us = "TO p.5 typ" }
+
+[thermal]
+pd_w = 1.47
+derate_mw_per_c = 11.8
+t_operating_c = [-40, 85]
+verified = { pd_w = "TO p.3 PG, device alone, Ta 25 C", derate_mw_per_c = "TO p.3 note 1", t_operating_c = "TO p.3 Topr" }
+
+[footprint]
+kicad = ""

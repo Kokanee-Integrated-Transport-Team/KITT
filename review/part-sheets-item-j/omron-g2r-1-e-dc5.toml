@@ -1,0 +1,158 @@
+id = "omron-g2r-1-e-dc5"
+title = "Omron G2R-1-E DC5 SPDT high-capacity PCB relay, 16 A, 5 VDC coil (turnout frog route and enable relays, D-541 (7))"
+datasheet = "https://nonprod.docs.rs-online.com/0c96/0900766b81404903.pdf"
+sources = [
+    "OM: https://nonprod.docs.rs-online.com/0c96/0900766b81404903.pdf : Omron PCB Relay G2R, Cat. No. K13-E1-11A (RS Components copy); p.4 DC coil ratings, p.5 contact ratings, p.6 characteristics, p.7-8 UL E41643 and CSA LR31928, p.12 G2R-1-E dimensions, terminal arrangement and mounting holes, p.19 precautions; read 2026-12-22",
+]
+licence = "Omron catalogue: no licence to copy. Link only."
+notes = [
+    "The OM p.6 characteristics table is headed 'Standard Relays' (1 pole, 2 pole). OM has no characteristics table for the high-capacity G2R-1-E, so contact resistance, operate and release times, life, ambient range and coil-contact dielectric strength are applied to it by inference (DERIVED).",
+    "OM is an RS copy of an older Omron catalogue (K13-E1-11A); re-read the current G2R datasheet from omron.com before these facts go to main. The NC-contact listing (J-38) and the 'min.' coil wording may differ there.",
+    "Release time: OM p.6 gives DC 5 ms max. without a diode and 20 ms max. for built-in-diode models only. The node drives the coil low side from a 2N7000 with an external flyback diode (J-1), which lengthens release by an amount OM does not give. A diode plus a series Zener or resistor shortens release. The J-38 wait (25 ms or more) waits on a bench measurement.",
+    "Order list line 8 (coord:review/test-track-order-list-2026-12-21.md): 10 x G2R-1-E DC5 at $10.12 CAD for the frog relays; BOM line 8 still lists G2R-2 DC5 (PA-54). Nothing bought (D-215).",
+    "Not for the keep-alive switch: the minimum permissible load is 100 mA at 5 VDC (OM p.5), above the accessory rail's idle current (system-review J-1). Use the G2R-2 DC5 there.",
+    "The coil table on OM p.4 that gives 106 mA, 47 ohm is the first DC table, before the 'High-sensitivity Relays' table; the catalogue does not label it per model, so it is applied to the G2R-1-E as the general and high-capacity DC coil (DERIVED from the table order).",
+    "Mount relays at least 5 mm apart (OM p.19).",
+    "Pin functions are read from the OM p.12 terminal arrangement figure (bottom view): coil 1-8, common 3 and 6, normally closed 2 and 7, normally open 4 and 5, each pair joined inside. A second reader should re-read the figure before wiring.",
+]
+# One conductor each, per the OM p.12 internal connections figure.
+bridges = [
+    ["NC_A", "NC_B"],
+    ["COM_A", "COM_B"],
+    ["NO_A", "NO_B"],
+]
+
+[audit]
+sheet = 1
+area = "turnout node relays"
+read = "2026-12-22"
+status = "partial"
+unit = "published G2R-1-E design (OM K13-E1-11A); no unit in hand"
+unverified = { unit_in_hand = "No unit bought: read the relay top marking on arrival" }
+
+[ratings]
+v_in = [3.5, 5.5]            # coil: must-operate 70 % to maximum 110 % of 5 VDC
+derived = { v_in = "70 % and 110 % of 5 VDC from OM p.4 (see the conflict on [[power_inputs]] COIL)" }
+
+[[connectors]]
+id = "PCB8"
+kind = "8 PCB pins, 1.3 mm holes, bottom view grid 5 / 5 / 15 mm by 7.5 mm"
+pins = ["COIL1", "NC_A", "COM_A", "NO_A", "NO_B", "COM_B", "NC_B", "COIL8"]
+type = "pcb-pins"
+positions = 8
+hole_grid_mm = "bottom view: two rows 7.5 apart; columns 15, 5, 5 from the coil pins; 1.3 dia.; tolerance +/-0.1"
+row_pitch_mm = 7.5
+col_spacing_mm = [15.0, 5.0, 5.0]
+hole_tol_mm = 0.1
+verified = { type = "OM p.12 G2R-1-E mounting holes 'Eight, 1.3-dia. holes'", positions = "OM p.12 terminal arrangement, pins 1 to 8", hole_grid_mm = "OM p.12 mounting holes (bottom view), tolerance +/-0.1", row_pitch_mm = "OM p.12 mounting holes 7.5", col_spacing_mm = "OM p.12 mounting holes 15, 5, 5", hole_tol_mm = "OM p.12 'Tolerance: +/-0.1'" }
+
+[[pins]]
+name = "COIL1"
+number = "1"
+type = "passive"
+connector = "PCB8"
+position = 1
+notes = ["Coil (OM p.12). No coil polarity (OM p.12)."]
+
+[[pins]]
+name = "NC_A"
+number = "2"
+type = "passive"
+connector = "PCB8"
+position = 2
+notes = ["Normally closed contact, joined inside to pin 7 (OM p.12 figure, bottom view)."]
+
+[[pins]]
+name = "COM_A"
+number = "3"
+type = "passive"
+connector = "PCB8"
+position = 3
+notes = ["Common (moving) contact, joined inside to pin 6 (OM p.12 figure)."]
+
+[[pins]]
+name = "NO_A"
+number = "4"
+type = "passive"
+connector = "PCB8"
+position = 4
+notes = ["Normally open contact, joined inside to pin 5 (OM p.12 figure)."]
+
+[[pins]]
+name = "NO_B"
+number = "5"
+type = "passive"
+connector = "PCB8"
+position = 5
+notes = ["Normally open, same conductor as pin 4."]
+
+[[pins]]
+name = "COM_B"
+number = "6"
+type = "passive"
+connector = "PCB8"
+position = 6
+notes = ["Common, same conductor as pin 3."]
+
+[[pins]]
+name = "NC_B"
+number = "7"
+type = "passive"
+connector = "PCB8"
+position = 7
+notes = ["Normally closed, same conductor as pin 2."]
+
+[[pins]]
+name = "COIL8"
+number = "8"
+type = "passive"
+connector = "PCB8"
+position = 8
+notes = ["Coil (OM p.12)."]
+
+[[power_inputs]]
+id = "COIL"
+plus = "COIL1"
+minus = "COIL8"
+v_nom = 5.0
+i_nom_a = 0.106
+r_coil_ohm = 47.0
+p_coil_w = 0.53
+must_operate_pct = 70
+must_release_pct = 15
+v_max_pct = 110
+verified = { v_nom = "OM p.4 rated voltage 5 VDC", i_nom_a = "OM p.4 rated current 106 mA at 23 C", r_coil_ohm = "OM p.4 47 ohm, +/-10 % (note 1)", p_coil_w = "OM p.4 approx. 0.53 W", must_operate_pct = "OM p.4 70 % of rated voltage", must_release_pct = "OM p.4 15 % of rated voltage", v_max_pct = "OM p.4 110 % of rated voltage" }
+conflict = ["must_operate_pct and must_release_pct: this RS copy prints '70% min.' and '15% min.' in the standard DC table, while the AC and high-sensitivity tables print 'max.'. 70 % is used as the voltage at or above which the relay is guaranteed to operate; confirm on Omron's current catalogue (see notes: OM is an older RS copy)."]
+
+[[barriers]]
+id = "COIL_CONTACTS"
+side_a = ["COIL1", "COIL8"]
+side_b = ["NC_A", "COM_A", "NO_A", "NO_B", "COM_B", "NC_B"]
+withstand_vac_1min = 5000
+derived = { withstand_vac_1min = "OM p.6 'Standard Relays' table, dielectric strength 5,000 VAC 50/60 Hz 1 min between coil and contacts (2,000 VAC in a P2R socket); no high-capacity characteristics table in OM; applied to G2R-1-E by inference" }
+
+[contacts]
+form = "SPDT"
+rated_load_dc_resistive = "16 A at 30 VDC"
+rated_load_dc_inductive = "8 A at 30 VDC (L/R 7 ms)"
+i_continuous_a = 16.0
+v_max_dc = 125.0
+p_switch_max_w = 480
+i_min_load = "100 mA at 5 VDC"
+r_contact_max_ohm = 0.030
+operate_ms_max = 15
+release_ms_max = 5
+life_electrical_ops = 100000
+life_mechanical_ops = 20000000
+t_ambient_c = [-40, 70]
+ul_csa = "UL E41643 and CSA LR31928: 16 A, 30 VDC resistive, NO contact only"
+verified = { form = "OM p.1 ordering table", rated_load_dc_resistive = "OM p.5 high-capacity, resistive", rated_load_dc_inductive = "OM p.5 high-capacity, inductive", i_continuous_a = "OM p.5 high-capacity rated continuous current row, 16 A", v_max_dc = "OM p.5 max. operating voltage 125 VDC", p_switch_max_w = "OM p.5 max. switching capacity 480 W resistive", i_min_load = "OM p.5 min. permissible load, high-capacity", ul_csa = "OM p.7 UL table and p.8 CSA table, G2R-1-E row" }
+derived = { r_contact_max_ohm = "OM p.6 'Standard Relays' 1 pole column; no high-capacity characteristics table in OM; applied to G2R-1-E by inference: 30 mohm max.", operate_ms_max = "OM p.6 'Standard Relays' 1 pole column; no high-capacity characteristics table in OM; applied to G2R-1-E by inference: 15 ms max.", release_ms_max = "OM p.6 'Standard Relays' 1 pole column; no high-capacity characteristics table in OM; applied to G2R-1-E by inference: DC 5 ms max. without diode", life_electrical_ops = "OM p.6 'Standard Relays' 1 pole column; no high-capacity characteristics table in OM; applied to G2R-1-E by inference: 100,000 at rated load", life_mechanical_ops = "OM p.6 'Standard Relays' 1 pole column; no high-capacity characteristics table in OM; applied to G2R-1-E by inference: DC coil 20,000,000", t_ambient_c = "OM p.6 'Standard Relays' 1 pole column; no high-capacity characteristics table in OM; applied to G2R-1-E by inference: operating -40 to 70 C" }
+unverified = { release_with_external_diode = "OM p.6 20 ms is for built-in-diode models only (the -SD and -SND plug-in types, OM p.1); the G2R-1-E and G2R-2 PCB relays have none. Measure release time with the flyback diode fitted on the node board before fixing the J-38 wait", nc_listing = "UL and CSA list the NC contact of the G2R-1-E with no rating: confirm with Omron if the NC side is used for frog current", break_before_make = "Not stated in OM: needed for the D-541 (7) switching rule" }
+
+[mechanical]
+size_mm = [29.0, 13.0, 25.5]
+verified = { size_mm = "OM p.12 G2R-1-E: 29 max. x 13 max. x 25.5 max. mm" }
+
+[footprint]
+kicad = ""

@@ -1,0 +1,100 @@
+id = "vishay-tssp4038"
+title = "Vishay TSSP4038 38 kHz IR sensor module for light barriers, 3-pin leaded mold (turnout foul-beam receivers, item J pin map D34 to D36)"
+datasheet = "https://www.vishay.com/docs/82458/tssp40.pdf"
+sources = [
+    "VI: https://www.vishay.com/docs/82458/tssp40.pdf : Vishay TSSP40.. document number 82458, Rev. 2.4, 23-May-2025; p.1 description, features and block diagram, p.2 mechanical data, parts table and absolute maximum ratings, p.3 electrical and optical characteristics, p.5 application note and package drawing; read 2026-12-22",
+]
+licence = "Vishay datasheet: no licence to copy. Link only."
+notes = [
+    "Item J pin map (coord:system-review.md, Pin map): three TSSP4038 outputs on D34 to D36, VS from the logic 5 V, never from a shield V pin. The BOM IR receiver line (line 13) was not read for this sheet; the part number is taken from the pin map.",
+    "Output is active low on a 38 kHz burst at 940 nm (VI p.1). The block diagram shows a 33 kohm internal pull-up from OUT to VS (VI p.1).",
+    "Light barrier up to 12 m with a TSAL6200 at IF 50 mA (VI p.1); presence sensing up to 2 m.",
+    "No common window in front of emitter and detector, to avoid crosstalk through the window (VI p.5). Item J P5-113 asks each emitter to be driven on its own.",
+]
+
+[audit]
+sheet = 1
+area = "turnout node sensors"
+read = "2026-12-22"
+status = "partial"
+unit = "published TSSP4038 design (VI 82458 Rev. 2.4); no unit in hand"
+unverified = { bom_part = "Confirm the BOM line 13 receiver is the TSSP4038 (pin map) and not another Vishay receiver", unit_in_hand = "No unit bought" }
+
+[ratings]
+v_in = [2.0, 5.5]
+verified = { v_in = "VI p.3 supply voltage 2.0 to 5.5 V" }
+
+[[connectors]]
+id = "LEADS3"
+kind = "3 leads, mold package 6.0 W x 6.95 H x 5.6 D mm"
+pins = ["OUT", "GND", "VS"]
+type = "leaded"
+positions = 3
+pitch_mm = 2.54
+verified = { type = "VI p.2 parts table 'Mounting: Leaded'", positions = "VI p.2 pinning 1 = OUT, 2 = GND, 3 = VS", pitch_mm = "VI p.5 package drawing 6.550-5169.11-4 '2.54 nom.'" }
+
+[[pins]]
+name = "OUT"
+number = "1"
+type = "output"
+i_max_a = 0.0005
+i_abs_max_a = 0.005
+v_max = 5.5
+connector = "LEADS3"
+position = 1
+verified = { i_max_a = "VI p.3 VOSL specified at IOSL 0.5 mA (test current, not a rating)", i_abs_max_a = "VI p.2 absolute maximum IO 5 mA", v_max = "VI p.2 absolute maximum VO -0.3 to 5.5 V, and VS - VO -0.3 to VS + 0.3 V" }
+notes = ["Active-low output, 33 kohm internal pull-up to VS (VI p.1 block diagram). VOSL max 100 mV at 0.5 mA (VI p.3)."]
+
+[[pins]]
+name = "GND"
+number = "2"
+type = "passive"
+connector = "LEADS3"
+position = 2
+notes = ["Ground (VI p.2)."]
+
+[[pins]]
+name = "VS"
+number = "3"
+type = "power_in"
+v_min = 2.0
+v_max = 5.5
+connector = "LEADS3"
+position = 3
+verified = { v_min = "VI p.3", v_max = "VI p.3" }
+notes = ["Supply; absolute maximum -0.3 to +6.0 V, IS 5 mA (VI p.2)."]
+
+[[power_inputs]]
+id = "VS"
+plus = "VS"
+minus = "GND"
+v_range = [2.0, 5.5]
+v_abs_max = 6.0
+i_max_a = 0.00045
+verified = { v_range = "VI p.3", v_abs_max = "VI p.2", i_max_a = "VI p.3 ISD max 0.45 mA at Ev = 0, VS 3.3 V (typ 0.35)" }
+unverified = { i_at_5v = "Supply current at VS 5 V not tabulated (VI p.3 gives 3.3 V): the item J budget uses an estimate" }
+
+[logic]
+vol_max = 0.1
+pullup_ohm = 33000
+verified = { vol_max = "VI p.3 VOSL max 100 mV at IOSL 0.5 mA", pullup_ohm = "VI p.1 block diagram 33 kohm" }
+unverified = { pullup_tolerance = "Tolerance of the 33 kohm not given; the item J pair-node finding says leads of 0.4 m or more need a stronger external pull-up and a noise check" }
+
+[[data_ports]]
+id = "IR"
+protocol = "ir-burst-detect"
+role = "sensor"
+pins = { out = "OUT" }
+carrier_khz = 38
+wavelength_nm = 940
+range_m_light_barrier = 12
+half_angle_deg = 45
+t_ambient_c = [-25, 85]
+verified = { carrier_khz = "VI p.2 parts table TSSP4038", wavelength_nm = "VI p.1", range_m_light_barrier = "VI p.1 and p.3 (TSAL6200, IF 50 mA)", half_angle_deg = "VI p.3 directivity +/-45 degrees", t_ambient_c = "VI p.2 operating temperature range" }
+
+[mechanical]
+size_mm = [6.0, 6.95, 5.6]
+verified = { size_mm = "VI p.2 parts table 6.0 W x 6.95 H x 5.6 D" }
+
+[footprint]
+kicad = ""

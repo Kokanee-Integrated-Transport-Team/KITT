@@ -1,0 +1,127 @@
+id = "meanwell-gst40a12-p1j"
+title = "MEAN WELL GST40A12-P1J 12 V 3.34 A 40 W desktop adaptor, C14 inlet, P1J plug (turnout node 12 V supply, BOM line 19)"
+datasheet = "https://www.meanwell.com/Upload/PDF/GST40A/GST40A-SPEC.PDF"
+sources = [
+    "MW: https://www.meanwell.com/Upload/PDF/GST40A/GST40A-SPEC.PDF : MEAN WELL GST40A series specification, file name GST40A-SPEC 2026-04-03; p.2 specification table and notes 1 to 8, p.3 derating curve, static characteristics and mechanical specification (P1J plug, C14 inlet), p.4 optional plugs, p.5 optional DIN plugs and leads; read 2026-12-22",
+]
+licence = "MEAN WELL specification: no licence to copy. Link only."
+notes = [
+    "BOM line 19 (coord:review/node-tc-bom-4-turnouts-2026-12-21.md:43): 1 x GST40A12-P1J, $26.94 CAD (DigiKey.ca, read 2026-12-20). Nothing bought (D-215).",
+    "Item J J-10: the four-node worst case is about 58.7 W, inside this supply's 105 to 150 % overload band (hiccup); two GST40A12 with two nodes each is the 'possible' option. This sheet records the supply only; the budget is item J's.",
+    "Approvals on MW p.2 include UL62368-1 and CSA C22.2 No.62368-1, which answers the BOM note 5 question on a Canadian listing for the series; the mark on the unit bought is still to be read (D-327).",
+    "-V is not connected to AC FG (MW p.3): the 12 V output floats, as D-327 requires.",
+    "All MW p.2 parameters are at 230 VAC input, rated load, 25 C (note 1). KITT runs on 120 VAC; the static characteristics curve (MW p.3) was not read as numbers.",
+]
+
+[audit]
+sheet = 1
+area = "turnout node power"
+read = "2026-12-22"
+status = "partial"
+unit = "published GST40A12-P1J (MW 2026-04-03); no unit in hand"
+unverified = { listing_mark = "Read the cUL or CSA mark on the label of the unit bought", unit_in_hand = "No unit bought" }
+
+[[connectors]]
+id = "AC_IN"
+kind = "IEC 320-C14 inlet"
+pins = []
+type = "iec-c14"
+gender = "inlet"
+mates = ["iec-c13"]
+role = "power-in"
+verified = { type = "MW p.3 'AC Inlet IEC320-C14'" }
+derived = { gender = "C14 is the appliance inlet by the IEC 60320 naming; MW does not state gender", mates = "a C14 inlet takes a C13 cord by IEC 60320 naming; the cord is not supplied in MW (item J PA-22 adds it)" }
+
+[[connectors]]
+id = "DC_OUT"
+kind = "P1J plug on a 1000 mm 16 AWG cable: 5.5 mm outer, 2.1 mm inner, centre positive"
+pins = ["V_POS", "V_NEG"]
+type = "dc-barrel"
+gender = "plug"
+size = "5.5x2.1"
+polarity = "centre-positive"
+mates = ["dc-barrel:receptacle:5.5x2.1"]
+role = "power-out"
+verified = { type = "MW p.3 standard plug P1J", gender = "MW p.3 'DC output plug'", size = "MW p.3 P1J drawing 5.5 / 2.1", polarity = "MW p.3 pin assignment C '+'", role = "MW p.3" }
+derived = { mates = "a 5.5 x 2.1 mm plug mates a 5.5 x 2.1 mm jack" }
+unverified = { i_max_a = "P1J plug current rating not printed (MW p.4 and p.5 give 5 A / 7.5 A only for other plug and DIN types): ask MEAN WELL or land the 16 AWG lead on a strip (J-35)", mating_part = "Barrel-to-screw adapter not chosen; item J says it must be rated at least 3.34 A: record its part and rating" }
+
+[[pins]]
+name = "V_POS"
+number = "C"
+type = "power_out"
+i_max_a = 3.34
+connector = "DC_OUT"
+position = 1
+verified = { i_max_a = "MW p.2 rated current 3.34 A" }
+notes = ["Centre contact, +12 V (MW p.3)."]
+
+[[pins]]
+name = "V_NEG"
+number = "S"
+type = "passive"
+connector = "DC_OUT"
+position = 2
+notes = ["Sleeve, 0 V, not connected to AC FG (MW p.3). Typed passive, as V_NEG in hardware/parts/psu-dc.toml on main: two supplies with joined 0 V must not put two power_out pins on one net."]
+
+[[drives]]
+plus = "V_POS"
+minus = "V_NEG"
+kind = "dc"
+volts = 12.0
+verified = { volts = "MW p.2 DC voltage 12 V" }
+
+[[power_inputs]]
+id = "AC"
+connector = "AC_IN"
+v_range = [90.0, 264.0]
+f_range_hz = [47, 63]
+i_typ_a_115vac = 1.0
+inrush_a_115vac = 35
+leakage_ma_240vac = 0.75
+feeds = ["OUT"]
+verified = { v_range = "MW p.2", f_range_hz = "MW p.2", i_typ_a_115vac = "MW p.2 AC current typ 1 A / 115 VAC", inrush_a_115vac = "MW p.2 inrush max, cold start 35 A / 115 VAC", leakage_ma_240vac = "MW p.2 leakage current max 0.75 mA / 240 VAC", feeds = "MW p.2" }
+unverified = { leakage_120vac = "Leakage at 120 VAC not given; item J estimates about half by scaling: needed when GFCI is added (D-331, D-451)" }
+
+[[rails]]
+id = "OUT"
+kind = "dc"
+pins = ["V_POS", "V_NEG"]
+v_nom = 12.0
+i_max_a = 3.34
+p_max_w = 40
+v_tolerance_pct = 3.0
+line_regulation_pct = 1.0
+load_regulation_pct = 3.0
+ripple_mvpp_max = 120
+efficiency_pct = 89.5
+overload = "105 to 150 % of rated power, hiccup, recovers automatically"
+ovp_v = [12.6, 16.2]
+ovp_action = "shut down output, re-power on to recover"
+setup_ms = 1000
+hold_up_ms_115vac = 15
+cable = "UL1185 16 AWG, 1000 mm"
+drive = true
+verified = { drive = "MW p.2 DC output", v_nom = "MW p.2", i_max_a = "MW p.2 rated current and range 0 to 3.34 A", p_max_w = "MW p.2 rated power", v_tolerance_pct = "MW p.2 voltage tolerance (note 4)", line_regulation_pct = "MW p.2", load_regulation_pct = "MW p.2", ripple_mvpp_max = "MW p.2 (note 3)", efficiency_pct = "MW p.2 typ, 230 VAC (note 1)", overload = "MW p.2 protection, overload", ovp_v = "MW p.2 protection, over voltage, 12 V column", ovp_action = "MW p.2", setup_ms = "MW p.2 setup 1000 ms at 115 VAC full load", hold_up_ms_115vac = "MW p.2 hold up time typ 15 ms / 115 VAC", cable = "MW p.3 for 5 to 15 V models" }
+unverified = { derating_120vac = "Load derating against input voltage (MW p.3 static characteristics) not read as numbers at 120 VAC", over_temperature = "MW p.2 lists no over-temperature protection row for the GST40A (the GST60A has one)" }
+
+[[barriers]]
+id = "INPUT_OUTPUT"
+side_a = ["AC_IN"]
+side_b = ["V_POS", "V_NEG"]
+withstand_vac = 3000
+withstand_vac_output_fg = 500
+r_iso_mohm = 100
+verified = { withstand_vac = "MW p.2 withstand voltage I/P-O/P 3 KVAC", withstand_vac_output_fg = "MW p.2 O/P-FG 0.5 KVAC", r_iso_mohm = "MW p.2 isolation resistance 100 Mohm / 500 VDC" }
+
+[environment]
+t_working_c = [-30, 70]
+approvals = "UL62368-1, CSA C22.2 No.62368-1, TUV BS EN/EN62368-1 and others"
+verified = { t_working_c = "MW p.2 working temperature (refer to derating curve)", approvals = "MW p.2 safety standards" }
+
+[mechanical]
+size_mm = [125.0, 50.0, 31.5]
+verified = { size_mm = "MW p.2 dimension 125 x 50 x 31.5 mm (L x W x H)" }
+
+[footprint]
+kicad = ""

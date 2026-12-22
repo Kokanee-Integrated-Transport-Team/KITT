@@ -1,0 +1,162 @@
+id = "elechouse-pn532-v3"
+title = "Elechouse PN532 NFC RFID Module V3 (NXP PN532), 13.56 MHz reader, HSU / I2C / SPI (D-409 track readers, 12 plus 1 spare)"
+datasheet = "https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_%20Manual_V3.pdf"
+sources = [
+    "EH: https://www.elechouse.com/elechouse/images/product/PN532_module_V3/PN532_%20Manual_V3.pdf : Elechouse PN532 NFC RFID Module User Guide Version 3, revision B (Nov. 5th, 2013); p.2 size and features (feature 5 level shifter), p.3 interface levels and mode switch, p.4 installation, p.5 Arduino wiring table; read 2026-12-22",
+    "NX: https://www.nxp.com/docs/en/nxp/data-sheets/PN532_C1.pdf : NXP PN532/C1 product data sheet Rev. 3.6, 28 November 2017, document 115436; Table 1 p.4 quick reference, 8.3.1.2 p.49 host interface pin modes, HSU baud table p.78, Table 290 p.194 limiting values, Table 291 p.194 operating conditions, Table 293 p.195 power management; read 2026-12-22",
+]
+licence = "Elechouse guide and NXP data sheet: no licence to copy. Link only."
+notes = [
+    "Order list (coord:review/test-track-order-list-2026-12-21.md:52): 13 x 'PN532 NFC RFID Module V3', $195.00 CAD estimate; seller not chosen (Amazon.ca, Elmwood and RobotShop refused the reads). Nothing bought (D-215). Item J J-14 and J-15 put the readers on HSU (Serial1 to Serial3), not on the MCP2515's SPI bus.",
+    "The board has an on-board level shifter giving 5 V TTL on I2C and UART and 3.3 V TTL on SPI (EH p.2 feature 5). The Elechouse schematic (NFC_EASY_SHIELD_V2.1) was NOT read for this sheet, so the shifter part (item J: 2N7002DM), its pull-up values (item J: 4.7 kohm on the PN532 side) and its open-drain stage are UNVERIFIED, as are VCC to VBAT, PVDD from the chip's LDO, the 100 ohm SPI resistor placement and the RSTPDN divider on J1.",
+    "EH p.3 prints 'I2C/UART: 3.3V~24V TTL' as the host level; EH p.2 prints 5 V TTL. 5 V is used; 24 V is not applied. The shifter part's rating was not read.",
+    "Antenna: route leads across the antenna lines at 90 degrees (EH p.4).",
+    "HSU baud at 115200: NXP's host range is 113,096 to 117,712 baud (NX p.78). The Mega at 16 MHz runs 117,647 baud (item J J-15, DERIVED there); both directions need a bench check.",
+]
+
+[audit]
+sheet = 1
+area = "track readers"
+read = "2026-12-22"
+status = "partial"
+unit = "published Elechouse V3 (EH rev. B) with the NXP PN532/C1 (NX Rev. 3.6); seller and board not chosen"
+unverified = { schematic = "Read the Elechouse V3 schematic (NFC_EASY_SHIELD_V2.1) before wiring: shifter part, pull-ups, VCC path, PVDD source", seller_board = "Seller not chosen; clone boards differ (see [[variants]])" }
+
+[ratings]
+v_in = [3.3, 5.0]
+verified = { v_in = "EH p.3 'VCC: 3.3V~5V'" }
+
+[[connectors]]
+id = "HOST4"
+kind = "4-pin header, I2C names on the front, HSU names on the back (bent male pins supplied loose). The pins list order is NOT the pad order: it is item J's order from the unread schematic; read the silkscreen"
+pins = ["GND", "VCC", "SDA_TX", "SCL_RX"]
+type = "pin-header"
+positions = 4
+gender = "male"
+role = "data"
+verified = { type = "EH p.3 and p.4", positions = "EH p.5 power and HSU/I2C rows: GND, VCC, SDA/TXD, SCL/RXD", role = "EH p.3" }
+derived = { gender = "EH p.4: bent male pins supplied loose for soldering; male only if they are fitted (EH p.4 also allows other connectors or wires)" }
+unverified = { pin_order = "Header pad order not stated in EH text; the pins list (GND, VCC, SDA_TX, SCL_RX) is item J's order from the schematic (not read here), and the EH p.5 table lists VCC before GND. Not a physical fact: read the silkscreen", pitch_mm = "Header pitch not stated in EH" }
+
+[[connectors]]
+id = "SPI_HDR"
+kind = "SPI header (SCK, MISO, MOSI, SS) and the 1.27 mm pads for the other PN532 pins"
+pins = []
+type = "pin-header"
+role = "data"
+verified = { type = "EH p.3 '1.27mm connector hole'; EH p.5 SPI pins" }
+unverified = { pin_order = "Pad order and pitch of the SPI header not stated in EH text: read the silkscreen" }
+
+[[pins]]
+name = "GND"
+number = "GND"
+type = "passive"
+connector = "HOST4"
+notes = ["Ground (EH p.5).", "?HOST4 list order is the order item J cites from the schematic (not read), not a read pad order; EH p.5 lists VCC before GND. Read the silkscreen."]
+
+[[pins]]
+name = "VCC"
+number = "VCC"
+type = "power_in"
+v_min = 3.3
+v_max = 5.0
+connector = "HOST4"
+verified = { v_min = "EH p.3", v_max = "EH p.3" }
+notes = ["Board supply, 5 V from the Mega in EH p.5. ?Feeds PN532 VBAT (item J, from the schematic, not read here); NXP VBAT absolute maximum 6.0 V (NX Table 290).", "?HOST4 list order is the order item J cites from the schematic (not read), not a read pad order; EH p.5 lists VCC before GND. Read the silkscreen."]
+
+[[pins]]
+name = "SDA_TX"
+number = "SDA/TXD"
+type = "bidirectional"
+connector = "HOST4"
+notes = ["I2C SDA in I2C mode, HSU TXD in HSU mode (EH p.3, p.5). Mega HSU: to pin 19 (RX1) (EH p.5). NXP: HSU_TX is push-pull (NX 8.3.1.2); ?open drain at the header through the shifter (item J J-15, schematic not read).", "?HOST4 list order is the order item J cites from the schematic (not read), not a read pad order; EH p.5 lists VCC before GND. Read the silkscreen."]
+
+[[pins]]
+name = "SCL_RX"
+number = "SCL/RXD"
+type = "bidirectional"
+connector = "HOST4"
+notes = ["I2C SCL in I2C mode, HSU RXD in HSU mode (EH p.3, p.5). Mega HSU: from pin 18 (TX1) (EH p.5).", "?HOST4 list order is the order item J cites from the schematic (not read), not a read pad order; EH p.5 lists VCC before GND. Read the silkscreen."]
+
+[[power_inputs]]
+id = "VCC"
+plus = "VCC"
+minus = "GND"
+v_range = [3.3, 5.0]
+verified = { v_range = "EH p.3" }
+unverified = { i_max_a = "Board current not published in EH text. Chip figures: ITVDD max 150 mA (antenna tuned limit), IDVDD 25 mA typ, IAVDD 6 mA typ (NX Table 1); item J uses 181 mA per board worst case and Elechouse's 120 mA (system-review P-21, not re-read)", v_abs_max = "Board limit depends on the VCC path on the schematic (not read); the chip's VBAT absolute maximum is 6.0 V (NX Table 290)" }
+
+[chip]
+part = "NXP PN532/C1 (PN5321A3HN/C1xx, HVQFN40)"
+vbat_range = [2.7, 5.5]
+vbat_abs_max = 6.0
+pvdd_range = [1.6, 3.6]
+pvdd_abs_max = 4.0
+ldo_out_v = [2.7, 3.0, 3.4]
+itvdd_max_a = 0.150
+ptot_max_w = 0.5
+esd_hbm_kv = 2.0
+t_ambient_c = [-30, 85]
+verified = { part = "NX Table 2 p.5 ordering information", vbat_range = "NX Table 291", vbat_abs_max = "NX Table 290", pvdd_range = "NX Table 291", pvdd_abs_max = "NX Table 290", ldo_out_v = "NX Table 1 and Table 293, VBAT > 3.4 V", itvdd_max_a = "NX Table 1 and Table 290", ptot_max_w = "NX Table 1, Table 290 (500 mW)", esd_hbm_kv = "NX Table 290", t_ambient_c = "NX Table 291" }
+
+[[data_ports]]
+id = "HSU"
+protocol = "uart"
+role = "device"
+connector = "HOST4"
+pins = { tx = "SDA_TX", rx = "SCL_RX" }
+default_mode = true
+baud_115200_host_range = [113096, 117712]
+level_v = 5.0
+verified = { level_v = "EH p.2 feature 5 'Standard 5V TTL for I2C and UART'", default_mode = "EH p.3 'The HSU mode is configured as the default mode'", baud_115200_host_range = "NX HSU table p.78, 115 200 row, min and max recommended host frequency" }
+conflict = ["level: EH p.3 prints 3.3V~24V TTL; EH p.2 prints 5 V TTL. 5 V is used; 24 V is not applied."]
+unverified = { shifter_stage = "Shifter part, pull-ups and open-drain stage at the header (schematic not read)", default_baud = "Default HSU baud after reset not read in NX for this sheet" }
+
+[[data_ports]]
+id = "I2C"
+protocol = "i2c"
+role = "target"
+connector = "HOST4"
+pins = { sda = "SDA_TX", scl = "SCL_RX" }
+verified = { pins = "EH p.3 I2C and HSU share pins" }
+unverified = { address = "I2C address not read in NX for this sheet (item J cites 0x24, fixed)", pullups = "Board pull-ups not read (schematic)" }
+
+[[data_ports]]
+id = "SPI"
+protocol = "spi"
+role = "peripheral"
+connector = "SPI_HDR"
+level_v = 3.3
+series_ohm = 100
+miso_drive = "push-pull in SPI mode"
+verified = { level_v = "EH p.3 'SPI: 3.3V TTL'", series_ohm = "EH p.3 '100 ohm resistors in series'", miso_drive = "NX 8.3.1.2 p.49" }
+conflict = ["direct 5 V connection: EH p.3 says SPI may connect directly to a 5 V Arduino; NX Table 290 gives PVDD absolute maximum 4.0 V and Table 1 the LDO output 2.7 to 3.4 V, so item J J-14 finds MISO margin and input clamp current unacceptable. The conservative reading (not possible without buffer and shifter) is kept."]
+unverified = { miso_release = "Whether MISO is released with NSS high is not stated in NX text (item J J-14); not used if readers stay on HSU" }
+
+[mode_switch]
+hsu = "channel 1 OFF, channel 2 OFF"
+i2c = "channel 1 ON, channel 2 OFF"
+spi = "channel 1 OFF, channel 2 ON"
+verified = { hsu = "EH p.3 switch table", i2c = "EH p.3", spi = "EH p.3" }
+
+[mechanical]
+size_mm = [42.7, 40.4, 4.0]
+read_range_cm = [5, 7]
+verified = { size_mm = "EH p.2 '42.7mm*40.4mm*4mm' (p.2 also prints 43 x 41 x 4 mm)", read_range_cm = "EH p.2 reading distance 5 to 7 cm" }
+unverified = { range_on_layout = "Range at real car height with metal behind the tag is not in EH: the D-547 bench lot measures it" }
+
+[[variants]]
+id = "elechouse-v3"
+title = "Elechouse PN532 NFC RFID Module V3 (the guide's board)"
+default = true
+maker = "Elechouse"
+verified = { maker = "EH p.1" }
+unverified = { identify = "Silkscreen or label that tells a genuine Elechouse V3 from a clone: photograph each board on arrival" }
+
+[[variants]]
+id = "clone-v3"
+title = "Unbranded 'PN532 NFC RFID Module V3' boards from other sellers"
+unverified = { maker = "No maker datasheet; regulator, shifter, pull-ups, header order and antenna tuning may differ. Treat every board-level fact as CANNOT CHECK until a board is surveyed" }
+
+[footprint]
+kicad = ""

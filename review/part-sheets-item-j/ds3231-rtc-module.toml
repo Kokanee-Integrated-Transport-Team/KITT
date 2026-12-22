@@ -1,0 +1,262 @@
+id = "ds3231-rtc-module"
+candidate = true
+title = "DS3231 real-time clock module on the turnout node I2C bus: CANDIDATE for D-555 (chip facts from the maker; module variant UNVERIFIED)"
+datasheet = "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf"
+sources = [
+    "DS: https://courses.physics.illinois.edu/PHYS371/sp2023/code/DS3231.pdf : Maxim Integrated DS3231 Extremely Accurate I2C-Integrated RTC/TCXO/Crystal, 19-5170 Rev 10 (3/15); a copy of the maker's PDF hosted by the University of Illinois (analog.com did not answer on 2026-12-22); p.1 description and features, p.2 absolute maximum, recommended operating conditions and electrical characteristics, p.3 battery and frequency characteristics, p.4 AC and power-switch characteristics, p.6 notes, p.9 pin description, pp.16-17 I2C slave address; read 2026-12-22",
+]
+licence = "Maxim / Analog Devices datasheet: no licence to copy. Link only."
+notes = [
+    "CANDIDATE: D-555 (Q-166 PQ-119 (c)) puts a clock on each node to switch its street lamps. No module is chosen, priced or on any list. Item J says the Mega's I2C pins D20 and D21 are free on the drawn pin map.",
+    "Source host: DS is the maker's document 19-5170 Rev 10, read from a university copy because analog.com timed out three times on 2026-12-22. Re-read it from analog.com before the sheet goes to main.",
+    "Chip only below. The module board (regulator, pull-ups, EEPROM, battery holder and any battery charging path, header order) has no maker datasheet here; everything about it is UNVERIFIED and must be surveyed on the board bought.",
+    "5 V Mega bus: run the module VCC at 5.0 V. DS p.9 allows SDA and SCL pull-ups up to 5.5 V regardless of VCC, but DS p.2 limits VIH to VCC + 0.3 V, so a module at VCC 3.3 V with the Mega's 10 kohm pull-ups to 5 V exceeds the p.2 limit (3.6 V). tolerant_5v holds only with VCC 5.0 V (see [logic] conflict). With VCC 5.0 V the input high threshold is 0.7 x VCC, 3.5 V (DERIVED).",
+    "Slave address 1101000 binary (DS pp.16-17), 0x68 as a 7-bit address (DERIVED). Check it against every other device on the node bus.",
+    "Leap-year compensation valid up to 2100 (DS p.1).",
+]
+
+[audit]
+sheet = 1
+area = "turnout node clock (D-555)"
+read = "2026-12-22"
+status = "partial"
+unit = "DS3231 chip (DS 19-5170 Rev 10); module variant not chosen"
+unverified = { module = "Module maker, SKU and board schematic not chosen or read", source_host = "Re-read DS from analog.com", clock_setting = "How each node's clock is set (D-555) is not a part fact: record it in the node drawing" }
+
+[ratings]
+v_in = [2.3, 5.5]
+verified = { v_in = "DS p.2 recommended VCC 2.3 to 5.5 V" }
+
+[[connectors]]
+id = "SO16"
+kind = "chip: 16-pin 300-mil SO (DS3231S or DS3231SN)"
+pins = ["32KHZ", "VCC", "INT_SQW", "RST", "NC5", "NC6", "NC7", "NC8", "NC9", "NC10", "NC11", "NC12", "GND", "VBAT", "SDA", "SCL"]
+type = "soic"
+positions = 16
+verified = { type = "DS p.1 '16-pin, 300-mil SO package'", positions = "DS p.9 pin description" }
+
+[[pins]]
+name = "32KHZ"
+number = "1"
+type = "open_collector"
+connector = "SO16"
+position = 1
+notes = ["32 kHz output, open drain, needs an external pull-up; may be left open (DS p.9)."]
+
+[[pins]]
+name = "VCC"
+number = "2"
+type = "power_in"
+v_min = 2.3
+v_max = 5.5
+connector = "SO16"
+position = 2
+verified = { v_min = "DS p.2", v_max = "DS p.2" }
+notes = ["Primary supply; decouple with 0.1 to 1.0 uF (DS p.9)."]
+
+[[pins]]
+name = "INT_SQW"
+number = "3"
+type = "open_collector"
+v_max = 5.5
+connector = "SO16"
+position = 3
+verified = { v_max = "DS p.9 pull-up to a supply at 5.5 V or less" }
+notes = ["Active-low interrupt or square wave, open drain; defaults to interrupt with alarms disabled at power-up (DS p.9). Usable as a lamp-time alarm input to the Mega."]
+
+[[pins]]
+name = "RST"
+number = "4"
+type = "open_collector"
+connector = "SO16"
+position = 4
+notes = ["Active-low reset, open-drain I/O with an internal 50 kohm nominal pull-up to VCC; no external pull-up (DS p.9, note 6). Driven low while VCC is below VPF."]
+
+[[pins]]
+name = "NC5"
+number = "5"
+type = "passive"
+connector = "SO16"
+position = 5
+notes = ["N.C. pins 5 to 12 must be connected to ground (DS p.9)."]
+
+[[pins]]
+name = "NC6"
+number = "6"
+type = "passive"
+connector = "SO16"
+position = 6
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "NC7"
+number = "7"
+type = "passive"
+connector = "SO16"
+position = 7
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "NC8"
+number = "8"
+type = "passive"
+connector = "SO16"
+position = 8
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "NC9"
+number = "9"
+type = "passive"
+connector = "SO16"
+position = 9
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "NC10"
+number = "10"
+type = "passive"
+connector = "SO16"
+position = 10
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "NC11"
+number = "11"
+type = "passive"
+connector = "SO16"
+position = 11
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "NC12"
+number = "12"
+type = "passive"
+connector = "SO16"
+position = 12
+notes = ["Connect to ground (DS p.9)."]
+
+[[pins]]
+name = "GND"
+number = "13"
+type = "passive"
+connector = "SO16"
+position = 13
+notes = ["Ground (DS p.9)."]
+
+[[pins]]
+name = "VBAT"
+number = "14"
+type = "power_in"
+v_min = 2.3
+v_max = 5.5
+connector = "SO16"
+position = 14
+verified = { v_min = "DS p.2 VBAT", v_max = "DS p.2 VBAT" }
+notes = ["Backup supply; UL recognized against reverse charging of a primary lithium cell (DS p.9). Connect to ground if unused."]
+
+[[pins]]
+name = "SDA"
+number = "15"
+type = "open_collector"
+v_max = 5.5
+connector = "SO16"
+position = 15
+verified = { v_max = "DS p.9 pull-up voltage up to 5.5 V regardless of VCC" }
+conflict = ["SDA/SCL high level: DS p.2 VIH max VCC + 0.3 V; DS p.9 allows pull-ups to 5.5 V regardless of VCC. Conservative rule: run the module VCC at 5 V on the Mega bus (VIH max 5.3 V), or level-shift."]
+notes = ["I2C data, open drain, needs an external pull-up (DS p.9)."]
+
+[[pins]]
+name = "SCL"
+number = "16"
+type = "input"
+v_max = 5.5
+connector = "SO16"
+position = 16
+verified = { v_max = "DS p.9 up to 5.5 V regardless of VCC" }
+conflict = ["SDA/SCL high level: DS p.2 VIH max VCC + 0.3 V; DS p.9 allows pull-ups to 5.5 V regardless of VCC. Conservative rule: run the module VCC at 5 V on the Mega bus (VIH max 5.3 V), or level-shift."]
+notes = ["I2C clock input (DS p.9)."]
+
+[[power_inputs]]
+id = "VCC"
+plus = "VCC"
+minus = "GND"
+v_range = [2.3, 5.5]
+v_abs_max = 6.0
+i_active_a_max = 0.000300
+i_standby_a_max = 0.000170
+i_conversion_a_max = 0.000650
+v_pf = [2.45, 2.575, 2.70]
+switch_over = "VCC if VCC > VPF, or if VCC < VPF and VCC > VBAT; VBAT if VCC < VPF and VCC < VBAT (DS p.10 power control, Table 1)"
+verified = { v_range = "DS p.2", v_abs_max = "DS p.2 voltage range on any pin -0.3 to +6.0 V", i_active_a_max = "DS p.2 ICCA at VCC 5.5 V", i_standby_a_max = "DS p.2 ICCS at VCC 5.5 V", i_conversion_a_max = "DS p.2 ICCSCONV at VCC 5.5 V", v_pf = "DS p.2 power-fail voltage min / typ / max", switch_over = "DS p.10 power control and Table 1" }
+
+[[power_inputs]]
+id = "VBAT"
+plus = "VBAT"
+minus = "GND"
+v_range = [2.3, 5.5]
+i_timekeeping_a_max = 0.0000035
+verified = { v_range = "DS p.2", i_timekeeping_a_max = "DS p.3 IBATT max 3.5 uA at VBAT 5.5 V (3.0 uA at 3.63 V)" }
+
+[logic]
+level_ref = "VCC"
+level_v = 5.0
+vih_min_x_vcc = 0.7
+vil_max_x_vcc = 0.3
+vih_max_over_vcc_v = 0.3
+vih_min = 3.5
+vil_max = 1.5
+vol_max = 0.4
+vin_abs_max = 6.0
+tolerant_5v = true
+tolerant_5v_condition = "only with VCC 5.0 V (DS p.2 VIH max VCC + 0.3 V)"
+notes = ["Numeric 4.3 keys (level_v, vih_min, vil_max) are at the node supply, VCC 5.0 V. At any other VCC use the ratio keys."]
+verified = { level_ref = "DS p.2 VIH and VIL given as fractions of VCC", vih_min_x_vcc = "DS p.2 SDA, SCL", vil_max_x_vcc = "DS p.2 SDA, SCL", vih_max_over_vcc_v = "DS p.2 VIH max VCC + 0.3 V", vol_max = "DS p.2 VOL at IOL 3 mA, 32kHz, INT/SQW, SDA", vin_abs_max = "DS p.2", tolerant_5v_condition = "DS p.2 VIH max VCC + 0.3 V" }
+derived = { level_v = "node supply 5.0 V on VCC (notes)", vih_min = "0.7 x 5.0 V from DS p.2", vil_max = "0.3 x 5.0 V from DS p.2", tolerant_5v = "DS p.9 SDA and SCL up to 5.5 V regardless of VCC, true with VCC 5.0 V only (VIH max 5.3 V, DS p.2)" }
+conflict = ["SDA/SCL high level: DS p.2 VIH max VCC + 0.3 V; DS p.9 allows pull-ups to 5.5 V regardless of VCC. Conservative rule: run the module VCC at 5 V on the Mega bus (VIH max 5.3 V), or level-shift."]
+
+[[data_ports]]
+id = "I2C"
+protocol = "i2c"
+role = "target"
+bus = true
+pins = { sda = "SDA", scl = "SCL" }
+address_bin = "1101000"
+address_hex = "0x68"
+f_max_khz = 400
+c_bus_pf_max = 400
+verified = { address_bin = "DS pp.16-17 slave address", f_max_khz = "DS p.4 fSCL fast mode", c_bus_pf_max = "DS p.4 CB capacitive load for each bus line" }
+derived = { address_hex = "0x68, the 7-bit value of 1101000" }
+unverified = { pullups = "Module pull-ups (value and rail) not known: with the Mega's 10 kohm pull-ups to 5 V already on D20 and D21, read the module's resistors and sum the parallel value", bus_length = "Bus length on the node board not drawn" }
+
+[timekeeping]
+accuracy_ppm_0_40c = 2.0
+accuracy_ppm_industrial = 3.5
+aging_ppm_first_year = 1.0
+t_operating_c_sn = [-40, 85]
+verified = { accuracy_ppm_0_40c = "DS p.3 frequency stability 0 to +40 C", accuracy_ppm_industrial = "DS p.3 -40 to <0 C and >40 to +85 C (industrial)", aging_ppm_first_year = "DS p.3 crystal aging first year, not production tested", t_operating_c_sn = "DS p.2 DS3231SN operating range" }
+
+[[variants]]
+id = "ds3231sn"
+title = "DS3231SN chip, industrial -40 to +85 C"
+verified = { title = "DS p.2 operating temperature range" }
+unverified = { on_module = "Which chip grade (S, SN, M or unmarked) a module has: read the chip marking", default = "module chip grade not known, so no default variant" }
+
+[[variants]]
+id = "ds3231s"
+title = "DS3231S chip, commercial 0 to +70 C"
+t_operating = [0, 70]
+verified = { t_operating = "DS p.2 DS3231S 0 to +70 C" }
+
+[[variants]]
+id = "ds3231m-or-unmarked"
+title = "DS3231M (a separate part with its own datasheet, not read) or unmarked or relabelled chips"
+unverified = { maker = "DS3231M is a different part (datasheet not read); unmarked or relabelled chips: CANNOT CHECK until the chip marking is read" }
+
+[[variants]]
+id = "module-unchosen"
+title = "DS3231 breakout module (maker and SKU not chosen)"
+unverified = { maker = "Choose a module with a maker page or schematic; record its regulator, pull-up values, EEPROM and address, battery holder and any charging resistor or diode, and header pin order", own_draw_a = "Module 5 V current (LED, regulator) not known: measure later" }
+
+[footprint]
+kicad = ""

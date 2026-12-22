@@ -1,0 +1,134 @@
+id = "oki-78sr-5-1-5"
+title = "Murata OKI-78SR-5/1.5-W36-C 5 V 1.5 A non-isolated switching regulator, vertical SIP-3 (turnout node logic and reader bucks, BOM line 6)"
+datasheet = "https://pim.murata.com/asset/pim4/nonIsolatedDCDCconverter/OKI-78SR_PDF_NONISOLATEDDCDCCONVERTER?lastModifiedDatetime=20250707193447"
+sources = [
+    "MU: https://pim.murata.com/asset/pim4/nonIsolatedDCDCconverter/OKI-78SR_PDF_NONISOLATEDDCDCCONVERTER?lastModifiedDatetime=20250707193447 : Murata OKI-78SR Series MDC_OKI-78SR-W36.C07 (link from the DigiKey.ca product page 811-2196-5-ND); p.1 features, p.2 ordering guide, p.7 absolute maximum and input, p.8 output, mechanical and notes 1 to 11, p.15 vertical mount drawing and pin table, p.19 recommended input filtering, p.20 thermal derating caution and output fusing; read 2026-12-22",
+    "SR: https://www.farnell.com/datasheets/1790439.pdf : Murata MDC_OKI-78SR-W36.C01 as recorded in coord:system-review.md item J (J-2, J-11); not re-read, farnell.com did not answer on 2026-12-22; used only to name the rows that C07 no longer prints, never as a value source",
+]
+licence = "Murata datasheet: no licence to copy. Link only."
+notes = [
+    "BOM line 6 (coord:review/node-tc-bom-4-turnouts-2026-12-21.md:25): OKI-78SR-5/1.5-W36-C, DigiKey 811-2196-5-ND, 5 units, $8.52 CAD each, read 2026-12-20. Item J asks for three per node (logic, accessory, readers). Nothing bought (D-215).",
+    "Revision read is C07. The system review cites C01 for 'Start-Up Voltage NA' and 'Undervoltage Shutdown NA'; C07 prints neither row, but C07 p.19 refers to an 'undervoltage shutdown voltage' and p.7 lists a shut-down mode input current. The threshold is UNVERIFIED and the two revisions conflict (see [[power_inputs]] conflict).",
+    "Input and output are not isolated; they share one COMMON (MU note 5). The output is not intended to sink appreciable reverse current (MU note 7): unplug the logic 5 V link before USB flashing (PA-57).",
+    "Brief full-current outputs are tolerated at higher temperatures if the RMS current stays within the derating curve (MU note 3). The derating curve was not read as numbers.",
+    "Current limit inception is 2.50 min, 3.50 typ, 5.00 max A (MU p.8). Item J J-11 and J-13 use the 3.5 A typical; design with the 5.0 A maximum. At 5.0 A out the input is about 5 V x 5.0 A / 0.9 / 12 V = 2.3 A at 12 V (DERIVED, 90 % efficiency assumed from MU p.7), above the 2 A node fuse rating, so a soft fault in the 2.5 to 5.0 A band may or may not open that fuse. Size the per-rail fuse or PTC (J-13 action) against 5.0 A. Correction to raise on item J J-13.",
+    "Over-temperature shutdown is mentioned (MU p.20, derating caution) with no threshold printed; MU p.20 'Output Fusing' suggests a fuse in series with the output. Both bear on J-13 and the node box ambient (item J G7).",
+]
+
+[audit]
+sheet = 1
+area = "turnout node power"
+read = "2026-12-22"
+status = "partial"
+unit = "published OKI-78SR-5/1.5-W36-C design (MU C07); no unit in hand"
+unverified = { unit_in_hand = "No unit bought: read the label code I50115 (MU p.2) on arrival" }
+
+[ratings]
+v_in = [7.0, 36.0]           # operating input range (MU p.7)
+verified = { v_in = "MU p.7 operating voltage range 7 to 36 Vdc" }
+
+[[connectors]]
+id = "SIP3"
+kind = "3-pin vertical SIP, 0.100 in pin spacing, 10.4 x 16.5 x 8.64 mm body"
+pins = ["VIN", "COM", "VOUT"]
+type = "sip"
+positions = 3
+pitch_mm = 2.54
+verified = { type = "MU p.15 vertical mount drawing", positions = "MU p.15 pin table (1, 2, 3)" }
+derived = { pitch_mm = "MU p.15 prints 0.100 in (2.5 mm rounded); 0.100 in is 2.54 mm" }
+
+[[pins]]
+name = "VIN"
+number = "1"
+type = "power_in"
+v_min = 7.0
+v_max = 36.0
+connector = "SIP3"
+position = 1
+verified = { number = "MU p.15 'Positive Input'", v_min = "MU p.7 operating voltage range", v_max = "MU p.7 operating range and absolute maximum 36 Vdc" }
+notes = ["Positive input (MU p.15). No reverse-polarity protection; install an external fast-blow fuse (MU p.7, note 9)."]
+
+[[pins]]
+name = "COM"
+number = "2"
+type = "passive"
+connector = "SIP3"
+position = 2
+verified = { number = "MU p.15 'Common (Ground)'" }
+notes = ["Common for input and output (MU p.15, note 5)."]
+
+[[pins]]
+name = "VOUT"
+number = "3"
+type = "power_out"
+i_max_a = 1.5
+connector = "SIP3"
+position = 3
+verified = { number = "MU p.15 'Positive Output'", i_max_a = "MU p.8 output current range 0 to 1.5 A" }
+notes = ["Positive output (MU p.15)."]
+
+[[power_inputs]]
+id = "VIN"
+plus = "VIN"
+minus = "COM"
+v_range = [7.0, 36.0]
+v_nom = 12.0
+v_abs_max = 36.0
+i_full_load_a = 0.73
+i_low_line_a = 1.22
+i_no_load_a = 0.010
+inrush_a2s = 0.16
+fuse = "2 A fast blow, external, recommended"
+protection = "none against reverse polarity"
+feeds = ["VOUT"]
+verified = { v_range = "MU p.7 operating voltage range 7 / 12 / 36 Vdc", v_nom = "MU p.7", v_abs_max = "MU p.7 absolute maximum, continuous", i_full_load_a = "MU p.7 full load, Vin nominal, max 0.73 A (typ 0.69)", i_low_line_a = "MU p.7 low line, Vin min, max 1.22 A (typ 1.16)", i_no_load_a = "MU p.7 no load input current max 10 mA (typ 5)", inrush_a2s = "MU p.7 inrush transient 0.16 A2-sec", fuse = "MU p.7 recommended external fuse, fast blow, 2 A", protection = "MU p.7 'Reverse Polarity Protection: None, install external fuse'", feeds = "MU p.1 connection diagram" }
+unverified = { uvlo = "threshold not printed in C07; existence stated in C07 p.19 text ('undervoltage shutdown voltage'). Ask Murata for the threshold", prebias_start = "SR J-37 says the OKI starts into a pre-biased output; no such statement found in C07 text: confirm on a bench unit after the power ban" }
+conflict = ["uvlo: C07 p.19 refers to an 'undervoltage shutdown voltage' and p.7 lists a shut-down mode input current of 1 mA, but no threshold is printed; C01 (SR) printed Undervoltage Shutdown NA. Treated as no lockout (conservative for J-2) until Murata gives the threshold."]
+
+[[rails]]
+id = "VOUT"
+kind = "dc"
+pins = ["VOUT", "COM"]
+v_nom = 5.0
+v_range = [4.8, 5.2]
+i_max_a = 1.5
+i_min_a = 0.0
+current_limit_a = [2.50, 3.50, 5.00]
+short_circuit_a = 0.01
+short_circuit_mode = "hiccup, auto-recovery, non-latching"
+regulation_band_pct = 3.0
+ripple_mvpp = 75
+c_load_max_uf_low_esr = 300
+c_load_max_uf = 3300
+efficiency_pct = 90.5
+f_sw_khz = 500
+drive = true
+verified = { v_nom = "MU p.8", v_range = "MU p.8 nominal output voltage range 4.8 / 5.0 / 5.2 Vdc", i_max_a = "MU p.8 output current range", i_min_a = "MU p.8 'No minimum load'", current_limit_a = "MU p.8 current limit inception min / typ / max at 98 % of Vnom", short_circuit_a = "MU p.8 short circuit current 0.01 A", short_circuit_mode = "MU p.8 and notes 6, 8", regulation_band_pct = "MU p.8 total regulation band +/-3 % over line, load and temperature", ripple_mvpp = "MU p.8 ripple and noise max 75 mV p-p at 5 Vo, 12 Vin (typ 50)", c_load_max_uf_low_esr = "MU p.8 maximum capacitive loading, low ESR >0.001 <0.01 ohm", c_load_max_uf = "MU p.8 maximum capacitive loading, 0.01 ohm", efficiency_pct = "MU p.7 typical at Vin nominal (min 89.0)", f_sw_khz = "MU p.7 fixed switching frequency", drive = "MU p.1 regulator output" }
+unverified = { derating = "Maximum current versus ambient (MU p.9 curve) not read as numbers; needed for the node box ambient (item J G7)", efficiency_at_load = "Efficiency at the node's real load not read from the MU p.9 curve", otp_threshold = "not printed in C07 (MU p.20 mentions an over-temperature shut down only)" }
+
+[[drives]]
+plus = "VOUT"
+minus = "COM"
+kind = "dc"
+volts = 5.0
+verified = { volts = "MU p.8 nominal output 5.0 Vdc" }
+
+[mechanical]
+size_mm = [10.4, 16.5, 8.64]
+verified = { size_mm = "MU p.8 outline dimensions 10.4 x 16.5 x 8.64 mm" }
+
+[[variants]]
+id = "w36-c"
+title = "OKI-78SR-5/1.5-W36-C, vertical mount (the BOM part)"
+default = true
+identify = "label product code I50115"
+verified = { identify = "MU p.2 label table" }
+
+[[variants]]
+id = "w36h-c"
+title = "OKI-78SR-5/1.5-W36H-C, horizontal mount (not on the BOM)"
+identify = "label product code I50115H"
+verified = { identify = "MU p.2 label table" }
+
+[footprint]
+kicad = ""
