@@ -6,6 +6,10 @@ asks GitHub for every open PR, and writes a new document that keeps Ron's hand-w
 
   sha, title, author, base, head, draft, behind, ahead, ci, merge_state, gh_updated, checked
 
+`queue` is also set from GitHub's merge queue on main: a PR in the queue gets 'queued HH:MM UTC, position N'
+(the time it entered the queue). A value of that form is dropped once the PR leaves the queue; any other
+value Ron wrote by hand is kept as before.
+
 `note_sha` marks a note written for an older head: when a PR's head changes, the old head is kept
 in `note_sha` until Ron rewrites the note (then Ron removes `note_sha` or sets it to the new head).
 The page shows a flag on such notes.
@@ -67,6 +71,24 @@ def ci_summary(rollup):
     return "passed"
 
 
+def merge_queue(repo):
+    """{PR number: 'queued HH:MM UTC, position N'} for the merge queue on main; {} if GitHub cannot say."""
+    owner, name = repo.split("/", 1)
+    q = ('query{repository(owner:"%s",name:"%s"){mergeQueue(branch:"main"){entries(first:50)'
+         '{nodes{position enqueuedAt pullRequest{number}}}}}}' % (owner, name))
+    try:
+        data = gh_json(["api", "graphql", "-f", "query=" + q])
+        nodes = (((data.get("data") or {}).get("repository") or {}).get("mergeQueue") or {}).get("entries", {}).get("nodes") or []
+    except Exception:
+        return {}
+    out = {}
+    for e in nodes:
+        t = str(e.get("enqueuedAt") or "")
+        hhmm = t[11:16] if len(t) >= 16 else "?"
+        out[int(e["pullRequest"]["number"])] = "queued %s UTC, position %s" % (hhmm, e.get("position"))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--current", required=True)
@@ -92,6 +114,7 @@ def main():
                     p["mergeStateStatus"] = again.get("mergeStateStatus") or p.get("mergeStateStatus")
                 except Exception:
                     pass
+    queued = merge_queue(a.repo)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     items, changes = [], []
     for p in sorted(prs, key=lambda x: x["number"]):
@@ -118,6 +141,13 @@ def main():
             "ci": ci_summary(p.get("statusCheckRollup")), "merge_state": p.get("mergeStateStatus") or "",
             "gh_updated": p.get("updatedAt") or "", "checked": now,
         })
+        if n in queued:
+            if it.get("queue") != queued[n]:
+                changes.append("queue #%d: %s" % (n, queued[n]))
+            it["queue"] = queued[n]
+        elif str(it.get("queue", "")).startswith("queued "):
+            changes.append("queue #%d: left the merge queue" % n)
+            it.pop("queue")
         it.setdefault("review", "not-reviewed")
         items.append(it)
     for n in sorted(set(old) - {p["number"] for p in prs}):
