@@ -85,18 +85,20 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 | Version | Built by | Published | sha256 (start) | Change |
 |---|---|---|---|---|
 | 81 | (unchanged republish of v80 by Ron XVIII, 19:1x UTC 2026-12-22) | Ron XVIII, `1797966710-8c3d` | `3bb67083` | none; baseline for this session. Tested here 20:5x UTC: all modes above pass, no errors, no overflow at 375 px. |
+| 83 | KITT Dashboard, owner's round items 1, 2, 4, 5 | Ron XIX, 22:09 UTC 2026-12-22, `1797977384-d7fe` (live bytes checked identical) | `31923753` | Hover pop-ups on every reference (data-ref keys, fallback cards, re-anchor, keyboard, touch); Claude tasks and Hands-on tasks panels; Votes removed; #FLOWGLOW night banner and string lights; packing ResizeObserver on the next frame. |
+| 84 | KITT Dashboard, owner's round items 3, 7, 8, 9 | sent to Ron XIX 22:1x UTC | `c22319fc` (346,103 bytes) | One-paste Work with Ron; GitHub issues panel (meta/issues); Diagrams panel (collection diagrams, img only); Top donors panel (members/<uid>/credits, meta/credits). |
 
 ## Open requests
 
 Owner's round, about 21:2x UTC 2026-12-22, given in this session (answers: two task panels; the person's Claude picks
 and takes a task, D-339; donors in tokens, estimated CAD and share of plan; lights always in night mode):
 
-- v83, display only, sent to Ron XIX 22:1x UTC: sha256 `31923753`, file `scratchpad/dash/v83.html`. Items 1 (hover
+- v83, display only, live 22:09 UTC as `1797977384-d7fe`: sha256 `31923753`, file `scratchpad/dash/v83.html`. Items 1 (hover
   pop-ups on every reference: data-ref keys, fallback cards, re-anchor after renders, keyboard and touch), 2 (panels
   `family` Claude tasks and `hands` Hands-on tasks, layout flag `hands83`), 4 (Votes removed), 5 (#FLOWGLOW sign at
   the logo's 92.3 x 24 px box, header #07093a, string lights on the banner's lower edge), plus the packing
   ResizeObserver moved to the next frame (removes an old intermittent browser warning).
-- v84, built on v83, sha256 `c22319fc`, file `scratchpad/dash/v84.html`; send after v83 is live. Items 3 (one-paste
+- v84, built on v83, sha256 `c22319fc`, file `scratchpad/dash/v84.html`; sent to Ron XIX after v83 went live. Items 3 (one-paste
   prompt; final work_with text `scratchpad/dash/work_with_v84.txt`, 3834 characters, agreed with Ron XIX; write
   meta/prompts.work_with with ifVersion right after Ron XIX publishes v84), 7 (`diagrams` collection, img from a data
   URI only), 8 (`members/<uid>/credits` rows, `meta/credits` CAD rates set by the owner; lead writes the owner's rows),
