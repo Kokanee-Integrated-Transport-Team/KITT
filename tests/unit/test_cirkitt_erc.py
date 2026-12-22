@@ -26,6 +26,10 @@ PARTS = {p.id: p for p in (
                       ("SENSE_OUT", "passive")], bridges=[("SENSE_IN", "SENSE_OUT")]),
     part("rail", [("RAIL", "passive")]),
     part("resistor", [("1", "passive"), ("2", "passive")]),
+    part("reg", [("VIN", "power_in"), ("5V", "power_out"), ("GND", "passive")],
+         drives=[{"plus": "5V", "minus": "GND", "kind": "dc", "volts": 5.0}]),
+    part("booster", [("T1", "power_out"), ("T2", "power_out"), ("GND", "passive")],
+         drives=[{"plus": "T1", "minus": "T2", "kind": "dcc"}]),
 )}
 
 
@@ -164,12 +168,53 @@ class ErcTests(unittest.TestCase):
         self.assertIn("no pull-up", findings[0].text)
         self.assertIn("R1 Pull-up 1 has a free end", findings[0].text)
 
-    def test_resistor_to_a_supply_is_a_pull_up(self) -> None:
-        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
-                                                   ("W2", "r1:1", "mega:D2", {"net": "OCC"}),
-                                                   ("W3", "r1:2", "psu:V_POS", {"net": "12V"})])))
+    PULL_PLACES = [{"id": "psu", "part": "psu", "ref": "PS1"},
+                   {"id": "mega", "part": "board", "ref": "U1"},
+                   {"id": "det", "part": "detector", "ref": "U2"},
+                   {"id": "reg", "title": "5 V regulator", "part": "reg", "ref": "U3"},
+                   {"id": "boost", "title": "Booster", "part": "booster", "ref": "U4"},
+                   {"id": "r1", "title": "Pull-up", "part": "resistor", "ref": "R1"}]
+    OC = [("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}), ("W2", "r1:1", "mega:D2", {"net": "OCC"})]
+    REG_POWER = [("W4", "psu:V_POS", "reg:VIN", {"net": "12V"}), ("W5", "psu:V_NEG", "reg:GND", {"net": "GND"})]
+    DET_GROUND = [("W6", "det:GND", "reg:GND", {"net": "GND"})]
+
+    def test_resistor_to_a_5v_supply_is_a_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "reg:5V", {"net": "5V"})] + self.REG_POWER + self.DET_GROUND
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
         self.assertEqual([f.level for f in findings], [ce.OK])
         self.assertIn("pulled up by R1 Pull-up 1", findings[0].text)
+
+    def test_resistor_to_a_dcc_output_is_no_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "boost:T1", {"net": "TRACK"}), ("W6", "det:GND", "boost:GND")]
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("U4 Booster T1, which is a dcc output, not a dc supply", findings[0].text)
+
+    def test_resistor_to_an_unpowered_supply_is_no_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "reg:5V", {"net": "5V"})] + self.DET_GROUND
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("U3 5 V regulator 5V, which is on a part that nothing powers", findings[0].text)
+
+    def test_resistor_to_a_supply_with_no_shared_ground_is_no_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "reg:5V", {"net": "5V"})] + self.REG_POWER
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("shares no ground with U2", findings[0].text)
+        findings = self.pull_up(ce.run_erc(wiring(self.OC + [("W3", "r1:2", "psu:V_POS", {"net": "12V"})],
+                                                  self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("PS1", findings[0].text)
+        self.assertIn("shares no ground with U2", findings[0].text)
+
+    def test_series_resistor_and_both_ends_are_not_pull_downs(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring(self.OC + [("W3", "r1:2", "mega:IN", {"net": "X"})])))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("which no supply drives, so it is not a pull-up", findings[0].text)
+        self.assertNotIn("pull-down", findings[0].text)
+        findings = self.pull_up(ce.run_erc(wiring(self.OC + [("W3", "r1:2", "mega:D2", {"net": "OCC"})])))
+        self.assertIn("has both ends on this net", findings[0].text)
+        self.assertNotIn("free end", findings[0].text)
 
     def test_resistor_to_ground_is_a_pull_down(self) -> None:
         findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),

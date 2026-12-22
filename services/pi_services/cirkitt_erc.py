@@ -7,8 +7,9 @@ pin's electrical type from the parts library:
 - no fights: two outputs or two supplies on one net;
 - nothing floating: an input with nothing that drives it; a supply input with no supply; an
   open-collector output with no pull-up (a BD20's LOGIC needs one). A pull-up is a pin in the place's
-  ``pullups`` (INPUT_PULLUP) or a resistor whose other end is on a net a supply (power_out) pin drives;
-  a resistor with a free end is no pull-up, and one returned to ground or a passive-only net is a pull-down;
+  ``pullups`` (INPUT_PULLUP) or a resistor whose other end is on a dc supply (a power_out pin that is not
+  a dcc track output) whose part is powered and which shares a ground with the open-collector part;
+  a resistor with a free end is no pull-up, and one returned to ground is a pull-down;
 - no-connect pins stay unconnected; a wire joins two different pins;
 - the system level and the wiring agree: the wires that say they detail a link in
   kitt-system.toml must join that link's two devices;
@@ -119,6 +120,37 @@ def _pins_text(wiring: cm.Wiring, refs: Sequence[cm.PinRef]) -> str:
     return ", ".join(cm.describe_pin(wiring, ref) for ref in refs)
 
 
+def _return_pin(part: cm.Part, pin: str) -> bool:
+    """A ground or return pin: named GND or NEG, or the minus of a dc port the part drives or loads."""
+    return ("GND" in pin.upper() or "NEG" in pin.upper()
+            or any(pin == port.minus for port in part.drives + part.loads if port.kind == "dc"))
+
+
+def _supply_problem(wiring: cm.Wiring, net_of: Dict[cm.PinRef, cm.Net], supply: cm.PinRef,
+                    collectors: Sequence[cm.PinRef]) -> Optional[str]:
+    """Why this power_out pin is not a pull-up supply for these open-collector pins, or None when it is."""
+    part = wiring.part_of(supply[0])
+    for port in part.drives:
+        if supply[1] in (port.plus, port.minus) and port.kind != "dc":
+            return f"is a {port.kind} output, not a dc supply"
+    feeds = [pin.name for pin in part.pins if pin.type == "power_in"]
+    if feeds and not any(cm.pins_of_type(wiring, net_of[(supply[0], name)], ("power_out",))
+                         for name in feeds if (supply[0], name) in net_of):
+        return "is on a part that nothing powers"
+    ports = [port for port in part.drives if supply[1] == port.plus and port.kind == "dc"]
+    returns = [(supply[0], port.minus) for port in ports] or \
+              [(supply[0], pin.name) for pin in part.pins if _return_pin(part, pin.name)]
+    for oc in collectors:
+        if oc[0] == supply[0]:
+            continue
+        oc_part = wiring.part_of(oc[0])
+        grounds = {net_of[(oc[0], pin.name)].name for pin in oc_part.pins
+                   if _return_pin(oc_part, pin.name) and (oc[0], pin.name) in net_of}
+        if not any(ref in net_of and net_of[ref].name in grounds for ref in returns):
+            return f"shares no ground with {cm.describe_pin(wiring, oc)}"
+    return None
+
+
 def check_nets(wiring: cm.Wiring) -> List[Finding]:
     found: List[Finding] = []
     nets = wiring.nets()
@@ -157,14 +189,24 @@ def check_nets(wiring: cm.Wiring) -> List[Finding]:
             for ref in net.pins:
                 if wiring.places[ref[0]].part != "resistor":
                     continue
-                # A resistor is a pull-up only when its other end is on a net that a supply drives.
+                # A resistor is a pull-up only when its other end is on a powered dc supply on a shared ground.
                 ends = [net_of.get((ref[0], pin.name)) for pin in wiring.part_of(ref[0]).pins if pin.name != ref[1]]
                 others = [end for end in ends if end is not None and end is not net]
-                if any(cm.pins_of_type(wiring, end, ("power_out",)) for end in others):
+                supplies_seen = [pin for end in others for pin in cm.pins_of_type(wiring, end, ("power_out",))]
+                problems = {pin: _supply_problem(wiring, net_of, pin, collectors) for pin in supplies_seen}
+                if any(problem is None for problem in problems.values()):
                     pulled.append(ref)
-                elif others:
+                elif problems:
+                    notes.extend(f"{cm.describe_pin(wiring, ref)} goes to {cm.describe_pin(wiring, pin)}, which "
+                                 f"{problem}" for pin, problem in problems.items())
+                elif any(_return_pin(wiring.part_of(pin[0]), pin[1]) for end in others for pin in end.pins):
                     notes.append(f"{cm.describe_pin(wiring, ref)} is a pull-down: its other end is on "
-                                 f"{', '.join(end.name for end in others)}, which no supply drives")
+                                 f"{', '.join(end.name for end in others)}")
+                elif others:
+                    notes.append(f"{cm.describe_pin(wiring, ref)} goes to {', '.join(end.name for end in others)}, "
+                                 "which no supply drives, so it is not a pull-up")
+                elif any(end is net for end in ends):
+                    notes.append(f"{cm.describe_pin(wiring, ref)} has both ends on this net")
                 else:
                     notes.append(f"{cm.describe_pin(wiring, ref)} has a free end, so it pulls nothing up")
             if pulled:
