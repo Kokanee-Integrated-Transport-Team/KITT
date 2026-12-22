@@ -140,8 +140,20 @@ layout, names, result, and whether the CSB1 restarted when the port opened.
 
 ## Running the lap with another loco
 
-Added 2026-12-11 at the owner's request. The lap can run any loco in `kitt/locos/roster.toml`
-(today 6313, 3176, 645, 688), not only 6313:
+Added 2026-12-11 at the owner's request. Since D-297 (2026-12-20) the lap runs only the locos on an
+explicit allowlist, `LAP_ALLOWLIST` in `services/pi_services/supervised_lap.py`, kept separate from
+`kitt/locos/roster.toml`. Each has a cap and direction, and the lap (sequence 201: step 24, forward) must be
+within them:
+
+| Loco | Cap | Direction | Owner decision |
+|------|-----|-----------|----------------|
+| 6313 | step 24 | forward only | M-01, D-297 |
+| 645 | step 60 | forward only (M-01: reverse only with a separate approval, none given) | M-01, D-297 |
+| 3176 | step 24 | forward only, until it passes a recorded first test | D-297, D-301 |
+| 688 | step 24 | forward only, until it passes a recorded first test | D-297, D-301 |
+
+Any other loco, a roster loco included, is refused. Widening the list (another loco, a higher cap, reverse)
+needs a new owner approval, also after a first test. For example:
 
 ```bash
 python3 -m services.pi_services.lap_scheduler supervised --port /dev/ttyUSB0 --loco 3176
@@ -149,8 +161,9 @@ python3 -m services.pi_services.lap_scheduler supervised --port /dev/ttyUSB0 --l
 
 In KITT LINK, pick the loco in the **Loco** selector next to **▶ Run supervised test lap**. That
 button and **Run this route** on route 101 both run the loco the selector shows (until 2026-12-11
-**Run this route** switched the selector back to 6313 first, so a lap meant for 645 ran 6313). A loco
-that is not in the roster is refused before the port is opened, and nothing is sent.
+**Run this route** switched the selector back to 6313 first, so a lap meant for 645 ran 6313). The
+selector offers only the allowlisted locos. A loco that is not on the allowlist, or not in the roster, is
+refused before the port is opened, and nothing is sent.
 
 The flashed sketch's `ROUTE(101)` sends only 6313 into the lap, and the CSB1 cannot be reflashed
 now. So for any other loco the Pi starts `SEQUENCE(201)` itself, as a task driving that loco. 6313

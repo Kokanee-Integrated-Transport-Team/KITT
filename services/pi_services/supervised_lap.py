@@ -1,5 +1,5 @@
 """Supervised live lap: one run of the lap test on real hardware, with a person watching. Loco 6313 by
-default; any loco in kitt/locos/roster.toml with --loco (see "Other locos" below).
+default; with --loco, only a loco on the D-297 allowlist, LAP_ALLOWLIST (see "Other locos" below).
 
 For early testing, before any occupancy sensor exists. It does not use the dispatcher, which stays
 locked for unattended runs. Instead a person at the terminal confirms each step:
@@ -32,14 +32,15 @@ Power-off is reported only when the CSB1 confirms it.
 Only the exact commands in SUPERVISED_COMMANDS can be sent (SupervisedSerialTransport).
 
 Other locos (owner request 2026-12-11): ROUTE(101) in the flashed sketch sends only 6313 into SEQUENCE(201),
-and the CSB1 cannot be reflashed now. For any other roster loco (--loco) the lap is started directly as a
+and the CSB1 cannot be reflashed now. For any other allowlisted loco (--loco) the lap is started directly as a
 task driving that loco: GO sends </ RESERVE 1> (the main-loop block, which ROUTE 101 would have taken),
 then </ START <cab> 201>. The turnouts are NOT set (ROUTE 101 closes 1 and 2; nothing here may throw a
 turnout without its IR foul sensor), so the checklist adds a by-eye check that turnouts 1 and 2 are
 closed. Every per-loco command (momentum reset, functions off, mute, the start evidence <l cab ...>) is
 built for the chosen loco by lap_plan(), and the allowed commands are exactly that plan's
-(supervised_commands()). The module-level constants below stay those of 6313. A loco that is not in the
-roster is refused before anything is opened. Mute only for a loco whose roster entry has a checked mute
+(supervised_commands()). The module-level constants below stay those of 6313. A loco that is not on
+LAP_ALLOWLIST (D-297: 6313, 645, 3176, 688, each with its cap and direction), or not in the roster, is
+refused before anything is opened. Mute only for a loco whose roster entry has a checked mute
 function.
 
 KITT LINK's MUTE button (kitt_mute.py): while the lap reads the CSB1, it also checks its control socket.
@@ -314,17 +315,66 @@ def roster_locos(path=None) -> Dict[int, Optional[int]]:
     return {cab: entry.mute for cab, entry in roster.items()}
 
 
+FORWARD = "forward"
+
+
+@dataclass(frozen=True)
+class LapLocoLimits:
+    """One loco's owner-approved limits on the supervised lap. Changing any of them needs the owner's say-so."""
+    cap: int                     # the top speed step (of 126) the loco may run at on the lap
+    directions: Tuple[str, ...]  # the directions it may run in: (FORWARD,) is forward only
+    decisions: str               # the owner decisions that set these limits
+
+
+# The supervised lap drives only these locos (D-297, owner 2026-12-20: "explicit allow list. add 3176 and 688").
+# The list is kept here, separate from kitt/locos/roster.toml: adding a loco to the roster never makes it a lap
+# loco. Widening it (another loco, a higher cap, reverse) needs a new owner approval; do not change an entry
+# without one. 6313: M-01, forward only to step 24. 645: M-01, step 60; M-01 allows reverse only with a
+# separate approval, and none has been given, so forward only. 3176 and 688: D-301, forward only to step 24
+# until each passes a recorded first test; widening after that test still needs a new owner approval.
+# link_debug.LAP_LOCOS repeats the addresses for the Loco selector (the viewer never imports the lap); a test
+# keeps the two equal.
+LAP_ALLOWLIST: Dict[int, LapLocoLimits] = {
+    6313: LapLocoLimits(24, (FORWARD,), "M-01, D-297"),
+    645: LapLocoLimits(60, (FORWARD,), "M-01, D-297"),
+    3176: LapLocoLimits(24, (FORWARD,), "D-297, D-301"),
+    688: LapLocoLimits(24, (FORWARD,), "D-297, D-301"),
+}
+# What sequence 201 runs every loco at: FWD(LAP_SPEED) with LAP_SPEED 25 in kitt/ex-csb1/myAutomation.ino is
+# DCC step 24, forward; the sequence has no REV. A test keeps these equal to the sketch.
+LAP_SPEED_STEP = 24
+LAP_DIRECTION = FORWARD
+
+
+def lap_limit_refusal(loco) -> Optional[str]:
+    """Why the lap may not drive ``loco`` under LAP_ALLOWLIST, or None when it may: the loco is on the list
+    and the lap's speed step and direction are within its cap and directions."""
+    if isinstance(loco, bool) or not isinstance(loco, int) or loco not in LAP_ALLOWLIST:
+        return (f"loco {loco!r} is not on the supervised lap's allowlist (D-297); the lap runs only "
+                f"{', '.join(str(c) for c in LAP_ALLOWLIST)}. Adding a loco needs a new owner approval")
+    limits = LAP_ALLOWLIST[loco]
+    if LAP_SPEED_STEP > limits.cap or LAP_DIRECTION not in limits.directions:
+        return (f"the lap runs at step {LAP_SPEED_STEP} {LAP_DIRECTION}, outside loco {loco}'s limits "
+                f"(up to step {limits.cap}, {' or '.join(limits.directions)} only; {limits.decisions})")
+    return None
+
+
 def plan_for(loco, roster: Dict[int, Optional[int]]) -> LapPlan:
-    """The lap plan for ``loco``, only if it is in the roster (``roster_locos()``). Raises Aborted otherwise."""
-    if isinstance(loco, bool) or not isinstance(loco, int) or loco not in roster:
+    """The lap plan for ``loco``, only if it is on LAP_ALLOWLIST within its limits (D-297) and in the roster
+    (``roster_locos()``, for its mute function). Raises Aborted otherwise."""
+    refusal = lap_limit_refusal(loco)
+    if refusal is not None:
+        raise Aborted(refusal)
+    if loco not in roster:
         raise Aborted(f"loco {loco!r} is not in kitt/locos/roster.toml; the lap runs only "
-                      f"{', '.join(str(c) for c in roster)}")
+                      f"{', '.join(str(c) for c in LAP_ALLOWLIST if c in roster)}")
     return lap_plan(loco, roster[loco])
 
 
 def roster_name(loco: int, path=None) -> str:
     """The roster name of ``loco`` (for example "BC Rail 645"), or "" when it has none or the roster cannot
-    be read. For display only: which locos may run is decided by roster_locos() and plan_for()."""
+    be read. For display only: which locos may run is decided by LAP_ALLOWLIST and plan_for() (D-297);
+    roster_locos() only supplies the mute function."""
     path = ROSTER if path is None else pathlib.Path(path)
     try:
         roster, _ = llo.load_roster(path, overrides=None)

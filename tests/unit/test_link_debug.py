@@ -325,17 +325,29 @@ class LapLauncherTests(Tmp):
             with self.subTest(active_id=active_id), self.assertRaises(ValueError):
                 ldb.selected_lap_loco(active_id)          # no choice: no lap (never the default 6313)
 
-    def test_loco_choices_are_the_roster_with_6313_first(self) -> None:
+    def test_loco_choices_are_the_allowlist_with_6313_first(self) -> None:
         from services.pi_services import supervised_lap as sl
         self.assertEqual(ldb.LAP_DEFAULT_LOCO, sl.LAP_LOCO)
+        self.assertEqual(ldb.LAP_LOCOS, tuple(sl.LAP_ALLOWLIST))      # D-297: the selector reads the allowlist
         roster, problem = llo.load_roster()
         self.assertEqual(problem, "")
         choices = ldb.lap_loco_choices(roster)
-        self.assertEqual([c for c, _ in choices], [6313, 3176, 645, 688])
-        self.assertEqual(choices[1], (3176, "3176  Kokanee Express 2"))
-        self.assertEqual(set(c for c, _ in choices), set(sl.roster_locos()))   # every choice is a lap loco
+        self.assertEqual([c for c, _ in choices], [6313, 645, 3176, 688])
+        self.assertEqual(choices[2], (3176, "3176  Kokanee Express 2"))
+        lap_roster = sl.roster_locos()
+        for cab, _ in choices:                                          # every choice is a lap loco
+            self.assertEqual(sl.plan_for(cab, lap_roster).loco, cab)
         self.assertEqual(ldb.lap_loco_choices({645: llo.RosterLoco(645), 6313: llo.RosterLoco(6313)}),
                          [(6313, "6313"), (645, "645")])
+
+    def test_roster_loco_not_on_the_allowlist_is_not_offered(self) -> None:
+        roster, problem = llo.load_roster()
+        self.assertEqual(problem, "")
+        roster = dict(roster)
+        roster[1234] = llo.RosterLoco(1234)
+        roster[3] = llo.RosterLoco(3)
+        self.assertEqual([c for c, _ in ldb.lap_loco_choices(roster)], [6313, 645, 3176, 688])
+        self.assertEqual(ldb.lap_loco_choices({1234: llo.RosterLoco(1234)}), [])
 
     def test_terminal_fallback_quotes_and_keeps_the_window(self) -> None:
         argv = ldb.terminal_argv(["python3", "-m", "x", "--port", "/dev/ttyUSB0"], pathlib.Path("/home/a b/KITT"))

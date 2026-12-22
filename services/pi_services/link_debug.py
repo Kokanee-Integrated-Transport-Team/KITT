@@ -8,7 +8,7 @@ to the CSB1: the lap owns the port, asks the person for the checklist, ON and GO
 sequence itself.
 
 - ``lap_argv()`` is the one command KITT LINK can start. It is fixed: only the port and the loco (the Loco
-  selector, a roster loco; the lap itself refuses any other) are filled in.
+  selector, a loco on the lap's D-297 allowlist; the lap itself refuses any other) are filled in.
 - ``selected_lap_loco()`` reads the Loco selector. The lap Start button and "Run this route" (route 101)
   both start the lap with that loco, and neither ever changes the selector.
 - The track-power lamp is always driven (``--lamp``). A lamp fault never stops the lap.
@@ -47,6 +47,10 @@ LAP_LOG_NAME = "supervised_laps.log"         # supervised_lap.DEFAULT_LOG's name
 # The viewer never imports the lap, so this is repeated here; a test keeps the two equal.
 LAP_MUTE = {6313: 8}
 LAP_DEFAULT_LOCO = 6313                      # supervised_lap.LAP_LOCO: the Loco selector starts here
+# The only locos the Loco selector offers: supervised_lap.LAP_ALLOWLIST's addresses (D-297), repeated here because
+# the viewer never imports the lap; a test keeps the two equal. Not the roster: a roster loco that is not on the
+# allowlist is never offered. Widening the allowlist needs a new owner approval.
+LAP_LOCOS = (6313, 645, 3176, 688)
 CAB_MAX = 10239
 
 
@@ -55,7 +59,7 @@ def lap_argv(port: str, data_dir: Optional[pathlib.Path] = None, python: str = s
     """The supervised lap command, as typed in a terminal today. KITT LINK starts nothing else. With
     ``data_dir`` (KITT LINK's --data-dir), the lap keeps its log and the MUTE setting there too, so the
     Test & routes tab and the MUTE button read the same files the lap writes. ``loco`` (a DCC address)
-    is passed as --loco; the lap refuses a loco that is not in the roster."""
+    is passed as --loco; the lap refuses a loco that is not on its allowlist or not in the roster."""
     if not port.startswith("/dev/") or any(c.isspace() for c in port):
         raise ValueError(f"not a serial device path: {port!r}")
     if loco is not None and (isinstance(loco, bool) or not isinstance(loco, int) or not 1 <= loco <= CAB_MAX):
@@ -86,8 +90,10 @@ def selected_lap_loco(active_id: Optional[str]) -> int:
 
 
 def lap_loco_choices(roster: Dict[int, object]) -> List[Tuple[int, str]]:
-    """(loco, label) for the Test & routes tab's Loco selector: every roster loco in roster order, 6313 first."""
-    cabs = sorted(roster, key=lambda cab: cab != LAP_DEFAULT_LOCO)      # stable: keeps the roster's order
+    """(loco, label) for the Test & routes tab's Loco selector: the locos on the lap's allowlist (LAP_LOCOS,
+    D-297) in its order, 6313 first. ``roster`` gives only the names, and an allowlist loco missing from it is
+    left out (the lap would refuse it); any other roster loco is never offered."""
+    cabs = sorted((cab for cab in LAP_LOCOS if cab in roster), key=lambda cab: cab != LAP_DEFAULT_LOCO)
     out = []
     for cab in cabs:
         name = getattr(roster[cab], "name", "")
