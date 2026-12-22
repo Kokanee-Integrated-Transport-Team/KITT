@@ -30,6 +30,7 @@ import argparse
 import math
 import re
 import sys
+import textwrap
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -421,6 +422,7 @@ def render_text(routing: Routing) -> str:
 
 S = 6.0                      # px per inch, as the track plan
 LEGEND_NOTE_LINES = 6        # the notes under the legend (render_svg asserts the count)
+WARN_COLOUR = "#B45309"      # the GUI's WARN colour
 OX, OY = 40.0, 70.0          # table's north-west corner on the canvas
 PLAN_OX, PLAN_OY = 52.0, 60.0   # the same corner in track-plan.svg
 
@@ -443,11 +445,22 @@ def _track_paths() -> List[str]:
     return out
 
 
-def _thresholds_text() -> str:
-    """The thresholds in use and any setting outside its recommended range, for the SVG."""
-    flags = [r.text for r in cc.settings_results()]
-    text = cc.describe_settings(cc.active_settings(), cc.active_source())
-    return text + (" WARN, setting out of range: " + " ".join(flags) if flags else "")
+def _threshold_lines() -> List[Tuple[str, str]]:
+    """(text, colour) lines for the SVG header: the thresholds in use, then each setting outside its
+    recommended range in the WARN colour. Wrapped to fit the 1000 px canvas."""
+    values, source = cc.active_settings(), cc.active_source()
+    changed = [f"{s.name} = {values[s.name]:g} (default {s.default:g})" for s in cc.SETTINGS
+               if values[s.name] != s.default]
+    lines: List[Tuple[str, str]] = []
+    if changed:
+        lines.append((f"Thresholds: settings from {source}, changed:", "#555"))
+        lines += [("    " + c, "#555") for c in changed]
+    else:
+        lines.append((cc.describe_settings(values, source), "#555"))
+    for r in cc.settings_results():
+        for i, part in enumerate(textwrap.wrap(r.text, 140)):
+            lines.append((("WARN, setting out of range: " if i == 0 else "    ") + part, WARN_COLOUR))
+    return lines
 
 
 def render_svg(routing: Routing) -> str:
@@ -460,7 +473,11 @@ def render_svg(routing: Routing) -> str:
     legend = [g for g in routing.groups.values() if g.id in used]
     legend_bottom = OY + 6 + 18 + len(legend) * 34 + 6 + LEGEND_NOTE_LINES * 14
     list_top = max(table_h, legend_bottom) + 20
-    height = int(list_top + 34 + rows * 17 + 20)
+    header = _threshold_lines()
+    shift = 14 * len(header)                 # the header grows; everything below moves down
+    height = int(list_top + 34 + rows * 17 + 20 + shift)
+    tspans = "".join(f'<tspan x="40" dy="{0 if i == 0 else 14}" fill="{colour}">{escape(text)}</tspan>'
+                     for i, (text, colour) in enumerate(header))
     o: List[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         'font-family="sans-serif" font-size="11">',
@@ -470,7 +487,9 @@ def render_svg(routing: Routing) -> str:
         '  <text x="40" y="42" fill="#B03A2E" font-weight="bold">PROPOSAL, NOT MEASURED. DO NOT WIRE FROM THIS. '
         'Drawn on the 4\' x 8\' plan; dashed = placeholder.</text>',
         '  <text x="40" y="58" fill="#555">Generated from the routing TOML by '
-        f'services/pi_services/table_routing.py --write. {escape(_thresholds_text())}</text>',
+        'services/pi_services/table_routing.py --write</text>',
+        f'  <text x="40" y="72">{tspans}</text>',
+        f'  <g transform="translate(0,{shift})">',
         f'  <rect x="{OX}" y="{OY}" width="{w_in * S}" height="{d_in * S}" rx="4" fill="#F1EFE8" stroke="#888780"/>',
         f'  <g transform="translate({OX - PLAN_OX},{OY - PLAN_OY})">',
     ]
@@ -571,6 +590,7 @@ def render_svg(routing: Routing) -> str:
         for c, t in zip(cols, cells):
             o.append(f'  <text x="{c}" y="{y}" font-size="10" fill="#555">{escape(t)}</text>')
         y += 17
+    o.append("  </g>")
     o.append("</svg>")
     return "\n".join(o) + "\n"
 
@@ -588,7 +608,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except cc.SettingsError as exc:
         print(f"table_routing: {exc}", file=sys.stderr)
         return 2
-    with cc.settings_in_use(values, source):
+    with cc.settings_in_use(values, source if source == "the defaults" else cc.display_path(source)):
         return _main(args)
 
 

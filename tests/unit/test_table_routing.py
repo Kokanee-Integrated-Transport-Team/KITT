@@ -212,13 +212,22 @@ class SettingsTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertIn(tr.main(["--file", str(routing), "--settings", str(good), "--write"]), (0, 1))
             svgs = [p.read_text() for p in Path(d).glob("*.svg")]
-        self.assertIn(f"Thresholds: settings from {good}, changed: dcc_drop_warn_v = 1.5", out.getvalue())
+        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 1.5", out.getvalue())
         self.assertIn("setting out of range", out.getvalue())
+        self.assertNotIn(str(good), out.getvalue())
         self.assertTrue(svgs)
         for svg in svgs:
-            ET.fromstring(svg)
-            self.assertIn("dcc_drop_warn_v = 1.5", svg)
-            self.assertIn("WARN, setting out of range", svg)
+            # S61 review round 3, R3-2: one line per threshold and per flag, no absolute local path.
+            self.assertNotIn(str(Path(d)), svg)
+            self.assertNotIn(Path(d).as_posix(), svg)
+            spans = [e for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}tspan")]
+            texts = [e.text for e in spans]
+            self.assertIn("Thresholds: settings from s.toml, changed:", texts)
+            self.assertIn("    dcc_drop_warn_v = 1.5 (default 0.5)", texts)
+            flags = [e for e in spans if e.text.startswith("WARN, setting out of range: dcc_drop_warn_v = 1.5")]
+            self.assertEqual(len(flags), 1)
+            self.assertEqual(flags[0].get("fill"), tr.WARN_COLOUR)
+            self.assertTrue(all(len(t) <= 180 for t in texts))
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
     def test_bad_settings_file_exits_2(self):

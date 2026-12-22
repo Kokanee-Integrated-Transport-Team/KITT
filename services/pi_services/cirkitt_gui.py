@@ -79,6 +79,23 @@ def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inve
     return first + sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
 
 
+def status_markup(model: "Model") -> Optional[str]:
+    """The status line as Pango markup (None: leave it as it is). A refused settings file is always
+    named, beside a wiring error too."""
+    refused = (f'<span foreground="#C62828" weight="bold">{_escape(model.settings_refused())}</span>'
+               if model.settings_error else "")
+    if model.error:
+        return (f'<span foreground="#C62828" weight="bold">Cannot read the wiring: </span>'
+                f'<span foreground="#C62828">{_escape(model.error)}</span>' + (" " + refused if refused else ""))
+    if refused:
+        return refused
+    if model.wiring is not None:
+        files = ", ".join(model.wiring.files) or "no wiring files"
+        return _escape(f"{len(model.wiring.places)} parts, {len(model.wiring.wires)} wires from {files} "
+                       f"and {model.system_path.name}. {model.thresholds()}")
+    return None
+
+
 class Model:
     """The files as last read, or why they could not be read."""
 
@@ -112,6 +129,9 @@ class Model:
         except cc.SettingsError as exc:
             self.settings, self.settings_source = {}, "the defaults"
             self.settings_error = str(exc)
+        except Exception as exc:      # any other fault in the file is refused the same way
+            self.settings, self.settings_source = {}, "the defaults"
+            self.settings_error = f"{cc.display_path(cc.SETTINGS_FILE)}: {type(exc).__name__}: {exc}"
         try:
             self.system = ls.load_system(self.system_path)
         except ls.SystemError_ as exc:
@@ -825,18 +845,9 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
                                                            model.settings, model.settings_source,
                                                            model.settings_error):
             results.append([verdict, item, check, detail, VERDICT_COLOURS.get(verdict, "#202020")])
-        refused = (f'<span foreground="#C62828" weight="bold">{_escape(model.settings_refused())}</span>'
-                   if model.settings_error else "")
-        if model.error:
-            status.set_markup(f'<span foreground="#C62828" weight="bold">Cannot read the wiring: </span>'
-                              f'<span foreground="#C62828">{_escape(model.error)}</span>'
-                              + (" " + refused if refused else ""))
-        elif refused:
-            status.set_markup(refused)
-        elif model.wiring is not None:
-            files = ", ".join(model.wiring.files) or "no wiring files"
-            status.set_text(f"{len(model.wiring.places)} parts, {len(model.wiring.wires)} wires from {files} "
-                            f"and {model.system_path.name}. {model.thresholds()}")
+        markup = status_markup(model)
+        if markup is not None:
+            status.set_markup(markup)
         fill_build()
         if canvas.anim["on"] or canvas.anim["mode"] != "as built":
             solve()                                               # the wiring changed: solve it again

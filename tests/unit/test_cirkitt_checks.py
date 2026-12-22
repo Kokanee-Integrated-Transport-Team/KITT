@@ -1427,6 +1427,10 @@ class SettingsCommandLineTests(unittest.TestCase):
         with self.assertRaises(cc.SettingsError) as caught:
             cc.check_settings({"dc_drop_warn_pct": 4.0, "dc_drop_fail_pct": 3.0})
         self.assertNotIn("as well", str(caught.exception))
+        # S61 review round 3, R3-3: the mirror case, a WARN value loosened alone.
+        with self.assertRaises(cc.SettingsError) as caught:
+            cc.check_settings({"dc_drop_warn_pct": 6.0})
+        self.assertIn("set dc_drop_fail_pct as well, to 6 or higher", str(caught.exception))
 
     def test_file_checks(self) -> None:
         bom = self.write("bom.toml", "[settings]\npsu_warn_share = 0.5\n", encoding="utf-8-sig")

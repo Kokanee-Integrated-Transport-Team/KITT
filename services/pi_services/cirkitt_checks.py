@@ -189,25 +189,42 @@ def check_settings(values: Mapping[str, object]) -> Dict[str, float]:
     for warn, fail in ORDERED:
         if out[fail] < out[warn]:
             hint = (f"; set {warn} as well, to {out[fail]:g} or lower (a value left out is its default)"
-                    if fail in seen and warn not in seen else "")
+                    if fail in seen and warn not in seen else
+                    f"; set {fail} as well, to {out[warn]:g} or higher (a value left out is its default)"
+                    if warn in seen and fail not in seen else "")
             raise SettingsError(f"{fail} = {out[fail]:g} is below {warn} = {out[warn]:g}; "
                                 f"it must be the same or higher{hint}")
     return out
 
 
+def display_path(path: "str | pathlib.Path") -> str:
+    """A settings file as reports name it: relative to the repository, else its file name only (never
+    an absolute local path)."""
+    p = pathlib.Path(path)
+    try:
+        return p.resolve().relative_to(pathlib.Path(ls.REPO).resolve()).as_posix()
+    except (ValueError, OSError):
+        return p.name
+
+
 def load_settings(path: "str | pathlib.Path") -> Dict[str, float]:
-    """Read a settings file: one [settings] table of name = value. Anything else is refused."""
+    """Read a settings file: one [settings] table of name = value. Anything else is refused. Every
+    refusal names the file (display_path)."""
+    name = display_path(path)
     try:
         data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))     # a BOM is allowed
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError) as exc:
-        raise SettingsError(f"{path}: {exc}") from exc
+        raise SettingsError(f"{name}: {exc}") from exc
     other = sorted(set(data) - {"settings"})
     if other:
-        raise SettingsError(f"{path}: only a [settings] table is read, not {', '.join(other)}")
+        raise SettingsError(f"{name}: only a [settings] table is read, not {', '.join(other)}")
     table = data.get("settings", {})
     if not isinstance(table, dict):
-        raise SettingsError(f"{path}: settings must be a table")
-    return check_settings(table)
+        raise SettingsError(f"{name}: settings must be a table")
+    try:
+        return check_settings(table)
+    except SettingsError as exc:
+        raise SettingsError(f"{name}: {exc}") from None
 
 
 def settings_for_run(path: "str | pathlib.Path | None" = None) -> Tuple[Dict[str, float], str]:
