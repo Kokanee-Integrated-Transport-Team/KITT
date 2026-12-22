@@ -24,6 +24,11 @@ checks every link that carries power, plus every resistor-and-LED link:
   node. A booster output is told apart by its recorded output terminal (``output``, e.g. OUT_1) with its
   trip_a, never by the link name (free text): with no output recorded, each booster output link counts
   as its own output, and links with different trip_a are never one output;
+- DCC link direction: a chain up from a DCC link that does not start at a booster, or a DCC link in its
+  group (or into a booster at its edge) from a track section with no DCC in, into a device that is not a
+  track section, is most likely recorded the wrong way round: the trip, short and drop rows read CANNOT
+  CHECK, naming the link to re-record (a drop that already FAILs over the chains known stays FAIL, with
+  the facts listed). Such a link into a booster does not make it stop being a booster;
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -242,8 +247,8 @@ def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
     into any node of its chains (its current and trip are unknown, so a trip found elsewhere does not
     cover it), and the booster output link at the root of each chain that has no trip_a, never the link
     under test (a trip copied onto a feeder would hide the other booster's). Empty when nothing is missing."""
-    chains, _, untagged = _dcc_walk(system, link)
-    facts: List[str] = []
+    chains, _, untagged, unrooted = _dcc_walk(system, link)
+    facts: List[str] = direction_facts(system, link)
     for up in untagged:
         for fact in _net_fact(system, up):
             if fact not in facts:
@@ -251,7 +256,7 @@ def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
     if dcc_trip(system, link) is not None:
         return facts
     if not chains:
-        return facts + _need(system, link, ["the booster output's trip current (trip_a)"])
+        return facts + ([] if unrooted else _need(system, link, ["the booster output's trip current (trip_a)"]))
     for chain in chains:
         if all(l.elec.trip_a is None for l in chain):
             root = chain[0]
@@ -328,10 +333,19 @@ def _dcc_touched(system: ls.System, ident: str) -> bool:
     return any(l.elec.net == "dcc" for l in _power_in(system, ident) + _power_out(system, ident))
 
 
+def _direction_unknown(system: ls.System, link: ls.Link) -> bool:
+    """A DCC link from a track section with no DCC link into it, into a device that is not a track
+    section: most likely recorded the wrong way round, so its direction is not taken as fact."""
+    return (link.elec.net == "dcc" and system.devices[link.src].kind == "track"
+            and system.devices[link.dst].kind != "track" and not _dcc_fed(system, link.src))
+
+
 def _booster_source(system: ls.System, ident: str) -> bool:
     """A booster: DCC links out of it and none into it, and not a track section (a track link recorded
-    the other way round does not make the track a booster)."""
-    return (system.devices[ident].kind != "track" and not _dcc_fed(system, ident)
+    the other way round does not make the track a booster). A DCC link into it whose direction is unknown
+    (_direction_unknown) does not count against it."""
+    return (system.devices[ident].kind != "track"
+            and all(_direction_unknown(system, l) for l in _incoming_power(system, ident) if l.elec.net == "dcc")
             and any(l.elec.net == "dcc" for l in _power_out(system, ident)))
 
 
@@ -416,6 +430,26 @@ def group_untagged(system: ls.System, link: ls.Link) -> List[ls.Link]:
         at = _incoming_power(system, node) + (_outgoing_power(system, node) if node in split else [])
         found += [l for l in at if l is not link and _untagged(l) and all(l is not f for f in found)]
     return found
+
+
+DIRECTION_FACT = ("direction (from, to): this DCC link does not run from the booster side, so the feeder "
+                  "path is not known; record it from the booster toward the track")
+
+
+def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
+    """What to re-record before a DCC link's trip, short and drop can be graded: a DCC link in its group,
+    or into a booster at its edge, whose direction is unknown (_direction_unknown), and the top link of any
+    chain up from it that does not start at a booster. Empty when every direction is plain."""
+    facts: List[str] = []
+    _, _, edge, links = dcc_group(system, link)
+    # Into a booster at the group's edge too: until it is re-recorded, the booster may not be one.
+    links = links + [l for node in edge for l in _incoming_power(system, node) if all(l is not k for k in links)]
+    suspects = [l for l in links if _direction_unknown(system, l)]
+    for l in suspects + _dcc_walk(system, link)[3]:
+        for fact in _need(system, l, [DIRECTION_FACT]):
+            if fact not in facts:
+                facts.append(fact)
+    return facts
 
 
 def _and(words: List[str]) -> str:
@@ -518,13 +552,17 @@ def _fault_result(system: ls.System, link: ls.Link, check: str) -> Optional[Resu
     return dcc_fault_result(system, link, describe(system, link), check)
 
 
-def _dcc_walk(system: ls.System, link: ls.Link) -> Tuple[List[List[ls.Link]], bool, List[ls.Link]]:
+def _dcc_walk(system: ls.System, link: ls.Link
+              ) -> Tuple[List[List[ls.Link]], bool, List[ls.Link], List[ls.Link]]:
     """(chains from a booster output to ``link``, whether a loop cut some path short, the power links
     with no net that feed into any chain or sit in its DCC group). A booster output is a DCC link with no DCC
     link into its source.
-    A path cut where a loop closes does not start at a booster, so it is not a chain."""
+    A path cut where a loop closes does not start at a booster, so it is not a chain. Fourth: the top link
+    of each path up that ends at a device that is not a booster and has no untagged link into it (a link
+    recorded the wrong way round): such a path is not a chain either."""
     chains: List[List[ls.Link]] = []
     untagged: List[ls.Link] = []
+    unrooted: List[ls.Link] = []
     looped = False
 
     def walk(current: ls.Link, below: List[ls.Link], seen: Set[int]) -> None:
@@ -533,19 +571,25 @@ def _dcc_walk(system: ls.System, link: ls.Link) -> Tuple[List[List[ls.Link]], bo
         for up in _incoming_power(system, current.src):
             if _untagged(up) and all(up is not u for u in untagged):
                 untagged.append(up)
+        if _booster_source(system, current.src):
+            chains.append(path)
+            return
         incoming = _dcc_incoming(system, current)
         ups = [u for u in incoming if id(u) not in seen]
         if len(ups) < len(incoming):
             looped = True
         if not incoming:
-            chains.append(path)
+            if any(_untagged(u) for u in _incoming_power(system, current.src)):
+                chains.append(path)      # stops at a link with no net: trip_facts asks for that net
+            elif all(current is not u for u in unrooted):
+                unrooted.append(current)
         for up in ups:
             walk(up, path, seen | {id(up)})
 
     walk(link, [], {id(link)})
     # Every power link with no net in or at the edge of the link's DCC group (dcc_group), either direction.
     untagged += [u for u in group_untagged(system, link) if all(u is not k for k in untagged)]
-    return chains, looped, untagged
+    return chains, looped, untagged, unrooted
 
 
 def dcc_chains(system: ls.System, link: ls.Link) -> List[List[ls.Link]]:
@@ -574,11 +618,12 @@ def _dcc_path(system: ls.System, link: ls.Link) -> Tuple[Optional[float], List[l
     """The worst-case (highest) loop resistance from the booster output to the far end of ``link``,
     the chain it runs through, and the facts missing on any link of any chain (gauge, length, a net on
     a power link feeding the chain, or a loop with no booster output)."""
-    chains, looped, untagged = _dcc_walk(system, link)
+    chains, looped, untagged, unrooted = _dcc_walk(system, link)
     missing: List[str] = []
     for up in untagged:
         missing += _net_fact(system, up)
-    if not chains:
+    missing += [fact for fact in direction_facts(system, link) if fact not in missing]
+    if not chains and not unrooted:
         missing += _need(system, link, ["a booster output up its DCC links (they form a loop)"])
     elif looped:
         missing += _need(system, link, ["its DCC links form a loop: record which link the booster feeds"])
@@ -595,7 +640,8 @@ def _dcc_path(system: ls.System, link: ls.Link) -> Tuple[Optional[float], List[l
         ohm = sum(_loop_ohm(l) for l in chain)
         if worst is None or ohm > worst:
             worst, worst_chain = ohm, chain
-    return (None, worst_chain, missing) if missing else (worst, worst_chain, [])
+    # With facts missing, worst is the highest over the complete chains only: a lower bound.
+    return worst, worst_chain, missing
 
 
 def _path_text(system: ls.System, chain: List[ls.Link], awg_text: str) -> str:
@@ -630,6 +676,13 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
         missing += [fact for fact in trip_facts(system, link) if fact not in missing]
         ohm, chain, lack = _dcc_path(system, link)
         missing += [fact for fact in lack if fact not in missing]
+        if missing and trip is not None and ohm is not None and trip * ohm > DCC_DROP_FAIL_V:
+            # The chains known in full already lose too much; what is missing can only add to it.
+            return Result(subject, "voltage drop at trip current", FAIL,
+                          f"at least {trip * ohm:.2f} V lost out and back at {_amps(trip)} over "
+                          + _path_text(system, chain, f"{cw.metres_text(e.length_m)} of {e.awg} AWG")
+                          + f" (fail above {DCC_DROP_FAIL_V} V), before the facts listed are known."
+                          " Shorter run or heavier gauge.", missing)
         if missing:
             return Result(subject, "voltage drop at trip current", CANNOT,
                           "Needs gauge, length, voltage and trip current, on every link from the booster.", missing)
