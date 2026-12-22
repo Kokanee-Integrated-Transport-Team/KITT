@@ -261,3 +261,96 @@ def child_environment(token: str, environ=None) -> dict:
     if token:
         env[ENV] = token
     return env
+
+
+# -- the view-only marker (S57; D-375 widened by D-496 and D-497) ------------------------------------------
+# While a KITT LINK session is remote (remote_session.remote_reason), it writes ``kitt-view-only.json``
+# beside the proof, naming its own PID and the reason. Every Throttle window that KITT LINK opened gets
+# KITT LINK's PID in LINK_PID_ENV (in every mode, with or without a token) and reads the marker: while it
+# names that PID, the window stops every loco it drives and refuses every mode (stops stay, D-495).
+LINK_PID_ENV = "KITT_LINK_PID"
+VIEW_ONLY_FILE = "kitt-view-only.json"
+
+
+def view_only_path(folder) -> pathlib.Path:
+    return pathlib.Path(folder) / VIEW_ONLY_FILE
+
+
+def write_view_only(folder, pid: Optional[int], reason: str) -> None:
+    """Write the marker (mode 0600, replaced atomically) naming ``pid`` (None: this process). Raises
+    OSError when it cannot be written."""
+    pid = os.getpid() if pid is None else pid
+    path = view_only_path(folder)
+    fd, temp = tempfile.mkstemp(prefix=".kitt-view-only-", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump({"version": VERSION, "pid": int(pid), "reason": str(reason)}, handle)
+        os.chmod(temp, 0o600)
+        os.replace(temp, path)
+    except BaseException:
+        try:
+            os.unlink(temp)
+        except OSError:
+            pass
+        raise
+
+
+def view_only(folder, opener_pid: int, pid_running: Callable[[int], bool] = _pid_running) -> str:
+    """The reason the KITT LINK that opened this window (``opener_pid``) is view only, or "". "" when
+    there is no marker, or it names another process, or that process is not running. A reason (fail
+    closed) when the marker cannot be read, is damaged, is not a plain file, belongs to another user or
+    can be read by others."""
+    path = view_only_path(folder)
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return ""
+    except OSError as exc:
+        return f"the view-only marker cannot be read: {exc.strerror or exc}"
+    if not stat.S_ISREG(info.st_mode):
+        return "the view-only marker is not a plain file"
+    if info.st_uid != os.getuid():
+        return "the view-only marker belongs to another user"
+    if info.st_mode & 0o077:
+        return "the view-only marker can be read by other users"
+    try:
+        with open(path, encoding="utf-8") as handle:
+            raw = json.load(handle)
+        pid, reason = int(raw["pid"]), str(raw["reason"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return "the view-only marker is damaged"
+    if pid != int(opener_pid) or not pid_running(pid):
+        return ""
+    return reason or "remote session"
+
+
+def clear_view_only(folder, pid: Optional[int] = None) -> bool:
+    """Remove the marker if it names ``pid`` (None: this process) or is damaged. True when no such
+    marker is left."""
+    pid = os.getpid() if pid is None else pid
+    path = view_only_path(folder)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            named = int(json.load(handle)["pid"])
+    except FileNotFoundError:
+        return True
+    except (OSError, ValueError, KeyError, TypeError):
+        named = pid                        # damaged: remove it
+    if named != pid:
+        return True
+    try:
+        path.unlink()
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+
+
+def take_link_pid(environ=None) -> int:
+    """KITT LINK's PID handed to a Throttle window it opened, removed from the environment; 0 if none."""
+    environ = os.environ if environ is None else environ
+    try:
+        return int(environ.pop(LINK_PID_ENV, "") or 0)
+    except ValueError:
+        return 0

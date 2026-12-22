@@ -123,9 +123,16 @@ def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool, cirkitt_previe
     return ""
 
 
-def banner_text(user: str, remaining_s: float, snapshot: bool = False, developer: bool = False) -> str:
-    """The admin (or developer) mode banner along the top."""
+VIEW_ONLY_BANNER = "VIEW ONLY, REMOTE (D-497)"
+
+
+def banner_text(user: str, remaining_s: float, snapshot: bool = False, developer: bool = False,
+                read_only: bool = False) -> str:
+    """The admin (or developer) mode banner along the top. ``read_only``: the session is remote and view
+    only (D-497), shown right after the mode's name."""
     name = "DEVELOPER MODE" if developer else "ADMIN MODE"
+    if read_only:
+        name = f"{name} · {VIEW_ONLY_BANNER}"
     if snapshot:
         return f"{name} · {user} · test snapshot only: nothing here can be changed"
     minutes = max(0, int(remaining_s + 59) // 60)

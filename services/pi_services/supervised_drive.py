@@ -247,40 +247,10 @@ def _is_tty(stream) -> bool:
         return False
 
 
-# Parent processes that mean the keyboard may not be at the layout: an SSH or mosh login, or a tmux or screen
-# session (one started at the Pi can later be attached from another computer).
-REMOTE_PARENTS = frozenset({"sshd", "sshd-session", "sshd-auth", "dropbear", "mosh-server",
-                            "tmux", "tmux: server", "screen", "SCREEN"})
-_REMOTE_ENV = ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT", "TMUX", "STY")
-_MAX_ANCESTORS = 64
-
-
-def _stat(proc: pathlib.Path, pid: int) -> Tuple[str, int]:
-    """(comm, ppid) from /proc/<pid>/stat. The name is between the first "(" and the last ")"."""
-    text = (proc / str(pid) / "stat").read_text(encoding="utf-8", errors="replace")
-    comm = text[text.index("(") + 1:text.rindex(")")]
-    return comm, int(text[text.rindex(")") + 1:].split()[1])
-
-
-def remote_ancestor(pid: Optional[int] = None, proc="/proc") -> Optional[str]:
-    """The name of the first parent process in REMOTE_PARENTS (sshd, tmux, ...), or None. Walks
-    /proc/<pid>/stat up to init; reads /proc only. If this program's own entry cannot be read, the answer
-    is "unknown" (refused), because then nothing shows that the keyboard is at the layout."""
-    proc = pathlib.Path(proc)
-    pid = os.getpid() if pid is None else pid
-    seen = set()
-    first = True
-    while pid > 1 and pid not in seen and len(seen) < _MAX_ANCESTORS:
-        seen.add(pid)
-        try:
-            comm, ppid = _stat(proc, pid)
-        except (OSError, ValueError, IndexError):
-            return "unknown (could not read /proc)" if first else None   # a parent that just exited: stop
-        if comm in REMOTE_PARENTS:
-            return comm
-        first = False
-        pid = ppid
-    return None
+# The remote checks moved to remote_session.py (S57); imported back under the same names, so refusal and
+# the tests that patch supervised_drive.remote_ancestor keep working.
+from services.pi_services.remote_session import (  # noqa: E402,F401
+    REMOTE_PARENTS, _MAX_ANCESTORS, _REMOTE_ENV, _stat, remote_ancestor)
 
 
 def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional[str]]] = None) -> Optional[str]:

@@ -42,7 +42,7 @@ class Base(unittest.TestCase):
     def session(self, token_path=None) -> ka.AdminSession:
         return ka.AdminSession(user="tester", audit=self.dir / "admin_audit.jsonl",
                                pam=lambda u, p, s: p == GOOD, group=lambda u, g: g == "sudo",
-                               clock=self.clock, wall=self.wall,
+                               clock=self.clock, wall=self.wall, remote=lambda: None,
                                token_path=self.path if token_path is None else token_path)
 
     def check(self, token: str, **kw):
@@ -142,7 +142,7 @@ class LifecycleTests(Base):
 
     def test_no_token_path_keeps_no_proof(self) -> None:
         s = ka.AdminSession(user="tester", audit=None, pam=lambda u, p, sv: True, group=lambda u, g: True,
-                            clock=self.clock, wall=self.wall)
+                            clock=self.clock, wall=self.wall, remote=lambda: None)
         self.assertTrue(s.unlock(GOOD)[0])
         self.assertEqual(s.token(), "")
         self.assertEqual(list(self.dir.iterdir()), [])
@@ -496,7 +496,9 @@ class HandOverIsNotOnTheCommandLineTests(unittest.TestCase):
         call = calls[0]
         self.assertNotIn("token", ast.unparse(call.args[0]))
         env = {k.arg: ast.unparse(k.value) for k in call.keywords}.get("env")
-        self.assertEqual(env, "at.child_environment(token)")
+        self.assertEqual(env, "env")
+        self.assertIn("env = at.child_environment(token)", ast.unparse(fn))
+        self.assertIn("env[at.LINK_PID_ENV] = str(os.getpid())", ast.unparse(fn))
 
 
 class ThrottleHandOverTests(Base):

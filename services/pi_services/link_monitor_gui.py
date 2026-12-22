@@ -81,6 +81,7 @@ from __future__ import annotations
 import datetime as dt
 import getpass
 import html
+import os
 import pathlib
 import re
 from dataclasses import dataclass
@@ -99,6 +100,7 @@ from services.pi_services import kitt_mute as km
 from services.pi_services import kitt_users as ku
 from services.pi_services import link_admin as lad
 from services.pi_services import link_debug as ldb
+from services.pi_services import remote_session as rs
 from services.pi_services import link_decode as ld
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
@@ -1028,7 +1030,22 @@ class OrdersTab:
         self.add_row.show()
         self.add_entry.grab_focus()
 
+    def refused(self, what: str) -> bool:
+        """D-497: a remote session is view only. True (and the refusal shown) if ``what`` may not go ahead.
+        With no session (never in KITT LINK itself), the remote check is asked directly (fail closed)."""
+        gate = getattr(self.session, "may_output", None)
+        if gate is not None:
+            text = gate(what)
+        else:
+            reason = rs.remote_reason()
+            text = f"Refused: {what}. This session is remote ({reason}), so it is view only (D-497)." if reason else ""
+        if text:
+            self.tell(False, text)
+        return bool(text)
+
     def place(self, name: str, qty: int, new: bool, choice: str = "") -> None:
+        if self.refused("order beer"):
+            return
         result = self.queue.place(self.users, name, qty, self.by, new=new, choice=choice)
         if result.needs == bo.CHECK_PARTIAL and result.check is not None:
             free = result.check.free
@@ -1037,6 +1054,8 @@ class OrdersTab:
                                 f"restocked. Or order only {free}.",
                                 [("Cancel", self.Gtk.ResponseType.CANCEL), (f"Order only {free}", 2),
                                  (f"Order {free} now, the rest later", 1)])
+            if response in (1, 2) and self.refused("order beer"):
+                return                  # the session turned remote while the question was open
             if response == 1:
                 result = self.queue.place(self.users, name, qty, self.by, new=new, choice=bo.CHOICE_PARTIAL)
             elif response == 2:
@@ -1049,6 +1068,8 @@ class OrdersTab:
                                 [("Cancel", self.Gtk.ResponseType.CANCEL), ("Order 1 beer", 1)])
             if response != 1:
                 self.say("Not ordered.", DIM)
+                return
+            if self.refused("order beer"):
                 return
             result = self.queue.place(self.users, name, 1, self.by, new=new)
         if result.needs:            # the fridge changed while the question was open
@@ -1065,10 +1086,14 @@ class OrdersTab:
     # -- the queue ----------------------------------------------------------------------------------
 
     def cancel(self, row: bo.Row) -> None:
+        if self.refused("cancel an order"):
+            return
         detail = (f"{row.delivered} of {row.ordered} delivered. If a beer is being dispensed it finishes first; "
                   "then the order is cancelled and the beer train released.")
         if self.ask(f"Cancel order {row.id} for {row.name}?", detail,
                     [("Keep the order", self.Gtk.ResponseType.CANCEL), ("Cancel the order", 1)]) != 1:
+            return
+        if self.refused("cancel an order"):
             return
         try:
             self.tell(True, self.queue.cancel(row.id, self.by))
@@ -1078,6 +1103,8 @@ class OrdersTab:
         self.refresh(force=True)
 
     def requeue(self, row: bo.Row) -> None:
+        if self.refused("put an order back in the queue"):
+            return
         if not self.admin():
             self.tell(False, "Admin mode is off: nothing was changed.")
             return
@@ -1106,6 +1133,8 @@ class OrdersTab:
 
     def answer(self, accept: bool) -> None:
         if self.prompt_order is None:
+            return
+        if self.refused("answer a big order"):
             return
         try:
             self.tell(True, self.queue.answer_big_order(self.prompt_order, accept, self.by))
@@ -1975,16 +2004,22 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         import importlib.util
         import subprocess
 
-        if importlib.util.find_spec("services.pi_services.throttle_gui") is None:
+        refused = session.may_output(f"open the Throttle window for {cab}")
+        if refused:
+            ui["note"] = refused
+        elif importlib.util.find_spec("services.pi_services.throttle_gui") is None:
             ui["note"] = (f"Control {cab}: the Throttle window is not built yet (next update; it starts in dry "
                           "run, sending nothing until it is armed).")
         else:
             # In admin mode the window gets the proof of it (a token, in its environment and never on the
             # command line), so throttle debug can open with CONFIRM alone. Otherwise debug stays greyed.
             token = session.token()
+            env = at.child_environment(token)
+            # Every window gets KITT LINK's PID, in every mode, so it reads the view-only marker (D-497).
+            env[at.LINK_PID_ENV] = str(os.getpid())
             subprocess.Popen([sys.executable, "-m", "services.pi_services.throttle_gui", "--loco", str(cab),
                               "--data-dir", str(data_dir)],          # where the occupancy report is shared
-                             cwd=str(lm.REPO), start_new_session=True, env=at.child_environment(token))
+                             cwd=str(lm.REPO), start_new_session=True, env=env)
             if token:
                 ui["note"] = f"Opening the Throttle window for {cab}: throttle debug available (admin mode)."
             elif session.is_admin():
@@ -2616,8 +2651,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     users = ku.Users(data_dir, webapp_data=pathlib.Path(args.webapp_data))
     # The proof of admin mode for the Throttle window (admin_token.py) lives in $XDG_RUNTIME_DIR; a test
     # snapshot keeps none.
-    session = ka.AdminSession(user=pi_user, audit=data_dir / ku.AUDIT_FILE,
-                              token_path=at.default_path() if args.snapshot is None else None)
+    token_path = at.default_path() if args.snapshot is None else None
+    session = ka.AdminSession(user=pi_user, audit=data_dir / ku.AUDIT_FILE, token_path=token_path,
+                              marker_folder=token_path.parent if token_path is not None else None)
+    if token_path is not None:
+        at.clear_view_only(token_path.parent, os.getpid())   # a marker left by a crashed run with this PID
     snapshot_admin = snapshot_admin and args.snapshot is not None     # test snapshots only: never admin mode
     admin_ui = {"shown": None, "checking": False, "history": [], "back": 0, "banner": "", "was_on": False,
                 "was_dev": False, "off_said": False}
@@ -2851,6 +2889,17 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             admin_ui["off_said"] = result.action in (ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_OFF)
             apply_admin_view()
             refresh(clock(), force=True)
+        if result.action == ka.ACTION_VIEW_ONLY:
+            # D-497: the session just turned remote. Ctrl-C to every supervised lap on the Pi (a stop,
+            # D-495), including one in its own terminal window, which a screen-sharing viewer can reach.
+            sent, failed = ldb.stop_laps()
+            lines = [f"D-497: Ctrl-C sent to the supervised lap (pid {', '.join(map(str, sent))})."] if sent else []
+            lines += [f"COULD NOT STOP pid {pid}: {why}." for pid, why in failed]
+            if lines:
+                console_write(lines, None, ka.KIND_ERROR)
+            debug["lap_scan"] = 0.0
+            apply_admin_view()
+            refresh(clock(), force=True)
 
     def console_status() -> List[str]:
         now = clock()
@@ -2869,6 +2918,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         """The Console calls this only once the fridge rules allow the order or the person typed yes to a
         partial order (kitt_admin.Console), so a partial order is accepted here. The same queue and rules as
         the Orders tab's order box."""
+        refused = session.may_output("order beer")
+        if refused:
+            return False, ka.md_escape(refused)
         result = queue.place(users, name, qty, lad.order_by(pi_user, "Console"), new=new, choice=bo.CHOICE_PARTIAL)
         if result.ok:
             orders_changed()
@@ -3286,7 +3338,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     backup_state = {"day": None, "retry": 0.0, "running": False, "note": ""}
 
     def admin_allowed(result: Gtk.Label) -> bool:
-        """Every admin edit first checks that admin mode is still on (it may have re-locked)."""
+        """Every admin edit first checks that admin mode is still on (it may have re-locked), and that the
+        session is not remote (D-497: users, totals, backup and restore are refused while view only)."""
+        refused = session.may_output("an admin edit (users, totals, backup or restore)")
+        if refused:
+            result.set_markup(_span(refused, "#C62828", True))
+            return False
         if session.is_admin():
             session.touch()
             return True
@@ -3536,6 +3593,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     # -- Roster tab (admin): the same roster view as the read-only window, with edit controls --
     def roster_edit(change: Callable[[], Tuple[bool, str]]) -> Tuple[bool, str]:
         """Every roster edit first checks that admin mode is still on, then reloads the roster."""
+        refused = session.may_output("edit the roster")
+        if refused:
+            return False, refused
         if not session.is_admin():
             apply_admin_view()
             return False, "Admin mode is off: nothing was changed. Type admin on the Console tab."
@@ -3606,15 +3666,18 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         shown = lad.visible_tabs(on, lap_active(), dev, cirkitt_preview=developer_preview)
         if on:
             text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin(),
-                                   developer=dev)
+                                   developer=dev, read_only=session.read_only())
+        elif session.read_only():
+            text = f"{lad.VIEW_ONLY_BANNER} · {session.user} · read and diagnose only; every stop still works"
         else:
             text = ""
         if text != admin_ui["banner"]:
             admin_ui["banner"] = text
             banner_label.set_markup(_span(text, "#FFFFFF", True))
-        banner.set_visible(on)
+        banner.set_visible(bool(text))
         if terminal is not None and hasattr(terminal, "set_input_enabled"):
-            terminal.set_input_enabled(session.is_developer())   # outside developer mode nobody answers the lap
+            # Outside developer mode, and in a remote session (D-497), nobody answers the lap.
+            terminal.set_input_enabled(session.is_developer() and not session.read_only())
         if shown == admin_ui["shown"]:
             return
         admin_ui["shown"] = shown
@@ -3654,6 +3717,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     def halt_ack_clicked(_button) -> None:
         if occ is None:
             return
+        refused = session.may_output("acknowledge a HALT")
+        if refused:
+            occ_ui["note"] = refused
+            refresh_occupancy()
+            return
         if not session.is_admin():          # a --snapshot-admin picture, or admin mode re-locked
             occ_ui["note"] = "Admin mode is off: type admin on the Console tab."
             refresh_occupancy()
@@ -3687,6 +3755,10 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                   {"train": choice[1]})
         if occ is None:
             return False, occ_problem or "Occupancy is not tracked."
+        refused = session.may_output("confirm a block by eye")
+        if refused:
+            eye_refused(event, "remote session, view only (D-497)", **detail)
+            return False, refused
         if not session.is_admin():          # admin mode re-locked while the dialog was open
             eye_refused(event, "admin mode is off", **detail)
             return False, "Admin mode is off: nothing was changed. Type admin on the Console tab."
@@ -3709,6 +3781,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
     def eye_clicked(_button) -> None:
         if occ is None:
+            return
+        refused = session.may_output("confirm a block by eye")
+        if refused:
+            console_write([refused], "admin")
+            refresh_occupancy()
             return
         if not session.is_admin():
             session.audit("admin_action_refused", action="occupancy_checked_by_eye", reason="admin mode is off")
@@ -3780,6 +3857,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         The selector is never changed here."""
         route = route_by_key.get(ui["route"] or "")
         if route is not None and lro.run_rule(route)[0] == lro.LAP:
+            refused = session.may_output("start the supervised lap")
+            if refused:
+                debug["lap_note"] = refused
+                refresh(clock(), force=True)
+                return
             start_lap(None)
 
     def lap_loco() -> int:
@@ -3816,6 +3898,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             return                          # a second click while the first lap is still starting
         if not session.is_developer():
             debug["lap_note"] = "Not started: developer mode is off (type dev on the Console tab)."
+            refresh(clock(), force=True)
+            return
+        refused = session.may_output("start the supervised lap")
+        if refused:
+            debug["lap_note"] = refused
             refresh(clock(), force=True)
             return
         session.touch()
@@ -3917,6 +4004,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
     def mute_toggled(button) -> None:
         want = button.get_active()
+        refused = session.may_output("MUTE")
+        if refused:
+            show_mute(not want)             # the button reverts
+            debug["mute_problem"] = refused
+            refresh(clock(), force=True)
+            return
         try:
             km.write_state(want, "KITT LINK", mute_state_path)
         except OSError as exc:
@@ -4446,7 +4539,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     def on_key(_widget, event) -> bool:
         if terminal is not None and terminal.has_focus():
             ctrl = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
-            what = lad.lap_key(session.is_developer(), ctrl, Gdk.keyval_name(event.keyval) or "")
+            what = lad.lap_key(session.is_developer() and not session.read_only(), ctrl, Gdk.keyval_name(event.keyval) or "")
             if what == lad.LAP_KEY_TO_LAP:
                 session.touch()          # typing into the lap keeps admin mode on, not developer mode (D-244)
                 return False             # every key goes to the lap's terminal, Ctrl-C included
@@ -4539,6 +4632,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         Gtk.main()
     finally:
         session.leave(reason="KITT LINK closed")       # deletes the Throttle window's proof of admin mode
+        session.clear_marker()                         # and the view-only marker (D-497)
         source.close()
         if state.usb is not None:
             state.usb.close()

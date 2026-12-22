@@ -52,6 +52,7 @@ from typing import Callable, Iterable, List, Optional, Sequence, Tuple, Union
 
 from services.pi_services import admin_token as at
 from services.pi_services import kitt_users as ku
+from services.pi_services import remote_session as rs
 from services.pi_services import throttle_auth as ta
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -74,6 +75,8 @@ ACTION_ADMIN_OFF = "admin_off"  # hide the admin tabs and the banner
 ACTION_DEV_ON = "dev_on"        # developer mode on: show the developer tabs and banner
 ACTION_DEV_OFF = "dev_off"      # developer mode off, admin mode still on: hide the developer tabs
 ACTION_CLEAR = "clear"          # clear the Console's output
+ACTION_VIEW_ONLY = "view_only"  # the session just turned remote: view only (D-497); stop the laps
+REMOTE_CHECK_S = 2.0            # check_idle asks remote() at most this often; may_output asks every time
 
 
 def _group_message(user: str) -> str:
@@ -108,8 +111,22 @@ class AdminSession:
                  group: Callable[[str, str], bool] = ta.in_group,
                  clock: Callable[[], float] = time.monotonic,
                  wall: Callable[[], float] = time.time,
-                 token_path: Optional[pathlib.Path] = None) -> None:
+                 token_path: Optional[pathlib.Path] = None,
+                 remote: Callable[[], Optional[str]] = rs.remote_reason,
+                 marker_folder: Optional[pathlib.Path] = None) -> None:
         self.user = user or getpass.getuser()
+        # D-497 (widens D-375; D-496): a remote session (SSH, tmux, screen, mosh or a running screen-sharing
+        # server) is view only in every mode. ``remote`` is injectable like ``pam`` and ``group``; a
+        # detector that raises counts as remote (D-001). The first remote reading latches for the life of
+        # this session (until KITT LINK closes): a viewer who disconnects does not end it.
+        self._remote = remote
+        self.remote_seen = ""              # why this session is view only, or "" while local
+        self._remote_checked: Optional[float] = None
+        self.view_only_pending = False     # poll() returns ACTION_VIEW_ONLY once per latch
+        # $XDG_RUNTIME_DIR for the view-only marker read by the Throttle windows opened from here
+        # (admin_token.write_view_only). None: no marker is written (tests).
+        self.marker_folder = marker_folder
+        self.marker_problem = ""
         self.audit_path = audit
         self._pam = pam
         self._group = group
@@ -167,6 +184,7 @@ class AdminSession:
         ``off_message`` then says what went off and why."""
         now = self._now(now)
         self.retry_proof_removal()
+        self.check_remote(now)
         if self._on and now - self.last_activity >= IDLE_S:
             if self._dev:
                 self._dev = False
@@ -186,6 +204,69 @@ class AdminSession:
             self.off_message = self._end_developer(why, f"Developer mode off: {text}.")
             return True
         return False
+
+    # -- remote sessions are view only (D-497) ----------------------------------------------------
+
+    def check_remote(self, now: Optional[float] = None, force: bool = False) -> str:
+        """Why this session is view only, or "". Asks ``remote()`` at most every REMOTE_CHECK_S unless
+        ``force``. The first remote reading latches: the marker is written for the Throttle windows, the
+        proof for throttle debug is removed, and poll() returns ACTION_VIEW_ONLY once."""
+        if self.remote_seen:
+            if self.marker_problem:
+                self._write_marker()       # retried every tick until it is written
+            return self.remote_seen
+        now = self._now(now)
+        if not force and self._remote_checked is not None and now - self._remote_checked < REMOTE_CHECK_S:
+            return ""
+        self._remote_checked = now
+        try:
+            reason = self._remote()
+        except Exception as exc:  # noqa: BLE001 - fail closed (D-001)
+            reason = f"unknown (remote check failed: {type(exc).__name__})"
+        if not reason:
+            return ""
+        self.remote_seen = str(reason)
+        self._write_marker()
+        self._drop_token()                 # throttle debug ends on its next check
+        self.view_only_pending = True
+        self.audit("view_only", reason=self.remote_seen)    # not strict: the latch applies even if this fails
+        return self.remote_seen
+
+    def _write_marker(self) -> None:
+        if self.marker_folder is None:
+            return
+        try:
+            at.write_view_only(self.marker_folder, None, self.remote_seen)   # this process's PID
+            if self.marker_problem:
+                self.audit("view_only_marker_written")
+            self.marker_problem = ""
+        except OSError as exc:
+            if not self.marker_problem:
+                self.audit("view_only_marker_failed", error=str(exc))
+            self.marker_problem = (f"The view-only marker could not be written ({exc}): close every Throttle "
+                                   "window opened from this KITT LINK.")
+
+    def clear_marker(self) -> None:
+        """KITT LINK closing: remove this session's marker."""
+        if self.marker_folder is not None:
+            at.clear_view_only(self.marker_folder)
+
+    def read_only(self, now: Optional[float] = None) -> bool:
+        """True while this session is view only (remote, D-497), in every mode."""
+        return bool(self.check_remote(now))
+
+    def may_output(self, what: str, now: Optional[float] = None) -> str:
+        """"" if ``what`` may go ahead, else the refusal text naming D-497. Asks ``remote()`` every time
+        (forced), in every mode. Every path that sends to the layout or changes state (train control,
+        turnouts, servos, orders, MUTE, HALT acknowledgements, blocks confirmed by eye, requeues, restores,
+        and any new path) must call it first. Stops never call it (D-495)."""
+        reason = self.check_remote(now, force=True)
+        if not reason:
+            return ""
+        self.audit("output_refused", what=what, reason=reason)    # not strict: nothing changed
+        return (f"Refused: {what}. This KITT LINK session is remote ({reason}), so it is view only in every "
+                "mode (D-497): no train control, turnout or servo moves, orders, MUTE, HALT acknowledgements, "
+                "blocks confirmed by eye, requeues or restores. Every stop still works (D-495).")
 
     def remaining_s(self, now: Optional[float] = None) -> float:
         """Seconds left before the idle re-lock (0 when admin mode is off). In developer mode, before
@@ -226,6 +307,8 @@ class AdminSession:
             return False, _group_message(self.user)
         was_locked = self.locked_for(now) > 0
         ok, message = self.gate.try_password(password)
+        if ok:
+            self.check_remote(now, force=True)   # before any proof is written: a remote session gets none
         if ok and developer:
             self.dev_from_admin = self._on
             self.last_activity = self.dev_activity = now   # before any proof is written: it reads the idle time
@@ -239,7 +322,10 @@ class AdminSession:
                 self._write_token(now)             # the proof now says developer
             else:
                 self._make_token(now)
-            self.audit("developer_on", from_mode="admin" if self.dev_from_admin else "normal")
+            self.audit("developer_on", from_mode="admin" if self.dev_from_admin else "normal",
+                       remote=self.remote_seen, read_only=bool(self.remote_seen))
+            if self.remote_seen:
+                return True, self._view_only_on("Developer mode")
             return True, (f"Developer mode on for {self.user} (admin mode included). It turns off after "
                           f"{DEV_IDLE_S // 60} min without activity or {DEV_MAX_S // 60} min in all; type exit to "
                           f"leave it.")
@@ -247,7 +333,9 @@ class AdminSession:
             self._on = True
             self.since = self.last_activity = now
             self._make_token(now)
-            self.audit("admin_on")
+            self.audit("admin_on", remote=self.remote_seen, read_only=bool(self.remote_seen))
+            if self.remote_seen:
+                return True, self._view_only_on("Admin mode")
             return True, (f"Admin mode on for {self.user}. It turns off after {IDLE_S // 60} min "
                           "without activity; type exit to leave.")
         mode = "developer" if developer else "admin"
@@ -260,6 +348,11 @@ class AdminSession:
             if message.startswith("Wrong password ("):
                 message = TRY_AGAIN
         return False, message
+
+    def _view_only_on(self, mode: str) -> str:
+        return (f"{mode} on for {self.user}, VIEW ONLY: this session is remote ({self.remote_seen}). Under "
+                "D-497 a remote session cannot move anything: no train control, no turnout or servo moves, "
+                "no orders, no other output to the layout. Every stop still works (D-495).")
 
     def leave(self, now: Optional[float] = None, reason: str = "left") -> bool:
         """Turn admin mode off, developer mode with it (the Leave button, exit in the Console, KITT LINK
@@ -306,8 +399,8 @@ class AdminSession:
 
     def _make_token(self, now: float) -> None:
         self._drop_token()
-        if self.token_path is None:
-            return
+        if self.token_path is None or self.check_remote(now, force=True):
+            return                         # a view-only session (D-497) never has a proof
         self._token = at.new_token()
         self._write_token(now)
 
@@ -502,7 +595,16 @@ class Console:
         """For the GUI's timer: a result with ACTION_ADMIN_OFF (or ACTION_DEV_OFF, admin mode still on) if
         admin or developer mode just timed out."""
         now = self._now(now)
-        if self.session.check_idle(now):
+        went_off = self.session.check_idle(now)
+        if self.session.view_only_pending:
+            self.session.view_only_pending = False
+            lines = [f"VIEW ONLY: this session is remote ({self.session.remote_seen}). Under D-497 it cannot "
+                     "move anything or change state, in any mode. Every running supervised lap is stopped "
+                     "(Ctrl-C); every stop still works (D-495)."]
+            if self.session.marker_problem:
+                lines.append(self.session.marker_problem)
+            return self._result(lines, now, ACTION_VIEW_ONLY, KIND_ERROR)
+        if went_off:
             action = ACTION_ADMIN_OFF if not self.session.is_admin(now) else ACTION_DEV_OFF
             lines = [self.session.off_message] + self._proof_lines(now)
             return self._result(lines, now, action)
@@ -607,7 +709,11 @@ class Console:
             line = "- Admin mode: off."
         # After the last bullet of the status (before any closing note), or at the end.
         bullets = [i for i, text in enumerate(result.lines) if text.startswith("- ")]
-        result.lines.insert(bullets[-1] + 1 if bullets else len(result.lines), line)
+        where = bullets[-1] + 1 if bullets else len(result.lines)
+        result.lines.insert(where, line)
+        if self.session.read_only(now):
+            result.lines.insert(where + 1, f"- View only: this session is remote "
+                                f"({md_escape(self.session.remote_seen)}), D-497.")
         return result
 
     def _locos(self, _args: List[str], now: float) -> ConsoleResult:
@@ -643,6 +749,9 @@ class Console:
             return self._error(f"The quantity must be 1 to {MAX_ORDER_QTY}.", now)
         if self.data.order is None:
             return self._error("Ordering is not available here.", now)
+        refused = self.session.may_output("order beer", now)
+        if refused:
+            return self._error(refused, now)
         name = " ".join(args[1:])
         try:
             saved = self._saved_names()
@@ -690,6 +799,9 @@ class Console:
         return self._place(qty, name, new, now)
 
     def _place(self, qty: int, name: str, new: bool, now: float) -> ConsoleResult:
+        refused = self.session.may_output("order beer", now)
+        if refused:
+            return self._error(refused, now)
         try:
             reply = self.data.order(qty, name, new)
         except Exception as exc:
@@ -704,6 +816,8 @@ class Console:
     def _whoami(self, _args: List[str], now: float) -> ConsoleResult:
         mode = (" (developer mode)" if self.session.is_developer(now) else
                 " (admin mode)" if self.session.is_admin(now) else "")
+        if self.session.read_only(now):
+            mode = (mode[:-1] + ", view only: remote)") if mode else " (view only: remote)"
         return self._result(f"{self.session.user}{mode}", now)
 
     def _dev(self, _args: List[str], now: float) -> ConsoleResult:
