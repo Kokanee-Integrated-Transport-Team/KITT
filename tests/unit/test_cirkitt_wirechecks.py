@@ -114,6 +114,20 @@ class WireCheckTests(unittest.TestCase):
         self.assertEqual(got["wire at trip current"].verdict, cc.FAIL)
         self.assertIn("240.4(D)", got["wire at trip current"].text)
 
+    def test_a_mains_wire_is_not_checked(self) -> None:
+        # S59: a wire on an AC link, even with current and volts recorded, gets only NOT CHECKED.
+        data = load_bench.bench()
+        data["links"][0].update(volts=120.0)                                     # mains -> psu, net ac
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"}],
+            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18, "length_m": 1.0,
+                       "current_a": 1.0, "link": "mains -> psu"}]})])
+        results = [r for r in wc.run(w) if r.subject.startswith("W1 ")]
+        self.assertEqual([(r.check, r.verdict) for r in results], [("mains", cc.SKIP)])
+        self.assertNotIn("W1", wc.worst_by_wire(results))                       # never coloured OK
+
     def test_untagged_link_wires_are_not_checked(self) -> None:
         # Review R2: a wire on a power link with no net gets no current or drop verdict.
         data = load_bench.bench()
