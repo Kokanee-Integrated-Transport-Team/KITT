@@ -248,7 +248,7 @@ class ProgTrackTests(unittest.TestCase):
 
     def feed(self, *lines, ts=1.0) -> None:
         for line in lines:
-            self.state.update("csb1", "rx", line, ts)
+            self.state.update("csb1", "rx", line, ts, mono=ts)   # a live line: monotonic stamp (UL5)
 
     def test_unknown_until_the_csb1_says(self) -> None:
         self.assertEqual(self.state.prog_state(), lay.PROG_UNKNOWN)

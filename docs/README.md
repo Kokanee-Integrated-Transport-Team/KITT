@@ -22,7 +22,7 @@ between hardware, firmware, and software teams.
 ## Data Flow (authoritative sources)
 - **Architecture**: `ARCHITECTURE.md` is authoritative.
 - **Messaging**: `MQTT_TOPICS.md` is authoritative.
-- **Safety**: `SAFETY.md` is authoritative.
+- **Safety**: `SAFETY.md` lists the safety rules; `CLAUDE.md` ("Safety rules") governs where the two differ.
 - **Testing**: `TEST_PLAN.md` is authoritative.
 
 ## Startup & Runtime Behavior
@@ -37,6 +37,10 @@ between hardware, firmware, and software teams.
 ## Core References
 - `ARCHITECTURE.md` - System overview and component boundaries.
 - `DEPLOYMENT_READINESS.md` - Deployment readiness runbook for Raspberry Pi installs.
+- `beer-delivery-runs.md` - Beer delivery run design: order, beer train, precise stop at the loading and delivery spots, elevator hand-over, KITT LINK queue (design only).
+- `full-size-layout.md` - Scaling plan for the full-size layout (about 100 ft now, room for 170 ft, D-224); owner decisions and open questions.
 - `MQTT_TOPICS.md` - Message bus topic hierarchy and QoS guidance.
 - `SAFETY.md` - Safety procedures and expectations.
 - `TEST_PLAN.md` - Testing scope and acceptance criteria.
+- `om/` - Operation and maintenance for the test oval: products, installation and wiring diagram,
+  commissioning, maintenance and the 2026-12-15 incident record ([index](om/README.md)).

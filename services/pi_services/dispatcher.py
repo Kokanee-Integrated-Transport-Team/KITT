@@ -223,7 +223,9 @@ def evaluate(req: DispatchRequest, dmap: dm.DispatchMap, snap: DispatchSnapshot)
     if snap.live and snap.handshake_done and target.confirm == "sensor":  # P5
         if dmap.sensors[target.confirm_sensor].vpin not in snap.declared:
             return _perm("refused:sensor_undeclared")
-    if snap.live:  # P6
+    if snap.live:  # P6: no live target without an occupancy check on its blocks (D-001, D-222)
+        if not target.blocks or target.ex_kind == "sequence":
+            return _perm("refused:no_occupancy_sensor")
         for block_name in target.blocks:
             if dmap.blocks[block_name].occupancy_sensor is None:
                 return _perm("refused:no_occupancy_sensor")

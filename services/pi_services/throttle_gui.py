@@ -71,9 +71,11 @@ from services.pi_services import link_plan as lp
 from services.pi_services import link_routes as lro
 from services.pi_services import link_signals as sig
 from services.pi_services import occupancy as oc
+from services.pi_services import remote_session as rs
 from services.pi_services import right_of_way as rw
 from services.pi_services import throttle_auth as ta
 from services.pi_services import throttle_modes as tm
+from services.utils import kitt_time as kt
 
 DRY_RUN = True                    # this version can only show what it would send
 AUDIT = lm.REPO / "services" / "data" / "throttle_audit.jsonl"
@@ -98,13 +100,21 @@ class LogTail:
         self._partial = ""
 
     def history(self, limit: int = HISTORY) -> List[lm.Event]:
+        """The last ``limit`` events in the file. The same handle goes on from where this read stopped, so a
+        line written between the read and the first drain() is not lost, and a half-written last line is
+        finished by the next drain()."""
+        self._close()
+        events: List[lm.Event] = []
         try:
-            events = lm.read_jsonl(self.path, limit)
+            self._f = open(self.path, "r", encoding="utf-8", errors="replace")
+            self._ino = os.fstat(self._f.fileno()).st_ino
+            events = self._parse(self._f.read(), keep_partial=True)[-limit:]
         except OSError:
+            self._close()
             events = []
         for event in events:
+            event.mono = None          # a stamp from another run (or boot) means nothing now
             event.history = True
-        self._open(at_end=True)
         return events
 
     def _open(self, at_end: bool) -> None:
@@ -116,21 +126,15 @@ class LogTail:
         except OSError:
             self._f, self._ino = None, None
 
-    def drain(self) -> List[lm.Event]:
-        try:
-            replaced = os.stat(self.path).st_ino != self._ino
-        except OSError:
-            return []
-        if self._f is None or replaced:
-            if self._f is not None:
-                self._f.close()
-            self._open(at_end=False)
-            self._partial = ""
-            if self._f is None:
-                return []
-        text = self._partial + self._f.read()
-        lines = text.split("\n")
-        self._partial = lines.pop()
+    def _close(self) -> None:
+        if self._f is not None:
+            self._f.close()
+        self._f, self._ino, self._partial = None, None, ""
+
+    def _parse(self, text: str, keep_partial: bool) -> List[lm.Event]:
+        lines = (self._partial + text).split("\n")
+        last = lines.pop()
+        self._partial = last if keep_partial else ""
         out = []
         for raw in lines:
             try:
@@ -140,6 +144,25 @@ class LogTail:
             if event is not None:
                 out.append(event)
         return out
+
+    def drain(self) -> List[lm.Event]:
+        out: List[lm.Event] = []
+        try:
+            replaced = os.stat(self.path).st_ino != self._ino
+        except OSError:
+            replaced = False          # the file is gone for now: still finish reading the old one
+            if self._f is None:
+                return []
+        if self._f is not None and replaced:
+            out = self._parse(self._f.read(), keep_partial=False)    # the old file to its end, then the new one
+            self._f.close()
+            self._f, self._ino, self._partial = None, None, ""
+        if self._f is None:
+            self._open(at_end=False)
+            self._partial = ""
+            if self._f is None:
+                return out
+        return out + self._parse(self._f.read(), keep_partial=True)
 
     def close(self) -> None:
         if self._f is not None:
@@ -163,20 +186,41 @@ class ThrottleSession:
 
     def __init__(self, cab: int, state: lm.MonitorState, roster, zones: Dict[int, tm.RouteZones],
                  gate: ta.Gate, audit: Optional[pathlib.Path] = AUDIT,
-                 clock: Callable[[], float] = time.time,
+                 clock: Callable[[], float] = time.monotonic,
                  admin_check: Optional[Callable[[], Tuple[bool, str]]] = None,
-                 beer_queue: Optional[bo.BeerQueue] = None) -> None:
+                 beer_queue: Optional[bo.BeerQueue] = None,
+                 wall: Optional[Callable[[], float]] = None,
+                 view_only_check: Optional[Callable[[], str]] = None,
+                 remote_check: Optional[Callable[[], Optional[str]]] = None) -> None:
         self.cab = cab
+        # D-497: the view-only marker of the KITT LINK that opened this window (admin_token.view_only), or
+        # None for a window started from a shell. A reason: that KITT LINK is remote, so this window stops
+        # every loco it drives and refuses every mode; stop and EMERGENCY STOP still work (D-495).
+        # remote_check: this window's own remote check (remote_session.remote_reason), asked with the marker;
+        # it covers KITT LINK closing, a dead PID, a deleted marker and a window started from a shell.
+        # The first reason latches for the life of the window.
+        self.view_only_check = view_only_check
+        self.remote_check = remote_check
+        self._view_only = ""
+        self._view_only_at: Optional[float] = None
         self.state = state
         self.roster = roster
         self.zones = zones
         self.gate = gate
         self.audit = audit
+        # Two clocks (audit S4): ``clock`` is monotonic and times the idle timeout, the admin check and the
+        # order check, so a wall clock step (NTP sync, date -s) cannot extend or cut short full control or
+        # debug. ``wall`` is epoch time for the audit stamps, the sent list and the loco activity times the
+        # monitor records. A test that passes one fake clock gets it for both.
         self.clock = clock
+        self.wall = wall if wall is not None else (time.time if clock is time.monotonic else clock)
         self.mode: Optional[str] = None
         self.interlock_on = True
         self.extra: List[int] = []                 # debug: more locos driven at once
+        # What was last sent to each loco (speed, forward), raw commands included. A loco in speed_unknown may
+        # have been driven by something else since (automation after Hand back): its speed is not known.
         self.wanted: Dict[int, Tuple[int, bool]] = {cab: (0, True)}
+        self.speed_unknown: set = set()
         self.functions: Dict[Tuple[int, int], bool] = {}
         self.sent: List[Tuple[float, str, str]] = []   # (ts, command, what)
         self.last_action = clock()
@@ -186,15 +230,20 @@ class ThrottleSession:
         # no password (admin mode covers it), and full control always does.
         self.full_unlocked = False
         self.row_rules_on = True                   # right-of-way rules: only debug may switch them off
+        self.row_warning = ""                      # the D-308 lost-train warning for the last speed checked
         # Each turnout's IR foul sensor: True only when it confirms the turnout clear. None are fitted
         # yet, so this stays empty and every throw is refused (unknown counts as fouled).
         self.ir_clear: Dict[str, Optional[bool]] = {}
         self.routes: Optional[Dict[int, bool]] = None   # EX-RAIL route id -> sets turnouts (read when needed)
         self.route_locos: Optional[Dict[int, Optional[int]]] = None   # route id -> the loco it sends out, if any
+        self.route_unknown: Optional[Dict[int, str]] = None   # route id -> why the sketch cannot say what it does
         # Set by EMERGENCY STOP (the button or a raw <!>): while set, no raw command turns track power back on.
         # A fresh start clears it: the person types ON (clear_stop). The stop on a CSB1 fault, when it is
         # built, sets it too (docs/permission-modes.md, N3).
         self.stop_latch = ""
+        # Whether the latched stop turned track power off (EMERGENCY STOP, a raw <!> or <! P>). A stop on a HALT
+        # or an occupied block ahead sends <!> only and leaves track power ON; the text says which.
+        self.stop_power_off = False
         # True once a raw <! P> locked the CSB1's e-stop from this window. Only <! R> (blocked here: from a laptop)
         # releases it, and the CSB1 then resumes each loco's stored speed, so <!> follows every <! P>.
         self.csb1_estop_locked = False
@@ -232,6 +281,54 @@ class ThrottleSession:
             self._admin, self._admin_at = (bool(ok), str(why)), now
         return self._admin
 
+    # the view-only marker (D-497)
+    def view_only(self, force: bool = False) -> str:
+        """Why the KITT LINK that opened this window is view only, or "". Cached for admin_token.CHECK_S
+        unless ``force``. A check that raises counts as view only (fail closed, D-001). Once a reason is
+        seen it latches for the life of the window: nothing clears it (D-497)."""
+        if self._view_only:
+            return self._view_only         # latched
+        if self.view_only_check is None and self.remote_check is None:
+            return ""
+        now = self.clock()
+        if (force or self._view_only_at is None or now - self._view_only_at >= at.CHECK_S
+                or now < self._view_only_at):
+            why = ""
+            for check in (self.view_only_check, self.remote_check):
+                if check is None or why:
+                    continue
+                try:
+                    why = str(check() or "")
+                except Exception as exc:  # noqa: BLE001
+                    why = f"the view-only check failed: {exc}"
+            self._view_only = why
+            self._view_only_at = now
+        return self._view_only
+
+    def check_view_only(self, force: bool = False) -> str:
+        """While view only: stop every loco driven here, clear the extra locos, the HALT overrides, the
+        interlock and right-of-way switches and full control, and set no mode. Returns the message when
+        something changed, else ""."""
+        why = self.view_only(force)
+        if not why or (self.mode is None and not self.extra and not self.full_unlocked):
+            return ""
+        self._stop_cabs(sorted(set(self._driven_cabs()) | set(self.extra)), "view only (D-497)")
+        self.mode, self.extra, self.interlock_on, self.row_rules_on = None, [], True, True
+        self.halt_override, self.occ_override = (), None
+        self.full_unlocked = False
+        self.last_action = self.clock()
+        self._audit("view only", reason=why, decision="D-497")
+        return (f"VIEW ONLY: {session_text(why)} ({why}). Under D-497 every loco "
+                "driven here was stopped (speed 0) and no mode can be chosen. STOP and EMERGENCY STOP still work.")
+
+    def view_only_refusal(self) -> str:
+        """Forced check before acting: the refusal text naming D-497, or ""."""
+        self.check_view_only(force=True)
+        why = self._view_only
+        if not why:
+            return ""
+        return f"Refused: view only, {session_text(why)} ({why}) (D-497)."
+
     def check_admin(self, force: bool = False) -> str:
         """While in throttle debug: if admin mode has ended in KITT LINK, stop every loco driven here and drop
         to full control (or no mode). Returns the message, or "" when nothing changed."""
@@ -243,10 +340,7 @@ class ThrottleSession:
         return self._drop_debug(why or "admin mode is not on in KITT LINK")
 
     def _drop_debug(self, why: str) -> str:
-        for cab in self._driven_cabs():
-            forward = self.wanted.get(cab, (0, True))[1]
-            self.wanted[cab] = (0, forward)
-            self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop: throttle debug ended")
+        self._stop_cabs(self._driven_cabs(), "throttle debug ended")
         self.mode = tm.FULL if self._full_fallback() else None
         self.extra, self.interlock_on, self.row_rules_on = [], True, True
         self.halt_override, self.occ_override = (), None     # a HALT override ends with the debug session
@@ -254,6 +348,28 @@ class ThrottleSession:
         self._audit("debug ended", reason=why)
         return (f"Throttle debug ended: {why}. Every loco driven here was stopped (speed 0)"
                 + ("; back to full control." if self.mode == tm.FULL else "; " + self._locked_text()))
+
+    def close(self, why: str = "the Throttle window closed") -> str:
+        """The window is closing (closed, or the process got SIGTERM, SIGHUP or SIGINT). In throttle debug,
+        stop every loco driven here and write the audit record, as the end of admin mode does: only debug
+        drives an extra loco, and once the process exits nothing else would stop it. Returns the message,
+        or "" when not in debug."""
+        if self.mode != tm.DEBUG:
+            return ""
+        return self._drop_debug(why)
+
+    def _stop_cabs(self, cabs: List[int], why: str) -> None:
+        """Speed 0 to each of ``cabs`` (a would-be command in dry run), keeping its direction."""
+        for cab in cabs:
+            forward = self.wanted.get(cab, (0, True))[1]
+            self.wanted[cab] = (0, forward)
+            self.speed_unknown.discard(cab)
+            self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop: {why}")
+
+    def _stop_extra(self, why: str) -> None:
+        """Every way out of throttle debug stops the extra locos before the list is cleared: only debug
+        drives them, so nothing else would (docs/throttle-design.md, raw commands: leaving debug stops them)."""
+        self._stop_cabs(list(self.extra), why)
 
     def _full_fallback(self) -> bool:
         """Whether leaving throttle debug may fall back to full control: only when the Pi login password
@@ -283,6 +399,9 @@ class ThrottleSession:
     def release_from_order(self, confirm: str = "") -> Tuple[bool, str]:
         """Throttle debug only: take this beer train off the order it is working on, after the warning and
         typed CONFIRM. The order is marked for attention (beer may be on the train or in the elevator)."""
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -293,13 +412,16 @@ class ThrottleSession:
             return False, f"{self.cab} is not working on a beer order"
         if confirm.strip() != tm.CONFIRM_WORD:
             return False, bo.RELEASE_WARNING
+        failed = self._audit("release from order", order=order.id, train=self.cab)
+        if failed:
+            return False, f"Not released: {failed}"
         try:
             text = self.beer_queue.release_mid_order(order.id, self.gate.user, confirmed=True)
         except (bo.QueueError, OSError, ValueError) as exc:
+            self._audit("release from order failed", order=order.id, train=self.cab, why=str(exc))
             return False, f"Not released: {exc}"
         self._order, self._order_at = None, self.clock()
         self.last_action = self.clock()
-        self._audit("release from order", order=order.id, train=self.cab)
         return True, text
 
     # occupancy (occupancy.py through KITT LINK; small functions so the rest reads as before)
@@ -348,7 +470,7 @@ class ThrottleSession:
         return self.state.locos.locos.get(cab) or llo.LocoSeen(cab)
 
     def automation(self, cab: int) -> Optional[llo.Automation]:
-        return self.state.locos.automation(self.seen(cab), self.clock())
+        return self.state.locos.automation(self.seen(cab), self.clock())     # monotonic (audit S5)
 
     def location(self, cab: int) -> llo.Location:
         return llo.locate(self.seen(cab), self.roster, self.state.layout, self.state.locos.active(self.clock()))
@@ -396,13 +518,25 @@ class ThrottleSession:
         self.roster = roster
         return True
 
-    def priority(self, cab: int) -> Optional[int]:
+    def assigned_trains(self) -> frozenset:
+        """Beer trains on a delivery assignment (beer_orders), read once per plan. No queue, or a queue that
+        cannot be read: none, so every beer train ranks as freight (the lower priority: it yields)."""
+        if self.beer_queue is None:
+            return frozenset()
+        try:
+            return frozenset(self.beer_queue.assigned_trains())
+        except Exception:        # a damaged queue file never breaks the throttle (its tick runs every plan)
+            return frozenset()
+
+    def priority(self, cab: int, assigned: Optional[frozenset] = None) -> Optional[int]:
         """The loco's right-of-way priority (1 highest; None = none, last): from the roster with what an
-        admin changed in KITT LINK (the type's priority, or the loco's own), else from its type word."""
+        admin changed in KITT LINK (the type's priority, or the loco's own), else from its type word. A beer
+        train has beer priority only while on a delivery (``assigned``: assigned_trains()), else freight's."""
+        on_delivery = cab in (self.assigned_trains() if assigned is None else assigned)
         entry = self.roster.get(cab) if self.roster else None
         if isinstance(entry, llo.RosterLoco):
-            return llo.row_priority(entry)
-        return rw.priority_of(self.kind(cab))
+            return llo.row_priority(entry, on_delivery)
+        return rw.priority_of(self.kind(cab), on_delivery)
 
     def travel_forward(self, cab: int) -> Optional[bool]:
         """The decoder direction the loco last reported (True: forward), which is the direction that
@@ -425,8 +559,7 @@ class ThrottleSession:
         if track is None:
             return None
         topo = rw.Topology(track)
-        now = self.clock()
-        cabs = [s.cab for s in self.state.locos.active(now)]
+        cabs = [s.cab for s in self.state.locos.active(self.clock())]     # monotonic (audit S5)
         for cab in self._driven_cabs():
             # A driven loco KITT has no sign of (not reported, not placed, not asked to move) is left out:
             # a "lost" train would hold every other train, and its own speed is refused anyway.
@@ -434,6 +567,7 @@ class ThrottleSession:
             if cab not in cabs and (asked or self.location(cab).block is not None):
                 cabs.append(cab)
         debug_off = self.mode == tm.DEBUG and not self.row_rules_on
+        assigned = self.assigned_trains()          # beer trains on a delivery: beer priority (else freight)
         trains = []
         for cab in cabs:
             where = self.location(cab)
@@ -448,7 +582,7 @@ class ThrottleSession:
             if driven and leaving is not None and travel is not None and forward != travel:
                 leaving = "B" if leaving == "A" else "A"            # driven the other way: it turns round
             kind = self.kind(cab)
-            trains.append(rw.Train(cab, self.priority(cab), where.block, leaving, moving,
+            trains.append(rw.Train(cab, self.priority(cab, assigned), where.block, leaving, moving,
                                    not (driven and debug_off), driven and self.mode == tm.DEBUG, kind,
                                    manual=driven and self.mode in tm.MODES))
         halt: Optional[str] = None
@@ -482,27 +616,35 @@ class ThrottleSession:
     def override_halt(self, confirm: str = "") -> Tuple[bool, str]:
         """Throttle debug only, with CONFIRM: drive the locos here despite a halt. The halted blocks are
         then treated as occupied (never entered). A new unaccounted detection halts again."""
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
         if self.mode != tm.DEBUG:
             return False, "a halt can be overridden only in throttle debug"
         if self.occupancy is not None:
-            override, text, record = oc.override_halt(self._occ_halt(), True, confirm, self.gate.user, self.clock())
+            override, text, record = oc.override_halt(self._occ_halt(), True, confirm, self.gate.user, self.wall())
             if override is None:
                 return False, text
+            failed = self._audit("halt override", blocks=record["blocks"], reasons=record["reasons"],
+                                 serial=record["serial"])
+            if failed:
+                return False, f"Refused: {failed}"
             self.occ_override = override
             self.last_action = self.clock()
-            self._audit("halt override", blocks=record["blocks"], reasons=record["reasons"], serial=record["serial"])
             return True, text
         plan = self.row_plan(self._asking(self.cab), overridden=False)
         if plan is None or not plan.halt:
             return False, "nothing is halted"
         if confirm.strip() != tm.CONFIRM_WORD:
             return False, f"Type {tm.CONFIRM_WORD} to override the halt for the locos driven here."
+        failed = self._audit("halt override", blocks=list(plan.unaccounted))
+        if failed:
+            return False, f"Refused: {failed}"
         self.halt_override = tuple(plan.unaccounted)
         self.last_action = self.clock()
-        self._audit("halt override", blocks=list(plan.unaccounted))
         return True, (f"HALT overridden for the locos driven here: {', '.join(plan.unaccounted)} stay treated as "
                       f"occupied. KITT stays halted until an admin acknowledges it in admin mode.")
 
@@ -534,14 +676,23 @@ class ThrottleSession:
         """Why the right-of-way plan does not let ``cab`` speed up (or start) in that direction, or "".
         Only the moves the plan forbids are refused: a train giving way may still go into the bypass the
         plan sends it to, and then holds there. Off for the locos driven here in debug with the rules off."""
+        self.row_warning = ""
         if speed <= 0:
             return ""
         plan = self.row_plan((cab, speed, forward))
         if plan is not None and plan.halt:              # every mode, rules off included
             return plan.halt
-        if self.mode == tm.DEBUG and not self.row_rules_on:
-            return ""
         tp = plan.get(cab) if plan is not None else None
+        if self.mode == tm.DEBUG and not self.row_rules_on:
+            # Only the right-of-way rules are off (giving way, keep-out, the lost-train case). The IR foul
+            # check and the turnouts the route needs still apply (CLAUDE.md: only X14, not built, is excepted).
+            if tp is not None:
+                if tp.turnout_hold:
+                    return tp.turnout_hold
+                pending = self._turnouts_pending(cab, tp)
+                if pending:
+                    return pending
+            return self._lost_train_check(cab, forward, plan, tp)
         if tp is None:
             return ""
         banner = ""
@@ -550,12 +701,46 @@ class ThrottleSession:
             banner = rw.yield_banner(f"{tp.yields_to} ({llo.type_name(kind)})" if kind else str(tp.yields_to)) + ". "
         if not tp.speed_allowed:
             return banner + tp.reason
+        pending = self._turnouts_pending(cab, tp)
+        return banner + pending if pending else ""
+
+    def _lost_warning(self, cab: int, forward: Optional[bool], plan: Optional[rw.Plan],
+                      tp: Optional[rw.TrainPlan]) -> Tuple[str, str]:
+        """(block, warning) when a rules-off debug loco's next block is one a lost train may be in or next
+        to (D-308), whatever the plan's action for it; ("", "") otherwise. The next block is the plan's, and
+        the block driven() finds the loco would enter."""
+        lost_near = plan.lost_near if plan is not None else {}
+        if not lost_near:
+            return "", ""
+        blocks = [tp.next_block] if tp is not None and tp.next_block else []
+        ahead = self.driven(cab, forward).next_block
+        if ahead and ahead not in blocks:
+            blocks.append(ahead)
+        block = next((b for b in blocks if b in lost_near), "")
+        return (block, rw.lost_train_warning(cab, block, lost_near[block])) if block else ("", "")
+
+    def _lost_train_check(self, cab: int, forward: Optional[bool], plan: Optional[rw.Plan],
+                          tp: Optional[rw.TrainPlan]) -> str:
+        """D-308: a loco driven by hand in throttle debug with its rules off goes into a block a lost train may
+        be in only with a warning naming the lost train, written to the audit log. Refused when the record
+        cannot be written. Returns the refusal, or "" (the warning is then in ``row_warning``)."""
+        block, warning = self._lost_warning(cab, forward, plan, tp)
+        if not warning:
+            return ""
+        failed = self._audit("lost train warning", cab=cab, block=block, warning=warning)
+        if failed:
+            return f"Refused: {failed}"
+        self.row_warning = warning
+        return ""
+
+    def _turnouts_pending(self, cab: int, tp: rw.TrainPlan) -> str:
+        """Why ``cab`` waits for a turnout on its route that is not set for it, or ""."""
         current = self._turnout_positions()
         pending = [(t, pos) for t, pos in tp.route if current.get(t) != pos]
         if pending:
             setting = " and ".join(f"{t} {pos}" for t, pos in pending)
-            return banner + (f"{cab} may go into {tp.next_block} only once {setting} is set; nothing sets "
-                             f"turnouts from here (dry run), so it waits")
+            return (f"{cab} may go into {tp.next_block} only once {setting} is set; nothing sets "
+                    f"turnouts from here (dry run), so it waits")
         return ""
 
     def driven(self, cab: int, forward: Optional[bool] = None) -> tm.Driven:
@@ -615,10 +800,19 @@ class ThrottleSession:
         if plan is not None:
             mine = {str(c) for c in [self.cab] + self.extra}
             out += [n for n in plan.notices if mine & set(n.split()[:1] + n.split()[-1:])]
+            if self.mode == tm.DEBUG and not self.row_rules_on:     # D-308, whatever the plan's action
+                for c in [self.cab] + self.extra:
+                    block, warning = self._lost_warning(c, self.wanted.get(c, (0, True))[1], plan, plan.get(c))
+                    text = f"{c} into {block}: {warning}"
+                    if warning and text not in out:
+                        out.append(text)
         return out
 
     # choosing a mode
     def choose(self, mode: str, password: str = "", confirm: str = "") -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if mode == tm.DEBUG:
             self.admin(force=True)               # admin mode is checked again now, not from the last look
         option = next((o for o in self.options() if o.mode == mode), None)
@@ -631,10 +825,16 @@ class ThrottleSession:
             if not ok:
                 self._audit("unlock refused", mode=mode)
                 return False, message
+        if mode == tm.DEBUG:                      # throttle debug opens only with its record written
+            failed = self._audit("mode", mode=mode)
+            if failed:
+                return False, f"Refused: {failed}"
         if mode == tm.FULL:
             self.full_unlocked = bool(option.password)
         elif mode != tm.DEBUG:
             self.full_unlocked = False
+        if mode != tm.DEBUG:
+            self._stop_extra(f"throttle debug ended ({mode} chosen)")
         self.mode = mode
         self.interlock_on = True
         self.halt_override, self.occ_override = (), None     # a HALT override needs its own CONFIRM each time
@@ -646,42 +846,141 @@ class ThrottleSession:
             if seen.state is not None:
                 self.wanted[self.cab] = (self.wanted.get(self.cab, (0, True))[0], seen.state.forward)
         self.last_action = self.clock()
-        self._audit("mode", mode=mode)
+        if mode != tm.DEBUG:
+            self._audit("mode", mode=mode)
         return True, f"{mode} for {self.cab}."
 
     def leave(self) -> str:
         """Hand back: no mode. On an automated route the automation drives again."""
         self._audit("hand back", mode=self.mode or "")
+        self._stop_extra("handed back")
         self.mode, self.extra, self.interlock_on, self.row_rules_on = None, [], True, True
         self.halt_override, self.occ_override = (), None
         self.full_unlocked = False
+        # Handed back, automation may drive it (now, or on a route started later): its speed is no longer
+        # what was last sent here, so the next speed asked for here is checked in full.
+        self.speed_unknown.add(self.cab)
         return "Handed back." if self.automation(self.cab) else "No mode: the controls are locked."
 
     def tick(self) -> str:
-        """Admin mode still on for throttle debug, then the idle timeouts. Returns a message when the mode
-        changed."""
+        """Admin mode still on for throttle debug, then a running loco stopped on a HALT or an occupied block
+        ahead, then the idle timeouts. Returns a message when the mode changed or a stop was sent."""
+        viewed = self.check_view_only()
+        if viewed:
+            return viewed
         dropped = self.check_admin()
         if dropped:
             return dropped
+        stopped = self.check_running()
+        if stopped:
+            return stopped
         limit = tm.IDLE_TIMEOUT_S.get(self.mode or "")
         if limit is None or self.clock() - self.last_action < limit:
             return ""
         old = self.mode
+        self._stop_extra(f"{old} timed out")
         if old == tm.DEBUG and self._full_fallback():
             self.mode, self.extra, self.interlock_on = tm.FULL, [], True
         else:
             self.mode, self.extra, self.interlock_on = None, [], True
             self.full_unlocked = False
+            self.speed_unknown.add(self.cab)        # no mode, as after Hand back: automation may drive it
         self.row_rules_on = True
         self.halt_override, self.occ_override = (), None
         self._audit("timed out", mode=old or "")
         return f"{old} timed out after {limit / 60:.0f} min idle" + (f": back to {self.mode}." if self.mode else ".")
+
+    def _running(self) -> List[int]:
+        """The locos driven here that are running: asked for a speed above 0 here, or reported moving."""
+        if self.mode not in tm.MODES:
+            return []
+        out = []
+        for cab in self._driven_cabs():
+            seen = self.seen(cab)
+            if self.wanted.get(cab, (0, True))[0] > 0 or (seen.state is not None and seen.state.speed_step > 0):
+                out.append(cab)
+        return out
+
+    def _known_occupied(self, block: Optional[str]) -> bool:
+        """``block`` is known occupied: by the occupancy engine's report or this window's own newest reading."""
+        layout = self.state.layout
+        if block is None or layout is None:
+            return False
+        return self._block_occupancy(block) == oc.OCCUPIED or layout.block_state(block) == lay.OCCUPIED
+
+    def check_running(self) -> str:
+        """Run every tick. When KITT is halted (and throttle debug has not overridden that halt), or the block
+        ahead of a running loco driven here is known occupied, stop every loco (<!>, docs/throttle-design.md:
+        HALT) and latch the stop (D-001: ambiguous sensor state, STOP and alert). Returns why, or "". A stop
+        already latched here has stopped every loco: nothing is sent again until it is cleared."""
+        if self.stop_latch:
+            return ""
+        running = self._running()
+        if not running:
+            return ""
+        halt, overridden = self.current_halt()
+        why = ""
+        if halt and not (overridden and self.mode == tm.DEBUG):
+            why = f"HALT: {halt}"
+        else:
+            for cab in running:
+                block = next((b for b in self._running_toward(cab) if self._known_occupied(b)), None)
+                if block is not None:
+                    why = f"the block ahead of {cab} ({block}) is known occupied"
+                    break
+        if not why:
+            return ""
+        self._all_stopped()
+        self._send("<!>", f"every loco stopped: {why}")
+        self._latch_stop(why, power_off=False)
+        return (f"Every loco stopped (<!>): {why}. Track power is still ON. Running locos: "
+                f"{', '.join(str(c) for c in running)}. Check the layout, then type ON under EMERGENCY STOP to "
+                "clear the stop.")
+
+    def _running_toward(self, cab: int) -> List[str]:
+        """The first block at each end a running loco may be moving toward. Its decoder direction is the one
+        asked for here (wanted speed above 0) and the one it reports while it reports moving; a loco that
+        runs only by its report runs in the reported direction. When the two disagree, or KITT does not know
+        which decoder direction is which way or which way the loco is heading, both ends are checked."""
+        layout = self.state.layout
+        where = self.location(cab)
+        found = llo.paths(layout, where) if layout is not None else {}
+        if not found:
+            return []
+        seen = self.seen(cab)
+        speed, wanted_forward = self.wanted.get(cab, (0, True))
+        directions = set()
+        if speed > 0:
+            directions.add(wanted_forward)
+        if seen.state is not None and seen.state.speed_step > 0:
+            directions.add(seen.state.forward)
+        travel = self.travel_forward(cab)
+        if len(found) > 1:
+            ends = list(found)                                 # which way it is heading is not known
+        else:
+            leaving = next(iter(found))
+            behind = "B" if leaving == "A" else "A"
+            if len(directions) == 1 and travel is not None:
+                ends = [leaving] if directions == {travel} else [behind]
+            else:
+                ends = [leaving, behind]
+        out = []
+        for end in ends:
+            path = found[end] if end in found else llo.path_ahead(layout, where.block, end)
+            block, _ = _first_block(path)
+            if block is not None:
+                out.append(block)
+        return out
 
     # actions
     def set_speed(self, cab: int, speed: int, forward: Optional[bool] = None) -> Tuple[bool, str]:
         """Ask for a speed. ``forward`` None: keep the direction. Slowing down is never refused; speeding
         up, starting or changing direction is checked against block protection (every mode) and the
         right-of-way plan (every mode, unless debug has the rules off)."""
+        if speed > 0:
+            refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+            if refused:
+                return False, refused
         dropped = self.check_admin(force=speed > 0)
         if dropped:
             return False, dropped
@@ -705,9 +1004,19 @@ class ThrottleSession:
             forward = keep
         elif forward is None:
             forward = old_forward
+        limited = tm.refuse_limit(cab, speed, forward)     # D-309: in every mode, before anything is sent
+        if limited:
+            return False, f"Refused: {limited}."
         turning = forward != old_forward or (travel is not None and forward != travel)
+        # Checked unless the loco is known to be at that speed or faster: a loco stopped by a raw command, or
+        # driven by automation since Hand back, is never restarted (or sped up) unchecked. Known needs the
+        # loco's own newest report to agree: a loco stopped by anything outside this window (the CSB1 or its
+        # e-stop, EX-RAIL, another throttle) reports a lower speed than was last sent here.
+        reported = self.seen(cab).state
+        report_agrees = reported is None or (not reported.estop and reported.speed_step >= speed)
+        known = cab not in self.speed_unknown and old_speed >= speed and report_agrees
         caution = ""
-        if speed > 0 and (speed > old_speed or turning):
+        if speed > 0 and (not known or turning):
             if able.block_protection:
                 halt, overridden = self.current_halt()
                 self.wanted[cab] = (speed, forward)
@@ -720,23 +1029,44 @@ class ThrottleSession:
             why = self.row_refusal(cab, speed, forward)
             if why:
                 return False, why.rstrip(".") + "."
-        self.wanted[cab] = (speed, forward)
         ok, text = self._send(tm.cmd_speed(cab, speed, forward), f"{cab} speed {speed} {'FWD' if forward else 'REV'}")
-        return ok, text + (f"  Warning: {caution}." if caution else "")
+        if not ok:                       # refused (no audit record in debug): what was last sent is unchanged
+            return ok, text
+        self.wanted[cab] = (speed, forward)
+        self.speed_unknown.discard(cab)
+        lost = self.row_warning if speed > 0 and (not known or turning) else ""
+        return ok, text + (f"  Warning: {caution}." if caution else "") + (f"  {lost}" if lost else "")
 
     def stop(self, cab: int) -> Tuple[bool, str]:
         """Speed 0 is always allowed, in any mode."""
         forward = self.wanted.get(cab, (0, True))[1]
         self.wanted[cab] = (0, forward)
+        self.speed_unknown.discard(cab)
         return self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop")
 
     def function(self, cab: int, fn: int, on: bool) -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if not self.abilities().functions:
             return False, "sound and functions are not allowed without a mode"
+        before = self.functions.get((cab, fn))
         self.functions[(cab, fn)] = on
-        return self._send(tm.cmd_function(cab, fn, on), f"{cab} F{fn} {'on' if on else 'off'}")
+        ok, text = self._send(tm.cmd_function(cab, fn, on), f"{cab} F{fn} {'on' if on else 'off'}")
+        if not ok:
+            if before is None:
+                self.functions.pop((cab, fn), None)
+            else:
+                self.functions[(cab, fn)] = before
+        return ok, text
 
     def turnout(self, name: str, thrown: bool) -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
+        dropped = self.check_admin(force=True)      # a debug throw re-checks admin mode, like every debug-only action
+        if dropped:
+            return False, dropped
         able = self.abilities()
         layout = self.state.layout
         if not able.turnouts or layout is None:
@@ -752,6 +1082,10 @@ class ThrottleSession:
                           f"{name} {'thrown' if thrown else 'closed'}")
 
     def set_interlock(self, on: bool, password: str = "") -> Tuple[bool, str]:
+        if not on:
+            refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+            if refused:
+                return False, refused
         if on:
             self.interlock_on = True
             self._audit("interlock on")
@@ -766,6 +1100,9 @@ class ThrottleSession:
         return True, "Turnout interlock OFF: turnouts may be thrown under a train."
 
     def raw(self, command: str, confirm: str = "") -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -782,11 +1119,23 @@ class ThrottleSession:
         if refused:
             self._audit("raw refused", command=command, why=refused)
             return False, f"Refused even in debug: {refused}."
+        if tm.raw_power_on(command):
+            refused = self._speed_zero_before_power_on()
+            if refused:
+                self._audit("raw refused", command=command, why=refused)
+                return False, f"Refused even in debug: {refused}."
         if tm.raw_estop(command):
-            for cab in self.wanted:
-                self.wanted[cab] = (0, self.wanted[cab][1])
+            self._all_stopped()
+            self._latch_stop(f"a raw {command} was sent")
+        elif tm.raw_power_off(command):
+            # Track power off latches the stop as EMERGENCY STOP does: the CSB1 keeps each loco's speed through
+            # it, so power returns only after a typed ON, and then with speed 0 sent first (M-09).
             self._latch_stop(f"a raw {command} was sent")
         result = self._send(command, f"raw ({tier}): {why}")
+        speed = tm.raw_speed(command)
+        if speed is not None and result[0]:       # an accepted raw speed or stop, once sent, is what was last sent
+            self.wanted[speed[0]] = (max(0, speed[1]), speed[2])
+            self.speed_unknown.discard(speed[0])
         if command.upper() == "<! P>":
             self.csb1_estop_locked = True
             self._send("<!>", "every loco's stored speed set to stop, so releasing the e-stop lock resumes none")
@@ -794,30 +1143,65 @@ class ThrottleSession:
             self._send("<0>", "all track power off, as the EMERGENCY STOP button does")
         return result
 
+    def _speed_zero_before_power_on(self) -> str:
+        """M-09: before a raw power on, send speed 0 to every roster loco (and any other loco this window has
+        asked a speed of), each recorded, so nothing resumes on its own when power returns. Returns why it could
+        not, or "": then the power on is refused and nothing more is sent."""
+        cabs = list(tm.SPEED_ZERO_LOCOS) + sorted(c for c in self.wanted if c not in tm.SPEED_ZERO_LOCOS)
+        failed = self._audit("speed 0 before power on", locos=cabs)
+        if failed:
+            return f"speed 0 cannot be sent first to every roster loco (M-09): {failed}"
+        for cab in cabs:
+            forward = self.wanted.get(cab, (0, True))[1]
+            ok, text = self._send(tm.cmd_speed(cab, 0, forward), "speed 0 before track power on (M-09)")
+            if not ok or text.find("Warning") >= 0:
+                return f"speed 0 could not be sent to {cab} first (M-09): {text}"
+            if cab in self.wanted:
+                self.wanted[cab] = (0, forward)
+            self.speed_unknown.discard(cab)
+        return ""
+
     def _stop_refusal(self) -> str:
         """Why no speed above 0 may be asked for now, or "": a stop latched in this window, or the CSB1's
         e-stop lock set from here (it keeps any speed asked for and resumes it when released)."""
         if self.stop_latch:
-            return (f"track power stays off after a stop ({self.stop_latch}). Check the layout, then type ON "
-                    "under EMERGENCY STOP to clear it")
+            return f"{self._stop_state()}. Check the layout, then type ON under EMERGENCY STOP to clear it"
         if self.csb1_estop_locked:
             return ("the CSB1's e-stop lock (<! P>) is on: this window asks for no speed until it is released "
                     "with <! R> from a laptop and the window is opened again")
         return ""
 
-    def _latch_stop(self, why: str) -> None:
+    def _stop_state(self, capital: bool = False) -> str:
+        """What the latched stop did, for every text that names it. Track power is called off only when this
+        window sent the power off with the stop; a stop that sent <!> alone says power is still ON."""
+        if self.stop_power_off:
+            text = f"track power stays off after a stop ({self.stop_latch})"
+        else:
+            text = f"every loco stopped (<!>); track power is still ON ({self.stop_latch})"
+        return text[:1].upper() + text[1:] if capital else text
+
+    def _latch_stop(self, why: str, power_off: bool = True) -> None:
+        """Latch a stop. ``power_off``: this stop also sent all track power off (<0>)."""
+        if power_off:
+            self.stop_power_off = True
         if not self.stop_latch:
             self.stop_latch = why
-            self._audit("stop latched", why=why)
+            self._audit("stop latched", why=why, power_off=power_off)
 
     def clear_stop(self, typed: str) -> Tuple[bool, str]:
-        """A fresh start after an EMERGENCY STOP: typed ON lets a raw command turn track power on again."""
+        """A fresh start after an EMERGENCY STOP: typed ON lets a raw command turn track power on again.
+        Not a stop: it lifts the latch, so it is refused while view only (D-497)."""
         if not self.stop_latch:
             return False, "No stop to clear."
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if typed.strip() != "ON":
-            return False, f"Track power stays off: {self.stop_latch}. Check the layout, then type ON to clear the stop."
-        self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
-        self.stop_latch = ""
+            return False, f"{self._stop_state(capital=True)}. Check the layout, then type ON to clear the stop."
+        failed = self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
+        if failed and self.mode == tm.DEBUG:
+            return False, f"The stop stays latched ({self._stop_state()}): {failed}"
+        self.stop_latch, self.stop_power_off = "", False
         self.last_action = self.clock()
         text = "Stop cleared: track power may be turned on again (raw <1 MAIN> with CONFIRM, in debug)."
         if self.csb1_estop_locked:
@@ -827,12 +1211,14 @@ class ThrottleSession:
         return True, text
 
     def _read_routes(self) -> None:
-        if self.routes is None or self.route_locos is None:
+        if self.routes is None or self.route_locos is None or self.route_unknown is None:
             found, _ = lro.read_sketch()
             if self.routes is None:
                 self.routes = {r.id: bool(r.turnouts) for r in found}
             if self.route_locos is None:
                 self.route_locos = {r.id: r.loco for r in found}
+            if self.route_unknown is None:
+                self.route_unknown = {r.id: r.unknown for r in found if r.unknown}
 
     def route_sets_turnouts(self, route: int) -> Optional[bool]:
         """Whether EX-RAIL route ``route`` sets turnouts, from the flashed sketch; None if it is not there."""
@@ -844,16 +1230,25 @@ class ThrottleSession:
         self._read_routes()
         return self.route_locos.get(route)
 
+    def route_unknown_why(self, route: int) -> str:
+        """Why the flashed sketch cannot say what EX-RAIL route ``route`` does (a START, CALL, FOLLOW or
+        SENDLOCO it cannot follow), or ""."""
+        self._read_routes()
+        return self.route_unknown.get(route, "")
+
     def _raw_refusal(self, command: str) -> str:
         """Block protection, right of way and the IR foul check apply to raw commands too. A raw speed or
         function command is only for a loco driven here (so leaving debug stops it), and no raw command
         turns track power on while a stop is latched."""
         if tm.raw_power_on(command) and self.stop_latch:
-            return (f"track power stays off after a stop ({self.stop_latch}). Check the layout, then type ON "
-                    "under EMERGENCY STOP to clear it")
+            return f"{self._stop_state()}. Check the layout, then type ON under EMERGENCY STOP to clear it"
         speed = tm.raw_speed(command)
         if speed is not None and speed[1] > 0 and self._stop_refusal():
             return self._stop_refusal()
+        if speed is not None:
+            limited = tm.refuse_limit(*speed)              # D-309: raw <t> keeps the drive limits too
+            if limited:
+                return limited
         cab_for = speed[0] if speed is not None and speed[1] > 0 else tm.raw_function(command)
         if cab_for is None:
             cab_for = tm.raw_cv_cab(command)
@@ -879,12 +1274,19 @@ class ThrottleSession:
             return tm.refuse_turnout(self.mode, False, None, {}, self.ir_clear.get(name), name)
         route = tm.raw_start(command)
         if route is not None:
+            unknown = self.route_unknown_why(route)
+            if unknown:
+                return (f"what route {route} does cannot be read from the flashed sketch ({unknown}), so it "
+                        "could set turnouts or drive a loco with no check")
             sets = self.route_sets_turnouts(route)
             return tm.refuse_start(route, sets, self.route_drives_loco(route) if sets is False else None)
         return ""
 
     def set_row_rules(self, on: bool) -> Tuple[bool, str]:
         """Right-of-way rules on or off. Off only in debug; block protection stays on either way."""
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if on:
             self.row_rules_on = True
             self._audit("right of way on")
@@ -894,13 +1296,19 @@ class ThrottleSession:
             return False, dropped
         if not self.abilities().row_switch:
             return False, "the right-of-way rules can be switched off only in debug"
+        failed = self._audit("right of way off")
+        if failed:
+            return False, f"Refused: {failed}"
         self.row_rules_on = False
         self.last_action = self.clock()
-        self._audit("right of way off")
         return True, ("Right-of-way rules OFF for the locos driven here: they will not give way. They still "
-                      "never enter a block that is not clear, and turnouts still need their IR sensor.")
+                      "never enter a block that is not clear, and every turnout on their route still needs its IR "
+                      "foul sensor to confirm it clear.")
 
     def add_loco(self, cab: int) -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -908,39 +1316,70 @@ class ThrottleSession:
             return False, "several locos at once only in debug"
         if cab == self.cab or cab in self.extra:
             return False, f"{cab} is already being driven"
+        failed = self._audit("add loco", loco=cab)
+        if failed:
+            return False, f"Refused: {failed}"
         self.extra.append(cab)
         self.wanted.setdefault(cab, (0, True))
-        self._audit("add loco", loco=cab)
         return True, f"Also driving {cab}."
 
     def estop(self) -> Tuple[bool, str]:
         """Always allowed: every loco stopped, then all track power off."""
-        for cab in self.wanted:
-            self.wanted[cab] = (0, self.wanted[cab][1])
+        self._all_stopped()
         for command in tm.ESTOP:
             self._send(command, "EMERGENCY STOP" if command == "<!>" else "all track power off")
         self._latch_stop("the EMERGENCY STOP was pressed")
         return True, ("EMERGENCY STOP: every loco stopped and track power off. Power stays off until you type ON "
                       "under EMERGENCY STOP.")
 
-    def _send(self, command: str, what: str) -> Tuple[bool, str]:
-        now = self.clock()
-        self.last_action = now
-        self.sent.append((now, command, what))
-        self._audit("would send" if DRY_RUN else "sent", command=command, what=what)
-        return True, f"{'Would send' if DRY_RUN else 'Sent'} {command}  ({what})"
+    def _all_stopped(self) -> None:
+        """<!> was sent: every loco is known to be at speed 0."""
+        for cab in self.wanted:
+            self.wanted[cab] = (0, self.wanted[cab][1])
+        self.speed_unknown.clear()
 
-    def _audit(self, action: str, **extra) -> None:
+    def _send(self, command: str, what: str) -> Tuple[bool, str]:
+        """Record the command, then send it (dry run: list it). In throttle debug a command whose record
+        could not be written is refused (debug is always logged), except a stop: speed 0, <!> and track
+        power off always go out, with a warning."""
+        now = self.clock()
+        failed = self._audit("would send" if DRY_RUN else "sent", command=command, what=what)
+        if failed and self.mode == tm.DEBUG and not _is_stop(command):
+            return False, (f"Refused: {failed}. Only a stop goes out without its record: press STOP (speed 0) or "
+                           "EMERGENCY STOP")
+        self.last_action = now
+        self.sent.append((self.wall(), command, what))
+        return True, (f"{'Would send' if DRY_RUN else 'Sent'} {command}  ({what})"
+                      + (f"  Warning: {failed}." if failed else ""))
+
+    def _audit(self, action: str, **extra) -> str:
+        """Append one record to the throttle audit. Returns "" when written (or no audit file is set), else
+        why not. A debug action whose record fails is refused by its caller, as kitt_admin's strict audit
+        does; outside debug the failure is ignored as before."""
         if self.audit is None:
-            return
-        record = {"ts": dt.datetime.fromtimestamp(self.clock()).isoformat(timespec="seconds"), "user": self.gate.user,
+            return ""
+        record = {"ts": dt.datetime.fromtimestamp(self.wall()).isoformat(timespec="seconds"), "user": self.gate.user,
                   "loco": self.cab, "mode": self.mode or "", "action": action, "dry_run": DRY_RUN, **extra}
         try:
             self.audit.parent.mkdir(parents=True, exist_ok=True)
             with open(self.audit, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record) + "\n")
-        except OSError:
-            pass
+        except OSError as exc:
+            return (f"the audit record could not be written ({exc}); throttle debug acts only with a record "
+                    "(debug is always logged)")
+        return ""
+
+
+def _is_stop(command: str) -> bool:
+    """A command that only stops: speed 0 (or an emergency stop) for one loco, <!> or <! P>, or track power
+    off. It goes out even when its audit record cannot be written."""
+    command = tm.canonical_raw(command)
+    speed = tm.raw_speed(command)
+    if speed is not None:
+        return speed[1] <= 0
+    if tm.raw_estop(command):
+        return True
+    return command == "<0>" or (command.startswith("<0 ") and command.endswith(">"))
 
 
 def _turnout_block(layout: lay.LayoutState, name: str) -> Optional[str]:
@@ -974,6 +1413,28 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
 DIM, RED, AMBER, GREEN = "#8A8A8A", "#C62828", "#B45309", "#1A7F37"
 
 
+# Reasons that mean the view-only marker could not be used, not that a remote session was seen. The window is
+# still view only (fail closed, D-001), but the text says KITT cannot confirm the session is local.
+_UNCONFIRMED = ("no private runtime folder", "the view-only marker ", "the view-only check failed")
+
+
+def session_text(why: str) -> str:
+    """How the view-only text names the session for reason ``why``."""
+    return "KITT cannot confirm this session is local" if why.startswith(_UNCONFIRMED) else "this session is remote"
+
+
+def marker_check(link_pid: int, token_path: Optional[pathlib.Path]) -> Optional[Callable[[], str]]:
+    """The view-only marker check for a window opened by KITT LINK (D-497), or None from a shell (link_pid 0).
+    ``token_path`` is admin_token.default_path(): None when $XDG_RUNTIME_DIR is unset or is not a private
+    folder of this user. Then the marker cannot be trusted, so the window is view only (fail closed, D-001)."""
+    if not link_pid:
+        return None
+    if token_path is None:
+        return lambda: "no private runtime folder ($XDG_RUNTIME_DIR) to read KITT LINK's view-only marker"
+    folder = token_path.parent
+    return lambda: at.view_only(folder, link_pid)
+
+
 def run(args) -> int:
     try:
         import gi
@@ -1003,12 +1464,15 @@ def run(args) -> int:
     # Proof of KITT LINK's admin mode, handed over in the environment (never argv). Taken out of the
     # environment at once so nothing started from here inherits it.
     token = at.take_from_environment()
+    link_pid = at.take_link_pid()      # KITT LINK's PID, for its view-only marker (D-497); 0 from a shell
     token_path = at.default_path()
     pi_user = getpass.getuser()
     admin_check = (lambda: at.check(token, token_path, pi_user)) if token else None
+    view_only_check = marker_check(link_pid, token_path)
     session = ThrottleSession(args.loco, state, roster, zones, ta.Gate(), admin_check=admin_check,
-                              beer_queue=bo.BeerQueue(args.data_dir))   # only read for the release button
-    session.set_occupancy(*lo.read_report(args.data_dir, time.time()))
+                              beer_queue=bo.BeerQueue(args.data_dir), view_only_check=view_only_check,
+                              remote_check=rs.remote_reason)   # read only: release button, beer priority
+    session.set_occupancy(*lo.read_report(args.data_dir, time.monotonic()))
     entry = roster.get(args.loco)
 
     window = Gtk.OffscreenWindow() if args.snapshot is not None else Gtk.Window(title=f"KITT THROTTLE · {args.loco}")
@@ -1092,7 +1556,9 @@ def run(args) -> int:
     left.pack_start(message, False, False, 0)
 
     section("SPEED")
-    speed = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, tm.MAX_SPEED, 1)
+    # The slider ends at the loco's drive cap (D-309; at least 1, so a loco with none still shows a slider the
+    # session refuses above 0).
+    speed = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, max(1, tm.speed_cap(session.cab)), 1)
     speed.set_value(0)
     speed.set_digits(0)
     left.pack_start(speed, False, False, 0)
@@ -1220,8 +1686,9 @@ def run(args) -> int:
         widget.show()
     left.pack_start(stop_box, False, False, 0)
 
-    section("WOULD SEND (dry run)")
+    section(f"WOULD SEND (dry run) · times UTC ({kt.VANCOUVER_REF} for reference)")
     sent_view = Gtk.TextView(editable=False, cursor_visible=False, monospace=True)
+    sent_view.set_tooltip_text("Each line's time is UTC; Vancouver is UTC-7 (D-383).")
     sent_scroll = Gtk.ScrolledWindow()
     sent_scroll.set_size_request(-1, 140)
     sent_scroll.add(sent_view)
@@ -1257,7 +1724,7 @@ def run(args) -> int:
         from services.pi_services import link_admin as lad_font
         from services.pi_services import link_monitor_gui as gui
 
-        now = time.time()
+        now = session.clock()      # monotonic: the active loco window (audit S5)
         focus, note = gui.loco_focus(state, session.roster, args.loco, now)
         svg = lp.styled_svg(plan_text, state.layout, focus, gui.loco_marks(state, session.roster, now, args.loco),
                             lo.plan_marks(session.occupancy))
@@ -1349,12 +1816,11 @@ def run(args) -> int:
             widget.set_sensitive(able.raw)
         stop_box.set_visible(bool(session.stop_latch))
         if session.stop_latch:
-            stop_note.set_markup(_span(f"Track power stays off: {session.stop_latch}. Check the layout, then type ON.",
-                                       AMBER))
+            stop_note.set_markup(_span(f"{session._stop_state(capital=True)}. Check the layout, then type ON.", AMBER))
         add_combo.set_sensitive(able.several_locos)
         add_button.set_sensitive(able.several_locos)
         speed_note.set_markup(_span(able.speed_note, AMBER) if able.speed_note else "")
-        active = [s.cab for s in state.locos.active(now) if s.cab != args.loco and s.cab not in session.extra]
+        active = [s.cab for s in state.locos.active(session.clock()) if s.cab != args.loco and s.cab not in session.extra]
         if [r[0] for r in add_combo.get_model()] != [str(c) for c in active]:
             add_combo.remove_all()
             for cab in active:
@@ -1363,7 +1829,7 @@ def run(args) -> int:
             if cab not in extra_scales:
                 row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
                 label = Gtk.Label(label=f"{cab}")
-                scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, tm.MAX_SPEED, 1)
+                scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, max(1, tm.speed_cap(cab)), 1)
                 scale.connect("value-changed", lambda s, c=cab: None if ui["updating"]
                               else act(*session.set_speed(c, int(s.get_value()))))
                 row.pack_start(label, False, False, 0)
@@ -1371,13 +1837,17 @@ def run(args) -> int:
                 extra_box.pack_start(row, False, False, 0)
                 row.show_all()
                 extra_scales[cab] = scale
+        for cab, scale in extra_scales.items():      # after a refusal or a raw stop, show what was last sent
+            if int(scale.get_value()) != session.wanted.get(cab, (0, True))[0]:
+                scale.set_value(session.wanted.get(cab, (0, True))[0])
         for cab in list(extra_scales):
-            if cab not in session.extra:
+            # An extra loco's scale stays until its stop is sent (every way out of debug sends speed 0).
+            if cab not in session.extra and session.wanted.get(cab, (0, True))[0] == 0:
                 extra_scales.pop(cab).get_parent().destroy()
         warns = session.warnings()
         warning_label.set_markup("\n".join(_span("⚠ " + w, RED, True) for w in warns))
         buf = sent_view.get_buffer()
-        buf.set_text("\n".join(f"{time.strftime('%H:%M:%S', time.localtime(ts))}  {cmd:<22} {what}"
+        buf.set_text("\n".join(f"{time.strftime('%H:%M:%SZ', time.gmtime(ts))}  {cmd:<22} {what}"
                                for ts, cmd, what in session.sent[-200:]))
         render_plan()
         ui["updating"] = False
@@ -1453,8 +1923,19 @@ def run(args) -> int:
     def interlock_toggled(button) -> None:
         if ui["updating"]:
             return
-        act(*session.set_interlock(button.get_active(), password.get_text()))
+        on, secret = button.get_active(), password.get_text()
         password.set_text("")
+        if on:
+            act(*session.set_interlock(True))
+            return
+        ui["busy"] = True                         # switching it off asks PAM, which pauses about 3 s on a
+        message.set_markup(_span("Checking…", DIM))   # wrong password: off the main thread, so STOP stays live
+
+        def work():
+            ok, text = session.set_interlock(False, secret)
+            GLib.idle_add(lambda: (ui.update(busy=False), act(ok, text), False)[2])
+
+        threading.Thread(target=work, daemon=True).start()
 
     interlock.connect("toggled", interlock_toggled)
     row_switch.connect("toggled", lambda b: None if ui["updating"] else act(*session.set_row_rules(b.get_active())))
@@ -1508,10 +1989,11 @@ def run(args) -> int:
     timing = {"start": time.monotonic()}
     result = {"code": 0, "done": False}
 
-    def finish() -> None:
+    def finish(why: str = "the Throttle window closed") -> None:
         if result["done"]:
             return
         result["done"] = True
+        session.close(why)              # in debug: speed 0 to every loco driven here, and the audit record
         refresh()
         if args.snapshot is not None:
             while Gtk.events_pending():
@@ -1531,7 +2013,7 @@ def run(args) -> int:
         for event in events:
             state.ingest(event)
         session.reload_roster()           # priorities changed in KITT LINK apply to the next decision
-        session.set_occupancy(*lo.read_report(args.data_dir, time.time()))
+        session.set_occupancy(*lo.read_report(args.data_dir, time.monotonic()))
         note = session.tick()
         if note:
             act(False, note)
@@ -1544,7 +2026,8 @@ def run(args) -> int:
 
     window.connect("destroy", lambda *_: finish())
     for sig_number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
-        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig_number, lambda *_: (finish(), False)[1])
+        GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig_number,
+                             lambda *_, name=signal.Signals(sig_number).name: (finish(f"{name} received"), False)[1])
     GLib.timeout_add(TICK_MS, tick)
     window.show_all()
     refresh()

@@ -14,12 +14,15 @@
 - Wiring: the power and logic wiring drawings, a draft with placeholders;
 - Schedule: every timed or automatic job and the train it drives; a job opens a side panel with its
   description and, behind "Show code", its EX-RAIL code read-only, sensor and turnout ids clickable;
-- Statistics: beers, volume, delivery distance, the leaderboards (every saved user, 0 too) and the test
-  laps, and a button that opens the Orders tab;
+- Statistics: beers, volume, delivery distance, consumption totals and peaks (busiest hour, day,
+  month and year, for the whole office and each person), the leaderboards (every saved user, 0 too;
+  one people category only if picked) with the beers per category, the test laps, and a button that opens the
+  Orders tab;
 - Orders: the Order beer box (a saved name or a new one, 1 to 24 beers, recorded through the order
   service), the fridge line, the big-order question and the live beer queue with Cancel (OrdersTab,
-  beer_orders.py). Delivery is not built yet, so orders wait in the queue;
-- Console: a few KITT commands (kitt_admin.Console). It is not a shell. Typing ``sudo`` there (and
+  beer_orders.py). Each order says who it is for and their category; a special guest's (client's)
+  order is served before the others. Delivery is not built yet, so orders wait in the queue;
+- Console: a few KITT commands (kitt_admin.Console). It is not a shell. Typing ``admin`` there (and
   nowhere else) asks for the Pi password: admin mode turns on only if the Pi accepts it (PAM service
   "sudo") and the user is in the Pi's "sudo" group. KITT LINK's own light look and colours, with
   Markdown-style output (link_admin.console_spans).
@@ -28,13 +31,17 @@ A Throttle window opened (loco double-click) while admin mode is on gets proof o
 environment (admin_token.py: a token, never a password), so its throttle debug needs only CONFIRM.
 
 Admin tabs, shown only in admin mode (a banner along the top says so, with a Leave button; it re-locks
-after 15 min idle):
+after 15 min idle). Developer mode (``dev`` in the Console) includes admin mode and adds the Test &
+routes tab (owner, 2026-12-12):
 
-- Test & routes: every route under a descriptive name, the last one run and quick-access pins; the
-  supervised lap in a terminal on the tab, with a Stop button; a live readout of both links and every
-  sensor. While a lap runs, this tab stays shown even outside admin mode, so STOP LAP stays in view;
-- Users & totals: Add user at the top; select a user, then "Edit <name>" to rename or delete them or
-  correct a total (recorded as a correction, with a reason); backups (Backup now, Restore) and the
+- Test & routes (developer mode): every route under a descriptive name, the last one run and
+  quick-access pins; the supervised lap in a terminal on the tab, with a Stop button; a live readout of
+  both links and every sensor. While a lap runs, this tab stays shown in every mode, so STOP LAP stays
+  in view;
+- Users & totals: Add user at the top (it asks for a category); a Show filter by people category; select
+  a user, then "Edit <name>" to rename or delete them, set their category (our organisation, guest,
+  special guest (client)), save a member's organisation email, or correct a total (recorded as a
+  correction, with a reason); backups (Backup now, Restore) and the
   newest admin changes. Every change goes to the audit log;
 - Roster: the same roster view as the read-only Roster window, with edit controls: a loco's train
   type, its own priority, and the priority of each type (each change logged). The source of each
@@ -74,6 +81,7 @@ from __future__ import annotations
 import datetime as dt
 import getpass
 import html
+import os
 import pathlib
 import re
 from dataclasses import dataclass
@@ -92,6 +100,7 @@ from services.pi_services import kitt_mute as km
 from services.pi_services import kitt_users as ku
 from services.pi_services import link_admin as lad
 from services.pi_services import link_debug as ldb
+from services.pi_services import remote_session as rs
 from services.pi_services import link_decode as ld
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
@@ -161,8 +170,9 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
     return f"<span {' '.join(attrs)}>{_esc(text)}</span>" if attrs else _esc(text)
 
 
-def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
+def header_markup(state: lm.MonitorState, now: float, mono_now: Optional[float] = None) -> Tuple[str, str]:
     """(status line, facts line) as Pango markup."""
+    age_now = time.monotonic() if mono_now is None else mono_now    # ages on the monotonic clock (UL6)
     status = _span(" KITT LINK ", "#FFFFFF", True, background="#0B6E99") + "  "
     colour = {"green": "#1A7F37", "bold yellow": "#B45309", "bold magenta": "#8E24AA"}.get(state.status_style, DIM)
     status += _span(state.status, colour, state.status_style.startswith("bold"))
@@ -171,7 +181,7 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
     status += "   " + _span(f"filter: {state.filter}", None if state.filter != "all" else DIM, state.filter != "all")
     if state.log_error:
         status += "   " + _span(state.log_error, "#B45309")
-    firmware = lfw.top_bar_text(state.firmware.attention(now))     # KITT LINK checks the firmware (view only)
+    firmware = lfw.top_bar_text(state.firmware.attention(age_now))     # KITT LINK checks the firmware (view only)
     if firmware:
         status += "   " + _span(firmware, "#B45309", True)
 
@@ -181,7 +191,7 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
         text = _span(f"{label}: ", DIM)
         if value is None:
             return text + _span("not seen", DIM)
-        return text + _span(value.value, colour_of(value.value), True) + _span(f"  {lm.fmt_age(now - value.ts)}", DIM)
+        return text + _span(value.value, colour_of(value.value), True) + _span(f"  {ld.age_text(lm.fmt_age, age_now, value.mono)}", DIM)
 
     def power_colour(v: str) -> str:
         """Track power: ON green, OFF red, anything else (unknown, mixed, restarted) yellow."""
@@ -199,7 +209,7 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
         if why:
             text += _span(f" ({reason})", "#B45309")
         if value is not None:
-            text += _span(f"  was {value.value} {lm.fmt_age(now - value.ts)}", DIM)
+            text += _span(f"  was {value.value} {ld.age_text(lm.fmt_age, age_now, value.mono)}", DIM)
         return text
 
     facts = "     ".join((
@@ -207,10 +217,10 @@ def header_markup(state: lm.MonitorState, now: float) -> Tuple[str, str]:
         board_fact(f"LOCO {ld.WATCH_LOCO}", last.loco, lambda v: "#C62828" if "EMERGENCY" in v else "#0B6E99", False),
         fact("LAST RFID TAG", last.tag, lambda v: lp.TRAIN_MAGENTA),
         _span("CSB1 restart / e-stop sent: ", DIM)
-        + _span(lm.fmt_age(now - last.csb1_restart.ts) if last.csb1_restart else "none seen",
+        + _span(ld.age_text(lm.fmt_age, age_now, last.csb1_restart.mono) if last.csb1_restart else "none seen",
                 "#B45309" if last.csb1_restart else DIM)
         + _span(" / ", DIM)
-        + _span(lm.fmt_age(now - last.estop_sent.ts) if last.estop_sent else "none seen",
+        + _span(ld.age_text(lm.fmt_age, age_now, last.estop_sent.mono) if last.estop_sent else "none seen",
                 "#B45309" if last.estop_sent else DIM),
     ))
     return status, facts
@@ -263,10 +273,10 @@ def sensor_detail_markup(row: lsn.SensorRow, now: float) -> str:
     if row.now != ls.HEALTH_WORDS[row.health]:       # the reading, unless it only repeats the status
         lines.append(_span(row.now, colour, row.health != ls.PLACEHOLDER))
     if row.last is not None:
-        lines.append(_span("LAST REPORT  ", DIM) + _esc(f"{row.last.value}, {lm.fmt_age(now - row.last.ts)}"
-                                                        f" (this value since {lm.fmt_age(now - row.last.since)})"))
+        lines.append(_span("LAST REPORT  ", DIM) + _esc(f"{row.last.value}, {ld.age_text(lm.fmt_age, now, row.last.mono)}"
+                                                        f" (this value since {ld.age_text(lm.fmt_age, now, row.last.since_mono)})"))
     if row.previous is not None:
-        lines.append(_span("BEFORE THAT  ", DIM) + _esc(f"{row.previous.value}, until {lm.fmt_age(now - row.previous.ts)}"))
+        lines.append(_span("BEFORE THAT  ", DIM) + _esc(f"{row.previous.value}, until {ld.age_text(lm.fmt_age, now, row.previous.mono)}"))
     if row.last is not None and row.last.raw:
         lines.append(_span("RAW  ", DIM) + _span(row.last.raw, TEXT_COLOURS["rx"]))
     if row.details:
@@ -407,7 +417,8 @@ def loco_rows(state: lm.MonitorState, roster, now: float, names: Optional[Dict[i
               admin: bool = False) -> List[LocoRow]:
     """One row per active loco for the table on the Monitor tab. ``names``: route id -> descriptive name
     (kitt/routes/routes.toml); a route without one shows the sketch's title. ``admin``: admin mode is
-    on, so the tooltip may show where the history came from."""
+    on, so the tooltip may show where the history came from. ``now`` is the monotonic clock (audit S5): the
+    active and automation windows and the age shown run on the events' ``mono`` stamps."""
     book = state.locos
     active = book.active(now)
     holders = state.untapped.get("csb1", [])
@@ -422,12 +433,12 @@ def loco_rows(state: lm.MonitorState, roster, now: float, names: Optional[Dict[i
             place = state.layout.diagram.blocks[where.block].title + ("" if where.how == "RFID tag" else " (assumed)")
         else:
             place = "unknown"
-        last = max(t for t in (seen.ts, seen.commanded_ts, -1.0) if t is not None)
+        last = max((t for t in (seen.mono, seen.commanded_mono) if t is not None), default=None)
         label = f"{seen.cab}" + (f" · {entry.model}" if entry and entry.model else "")
         rows.append(LocoRow(seen.cab, label, str(entry.picture) if entry and entry.picture else None, speed, direction,
                             f"{auto.route} · {(names or {}).get(auto.route) or auto.name}" if auto else "—",
                             control, level, place,
-                            lm.fmt_age(now - last) if last >= 0 else "",
+                            lm.fmt_age(now - last) if last is not None else "",
                             lad.type_cell(entry), lad.history_tooltip(entry, admin)))
     return rows
 
@@ -493,9 +504,9 @@ def sensor_popover_markup(row: Optional[lsn.SensorRow], spec: Optional[lx.Sensor
     if row is not None:
         lines.append(_span("Now: ", DIM) + _span(row.now, HEALTH_COLOURS[row.health], True))
         if row.last is not None:
-            lines.append(_span("Last report: ", DIM) + _esc(f"{row.last.value}, {lm.fmt_age(now - row.last.ts)}"))
+            lines.append(_span("Last report: ", DIM) + _esc(f"{row.last.value}, {ld.age_text(lm.fmt_age, now, row.last.mono)}"))
         lines.append(_span("Before that: ", DIM) + _esc(
-            f"{row.previous.value}, until {lm.fmt_age(now - row.previous.ts)}" if row.previous is not None
+            f"{row.previous.value}, until {ld.age_text(lm.fmt_age, now, row.previous.mono)}" if row.previous is not None
             else "none seen"))
     lines.append(_span("Double-click the row to open it on the Sensors tab.", DIM))
     return "\n".join(lines)
@@ -525,7 +536,7 @@ def card_rows(cab: int, roster, rows: List[LocoRow], admin: bool) -> List[Tuple[
 
 
 def loco_marks(state: lm.MonitorState, roster, now: float, picked: Optional[int] = None) -> Tuple[lp.LocoMark, ...]:
-    """Every active loco with a known block, for its icon on the plan."""
+    """Every active loco with a known block, for its icon on the plan. ``now``: monotonic (audit S5)."""
     active = state.locos.active(now)
     marks = []
     for seen in active:
@@ -539,7 +550,7 @@ def loco_marks(state: lm.MonitorState, roster, now: float, picked: Optional[int]
 
 
 def loco_focus(state: lm.MonitorState, roster, cab: int, now: float) -> Tuple[Optional[lp.Focus], str]:
-    """The plan highlight for a picked loco, and a line saying what it shows."""
+    """The plan highlight for a picked loco, and a line saying what it shows. ``now``: monotonic."""
     seen = state.locos.locos.get(cab)
     if seen is None or state.layout is None:
         return None, ""
@@ -564,7 +575,8 @@ def loco_focus(state: lm.MonitorState, roster, cab: int, now: float) -> Tuple[Op
 
 
 def pending_blocks(state: lm.MonitorState, roster, now: float) -> Tuple[str, ...]:
-    """The next block ahead of each active train, where nothing is guessed (link_locos.next_block)."""
+    """The next block ahead of each active train, where nothing is guessed (link_locos.next_block).
+    ``now``: monotonic (audit S5)."""
     if state.layout is None:
         return ()
     active = state.locos.active(now)
@@ -716,6 +728,7 @@ def mute_markup(muted: bool, reach: ldb.MuteReach, laps: List[int], sent: Option
 # -- Orders tab (beer_orders.py): its own class, so it stays apart from the rest of the window ------------
 
 OK_GREEN, BAD_RED, WARN_AMBER = "#1A7F37", "#C62828", "#B45309"
+SPECIAL_GOLD = "#8A6100"        # a special guest's (client's) order on the Orders tab: served first
 
 
 class OrdersTab:
@@ -1017,7 +1030,22 @@ class OrdersTab:
         self.add_row.show()
         self.add_entry.grab_focus()
 
+    def refused(self, what: str) -> bool:
+        """D-497: a remote session is view only. True (and the refusal shown) if ``what`` may not go ahead.
+        With no session (never in KITT LINK itself), the remote check is asked directly (fail closed)."""
+        gate = getattr(self.session, "may_output", None)
+        if gate is not None:
+            text = gate(what)
+        else:
+            reason = rs.remote_reason()
+            text = f"Refused: {what}. This session is remote ({reason}), so it is view only (D-497)." if reason else ""
+        if text:
+            self.tell(False, text)
+        return bool(text)
+
     def place(self, name: str, qty: int, new: bool, choice: str = "") -> None:
+        if self.refused("order beer"):
+            return
         result = self.queue.place(self.users, name, qty, self.by, new=new, choice=choice)
         if result.needs == bo.CHECK_PARTIAL and result.check is not None:
             free = result.check.free
@@ -1026,6 +1054,8 @@ class OrdersTab:
                                 f"restocked. Or order only {free}.",
                                 [("Cancel", self.Gtk.ResponseType.CANCEL), (f"Order only {free}", 2),
                                  (f"Order {free} now, the rest later", 1)])
+            if response in (1, 2) and self.refused("order beer"):
+                return                  # the session turned remote while the question was open
             if response == 1:
                 result = self.queue.place(self.users, name, qty, self.by, new=new, choice=bo.CHOICE_PARTIAL)
             elif response == 2:
@@ -1038,6 +1068,8 @@ class OrdersTab:
                                 [("Cancel", self.Gtk.ResponseType.CANCEL), ("Order 1 beer", 1)])
             if response != 1:
                 self.say("Not ordered.", DIM)
+                return
+            if self.refused("order beer"):
                 return
             result = self.queue.place(self.users, name, 1, self.by, new=new)
         if result.needs:            # the fridge changed while the question was open
@@ -1054,10 +1086,14 @@ class OrdersTab:
     # -- the queue ----------------------------------------------------------------------------------
 
     def cancel(self, row: bo.Row) -> None:
+        if self.refused("cancel an order"):
+            return
         detail = (f"{row.delivered} of {row.ordered} delivered. If a beer is being dispensed it finishes first; "
                   "then the order is cancelled and the beer train released.")
         if self.ask(f"Cancel order {row.id} for {row.name}?", detail,
                     [("Keep the order", self.Gtk.ResponseType.CANCEL), ("Cancel the order", 1)]) != 1:
+            return
+        if self.refused("cancel an order"):
             return
         try:
             self.tell(True, self.queue.cancel(row.id, self.by))
@@ -1067,12 +1103,16 @@ class OrdersTab:
         self.refresh(force=True)
 
     def requeue(self, row: bo.Row) -> None:
+        if self.refused("put an order back in the queue"):
+            return
         if not self.admin():
             self.tell(False, "Admin mode is off: nothing was changed.")
             return
         if self.ask(f"Put order {row.id} back in the queue?",
                     "Only after the beer train and the elevator were checked for beer.",
                     [("Not yet", self.Gtk.ResponseType.CANCEL), ("Put it back", 1)]) != 1:
+            return
+        if self.refused("put an order back in the queue"):   # re-checked after the question (D-497)
             return
         if not self.admin():       # the question may have been open past the idle re-lock
             self.tell(False, "Admin mode is off: nothing was changed.")
@@ -1095,6 +1135,8 @@ class OrdersTab:
 
     def answer(self, accept: bool) -> None:
         if self.prompt_order is None:
+            return
+        if self.refused("answer a big order"):
             return
         try:
             self.tell(True, self.queue.answer_big_order(self.prompt_order, accept, self.by))
@@ -1157,7 +1199,7 @@ class OrdersTab:
             colour = BAD_RED if row.attention else (OK_GREEN if row.state in (bo.IN_PROGRESS,) or
                                                    row.state.startswith("dispensing") else None)
             self._cell(row.position, 0, index, None, True)
-            self._cell(row.name, 1, index, None, True)
+            self._cell(row.for_whom, 1, index, SPECIAL_GOLD if row.category == ku.SPECIAL_GUEST else None, True)
             self._cell(str(row.ordered), 2, index, xalign=1.0)
             self._cell(str(row.delivered), 3, index, xalign=1.0)
             self._cell(str(row.outstanding), 4, index, None, True, 1.0)
@@ -1192,6 +1234,11 @@ def add_user_dialog(Gtk, window, users: ku.Users, by: str, allowed: Callable[[],
     entry.set_width_chars(36)
     entry.set_activates_default(True)
     box.pack_start(entry, False, False, 0)
+    box.pack_start(Gtk.Label(label="Category:", xalign=0), False, False, 0)
+    category = Gtk.ComboBoxText()
+    for value, label in lad.category_choices():
+        category.append(value, label)
+    box.pack_start(category, False, False, 0)
     note = Gtk.Label(xalign=0)
     note.set_line_wrap(True)
     box.pack_start(note, False, False, 0)
@@ -1207,10 +1254,16 @@ def add_user_dialog(Gtk, window, users: ku.Users, by: str, allowed: Callable[[],
             if saved is not None:
                 note.set_markup(_span(f"{name} is already saved as {saved}. Type a different name.", BAD_RED, True))
                 continue
+            chosen = category.get_active_id()
+            if not chosen:
+                note.set_markup(_span("Pick a category: our organisation, guest or special guest (client).",
+                                      BAD_RED, True))
+                continue
             if not allowed():          # admin mode may have re-locked while the dialog was open
-                return False, "Admin mode is off: nothing was changed. Type sudo on the Console tab."
+                return False, "Admin mode is off: nothing was changed. Type admin on the Console tab."
             try:
-                return True, f"Added {users.add(name, by=by, audited=True)}."
+                added = users.add(name, by=by, audited=True, category=chosen)
+                return True, f"Added {added} ({ku.category_label(users.category(added)).lower()})."
             except (ku.UserError, OSError) as exc:
                 note.set_markup(_span(str(exc), BAD_RED, True))
     finally:
@@ -1339,10 +1392,12 @@ def checked_by_eye_dialog(Gtk, window, blocks: Sequence[Tuple[str, str]], locos:
         dialog.destroy()
 
 
-def run_gui(args, clock: Callable[[], float] = time.time) -> int:
+def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[], float] = time.monotonic) -> int:
+    # ``clock``: the wall clock, for what is shown and logged. ``mono_clock``: the monotonic clock the
+    # occupancy engine times its hold-off, coasting, stale and RFID-pair windows on (D-358).
     snapshot_admin = bool(getattr(args, "snapshot_admin", False))
-    # PLACEHOLDER gate for developer-mode tabs until developer mode (kitt_modes.py, docs/permission-modes.md)
-    # exists: the Cirkitt Designer tab is shown only when KITT LINK is started with --cirkitt-preview.
+    # PLACEHOLDER gate kept from before developer mode existed: --cirkitt-preview also shows the Cirkitt
+    # Designer tab (only that one). Developer mode itself is entered with dev in the Console.
     developer_preview = bool(getattr(args, "cirkitt_preview", False))
     refused = lad.check_tab_arg(args.tab, args.snapshot is not None, snapshot_admin, developer_preview)
     if refused:
@@ -1367,7 +1422,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         print("KITT Link Monitor: no display for the graphical window", file=sys.stderr)
         return 1
     try:
-        state, source, log, ports = lm.prepare(args, clock)
+        state, source, log, ports = lm.prepare(args, clock, mono_clock)
     except lm.SetupError as exc:
         print(exc, file=sys.stderr)
         return 1
@@ -1462,7 +1517,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             super().__init__()
             self.link = link
             title = Gtk.Label(xalign=0)
-            title.set_markup(_span(lm.TITLES[link], None, True))
+            title.set_markup(_span(lm.TITLES[link], None, True) + _span(f"  ·  {lm.TIME_NOTE}", DIM))
+            title.set_tooltip_text(f"Each line's time is UTC; Vancouver is UTC-7 ({lm.TIME_NOTE}, D-383).")
             self.set_label_widget(title)
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             box.set_border_width(4)
@@ -1579,7 +1635,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     banner_label.set_margin_start(10)
     banner.pack_start(banner_label, True, True, 0)
     leave_button = Gtk.Button(label="Leave admin mode")
-    leave_button.set_tooltip_text("Turns admin mode off now and hides the admin tabs (same as exit in the Console).")
+    leave_button.set_tooltip_text("Turns admin mode (and developer mode) off now and hides their tabs.")
     leave_button.set_margin_top(3)
     leave_button.set_margin_bottom(3)
     leave_button.set_margin_end(6)
@@ -1689,6 +1745,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     # The occupancy engine (occupancy.py): fed in tick(), drawn on the plan, HALT banner above. It shares
     # its report and HALT latch through files in data_dir, but never from a demo, a replay or a snapshot.
     # On a live tap, the CSB1's detectors count as UNKNOWN while the CSB1 link cannot be seen.
+    # It runs on mono_clock (monotonic); the wall clock goes with it only for the report's stamp (D-358).
     occ, occ_problem = lo.Tracker.build(state.layout.diagram if state.layout is not None else None, args.layout,
                                         bool(args.demo), data_dir, roster,
                                         persist=args.snapshot is None and not args.demo and args.replay is None,
@@ -1949,16 +2006,22 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         import importlib.util
         import subprocess
 
-        if importlib.util.find_spec("services.pi_services.throttle_gui") is None:
+        refused = session.may_output(f"open the Throttle window for {cab}")
+        if refused:
+            ui["note"] = refused
+        elif importlib.util.find_spec("services.pi_services.throttle_gui") is None:
             ui["note"] = (f"Control {cab}: the Throttle window is not built yet (next update; it starts in dry "
                           "run, sending nothing until it is armed).")
         else:
             # In admin mode the window gets the proof of it (a token, in its environment and never on the
             # command line), so throttle debug can open with CONFIRM alone. Otherwise debug stays greyed.
             token = session.token()
+            env = at.child_environment(token)
+            # Every window gets KITT LINK's PID, in every mode, so it reads the view-only marker (D-497).
+            env[at.LINK_PID_ENV] = str(os.getpid())
             subprocess.Popen([sys.executable, "-m", "services.pi_services.throttle_gui", "--loco", str(cab),
                               "--data-dir", str(data_dir)],          # where the occupancy report is shared
-                             cwd=str(lm.REPO), start_new_session=True, env=at.child_environment(token))
+                             cwd=str(lm.REPO), start_new_session=True, env=env)
             if token:
                 ui["note"] = f"Opening the Throttle window for {cab}: throttle debug available (admin mode)."
             elif session.is_admin():
@@ -2187,7 +2250,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if key not in rows:
             return False
         popover_wait["key"] = key
-        markup = sensor_popover_markup(tree["rows"].get(key), xref.specs.get(key), xref.where_used(key), clock())
+        markup = sensor_popover_markup(tree["rows"].get(key), xref.specs.get(key), xref.where_used(key),
+                                       mono_clock())      # the rows age by mono stamps (UL6)
         popover_label.set_markup(markup)
         if args.snapshot is not None:
             # TEST ONLY: an off-screen window cannot show a popover, so its content is drawn on its own and
@@ -2589,15 +2653,22 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     users = ku.Users(data_dir, webapp_data=pathlib.Path(args.webapp_data))
     # The proof of admin mode for the Throttle window (admin_token.py) lives in $XDG_RUNTIME_DIR; a test
     # snapshot keeps none.
-    session = ka.AdminSession(user=pi_user, audit=data_dir / ku.AUDIT_FILE,
-                              token_path=at.default_path() if args.snapshot is None else None)
+    token_path = at.default_path() if args.snapshot is None else None
+    session = ka.AdminSession(user=pi_user, audit=data_dir / ku.AUDIT_FILE, token_path=token_path,
+                              marker_folder=token_path.parent if token_path is not None else None)
+    if token_path is not None:
+        at.clear_view_only(token_path.parent, os.getpid())   # a marker left by a crashed run with this PID
     snapshot_admin = snapshot_admin and args.snapshot is not None     # test snapshots only: never admin mode
     admin_ui = {"shown": None, "checking": False, "history": [], "back": 0, "banner": "", "was_on": False,
-                "off_said": False}
+                "was_dev": False, "off_said": False}
 
     def admin_view() -> bool:
         """The admin tabs and banner are shown: admin mode is on (or a --snapshot-admin test picture)."""
         return snapshot_admin or session.is_admin()
+
+    def dev_view() -> bool:
+        """The developer tabs are shown: developer mode is on (or a --snapshot-admin test picture)."""
+        return snapshot_admin or session.is_developer()
 
     # -- Statistics tab: tiles, order beer, leaderboards, deliveries per train --
     stats_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
@@ -2626,6 +2697,46 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     to_orders_note.set_markup(_span("Orders are placed and followed on the Orders tab; they are counted here.", DIM))
     to_orders_row.pack_start(to_orders_note, False, False, 0)
     stats_page.pack_start(to_orders_row, False, False, 0)
+    stats_filter_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    stats_filter_row.pack_start(Gtk.Label(label="Show"), False, False, 0)
+    stats_filter = Gtk.ComboBoxText()
+    for value, label in lad.CATEGORY_FILTERS:
+        stats_filter.append(value, label)
+    stats_filter.set_active_id(lad.ALL_CATEGORIES)
+    stats_filter.set_tooltip_text("One people category only: our organisation, guests, special guests (clients), "
+                                  "for the consumption peaks and the leaderboards. The tiles always count everyone.")
+    stats_filter_row.pack_start(stats_filter, False, False, 0)
+    stats_categories = Gtk.Label(xalign=0)
+    stats_categories.set_line_wrap(True)
+    stats_filter_row.pack_start(stats_categories, True, True, 8)
+    stats_page.pack_start(stats_filter_row, False, False, 0)
+    # Consumption peaks (link_stats.load_consumption): the whole office, then each person
+    peaks_title = Gtk.Label(xalign=0)
+    peaks_title.set_markup(_span("CONSUMPTION · TOTALS AND PEAKS", None, True) + "   "
+                           + _span("busiest hour, day, month and year in the Pi's local time, with when; KITT LINK "
+                                   "orders only (the only beers with a time)", DIM))
+    stats_page.pack_start(peaks_title, False, False, 0)
+    # who, category, beers, 4 busiest, 4 current, weight (bold for the office row)
+    peaks_store = Gtk.ListStore(*([str] * 11), int)
+    peaks_table = Gtk.TreeView(model=peaks_store)
+    for index, heading in enumerate(("Who", "Category", "Beers")
+                                    + tuple(lst.PERIOD_TITLES[p] for p in lst.PERIODS)
+                                    + tuple(lst.CURRENT_TITLES[p] for p in lst.PERIODS)):
+        renderer = Gtk.CellRendererText()
+        column = Gtk.TreeViewColumn(heading, renderer, text=index, weight=11)
+        column.set_resizable(True)
+        column.set_expand(index == 0)
+        if index == 2 or index >= 7:
+            renderer.set_property("xalign", 1.0)
+        peaks_table.append_column(column)
+    peaks_scroll = Gtk.ScrolledWindow()
+    peaks_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+    peaks_scroll.set_size_request(-1, 150)
+    peaks_scroll.add(peaks_table)
+    stats_page.pack_start(peaks_scroll, False, False, 0)
+    peaks_note = Gtk.Label(xalign=0)
+    peaks_note.set_line_wrap(True)
+    stats_page.pack_start(peaks_note, False, False, 0)
     boards =Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10, homogeneous=True)
     board_stores = {}
     for key, heading in (("weekly", "LEADERBOARD · THIS WEEK"), ("all_time", "LEADERBOARD · ALL TIME"),
@@ -2670,7 +2781,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def refresh_names() -> None:
         orders_tab.refresh_names()
 
-    # -- Console tab: kitt_admin's few commands; sudo here (and only here) turns admin mode on --
+    # -- Console tab: kitt_admin's few commands; admin here (and only here) turns admin mode on --
     console_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
     console_page.set_border_width(8)
     console_head = Gtk.Label(xalign=0)
@@ -2762,7 +2873,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         console_scroll_end()
 
     def console_prompt_set(prompt: str, hidden: bool) -> None:
-        colour = look["admin"] if prompt.startswith(ka.Console.ADMIN_PROMPT) else look["fg"]
+        colour = look["admin"] if prompt.startswith((ka.Console.ADMIN_PROMPT, ka.Console.DEV_PROMPT)) else look["fg"]
         console_prompt.set_markup(f'<span font_family="monospace" weight="bold" foreground="{colour}">'
                                   f"{_esc(prompt)}</span>")
         console_entry.set_visibility(not hidden)          # the password is never shown
@@ -2771,25 +2882,36 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def console_show(result: ka.ConsoleResult) -> None:
         if result.action == ka.ACTION_CLEAR:
             console_buf.set_text("")
-        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF):
+        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_ON, ka.ACTION_DEV_OFF):
             console_write(result.lines, "admin")
         else:
             console_write(result.lines, None, result.kind)
         console_prompt_set(result.prompt, result.hidden)
-        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF):
-            admin_ui["off_said"] = result.action == ka.ACTION_ADMIN_OFF
+        if result.action in (ka.ACTION_ADMIN_ON, ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_ON, ka.ACTION_DEV_OFF):
+            admin_ui["off_said"] = result.action in (ka.ACTION_ADMIN_OFF, ka.ACTION_DEV_OFF)
+            apply_admin_view()
+            refresh(clock(), force=True)
+        if result.action == ka.ACTION_VIEW_ONLY:
+            # D-497: the session just turned remote. Ctrl-C to every supervised lap on the Pi (a stop,
+            # D-495), including one in its own terminal window, which a screen-sharing viewer can reach.
+            sent, failed = ldb.stop_laps()
+            lines = [f"D-497: Ctrl-C sent to the supervised lap (pid {', '.join(map(str, sent))})."] if sent else []
+            lines += [f"COULD NOT STOP pid {pid}: {why}." for pid, why in failed]
+            if lines:
+                console_write(lines, None, ka.KIND_ERROR)
+            debug["lap_scan"] = 0.0
             apply_admin_view()
             refresh(clock(), force=True)
 
     def console_status() -> List[str]:
         now = clock()
         power = state.last.power
-        active = state.locos.active(now)
+        active = state.locos.active(mono_clock())       # monotonic (audit S5)
         laps = scan_laps()
         return ["# Status",
                 f"- KITT LINK: {ka.md_escape(state.status)}",
                 "- Track power, last seen: "
-                + (f"**{power.value}**, {lm.fmt_age(now - power.ts)}" if power else "not seen"),
+                + (f"**{power.value}**, {ld.age_text(lm.fmt_age, mono_clock(), power.mono)}" if power else "not seen"),
                 "- Locos reported in the last 30 min: " + (", ".join(str(s.cab) for s in active) or "none"),
                 "- Supervised lap: " + (f"**running** (pid {', '.join(map(str, laps))})" if laps else "not running"),
                 "> KITT LINK is not a safety device: look at the layout."]
@@ -2798,6 +2920,9 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         """The Console calls this only once the fridge rules allow the order or the person typed yes to a
         partial order (kitt_admin.Console), so a partial order is accepted here. The same queue and rules as
         the Orders tab's order box."""
+        refused = session.may_output("order beer")
+        if refused:
+            return False, ka.md_escape(refused)
         result = queue.place(users, name, qty, lad.order_by(pi_user, "Console"), new=new, choice=bo.CHOICE_PARTIAL)
         if result.ok:
             orders_changed()
@@ -2809,6 +2934,10 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         for title, board in (("This week", stats.weekly), ("All time", stats.all_time)):
             top = ", ".join(f"{ka.md_escape(name)} {count}" for name, count in board[:5])
             lines.append(f"- {title}: {top or 'none yet'}")
+        lines.append(f"- {ka.md_escape(lad.category_line(stats.by_category))}")
+        office = lst.load_consumption(args.data_dir, args.webapp_data).office
+        lines.append("- Busiest (whole office): " + ka.md_escape(", ".join(
+            f"{p} {office.peaks[p].text(p)}" for p in lst.PERIODS)))
         lines.append(f"- Test laps: {stats.laps_completed} completed, {stats.laps_stopped} cancelled or stopped")
         return lines + [ka.md_escape(p) for p in stats.problems]
 
@@ -2961,7 +3090,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                                      "off and reports whether the CSB1 confirmed power off.")
     lap_status = Gtk.Label(xalign=0)
     lap_status.set_line_wrap(True)
-    # The loco the lap drives (--loco): the roster's locos, 6313 first. KITT LINK only passes the number on.
+    # The loco the lap drives (--loco): the lap's D-297 allowlist (ldb.LAP_LOCOS), 6313 first, not the roster;
+    # no other roster loco is offered. KITT LINK only passes the number on.
     # It is set here once, when the tab is built; after that only the person changes it. The Start button and
     # "Run this route" both start the lap with the loco shown here (ldb.selected_lap_loco).
     lap_loco_combo = Gtk.ComboBoxText()
@@ -2970,7 +3100,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     if not lap_loco_combo.set_active_id(str(ldb.LAP_DEFAULT_LOCO)):
         lap_loco_combo.set_active(0)
     lap_loco_combo.set_tooltip_text("The loco the lap drives, for this Start button and for \"Run this route\" "
-                                    "(route 101) alike. 6313 runs ROUTE 101 as before. Any other loco: the "
+                                    "(route 101) alike. Only the lap's allowlisted locos are offered "
+                                    "(D-297). 6313 runs ROUTE 101 as before. Any other loco: the "
                                     "lap reserves block 1 itself and does not set the turnouts, so check by eye "
                                     "that turnouts 1 and 2 are closed.")
     lap_bar.pack_start(Gtk.Label(label="Loco"), False, False, 0)
@@ -2995,7 +3126,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if colour.parse(lad.LAP_TERMINAL["fg"]) and background.parse(lad.LAP_TERMINAL["bg"]):
             terminal.set_colors(colour, background, None)       # dark (Darcula); default palette
         # Shown on the screen only (nothing runs): where the lap will appear. Start lap clears it.
-        terminal.feed(b"\x1b[38;2;128;128;128mThe supervised lap runs here. Press \"Run supervised test lap\" above (admin "
+        terminal.feed(b"\x1b[38;2;128;128;128mThe supervised lap runs here. Press \"Run supervised test lap\" above (developer "
                       b"mode), then answer its questions in this terminal.\r\nNothing is running now.\x1b[0m\r\n")
         term_scroll = Gtk.ScrolledWindow()
         term_scroll.add(terminal)
@@ -3070,16 +3201,24 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                                      "capitals is refused. Logged.")
     users_top.pack_start(add_user_button, False, False, 0)
     users_top.pack_start(users_head, True, True, 0)
+    users_filter = Gtk.ComboBoxText()
+    for value, label in lad.CATEGORY_FILTERS:
+        users_filter.append(value, label)
+    users_filter.set_active_id(lad.ALL_CATEGORIES)
+    users_filter.set_tooltip_text("Show one people category only. The totals line below counts everyone.")
+    users_top.pack_end(users_filter, False, False, 0)
+    users_top.pack_end(Gtk.Label(label="Show"), False, False, 0)
     users_left.pack_start(users_top, False, False, 0)
-    # name, this week, all time, on orders, corrections, note, registered
-    user_store = Gtk.ListStore(str, str, str, str, str, str, bool)
+    # name, category, this week, all time, on orders, corrections, email, note, registered
+    user_store = Gtk.ListStore(str, str, str, str, str, str, str, str, bool)
     user_table = Gtk.TreeView(model=user_store)
-    for index, heading in enumerate(("Name", "This week", "All time", "On orders", "Corrections", "Note")):
+    for index, heading in enumerate(("Name", "Category", "This week", "All time", "On orders", "Corrections",
+                                     "Organisation email", "Note")):
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index)
         column.set_resizable(True)
-        column.set_expand(index in (0, 5))
-        if index in (1, 2, 4):
+        column.set_expand(index in (0, 7))
+        if index in (2, 3, 5):
             renderer.set_property("xalign", 1.0)
         user_table.append_column(column)
     user_scroll = Gtk.ScrolledWindow()
@@ -3092,7 +3231,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     edit_title = Gtk.Label(xalign=0)
     selected_bar.pack_start(edit_title, False, False, 0)
     edit_user_button = Gtk.Button(label="Edit")
-    edit_user_button.set_tooltip_text("Shows rename, record a correction and delete for this user.")
+    edit_user_button.set_tooltip_text("Shows rename, category, organisation email, record a correction and delete "
+                                      "for this user.")
     edit_user_button.set_no_show_all(True)
     selected_bar.pack_start(edit_user_button, False, False, 0)
     users_left.pack_start(selected_bar, False, False, 0)
@@ -3120,9 +3260,27 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     edit_grid.attach(adjust_spin, 1, 1, 1, 1)
     edit_grid.attach(reason_entry, 2, 1, 1, 1)
     edit_grid.attach(adjust_button, 3, 1, 2, 1)
+    category_combo = Gtk.ComboBoxText()
+    for value, label in lad.category_choices():
+        category_combo.append(value, label)
+    category_button = Gtk.Button(label="Set category")
+    category_button.set_tooltip_text("Our organisation, guest, or special guest (client): a special guest's beer "
+                                     "orders are served before everyone else's. Logged.")
+    edit_grid.attach(Gtk.Label(label="Category", xalign=0), 0, 2, 1, 1)
+    edit_grid.attach(category_combo, 1, 2, 2, 1)
+    edit_grid.attach(category_button, 3, 2, 2, 1)
+    email_entry = Gtk.Entry()
+    email_entry.set_placeholder_text("organisation email (members only; empty removes it)")
+    email_entry.set_hexpand(True)
+    email_button = Gtk.Button(label="Save email")
+    email_button.set_tooltip_text("Only a member of our organisation has an organisation email. Kept on the Pi "
+                                  "only. Logged.")
+    edit_grid.attach(Gtk.Label(label="Organisation email", xalign=0), 0, 3, 1, 1)
+    edit_grid.attach(email_entry, 1, 3, 2, 1)
+    edit_grid.attach(email_button, 3, 3, 1, 1)
     edit_done_button = Gtk.Button(label="Done")
     edit_done_button.set_tooltip_text("Hides these controls again.")
-    edit_grid.attach(edit_done_button, 4, 2, 1, 1)
+    edit_grid.attach(edit_done_button, 4, 3, 1, 1)
     edit_frame.add(edit_grid)
     edit_frame.set_no_show_all(True)        # shown only after "Edit <name>" is clicked
     edit_grid.show_all()
@@ -3184,11 +3342,16 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     backup_state = {"day": None, "retry": 0.0, "running": False, "note": ""}
 
     def admin_allowed(result: Gtk.Label) -> bool:
-        """Every admin edit first checks that admin mode is still on (it may have re-locked)."""
+        """Every admin edit first checks that admin mode is still on (it may have re-locked), and that the
+        session is not remote (D-497: users, totals, backup and restore are refused while view only)."""
+        refused = session.may_output("an admin edit (users, totals, backup or restore)")
+        if refused:
+            result.set_markup(_span(refused, "#C62828", True))
+            return False
         if session.is_admin():
             session.touch()
             return True
-        result.set_markup(_span("Admin mode is off: nothing was changed. Type sudo on the Console tab.",
+        result.set_markup(_span("Admin mode is off: nothing was changed. Type admin on the Console tab.",
                                 "#C62828", True))
         apply_admin_view()
         return False
@@ -3212,7 +3375,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def chosen_user() -> Optional[str]:
         name = ui.get("user")
         row = next((r for r in user_store if r[0] == name), None)
-        return name if row is not None and row[6] else None
+        return name if row is not None and row[8] else None
 
     def rename_clicked(_button) -> None:
         old = chosen_user()
@@ -3258,6 +3421,34 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         adjust_spin.set_value(0)
         reason_entry.set_text("")
         users_done(True, f"Correction {record['delta']:+d} for {name} recorded ({record['reason']}).")
+
+    def category_clicked(_button) -> None:
+        name = chosen_user()
+        chosen = category_combo.get_active_id()
+        if name is None or not chosen or not admin_allowed(users_result):
+            return
+        had_email = users.email(name)
+        try:
+            category = users.set_category(name, chosen, by=session.user)
+        except (ku.UserError, OSError) as exc:
+            users_done(False, f"Category not set: {exc}")
+            return
+        message = f"{name} is now {ku.category_label(category).lower()}."
+        if had_email and category != ku.MEMBER:
+            message += " Their organisation email was removed (members only)."
+        email_entry.set_text(users.email(name))
+        users_done(True, message)
+
+    def email_clicked(_button) -> None:
+        name = chosen_user()
+        if name is None or not admin_allowed(users_result):
+            return
+        try:
+            email = users.set_email(name, email_entry.get_text(), by=session.user)
+        except (ku.UserError, OSError) as exc:
+            users_done(False, f"Email not saved: {exc}")
+            return
+        users_done(True, f"Organisation email for {name} saved." if email else f"Organisation email for {name} removed.")
 
     def backup_now_clicked(_button) -> None:
         if not admin_allowed(backup_note):
@@ -3309,6 +3500,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             return
         ui["editing"] = name
         rename_entry.set_text(name)
+        category_combo.set_active_id(users.category(name) or None)
+        email_entry.set_text(users.email(name))
         refresh_users_edit()
 
     def edit_done_clicked(_button) -> None:
@@ -3330,8 +3523,11 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         admin_on = session.is_admin()
         can = name is not None and admin_on
         for widget in (rename_entry, rename_button, delete_button, adjust_spin, reason_entry, adjust_button,
-                       edit_user_button):
+                       edit_user_button, category_combo, category_button):
             widget.set_sensitive(can)
+        member = can and next((r[1] for r in user_store if r[0] == name), "") == ku.category_label(ku.MEMBER)
+        for widget in (email_entry, email_button):
+            widget.set_sensitive(member)            # an organisation email is for members only
         add_user_button.set_sensitive(admin_on)
         # shown in admin mode (a --snapshot-admin picture draws them too, never usable); usable only in admin mode
         show = name is not None and admin_view()
@@ -3353,7 +3549,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def refresh_users() -> None:
         totals = users.totals()
-        rows = lad.user_rows(totals)
+        rows = lad.user_rows(totals, lad.category_filter(users_filter.get_active_id()))
         if [list(r) for r in user_store] != [list(r) for r in rows]:
             selection = user_table.get_selection()
             selection.handler_block(user_handler)       # rebuilding must not look like a new pick
@@ -3367,6 +3563,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             finally:
                 selection.handler_unblock(user_handler)
         users_total.set_markup(_span(lad.totals_line(totals), None, True)
+                               + "\n" + _span(lad.category_line(totals.by_category()), DIM)
                                + "".join("\n" + _span(p, "#C62828", True) for p in totals.problems))
         backups = lad.backup_rows(kb.list_backups(data_dir))
         if [list(r) for r in backup_store] != [list(r) for r in backups]:
@@ -3391,15 +3588,21 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     rename_button.connect("clicked", rename_clicked)
     delete_button.connect("clicked", delete_clicked)
     adjust_button.connect("clicked", adjust_clicked)
+    category_button.connect("clicked", category_clicked)
+    email_button.connect("clicked", email_clicked)
+    users_filter.connect("changed", lambda _c: refresh_users())
     backup_now_button.connect("clicked", backup_now_clicked)
     restore_button.connect("clicked", restore_clicked)
 
     # -- Roster tab (admin): the same roster view as the read-only window, with edit controls --
     def roster_edit(change: Callable[[], Tuple[bool, str]]) -> Tuple[bool, str]:
         """Every roster edit first checks that admin mode is still on, then reloads the roster."""
+        refused = session.may_output("edit the roster")
+        if refused:
+            return False, refused
         if not session.is_admin():
             apply_admin_view()
-            return False, "Admin mode is off: nothing was changed. Type sudo on the Console tab."
+            return False, "Admin mode is off: nothing was changed. Type admin on the Console tab."
         session.touch()
         ok, message = change()
         reload_roster()
@@ -3448,30 +3651,39 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def lap_active() -> bool:
         """A lap runs, or has just ended and its last lines have not been looked at yet: Test & routes
-        stays shown (outside admin mode too) so STOP LAP and the lap's result never disappear."""
+        stays shown (outside developer mode too) so STOP LAP and the lap's result never disappear."""
         return (bool(debug["laps"]) or debug["lap_pid"] is not None or debug["closing"] is not None
                 or debug["show_result"])
 
     def apply_admin_view() -> None:
-        """Show the admin tabs only in admin mode (Test & routes also while a lap runs), and the banner."""
+        """Show the admin tabs only in admin mode, the developer tabs (Test & routes) only in developer mode
+        (Test & routes also while a lap runs), and the banner."""
         real = session.is_admin()
-        if real != admin_ui["was_on"]:
-            if not real and not admin_ui["off_said"]:     # re-locked while nobody was typing in the Console
-                console_write([f"Admin mode off: no activity for {ka.IDLE_S // 60} min."], "admin")
-            admin_ui["was_on"], admin_ui["off_said"] = real, False
+        real_dev = session.is_developer()
+        if (real, real_dev) != (admin_ui["was_on"], admin_ui["was_dev"]):
+            went_off = (admin_ui["was_on"] and not real) or (admin_ui["was_dev"] and not real_dev)
+            if went_off and not admin_ui["off_said"]:     # re-locked while nobody was typing in the Console
+                console_write([session.off_message or f"Admin mode off: no activity for {ka.IDLE_S // 60} min."],
+                              "admin")
+            admin_ui["was_on"], admin_ui["was_dev"], admin_ui["off_said"] = real, real_dev, False
             console_prompt_set(console.prompt(), console.awaiting_password)
         on = admin_view()
-        shown = lad.visible_tabs(on, lap_active(), developer_preview)
+        dev = dev_view()
+        shown = lad.visible_tabs(on, lap_active(), dev, cirkitt_preview=developer_preview)
         if on:
-            text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin())
+            text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin(),
+                                   developer=dev, read_only=session.read_only())
+        elif session.read_only():
+            text = f"{lad.VIEW_ONLY_BANNER} · {session.user} · read and diagnose only; every stop still works"
         else:
             text = ""
         if text != admin_ui["banner"]:
             admin_ui["banner"] = text
             banner_label.set_markup(_span(text, "#FFFFFF", True))
-        banner.set_visible(on)
+        banner.set_visible(bool(text))
         if terminal is not None and hasattr(terminal, "set_input_enabled"):
-            terminal.set_input_enabled(real)     # outside admin mode nobody answers the lap's questions
+            # Outside developer mode, and in a remote session (D-497), nobody answers the lap.
+            terminal.set_input_enabled(session.is_developer() and not session.read_only())
         if shown == admin_ui["shown"]:
             return
         admin_ui["shown"] = shown
@@ -3511,14 +3723,20 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def halt_ack_clicked(_button) -> None:
         if occ is None:
             return
+        refused = session.may_output("acknowledge a HALT")
+        if refused:
+            occ_ui["note"] = refused
+            refresh_occupancy()
+            return
         if not session.is_admin():          # a --snapshot-admin picture, or admin mode re-locked
-            occ_ui["note"] = "Admin mode is off: type sudo on the Console tab."
+            occ_ui["note"] = "Admin mode is off: type admin on the Console tab."
             refresh_occupancy()
             return
         session.touch()
         # Logged or not done: the audit line is written first; if it cannot be, the halt stays latched.
-        ok, message, record = occ.acknowledge(True, session.user, clock(), log=lambda rec: session.audit(
-            "occupancy_halt_acknowledged", strict=True, reasons=rec.get("reasons"), blocks=rec.get("blocks")))
+        ok, message, record = occ.acknowledge(True, session.user, mono_clock(), log=lambda rec: session.audit(
+            "occupancy_halt_acknowledged", strict=True, reasons=rec.get("reasons"), blocks=rec.get("blocks")),
+            wall=clock())
         occ_ui["note"] = "" if ok else message
         console_write([message], "admin")
         refresh(clock(), force=True)
@@ -3536,28 +3754,33 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def eye_apply(choice) -> Tuple[bool, str]:
         """Record one check by eye: the audit line first (strict), then the change; else nothing changes.
         A refusal (admin mode re-locked, or the engine says no) is logged as admin_action_refused."""
-        kind, now = choice[0], clock()
+        kind, now, wall = choice[0], mono_clock(), clock()     # monotonic for the engine, wall for the stamps
         event = EYE_EVENTS[kind]
         detail = ({"block": choice[1]} if kind == EYE_CLEAR else
                   {"loco": choice[1], "block": choice[2], "direction": choice[3]} if kind == EYE_PLACE else
                   {"train": choice[1]})
         if occ is None:
             return False, occ_problem or "Occupancy is not tracked."
+        refused = session.may_output("confirm a block by eye")
+        if refused:
+            eye_refused(event, "remote session, view only (D-497)", **detail)
+            return False, refused
         if not session.is_admin():          # admin mode re-locked while the dialog was open
             eye_refused(event, "admin mode is off", **detail)
-            return False, "Admin mode is off: nothing was changed. Type sudo on the Console tab."
+            return False, "Admin mode is off: nothing was changed. Type admin on the Console tab."
         session.touch()
         if kind == EYE_CLEAR:
             ok, message, _ = occ.confirm_clear(choice[1], True, session.user, now, log=lambda rec: session.audit(
-                event, strict=True, block=rec.get("block")))
+                event, strict=True, block=rec.get("block")), wall=wall)
         elif kind == EYE_PLACE:
             ok, message, _ = occ.place_train(choice[1], choice[2], choice[3] or None, True, session.user, now,
                                              log=lambda rec: session.audit(event, strict=True, loco=rec.get("loco"),
                                                                            block=rec.get("block"),
-                                                                           direction=rec.get("direction")))
+                                                                           direction=rec.get("direction")),
+                                             wall=wall)
         else:
             ok, message, _ = occ.drop_train(choice[1], True, session.user, now, log=lambda rec: session.audit(
-                event, strict=True, train=rec.get("train"), blocks=rec.get("blocks")))
+                event, strict=True, train=rec.get("train"), blocks=rec.get("blocks")), wall=wall)
         if not ok:
             eye_refused(event, message, **detail)
         return ok, message
@@ -3565,15 +3788,20 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def eye_clicked(_button) -> None:
         if occ is None:
             return
+        refused = session.may_output("confirm a block by eye")
+        if refused:
+            console_write([refused], "admin")
+            refresh_occupancy()
+            return
         if not session.is_admin():
             session.audit("admin_action_refused", action="occupancy_checked_by_eye", reason="admin mode is off")
-            console_write(["Admin mode is off: type sudo on the Console tab."], "admin")
+            console_write(["Admin mode is off: type admin on the Console tab."], "admin")
             refresh_occupancy()
             return
         session.touch()
         diagram = state.layout.diagram if state.layout is not None else None
         blocks = [(name, info.title) for name, info in diagram.blocks.items()] if diagram is not None else []
-        cabs = sorted(set(roster) | {seen.cab for seen in state.locos.active(clock())})
+        cabs = sorted(set(roster) | {seen.cab for seen in state.locos.active(mono_clock())})
         locos = [(cab, f"{cab} {getattr(roster.get(cab), 'name', '') or ''}".strip()) for cab in cabs]
         ok, message = checked_by_eye_dialog(Gtk, window, blocks, locos, occ.unidentified(), eye_apply)
         if message:
@@ -3626,7 +3854,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def route_selected(selection) -> None:
         model, it = selection.get_selected()
         ui["route"] = model[it][0] if it is not None else None
-        if session.is_admin():
+        if session.is_developer():
             session.touch()
         refresh(clock(), force=True)
 
@@ -3635,6 +3863,11 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         The selector is never changed here."""
         route = route_by_key.get(ui["route"] or "")
         if route is not None and lro.run_rule(route)[0] == lro.LAP:
+            refused = session.may_output("start the supervised lap")
+            if refused:
+                debug["lap_note"] = refused
+                refresh(clock(), force=True)
+                return
             start_lap(None)
 
     def lap_loco() -> int:
@@ -3644,7 +3877,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def pin_selected(_button) -> None:
         nonlocal prefs
         key = ui["route"]
-        if key is None or not session.is_admin():
+        if key is None or not session.is_developer():
             return
         session.touch()
         changed = ldb.toggle_pin(prefs, key, default_pins)
@@ -3669,8 +3902,13 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def start_lap(_button) -> None:
         if time.monotonic() < debug["starting"]:
             return                          # a second click while the first lap is still starting
-        if not session.is_admin():
-            debug["lap_note"] = "Not started: admin mode is off (type sudo on the Console tab)."
+        if not session.is_developer():
+            debug["lap_note"] = "Not started: developer mode is off (type dev on the Console tab)."
+            refresh(clock(), force=True)
+            return
+        refused = session.may_output("start the supervised lap")
+        if refused:
+            debug["lap_note"] = refused
             refresh(clock(), force=True)
             return
         session.touch()
@@ -3737,7 +3975,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         refresh(clock(), force=True)
 
     def stop_lap(_button) -> None:
-        if session.is_admin():
+        if session.is_developer():
             session.touch()
         sent, failed = ldb.stop_laps()
         notes = []
@@ -3772,6 +4010,12 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def mute_toggled(button) -> None:
         want = button.get_active()
+        refused = session.may_output("MUTE")
+        if refused:
+            show_mute(not want)             # the button reverts
+            debug["mute_problem"] = refused
+            refresh(clock(), force=True)
+            return
         try:
             km.write_state(want, "KITT LINK", mute_state_path)
         except OSError as exc:
@@ -3796,7 +4040,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                 show_mute(saved.muted)
             debug["mute_problem"] = problem or (debug["mute_problem"] if debug["mute_problem"].startswith("not saved")
                                                 else "")
-        reach = ldb.mute_reach(roster, [seen.cab for seen in state.locos.active(now)])
+        reach = ldb.mute_reach(roster, [seen.cab for seen in state.locos.active(mono_clock())])
         line, tip = mute_markup(debug["muted"], reach, scan_laps(), debug["mute_sent"],
                                 last_mute_command(state, reach), debug["mute_problem"])
         mute_label.set_markup(line)
@@ -3809,7 +4053,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if debug["show_result"] and isinstance(left, int) and 0 <= left < len(TABS) and TABS[left] == "test" \
                 and TABS[number] != "test":
             debug["show_result"] = False      # the lap's last lines have been seen
-        if TABS[number] in lad.ADMIN_TABS and session.is_admin():
+        if (TABS[number] in lad.ADMIN_TABS and session.is_admin()) or \
+                (TABS[number] in lad.DEVELOPER_TABS and session.is_developer()):
             session.touch()
         if TABS[number] == "console" and args.snapshot is None:
             GLib.idle_add(lambda: (console_entry.grab_focus(), False)[1])
@@ -3828,7 +4073,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
                 + _span("→ Pi to board  ", TEXT_COLOURS["tx"]) + _span("← board to Pi  ", TEXT_COLOURS["rx"])
                 + _span("✖ refused  ", TEXT_COLOURS["refused"]) + _span("◆◇⚠ link", TEXT_COLOURS["open"]))
 
-    footer.set_markup(footer_markup(lad.visible_tabs(False, developer=developer_preview)))
+    footer.set_markup(footer_markup(lad.visible_tabs(False, cirkitt_preview=developer_preview)))
     outer.pack_start(footer, False, False, 0)
 
     # -- updating --
@@ -3839,27 +4084,28 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if not force and state.version == timing["panes_version"] and mono - timing["refreshed"] < REFRESH_S:
             return
         timing["refreshed"] = mono
-        status, facts = header_markup(state, now)
+        status, facts = header_markup(state, now, mono_clock())
         status_label.set_markup(status)
         facts_label.set_markup(facts)
         title = state.layout.diagram.title if state.layout is not None else "no layout"
         top_title.set_markup(_span(f"LAYOUT · {title}", None, True))
-        side_label.set_markup(side_markup(state, now))
+        side_label.set_markup(side_markup(state, mono))
         watch_label.set_markup(watch_markup(state))
+        act = mono_clock()          # the loco active and automation windows run on the monotonic clock (audit S5)
         if state.layout is not None and plan_text:
             focus, note = (None, "")
             if ui["loco"] is not None:
-                focus, note = loco_focus(state, roster, ui["loco"], now)
-            marks = loco_marks(state, roster, now, ui["loco"])
+                focus, note = loco_focus(state, roster, ui["loco"], act)
+            marks = loco_marks(state, roster, act, ui["loco"])
             ui["marks"] = lp.mark_positions(plan_text, marks)
             plan_view.set_svg(lp.panel_svg(lp.styled_svg(plan_text, state.layout, focus, marks,
                                                          lo.plan_marks(occ.report if occ is not None else None),
-                                                         pending_blocks(state, roster, now))))
+                                                         pending_blocks(state, roster, act))))
             loco_info.set_markup(_span(ui["note"] or note, "#8E24AA" if note and not ui["note"] else DIM)
                                  if (ui["note"] or note) else
                                  _span(roster_problem, "#B45309") if roster_problem else "")
         refresh_occupancy()
-        refresh_card(refresh_locos(now))
+        refresh_card(refresh_locos(act))
         refresh_roster_window()
         refresh_mute(now)
         apply_admin_view()
@@ -3913,7 +4159,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             debug["runs_read"] = mono + SLOW_REFRESH_S
             debug["lap_runs"] = lsc.read_supervised(pathlib.Path(args.data_dir) / lsc.SUPERVISED_LOG)
         rebuild_pins()
-        wall = dt.datetime.fromtimestamp(now)
+        wall = dt.datetime.fromtimestamp(now, dt.timezone.utc)
         rows = route_rows(routes, state.routes, debug["lap_runs"], wall)
         values = [[r.key, r.ident, r.name, r.about, r.last, r.can, r.colour] for r in rows]
         if [v[0] for v in values] != [row[0] for row in route_store]:
@@ -3938,9 +4184,9 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             row = next(r for r in rows if r.key == chosen.key)
             route_detail.set_markup(route_detail_markup(chosen, row.last))
             can, why = lro.run_rule(chosen)
-            run_button.set_sensitive(can == lro.LAP and session.is_admin())
-            run_button.set_tooltip_text(why if session.is_admin() else "Admin mode is off.")
-            pin_button.set_sensitive(session.is_admin())
+            run_button.set_sensitive(can == lro.LAP and session.is_developer())
+            run_button.set_tooltip_text(why if session.is_developer() else "Developer mode is off.")
+            pin_button.set_sensitive(session.is_developer())
             pin_button.set_label("Unpin" if chosen.key in (debug["pins"] or []) else "Pin")
         laps = scan_laps()
         here = debug["lap_pid"] is not None
@@ -3952,8 +4198,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             ok, why = False, str(exc)
         if ok and time.monotonic() < debug["starting"]:
             ok, why = False, "the lap is starting"
-        if ok and not session.is_admin():
-            ok, why = False, "admin mode is off: STOP LAP still works"
+        if ok and not session.is_developer():
+            ok, why = False, "developer mode is off: STOP LAP still works"
         start_lap_button.set_sensitive(ok and debug["closing"] is None)
         start_lap_button.set_tooltip_text(tip if ok else why)
         stop_lap_button.set_sensitive(bool(laps))
@@ -3969,7 +4215,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         lap_status.set_markup(status + ("\n" + _span(note, DIM) if note else ""))
 
     def refresh_schedule() -> None:
-        found = lsc.jobs(dt.datetime.now(), args.data_dir)
+        found = lsc.jobs(dt.datetime.now(dt.timezone.utc), args.data_dir)
         values = [[j.key, j.name, j.kind, j.train, j.when, j.next, j.last, j.status, JOB_COLOURS[j.status]]
                   for j in found]
         if [v[0] for v in values] != [r[0] for r in job_store]:
@@ -4002,7 +4248,17 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def refresh_stats() -> None:
         refresh_names()
-        stats = lst.load_stats(args.data_dir, args.webapp_data)
+        stats = lst.load_stats(args.data_dir, args.webapp_data,
+                               category=lad.category_filter(stats_filter.get_active_id()))
+        stats_categories.set_markup(_span(lad.category_line(stats.by_category), DIM))
+        consumption = lst.load_consumption(args.data_dir, args.webapp_data, category=stats.category)
+        peak_rows = [list(r) + [700 if i == 0 else 400] for i, r in enumerate(lst.consumption_rows(consumption))]
+        if [list(r) for r in peaks_store] != peak_rows:
+            peaks_store.clear()
+            for row in peak_rows:
+                peaks_store.append(row)
+        peaks_note.set_markup("\n".join([_span(consumption.left_out() or "Every beer recorded has a time.", DIM)]
+                                        + [_span(p, "#C62828", True) for p in consumption.problems]))
         for label, (title, value, note) in zip(tile_labels, stats_tiles(stats)):
             empty = value in ("0", "—")
             label.set_markup(_span(title, DIM, True) + "\n" + _span(value, DIM if empty else "#0B6E99", True, "xx-large")
@@ -4027,6 +4283,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             footer.append(_span("Last supervised lap: ", DIM) + _esc(stats.last_lap))
         footer += [_span(p, "#C62828", True) for p in stats.problems]
         stats_footer.set_markup("\n".join(footer))
+
+    stats_filter.connect("changed", lambda _c: refresh_stats())
 
     def refresh_locos(now: float) -> List[LocoRow]:
         rows = loco_rows(state, roster, now, route_names, admin_view())
@@ -4054,11 +4312,11 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             view.update(roster, roster_problem, writeups, writeups_problem, roster_type_ranks(), admin_view())
 
     def refresh_sensors(now: float, tab: str = "sensors") -> None:
-        rows = lsn.sensor_rows(state, now, lm.fmt_age, system, xref_vpins, xref_planned)
+        rows = lsn.sensor_rows(state, mono_clock(), lm.fmt_age, system, xref_vpins, xref_planned)
         tree["rows"] = {r.key: r for r in rows}
         values = []
         for row in rows:
-            cells = lsn.row_cells(row, now, lm.fmt_age)
+            cells = lsn.row_cells(row, mono_clock(), lm.fmt_age)
             values.append([row.key, *cells, HEALTH_COLOURS[row.health]])
         keys = [v[0] for v in values]
         if keys != [r[0] for r in sensor_store]:
@@ -4073,7 +4331,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             return
         refresh_sensor_tree(rows, now)
         chosen = next((r for r in rows if r.key == ui["sensor"]), None)
-        sensor_detail.set_markup(sensor_detail_markup(chosen, now) + "\n\n" + sensor_xref_markup(xref.specs.get(chosen.key))
+        sensor_detail.set_markup(sensor_detail_markup(chosen, mono_clock()) + "\n\n" + sensor_xref_markup(xref.specs.get(chosen.key))
                                  if chosen is not None else _span("Select a sensor to see its details.", DIM))
         focus = ui["sensor_focus"]
         focus_bar.set_visible(bool(focus))
@@ -4091,7 +4349,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         for group, title, summary, colour, members in groups:
             values[f"group:{group}"] = [f"group:{group}", title, "", summary, "", "", "", colour, 700, None]
             for r in members:
-                cells = lsn.row_cells(r, now, lm.fmt_age)
+                cells = lsn.row_cells(r, mono_clock(), lm.fmt_age)
                 back = "#FFF3C4" if r.key == ui["sensor_focus"] else None
                 values[r.key] = [r.key, *cells, HEALTH_COLOURS[r.health], 400, back]
         if shape != tree["shape"]:
@@ -4129,7 +4387,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         if system is None:
             system_detail.set_markup(_span(system_error, "#B45309", True))
             return
-        live = ls.live_health(state, now, lm.fmt_age)
+        live = ls.live_health(state, mono_clock(), lm.fmt_age)
         health = ls.device_health(system, live)
         system_view.set_svg(ls.render_svg(system, "system", health, live, ui["device"]))
         if ui["device"] is None:
@@ -4140,9 +4398,10 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
 
     def tick() -> bool:
         now = clock()
-        lm.pump(state, source, log, now)
+        occ_now = mono_clock()                  # monotonic: the occupancy engine's time (D-358)
+        lm.pump(state, source, log, now, occ_now)
         if occ is not None:
-            occ.feed(state, now)
+            occ.feed(state, occ_now, pending_blocks(state, roster, occ_now), wall=now)   # approaching: block lights
         mono = time.monotonic()
         if isinstance(source, lm.SocketSource) and mono >= timing["next_scan"]:
             lm.scan_holders(state, ports)
@@ -4286,15 +4545,15 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     def on_key(_widget, event) -> bool:
         if terminal is not None and terminal.has_focus():
             ctrl = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
-            what = lad.lap_key(session.is_admin(), ctrl, Gdk.keyval_name(event.keyval) or "")
+            what = lad.lap_key(session.is_developer() and not session.read_only(), ctrl, Gdk.keyval_name(event.keyval) or "")
             if what == lad.LAP_KEY_TO_LAP:
-                session.touch()          # typing into the lap counts as activity in admin mode
+                session.touch()          # typing into the lap keeps admin mode on, not developer mode (D-244)
                 return False             # every key goes to the lap's terminal, Ctrl-C included
             if what == lad.LAP_KEY_STOP:
-                stop_lap(None)           # outside admin mode Ctrl-C does what STOP LAP does
-            return True                  # outside admin mode nothing else reaches the lap
+                stop_lap(None)           # outside developer mode Ctrl-C does what STOP LAP does
+            return True                  # outside developer mode nothing else reaches the lap
         if session.is_admin():
-            session.touch()              # any key in KITT LINK counts as activity in admin mode
+            session.touch()              # any key in KITT LINK counts as admin activity, not developer (D-244)
         focus = window.get_focus()
         if isinstance(focus, Gtk.Entry) and focus.get_mapped():
             return False                 # typing in the Console, a name box or a number box on the tab shown
@@ -4313,8 +4572,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
             ui["loco"], ui["note"], ui["card"] = None, "", None
             refresh(clock(), force=True)
         elif name in lad.TAB_KEYS:
-            tab = lad.tab_for_key(name, admin_ui["shown"] or lad.visible_tabs(False, developer=developer_preview))
-            if tab is not None:          # only tabs that are shown: never an admin tab outside admin mode
+            tab = lad.tab_for_key(name, admin_ui["shown"] or lad.visible_tabs(False, cirkitt_preview=developer_preview))
+            if tab is not None:          # only tabs that are shown: never an admin or developer tab outside its mode
                 notebook.set_current_page(TABS.index(tab))
         return True
 
@@ -4341,8 +4600,8 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     notebook.set_current_page(TABS.index(args.tab))     # showing the notebook selects page 0 first
     if args.snapshot is not None:                        # TEST ONLY: lines typed into the Console for a picture
         for line in getattr(args, "console_input", None) or []:
-            if (line.split() or [""])[0].lower() == "sudo":
-                console_write(["(sudo is not run in a test snapshot)"], "dim")
+            if (line.split() or [""])[0].lower() in ("admin", "dev"):
+                console_write(["(admin and dev are not run in a test snapshot)"], "dim")
                 continue
             console_echo(console.prompt(), line)
             console_show(console.feed(line))
@@ -4368,6 +4627,10 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
     if args.snapshot is not None and getattr(args, "pick_user", None):   # snapshots: a user picked on Users & totals
         ui["user"] = args.pick_user
         ui["editing"] = args.pick_user if getattr(args, "edit_user", False) else None
+        if ui["editing"]:
+            rename_entry.set_text(args.pick_user)
+            category_combo.set_active_id(users.category(args.pick_user) or None)
+            email_entry.set_text(users.email(args.pick_user))
     if args.snapshot is not None:                        # TEST ONLY: sensors, where-used and Schedule pictures
         snapshot_picks(args)
     refresh(clock(), force=True)
@@ -4375,6 +4638,7 @@ def run_gui(args, clock: Callable[[], float] = time.time) -> int:
         Gtk.main()
     finally:
         session.leave(reason="KITT LINK closed")       # deletes the Throttle window's proof of admin mode
+        session.clear_marker()                         # and the view-only marker (D-497)
         source.close()
         if state.usb is not None:
             state.usb.close()

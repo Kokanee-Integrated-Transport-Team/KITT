@@ -436,10 +436,11 @@ def styled_svg(svg_text: str, state: lay.LayoutState, focus: Optional[Focus] = N
 
 
 def info_lines(state: lay.LayoutState, now: float, fmt_age) -> List[Tuple[str, Optional[str], bool]]:
-    """(text, colour or None, bold) lines for the panel beside the plan."""
+    """(text, colour or None, bold) lines for the panel beside the plan. ``now`` is the monotonic clock;
+    a state with no monotonic stamp (reloaded from the log) shows no age (UL5, #207 F4)."""
     out: List[Tuple[str, Optional[str], bool]] = [("BLOCKS", None, True)]
-    for title, block_state, ts, train in state.block_lines():
-        age = f"  {fmt_age(now - ts)}" if ts is not None else ""
+    for title, block_state, mono, train in state.block_lines():
+        age = f"  {fmt_age(now - mono)}" if mono is not None else ""
         colour = OCCUPIED_BLUE if block_state == lay.OCCUPIED else UNKNOWN_GREY if block_state != lay.FREE else None
         out.append((f"{title:<16} {block_state}{'  ' + train if train else ''}{age}", colour,
                     block_state == lay.OCCUPIED))
@@ -447,7 +448,7 @@ def info_lines(state: lay.LayoutState, now: float, fmt_age) -> List[Tuple[str, O
         out.append(("", None, False))
         out.append(("PROG TRACK", None, True))
         prog, seen = state.prog_state(), state.prog
-        age = f"  {fmt_age(now - seen.ts)}" if seen.ts is not None else ""
+        age = f"  {fmt_age(now - seen.mono)}" if seen.mono is not None else ""
         if prog == lay.PROG_LOCO:
             out.append((f"{state.prog_text()} on it ({seen.how}){age}", OCCUPIED_BLUE, True))
         elif prog == lay.PROG_EMPTY:

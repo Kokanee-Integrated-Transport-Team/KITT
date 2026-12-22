@@ -6,6 +6,7 @@ tested only for refusal, with a port path that does not exist, so an attempted o
 
 import contextlib
 import datetime as dt
+import json
 import io
 import logging
 import os
@@ -20,6 +21,7 @@ from services.pi_services import dispatch_map as dm
 from services.pi_services import dispatcher as dp
 from services.pi_services import lap_scheduler as ls
 from services.pi_services import supervised_lap as sl
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
@@ -32,11 +34,11 @@ QUIET.propagate = False
 if not logging.getLogger().handlers:
     logging.getLogger().addHandler(logging.NullHandler())
 
-TIMES = ls.parse_times(ls.DEFAULT_TIMES)
+TIMES = ls.parse_times("08:00,12:00,17:00")  # slot logic tests; the times are UTC like any other
 
 
 def at(hh: int, mm: int, ss: int = 0, day: int = 8) -> dt.datetime:
-    return dt.datetime(2026, 12, day, hh, mm, ss)
+    return dt.datetime(2026, 12, day, hh, mm, ss, tzinfo=dt.timezone.utc)
 
 
 class FakeClock:
@@ -64,7 +66,8 @@ def steps(body: str):
 
 class ParseTimesTests(unittest.TestCase):
     def test_default_times_sorted(self) -> None:
-        self.assertEqual(TIMES, (dt.time(8, 0), dt.time(12, 0), dt.time(17, 0)))
+        # D-382: 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7)
+        self.assertEqual(ls.parse_times(ls.DEFAULT_TIMES), (dt.time(0, 0), dt.time(15, 0), dt.time(19, 0)))
 
     def test_string_spec_is_sorted(self) -> None:
         self.assertEqual(ls.parse_times("17:00, 08:00"), (dt.time(8, 0), dt.time(17, 0)))
@@ -207,11 +210,26 @@ class StateFileTests(unittest.TestCase):
     def test_damaged_file_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "state.json"
-            for text in ["", "{", '{"other": 1}', '{"last_fired": "noon"}', "[]",
-                         '{"last_fired": "2026-12-08T12:00:00+00:00"}']:
+            for text in ["", "{", '{"other": 1}', '{"last_fired": "noon"}', "[]"]:
                 path.write_text(text)
                 with self.subTest(text=text), self.assertRaises(ls.ScheduleError):
                     ls.load_last_fired(path)
+
+
+class StateFileOverflowTests(unittest.TestCase):
+    """Ron X review of #202: a date at the edge of the range is a damaged file, not a crash."""
+
+    def test_edge_dates_are_damaged(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            for text in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:00:00-05:00"):
+                path.write_text(json.dumps({"last_fired": text}))
+                with self.subTest(text=text), self.assertRaisesRegex(ls.ScheduleError, "damaged"):
+                    ls.load_last_fired(path)
+
+    def test_an_edge_date_still_prints(self) -> None:
+        edge = dt.datetime(1, 1, 1, 3, 0, tzinfo=dt.timezone.utc)   # Vancouver time would be year 0
+        self.assertIn("out of range", ls._ref(edge, edge))
 
 
 class SketchTests(unittest.TestCase):
@@ -247,16 +265,16 @@ class SketchTests(unittest.TestCase):
         self.assertEqual(s[:2], ["FON(0)", "FON(1)"])
         self.assertFalse([x for x in s if x.startswith(("SETLOCO", "CLOSE", "THROW"))],
                          "a bare START 201 must not select a loco or move turnouts")
-        self.assertEqual(s.count("FON(2)"), 6)
-        self.assertEqual(s.count("FOFF(2)"), 6)
+        # Three blasts before moving, none at the end (owner, 2026-12-12: "remove the horn at the end").
+        self.assertEqual(s.count("FON(2)"), 3)
+        self.assertEqual(s.count("FOFF(2)"), 3)
         for name in ["FON(0)", "FON(1)", "FWD(LAP_SPEED)", "DELAY(LAP_TIME_MS)", "STOP", "FOFF(1)", "FOFF(0)"]:
             self.assertIn(name, s)
         self.assertLess(s.index("FON(1)"), s.index("FON(2)"))
         horn_on = [i for i, x in enumerate(s) if x == "FON(2)"]
         horn_off = [i for i, x in enumerate(s) if x == "FOFF(2)"]
-        # Three blasts before moving, three after the stop and its settle wait, before bell and lights off.
-        self.assertTrue(all(i < s.index("FWD(LAP_SPEED)") for i in horn_on[:3] + horn_off[:3]))
-        self.assertTrue(all(s.index("STOP") + 1 < i < s.index("FOFF(1)") for i in horn_on[3:] + horn_off[3:]))
+        # All three blasts come before moving; nothing sounds the horn after the stop.
+        self.assertTrue(all(i < s.index("FWD(LAP_SPEED)") for i in horn_on + horn_off))
         for on, off in zip(horn_on, horn_off):
             self.assertEqual(s[on + 1:off + 1], ["DELAY(HORN_ON_MS)", "FOFF(2)"])
         self.assertEqual(s.index("DELAY(LAP_TIME_MS)"), s.index("FWD(LAP_SPEED)") + 1)
@@ -304,16 +322,52 @@ class SketchTests(unittest.TestCase):
         self.assertGreaterEqual(val("HORN_GAP_MS"), 1500, "gaps of 700 ms or less merged two blasts on 6313")
 
     def test_interlock_automations_keep_their_turnouts(self) -> None:
+        # Commented out until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11); the kept text still
+        # sets the same turnouts as ROUTEs 1 to 3 for when they come back.
+        text = SKETCH.read_text(encoding="utf-8")
         expected = {10: ["CLOSE(1)", "CLOSE(2)"], 20: ["THROW(1)", "CLOSE(2)"], 30: ["THROW(1)", "THROW(2)"]}
         for ident, turnouts in expected.items():
-            body = steps(body_of(rf'^AUTOMATION\({ident}, "[^"]*"\)'))
+            match = re.search(rf'^// AUTOMATION\({ident}, "[^"]*"\)\n(.*?)^// DONE$', text, re.MULTILINE | re.DOTALL)
+            self.assertIsNotNone(match, ident)
+            body = steps("\n".join(re.sub(r"^//\s*", "", l).split("//", 1)[0] for l in match.group(1).splitlines()))
             with self.subTest(automation=ident):
                 self.assertEqual([x for x in body if x.startswith(("CLOSE", "THROW"))], turnouts)
 
     def test_route_101_and_sequence_201_in_manifest(self) -> None:
         manifest = dm.load_sketch_manifest(SKETCH)
         self.assertIn(201, manifest.sequences)
-        self.assertIn(10, manifest.automations)
+        self.assertIn(101, manifest.routes)
+
+    def test_nothing_waits_on_the_unconfigured_vpins_40_to_42(self) -> None:
+        # review/layouts-exrail.md finding 11: an AUTOMATION that RESERVEs a block and then waits in AFTER() or
+        # AT() on a VPIN nothing configures holds the block for ever, and ROUTE(101)'s IFRESERVE then drops
+        # every lap. No live definition may wait on VPINs 40 to 42 until they are wired and configured.
+        code = sketch_code()
+        self.assertEqual(dm.load_sketch_manifest(SKETCH).automations, {})
+        self.assertNotRegex(code, r"^AUTOMATION\(", "AUTOMATIONs 10, 20 and 30 stay commented out")
+        for name in ("SENSOR_LOOP_EXIT", "SENSOR_STAGING_EXIT", "SENSOR_DELIVERY_EXIT", "40", "41", "42"):
+            with self.subTest(sensor=name):
+                self.assertNotRegex(code, rf"\b(AFTER|AT|ATTIMEOUT|IF|IFNOT)\(\s*-?{name}\s*[,)]")
+
+    def test_sequence_201_never_reverses_sets_raw_speed_or_turns_power_on(self) -> None:
+        # M-01 (forward lap at LAP_SPEED only) and M-09 (track power is turned on by hand, never by the sketch).
+        for name in ("REV(", "SPEED(", "POWERON", "ESTOP", "JOIN", "UNJOIN"):
+            with self.subTest(macro=name):
+                self.assertNotIn(name, self.seq)
+
+    def test_autostart_turns_power_off_and_nothing_else(self) -> None:
+        # M-09 and review/layouts-exrail.md finding 10: POWEROFF is live in AUTOSTART, which moves nothing.
+        self.assertEqual(steps(body_of(r"^AUTOSTART\b")) + re.findall(r"\b[A-Z]{3,}\b", body_of(r"^AUTOSTART\b")),
+                         ["POWEROFF"])
+        self.assertEqual(len(re.findall(r"^AUTOSTART\b", sketch_code(), re.MULTILINE)), 1)
+        self.assertNotIn("POWERON", sketch_code())
+
+    def test_config_keeps_wifi_and_ethernet_off(self) -> None:
+        config = SKETCH.with_name("myConfig.h").read_text(encoding="utf-8")
+        code = "\n".join(line.split("//", 1)[0] for line in config.splitlines())
+        self.assertRegex(code, r"(?m)^#define ENABLE_WIFI false\s*$")
+        self.assertRegex(code, r"(?m)^#define ENABLE_ETHERNET false\s*$")
+        self.assertNotRegex(code, r"(?m)^#define ENABLE_(WIFI|ETHERNET) true")
 
 
 def write_map(tmp: str, signoff: str = "", port: str = "/nonexistent/kitt-test-port", enabled: bool = True) -> pathlib.Path:
@@ -551,10 +605,22 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("45 s", out)
 
     def test_next_shows_a_slot_due_now(self) -> None:
-        now = dt.datetime.now()
+        now = dt.datetime.now(dt.timezone.utc)
         code, out, _ = self.run_main(["next", "--times", f"{now:%H:%M}", "--state-file", str(self.state)])
         self.assertEqual(code, 0)
         self.assertIn("DUE NOW", out)
+
+    def test_supervised_help_says_full_layout_is_refused(self) -> None:
+        # D-316: --layout full stays an option (removal waits for the D-209 vote, B9) and is refused.
+        self.assertIs(sl.FULL_LAYOUT_REFUSED, True)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as stop:
+            ls.main(["supervised", "--help"])
+        self.assertEqual(stop.exception.code, 0)
+        text = " ".join(out.getvalue().split())
+        self.assertIn("{test,full}", text)
+        self.assertIn("full is refused until the owner approves a full-layout lap (M-01, D-316)", text)
+        self.assertNotIn("two people, e-stop", text)
 
     def test_run_now_dry_run(self) -> None:
         code, out, _ = self.run_main(["run-now", "--no-wait", "--by", "unit-test", "--map", str(EXAMPLE_MAP)])
@@ -583,7 +649,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("needs a terminal", err)
 
     def test_serve_refuses_state_later_than_clock(self) -> None:
-        future = dt.datetime.now() + dt.timedelta(days=1)
+        future = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)
         ls.save_last_fired(self.state, future.replace(microsecond=0))
         code, _, err = self.run_main(["serve", "--map", str(EXAMPLE_MAP), "--state-file", str(self.state)],
                                      stdin=io.StringIO())
@@ -592,7 +658,7 @@ class CommandLineTests(unittest.TestCase):
 
 
     def test_next_grace_matches_serve(self) -> None:
-        slot = dt.datetime.now() - dt.timedelta(seconds=150)
+        slot = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=150)
         args = ["next", "--times", f"{slot:%H:%M}", "--state-file", str(self.state)]
         self.assertNotIn("DUE NOW", self.run_main(args)[1])                     # default 120 s grace
         self.assertIn("DUE NOW", self.run_main(args + ["--grace", "300"])[1])  # serve --grace 300 would still run it
@@ -604,7 +670,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("damaged", err)
 
     def test_state_later_than_unsynced_clock_keeps_the_file(self) -> None:
-        future = dt.datetime.now() + dt.timedelta(days=1)
+        future = dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)
         ls.save_last_fired(self.state, future.replace(microsecond=0))
         with mock.patch.object(ls, "clock_synced", return_value=False):
             code, _, err = self.run_main(["serve", "--map", str(EXAMPLE_MAP), "--state-file", str(self.state)],
@@ -612,6 +678,149 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("do not delete", err)
         self.assertTrue(self.state.exists())
+
+
+class _Tty(io.StringIO):
+    def isatty(self):
+        return True
+
+
+class LiveRunRefusalTests(unittest.TestCase):
+    """D-302 and D-323: the live supervised lap and the live supervised drive are refused before any port opens."""
+
+    def args(self, **kw):
+        base = dict(drive=False, simulate=False)
+        base.update(kw)
+        return mock.Mock(**base)
+
+    def test_both_refusals_are_on(self) -> None:
+        self.assertIs(ls.LIVE_LAP_REFUSED, True)
+        self.assertIs(ls.LIVE_DRIVE_REFUSED, True)
+
+    def test_live_lap_names_d302_d249_and_d323(self) -> None:
+        text = ls.live_run_refusal(self.args())
+        for part in ("supervised lap", "D-302", "D-249", "D-323", "B5, B6, T3, T4", "M-15", "Nothing was opened"):
+            self.assertIn(part, text)
+
+    def test_live_drive_names_d323(self) -> None:
+        text = ls.live_run_refusal(self.args(drive=True))
+        for part in ("supervised drive", "D-323", "B5, B6, T3, T4", "--drive --simulate still runs",
+                     "Nothing was opened"):
+            self.assertIn(part, text)
+        self.assertNotIn("D-302", text)
+
+    def test_simulated_drive_is_not_refused(self) -> None:
+        self.assertIsNone(ls.live_run_refusal(self.args(drive=True, simulate=True)))
+
+    def test_each_refusal_is_lifted_only_by_its_own_flag(self) -> None:
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", False):
+            self.assertIsNone(ls.live_run_refusal(self.args(drive=True)))
+            self.assertIsNotNone(ls.live_run_refusal(self.args()))
+        with mock.patch.object(ls, "LIVE_LAP_REFUSED", False):
+            self.assertIsNone(ls.live_run_refusal(self.args()))
+            self.assertIsNotNone(ls.live_run_refusal(self.args(drive=True)))
+
+    def test_cli_refuses_live_lap_and_drive_before_anything_opens(self) -> None:
+        def forbidden(*a, **k):
+            raise AssertionError("nothing may be opened or built")
+
+        for extra, expected in (((), "the live supervised lap is refused"),
+                                (("--layout", "full"), "the live supervised lap is refused"),
+                                (("--drive",), "the live supervised drive is refused"),
+                                (("--drive", "--loco", "645"), "the live supervised drive is refused")):
+            with self.subTest(extra=extra):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.ExitStack() as stack:
+                    stack.enter_context(contextlib.redirect_stdout(out))
+                    stack.enter_context(contextlib.redirect_stderr(err))
+                    stack.enter_context(mock.patch.object(sys, "stdin", _Tty()))
+                    stack.enter_context(mock.patch("builtins.input", forbidden))
+                    stack.enter_context(mock.patch.object(ls, "ask_with_default", forbidden))
+                    stack.enter_context(mock.patch.object(ls.dcc, "SupervisedSerialTransport", forbidden))
+                    stack.enter_context(mock.patch.object(ls.dcc, "SerialTransport", forbidden))
+                    stack.enter_context(mock.patch.object(ls.sd, "cmd_drive", forbidden))
+                    stack.enter_context(mock.patch.object(ls.dm, "load_map", forbidden))
+                    code = ls.main(["supervised", "--port", "/dev/ttyUSB0", *extra])
+                self.assertEqual(code, 2)
+                self.assertIn(expected, err.getvalue())
+                self.assertIn("Nothing was opened or sent", err.getvalue())
+                self.assertEqual(out.getvalue(), "")
+
+
+class UtcScheduleTests(unittest.TestCase):
+    """US1 (audit S1, D-358, D-382): the lap schedule runs on UTC."""
+
+    DEFAULT = ls.parse_times(ls.DEFAULT_TIMES)
+
+    def test_default_slots_fall_at_15_19_and_00_utc(self) -> None:
+        slot, seen = at(1, 0), []
+        for _ in range(3):
+            slot = ls.next_slot(slot, self.DEFAULT)
+            seen.append(slot)
+        self.assertEqual(seen, [at(15, 0), at(19, 0), at(0, 0, day=9)])
+        self.assertTrue(all(s.utcoffset() == dt.timedelta(0) for s in seen))
+
+    def test_run_across_utc_midnight_finds_00_on_the_next_utc_day(self) -> None:
+        self.assertEqual(ls.next_slot(at(19, 30), self.DEFAULT), at(0, 0, day=9))
+        self.assertEqual(ls.due_slot(at(0, 1, day=9), self.DEFAULT, at(19, 0), 120), at(0, 0, day=9))
+        # 23:30 UTC is 16:30 Vancouver on the same date; the next slot is 00:00 UTC on 2026-12-09.
+        vancouver_now = dt.datetime(2026, 12, 8, 16, 30, tzinfo=dt.timezone(dt.timedelta(hours=-7)))
+        self.assertEqual(ls.next_slot(vancouver_now, self.DEFAULT), at(0, 0, day=9))
+
+    def test_naive_now_is_refused(self) -> None:
+        with self.assertRaises(ls.ScheduleError):
+            ls.next_slot(dt.datetime(2026, 12, 8, 12, 0), self.DEFAULT)
+
+    def test_missed_slot_after_a_gap_uses_utc(self) -> None:
+        # Ran 15:00 UTC, then the Pi was off until 20:00 UTC: the 19:00 UTC lap is missed, not run late.
+        self.assertEqual(ls.missed_slots(at(20, 0), self.DEFAULT, at(15, 0), 120, since=at(15, 0)), [at(19, 0)])
+        # Off from 19:00 UTC to 01:00 UTC next day: the 00:00 UTC lap on the next UTC day is missed.
+        self.assertEqual(ls.missed_slots(at(1, 0, day=9), self.DEFAULT, at(19, 0), 120, since=at(19, 0)),
+                         [at(0, 0, day=9)])
+        calls = []
+        s = ls.LapScheduler(self.DEFAULT, lambda slot: calls.append(slot) or 1, logger=QUIET,
+                            last_fired=at(15, 0), started=at(20, 0))
+        with self.assertLogs(QUIET, level="WARNING") as logs:
+            self.assertIsNone(s.tick(at(20, 0)))
+        self.assertTrue(any("19:00" in line and "skipped" in line for line in logs.output))
+        self.assertEqual(calls, [])
+
+    def test_state_is_written_as_utc_with_z_and_read_back(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            ls.save_last_fired(path, at(0, 0, day=9))
+            self.assertIn('"2026-12-09T00:00:00Z"', path.read_text(encoding="utf-8"))
+            self.assertEqual(ls.load_last_fired(path), at(0, 0, day=9))
+            path.write_text('{"last_fired": "2026-12-08T19:00:00Z"}', encoding="utf-8")
+            self.assertEqual(ls.load_last_fired(path), at(19, 0))
+
+    def test_naive_state_is_refused_not_converted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "state.json"
+            path.write_text('{"last_fired": "2026-12-08T12:00:00"}', encoding="utf-8")
+            with self.assertRaises(ls.ScheduleError) as cm:
+                ls.load_last_fired(path)
+            self.assertIn(kt.OLD_RECORD_NOTE, str(cm.exception))
+            self.assertIn("so a reset cannot repeat a lap", str(cm.exception))
+
+
+class UtcStateCommandLineTests(unittest.TestCase):
+    setUp = CommandLineTests.setUp
+    run_main = CommandLineTests.run_main
+
+    def test_naive_state_stops_next_and_serve_with_a_message(self) -> None:
+        self.state.write_text('{"last_fired": "2026-12-08T12:00:00"}', encoding="utf-8")
+        code, out, err = self.run_main(["next", "--state-file", str(self.state)])
+        self.assertEqual(code, 2)
+        self.assertIn(kt.OLD_RECORD_NOTE, err)
+        with mock.patch.object(ls, "make_trigger") as trigger:
+            code, out, err = self.run_main(["serve", "--map", str(EXAMPLE_MAP), "--state-file", str(self.state)],
+                                           stdin=io.StringIO())
+        self.assertEqual(code, 2)
+        self.assertIn(kt.OLD_RECORD_NOTE, err)
+        trigger.assert_not_called()  # no lap is requested from an old local record
+        self.assertTrue(self.state.exists())  # the record is left for a person to check
+
 
 if __name__ == "__main__":
     unittest.main()

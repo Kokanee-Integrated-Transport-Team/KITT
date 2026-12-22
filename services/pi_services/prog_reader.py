@@ -13,7 +13,7 @@ It never asks on a timer, so a loco on the programming track is not jolted every
 decoder answers a read by pulsing its motor). A read holds the port for about a second, through
 KITT's SerialTransport (flock, tap) opened in exclusive mode, so another program opening the port in that
 second gets "port busy" instead of losing its replies. It does not read while a KITT lap, the
-dispatcher or the orchestrator is running. <R> is the only command it sends; the transport's
+supervised drive, the dispatcher or the orchestrator is running. <R> is the only command it sends; the transport's
 allowlist permits it (added 2026-12-09 at the owner's request).
 
 The answer goes to the KITT Link Monitor like any tapped command, and the monitor shows the loco on
@@ -43,6 +43,7 @@ from services.pi_services import dccex_serial as dcc
 from services.pi_services import link_layout as lay
 from services.pi_services import link_tap as lt
 from services.pi_services import link_usbmon as um
+from services.utils import kitt_time as kt
 
 DEFAULT_PORT = "/dev/ttyUSB0"
 READ_TIMEOUT_S = 10.0          # a read with nothing on the track takes a few seconds to give up
@@ -50,7 +51,7 @@ TICK_S = 1.0
 _PROG_READ_RE = re.compile(r"^<r (-?\d{1,5})>$")
 # KITT programs that may want the CSB1 port at any moment: never compete with them.
 # Matched as module names (python3 -m services.pi_services.lap_scheduler), not file paths an editor has open.
-_KITT_DRIVERS_RE = re.compile(rb"services\.pi_services\.(lap_scheduler|supervised_lap|dispatcher|train_orchestrator)\b")
+_KITT_DRIVERS_RE = re.compile(rb"services\.pi_services\.(lap_scheduler|supervised_lap|supervised_drive|dispatcher|train_orchestrator)\b")
 BUSY_RETRY_S = 30.0
 
 
@@ -101,7 +102,7 @@ def _comm(proc_root: str, pid: str) -> str:
 
 @dataclass
 class ReadResult:
-    ts: float
+    ts: float                   # time.monotonic() when the read ended (UL6; not a wall time)
     cab: Optional[int]          # None: no answer in time
     why: str
 
@@ -111,7 +112,7 @@ class ProgReader:
 
     def __init__(self, prog: lay.ProgConfig, open_transport: Callable[[], object],
                  holders: Callable[[], List[str]], drivers: Callable[[], bool], usb=None,
-                 clock: Callable[[], float] = time.time, say: Callable[[str], None] = print) -> None:
+                 clock: Callable[[], float] = time.monotonic, say: Callable[[str], None] = print) -> None:
         self.prog = prog
         self.track = prog.track
         self._open_transport = open_transport
@@ -232,7 +233,9 @@ def main(argv=None) -> int:
         return 2
 
     def say(text: str) -> None:
-        print(time.strftime("%H:%M:%S ") + text, flush=True)
+        print(time.strftime("%H:%M:%SZ ", time.gmtime()) + text, flush=True)   # UTC (D-358)
+
+    print(f"Times are UTC ({kt.VANCOUVER_REF} for reference).", flush=True)    # D-383
 
     if not args.arm_live:
         holders = port_holders(args.port)

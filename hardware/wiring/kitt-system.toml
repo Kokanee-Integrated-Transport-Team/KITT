@@ -147,7 +147,8 @@ status = "placeholder"
 x = 680
 y = 660
 notes = [
-    "Drafted in block_signals.toml: two PCA9685 boards on I2C bus 1.",
+    "On the Arduino Mega's I2C (D20 SDA, D21 SCL) as in inventory.toml, 0x40 and 0x41. Never on the Pi's header pins (D-267).",
+    "D-305 and D-320 move the signals and the block lights near a turnout to the turnout controllers (NODE-TC); that design is open.",
     "Addresses, wiring and whether they exist yet are placeholders.",
 ]
 
@@ -487,13 +488,13 @@ status = "known"
 live = "mega"
 
 [[links]]
-from = "pi"
+from = "mega"
 to = "pca"
 kind = "logic"
 name = "I2C"
-label = "I2C bus 1, SDA/SCL, address ?"
+label = "I2C D20 SDA, D21 SCL, 0x40/0x41 ?"
 status = "placeholder"
-via = [[650, 140], [650, 675]]
+via = [[900, 130], [900, 690]]
 
 [[links]]
 from = "pca"

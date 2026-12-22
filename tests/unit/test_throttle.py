@@ -4,11 +4,14 @@ the window (throttle_gui.ThrottleSession). No window, no device."""
 
 import ast
 import json
+import os
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 from types import SimpleNamespace
 
+from services.pi_services import beer_orders as bo
 from services.pi_services import link_layout as lay
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
@@ -22,7 +25,12 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 PI = REPO / "services" / "pi_services"
 OVAL = REPO / "kitt" / "layouts" / "oval-4x8"
 GOOD = "right-password"
+IR_FITTED = {t: True for t in ("T1", "T2", "T3", "T4")}   # every IR foul sensor confirms clear
 
+
+# D-309 keeps every loco forward only above speed 0. These tests check what the Throttle does on a reverse (the
+# block behind, semi-auto's reported direction), kept for when reverse is approved: they widen 6313 here only.
+REVERSE_FOR_TEST = mock.patch.dict(tm.SPEED_LIMITS, {6313: tm.SpeedLimit(24, True, "test only")})
 
 class Clock:
     def __init__(self, t: float = 1000.0) -> None:
@@ -62,7 +70,7 @@ class ModeTests(unittest.TestCase):
         self.assertTrue(options[tm.DEBUG].available)                   # admin mode covers it: no password
 
     def test_throttle_debug_only_from_admin_mode(self) -> None:
-        """Owner, 2026-12-11: one sudo in KITT LINK covers throttle debug; then only CONFIRM."""
+        """Owner, 2026-12-11: one admin login in KITT LINK (typed sudo until 2026-12-12) covers throttle debug; then only CONFIRM."""
         for on_automation in (False, True):
             debug = {o.mode: o for o in tm.mode_options(on_automation)}[tm.DEBUG]
             self.assertFalse(debug.available)
@@ -215,6 +223,19 @@ class GateTests(unittest.TestCase):
         self.assertEqual(ta.SERVICE, "login")
 
 
+class OnDelivery:
+    """A beer queue whose assigned beer trains are ``trains`` (beer_orders.BeerQueue.assigned_trains)."""
+
+    def __init__(self, trains) -> None:
+        self.trains = frozenset(trains)
+
+    def assigned_trains(self):
+        return self.trains
+
+    def order_for_train(self, train):
+        return None
+
+
 class SessionTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -235,7 +256,8 @@ class SessionTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def feed(self, line, direction="rx", prog=""):
-        self.state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir=direction, line=line, prog=prog))
+        self.state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir=direction, line=line, prog=prog,
+                                   mono=self.clock.t))
 
     def test_controls_are_locked_until_a_mode(self) -> None:
         self.assertFalse(self.session.set_speed(6313, 10, True)[0])
@@ -245,6 +267,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual([c for _, c, _ in self.session.sent][-2:], ["<!>", "<0>"])
 
     def test_full_control_needs_the_password_and_keeps_block_protection(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.assertFalse(self.session.choose(tm.FULL, "wrong")[0])
         self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
         ok, text = self.session.set_speed(6313, 20, True)       # location unknown: refused
@@ -258,6 +281,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(self.session.sent[-1][1], "<t 6313 20 1>")
 
     def test_semi_auto_on_the_lap_without_password_speed_only_where_free(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("</ START 101>", "tx", "lap_scheduler")
         self.assertFalse(self.session.choose(tm.FULL, GOOD)[0])          # on an automated route
         self.assertTrue(self.session.choose(tm.SEMI)[0])
@@ -278,6 +302,7 @@ class SessionTests(unittest.TestCase):
         self.session.location = lambda cab: places.get(cab, llo.Location(None, "unknown"))
 
     def test_debug_needs_confirm_drives_several_and_keeps_block_protection(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.assertFalse(self.session.choose(tm.DEBUG, GOOD)[0])         # no CONFIRM
         self.assertTrue(self.session.choose(tm.DEBUG, GOOD, "CONFIRM")[0])
         self.assertTrue(self.session.add_loco(645)[0])
@@ -308,7 +333,9 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(self.session.turnout("T1", True)[0])           # debug skips the interlock, not the IR check
         self.assertTrue(self.session.turnout("T2", False)[0])
 
+    @REVERSE_FOR_TEST
     def test_semi_auto_for_a_free_running_loco(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 0 0>")                                       # reported, reverse, stopped
         self.assertTrue(self.session.choose(tm.SEMI)[0])                  # no automation, no password
         self.assertFalse(self.session.wanted[6313][1])                    # keeps its own direction
@@ -326,6 +353,7 @@ class SessionTests(unittest.TestCase):
     def test_yielding_right_of_way_locks_the_speed(self) -> None:
         self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="freight"),
                                688: SimpleNamespace(name="", tag="", train_type="beer")}
+        self.session.beer_queue = OnDelivery({688})                       # 688 is on a delivery
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 688 0 160 0>")                                      # 688 is running
         self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))   # head-on, north
@@ -347,8 +375,46 @@ class SessionTests(unittest.TestCase):
         self.session.leave()
         self.assertTrue(self.session.row_rules_on)                        # back on when debug ends
 
+    def test_no_ir_reading_refuses_travel_through_a_set_turnout(self) -> None:
+        """S29: T1 is assumed straight (no throw needed), but with no IR foul reading it counts as fouled."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north, through T1
+        for mode in (tm.FULL, tm.DEBUG):
+            self.session.leave()
+            self.assertTrue(self.session.choose(mode, GOOD, "CONFIRM")[0], mode)
+            ok, text = self.session.set_speed(6313, 20, True)
+            self.assertFalse(ok, mode)
+            self.assertIn("the route passes T1", text)
+            self.assertIn("IR foul sensor", text)
+        self.session.ir_clear = dict(IR_FITTED)
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+
+    def test_rules_off_in_debug_still_refuses_a_turnout_with_no_ir_reading(self) -> None:
+        """Round 7 fit point 1: with the right-of-way rules off in debug, set_speed and a raw <t> through T1
+        are still refused while T1's IR foul sensor does not confirm it clear. Only the rules switch off."""
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north, through T1
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        ok, text = self.session.set_row_rules(False)
+        self.assertTrue(ok, text)
+        self.assertIn("IR foul sensor", text)
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("the route passes T1", text)
+        self.assertIn("IR foul sensor", text)
+        ok, text = self.session.raw("<t 6313 24 1>")
+        self.assertFalse(ok)
+        self.assertIn("the route passes T1", text)
+        self.assertEqual(len(self.session.sent), before)
+        self.session.ir_clear = dict(IR_FITTED)                           # IR reads clear: allowed
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.raw("<t 6313 24 1>")[0])
+
+    @REVERSE_FOR_TEST
     def test_reversing_checks_the_block_behind_in_every_mode(self) -> None:
         """Owner, 2026-12-10: never into an occupied block, debug included; reversing is no way round it."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")                                     # reported forward, stopped
         self.place(c6313=("north_main", "west_curve"))                    # heading east, west curve behind
         self.state.layout.update("csb1", "rx", "<Q 101>", self.clock.t)   # west curve occupied
@@ -366,12 +432,12 @@ class SessionTests(unittest.TestCase):
             self.assertTrue(self.session.set_speed(6313, 10, True)[0], mode)
         self.session.leave()
         self.session.choose(tm.DEBUG, GOOD, "CONFIRM")
-        for command in ("<t 6313 30 0>", "<t  6313 30 0>", "<t 6313 30 0 >", "<t 1 6313 30 0>"):
+        for command in ("<t 6313 24 0>", "<t  6313 24 0>", "<t 6313 24 0 >", "<t 1 6313 24 0>"):
             ok, text = self.session.raw(command, "CONFIRM")
             self.assertFalse(ok, command)
             self.assertIn("west_curve", text)
-        self.assertTrue(self.session.raw("<t  6313 30 1 >")[0])
-        self.assertEqual(self.session.sent[-1][1], "<t 6313 30 1>")       # sent as it was checked
+        self.assertTrue(self.session.raw("<t  6313 24 1 >")[0])
+        self.assertEqual(self.session.sent[-1][1], "<t 6313 24 1>")       # sent as it was checked
 
     def test_unknown_decoder_direction_needs_both_ends_clear(self) -> None:
         self.session.choose(tm.FULL, GOOD)
@@ -421,6 +487,7 @@ class SessionTests(unittest.TestCase):
     def test_a_yielding_loco_may_go_into_its_bypass_and_no_further(self) -> None:
         self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="freight"),
                                688: SimpleNamespace(name="", tag="", train_type="beer")}
+        self.session.beer_queue = OnDelivery({688})                       # 688 is on a delivery
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 688 0 160 0>")
         self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))
@@ -438,7 +505,33 @@ class SessionTests(unittest.TestCase):
         self.place(c6313=("north_bypass", "west_curve"), c688=("north_main", "east_curve"))
         self.assertEqual(self.session.yielding(6313), "")
 
+    def test_semi_auto_keeps_the_cap(self) -> None:
+        # D-309, every mode: semi-auto takes the loco's reported direction in its own branch; no widening here.
+        self.session.ir_clear = dict(IR_FITTED)
+        self.feed("<l 6313 0 128 0>")                                     # reported: forward, stopped
+        self.place(c6313=("west_curve", "south_main"))
+        self.assertTrue(self.session.choose(tm.SEMI)[0])
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 25)
+        self.assertFalse(ok)
+        self.assertIn("capped at speed step 24", text)
+        self.assertEqual(len(self.session.sent), before)
+
+    def test_semi_auto_refuses_a_loco_reporting_reverse(self) -> None:
+        # D-309: a loco set to reverse is not run in semi-auto either (forward only, M-01, D-301); no widening here.
+        self.session.ir_clear = dict(IR_FITTED)
+        self.feed("<l 6313 0 0 0>")                                       # reported: reverse, stopped
+        self.place(c6313=("west_curve", "north_main"))
+        self.assertTrue(self.session.choose(tm.SEMI)[0])
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 4)
+        self.assertFalse(ok)
+        self.assertIn("forward only", text)
+        self.assertEqual(len(self.session.sent), before)
+
+    @REVERSE_FOR_TEST
     def test_semi_auto_keeps_the_reported_direction(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.place(c6313=("west_curve", "north_main"))
         self.assertTrue(self.session.choose(tm.SEMI)[0])
         ok, text = self.session.set_speed(6313, 20)                       # no direction reported yet
@@ -514,9 +607,11 @@ class SessionTests(unittest.TestCase):
         session = tg.ThrottleSession(6313, state, {}, {}, gate(self.clock), None, self.clock,
                                      admin_check=lambda: (True, ""))
         session.password_ok = True
+        session.ir_clear = dict(IR_FITTED)                          # IR foul sensors fitted, reading clear (S29)
         session.location = lambda cab: llo.Location("west_curve", "test", "south_main") if cab == 6313 \
             else llo.Location(None, "unknown")
-        state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir="rx", line="<l 6313 0 128 0>"))
+        state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir="rx", line="<l 6313 0 128 0>",
+                              mono=self.clock.t))
         for mode in (tm.FULL, tm.DEBUG):
             session.leave()
             self.assertTrue(session.choose(mode, GOOD, "CONFIRM")[0], mode)
@@ -528,6 +623,7 @@ class SessionTests(unittest.TestCase):
             self.assertTrue(any("UNKNOWN" in w for w in session.warnings()), mode)
 
     def test_a_detection_no_train_accounts_for_halts_until_overridden_in_debug(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))                    # heading north
         self.state.layout.update("csb1", "rx", "<Q 102>", self.clock.t)   # east curve: nobody there
@@ -555,6 +651,90 @@ class SessionTests(unittest.TestCase):
         self.assertNotIn("Overridden", self.session.halt())
         records = [json.loads(line) for line in self.audit.read_text().splitlines()]
         self.assertTrue(any(r["action"] == "halt override" and r["blocks"] == ["east_curve"] for r in records))
+
+    def test_a_lost_train_rules_off_debug_goes_only_with_a_warning_that_is_audited(self) -> None:
+        """D-308: 645 is reported but KITT cannot place it. Rules off in throttle debug, by hand: 6313 may go
+        on, with a warning naming 645, audited. Full control and debug with the rules on keep out."""
+        self.session.ir_clear = dict(IR_FITTED)
+        self.feed("<l 645 0 128 0>")                                      # 645 reported, location not known
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("keeping clear of 645", text)
+        self.session.leave()
+        self.assertTrue(self.session.choose(tm.DEBUG, GOOD, "CONFIRM")[0])
+        self.assertIn("keeping clear of 645", self.session.set_speed(6313, 20, True)[1])   # rules on
+        self.assertTrue(self.session.set_row_rules(False)[0])
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertTrue(ok, text)
+        shown = [w for w in self.session.warnings() if w.startswith("6313 into ")]
+        self.assertTrue(shown and "KITT does not know where 645 is" in shown[0], self.session.warnings())
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        warned = [r for r in records if r["action"] == "lost train warning"]
+        self.assertEqual(len(warned), 1, records)
+        self.assertEqual(warned[0]["cab"], 6313)
+        self.assertIn("645", warned[0]["warning"])
+
+    def lost_645_with_688_and_6313_into_north_main(self) -> None:
+        """645 reported but not placed; debug, rules off; 688 (freight) at east_curve and 6313 (passenger) at
+        west_curve, both heading into north_main, which the lost 645 may be in or next to."""
+        self.session.ir_clear = dict(IR_FITTED)
+        self.session.roster = {688: SimpleNamespace(name="", tag="", train_type="freight"),
+                               6313: SimpleNamespace(name="", tag="", train_type="passenger")}
+        for line in ("<l 645 0 128 0>", "<l 688 0 128 0>", "<l 6313 0 128 0>"):
+            self.feed(line)
+        self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.add_loco(688)[0])
+        self.assertTrue(self.session.set_row_rules(False)[0])
+
+    def test_a_lost_train_warning_whatever_the_plans_action(self) -> None:
+        """Round 7 finding 1 (#182): the plan holds 6313 for another reason (688 goes into north_main first),
+        but the rules are off: 6313 still gets the D-308 warning naming 645 and its audit record."""
+        self.lost_645_with_688_and_6313_into_north_main()
+        ok, text = self.session.set_speed(688, 20, True)
+        self.assertTrue(ok, text)
+        self.assertIn("KITT does not know where 645 is", text)
+        plan = self.session.row_plan((6313, 20, True))
+        self.assertEqual(plan.get(6313).action, tg.rw.HOLD)
+        self.assertIn("688 goes into north_main first", plan.get(6313).reason)
+        self.assertIn("north_main", plan.lost_near)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertTrue(ok, text)
+        self.assertIn("KITT does not know where 645 is", text)
+        self.assertIn("watch for 645", text)
+        shown = [w for w in self.session.warnings() if w.startswith("6313 into north_main: ")]
+        self.assertTrue(shown, self.session.warnings())
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        warned = {r["cab"]: r for r in records if r["action"] == "lost train warning"}
+        self.assertEqual(set(warned), {688, 6313})
+        self.assertEqual(warned[6313]["block"], "north_main")
+        self.assertIn("645", warned[6313]["warning"])
+
+    def test_a_lost_train_warning_that_cannot_be_audited_is_refused(self) -> None:
+        """Round 7 fit point 8: no audit record for the D-308 warning, no speed."""
+        self.lost_645_with_688_and_6313_into_north_main()
+        self.session.audit = pathlib.Path(self.tmp.name)                  # a folder: no record can be appended
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        ok, text = self.session.raw("<t 6313 20 1>")
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertEqual(len(self.session.sent), before)
+        self.assertEqual(self.session.wanted[6313][0], 0)
+
+    def test_a_lost_train_does_not_lift_the_ir_check(self) -> None:
+        """Fit point 1 kept: near a lost train, rules off, T1 with no IR reading is still refused."""
+        self.lost_645_with_688_and_6313_into_north_main()
+        self.session.ir_clear = {}
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("the route passes T1", text)
+        self.assertFalse(self.session.raw("<t 6313 20 1>")[0])
 
     # -- the occupancy engine's report (shared by KITT LINK) ---------------------------------
 
@@ -598,6 +778,27 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(self.session.release_from_order("CONFIRM")[0])
         self.assertNotEqual(self.session.mode, tm.DEBUG)
 
+    def test_a_damaged_queue_file_never_stops_the_right_of_way_plan(self) -> None:
+        # Beer priority reads the queue on every plan (each tick): no damaged file may raise out of it.
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="beer")}
+        order = {"id": 1, "name": "Pat Example", "ordered": 1, "seq": 1, "state": "in progress"}
+        damaged = {
+            "a list as the train": {"orders": {"1": dict(order, train=[6313])}},
+            "a string as seq": {"orders": {"1": dict(order, train=6313, seq="1")}},
+            "nested too deeply": None,
+        }
+        for what, data in damaged.items():
+            with self.subTest(what):
+                folder = pathlib.Path(self.tmp.name) / what.replace(" ", "_")
+                folder.mkdir()
+                text = "[" * 100000 + "]" * 100000 if data is None else json.dumps(data)
+                (folder / bo.QUEUE_FILE).write_text(text)
+                self.session.beer_queue = bo.BeerQueue(folder)
+                self.assertEqual(self.session.priority(6313), 2)          # freight: it yields
+                self.assertIsNotNone(self.session.row_plan())             # the plan still comes back
+
     def test_a_damaged_beer_queue_never_breaks_the_throttle(self) -> None:
         class Broken:
             def order_for_train(self, train):
@@ -607,6 +808,7 @@ class SessionTests(unittest.TestCase):
         self.assertIsNone(self.session.beer_order(force=True))
 
     def test_the_occupancy_engine_holds_the_one_halt_latch(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))                    # heading north
         self.state.layout.update("csb1", "rx", "<Q 102>", self.clock.t)   # the plan alone would halt on this
@@ -619,7 +821,7 @@ class SessionTests(unittest.TestCase):
                         self.clock.t)
         self.session.set_occupancy(self.occ_report(halt=first))
         self.assertIn("HALT", self.session.halt())
-        ok, text = self.session.set_speed(6313, 40, True)
+        ok, text = self.session.set_speed(6313, 24, True)
         self.assertFalse(ok)
         self.assertIn("<!>", text)
         self.assertTrue(self.session.stop(6313)[0])                       # stopping always works
@@ -635,11 +837,248 @@ class SessionTests(unittest.TestCase):
         second = oc.Halt(2, first.reasons + ("south_main reports a train",), ("east_curve", "south_main"), first.since)
         self.session.set_occupancy(self.occ_report(halt=second))           # a new reason: halted again
         self.assertIsNone(self.session.occ_override)
-        self.assertIn("HALT", self.session.set_speed(6313, 40, True)[1])
+        self.assertIn("HALT", self.session.set_speed(6313, 24, True)[1])
         records = [json.loads(line) for line in self.audit.read_text().splitlines()]
         self.assertTrue(any(r["action"] == "halt override" and r.get("serial") == 1 for r in records))
 
+    def test_a_halt_stops_a_running_loco_and_latches_the_stop(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))                    # heading north
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertEqual(self.session.tick(), "")                         # standing: nothing to stop
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertEqual(self.session.tick(), "")                         # running, nothing halted
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        before = len(self.session.sent)
+        note = self.session.tick()
+        self.assertIn("HALT", note)
+        self.assertIn("6313", note)
+        self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<!>"])   # track power stays on
+        self.assertEqual(self.session.wanted[6313], (0, True))
+        self.assertIn("HALT", self.session.stop_latch)
+        self.assertEqual(self.session.tick(), "")                         # latched: not sent again
+        self.assertEqual(len(self.session.sent), before + 1)
+        # The text never says track power is off: this stop sent <!> only.
+        self.assertIn("Track power is still ON", note)
+        ok, text = self.session.set_speed(6313, 20, True)
+        self.assertFalse(ok)
+        self.assertIn("every loco stopped (<!>); track power is still ON", text)
+        self.assertNotIn("stays off", text)
+        self.assertIn("track power is still ON", self.session.clear_stop("no")[1])
+        self.assertIn("track power is still ON", self.session._stop_state())
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        self.assertTrue(any(r["action"] == "stop latched" and "HALT" in r["why"] and r["power_off"] is False
+                            for r in records))
+        self.session.estop()                                              # the e-stop then turns power off
+        self.assertIn("track power stays off", self.session.set_speed(6313, 20, True)[1])
+        self.assertTrue(self.session.clear_stop("ON")[0])
+        self.assertFalse(self.session.stop_power_off)
+
+    def test_a_loco_running_only_by_its_report_is_stopped_before_an_occupied_block_ahead(self) -> None:
+        """Wanted speed 0 here, but the loco reports it is moving: the block checked is the one ahead in the
+        direction it reports, in either decoder direction (6313 at west_curve heading north)."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.place(c6313=("west_curve", "south_main"))
+        for report in ("<l 6313 0 21 0>", "<l 6313 0 149 0>"):          # decoder reverse, then forward, step 20
+            with self.subTest(report):
+                self.session.stop_latch, self.session.stop_power_off = "", False
+                self.session.wanted.clear()
+                self.feed(report)
+                self.session.set_occupancy(self.occ_report())
+                self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+                self.assertEqual(self.session.wanted.get(6313, (0, True))[0], 0)
+                self.assertEqual(self.session.tick(), "")
+                self.session.set_occupancy(self.occ_report({"north_main": oc.OCCUPIED}))
+                before = len(self.session.sent)
+                note = self.session.tick()
+                self.assertIn("north_main", note)
+                self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<!>"])
+                self.assertTrue(self.session.stop_latch)
+                self.session.leave()
+
+    def test_a_loco_running_by_report_with_its_heading_unknown_checks_both_ends(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 149 0>")
+        self.place(c6313=("west_curve", None))                           # which way it is heading: not known
+        self.session.set_occupancy(self.occ_report({"south_main": oc.OCCUPIED}))
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertIn("south_main", self.session.tick())
+        self.assertEqual(self.session.sent[-1][1], "<!>")
+
+    def test_an_extra_loco_running_into_an_occupied_block_is_stopped(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.feed("<l 645 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))   # 645 heads south
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.add_loco(645)[0])
+        self.assertTrue(self.session.set_speed(645, 20, True)[0])
+        self.assertEqual(self.session.tick(), "")
+        self.session.set_occupancy(self.occ_report({"south_main": oc.OCCUPIED}))
+        note = self.session.tick()
+        self.assertIn("ahead of 645 (south_main)", note)
+        self.assertEqual(self.session.sent[-1][1], "<!>")
+        self.assertEqual(self.session.wanted[645][0], 0)
+        self.assertTrue(self.session.stop_latch)
+
+    def test_a_halt_overridden_in_debug_does_not_stop_the_locos_driven_here(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.override_halt("CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertEqual(self.session.tick(), "")
+        self.assertEqual(self.session.stop_latch, "")
+        second = oc.Halt(2, halt.reasons + ("south_main reports a train",), ("east_curve", "south_main"), halt.since)
+        self.session.set_occupancy(self.occ_report(halt=second))          # a new reason: the override ends
+        self.assertIn("HALT", self.session.tick())
+        self.assertEqual(self.session.sent[-1][1], "<!>")
+
+    def test_an_occupied_block_ahead_of_a_running_loco_stops_it(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        for source in ("own reading", "engine"):
+            with self.subTest(source):
+                self.state.layout.update("csb1", "rx", "<q 103>", self.clock.t)
+                self.session.set_occupancy(self.occ_report())
+                self.session.stop_latch = ""
+                self.session.leave()
+                self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+                self.assertTrue(self.session.add_loco(645)[0])
+                self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+                self.assertEqual(self.session.tick(), "")
+                if source == "engine":
+                    self.session.set_occupancy(self.occ_report({"north_main": oc.OCCUPIED}))
+                else:
+                    self.state.layout.update("csb1", "rx", "<Q 103>", self.clock.t)
+                note = self.session.tick()
+                self.assertIn("north_main", note)
+                self.assertEqual(self.session.sent[-1][1], "<!>")
+                self.assertTrue(self.session.stop_latch)
+                self.assertEqual(self.session.wanted[6313][0], 0)
+                self.session.leave()
+
+    def test_a_raw_stop_is_recorded_so_a_lower_speed_is_checked(self) -> None:
+        """Finding 10: 6313 at 20, raw <t 6313 0 1>, HALT latched: step 10 is refused, not sent unchecked."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.raw("<t 6313 0 1>")[0])
+        self.assertEqual(self.session.wanted[6313], (0, True))
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 10, True)
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+        self.assertEqual(len(self.session.sent), before)
+
+    def test_an_accepted_raw_speed_is_what_was_last_sent(self) -> None:
+        """Finding 29: the plan, the warnings and the slider see the raw speed."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.raw("<t 6313 24 1>")[0])
+        self.assertEqual(self.session.wanted[6313], (24, True))
+        self.assertEqual(self.session.driven(6313).speed, 24)
+        self.assertFalse(self.session.raw("<t 645 30 1>")[0])             # refused: nothing recorded
+        self.assertNotIn(645, self.session.wanted)
+        self.assertTrue(self.session.raw("<t 645 0 0>")[0])               # stopping any loco always works
+        self.assertEqual(self.session.wanted[645], (0, False))
+
+    def test_after_hand_back_the_speed_is_unknown_and_checked_in_full(self) -> None:
+        """Automation may drive the loco after Hand back: a lower speed than the last one sent here is
+        checked, as a start would be."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.set_speed(6313, 10, True)[0])        # checked (it reports step 0), and clear
+        self.session.leave()
+        self.assertIn(6313, self.session.speed_unknown)
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        ok, text = self.session.set_speed(6313, 5, True)
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+        self.assertTrue(self.session.stop(6313)[0])                       # a stop sent: known again
+        self.assertNotIn(6313, self.session.speed_unknown)
+        self.assertFalse(self.session.set_speed(6313, 5, True)[0])        # from 0: still a start, refused
+
+    def test_after_the_timeout_to_no_mode_the_speed_is_unknown_and_checked_in_full(self) -> None:
+        """Debug times out to no mode (full control not unlocked here): as after Hand back, automation may
+        drive the loco, so a lower speed than the last one sent here is checked."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertFalse(self.session.full_unlocked)
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.clock.t += tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1
+        self.assertIn("timed out", self.session.tick())
+        self.assertIsNone(self.session.mode)
+        self.assertIn(6313, self.session.speed_unknown)
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        ok, text = self.session.set_speed(6313, 5, True)
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+
+    def test_a_loco_reported_stopped_is_not_restarted_unchecked(self) -> None:
+        """Wanted 20 here, but the loco reports step 0 (stopped by something outside this window): a lower
+        speed is checked in full, so a lost location or a HALT refuses it."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.assertTrue(self.session.set_speed(6313, 10, True)[0])        # it reports 19: known, slowing down
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.feed("<l 6313 0 128 0>")                                     # now it reports step 0
+        with self.subTest("location lost"):
+            self.place()
+            ok, text = self.session.set_speed(6313, 10, True)
+            self.assertFalse(ok)
+            self.assertIn("location is not known", text)
+        with self.subTest("HALT"):
+            self.place(c6313=("west_curve", "south_main"))
+            halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",),
+                           ("east_curve",), self.clock.t)
+            self.session.set_occupancy(self.occ_report(halt=halt))
+            before = len(self.session.sent)
+            ok, text = self.session.set_speed(6313, 10, True)
+            self.assertFalse(ok)
+            self.assertIn("HALT", text)
+            self.assertEqual(len(self.session.sent), before)
+        with self.subTest("reported at that speed: slowing down is not refused"):
+            self.feed("<l 6313 0 148 0>")
+            self.assertTrue(self.session.set_speed(6313, 10, True)[0])
+
     def test_known_occupied_from_the_engine_is_refused_even_in_debug_unknown_is_allowed(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         self.session.set_occupancy(self.occ_report({"north_main": oc.OCCUPIED}))   # a train's span, say
@@ -654,6 +1093,7 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(any("Occupancy unknown in 1 block" in w for w in self.session.warnings()))
 
     def test_this_windows_own_occupied_reading_is_refused_when_the_engine_says_unknown(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         self.state.layout.update("csb1", "rx", "<Q 103>", self.clock.t)    # north_main: its detector reads occupied
@@ -677,6 +1117,7 @@ class SessionTests(unittest.TestCase):
         self.assertIn("UNKNOWN", text)
 
     def test_a_halt_override_does_not_come_back_with_a_new_debug_session(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
@@ -704,6 +1145,7 @@ class SessionTests(unittest.TestCase):
     def test_a_meet_keeps_its_yielder_when_the_types_change(self) -> None:
         self.session.roster = {6313: SimpleNamespace(name="", tag="", train_type="freight"),
                                688: SimpleNamespace(name="", tag="", train_type="beer")}
+        self.session.beer_queue = OnDelivery({688})                       # 688 is on a delivery
         self.feed("<l 6313 0 128 0>")
         self.feed("<l 688 0 160 0>")
         self.place(c6313=("west_curve", "south_main"), c688=("east_curve", "south_main"))
@@ -760,6 +1202,67 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(any(r["action"] == "debug ended" for r in records))
         self.assertFalse(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])  # greyed until admin mode is back
 
+    def test_every_way_out_of_debug_stops_the_extra_locos(self) -> None:
+        """Hand back, the idle timeout and choosing another mode send speed 0 to each extra loco, as
+        the end of admin mode does (docs/throttle-design.md: leaving debug stops it)."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])           # semi-auto and full control open later
+        ways = {
+            "hand back": lambda: self.session.leave(),
+            "timeout": lambda: (setattr(self.clock, "t", self.clock.t + tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1),
+                                self.session.tick()),
+            "full control": lambda: self.session.choose(tm.FULL, GOOD),
+            "semi-auto": lambda: self.session.choose(tm.SEMI),
+            # semi-auto locked full control again: debug now times out to no mode (the other branch of tick)
+            "timeout to no mode": lambda: (setattr(self.clock, "t", self.clock.t + tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1),
+                                           self.session.tick()),
+            "window closed": lambda: self.session.close(),
+        }
+        for what, way in ways.items():
+            with self.subTest(what):
+                if what == "timeout to no mode":
+                    self.assertFalse(self.session.full_unlocked)
+                self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+                self.assertTrue(self.session.add_loco(645)[0])
+                self.assertTrue(self.session.set_speed(645, 20, True)[0])
+                self.assertEqual(self.session.wanted[645], (20, True))
+                before = len(self.session.sent)
+                way()
+                self.assertNotEqual(self.session.mode, tm.DEBUG)
+                self.assertEqual(self.session.extra, [])
+                self.assertEqual(self.session.wanted[645], (0, True))
+                self.assertIn("<t 645 0 1>", [c for _, c, _ in self.session.sent[before:]])
+                if what != "window closed":          # closing stops the main loco too (see the test below)
+                    self.assertNotIn("<t 6313 0 1>", [c for _, c, _ in self.session.sent[before:]])
+                if what == "timeout to no mode":
+                    self.assertIsNone(self.session.mode)
+
+    def test_closing_the_window_in_debug_stops_every_loco_driven_here(self) -> None:
+        """Closing the window, or SIGTERM, SIGHUP or SIGINT, in debug: speed 0 to the main loco and each
+        extra loco, and the audit record (finish() calls session.close())."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.add_loco(645)[0])
+        self.assertTrue(self.session.set_speed(645, 20, True)[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        before = len(self.session.sent)
+        note = self.session.close("SIGTERM received")
+        self.assertIn("Throttle debug ended: SIGTERM received", note)
+        sent = [c for _, c, _ in self.session.sent[before:]]
+        self.assertIn("<t 645 0 1>", sent)
+        self.assertIn("<t 6313 0 1>", sent)
+        self.assertEqual(self.session.wanted[645], (0, True))
+        self.assertEqual(self.session.wanted[6313], (0, True))
+        self.assertNotEqual(self.session.mode, tm.DEBUG)
+        self.assertEqual(self.session.extra, [])
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        self.assertTrue(any(r["action"] == "debug ended" and r["reason"] == "SIGTERM received" for r in records))
+        self.assertEqual(self.session.close(), "")                   # not in debug: nothing to stop
+
     def test_debug_only_actions_check_admin_mode_at_once(self) -> None:
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
         self.admin_on = False                                             # no time passes: still re-checked
@@ -767,6 +1270,23 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("Throttle debug ended", text)
         self.assertNotEqual(self.session.mode, tm.DEBUG)
+
+    def test_a_debug_turnout_throw_checks_admin_mode_at_once(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.admin_on = False                                             # no time passes: still re-checked
+        ok, text = self.session.turnout("T2", False)
+        self.assertFalse(ok)
+        self.assertIn("Throttle debug ended", text)
+        self.assertNotEqual(self.session.mode, tm.DEBUG)
+        self.assertFalse([c for _, c, _ in self.session.sent if c.startswith("<T")])   # no throw was sent
+
+    def test_a_debug_turnout_throw_with_admin_on_still_needs_the_ir_check(self) -> None:
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        ok, text = self.session.turnout("T2", True)                       # admin on, but no IR sensor reading
+        self.assertFalse(ok)
+        self.assertIn("IR foul sensor", text)
+        self.assertEqual(self.session.mode, tm.DEBUG)
 
     def test_on_an_automated_route_debug_ends_with_no_mode(self) -> None:
         self.session.automation = lambda cab: llo.Automation("lap", 1, 0.0, 1e12) if cab == 6313 else None
@@ -785,6 +1305,180 @@ class SessionTests(unittest.TestCase):
         self.clock.t += tg.at.CHECK_S
         self.assertIn("admin check failed", self.session.tick())
         self.assertNotEqual(self.session.mode, tm.DEBUG)
+
+    def test_no_debug_action_without_an_audit_record(self) -> None:
+        """A failed audit write refuses the debug action and says why; a stop or speed 0 still goes out."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"), c645=("east_curve", "north_main"))
+        broken = pathlib.Path(self.tmp.name)                              # a folder: no record can be appended
+        self.session.audit = broken
+        ok, text = self.session.choose(tm.DEBUG, "", "CONFIRM")
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertNotEqual(self.session.mode, tm.DEBUG)
+        self.session.audit = self.audit
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.session.audit = broken
+        before = len(self.session.sent)
+        for what, action in {
+            "raw CONFIRM": lambda: self.session.raw("<C RESET>", "CONFIRM"),
+            "raw allowed": lambda: self.session.raw("<s>"),
+            "speed up": lambda: self.session.set_speed(6313, 24, True),
+            "function": lambda: self.session.function(6313, 2, True),
+            "add loco": lambda: self.session.add_loco(645),
+            "rules off": lambda: self.session.set_row_rules(False),
+        }.items():
+            with self.subTest(what):
+                ok, text = action()
+                self.assertFalse(ok, text)
+                self.assertIn("audit record could not be written", text)
+        self.assertEqual(len(self.session.sent), before)                  # nothing went out
+        self.assertEqual(self.session.wanted[6313], (20, True))
+        self.assertEqual(self.session.extra, [])
+        self.assertTrue(self.session.row_rules_on)
+        self.assertNotIn((6313, 2), self.session.functions)
+        ok, text = self.session.set_speed(6313, 10, True)                 # a lower speed is not a stop
+        self.assertFalse(ok)
+        self.assertIn("press STOP", text)
+        ok, text = self.session.stop(6313)                                # a stop goes out, with a warning
+        self.assertTrue(ok, text)
+        self.assertIn("Warning", text)
+        self.assertTrue(self.session.raw("<t 6313 0 1>")[0])
+        self.assertTrue(self.session.estop()[0])
+        self.assertEqual([c for _, c, _ in self.session.sent[before:]],
+                         ["<t 6313 0 1>", "<t 6313 0 1>", "<!>", "<0>"])
+        self.assertFalse(self.session.clear_stop("ON")[0])                # the stop stays latched in debug
+        self.assertTrue(self.session.stop_latch)
+
+    def test_slowing_down_without_an_audit_record_is_refused_and_stop_still_goes_out(self) -> None:
+        """Fit point 6: on a failed audit in debug only a stop goes out. Slowing a loco known to be running
+        (it reports the speed) to a lower non-zero speed is refused, and the refusal offers STOP."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.assertTrue(self.session.set_speed(6313, 20, True)[0])
+        self.session.audit = pathlib.Path(self.tmp.name)                  # a folder: no record can be appended
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 10, True)
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertIn("press STOP (speed 0)", text)
+        self.assertEqual(self.session.wanted[6313], (20, True))
+        self.assertEqual(len(self.session.sent), before)
+        ok, text = self.session.stop(6313)
+        self.assertTrue(ok, text)
+        self.assertIn("Warning", text)
+        self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<t 6313 0 1>"])
+        self.assertEqual(self.session.wanted[6313], (0, True))
+
+    def test_a_refused_send_leaves_wanted_and_speed_unknown_unchanged(self) -> None:
+        """Fit point 3: set_speed and raw() record a speed only once _send has sent it. With the audit broken
+        in debug, a refused speed leaves wanted and speed_unknown as they were, so a later lower speed is
+        still checked in full."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 148 0>")                                     # reports step 19, forward
+        self.place(c6313=("west_curve", "south_main"))
+        self.session.set_occupancy(self.occ_report())
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+        self.session.leave()                                              # handed back: speed unknown
+        self.assertIn(6313, self.session.speed_unknown)
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.session.audit = pathlib.Path(self.tmp.name)
+        before = dict(self.session.wanted)
+        for what, action in {
+            "raw": lambda: self.session.raw("<t 6313 24 1>"),
+            "set_speed": lambda: self.session.set_speed(6313, 24, True),
+        }.items():
+            with self.subTest(what):
+                ok, text = action()
+                self.assertFalse(ok, text)
+                self.assertIn("audit record could not be written", text)
+                self.assertEqual(self.session.wanted, before)
+                self.assertIn(6313, self.session.speed_unknown)
+        self.session.audit = self.audit                                   # the audit works again
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        ok, text = self.session.set_speed(6313, 10, True)                 # checked in full: the HALT refuses it
+        self.assertFalse(ok)
+        self.assertIn("HALT", text)
+
+    def test_more_debug_actions_without_an_audit_record(self) -> None:
+        """Round 7 finding 3 (#185): release from an order, the plan-halt override (no occupancy report),
+        raw <1 MAIN> refused for the audit alone, raw <! P> and <0 MAIN> going out with a warning."""
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        from services.pi_services import beer_orders as bo
+        from services.pi_services import kitt_users as ku
+
+        broken = pathlib.Path(self.tmp.name)
+        with self.subTest("release from order"):
+            data = pathlib.Path(self.tmp.name) / "data"
+            seed = pathlib.Path(self.tmp.name) / "staff.json"
+            seed.write_text(json.dumps({"staff": ["Pat Example"]}))
+            users = ku.Users(data, seed_file=seed)
+            queue = bo.BeerQueue(data)
+            placed = queue.place(users, "Pat Example", 3, "test")
+            self.assertTrue(placed.ok, placed.message)
+            queue.step()                                                   # 6313 takes the order
+            self.session.beer_queue = queue
+            self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+            self.session.audit = broken
+            ok, text = self.session.release_from_order("CONFIRM")
+            self.assertFalse(ok)
+            self.assertIn("audit record could not be written", text)
+            order = queue.load().orders[placed.order_id]
+            self.assertEqual(order.train, 6313)                            # the queue is unchanged
+            self.assertNotEqual(order.state, bo.RELEASED)
+            self.session.audit = self.audit
+            self.session.beer_queue = None
+            self.session.leave()
+        with self.subTest("halt override, no occupancy report"):
+            self.feed("<l 6313 0 128 0>")
+            self.place(c6313=("west_curve", "south_main"))
+            self.state.layout.update("csb1", "rx", "<Q 102>", self.clock.t)   # east curve: nobody there
+            self.assertIsNone(self.session.occupancy)
+            self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+            self.session.audit = broken
+            ok, text = self.session.override_halt("CONFIRM")
+            self.assertFalse(ok)
+            self.assertIn("audit record could not be written", text)
+            self.assertEqual(self.session.halt_override, ())
+            self.session.audit = self.audit
+            self.state.layout.update("csb1", "rx", "<q 102>", self.clock.t)
+        with self.subTest("raw power on refused for the audit alone"):
+            self.assertEqual(self.session.stop_latch, "")
+            self.session.audit = broken
+            before = len(self.session.sent)
+            ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
+            self.assertFalse(ok)
+            self.assertIn("audit record could not be written", text)
+            self.assertEqual(len(self.session.sent), before)
+        with self.subTest("raw stops go out with a warning"):
+            before = len(self.session.sent)
+            for command in ("<0 MAIN>", "<! P>"):
+                ok, text = self.session.raw(command, "CONFIRM")              # <! P> needs CONFIRM
+                self.assertTrue(ok, text)
+                self.assertIn("Warning", text)
+            self.assertEqual([c for _, c, _ in self.session.sent[before:]], ["<0 MAIN>", "<! P>", "<!>", "<0>"])
+            self.session.audit = self.audit
+
+    def test_a_halt_override_needs_its_audit_record(self) -> None:
+        self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
+        self.feed("<l 6313 0 128 0>")
+        self.place(c6313=("west_curve", "south_main"))
+        halt = oc.Halt(1, ("east_curve reports a train, and no train KITT tracks can be there",), ("east_curve",),
+                       self.clock.t)
+        self.session.set_occupancy(self.occ_report(halt=halt))
+        self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
+        self.session.audit = pathlib.Path(self.tmp.name)
+        ok, text = self.session.override_halt("CONFIRM")
+        self.assertFalse(ok)
+        self.assertIn("audit record could not be written", text)
+        self.assertIsNone(self.session.occ_override)
 
     def test_audit_never_holds_the_password(self) -> None:
         self.session.choose(tm.FULL, "wrong")
@@ -817,6 +1511,67 @@ class LogTailTests(unittest.TestCase):
             self.assertEqual([e.line for e in tail.drain()], ["<iDCC-EX V-5.6.6>"])
             tail.close()
 
+    def test_a_rotation_loses_no_line_written_to_the_old_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "link_monitor.jsonl"
+            line = lambda text: json.dumps({"ts": 1.0, "link": "csb1", "dir": "rx", "line": text}) + "\n"
+            path.write_text(line("<p1 MAIN>"))
+            tail = tg.LogTail(path)
+            tail.history()
+            with open(path, "a") as f:
+                f.write(line("<p0 MAIN>"))                   # written after the last drain, then the file rotates
+            old = pathlib.Path(tmp) / "old"
+            os.replace(path, old)
+            path.write_text(line("<iDCC-EX V-5.6.6>"))
+            self.assertEqual([e.line for e in tail.drain()], ["<p0 MAIN>", "<iDCC-EX V-5.6.6>"])
+            self.assertEqual(tail.drain(), [])
+            tail.close()
+
+    def test_history_goes_on_from_where_it_stopped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "link_monitor.jsonl"
+            line = lambda text: json.dumps({"ts": 1.0, "link": "csb1", "dir": "rx", "line": text}) + "\n"
+            path.write_text(line("<a>") + line("<b>") + line("<c>") + '{"ts": 2, "link": "csb1", "dir": "rx", "li')
+            tail = tg.LogTail(path)
+            events = tail.history(limit=2)
+            self.assertEqual([e.line for e in events], ["<b>", "<c>"])      # only the last two
+            self.assertTrue(all(e.history for e in events))
+            with open(path, "a") as f:
+                f.write('ne": "<d>"}\n' + line("<e>"))
+            self.assertEqual([e.line for e in tail.drain()], ["<d>", "<e>"])   # the half line is finished, none lost
+            tail.close()
+
+    def test_a_missing_file_is_empty_and_picked_up_when_it_appears(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "link_monitor.jsonl"
+            tail = tg.LogTail(path)
+            self.assertEqual(tail.history(), [])
+            self.assertEqual(tail.drain(), [])
+            path.write_text(json.dumps({"ts": 1.0, "link": "csb1", "dir": "rx", "line": "<p1>"}) + "\n")
+            self.assertEqual([e.line for e in tail.drain()], ["<p1>"])
+            tail.close()
+
+
+class ReloadRosterTests(unittest.TestCase):
+    def test_an_unreadable_roster_keeps_the_one_in_use(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "roster.toml"
+            overrides = pathlib.Path(tmp) / "roster_overrides.json"
+            path.write_text('[[locos]]\nid = 6313\nname = "A"\ntype = "beer"\n')
+            roster, _ = tg.llo.load_roster(path, overrides)
+            now = [100.0]
+            session = tg.ThrottleSession(6313, lm.MonitorState(), roster, {}, ta.Gate(check=lambda u, p: False),
+                                         None, lambda: now[0])
+            self.assertFalse(session.reload_roster(path, overrides))               # first look: nothing new
+            now[0] += 5.0
+            path.write_text("[[locos]\nthis is not toml")
+            self.assertFalse(session.reload_roster(path, overrides))               # damaged: the old roster stays
+            self.assertIn(6313, session.roster)
+            now[0] += 5.0
+            path.write_text('[[locos]]\nid = 6313\nname = "B"\ntype = "beer"\n')
+            self.assertTrue(session.reload_roster(path, overrides))
+            self.assertEqual(session.roster[6313].name, "B")
+
 
 class DryRunSafetyTests(unittest.TestCase):
     """This version must not be able to send: no serial imports, no transport, no device opened."""
@@ -836,6 +1591,109 @@ class DryRunSafetyTests(unittest.TestCase):
                     self.assertNotIn(ident, ("SerialTransport", "send_command", "_write_all"), name)
                 if isinstance(node, ast.Constant) and isinstance(node.value, str):
                     self.assertFalse(node.value.startswith("/dev/tty"), name)
+
+
+class AutomationWindowMonotonicTests(unittest.TestCase):
+    """Audit S5: the Throttle judges a running EX-RAIL lap on the monotonic clock, so a forward wall step
+    during the lap does not offer full control early, and a backward step does not hold it back longer."""
+
+    WALL0 = 1_766_275_200.0      # 2025-12-21 00:00 UTC
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.mono, self.wall = Clock(1000.0), Clock(self.WALL0)
+        self.state = lm.MonitorState()
+        self.state.layout = lay.LayoutState(lay.load_layout(OVAL).with_demo_wiring())
+        zones, _ = tm.load_zones(OVAL / "automation.toml")
+        self.session = tg.ThrottleSession(6313, self.state, {}, zones, gate(self.mono),
+                                          pathlib.Path(self.tmp.name) / "audit.jsonl", self.mono, wall=self.wall)
+        self.session.password_ok = True
+        self.state.ingest(lm.Event(ts=self.wall.t, link="csb1", dir="tx", line="</ START 101>",
+                                   prog="lap_scheduler", mono=self.mono.t))
+        self.until = self.state.locos.locos[6313].automation.until
+
+    def full(self) -> tm.ModeOption:
+        return {o.mode: o for o in self.session.options()}[tm.FULL]
+
+    def test_a_forward_wall_step_during_a_lap_still_refuses_full_control(self) -> None:
+        self.wall.t += 10 * 60                                   # NTP: the wall clock steps 10 min forward
+        self.mono.t += 5
+        self.assertIsNotNone(self.session.automation(6313))
+        self.assertFalse(self.full().available)
+        self.assertFalse(self.session.choose(tm.FULL, GOOD)[0])
+
+    def test_a_backward_wall_step_does_not_extend_the_lap_window(self) -> None:
+        self.wall.t -= 10 * 60
+        self.mono.t = self.until + 1
+        self.assertIsNone(self.session.automation(6313))
+        self.assertTrue(self.full().available)
+
+    def test_the_lap_window_ends_on_time_on_the_monotonic_clock(self) -> None:
+        self.mono.t = self.until
+        self.assertFalse(self.full().available)
+        self.mono.t = self.until + 0.001
+        self.assertTrue(self.full().available)
+
+    def test_the_session_reads_loco_activity_on_the_monotonic_clock(self) -> None:
+        self.wall.t += 10 * llo.ACTIVE_S                         # the wall clock alone moves far ahead
+        self.assertEqual([s.cab for s in self.state.locos.active(self.session.clock())], [6313])
+        self.assertIsNotNone(self.session.automation(6313))
+
+
+class TwoClockTests(unittest.TestCase):
+    """Audit S4: the idle timeout runs on the monotonic clock; a wall clock step neither extends nor ends full
+    control, and the audit stamps stay wall time."""
+
+    WALL0 = 1_766_275_200.0      # 2025-12-21 00:00 UTC
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.audit = pathlib.Path(self.tmp.name) / "audit.jsonl"
+        self.mono, self.wall = Clock(1000.0), Clock(self.WALL0)
+        state = lm.MonitorState()
+        state.layout = lay.LayoutState(lay.load_layout(OVAL).with_demo_wiring())
+        zones, _ = tm.load_zones(OVAL / "automation.toml")
+        self.session = tg.ThrottleSession(6313, state, {}, zones, gate(self.mono), self.audit, self.mono,
+                                          wall=self.wall)
+        self.session.password_ok = True
+        self.assertTrue(self.session.choose(tm.FULL, GOOD)[0])
+
+    def test_a_backward_wall_step_does_not_extend_full_control(self) -> None:
+        self.wall.t -= 10 * 60                                   # the wall clock steps back 10 min
+        self.mono.t += tm.IDLE_TIMEOUT_S[tm.FULL] + 1
+        self.assertIn("timed out", self.session.tick())
+        self.assertIsNone(self.session.mode)
+
+    def test_a_forward_wall_step_does_not_end_full_control_early(self) -> None:
+        self.wall.t += 3600                                      # NTP sync after boot: an hour forward
+        self.mono.t += 60
+        self.assertEqual(self.session.tick(), "")
+        self.assertEqual(self.session.mode, tm.FULL)
+
+    def test_the_idle_timeout_ends_on_time_on_the_monotonic_clock(self) -> None:
+        self.mono.t += tm.IDLE_TIMEOUT_S[tm.FULL] - 1
+        self.assertEqual(self.session.tick(), "")
+        self.assertEqual(self.session.mode, tm.FULL)
+        self.mono.t += 1
+        self.assertIn("timed out", self.session.tick())
+        self.assertIsNone(self.session.mode)
+
+    def test_audit_stamps_and_the_sent_list_stay_wall_time(self) -> None:
+        self.wall.t += 125.0
+        self.mono.t += 7.0
+        self.assertTrue(self.session.set_speed(6313, 0)[0])
+        self.assertEqual(self.session.sent[-1][0], self.wall.t)
+        records = [json.loads(line) for line in self.audit.read_text().splitlines()]
+        self.assertTrue(records)
+        stamp = tg.dt.datetime.fromtimestamp(self.wall.t).isoformat(timespec="seconds")
+        self.assertEqual(records[-1]["ts"], stamp)
+
+    def test_default_clocks(self) -> None:
+        s = tg.ThrottleSession(6313, lm.MonitorState(), {}, {}, gate(), None)
+        self.assertIs(s.clock, tg.time.monotonic)
+        self.assertIs(s.wall, tg.time.time)
 
 
 if __name__ == "__main__":

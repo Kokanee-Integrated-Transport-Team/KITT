@@ -57,6 +57,7 @@ import time
 from typing import Callable, List, Optional, Sequence, Tuple
 
 from services.pi_services import link_tap as lt
+from services.utils import kitt_time as kt
 from services.pi_services import supervised_lap as sl
 
 READY = b"R"
@@ -96,7 +97,7 @@ class Guardian:
 
     def __init__(self, port_fd: int, control: socket.socket, loco: int, *, log_path=None,
                  clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
-                 wall: Callable[[], dt.datetime] = dt.datetime.now, tap=None,
+                 wall: Callable[[], dt.datetime] = kt.utc_now, tap=None,
                  say: Optional[Callable[[str], None]] = None) -> None:
         self._fd = port_fd
         self._control = control
@@ -262,14 +263,14 @@ class Guardian:
 
 
 def append_guardian_log(path, loco: int, result: str, power_off_confirmed: bool, *,
-                        wall: Callable[[], dt.datetime] = dt.datetime.now) -> None:
+                        wall: Callable[[], dt.datetime] = kt.utc_now) -> None:
     """One line in the drive log (supervised_drives.log) when the guardian takes over."""
     if path is None:
         return
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as fh:
-        fh.write(f"{wall().isoformat(timespec='seconds')} mode=guardian loco={loco} result={result} "
+        fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} mode=guardian loco={loco} result={result} "
                  f"power_off_confirmed={'yes' if power_off_confirmed else 'no'}\n")
 
 

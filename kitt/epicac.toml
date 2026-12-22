@@ -1,0 +1,81 @@
+# EPICAC: a panel of lights that blink at random while KITT's devices talk to each other.
+# Read by services/pi_services/epicac.py. Design and the board options: docs/epicac.md.
+#
+# One [[groups]] entry per link. Its lights blink while that link carries traffic and go dark when it
+# is quiet. The Pi sees each link as USB traffic (Linux usbmon, read only): a group lists the USB
+# devices that belong to it.
+#
+#   usb = ["vvvv:pppp", ...]        USB vendor:product IDs (lsusb shows them)
+#   usb_serial = "..."              optional: only the device with this USB serial number
+#   usb_port = "3-1"                optional: only the device on this USB port (a /sys/bus/usb/devices name)
+#
+# Two boards with the same IDs (two Megas, or two CH340 adapters) need usb_serial or usb_port, or both
+# count for this group. A group with no usb entry stays dark ("not connected yet").
+#
+# leds: how many lights this group has on the panel. colour: the owner's choice, used by the preview
+# and the wiring notes. Counts and colours are NOT decided yet (owner, 2026-12-11); these are
+# placeholders so the preview runs.
+
+schema_version = 1
+
+[activity]
+quiet_after_s = 1.5      # no traffic for this long: the group goes dark
+decay_s = 1.0            # how quickly the measured rate (bytes per second) follows the traffic
+min_bytes_per_s = 0      # traffic below this rate is ignored (e.g. to hide the Mega's 1 s report)
+
+# The blue row that "does something special when a beer is being ordered" (owner, 2026-12-12).
+# Its state comes from the beer queue (services/pi_services/beer_signal.py): slow breathing while orders
+# wait, fast breathing while a train delivers, a sweep for a new order. whole_row = true if the row is
+# wired to dim all together (one PWM pin and a transistor); false if each light has its own channel.
+[beer_row]
+leds = 8
+colour = "blue"
+whole_row = false
+
+[[groups]]
+id = "csb1"
+title = "Pi - EX-CSB1 (DCC command station)"
+usb = ["1a86:7523"]      # the CSB1's CH340 USB-serial adapter
+leds = 8
+colour = "amber"
+
+[[groups]]
+id = "mega"
+title = "Pi - Arduino Mega (sensors, RFID, lamp)"
+usb = ["2341:0042"]      # Arduino Mega 2560 R3. Set usb_serial if a second Mega is ever plugged in.
+leds = 8
+colour = "amber"
+
+[[groups]]
+id = "huts"
+# Which bus the huts use is open (Q-044): RS-485 was the Mom-era design (M-04); D-207 approves CAN
+# for turnout nodes.
+title = "Pi - block huts (bus open, Q-044)"
+usb = []                 # the USB adapter for the hut bus (an isolated USB-RS-485 adapter if RS-485): not chosen yet. Set its id AND usb_serial
+                         # (many adapters are CH340, the same id as the CSB1's). Owner may pick another
+                         # use for this row: docs/epicac.md section 1.1. (Was the Mini Maestro, dropped
+                         # on 2026-12-12 (M-03, Mom era); D-218 supersedes M-03: the Maestro is
+                         # allowed again as a turnout controller type.)
+leds = 8
+colour = "amber"
+
+[[groups]]
+id = "fridge"
+title = "Pi - fridge controller"
+usb = []                 # not built; how it talks to the Pi is not decided
+leds = 8
+colour = "amber"
+
+[[groups]]
+id = "lift"
+title = "Pi - lift controller"
+usb = []                 # not built
+leds = 8
+colour = "amber"
+
+[[groups]]
+id = "elevator"
+title = "Pi - elevator controller"
+usb = []                 # not built
+leds = 8
+colour = "amber"

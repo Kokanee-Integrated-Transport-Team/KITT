@@ -11,7 +11,7 @@ from services.pi_services import link_schedule as lsc
 from services.pi_services import link_stats as lst
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-NOW = dt.datetime(2026, 12, 10, 9, 30)
+NOW = dt.datetime(2026, 12, 10, 9, 30, tzinfo=dt.timezone.utc)
 
 
 class Folder:
@@ -45,22 +45,39 @@ class ScheduleTests(unittest.TestCase):
     def test_timed_lap_not_running_shows_default_times(self) -> None:
         job = self.jobs()["lap_timed"]
         self.assertEqual(job.status, lsc.STOPPED)
-        self.assertEqual(job.when, "08:00, 12:00, 17:00")
-        self.assertEqual(job.next, "today 12:00 (if started)")
+        self.assertEqual(job.when, "00:00, 15:00, 19:00 UTC")
+        self.assertEqual(job.next, "15:00 UTC (08:00 Vancouver, UTC-7) (if started)")
         self.assertEqual(job.last, "never")
         self.assertEqual(job.train, "6313")
 
     def test_timed_lap_running_uses_its_own_times_and_state(self) -> None:
         state = self.f.root / "state.json"
-        state.write_text(json.dumps({"last_fired": "2026-12-10T08:00:00"}))
+        state.write_text(json.dumps({"last_fired": "2026-12-10T08:00:00Z"}))
         self.f.process(4242, "python3", "-m", "services.pi_services.lap_scheduler", "serve",
                        "--times", "09:00,18:30", "--state-file", str(state))
         job = self.jobs()["lap_timed"]
         self.assertEqual(job.status, lsc.RUNNING)
-        self.assertEqual(job.when, "09:00, 18:30")
-        self.assertEqual(job.next, "today 18:30")
-        self.assertEqual(job.last, "today 08:00")
+        self.assertEqual(job.when, "09:00, 18:30 UTC")
+        self.assertEqual(job.next, "18:30 UTC (11:30 Vancouver, UTC-7)")
+        self.assertEqual(job.last, "08:00 UTC (01:00 Vancouver, UTC-7)")
         self.assertIn("Mode: dry run (nothing sent)", job.details)
+
+    def test_naive_state_file_is_a_problem(self) -> None:
+        (self.f.data / lsc.STATE_FILE).write_text(json.dumps({"last_fired": "2026-12-10T08:00:00"}))
+        job = self.jobs()["lap_timed"]
+        self.assertEqual(job.status, lsc.PROBLEM)
+        self.assertIn("(local, old record)", job.details[0])
+        self.assertEqual(job.last, "never")
+
+    def test_an_edge_date_is_a_problem_not_a_crash(self) -> None:
+        for text in ("0001-01-01T00:00:00+01:00", "9999-12-31T23:00:00-05:00"):
+            with self.subTest(text=text):
+                (self.f.data / lsc.STATE_FILE).write_text(json.dumps({"last_fired": text}))
+                job = self.jobs()["lap_timed"]
+                self.assertEqual(job.status, lsc.PROBLEM)
+                self.assertIn("damaged", job.details[0])
+        (self.f.data / lsc.STATE_FILE).write_text(json.dumps({"last_fired": "0001-01-01T03:00:00Z"}))
+        self.assertIn("out of range", self.jobs()["lap_timed"].last)
 
     def test_damaged_state_file_is_a_problem(self) -> None:
         (self.f.data / lsc.STATE_FILE).write_text("{not json")
@@ -75,7 +92,7 @@ class ScheduleTests(unittest.TestCase):
             "garbage line\n"
             "2026-12-10T05:48:46 layout=test operators=A+B checklist=typed result=completed csb1_restart_on_open=no\n")
         job = self.jobs()["lap_supervised"]
-        self.assertEqual(job.last, "today 05:48: completed")
+        self.assertEqual(job.last, "12:48 UTC (05:48 Vancouver, UTC-7) (local, old record): completed")   # UL1
         self.assertIn("Runs logged: 2, completed: 1, cancelled or stopped: 1.", job.details)
         self.assertTrue(any("A, B" in d for d in job.details))
 
@@ -90,7 +107,8 @@ class ScheduleTests(unittest.TestCase):
     def test_flashed_sketch_routes_and_automations(self) -> None:
         entries = lsc.sketch_entries(lsc.SKETCH)
         self.assertIn(("ROUTE", 101, "Lap test (6313)", "6313"), entries)
-        self.assertIn(("AUTOMATION", 10, "Interlock: main loop", ""), entries)
+        # AUTOMATIONs 10, 20, 30 are out until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11).
+        self.assertFalse(any(kind == "AUTOMATION" for kind, *_ in entries))
         self.assertFalse(any(kind == "SEQUENCE" for kind, *_ in entries))
         self.assertEqual(self.jobs()["exrail:ROUTE:101"].status, lsc.ON_CSB1)
 
@@ -102,7 +120,9 @@ class ScheduleTests(unittest.TestCase):
 
     def test_next_slot_wraps_to_tomorrow(self) -> None:
         times = lsc.parse_times("08:00,17:00")
-        self.assertEqual(lsc.next_slot(dt.datetime(2026, 12, 10, 17, 0), times), dt.datetime(2026, 12, 11, 8, 0))
+        utc = dt.timezone.utc
+        self.assertEqual(lsc.next_slot(dt.datetime(2026, 12, 10, 17, 0, tzinfo=utc), times),
+                         dt.datetime(2026, 12, 11, 8, 0, tzinfo=utc))
         with self.assertRaises(ValueError):
             lsc.parse_times("25:00")
 
@@ -184,6 +204,25 @@ class StatsTests(unittest.TestCase):
         self.board("leaderboard_all_time.json", [("Web Only", 1)])     # not saved: listed only with beers
         stats = lst.load_stats(self.f.data, self.f.web, lsc.SKETCH, now=dt.datetime.now().astimezone())
         self.assertEqual(stats.all_time, [("Alex", 2), ("Web Only", 1), ("Kim", 0), ("Pat Example", 0), ("Sam", 0)])
+
+    def test_leaderboards_filtered_by_people_category(self) -> None:
+        from services.pi_services import kitt_users as ku
+
+        users = self.kitt_users()
+        users.set_category("Alex", ku.SPECIAL_GUEST, by="admin")
+        users.set_category("Sam", ku.MEMBER, by="admin")
+        users.place_order("Alex", 2, by="test")
+        users.place_order("Sam", 1, by="test")
+        now = dt.datetime.now().astimezone()
+        stats = lst.load_stats(self.f.data, self.f.web, lsc.SKETCH, now=now, category=ku.SPECIAL_GUEST)
+        self.assertEqual((stats.all_time, stats.weekly), ([("Alex", 2)], [("Alex", 2)]))
+        self.assertEqual(stats.beers, 3)                      # the tiles still count everyone
+        self.assertEqual(stats.category, ku.SPECIAL_GUEST)
+        self.assertEqual(lst.load_stats(self.f.data, self.f.web, lsc.SKETCH, now=now, category=ku.GUEST).all_time, [])
+        self.assertEqual(lst.load_stats(self.f.data, self.f.web, lsc.SKETCH, now=now,
+                                        category=ku.NOT_SET).all_time, [("Kim", 0)])
+        by = {c: all_time for c, _people, _week, all_time in stats.by_category}
+        self.assertEqual(by, {ku.MEMBER: 1, ku.GUEST: 0, ku.SPECIAL_GUEST: 2, ku.NOT_SET: 0})
 
     def test_web_app_beers_still_count_once_orders_exist(self) -> None:
         """The web app's /order keeps no quantity: its beers come from its leaderboards, never as 1 per order."""

@@ -17,6 +17,10 @@ The owner approved it on 2026-12-11 with these limits, which are fixed in the co
 | 645 (`--loco 645`) | 60 (0, 4, ..., 60: 15 notches) | 4 steps | none known: no question, no mute command | 2026-12-11, "645 is on the track not 6313. allow for changing speed up to 60. shorts will be addressed. right now turnouts set to not short." |
 
 - Only these two locos. Any other `--loco` is refused before anything opens.
+- 645's live drive is refused until R-24's CV122 read of its decoder is recorded in `kitt/locos/roster.toml`
+  (`cv122`, `cv122_read`) with Remember Current Speed (CV122 bit 1) off (D-373, D-494). No typed checklist
+  item stands in. The record is added only by a PR the owner approves. The live supervised lap refuses 645 on
+  the same record (D-491).
 - Forward only. Set which way the loco faces by hand before you start.
 - Step 24 is the same speed step as the test lap's `FWD(25)`. Step 60 is speed byte 61, about half of the
   126 steps. The caps are constants in the code, not command-line options.
@@ -24,10 +28,14 @@ The owner approved it on 2026-12-11 with these limits, which are fixed in the co
   sequence's bell, lights and horn off commands (`<F 645 1 0>`, `<F 645 0 0>`, `<F 645 2 0>`), the
   same as the lap sends for 645, are unverified for 645: they may do something else, or nothing.
 - Test track only. `--layout full` is refused: the full-size layout needs real occupancy and turnout
-  sensors, and your typed checklist stands in for them on the test track only.
+  sensors. On the test oval only, within M-01's limits, your typed by-eye turnout checklist stands in for
+  the turnout IR foul check and lined confirmation (D-249), which are not built. This is the drive's named
+  test-oval exception (D-317, `CLAUDE.md`, "Named test-oval exceptions"), and every live drive is logged as
+  a use of it (see "Log"). D-323 still keeps the drive off the oval while the B5/B6 shorts are unfixed.
 - No route, no EX-RAIL task, no turnout command. The drive never sets or moves a turnout.
-- Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is
-  input or output that is not a terminal. There is no password.
+- Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is a
+  run while a screen-sharing server is running on the Pi (D-496), and input or output that is not a
+  terminal. There is no password.
 - `--checked` is refused: you type `Y` to every checklist item, and `ON` and `GO`, yourself. Nothing is
   pre-typed.
 
@@ -39,7 +47,8 @@ Code: `services/pi_services/supervised_drive.py`. Tests: `tests/unit/test_superv
 python3 -m services.pi_services.lap_scheduler supervised --drive --simulate
 ```
 
-Add `--loco 645` to practise with 645's limits.
+Add `--loco 645` to practise with 645's limits (practice only: the live drive refuses 645 until its CV122
+record exists, D-373).
 
 This runs the whole drive (checklist, ON, GO, the keys, the timers and the stop sequence) against a
 stand-in for the CSB1 inside the program. It opens no port or device and no train moves. Use it to learn
@@ -47,13 +56,22 @@ the keys before a live drive. Each practice run writes a line with `mode=simulat
 
 ## Run it
 
-From the repo root, at the Pi, beside the oval:
+**Not today.** No live drive runs while the power ban stands (D-215). Power returns when the USB isolators are
+procured (D-451, which amends D-215); Ron's reading, to confirm with the owner, is that they are fitted in line
+first. Ron records in `decisions.md` when the condition is met. After that, each power-on still needs the yes
+of the owner or the person at the hardware, in the session doing it. D-323 also
+keeps the drive off the oval until the B5/B6 shorts are fixed and the fix is recorded: the oval's main loop
+passes the south straight, and the live drive is refused in code until then. A live drive with 645 is also
+refused until its CV122 record exists (D-373); that refusal is separate, and the record does not lift D-323.
+`--simulate` (above) runs today.
+
+Once those conditions are met, from the repo root, at the Pi, beside the oval:
 
 ```bash
 python3 -m services.pi_services.lap_scheduler supervised --drive --port /dev/ttyUSB0
 ```
 
-For 645:
+For 645 (refused until its CV122 record exists, D-373):
 
 ```bash
 python3 -m services.pi_services.lap_scheduler supervised --drive --port /dev/ttyUSB0 --loco 645
@@ -80,23 +98,35 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    killed, or this program is frozen (SIGSTOP): then loco 645 keeps going at up to step 60 until track power
    is cut. Keep a hand on the track power."), then "Nothing on the CSB1 stops the train if this Pi stops."
 2. Your name (from `--name`, else `KITT_OPERATOR`, else your login) and, for 6313 only, the mute question.
-   Type `Y` or `N`. The answer is saved for KITT LINK's **MUTE** button, and MUTE presses during the drive
-   reach it. For 645 the drive says "No mute function known for loco 645": no question, no mute command,
+   Type `Y` or `N`. The answer is saved for KITT LINK's **MUTE** button only when the drive's MUTE listener
+   opened; then MUTE presses during the drive reach it. If the listener cannot open, the drive says so, the
+   answer still applies to this drive, and it is not saved. A simulation never saves it. For 645 the drive says "No mute function known for loco 645": no question, no mute command,
    and the MUTE button does not reach the drive.
 3. The checklist. Type `Y` to each item, one at a time. Nothing is pre-typed, and anything else cancels.
    1. The loco is on the main loop, stopped, and facing the way it should go (the drive runs forward only).
-   2. Turnouts 1 and 2 are closed and the main loop is lined, with both turnouts of each bypass pair
-      matching (check by eye). The drive never sets or moves a turnout.
-   3. The turnouts are set so nothing shorts (check by eye): the B5/B6 shorts are not fixed yet. Added
-      2026-12-11: B5 shorted with T3/T4 closed and B6 with T3/T4 thrown, and the owner has set the
-      turnouts to a position that does not short.
-   4. The main loop is clear of people, hands, tools and other trains.
-   5. You can see the whole oval from this keyboard.
-   6. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
+   2. Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye).
+      The drive never sets or moves a turnout. The oval's turnouts are T1 to T4
+      (`kitt/layouts/oval-4x8/README.md`); the flashed scaffold's "turnouts 1 and 2" are addresses, not names.
+   3. The train does not go through the south straight (B5, B6, T3, T4) (D-323): the B5/B6 shorts are not
+      fixed and recorded yet. T3 and T4 are set so nothing shorts (check by eye): a matching T3/T4 pair
+      shorts B5 when both are closed and B6 when both are thrown (M-15). Since the oval's main loop passes
+      the south straight, no drive goes round the oval until the fix is recorded, and the live drive is
+      refused in code until then (`lap_scheduler.LIVE_DRIVE_REFUSED`).
+   4. Only roster locos are on the track (`kitt/locos/roster.toml`): any other loco is taken off first
+      (D-307: a loco not in the roster gets no speed 0 and could move at power-on).
+   5. The main loop is clear of people, hands, tools and other trains.
+   6. You can see the whole oval from this keyboard. The refusals catch a running screen-sharing server by
+      name (`refusal()` through `remote_session.remote_reason`, D-496, D-497); this item is the check against
+      a remote desktop that is not on that list.
+   7. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
       it: the CSB1 keeps the last speed.
 4. The port opens and is checked again for other programs. The drive guardian starts and reports ready
    before anything is sent; if it does not start within 10 s, the port is closed again and nothing is sent. Leftover tasks and speeds are cleared with track power off (`</ KILL ALL>`, `<!>`,
    momentum reset, `</ FREE 1>`), the same clear step as the supervised lap. A CSB1 restart is waited out.
+   The clear step includes the safe start (owner, 2026-12-12; docs/lap-test.md, step 4): `<t 6313 0 1>`,
+   `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>` before the `<!>`, then every roster loco must be reported at
+   forward e-stop, or the drive stops before `ON`. It also leaves the drive's loco at e-stop, so GO's
+   `<t LOCO 0 1>` is a change the CSB1 answers (it does not answer a speed that does not change).
 5. Type `ON`. Track power comes on and is checked for faults. Then the mute answer is sent.
 6. `<m LOCO 120 56>` (`<m 6313 120 56>` or `<m 645 120 56>`) sets the lap's own momentum, so speed changes are gentle. If the CSB1 refuses it
    (`<X>`), the drive stops here.
@@ -216,25 +246,47 @@ If you cut track power by hand during a drive:
 The CSB1 keeps the stored speed. If you restore power before the stop sequence has run, the loco starts again
 at the speed it had.
 
+The drill keeps a train stopped only if its decoder does not remember its speed through a power loss. 645's ESU
+LokPilot 5 has CV122 bit 1, Remember Current Speed. Its saved value (3, possibly a JMRI default,
+`docs/safe-start-design.md`) is treated as on. With the bit on, the stop sequence runs while the rails are dead,
+and the decoder never gets the e-stop. 645 may start again at its remembered speed at the next track power-on
+(the next drive's or lap's ON, or anything else that powers the track), before the CSB1's refresh reaches it.
+Restoring the hand cut may not be that power-on: Ctrl-C's stop sequence turns track power off, and what the
+hand cut cuts is still a bench check (below). This is why the live drive and the live lap refuse 645 until the
+read is recorded with the bit off (D-373, D-491).
+
 ## Log
 
 Each run writes one line to `services/data/supervised_drives.log` (not in git): time, `mode=live` or
 `mode=simulate`, operator, loco, cap, highest step confirmed, duration, how it ended, and whether
-power-off was confirmed. It is kept apart from `supervised_laps.log`, so lap statistics never count a
+power-off was confirmed. A live drive's line ends `exception=D-317 checklist=typed:7`: each live drive is a
+use of the D-317 named exception, recorded with who (operator) and when (the time), and the number of
+checklist items typed, so a record ties to the checklist it answered. A simulation's line ends
+`exception=none`. It is kept apart from `supervised_laps.log`, so lap statistics never count a
 drive as a lap.
 
 ## Bench test (build plan step 3): first real speed commands
 
-Not done yet. Put the loco (645 is on the track now) on the oval with your hand on track power. Use low
+Not done yet, and not before D-215 (as amended by D-451) is met: no power on the oval until then, and each
+power-on needs the yes of the owner or the person at the hardware in that session. D-323 keeps the drive off
+the oval until the B5/B6 shorts are fixed and recorded. Which loco is on the track is not recorded since the
+fault: D-206 records loco 6313 on the track during the 2026-12-15 fault, and it is untested, so check which
+loco is there before you start. Put the loco on the oval with your hand on track power. Use low
 notches only (step 8 at most). Record the results below. If `<l LOCO ...>` does not come back as expected,
 stop: the speed confirmation must be redesigned before any further driving. The examples below use 6313;
-for 645 read 645.
+for 645 read 645. 645's bench checks wait for its CV122 record (D-373).
 
 These were read from the firmware source and have not been checked on the flashed CSB1
 (CommandStation-EX 5.6.6). The bench test must check each one:
 
 - [ ] `<m 6313 120 56>` is accepted (no `<X>`).
-- [ ] GO's `<t 6313 0 1>` is answered by `<l 6313 ...>` that reads forward, step 0.
+- [ ] The safe start: after a CSB1 restart (power the CSB1 off and on, track power off), the clear step's
+      `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`, `<t 688 0 1>` print nothing: the CSB1 has just added those
+      locos at forward step 0, so there is no change to report. The `<!>` that follows then prints
+      `<l 6313 0 129 0>`, `<l 3176 0 129 0>`, `<l 645 0 129 0>`, `<l 688 0 129 0>` (forward e-stop; the second
+      number may differ), and the drive says "Every roster loco is stopped in the CSB1". Note the exact lines.
+- [ ] GO's `<t 6313 0 1>` is answered by `<l 6313 ...>` that reads forward, step 0 (speed byte 128: a change
+      from the safe start's e-stop, 129).
 - [ ] Every changed `<t>` is answered with `<l 6313 ...>` within 1 s. Note whether the CSB1 reports the
       momentum ramp or only the target step.
 - [ ] Command-station momentum (`<m 6313 120 56>`) applies to `<t>` speed commands (the train eases).
@@ -244,8 +296,9 @@ These were read from the firmware source and have not been checked on the flashe
       `kill -TERM <pid>`.
 - [ ] The 20 s attention stop eases the train to 0 with power on.
 - [ ] What the physical power cut actually cuts (track, booster or the CSB1's own supply).
-- [ ] Which turnouts the train passes on today's test track, and whether checklist item 2 names them
-      correctly (the flashed sketch knows turnouts 1 and 2).
+- [ ] Which of T1 to T4 the train passes on today's test track, and that checklist items 2 and 3 name
+      them correctly (the flashed sketch knows the scaffold's turnouts 1 and 2, not T1 to T4). No check
+      through the south straight (T3, T4) until the B5/B6 shorts are fixed and recorded (D-323).
 
 Record:
 
@@ -255,13 +308,18 @@ Record:
 
 ## Oval session (build plan step 4)
 
-Not done yet. Only after the bench test above passes.
+Not done yet. Only after the bench test above passes, with D-215 (as amended by D-451) met, the yes of the
+owner or the person at the hardware for that power-on, and the B5/B6 fix recorded (D-323: the oval's main
+loop passes the south straight).
 
 - [ ] Climb notch by notch to step 24. Check that 24 looks like the test lap's speed (`FWD(25)`).
-- [ ] 645 only, after the checks at 24 pass: climb on to step 60 one notch at a time, watching the curves.
+- [ ] 645 only, once its CV122 record exists (D-373) and after the checks at 24 pass: climb on to step 60
+      one notch at a time, watching the curves.
 - [ ] SPACE stop from 24. Time the stop (expected about 1.3 to 1.6 s; unmeasured).
 - [ ] Ctrl-C at 24: an instant stop and power off confirmed.
-- [ ] The power-cut drill: cut power, press Ctrl-C, then restore. The train stays stopped.
+- [ ] The power-cut drill (for 645, only once its CV122 record exists, D-373): cut power, press Ctrl-C,
+      then restore. Expected: the train stays stopped when you restore and at the next track power-on.
+      Record what it does.
 - [ ] With your hand on track power: `kill -9` the drive at notch 4. The guardian should stop the train and
       print "the CSB1 confirmed track power is off"; the drive log gets a `mode=guardian` line.
 - [ ] What the CSB1 does when the USB cable is pulled while 6313 moves (expected: it keeps the last speed).

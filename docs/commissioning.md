@@ -22,6 +22,12 @@ What an uncommissioned sensor does now:
 - **Siding IR sensor:** a yielding train's position in the bypass cannot be verified; it must be
   stopped by eye before the exit.
 
+## Turnout controllers: flashing (D-439)
+
+Installed turnout Megas are flashed on the bench only. Before a turnout Mega is taken to the bench, its
+12 V supply, DCC tap, frog feed and CAN lead are unplugged. The Pi never connects straight to a turnout
+Mega's USB port (D-439, P5-9). One more USB isolator is bought only if in-place updates become routine.
+
 ## Who and when
 
 - **Test track (the 4' x 8' oval):** one person may commission, as for any live test
@@ -44,8 +50,13 @@ It prints one numbered step per sensor: what to do, and what KITT must show.
 
 Before you start:
 
-1. Open KITT LINK on the Monitor tab. Track power on only if a step needs a loco to move; otherwise
-   leave it off and place locos or resistor wheelsets by hand.
+1. Open KITT LINK on the Monitor tab. A BD20 detector senses current in a rail feeder, so with no
+   DCC on the rails no current flows and a detector step cannot show OCCUPIED. Every detector step
+   therefore needs DCC on the rails. Track power comes on only after the power ban (D-215) is met
+   (H6 checks passed and recorded, Q-011 decided, on top of D-208) and only with the yes of the owner
+   or the person at the hardware for that power-on. Until then, commissioning stops before the first
+   detector step. With power on and a step that does not need a loco to move, place locos or resistor
+   wheelsets by hand.
 2. Clear the layout of every loco and car (check by eye). Every commissioned detector must read
    CLEAR. A detector that reads OCCUPIED on an empty layout fails at once.
 

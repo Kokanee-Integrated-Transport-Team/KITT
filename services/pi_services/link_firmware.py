@@ -32,10 +32,13 @@ import re
 from dataclasses import dataclass
 from typing import Iterable, List, Optional, Tuple
 
-# Keep in step with the Mega sketch's READY line (firmware/arduino/kitt_mega, PR 64):
-#   READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31
+# Keep in step with the Mega sketch's READY line (firmware/arduino/kitt_mega; version 2 adds the Pi temperature bar):
+#   READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5
 MEGA_FIRMWARE = "kitt_mega"
-MEGA_VERSION = 1
+MEGA_VERSION = 2
+# Earlier kitt_mega versions this KITT LINK still works with, and what they lack. The Mega keeps running one of
+# these until the owner approves a flash, so it gets a note, not an alert along the top.
+MEGA_OLDER_OK = {1: "no Pi temperature bar yet; it needs kitt_mega 2 flashed"}
 # Keep in step with docs/lap-test.md, "Flashed build" (the CSB1's <iDCC-EX ...> line after the flash).
 CSB1_BUILD = "DCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master-202609231425Z"
 SKETCH_FILE = "kitt/ex-csb1/myAutomation.ino"
@@ -84,6 +87,11 @@ def expected_mega() -> str:
     return f"{MEGA_FIRMWARE} {MEGA_VERSION}"
 
 
+def _ago_mono(now: float, mono: Optional[float]) -> str:
+    """``_ago`` of a monotonic stamp on the monotonic ``now``; never a wall difference (UL6)."""
+    return _ago(now - mono) if mono is not None else "at a time not known"
+
+
 def _ago(seconds: float) -> str:
     seconds = max(0.0, seconds)
     if seconds < 120:
@@ -109,6 +117,7 @@ class Check:
     text: str             # one plain sentence: what it is, what was expected, what it means
     ts: Optional[float] = None
     attention: bool = False    # shown along the top: a different firmware, or no READY when one was due
+    mono: Optional[float] = None      # monotonic stamp of ``ts`` (None: not known)
 
     @property
     def short(self) -> str:
@@ -132,16 +141,24 @@ class FirmwareBook:
         self.mega_heard = False                                 # any live line from the Mega this session
         self.mega_rx: Optional[float] = None                    # the newest live line from the Mega
         self.mega_down = False                                  # the last live link event was a close or link-down
+        # Monotonic stamps of the same events: ages and waits use these, never the wall ts (UL6).
+        self.ready_mono: Optional[float] = None
+        self.said_mono: Optional[float] = None
+        self.mega_since_mono: Optional[float] = None
+        self.mega_rx_mono: Optional[float] = None
+        self.banner_mono: Optional[float] = None
+        self.routes_mono: Optional[float] = None
         self.banner: Optional[Tuple[str, float]] = None         # the CSB1's build line, and when
         self.routes: Optional[Tuple[Tuple[int, ...], float]] = None
 
     def _stale(self, why: str) -> None:
         if self.ready is not None:                  # what it said before no longer counts
             self.said = (self.ready[0], self.ready[1], why)
+            self.said_mono = self.ready_mono
             self.ready = None
 
     def update(self, link: str, direction: str, line: str, ts: float, history: bool = False,
-               note: str = "") -> None:
+               note: str = "", mono: Optional[float] = None) -> None:
         if link == "rfid":
             if direction in ("open", "close", "linkdown"):
                 self._stale("before its link was last opened, closed or went down")
@@ -149,25 +166,32 @@ class FirmwareBook:
                     return
                 reset = direction == "linkdown" and RESET_NOTE_MARK in note
                 self.mega_since = ts if reset else None     # only a reset makes a READY due here
+                self.mega_since_mono = mono if reset else None
                 self.mega_down = direction != "open"
             elif direction == "tx" and line.strip() == HELLO_QUERY and not history:
                 self.mega_since = ts                        # mega_feed asked: kitt_mega answers with READY
+                self.mega_since_mono = mono
             elif direction == "rx":
                 if not history:
                     self.mega_heard, self.mega_rx, self.mega_down = True, ts, False
+                    self.mega_rx_mono = mono
                 if parse_ready(line) is not None:
                     if history:
                         self.said = (line.strip(), ts, "before KITT LINK started")
+                        self.said_mono = mono
                     else:
                         self.ready, self.said, self.mega_since = (line.strip(), ts), None, None
+                        self.ready_mono, self.said_mono, self.mega_since_mono = mono, None, None
         elif link == "csb1" and direction == "rx":
             banner = parse_banner(line)
             if banner is not None:
                 self.banner = (banner, ts)
+                self.banner_mono = mono
                 return
             ids = parse_routes(line)
             if ids is not None:
                 self.routes = (ids, ts)
+                self.routes_mono = mono
 
     # -- the checks -------------------------------------------------------------------------
     def mega(self, now: float) -> Check:
@@ -177,7 +201,11 @@ class FirmwareBook:
             firmware, version = parse_ready(line)
             seen = f"{firmware} {version}" if version is not None else firmware
             if (firmware, version) == (MEGA_FIRMWARE, MEGA_VERSION):
-                return Check(key, name, MATCH, seen, want, f"The Mega runs {seen}, as this KITT LINK expects.", ts)
+                return Check(key, name, MATCH, seen, want, f"The Mega runs {seen}, as this KITT LINK expects.", ts, mono=self.ready_mono)
+            if firmware == MEGA_FIRMWARE and version in MEGA_OLDER_OK:
+                return Check(key, name, MATCH, seen, want,
+                             f"The Mega runs {seen}, older firmware that this KITT LINK still works with: "
+                             f"{MEGA_OLDER_OK[version]}.", ts, mono=self.ready_mono)
             if firmware == MEGA_FIRMWARE:
                 what = f"version {version}" if version is not None else "with no version number"
                 text = (f"The Mega runs {MEGA_FIRMWARE} {what}, but this KITT LINK expects {want}. Its "
@@ -186,23 +214,23 @@ class FirmwareBook:
                 about = OLD_MEGA_SKETCHES.get(firmware)
                 text = (f"The Mega runs {firmware}" + (f" ({about})" if about else "") +
                         f", but this KITT LINK expects {want}. Its readings may be wrong or missing.")
-            return Check(key, name, DIFFERENT, seen, want, text, ts, attention=True)
+            return Check(key, name, DIFFERENT, seen, want, text, ts, attention=True, mono=self.ready_mono)
         last = ""
         if self.said is not None:
             said_line, said_ts, when = self.said
             firmware, version = parse_ready(said_line)
             last = (f" It last said {firmware}{f' {version}' if version is not None else ''} "
-                    f"{_ago(now - said_ts)}, {when}; that no longer counts.")
+                    f"{_ago_mono(now, self.said_mono)}, {when}; that no longer counts.")
         if self.mega_since is not None:              # mega_feed asked (?) or reset the Mega: READY is due
-            if now - self.mega_since < MEGA_READY_WAIT_S:
+            if self.mega_since_mono is not None and now - self.mega_since_mono < MEGA_READY_WAIT_S:
                 return Check(key, name, WAITING, "", want,
                              "Waiting for the Mega to say which firmware it runs (mega_feed asked, or reset it)."
                              + last)
-            alive = not self.mega_down and self.mega_rx is not None and now - self.mega_rx <= MEGA_SILENT_S
+            alive = not self.mega_down and self.mega_rx_mono is not None and now - self.mega_rx_mono <= MEGA_SILENT_S
             if alive:
                 return Check(key, name, UNKNOWN, "", want,
                              f"The Mega has not said which firmware it runs, although mega_feed asked or reset it "
-                             f"{_ago(now - self.mega_since)}. kitt_mega answers at once, so it may run an older "
+                             f"{_ago_mono(now, self.mega_since_mono)}. kitt_mega answers at once, so it may run an older "
                              f"sketch. This KITT LINK expects {want}; until the Mega says so, its readings may be "
                              f"wrong." + last, attention=True)
             return Check(key, name, UNKNOWN, "", want,
@@ -226,11 +254,11 @@ class FirmwareBook:
         seen, ts = self.banner
         if seen == CSB1_BUILD:
             return Check(key, name, MATCH, seen, CSB1_BUILD,
-                         "The CSB1 runs the build recorded in docs/lap-test.md (Flashed build).", ts)
+                         "The CSB1 runs the build recorded in docs/lap-test.md (Flashed build).", ts, mono=self.banner_mono)
         return Check(key, name, DIFFERENT, seen, CSB1_BUILD,
                      f"The CSB1 reports {seen}, but the build recorded in docs/lap-test.md is {CSB1_BUILD}. It "
                      f"may have been reflashed: its routes and sensors may not match what KITT LINK shows.",
-                     ts, attention=True)
+                     ts, attention=True, mono=self.banner_mono)
 
     def csb1_sketch(self, now: float) -> Check:
         key, name, want = "firmware:csb1-sketch", "CSB1 sketch (routes)", _ids(self.sketch_routes)
@@ -245,7 +273,7 @@ class FirmwareBook:
                          f"{SKETCH_FILE} has routes {want}.")
         seen = _ids(sorted(set(ids)))
         if tuple(sorted(set(ids))) == self.sketch_routes:
-            return Check(key, name, MATCH, seen, want, f"The CSB1's routes match {SKETCH_FILE}.", ts)
+            return Check(key, name, MATCH, seen, want, f"The CSB1's routes match {SKETCH_FILE}.", ts, mono=self.routes_mono)
         missing = sorted(set(self.sketch_routes) - set(ids))
         extra = sorted(set(ids) - set(self.sketch_routes))
         parts = []
@@ -255,7 +283,7 @@ class FirmwareBook:
             parts.append(f"not in the file: {_ids(extra)}")
         return Check(key, name, DIFFERENT, seen, want,
                      f"The CSB1 lists routes {seen}, but {SKETCH_FILE} has {want} ({'; '.join(parts)}). The "
-                     f"sketch on the CSB1 may not be the one in the repository.", ts, attention=True)
+                     f"sketch on the CSB1 may not be the one in the repository.", ts, attention=True, mono=self.routes_mono)
 
     def checks(self, now: float) -> List[Check]:
         return [self.mega(now), self.csb1(now), self.csb1_sketch(now)]

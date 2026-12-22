@@ -1,4 +1,7 @@
-"""Lap scheduler: starts the loco 6313 lap test at set times of day (default 08:00, 12:00, 17:00).
+"""Lap scheduler: starts the loco 6313 lap test at set times of day, in UTC (D-358, D-382).
+
+Default run times: 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver (UTC-7), D-357). 00:00 UTC
+belongs to the next UTC day: slots are built per UTC day, from an aware UTC clock.
 
 The lap itself runs on the CSB1 as EX-RAIL SEQUENCE(201), started by ROUTE(101): lights and
 bell on, three horn blasts, one lap (a timed placeholder, LAP_TIME_MS in myAutomation.ino),
@@ -11,12 +14,13 @@ Commands, from the repo root:
     python3 -m services.pi_services.lap_scheduler next
     python3 -m services.pi_services.lap_scheduler run-now
     python3 -m services.pi_services.lap_scheduler serve
-    python3 -m services.pi_services.lap_scheduler serve --times 14:05
+    python3 -m services.pi_services.lap_scheduler serve --times 21:05   (UTC)
 
 `run-now` runs one lap through the same path as a scheduled run, at any time of day (dry run).
 `supervised --drive --simulate` practises the supervised drive (supervised_drive.py) against a stand-in for the
 CSB1: no port or device is opened. `supervised --drive` drives loco 6313 (or `--loco 645`) for real, with a
-person at the layout (docs/supervised-drive.md).
+person at the layout (docs/supervised-drive.md). A live drive or lap with loco 645 is refused until its CV122 read
+is recorded in kitt/locos/roster.toml with Remember Current Speed off (D-373, D-491, D-494).
 `serve --times` tests the scheduling itself at a time you choose.
 
 Fail-closed choices:
@@ -58,11 +62,15 @@ from services.pi_services import dispatcher as dp
 from services.pi_services import kitt_mute as km
 from services.pi_services import link_tap as lt
 from services.pi_services import power_lamp as pl
+from services.pi_services import remote_session as rs
 from services.pi_services import supervised_drive as sd
 from services.pi_services import supervised_lap as sl
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-DEFAULT_TIMES = ("08:00", "12:00", "17:00")
+# Run times in UTC (D-358, D-382, Q-106): 15:00 UTC is 08:00 Vancouver, 19:00 UTC is 12:00 Vancouver and
+# 00:00 UTC (next UTC day) is 17:00 Vancouver, at the fixed UTC-7 of D-357.
+DEFAULT_TIMES = ("15:00", "19:00", "00:00")
 DEFAULT_TARGET = "lap_test"
 DEFAULT_GRACE_S = 120.0
 MAX_GRACE_S = 900.0
@@ -85,7 +93,7 @@ class ScheduleError(ValueError):
 
 
 def parse_times(spec) -> Tuple[dt.time, ...]:
-    """Parse "08:00,12:00" or a sequence of "HH:MM" strings. Strict: 24-hour HH:MM, no duplicates."""
+    """Parse "15:00,19:00" (UTC) or a sequence of "HH:MM" strings. Strict: 24-hour HH:MM, no duplicates."""
     items = spec.split(",") if isinstance(spec, str) else list(spec)
     out = []
     for item in items:
@@ -115,11 +123,18 @@ def check_grace(grace_s: float, times: Optional[Sequence[dt.time]] = None) -> No
         raise ScheduleError("--grace must be shorter than the gap between run times")
 
 
+def _utc(value: dt.datetime, what: str) -> dt.datetime:
+    """An aware datetime as UTC. A naive one is refused: its zone is not known (D-358)."""
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ScheduleError(f"{what}: naive time {value!r} refused; the schedule is in UTC")
+    return value.astimezone(kt.UTC)
+
+
 def _slots_around(now: dt.datetime, times: Sequence[dt.time]) -> List[dt.datetime]:
-    """Slots yesterday, today and tomorrow, so a grace window may cross midnight."""
-    today = now.date()
+    """Aware UTC slots on the UTC day before, of and after `now`, so a grace window may cross UTC midnight."""
+    today = _utc(now, "now").date()
     days = (today - dt.timedelta(days=1), today, today + dt.timedelta(days=1))
-    return [dt.datetime.combine(day, t) for day in days for t in times]
+    return [dt.datetime.combine(day, t, tzinfo=kt.UTC) for day in days for t in times]
 
 
 def next_slot(now: dt.datetime, times: Sequence[dt.time]) -> dt.datetime:
@@ -162,12 +177,24 @@ def load_last_fired(path: pathlib.Path) -> Optional[dt.datetime]:
     except FileNotFoundError:
         return None
     try:
-        value = dt.datetime.fromisoformat(json.loads(raw.decode("utf-8"))["last_fired"])
-        if value.tzinfo is not None:
-            raise ValueError("timestamp has a UTC offset; expected naive local time")
-        return value
-    except (ValueError, KeyError, TypeError) as exc:
+        text = json.loads(raw.decode("utf-8"))["last_fired"]
+        value = kt.parse_iso_utc(text, naive=kt.UTC)  # for a naive value this is a syntax check only
+    except (ValueError, KeyError, TypeError, OverflowError) as exc:
         raise ScheduleError(f"state file {path} is damaged ({exc}); check it, then delete it to reset") from exc
+    if not _has_zone(text):
+        # An old record written in Pi local time (before D-358). Its zone is not known, so it is refused,
+        # not converted, and no lap runs from it (D-382).
+        raise ScheduleError(f"state file {path} records last_fired {text!r} with no zone {kt.OLD_RECORD_NOTE}; "
+                            "no lap runs from it. Check when the last lap ran, then delete the file only after that slot's grace window has passed (to be safe, after the next slot time), so a reset cannot repeat a lap (D-382)")
+    return value
+
+
+def _ref(value: dt.datetime, now: dt.datetime) -> str:
+    """kt.fmt_ref (D-358), or a plain note for a date at the edge of the range."""
+    try:
+        return kt.fmt_ref(value, now)
+    except OverflowError:
+        return f"{value.isoformat()} (out of range)"
 
 
 def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
@@ -176,7 +203,7 @@ def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump({"last_fired": slot.isoformat(timespec="seconds")}, fh)
+        json.dump({"last_fired": kt.iso_utc(_utc(slot, "slot").replace(microsecond=0))}, fh)
         fh.flush()
         os.fsync(fh.fileno())
     os.replace(tmp, path)
@@ -185,6 +212,10 @@ def save_last_fired(path: pathlib.Path, slot: dt.datetime) -> None:
         os.fsync(dir_fd)
     finally:
         os.close(dir_fd)
+
+
+def _has_zone(text: str) -> bool:
+    return bool(re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", text.strip()))
 
 
 def clock_synced(flag: pathlib.Path = TIMESYNC_FLAG) -> bool:
@@ -329,7 +360,7 @@ def describe_lap(sketch: pathlib.Path = dm.DEFAULT_SKETCH, loco: int = sl.LAP_LO
     spd = str(speed) if speed is not None else "LAP_SPEED"
     how = ("EX-RAIL SEQUENCE 201 via ROUTE 101, loco 6313" if loco == sl.LAP_LOCO else
            f"EX-RAIL SEQUENCE 201 started for loco {loco} after the Pi reserves block 1; turnouts are not set")
-    return (f"lights and bell on, horn x3, forward at speed {spd} for {lap}, stop, horn x3, bell and lights off "
+    return (f"lights and bell on, horn x3, forward at speed {spd} for {lap}, stop, bell and lights off "
             f"({how})")
 
 
@@ -393,13 +424,13 @@ def pump_until_settled(dispatcher: dp.Dispatcher, request_id: int, timeout_s: fl
 
 def make_trigger(dispatcher: dp.Dispatcher, window: SendWindow, grace_s: float, *,
                  target: str = DEFAULT_TARGET,
-                 wall: Callable[[], dt.datetime] = dt.datetime.now) -> Callable[[dt.datetime], int]:
+                 wall: Callable[[], dt.datetime] = kt.utc_now) -> Callable[[dt.datetime], int]:
     """The scheduler's trigger: request the lap and give it a send window that ends SEND_WINDOW_S from now,
     or at slot + grace if that is sooner."""
     def trigger(slot: dt.datetime) -> int:
-        rid = dispatcher.enqueue(target, f"lap-scheduler {slot:%H:%M}")
+        rid = dispatcher.enqueue(target, f"lap-scheduler {slot:%H:%M} UTC")
         left = (slot + dt.timedelta(seconds=grace_s) - wall()).total_seconds()
-        window.add(rid, f"lap at {slot:%H:%M}", min(SEND_WINDOW_S, left))
+        window.add(rid, f"lap at {slot:%H:%M} UTC", min(SEND_WINDOW_S, left))
         return rid
     return trigger
 
@@ -425,18 +456,27 @@ def _who(by: Optional[str]) -> str:
 
 def _slot_text(slot: dt.datetime, due: bool, grace_s: float) -> str:
     if due:
-        return f"DUE NOW ({slot:%H:%M} slot, within {grace_s:.0f}s grace)"
-    return f"{slot:%a %Y-%m-%d %H:%M}"
+        return f"DUE NOW ({kt.fmt_ref(slot, slot)} slot, within {grace_s:.0f}s grace)"
+    return f"{slot:%a} {kt.fmt_ref(slot)}"
+
+
+def times_text(times: Sequence[dt.time]) -> str:
+    """Run times as "15:00 UTC (08:00 Vancouver, UTC-7)", in the D-358 form."""
+    out = []
+    for t in times:
+        v = (t.hour * 60 + t.minute - 7 * 60) % (24 * 60)
+        out.append(f"{t:%H:%M} UTC ({v // 60:02d}:{v % 60:02d} Vancouver, UTC-7)")
+    return ", ".join(out)
 
 
 def cmd_next(args) -> int:
     times = parse_times(args.times)
     check_grace(args.grace, times)
     last = load_last_fired(args.state_file)
-    now = dt.datetime.now()
-    print(f"Now: {now:%Y-%m-%d %H:%M:%S} (system local time)")
+    now = kt.utc_now()
+    print(f"Now: {kt.iso_utc(now.replace(microsecond=0))} ({kt.fmt_ref(now, now)})")
     print(f"Clock NTP-synchronized: {'yes' if clock_synced() else 'NO'}")
-    print(f"Last scheduled lap: {last or 'none recorded'}")
+    print(f"Last scheduled lap: {_ref(last, now) if last else 'none recorded'}")
     print(f"Lap: {describe_lap()}")
     print("Next runs:")
     slot, due = upcoming(now, times, last, args.grace)
@@ -522,10 +562,11 @@ def _console(line: str, dispatcher: dp.Dispatcher, scheduler: LapScheduler, wind
                 dispatcher.ack(active, " ".join(words[1:]))
         elif cmd == "status":
             st = dispatcher.status()
-            print(f"status: {st}; last scheduled lap: {scheduler.last_fired or 'none'}; "
+            last = scheduler.last_fired
+            print(f"status: {st}; last scheduled lap: {_ref(last, kt.utc_now()) if last else 'none'}; "
                   f"queued: {window.pending() or 'none'}")
         elif cmd == "next":
-            slot, due = upcoming(dt.datetime.now(), scheduler.times, scheduler.last_fired, scheduler.grace_s)
+            slot, due = upcoming(kt.utc_now(), scheduler.times, scheduler.last_fired, scheduler.grace_s)
             print(f"next scheduled lap: {_slot_text(slot, due, scheduler.grace_s)}")
         elif cmd == "resume":
             dispatcher.resume()
@@ -539,16 +580,16 @@ def _console(line: str, dispatcher: dp.Dispatcher, scheduler: LapScheduler, wind
 def cmd_serve(args) -> int:
     times = parse_times(args.times)
     check_grace(args.grace, times)
-    started = dt.datetime.now()
+    started = kt.utc_now()
     last = load_last_fired(args.state_file)
     if last is not None and last > started + dt.timedelta(seconds=args.grace):
         if not clock_synced():
             # Usual after a power cut: the Pi has no battery clock. Keep the record; it is what stops a repeat.
-            raise ScheduleError(f"state file {args.state_file} records a lap at {last}, later than the clock "
-                                f"({started:%Y-%m-%d %H:%M:%S}), and the clock is not NTP-synchronized; "
+            raise ScheduleError(f"state file {args.state_file} records a lap at {_ref(last, started)}, later than the clock "
+                                f"({kt.iso_utc(started.replace(microsecond=0))}), and the clock is not NTP-synchronized; "
                                 "wait for sync, then start again (do not delete the state file)")
-        raise ScheduleError(f"state file {args.state_file} records a lap at {last}, later than the clock "
-                            f"({started:%Y-%m-%d %H:%M:%S}); check the clock and timezone, then delete the file")
+        raise ScheduleError(f"state file {args.state_file} records a lap at {_ref(last, started)}, later than the clock "
+                            f"({kt.iso_utc(started.replace(microsecond=0))}); check the clock, then delete the file")
     interactive = sys.stdin.isatty()
     if args.live and not interactive:
         raise ScheduleError("serve --live needs a terminal: 'resume' and 'ack' are typed at its console")
@@ -571,14 +612,14 @@ def cmd_serve(args) -> int:
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
     slot, due = upcoming(started, times, last, args.grace)
     print(f"Mode: {'LIVE' if args.live else 'dry run (nothing is written to hardware)'}")
-    print(f"Lap times: {', '.join(t.strftime('%H:%M') for t in times)}; next: {_slot_text(slot, due, args.grace)}")
+    print(f"Lap times: {times_text(times)}; next: {_slot_text(slot, due, args.grace)}")
     print(f"Lap: {describe_lap()}")
     if interactive:
         print(_HELP)
     by = _who(args.by)
     try:
         while True:
-            serve_iteration(dt.datetime.now(), window, dispatcher, scheduler)
+            serve_iteration(kt.utc_now(), window, dispatcher, scheduler)
             printer.flush()
             if interactive:
                 ready, _, _ = select.select([sys.stdin], [], [], TICK_S)
@@ -628,18 +669,56 @@ def ask_with_default(prompt: str, default: str = "") -> str:
         readline.set_pre_input_hook(None)
 
 
+# Live supervised runs refused in code (D-302, D-323). D-302: test laps stay blocked until lined confirmation
+# (D-249) is built. D-323: no drive or lap goes through the south straight (B5, B6, T3, T4) until the M-15 shorts
+# are fixed and the fix is recorded; the oval's main loop passes it, so nothing goes round the oval until then.
+# Each flag is set False only by a PR the owner approves at its head: the lap once D-249 is built and the shorts
+# fix is recorded, the drive once the shorts fix is recorded and the drive checklist names T1 to T4 (S62).
+LIVE_LAP_REFUSED = True
+LIVE_DRIVE_REFUSED = True
+
+_SOUTH_STRAIGHT = ("D-323: no drive or lap goes round the test oval, which passes the south straight (B5, B6, T3, "
+                   "T4), until the M-15 shorts are fixed and the fix is recorded")
+
+
+def live_run_refusal(args) -> Optional[str]:
+    """Why this live supervised lap or drive is refused, or None. Checked before any port is opened.
+    A run with --simulate opens nothing and is not refused here (--simulate without --drive is refused later)."""
+    if getattr(args, "simulate", False):
+        return None
+    if getattr(args, "drive", False):
+        if not LIVE_DRIVE_REFUSED:
+            return None
+        return (f"the live supervised drive is refused under {_SOUTH_STRAIGHT}. --drive --simulate still runs. "
+                "Nothing was opened or sent")
+    if not LIVE_LAP_REFUSED:
+        return None
+    return ("the live supervised lap is refused under D-302 (test laps wait until lined confirmation, D-249, is "
+            f"built) and {_SOUTH_STRAIGHT}. Nothing was opened or sent")
+
+
 def cmd_supervised(args) -> int:
     """One live lap with a person at the terminal confirming each step (supervised_lap.py)."""
     if not sys.stdin.isatty():
         raise ScheduleError("supervised needs a terminal: a person must answer each step")
+    refusal = live_run_refusal(args)     # D-302 and D-323: before the drive branch and before any port opens
+    if refusal is not None:
+        raise ScheduleError(refusal)
     if getattr(args, "drive", False):      # the supervised drive (supervised_drive.py): its own checks and run
         return sd.cmd_drive(args)
     if getattr(args, "simulate", False):
         raise ScheduleError("--simulate works only with --drive. Nothing was opened")
-    try:   # only a roster loco; refused before anything is opened
+    remote = rs.remote_reason()          # D-497: a screen-shared or SSH terminal is view only; fails closed
+    if remote:
+        raise ScheduleError(f"the live supervised lap does not run from a remote session ({remote}) under D-497: "
+                            "run it from a terminal at the layout. Nothing was opened or sent")
+    try:   # only a loco on the D-297 allowlist and in the roster; refused before anything is opened
         plan = sl.plan_for(args.loco, sl.roster_locos())
     except sl.Aborted as exc:
         raise ScheduleError(f"{exc}. Nothing was opened or sent")
+    why = sd.cv122_refusal(plan.loco, "lap")     # D-373, D-491, D-494: 645 needs its CV122 record; before any open
+    if why:
+        raise ScheduleError(f"{why}. Nothing was opened or sent")
     dmap = dm.load_map(args.map, dm.load_sketch_manifest())
     sl.check_lap_target(dmap)
     lap_ms, _ = read_lap_settings()
@@ -647,7 +726,9 @@ def cmd_supervised(args) -> int:
         raise ScheduleError("LAP_TIME_MS was not found in the sketch")
     port = args.port or dmap.site.csb1_port
     baud = args.baud or dmap.site.csb1_baud
-    layout_note = " (use --layout full for the full-size layout)" if args.layout == "test" else ""
+    if args.layout == "full" and sl.FULL_LAYOUT_REFUSED:     # D-316, M-01: before anything is opened
+        raise ScheduleError(f"{sl.FULL_LAYOUT_REFUSAL}. Nothing was opened or sent")
+    layout_note = " (test track only: M-01, D-316)" if args.layout == "test" else ""
     print(sl.lap_loco_line(plan.loco, sl.roster_name(plan.loco)))     # first: which loco this lap drives
     print("SUPERVISED LIVE LAP: this drives the real train.")
     lap = describe_lap(loco=plan.loco)
@@ -678,11 +759,17 @@ def cmd_supervised(args) -> int:
         control.poll()
         _save_mute(answer, f"supervised lap ({args.name or '?'})", args.mute_state)
 
+    cleared: list = []        # D-315: who typed "main loop is clear" and when, for the run log
+
+    def on_clear(clear) -> None:
+        sl.log_exception_use(args.log, clear)       # logged when typed; a use that cannot be logged is refused
+        cleared.append(clear)
+
     try:
         try:
             layout, names, mute = sl.preflight(ask_with_default, print, layout=args.layout, name=args.name,
                                                checked=args.checked, mute_default=mute_default, on_mute=answered,
-                                               plan=plan)
+                                               plan=plan, on_clear=on_clear)
         except (sl.Aborted, KeyboardInterrupt, EOFError) as exc:
             print(f"\nCancelled before the port was opened: {exc or 'Ctrl-C'}. Nothing was sent.")
             return 1
@@ -695,7 +782,8 @@ def cmd_supervised(args) -> int:
                 print("Track-power lamp on, through mega_feed: it shows the CSB1's main-track report during this lap.")
             except OSError as exc:
                 print(f"Track-power lamp not running (mega_feed not reachable at {candidate.path}: {exc}). "
-                      "The lap runs without it.")
+                      "The lap runs without it. mega_feed is started by kitt-mega-feed.service: "
+                      "systemctl --user status kitt-mega-feed")
         belief = pl.PowerBelief()   # what the CSB1 last said about main-track power, and whether a train runs
         transport = dcc.SupervisedSerialTransport(port, baud, dmap.site.command_timeout_s,
                                                   allowed_commands=plan.commands, arm_live=True,
@@ -728,7 +816,8 @@ def cmd_supervised(args) -> int:
                 print("The port was not opened; nothing was sent.")
             lamp.close()
             sl.append_log(args.log, layout, names, result, runner.restarted_on_open if runner.opened else None,
-                          checklist="flag" if args.checked else "typed", mute=runner.mute, loco=plan.loco)
+                          checklist="flag" if args.checked else "typed", mute=runner.mute, loco=plan.loco,
+                          clear=cleared[-1] if cleared else None)
         return code
 
     finally:
@@ -786,7 +875,8 @@ def main(argv: Optional[list] = None) -> int:
     p_sup.add_argument("--port", help="CSB1 serial port, overriding the map (for example /dev/ttyUSB0)")
     p_sup.add_argument("--baud", type=int, choices=dcc.SUPPORTED_BAUDS, help="baud rate, overriding the map")
     p_sup.add_argument("--layout", choices=("test", "full"), default="test",
-                       help="test track (one person) or full-size layout (two people, e-stop) (default: %(default)s)")
+                       help="test track (one person); full is refused until the owner approves a full-layout "
+                            "lap (M-01, D-316) (default: %(default)s)")
     p_sup.add_argument("--name", default=os.environ.get("KITT_OPERATOR") or _login_name(),
                        help="operator name for the log (default: KITT_OPERATOR, else your login: %(default)s)")
     p_sup.add_argument("--checked", action="store_true",
@@ -796,9 +886,10 @@ def main(argv: Optional[list] = None) -> int:
     p_sup.add_argument("--mute-state", type=pathlib.Path, default=km.STATE_FILE,
                        help="the remembered MUTE setting, shared with KITT LINK's MUTE button (default: %(default)s)")
     p_sup.add_argument("--loco", type=int, default=sl.LAP_LOCO,
-                       help="the loco to run, from kitt/locos/roster.toml (default: %(default)s). 6313 starts ROUTE "
-                            "101; any other loco: the Pi reserves block 1 and starts SEQUENCE 201 for it, and does "
-                            "not set the turnouts (check turnouts 1 and 2 by eye)")
+                       help="the loco to run, only one on the D-297 allowlist (supervised_lap.LAP_ALLOWLIST: "
+                            "6313, 645, 3176, 688) (default: %(default)s). 6313 starts ROUTE 101; any other loco: "
+                            "the Pi reserves block 1 and starts SEQUENCE 201 for it, and does not set the turnouts "
+                            "(check turnouts 1 and 2 by eye)")
     p_sup.add_argument("--lamp", action="store_true",
                        help="drive the track-power lamp on the Mega (kitt_mega.ino) during the lap, through mega_feed, "
                             "which holds the Mega's port. If mega_feed is not running, the lap runs without the lamp")
@@ -807,7 +898,8 @@ def main(argv: Optional[list] = None) -> int:
     p_sup.add_argument("--drive", action="store_true",
                        help="supervised drive instead of a lap: you set the loco's speed from the keyboard "
                             "(loco 6313 up to step 24 or --loco 645 up to step 60; forward only, test track only; "
-                            "see docs/supervised-drive.md). Practise with --simulate first")
+                            "see docs/supervised-drive.md; a live 645 drive is refused until its CV122 read is "
+                            "recorded, D-373). Practise with --simulate first")
     p_sup.add_argument("--simulate", action="store_true",
                        help="with --drive: practise against a stand-in for the CSB1 inside the program; no port "
                             "or device is opened")
@@ -817,7 +909,9 @@ def main(argv: Optional[list] = None) -> int:
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)  # status lines appear at once under pipes and systemd
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    handler = logging.StreamHandler()
+    handler.setFormatter(kt.UTCFormatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.basicConfig(level=logging.INFO, handlers=[handler])
     try:
         if args.command == "next":
             return cmd_next(args)

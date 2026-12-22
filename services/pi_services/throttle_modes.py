@@ -14,7 +14,7 @@ Modes:
 - DEBUG ("throttle debug"): any loco, several at once. Overrides the software safeties, never the
   e-stop, and (owner, 2026-12-10) never block protection: no mode may drive a loco into a block known
   to be occupied. Only debug may switch the right-of-way rules off. Raw DCC-EX commands in three
-  tiers; anything not on the throttle's lists is blocked (2026-12-11). Opens only from KITT LINK in admin mode (owner, 2026-12-11): the one sudo in KITT LINK's
+  tiers; anything not on the throttle's lists is blocked (2026-12-11). Opens only from KITT LINK in admin mode (owner, 2026-12-11): the one admin in KITT LINK's
   Console covers it, so it asks no password, only a typed CONFIRM (admin_token.py carries the proof).
 
 Unknown occupancy (owner, 2026-12-11): every throttle mode is driving by hand, so a loco may go into a
@@ -54,6 +54,50 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 
 
 @dataclass(frozen=True)
+class SpeedLimit:
+    """One loco's owner-approved limits on the Throttle. Changing any of them needs a new owner approval (D-255)."""
+    cap: int              # the top speed step (of 126)
+    reverse: bool         # whether it may run in reverse above speed 0
+    decisions: str        # the owner decisions that set these limits
+
+
+# D-309: the M-01 and D-301 drive limits apply in every Throttle mode, throttle debug's raw <t> commands and
+# extra locos included; no mode widens them. The same locos, caps and directions as the supervised lap's
+# LAP_ALLOWLIST and the supervised drive's DRIVE_LIMITS (a test keeps them equal; the Throttle does not import
+# either). 6313: M-01, forward only to step 24. 645: M-01, step 60; reverse only with a separate approval, and
+# none has been given, so forward only. 3176 and 688: D-301, forward only to step 24. Any other loco: speed 0
+# only. Speed 0 (a stop) is always allowed, in either direction.
+SPEED_LIMITS: Dict[int, SpeedLimit] = {
+    6313: SpeedLimit(24, False, "M-01"),
+    645: SpeedLimit(60, False, "M-01"),
+    3176: SpeedLimit(24, False, "D-301"),
+    688: SpeedLimit(24, False, "D-301"),
+}
+
+
+def speed_cap(cab: int) -> int:
+    """The highest speed step the Throttle may ask of ``cab`` (0: none above a stop)."""
+    limit = SPEED_LIMITS.get(cab)
+    return limit.cap if limit is not None else 0
+
+
+def refuse_limit(cab: int, speed: int, forward: bool) -> str:
+    """Why a speed is outside the loco's owner-approved limits (D-309, M-01, D-301), or "". Speed 0 is never refused."""
+    if speed <= 0:
+        return ""
+    limit = SPEED_LIMITS.get(cab)
+    if limit is None:
+        return (f"{cab} has no owner-approved drive limits, so the Throttle asks it for no speed above 0 in any mode "
+                "(D-309); widening needs a new owner approval (D-255)")
+    if not forward and not limit.reverse:
+        return f"{cab} runs forward only ({limit.decisions}, D-309); reverse needs a new owner approval (D-255)"
+    if speed > limit.cap:
+        return (f"{cab} is capped at speed step {limit.cap} in every mode ({limit.decisions}, D-309); a higher cap "
+                "needs a new owner approval (D-255)")
+    return ""
+
+
+@dataclass(frozen=True)
 class ModeOption:
     mode: str
     available: bool
@@ -69,7 +113,7 @@ NOT_FROM_ADMIN = "Throttle debug opens only from KITT LINK in admin mode"
 
 
 def debug_option(admin: bool, admin_reason: str = "") -> ModeOption:
-    """Throttle debug: only with proof that KITT LINK is in admin mode (``admin``). No password (the sudo in
+    """Throttle debug: only with proof that KITT LINK is in admin mode (``admin``). No password (the admin in
     KITT LINK's Console covers it), only CONFIRM. ``admin_reason``: why there is no proof, for the greyed
     note."""
     if admin:
@@ -214,8 +258,14 @@ _UNTIL_IR = "(blocked until the IR foul sensors are fitted)"
 # CVs a raw write may never touch: the address (1, 17, 18) and consist address and functions (19-22: CV20
 # extends the consist address, RCN-225 / S-9.2.2; a loco in a consist ignores its own speed packets); what a
 # speed step means (2, 5, 6, 25, 29, 65-95: start, top and mid voltage, speed table, configuration incl. direction,
-# kick start and trims); momentum (3, 4, 23, 24), which makes a stop coast; the version and the reset (7, 8).
-PROTECTED_CVS = frozenset((*range(1, 9), *range(17, 26), 29, *range(65, 96)))
+# kick start and trims); momentum (3, 4, 23, 24), which makes a stop coast; the version and the reset (7, 8);
+# CV122, which on 645's ESU LokPilot 5 turns on "remember current speed", so the loco resumes its last speed when
+# power returns (M-15, D-373: it must be read off before 645 is driven; never set from the throttle).
+PROTECTED_CVS = frozenset((*range(1, 9), *range(17, 26), 29, *range(65, 96), 122))
+
+# M-09 safe restart: every roster loco is set to speed 0 before track power returns, so nothing resumes on its own.
+# The same locos and strings as supervised_lap.SPEED_ZERO_LOCOS (a test checks they match).
+SPEED_ZERO_LOCOS = (6313, 3176, 645, 688)
 
 _BLOCKED = (
     (re.compile(r"^<e>$"), "erases the CSB1's stored settings, with no undo"),
@@ -261,7 +311,9 @@ _ALLOWED = (
     (re.compile(r"^<(s|R|Q|c|#|=|T|S|Z|/|J [A-Z]+|D CABS|V \d{1,4} \d{1,3}|t \d{1,5}|! Q)>$"), "a read or status query"),
 )
 _CONFIRM_WHY = (
-    (re.compile(r"^<1( (MAIN|PROG|[A-H]))?>$"), "turns track power on (never while a stop is latched in this window)"),
+    (re.compile(r"^<1( (MAIN|PROG|[A-H]))?>$"),
+     "turns track power on (never while a stop is latched in this window; speed 0 goes to every roster loco "
+     "first, M-09)"),
     (re.compile(r"^<! P>$", re.I),
      "locks the CSB1's e-stop: every loco stops, but the CSB1 keeps each loco's speed and resumes it when the lock "
      "is released, which only <! R> from a laptop does. The window also sends <!> so every stored speed becomes "
@@ -316,12 +368,18 @@ def raw_cv_write(command: str) -> Optional[int]:
 
 
 _RAW_POWER_ON = re.compile(r"^<1( (MAIN|PROG|[A-H]))?>$")
+_RAW_POWER_OFF = re.compile(r"^<0( (MAIN|PROG|[A-H]))?>$")
 _RAW_FUNCTION = re.compile(r"^<F (\d{1,5}) \d{1,2} [01]>$")
 
 
 def raw_power_on(command: str) -> bool:
     """True when a raw command turns track power on."""
     return bool(_RAW_POWER_ON.match(canonical_raw(command)))
+
+
+def raw_power_off(command: str) -> bool:
+    """True when a raw command turns track power off (<0>, <0 MAIN>, <0 PROG>, <0 A>)."""
+    return bool(_RAW_POWER_OFF.match(canonical_raw(command)))
 
 
 def raw_function(command: str) -> Optional[int]:
@@ -432,7 +490,8 @@ def classify_raw(command: str) -> Tuple[str, str]:
             return BLOCKED, "a CV write in a form the throttle cannot check (CV 1-1024, value 0-255, bit 0-7 set to 0 or 1)"
         if cv in PROTECTED_CVS:
             return BLOCKED, (f"writes CV{cv}, which changes the loco's address, consist, direction, speed steps or momentum, "
-                             "or resets the decoder: do this from DecoderPro")
+                             "makes it remember its speed through a power cut, or resets the decoder: do this from "
+                             "DecoderPro")
         return CONFIRM, f"writes decoder CV{cv} (permanent until written again)"
     return BLOCKED, _NOT_ON_LIST
 

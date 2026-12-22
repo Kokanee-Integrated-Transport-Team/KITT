@@ -4,6 +4,7 @@ SupervisedSerialTransport is tested only for its command check, without opening 
 """
 
 import collections
+import re
 import contextlib
 import functools
 import io
@@ -25,6 +26,16 @@ from services.pi_services import supervised_lap as sl
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 EXAMPLE_MAP = REPO / "services" / "dispatch" / "map.example.toml"
+GOOD_CV122 = ("cv122 = 1", 'cv122_read = "2026-12-21, Matt, DecoderPro read-back, decisions.md D-999"')
+
+
+def cv122_roster(directory, lines=()) -> pathlib.Path:
+    """A copy of kitt/locos/roster.toml with ``lines`` on 645's entry: its CV122 record (D-494)."""
+    text = (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8")
+    text = text.replace("\nid = 645\n", "\nid = 645\n" + "".join(f"{line}\n" for line in lines), 1)
+    path = pathlib.Path(directory) / "roster.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
 LAP_MS = 45000
 
 QUIET = logging.getLogger("kitt.test.supervised")
@@ -48,10 +59,14 @@ class FakeTransport:
 
     def __init__(self, clock, *, power_reply=True, start_reply="<l 6313 0 128 1>", off_reply=True, boot=(),
                  fail_on=(), interrupt_after=None, after_power=(), during_lap=(), start_command=sl.START,
-                 reserve_reply=None):
+                 reserve_reply=None, slots=None, unreported=()):
         self.clock = clock
         self.start_command = start_command      # what GO sends for the lap's loco
         self.reserve_reply = reserve_reply      # a line the CSB1 prints after </ RESERVE 1> (None: nothing)
+        # The CSB1's loco table, as CommandStation-EX 5.6.6 keeps it: loco -> speed byte. Empty: just restarted.
+        # <t>/<m> add a loco at forward step 0; <t> is answered only on a change; <!> reports every loco at e-stop.
+        self.slots = dict(slots or {})
+        self.unreported = set(unreported)       # locos <!> does not report (a CSB1 that lost them)
         self.power_reply = power_reply
         self.start_reply = start_reply
         self.off_reply = off_reply
@@ -78,6 +93,22 @@ class FakeTransport:
             self.queue.append("<p0>")
         if command == sl.RESERVE_BLOCK and self.reserve_reply:
             self.queue.append(self.reserve_reply)
+        speed = re.fullmatch(r"<t (\d+) (\d+) ([01])>", command)
+        if speed:
+            cab, step, forward = int(speed.group(1)), int(speed.group(2)), speed.group(3) == "1"
+            new = (0x80 if forward else 0) | (step + 1 if step else 0)
+            old = self.slots.setdefault(cab, 0x80)
+            self.slots[cab] = new
+            if new != old:
+                self.queue.append(f"<l {cab} 0 {new} 0>")
+        momentum = re.fullmatch(r"<m (\d+) \d+ \d+>", command)
+        if momentum:
+            self.slots.setdefault(int(momentum.group(1)), 0x80)
+        if command == sl.ESTOP_ALL:
+            for cab in list(self.slots):
+                self.slots[cab] = (self.slots[cab] & 0x80) | 1
+                if cab not in self.unreported:
+                    self.queue.append(f"<l {cab} 0 {self.slots[cab]} 0>")
         if command == self.start_command:
             self.started_at = self.clock.now
             if self.start_reply:
@@ -153,26 +184,74 @@ class PreflightTests(unittest.TestCase):
         pass
 
     def test_test_track_needs_one_person(self) -> None:
-        layout, names, mute = sl.preflight(answers("test", "Matt", "N", "y"), self.say)
+        layout, names, mute = sl.preflight(answers("test", "Matt", "N", "y", sl.MAIN_LOOP_CLEAR), self.say)
         self.assertEqual((layout, names, mute), ("test", ["Matt"], False))
 
     def test_test_track_checklist_is_one_question(self) -> None:
         said = []
-        layout, names, mute = sl.preflight(answers("Y", "Y"), said.append, layout="test", name="Matt")
+        layout, names, mute = sl.preflight(answers("Y", "Y", sl.MAIN_LOOP_CLEAR), said.append, layout="test", name="Matt")
         self.assertEqual((layout, names, mute), ("test", ["Matt"], True))
         self.assertIn(sl.TEST_CHECKLIST, said)
 
+    def test_main_loop_clear_is_typed_and_recorded(self) -> None:
+        # D-315: the typed "main loop is clear" is the named exception for the sensorless main loop: typed by the
+        # operator (nothing pre-typed, --checked does not answer it) and handed on with who and when.
+        utc = __import__("datetime").timezone.utc
+        at = __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, 456, tzinfo=utc)
+        for checked, replies in ((False, ("Y", "Y")), (True, ("Y",))):
+            with self.subTest(checked=checked):
+                defaults, cleared = {}, []
+                it = iter(replies + ("  Main loop is clear ",))
+
+                def ask(prompt, default=""):
+                    defaults[prompt] = default
+                    return next(it)
+                sl.preflight(ask, lambda m: None, layout="test", name="Matt", checked=checked,
+                             on_clear=cleared.append, wall=lambda: at)
+                prompt = next(p for p in defaults if sl.MAIN_LOOP_CLEAR in p)
+                self.assertEqual(defaults[prompt], "")                         # nothing pre-typed
+                self.assertEqual(cleared, [sl.LoopClear("Matt", at.replace(microsecond=0), "test-oval-main",
+                                                        "Main loop is clear")])
+
+    def test_anything_but_main_loop_clear_cancels(self) -> None:
+        for typed in ("", "y", "Y", "yes", "main loop clear", "loop is clear"):
+            with self.subTest(typed=typed):
+                cleared = []
+                with self.assertRaisesRegex(sl.Aborted, "D-315"):
+                    sl.preflight(answers("Y", "Y", typed), lambda m: None, layout="test", name="Matt",
+                                 on_clear=cleared.append)
+                self.assertEqual(cleared, [])
+
     def test_checked_flag_asks_nothing_on_the_test_track(self) -> None:
         said = []
-        layout, names, mute = sl.preflight(answers("N"), said.append, layout="test", name="Matt", checked=True)
-        self.assertEqual((layout, names, mute), ("test", ["Matt"], False))   # only the mute question
+        layout, names, mute = sl.preflight(answers("N", sl.MAIN_LOOP_CLEAR), said.append, layout="test", name="Matt", checked=True)
+        self.assertEqual((layout, names, mute), ("test", ["Matt"], False))   # the mute question and D-315
         self.assertIn(sl.TEST_CHECKLIST, said)
         self.assertTrue(any("--checked" in line for line in said))
 
     def test_checked_flag_refused_on_the_full_layout(self) -> None:
         with self.assertRaisesRegex(sl.Aborted, "test track only"):
             sl.preflight(answers(), self.say, layout="full", name="Matt", checked=True)
+        with mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False), self.assertRaisesRegex(sl.Aborted, "--checked"):
+            sl.preflight(answers(), self.say, layout="full", name="Matt", checked=True)
 
+    def test_full_layout_refused_under_d316_before_any_question(self) -> None:
+        self.assertIs(sl.FULL_LAYOUT_REFUSED, True)
+        asked, said = [], []
+
+        def ask(prompt, default=""):
+            asked.append(prompt)
+            return {"Which layout is this, test or full? ": "full"}.get(prompt, default or "y")
+
+        for kw in ({"layout": "full", "name": "Matt"}, {"layout": "full"}, {}):
+            with self.subTest(kw=kw):
+                asked.clear()
+                with self.assertRaisesRegex(sl.Aborted, r"--layout full is refused: .*test track only \(M-01, D-316\)"):
+                    sl.preflight(ask, said.append, **kw)
+                self.assertEqual(asked, [] if "layout" in kw else ["Which layout is this, test or full? "])
+        self.assertEqual(said, [])
+
+    @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_still_asks_every_item(self) -> None:
         asked = []
 
@@ -183,6 +262,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(sl.preflight(ask, self.say, layout="full", name="Matt"), ("full", ["Matt", "Sam"], False))
         self.assertEqual(len(asked), 7)   # second name, e-stop, loco, loop clear, watching, mute, open port
 
+    @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_needs_two_people_and_estop(self) -> None:
         layout, names, mute = sl.preflight(answers("full", "Matt", "Sam", "y", "y", "y", "y", "N", "y"), self.say)
         self.assertEqual((layout, names, mute), ("full", ["Matt", "Sam"], False))
@@ -218,7 +298,62 @@ class RunTests(unittest.TestCase):
         t = FakeTransport(self.clock)
         runner(t, self.clock, "ON", "GO").run()
         on = t.sent.index(sl.POWER_ON)
-        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL, sl.ESTOP_ALL, sl.MOMENTUM_RESET, sl.FREE_BLOCK])
+        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL] + list(sl.SPEED_ZERO)
+                         + [sl.ESTOP_ALL, sl.MOMENTUM_RESET, sl.FREE_BLOCK])
+
+    def test_every_roster_loco_stopped_before_power_on_after_a_restart(self) -> None:
+        # Just restarted (empty table): <t L 0 1> prints nothing; <!> reports all four at forward e-stop.
+        said = []
+        t = FakeTransport(self.clock)
+        self.assertEqual(runner(t, self.clock, "ON", "GO", say=said.append).run(), "completed")
+        self.assertIn("Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off.",
+                      said)
+
+    def test_locos_the_csb1_already_knew_are_stopped_too(self) -> None:
+        # Known locos, one still moving: <t L 0 1> answers the change, then <!> reports e-stop for each.
+        t = FakeTransport(self.clock, slots={6313: 0x80 | 26, 645: 0x81, 3176: 0x80, 9999: 0x85})
+        self.assertEqual(runner(t, self.clock, "ON", "GO").run(), "completed")
+        self.assertIn(sl.POWER_ON, t.sent)
+
+    def test_a_loco_not_reported_after_estop_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock, unreported={645})
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 645 stopped"):
+            runner(t, self.clock, "ON", "GO").run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+
+    def test_a_later_report_that_is_not_estop_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock)
+        orig = t.send_command
+
+        def send_command(command):
+            orig(command)
+            if command == sl.ESTOP_ALL and sl.POWER_ON not in t.sent:
+                t.queue.extend(["<l 3176 0 128 0>"])     # 3176's last report is not e-stop
+
+        t.send_command = send_command
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 3176 stopped"):
+            runner(t, self.clock, "ON", "GO").run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+
+    def test_a_restart_while_on_is_typed_means_no_power_on(self) -> None:
+        t = FakeTransport(self.clock)
+
+        def ask(prompt, default=""):
+            if "ON" in prompt:
+                t.queue.append("<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master>")
+            return "ON" if "ON" in prompt else "GO"
+
+        r = sl.SupervisedLap(t, LAP_MS, ask=ask, say=lambda m: None, clock=self.clock, sleep=lambda s: None,
+                             logger=QUIET)
+        with self.assertRaisesRegex(sl.Aborted, "restarted after the clear step"):
+            r.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+
+    def test_a_restart_at_power_on_stops(self) -> None:
+        t = FakeTransport(self.clock, after_power=["<* License GPLv3 fsf.org (c) dcc-ex.com *>"])
+        with self.assertRaisesRegex(sl.Aborted, "restarted at power-on"):
+            runner(t, self.clock, "ON", "GO").run()
+        self.assertNotIn(sl.START, t.sent)
 
     def test_failed_clear_means_no_power_on(self) -> None:
         t = FakeTransport(self.clock, fail_on={sl.ESTOP_ALL})
@@ -419,6 +554,232 @@ class RunTests(unittest.TestCase):
         r.run()
         self.assertIsNotNone(r._run_signals)
         self.assertIsNone(r._run_signals.caught)
+
+    # A stop signal whose handler runs while say() is printing (finding laps-1, S21). The real handler,
+    # _RunSignals._first, is called from inside say(): it records the signal, ignores later ones and raises.
+
+    def signalled_runner(self, t, when, signum=signal.SIGINT, drop=False, replies=("ON", "GO")):
+        """A lap whose say() takes signum the first time `when(msg)` is true. drop=True: the output code
+        swallows the exception, so only _RunSignals.caught is left to stop the lap."""
+        box, asked, said = [], [], []
+
+        def say(msg):
+            said.append(msg)
+            if box[0]._run_signals is not None and box[0]._run_signals.caught is None and when(msg):
+                try:
+                    box[0]._run_signals._first(signum, None)
+                except BaseException:
+                    if not drop:
+                        raise
+
+        it = iter(replies)
+
+        def ask(prompt, default=""):
+            asked.append(prompt)
+            return next(it)
+
+        r = sl.SupervisedLap(t, LAP_MS, ask=ask, say=say, clock=self.clock, sleep=lambda s: None, logger=QUIET)
+        box.append(r)
+        return r, asked, said
+
+    def test_ctrl_c_inside_say_mid_lap_ends_the_watch_at_once(self) -> None:
+        t = FakeTransport(self.clock)
+        r, _, said = self.signalled_runner(t, lambda m: m.startswith("Lap started."))
+        with self.assertRaises(KeyboardInterrupt):
+            r.run()
+        self.assertEqual(r._run_signals.caught, signal.SIGINT)
+        self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+        self.assertLess(self.clock.now - t.started_at, 5.0)         # not the whole run (about 59 s)
+        self.assertFalse(any(m.endswith(" s left") for m in said))
+        self.assertTrue(r.stop_ok and r.power_off_confirmed)
+        self.assertTrue(t.closed)
+
+    def test_stop_lap_sigint_and_sighup_and_sigterm_inside_say_stop_the_lap(self) -> None:
+        for signum, raised in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGHUP, sl.Hangup),
+                               (signal.SIGTERM, sl.Hangup)):
+            with self.subTest(signal=signum):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, _, _ = self.signalled_runner(t, lambda m: m.endswith(" s left"), signum=signum)
+                with self.assertRaises(raised):
+                    r.run()
+                self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+                self.assertLess(self.clock.now - t.started_at, sl.PROGRESS_EVERY_S + 5.0)
+
+    def test_a_dropped_signal_still_ends_the_watch(self) -> None:
+        t = FakeTransport(self.clock)
+        r, _, said = self.signalled_runner(t, lambda m: m.startswith("Lap started."), drop=True)
+        with self.assertRaises(KeyboardInterrupt):
+            r.run()
+        self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+        self.assertLess(self.clock.now - t.started_at, 5.0)
+
+    def test_signal_before_the_clear_step_stops_before_the_on_prompt(self) -> None:
+        # "Clearing leftover ..." is printed by _power_on before _clear_state runs: no clear command is sent.
+        for drop in (False, True):
+            with self.subTest(drop=drop):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, asked, _ = self.signalled_runner(t, lambda m: m.startswith("Clearing leftover"), drop=drop)
+                with self.assertRaises(KeyboardInterrupt):
+                    r.run()
+                self.assertEqual(asked, [])                     # never asked ON
+                self.assertEqual(t.sent, STOP)
+
+    def test_signal_inside_the_clear_step_is_the_operators_stop_not_a_failed_clear(self) -> None:
+        # Round 7 review, #183 finding 1: the signal lands on a line _clear_state prints. A "  sent <!>" line
+        # is printed inside _send, so the exception passes the clear step's own except clause: it must come
+        # out as the operator's stop, not as Aborted("could not clear leftover state").
+        estop = CLEAR.index(sl.ESTOP_ALL)
+        lines = (("sent <!>", lambda m: m == f"  sent {sl.ESTOP_ALL}", CLEAR[:estop + 1]),
+                 ("CSB1 <l", lambda m: m.startswith("  CSB1: <l"), CLEAR))
+        for name, when, cleared in lines:
+            for signum, raised in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGHUP, sl.Hangup)):
+                for drop in (False, True):
+                    with self.subTest(line=name, signal=signum, drop=drop):
+                        self.clock = FakeClock(100.0)
+                        t = FakeTransport(self.clock)
+                        r, asked, _ = self.signalled_runner(t, when, signum=signum, drop=drop)
+                        with self.assertRaises(BaseException) as cm:
+                            r.run()
+                        self.assertNotIsInstance(cm.exception, sl.Aborted)
+                        self.assertIsInstance(cm.exception, raised)
+                        self.assertEqual(asked, [])             # never asked ON
+                        self.assertEqual(t.sent, cleared + STOP)
+                        self.assertNotIn(sl.POWER_ON, t.sent)
+                        self.assertTrue(r.stop_ok and r.power_off_confirmed)
+
+    # A stop signal recorded outside say() and dropped there (round 7 review, #183 finding 2): in read_line or
+    # in the MUTE button poll. Only _RunSignals.caught is left; the check at the top of each _read_for pass
+    # must end the wait at once, without waiting for the next print.
+
+    def quiet_signal_runner(self, when, source, replies=("ON", "GO")):
+        """A lap whose read_line (source="read_line") or control.poll (source="poll") takes SIGINT and drops it
+        the first time `when(t)` is true on a pass that read no line. Returns the runner, transport, the
+        prompts asked, the lines said, the fake time of the signal and the fake time the stop sequence began."""
+        t = FakeTransport(self.clock)
+        box, asked, said, fired, stop_at = [], [], [], [], []
+
+        def fire():
+            signals = box[0]._run_signals
+            if signals is None or signals.caught is not None or not when(t):
+                return
+            try:
+                signals._first(signal.SIGINT, None)
+            except BaseException:
+                pass                                # a library that swallows the exception
+            fired.append(self.clock.now)
+            fired.append(len(said))
+
+        read_line, send_command = t.read_line, t.send_command
+
+        last = [None]
+
+        def hooked_read_line(timeout):
+            line = last[0] = read_line(timeout)
+            if line is None and source == "read_line":
+                fire()
+            return line
+
+        def hooked_send(command):
+            if fired and command == STOP[0] and not stop_at:     # the stop sequence, not the clear step's KILL ALL
+                stop_at.append(self.clock.now)
+            send_command(command)
+
+        t.read_line, t.send_command = hooked_read_line, hooked_send
+
+        class Control:
+            def poll(self_inner):
+                if source == "poll" and last[0] is None:     # called right after read_line on every pass
+                    fire()
+                return None
+
+        it = iter(replies)
+
+        def ask(prompt, default=""):
+            asked.append(prompt)
+            return next(it)
+
+        r = sl.SupervisedLap(t, LAP_MS, ask=ask, say=said.append, clock=self.clock, sleep=lambda s: None,
+                             logger=QUIET, control=Control())
+        box.append(r)
+        return r, t, asked, said, fired, stop_at
+
+    def test_signal_dropped_outside_say_during_the_watch_ends_it_within_one_read(self) -> None:
+        for source in ("read_line", "poll"):
+            with self.subTest(source=source):
+                self.clock = FakeClock(100.0)
+                r, t, _, said, fired, stop_at = self.quiet_signal_runner(
+                    lambda t: t.started_at is not None and self.clock.now - t.started_at >= 7.0, source)
+                with self.assertRaises(KeyboardInterrupt):
+                    r.run()
+                self.assertTrue(fired)
+                at, n_said = fired
+                self.assertTrue(any(m.endswith(" s left") for m in said[:n_said]))   # the watch was running
+                self.assertLess(stop_at[0] - at, 1.0)                               # within one read slice
+                self.assertLess(self.clock.now - t.started_at, 10.0)                # not the whole run
+                self.assertFalse(any(m.endswith(" s left") for m in said[n_said:]))
+                self.assertEqual(t.sent, CLEAR + [sl.POWER_ON, sl.START] + STOP)
+                self.assertTrue(r.stop_ok and r.power_off_confirmed)
+
+    def test_signal_dropped_outside_say_in_the_clear_or_power_on_reads_asks_nothing_more(self) -> None:
+        # Clear step: the CLEAR_READ_S read after <!>. Power-on: the POWER_WATCH_S read after <p1 MAIN>. Both
+        # reads see no line, so only the check at the top of each _read_for pass can end them early.
+        cases = (("clear", lambda t: sl.ESTOP_ALL in t.sent and sl.POWER_ON not in t.sent, 0, CLEAR + STOP),
+                 ("power-on", lambda t: sl.POWER_ON in t.sent and sl.START not in t.sent, 1,
+                  CLEAR + [sl.POWER_ON] + STOP))
+        for name, when, n_asked, sent in cases:
+            for source in ("read_line", "poll"):
+                with self.subTest(step=name, source=source):
+                    self.clock = FakeClock(100.0)
+                    r, t, asked, _, fired, stop_at = self.quiet_signal_runner(when, source)
+                    with self.assertRaises(KeyboardInterrupt):
+                        r.run()
+                    self.assertTrue(fired)
+                    self.assertEqual(len(asked), n_asked)       # clear: never asked ON; power-on: never asked GO
+                    self.assertEqual(t.sent, sent)
+                    self.assertLess(stop_at[0] - fired[0], 0.5)  # the read ends at once, not at its deadline
+                    self.assertTrue(r.stop_ok and r.power_off_confirmed)
+
+    def test_signal_recorded_just_before_a_prompt_is_never_asked(self) -> None:
+        # The checks before the ON prompt and before the GO prompt, reached with nothing printed in between.
+        def record(r):
+            r._run_signals.caught = signal.SIGINT
+
+        for step, n_asked, sent in (("_clear_state", 0, STOP), ("_power_on", 0, STOP)):
+            with self.subTest(step=step):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, asked, _ = self.signalled_runner(t, lambda m: False)
+                with mock.patch.object(r, step, side_effect=lambda *a: record(r)):
+                    with self.assertRaises(KeyboardInterrupt):
+                        r.run()
+                self.assertEqual(len(asked), n_asked)
+                self.assertEqual(t.sent, sent)
+
+    def test_signal_in_the_power_on_reads_stops_before_the_go_prompt(self) -> None:
+        for drop in (False, True):
+            with self.subTest(drop=drop):
+                self.clock = FakeClock(100.0)
+                t = FakeTransport(self.clock)
+                r, asked, _ = self.signalled_runner(t, lambda m: "<p1" in m, signum=signal.SIGHUP, drop=drop)
+                with self.assertRaises(sl.Hangup):
+                    r.run()
+                self.assertEqual(len(asked), 1)                 # ON only: never asked GO
+                self.assertNotIn(sl.START, t.sent)
+                self.assertEqual(t.sent, CLEAR + [sl.POWER_ON] + STOP)
+
+    def test_signal_in_say_does_not_cut_the_stop_sequence_short(self) -> None:
+        def say(msg):
+            if msg.startswith("  sent"):
+                raise KeyboardInterrupt
+
+        t = FakeTransport(self.clock)
+        r = sl.SupervisedLap(t, LAP_MS, ask=answers(), say=say, clock=self.clock, sleep=lambda s: None,
+                             logger=QUIET)
+        self.assertTrue(r.stop())
+        self.assertEqual(t.sent, STOP)
+        self.assertTrue(r.power_off_confirmed)
 
 
 # What the CSB1 printed on 2026-12-10 when the lap shorted: a fault, retries, one NORMAL, more faults.
@@ -657,7 +1018,7 @@ class MuteButtonTests(unittest.TestCase):
 
         def ask(prompt, default=""):
             seen.append(default)
-            return default
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default
         self.assertTrue(sl.ask_mute(ask, True))
         self.assertFalse(sl.ask_mute(ask, False))
         self.assertEqual(seen, ["Y", "N"])
@@ -681,9 +1042,13 @@ class MainPowerLostTests(unittest.TestCase):
 
 class CommandListTests(unittest.TestCase):
     def test_exact_command_list(self) -> None:
+        # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): every roster loco to
+        # speed 0 forward in the clear step, power off. Any change to this set needs the owner's say-so.
+        self.assertEqual(sl.SPEED_ZERO_APPROVED, "2026-12-12")
+        self.assertEqual(sl.SPEED_ZERO, ("<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"))
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
 
     def test_supervised_transport_refuses_anything_else(self) -> None:
         t = dcc.SupervisedSerialTransport("/nonexistent/port", allowed_commands=sl.SUPERVISED_COMMANDS,
@@ -733,15 +1098,42 @@ class TargetAndLogTests(unittest.TestCase):
             with self.assertRaises(sl.Aborted):
                 sl.check_lap_target(dm.load_map(path, dm.load_sketch_manifest(SKETCH)))
 
+    def test_log_line_records_the_d315_exception(self) -> None:
+        utc = __import__("datetime").timezone.utc
+        at = __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, tzinfo=utc)
+        clear = sl.LoopClear("Matt Wahl", at)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "laps.log"
+            sl.append_log(path, "test", ["Matt Wahl"], "completed", False, clear=clear,
+                          wall=lambda: __import__("datetime").datetime(2026, 12, 22, 1, 9, tzinfo=utc))
+            line = path.read_text().splitlines()[0]
+        self.assertTrue(line.endswith(" exception=D-315 loop=test-oval-main clear_typed_by=Matt_Wahl "
+                                      'clear_typed_at=2026-12-22T01:02:03Z clear_typed="main loop is clear"'), line)
+
+    def test_d315_use_is_logged_when_typed(self) -> None:
+        utc = __import__("datetime").timezone.utc
+        clear = sl.LoopClear("Matt", __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, tzinfo=utc),
+                             typed="Main loop is clear")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "sub" / "laps.log"
+            sl.log_exception_use(path, clear)
+            self.assertEqual(path.read_text(), '2026-12-22T01:02:03Z layout=test use exception=D-315 '
+                             'loop=test-oval-main clear_typed_by=Matt clear_typed_at=2026-12-22T01:02:03Z '
+                             'clear_typed="Main loop is clear"\n')
+            from services.pi_services import link_schedule as lsc
+            self.assertEqual(lsc.read_supervised(path), [])          # KITT LINK lists runs, not uses
+            with self.assertRaisesRegex(sl.Aborted, "D-315 use could not be logged"):
+                sl.log_exception_use(pathlib.Path(tmp), clear)        # a folder: no record, so refused
+
     def test_log_line(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sub" / "laps.log"
             sl.append_log(path, "test", ["Matt"], "completed", False,
-                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 0))
+                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 0, tzinfo=__import__("datetime").timezone.utc))
             sl.append_log(path, "full", ["Matt", "Sam"], "cancelled: x", None,
-                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 5))
+                          wall=lambda: __import__("datetime").datetime(2026, 12, 8, 19, 5, tzinfo=__import__("datetime").timezone.utc))
             lines = path.read_text().splitlines()
-        self.assertEqual(lines[0], "2026-12-08T19:00:00 layout=test operators=Matt checklist=typed mute=unknown "
+        self.assertEqual(lines[0], "2026-12-08T19:00:00Z layout=test operators=Matt checklist=typed mute=unknown "
                                    "result=completed csb1_restart_on_open=no")
         self.assertIn("operators=Matt+Sam", lines[1])
         self.assertIn("csb1_restart_on_open=unknown", lines[1])
@@ -756,10 +1148,11 @@ class OtherLocoPlanTests(unittest.TestCase):
         self.assertEqual(plan.commands, sl.SUPERVISED_COMMANDS)
         self.assertEqual(sl.supervised_commands(6313, 8), frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
         self.assertEqual((plan.reserve, plan.start), (None, "</ START 101>"))
         self.assertTrue(plan.via_route)
-        self.assertEqual(sl.CLEAR_SEQUENCE, ("<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>"))
+        self.assertEqual(sl.CLEAR_SEQUENCE, ("<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 6313 0 0>",
+                                             "</ FREE 1>"))
         self.assertEqual(sl.STOP_SEQUENCE, ("</ KILL ALL>", "<!>", None, "<0>", "</ FREE 1>", "<m 6313 0 0>",
                                             "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>"))
         self.assertEqual((sl.MUTE_ON, sl.MUTE_OFF, sl.START), ("<F 6313 8 1>", "<F 6313 8 0>", "</ START 101>"))
@@ -774,22 +1167,24 @@ class OtherLocoPlanTests(unittest.TestCase):
                 plan = sl.plan_for(cab, roster)
                 self.assertEqual(plan.commands, frozenset({
                     "<1 MAIN>", "</ RESERVE 1>", f"</ START {cab} 201>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-                    f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"}))
+                    f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"} | set(sl.SPEED_ZERO)))
                 self.assertEqual((plan.reserve, plan.start), ("</ RESERVE 1>", f"</ START {cab} 201>"))
                 self.assertFalse(plan.via_route)
                 self.assertIsNone(plan.mute_on)
                 self.assertNotIn("</ START 101>", plan.commands)       # never route 101 (it sends 6313)
                 # The stop and clear sequences are 6313's, in the same order, with this cab.
-                swap = lambda c: c if c is None else c.replace("6313", str(cab))
+                swap = lambda c: c if c is None or c in sl.SPEED_ZERO else c.replace("6313", str(cab))
                 self.assertEqual(plan.stop_sequence, tuple(swap(c) for c in sl.STOP_SEQUENCE))
                 self.assertEqual(plan.clear_sequence, tuple(swap(c) for c in sl.CLEAR_SEQUENCE))
-                self.assertFalse(any("6313" in c for c in plan.commands))
+                self.assertFalse(any("6313" in c for c in plan.commands if c not in sl.SPEED_ZERO))
 
     def test_no_turnout_or_throttle_command_in_any_plan(self) -> None:
         roster = sl.roster_locos()
         for cab in roster:
             for command in sl.plan_for(cab, roster).commands:
                 with self.subTest(cab=cab, command=command):
+                    if command in sl.SPEED_ZERO:      # the safe start's speed 0, power off (2026-12-12)
+                        continue
                     self.assertFalse(command.startswith(("<T", "<t", "</ THROW", "</ CLOSE")))
 
     def test_mute_only_where_the_roster_has_one(self) -> None:
@@ -806,11 +1201,81 @@ class OtherLocoPlanTests(unittest.TestCase):
             with self.subTest(mute=bad), self.assertRaises(ValueError):
                 sl.lap_plan(3176, bad)
 
-    def test_loco_not_in_the_roster_is_refused(self) -> None:
+    def test_loco_not_on_the_allowlist_is_refused(self) -> None:
         roster = sl.roster_locos()
         for bad in (1234, 3, 10239, True, "3176", None):
-            with self.subTest(bad=bad), self.assertRaisesRegex(sl.Aborted, "not in kitt/locos/roster.toml"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(sl.Aborted, "not on the supervised lap's allowlist"):
                 sl.plan_for(bad, roster)
+
+    def test_roster_loco_not_on_the_allowlist_is_refused(self) -> None:
+        # D-297: the roster does not decide which locos the lap drives. A loco added to the roster is refused.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "roster.toml"
+            text = sl.ROSTER.read_text(encoding="utf-8") + '\n[[locos]]\nid = 1234\nname = "Extra"\n'
+            path.write_text(text, encoding="utf-8")
+            roster = sl.roster_locos(path)
+        self.assertIn(1234, roster)
+        with self.assertRaisesRegex(sl.Aborted, "not on the supervised lap's allowlist.*new owner approval"):
+            sl.plan_for(1234, roster)
+        self.assertIsNotNone(sl.lap_limit_refusal(1234))
+
+    def test_allowlisted_loco_not_in_the_roster_is_refused(self) -> None:
+        with self.assertRaisesRegex(sl.Aborted, "not in kitt/locos/roster.toml; the lap runs only 6313, 645$"):
+            sl.plan_for(688, {6313: 8, 645: None})
+
+    def test_allowlist_is_the_four_d297_locos_with_their_caps_and_directions(self) -> None:
+        # D-297 (the four locos), M-01 (6313 forward only to step 24; 645 to step 60, reverse only with a
+        # separate approval, none given) and D-301 (3176 and 688 forward only to step 24 until each passes a
+        # recorded first test). Widening any of these needs a new owner approval: this test must not be
+        # changed without one.
+        self.assertEqual({cab: (lim.cap, lim.directions) for cab, lim in sl.LAP_ALLOWLIST.items()}, {
+            6313: (24, ("forward",)), 645: (60, ("forward",)), 3176: (24, ("forward",)), 688: (24, ("forward",))})
+        self.assertEqual(list(sl.LAP_ALLOWLIST), [6313, 645, 3176, 688])
+        self.assertIn("D-301", sl.LAP_ALLOWLIST[3176].decisions)
+        self.assertIn("D-301", sl.LAP_ALLOWLIST[688].decisions)
+        self.assertIn("M-01", sl.LAP_ALLOWLIST[6313].decisions)
+        self.assertIn("M-01", sl.LAP_ALLOWLIST[645].decisions)
+        # 6313 and 645 have the same caps as the supervised drive's M-01 limits.
+        from services.pi_services import supervised_drive as sd
+        for cab in (6313, 645):
+            self.assertEqual(sl.LAP_ALLOWLIST[cab].cap, sd.DRIVE_LIMITS[cab].cap)
+
+    def test_allowlist_is_not_read_from_the_roster(self) -> None:
+        source = pathlib.Path(sl.__file__).read_text(encoding="utf-8")
+        block = source[source.index("LAP_ALLOWLIST: Dict"):source.index("LAP_SPEED_STEP = ")]
+        self.assertNotIn("roster", block.split("}", 1)[0])       # the dict itself names no roster lookup
+        self.assertIn("Widening it", source)                       # the new-approval comment stays
+
+    def test_lap_speed_and_direction_match_the_sketch(self) -> None:
+        sketch = SKETCH.read_text(encoding="utf-8")
+        speed = int(re.search(r"^#define LAP_SPEED (\d+)", sketch, re.M).group(1))
+        self.assertEqual(speed - 1, sl.LAP_SPEED_STEP)          # EX-RAIL speed 2-127 is DCC step 1-126
+        self.assertEqual(sl.LAP_DIRECTION, "forward")
+        self.assertIn("FWD(LAP_SPEED)", sketch)
+        self.assertNotRegex(sketch, r"\bREV\(")
+
+    def test_every_allowlisted_loco_is_within_its_limits(self) -> None:
+        roster = sl.roster_locos()
+        for cab in sl.LAP_ALLOWLIST:
+            with self.subTest(cab=cab):
+                self.assertIsNone(sl.lap_limit_refusal(cab))
+                self.assertEqual(sl.plan_for(cab, roster).loco, cab)
+
+    def test_lap_outside_a_locos_limits_is_refused(self) -> None:
+        roster = sl.roster_locos()
+        tight = dict(sl.LAP_ALLOWLIST)
+        tight[3176] = sl.LapLocoLimits(20, ("forward",), "test")
+        tight[688] = sl.LapLocoLimits(60, ("reverse",), "test")
+        with mock.patch.object(sl, "LAP_ALLOWLIST", tight):
+            with self.assertRaisesRegex(sl.Aborted, "outside loco 3176's limits"):
+                sl.plan_for(3176, roster)
+            with self.assertRaisesRegex(sl.Aborted, "outside loco 688's limits"):
+                sl.plan_for(688, roster)
+        with mock.patch.object(sl, "LAP_SPEED_STEP", 25):
+            for cab in (6313, 3176, 688):
+                with self.subTest(cab=cab), self.assertRaisesRegex(sl.Aborted, "up to step 24"):
+                    sl.plan_for(cab, roster)
+            self.assertEqual(sl.plan_for(645, roster).loco, 645)
 
     def test_unusable_roster_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -903,7 +1368,7 @@ class OtherLocoRunTests(unittest.TestCase):
 
     def test_preflight_has_no_mute_question_and_checks_turnouts(self) -> None:
         said, muted = [], []
-        layout, names, mute = sl.preflight(answers("Y"), said.append, layout="test", name="Matt",
+        layout, names, mute = sl.preflight(answers("Y", sl.MAIN_LOOP_CLEAR), said.append, layout="test", name="Matt",
                                            on_mute=muted.append, plan=self.plan)
         self.assertEqual((layout, names, mute, muted), ("test", ["Matt"], None, []))
         self.assertIn(sl.no_mute_note(3176), said)
@@ -914,6 +1379,13 @@ class OtherLocoRunTests(unittest.TestCase):
         self.assertIn("Turnouts 1 and 2 are closed", checklist)
         self.assertNotIn("Turnouts", sl.TEST_CHECKLIST)                   # 6313: ROUTE 101 closes them
 
+    def test_both_checklists_say_only_roster_locos_are_on_the_track(self) -> None:
+        # D-307: a parked non-roster loco gets no speed 0 in the clear step and could move at power-on.
+        self.assertIn("Only roster locos are on the track", sl.TEST_CHECKLIST)
+        self.assertIn(sl.ROSTER_ONLY_ITEM, sl.checklist_items(3176))
+        self.assertIn(sl.ROSTER_ONLY_ITEM, sl.checklist_items(sl.LAP_LOCO))
+
+    @mock.patch.object(sl, "FULL_LAYOUT_REFUSED", False)    # the branch stays, unreachable while D-316 refuses it
     def test_full_layout_asks_the_turnout_check(self) -> None:
         asked = []
 
@@ -989,13 +1461,15 @@ class SharedStartTests(unittest.TestCase):
         r, t, clock, asked = self.run_lap(mute=True)
         self.assertEqual(r.run(), "completed")
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<1 MAIN>", "<F 6313 8 1>", "</ START 101>",
+            "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 6313 0 0>", "</ FREE 1>",
+            "<1 MAIN>", "<F 6313 8 1>", "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
         self.assertEqual("".join(t.sent).encode("ascii"),
-                         b"<0></ KILL ALL><!><m 6313 0 0></ FREE 1><1 MAIN><F 6313 8 1></ START 101></ KILL ALL>"
+                         b"<0></ KILL ALL><t 6313 0 1><t 3176 0 1><t 645 0 1><t 688 0 1><!><m 6313 0 0></ FREE 1>"
+                         b"<1 MAIN><F 6313 8 1></ START 101></ KILL ALL>"
                          b"<!><0></ FREE 1><m 6313 0 0><F 6313 1 0><F 6313 0 0><F 6313 2 0>")
-        self.assertAlmostEqual(clock.now, 169.5)    # same timing as before the move
+        self.assertAlmostEqual(clock.now, 165.25)   # 169.5 - 4.5 (no end horn) + 0.25 (RESTART_SETTLE_S)
         self.assertEqual(asked, [(sl.on_prompt(6313), "ON"), (sl.go_prompt(6313), "GO")])   # same prompts
 
     def test_restart_and_other_loco_sequences_are_byte_identical(self) -> None:
@@ -1003,17 +1477,19 @@ class SharedStartTests(unittest.TestCase):
         self.assertEqual(r.run(), "completed")
         self.assertTrue(r.restarted_on_open)
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<1 MAIN>", "</ START 101>",
+            "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 6313 0 0>", "</ FREE 1>", "<1 MAIN>",
+            "</ START 101>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 6313 0 0>", "<F 6313 1 0>", "<F 6313 0 0>",
             "<F 6313 2 0>"])
-        self.assertAlmostEqual(clock.now, 168.5)
+        self.assertAlmostEqual(clock.now, 164.25)
         plan = sl.lap_plan(645, None)
         r, t, clock, _ = self.run_lap({"start_command": plan.start, "start_reply": "<l 645 0 128 1>"}, plan=plan)
         self.assertEqual(r.run(), "completed")
         self.assertEqual(t.sent, [
-            "<0>", "</ KILL ALL>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<1 MAIN>", "</ RESERVE 1>", "</ START 645 201>",
+            "<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>", "<!>", "<m 645 0 0>", "</ FREE 1>", "<1 MAIN>",
+            "</ RESERVE 1>", "</ START 645 201>",
             "</ KILL ALL>", "<!>", "<0>", "</ FREE 1>", "<m 645 0 0>", "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>"])
-        self.assertAlmostEqual(clock.now, 169.5)
+        self.assertAlmostEqual(clock.now, 165.25)
 
     def test_cancel_and_overload_at_power_on_unchanged(self) -> None:
         r, t, clock, _ = self.run_lap(replies=("no",))
@@ -1025,7 +1501,7 @@ class SharedStartTests(unittest.TestCase):
         with self.assertRaisesRegex(sl.Aborted, "overload or fault after power-on"):
             r.run()
         self.assertEqual(t.sent, CLEAR + [sl.POWER_ON] + STOP)
-        self.assertAlmostEqual(clock.now, 105.0)
+        self.assertAlmostEqual(clock.now, 105.25)
 
     def test_lap_handles_the_same_signals(self) -> None:
         self.assertEqual(sl.RUN_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
@@ -1062,6 +1538,12 @@ class CommandLineTests(unittest.TestCase):
         os.environ["KITT_LAP_CONTROL_SOCKET"] = str(pathlib.Path(self.tmp.name) / "lap-control.sock")
         self.clock = FakeClock(0.0)
         self.transport = FakeTransport(self.clock)
+        refusal = mock.patch.object(ls, "LIVE_LAP_REFUSED", False)    # D-302/D-323 refusal: tested on its own
+        refusal.start()
+        self.addCleanup(refusal.stop)
+        local = mock.patch.object(ls.rs, "remote_reason", lambda *a, **k: None)   # D-497: test_remote_session_refused
+        local.start()
+        self.addCleanup(local.stop)
 
     def run_cli(self, replies, stdin=None, extra=(), lamp=False):
         out, err = io.StringIO(), io.StringIO()
@@ -1087,24 +1569,36 @@ class CommandLineTests(unittest.TestCase):
             code = ls.main(argv)
         return code, out.getvalue(), err.getvalue(), made
 
+    def test_remote_session_refused(self) -> None:
+        # D-497: a live lap typed over SSH or while screen sharing is refused before plan_for and any port opens.
+        with mock.patch.object(ls.rs, "remote_reason", lambda *a, **k: "SSH_CONNECTION is set"):
+            code, _, err, made = self.run_cli(["N", "y", "ON", "GO"])
+        self.assertEqual(code, 2)
+        self.assertIn("D-497", err)
+        self.assertIn("SSH_CONNECTION is set", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(made, [])                       # no transport was made
+        self.assertEqual(self.transport.sent, [])
+        self.assertFalse(pathlib.Path(os.environ["KITT_LAP_CONTROL_SOCKET"]).exists())   # no control socket
+
     def test_lamp_failure_does_not_stop_the_lap(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
             lamp_cls.return_value.open.side_effect = ConnectionRefusedError("mega_feed is not running")
-            code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"], lamp=True)
+            code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], lamp=True)
         self.assertEqual(code, 0)
         self.assertIn("Track-power lamp not running", out)
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
 
     def test_no_lamp_unless_asked(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+            code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         lamp_cls.assert_not_called()                 # the Mega's port stays with the sensor feed
         self.assertNotIn("Track-power lamp", out)
 
     def test_lamp_is_released_at_the_end_of_the_lap(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"], lamp=True)
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], lamp=True)
         self.assertEqual(code, 0)
         lamp_cls.assert_called_once_with(None)         # mega_feed's default lamp socket, never the Mega's port
         lamp_cls.return_value.open.assert_called_once()
@@ -1112,12 +1606,26 @@ class CommandLineTests(unittest.TestCase):
 
     def test_lamp_socket_can_be_chosen(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
-            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"], extra=("--lamp-socket", "/tmp/x.sock"), lamp=True)
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=("--lamp-socket", "/tmp/x.sock"), lamp=True)
         self.assertEqual(code, 0)
         lamp_cls.assert_called_once_with("/tmp/x.sock")
 
+    def test_live_lap_refused_under_d302_and_d323_before_anything_opens(self) -> None:
+        with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:
+            code, out, err, made = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], lamp=True)
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised lap is refused under D-302", err)
+        self.assertIn("D-249", err)
+        self.assertIn("D-323", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(made, [])                    # no transport built, so no port opened
+        self.assertEqual(self.transport.sent, [])
+        lamp_cls.assert_not_called()
+        self.assertFalse(self.log.exists())
+        self.assertNotIn("SUPERVISED LIVE LAP", out)
+
     def test_full_supervised_run(self) -> None:
-        code, out, _, made = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, made = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertEqual(made[0][0], "/dev/ttyUSB0")
         self.assertEqual(made[0][2]["allowed_commands"], sl.SUPERVISED_COMMANDS)
@@ -1125,9 +1633,13 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
         self.assertIn("confirmed track power is off", out)
         self.assertIn("layout=test operators=Matt checklist=typed mute=N result=completed", self.log.read_text())
+        lines = self.log.read_text().splitlines()
+        self.assertRegex(lines[0], r"^\S+Z layout=test use exception=D-315 loop=test-oval-main clear_typed_by=Matt ")
+        self.assertRegex(lines[-1], r" exception=D-315 loop=test-oval-main clear_typed_by=Matt "
+                                    r'clear_typed_at=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ clear_typed="main loop is clear"$')
 
     def test_mute_sends_f8_on_after_power_on_and_before_start(self) -> None:
-        code, out, _, _ = self.run_cli(["Y", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["Y", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_ON, sl.START] + STOP)
         self.assertNotIn(sl.MUTE_OFF, self.transport.sent)   # the stop sequence leaves the mute as chosen
@@ -1140,7 +1652,7 @@ class CommandLineTests(unittest.TestCase):
 
         def fake_ask(prompt, default=""):
             seen.append(default)
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, out, _, _ = self.run_cli([])
@@ -1153,7 +1665,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_typed_answer_is_saved_for_the_mute_button(self) -> None:
         from services.pi_services import kitt_mute as km
-        code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertFalse(km.read_state(self.mute_state)[0].muted)
 
@@ -1166,7 +1678,7 @@ class CommandLineTests(unittest.TestCase):
             if command == sl.START:      # KITT LINK's button, pressed while the lap runs
                 self.assertTrue(km.send_request(True))
         self.transport.send_command = send
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         start = self.transport.sent.index(sl.START)
         self.assertEqual(self.transport.sent[start + 1], sl.MUTE_ON)
@@ -1182,7 +1694,7 @@ class CommandLineTests(unittest.TestCase):
             if "Mute" in prompt:
                 sent_early.append(km.send_request(True))      # pressed while the question is on screen
                 return "N"                                    # ...but the person then types N
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, _, _, _ = self.run_cli([])
@@ -1196,7 +1708,7 @@ class CommandLineTests(unittest.TestCase):
             if "Open the port" in prompt:                     # the Mute question was already answered N
                 km.write_state(True, "KITT LINK", self.mute_state)   # what KITT LINK's button does
                 self.assertTrue(km.send_request(True))
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, _, _, _ = self.run_cli([])
@@ -1212,7 +1724,7 @@ class CommandLineTests(unittest.TestCase):
         first = km.ControlListener()                          # another lap is already listening
         first.open()
         self.addCleanup(first.close)
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertIn("cannot reach this lap", out)
         self.assertTrue(km.read_state(self.mute_state)[0].muted)          # this lap's N was not saved
 
@@ -1221,39 +1733,60 @@ class CommandLineTests(unittest.TestCase):
 
         def fake_ask(prompt, default=""):
             seen.append((prompt.strip(), default))
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
         with mock.patch.object(ls, "ask_with_default", fake_ask):
             code, out, _, _ = self.run_cli([])
         self.assertEqual(code, 0)
-        self.assertEqual([d for _, d in seen], ["N", "Y", "ON", "GO"])   # mute, checklist, ON, GO
+        self.assertEqual([d for _, d in seen], ["N", "Y", "", "ON", "GO"])   # mute, checklist, D-315 (nothing pre-typed), ON, GO
         self.assertTrue(all("(Y/N)" in p for p, d in seen if d in ("Y", "N")))
 
     def test_short_during_lap_is_logged_as_cancelled(self) -> None:
         self.transport.during_lap = [(10.0, SHORT_START[2])] + [(10.5 + i, FAULT_AGAIN) for i in range(8)]
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 1)
         self.assertIn("Lap cancelled: a short or overload on the track did not clear within 5 s", out)
         self.assertIn("confirmed track power is off", out)
         self.assertIn("result=cancelled: a short or overload", self.log.read_text())
 
     def test_checked_run_asks_only_mute_on_and_go(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "ON", "GO"], extra=["--checked"])
+        code, out, _, _ = self.run_cli(["N", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--checked"])
         self.assertEqual(code, 0)
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
         self.assertIn(sl.TEST_CHECKLIST, out)
         self.assertIn("checklist=flag mute=N result=completed", self.log.read_text())
+        self.assertIn("exception=D-315 loop=test-oval-main clear_typed_by=Matt ", self.log.read_text())  # typed with --checked
 
     def test_name_flag_overrides_kitt_operator(self) -> None:
-        code, _, _, _ = self.run_cli(["N", "ON", "GO"], extra=["--checked", "--name", "Sam"])
+        code, _, _, _ = self.run_cli(["N", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--checked", "--name", "Sam"])
         self.assertEqual(code, 0)
         self.assertIn("operators=Sam ", self.log.read_text())
 
     def test_full_layout_refuses_checked(self) -> None:
-        code, out, _, made = self.run_cli([], extra=["--layout", "full", "--checked"])
-        self.assertEqual(code, 1)
+        code, out, err, made = self.run_cli([], extra=["--layout", "full", "--checked"])
+        self.assertEqual(code, 2)                      # D-316 refuses --layout full first
         self.assertEqual(made, [])
-        self.assertIn("Nothing was sent", out)
+        self.assertIn("Nothing was opened or sent", err)
+
+    def test_full_layout_refused_under_d316_before_anything_opens(self) -> None:
+        with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls, \
+                mock.patch.object(ls.km, "ControlListener") as control_cls:
+            code, out, err, made = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--layout", "full"], lamp=True)
+        self.assertEqual(code, 2)
+        self.assertIn("--layout full is refused: the supervised lap is for the test track only (M-01, D-316)", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(made, [])
+        self.assertEqual(self.transport.sent, [])
+        lamp_cls.assert_not_called()
+        control_cls.assert_not_called()               # not even KITT LINK's MUTE socket
+        self.assertFalse(self.log.exists())
+        self.assertNotIn("SUPERVISED LIVE LAP", out)
+
+    def test_test_track_lap_does_not_offer_the_full_layout(self) -> None:
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
+        self.assertEqual(code, 0)
+        self.assertIn("Layout: test (test track only: M-01, D-316).", " ".join(out.split()))
+        self.assertNotIn("use --layout full", out)
 
     def test_cancel_before_open_sends_nothing(self) -> None:
         code, out, _, made = self.run_cli(["N", "n"])
@@ -1264,7 +1797,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(self.log.exists())
 
     def test_cancel_after_open_is_logged(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "y", "no"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "no"])
         self.assertEqual(code, 1)
         self.assertEqual(self.transport.sent, CLEAR + STOP)
         self.assertIn("result=cancelled", self.log.read_text())
@@ -1283,7 +1816,7 @@ class CommandLineTests(unittest.TestCase):
             if command == plan.start:           # KITT LINK's MUTE button, pressed while the lap runs
                 listening.append(km.send_request(True))
         self.transport.send_command = send
-        code, out, _, made = self.run_cli(["y", "ON", "GO"], extra=["--loco", "3176"])   # no Mute question
+        code, out, _, made = self.run_cli(["y", sl.MAIN_LOOP_CLEAR, "ON", "GO"], extra=["--loco", "3176"])   # no Mute question
         self.assertEqual(code, 0)
         self.assertEqual(made[0][2]["allowed_commands"], plan.commands)
         self.assertEqual(self.transport.sent, list(plan.clear_sequence)
@@ -1297,7 +1830,7 @@ class CommandLineTests(unittest.TestCase):
         runs = lsc.read_supervised(self.log)     # KITT LINK still reads the line
         self.assertEqual((len(runs), runs[0].completed, runs[0].operators), (1, True, "Matt"))
 
-    def test_loco_not_in_the_roster_is_refused_before_anything_opens(self) -> None:
+    def test_loco_not_on_the_allowlist_is_refused_before_anything_opens(self) -> None:
         for loco in ("1234", "0"):
             with self.subTest(loco=loco):
                 code, out, err, made = self.run_cli([], extra=["--loco", loco])
@@ -1305,7 +1838,7 @@ class CommandLineTests(unittest.TestCase):
                 self.assertEqual(made, [])
                 self.assertFalse(self.transport.opened)
                 self.assertEqual(self.transport.sent, [])
-                self.assertIn("not in kitt/locos/roster.toml", err)
+                self.assertIn("not on the supervised lap's allowlist (D-297)", err)
                 self.assertIn("Nothing was opened or sent", err)
                 self.assertFalse(self.log.exists())
                 self.assertFalse(os.path.exists(os.environ["KITT_LAP_CONTROL_SOCKET"]))
@@ -1318,32 +1851,67 @@ class CommandLineTests(unittest.TestCase):
 
         def send(command):
             original(command)
-            if command == sl.ESTOP_ALL:         # the CSB1 reports the locos it already knows after <!>
-                self.transport.queue.extend(["<l 6313 0 128 1>", "<l 645 0 128 0>"])
+            if command == sl.ESTOP_ALL:         # the CSB1 reports the locos it already knows after <!>, at e-stop
+                self.transport.queue.extend(["<l 6313 0 129 1>", "<l 645 0 129 0>"])
         self.transport.send_command = send
         seen = []
 
         def fake_ask(prompt, default=""):
             seen.append(prompt)
-            return default or "Matt"
+            return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
-        with mock.patch.object(ls, "ask_with_default", fake_ask):
-            code, out, _, made = self.run_cli([], extra=["--loco", "645"])
+        with mock.patch.object(ls, "ask_with_default", fake_ask), \
+                mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)), \
+                mock.patch.object(ls.sd, "_utc_today", lambda: ls.sd.dt.date(2026, 12, 22)):
+            code, out, _, made = self.run_cli([], extra=["--loco", "645"])     # D-373, D-491: 645 has its record
         self.assertEqual(code, 0)
         self.assertEqual(out.splitlines()[0], "LAP LOCO: 645 (BC Rail 645)")
         self.assertLess(out.index("LAP LOCO: 645"), out.index("Route Overview"))
         self.assertEqual(made[0][2]["allowed_commands"], plan.commands)
         self.assertEqual(self.transport.sent, list(plan.clear_sequence)
                          + ["<1 MAIN>", "</ RESERVE 1>", "</ START 645 201>"] + [c for c in plan.stop_sequence if c])
-        self.assertNotIn("6313", " ".join(self.transport.sent))
+        self.assertNotIn("6313", " ".join(c for c in self.transport.sent if c not in sl.SPEED_ZERO))
         self.assertIn(sl.on_prompt(645), seen)
         self.assertIn(sl.go_prompt(645), seen)
-        self.assertIn("CSB1: <l 6313 0 128 1>  (the CSB1's status of loco 6313, not the lap loco 645: ignored)", out)
-        self.assertIn("CSB1: <l 645 0 128 0>\n", out)              # the lap loco's own report: no note
+        self.assertIn("CSB1: <l 6313 0 129 1>  (the CSB1's status of loco 6313, not the lap loco 645: ignored)", out)
+        self.assertIn("CSB1: <l 645 0 129 0>\n", out)              # the lap loco's own report: no note
         self.assertIn("loco=645 ", self.log.read_text())
 
+    def test_live_645_lap_refused_without_a_usable_cv122_record(self) -> None:
+        # D-373, D-491, D-494: after plan_for, before the map, the control socket or the port. Unknown is on.
+        cases = {"no record": (), "old date": ("cv122 = 1", 'cv122_read = "2026-08-07, DecoderPro roster"'),
+                 "bad value": ("cv122 = 300", GOOD_CV122[1]), "bit 1 on": ("cv122 = 3", GOOD_CV122[1])}
+        for name, lines in cases.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(ls.sd, "ROSTER", cv122_roster(tmp, lines)), \
+                    mock.patch.object(ls.sd, "_utc_today", lambda: ls.sd.dt.date(2026, 12, 22)), \
+                    mock.patch.object(ls.dm, "load_map", side_effect=AssertionError("the map was read")):
+                code, out, err, made = self.run_cli([], extra=["--loco", "645"])
+                self.assertEqual(code, 2)
+                self.assertIn("loco 645 is refused for a live lap under D-373 and D-491", err)
+                self.assertIn("Nothing was opened or sent", err)
+                self.assertEqual(made, [])
+                self.assertFalse(self.transport.opened)
+                self.assertEqual(self.transport.sent, [])
+                self.assertEqual(out, "")
+                self.assertFalse(self.log.exists())
+                self.assertFalse(os.path.exists(os.environ["KITT_LAP_CONTROL_SOCKET"]))
+
+    def test_the_cv122_check_does_not_touch_other_locos_or_lift_d302_d323(self) -> None:
+        def never(loco):
+            raise AssertionError("the CV122 record was read")
+        with mock.patch.object(ls.sd, "read_cv122_record", never), mock.patch.object(ls.pl, "FeedLamp"):
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])          # 6313: no record needed
+        self.assertEqual(code, 0)
+        with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), \
+                mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)):
+            code, _, err, made = self.run_cli([], extra=["--loco", "645"])
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised lap is refused under D-302", err)
+        self.assertEqual(made, [])
+
     def test_default_lap_names_6313_first(self) -> None:
-        code, out, _, _ = self.run_cli(["N", "y", "ON", "GO"])
+        code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
         self.assertEqual(code, 0)
         self.assertEqual(out.splitlines()[0], "LAP LOCO: 6313 (Kokanee Express 1)")
 

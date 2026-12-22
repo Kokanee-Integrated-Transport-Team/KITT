@@ -34,16 +34,20 @@ class Base(unittest.TestCase):
         os.chmod(self.dir, 0o700)
         self.path = self.dir / at.FILE_NAME
         self.clock = Clock(1000.0)              # monotonic, for the session
-        self.wall = Clock(1_700_000_000.0)      # wall clock, for the expiry
+        self.wall = Clock(1_700_000_000.0)      # wall clock, display and audit only (US6)
+        boot = mock.patch.object(at.kt, "boot_id", return_value="boot-a")
+        boot.start()
+        self.addCleanup(boot.stop)
 
     def session(self, token_path=None) -> ka.AdminSession:
         return ka.AdminSession(user="tester", audit=self.dir / "admin_audit.jsonl",
                                pam=lambda u, p, s: p == GOOD, group=lambda u, g: g == "sudo",
-                               clock=self.clock, wall=self.wall,
+                               clock=self.clock, wall=self.wall, remote=lambda: None,
                                token_path=self.path if token_path is None else token_path)
 
     def check(self, token: str, **kw):
         kw.setdefault("user", "tester")
+        kw.setdefault("mono", self.clock.t)
         kw.setdefault("now", self.wall.t)
         return at.check(token, self.path, **kw)
 
@@ -92,7 +96,7 @@ class LifecycleTests(Base):
         s = self.session()
         s.unlock(GOOD)
         token = s.token()
-        ok, why = self.check(token, now=self.wall.t + ka.IDLE_S + 1)
+        ok, why = self.check(token, mono=self.clock.t + ka.IDLE_S + 1)
         self.assertFalse(ok)
         self.assertIn("timed out", why)
 
@@ -110,7 +114,7 @@ class LifecycleTests(Base):
     def test_exit_in_the_console_deletes_the_proof(self) -> None:
         s = self.session()
         console = ka.Console(s)
-        console.feed("sudo")
+        console.feed("admin")
         console.feed(GOOD)
         self.assertTrue(self.path.exists())
         console.feed("exit")
@@ -138,7 +142,7 @@ class LifecycleTests(Base):
 
     def test_no_token_path_keeps_no_proof(self) -> None:
         s = ka.AdminSession(user="tester", audit=None, pam=lambda u, p, sv: True, group=lambda u, g: True,
-                            clock=self.clock, wall=self.wall)
+                            clock=self.clock, wall=self.wall, remote=lambda: None)
         self.assertTrue(s.unlock(GOOD)[0])
         self.assertEqual(s.token(), "")
         self.assertEqual(list(self.dir.iterdir()), [])
@@ -150,11 +154,66 @@ class LifecycleTests(Base):
         self.assertIn("could not be written", s.token_problem)
 
 
+class LevelTests(Base):
+    """2026-12-12: the proof carries the level, so a program can ask for developer mode."""
+
+    def test_developer_mode_writes_a_developer_proof_and_exit_goes_back_to_admin(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("admin")
+        console.feed(GOOD)
+        token = s.token()
+        self.assertTrue(self.check(token)[0])
+        ok, why = self.check(token, level=at.DEVELOPER)
+        self.assertFalse(ok)
+        self.assertIn("developer mode is not on", why)
+        console.feed("dev")
+        console.feed(GOOD)
+        self.assertEqual(at.read(self.path)[0].level, at.DEVELOPER)
+        self.assertTrue(self.check(token, level=at.DEVELOPER)[0])
+        self.assertTrue(self.check(token, level=at.ADMIN)[0])          # developer includes admin
+        console.feed("exit")                                              # back to admin mode
+        self.assertEqual(at.read(self.path)[0].level, at.ADMIN)
+        self.assertFalse(self.check(token, level=at.DEVELOPER)[0])
+        self.assertTrue(self.check(token)[0])
+
+    def test_dev_from_normal_mode_proof_ends_with_it(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("dev")
+        console.feed(GOOD)
+        token = s.token()
+        self.assertTrue(self.check(token, level=at.DEVELOPER)[0])
+        self.advance(ka.DEV_IDLE_S + 1)
+        self.assertTrue(s.check_idle())
+        self.assertFalse(self.path.exists())                              # admin mode ended with it
+        self.assertFalse(self.check(token)[0])
+
+    def test_developer_proof_expires_with_developer_mode(self) -> None:
+        s = self.session()
+        s.unlock(GOOD)
+        s.unlock(GOOD, developer=True)
+        record = at.read(self.path)[0]
+        self.assertLessEqual(record.expires, self.wall.t + ka.DEV_IDLE_S)
+
+    def test_old_files_without_a_level_count_as_admin_and_bad_levels_are_damaged(self) -> None:
+        at.write(self.path, "t0k3n", "tester", self.wall.t + 60)
+        raw = json.loads(self.path.read_text())
+        del raw["level"]
+        self.path.write_text(json.dumps(raw))
+        os.chmod(self.path, 0o600)
+        self.assertEqual(at.read(self.path)[0].level, at.ADMIN)
+        raw["level"] = "root"
+        self.path.write_text(json.dumps(raw))
+        self.assertIsNone(at.read(self.path)[0])
+
+
 class CheckTests(Base):
     def setUp(self) -> None:
         super().setUp()
         self.token = at.new_token()
-        at.write(self.path, self.token, "tester", self.wall.t + 60)
+        at.write(self.path, self.token, "tester", self.wall.t + 60, mono=self.clock.t,
+                 mono_expires=self.clock.t + 60)
 
     def test_good_token(self) -> None:
         self.assertEqual(self.check(self.token), (True, ""))
@@ -171,7 +230,7 @@ class CheckTests(Base):
         self.assertFalse(self.check(self.token)[0])
 
     def test_no_runtime_folder_refused(self) -> None:
-        self.assertFalse(at.check(self.token, None, "tester", self.wall.t)[0])
+        self.assertFalse(at.check(self.token, None, "tester", self.clock.t)[0])
 
     def test_a_file_others_can_read_is_not_trusted(self) -> None:
         os.chmod(self.path, 0o644)
@@ -215,6 +274,192 @@ class CheckTests(Base):
         self.assertTrue(at.remove(self.path, self.token))
         self.assertFalse(self.path.exists())
 
+    def test_a_proof_that_cannot_be_deleted_is_made_expired(self) -> None:
+        """S53 (D-241): a failed unlink overwrites the proof with an expired record that check() refuses."""
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            self.assertFalse(at.remove(self.path, self.token))
+        self.assertTrue(self.path.exists())
+        ok, why = self.check(self.token)
+        self.assertFalse(ok)
+        self.assertIn("timed out", why)
+        self.assertFalse(self.check(self.token, level=at.DEVELOPER)[0])
+        self.assertTrue(at.left(self.path, self.token))            # still ours, so it is tried again
+        self.assertFalse(at.left(self.path, "another-token"))
+        self.assertTrue(at.remove(self.path, self.token))          # the retry deletes it
+        self.assertFalse(at.left(self.path, self.token))
+
+    def test_a_failed_unlink_and_rewrite_leaves_it_for_the_retry(self) -> None:
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")), \
+                mock.patch.object(at, "write", side_effect=OSError("disk full")):
+            self.assertFalse(at.remove(self.path, self.token))
+        self.assertTrue(at.left(self.path, self.token))
+        self.assertEqual([p.name for p in self.dir.iterdir() if p.name.startswith(".kitt-admin-")], [])
+
+
+class ProofLeftBehindTests(Base):
+    """S53 (D-241): leaving admin mode always ends the Throttle proof. One that cannot be removed is made
+    expired, retried each tick, and warned about on the Console until it is gone."""
+
+    def test_leaving_with_a_stuck_proof_warns_and_retries_until_it_is_gone(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("admin")
+        console.feed(GOOD)
+        token = s.token()
+        self.assertTrue(self.check(token)[0])
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            console.feed("exit")
+            self.assertFalse(self.check(token)[0])                  # made expired at once
+            self.assertTrue(self.path.exists())
+            result = console.poll()
+            self.assertIsNotNone(result)
+            self.assertEqual(result.kind, ka.KIND_ERROR)
+            self.assertIn("could not be removed", result.lines[0])
+            self.advance(5)
+            self.assertIsNone(console.poll())                      # not every tick
+            self.advance(ka.PROOF_WARN_S)
+            self.assertIn("could not be removed", console.poll().lines[0])
+            self.assertTrue(self.path.exists())
+        self.advance(1)
+        result = console.poll()                                    # the retry on this tick removes it
+        self.assertIn("gone now", result.lines[0])
+        self.assertFalse(self.path.exists())
+        self.assertEqual(s.proof_warning, "")
+        self.advance(ka.PROOF_WARN_S)
+        self.assertIsNone(console.poll())
+        events = [json.loads(line)["event"] for line in (self.dir / "admin_audit.jsonl").read_text().splitlines()]
+        self.assertIn("admin_proof_left", events)
+        self.assertIn("admin_proof_removed", events)
+
+    def test_a_stuck_proof_that_cannot_be_rewritten_is_still_retried(self) -> None:
+        s = self.session()
+        s.unlock(GOOD)
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")), \
+                mock.patch.object(at, "write", side_effect=OSError("disk full")):
+            s.leave()
+            self.assertTrue(s.proof_warning)
+            s.check_idle()
+            self.assertTrue(self.path.exists())
+        s.check_idle()
+        self.assertFalse(self.path.exists())
+        self.assertEqual(s.proof_warning, "")
+
+    def test_no_warning_while_a_password_is_being_typed(self) -> None:
+        s = self.session()
+        console = ka.Console(s)
+        console.feed("admin")
+        console.feed(GOOD)
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            console.feed("exit")
+            console.feed("admin")                                   # the password prompt is open
+            self.assertTrue(console.awaiting_password)
+            self.assertIsNone(console.poll())
+
+    def test_entering_again_replaces_a_stuck_proof(self) -> None:
+        s = self.session()
+        s.unlock(GOOD)
+        with mock.patch.object(pathlib.Path, "unlink", side_effect=PermissionError("read-only")):
+            s.leave()
+            self.assertTrue(s.unlock(GOOD)[0])                     # the new proof is written over the old one
+            new = s.token()
+            s.check_idle()
+        self.assertEqual(s.proof_warning, "")
+        self.assertTrue(self.check(new)[0])
+
+
+class MonotonicExpiryTests(Base):
+    """US6 (audit S6): the proof's expiry uses the monotonic clock on the same boot, not the wall clock."""
+
+    def unlocked(self):
+        s = self.session()
+        s.unlock(GOOD)
+        return s, s.token()
+
+    def edit(self, **fields) -> None:
+        raw = json.loads(self.path.read_text())
+        raw.update(fields)
+        self.path.write_text(json.dumps(raw))
+        os.chmod(self.path, 0o600)
+
+    def test_a_backward_wall_step_does_not_extend_the_proof(self) -> None:
+        s, token = self.unlocked()
+        self.wall.t -= 600                              # the wall clock steps back 10 min
+        self.clock.t += ka.IDLE_S + 1                   # the real time passes
+        ok, why = self.check(token)
+        self.assertFalse(ok)
+        self.assertIn("timed out", why)
+
+    def test_a_forward_wall_step_does_not_end_it_early(self) -> None:
+        s, token = self.unlocked()
+        self.wall.t += 600                              # the wall clock steps forward 10 min
+        self.clock.t += 1
+        self.assertEqual(self.check(token), (True, ""))
+        s.touch()                                       # a rewrite with the stepped wall clock
+        self.assertEqual(self.check(token), (True, ""))
+
+    def test_a_forward_wall_step_past_the_wall_expiry_ends_the_proof(self) -> None:
+        # Fail closed (US6): both deadlines are required. The wall clock jumps past the wall expiry while
+        # the monotonic deadline still has time left: the proof ends (a fresh login is the safe side).
+        s, token = self.unlocked()
+        self.wall.t += ka.IDLE_S + 1
+        self.clock.t += 1
+        ok, why = self.check(token)
+        self.assertFalse(ok)
+        self.assertIn("timed out", why)
+
+    def test_another_boot_is_expired(self) -> None:
+        s, token = self.unlocked()
+        ok, why = self.check(token, boot="boot-b")
+        self.assertFalse(ok)
+        self.assertIn("another boot", why)
+        with mock.patch.object(at.kt, "boot_id", return_value=None):
+            self.assertFalse(self.check(token)[0])      # no boot id here: expired
+
+    def test_a_missing_stamp_is_expired(self) -> None:
+        for key in ("mono", "mono_expires", "boot"):
+            with self.subTest(key=key):
+                s, token = self.unlocked()
+                raw = json.loads(self.path.read_text())
+                del raw[key]
+                self.path.write_text(json.dumps(raw))
+                os.chmod(self.path, 0o600)
+                self.assertFalse(self.check(token)[0])
+
+    def test_nan_or_inf_stamps_are_expired(self) -> None:
+        for key in ("mono", "mono_expires"):
+            for bad in (float("nan"), float("inf"), float("-inf")):
+                with self.subTest(key=key, bad=bad):
+                    s, token = self.unlocked()
+                    self.edit(**{key: bad})
+                    ok, why = self.check(token)
+                    self.assertFalse(ok)
+                    self.assertIn("timed out", why)
+
+    def test_a_stamp_ahead_of_this_clock_is_expired(self) -> None:
+        s, token = self.unlocked()
+        self.edit(mono=self.clock.t + at.MONO_AHEAD_S + 5, mono_expires=self.clock.t + 3600)
+        ok, why = self.check(token)
+        self.assertFalse(ok)
+        self.assertIn("ahead", why)
+        self.edit(mono=self.clock.t + at.MONO_AHEAD_S / 2)   # within the allowance: still good
+        self.assertTrue(self.check(token)[0])
+
+    def test_the_proof_records_the_stamps(self) -> None:
+        s, token = self.unlocked()
+        raw = json.loads(self.path.read_text())
+        self.assertEqual(raw["boot"], "boot-a")
+        self.assertEqual(raw["mono"], self.clock.t)
+        self.assertAlmostEqual(raw["mono_expires"], self.clock.t + ka.IDLE_S)
+        self.assertAlmostEqual(raw["expires"], self.wall.t + ka.IDLE_S)
+
+    def test_the_idle_relock_still_deletes_the_proof_after_a_backward_step(self) -> None:
+        s, token = self.unlocked()
+        self.wall.t -= 600
+        self.clock.t += ka.IDLE_S + 1
+        self.assertTrue(s.check_idle())
+        self.assertFalse(self.path.exists())
+        self.assertFalse(self.check(token)[0])
+
 
 class EnvironmentTests(Base):
     def test_token_goes_in_the_environment_and_is_taken_out(self) -> None:
@@ -251,7 +496,9 @@ class HandOverIsNotOnTheCommandLineTests(unittest.TestCase):
         call = calls[0]
         self.assertNotIn("token", ast.unparse(call.args[0]))
         env = {k.arg: ast.unparse(k.value) for k in call.keywords}.get("env")
-        self.assertEqual(env, "at.child_environment(token)")
+        self.assertEqual(env, "env")
+        self.assertIn("env = at.child_environment(token)", ast.unparse(fn))
+        self.assertIn("env[at.LINK_PID_ENV] = str(os.getpid())", ast.unparse(fn))
 
 
 class ThrottleHandOverTests(Base):
@@ -271,7 +518,7 @@ class ThrottleHandOverTests(Base):
         state = lm.MonitorState()
         state.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
         throttle = tg.ThrottleSession(6313, state, {}, {}, ta.Gate(check=lambda u, p: False, user="tester"), None,
-                                      self.wall, admin_check=lambda: at.check(token, self.path, "tester", self.wall.t))
+                                      self.wall, admin_check=lambda: at.check(token, self.path, "tester", self.clock.t, now=self.wall.t))
         self.assertTrue(throttle.choose(tm.DEBUG, "", "CONFIRM")[0])
         self.advance(1)
         self.assertEqual(throttle.tick(), "")

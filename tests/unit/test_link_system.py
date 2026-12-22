@@ -7,6 +7,7 @@ import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 
+from services.pi_services import link_decode as ld
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_sensors as lsn
@@ -30,7 +31,7 @@ def monitor(layout: bool = True) -> lm.MonitorState:
 
 
 def feed(state: lm.MonitorState, ts: float, link: str, line: str, direction: str = "rx") -> None:
-    state.ingest(lm.Event(ts=ts, link=link, dir=direction, line=line))
+    state.ingest(lm.Event(ts=ts, link=link, dir=direction, line=line, mono=ts))
 
 
 class SystemFileTests(unittest.TestCase):
@@ -75,8 +76,11 @@ class SystemFileTests(unittest.TestCase):
         self.assertIn("pin 24", labels[("mega", "bd20", "logic")])
         self.assertIn("pin 17", labels[("mega", "rfid", "logic")])
         self.assertIn("/dev/ttyUSB0", labels[("pi", "csb1", "logic")])
+        self.assertIn("D20", labels[("mega", "pca", "logic")])          # signal drivers on the Mega's I2C, not the Pi (D-267)
+        self.assertNotIn(("pi", "pca", "logic"), labels)
         signals = (OVAL / "block_signals.toml").read_text()
-        self.assertIn("on pin 24", signals)
+        self.assertIn('occupancy = { kind = "mega", name = "B1" }', signals)
+        self.assertNotIn("bus = 1", signals)
 
 
 class PlaceholderMarkingTests(unittest.TestCase):
@@ -185,6 +189,24 @@ class SensorRowTests(unittest.TestCase):
     def rows(self, state, now):
         return {row.key: row for row in lsn.sensor_rows(state, now, lm.fmt_age, ls.load_system())}
 
+    def test_a_backward_wall_step_does_not_make_a_silent_detector_fresh(self) -> None:
+        # UL6: the report's wall stamp is 26 min (1560 s) ahead of the wall clock after a step back; ages use mono.
+        state = monitor()
+        state.ingest(lm.Event(ts=1600.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=10.0))
+        row = self.rows(state, 40.0)["occ:B1"]
+        self.assertEqual(row.health, lsn.STALE)
+        self.assertIn("silent", row.now)
+        self.assertEqual(ls.live_health(state, 40.0, lm.fmt_age)["mega"].health, ls.STALE)
+
+    def test_a_report_with_no_monotonic_stamp_shows_its_age_as_not_known(self) -> None:
+        state = monitor()
+        state.ingest(lm.Event(ts=10.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED"))     # no mono
+        row = self.rows(state, 11.0)["occ:B1"]
+        self.assertEqual(row.health, lsn.STALE)
+        self.assertIn(ld.AGE_UNKNOWN, row.now)
+        self.assertIn(ld.AGE_UNKNOWN, lsn.row_cells(row, 11.0, lm.fmt_age)[4])
+        self.assertEqual(ld.age_text(lm.fmt_age, 11.0, None), "time not known")
+
     def test_b1_detector_live_then_stale(self) -> None:
         state = monitor()
         feed(state, 10.0, "rfid", "OCC B1 OCCUPIED")
@@ -214,6 +236,13 @@ class SensorRowTests(unittest.TestCase):
         feed(state, 2.0, "rfid", "ERR checksum")
         self.assertEqual(self.rows(state, 3.0)["rfid"].health, lsn.FAULT)
         self.assertEqual(self.rows(state, 2.0 + lsn.ERROR_SHOW_S + 1)["rfid"].health, lsn.OK)
+
+    def test_rfid_error_after_a_tag_is_a_fault_after_a_backward_wall_step(self) -> None:
+        # UL6: the error's wall stamp (400) is behind the tag's (1000), but by mono it came after.
+        state = monitor()
+        state.ingest(lm.Event(ts=1000.0, link="rfid", dir="rx", line="TAG 0A1B2C3D4E", mono=1.0))
+        state.ingest(lm.Event(ts=400.0, link="rfid", dir="rx", line="ERR checksum", mono=2.0))
+        self.assertEqual(self.rows(state, 3.0)["rfid"].health, lsn.FAULT)
 
 
 class LiveHealthTests(unittest.TestCase):

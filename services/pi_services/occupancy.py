@@ -32,6 +32,12 @@ Rules (owner, 2026-12-11; the owner calls this logic critical):
   is not proved to sit in that block). A detector that repeats its reading (the Mega) is UNKNOWN once
   ``stale_s`` passes with no report; a CSB1 detector is void while KITT LINK cannot see the CSB1 link
   (link_occupancy.py).
+- **Uncommissioned RFID reader:** treated like an uncommissioned detector's OCCUPIED until the reader's
+  commissioning step passes and ``commissioned = true`` is set for it in ``occupancy.toml``. A read
+  anchors and narrows no train and feeds no direction pair, but it is kept as evidence: a train that can
+  be there is widened to include the block, a loco KITT does not track leaves an unidentified train
+  there, and a read that puts a tracked train somewhere KITT does not have it halts, with a "reader not
+  commissioned" note.
 - **HALT** (latched until an admin acknowledges it in admin mode, ``acknowledge_halt``): a detector
   goes occupied where no tracked train can be (and no lost train can explain it); a detector goes
   occupied where the only trains that can be there are on routes that do not use that block; a train
@@ -114,6 +120,8 @@ class Reader:
     position: str = ""
     placeholder: bool = False
     notes: str = ""
+    commissioned: bool = False        # set once its commissioning step passes; until then a read is not used
+    date: str = ""
 
 
 @dataclass(frozen=True)
@@ -169,7 +177,7 @@ class Config:
         detectors = {block: Detector(block, sensor, True, "", "DEMO wiring") for block, sensor in sensors.items()}
         readers = dict(self.readers)
         if reader_block:
-            readers = {"DEMO-RFID": Reader("DEMO-RFID", reader_block, "DEMO wiring")}
+            readers = {"DEMO-RFID": Reader("DEMO-RFID", reader_block, "DEMO wiring", commissioned=True)}
         return replace(self, detectors=detectors, readers=readers, pairs=())
 
 
@@ -252,7 +260,8 @@ def parse_config(data: Mapping, blocks: Optional[Sequence[str]] = None,
         if ident in readers:
             raise OccupancyConfigError(f"{where}: reader {ident} is listed twice")
         readers[ident] = Reader(ident, block_name(raw.get("block", ""), where, placeholder),
-                                _text(raw, "position", where, ""), placeholder, _text(raw, "notes", where, ""))
+                                _text(raw, "position", where, ""), placeholder, _text(raw, "notes", where, ""),
+                                _flag(raw, "commissioned", where), _text(raw, "date", where, ""))
     reversing = data.get("reversing_sections", [])
     if not isinstance(reversing, list):
         raise OccupancyConfigError("reversing_sections must be a list of blocks")
@@ -440,18 +449,26 @@ def route_blocks(topo: Topo, start: str, finish: str, via: Sequence[str] = (),
 
 # -- inputs, state and report -----------------------------------------------------------------
 
+# Clocks (D-358): every time the engine is given (a reading's or a read's ``ts``, ``now``) is on the
+# monotonic clock (time.monotonic(): CLOCK_MONOTONIC, one clock for every process on the Pi), never the
+# wall clock. The hold-off (clear_holdoff_s), coasting (coast_s), stale readings (stale_s) and RFID
+# direction pairs (pair_window_s) are differences of these times, so a wall-clock step (NTP, a manual
+# set) cannot clear a block early or keep a stale reading alive. KITT LINK (link_occupancy.Tracker)
+# feeds the tapped lines' ``mono`` stamps; the times in a Report, a Halt and an audit record come out on
+# the same clock, and the Tracker puts them back on the wall clock where they are shown or stored.
+
 @dataclass(frozen=True)
 class DetectorReading:
     block: str
     occupied: bool
-    ts: float
+    ts: float               # monotonic seconds (see Clocks above)
 
 
 @dataclass(frozen=True)
 class RfidRead:
     reader: str
     cab: int
-    ts: float
+    ts: float               # monotonic seconds (see Clocks above)
 
 
 @dataclass(frozen=True)
@@ -518,7 +535,7 @@ class TrainState:
 
 @dataclass(frozen=True)
 class Halt:
-    serial: int                                # grows each time a reason is added (an override covers one serial)
+    serial: int                                # grows with each new halt event (an override covers one serial)
     reasons: Tuple[str, ...]
     blocks: Tuple[str, ...]
     since: float
@@ -752,13 +769,16 @@ class _Engine:
 
     # halts
     def halt(self, reason: str, blocks: Sequence[str], at: float) -> None:
+        """Latch a halt. Every call is a new event and gives the halt a new serial, even when ``reason``
+        matches a reason already latched (a second unexplained detection in the same block reads the
+        same), so a throttle-debug override of the earlier serial no longer covers it."""
         self.s.serial += 1
         old = self.s.halt
         if old is None:
             self.s.halt = Halt(self.s.serial, (reason,), tuple(sorted(set(blocks))), at)
-        elif reason not in old.reasons:
-            self.s.halt = Halt(self.s.serial, old.reasons + (reason,), tuple(sorted(set(old.blocks) | set(blocks))),
-                               old.since)
+        else:
+            reasons = old.reasons if reason in old.reasons else old.reasons + (reason,)
+            self.s.halt = Halt(self.s.serial, reasons, tuple(sorted(set(old.blocks) | set(blocks))), old.since)
 
     def ghost(self, block: str, how: str) -> TrainState:
         self.s.ghosts += 1
@@ -903,6 +923,9 @@ class _Engine:
             self.notes.append(f"RFID read of {read.cab} on reader {read.reader}, which is not placed: not used")
             return
         block = reader.block
+        if not reader.commissioned:
+            self.uncommissioned_rfid(read, block)
+            return
         key = str(read.cab)
         tr = self.s.trains.get(key)
         if tr is None:
@@ -942,6 +965,37 @@ class _Engine:
                 self.notes.append(f"{key} and {other.key} are both reported in {block}")
         self.s.rfid_seen[(read.reader, read.cab)] = read.ts
         self.direction_pair(read, tr)
+
+    def uncommissioned_rfid(self, read: RfidRead, block: str) -> None:
+        """A read from a reader that is not commissioned, treated like an uncommissioned detector's
+        OCCUPIED: it anchors and narrows no train, merges no unidentified train and feeds no direction
+        pair, but its positive evidence is kept. A tracked train that can be there is widened to include
+        the block; one KITT has elsewhere halts as on a commissioned reader, with a note; a loco KITT does
+        not track (or has lost) leaves an unidentified train in the block, so the block is not CLEAR."""
+        note = " (reader not commissioned)"
+        key = str(read.cab)
+        self.notes.append(f"RFID read of {read.cab} on reader {read.reader} in {block}, which is not commissioned: "
+                          f"it places no train; the block is kept occupied")
+        tr = self.s.trains.get(key)
+        if tr is None or tr.lost:
+            if not any(block in o.footprint() for o in self.s.trains.values()):
+                self.ghost(block, f"in {block}: {key} read by {read.reader}{note}, not identified")
+            return
+        positions = self.reach_now(tr, block)
+        if not positions and tr.anchor != block:
+            before = sorted(tr.footprint())
+            if self.reach(tr, block, True) and tr.facing is not None:
+                self.halt(f"{key} was read by {read.reader}{note} in {block}, which it can reach only by running "
+                          f"against its known direction", [block] + before, read.ts)
+            else:
+                where = tr.anchor or ", ".join(before)
+                self.halt(f"{key} was read by {read.reader}{note} in {block}, but KITT has it in {where}: a train "
+                          f"detected in two places", [block] + before, read.ts)
+            tr.states = frozenset(set(tr.states) | set(self.seeds(tr, block)))
+            tr.how = (f"read by {read.reader}{note} in {block}, but KITT also had it in "
+                      f"{', '.join(before) or 'no block'}: it may be in either place (halted)")
+        elif positions:
+            tr.states = frozenset(set(tr.states) | positions)       # only widen: not proven to sit there
 
     def direction_pair(self, read: RfidRead, tr: TrainState) -> None:
         for pair in self.c.pairs:
@@ -1143,7 +1197,8 @@ class _Engine:
 
 def update(topo: Topo, state: Optional[EngineState], inputs: Inputs, now: float) -> Tuple[EngineState, Report]:
     """One step: apply new readings and reads (in time order), the trains' speeds and directions and the
-    turnouts, then say what every block and train is. ``state`` is not changed: the new one is returned."""
+    turnouts, then say what every block and train is. ``state`` is not changed: the new one is returned.
+    ``now`` and the inputs' ``ts`` are monotonic seconds (see Clocks above the input classes)."""
     return _Engine(topo, state or EngineState(), inputs, now).run(inputs)
 
 
@@ -1158,19 +1213,28 @@ def _audit(action: str, by: str, now: float, **extra) -> Dict[str, object]:
     return {"action": action, "by": by, "ts": now, **extra}
 
 
-def acknowledge_halt(state: EngineState, admin: bool, by: str, now: float, note: str = ""
+def acknowledge_halt(topo: Topo, state: EngineState, admin: bool, by: str, now: float, note: str = ""
                      ) -> Tuple[EngineState, bool, str, Optional[Dict[str, object]]]:
     """Clear the HALT latch. Only in KITT LINK's admin mode (``admin`` True). The blocks behind it stay
-    OCCUPIED, tracked as unidentified trains, until their detectors read clear. Returns (new state, ok,
-    message, audit record to write)."""
+    OCCUPIED, tracked as unidentified trains, until their detectors read clear. A halt block whose
+    detector is commissioned and whose reading is fresh and CLEAR gets no unidentified train: one there
+    would hide the next detection in that block, which then halts again. A CLEAR from a detector that is
+    not commissioned, or a stale one, is not trusted: that block keeps its unidentified train. Returns
+    (new state, ok, message, audit record to write)."""
     if not admin:
-        return state, False, "A halt can be acknowledged only in admin mode (sudo in the Console).", None
+        return state, False, "A halt can be acknowledged only in admin mode (admin in the Console).", None
     if state.halt is None:
         return state, False, "Nothing is halted.", None
     new = copy.deepcopy(state)
     halt = new.halt
     new.halt = None
     for block in halt.blocks:
+        det = topo.config.detectors.get(block)
+        reading = new.readings.get(block)
+        fresh = reading is not None and det is not None and (not det.repeats
+                                                             or now - reading[1] <= topo.config.stale_s)
+        if det is not None and det.commissioned and fresh and not reading[0]:
+            continue                   # a trusted CLEAR now (a clear in its hold-off still reads occupied)
         if not any(block in tr.footprint() for tr in new.trains.values()):
             new.ghosts += 1
             key = f"?{new.ghosts}"
@@ -1370,7 +1434,9 @@ def commissioning_checklist(config: Config) -> List[Step]:
             + (f" in {reader.block} ({reader.position})" if reader.block else "") + "; then a loco with no tag.",
             f"One TAG line with that loco's tag on the RFID link, KITT places the loco in {reader.block or 'its block'}; "
             f"no read for the untagged loco.",
-            PLACEHOLDER if reader.placeholder else PENDING, reader.position if reader.placeholder else ""))
+            PLACEHOLDER if reader.placeholder else COMMISSIONED if reader.commissioned else PENDING,
+            reader.position if reader.placeholder else
+            (f"{reader.date}: {reader.notes}" if reader.commissioned else reader.notes)))
     for pair in config.pairs:
         out.append(Step(
             "direction pair", pair.id, pair.block or "not placed",

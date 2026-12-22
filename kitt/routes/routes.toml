@@ -43,20 +43,22 @@ kind = "ROUTE"
 name = "Line up the delivery spur"
 about = "Throws turnouts 1 and 2: the main loop leads through to the delivery spur. Moves no train."
 
-[[routes]]
-id = 10
-kind = "AUTOMATION"
-name = "Hold the main loop until a train leaves it"
-about = "Reserves the main-loop block, lines up the main loop, and frees the block when the loop-exit sensor sees a train."
-
-[[routes]]
-id = 20
-kind = "AUTOMATION"
-name = "Hold the way into the staging siding"
-about = "Reserves the main loop and the staging siding, lines up the siding, and frees both when the staging-exit sensor sees a train."
-
-[[routes]]
-id = 30
-kind = "AUTOMATION"
-name = "Hold the way into the delivery spur"
-about = "Reserves the main loop and the delivery spur, lines up the spur, and frees both when the delivery-exit sensor sees a train."
+# AUTOMATIONs 10, 20 and 30 are commented out in the sketch until VPINs 40 to 42 exist
+# (review/layouts-exrail.md finding 11). Restore these names with them.
+# [[routes]]
+# id = 10
+# kind = "AUTOMATION"
+# name = "Hold the main loop until a train leaves it"
+# about = "Reserves the main-loop block, lines up the main loop, and frees the block when the loop-exit sensor sees a train."
+#
+# [[routes]]
+# id = 20
+# kind = "AUTOMATION"
+# name = "Hold the way into the staging siding"
+# about = "Reserves the main loop and the staging siding, lines up the siding, and frees both when the staging-exit sensor sees a train."
+#
+# [[routes]]
+# id = 30
+# kind = "AUTOMATION"
+# name = "Hold the way into the delivery spur"
+# about = "Reserves the main loop and the delivery spur, lines up the spur, and frees both when the delivery-exit sensor sees a train."

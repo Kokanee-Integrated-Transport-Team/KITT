@@ -6,7 +6,7 @@ checks below come first.
 
 ## What it does
 
-At 08:00, 12:00 and 17:00 (Pi local time) loco 6313 does one lap of the main loop:
+At 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7; D-358, D-382) loco 6313 does one lap of the main loop:
 
 1. `ROUTE(101)` takes the main-loop block with `IFRESERVE`, which never waits. If the block is
    already held, the lap is dropped and the loco is not touched.
@@ -18,8 +18,9 @@ At 08:00, 12:00 and 17:00 (Pi local time) loco 6313 does one lap of the main loo
 4. Forward at speed 25 for 45 seconds, the placeholder lap, with bell and lights still on. The
    command station eases the start (about 2.5-3 s to speed 25).
 5. Stop. The gentle stop takes about 1.6 s and runs inside a 2 s wait. Then set 6313 back to
-   abrupt stops, three horn blasts with the loco stopped, bell and lights off, and release the
-   main-loop block. The whole run is about 58 s from `GO`.
+   abrupt stops, bell and lights off, and release the main-loop block. There is no horn at the end
+   (owner, 2026-12-12: "remove the horn at the end from the test lap"; it used to sound three blasts
+   with the loco stopped). The whole run is about 54 s from `GO`.
 
 | Part | Where |
 |---|---|
@@ -94,6 +95,17 @@ What it does, step by step:
    task), `<!>` (every remembered loco speed set to stop), `<m 6313 0 0>` (momentum back to none),
    `</ FREE 1>`. Otherwise power-on would
    send the CSB1's remembered speeds to the rails at once. If any of these fails, it stops there.
+   The **safe start** is part of this step (design in PR 107; the owner approved these four commands on
+   2026-12-12, "Yes, approve all four"). Before the `<!>`, `<t 6313 0 1>`, `<t 3176 0 1>`, `<t 645 0 1>`,
+   `<t 688 0 1>` put every roster loco in the CSB1's table, whichever loco the lap runs. The CSB1 prints
+   nothing for a loco it did not know or whose speed does not change. The `<!>` then sets every loco in the
+   table to e-stop and reports each one (CommandStation-EX 5.6.6, `DCC::estopAll`). Every roster loco's last
+   report must be forward e-stop (`<l LOCO x 129 y>`), or the lap stops here with track power still off. It
+   prints "Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off."
+   Why: after a CSB1 restart the CSB1 has forgotten every loco, so `<!>` alone reaches none of them, and a
+   parked loco whose decoder remembers its last speed would run as soon as power came on. With them in the
+   table, the CSB1 sends each a stop from power-on. A CSB1 restart while `ON` is typed (its start-up lines
+   waiting when `ON` is answered) or at power-on also stops the lap before the train moves.
 5. Type `ON`: it sends `<1 MAIN>` and continues only if the CSB1 reports power on and no overload,
    fault or main-track power loss follows within a second. The CSB1 answers `<1 MAIN>` with
    `<p1 A>`, `<p0 B>`, `<p1 MAIN>` (seen 2026-12-10): `<p0 B>` only says output B, which `<1 MAIN>`
@@ -101,7 +113,7 @@ What it does, step by step:
    the lap. Before this was fixed on 2026-12-10, `<p0 B>` cancelled every lap at this step.
 6. Type `GO`: it sends `</ START 101>` and continues only if the CSB1 reports loco 6313 changing
    (the lap turns the lights on at once) and does not reply `<X>`. The lap runs: lights, bell,
-   horn x3, 45 s forward, stop, horn x3.
+   horn x3, 45 s forward, stop (no horn at the end since 2026-12-12).
 7. It watches for the expected time plus 5 s, then runs the stop sequence.
 8. **A short during the lap gets 5 s** (`FAULT_GRACE_S`). On a short the CSB1 cuts power itself and
    keeps retrying, with pauses growing from 40 ms to 10 s. The supervised run prints TRACK FAULT at
@@ -128,8 +140,20 @@ layout, names, result, and whether the CSB1 restarted when the port opened.
 
 ## Running the lap with another loco
 
-Added 2026-12-11 at the owner's request. The lap can run any loco in `kitt/locos/roster.toml`
-(today 6313, 3176, 645, 688), not only 6313:
+Added 2026-12-11 at the owner's request. Since D-297 (2026-12-20) the lap runs only the locos on an
+explicit allowlist, `LAP_ALLOWLIST` in `services/pi_services/supervised_lap.py`, kept separate from
+`kitt/locos/roster.toml`. Each has a cap and direction, and the lap (sequence 201: step 24, forward) must be
+within them:
+
+| Loco | Cap | Direction | Owner decision |
+|------|-----|-----------|----------------|
+| 6313 | step 24 | forward only | M-01, D-297 |
+| 645 | step 60 | forward only (M-01: reverse only with a separate approval, none given) | M-01, D-297 |
+| 3176 | step 24 | forward only, until it passes a recorded first test | D-297, D-301 |
+| 688 | step 24 | forward only, until it passes a recorded first test | D-297, D-301 |
+
+Any other loco, a roster loco included, is refused. Widening the list (another loco, a higher cap, reverse)
+needs a new owner approval, also after a first test. For example:
 
 ```bash
 python3 -m services.pi_services.lap_scheduler supervised --port /dev/ttyUSB0 --loco 3176
@@ -137,8 +161,9 @@ python3 -m services.pi_services.lap_scheduler supervised --port /dev/ttyUSB0 --l
 
 In KITT LINK, pick the loco in the **Loco** selector next to **▶ Run supervised test lap**. That
 button and **Run this route** on route 101 both run the loco the selector shows (until 2026-12-11
-**Run this route** switched the selector back to 6313 first, so a lap meant for 645 ran 6313). A loco
-that is not in the roster is refused before the port is opened, and nothing is sent.
+**Run this route** switched the selector back to 6313 first, so a lap meant for 645 ran 6313). The
+selector offers only the allowlisted locos. A loco that is not on the allowlist, or not in the roster, is
+refused before the port is opened, and nothing is sent.
 
 The flashed sketch's `ROUTE(101)` sends only 6313 into the lap, and the CSB1 cannot be reflashed
 now. So for any other loco the Pi starts `SEQUENCE(201)` itself, as a task driving that loco. 6313
@@ -221,8 +246,8 @@ when it closes the port.
 **What a restart does (CommandStation-EX 5.6.6, checked in the source).**
 - Every track output starts with power OFF (`TrackManager.cpp:139`). Nothing in start-up turns it
   on, and the CSB1 announces `<p0>` when it is ready.
-- EX-RAIL starts fresh: no lap task, no reserved blocks. `AUTOSTART` runs, and it is empty because
-  `POWEROFF` is commented out.
+- EX-RAIL starts fresh: no lap task, no reserved blocks. `AUTOSTART` runs, and it now holds
+  `POWEROFF` (S11, #170): track power is off at start-up, explicitly as well as by default.
 - So a restart turns the track OFF and stops any train. It never turns power on by itself. An
   earlier note in docs/dispatch-design.md said power "may come on"; that was wrong for 5.6.6 and
   is corrected.
@@ -243,14 +268,19 @@ rails and a meter on outputs A and B: press the CSB1 reset button and confirm bo
 the whole boot; then turn power on (`<1 MAIN>`), press reset again, and confirm the voltage drops to
 0 V at once and stays there until the start-up messages appear.
 
-**Recommendation.** Uncomment `POWEROFF` in `AUTOSTART` (myAutomation.ino). It makes "track off
-after every restart" explicit and keeps it true if a later firmware or config changes the default.
-Not changed here.
+**Recommendation (done in S11, #170).** `POWEROFF` is live in `AUTOSTART` (myAutomation.ino). It makes
+"track off after every restart" explicit and keeps it true if a later firmware or config changes the
+default. The flashed builds recorded below were made before this change, with `POWEROFF` commented
+out; the sketch in the repo is not flashed until the owner says so.
 
 ## Flashed build
 
 KITT LINK's firmware check expects the `<iDCC-EX ...>` line recorded here (`CSB1_BUILD` in
 `services/pi_services/link_firmware.py`): after a reflash with a new DCC-EX build, update both.
+
+The flash records below describe the builds as flashed, with `AUTOMATION(10)`, `(20)` and `(30)`
+active and listed as routes 10, 20 and 30 in `<J A>` and `<jA ...>`. The sketch in the repo now
+comments those three out (S11, #170), so a build flashed from it lists only routes 1, 2, 3 and 101.
 
 **Reflashed 2026-12-10 for the 45 s lap** (`LAP_TIME_MS` 30000 -> 45000, nothing else changed). Same
 toolchain, FQBN and `config.h` as below. It uses 459,197 bytes of flash (35%), and the uploader
@@ -368,9 +398,9 @@ step and the `</ START 101>` that would be sent, then asks for an operator name 
 python3 -m services.pi_services.lap_scheduler serve --times 14:05 --state-file /tmp/lap.json
 ```
 
-Tests the scheduling itself: set `--times` a minute or two ahead and watch it fire. While
+Tests the scheduling itself: set `--times` (UTC) a minute or two ahead and watch it fire. While
 `serve` runs, type `run`, `ack NAME`, `status`, `next`, `resume` or `quit`. Without `--times`
-it uses 08:00, 12:00 and 17:00. Use a separate `--state-file` for tests so the real record in
+it uses 15:00, 19:00 and 00:00 UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7). Use a separate `--state-file` for tests so the real record in
 `services/data/lap_scheduler_state.json` (gitignored) is left alone.
 
 ## Safety behaviour
@@ -394,7 +424,12 @@ it uses 08:00, 12:00 and 17:00. Use a separate `--state-file` for tests so the r
   or power cut cannot repeat it. If the save fails, the slot is skipped.
 - **Clock.** In live mode, scheduled laps wait until the clock is NTP-synchronized; the Pi has no
   battery clock. `serve` refuses to start if the state file records a lap later than the clock.
-  Before NTP sync it says to wait; keep the state file, because it is what stops a repeat.
+  Before NTP sync it says to wait; keep the state file, because it is what stops a repeat. The
+  state file records the last slot in UTC with a Z. A file written before D-358 holds a time with
+  no zone (an old local record): `next` and `serve` refuse it (exit 2) and no lap runs from it, and
+  KITT LINK's Schedule tab shows it as a PROBLEM. To reset, check when the last lap ran, wait until
+  that slot's grace window has passed (to be safe, until the next slot time), then delete the file.
+  A damaged file, including a date at the edge of the calendar, is refused the same way.
 - **Operator confirmation.** Every lap must be confirmed (`ack NAME`) before the next one can run.
   Without a terminal, `serve` warns that laps cannot be confirmed; `serve --live` refuses to start.
 - **No double lap.** A second `</ START 101>` while a lap is running is dropped on the CSB1 by the
@@ -437,7 +472,7 @@ on the flashed firmware and needs a bench check.
   `IFTIMEOUT ... ENDIF` that stops the loco, so a missed sensor cannot leave the train circling.
   Plain `AT()` has no timeout. `ATTIMEOUT` ends at once if the loco starts on the sensor, so pass
   the sensor first (`AFTER`). The dispatch target can then move to `confirm = "sensor"`, so no manual `ack` is needed.
-- **Times:** `--times 08:00,12:00,17:00` on `serve`.
+- **Times:** `--times 15:00,19:00,00:00` on `serve`, in UTC (08:00, 12:00 and 17:00 Vancouver, UTC-7).
 - **Momentum:** `ACCEL_MS` and `LAP_DECEL_MS` in `myAutomation.ino`. A longer lap stop must still
   finish inside the `DELAY(2000)` after `STOP` and the supervised run's `STOP_SETTLE_S` (2 s). The
   ramp takes about `LAP_SPEED` x `LAP_DECEL_MS` plus some overhead, so raising `LAP_SPEED` lengthens
@@ -448,11 +483,13 @@ on the flashed firmware and needs a bench check.
 
 - `AUTOMATION(10)`, `(20)` and `(30)` called `ROUTE(1)`, `ROUTE(2)` and `ROUTE(3)` with one
   argument. EX-RAIL's `ROUTE` takes an id and a description, so the sketch would not compile.
-  They now set the same turnouts directly with `CLOSE`/`THROW`.
+  They now set the same turnouts directly with `CLOSE`/`THROW`. They are now commented out and
+  cannot be started (S11, #170): each reserves the main loop and then waits on an exit sensor that
+  nothing configures, so a started one would hold the block for ever. Do not start them.
 - `SEQUENCE(201)` had no `DONE` and ran on into `AUTOMATION(10)`. It now ends with `DONE`.
 - `dispatch_map.py` counts `IFRESERVE` as a reservation, so the map's `blocks` must match it.
-- `myConfig.h` comments corrected: the EX-RAIL file must be `myAutomation.h`, `POWEROFF` is
-  commented out, and `EXRAIL_STACK` has no effect in CommandStation-EX 5.6.6.
+- `myConfig.h` comments corrected: the EX-RAIL file must be `myAutomation.h`, `POWEROFF` was
+  commented out at the time (it is live since S11, #170), and `EXRAIL_STACK` has no effect in CommandStation-EX 5.6.6.
 - The dispatch target `noon_test` is renamed `lap_test`.
 
 ## Open items

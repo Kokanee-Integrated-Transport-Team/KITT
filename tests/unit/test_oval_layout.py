@@ -53,12 +53,39 @@ class OvalLayoutTests(unittest.TestCase):
             self.assertEqual({t for _, t in steps}, turnouts, route_id)
 
     def test_candidate_sketch_moves_nothing(self) -> None:
+        # An allow-list (review/layouts-exrail.md finding 25): the code may use only these words. Anything else
+        # (a real TURNOUT, SERVO, SET, RESET, ACTIVATE, XFWD, JOIN, AUTOSTART, a loco or power command) fails,
+        # so making a turnout real needs this test changed in its own reviewed PR (README.md "Turnouts").
+        allowed = {"ALIAS", "VIRTUAL_TURNOUT", "ROUTE", "CLOSE", "THROW", "DONE"}
         text = "\n".join(code_lines())
-        for macro in ("FWD", "REV", "SPEED", "STOP", "ESTOP", "SETLOCO", "SENDLOCO", "POWERON", "POWEROFF",
-                      "AUTOSTART", "AUTOMATION", "SEQUENCE", "START", "FON", "FOFF", "SET_TRACK",
-                      "TURNOUT", "SERVO_TURNOUT", "PIN_TURNOUT"):
-            self.assertIsNone(re.search(rf"(?<![A-Z_]){macro}\(|(?<![A-Z_]){macro}\b(?!_)", text), macro)
+        words = set(re.findall(r"\b[A-Z][A-Z0-9_]*\b", re.sub(r'"[^"]*"', '""', text)))
+        names = {m for m in re.findall(r"ALIAS\(\s*([A-Z][A-Z0-9_]*)\s*,", text)}
+        self.assertEqual(words - allowed - names, set())
         self.assertEqual(len(re.findall(r"\bVIRTUAL_TURNOUT\(", text)), 4)
+        self.assertTrue(names <= {f"T_{side}" for side in ("NORTH_WEST", "NORTH_EAST", "SOUTH_EAST", "SOUTH_WEST")}
+                        | set(BLOCKS), names)
+
+    def test_allow_list_refuses_commands_the_old_deny_list_missed(self) -> None:
+        allowed = {"ALIAS", "VIRTUAL_TURNOUT", "ROUTE", "CLOSE", "THROW", "DONE"}
+        for line in ("SET(30)", "RESET(30)", "SERVO(101, 400, Slow)", "ACTIVATE(100, 0)", "XFWD(5, 20)", "JOIN",
+                     "TURNOUT(1, 100, 0)", "AUTOSTART"):
+            words = set(re.findall(r"\b[A-Z][A-Z0-9_]*\b", line))
+            with self.subTest(line=line):
+                self.assertTrue(words - allowed, line)
+
+    def test_turnout_steps_name_the_gates(self) -> None:
+        # review/layouts-exrail.md finding 7 (audit F123): the steps for making the turnouts real name every gate.
+        readme = (LAYOUT / "README.md").read_text(encoding="utf-8")
+        section = readme[readme.index("The turnouts are `VIRTUAL_TURNOUT` placeholders"):readme.index("## Insulated gaps")]
+        for needle in ("IR foul check", "Unknown counts as fouled", "D-249", "lined", "D-204", "point",
+                       "D-330", "Q-033", "D-329", "D-323", "T3", "T4", "D-215"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, section)
+        self.assertNotIn("once the turnout hardware is chosen", section)
+        header = SKETCH.read_text(encoding="utf-8").split("// ---- Blocks", 1)[0]
+        for needle in ("IR foul check", "D-249", "D-204", "D-330", "D-323"):
+            with self.subTest(sketch=needle):
+                self.assertIn(needle, header)
 
     def test_track_plan_is_valid_svg(self) -> None:
         doc = xml.dom.minidom.parse(str(LAYOUT / "track-plan.svg"))

@@ -94,12 +94,12 @@ class LinkTapTests(unittest.TestCase):
         path = os.path.join(short_tmpdir(self), "t.sock")
         rx = Receiver(path)
         self.addCleanup(rx.close)
-        tap = lt.LinkTap("csb1", path=path, program="unit", clock=lambda: 123.25)
+        tap = lt.LinkTap("csb1", path=path, program="unit", clock=lambda: 123.25, mono_clock=lambda: 55.5)
         tap.emit("refused", "<1 MAIN>", "not allowed")
         tap.close()
         (record,) = rx.records()
         self.assertEqual(record, {"ts": 123.25, "link": "csb1", "dir": "refused", "line": "<1 MAIN>",
-                                  "note": "not allowed", "pid": os.getpid(), "prog": "unit"})
+                                  "note": "not allowed", "pid": os.getpid(), "prog": "unit", "mono": 55.5})
 
     def test_long_lines_are_cut(self) -> None:
         data = lt.encode("csb1", "rx", "<" + "x" * 5000 + ">", ts=0.0, pid=1, prog="p")
@@ -313,15 +313,19 @@ class LapSchedulerWiringTests(unittest.TestCase):
         # 2026-12-10 at the owner's request ("ask mute Y/N" before every test lap).
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
-        # Owner-authorised 2026-12-11: the supervised lap for any roster loco. Another loco gets the same
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>",
+            # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): every roster loco to
+            # speed 0 forward in the clear step, with track power off.
+            "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
+        # Owner-authorised 2026-12-11, limited by D-297 to the allowlist (6313, 645, 3176, 688). Another loco gets the same
         # commands with its own cab, and "</ RESERVE 1>" + "</ START <cab> 201>" instead of "</ START 101>".
         # Exact strings, no patterns; ALLOWED_PATTERNS above is not used by the supervised transport.
         roster = sl.roster_locos()
         for cab in (3176, 645, 688):
             self.assertEqual(sl.plan_for(cab, roster).commands, frozenset({
                 "<1 MAIN>", "</ RESERVE 1>", f"</ START {cab} 201>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-                f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>"}))
+                f"<F {cab} 1 0>", f"<F {cab} 0 0>", f"<F {cab} 2 0>", f"<m {cab} 0 0>",
+                "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
 
 
 # --------------------------------------------------------------------------------------------
@@ -435,7 +439,8 @@ VIEWER_MODULES = ("link_monitor.py", "link_decode.py", "link_tap.py", "link_layo
                   "link_schedule.py", "link_stats.py", "link_locos.py", "link_routes.py", "link_debug.py",
                   "kitt_mute.py", "kitt_admin.py", "throttle_auth.py", "kitt_users.py", "kitt_backup.py",
                   "link_admin.py", "link_xref.py", "admin_token.py", "link_roster.py", "link_roster_view.py",
-                  "beer_orders.py", "link_occupancy.py", "occupancy.py", "dispatch_map.py", "link_firmware.py")
+                  "beer_orders.py", "link_occupancy.py", "occupancy.py", "dispatch_map.py", "link_firmware.py",
+                  "link_lights.py", "kitt_inventory.py")
 # The one device the viewer may open: a usbmon node, read-only, in this one function.
 USBMON_OPEN = ("link_usbmon.py", "_open_readonly")
 FORBIDDEN_IMPORTS = {"serial", "pty", "services.pi_services.lap_scheduler", "services.pi_services.supervised_lap",
@@ -546,7 +551,7 @@ class ViewerTests(unittest.TestCase):
         self.assertIn(lm.DISCLAIMER, text)
         self.assertIn("EMERGENCY STOP all locos", text)
         self.assertIn("REFUSED", text)
-        self.assertRegex(text, r"\d\d:\d\d:\d\d\.\d{3} CSB1 → <0>")
+        self.assertRegex(text, r"\d\d:\d\d:\d\d\.\d{3}Z CSB1 → <0>")   # UTC with a Z (UL5)
 
     def test_demo_compact_headless(self) -> None:
         text = run_monitor(["--demo", "--compact", "--headless", "--duration", "0.5", "--demo-speed", "8"])
@@ -720,13 +725,13 @@ class ViewerTests(unittest.TestCase):
         state = lm.MonitorState()
         self.assertEqual(state.blind_reason("csb1"), "port not open in a tapped program")
         state.ingest(lm.Event(ts=1.0, link="csb1", dir="open", line=dev, pid=42, prog="lap_scheduler"))
-        state.ingest(lm.Event(ts=2.0, link="csb1", dir="rx", line="<p0>", pid=42))
+        state.ingest(lm.Event(ts=2.0, link="csb1", dir="rx", line="<p0>", pid=42, mono=2.0))
         self.assertEqual(state.blind_reason("csb1"), "")
         self.assertIn("TRACK POWER (last seen)", gui.header_markup(state, 3.0)[1])
         state.ingest(lm.Event(ts=4.0, link="csb1", dir="close", line=dev, pid=42))
         lm.scan_holders(state, {"csb1": dev, "rfid": "/nonexistent/b"}, str(proc))
         self.assertEqual(state.blind_reason("csb1"), "chromium has the port, not tapped")
-        facts = gui.header_markup(state, 7205.0)[1]
+        facts = gui.header_markup(state, 7205.0, 7205.0)[1]
         self.assertIn("NOT VISIBLE", facts)
         self.assertIn("chromium has the port, not tapped", facts)
         self.assertIn("was OFF 2 h ago", facts)
@@ -837,5 +842,102 @@ class RichRenderTests(unittest.TestCase):
             self.assertIn(expected, console.file.getvalue(), line)
 
 
+class MonotonicStampTests(unittest.TestCase):
+    """US2 (D-358): each tapped line has a ``mono`` stamp (time.monotonic()) besides its wall-clock ``ts``.
+    The occupancy engine times its windows on ``mono``; ``ts`` is only shown and logged."""
+
+    def test_encode_writes_mono_only_when_given(self) -> None:
+        with_mono = json.loads(lt.encode("csb1", "rx", "<p1>", ts=1.0, pid=1, prog="p", mono=7.5))
+        self.assertEqual(with_mono["mono"], 7.5)
+        self.assertEqual(with_mono["ts"], 1.0)
+        self.assertNotIn("mono", json.loads(lt.encode("csb1", "rx", "<p1>", ts=1.0, pid=1, prog="p")))
+
+    def test_event_reads_and_writes_mono(self) -> None:
+        base = {"ts": 10.0, "link": "csb1", "dir": "rx", "line": "<p1>"}
+        self.assertEqual(lm.Event.from_dict(dict(base, mono=42.5)).mono, 42.5)
+        self.assertIsNone(lm.Event.from_dict(base).mono)                      # an older sender
+        for bad in ("x", None, True, float("nan"), float("inf"), [1]):
+            event = lm.Event.from_dict(dict(base, mono=bad))
+            self.assertIsNotNone(event)                                         # the line is still shown
+            self.assertIsNone(event.mono, bad)
+        self.assertEqual(lm.Event.from_dict(dict(base, mono=42.5)).to_dict()["mono"], 42.5)
+        self.assertNotIn("mono", lm.Event.from_dict(base).to_dict())
+
+    def test_the_log_keeps_mono_but_a_reload_does_not_use_it(self) -> None:
+        path = pathlib.Path(short_tmpdir(self)) / "log.jsonl"
+        log = lm.JsonlLog(path)
+        log.append(lm.Event(ts=10.0, link="csb1", dir="rx", line="<p1>", mono=42.5))
+        log.close()
+        self.assertEqual(json.loads(path.read_text().splitlines()[0])["mono"], 42.5)
+        (event,) = lm.read_jsonl(path)
+        self.assertIsNone(event.mono)                  # a stamp from another run (or boot) means nothing now
+
+    def test_replay_gets_synthetic_monotonic_stamps(self) -> None:
+        path = pathlib.Path(short_tmpdir(self)) / "replay.jsonl"
+        rows = [(100.0, "<p1>"), (101.5, "<p0>"), (101.0, "<p1>"), (104.0, "<p0>")]   # ts steps back once
+        path.write_text("".join(json.dumps({"ts": ts, "link": "csb1", "dir": "rx", "line": text, "mono": 9e9})
+                                + "\n" for ts, text in rows))
+        source = lm.ReplaySource(path, mono_clock=lambda: 500.0)
+        events = source.drain(0.0)
+        self.assertEqual([e.mono for e in events], [495.5, 497.0, 497.0, 500.0])
+        self.assertEqual([e.ts for e in events], [ts for ts, _ in rows])        # wall stamps kept for display
+
+    def test_demo_lines_get_monotonic_stamps(self) -> None:
+        ticks = iter(range(1000, 2000))
+        source = lm.DemoSource(clock=lambda: 50.0, speed=50, mono_clock=lambda: float(next(ticks)))
+        events = source.drain(60.0)
+        self.assertTrue(events)
+        self.assertTrue(all(e.mono is not None and e.mono >= 1000.0 for e in events))
+        self.assertEqual([e.mono for e in events], sorted(e.mono for e in events))
+        self.assertTrue(all(e.ts == 50.0 for e in events))
+
+    def test_pump_stamps_a_line_without_mono_when_it_is_read(self) -> None:
+        class Source:
+            def drain(self, now):
+                return [lm.Event(ts=now, link="csb1", dir="rx", line="<p1>"),
+                        lm.Event(ts=now, link="csb1", dir="rx", line="<p0>", mono=77.0)]
+
+            def describe(self):
+                return "TEST", ""
+
+        state = lm.MonitorState()
+        lm.pump(state, Source(), None, 1_766_000_000.0, 88.0)
+        events = sorted((e for pane in state.panes.values() for e in pane), key=lambda e: e.seq)
+        self.assertEqual([e.mono for e in events], [88.0, 77.0])
+
+    def test_usbmon_lines_in_one_drain_keep_their_own_moments(self) -> None:
+        wall, mono = 1_766_000_000.0, 5000.0
+
+        class Empty:
+            def drain(self, now):
+                return []
+
+            def describe(self):
+                return "TEST", ""
+
+        class Usb:
+            healthy = True
+
+            def drain(self, now):
+                # Two lines 1.5 s apart read in one drain after a stall, and one dated after the read.
+                return [(wall - 2.0, "rx", "<q 101>"), (wall - 0.5, "rx", "<Q 101>"), (wall + 3.0, "rx", "<Q 102>")]
+
+        state = lm.MonitorState()
+        state.usb = Usb()
+        lm.pump(state, Empty(), None, wall, mono)
+        events = sorted((e for pane in state.panes.values() for e in pane), key=lambda e: e.seq)
+        self.assertEqual([e.line for e in events], ["<q 101>", "<Q 101>", "<Q 102>"])
+        self.assertEqual([e.mono for e in events], [mono - 2.0, mono - 0.5, mono])   # never later than the read
+        self.assertAlmostEqual(events[1].mono - events[0].mono, 1.5)
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class PaneTimeNoteTests(unittest.TestCase):
+    """D-383: dense panes show UTC on each line, with the Vancouver reference in the pane header."""
+
+    def test_the_note_names_utc_and_vancouver(self) -> None:
+        self.assertEqual(lm.TIME_NOTE, "times UTC (Vancouver, UTC-7 for reference)")
+        self.assertTrue(lm.fmt_ts(0.0).endswith("Z"))

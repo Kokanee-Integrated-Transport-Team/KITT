@@ -49,6 +49,7 @@ from services.pi_services import link_routes as lro
 from services.pi_services import link_sensors as lsn
 from services.pi_services import link_tap as lt
 from services.pi_services import link_usbmon as um
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_LOG = REPO / "services" / "data" / "link_monitor.jsonl"
@@ -60,6 +61,8 @@ TICK_S = 0.1
 
 # Device names to look for in /proc/*/fd. These are only compared as strings; never opened.
 DEFAULT_PORTS = {"csb1": "/dev/ttyUSB0", "rfid": "/dev/ttyACM0"}
+TIME_NOTE = f"times UTC ({kt.VANCOUVER_REF} for reference)"   # D-383: dense panes name the zone
+
 TITLES = {"csb1": "CSB1  ·  DCC-EX command station",
           "rfid": "ARDUINO MEGA  ·  sensor link"}
 SHORT = {"csb1": "CSB1", "rfid": "RFID"}
@@ -76,8 +79,24 @@ IMPORTANT_KINDS = {ld.POWER, ld.ESTOP, ld.RESTART, ld.ERROR, ld.TAG, ld.LOCO, ld
 # Events and state
 
 
+def _mono_field(value) -> Optional[float]:
+    """A datagram's ``mono`` stamp as a float, or None when it is missing or not a finite number."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        mono = float(value)
+    except (TypeError, ValueError):
+        return None
+    return mono if mono == mono and abs(mono) != float("inf") else None
+
+
 @dataclass
 class Event:
+    """One tapped line. ``ts`` is the wall clock (``time.time()``): shown and logged only. ``mono`` is
+    the monotonic clock (``time.monotonic()``, CLOCK_MONOTONIC, one clock for every process on the Pi)
+    when the line was sent or received; the occupancy engine times its hold-off, coasting, stale and
+    RFID-pair windows on it, so a wall-clock step (NTP, a manual set) cannot change them (D-358).
+    None for a line reloaded from the log or a replay file: a stamp from another run means nothing."""
     ts: float
     link: str
     dir: str
@@ -87,6 +106,7 @@ class Event:
     prog: str = ""
     history: bool = False
     seq: int = 0
+    mono: Optional[float] = None
     _meaning: Optional[ld.Meaning] = field(default=None, repr=False, compare=False)
 
     @classmethod
@@ -102,13 +122,16 @@ class Event:
             pid = int(d.get("pid") or 0)
             return cls(ts=ts, link=link, dir=direction, line=str(d.get("line", ""))[:lt.MAX_LINE_CHARS],
                        note=str(d.get("note", ""))[:lt.MAX_LINE_CHARS], pid=pid,
-                       prog=str(d.get("prog", ""))[:80])
+                       prog=str(d.get("prog", ""))[:80], mono=_mono_field(d.get("mono")))
         except (TypeError, ValueError):
             return None
 
     def to_dict(self) -> dict:
-        return {"ts": self.ts, "link": self.link, "dir": self.dir, "line": self.line, "note": self.note,
-                "pid": self.pid, "prog": self.prog}
+        d = {"ts": self.ts, "link": self.link, "dir": self.dir, "line": self.line, "note": self.note,
+             "pid": self.pid, "prog": self.prog}
+        if self.mono is not None:
+            d["mono"] = self.mono       # kept in the log for reading it later; read_jsonl does not use it
+        return d
 
     @property
     def meaning(self) -> ld.Meaning:
@@ -131,6 +154,7 @@ class MonitorState:
         self.last = ld.LastSeen()
         self.counts: Dict[str, collections.Counter] = {link: collections.Counter() for link in lt.LINKS}
         self.last_ts: Dict[str, float] = {}
+        self.last_mono: Dict[str, Optional[float]] = {}   # link -> monotonic stamp of last_ts
         self.tapped_pids: Dict[str, Dict[int, str]] = {link: {} for link in lt.LINKS}
         self.holders: Dict[str, Tuple[str, str]] = {link: ("not scanned yet", "dim") for link in lt.LINKS}
         self.filter_index = 0
@@ -162,16 +186,17 @@ class MonitorState:
         self.seq += 1
         event.seq = self.seq
         self.panes[event.link].append(event)
-        self.last.update(event.link, event.dir, event.line, event.ts)
-        self.sensors.update(event.link, event.dir, event.line, event.ts)
-        self.locos.update(event.link, event.dir, event.line, event.ts, event.prog)
+        self.last.update(event.link, event.dir, event.line, event.ts, event.mono)
+        self.sensors.update(event.link, event.dir, event.line, event.ts, event.mono)
+        self.locos.update(event.link, event.dir, event.line, event.ts, event.prog, event.mono)
         self.routes.update(event.link, event.dir, event.line, event.ts, event.prog)
-        self.firmware.update(event.link, event.dir, event.line, event.ts, event.history, event.note)
+        self.firmware.update(event.link, event.dir, event.line, event.ts, event.history, event.note, event.mono)
         if self.layout is not None:
-            self.layout.update(event.link, event.dir, event.line, event.ts)
+            self.layout.update(event.link, event.dir, event.line, event.ts, event.mono)
         if not event.history:
             self.counts[event.link][event.dir] += 1
             self.last_ts[event.link] = event.ts
+            self.last_mono[event.link] = event.mono    # None when unstamped (UL6)
             if event.pid:
                 self.tapped_pids[event.link][event.pid] = event.prog
         if self.paused:
@@ -396,10 +421,13 @@ class SocketSource:
         return self.sock.fileno() if self.sock is not None else None
 
     def drain(self, now: float) -> List[Event]:
+        """The datagrams waiting on the socket. One with no ``mono`` stamp (a sender older than D-358)
+        is given the monotonic time it was read here."""
         self.poll(now)
         events: List[Event] = []
         if self.sock is None:
             return events
+        received = time.monotonic()
         for _ in range(2000):
             try:
                 data = self.sock.recv(65536)
@@ -413,6 +441,8 @@ class SocketSource:
             except ValueError:
                 event = None
             if event is not None:
+                if event.mono is None:
+                    event.mono = received
                 events.append(event)
         return events
 
@@ -437,7 +467,7 @@ class SocketSource:
 # Diagram.with_demo_wiring(); the real map has no detectors yet.
 DEMO_SCRIPT: Tuple[Tuple[float, str, str, str, str], ...] = (
     (0.4, "rfid", "open", "/dev/ttyACM0", "115200 baud"),
-    (0.2, "rfid", "rx", "READY kitt_mega 1 occ B1:24 rfid serial2:17 lamp 33,32,31", ""),
+    (0.2, "rfid", "rx", "READY kitt_mega 2 occ B1:24 rfid serial2:17 lamp 33,32,31 bar 0,1,2,3,4,5,6,7,8,9,10,11 bar_board 0x43 bar_oe 5", ""),
     (0.4, "csb1", "open", "/dev/ttyUSB0", "115200 baud, flock held"),
     (0.3, "csb1", "rx", "<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master-202609231425Z>", ""),
     (0.2, "csb1", "rx", "<* LCD3:Ready *>", ""),
@@ -502,8 +532,10 @@ DEMO_PID = 4242
 class DemoSource:
     """Plays DEMO_SCRIPT in a loop as if it came from the socket. Fake data, labelled DEMO."""
 
-    def __init__(self, clock: Callable[[], float] = time.time, speed: float = 1.0) -> None:
-        self._clock = clock
+    def __init__(self, clock: Callable[[], float] = time.time, speed: float = 1.0,
+                 mono_clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock                 # wall clock: the ``ts`` shown
+        self._mono_clock = mono_clock       # monotonic clock: each fake line's ``mono`` stamp
         self._speed = max(0.05, speed)
         self._index = 0
         self._due = clock() + DEMO_SCRIPT[0][0] / self._speed
@@ -519,7 +551,8 @@ class DemoSource:
             _, link, direction, line, note = DEMO_SCRIPT[self._index]
             prog = "lap_scheduler supervised (demo)" if link == "csb1" else "mega_feed (demo)"
             events.append(Event(ts=self._clock(), link=link, dir=direction, line=line, note=note,
-                                pid=DEMO_PID if link == "csb1" else DEMO_PID + 1, prog=prog))
+                                pid=DEMO_PID if link == "csb1" else DEMO_PID + 1, prog=prog,
+                                mono=self._mono_clock()))
             self._index = (self._index + 1) % len(DEMO_SCRIPT)
             self._due += DEMO_SCRIPT[self._index][0] / self._speed
         return events
@@ -541,14 +574,30 @@ def read_jsonl(path: pathlib.Path, limit: Optional[int] = None) -> List[Event]:
             except ValueError:
                 continue
             if event is not None:
+                event.mono = None       # a stamp from another run (or boot) means nothing now
                 out.append(event)
     return list(out)
 
 
+def synthetic_mono(events: Sequence[Event], end: float) -> None:
+    """Give ``events`` (in file order) synthetic monotonic stamps: the last one at ``end``, the others
+    spaced as their wall-clock ``ts`` were. A backward step in the recorded ``ts`` counts as no time,
+    so the stamps never run backward."""
+    if not events:
+        return
+    gaps = [max(0.0, b.ts - a.ts) for a, b in zip(events, events[1:])]
+    mono = end - sum(gaps)
+    events[0].mono = mono
+    for event, gap in zip(events[1:], gaps):
+        mono += gap
+        event.mono = mono
+
+
 class ReplaySource:
-    def __init__(self, path: pathlib.Path) -> None:
+    def __init__(self, path: pathlib.Path, mono_clock: Callable[[], float] = time.monotonic) -> None:
         self.path = path
         self._events = read_jsonl(path)
+        synthetic_mono(self._events, mono_clock())    # replayed lines are timed as if they just happened
 
     def fileno(self) -> Optional[int]:
         return None
@@ -605,8 +654,9 @@ class JsonlLog:
 
 
 def fmt_ts(ts: float) -> str:
-    t = dt.datetime.fromtimestamp(ts)
-    return t.strftime("%H:%M:%S.") + f"{t.microsecond // 1000:03d}"
+    """An event time for the dense panes: UTC with a Z, 17:52:03.123Z (D-358, audit row 47)."""
+    t = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+    return t.strftime("%H:%M:%S.") + f"{t.microsecond // 1000:03d}Z"
 
 
 def fmt_age(seconds: float) -> str:
@@ -639,14 +689,15 @@ def plain_line(event: Event) -> str:
 
 
 def fact_text(fact: Optional[ld.Fact], now: float) -> str:
-    return f"{fact.value} ({fmt_age(now - fact.ts)})" if fact else "not seen"
+    """``now`` is the monotonic clock (UL5, #207 F4)."""
+    return f"{fact.value} ({ld.age_text(fmt_age, now, fact.mono)})" if fact else "not seen"
 
 
 def compact_line(state: MonitorState, link: str, now: float) -> str:
     holder, _ = state.holders[link]
     counts = state.counts[link]
     last = state.panes[link][-1] if state.panes[link] else None
-    last_text = f"last {ARROWS[last.dir]} {last.line or last.meaning.text} {fmt_age(now - last.ts)}" if last else "no traffic"
+    last_text = f"last {ARROWS[last.dir]} {last.line or last.meaning.text} {ld.age_text(fmt_age, now, last.mono)}" if last else "no traffic"
     if link == "csb1":
         seen = f"power {fact_text(state.last.power, now)} | loco {ld.WATCH_LOCO} {fact_text(state.last.loco, now)}"
         if state.blind_reason(link):
@@ -679,6 +730,7 @@ class PlainRenderer:
         self.out.flush()
 
     def update(self, state: MonitorState, now: float, force: bool = False) -> None:
+        # ``now`` is the monotonic clock: every age in this view is measured on it (UL5, #207 F4).
         if self.compact:
             if force or now - self._last_status >= 1.0:
                 self._last_status = now
@@ -772,7 +824,7 @@ class RichRenderer:
                 text.append("not seen", style="dim")
             else:
                 text.append(fact.value, style=hot(fact.value))
-                text.append(f"  {fmt_age(now - fact.ts)}", style="dim")
+                text.append(f"  {ld.age_text(fmt_age, now, fact.mono)}", style="dim")
             return text
 
         def power_style(v: str) -> str:
@@ -782,9 +834,9 @@ class RichRenderer:
         restart = last.csb1_restart
         estop = last.estop_sent
         extra = Text("CSB1 restart / e-stop sent\n", style="dim")
-        extra.append(fmt_age(now - restart.ts) if restart else "none seen", style="yellow" if restart else "dim")
+        extra.append(ld.age_text(fmt_age, now, restart.mono) if restart else "none seen", style="yellow" if restart else "dim")
         extra.append(" / ", style="dim")
-        extra.append(fmt_age(now - estop.ts) if estop else "none seen", style="yellow" if estop else "dim")
+        extra.append(ld.age_text(fmt_age, now, estop.mono) if estop else "none seen", style="yellow" if estop else "dim")
         def board_cell(label: str, fact: Optional[ld.Fact], hot) -> Text:
             view, _ = state.board_view("csb1", fact)
             if view == "live":
@@ -792,7 +844,7 @@ class RichRenderer:
             text = Text(f"{label}\n", style="dim")
             text.append("NOT VISIBLE" if view == "blind" else "NOT REPORTED YET", style="bold yellow")
             if fact is not None:
-                text.append(f"  was {fact.value} {fmt_age(now - fact.ts)}", style="dim")
+                text.append(f"  was {fact.value} {ld.age_text(fmt_age, now, fact.mono)}", style="dim")
             return text
 
         grid.add_row(board_cell("TRACK POWER", last.power, power_style),
@@ -841,7 +893,7 @@ class RichRenderer:
             if i < len(events) - 1:
                 body.append("\n")
         counts = state.counts[link]
-        subtitle = f"tx {counts['tx']} · rx {counts['rx']} · refused {counts['refused']}"
+        subtitle = f"tx {counts['tx']} · rx {counts['rx']} · refused {counts['refused']} · {TIME_NOTE}"
         border = "red" if counts["refused"] and events and events[-1].dir == "refused" else "bright_black"
         return Panel(body, title=f"[bold]{TITLES[link]}[/]", subtitle=subtitle, border_style=border,
                      title_align="left", subtitle_align="right")
@@ -874,14 +926,14 @@ class RichRenderer:
                 art.append(text, style=style)
 
         info: List[Text] = []
-        for title, block_state, ts, train in layout.block_lines():
+        for title, block_state, mono, train in layout.block_lines():
             line = Text(no_wrap=True, overflow="ellipsis")
             line.append(f"{title:<16}", style=lay.LABEL_STYLE[block_state] if block_state == lay.OCCUPIED else "")
             line.append(f" {block_state}", style=lay.STATE_STYLE[block_state])
             if train:
                 line.append(f" {train}", style="bold magenta")
-            if ts is not None:
-                line.append(f" {fmt_age(now - ts).replace(' ago', '')}", style="dim")
+            if mono is not None:
+                line.append(f" {fmt_age(now - mono).replace(' ago', '')}", style="dim")
             info.append(line)
         names = list(layout.turnouts)
         for i in range(0, len(names), 2):
@@ -1092,7 +1144,7 @@ def build_parser() -> argparse.ArgumentParser:
     # TEST ONLY, for screenshots: with --snapshot (off screen), draw the window as in admin mode so the admin
     # tabs can be checked. Refused without --snapshot. It never turns admin mode on: nothing can be changed.
     p.add_argument("--snapshot-admin", action="store_true", help=argparse.SUPPRESS)
-    # TEST ONLY, with --snapshot: lines typed into the Console before the picture (never sudo or a password).
+    # TEST ONLY, with --snapshot: lines typed into the Console before the picture (never admin, dev or a password).
     p.add_argument("--console-input", action="append", default=[], help=argparse.SUPPRESS)
     # TEST ONLY, with --snapshot --snapshot-admin: a user selected on the Users & totals tab, and with
     # --edit-user its edit controls opened (drawn only; nothing can be changed in a snapshot).
@@ -1116,8 +1168,9 @@ class SetupError(Exception):
     """The monitor cannot start (for example, a replay file cannot be read)."""
 
 
-def prepare(args, clock: Callable[[], float] = time.time):
-    """State, source, log and port names for either window. Raises SetupError."""
+def prepare(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[], float] = time.monotonic):
+    """State, source, log and port names for either window. Raises SetupError. ``mono_clock`` stamps the
+    demo's and the replay's lines with synthetic monotonic times."""
     state = MonitorState()
     ports = {"csb1": args.csb1_port, "rfid": args.rfid_port}
     log: Optional[JsonlLog] = None
@@ -1129,11 +1182,11 @@ def prepare(args, clock: Callable[[], float] = time.time):
             state.layout_error = str(exc)
 
     if args.demo:
-        source = DemoSource(clock, speed=args.demo_speed)
+        source = DemoSource(clock, speed=args.demo_speed, mono_clock=mono_clock)
         demo_holders(state)
     elif args.replay is not None:
         try:
-            source = ReplaySource(args.replay)
+            source = ReplaySource(args.replay, mono_clock)
         except OSError as exc:
             raise SetupError(f"cannot read {args.replay}: {exc}") from exc
         for link in lt.LINKS:
@@ -1157,8 +1210,10 @@ def prepare(args, clock: Callable[[], float] = time.time):
     return state, source, log, ports
 
 
-def pump(state: MonitorState, source, log: Optional[JsonlLog], now: float) -> None:
-    """Move new events from the source (and from usbmon) into the state and the log.
+def pump(state: MonitorState, source, log: Optional[JsonlLog], now: float, mono: Optional[float] = None) -> None:
+    """Move new events from the source (and from usbmon) into the state and the log. ``now`` is the
+    wall clock; ``mono`` the monotonic clock (``time.monotonic()`` when None). An event with no
+    ``mono`` stamp (a usbmon line) is stamped with ``mono``, the time it was read.
 
     While usbmon is watching the CSB1 it is the one record of that link's bytes, so the tap's copies
     of the same CSB1 lines are dropped; the tap still adds what only it knows (refusals, port
@@ -1170,9 +1225,18 @@ def pump(state: MonitorState, source, log: Optional[JsonlLog], now: float) -> No
         captured = usb.drain(now)
         if watching_before or usb.healthy:
             events = [e for e in events if not (e.link == "csb1" and e.dir in ("tx", "rx"))]
-        events += [Event(ts=ts, link="csb1", dir=direction, line=line, prog="usbmon")
+        # Each usbmon line keeps its own moment: its packet's kernel time counted back from the moment it
+        # was read, never later than that (a GUI stall must not bunch lines read seconds apart).
+        received = time.monotonic() if mono is None else mono
+        events += [Event(ts=ts, link="csb1", dir=direction, line=line, prog="usbmon",
+                         mono=min(received, received - max(0.0, now - ts)))
                    for ts, direction, line in captured]
         events.sort(key=lambda e: e.ts)
+    if any(e.mono is None for e in events):
+        received = time.monotonic() if mono is None else mono
+        for event in events:
+            if event.mono is None:
+                event.mono = received
     for event in events:
         state.ingest(event)
         if log is not None:
@@ -1230,12 +1294,12 @@ def run(args, out=None, clock: Callable[[], float] = time.time) -> int:
                     state.toggle_pause()
                 elif ch in "fF":
                     state.cycle_filter()
-            renderer.update(state, now)
+            renderer.update(state, now_mono)
             if isinstance(source, ReplaySource) and not interactive and source.finished:
-                renderer.update(state, now, force=True)
+                renderer.update(state, now_mono, force=True)
                 return 0
             if args.duration is not None and now_mono - start >= args.duration:
-                renderer.update(state, now, force=True)
+                renderer.update(state, now_mono, force=True)
                 return 0
             fds = [fd for fd in (source.fileno(), keys.fd) if fd is not None]
             try:
