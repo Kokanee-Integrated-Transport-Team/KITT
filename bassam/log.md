@@ -305,3 +305,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:23 UTC: Ron XVII: #243 READY at 5253c24 (merges after #92 and #93; owner's approval). #251 back-feed fold-in (charger on a hub DS port) and #248 merge of #243's head started with their workers.
 - 2026-12-22 12:25 UTC: #248 updated onto #243 5253c24 at 8be6455 (no conflicts), CI pass; #251 hub back-feed fold-in c9df964, CI pass; both sent to Ron XVII. No workers running.
 - 2026-12-22 12:29 UTC: Ron XVII: #242 round 14 (QU/N1 untagged out of boosters, QI multi-output inputs, N2 logic power-net at the booster end, minor D3) started with its worker, cap 25 calls.
+- 2026-12-22 12:33 UTC: Ron XVII: #248 changes (P1 pull-up to a dcc output, P2 unpowered or unshared-ground supply, canonical test at 5 V) sent to the C45 worker, cap 25 calls. Two workers running (#242 r14, #248).
