@@ -1,5 +1,9 @@
 ## Physical connections audit (Phase 5, D-527)
 
+Moved into system-review.md (section 'Physical connections audit (Phase 5, D-527)') by Ron XVI at 07:25 UTC 2026-12-22 (00:25 Vancouver, UTC-7), with a re-base note for D-531 to D-545. That copy is the one kept current; this file stays as written so that links to it hold.
+
+
+
 Date 2026-12-22. Desk audit only: nothing was bought, built, wired or powered (D-215 as amended by D-451). Sources read: main at cea6630 (C:/Users/matt/Ron/KITT-cirkitt: hardware/parts, hardware/wiring/inventory.toml, hardware/wiring/kitt-system.toml, hardware/bom/parts.csv, docs, kitt, firmware); the coordination branch (decisions.md, questions.md, system-review.md Phase 5 steps 1 and 2 and item K, and the review files named in the source keys below); open PRs by diff only (#160 head a6d956c, #189 head 681375a, #193, #122 head 1c1482b); and maker datasheets, schematics and product pages named per row. Method: eight area reviews (Pi and USB, the two EX-CSB1 boards, the turnout Mega node, Rev H and BOS-1, power and protection, delivery machines, open options, cabling and distances), each followed by an adversarial check that re-read the sources. Where the check corrected or refuted a claim, the corrected value is used here. Three whole-system sums (pins, USB and isolation, power) and a completeness critic followed. The test is D-527: a link or power path counts only if the hardware as designed can make it, considered with the whole system. Anything marked UNVERIFIED was not read from the maker or measured; the check it needs is in "Unverified items". Most measurements need power, which waits for the D-451 conditions and a yes for each power-on.
 
 Diagrams (D-525: labelled boxes and lines, connector and voltage on each line): review/physical-audit/power-tree.svg, data-links.svg, isolation-domains.svg, mega-node-pinmap.svg, csb1-pins.svg.
