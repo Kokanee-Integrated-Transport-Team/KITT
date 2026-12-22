@@ -303,9 +303,12 @@ class Circuit:
     def transient(self, t_end: float, dt: float, method: str = "trap", start: str = "dc",
                   probes: Optional[Sequence[str]] = None) -> Trace:
         """Step from 0 to ``t_end``. ``start``: "dc" (the operating point, with any v0 and i0 given) or
-        "zero" (everything at rest). ``probes``: the node and element names to record (all if None)."""
+        "zero" (everything at rest). ``probes``: the node and element names to record (all if None).
+        The trace starts at t = 0 for either start, so it has one point more than the step count."""
         if method not in ("trap", "be"):
             raise SolverError("method must be 'trap' or 'be'")
+        if start not in ("dc", "zero"):
+            raise SolverError("start must be 'dc' or 'zero'")
         if not (dt > 0 and t_end > 0):
             raise SolverError("dt and t_end must be above 0")
         if start == "dc":
@@ -317,19 +320,26 @@ class Circuit:
                 if e.kind == "C" and "v0" in e.params:
                     e.state_i = 0.0
         else:
-            first = None
             for e in self.elements:
                 e.state_v = e.params.get("v0", 0.0) if e.kind == "C" else 0.0
                 e.state_i = e.params.get("i0", 0.0) if e.kind == "L" else 0.0
                 if e.kind == "D":
                     e.vd = 0.0
+            # The t = 0 point: a backward-Euler step a millionth of dt long from rest, so each
+            # capacitor holds its start voltage and each inductor its start current (to about 1 ppm)
+            # while the sources set the rest. The element states are left at rest for the first step.
+            eps = dt * 1e-6
+            try:
+                x0 = self._solve_point(0.0, eps, "be", False)
+            except ZeroDivisionError as exc:
+                raise SolverError("no single solution at t = 0 s") from exc
+            first = self._solution(x0, self._currents(x0, 0.0, eps, "be", False), 0.0)
         node_names = list(self.nodes) if probes is None else [p for p in probes if p in self.nodes]
         element_names = [e.name for e in self.elements] if probes is None else [p for p in probes if p in self._names]
         trace = Trace([], {n: [] for n in node_names}, {n: [] for n in element_names})
         cache: Dict = {}
         steps = int(round(t_end / dt))
-        if first is not None:
-            self._record(trace, first)
+        self._record(trace, first)
         for step in range(1, steps + 1):
             t = step * dt
             try:

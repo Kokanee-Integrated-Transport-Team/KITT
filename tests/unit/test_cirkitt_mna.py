@@ -157,6 +157,30 @@ class TransientTests(unittest.TestCase):
         with self.assertRaises(m.SolverError):
             c.transient(1e-3, 1e-6, method="euler")
 
+    def test_bad_start_raises_value_error(self) -> None:
+        c = m.Circuit()
+        c.resistor("R", "a", "0", 1)
+        for start in ("rest", "DC", "", None):
+            with self.assertRaises(ValueError, msg=repr(start)):
+                c.transient(1e-3, 1e-6, start=start)
+
+    def test_every_start_keeps_t0(self) -> None:
+        for start in ("dc", "zero"):
+            for method in ("trap", "be"):
+                c = m.Circuit()
+                c.vsource("V1", "a", "0", 5.0)
+                c.resistor("R", "a", "b", 1000)
+                c.capacitor("C", "b", "0", 1e-6, v0=2.0)
+                c.inductor("L", "b", "0", 1.0, i0=1e-3)
+                tr = c.transient(10e-6, 1e-6, method=method, start=start)
+                msg = f"{start} {method}"
+                self.assertEqual(len(tr.t), 11, msg)
+                self.assertEqual(tr.t[0], 0.0, msg)
+                self.assertAlmostEqual(tr.voltages["a"][0], 5.0, places=9, msg=msg)
+                if start == "zero":
+                    self.assertAlmostEqual(tr.voltages["b"][0], 2.0, delta=1e-4, msg=msg)
+                    self.assertAlmostEqual(tr.currents["L"][0], 1e-3, delta=1e-6, msg=msg)
+
 
 class LuTests(unittest.TestCase):
     def test_lu_with_pivoting(self) -> None:
