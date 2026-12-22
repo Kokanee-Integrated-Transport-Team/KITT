@@ -385,6 +385,12 @@ class CategoryTests(Base):
 
 
 class CliTests(Base):
+    def setUp(self) -> None:
+        super().setUp()
+        local = mock.patch.object(ku.rs, "remote_reason", lambda *a, **k: None)   # D-497: tested in test_add_refused_from_a_remote_session
+        local.start()
+        self.addCleanup(local.stop)
+
     def test_add_list_suggest(self) -> None:
         def run(*argv):
             out, err = io.StringIO(), io.StringIO()
@@ -403,6 +409,17 @@ class CliTests(Base):
             with mock.patch("sys.stderr", io.StringIO()):
                 run("category", "Kim Lee", "special_guest")
         self.assertEqual(self.users.category("Kim Lee"), ku.NOT_SET)
+
+    def test_add_refused_from_a_remote_session(self) -> None:
+        err = io.StringIO()
+        with mock.patch.object(ku.rs, "remote_reason", lambda *a, **k: "SSH_CONNECTION is set"):
+            code = ku.main(["--data-dir", str(self.data), "add", "Kim Lee"], out=io.StringIO(), err=err)
+            listed = ku.main(["--data-dir", str(self.data), "list"], out=io.StringIO(), err=io.StringIO())
+        self.assertEqual(code, 1)
+        self.assertIn("does not run from a remote session (SSH_CONNECTION is set) under D-497", err.getvalue())
+        self.assertIn("Nothing was changed", err.getvalue())
+        self.assertEqual(listed, 0)                     # reading stays allowed: view only
+        self.assertNotIn("Kim Lee", ku.Users(self.data).names())
 
 
 if __name__ == "__main__":

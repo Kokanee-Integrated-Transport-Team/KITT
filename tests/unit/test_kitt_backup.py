@@ -25,6 +25,9 @@ class BackupTests(unittest.TestCase):
         self.users = ku.Users(self.data, seed_file=seed, clock=lambda: NOW)
         self.users.add("Kim")
         self.users.place_order("Alex", 2, by="test")
+        local = mock.patch.object(kb.rs, "remote_reason", lambda *a, **k: None)   # D-497: test_cli_restore_refused_from_a_remote_session
+        local.start()
+        self.addCleanup(local.stop)
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -135,6 +138,16 @@ class BackupTests(unittest.TestCase):
         code, text = run("--list")
         self.assertIn("1 backup(s)", text)
         self.assertEqual(run("--restore", "1999-01-01")[0], 1)
+
+    def test_cli_restore_refused_from_a_remote_session(self) -> None:
+        err = io.StringIO()
+        with mock.patch.object(kb.rs, "remote_reason", lambda *a, **k: "SSH_CONNECTION is set"), \
+                mock.patch.object(kb, "restore", side_effect=AssertionError("restore was called")) as restore:
+            code = kb.main(["--data-dir", str(self.data), "--restore", "2026-12-10"], out=io.StringIO(), err=err)
+        self.assertEqual(code, 1)
+        restore.assert_not_called()                     # refused before anything is written
+        self.assertIn("does not run from a remote session (SSH_CONNECTION is set) under D-497", err.getvalue())
+        self.assertIn("Nothing was changed", err.getvalue())
 
 
 if __name__ == "__main__":

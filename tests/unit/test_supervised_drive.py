@@ -495,6 +495,7 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(sd.os, "open", recording_open))
             stack.enter_context(mock.patch.object(sd.pr, "port_holders", fake_holders))
             stack.enter_context(mock.patch.object(sd, "remote_ancestor", lambda: remote_parent))
+            stack.enter_context(mock.patch.object(sd, "remote_reason", lambda *a, **k: None))
             stack.enter_context(mock.patch.object(sd, "FakeCSB1", make_csb1))
             stack.enter_context(mock.patch.object(sd, "spawn_guardian", self.fake_spawn_guardian))
             stack.enter_context(mock.patch.object(sd, "TerminalMode", lambda fd: contextlib.nullcontext()))
@@ -991,6 +992,15 @@ class RefusalFunctionTests(unittest.TestCase):
             raise AssertionError("/proc read")
         self.assertIn("SSH_TTY is set", sd.refusal(self.Args(), {"SSH_TTY": "/dev/pts/1"}, FakeTty(), FakeTty(),
                                                    remote=never))
+
+    def test_screen_sharing_server_refused(self) -> None:
+        # No remote= argument and no remote parent: refusal asks remote_session.remote_reason (D-496, D-497).
+        with mock.patch.object(sd, "remote_ancestor", lambda *a, **k: None), \
+                mock.patch.object(sd, "remote_reason", lambda *a, **k: "screen-sharing server wayvnc is running"):
+            why = sd.refusal(self.Args(), {}, FakeTty(), FakeTty())
+        self.assertIsNotNone(why)
+        self.assertIn("while a screen-sharing server runs", why)
+        self.assertIn("(screen-sharing server wayvnc is running)", why)
 
     def write_proc(self, root, procs):
         for pid, (comm, ppid) in procs.items():

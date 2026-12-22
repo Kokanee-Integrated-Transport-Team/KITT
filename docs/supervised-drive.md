@@ -33,8 +33,9 @@ The owner approved it on 2026-12-11 with these limits, which are fixed in the co
   test-oval exception (D-317, `CLAUDE.md`, "Named test-oval exceptions"), and every live drive is logged as
   a use of it (see "Log"). D-323 still keeps the drive off the oval while the B5/B6 shorts are unfixed.
 - No route, no EX-RAIL task, no turnout command. The drive never sets or moves a turnout.
-- Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is
-  input or output that is not a terminal. There is no password.
+- Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is a
+  run while a screen-sharing server is running on the Pi (D-496), and input or output that is not a
+  terminal. There is no password.
 - `--checked` is refused: you type `Y` to every checklist item, and `ON` and `GO`, yourself. Nothing is
   pre-typed.
 
@@ -114,8 +115,9 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    4. Only roster locos are on the track (`kitt/locos/roster.toml`): any other loco is taken off first
       (D-307: a loco not in the roster gets no speed 0 and could move at power-on).
    5. The main loop is clear of people, hands, tools and other trains.
-   6. You can see the whole oval from this keyboard. This is also the only check against a remote desktop,
-      which the refusals cannot detect.
+   6. You can see the whole oval from this keyboard. The refusals catch a running screen-sharing server by
+      name (`refusal()` through `remote_session.remote_reason`, D-496, D-497); this item is the check against
+      a remote desktop that is not on that list.
    7. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
       it: the CSB1 keeps the last speed.
 4. The port opens and is checked again for other programs. The drive guardian starts and reports ready

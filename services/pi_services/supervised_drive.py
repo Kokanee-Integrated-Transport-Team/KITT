@@ -29,9 +29,9 @@ What a run does, in order:
 
 1. Refusals, before anything opens: input or output is not a terminal; an SSH or mosh session, or a tmux or
    screen session (one can be attached from another computer), found from the environment variables those
-   set or from this program's parent processes in /proc. That is all it detects: a remote desktop (VNC, RDP
-   or the like) looks like a local terminal and is caught only by the typed checklist item "You can see the
-   whole oval from this keyboard". --layout full (the full-size layout needs real
+   set or from this program's parent processes in /proc; a running screen-sharing server (VNC, RDP, Raspberry
+   Pi Connect), found by remote_session.remote_reason (D-496, D-497). A server not on its list is not caught:
+   the typed checklist item "You can see the whole oval from this keyboard" is the check for that. --layout full (the full-size layout needs real
    sensors); --checked (every answer is typed); any loco not in DRIVE_LIMITS (6313 and 645); for a live
    drive, loco 645 without a usable CV122 record showing Remember Current Speed off (D-373, D-494; checked
    again in live_transport) and another program holding the CSB1 port.
@@ -257,45 +257,16 @@ def _is_tty(stream) -> bool:
         return False
 
 
-# Parent processes that mean the keyboard may not be at the layout: an SSH or mosh login, or a tmux or screen
-# session (one started at the Pi can later be attached from another computer).
-REMOTE_PARENTS = frozenset({"sshd", "sshd-session", "sshd-auth", "dropbear", "mosh-server",
-                            "tmux", "tmux: server", "screen", "SCREEN"})
-_REMOTE_ENV = ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT", "TMUX", "STY")
-_MAX_ANCESTORS = 64
-
-
-def _stat(proc: pathlib.Path, pid: int) -> Tuple[str, int]:
-    """(comm, ppid) from /proc/<pid>/stat. The name is between the first "(" and the last ")"."""
-    text = (proc / str(pid) / "stat").read_text(encoding="utf-8", errors="replace")
-    comm = text[text.index("(") + 1:text.rindex(")")]
-    return comm, int(text[text.rindex(")") + 1:].split()[1])
-
-
-def remote_ancestor(pid: Optional[int] = None, proc="/proc") -> Optional[str]:
-    """The name of the first parent process in REMOTE_PARENTS (sshd, tmux, ...), or None. Walks
-    /proc/<pid>/stat up to init; reads /proc only. If this program's own entry cannot be read, the answer
-    is "unknown" (refused), because then nothing shows that the keyboard is at the layout."""
-    proc = pathlib.Path(proc)
-    pid = os.getpid() if pid is None else pid
-    seen = set()
-    first = True
-    while pid > 1 and pid not in seen and len(seen) < _MAX_ANCESTORS:
-        seen.add(pid)
-        try:
-            comm, ppid = _stat(proc, pid)
-        except (OSError, ValueError, IndexError):
-            return "unknown (could not read /proc)" if first else None   # a parent that just exited: stop
-        if comm in REMOTE_PARENTS:
-            return comm
-        first = False
-        pid = ppid
-    return None
+# The remote checks moved to remote_session.py (S57); imported back under the same names, so refusal and
+# the tests that patch supervised_drive.remote_ancestor keep working.
+from services.pi_services.remote_session import (  # noqa: E402,F401
+    REMOTE_PARENTS, _MAX_ANCESTORS, _REMOTE_ENV, _stat, remote_ancestor, remote_reason)
 
 
 def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional[str]]] = None) -> Optional[str]:
     """Why this drive may not run, or None. Checks the command line, the environment and this program's
-    parent processes (remote_ancestor, from /proc), and for a live 645 drive reads its CV122 record in
+    parent processes (remote_ancestor, from /proc), then remote_session.remote_reason, which also catches a
+    running screen-sharing server (D-496), and for a live 645 drive reads its CV122 record in
     kitt/locos/roster.toml (D-373, D-494): opens no device."""
     if not (_is_tty(stdin) and _is_tty(stdout)):
         return "the supervised drive needs a terminal for both input and output: a person must type every answer"
@@ -304,11 +275,13 @@ def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional
         parent = (remote_ancestor if remote is None else remote)()
         if parent:
             found = f"{parent} among this program's parent processes"
+        elif remote is None:
+            found = remote_reason(environ)    # a screen-shared terminal (D-496, D-497); fails closed
     else:
         found = f"{found} is set"
     if found:
-        return (f"the supervised drive does not run over SSH or inside tmux or screen ({found}): run it from a "
-                "terminal at the layout, where you can see the whole oval")
+        return (f"the supervised drive does not run over SSH, while a screen-sharing server runs, or inside tmux "
+                f"or screen ({found}): run it from a terminal at the layout, where you can see the whole oval")
     if getattr(args, "layout", "test") != "test":
         return "--layout full is refused: the supervised drive is for the test track only"
     if getattr(args, "checked", False):

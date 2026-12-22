@@ -71,6 +71,7 @@ from services.pi_services import link_plan as lp
 from services.pi_services import link_routes as lro
 from services.pi_services import link_signals as sig
 from services.pi_services import occupancy as oc
+from services.pi_services import remote_session as rs
 from services.pi_services import right_of_way as rw
 from services.pi_services import throttle_auth as ta
 from services.pi_services import throttle_modes as tm
@@ -188,8 +189,20 @@ class ThrottleSession:
                  clock: Callable[[], float] = time.monotonic,
                  admin_check: Optional[Callable[[], Tuple[bool, str]]] = None,
                  beer_queue: Optional[bo.BeerQueue] = None,
-                 wall: Optional[Callable[[], float]] = None) -> None:
+                 wall: Optional[Callable[[], float]] = None,
+                 view_only_check: Optional[Callable[[], str]] = None,
+                 remote_check: Optional[Callable[[], Optional[str]]] = None) -> None:
         self.cab = cab
+        # D-497: the view-only marker of the KITT LINK that opened this window (admin_token.view_only), or
+        # None for a window started from a shell. A reason: that KITT LINK is remote, so this window stops
+        # every loco it drives and refuses every mode; stop and EMERGENCY STOP still work (D-495).
+        # remote_check: this window's own remote check (remote_session.remote_reason), asked with the marker;
+        # it covers KITT LINK closing, a dead PID, a deleted marker and a window started from a shell.
+        # The first reason latches for the life of the window.
+        self.view_only_check = view_only_check
+        self.remote_check = remote_check
+        self._view_only = ""
+        self._view_only_at: Optional[float] = None
         self.state = state
         self.roster = roster
         self.zones = zones
@@ -268,6 +281,54 @@ class ThrottleSession:
             self._admin, self._admin_at = (bool(ok), str(why)), now
         return self._admin
 
+    # the view-only marker (D-497)
+    def view_only(self, force: bool = False) -> str:
+        """Why the KITT LINK that opened this window is view only, or "". Cached for admin_token.CHECK_S
+        unless ``force``. A check that raises counts as view only (fail closed, D-001). Once a reason is
+        seen it latches for the life of the window: nothing clears it (D-497)."""
+        if self._view_only:
+            return self._view_only         # latched
+        if self.view_only_check is None and self.remote_check is None:
+            return ""
+        now = self.clock()
+        if (force or self._view_only_at is None or now - self._view_only_at >= at.CHECK_S
+                or now < self._view_only_at):
+            why = ""
+            for check in (self.view_only_check, self.remote_check):
+                if check is None or why:
+                    continue
+                try:
+                    why = str(check() or "")
+                except Exception as exc:  # noqa: BLE001
+                    why = f"the view-only check failed: {exc}"
+            self._view_only = why
+            self._view_only_at = now
+        return self._view_only
+
+    def check_view_only(self, force: bool = False) -> str:
+        """While view only: stop every loco driven here, clear the extra locos, the HALT overrides, the
+        interlock and right-of-way switches and full control, and set no mode. Returns the message when
+        something changed, else ""."""
+        why = self.view_only(force)
+        if not why or (self.mode is None and not self.extra and not self.full_unlocked):
+            return ""
+        self._stop_cabs(sorted(set(self._driven_cabs()) | set(self.extra)), "view only (D-497)")
+        self.mode, self.extra, self.interlock_on, self.row_rules_on = None, [], True, True
+        self.halt_override, self.occ_override = (), None
+        self.full_unlocked = False
+        self.last_action = self.clock()
+        self._audit("view only", reason=why, decision="D-497")
+        return (f"VIEW ONLY: {session_text(why)} ({why}). Under D-497 every loco "
+                "driven here was stopped (speed 0) and no mode can be chosen. STOP and EMERGENCY STOP still work.")
+
+    def view_only_refusal(self) -> str:
+        """Forced check before acting: the refusal text naming D-497, or ""."""
+        self.check_view_only(force=True)
+        why = self._view_only
+        if not why:
+            return ""
+        return f"Refused: view only, {session_text(why)} ({why}) (D-497)."
+
     def check_admin(self, force: bool = False) -> str:
         """While in throttle debug: if admin mode has ended in KITT LINK, stop every loco driven here and drop
         to full control (or no mode). Returns the message, or "" when nothing changed."""
@@ -338,6 +399,9 @@ class ThrottleSession:
     def release_from_order(self, confirm: str = "") -> Tuple[bool, str]:
         """Throttle debug only: take this beer train off the order it is working on, after the warning and
         typed CONFIRM. The order is marked for attention (beer may be on the train or in the elevator)."""
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -552,6 +616,9 @@ class ThrottleSession:
     def override_halt(self, confirm: str = "") -> Tuple[bool, str]:
         """Throttle debug only, with CONFIRM: drive the locos here despite a halt. The halted blocks are
         then treated as occupied (never entered). A new unaccounted detection halts again."""
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -743,6 +810,9 @@ class ThrottleSession:
 
     # choosing a mode
     def choose(self, mode: str, password: str = "", confirm: str = "") -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if mode == tm.DEBUG:
             self.admin(force=True)               # admin mode is checked again now, not from the last look
         option = next((o for o in self.options() if o.mode == mode), None)
@@ -795,6 +865,9 @@ class ThrottleSession:
     def tick(self) -> str:
         """Admin mode still on for throttle debug, then a running loco stopped on a HALT or an occupied block
         ahead, then the idle timeouts. Returns a message when the mode changed or a stop was sent."""
+        viewed = self.check_view_only()
+        if viewed:
+            return viewed
         dropped = self.check_admin()
         if dropped:
             return dropped
@@ -904,6 +977,10 @@ class ThrottleSession:
         """Ask for a speed. ``forward`` None: keep the direction. Slowing down is never refused; speeding
         up, starting or changing direction is checked against block protection (every mode) and the
         right-of-way plan (every mode, unless debug has the rules off)."""
+        if speed > 0:
+            refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+            if refused:
+                return False, refused
         dropped = self.check_admin(force=speed > 0)
         if dropped:
             return False, dropped
@@ -965,6 +1042,9 @@ class ThrottleSession:
         return self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop")
 
     def function(self, cab: int, fn: int, on: bool) -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if not self.abilities().functions:
             return False, "sound and functions are not allowed without a mode"
         before = self.functions.get((cab, fn))
@@ -978,6 +1058,9 @@ class ThrottleSession:
         return ok, text
 
     def turnout(self, name: str, thrown: bool) -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)      # a debug throw re-checks admin mode, like every debug-only action
         if dropped:
             return False, dropped
@@ -996,6 +1079,10 @@ class ThrottleSession:
                           f"{name} {'thrown' if thrown else 'closed'}")
 
     def set_interlock(self, on: bool, password: str = "") -> Tuple[bool, str]:
+        if not on:
+            refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+            if refused:
+                return False, refused
         if on:
             self.interlock_on = True
             self._audit("interlock on")
@@ -1010,6 +1097,9 @@ class ThrottleSession:
         return True, "Turnout interlock OFF: turnouts may be thrown under a train."
 
     def raw(self, command: str, confirm: str = "") -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -1096,9 +1186,13 @@ class ThrottleSession:
             self._audit("stop latched", why=why, power_off=power_off)
 
     def clear_stop(self, typed: str) -> Tuple[bool, str]:
-        """A fresh start after an EMERGENCY STOP: typed ON lets a raw command turn track power on again."""
+        """A fresh start after an EMERGENCY STOP: typed ON lets a raw command turn track power on again.
+        Not a stop: it lifts the latch, so it is refused while view only (D-497)."""
         if not self.stop_latch:
             return False, "No stop to clear."
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if typed.strip() != "ON":
             return False, f"{self._stop_state(capital=True)}. Check the layout, then type ON to clear the stop."
         failed = self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
@@ -1183,6 +1277,9 @@ class ThrottleSession:
 
     def set_row_rules(self, on: bool) -> Tuple[bool, str]:
         """Right-of-way rules on or off. Off only in debug; block protection stays on either way."""
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         if on:
             self.row_rules_on = True
             self._audit("right of way on")
@@ -1202,6 +1299,9 @@ class ThrottleSession:
                       "foul sensor to confirm it clear.")
 
     def add_loco(self, cab: int) -> Tuple[bool, str]:
+        refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
+        if refused:
+            return False, refused
         dropped = self.check_admin(force=True)
         if dropped:
             return False, dropped
@@ -1306,6 +1406,28 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
 DIM, RED, AMBER, GREEN = "#8A8A8A", "#C62828", "#B45309", "#1A7F37"
 
 
+# Reasons that mean the view-only marker could not be used, not that a remote session was seen. The window is
+# still view only (fail closed, D-001), but the text says KITT cannot confirm the session is local.
+_UNCONFIRMED = ("no private runtime folder", "the view-only marker ", "the view-only check failed")
+
+
+def session_text(why: str) -> str:
+    """How the view-only text names the session for reason ``why``."""
+    return "KITT cannot confirm this session is local" if why.startswith(_UNCONFIRMED) else "this session is remote"
+
+
+def marker_check(link_pid: int, token_path: Optional[pathlib.Path]) -> Optional[Callable[[], str]]:
+    """The view-only marker check for a window opened by KITT LINK (D-497), or None from a shell (link_pid 0).
+    ``token_path`` is admin_token.default_path(): None when $XDG_RUNTIME_DIR is unset or is not a private
+    folder of this user. Then the marker cannot be trusted, so the window is view only (fail closed, D-001)."""
+    if not link_pid:
+        return None
+    if token_path is None:
+        return lambda: "no private runtime folder ($XDG_RUNTIME_DIR) to read KITT LINK's view-only marker"
+    folder = token_path.parent
+    return lambda: at.view_only(folder, link_pid)
+
+
 def run(args) -> int:
     try:
         import gi
@@ -1335,11 +1457,14 @@ def run(args) -> int:
     # Proof of KITT LINK's admin mode, handed over in the environment (never argv). Taken out of the
     # environment at once so nothing started from here inherits it.
     token = at.take_from_environment()
+    link_pid = at.take_link_pid()      # KITT LINK's PID, for its view-only marker (D-497); 0 from a shell
     token_path = at.default_path()
     pi_user = getpass.getuser()
     admin_check = (lambda: at.check(token, token_path, pi_user)) if token else None
+    view_only_check = marker_check(link_pid, token_path)
     session = ThrottleSession(args.loco, state, roster, zones, ta.Gate(), admin_check=admin_check,
-                              beer_queue=bo.BeerQueue(args.data_dir))   # read only: release button, beer priority
+                              beer_queue=bo.BeerQueue(args.data_dir), view_only_check=view_only_check,
+                              remote_check=rs.remote_reason)   # read only: release button, beer priority
     session.set_occupancy(*lo.read_report(args.data_dir, time.monotonic()))
     entry = roster.get(args.loco)
 

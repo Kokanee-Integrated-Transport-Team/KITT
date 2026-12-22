@@ -136,7 +136,7 @@ pinned tests), not behind a mode check.
 | On screen | purple banner `link_admin.py:98-103`, widget `link_monitor_gui.py:1416-1432`; prompt `kitt#` `kitt_admin.py:343-344` | `ADMIN MODE · user · re-locks after 15 min idle (N min left)` |
 | Admin tabs | `link_admin.py:37`, `:48-51` | Test & routes, Users & totals, Roster. Test & routes stays shown while a lap runs (`link_monitor_gui.py:3286-3290`) |
 | Proof for the Throttle window | `admin_token.py` (hash in `$XDG_RUNTIME_DIR/kitt-admin-token.json`, 0600, pid and expiry checked `:130-150`); passed in `KITT_ADMIN_TOKEN` `link_monitor_gui.py:1795-1798` | Re-checked every 2 s (`CHECK_S` `admin_token.py:43`) and before each debug action |
-| SSH | (none) | **Nothing refuses SSH or X forwarding** for admin mode |
+| SSH | `remote_session.remote_reason` (`remote_session.py:95`), passed to `AdminSession` (`kitt_admin.py:115`) | **Built by S57 (D-497):** SSH (X forwarding included), tmux, screen, mosh or a running screen-sharing server makes the session view only, so admin mode is refused |
 | Audit | `services/data/admin_audit.jsonl` (`kitt_admin.py:51`, `:242-257`) | `admin_on`, `admin_off` (with reason), `admin_refused`, `admin_wrong_password`, and every admin change. Secret-looking keys dropped |
 
 ### 2.2 Privileged actions and who can use them today
@@ -327,7 +327,7 @@ full-layout checklist (N12).
 | N11 | Anything automatic needs every block KNOWN clear and no HALT | nobody (owner 2026-12-11) | |
 | N12 | Full layout: second person and e-stop in the checklist (the lap's preflight; for developer switches, asked the first time one affecting motion is switched off on the full layout in a session) | nobody | motion switches allowed on the full layout (Q6) |
 | N13 | One program owns the CSB1 port | partly enforced (S21) | |
-| N14 | Developer mode only at the Pi's own screen: not over SSH, tmux/screen/mosh, or a known screen-sharing session | new; best effort (4.2) | |
+| N14 | View only in every mode when remote (D-497): SSH, tmux/screen/mosh, or a running screen-sharing server even with no viewer (D-496); every stop stays (D-495) | new; best effort (4.2) | |
 
 ## 4. Entering and leaving each mode
 
@@ -352,13 +352,27 @@ full-layout checklist (N12).
   already on: admin mode can be left on unattended for up to 15 min, and developer mode should need
   the person to be there now. (This reverses "throttle debug needs admin mode, not a second
   password"; the owner accepted that, Q8.) No separate `kitt-dev` group.
-- **At the layout only, best effort:** refused when KITT LINK's environment shows SSH
-  (`SSH_CONNECTION`, `SSH_TTY`), when a parent process is sshd, tmux, screen or mosh (reusing the
-  supervised drive's parent walk, `supervised_drive.py:186-200` on d2dadce), or when a known
-  screen-sharing server (wayvnc, Raspberry Pi Connect) is running. KITT LINK normally starts from the
-  desktop icon, so its own environment never shows a remote viewer; screen sharing can only be
-  detected by looking for those servers, and a new one would not be caught. The person who lifts a
-  safeguard must be within reach of track power.
+- **Remote sessions are view only, in every mode (D-497, widens D-375).** A remote KITT LINK
+  session can read and diagnose in normal, admin and developer mode, but cannot move anything or
+  change state: no train control, throttle debug, turnout or servo moves, orders (including ordering
+  beer), MUTE, HALT acknowledgements, blocks confirmed by eye, order requeues or backup restores.
+  Every stop stays (D-495): STOP LAP, Ctrl-C into the lap, and the Throttle window's STOP and
+  EMERGENCY STOP. Remote means KITT LINK's environment shows SSH (`SSH_CONNECTION`, `SSH_TTY`), a
+  parent process is sshd, tmux, screen or mosh (the supervised drive's parent walk, now in
+  `remote_session.py`), or a screen-sharing server is running on the Pi, even with no viewer
+  connected (D-496). Once seen, view only lasts until KITT LINK closes; a restart checks again from
+  the start. Throttle windows opened from KITT LINK read its view-only marker and stay view only for
+  the life of the window.
+- **Best effort.** KITT LINK normally starts from the desktop icon, so its own environment never
+  shows a remote viewer; screen sharing is found only by looking for the servers by name, and a
+  server not on the list is not caught. The names are in `remote_session.SCREEN_SHARE_SERVERS`: wayvnc,
+  the Raspberry Pi Connect names (rpi-connect, rpi-connectd, rpi-connect-wayv) and the five added in S57
+  (vncserver-x11-c, vncserver-x11-s, x11vnc, Xvnc, xrdp; the RealVNC names are the 15-character cuts that
+  comm shows). None of the nine is verified: nothing records a reading on the Pi. All nine, wayvnc
+  included, are confirmed with `ps -eo comm` on the Pi while each server runs, before power returns
+  (task H-pi-screenshare-names).
+  If RealVNC Server is enabled, vncserver-x11-serviced runs at all times and every session is view only. The person who lifts a safeguard must
+  be within reach of track power.
 - **A reason, optional:** `dev testing ROW off with 645` records the words after `dev` as the
   session's reason, in the audit with every bypass made in that session. `dev` alone works too.
 - **The two hard switches (X13, X14)** ask the Pi password again the first time either is switched off
@@ -512,8 +526,9 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
 4. **Developer mode in KITT LINK.** *First part built 2026-12-12 with the Test & routes move: `dev`
    and the password, the banner and prompt, `exit`, the 10/60 min limits, the audit, and the `level`
    field in the admin proof (`admin_token.check(..., level="developer")`; step 3's part).* Still to
-   build: `dev` in the Console from normal or admin mode, then the password (same check as admin), SSH
-   refusal, optional reason, the confirm screen, banner, timeouts, leaving, audit summary. Developer mode
+   build: `dev` in the Console from normal or admin mode, then the password (same check as admin), optional
+   reason, the confirm screen, banner, timeouts, leaving, audit summary. The SSH refusal is
+   built (S57, D-497): a remote session is view only in every mode. Developer mode
    unlocks nothing yet. Waits for the KITT LINK restyle session (Console look, banner) to merge, as
    both touch the Console and the banner.
 5. **Throttle window on the new levels.** DEBUG needs `developer`; each debug bypass becomes a switch

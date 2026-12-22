@@ -510,7 +510,8 @@ class ConsoleOrderTests(Base):
             self.placed.append((qty, name, new, result.ok))
             return result.message
 
-        session = ka.AdminSession(user="pi", audit=None, pam=lambda u, p, s: False, group=lambda u, g: False)
+        session = ka.AdminSession(user="pi", audit=None, pam=lambda u, p, s: False, group=lambda u, g: False,
+                                  remote=lambda: None)
         self.c = ka.Console(session, ka.ConsoleData(users=self.users.names, order=order,
                                                     order_check=lambda qty: lad.console_order_check(self.q, qty)))
 

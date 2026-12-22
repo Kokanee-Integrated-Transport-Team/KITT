@@ -1485,6 +1485,9 @@ class CommandLineTests(unittest.TestCase):
         refusal = mock.patch.object(ls, "LIVE_LAP_REFUSED", False)    # D-302/D-323 refusal: tested on its own
         refusal.start()
         self.addCleanup(refusal.stop)
+        local = mock.patch.object(ls.rs, "remote_reason", lambda *a, **k: None)   # D-497: test_remote_session_refused
+        local.start()
+        self.addCleanup(local.stop)
 
     def run_cli(self, replies, stdin=None, extra=(), lamp=False):
         out, err = io.StringIO(), io.StringIO()
@@ -1509,6 +1512,18 @@ class CommandLineTests(unittest.TestCase):
                 argv.append("--lamp")      # FeedLamp is mocked in every test that asks for the lamp
             code = ls.main(argv)
         return code, out.getvalue(), err.getvalue(), made
+
+    def test_remote_session_refused(self) -> None:
+        # D-497: a live lap typed over SSH or while screen sharing is refused before plan_for and any port opens.
+        with mock.patch.object(ls.rs, "remote_reason", lambda *a, **k: "SSH_CONNECTION is set"):
+            code, _, err, made = self.run_cli(["N", "y", "ON", "GO"])
+        self.assertEqual(code, 2)
+        self.assertIn("D-497", err)
+        self.assertIn("SSH_CONNECTION is set", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(made, [])                       # no transport was made
+        self.assertEqual(self.transport.sent, [])
+        self.assertFalse(pathlib.Path(os.environ["KITT_LAP_CONTROL_SOCKET"]).exists())   # no control socket
 
     def test_lamp_failure_does_not_stop_the_lap(self) -> None:
         with mock.patch.object(ls.pl, "FeedLamp") as lamp_cls:

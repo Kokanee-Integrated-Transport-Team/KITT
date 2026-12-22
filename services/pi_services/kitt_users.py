@@ -63,6 +63,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+from services.pi_services import remote_session as rs
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA_DIR = REPO / "services" / "data"
 WEBAPP_DATA = REPO / "webapp" / "backend" / "data"
@@ -853,6 +855,12 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list] = None, out=None, err=None) -> int:
     out, err = out or sys.stdout, err or sys.stderr
     args = build_parser().parse_args(argv)
+    if args.command == "add":
+        remote = rs.remote_reason()      # D-497: a remote session is view only; fails closed. Reading stays.
+        if remote:
+            print(f"Not done: kitt_users add does not run from a remote session ({remote}) under D-497: run it "
+                  "from a terminal at the layout. Nothing was changed", file=err)
+            return 1
     users = Users(args.data_dir)
     try:
         if args.command == "add":

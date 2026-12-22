@@ -60,7 +60,7 @@ class AdminBase(unittest.TestCase):
 
     def session(self, group=in_sudo) -> ka.AdminSession:
         return ka.AdminSession(user="tester", audit=self.audit, pam=self.pam, group=group,
-                               clock=self.clock, wall=lambda: 1_800_000_000.0)
+                               clock=self.clock, wall=lambda: 1_800_000_000.0, remote=lambda: None)
 
     def records(self):
         if not self.audit.exists():
@@ -127,7 +127,8 @@ class AdminCheckTests(AdminBase):
         ok, message = ka.pi_admin_check("tester", GOOD, broken, in_sudo)
         self.assertFalse(ok)
         self.assertIn("not available", message)
-        s = ka.AdminSession(user="tester", audit=self.audit, pam=broken, group=in_sudo, clock=self.clock)
+        s = ka.AdminSession(user="tester", audit=self.audit, pam=broken, group=in_sudo, clock=self.clock,
+                            remote=lambda: None)
         self.assertFalse(s.unlock(GOOD)[0])
         self.assertFalse(s.is_admin())
 
