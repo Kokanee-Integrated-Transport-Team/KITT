@@ -373,7 +373,8 @@ def plan_for(loco, roster: Dict[int, Optional[int]]) -> LapPlan:
 
 def roster_name(loco: int, path=None) -> str:
     """The roster name of ``loco`` (for example "BC Rail 645"), or "" when it has none or the roster cannot
-    be read. For display only: which locos may run is decided by roster_locos() and plan_for()."""
+    be read. For display only: which locos may run is decided by LAP_ALLOWLIST and plan_for() (D-297);
+    roster_locos() only supplies the mute function."""
     path = ROSTER if path is None else pathlib.Path(path)
     try:
         roster, _ = llo.load_roster(path, overrides=None)

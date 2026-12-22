@@ -147,7 +147,7 @@ pinned tests), not behind a mode check.
 | P2 | Rename, delete, correction | `link_monitor_gui.py:3067-3110` | Admin (behind Edit, re-checked after each question) | admin audit, strict |
 | P3 | Backup now, restore | `link_monitor_gui.py:3112-3145` | Admin | admin audit (`kitt_backup.py:209`, `:283`, `:300`) |
 | P4 | Roster: type, own priority, type priorities | `link_monitor_gui.py:3248-3268`; `link_locos.py:334`, `:413`, `:445` | Admin | admin audit, undone on failure (`link_locos.py:392-401`) |
-| P5 | Start the supervised lap (any roster loco) | `link_monitor_gui.py:3448-3489`, check `:3451`; command line `link_debug.py:52-68` | Admin | lap log only; **no admin audit line** |
+| P5 | Start the supervised lap (a loco on the D-297 allowlist: 6313, 645, 3176, 688) | `link_monitor_gui.py:3448-3489`, check `:3451`; command line `link_debug.py:52-68` | Admin | lap log only; **no admin audit line** |
 | P6 | Type into the lap's terminal (checklist, ON, GO) | `link_admin.py:57-65`; `link_monitor_gui.py:3311`, `:4064-4073` | Admin | not logged (the lap logs its own answers) |
 | P7 | Pin / unpin routes | `link_monitor_gui.py:3423-3437` | Admin | not logged |
 | P8 | Acknowledge a HALT | `link_monitor_gui.py:3332`, `:3347-3360`; `occupancy.py:1161-1181` | Admin | admin audit, written first (strict) |
