@@ -505,6 +505,30 @@ class SessionTests(unittest.TestCase):
         self.place(c6313=("north_bypass", "west_curve"), c688=("north_main", "east_curve"))
         self.assertEqual(self.session.yielding(6313), "")
 
+    def test_semi_auto_keeps_the_cap(self) -> None:
+        # D-309, every mode: semi-auto takes the loco's reported direction in its own branch; no widening here.
+        self.session.ir_clear = dict(IR_FITTED)
+        self.feed("<l 6313 0 128 0>")                                     # reported: forward, stopped
+        self.place(c6313=("west_curve", "south_main"))
+        self.assertTrue(self.session.choose(tm.SEMI)[0])
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 25)
+        self.assertFalse(ok)
+        self.assertIn("capped at speed step 24", text)
+        self.assertEqual(len(self.session.sent), before)
+
+    def test_semi_auto_refuses_a_loco_reporting_reverse(self) -> None:
+        # D-309: a loco set to reverse is not run in semi-auto either (forward only, M-01, D-301); no widening here.
+        self.session.ir_clear = dict(IR_FITTED)
+        self.feed("<l 6313 0 0 0>")                                       # reported: reverse, stopped
+        self.place(c6313=("west_curve", "north_main"))
+        self.assertTrue(self.session.choose(tm.SEMI)[0])
+        before = len(self.session.sent)
+        ok, text = self.session.set_speed(6313, 4)
+        self.assertFalse(ok)
+        self.assertIn("forward only", text)
+        self.assertEqual(len(self.session.sent), before)
+
     @REVERSE_FOR_TEST
     def test_semi_auto_keeps_the_reported_direction(self) -> None:
         self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)

@@ -927,7 +927,7 @@ class ThrottleSession:
             forward = keep
         elif forward is None:
             forward = old_forward
-        limited = tm.refuse_limit(cab, speed, forward)     # D-309: in every mode, before anything else is checked
+        limited = tm.refuse_limit(cab, speed, forward)     # D-309: in every mode, before anything is sent
         if limited:
             return False, f"Refused: {limited}."
         turning = forward != old_forward or (travel is not None and forward != travel)

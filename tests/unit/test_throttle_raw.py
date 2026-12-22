@@ -238,8 +238,8 @@ class RawSessionTests(unittest.TestCase):
         self.assertEqual(self.session.wanted[645][0], 0)
 
     def test_drive_limits_apply_in_every_mode(self) -> None:
-        # D-309: set_speed is refused above the cap and in reverse, in every mode that may drive by hand (semi-auto
-        # takes the same path, and refuses an unplaced loco before it).
+        # D-309: set_speed is refused above the cap and in reverse in debug and full control (semi-auto: the two
+        # test_semi_auto_* limit tests in test_throttle.py).
         for mode in (tm.DEBUG, tm.FULL):
             with self.subTest(mode):
                 self.session.leave()
