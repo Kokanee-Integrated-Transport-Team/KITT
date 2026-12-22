@@ -374,3 +374,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 23:29 UTC: refresh_prs.py 2d690f0 sets queue from GitHub's merge queue (for Dashboard v93); agreed with Ron XIX: set queue at once when Ron reports a queue step ('queued HH:MM UTC at <sha7>'), cleared by the refresh.
 - 2026-12-22 23:36 UTC: #243 merged 23:33 (15ae192), #242 merged 23:33 (d8878c8). #248, #251, #244 retargeted to main, heads unchanged, CLEAN. meta/prs v221 (29 open), prmap v118.
 - 2026-12-22 23:38 UTC: owner page click relayed to Ron XIX word for word: {"to": "ron", "kind": "merge", "pr": 248, "head": "ce5f6d7637e9715b1833367ca37263644e023c1c", "decision": "approve"}. #248 head matches, CLEAN.
+- 2026-12-22 23:39 UTC: owner page click relayed to Ron XIX word for word: {"to": "ron", "kind": "merge", "pr": 251, "head": "4115f84aadb3702246d545ffd8546a28f640f5c2", "decision": "approve"}. #251 head matches, CLEAN.
