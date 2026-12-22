@@ -265,3 +265,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:53 UTC: #245 text edits at 945fc4f (H1, H2 with a D-451 question kept for the test, minors), CI pass; sent to Ron XVII.
 - 2026-12-22 08:54 UTC: #243 aedfc6c (unlisted Pi lookalike ERROR, Pico excluded), CI pass; sent to Ron XVII for the single re-check. #247 round 3 worker running.
 - 2026-12-22 08:56 UTC: #245 placed for the owner (prmap v104); #247 round 3 f67fc26 (t=0 charge split, inductor Norton, first trap step be), CI pass; sent to Ron XVII. Ron XVI retired; item J part sheets on coordination (89d21f0).
+- 2026-12-22 08:56 UTC: Ron XVII: 5-hour window 81 % (resets 10:30 UTC), extra credit spent: no new workers until after 10:30 UTC. No workers running.
