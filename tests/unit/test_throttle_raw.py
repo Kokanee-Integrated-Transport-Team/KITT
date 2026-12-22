@@ -102,6 +102,32 @@ class FirmwareTableTests(unittest.TestCase):
         self.assertEqual(tm.SPEED_ZERO_LOCOS, sl.SPEED_ZERO_LOCOS)
         self.assertEqual(set(tm.SPEED_ZERO_LOCOS), {6313, 3176, 645, 688})      # M-09
 
+    def test_speed_limits_match_the_lap_and_the_drive(self) -> None:
+        # D-309: the Throttle's limits are M-01 and D-301's, the same as the lap's and the drive's tables.
+        from services.pi_services import supervised_drive as sd
+        from services.pi_services import supervised_lap as sl
+        self.assertEqual(set(tm.SPEED_LIMITS), set(sl.LAP_ALLOWLIST))
+        for cab, limit in tm.SPEED_LIMITS.items():
+            lap = sl.LAP_ALLOWLIST[cab]
+            self.assertEqual(limit.cap, lap.cap, cab)
+            self.assertEqual(limit.reverse, lap.directions != (sl.FORWARD,), cab)
+            if cab in sd.DRIVE_LIMITS:
+                self.assertEqual(limit.cap, sd.DRIVE_LIMITS[cab].cap, cab)
+        self.assertEqual({c: (l.cap, l.reverse) for c, l in tm.SPEED_LIMITS.items()},
+                         {6313: (24, False), 645: (60, False), 3176: (24, False), 688: (24, False)})
+
+    def test_refuse_limit(self) -> None:
+        self.assertEqual(tm.refuse_limit(6313, 24, True), "")
+        self.assertIn("capped at speed step 24", tm.refuse_limit(6313, 25, True))
+        self.assertEqual(tm.refuse_limit(645, 60, True), "")
+        self.assertIn("capped at speed step 60", tm.refuse_limit(645, 61, True))
+        for cab in (6313, 645, 3176, 688):
+            self.assertIn("forward only", tm.refuse_limit(cab, 1, False))
+            self.assertEqual(tm.refuse_limit(cab, 0, False), "")          # a stop, either direction
+        self.assertIn("no owner-approved drive limits", tm.refuse_limit(1234, 1, True))
+        self.assertEqual(tm.refuse_limit(1234, 0, True), "")
+        self.assertEqual([tm.speed_cap(c) for c in (6313, 645, 3176, 688, 1234)], [24, 60, 24, 24, 0])
+
     def test_protected_cvs(self) -> None:
         for cv in (1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 19, 20, 21, 22, 23, 24, 25, 29, 65, 66, 67, 80, 94, 95):
             self.assertIn(cv, tm.PROTECTED_CVS, cv)
@@ -210,6 +236,40 @@ class RawSessionTests(unittest.TestCase):
         self.assertIn("e-stop lock", self.session.raw("<t 645 30 1>")[1])
         self.assertTrue(self.session.stop(6313)[0])                       # stopping still works
         self.assertEqual(self.session.wanted[645][0], 0)
+
+    def test_drive_limits_apply_in_every_mode(self) -> None:
+        # D-309: set_speed is refused above the cap and in reverse, in every mode that may drive by hand (semi-auto
+        # takes the same path, and refuses an unplaced loco before it).
+        for mode in (tm.DEBUG, tm.FULL):
+            with self.subTest(mode):
+                self.session.leave()
+                self.assertTrue(self.session.choose(mode, GOOD, "CONFIRM")[0], mode)
+                before = len(self.sent())
+                ok, text = self.session.set_speed(6313, 25, True)
+                self.assertFalse(ok)
+                self.assertIn("capped at speed step 24", text)
+                ok, text = self.session.set_speed(6313, 4, False)
+                self.assertFalse(ok)
+                self.assertIn("forward only", text)
+                self.assertEqual(len(self.sent()), before)
+
+    def test_raw_speed_keeps_the_drive_limits(self) -> None:
+        # D-309: throttle debug's raw <t> and extra locos included.
+        self.assertTrue(self.session.add_loco(645)[0])
+        for command, why in (("<t 6313 25 1>", "capped at speed step 24"), ("<t 6313 126 1>", "capped"),
+                             ("<t 6313 4 0>", "forward only"), ("<t 645 61 1>", "capped at speed step 60"),
+                             ("<t 645 4 0>", "forward only"), ("<t 1 6313 25 1>", "capped")):
+            with self.subTest(command):
+                before = len(self.sent())
+                ok, text = self.session.raw(command)
+                self.assertFalse(ok)
+                self.assertIn(why, text)
+                self.assertEqual(len(self.sent()), before)
+        self.assertTrue(self.session.add_loco(1234)[0])
+        ok, text = self.session.raw("<t 1234 4 1>")
+        self.assertFalse(ok)
+        self.assertIn("no owner-approved drive limits", text)
+        self.assertTrue(self.session.raw("<t 645 0 0>")[0])                # stopping always works
 
     def test_a_raw_power_off_latches_the_stop(self) -> None:
         # S34: <0> latches as EMERGENCY STOP does; the CSB1 keeps each loco's speed through it.

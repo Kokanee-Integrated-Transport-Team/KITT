@@ -8,6 +8,7 @@ import os
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 from types import SimpleNamespace
 
 from services.pi_services import beer_orders as bo
@@ -26,6 +27,10 @@ OVAL = REPO / "kitt" / "layouts" / "oval-4x8"
 GOOD = "right-password"
 IR_FITTED = {t: True for t in ("T1", "T2", "T3", "T4")}   # every IR foul sensor confirms clear
 
+
+# D-309 keeps every loco forward only above speed 0. These tests check what the Throttle does on a reverse (the
+# block behind, semi-auto's reported direction), kept for when reverse is approved: they widen 6313 here only.
+REVERSE_FOR_TEST = mock.patch.dict(tm.SPEED_LIMITS, {6313: tm.SpeedLimit(24, True, "test only")})
 
 class Clock:
     def __init__(self, t: float = 1000.0) -> None:
@@ -328,6 +333,7 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(self.session.turnout("T1", True)[0])           # debug skips the interlock, not the IR check
         self.assertTrue(self.session.turnout("T2", False)[0])
 
+    @REVERSE_FOR_TEST
     def test_semi_auto_for_a_free_running_loco(self) -> None:
         self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.feed("<l 6313 0 0 0>")                                       # reported, reverse, stopped
@@ -397,14 +403,15 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("the route passes T1", text)
         self.assertIn("IR foul sensor", text)
-        ok, text = self.session.raw("<t 6313 30 1>")
+        ok, text = self.session.raw("<t 6313 24 1>")
         self.assertFalse(ok)
         self.assertIn("the route passes T1", text)
         self.assertEqual(len(self.session.sent), before)
         self.session.ir_clear = dict(IR_FITTED)                           # IR reads clear: allowed
         self.assertTrue(self.session.set_speed(6313, 20, True)[0])
-        self.assertTrue(self.session.raw("<t 6313 30 1>")[0])
+        self.assertTrue(self.session.raw("<t 6313 24 1>")[0])
 
+    @REVERSE_FOR_TEST
     def test_reversing_checks_the_block_behind_in_every_mode(self) -> None:
         """Owner, 2026-12-10: never into an occupied block, debug included; reversing is no way round it."""
         self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
@@ -425,12 +432,12 @@ class SessionTests(unittest.TestCase):
             self.assertTrue(self.session.set_speed(6313, 10, True)[0], mode)
         self.session.leave()
         self.session.choose(tm.DEBUG, GOOD, "CONFIRM")
-        for command in ("<t 6313 30 0>", "<t  6313 30 0>", "<t 6313 30 0 >", "<t 1 6313 30 0>"):
+        for command in ("<t 6313 24 0>", "<t  6313 24 0>", "<t 6313 24 0 >", "<t 1 6313 24 0>"):
             ok, text = self.session.raw(command, "CONFIRM")
             self.assertFalse(ok, command)
             self.assertIn("west_curve", text)
-        self.assertTrue(self.session.raw("<t  6313 30 1 >")[0])
-        self.assertEqual(self.session.sent[-1][1], "<t 6313 30 1>")       # sent as it was checked
+        self.assertTrue(self.session.raw("<t  6313 24 1 >")[0])
+        self.assertEqual(self.session.sent[-1][1], "<t 6313 24 1>")       # sent as it was checked
 
     def test_unknown_decoder_direction_needs_both_ends_clear(self) -> None:
         self.session.choose(tm.FULL, GOOD)
@@ -498,6 +505,7 @@ class SessionTests(unittest.TestCase):
         self.place(c6313=("north_bypass", "west_curve"), c688=("north_main", "east_curve"))
         self.assertEqual(self.session.yielding(6313), "")
 
+    @REVERSE_FOR_TEST
     def test_semi_auto_keeps_the_reported_direction(self) -> None:
         self.session.ir_clear = dict(IR_FITTED)                     # IR foul sensors fitted, reading clear (S29)
         self.place(c6313=("west_curve", "north_main"))
@@ -789,7 +797,7 @@ class SessionTests(unittest.TestCase):
                         self.clock.t)
         self.session.set_occupancy(self.occ_report(halt=first))
         self.assertIn("HALT", self.session.halt())
-        ok, text = self.session.set_speed(6313, 40, True)
+        ok, text = self.session.set_speed(6313, 24, True)
         self.assertFalse(ok)
         self.assertIn("<!>", text)
         self.assertTrue(self.session.stop(6313)[0])                       # stopping always works
@@ -805,7 +813,7 @@ class SessionTests(unittest.TestCase):
         second = oc.Halt(2, first.reasons + ("south_main reports a train",), ("east_curve", "south_main"), first.since)
         self.session.set_occupancy(self.occ_report(halt=second))           # a new reason: halted again
         self.assertIsNone(self.session.occ_override)
-        self.assertIn("HALT", self.session.set_speed(6313, 40, True)[1])
+        self.assertIn("HALT", self.session.set_speed(6313, 24, True)[1])
         records = [json.loads(line) for line in self.audit.read_text().splitlines()]
         self.assertTrue(any(r["action"] == "halt override" and r.get("serial") == 1 for r in records))
 
@@ -961,9 +969,9 @@ class SessionTests(unittest.TestCase):
         self.feed("<l 6313 0 128 0>")
         self.place(c6313=("west_curve", "south_main"))
         self.assertTrue(self.session.choose(tm.DEBUG, "", "CONFIRM")[0])
-        self.assertTrue(self.session.raw("<t 6313 40 1>")[0])
-        self.assertEqual(self.session.wanted[6313], (40, True))
-        self.assertEqual(self.session.driven(6313).speed, 40)
+        self.assertTrue(self.session.raw("<t 6313 24 1>")[0])
+        self.assertEqual(self.session.wanted[6313], (24, True))
+        self.assertEqual(self.session.driven(6313).speed, 24)
         self.assertFalse(self.session.raw("<t 645 30 1>")[0])             # refused: nothing recorded
         self.assertNotIn(645, self.session.wanted)
         self.assertTrue(self.session.raw("<t 645 0 0>")[0])               # stopping any loco always works
@@ -1293,7 +1301,7 @@ class SessionTests(unittest.TestCase):
         for what, action in {
             "raw CONFIRM": lambda: self.session.raw("<C RESET>", "CONFIRM"),
             "raw allowed": lambda: self.session.raw("<s>"),
-            "speed up": lambda: self.session.set_speed(6313, 30, True),
+            "speed up": lambda: self.session.set_speed(6313, 24, True),
             "function": lambda: self.session.function(6313, 2, True),
             "add loco": lambda: self.session.add_loco(645),
             "rules off": lambda: self.session.set_row_rules(False),
@@ -1358,8 +1366,8 @@ class SessionTests(unittest.TestCase):
         self.session.audit = pathlib.Path(self.tmp.name)
         before = dict(self.session.wanted)
         for what, action in {
-            "raw": lambda: self.session.raw("<t 6313 30 1>"),
-            "set_speed": lambda: self.session.set_speed(6313, 30, True),
+            "raw": lambda: self.session.raw("<t 6313 24 1>"),
+            "set_speed": lambda: self.session.set_speed(6313, 24, True),
         }.items():
             with self.subTest(what):
                 ok, text = action()
