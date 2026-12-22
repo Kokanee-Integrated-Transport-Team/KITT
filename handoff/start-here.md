@@ -42,7 +42,7 @@ charter.
    **Time format (D-358).** All KITT scheduling, train automation included, is in UTC, 24-hour
    clock, with Vancouver for reference only: `00:52 UTC (17:52 Vancouver, UTC-7)`; add the Vancouver
    date where it differs. Use it in every message to the owner and every record.
-5a. **Links in every message to the owner (D-342).** Every PR named gets two links: its GitHub URL and its dashboard card (`https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A#pr-<n>`). Every question id is its own link to its card (`...#Q-nnn`). Name a question as open only after its card status says open (D-379).
+5a. **Links in every message to the owner (D-342).** Every PR named gets two links: its GitHub URL and its dashboard card (`https://claude.ai/artifact/UpYV72SUsLq6YWkzTTS73A#pr-<n>`). Every question id is its own link to its card (`...#Q-nnn`). Name a question as open only after its card status says open (D-379). **Always show the owner first (owner, 2026-12-22):** before asking to post anything under the owner's login, quote the full text in the message; never ask with only a file path or a summary.
 6. **Records.** Only Ron edits `decisions.md`, `questions.md`, `people.md`, `README.md`, `FAMILY.md`;
    every Ron commit ends with `Coordinator: Ron`. Keep each dashboard record under about 30 KB. The repository is public: never write an email address or other personal data on this branch (2026-12-20: one was written in `handoff/ron.md`; on the owner's word the branch history was rewritten at 03:42 to remove it, see `handoff/ron.md`).
 7. **Side sessions** are started with an exact worktree path and told never to use this folder.
