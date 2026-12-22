@@ -277,3 +277,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 10:41 UTC: Ron XVII rulings on #243: one device per Pi USB net stands (P5c superseded); RTC battery minus false ERROR accepted, fix in raspberry-pi-5.toml after #243 merges (follow-up). Re-check of 30d7940 running.
 - 2026-12-22 10:50 UTC: Ron XVII: #247 round 5 (R1 pivot regression on dc start, R2 floating sections at zero start); C52 worker resumed, cap 30 calls.
 - 2026-12-22 10:53 UTC: #247 round 5 e785785 (absolute pivot outside ic, GMIN scaled near inductors only), CI pass; pre-existing 1024 V be roundoff noted; sent to Ron XVII.
+- 2026-12-22 10:53 UTC: Ron XVII: #242 round 9 (DCC groups regardless of direction) and #243 round 4 (M1b, Z2) started with their workers (caps 50 and 35 calls). Weekly 32 %. State note written to the side-session notes folder.
