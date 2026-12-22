@@ -688,7 +688,10 @@ To continue (joe-braun-FLOW, or Ron):
 4. Redraw the figures from the coordinates in Appendix A. The figures are plain SVG.
 5. The owner's answer on L1 to L12 is to be confirmed with a dashboard row; the section 9 questions have no
    Q numbers until Ron raises them as cards.
-6. Nothing is fixed, bought or powered under Phase 5 (D-487).
+6. Check each route against the site material on D-527's terms: supports at each point, cable runs and their
+   lengths against each bus's limit, where each supply and outlet is, and how each station's power and data
+   reach it. This study is one source for the Phase 5 physical audit (`handoff/phase5-physical-audit-plan.md`).
+7. Nothing is fixed, bought or powered under Phase 5 (D-487).
 
 ## Appendix A. Coordinates used for the figures (feet)
 
