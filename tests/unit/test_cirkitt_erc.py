@@ -197,6 +197,14 @@ class ErcTests(unittest.TestCase):
         findings = ce.run_erc(wiring([("W1", "track:RAIL", "det:SENSE_IN", {"link": "track -> det"})]))
         self.assertEqual(levels(findings, "link detail")[0], ce.OK)
 
+    def test_a_link_through_chained_bridges_is_joined(self) -> None:
+        places = [{"id": "track", "part": "rail", "ref": "TR1"}, {"id": "det", "part": "detector", "ref": "U2"},
+                  {"id": "hub", "title": "Hub", "part": "chain", "ref": "U3"}]
+        findings = ce.run_erc(wiring([("W1", "track:RAIL", "hub:A", {"link": "track -> det"}),
+                                      ("W2", "hub:D", "det:SENSE_IN", {"link": "track -> det"})], places))
+        self.assertNotIn(ce.ERROR, levels(findings, "link detail"))
+        self.assertEqual(levels(findings, "link detail")[0], ce.OK)
+
 
 class RealFileTests(unittest.TestCase):
     def test_test_track_wiring(self) -> None:

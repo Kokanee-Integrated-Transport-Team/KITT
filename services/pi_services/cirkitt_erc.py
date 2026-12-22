@@ -101,10 +101,16 @@ def _joined(wiring: cm.Wiring, wires: Sequence[cm.Wire], src: str, dst: str) -> 
     for wire in wires:
         adjacency.setdefault(wire.a, set()).add(wire.b)
         adjacency.setdefault(wire.b, set()).add(wire.a)
-    for ref in list(adjacency):
+    # Follow bridges from every pin reached so far, including pins reached through another bridge, so
+    # chained bridges (a-b, b-c, c-d) are one path.
+    pending = list(adjacency)
+    while pending:
+        ref = pending.pop()
         for x, y in wiring.part_of(ref[0]).bridges:
             if ref[1] in (x, y):
                 other = (ref[0], y if ref[1] == x else x)
+                if other not in adjacency:
+                    pending.append(other)
                 adjacency.setdefault(ref, set()).add(other)
                 adjacency.setdefault(other, set()).add(ref)
     start = [ref for ref in adjacency if ref[0] == src]
