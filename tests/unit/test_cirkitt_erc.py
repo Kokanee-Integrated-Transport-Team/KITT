@@ -483,6 +483,38 @@ class PiHeaderTests(unittest.TestCase):
         self.assertError([("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "pi:GND")], "stack", extra=places)
         self.assertFalse([f for f in self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDA", "pi:GND")], places)])
 
+    def test_every_wired_supply_conductor_is_on_the_pi_ground(self) -> None:
+        # Round 7: with a supply's plus on PWR_IN, every other wired conductor of it is the minus of a 5 V port
+        # whose plus is on PWR_IN, on the Pi's GND net. Ron XVII's cases G1, G2, G4, G5, H1, H2 and H3b.
+        cell = lambda plus, minus: {"plus": plus, "minus": minus, "volts": 5.0}
+        self.round5([part("psu-pm", [("VP", "power_out"), ("COM", "passive"), ("VN", "power_out")],
+                          drives=[cell("VP", "COM"), cell("COM", "VN")]),
+                     part("psu-stack", [("V10", "power_out"), ("MID", "passive"), ("GNDA", "passive")],
+                          drives=[cell("V10", "MID"), cell("MID", "GNDA")]),
+                     part("psu-bstack", [("V5A", "power_out"), ("GNDA", "passive"), ("V5B", "power_out"), ("GNDB", "passive")],
+                          bridges=[("GNDA", "V5B")], drives=[cell("V5A", "GNDA"), cell("V5B", "GNDB")]),
+                     part("psu-x125", [("V5", "power_out"), ("G5", "passive"), ("V12", "power_out"), ("G12", "passive")],
+                          bridges=[("G5", "V12")], drives=[cell("V5", "G5"), {"plus": "V12", "minus": "G12", "volts": 12.0}]),
+                     part("psu-tri", [(n, "passive") for n in ("A", "AN", "B", "BN", "C", "CN")],
+                          bridges=[("AN", "B"), ("BN", "C")], drives=[cell("A", "AN"), cell("B", "BN"), cell("C", "CN")])],
+                    supplies=["psu-pm", "psu-stack", "psu-bstack", "psu-x125", "psu-tri"])
+        places = self.place(("pm", "psu-pm"), ("stack", "psu-stack"), ("bstack", "psu-bstack"), ("x125", "psu-x125"),
+                            ("tri", "psu-tri"))
+        cases = {
+            "G1": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "mega:GND1"), ("pi:USB_1", "mega:USB")],
+            "G2": [("pm:VP", "pi:PWR_IN"), ("pm:VN", "mega:GND1")],
+            "G4": [("bstack:V5A", "pi:PWR_IN"), ("bstack:GNDB", "mega:GND1")],
+            "G5": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "csb1:TRACK_A_2")],
+            "H1": [("x125:V5", "pi:PWR_IN"), ("x125:G12", "mega:GND1")],
+            "H2": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "hub:USB_UP"), ("mega:USB", "hub:USB_DS_1")],
+            "H3b": [("tri:A", "pi:PWR_IN"), ("tri:AN", "pi:GND"), ("tri:CN", "mega:GND1")],
+        }
+        for name, wires in cases.items():
+            with self.subTest(name):
+                self.assertError(wires, extra=places)
+        self.assertFalse(self.d267([("tri:A", "pi:PWR_IN"), ("tri:AN", "pi:GND")], places))
+        self.assertFalse(self.d267([("bstack:V5A", "pi:PWR_IN"), ("bstack:GNDA", "pi:GND")], places))
+
     def test_an_rtc_battery_minus_wired_anywhere_is_refused(self) -> None:
         # Round 6, R2: BAT_POS on RTC_BAT; BAT_NEG on the Mega's 5 V or the track output is refused.
         self.assertFalse(self.d267([("bat:BAT_POS", "pi:RTC_BAT")]))
