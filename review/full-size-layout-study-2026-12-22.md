@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 07:40 UTC 2026-12-22
-(00:40 Vancouver, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 08:00 UTC 2026-12-22
+(01:00 Vancouver, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -211,7 +211,7 @@ records each rule rests on. L13 to L22 are proposed by this study from the readi
 | L16 | No fixings into the exposed-aggregate core wall; fixings into the suite separation or corridor wall only with the agreement of the coordinating registered professional (or a code consultant if one is retained), the landlord and, where required, the City | Proposed. The landlord and code consultant part is disregarded by the owner (D-546, question 13); the rest stands |
 | L17 | A station that lifts or moves a can (elevator, unloader, wall lift) sits in a coffer, clear of beam and enclosure soffits | Proposed |
 | L18 | Track crosses beams and enclosure bands at right angles; no track runs along an enclosure band within the sprinkler obstruction distance | Proposed |
-| L19 | No new wall openings other than the two wellness room hatches (W2, office fronts, the demising wall and the corridor wall stay whole) | Proposed |
+| L19 | No new wall openings other than the two wellness room hatches (W2, office fronts, the demising wall and the corridor wall stay whole) | Proposed; amended for W2 by D-554 (the W2 opening is accepted) |
 | L20 | Every KITT element in the project area is restrained against earthquake under S2, and every overhead element over an exit or path of travel under N1; sized and checked per section 4.6 (no structural engineer for this scope, D-546) | Proposed. No structural engineer for this scope (D-546); sizing and checking per section 4.6 |
 | L21 | The pickup point, BOS-1 and the KITT LINK screen are reachable without entering the wellness room | Proposed (D-518 left the wellness room point open for this study) |
 | L22 | Wherever track is over occupied floor, food preparation or circulation, a continuous containment (raised edge or catch tray sized for a derailed car and a can) is provided; stations that lift a can have a catch below the lift path | Required over desks (D-531) and over the kitchen island, lounge seating and pool table (D-532); proposed elsewhere |
@@ -354,8 +354,8 @@ and checked by Flow, and the stakeholder report states the method (L14, L16, L20
    engineer (internal review is peer review by another team member), before anything is fixed.
 
 ID1.00 construction general note 4 asks for a structural engineer's field review report and letter of assurance
-for restraint of non-structural elements in the fit-out. Whether that note covers KITT, which is owner equipment,
-is the owner's decision; D-546 records no structural engineer for this scope.
+for restraint of non-structural elements in the fit-out. D-552: that note does not cover KITT; KITT's hangers,
+bracing and station frames are sized and checked per this section.
 
 ### 4.5 Comparison
 
@@ -508,6 +508,25 @@ slightly wherever it passes over desks so that L1 holds.
   (sprinkler heads, L14); two passing sidings taking the turnout count past D-396's 11. C1 to C3 show ways to
   resolve the station and wall points if the owner wants them resolved.
 
+### 6.3c Phase 1: kitchen and wellness room (Figure 9)
+
+Owner's note on Q-185 (D-554): "SHOWS MAXIMUM EXPANSION. KITCHEN WELLNESS ROOM WILL BE FIRST". Phase 1 is the
+part of revision 2 around the kitchen, pool table and wellness room:
+
+- **Track.** The inner loop (north straight from the inner west leg to the east wall, east leg, south leg back to
+  the inner west leg, inner west leg), about 76 ft, and the wellness room route through both hatches, about
+  46 ft: about 121 ft of main. Loading and unloading sidings on the room side of the east leg.
+- **Turnouts.** T-L and T-E (the wellness route, a reversing section with its auto-reverser and four insulated
+  rail gaps), loading siding 2, unloading siding 2: 6. T-W and T-S, where later phases join the inner loop, are
+  laid as plain curves in phase 1 or as turnouts set for the loop with their other route stopped; laying them as
+  turnouts from the start avoids lifting the loop later (two more turnouts, 8 in all).
+- **Stations.** Loading (fridge and elevator) and unloading (unloader, #173 wall lift not integrated until fully
+  tested, pickup, BOS-1) in the pool table room; hatch 1 and hatch 2 in the wellness room walls; e-stops ES1 to
+  ES5 and the master (6.6).
+- **Not in phase 1.** The north straight west of the inner west leg, the arrival leg, the W2 opening, the south
+  straight, the U-turn and the passing sidings.
+- **Rules.** L1 is met in phase 1 (no track over desks); L22 catch over the kitchen and the lounge (D-532).
+
 ### 6.4 Comparison
 
 | | Sketch Phase I | C1 | C2 | C3 (with C1) | S (sketch shifted, I and II) |
@@ -539,17 +558,26 @@ leg runs west through W2 to the arrival leg; the link round the north end of W2 
   entry, turns west, comes back north near the boardroom's east wall and runs west as the south straight (as
   sketched) to the U-turn. Wellness room route: leaves the north straight between grids 7 and 8, up through the
   lounge, through hatch 1 and the wellness room, through hatch 2 and into the east leg.
-- **Direction of running.** One direction everywhere: north straight eastbound, east leg southbound, south leg
-  westbound, arrival leg southbound, south straight westbound, inner west leg northbound, wellness route
-  northbound then southbound into the east leg. Every turnout faces this direction, so the network has no
-  reversing section (checked segment by segment). The wellness route's junction with the north straight must
-  face eastbound; the markup's curve there reads westbound, which would make the wellness route a reversing
-  loop.
+- **Direction of running.** North straight eastbound, east leg southbound, south leg westbound, arrival leg
+  southbound, south straight westbound, inner west leg northbound. The wellness route's junction T-L faces
+  westbound as the markup drew it (D-554), so the wellness route is a reversing section: a train enters it from
+  the north straight running westbound (after reversing up the east leg past T-E, or on a westbound run) and
+  leaves it southbound into the east leg at T-E, or the other way round.
+- **Reversing section (D-554).** Insulated gaps in both rails at each end of the wellness route, clear of the
+  fouling points of T-L and T-E: one on the lounge leg just north of T-L (south of the north duct band, between
+  grids 7 and 8), one on the east leg just south of hatch 2 (between the hatch and T-E). About 34 ft (10.5 m)
+  between the gaps (Figures 8 and 9). The section is fed through an auto-reverser that swaps its polarity when a
+  train bridges a gap. To check under D-527 (UNVERIFIED): the longest train, so that it fits between the gaps
+  with stopping distance (no train length is recorded); whether a DCC-EX output can reverse polarity itself or a
+  separate auto-reverser board is needed; the reverser's trip current and timing against the district's
+  short-circuit trip (`full-size-layout.md` section 1), so the reverser acts before the district trips; the
+  BD20 detector on the section; and the two hatches inside the section (a hatch must be proven open before a
+  train enters, and the polarity swap happens with the train in the opening).
 - **Length.** About 255 ft of main (north straight and east and south legs about 110 ft, arrival leg and south
   straight about 72 ft, U-turn about 13 ft, inner west leg about 19 ft, wellness route about 46 ft, less the
   overlaps at the turnouts), plus passing sidings about 35 ft and the station sidings.
 - **Turnouts.** Six junctions (T-A, T-W, T-L, T-E, T-S, T-J), loading siding 2, unloading siding 2, passing
-  sidings 4: 14, against D-396's "about 11" (L8; D-528 noted 12).
+  sidings 4: 14 at maximum build-out (D-554).
 - **L1 and L22.** As D-531 and D-532: the north straight runs over the south desk row of the pods between grids 2
   and 5, with the derailment catch along it; the catch is also required over the lounge (wellness route), the
   kitchen (inner west leg, south leg) and the arrival seating (arrival leg). No track passes over the pool table.
@@ -565,8 +593,8 @@ leg runs west through W2 to the arrival leg; the link round the north end of W2 
   is about 0.6 ft north of the office fronts and about 0.7 ft from the south duct band (sprinkler heads, L14);
   the arrival leg's south end is about 3 ft from the suite entry (L9: no hanger or post in the entry path).
 
-The study's advice on revision 2: settle the wellness junction direction (eastbound) and the W2 opening and
-upper-cabinet notch at the design stage; the turnout count (14) goes to the owner against D-396. S (6.3a) and
+D-554: the W2 opening is accepted, with the opening and the upper-cabinet notch settled at the design stage
+(L19 amended for W2); the 14 turnouts are the maximum build-out. S (6.3a) and
 C1 to C3 stay in the study as options for the stakeholder report (6.4a).
 
 For S, the study's advice is to take
@@ -578,7 +606,7 @@ on routed runs (the point D-518 left open).
 
 | Option | How it works | Pros | Cons | Effect on the rest of KITT |
 |---|---|---|---|---|
-| Combined route, revision 2 (Figure 8), current | One north straight east to the east wall, east leg with the station sidings, south leg through W2 into the arrival leg, inner west leg, wellness route, and the sketch's south straight and U-turn; one direction of running | Follows the owner's markup; about 255 ft of main; second train on the oval; hatches closed except on routed runs; stations outside the wellness room; no wall crossings | Over the south desk row on the north straight (owner allows); 14 turnouts; a W2 opening through the upper cabinets; south straight close to the office fronts and the south enclosure band | Six junctions and two passing sidings for the turnout controllers and dispatcher; districts and boosters sized for about 255 ft (`full-size-layout.md` section 1) |
+| Combined route, revision 2 (Figure 8), current | One north straight east to the east wall, east leg with the station sidings, south leg through W2 into the arrival leg, inner west leg, wellness route, and the sketch's south straight and U-turn; one direction of running, with the wellness route as a reversing section (D-554) | Follows the owner's markup; about 255 ft of main; second train on the oval; hatches closed except on routed runs; stations outside the wellness room; no wall crossings | Over the south desk row on the north straight (owner allows); 14 turnouts; a W2 opening through the upper cabinets; south straight close to the office fronts and the south enclosure band | Six junctions and two passing sidings for the turnout controllers and dispatcher; districts and boosters sized for about 255 ft (`full-size-layout.md` section 1) |
 | S, the sketch shifted off the desks (Figure 7) | Owner's Phase I loop around the lounge, wellness room, pool table and kitchen; Phase II through the open aisle with two passing sidings and a loop through the arrival area; only the Phase II north line and siding moved south off the desks | Follows the owner's plan (D-523); about 237 ft for several trains and long signal demonstrations; every lap shows the wellness room hatches | As sketched: two W2 crossings, loading inside the wellness room on the suite separation, legs under beams, passing sidings take turnouts past 11 | Hatches cycle every lap (R-wall-hatch); more districts and boosters for the length (`full-size-layout.md` section 1); turnout count above D-396 |
 | C1, east loop (Figure 3) | One loop around the same rooms with both stations in the pool table room; wye tail west for Phase II | Shortest (about 100 ft); all legs in coffers; no wall openings beyond the hatches | Hatches cycle every lap; Phase II length depends on what is added | Smallest first build; stations on floor frames, no fixings into the suite separation |
 | C2, inner loop with a wellness route (Figure 4) | Normal running on an inner loop; a separate interlocked route through the wellness room used only when routed | Hatches stay closed except on routed runs; trains keep running while the room is in use | Two more junctions and about 14 ft more track than C1 | Two more interlocked junctions for the turnout controllers (NODE-TC) and the dispatcher |
