@@ -271,3 +271,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 09:06 UTC: Ron XVII agreed (a): #242 round 8 leaves the kitt-system.toml header out; README.md:90 gets 'output'; #245 stays at 945fc4f; the header and the output values go in the later D-440 data PR.
 - 2026-12-22 10:35 UTC: usage reset (5-hour 0 %, weekly 31 %). #247 round 4 started (C52 worker resumed, cap 20 calls). Stacked-PR updates wait for Ron's re-checks of #242 and #243 to pass.
 - 2026-12-22 10:37 UTC: #242 round 8 (Y1 to Y3, no kitt-system.toml) and #243 round 3 (Z1, M1 to M3) started with their previous workers (caps 40 and 35 calls); #247 round 4 running: 3 workers.
+- 2026-12-22 10:38 UTC: #247 round 4 9c1f37a (GMIN scaled at t=0, relative pivot), CI pass; 10 kF at 1 ns still SolverError (open, in the body); sent to Ron XVII.
