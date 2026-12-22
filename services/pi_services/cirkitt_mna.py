@@ -30,7 +30,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 GROUND = ("0", "gnd", "GND")
 GMIN = 1e-12                  # siemens from every node to ground
 VT = 0.025852                 # thermal voltage at 27 degC
-R_IC = 1e-6                   # ohms in series with each capacitor in the t = 0 solve of a "zero" start
+IC_STEP = 1e-6                # the t = 0 solve of a "zero" start: a backward-Euler step of dt times this
 Value = Union[float, Callable[[float], float]]
 
 
@@ -202,10 +202,10 @@ class Circuit:
             elif e.kind == "C":
                 if dc:
                     continue                                  # open at DC (GMIN keeps the nodes defined)
-                if method == "ic":                            # t = 0: a source at its start voltage
+                if method == "ic":                            # t = 0: v = v0 + i dt / C, in series form
                     branch(e, e.state_v)
                     if A is not None:
-                        A[e.branch][e.branch] -= R_IC
+                        A[e.branch][e.branch] -= dt / float(e.value)
                     continue
                 geq = (2.0 if method == "trap" else 1.0) * float(e.value) / dt
                 j = geq * e.state_v + (e.state_i if method == "trap" else 0.0)
@@ -215,10 +215,7 @@ class Circuit:
                 if dc:
                     branch(e, 0.0)                            # a short at DC
                     continue
-                if method == "ic":                            # t = 0: a source at its start current
-                    i_out(e.a, e.b, e.state_i)
-                    continue
-                geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)
+                geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)   # "ic" stamps as "be"
                 k = e.state_i + (geq * e.state_v if method == "trap" else 0.0)
                 g(e.a, e.b, geq)
                 i_out(e.a, e.b, k)
@@ -289,8 +286,6 @@ class Circuit:
                 else:
                     geq = (2.0 if method == "trap" else 1.0) * float(e.value) / dt
                     out[e.name] = geq * v - (geq * e.state_v + (e.state_i if method == "trap" else 0.0))
-            elif e.kind == "L" and method == "ic":
-                out[e.name] = e.state_i
             elif e.kind == "L":
                 geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)
                 out[e.name] = geq * v + e.state_i + (geq * e.state_v if method == "trap" else 0.0)
@@ -338,15 +333,17 @@ class Circuit:
                 e.state_i = e.params.get("i0", 0.0) if e.kind == "L" else 0.0
                 if e.kind == "D":
                     e.vd = 0.0
-            # The t = 0 point: each capacitor is a voltage source at its start voltage (behind R_IC,
-            # so capacitors in parallel or across a source still solve) and each inductor a current
-            # source at its start current; the sources and the rest of the circuit set the other
-            # values. The element states are left at rest for the first step.
+            # The t = 0 point: a backward-Euler step of dt * IC_STEP from rest. Each capacitor stamps
+            # in series form (its start voltage behind dt * IC_STEP / C on its own branch row), so the
+            # matrix keeps the node conductances and capacitors share charge as they should; each
+            # inductor stamps its Norton form (i0 beside dt * IC_STEP / L), so a node joined only by
+            # inductors divides as they do. The element states are left at rest for the first step.
+            eps = dt * IC_STEP
             try:
-                x0 = self._solve_point(0.0, None, "ic", False)
+                x0 = self._solve_point(0.0, eps, "ic", False)
             except ZeroDivisionError as exc:
                 raise SolverError("no single solution at t = 0 s") from exc
-            first = self._solution(x0, self._currents(x0, 0.0, None, "ic", False), 0.0)
+            first = self._solution(x0, self._currents(x0, 0.0, eps, "ic", False), 0.0)
         node_names = list(self.nodes) if probes is None else [p for p in probes if p in self.nodes]
         element_names = [e.name for e in self.elements] if probes is None else [p for p in probes if p in self._names]
         trace = Trace([], {n: [] for n in node_names}, {n: [] for n in element_names})
@@ -355,11 +352,15 @@ class Circuit:
         self._record(trace, first)
         for step in range(1, steps + 1):
             t = step * dt
+            # After a "zero" start the states hold no consistent capacitor current or inductor
+            # voltage for trap to use, so the first step is backward Euler (outside the LU cache).
+            first_be = start == "zero" and step == 1
+            step_method = "be" if first_be else method
             try:
-                x = self._solve_point(t, dt, method, False, cache)
+                x = self._solve_point(t, dt, step_method, False, None if first_be else cache)
             except ZeroDivisionError as exc:
                 raise SolverError(f"no single solution at t = {t:g} s") from exc
-            currents = self._currents(x, t, dt, method, False)
+            currents = self._currents(x, t, dt, step_method, False)
             for e in self.elements:
                 e.state_v = self._node_v(x, e.a) - self._node_v(x, e.b)
                 e.state_i = currents[e.name]

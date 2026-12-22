@@ -206,6 +206,48 @@ class TransientTests(unittest.TestCase):
         tr = c.transient(10e-6, 1e-6, start="zero")
         self.assertAlmostEqual(tr.voltages["a"][0], 5.0, places=9)
 
+    def test_zero_start_capacitive_divider_shares_charge(self) -> None:
+        """5 V, 1 uF, a node, 1 nF to ground: the node starts at 5 x 1000 / 1001 V."""
+        for method in ("trap", "be"):
+            c = m.Circuit()
+            c.vsource("V1", "a", "0", 5.0)
+            c.capacitor("C1", "a", "b", 1e-6)
+            c.capacitor("C2", "b", "0", 1e-9)
+            tr = c.transient(10e-6, 1e-6, method=method, start="zero")
+            self.assertAlmostEqual(tr.voltages["b"][0], 5.0 * 1000 / 1001, delta=1e-6, msg=method)
+
+    def test_zero_start_parallel_capacitors_share_charge(self) -> None:
+        """1 uF at 5 V beside 1 nF at 0 V: the node starts at 5 x 1000 / 1001 V."""
+        c = m.Circuit()
+        c.capacitor("C1", "a", "0", 1e-6, v0=5.0)
+        c.capacitor("C2", "a", "0", 1e-9, v0=0.0)
+        c.resistor("R", "a", "0", 1e6)
+        tr = c.transient(10e-6, 1e-6, start="zero")
+        self.assertAlmostEqual(tr.voltages["a"][0], 5.0 * 1000 / 1001, delta=1e-5)
+
+    def test_zero_start_series_inductors_divide(self) -> None:
+        """5 V, 10 mH, a node, 1 mH, 100 ohm, i0 = 0: the node starts at 5 / 11 V."""
+        for method in ("trap", "be"):
+            c = m.Circuit()
+            c.vsource("V1", "a", "0", 5.0)
+            c.inductor("L1", "a", "b", 10e-3)
+            c.inductor("L2", "b", "c", 1e-3)
+            c.resistor("R", "c", "0", 100)
+            tr = c.transient(10e-6, 1e-6, method=method, start="zero")
+            self.assertAlmostEqual(tr.voltages["b"][0], 5.0 / 11, delta=1e-3, msg=method)
+            self.assertAlmostEqual(tr.voltages["c"][0], 0.0, delta=1e-3, msg=method)
+            self.assertAlmostEqual(tr.currents["L1"][0], 0.0, delta=1e-9, msg=method)
+
+    def test_zero_start_trap_first_step(self) -> None:
+        """RC from rest with trap: v(dt) and v(RC) follow 5 (1 - exp(-t / RC))."""
+        c = m.Circuit()
+        c.vsource("V1", "a", "0", 5.0)
+        c.resistor("R", "a", "b", 1000)
+        c.capacitor("C", "b", "0", 1e-6)
+        tr = c.transient(1e-3, 1e-6, method="trap", start="zero", probes=["b"])
+        self.assertAlmostEqual(tr.voltages["b"][1], 5 * (1 - math.exp(-1e-3)), delta=5e-6)
+        self.assertAlmostEqual(tr.voltages["b"][-1], 5 * (1 - math.exp(-1)), delta=1e-3)
+
 
 class LuTests(unittest.TestCase):
     def test_lu_with_pivoting(self) -> None:
