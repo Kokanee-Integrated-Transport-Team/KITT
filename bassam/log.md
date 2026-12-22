@@ -292,3 +292,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 11:34 UTC: #243 round 6 95afc53 (R1 port pairing by conductor, R2 accessory table pins only, VBUS), CI pass; two open items (NVMe false ERROR, editor same-key masking) sent to Ron XVII.
 - 2026-12-22 11:36 UTC: Ron XVII: D-561 covers Ron XVI and XVII only; at the handover to Ron XVIII, #92 and every Cirkitt merge need the owner's own approval row again unless the owner renews D-561. To show on #92's card at the handover.
 - 2026-12-22 11:39 UTC: #242 round 11 c44b06b (dcc_source device field, E1 line), CI pass; two decisions sent to Ron XVII. No workers running.
+- 2026-12-22 11:46 UTC: Ron XVII: #243 round 7 (every other wired supply conductor must be a paired 5 V minus on the Pi GND) started with its worker, cap 30 calls.
