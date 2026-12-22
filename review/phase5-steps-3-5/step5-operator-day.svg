@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1258" viewBox="0 0 1560 1258">
+<defs>
+<marker id="a_data" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222222"/></marker>
+<marker id="a_start" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
+<marker id="a_file" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1565c0"/></marker>
+<marker id="a_plan" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888888"/></marker>
+<marker id="a_safety" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b00020"/></marker>
+</defs>
+<rect x="0" y="0" width="1560" height="1258" fill="#ffffff"/>
+<text x="20" y="28" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" text-anchor="start" fill="#111111">The operator's day on KITT, with the check at each step and its state on main</text>
+<text x="20" y="48" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#444444">Main at 8f52c19, read 2026-12-22. Test oval first, full layout after. Nothing runs before D-215 as amended by D-451 is met. KITT LINK shows; it never decides that power is off (CLAUDE.md:75).</text>
+<text x="40" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">Step, and what KITT LINK shows</text>
+<text x="500" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">Checks at this step</text>
+<text x="1110" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">State on main, and ids</text>
+<rect x="40" y="90" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="108" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">1. Start of day: walk the layout before any power</text>
+<text x="48" y="130" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: nothing yet (the Pi is off)</text>
+<rect x="490" y="90" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="108" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Only roster locos on the track (D-307)</text>
+<text x="500" y="123" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- No tools or metal on the rails; feeders plugged in after any cleaning (SAFETY.md:66-69)</text>
+<text x="500" y="138" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Every e-stop released and reset (D-509)</text>
+<text x="500" y="153" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Full layout: GFCI TEST and RESET (D-331, D-451)</text>
+<rect x="1110" y="90" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="98" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="108" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Daily procedure not written (P5-505)</text>
+<rect x="1120" y="113" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="123" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">E-stops not designed (P5-40, PA-30)</text>
+<rect x="40" y="214" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="232" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">2. Power on, in a set order</text>
+<text x="48" y="254" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: nothing yet; the e-stop state will not show (P5-504)</text>
+<rect x="490" y="214" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="232" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Proposed order (system-review.md:432-437, items 11 to 16): Pi, then each CSB1</text>
+<text x="500" y="247" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">   (track power off at boot), hut 0 Mega, 12 V accessory supply; Rev H 24 V last</text>
+<text x="500" y="262" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- CSB1 logic runs on isolator VBUS while the Pi is on (L-2, PA-1; Q-181 waits)</text>
+<text x="500" y="277" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- No station moves after power-up until the Pi confirms the train state (D-510 (2))</text>
+<text x="500" y="292" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Until the KITT build is flashed: no rail connected, or the CSB1 access point</text>
+<text x="500" y="307" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">   confirmed off by a scan (D-553 (2))</text>
+<rect x="1110" y="214" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="222" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="232" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Power-up order not written (P5-1)</text>
+<rect x="1120" y="237" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="247" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">POWEROFF at boot never flashed (P5-52)</text>
+<rect x="1120" y="252" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="262" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">No program gives the D-510 confirmation (P5-102)</text>
+<rect x="40" y="338" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="356" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">3. Pi and KITT LINK start</text>
+<text x="48" y="378" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: every block UNKNOWN, firmware line, link panes, mode</text>
+<text x="48" y="392" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">banner</text>
+<rect x="490" y="338" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="356" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- KITT LINK opens at login (docs/link-monitor.md:1216-1240)</text>
+<text x="500" y="371" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Every block UNKNOWN until a live report (D-310)</text>
+<text x="500" y="386" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Firmware check matches; every link pane live; no VIEW ONLY banner (D-497)</text>
+<text x="500" y="401" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Last-known snapshot reviewed (D-258)</text>
+<rect x="1110" y="338" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="346" width="11" height="11" fill="#1a7f37"/>
+<text x="1138" y="356" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Login start, D-497 banner, occupancy D-310 built</text>
+<rect x="1120" y="361" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="371" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Only 2 links known (P5-506)</text>
+<rect x="1120" y="376" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="386" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Snapshot not built (P5-505)</text>
+<rect x="40" y="462" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="480" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">4. Safe start, before every lap, drive or delivery run</text>
+<text x="48" y="502" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: the lap terminal (developer mode) and the CSB1 pane</text>
+<rect x="490" y="462" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="480" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Typed checklist, with 'only roster locos' (D-307)</text>
+<text x="500" y="495" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Speed 0 sent to every roster loco with power off (PR #124)</text>
+<text x="500" y="510" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- CHECKED typed (D-306); ON typed: power on, district latches clear (D-441); GO typed</text>
+<text x="500" y="525" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- The person at the keyboard can see the train (P5-501)</text>
+<rect x="1110" y="462" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="470" width="11" height="11" fill="#1a7f37"/>
+<text x="1138" y="480" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Checklist (#219) and speed 0 first (#124) built</text>
+<rect x="1120" y="485" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="495" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">CHECKED not built (P5-52)</text>
+<rect x="1120" y="500" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="510" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Full layout: who watches the train (PQ-502)</text>
+<rect x="40" y="586" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="604" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">5. A delivery run: a supervised live test (DR2, D-518)</text>
+<text x="48" y="626" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: order state and the run step, read only</text>
+<rect x="490" y="586" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="604" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Order from KITT LINK in person or BOS-1 (D-501)</text>
+<text x="500" y="619" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Each turnout lined and confirmed before the train moves (D-249, D-400)</text>
+<text x="500" y="634" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Every block on the route known clear (D-001); elevator cut-out (D-506)</text>
+<text x="500" y="649" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Person types TAKEN at the pickup (D-511)</text>
+<rect x="1110" y="586" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="594" width="11" height="11" fill="#5f5f5f"/>
+<text x="1138" y="604" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Delivery runs are design only (docs/beer-delivery-runs.md)</text>
+<rect x="1120" y="609" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="619" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Lined confirmation not built (D-302)</text>
+<polyline points="250,194 250,213" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<polyline points="250,318 250,337" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<polyline points="250,442 250,461" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<polyline points="250,566 250,585" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<polygon points="250,710 420,748 250,786 80,748" fill="#ffffff" stroke="#333333" stroke-width="1.4"/>
+<text x="250" y="745" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">Fault, alarm or e-stop</text>
+<text x="250" y="761" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">during the run?</text>
+<polyline points="250,690 250,709" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<rect x="40" y="810" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="828" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">6a. A fault: short or trip, link lost, sensor ambiguous</text>
+<text x="48" y="850" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: the ALERT line in the CSB1 pane; no Alarms tab</text>
+<rect x="490" y="810" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="828" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- The district latches off and its locos go to speed 0 (D-441)</text>
+<text x="500" y="843" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- The run's own stop sequence on any fault (supervised-drive.md:156-170)</text>
+<text x="500" y="858" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Person finds the cause by eye (CLAUDE.md:75); power back only on a person's command,</text>
+<text x="500" y="873" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">   then step 4</text>
+<rect x="1110" y="810" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="818" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="828" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Latch-off not built (D-441); Alarms tab not built (P5-133)</text>
+<rect x="1120" y="833" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="843" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Booster trips not seen by the Pi (P5-110)</text>
+<rect x="1120" y="848" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="858" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">No written recovery procedure (P5-505)</text>
+<rect x="40" y="934" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="952" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">6b. An e-stop is pressed (any station, or the master)</text>
+<text x="48" y="974" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: nothing about the e-stop itself (P5-504, PQ-501)</text>
+<rect x="490" y="934" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="952" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Hardware removes power with no Pi (D-509)</text>
+<text x="500" y="967" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Release must not restore power: the stop latches (D-441)</text>
+<text x="500" y="982" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Reset at the e-stop, look at the layout, then step 4 with CHECKED (D-306)</text>
+<rect x="1110" y="934" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="942" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="952" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Master stop does not latch as drawn (PA-1; Q-181 waits)</text>
+<rect x="1120" y="957" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="967" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Station e-stops not designed (PA-30)</text>
+<rect x="40" y="1058" width="420" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="48" y="1076" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">7. End of day</text>
+<text x="48" y="1098" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#1f4e99">KITT LINK: the stop line, then the snapshot panel (planned)</text>
+<rect x="490" y="1058" width="600" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<text x="500" y="1076" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Runs finished; stop sequence; the CSB1 confirms power off (&lt;p0)</text>
+<text x="500" y="1091" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- KITT LINK writes the last-known snapshot (D-258); daily backup</text>
+<text x="500" y="1106" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">- Pi shut down before the bar is switched off; feeders unplugged before cleaning</text>
+<rect x="1110" y="1058" width="430" height="104" rx="4" fill="#ffffff" stroke="#333333" stroke-width="1.4" />
+<rect x="1120" y="1066" width="11" height="11" fill="#1a7f37"/>
+<text x="1138" y="1076" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Stop sequence and daily backup built</text>
+<rect x="1120" y="1081" width="11" height="11" fill="#b45309"/>
+<text x="1138" y="1091" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Snapshot not built (D-258)</text>
+<rect x="1120" y="1096" width="11" height="11" fill="#b00020"/>
+<text x="1138" y="1106" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Shutdown order not written (P5-505)</text>
+<polyline points="250,786 250,809" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<text x="258" y="802" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">fault</text>
+<polyline points="420,748 476,748 476,964 462,964" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<text x="428" y="740" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">e-stop</text>
+<polyline points="80,748 14,748 14,1098 38,1098" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<text x="34" y="741" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="normal" text-anchor="start" fill="#222222">no: end of day</text>
+<polyline points="40,890 30,890 30,754" fill="none" stroke="#222222" stroke-width="1.4" />
+<polyline points="30,742 30,532 38,532" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<polyline points="335,729 470,729 470,556 462,556" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<text x="342" y="723" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#222222">no: next run</text>
+<text x="44" y="528" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#111111">back to 4</text>
+<polyline points="460,1014 482,1014 482,546 462,546" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<text x="456" y="542" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="end" fill="#111111">back to 4</text>
+<rect x="20" y="1186" width="1520" height="62" fill="#ffffff" stroke="#999999"/>
+<text x="30" y="1206" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">Legend</text>
+<rect x="110" y="1196" width="11" height="11" fill="#1a7f37"/>
+<text x="128" y="1206" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">built on main</text>
+<rect x="259" y="1196" width="11" height="11" fill="#b45309"/>
+<text x="277" y="1206" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">decided, not built</text>
+<rect x="443" y="1196" width="11" height="11" fill="#b00020"/>
+<text x="461" y="1206" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">not designed, not written or not decided</text>
+<rect x="781" y="1196" width="11" height="11" fill="#5f5f5f"/>
+<text x="799" y="1206" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">design only</text>
+<polyline points="110,1230 170,1230" fill="none" stroke="#222222" stroke-width="1.4"  marker-end="url(#a_data)"/>
+<text x="180" y="1234" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">order of steps; a branch label names the condition</text>
+<text x="620" y="1234" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#111111">Hardwired stops act at any step without the Pi (D-509). KITT LINK text in blue is what the screen shows.</text>
+</svg>

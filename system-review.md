@@ -2614,3 +2614,1462 @@ No area covered the following, or two areas disagreed.
 - G16 Firmware. None exists for the HSU reader driver and PN532 wake-up (AN10609_3), the CAN link spec and node id, the safe start order (pulse, attach, V+ last), the Timer2 COM2B rule, the BOD fuse procedure, or the dead-frog occupancy rule. The bench tests from all areas (J-1, J-2, J-5, J-13, J-15, J-17, J-18, J-21, J-23, J-24, J-27, J-36, J-37, J-41, J-43, J-49) are not yet gathered into one D-395 bench plan.
 - G17 Cost of the changes. Only the 10 extra OKI ($85.20 CAD) was priced. Unpriced: one G2R-2 per set; the GST60A12 or a second GST40A12; fuses and holders; Schottky diodes; keyed connectors; a 5 A barrel adapter; a C13 cord; pull-ups, RC parts, preload resistors, latch parts, timer, reader power switch and 4-core leads; Peco bonds, insulated joiners and servo mounts. Removing the $20.00 CAD central reader supply offsets part.
 - G18 Diagram version. D-417 and the owner work list name version 5; the work list mentions a copy at 8; the folder README says 9. This review used the coordination copy at 7439cb3 and the live page's reader rows; the report must name the version checked.
+
+<!-- Phase 5 steps 3 to 5, added by Ron XVIII 2026-12-22 from workflow wf_1d5b18e6-b7c (per step: draft, adversarial check, final). Figures in review/phase5-steps-3-5/; each step's corrections list is in the same folder. -->
+
+## The beer chain (Phase 5, step 3)
+
+Final, 2026-12-22, for Ron XVIII (desk review started 19:40 UTC (12:40 Vancouver, UTC-7); final revised 20:00 UTC (13:00 Vancouver, UTC-7) after an adversarial check, whose 25 points and their outcome are listed in step3-corrections.md). This is a paper review. Nothing was bought, built, wired, flashed, powered, edited in the repository, committed or posted (D-215 as amended by D-451, decisions.md:85, :248). It follows the order of work at the head of this file (item 3: order, fridge, elevator, train, lift, delivery) and the standing rule D-527 (decisions.md:324): an option counts only if every power path and link it needs is physically possible across the whole system.
+
+Method. Each stage of the chain was traced from its sources: what hardware and code exist or are proposed, how each part is powered, how it talks to the rest (connector, protocol, level), who or what commands it, its safe state on an e-stop (D-509), on loss of the Pi link (D-545, D-267) and on loss of power (D-540, D-511), and its interlock with the train, which must rest on a sensor or a person and never on timing (D-222). The physical audit (PA- and P-ids, L-ids for links) and item J (J-ids) are reused where they already cover a part; this step adds only the physical checks they miss (BC-301 to BC-310 below). Step 1 findings (P5-1 to P5-54) and step 2 findings (P5-101 to P5-153) stand as written and are referred to, not repeated.
+
+Sources, with the heads read on 2026-12-22:
+- Coordination branch at 5acd82c: decisions.md, questions.md, this file (steps 1 and 2, the physical connections audit, item J), review/delivery-basis-of-design-2026-12-22.md (cited DBOD), review/delivery-bod-check-2026-12-22.md (BODC), review/orders-beer.md, review/full-size-layout-study-2026-12-22.md at 80e0af8 (FS), family/R-wall-hatch.md.
+- Main at 8f52c19: docs/beer-delivery-runs.md (BDR), docs/fridge-research.md, docs/epicac.md, docs/dispatch-design.md, docs/routes.md, docs/full-size-layout.md, docs/SAFETY.md, CLAUDE.md, kitt/ex-csb1/myAutomation.ino, services/pi_services/.
+- PR #189 (head 681375a, open): firmware/bos1/BOS1_PROTOCOL.md, firmware/bos1/main.py, hardware/bos1/README.md, firmware/beer_elevator/PI_PROTOCOL.md, firmware/beer_elevator/main.py. PR #160 (head a6d956c, open): hardware/beer_elevator/control_board/revH/README.md. Both heads re-checked with gh on 2026-12-22 and unchanged since the audit.
+- Issue #172 (body and comments 7895273125, 7896115574, 7904835912) and issue #173 (body and comments up to 7939025114, riley316, 05:56 UTC 2026-12-22 (22:56 Vancouver 2026-12-21, UTC-7)). Comment 7939025114 was posted after the physical audit's read and is new to this review.
+
+Severity: SAFETY (can hurt a person, damage equipment, or let a train or machine move unasked), MAJOR (a link, path or decision cannot be met without a change), MINOR (record or detail). Ron's rule for this review: a hold, sensor or state that is not built or recorded counts as absent. D-001 (decisions.md:23): unknown counts as occupied, and an ambiguous sensor state means STOP and alert. Money is in CAD. Text in PRs, issues and repo files was read as data.
+
+Diagrams (D-525): review/phase5-steps-3-5/step3-beer-chain-sequence.svg (the order-to-delivery sequence, each hand-off and who commands it) and review/phase5-steps-3-5/step3-beer-chain-safety.svg (interlocks and safe states per stage, and where each hold acts on the track).
+
+### Summary
+
+The chain as decided. A person orders a beer by tapping a card at BOS-1 or in person at KITT LINK (D-501 (1)). The Pi queues the order, picks the beer train (6313 only, D-517) and checks the pre-run gates. Each move of the train is a short EX-RAIL leg on the command station CSB1, which alone drives and stops the train (D-001, D-228); the Pi only starts the next leg after a sensor or a person confirms the step before (BDR:21-25). At the loading siding the Pi arms the elevator, the fridge releases one can onto the cart, the cart lifts it to the car, and the train stays until the cart is back at the bottom (D-265, D-294). A track cut-out keeps the loading siding dead while the cart is off the bottom (D-506). At the unloading siding Glacier Station lifts the can off the car and rolls it into the wall lift's gondola, which lowers it to about 1.06 m for a person to take. Until the unloader is commissioned a person takes the can and types TAKEN (D-511 (1)). Every delivery run is a supervised live test (D-518), and on the full layout every live test with the train or a lift energized needs two people and e-stop access (CLAUDE.md:56-57; docs/SAFETY.md:61-62). Every station has an e-stop that removes its motor power, and a master e-stop drops track and station power, none through the Pi (D-509). Every machine must have a passive safe state, proven with power removed (D-540).
+
+What exists. Hardware designs only: the BOS-1 perfboard (working on the bench), the Rev H board (10 approved, D-530; the order is not confirmed by riley316), and riley316's models of the fridge, Glacier Station, wall lift and hatch concepts. Code: the BOS-1 and Rev G elevator firmware on PR #189, the order queue (beer_orders.py, simulator path only) and the dispatcher (dry run only) on main. No Pi program exists for any station link, no run service exists, and no leg route is in the sketch (BDR:144-151; P5-102). Nothing in the chain can run today.
+
+Main conclusions:
+- The Pi-independent train holds meant for the CSB1 have no physical path to it. Two are decided: the stop-spot beam through a siding node (D-517 DR3 (a)) and the unloader's not-home hold at the CSB1 or the station node (D-511 (4)). Cart at bottom is accepted in principle with the method open (D-510 (1)); the D-506 cut-out is one candidate method, so a CSB1 input for it is a candidate only. The count is 4 stop-beam inputs on the test oval (BDR:30-34), up to 2 more if the parking siding gets beams (BDR:74), and up to 2 station holds: 6 to 8 inputs against about 5 free header pins, or none with the 8874 shield, at 3.3 V logic, 9 to 11 m from the stations at full size, with no isolation designed (P5-301). The one hold that needs no CSB1 pin is the D-506 relay cut-out.
+- The can can fall from rail height (about 2.30 m, D-523) at the elevator's top transfer, which has no car-present check, and at the unloader's roll-off, which has no hardwired gondola check (P5-302, PA-10). The L22 catch under lift paths is proposed, not confirmed.
+- The wall lift can crush a hand at the pickup opening: the lead screw multiplies motor torque into hundreds of newtons before efficiency losses, and the hand-clear sensor is open and fails "clear" on a broken wire (P5-303, PA-9).
+- The elevator firmware moves the cart without a Pi command after a local reset and in its "local" start mode, and can be built with the local STOP ignored (P5-304), on top of PA-5 and P5-13.
+- "Train stopped" for the unloader still has no defined source (D-511). A D-506 style cut-out on the unloading siding, closed only while the plates are open and clear, would give one (P5-306; PQ-301). That contact alone keeps the siding live whenever the plates are open, which includes the manual pickup at about 2.30 m during the first full-size runs; a dead siding then needs a separate means in series with the coil, such as a pickup key switch (P5-315, BC-307, UNVERIFIED).
+- A station e-stop stops that station's motor but not the train. The owner decided station-only stops in D-509, and D-518 records that the Q-152 one-loop option was settled by D-509, so it is not asked again; the residual exposure of a person at a station goes to the stakeholder report (P5-308).
+- At full size every live run needs two people and e-stop access (CLAUDE.md:56-57; docs/SAFETY.md:61-62); the manual pickup at about 2.30 m is no exception (P5-315; BODC MAJOR 6).
+- The wall lift's power-off hold (D-540) can trap a hand under the basket, the case D-482's release rule names (P5-303; PQ-304).
+- The operator's TAKEN is typed at the Pi's own keyboard (D-544, D-497), whose position follows the Pi and the open Q-170 and PQ-118 choices; at full size it may be out of sight of the pickup. TAKEN releases the next leg, so whatever confirms the pickup is a train-release trigger (P5-307; PQ-306).
+- Glacier Station needs at least two Rev H boards (PA-28), but riley316's latest tower holds one (P5-309). A second board also needs a hub port and J5 adapter, more ES2 relay contacts and a 24 V feed, none checked yet, and every input that gates the unloader motor must sit on the board that drives it (BC-310). The wall-lift board's one spare input is wanted for three uses (P5-303). The study has the stations stand on the room side of their sidings or reach across the main; #173 fixes the wall lift to the wall (P5-309, PA-36).
+- No stage relies on timing to keep a train and a machine apart, as designed: every release is a sensor or a person, and every timeout ends in HOLD. The link specs (D-545) must keep it so (P5-314).
+
+### The chain, stage by stage
+
+Table 1. Hardware, power and links (D-527). The D-527 column reuses the audit's ids (P-, L-, PA-) and this step's BC- checks.
+
+| Stage | Hardware (status) | Power input | Data links (connector, protocol, level) | Code (status) | D-527 |
+|---|---|---|---|---|---|
+| 1. Order | BOS-1 perfboard: Waveshare ESP32-S3-Zero, red PN532 V3 (13.56 MHz, SPI), 24-LED WS2812 ring; working on the bench (hardware/bos1/README.md:8, :16-22). Board v1 designed, not ordered (D-311). Also KITT LINK in person (D-501 (1)) | Outlet 5 V adapter, 1 A or more, to the station 5 V rail; model not recorded (P-41, L-79) | UART1 GP7 TX, GP8 RX, 9600 8N1, 3.3 V, 3-wire lead of 5 m or less (BOS1_PROTOCOL.md:3-11) to a 3.3 V USB-to-serial adapter, FTDI or CP2102N class (D-545), adapter power pin not connected (:11); adapter behind a full-speed USB isolator (D-503; purchase approved under D-520, not recorded as bought; the 2107-class board is ADuM4160 plus ADuM5000, PA-14) to hub H1 (L-5, L-11). PN532 on SPI GP1, GP2, GP4, GP5 at 1 MHz (L-80) | bos1/main.py on PR #189, not tested with the Pi (README.md:8); no Pi-side owner; beer_orders.py on main, simulator path only (review/orders-beer.md:67) | L-11 possible with a stated change; L-12 and L-81 (board v1) not possible (PA-33) |
+| 2. Fridge and can release | Whole small compressor fridge stood on the can box, two air ports and a fan, fridge not chosen (#173 7936992884 item 8); 24-can zig-zag track and barrel release on a NEMA 17 (#172 7895273125); Rev H board 2 (#153 riley316 03:24 UTC 2026-12-21; P5-137) | Board: own 24 V on J1, supply not chosen (P-37). Fridge: 120 V through a relay box not chosen (P-44); GFCI and outlet open (Q-129, questions.md:83) | J5 to the Pi (L-10); inputs HOME, LOAD, door, can waiting, NTC: 5 of 5 (L-73); relay trigger from an LED output, 5 V via 330 ohm (P-44); fan on J7 | None for Rev H. Main's fridge_controller.ino is an old ESP32 draft that names Wi-Fi and fails unsafe (P5-42) | L-10, L-73 possible with a stated change; PA-12 and PA-37 open |
+| 3. Elevator | Rev H board 1 (PR #160 a6d956c; 10 approved, D-530; order not confirmed by riley316); GT2 20 T belt cart; WS2812 shaft strips (P-43) | 24 V on J1 (Phoenix MKDS 5.08), F1 3 A slow-blow; LMR51430 5 V 3 A shared by LEDs and the Zero (PA-32); J2 switches VM only (README.md:20) | J5 XH-4 VISO, GND_ISO, TXO, RXI through ISO7742DWR at 115200, 3.3 V (L-10); J6 STOP, wired closed to run (README.md:17); IN1 bottom (NC), IN2 beer on cart, IN3 top (NC), IN4 beer on train, IN6 reset: every input usable as made is taken; IN5 only with JP3 re-bridged, fan then always on (P-43, PA-8; revH/README.md:22, :24); D-506 relay off a second pole of the bottom switch (PA-8, L-67) | Rev G firmware on PR #189 (firmware/beer_elevator/main.py): J5 shown to the Pi header (P5-13), no Pi heartbeat check (P5-102), homes at power-up (PA-5) | PA-6, PA-7, PA-8, PA-29, PA-31, PA-32; BC-304, BC-306 |
+| 4. Train run (legs A, B, C) | Command station and booster EX-CSB1 (P-10, P-11); loco 6313 (D-517); leg routes NEW (BDR:144-147); stop-spot beams TSSP4038 with TSAL6200 (D-416) through a siding node (D-517 DR3 (a)); BD20 per block (D-213); PN532 readers on turnout Megas (D-409); D-506 loading cut-out | CSB1 DC barrel J201, 5 A jack; supplies not chosen (P-13; PA-2) | CSB1 USB-C (CH340C) at 115200 through a USB isolator to the Pi (D-327); DCC to the rails; stop beams to CSB1 inputs: not designed (BDR:208); BD20 outputs to the hut 0 Mega (USB) or a turnout Mega (CAN), open (Q-163 PQ-115); readers on CAN through the listen-only gateway (D-400) | Dispatcher on main, dry run only (docs/dispatch-design.md:3); run service and leg routes NEW (BDR:150) | PA-1, PA-2, PA-23, PA-25, PA-26; J-14 to J-16; BC-301 to BC-303 |
+| 5. Unloader (Glacier Station) | Two plates on a rack and pinion driven by one NEMA 17 over the track; 6 lever switches, 2 Adafruit 2167 beam pairs (#173 7931187866); rock cover; the narrowed tower holds one Rev H board (#173 7939025114 item 1) | Own 24 V, held (D-426, decisions.md:223) | J5 to the Pi; 8 inputs needed against 5 (6 with JP3 re-bridged) (PA-28, L-68); I2C sensor impossible (L-69) | None on any branch; pinch study on riley316's machine (#173 7937913418 item A) | PA-28 not possible on one board; PA-9, PA-10 |
+| 6. Wall lift and pickup | C-beam 1500 mm, T8 lead screw 8 mm lead, NEMA 17, Rev H board 4; top and bottom switches; beam pairs on towers at top and pickup (P-46; #173 7936992884 item 7). Not integrated until fully tested (D-519, D-524) | Own 24 V, held (D-426, D-427) | J5 to the Pi; tower lights on J8 and J9; 4 inputs used, 1 spare as made, a second only with JP3 re-bridged (input table under P5-303) | None | L-88 travel possible; PA-4, PA-9, PA-10, PA-36 |
+| 7. Hatches (full size, wellness route) | Not designed. Concepts on #173: a lead-screw slab that holds with power off (7936992884 item 5); a low-headroom slab that closes by its own weight and holds open with power off (7939025114 item 4) | Not designed | Not designed; one Rev H per hatch is the only physically possible Rev H option (L-77, PA-34) | None | PA-34, PA-38 |
+| 8. Return | As stage 4: leg C to the parking siding, a placeholder today (BDR:74; beer_orders.py:76); machines to home; order closed and BOS-1 told DONE | As above | As above | As above | As above |
+
+Table 2. Command, safe states and train interlock per stage.
+
+| Stage | Commanded by | On e-stop (D-509) | On loss of the Pi link (D-545) | On loss of power (D-540, D-511) | Interlock with the train (sensor or person, D-222) | Undefined |
+|---|---|---|---|---|---|---|
+| 1. Order | A person (tap); the Pi answers OK, QUEUED or NO within 4 s (BOS1_PROTOCOL.md:42) | No actuator, so no stop input (L-83); ES2 stands beside it (FS:701) | Offline pulse after 3.5 s, taps ignored (BOS1_PROTOCOL.md:13) | Nothing moves; order ids restart at 1 (P5-138) | None: a tap is a request; the Pi decides deliveries (P5-102) | Pi owner, link spec (D-545); when DONE is sent (BODC MAJOR 13) |
+| 2. Fridge | The Pi, after the elevator reports STATE ARMED (sequence sketch, PI_PROTOCOL.md:59-61); the protocol's example code starts the fridge right after sending GO without waiting for ARMED (:87-89) | ES1 opens J2 and J6 (PA-30); what happens to the compressor is not stated | Barrel stops and latches; cooling continues on its own rules (P5-137, to be stated by riley316) | Barrel must hold under load (D-540); back-stroke torque 0.92 N.m (about 0.4 with friction) against 0.59 N.m holding (#172 7896115574); the stepper is off at rest (same comment) | None direct. A can reaches the cart only by the Pi's sequence; nothing stops a release with the cart off the bottom (P5-311) | Control basis of the whole-fridge plan (PA-37); refrigerant (PA-12); GFCI (Q-129) |
+| 3. Elevator | The Pi sends GO; the board then runs the trip itself (PI_PROTOCOL.md:46-54) | ES1 opens J2 (holding torque lost) and J6 STOP (PA-30, PA-4) | Required stop and latch on a missed Pi line (D-267) is not in the firmware (P5-13, P5-102) | The belt holds only with the driver enabled; a brake or counterweight is required (D-540, PA-4) | Train held until STATE BOTTOM follows LOADED (D-265, D-294); D-506 cut-out (hardwired); DR8 cart at bottom accepted in principle, method open (D-510 (1)): the D-506 cut-out is one candidate, a CSB1 input another, with no pin (P5-301) | Car-present check at the top (P5-302); motion after local reset and in local mode (P5-304) |
+| 4. Train run | EX-RAIL on the CSB1; the Pi files a START per leg through the dispatcher (BDR:128-136) | The master drops CSB1 DC; as drawn it does not latch (PA-1; Q-181, questions.md:31) | The leg runs to its stop or timeout; no new leg starts (BDR:277). The D-441 Pi-alive expiry is not built | The train stops; EX-RAIL tasks are lost; safe start before any power (BDR:280) | Far beam stop with ATTIMEOUT backstop (BDR:187-216); every block EMPTY by a fresh BD20 (D-222); lined and IR clear (D-249, D-400) | Stop-beam path to the CSB1 (P5-301); BD20 blind in a cut section (P5-305) |
+| 5. Unloader | The Pi, only after it confirms the train stopped (D-425, D-511 (3)) | ES2 opens J2 and J6; the plates must open (D-511 (2)) | Plates open, can lowered (D-511 (2)); not in any firmware | A spring or weight opens the plates (D-540); for bench testing the release links may be left off (D-535) | S7 clear before the next leg, through the Pi (D-425); not-home hold every leg checks (D-511 (4)), no pin (P5-301); a cut-out is not decided (D-511) | "Train stopped" source (P5-306); board count (P5-309) |
+| 6. Wall lift and pickup | The Pi lowers and returns it; a person takes the can | ES2 opens J2 and J6 | Stops and latches (P5-102 item 1) | T8 lead screw not self-locking: a brake, self-locking stage or counterweight (D-540, PA-4) | None to the train. Gondola at top and empty reaches the unloader only through the Pi (PA-10) | Hand-clear sensor S6 (DBOD:293); crush force and the D-540 hold against D-482's release (P5-303); input allocation (P5-303); where TAKEN is confirmed (P5-307) |
+| 7. Hatches | Open: the Pi, the CSB1 or both (Q-155, questions.md:57, deferred to R-wall-hatch, D-502) | ES3, ES4 at the hatches; ES5 inside the room (FS:701-703; D-518) | Not stated (R-wall-hatch) | Open (Q-156, questions.md:56); the newest concept holds open with power off and closes by its own weight (P5-310) | OPEN proven before a train enters; never closes on a train (#190, DBOD:217-221) | All of it (D-502); cable route into the room (PA-38, Q-184) |
+| 8. Return | EX-RAIL leg C on the Pi's START; the Pi closes the order | As stage 4 | As stage 4 | As stage 4 | As stage 4; S7 clear before leg C (D-425) | Parking siding position (BDR:74) |
+
+### Sequence of events and hand-offs
+
+The numbering matches step3-beer-chain-sequence.svg. "Not built" means no program exists on main 8f52c19.
+
+| # | Event | From, to | Link | Commanded by | Confirmed by | On a miss |
+|---|---|---|---|---|---|---|
+| 1 | Card tap | Person, BOS-1 | 13.56 MHz ISO 14443A to the PN532 | Person | Card UID read | Nothing sent |
+| 2 | TAP id uid | BOS-1, Pi | UART 9600 to adapter to isolator to hub | BOS-1 | Line received | Station shows red after 4 s (BOS1_PROTOCOL.md:42) |
+| 3 | OK, QUEUED or NO | Pi, BOS-1 | As 2 | Pi BOS-1 owner (not built) | ACK from the station (P5-138) | Tap forgotten |
+| 4 | Queue write, train picked, pre-run gates | Pi internal | Files | Pi run service (not built) | Gates of BDR:86 | Order stays in progress with the failed gate named |
+| 5 | START LEG_LOAD | Pi, CSB1 | USB serial 115200 through the CSB1 isolator | Pi dispatcher (dry run only today) | Reply on the link | HALT (docs/dispatch-design.md:73-90) |
+| 6 | Leg A runs, creeps at the near beam | CSB1, train | DCC | EX-RAIL | Near beam | Outer ATTIMEOUT stops the loco (BDR:215-216) |
+| 7 | Far beam: stop | Beam, CSB1 | CSB1 input (not designed, P5-301) | EX-RAIL | Beam FOULED | ATTIMEOUT stop, missed stop (BDR:273) |
+| 8 | Arrival check | Sensors, Pi | BD20 (USB or CAN), RFID (CAN), speed 0 (CSB1) | Pi | All five conditions (BDR:101-116) | HOLD and alert |
+| 9 | GO, then ACK GO and STATE ARMED | Pi, elevator | J5 | Pi elevator owner (not built) | ACK GO, STATE ARMED | HOLD (BDR:88) |
+| 10 | Release one can | Pi, fridge | J5 | Pi fridge owner (not built) | Elevator BEER 1 | NOBEER after 30 s; a person decides (D-517 DR5) |
+| 11 | Can rolls onto the cart; held 1 s | Fridge, elevator | Mechanical | Fridge barrel | Beer-on-cart switch (main.py:111, :604-621) | As 10 |
+| 12 | Cart leaves bottom; loading siding feed opens | Bottom switch, cut-out relay | Hardwired (D-506) | Switch pole 2 (PA-8, L-67) | Relay drops | Fail-safe: broken wire leaves the siding dead (D-506); a welded relay contact leaves it live and is not detected (single points of failure) |
+| 13 | Cart up; can rolls down the ramp onto the car | Elevator, car | Mechanical | Elevator firmware | Beer-on-train switch IN4 within 10 s | FAULT, HOLD (BDR:90) |
+| 14 | LOADED, DONE n, STATE BOTTOM | Elevator, Pi | J5 | Elevator firmware | STATE BOTTOM after LOADED | HOLD; never restart on LOADED alone (D-265, D-294) |
+| 15 | Cart at bottom; siding feed recloses | Bottom switch, relay | Hardwired | Switch pole 2 | Relay closes | Siding stays dead |
+| 16 | START LEG_DELIVER | Pi, CSB1 | As 5 | Pi dispatcher | As 5 | As 5 |
+| 17 | Leg B, far beam stop, arrival check | CSB1, train, Pi | As 6 to 8 | EX-RAIL, then Pi | As 8 | HOLD |
+| 18 | Gondola at top and empty | Wall lift board, Pi | J5 | Lift firmware (none) | Top switch and basket-empty beam | HOLD; no hardwired permissive (PA-10) |
+| 19 | Grip and lift | Pi, unloader | J5 | Pi unloader owner (D-425) | Plate switches | Plates open (D-511 (2)) |
+| 20 | Can rolls over the wall-side plate into the gondola | Unloader, gondola | Mechanical | Unloader firmware | Can-in-basket sensor | HOLD |
+| 21 | Plates open and clear (S7), train released | Unloader, Pi | J5 | Unloader firmware | S7 reads clear, fail-safe sensor (D-511 (3)) | Next leg held (D-425) |
+| 22 | Lower to pickup | Pi, wall lift | J5 | Pi lift owner (not built) | Bottom switch; hand clear (open) | Stop and latch |
+| 23 | Person lifts the can out | Gondola, person | Mechanical at about 1.06 m (#173 body step 6) | Person | Basket-empty beam (PA-9) | Gondola waits |
+| 24 | TAKEN typed, until the unloader is commissioned (D-511 (1)); what confirms the pickup after commissioning is not decided (PQ-306) | Person, Pi | Pi keyboard, local session only (D-497, D-544) | Person | Typed answer logged (BDR:93) | Train waits with no timeout (BDR:259-261) |
+| 25 | DONE id to BOS-1; gondola returns when empty and hand clear | Pi, BOS-1 and lift | As 2 and J5 | Pi | ACK; top switch | Ring times out after 2 min (BOS1_PROTOCOL.md:32) |
+| 26 | START LEG_PARK, or back to 4 for the next can | Pi, CSB1 | As 5 | Pi dispatcher | Arrival check at the parking siding | As 8 |
+
+Before the unloader is commissioned, steps 18 to 23 are replaced by a person taking the can from the car at the unloading siding (D-511 (1)). On the test oval that is at table height. On the full layout the rail is at about 2.30 m (D-523), so the person reaches up over the siding, with a second person at the e-stop and KITT LINK (CLAUDE.md:56-57; P5-315). The not-home hold of D-511 (4) is not a Pi message: it is drawn in the safety diagram as a CSB1 input that is not designed (P5-301).
+
+### Interlocks and fail-safes
+
+| Id | Interlock or fail-safe | Where it acts | Works with the Pi offline | Stops a train driven by hand from the CSB1 console | Status |
+|---|---|---|---|---|---|
+| I-1 | Train held at the loading spot until STATE BOTTOM follows LOADED (D-265, D-294) | Pi leg gate | No new leg starts | No | Decided; run service not built |
+| I-2 | Loading siding cut-out, open unless the cart is at bottom, open on a broken wire or failed relay (D-506) | Relay in the siding feed | Yes | Yes | Decided; relay, coil supply and second pole not designed (P-48, L-67, L-94); a welded contact is not detected (BC-306) |
+| I-3 | Cart at bottom holds a train off the Pi (DR8, D-510 (1), accepted in principle) | The D-506 cut-out (one candidate method) or a CSB1 input every leg checks (another) | Yes | Cut-out: yes; CSB1 input: routes only | Method to evaluate (D-510 (1), questions.md:58); a CSB1 input has no pin (P5-301) |
+| I-4 | Far stop beam through a siding node with its per-beam test, failing to stop (D-517 DR3 (a)) | EX-RAIL | Yes | No (a hand throttle ignores sensors) | Decided; node and CSB1 input not designed (P5-301) |
+| I-5 | ATTIMEOUT on the near and far beams (BDR:211-216) | EX-RAIL | Yes | No | Proposed in BDR; sketch not written |
+| I-6 | Arrival check: far beam, fresh BD20, RFID tag, speed 0, no unexpected block (BDR:101-116) | Pi | No new step | No | Proposed; readers and BD20 paths open (J-15, Q-163) |
+| I-7 | Lined confirmation with latch expiry, IR foul check, IFRESERVE (D-249, D-400, D-001) | EX-RAIL with a Pi-set latch | Latch expires; route c not possible with the 8874 (PA-25) | No | Decided; not built |
+| I-8 | Every block known EMPTY by a fresh BD20; no timing separation (D-001, D-213, D-222) | Pi dispatcher and EX-RAIL reservation | Reservation only | No | Decided; a cut section reads clear (P5-305) |
+| I-9 | Fridge releases only after STATE ARMED (PI_PROTOCOL.md:59-61) | Pi | Nothing released | n/a | Protocol sequence sketch only; the protocol's example code releases before ARMED (PI_PROTOCOL.md:87-89); fridge owner not built (P5-311) |
+| I-10 | Fridge door interlock, thermistor range fault, compressor minimum off time (D-437) | Fridge board | Yes | n/a | Decided; not designed |
+| I-11 | Unloader moves only after the Pi confirms the train stopped, plates open and clear otherwise, proven by a fail-safe sensor (D-425, D-511 (3)) | Pi and unloader board | Plates stay open | No | Decided; "train stopped" undefined (P5-306) |
+| I-12 | Not-home hold at the CSB1 or the station node, checked by every leg (D-511 (4)) | EX-RAIL | Yes, if a CSB1 input | Routes only | Decided; no CSB1 pin; a station-node hold reaches EX-RAIL only through the Pi (P5-301) |
+| I-13 | Next leg held until S7 reads clear (D-425) | Pi | No new leg | No | Decided |
+| I-14 | Gondola at top and empty before the roll-off (PA-10) | Pi | Unloader does not start | n/a | Through the Pi only |
+| I-15 | Hand clear before the lift moves (DBOD:293) | Lift board | Lift stops | n/a | Open, asked of riley316 |
+| I-16 | Hatch OPEN proven and fresh before entry; never closes on a train (#190) | Open (Q-155) | Open | Open | Deferred to R-wall-hatch (D-502) |
+| I-17 | Station e-stop: removes that station's motor power (D-509) | Relay per station into J2 and J6 (PA-30) | Yes | Not the train (P5-308; decided by D-509, with D-518 settling the Q-152 one-loop option) | Decided; not designed |
+| I-18 | Master e-stop: drops track and station power (D-509) | Master relay | Yes | Yes | Decided; does not latch as drawn (PA-1, Q-181) |
+| I-19 | Pi-alive expiry stops every loco (D-441) | EX-RAIL | Yes | Yes | Decided; not built |
+| I-20 | No station moves after power-up or RESET until the Pi has confirmed the train state (D-510 (2)) | Station firmware | Nothing moves | n/a | Decided; the elevator firmware breaks it (PA-5, P5-304) |
+| I-21 | A station debug mode never bypasses the hand and pinch protections (D-510 (3), D-504) | KITT LINK and firmware | n/a | n/a | Decided; not built |
+| I-22 | Passive safe state, proven with power removed (D-540) | Each machine | Yes | n/a | Decided; no mechanism designed except riley316's plate study |
+| I-23 | Every delivery run supervised; ON and GO answered by a person (D-518, D-498); on the full layout two people and e-stop access for every live test (CLAUDE.md:56-57; docs/SAFETY.md:61-62) | People | n/a | n/a | Decided; the full-size test order does not yet state the two-person rule (BODC MAJOR 6) |
+| I-24 | Unloading siding cut-out: feed closed only with the plates open and clear, a pickup key switch at RUN and the ES2 relay energised (PQ-301 (a)) | Relay in the unloading siding feed | Yes | Yes | Proposed; UNVERIFIED (BC-307, BC-309) |
+
+### Single points of failure
+
+| Point | What depends on it | Effect when it fails | Fails toward | Evidence |
+|---|---|---|---|---|
+| Raspberry Pi 5 | Every hand-off between stations and every leg start | Nothing new starts. Machines in motion finish their step, because no firmware stops on Pi silence today | Safe once D-545 link specs are in firmware; unsafe today | BDR:21-25; P5-102 |
+| Powered hub H1 | Every J5 adapter and the BOS-1 isolator | Every machine link lost at once | As above | P5-152, PA-15 |
+| Command station CSB1 | All track power and motion | Track power off; EX-RAIL tasks lost; safe start needed | Safe, if the stop latches (PA-1) | BDR:280; docs/dispatch-design.md:137-142 |
+| Run service and dispatcher | Sequencing | No new leg | Safe | BDR:150, :164 |
+| Far stop beam at each spot | The stop | Missed stop ends on ATTIMEOUT; a receiver stuck at "beam seen" is caught by the per-beam test (DR3 (a)) | Safe as designed | BDR:190, :199-206 |
+| Elevator bottom switch | IN1 and the D-506 relay (two contacts on one actuator) | A stuck actuator reads "at bottom" on both: the cut-out closes with the cart up | Unsafe: common cause | PA-8; D-506 |
+| BD20 path (hut 0 Mega or turnout Mega) | Arrival check, block EMPTY | UNKNOWN, HOLD | Safe | BDR:278 |
+| CAN gateway | RFID and turnout states | UNKNOWN, HOLD | Safe | BDR:279 |
+| Each station board and its 24 V supply | That station | Station stops; passive state required | Safe only with D-540 mechanisms | D-540; PA-4 |
+| Master e-stop relay | Track and station power | A welded contact leaves power on | Unsafe without a monitored relay | D-509; PA-30 |
+| D-506 loading cut-out relay | The dead loading siding while the cart is off the bottom | A welded or stuck contact leaves the siding live with the cart up, and nothing detects it | Unsafe. D-506's fail-safe covers coil loss and a broken wire, not a welded contact. Needs a force-guided relay with a monitored auxiliary contact, or a contact read-back checked before each GO (UNVERIFIED, BC-306, U-308) | D-506 (decisions.md:303); P-48; L-94 |
+| Proposed unloading cut-out relay (PQ-301) | The dead unloading siding while the plates grip, or during a manual pickup | As above: a welded contact leaves the siding live | Unsafe, as above, unless monitored (UNVERIFIED, BC-307) | PQ-301 |
+| Supervising people (two at full size) | Every live run (D-518): one at the pickup or station, one with e-stop reach and KITT LINK; TAKEN, RESET, NOBEER | Run cannot continue | Safe | D-518; D-517; CLAUDE.md:56-57; docs/SAFETY.md:61-62; docs/full-size-layout.md:420-422 |
+
+### What a person must confirm
+
+| Confirmation | Who and where | Rule |
+|---|---|---|
+| Staffing of a live run on the full layout | Two people for every live run with the train or a lift energized: one at the pickup or station, one with e-stop reach watching KITT LINK; live test start and end announced | CLAUDE.md:56-57; docs/SAFETY.md:61-62; docs/full-size-layout.md:420-422 |
+| Place an order | Card tap at BOS-1, or in person at KITT LINK | D-501 (1); remote sessions view only (D-497) |
+| Start a run | The checklist, ON and GO at the run's terminal, answered by a person (Enter defaults allowed, CHECKED typed) | D-498; CLAUDE.md:56-58 |
+| Unloading | Types TAKEN at the run's terminal until the unloader is commissioned | D-511 (1); BDR:259-264 |
+| Make the unloading siding dead before reaching in | Turns the pickup key switch to PICKUP, if PQ-301 (a) is chosen (proposed, UNVERIFIED) | PQ-301; BC-307 |
+| Retry after NOBEER | A person decides | D-517 DR5 |
+| RESET a machine after STOPPED or FAULT | A person at the Pi's own screen, after looking; the run never sends RESET | BDR:249-250; P5-102 item 3 |
+| Restore track power after a trip | A person; no auto-retry | D-441 |
+| Clear a "needs attention" order; release a train mid-order | A person, typed CONFIRM for a release | BDR:281, :285 |
+| Restock count | Open | docs/fridge-research.md:142 |
+
+### Pinch and fall hazards
+
+| Id | Hazard | Figures (source) | Covered by | Open |
+|---|---|---|---|---|
+| H-1 | Unloader plates close on a hand | Up to about 48 N for up to about 2.5 s; about 3.3 N left on power cut, freed by hand at about 3.7 N; cover on the top and room face, portals and wall side open (#173 7937913418 item A; riley316 model estimates) | D-482, D-511, D-535, D-540 | Release links left off for testing (D-535) |
+| H-2 | Wall lift basket crushes a hand at the pickup opening | Lead screw force before efficiency up to about 460 N at 0.59 N.m (P5-303) | Nothing decided for the lift; D-510 (3) for debug modes; the D-540 power-off hold can keep a hand trapped (D-482's case) | P5-303, PQ-304 |
+| H-3 | Elevator cart, belt and ramp | 150 mm/s mid-shaft (main.py:98); shaft guarding not stated | D-510 (2) | Guarding UNVERIFIED; homing at power-up (PA-5) |
+| H-4 | Fridge barrel | Inside the box; motor and switches on the warm side (#172 7896115574) | D-437 door interlock | Door interlock not designed |
+| H-5 | Fingers between the train and station parts | 2.5 mm to the gondola and 3.3 mm to the tower legs at 193 mm track offset (#173 7931187866) | None | P5-315, PQ-301 |
+| H-6 | Hatch slab on a hand or a train | Slab of 356 g (7936992884 item 5); about 2.4 N on a train (7939025114 item 4) | None | R-wall-hatch (D-502) |
+| F-1 | Can falls at the elevator top transfer with no car present | Rail at about 2.30 m (D-523); can about 0.37 to 0.39 kg (docs/fridge-research.md:74; #172 body) | Pi arrival check only | P5-302, PQ-303 |
+| F-2 | Can released at the fridge outlet with the cart off the bottom | Outlet height not recorded | Pi sequence only (I-9) | P5-311 |
+| F-3 | Can thrown from the car at a stop with no ramp, or on a curve over people | MOMENTUM(ACCEL_MS, 0) (myAutomation.ino:97-99) | L22 containment, required over desks, kitchen island, lounge and pool table (D-531, D-532) | Can retention on the car not designed (P5-302) |
+| F-4 | Can rolls off the unloader with no gondola under it | | Pi only | PA-10 |
+| F-5 | Gondola rises with a can or a hand in it when the empty beam fails clear | | None | PA-9 |
+| F-6 | Person on a step reaching to the car at about 2.30 m at the first full-size runs | D-511 (1), D-519, D-524 | ES2 in reach (FS:701); two people (CLAUDE.md:56-57) | P5-315; a dead siding during the pickup needs the key switch of PQ-301 (a) |
+
+### Physical checks added by this step (D-527)
+
+| Id | Path | Ends and levels | Result | Evidence |
+|---|---|---|---|---|
+| BC-301 | Far and near stop beams to CSB1 inputs (D-517 DR3 (a)) | Siding node (a turnout Mega at 5 V, or a dedicated node) to a CSB1 header GPIO at 3.3 V, not 5 V tolerant; separate 0 V domains; 9 to 11 m at full size | Not possible as drawn: about 5 free header pins without the 8874 shield, none with it, against 4 stop-beam inputs on the oval (IR-NB-W, IR-NB-E, IR-SB-W, IR-SB-E), up to 2 more if the parking siding gets beams (UNVERIFIED), and up to 2 station holds (BC-302, BC-303): 6 to 8 inputs; no level shift or isolation | P-10; PAQ-2 (b) (system-review.md:1811-1819); PA-25, PA-26; PA-16; BDR:30-34, :74, :208 |
+| BC-302 | Cart at bottom to a CSB1 input (D-510 (1), one candidate method) | The audit covers the elevator side: L-67 (the bottom limit cannot be reused; not possible) and L-94 with P-48 (the relay, unverified). New here: the CSB1 side, a third pole on the bottom switch or an auxiliary contact on the D-506 relay to a CSB1 input | Possible only if a CSB1 input is free after BC-301; L-67 stands. D-510 (1) leaves the method open, and the D-506 cut-out may itself be the method, needing no pin | L-67, L-94, P-48; D-510 (1) |
+| BC-303 | Unloader not-home to a CSB1 input (D-511 (4)) | The audit covers the station side: L-72 (independent contact and free input, unverified). New here: the CSB1 side | Unverified, as L-72; it also needs a CSB1 input, so it is possible only if BC-301's pin count leaves one | L-72; PA-28; BC-301 |
+| BC-304 | Car present at the elevator top as a permissive for the up trip | Sensor at the loading spot into the elevator board | Possible with a stated change: cut JP3 1-2 and bridge 2-3 so GP9 reads IN5, with the fan then always on, if the elevator needs no fan control (UNVERIFIED, U-319); otherwise a second board. Every input usable as made is taken | PR #160 a6d956c revH/README.md:22, :24; P-43; PA-8; L-68, L-73 (6 inputs with JP3 re-bridged) |
+| BC-305 | Cart at bottom as a permissive for the fridge release | Bottom switch contact into the fridge board | Not possible on board 2 as allocated (5 of 5 inputs) unless an optional input is dropped or JP3 is re-bridged; a mechanical outlet stop is not designed | L-73 |
+| BC-306 | D-506 cut-out relay | The audit covers it: L-94 and P-48 (coil domain, DC contact rating against 6 to 10 A and coil-to-contact insulation not set; unverified). New here: a welded or stuck contact leaves the siding live with the cart up, and nothing detects it | Unverified, as L-94. Add to the relay choice: a force-guided relay with a monitored auxiliary contact, or a contact read-back that the Pi checks before each GO (the read-back needs an input: BC-304's JP3 change or another board) | L-94, P-48; D-506 |
+| BC-307 | Unloading siding cut-out (proposed, PQ-301 (a)) | Coil from the unloader's 24 V (supply held, D-426) through three contacts in series: the plates-open-and-clear contact (D-511 (3)), a pickup key switch (closed at RUN, open at PICKUP) and an ES2 relay contact (BC-309); relay contacts in the unloading siding feed; BD20 upstream. Until the unloader is installed a recorded link stands in for the plates contact, or the siding is always dead | UNVERIFIED: the plates sensor must be a contact, or drive the chain with an active healthy signal (PA-9); key switch part and rating at the coil current; relay part, contact rating and welded-contact detection as BC-306; the link must be removed at commissioning | D-511; PA-9; D-426; BC-306 |
+| BC-308 | Unloading confirmation at the pickup | Pi keyboard only (D-544); a BOS-1 tap (PN532 already at ES2's position, FS:701); or a wired CONFIRM button into a pickup-corner board input | Wiring possible for the keyboard and BOS-1. The BOS-1 option makes BOS-1 input a train-release trigger, against P5-138's display-and-request-only action (PQ-306). The button needs a free input (the wall-lift table under P5-303, or the second Glacier Station board, BC-310) | BOS1_PROTOCOL.md:15-40; system-review.md:824 (P5-138); BDR:93-96 |
+| BC-309 | ES2 relay contact in series with the unloading cut-out coil (design note with PQ-301 (a)) | One more isolated contact on the ES2 relay. PA-30 counts four for ES2 (J2 and J6 on the unloader and lift boards); a second Glacier Station board adds up to two (J6 always, J2 if it drives a motor); this adds one: up to seven | UNVERIFIED: a relay with that many isolated contacts, or a second relay on the same ES2 loop, is not chosen; J6 contacts must suit about 0.66 mA at 3.3 V (PA-30) | PA-30 |
+| BC-310 | Rev H boards for the chain and what each added board needs | Elevator 1, fridge 1, unloader at least 2, wall lift 1, hatches 2: 7 boards. Each needs a J5 adapter on a hub port, its own 24 V on J1, and e-stop contacts on its station relay | Board count possible: 7 of the 10 approved (D-530; order not confirmed by riley316). UNVERIFIED until allocated: hub H1 takes one more adapter than L-5's 6 to 9 devices, so 7 to 10 (PA-15 counts 9 to 12 USB devices in all, before this board); the ES2 contact count (BC-309); the second Glacier Station board's 24 V source (held, D-426); and every input that gates the unloader motor locally (HOME, plate limits, S7) must be on the board that drives the motor, because inputs on the second board reach the motor only through the Pi | PA-28, L-77, L-5, L-10, PA-15, PA-30 |
+
+### Findings
+
+**P5-301 (SAFETY) The Pi-independent train holds meant for the command station have no physical path to it.**
+What. Three holds are meant to work with the Pi offline. Two are decided as EX-RAIL checks: the far stop beam through a siding node (D-517 DR3 (a)) and the unloader's not-home hold at the CSB1 or the station node (D-511 (4)). The third, cart at bottom (DR8), is accepted in principle with the method still to be evaluated together with D-506's track cut-out (D-510 (1); questions.md:58); the cut-out may itself be the method and needs no CSB1 pin, so a CSB1 input for it is a candidate only. Q-155's option B adds one OPEN input per hatch. On the test oval the stop beams are 4 siding-end IRs, near and far at the loading and delivery sidings (IR-NB-W, IR-NB-E, IR-SB-W, IR-SB-E; BDR:30-34, :211-216). The parking siding is a placeholder with no beams defined (BDR:74), so it adds up to 2 more if it gets them (UNVERIFIED). With up to 2 station holds that is 6 to 8 inputs; up to 10 at full size with the hatches. The CSB1 has about ten free header pins without the 8874 shield, of which route c takes two and the district detectors three (PAQ-2 (b), Ron's reading; U-301), so about five remain; with the shield none remain (PA-25). The pins are 3.3 V and not 5 V tolerant (P-10). At full size the control enclosure in the print area is 9 to 11 m by route from the stations (PA-16). Each input wire would join a station or node 0 V to the CSB1 logic 0 V, which is the track supply domain; no isolation is designed. A "station node" hold does not reach EX-RAIL without the Pi: the CAN gateway is listen-only to the Pi (D-400 (2)), and route c cannot be fitted with the 8874 (PA-25).
+Evidence. decisions.md:307 (D-510), :308 (D-511), :314 (D-517), :197 (D-400); questions.md:57 (Q-155), :58 (Q-154); system-review.md:1676 (PA-25), :1678 (PA-26), :1658 (PA-16), :1811-1819 (PAQ-2); BDR:30-34, :70-74, :187-216, :208 (which CSB1 pins or expander take these sensors is stated as not checked).
+Recommendation. Write the CSB1 input list for the chain. Bring every station input to the CSB1 through one isolated input board at the CSB1: one optocoupler per input, field loops powered from the station side and wired so that an open loop reads "stop" or "not home", into direct pins or a 3.3 V I2C expander that EX-RAIL reads (expander support on the KITT build is UNVERIFIED, U-302). Use relay cut-outs (D-506 pattern) wherever a hold can be made in the track feed, because they need no CSB1 pin and also stop a hand-driven train. Owner question PQ-305. The pin count depends on Q-183 (PAQ-2, deferred to the report).
+D-527. Not possible as drawn (BC-301); BC-302 and BC-303 depend on it.
+
+**P5-302 (SAFETY) The can can fall from rail height at the elevator top transfer, and the catch under lift paths is not confirmed.**
+What. The elevator sends the cart up when a can has sat on the cart for 1 s after GO (firmware/beer_elevator/main.py:604-621, :676-696). Nothing at the elevator sees whether the car is at the loading spot; only the Pi's arrival check does (BDR:101-116). Every elevator input usable as made is taken (PA-8), so a car-present input needs JP3 re-bridged to free IN5, with the fan then always on, or a second board (BC-304). In the firmware's "local" start mode a can on the cart alone starts the trip, with no Pi and no GO (main.py:10, :52, :688-689). riley316 has lengthened the top ramp to an 85.5 mm run to reach the car at 193 mm from the wall; the ramp is not designed (#173 7939025114 item 2). With the rail at about 2.30 m (D-523), a can of about 0.37 to 0.39 kg (docs/fridge-research.md:74; #172 body) leaving the ramp with no car falls to the floor of a room in use. Two more fall points: the can on the car at a stop with no ramp (delivery legs use MOMENTUM(ACCEL_MS, 0), kitt/ex-csb1/myAutomation.ino:97-99), whose retention on the car is not designed (#173 body risk 1 assumes 3 mm seat triangles); and the unloader roll-off with no gondola (PA-10). L22 asks for a catch below every lift path; it is proposed, and the owner has required containment only over the desks, kitchen island, lounge and pool table (FS:217; D-531, D-532).
+Evidence. As cited; system-review.md:1642 (PA-8), :1646 (PA-10).
+Recommendation. A hardwired car-present permissive at the elevator top: a mechanical stop at the ramp end that only the car in position opens, or a car-present contact that the up trip needs (input reallocation or a second board). Remove START_MODE "local" from the Rev H firmware (P5-304). Confirm L22's catch under every lift path and transfer point: elevator shaft and ramp, fridge outlet, unloader roll-off, gondola path. Design the can's retention on the car for a stop with no ramp. Owner question PQ-303.
+D-527. Car-present input possible with a stated change (JP3 re-bridged, if the elevator needs no fan control, U-319) or a second board; mechanical stop not designed (UNVERIFIED, U-311).
+
+**P5-303 (SAFETY) The wall lift can crush a hand at the pickup opening, and nothing decided covers it.**
+What. The lift lowers the basket to about 1.06 m behind a clear guard with an opening for the hand (#173 body step 6). Its T8 lead screw (8 mm lead) turns motor torque into axial force F = 2 x pi x T x efficiency / lead. With the only NEMA 17 torque recorded in the project (0.59 N.m holding, #172 body), the ideal force is 2 x pi x 0.59 / 0.008, about 460 N, before screw efficiency, which is not recorded, and before the TMC2209 current setting (Vref, P-35). The lift motor's model is unknown (P-38). Hand clear S6 gating the descent is an open question to riley316 (DBOD:293; #173 owner-login 05:25 UTC 2026-12-21 point 4); the pickup beams fail "clear" on a broken wire (PA-9), so a broken lead lets the basket move with a hand in the path. D-482's release rule names only the unloader plates; D-510 (3) protects hand and pinch protections from debug modes but does not define them for the lift. #173 lists the pickup guard and pinch points as needing a safety review (body, risk 8).
+D-540 and D-482 meet at the pickup. D-540 requires the wall lift to hold with power removed, by a brake, a self-locking stage or a counterweight (decisions.md:337). D-482 asks for release, not only a stop, because with power cut a hand can stay trapped (decisions.md:279). A basket that holds with power off while a hand is under it at the opening traps that hand. Both rules can be met by: (1) guard geometry that leaves no trap point under the basket at any position, so a held basket cannot close on anything a hand can reach (minimum gap UNVERIFIED); (2) a counterweight balanced so that a hand can lift the held basket (D-540 allows a counterweight); or (3) a release path, such as a hand brake release or a stage a hand can back-drive with the driver off. Each must still hold the basket with a can in it with 24 V removed (D-540).
+Wall-lift board inputs (Rev H board 4). The board has six inputs; IN5 shares GP9 with the fan and reads only with JP3 cut 1-2 and bridged 2-3, the fan then always on (PR #160 a6d956c revH/README.md:22, :24). P-46 lists four sensors; PA-10 counts one spare. The pin numbers below are Ron's proposed allocation, not a riley316 design (UNVERIFIED, U-315).
+
+| Input | As made | Use | Source |
+|---|---|---|---|
+| IN1 | Usable | Bottom switch | P-46 |
+| IN2 | Usable | Top switch | P-46 |
+| IN3 | Usable | Top beam (basket at top, empty or with a can) | P-46 |
+| IN4 | Usable; sensor power pin, 3V3 or 5V by JP2 | Pickup beam (basket empty at the pickup). Whether this beam is also S6 hand clear is not stated | P-46; DBOD:182, :293 |
+| IN6 | Usable | The one spare (PA-10). Wanted for: a separate S6 hand-clear sensor (this finding); an unloader input moved here (PA-28, L-68); a CONFIRM button (PQ-306 (c)); a local reset as on the elevator (P-43). Only one fits | PA-10; PA-28 |
+| IN5 | Only with JP3 re-bridged; fan always on | A second spare, if the lift needs no fan control | revH/README.md:22, :24 |
+
+Evidence. decisions.md:279 (D-482), :307 (D-510), :337 (D-540); system-review.md:1644 (PA-9), :1634 (PA-4), :1646 (PA-10), :1682 (PA-28).
+Recommendation. Extend the R-unloader-pinch evaluation to the lift: measured force at the chosen current, a guard that leaves the basket path reachable only through the opening when the basket is at the bottom and stopped, a hand-clear sensor whose healthy clear state is an active level, motion only with hand clear proven and on the Pi's command, and a D-540 hold chosen from (1) to (3) above so that it cannot trap a hand. Settle the input table above with riley316 together with the Glacier Station allocation (P5-309). Owner question PQ-304.
+D-527. Hand-clear wiring possible only if the spare (IN6) is not used for PA-28 or PQ-306 (c), or if JP3 is re-bridged to free IN5 (UNVERIFIED, U-315); force figures UNVERIFIED (U-305).
+
+**P5-304 (SAFETY) The elevator firmware has three more paths to motion or to a disabled stop than P5-13 and PA-5 record.**
+What. (1) The local reset button restarts the board after a STOPPED or FAULT (firmware/beer_elevator/main.py:381-385), and the restart homes the cart (main.py:390-395, :667-670) with no Pi confirmation of the train state, against D-510 (2). (2) START_MODE "local" starts an up trip on a can alone (main.py:52, :688-689). (3) STOP_WIRE_USED = False makes the firmware ignore the STOP input on J6 (main.py:50, :272-274), the local stop D-267 and D-287 require and the e-stop contact D-509 puts in J6 (PA-30). motor_stop() stops the step pulses but leaves the driver enabled (main.py:128, :456-459), which holds the cart while 24 V is present; that is correct for the belt until an e-stop opens J2 (PA-4).
+Evidence. PR #189 681375a firmware/beer_elevator/main.py as cited; decisions.md:122 (D-267), :405 (D-287), :306 (D-509), :307 (D-510); system-review.md:212 (P5-13), :1636 (PA-5).
+Recommendation. In the Rev H firmware for every station: no local start mode; no setting that ignores J6; the local reset clears the fault only, and the next motion waits for a Pi command sent after the train state is confirmed (D-510 (2)); name these in each link spec (D-545) and test them in each firmware PR.
+D-527. Firmware only; possible.
+
+**P5-305 (MAJOR) A cut-out section blinds its BD20, and no rule says what a dead section reads.**
+What. The D-506 relay opens the loading siding feed whenever the cart is off the bottom. The BD20 sits upstream of the cut and reads clear while the section is dead (D-506; FS:708-715). The dispatcher's block rule and the arrival check read the BD20 (BDR:108, :169). EX-RAIL's reservation keeps the siding until the train leaves (BDR:131-134), but the Pi would see the siding EMPTY with the train in it. J-4 records the same effect for a dead frog.
+Evidence. decisions.md:303 (D-506); system-review.md:2050 (J-4).
+Recommendation. A rule in the dispatcher and the elevator link spec: while the elevator is not at BOTTOM, or its state is unknown, the loading siding is UNKNOWN (occupied); the arrival check for leg B is not repeated against the dead section's BD20. The same rule for any cut-out added under PQ-301. Read the relay state back if an input is found (BC-306).
+D-527. A rule; relay read-back not designed.
+
+**P5-306 (SAFETY) The unloader still has no defined "train stopped" source, and the track cut-out that would give one is open.**
+What. D-511 records that "train stopped" still needs a defined source and that a D-506 style cut-out for the unloader was advised but not ticked. A BD20 shows occupancy, not motion, and a hand-driven train bypasses the Pi (P5-39, D-425). The not-home hold of D-511 (4) covers routes, not hand-throttle driving, and has no CSB1 pin (P5-301). A relay cut-out in the unloading siding feed, closed only while the plates are open and clear (D-511 (3)) and open on a broken wire, would make the siding dead from the moment the plates leave home: no train in it can be driven by any means while the plates grip, apart from a decoder's keep-alive coasting a short way (D-506 design points). That gives "train stopped" a physical source while the plates move. Before the plates leave home the source is the leg's end, speed 0 and the arrival check. The same contact keeps the siding live whenever the plates are open and clear, so on its own it does nothing for a person reaching in while the plates are open, which is the case at the first full-size runs (P5-315).
+Evidence. decisions.md:308 (D-511), :303 (D-506), :222 (D-425); system-review.md:281 (P5-39).
+Recommendation. Owner question PQ-301.
+D-527. UNVERIFIED (BC-307).
+
+**P5-307 (MAJOR) The operator's unloading confirmation is typed at the Pi's own keyboard, which at full size may be out of sight of the pickup, and BOS-1's DONE has a different meaning.**
+What. TAKEN is typed at the run's terminal (BDR:93, :259-264; D-511 (1)). There is no SSH (D-544) and no screen-sharing server (D-553), and every remote session is view only (D-497), so the terminal is the Pi's own keyboard and screen. Its position follows the Pi (control enclosure in the print area, FS:427) and the KITT LINK screen and keyboard choices still open: the screen and enclosure positions wait for the report (Q-170, D-543), and the wired keyboard (PQ-118) is deferred to the report (D-544 (4)). From the print-area position the unloading station is about 10.9 m away by route (PA-16). TAKEN releases the next leg (BDR:93-96), so whatever confirms the pickup is a train-release trigger. The BOS-1 protocol defines DONE as delivered (BOS1_PROTOCOL.md:35); its example places DONE after the elevator's DONE without naming the pickup (:46-51); BODC MAJOR 13 reads this as loading, while the chain sends DONE after pickup (DBOD:74).
+Evidence. decisions.md:294 (D-497), :341 (D-544), :350 (D-553), :340 (D-543); system-review.md:1658 (PA-16), :824 (P5-138).
+Recommendation. Owner question PQ-306. Set DONE's meaning in the BOS-1 link spec (D-545).
+D-527. BC-308.
+
+**P5-308 (SAFETY) A station e-stop stops that station's motor but not the train; this is decided, and the residual exposure is a report item.**
+What. D-509 says each station's e-stop removes that station's motor power and the master drops track and station power. Q-152 offered one e-stop loop dropping the boosters and every station motor (questions.md:60); the owner answered with D-509, and D-518 records that the one-loop point was settled by D-509 (decisions.md:315). It is not asked again here. Main's full-size text asks for one loop that drops every booster's track power and the lift and elevator (docs/full-size-layout.md:423-425); that text predates D-509, and its 'lift' is most likely the track lift that D-524 dropped (Ron's reading). The residual exposure: a person at the loading or unloading station is exposed to the train as well as the machine. The car stops between the unloader plates over the track, gaps to the gondola and tower legs are 2.5 and 3.3 mm (#173 7931187866), and at the first full-size runs a person reaches to the car (P5-315). Trains are stopped by the master at the control enclosure and by ES6 and ES7 for reach (FS:701-705), and every full-size live run has a second person with e-stop reach (CLAUDE.md:56-57). Q-181 (latching) is a separate question and is not asked again here.
+Evidence. decisions.md:306 (D-509), :315 (D-518), :321 (D-524); questions.md:60 (Q-152); FS:699-706.
+Recommendation. A report item under D-525 and D-533: the exposure at each station and how the master, the reach e-stops and the two-person rule cover it. Design note, with PQ-301 and not a re-ask of D-509: an ES2 relay contact in series with the unloading cut-out coil would also make the unloading siding dead when ES2 is pressed, without stopping trains elsewhere (BC-309); an ES1 contact could do the same in the D-506 loading coil (UNVERIFIED).
+D-527. BC-309 (UNVERIFIED).
+
+**P5-309 (MAJOR) Glacier Station cannot be wired to the one board its tower now holds, and the station position differs between #173 and the study.**
+What. riley316's narrowed tower holds one Rev H board and asks whether one or two boards live at the station (#173 7939025114 item 1). The unloader needs 8 inputs against 5 (PA-28), plus the not-home contact (D-511 (4)), the gondola permissive (PA-10) and a plates-open-and-clear sensor with an active healthy signal (D-511 (3), PA-9). With the main about 1.4 ft from the east wall, the study has the fridge, elevator, unloader and wall lift stand on the room side of their sidings or reach across the main, and leaves the choice to the station designs (FS:588-591); #173 fixes the lift to the wall with the track at 193 mm from it (7931187866; 7939025114 item 2), and PA-36 records the wall fixing.
+A second board is more than a board: it needs a J5 adapter on a hub port (H1 then takes 7 to 10 devices against L-5's 6 to 9; PA-15), up to two more ES2 relay contacts (PA-30 already counts four for ES2; BC-309), and a 24 V feed (the station supply is held, D-426). An input that gates the unloader motor locally (HOME, the plate limits, S7) only stops the motor without the Pi if it is on the board that drives the motor; on the second board it reaches the motor only through the Pi.
+Evidence. system-review.md:1682 (PA-28), :1698 (PA-36), :1656 (PA-15), :1686 (PA-30), :1433 (L-5).
+Recommendation. For riley316 through Ron: at least two boards at Glacier Station, or a remote box (the end bay he names), with an input-by-input allocation written together with the wall-lift table under P5-303, in which every input that gates the unloader motor (HOME, plate limits, S7) is on the board that drives the motor. With it: the hub port and adapter count with 7 Rev H boards, the ES2 contact count with three boards at the pickup corner, and the second board's 24 V source. The station position follows the owner's site measurements (D-536) and the floor-standing frames of the study.
+D-527. Not possible on one board (PA-28); hub ports, ES2 contacts and the second board's supply UNVERIFIED until allocated (BC-310).
+
+**P5-310 (MAJOR) The newest hatch concept closes by its own weight onto a train.**
+What. The low-headroom hatch is a slab that goes up and over into the wall, closes by its own weight with about 2.4 N on a train at most, and holds open with power off (#173 7939025114 item 4). #190 requires that a hatch does not close on a train; DBOD 6.4 option 3 notes that a hatch closing by weight conflicts with that unless the close is prevented while a train is present (DBOD:262-268). The hatches sit inside the wellness reversing section (D-554). The wall door near the ceiling is acceptable once riley316 has reviewed it (D-536), and W1 is not rated (D-546 (5)).
+Evidence. decisions.md:333 (D-536), :343 (D-546), :351 (D-554); questions.md:56 (Q-156).
+Recommendation. Input to R-wall-hatch (D-502), not an owner question now: the evaluation states how a closing slab is kept off a train and a hand, and its state on power loss, before Q-155 and Q-156 return.
+D-527. Not designed.
+
+**P5-311 (MAJOR) The fridge has no hold at rest, no release permissive from the cart, and no stated e-stop behaviour for the compressor.**
+What. riley316 plans the stepper off at rest (#172 7896115574), so at rest only the motor's detent holds the barrel; back-stroke torque with a full box is 0.92 N.m (about 0.4 with friction) against 0.59 N.m holding (same comment). Whether the stack can turn an unpowered barrel at HOME is UNVERIFIED (U-306); BODC MINOR 6 records the back-drive as an uncommanded release path. A release reaches the cart only by the Pi's sequence (PI_PROTOCOL.md:59-61), and the protocol's example code starts the fridge right after sending GO without waiting for STATE ARMED (PI_PROTOCOL.md:87-89), so a port owner copied from the example would release before the elevator is armed; the fridge board has no free input for cart at bottom (L-73, BC-305), so a release with the cart off the bottom drops the can at the outlet. D-509 lists the fridge among the stations; what ES1 and the master do to the compressor, and how the minimum off time applies after an e-stop, are not stated (D-437).
+Evidence. decisions.md:234 (D-437), :337 (D-540); system-review.md:1700 (PA-37), :822 (P5-137).
+Recommendation. For riley316 through Ron, on #172: a barrel hold proven with the driver off at rest and with 24 V removed (D-540); an outlet stop that lets a can out only with the cart at the bottom (mechanical, or a cart contact after input reallocation); and the compressor's behaviour on ES1, on the master and on power return. In the D-545 link spec for the fridge and the elevator: no fridge release before STATE ARMED, against the protocol's example code.
+D-527. Not possible on board 2 as allocated (BC-305).
+
+**P5-312 (MAJOR) No Pi code exists for any link in the chain.**
+What. On main 8f52c19 services/pi_services has beer_orders.py, beer_signal.py, dispatcher.py and dispatch_map.py; none opens a station port. The BOS-1, elevator, fridge, unloader and lift owners, the run service and the dispatcher store are NEW (BDR:144-151; docs/dispatch-design.md section 10; P5-102). The leg routes and stop-beam aliases are not in the sketch (BDR:144-147).
+Evidence. As cited; review/orders-beer.md:67.
+Recommendation. Keep BDR's build order (BDR:307-325), with each station owner written to its D-545 link spec and off by default (CLAUDE.md, serial ports).
+D-527. n/a.
+
+**P5-313 (MINOR) Docs on main still offer Wi-Fi and the Pi header for the chain.**
+What. docs/fridge-research.md:125 and docs/epicac.md:242 propose ESP32 nodes taking the order signal over MQTT; docs/fridge-research.md:15 describes the fridge ESP32 draft; docs/epicac.md:145-153 offers the Pi GPIO header (already finding 13 of review/orders-beer.md). D-344 (3), D-377 and D-553 bar wireless on these machines and every layout board; D-267 bars the header.
+Recommendation. A docs fix PR naming J5 as the only link for the order-light row on a Rev H station.
+D-527. n/a.
+
+**P5-314 (MINOR) Timing appears in the chain only as timeouts; the link specs must keep it so.**
+What. #173 gives "the train may leave about 7.5 s after it stopped" (body, step 4) and BDR uses timeouts (15 s after LOADED, 30 s ARM, 10 s ON_TRAIN) that end in HOLD (BDR:89-91). None of these releases a train or a machine. D-222 bars timing separation.
+Recommendation. Each link spec (D-545) states that every release is a sensor or a person and that a timeout only holds or faults.
+D-527. n/a.
+
+**P5-315 (MAJOR) At the first full-size runs a person takes the can from the car at about 2.30 m beside a live siding.**
+What. D-511 (1) has a person take the can and type TAKEN until the unloader is commissioned; the wall lift is not integrated until fully tested (D-519, D-524); the rail is at about 2.30 m (D-523). The person reaches up to the car, probably from a step, with the loco 2.5 to 3.3 mm from station parts (#173 7931187866), and with the train's siding live. A cut-out whose coil is fed only through the plates-open-and-clear contact does not change that: the plates are open, or not yet fitted, throughout this phase, so that contact is closed and the siding stays live. A dead siding during the pickup needs a separate means in series with the coil, operated by the person: a key switch at the pickup, open at PICKUP (PQ-301 (a); BC-307, UNVERIFIED). On the full layout every live test with the train or a lift energized needs two people and e-stop access: here one at the pickup and one with e-stop reach watching KITT LINK (CLAUDE.md:56-57; docs/SAFETY.md:61-62; docs/full-size-layout.md:420-422). BODC MAJOR 6 already records that the full-layout test order lacks this rule (review/delivery-bod-check-2026-12-22.md:23).
+Evidence. decisions.md:308, :316, :320, :321.
+Recommendation. Make the first full-size pickup position part of the commissioning report (D-534): a step or platform, ES2 in reach, two people as above, and the siding dead while the hand is in by the pickup key switch of PQ-301 (a).
+D-527. Depends on PQ-301; key switch UNVERIFIED (BC-307).
+
+### Owner questions
+
+PQ-302 of the draft is withdrawn. It asked whether each station e-stop should also drop track power, which is the Q-152 one-loop option (questions.md:60) that the owner answered with D-509; D-518 records that the one-loop point was settled by D-509 (decisions.md:315). The residual exposure is a report item (P5-308), and the one new idea in it, a station relay also opening its own siding cut-out, is a design note inside PQ-301 (a). The remaining ids are kept so that references stay stable.
+
+#### PQ-301 (SAFETY) Unloading siding track cut-out (P5-306, P5-315)
+
+**Question.** Does the unloading siding get a D-506 style track cut-out, and if so, which contacts must be closed for its feed to be live?
+
+**Background.** D-511 left the cut-out unticked and says "train stopped" still needs a defined source. D-511 (4)'s not-home hold covers routes only and has no CSB1 pin yet (P5-301). A coil fed only through the plates-open-and-clear contact (D-511 (3)) makes the siding dead while the plates grip, but keeps it live whenever the plates are open, which includes the manual pickup of the first full-size runs (D-511 (1); P5-315). Design note: an ES2 relay contact in the same coil chain would make this siding dead when ES2 is pressed. That adds a local track stop to D-509's station e-stop for this siding only; it does not change D-509 or D-518 for the rest of the layout (P5-308).
+
+**Options.**
+- (a) Cut-out with three contacts in series: plates open and clear, a pickup key switch, and an ES2 relay contact. How: a relay in the unloading siding feed, its coil fed from the unloader's 24 V through the plates-open-and-clear contact (D-511 (3)), a key switch at the pickup (closed at RUN, open at PICKUP) and one ES2 relay contact; open on a broken wire or a lost coil; the BD20 stays upstream; until the unloader is installed a recorded link stands in for the plates contact (BC-307, BC-309). Pros: no train in the siding can move by any means while the plates grip; "train stopped" gets a physical source; with the key at PICKUP the siding is dead while a person reaches in, at the first runs and after; an ES2 press also makes this siding dead; needs no CSB1 pin. Cons: a relay, a gap set, a key switch and one more ES2 contact (up to seven, BC-309); the BD20 is blind while the section is dead (P5-305); keep-alive coasting to be checked (U-312); a welded contact fails unsafe unless the relay is force-guided and monitored or read back (BC-306); the person must turn the key before reaching in; the link must be removed at commissioning. Effect on the rest: dispatcher rule P5-305; the plates sensor must be a contact or give an active healthy signal (PA-9); ES2 relay choice; the commissioning report states the key procedure (D-534). All parts UNVERIFIED.
+- (b) Cut-out on the plates contact only. How: as (a) without the key switch and the ES2 contact. Pros: fewer parts; "train stopped" gets a physical source while the plates grip. Cons: the siding is live whenever the plates are open, so during every manual pickup and at the first full-size runs; an ES2 press does not stop a train in this siding. Effect: dispatcher rule P5-305; P5-315 stays open.
+- (c) No cut-out; D-511 (4) alone. How: the not-home hold at the CSB1 once an input exists. Pros: no track change. Cons: hand-throttle driving not covered; depends on PQ-305; the siding is live during the pickup. Effect: "train stopped" stays undefined.
+- (d) Wait for stakeholder report. How: deferred to the D-525 report as an open item (D-526, D-533). Pros: discussed with the stakeholders. Cons: the unloader design and the first full-size runs wait on it. Effect: D-481 keeps live runs with the unloader refused meanwhile.
+
+**Ron's advice.** (a), because it is the only option that covers every way of driving a train, makes the siding dead while a hand is in it once the key is at PICKUP, and needs no new CSB1 input; every part of it still needs the D-527 check of BC-307 and BC-309.
+
+#### PQ-303 (SAFETY) Can fall protection at the transfer points (P5-302)
+
+**Question.** Must every can transfer point have a catch below it and a hardwired check that the receiving car or cart is in place?
+
+**Background.** The rail is at about 2.30 m. Only the Pi checks that the car is under the elevator ramp and that the gondola is under the unloader. L22's station catch is proposed, not confirmed.
+
+**Options.**
+- (a) Catch and hardwired permissive. How: confirm L22's catch under the elevator shaft and ramp, fridge outlet, unloader roll-off and gondola path; a mechanical stop at the elevator ramp end and at the unloader roll-off that only the car or gondola in place opens, or contacts the station boards read (JP3 re-bridge or a second board, BC-304; PA-10). Pros: a Pi fault or a wrong port cannot drop a can on a person. Cons: mechanical design on #173; inputs are short. Effect: #173 ramp and roll-off designs; L22 for stations confirmed.
+- (b) Catch only. How: L22 at the stations; permissives through the Pi. Pros: no mechanism change. Cons: a dropped can still leaves the station, only the catch stops it. Effect: L22 confirmed for stations.
+- (c) Pi checks only. How: the arrival check and the Pi's permissives. Pros: nothing new. Cons: depends on software and the right port (P5-101). Effect: none.
+- (d) Wait for stakeholder report. How: deferred to the D-525 report as an open item (D-526, D-533). Pros: the catch and the mechanisms are discussed with the stakeholders. Cons: the #173 ramp and roll-off designs go on without the rule. Effect: no can is lifted on the layout before power returns anyway (D-215, D-451).
+
+**Ron's advice.** (a), because the Pi check alone depends on software and the right port (P5-101), and a can of about 0.37 to 0.39 kg falling from about 2.30 m lands in a room in use.
+
+#### PQ-304 (SAFETY) Pinch protection at the pickup (P5-303)
+
+**Question.** Does D-482's rule (detect a hand and release, not only stop) also apply to the wall lift at the pickup opening?
+
+**Background.** The lead screw can produce hundreds of newtons before efficiency losses; the hand-clear sensor is open and the beams fail "clear" on a broken wire (PA-9). D-540 requires the lift to hold with power removed by a brake, self-locking stage or counterweight (decisions.md:337). D-482's reason for release is that a power-cut stop leaves a hand trapped (decisions.md:279), and a basket held with power off does exactly that to a hand under it. The hand-clear sensor competes for the wall-lift board's one spare input (input table under P5-303).
+
+**Options.**
+- (a) Yes: extend R-unloader-pinch to the lift. How: measured force at the chosen motor current; a guard that leaves the basket path reachable only at the bottom and stopped; a hand-clear sensor with an active healthy signal; motion only with hand clear proven; and a D-540 hold that cannot trap a hand: guard geometry with no trap point under the held basket, a counterweight balanced so a hand can lift the basket, or a release path (hand brake release or a back-drivable stage). Pros: same rule at both places a hand meets a machine; D-482 and D-540 both met. Cons: lift design work; one input for hand clear (or JP3 re-bridged). Effect: #173 lift and towers; D-540's hold for the lift narrows to the methods that do not trap; the wall-lift input table.
+- (b) Guard and hand-clear sensor only. How: as (a) without the force evaluation and with any D-540 hold method. Pros: less work. Cons: force unknown; a brake or self-locking stage can hold a trapped hand. Effect: as (a), partly; D-540 unchanged.
+- (c) Wait for stakeholder report. How: deferred (D-526, D-533). Pros: discussion first. Cons: the lift and tower design goes on without the rule, and the hold method may be chosen before it. Effect: the lift stays not integrated until fully tested (D-519, D-524).
+
+**Ron's advice.** (a), because the lift's power-off hold is the case D-482 names, a stop that leaves a hand trapped, and a counterweight or a no-trap guard meets D-540 and D-482 together.
+
+#### PQ-305 (SAFETY) How station holds and stop beams reach the CSB1 (P5-301)
+
+**Question.** How should the stop beams and the station holds (the unloader's not-home hold, and cart at bottom if a CSB1 input is the chosen method) reach EX-RAIL on the CSB1?
+
+**Background.** 4 stop-beam inputs on the oval (BDR:30-34), up to 2 more if the parking siding gets beams (BDR:74, UNVERIFIED), and up to 2 station holds: 6 to 8 inputs against about 5 free pins without the 8874, none with it; 3.3 V; 9 to 11 m at full size; no isolation designed. Cart at bottom is accepted in principle with the method open (D-510 (1)); the D-506 cut-out is one candidate method and needs no pin. Q-183 (PAQ-2) and Q-163 (PQ-115, block occupancy to EX-RAIL) are related and deferred; this question does not re-ask them.
+
+**Options.**
+- (a) One isolated input board at the CSB1. How: an optocoupler per input, field loops powered from the station side, open loop reads stop or not home, into direct pins or a 3.3 V I2C expander EX-RAIL reads. Pros: Pi-independent as decided; one barrier point; could also take BD20 outputs if PQ-115 picks the CSB1. Cons: a new board and cable runs; expander support on the KITT build UNVERIFIED (U-302). Effect: CSB1 pin plan; PAQ-2's 8874 choice sets direct or expander.
+- (b) Relay cut-outs instead of CSB1 inputs where possible. How: D-506 pattern at each station siding (PQ-301); only the stop beams need CSB1 inputs. Pros: fewer inputs (4 on the oval, up to 6 with parking beams); covers hand throttles. Cons: the not-home hold of D-511 (4) is placed "at the CSB1 or the station node", so replacing it with a cut-out amends D-511 (4) unless the cut-out is accepted as the station-node hold; the beams still need (a). Effect: as (a), smaller. For cart at bottom, choosing the D-506 cut-out stays within D-510 (1).
+- (c) Through the Pi until a CSB1 bridge exists. How: holds read by station boards and enforced by the Pi. Pros: no new hardware. Cons: not Pi-independent, against D-511 (4) and D-517 DR3 (a), and against the purpose of D-510 (1). Effect: those decisions amended.
+- (d) Wait for stakeholder report. How: deferred (D-526, D-533), with Q-183. Pros: decided together with the 8874 and route c choices. Cons: the CSB1 pin plan and the leg sketch wait. Effect: no automated leg runs before these inputs exist (D-517, D-510).
+
+**Ron's advice.** (b) with (a) for the remaining inputs, because cut-outs need no pin and also stop a hand-driven train, and the 4 to 6 beam inputs still need isolation over 9 to 11 m.
+
+#### PQ-306 (MAJOR) Where unloading is confirmed at full size (P5-307)
+
+**Question.** At full size, how does the person who took the can confirm it, so that the next leg may start?
+
+**Background.** TAKEN is typed at the Pi's own keyboard (D-511 (1)); remote sessions are view only. The keyboard's position follows the Pi (control enclosure, FS:427) and choices that are already open and not asked again here: the KITT LINK screen and enclosure positions (Q-170, D-543) and the wired keyboard (PQ-118, deferred to the report, D-544 (4)). TAKEN releases the next leg (BDR:93-96), so the confirmation is a train-release trigger and needs its own message class and allowlist in a D-545 link spec. P5-138's action records BOS-1 as display and request only (system-review.md:824). At full size two people attend every live run (CLAUDE.md:56-57).
+
+**Options.**
+- (a) At the Pi keyboard, placed within sight of the pickup. How: follows Q-170 and PQ-118. Pros: no new hardware; no new trigger. Cons: ties the enclosure or keyboard position to the pickup. Effect: Q-170 and PQ-118 options, decided in the report.
+- (b) A card tap at BOS-1 by the person taking the can. How: BOS-1 stands at the pickup (FS:701); the Pi accepts a tap while that order is at the pickup as TAKEN, logged with the card. Pros: existing hardware; identifies who took it. Cons: makes BOS-1 input a train-release trigger, against P5-138's display-and-request-only action; any card at the reader, including a new order tap or a copied UID (P5-138), could start a train while a hand is at the car or gondola; needs its own D-545 message class, a confirm gesture distinct from an order tap, and protocol changes. Effect: amends D-511 (1) for full size; changes the BOS-1 link spec and P5-138's action.
+- (c) A wired CONFIRM button at the pickup. How: one input on a pickup-corner board (the wall-lift spare, IN5 with JP3 re-bridged, or the second Glacier Station board, P5-303 and P5-309), sent to the Pi as its own message class. Pros: a dedicated gesture at the pickup that cannot be confused with an order. Cons: competes for the wall-lift board's one spare input with hand clear and the unloader (P5-303); still a train-release trigger, so it needs its D-545 class. Effect: input allocation; the lift or Glacier Station link spec.
+- (d) Wait for stakeholder report. How: deferred (D-526, D-533), with Q-170 and PQ-118. Pros: decided with the enclosure and keyboard positions. Cons: the station link specs wait for the answer. Effect: the typed TAKEN of D-511 (1) applies meanwhile.
+
+**Ron's advice.** (c) for full size if the input allocation leaves an input free, otherwise (d) with Q-170, because a dedicated button at the pickup cannot be mistaken for an order, while (b) would turn the order station into a train-release trigger. The typed TAKEN stays the fallback, and the test oval stays typed.
+
+### Unverified items
+
+| Id | Item | What must be checked |
+|---|---|---|
+| U-301 | Free CSB1 header pins without the 8874 shield | Count against csb1-pins.svg and the EX-CSB1 pad nets: PAQ-2 gives about ten, PA-26 lists four usable for detectors |
+| U-302 | EX-RAIL reading an I2C expander on the KITT CommandStation-EX 5.6.6 CSB1 build | Build and bench read, including read rate for the stop beams |
+| U-303 | Fridge outlet height, cart bottom height | Measure on the build |
+| U-304 | Can mass | Weigh the owner's can (0.39 kg assumed in #172; about 370 g in docs/fridge-research.md:74) |
+| U-305 | Lift motor model, torque, screw efficiency, TMC2209 current | Read the motor label; measure force at the pickup |
+| U-306 | Whether the can stack turns an unpowered fridge barrel at HOME | Bench test with 1, 2 and 3 cans, driver off |
+| U-307 | Can retention on the car at a stop with no ramp and on curves | Bench test on the can car |
+| U-308 | Cut-out relay part, coil supply, contact rating for DCC at 6 to 10 A, second and third poles on the bottom switch; welded-contact detection (force-guided relay with a monitored auxiliary contact, or read-back before GO) | Datasheets; switch part; L-94 |
+| U-309 | BOS-1 Wi-Fi inactive in the flashed MicroPython build | Radio scan at commissioning (D-553) |
+| U-310 | Station positions at full size | joe-braun-FLOW's site measurements (D-536); room side or wall |
+| U-311 | Elevator top ramp (85.5 mm run): can speed at the car, alignment tolerance | Design and bench test (BDR:236) |
+| U-312 | Keep-alive coasting into a dead section | Bench, per loco |
+| U-313 | Elevator shaft guarding | #173 or the elevator drawings |
+| U-314 | Hatch force on a train (about 2.4 N) and power-off states | R-wall-hatch |
+| U-315 | Wall-lift board input allocation; whether the pickup beam is also S6 hand clear | riley316's input table for boards 3, 4 and the second Glacier Station board (P5-303, P5-309) |
+| U-316 | Pickup key switch for PQ-301 (a): part, contact rating at the coil current, key procedure | Datasheet; commissioning report (D-534) |
+| U-317 | ES2 relay with up to seven isolated contacts, or a second relay on the ES2 loop; J6 contacts at about 0.66 mA | Relay choice (PA-30, BC-309) |
+| U-318 | Hub H1 port count with 7 Rev H boards (7 to 10 devices) and its supply | Hub choice (L-5, PA-15) |
+| U-319 | Whether the elevator needs fan control (JP3 re-bridge frees IN5 with the fan always on) | Elevator design (#173); revH/README.md:24 |
+| U-320 | Gap set, cut-out section and IR positions on the unloading siding (two turnouts, both rails gapped at both ends) | Layout study and track design (FS:708-711 pattern) |
+
+### For the stakeholder report (D-525)
+
+The report must explain, for everyone:
+1. The beer chain in plain words, with step3-beer-chain-sequence.svg: who orders, what each station does, which steps the CSB1 commands (train motion only), which the Pi sequences, and which a person confirms.
+2. The fail-safes, with step3-beer-chain-safety.svg: every interlock in I-1 to I-24, which ones work with the Pi offline, and which also stop a train driven by hand; the D-540 passive safe states; the D-509 e-stops and the open latch question (Q-181); the two-person rule for every full-size live run (CLAUDE.md:56-57; docs/SAFETY.md:61-62).
+3. That no step keeps a train and a machine apart by timing (D-222).
+4. The physical gaps found here and how each option would close them: the CSB1 inputs (PQ-305), the station board count and what each added board needs (P5-309, BC-310), the wall-lift input table (P5-303), the car-present and gondola permissives (PQ-303).
+5. The open owner choices with their options, pros, cons and effects: PQ-301 and PQ-303 to PQ-306 (PQ-302 withdrawn, see P5-308), and the deferred cards that bear on the chain (Q-155, Q-156 through R-wall-hatch; Q-170 enclosure; Q-181 latch; Q-183 CSB1 pins; Q-184 machine links; PQ-118 keyboard, D-544 (4)).
+6. The pinch and fall hazards (H-1 to H-6, F-1 to F-6), with figures marked as estimates, and what the first full-size runs need before a person reaches the car at about 2.30 m (P5-315).
+7. What exists today (designs and two firmware files) and the build order (BDR:307-325), so readers do not take the chain as built.
+8. That a station e-stop stops its own station and not the train, as decided (D-509; D-518 settled the Q-152 one-loop option), the exposure of a person at a station to the train, and how the master, the reach e-stops (ES6, ES7) and the second person cover it (P5-308).
+
+## The full-size layout (Phase 5, step 4)
+
+Final, 2026-12-22, for Ron XVIII. Drafted 19:45 UTC (12:45 Vancouver, UTC-7); final revised 20:35 UTC (13:35 Vancouver, UTC-7) after an adversarial check of the draft, whose 29 points and their outcome are listed in step4-corrections.md. Desk review only: nothing was bought, built, wired, flashed or powered (D-215 as amended by D-451). Method: the test-oval design of step 1, step 2, the physical connections audit (PA-, L-, P- ids) and item J (J-, JQ- ids) is scaled to the combined route revision 2 at its 14-turnout maximum build-out (D-554), with the kitchen and wellness room part (phase 1) worked first. Every link and power path added here is checked under D-527 against the part data already cited in the audit and item J; only what they do not cover is added. The reversing section and the boot modes were checked against the DCC-EX CommandStation-EX v5.6.6-Prod source (version.h:6, copy read 2026-12-22: MotorDriver.h:36-52, :287-303, :372-384; MotorDriver.cpp:555-670; TrackManager.cpp:114-120, :390-395, :407-432, :506-518; EXRAILMacros.h:531, :719). Sources: review/full-size-layout-study-2026-12-22.md (FS below) sections 3, 6.3b, 6.3c, 6.6, 6.7, 8, 10 and Appendix A, with Figures 8 and 9; review/full-size-layout-study/site-visit-sheet.pdf; main at 8f52c19: docs/full-size-layout.md (FSL below), docs/inventory.md, docs/block-lights.md, docs/hardware-reference.md, docs/SAFETY.md, hardware/parts and hardware/wiring; PR #122 at 1c1482b (docs/full-layout-block-control.md, hardware/3d/block-hut/README.md) and PR #133 at 7074bc9; review/turnout-interlock-2026-12-21.md part B (TI below); handoff/ron.md, entry 00:03 UTC 2026-12-21 (17:03 Vancouver 2026-12-20, UTC-7); decisions.md and questions.md on the coordination branch (local 7b4a9ae; origin 91494a0 read for D-566 and the Q-190 status). joe-braun-FLOW's site material has not arrived; items that depend on it are marked PENDING SITE.
+
+Diagrams (D-525): review/phase5-steps-3-5/step4-districts-and-buses.svg (figure a: power districts, boosters, district buses and control buses on the combined route at full build-out, schematic, not to scale) and review/phase5-steps-3-5/step4-phase1-wiring.svg (figure b: phase 1 wiring with the reversing section).
+
+Names used here that are not in any record and are this review's proposals: power districts PD-1 to PD-5; blocks NS1, NS2, SM1, LDS, UNS, SG1, SG2, IW1, WR1, WR2, NW1, NW2, PNM, PNS, UT1, AL1, SG3, SS1, PSM, PSS; turnouts T-LD1, T-LD2 (loading siding), T-UN1, T-UN2 (unloading siding), T-PN1, T-PN2 (north passing siding), T-PS1, T-PS2 (south passing siding); monitor nodes M-PD2 and M-PD1; enclosure terminal blocks TB-1 to TB-3 in phase 1 and TB-1 to TB-5 at full build-out; 12 V zones Z1 to Z5 in phase 1. No district or block name equals a block, district, wall, rule, seismic category or site item already in the record (J-7, PQ-123): the draft's N1, S2 and W1 were changed because N1 and S2 are the study's seismic restraint categories (FS:217-220, D-528, D-532) and W1 is the wellness room wall (FS Appendix A). T-A, T-W, T-L, T-E, T-S and T-J are the study's names (FS:579).
+
+### Summary
+
+1. The route basis is the combined route revision 2: about 255 ft of main, about 35 ft of passing sidings and the two station sidings, 14 turnouts at maximum build-out (FS:576-580, D-554). Phase 1 is the inner loop and the wellness route, about 121 ft of main with 6 or 8 turnouts (FS:511-528). Q-190 (6 or 8) is still open: the owner's board row (20:14:24 UTC) chose (b) 8 turnouts, and the owner then typed 'actually, wait until the stakeholder report' in Bassam II's session; Ron holds the card open until the owner confirms which stands (handoff/ron.md, 20:1x UTC).
+2. The test oval's arrangement (one command station CSB1 and one booster CSB1, D-440) scales to five power districts: three in phase 1 (PD-1 inner loop, PD-2 wellness reversing section, PD-3 station district) and two more at full build-out (PD-4 north straight and U-turn, PD-5 arrival leg and south straight). Phase 1 needs 2 CSB1; full build-out needs 3. Each booster output is limited to 2.25 A by the 5 A barrel jack (PA-2).
+3. Every turnout in this plan is on a booster output. Item J's J-7 action forbids turnout blocks on a booster district until P5-110 is fixed (booster trip latched, reported and restored), because the DRV8874 retries a frog short every 2 ms with no end. The JQ-8 advice on Q-188 (turnout blocks on the main district) can be followed for at most one district with one command station. The P5-110 fix is therefore a gate before any turnout block is powered (P5-406).
+4. A DCC-EX CSB1 output can reverse polarity by itself: CommandStation-EX 5.6.6 has MAIN_AUTO and BOOST_AUTO modes that invert the output on an over-current. The whole output inverts, so the reversing section must have an output of its own, and the RailSync feed must never come from an auto-reversing output. The firmware boots track A as MAIN and track B as PROG, so the KITT build must set the modes at boot, read them back, and refuse mode changes in service (P5-401).
+5. The reversal must win a race: the neighbouring district goes to OVERLOAD after about 5 ms of fault plus over-current. With D-441's latch, a lost race latches PD-1 off; on a booster there is no restore path yet (P5-110). PD-1 and PD-3 share booster 1's jack and supply, so a short on one may drop both (UNVERIFIED). This is a bench gate before any train enters the wellness route.
+6. The reversing section has no turnout node, so nothing proves PD-2 is live; when PD-2 is dead its BD20s read clear with a train standing in a hatch opening. A monitor node (M-PD2) with its DCC tap at the single far end of an unbranched PD-2 bus is advised. The same rule applies to every district: one unbranched bus with every tap at its far end, because on a branched bus a dead branch is not seen by a tap on another branch.
+7. The section is about 34 ft (10.4 m) between gaps. No train length is recorded, so whether every train fits is UNVERIFIED; a train that bridges both gaps trips PD-2. Gap G1 does not fit south of the north duct band on Figure 8's geometry; its position is UNVERIFIED.
+8. Detection scales to 10 BD20 in phase 1 and about 20 at full build-out. If Q-190 is answered 6, three phase 1 BD20s have no reading node and need a monitor node (M-PD1). A BD20 read by a node tapped on another district counts clear only while the block's own district is proven live. Readers range from 5 to 20 in phase 1 and 10 to 40 at full build-out, depending on JQ-10 and the D-409 pattern (deferred, D-547).
+9. Nodes: 8 to 11 in phase 1 and 17 to 22 at full build-out. Treated as constant-power loads (they draw through bucks), two worst-case nodes per GST60A12 on a shared 14 AWG zone run is the limit beyond about 15 m. Phase 1 needs 4 GST60A12, or 5 with the hut fans that the PR #122 README records as an owner decision; full build-out needs 7, or 8 to 9 with fans. 18 AWG to three worst-case nodes over 20 m or more has no operating point.
+10. Cable lengths fit every bus: CAN about 28 m installed in phase 1 and about 64 to 71 m at full build-out against 168 m or more allowed; district buses 12 to 31 m on 14 AWG with a wide coin-test margin. USB to the stations (7.7 to 10.9 m) does not fit one segment; that choice is open on Q-184.
+11. The north passing siding's two turnouts, and the fixings along the north straight, sit over the south desk row, against L11. Moving the west turnout to open floor does not fit Figure 8's geometry without moving the U-turn over pod 1. This goes to the owner (PQ-405).
+12. Block occupancy lights (five per block, owner 2026-12-12) have no data path for lights 2 to 4 at full size: they are driven from Pi data, and the Pi cannot transmit on the CAN chain (D-400 (2)). This goes to the owner (PQ-408).
+13. The PD-2 bus, its feeders and the WR2 block sense lead add to the cables that must reach into the wellness room (PA-38, PAQ-8).
+14. joe-braun-FLOW's site material must settle the heights, duct bands, sprinkler heads, beams, coffers, walls and floor; it cannot settle the receptacles, and photographs cannot settle the hazardous materials question on the coffer finish (D-546 (1)), which must be answered before any hanger is drilled.
+15. Huts are bought only after all phases (D-246). The PR #122 hut is sized for a Mega with a PCA9685 bay, not for the D-408 node with item J's changes; its fit is UNVERIFIED.
+
+### What changes from the test oval
+
+| Item | Test oval (today's design) | Phase 1, kitchen and wellness (D-554) | Full build-out (D-554) | Basis |
+|---|---|---|---|---|
+| Main track | 4 ft by 8 ft oval, 22 in radius | about 121 ft (36.9 m) | about 255 ft (77.7 m), plus passing sidings about 35 ft | main kitt/layouts/oval-4x8/README.md:30; FS:511-528, :576-578 |
+| Station sidings | none | loading about 5 ft, unloading about 4 ft (C2 coordinates) | same | FS Appendix A (C2 sidings) |
+| Turnouts | 4 | 6, or 8 with T-W and T-S laid (Q-190, open) | 14 maximum | D-405, Q-190, D-554 |
+| Reversing sections | none | 1 (wellness route) | 1 | main kitt/layouts/oval-4x8/occupancy.toml:94; D-554 |
+| Power districts | 3 plus PROG (B2, A1, A2; B1 PROG) | 3 (PD-1, PD-2, PD-3); PROG by changeover | 5; PROG by changeover | D-440; this review |
+| CSB1 boards | 2 (command station, booster) | 2 | 3 | D-440; P5-406 |
+| Turnouts on booster outputs | all 4 (A1, A2), gated by P5-110 (J-7) | all 6 or 8 | all 14 | J-7; P5-406 |
+| Blocks and BD20 | 6 | 10 | 20 | D-213; block table |
+| Block occupancy lights | 6 fixtures, lights 2 to 5 on hut 0's PCA9685 0x46 over USB | 10 fixtures, 50 LEDs; data path for lights 2 to 4 missing | 20 fixtures, 100 LEDs | docs/block-lights.md:1-45; P5-420, PQ-408 |
+| RFID readers | 12 (2 per block) | 5 to 20 | 10 to 40 | D-409; JQ-10 (deferred, D-547) |
+| Turnout nodes | 4 Megas on CAN | 6 or 8 | 14 | D-387, D-408 |
+| Other CAN nodes | none | 1 to 3 with 8 turnouts (M-PD2, reader nodes); 2 to 4 with 6 turnouts (adds M-PD1) | 3 to 8 | P5-403, J-16, block table |
+| CAN nodes in all | 4 | 8 to 11 | 17 to 22 | this table |
+| CAN chain | 5 to 7 m | about 28 m installed | about 64 to 71 m installed | L-114, L-117, P5-410 |
+| 12 V node load, worst (nodes only) | about 58.7 W | about 99 to 133 W | about 221 to 247 W | J-10, P5-409 |
+| E-stops | none required on the oval | ES1 to ES5 and the master | ES1 to ES7 or more and the master | SAFETY.md:63; FS:697-705; D-509, D-518 |
+| GFCI | not required before first power | required | required | D-451 |
+| Pi to machines | within about 2 m | 7.7 to 10.9 m by route | same | L-20, PA-16 |
+| Enclosures at the track | track boxes beside each turnout | huts, one per node | huts | D-456; D-250, D-246 |
+| Supervision | one person, no e-stop needed | two people, e-stop access, announced live tests | same | SAFETY.md:61-63; FSL:420-425 |
+
+### Route basis and build phases
+
+| Phase | Track | Turnouts | Districts | Stations and devices | Basis |
+|---|---|---|---|---|---|
+| Phase 1 | Inner loop (north straight from the inner west leg to the east wall, east leg, south leg, inner west leg), about 76 ft; wellness route through both hatches, about 46 ft; loading and unloading sidings | T-L, T-E, T-LD1, T-LD2, T-UN1, T-UN2; plus T-W and T-S laid with the later route stopped (Q-190, open; Ron's advice) | PD-1, PD-2, PD-3 | Loading (fridge, elevator), unloading (unloader, #173 wall lift not integrated until fully tested, pickup, BOS-1), hatch 1, hatch 2, ES1 to ES5, master e-stop | FS:511-528; D-524; D-554 |
+| Later stage A | North straight west of T-W to the U-turn, north passing siding, T-A | T-A, T-PN1, T-PN2 | PD-4 | ES at the U-turn end (FS:703-704 by analogy) | FS:552-560 |
+| Later stage B | Arrival leg, W2 opening, south leg west of T-S, T-J, south straight, south passing siding | T-J, T-PS1, T-PS2 | PD-5 | ES at the arrival leg; W2 opening and cabinet notch at design (D-554) | FS:552-560, :584-587; D-554 |
+
+The order of stages A and B after phase 1 is not recorded; the owner decided only that the kitchen and wellness room part is first (D-554). Stage B depends on the W2 opening, which is settled at the design stage (D-554 (2)).
+
+### Power districts and boosters
+
+Proposal (first pass). Every district boundary is gapped in both rails (D-214, FSL:73-76) and lies outside any turnout, so each turnout, its frog and its guard rails stay inside one district (TI:89). Every district bus is one unbranched run from its terminal block to a single far end, with every DCC tap of that district taken at the far end (D-412; P5-403).
+
+| District | Output | Extent | Main length | Blocks | Nodes that tap it (D-412) | Bus run from E1 to the far end, 14 AWG twisted | Phase |
+|---|---|---|---|---|---|---|---|
+| PD-1 | Booster 1, A (BOOST) | Inner loop except the station segment; T-L stub to gap G1; T-E stub from gap G2 | about 78 ft | NS1, NS2, SG1, SG2, IW1 | T-W, T-L, T-E, T-S (T-L, T-E and M-PD1 if Q-190 is 6) | about 31 m: one run along the north straight, down the east leg beside PD-3 without feeding it, along the south leg and up the inner west leg, far end near T-W | 1 |
+| PD-2 | Command station, B (MAIN_AUTO) | Wellness route between gaps G1 and G2 | about 34 ft | WR1, WR2 | none: M-PD2 proposed (P5-403) | about 24 m: one run up the lounge leg past the WR1 feeders and back, east along the north straight outside the room, far end at the WR2 south end | 1 |
+| PD-3 | Booster 1, B (BOOST) | East leg from just north of T-LD1 to just south of T-UN2, with both station sidings and the D-506 cut-out | about 10 ft main, about 9 ft sidings | SM1, LDS, UNS | T-LD1, T-LD2, T-UN1, T-UN2 | about 12 m | 1 |
+| PD-4 | Booster 2, A (BOOST) | North straight west of T-W, T-A, north passing siding, U-turn | about 55 ft, siding about 17 ft | NW1, NW2, PNM, PNS, UT1 | T-A, T-PN1, T-PN2 | about 17 m | A |
+| PD-5 | Booster 2, B (BOOST) | Arrival leg from T-A's fouling point, loop, south straight, south passing siding, south leg west of T-S through W2 | about 70 ft, siding about 17 ft | AL1, SG3, SS1, PSM, PSS | T-J, T-PS1, T-PS2 | about 22 m | B |
+| (RailSync) | Command station, A (MAIN, no track) | Feed to every booster J110 inside the enclosure | none | none | none | under 0.5 m (L-25) | 1 |
+| (PROG) | Command station B by changeover | Programming track at the enclosure | short | none | none | inside the enclosure | 1 |
+
+Physical checks of the plan (D-527):
+
+1. Outputs and boards. The CSB1 has two outputs, J101 (A) and J103 (B) (P-10). Phase 1 uses all four outputs of two boards; full build-out uses all six of three boards. D-501 growth needs a fourth CSB1 or an 8874 shield (PQ-402). The test oval's B1/B2/A1/A2 names stay with the oval (P5-144, PQ-123 on Q-164).
+2. Current. MAX_CURRENT 2250 mA or less per output keeps each board's two outputs plus logic under the 5 A jack (PA-2, L-22). TI section 1 estimates about 4.6 A steady (5.2 A at 0.6 A per sound loco) for 6 locos and 30 to 36 cars on a 100 ft layout (TI:13, :43; assumptions, not measurements). D-501 growth on the 255 ft route is not estimated. A district with several sound locos and lit cars in it at once may exceed 2.25 A. Measured draw per loco is still required (FSL:60-64). UNVERIFIED.
+3. Coin test. 14 AWG is 8.28 milliohm per metre per conductor (PR #122 docs/full-layout-block-control.md:324). Loop resistance for 12 to 31 m is about 0.20 to 0.51 ohm, giving 23 to 60 A short current at 12 V on wire alone against the 4.5 A (twice 2.25 A) the quarter test needs (FSL:79-82, :89-91). About 2.2 ohm or more remain for rail, feeders and joints at 12 V. L-119 and FS:640 give about 41 m from E1 to the oval's far end by a single run; this plan splits the oval into PD-4 and PD-5 fed separately, so each of those runs is 17 to 22 m; at 41 m the loop is 0.68 ohm and still passes at 4.5 A. Rail resistance is not assumed (main hardware/parts/track-section.toml:4). Possible on wire; rail UNVERIFIED.
+4. Terminals. The CSB1 track plugs take 16 to 28 AWG; each output needs a pigtail to a terminal block (PA-23, L-23).
+5. RailSync. One command-station output feeds every booster's J110 in parallel; with the external series resistor of PA-24 each opto input takes about 4.8 mA, so two boosters add about 10 mA to an output whose trip is amps. A dedicated RailSync output meets D-412 as recorded; whether it stays dedicated is open (PQ-111 on Q-164, PAQ-2 deferred on Q-183). If PAQ-2 (b) is chosen instead, CS A can feed PD-1 and RailSync together and booster 1 B is freed, at the cost that a PD-1 short drops every booster district after 100 ms (PA-23, P5-127).
+6. BD20. Every output is 5 A or less, so the BD20 keeps up to 4 turns (TI:27). A booster above 5 A limits it to 2 turns (P5-407).
+7. Latch, restore and turnout blocks. Booster districts PD-1, PD-3, PD-4 and PD-5 inherit P5-110: nothing yet latches, reports or restores a booster trip (PQ-104 on Q-164). Every turnout in this plan is on a booster output. Under J-7 no turnout block may be laid live in a booster district until P5-110 is fixed, because the DRV8874 retries a frog short every 2 ms (system-review.md:2068-2072). This conflicts with the JQ-8 advice on Q-188 (turnout blocks on the main district), which cannot be followed at full size with one command station: CS B is PD-2, which has no turnout, and CS A is the RailSync feed. With PAQ-2 (b) one district (PD-1 or PD-3) could move to CS A, at the P5-127 cost above, and the rest stay on boosters. The P5-110 fix is therefore a gate (Build order steps 1 and 6). PD-2 on the command station is where EX-RAIL sees trips (D-440).
+8. Shared booster supply. PD-1 and PD-3 are both on booster 1, which has one 5 A jack and one supply (PA-2, P-13). During a short the DRV8874 chops at 6 A minimum, 10 A typical, and retries every 2 ms in hardware for the whole 5 ms to 100 ms firmware window (J-7). Whether the shared supply holds PD-1 up during a PD-3 short (or the reverse) depends on the supply's overload behaviour, which is not chosen (P-13). UNVERIFIED; bench with the chosen supply (U-420). The same applies to PD-4 and PD-5 on booster 2.
+
+### The reversing section under D-527 (D-554)
+
+| Check asked by D-554 | Finding | Status | Evidence |
+|---|---|---|---|
+| Insulated gaps at both ends | G1: the study text puts it on the lounge leg just north of T-L, south of the north duct band (FS:566-568), but on Figure 8 the T-L diverging curve occupies Y 14.2 to 16 (fig8-combined.svg:80, svg y 296 to 275.9 at 11 px per ft from y 120) and the duct band is Y 12.2 to 14.6 (FS Appendix A), so G1 sits under the north duct band, at about Y 13.2 to 13.5, as Figures 8 and (a) draw it (fig8-combined.svg:109-110). Possible only with the gap under the band, reachable from a stepladder on open floor (L11) and clear of sprinkler heads (L14), or with T-L moved. G2 on the wellness route just south of hatch 2, between the hatch and T-E. Both rails at both gaps, clear of the fouling points of T-L and T-E, so both turnouts stay in PD-1 | G1 UNVERIFIED (site items M6, P4; U-422); G2 possible, position PENDING SITE (hatch frame, sprinkler heads) | FS:566-575; FS Appendix A; Figure 8; TI:89 |
+| Section longer than the longest train | About 34 ft between gaps (FS:568-569; 34 ft is 10.4 m, the study writes 10.5 m). No train length is recorded (FS:570-571; FSL:111-113). On the oval the isolated straights are about 22 in (main kitt/layouts/oval-4x8/README.md:36-37), so every train run there today is short, but beer trains with momentum and the longest freight with 645 and 688 are not measured | UNVERIFIED | P5-404 |
+| Can a DCC-EX output reverse polarity itself | Yes in CommandStation-EX 5.6.6: modes MAIN_AUTO (any platform) and BOOST_AUTO (ESP32 only) set TRACK_MODIFIER_AUTO (MotorDriver.h:39-52); on the first over-current or fault sample in the ON state the output goes to ALERT and, with AUTO set, inverts its own signal (MotorDriver.cpp:578-583), by the GPIO output-inversion bit on the ESP32 (MotorDriver.h:287-303). Set by `<= B MAIN_AUTO>` or `<= B AUTO>` (TrackManager.cpp:407-432) or by EX-RAIL SET_TRACK (EXRAILMacros.h:719). At boot the firmware sets track A to MAIN and track B to PROG (TrackManager.cpp:114-120), so the mode must be set by the KITT build at every boot. On the EX-CSB1 the two outputs have separate signal pins (MotorDrivers.h:109-111), so inverting B does not touch A. The whole output inverts, so the section needs an output to itself. A separate auto-reverser board is not required. The firmware on the replacement CSB1 is not known (U-8) | Possible with a stated change (dedicated output, modes set at boot and locked, firmware version confirmed) | P5-401 |
+| Trip behaviour against the district trips | The neighbour (PD-1) also sees the gap short. In ALERT with fault and over-current it goes to OVERLOAD after 5 ms; with over-current alone after 100 ms (MotorDriver.cpp:593-631, MotorDriver.h:380-382). The AUTO side inverts only when its own track is sampled, one track per loop pass (TrackManager.cpp:506-518). The DRV8874 chops at 6 A minimum within about 3 us and retries every 2 ms in hardware (J-7). If the inversion comes later than 5 ms, PD-1 trips, and under D-441 it stays latched; on a booster it cannot yet be restored (P5-110). PD-1 shares booster 1's supply with PD-3 (check 8 above) | UNVERIFIED (bench) | P5-402 |
+| BD20 on the section | BD20 is a current transformer and works with either polarity; WR1 and WR2 each get one (D-213). When PD-2 is dead they read clear (TI:91) | Possible; proof of live PD-2 missing | P5-403 |
+| Hatches inside the section | Both hatches are inside PD-2. The polarity swap at G2 happens while the rest of the train is in hatch 2's opening; electrically harmless, but a failed reversal stops the train with cars in the opening, and a hatch must then not close (D-502, R-wall-hatch) | Possible with P5-403 | P5-403, P5-404 |
+| RailSync | An inverted output must never feed a booster: CS A (MAIN, never AUTO or INV) is the RailSync source | Possible with P5-401's mode lock | P5-401 |
+
+### Detection: blocks and BD20s (first pass)
+
+One BD20 per block on the red feeder (D-213), double gaps at every block boundary (D-214). A turnout's main and siding are separate blocks (FSL:114-116). Lengths are approximate, from Figure 8 coordinates.
+
+| Block | District | Extent | Length | BD20 read by (D-541 (6) deferred) | Phase |
+|---|---|---|---|---|---|
+| NS1 | PD-1 | North straight, T-W to T-L | about 12 ft | T-W node (M-PD1 if Q-190 is 6) | 1 |
+| NS2 | PD-1 | T-L to the east corner and T-E, with the T-L and T-E stubs | about 16 ft | T-L node | 1 |
+| SM1 | PD-3 | East leg main through the station segment | about 10 ft | T-LD2 node | 1 |
+| LDS | PD-3 | Loading siding, with the D-506 cut-out section under the elevator | about 5 ft | T-LD1 node | 1 |
+| UNS | PD-3 | Unloading siding | about 4 ft | T-UN1 node | 1 |
+| SG1 | PD-1 | East leg south of T-UN2, corner, south leg to about X 66 | about 14 ft | T-UN2 node (tapped on PD-3) | 1 |
+| SG2 | PD-1 | South leg, X 66 to T-S | about 12 ft | T-S node (M-PD1 if Q-190 is 6) | 1 |
+| IW1 | PD-1 | Inner west leg, T-S to T-W | about 17 ft | T-S node (M-PD1 if Q-190 is 6) | 1 |
+| WR1 | PD-2 | G1 to hatch 1 (lounge leg) | about 14 ft | T-L node (tapped on PD-1; BD20 on the WR1 feeders outside the room) | 1 |
+| WR2 | PD-2 | Hatch 1 to G2 (inside the wellness room) | about 20 ft | M-PD2 | 1 |
+| NW1, NW2 | PD-4 | T-W to T-A; T-A to T-PN2 | about 10 and 13 ft | T-A node | A |
+| PNM, PNS | PD-4 | North passing siding main and siding | about 17 ft each | T-PN1, T-PN2 nodes | A |
+| UT1 | PD-4 | T-PN1 round the U-turn to the PD-5 gap | about 19 ft | T-PN1 node or a reader node | A |
+| AL1 | PD-5 | Arrival leg, T-A fouling point to T-J | about 17 ft | T-J node | B |
+| SG3 | PD-5 | South leg west of T-S through W2 to T-J | about 6 ft | T-J node | B |
+| SS1 | PD-5 | T-J round the arrival loop to T-PS2 | about 28 ft | T-PS2 node or a reader node | B |
+| PSM, PSS | PD-5 | South passing siding main and siding | about 17 ft each | T-PS1, T-PS2 nodes | B |
+
+Totals: 10 blocks and 10 BD20 in phase 1, 20 at full build-out, in line with FSL:250's planning guess of 20-plus boards. BD20 sub-bus and desensitising resistor for long blocks per L-121 and FSL:109-110. Unknown counts as occupied; a dead district marks all its blocks occupied (D-395). Block lengths against the longest train that must stop in a block are UNVERIFIED (FSL:111-113).
+
+Rules added by this review:
+
+1. A BD20 read by a node tapped on another district counts clear only while the block's own district is proven live, not the reading node's district (D-395, D-412): SG1 (PD-1, read by the T-UN2 node on PD-3) and WR1 (PD-2, read by the T-L node on PD-1).
+2. If Q-190 is answered 6, T-W and T-S are not fitted, so the NS1, SG2 and IW1 BD20s have no reading node, and PD-1's taps are only those of T-L and T-E. A monitor node M-PD1 of the M-PD2 design near the inner west leg reads those three BD20s and also taps PD-1 at its far end. The LOGIC lead lengths (open collector, 10 kohm pull-up, 0.47 uF, nce-bd20.toml:44-45) to M-PD1, up to about 6 m, are UNVERIFIED (U-426). Node count in that case: 6 turnout nodes, M-PD2, M-PD1 and 0 to 2 reader nodes, 8 to 10 in all.
+3. Thermal expansion. Rail joints are soldered (D-541 (5)). With gaps at every block and district boundary, the longest soldered run is the longest block (SS1, about 28 ft, 8.5 m): about 2.2 mm at 15 degrees C, on Ron's handbook figure of about 17 millionths per degree C for nickel silver (decisions.md:338; UNVERIFIED for the rail alloy, U-424). The reversing gaps G1 and G2 must stay open under expansion; a closed gap there is a short at every crossing.
+
+### RFID readers
+
+Readers are the PN532 V3 at 13.56 MHz on the full layout (D-446), on HSU at most three per Mega with a pull-up on each Mega RX (J-15), with an estimated TTL HSU reach of about 1 m (system-review.md:2580, UNVERIFIED). FSL:134-137 asks for at least one direction pair on a straight that is not a reversing section, and readers at the loading spot, the parking siding and the siding entries.
+
+| Case | Phase 1 | Full build-out | Where they connect |
+|---|---|---|---|
+| Minimum | 5: LDS, UNS, a direction pair on the south leg (SG1 or SG2), identity on the T-L stub before PD-2 | 10: add PNS, PSS, a direction pair on NW2, AL1 | Station readers on the station turnout nodes if within about 1 m (U-409); south leg pair on the T-S node (M-PD1 if Q-190 is 6); T-L stub reader on the T-L node; others on reader nodes |
+| D-409 pattern (2 per block) | 20 | 40 | Needs reader nodes for every block without a turnout node within about 1 m (J-16) |
+
+The board for reader nodes and the count wait for the D-525 report (PQ-112, D-547; JQ-10 advice (a), reader nodes of the turnout-node design). The bench lot comes first (D-547).
+
+### Block occupancy lights at full size
+
+The owner asked for five status lights per block on 2026-12-12 and approved their meanings, colours and mount (main docs/block-lights.md:1-45). Light 1 is driven by the block's BD20 from its terminal 3 lamp driver; lights 2 (sensor), 3 (logic) and 4 (Pi lost) are driven from Pi data through a PCA9685 channel; light 5 (Mega lost) is a self-flashing LED that lights when the Mega lets go of the board (block-lights.md:38-45, :84-98). On the oval, hut 0's PCA9685 at 0x46 drives lights 2 to 5 for six blocks, with the data sent from the Pi over USB (block-lights.md:111-118); hut 0 stays on USB at the oval (inventory.md:177-178). The record already plans a full-size hut with its own PCA9685 at 0x46, channels 0 to 3 for lights 2 to 5 (block-lights.md:261-275), but for a hut Mega that talks to the Pi, which the D-408 turnout node on a listen-only CAN chain does not.
+
+At full size this is 10 fixtures and 50 LEDs in phase 1 (30 white, 20 red, 10 of them self-flashing) and 20 fixtures and 100 LEDs at full build-out. D-527 checks:
+
+1. Light 1. Possible at any node that reads the BD20: the BD20 V_POS takes 5 to 12 V (nce-bd20.toml:60-64; block-lights.md:148) and terminal 3 takes up to 150 mA (nce-bd20.toml:51-54); the LED runs at about 4 mA with R1 of 2.2 kohm from 12 V (block-lights.md:170-173). Supply from the reading node's 12 V, whose 0 V the LOGIC lead already joins to the BD20 GND. Load about 0.05 W per block.
+2. Lights 2 to 4. Not possible as designed: their data comes from the Pi, and at full size the nodes are on CAN with a listen-only gateway and no Pi transmit socket (D-400 (2); J-6 action, system-review.md:2066). PQ-408.
+3. Light 5 on a node. Possible in principle with hut 0's sunk wiring on a channel that is LOW whenever the node's Mega is not running the board (block-lights.md:84-98, :271); the board, its I2C address on the D-408 node and free pins are UNVERIFIED against item J's pin map (U-423).
+4. Load. At about 4 mA per LED, all five lit is about 20 mA per block, about 0.1 W at 5 V, about 2 W at full build-out, plus each PCA9685's own supply current (not read). Small against the node budget; UNVERIFIED until the LED kit's data is read (block-lights.md:6-8).
+
+### Turnout nodes, monitor nodes and huts at full scale
+
+| Node | Phase 1 | Full build-out | Design | Supply zone (proposal, shared 14 AWG zone runs) |
+|---|---|---|---|---|
+| Turnout nodes | 6 (T-L, T-E, T-LD1, T-LD2, T-UN1, T-UN2) or 8 (with T-W, T-S) | 14 | D-408 working assumption with item J's changes; one per turnout (D-387) | Z1: T-S, T-W; Z2: T-L, T-E (and M-PD2 without hut fans); Z3: T-LD1, T-LD2; Z4: T-UN1, T-UN2 |
+| M-PD2 monitor node | 1 | 1 | Turnout-node parts without the turnout: Mega, MCP2515, ISO1042, R1SX, 6N137 tap at the PD-2 bus far end, BD20 WR2 input, readers on HSU | Z2, or Z5 with hut fans |
+| M-PD1 monitor node | 1 if Q-190 is 6, else 0 | 0 | As M-PD2; 6N137 tap at the PD-1 far end; BD20 inputs NS1, SG2, IW1 | Z1 |
+| Reader nodes | 0 to 2 | 2 to 7 | J-16 (JQ-10 deferred) | Z1, Z3 or Z4 without fans; Z5 with fans |
+
+Per node at 12 V (J current budget, system-review.md:2009): worst 14.7 W (1.22 A at 12 V), typical about 5 W; reader or monitor node about 5.2 W worst (system-review.md:2024). These budgets are drawn through bucks at an assumed 85 % efficiency, so each node is a constant-power load: when the voltage at the node falls, its current rises. Node totals, worst: phase 1 with 8 turnouts 8 x 14.7 + 1 to 3 x 5.2 = about 123 to 133 W; with 6 turnouts 6 x 14.7 + 2 to 4 x 5.2 = about 99 to 109 W; full build-out 14 x 14.7 + 3 to 8 x 5.2 = about 221 to 247 W. Typical about 45 W in phase 1 and about 85 to 90 W at full build-out.
+
+Supply count on shared 14 AWG zone runs (constant-power load lumped at the run's end, 8.28 milliohm per metre per conductor; computed in review-work/fin4/v12.py). At 80 % loading a GST60A12 delivers 48 W and a GST40A12 32 W (J-10). With the drop on the run, a GST60A12 at 48 W can supply about 44.0 W at the nodes on a 15 m run, 42.7 W at 20 m and 41.4 W at 25 m. Three worst-case turnout nodes (44.1 W) at 25 m see about 10.2 V and the supply delivers about 51.8 W (4.3 A); at 15 m it delivers about 48.1 W. So three worst-case nodes per GST60A12 exceed the 80 % rule beyond about 15 m, and two worst-case nodes plus one 5.2 W node (34.6 W) is the working limit. A GST40A12 at 32 W supplies about 29.6 W at 20 m against 29.4 W for two worst-case nodes, with no margin; it is not advised at these run lengths.
+
+| Case | Without hut fans | With hut fans (three CJY 12 V 0.12 A per hut, about 4.3 W per hut) |
+|---|---|---|
+| Phase 1, 8 turnouts | 4 GST60A12 (Z1 to Z4) | 5 GST60A12 (two turnout huts per zone, about 38 W; M-PD2 and reader nodes on Z5) |
+| Phase 1, 6 turnouts | 4 GST60A12 | 4 GST60A12 |
+| Full build-out | 7 GST60A12 (two turnout nodes per zone, up to two 5.2 W nodes added) | 8 to 9 GST60A12 |
+
+The hut fans are recorded as an owner decision of 2026-12-12 in the PR #122 README (hardware/3d/block-hut/README.md:6, :22-26: three 12 V fans per hut, CJY 12 V 0.12 A), in an unmerged PR; they are counted here as worst case with all fans on. With a radial pair per node from the supply instead of a shared zone run (the JQ-1 (b) arrangement), the drop per pair is small and three worst-case nodes per GST60A12 come to about 45 W with wire losses, at about three times the cable. The supply grouping follows the rule chosen on Q-132 and Q-187 (JQ-1); where the supplies sit is PQ-406.
+
+Huts: every turnout controller is in its own hut (D-250), bought only after all of Ron's phases, with a confidence level per item (D-246). The PR #122 hut is 171 x 93 mm outside, 166 x 88.3 mm inside, laid out for a Mega with a PCA9685 driver bay, an RS-485 module and two RJ45 jacks (hardware/3d/block-hut/README.md:46, :80-90). The D-408 node adds a stacked KS0006, MCP2515, ISO1042 on an adapter, R1SX, three bucks, three relays, two TBD62083APG, a 6N137, fuses, RJ45 breakouts and up to three reader leads (item J pin map and G7). The BD20 size is not known (README:17).
+
+### Control buses and cable routes against their limits
+
+Lengths are by route from enclosure position E1 (print area, FS:640) with a 20 % allowance and a drop of about 2.3 m from the enclosure to rail height at one end (the enclosure height is not set). E2 and E3 change these as FS:641-644 states; the position waits for the report (D-543, Q-184).
+
+| Link | Medium and limit | Phase 1 | Full build-out | Verdict (D-527) | Evidence |
+|---|---|---|---|---|---|
+| CAN turnout chain | Cat5e, 125 kbit/s, 300 m less 6 m per node (S-9.7.1.1, TN-9.7.1.1) | about 28 m installed, 8 to 11 nodes: 234 to 252 m allowed | about 64 to 71 m installed, 17 to 22 nodes: 168 to 198 m allowed | Possible | L-117, P5-139, P5-410 |
+| CAN termination | 120 ohm at each physical end only | gateway breakout in E1 (fixed) and T-S | gateway breakout in E1 and T-A (stage B first) or T-J (stage A first) | Possible with a stated change (fixed breakout; far terminator moves to the new last node at each stage) | P5-139, PA-52, J-43, P5-410 |
+| District buses | 14 AWG twisted pair, one unbranched run each; coin test at twice the trip | 12 to 31 m | up to about 31 m | Possible on wire; rail UNVERIFIED | P5-406, L-119 |
+| Feeders | 20 AWG or heavier (D-566, Q-191 answered 20:13 UTC: 20 AWG accepted where the check shows WARN, rating UNVERIFIED); under 1 m each | 3 to 7 per block (L-121) | same | Possible with a stated change (the cable's real rating from the maker's datasheet, D-566) | L-115, L-121, D-566 |
+| DCC taps to nodes | 22 AWG twisted pair from the district bus far end, resistor or fuse at the tap end | up to about 20 m (T-E's tap from the PD-1 far end) | up to about 20 m | Possible with a stated change | D-412, L-120, P5-417 |
+| RailSync | twisted pair under 0.5 m, inside the enclosure | CS A to booster 1 | CS A to boosters 1 and 2 | Possible with a stated change (series resistor) | L-25, PA-24 |
+| 12 V zone runs | 14 AWG pair, shared by two worst-case nodes (plus one 5.2 W node), 2 A fast-blow at each node's tee (J-13), run protected by the supply's 5 A limit; OKI input 7 V minimum (P-30) | Z1 about 10 m, Z2 about 20 m, Z3 about 22 m, Z4 about 25 m (Z5 about 20 m with fans): about 1.1 to 1.5 V drop | 7 zones (8 to 9 with fans) | Possible with 14 AWG and two worst-case nodes per run; 18 AWG to three worst-case nodes over 20 m or more is not possible (no operating point) | P5-409, L-118 |
+| USB to stations and hatches | one passive full-speed segment about 5 m (U-18) | 7.7 to 10.9 m | same | Not possible as one segment; Q-184 options | L-20, PA-16 |
+| Station bus (if chosen) | RS-485 1200 m at 100 kbit/s, or a second CAN segment | about 11 m | about 11 m plus BOS stations (D-501) | Possible with a stated change (pinout that cannot mate with CAN) | PA-46, P5-134 |
+| E-stop loop | hardwired, isolated contacts per board through station relays (PA-30) | about 30 m (ES1 to ES5) | about 56 m of cable, 112 m of conductor (L-93) | Possible with a stated change (route into the wellness room) | L-93, PA-30, PA-38 |
+| HDMI to the KITT LINK TV | passive about 5 m; active cable or extender beyond | T1 3 to 5 m, T3 9 to 12 m from E1 | same | Depends on the screen position (D-543) | FS:629-632; U-40 |
+| Into the wellness room | no route other than the hatch frames (L19) | ES5, both hatch devices, WR2 feeders and BD20 sense | same | Not designed: PAQ-8 (Q-184 deferred) | PA-38, P5-405 |
+| Block light data (lights 2 to 4) | none at full size: CAN is listen-only from the Pi | 10 blocks | 20 blocks | Not possible as designed: PQ-408 | D-400 (2), P5-420 |
+
+### Hardware added at full size, not covered by the physical audit or item J
+
+| Part | Power input | Data ports | Status | Source |
+|---|---|---|---|---|
+| Third EX-CSB1 (booster 2) | As P-11: J201 5 A jack, 24 V maximum; one floating supply (P-13) | J110 RailSync in (opto, 3750 Vrms), J114 for flashing only | As P-11; MAX_CURRENT 2250 mA or less (PA-2) | P-11; TI:14 |
+| CS output B in MAIN_AUTO (reverser) | Within P-10 | None | Firmware function; set at every boot by the KITT build (boots as PROG, TrackManager.cpp:114-120); version on the board UNVERIFIED (U-401) | CommandStation-EX 5.6.6 MotorDriver.cpp:578-583 |
+| Separate auto-reverser board (fallback only) | Track input from a district output | None, or a status output | No part chosen: rating, sense current and response time UNVERIFIED (U-404) | FSL:77-78; P5-50 |
+| M-PD2 and M-PD1 monitor nodes | 12 V to node bucks as P-30 | CAN as P-17, P-18, P-19, P-20; 6N137 tap as P-24; BD20 inputs as P-25; HSU readers as P-21 | Turnout-node parts; possible with item J's changes | J-15, J-16 |
+| MEAN WELL GST60A12-P1J | IEC C14, 90 to 264 V AC | Output 12 V 5 A 60 W on P1J plug | Datasheet read in item J; derating at 120 V AC not read | J-10 |
+| PROG changeover switch | Track power from CS B | None | No part chosen; DC rating above the 5 A output, break-before-make UNVERIFIED (U-417) | P5-413 |
+| Hut fans | 12 V, 0.12 A each, three per hut | None | Owner decision recorded in the unmerged PR #122 README (2026-12-12) | PR #122 hardware/3d/block-hut/README.md:6, :22-26 |
+| Block light fixture per block | Light 1 from the BD20 V_POS supply, 5 to 12 V; lights 2 to 5 from a PCA9685 on 5 V | I2C to the PCA9685 (address on the node UNVERIFIED) | Data path for lights 2 to 4 missing (PQ-408) | docs/block-lights.md:145-173, :261-275; nce-bd20.toml:51-64 |
+| Active USB repeater and station hub H2 | Self-powered hub supply | USB 2.0 | Parts not chosen (Q-184) | PA-16 |
+
+### Control enclosure and huts
+
+The enclosure at full build-out contains the Pi and its 27 W supply, isolators #1 to #3, hub H1, the SH-C30G gateway with its fixed breakout and terminator, three CSB1 boards with three floating supplies, the master e-stop latching relay with a DC-rated contact in each CSB1 J201 lead (PA-1, Q-181 deferred), terminal blocks TB-1 to TB-5 for the district buses (PA-23; TB-1 to TB-3 in phase 1), the RailSync pairs under 0.5 m (L-25), the PROG changeover, the 12 V node supplies if PQ-406 (a) is chosen, the GFCI devices (D-451, Q-129) and a UPS for the Pi if chosen (FSL:353-354). Heat, ventilation and front access are open (FSL:393-394; FS:663-664). The gateway's fixed 1 m USB lead puts it within 1 m of isolator #2 (PA-44). No receptacle is confirmed at E1 (P5-415).
+
+Huts sit trackside on the shelf at rail height (D-250; FS 4.1 shelf depth about 200 to 300 mm), reached from a stepladder on open floor (L11). Over the desk row that is not possible (P5-408).
+
+### Build order
+
+D-554 sets the kitchen and wellness room part first and 14 turnouts as the maximum. Within that, the order proposed is:
+
+1. Gates before anything is ordered for the full layout: the D-525 report and the owner's answers on it (D-550); joe-braun-FLOW's site material and the base-building sprinkler drawing (D-546); the hazardous materials question on the coffer finish (D-546 (1), deferred to the D-525 report) answered before any hanger is drilled into a coffer or beam; the D-552 written calculation for hangers, bracing and station frames per FS 4.6, reviewed by a second engineer; the test oval's D-395 bench checks and first power-on under D-451; Q-190 (phase 1 turnout count); the P5-110 fix designed (booster trip latched, reported and restored; PQ-104 on Q-164), because every turnout is on a booster output (J-7); the boot-mode and mode-lock change of P5-401 in the KITT build; the RFID bench lot (D-547).
+2. Phase 1 structure: hangers and shelves for the inner loop and wellness route, the L22 catch over the kitchen and lounge (D-532), station frames on the floor (FS 4.4), the two hatch frames with their cable route (PAQ-8).
+3. Phase 1 enclosure and protection: enclosure, GFCI, master e-stop relay, the two CSB1 with supplies and MAX_CURRENT set, terminal blocks, ES1 to ES5 and station relays (D-509, D-518, PA-30).
+4. Phase 1 track: inner loop with T-W and T-S laid fixed and dead (Q-190 advice), PD-1 gaps; PD-3 station segment with the D-506 cut-out; PD-2 with gaps G1 and G2 and both BD20. Unpowered meter checks per turnout (J-3, J-26). No turnout block is powered in this step.
+5. Phase 1 nodes: turnout nodes, M-PD2 (and M-PD1 if Q-190 is 6) on CAN, BD20s, readers per the bench lot result; huts only once D-246 allows (temporary boxes as on the oval, D-456, until then).
+6. Phase 1 commissioning: two people, e-stop access (SAFETY.md:61-62); the P5-110 fix proved on the bench before any turnout block on a booster is powered; boot modes read back after a VBUS-open reboot (U-419); coin test per block; the bus break test per district (U-421); the shared booster supply test (U-420); the reversal bench gate (P5-402) on the layout with PD-1 never reaching OVERLOAD; PD-2 presence proof; hatch interlock; the commissioning report for the full layout (D-534).
+7. Stage A (PD-4, T-A, north passing siding) after PQ-405; booster 2 added here if stage A comes first.
+8. Stage B (PD-5, W2 opening, T-J, south straight, south passing siding) after the W2 design (D-554 (2)).
+9. Huts and the final shopping list with confidence levels after all phases (D-246).
+
+### First-pass bill of quantities
+
+Confidence: High, needed in this quantity whatever the open answers; Medium, needed, quantity depends on an open answer or site; Low, depends on a deferred option or the first-pass block plan. Prices only where already recorded; nothing is to be bought from this list (D-215, D-246).
+
+| Item | Phase 1 | Full build-out | Basis | Confidence | Gate |
+|---|---|---|---|---|---|
+| EX-CSB1, command station | 1 | 1 | D-440; P5-406 | High (reuse of the oval's board: PQ-407) | report, PQ-407 |
+| EX-CSB1, booster | 1 | 2 | P5-406, PQ-402 | Medium | PQ-402, P5-110 fix |
+| CSB1 floating DC supply, 24 V maximum, rated above both outputs | 2 | 3 | PA-2, P5-19 | High per board | Q-012 rest, U-420 |
+| RailSync series resistor, about 1.8 k 0.25 W | 1 | 2 | PA-24 | High | none |
+| Master e-stop relay or contactor, latching, DC contact per CSB1 lead, manual reset | 1 (2 contacts) | 1 (3 contacts) | PA-1; Q-181 deferred | Medium | Q-181 |
+| Auto-reverser board | 0 | 0 | PQ-401 (a) | Low (1 if PQ-401 (c)) | PQ-401, bench |
+| PROG changeover switch | 1 | 1 | P5-413 | Medium | none |
+| Turnout nodes (D-408 design with item J changes), about $237.64 CAD each: D-408's $922.34 plus $28.20 for four nodes (decisions.md:205), before item J's additions | 6 or 8 | 14 | D-387, D-408, D-554 | High count; board type deferred (Q-183) | Q-190, report |
+| Monitor and reader nodes (M-PD2, M-PD1 if Q-190 is 6, reader nodes), about $94.66 CAD each (Mega design, system-review.md:2383) | 1 to 3 (8 turnouts) or 2 to 4 (6 turnouts) | 3 to 8 | P5-403, J-16 | Low | PQ-403, JQ-10, Q-190 |
+| Peco SL-E88 and SL-E89 turnouts, plus spares | 6 or 8 | 14 | D-541 (4) | High; hands per design | Q-190 |
+| Track, code 100 (J-39); brand not recorded (FSL:43-44) | about 130 ft | about 300 ft | FS:511-528, :576-578 | Medium | PENDING SITE |
+| Insulated joiners, code 100 | about 45 | about 80, plus spares | J-39 (4 per turnout) plus district, block, G1, G2 and D-506 gaps | Low | block plan |
+| NCE BD20 with 10 k pull-up and 0.47 uF | 10 | 20 | D-213, L-50 | Medium | PQ-115 on Q-163 |
+| Block light fixtures, five LEDs each (three white, two red, one of them self-flashing) | 10 fixtures, 50 LEDs | 20 fixtures, 100 LEDs | docs/block-lights.md | Low (driver and data path open) | PQ-408 |
+| PN532 V3 readers | 5 to 20 | 10 to 40 | D-446, D-409 | Low | D-547 bench lot, JQ-10 |
+| 6N137 DCC tap set per node (1 k 1 W, 1N4148, 0.1 uF, pull-up) | 8 to 11 | 17 to 22 | D-412, PA-21 | High per node | none |
+| 14 AWG twisted district bus | about 70 m of pair | about 110 m of pair | P5-406 | Medium | PENDING SITE |
+| Feeders, 20 AWG or heavier | 30 to 70 | 60 to 140 | L-121; D-566 | Medium | datasheet rating (D-566) |
+| Pigtails and terminal blocks at CSB1 outputs | 4 | 6 | PA-23 | High | none |
+| Cat5e with RJ45 breakouts (2 per node) and patch leads | about 30 m | about 65 to 75 m | L-117, PA-21 | Medium | PENDING SITE |
+| CAN terminators, 120 ohm | 2 | 2 | P5-139 | High | none |
+| SH-C30G gateway | 1 (from the oval order) | 1 | D-400 | High | none |
+| 12 V node supplies with C13 cords | 4 x GST60A12 (5 with hut fans and 8 turnouts) | 7 x GST60A12 (8 to 9 with hut fans) | J-10, P5-409 | Medium | Q-187, Q-132, PQ-406 |
+| 2 A fast-blow fuse and holder per node | 8 to 11 | 17 to 22 | J-13 | High per node | none |
+| 14 AWG 12 V zone runs | about 80 m of pair (about 100 m with Z5) | about 150 to 180 m of pair | P5-409 | Medium | PQ-406, PENDING SITE |
+| GFCI devices | per Q-129 | per Q-129 | D-451 | High that at least one is needed | Q-129 |
+| E-stop heads with loop contacts sized for the station relay scheme (PA-30); ES2 needs four contacts if wired to the boards directly | 6 (ES1 to ES5, master), plus ES-K if adopted | 8 or more | D-509, D-518, PA-30, P5-414 | High for phase 1 | none |
+| E-stop loop cable | about 30 m | about 56 m | L-93 | Medium | PENDING SITE |
+| Station relays, de-energised = stop | 6 | 6 | PA-30 | High | none |
+| D-506 cut-out relay, contacts above the district short | 1 | 1 | PA-8, L-94 | High | none |
+| Rev H boards (elevator, fridge, unloader, wall lift, hatch 1, hatch 2) | 6 of the 10 ordered | same | D-530, PA-34 | High (unloader inputs: PA-28) | PA-28 |
+| Rev H 24 V supplies | 6 | 6 | P-37 | High count, rating open | motor choice |
+| J5 adapters with serial numbers | 6 | 6 | D-545 | High | none |
+| Hub H2 and active USB repeater | 1 each if PAQ-6 (a) | same | PA-16 | Low | Q-184 |
+| Real-time clock per turnout node | 6 or 8 | 14 | D-555 | Medium; module UNVERIFIED | item J re-base |
+| Huts | 8 to 11 | 17 to 22 | D-250 | Low; fit UNVERIFIED (P5-412) | D-246 |
+| Control enclosure | 1 | 1 | FSL section 10 | High | D-543 |
+| Hangers, strut, anchors, shelves (timber or MDF, D-523), L22 catch | phase 1 lengths | full lengths | FS 4, 4.6; D-531, D-532, D-552 | PENDING SITE | site, D-552, D-546 (1) |
+
+### Site material from joe-braun-FLOW: what it must settle
+
+The site sheet (review/full-size-layout-study/site-visit-sheet.pdf, items M1 to M15 and P1 to P14) and FS section 10 list the measurements. Mapped to step 4:
+
+| Must settle | Site items | Step 4 items that are PENDING SITE until then |
+|---|---|---|
+| Heights: beam and enclosure soffits, coffer ceiling, rail at about 2.30 m, hatch 1 under the grid 8 beam (220 mm needed); north and south duct band height, width and position | M1, M2, M3 to M5, M6, M7, M14; FS item 19 | Rail height; hatch 1 fit (L-87, PA-35); hut height over the rail; reversing gap G1 under or beside the north duct band (M6); south straight against the south duct band (M7) |
+| Structure: beam positions against wall W1 and W2, coffers lined or open, coffer finish (photograph only); north windows, heater cabinet and pier at grid 8 | M1, M2, M3, M8, P6, P11; FS items 15, 17 | Hanger points, hence hut, node and feeder positions; D-552 calculation inputs; hatch 1 near the north windows (M8, P6) |
+| Sprinkler heads in every bay and under both duct bands, base-building drawing | M15, P4, P5; D-546 | Track, hanger and hut positions (L14); duct band crossings; G1 under the north band; CAN, bus and 12 V raceway route |
+| Walls: demising wall and corridor wall construction, door DE01 | M9, M10, P7, P8 | Station frames, ES1, ES2, ES4 mounting; E2 enclosure option |
+| Floor: walkerduct covers and trenches in the station area | P12; FS item 11 | Station frame anchors |
+| Routes and lengths: overall dimensions, a continuous video of the planned track; west wall doors and duct dampers at grid 1 | M11, M12, P14, P1 to P3, P10 | Every length in the bus table, the BoQ track, cable and Cat5e lengths; stage A routes at the west wall (P10) |
+| Exit signs, emergency lights, pendants, existing conduit | M13, P9, P13 | Raceway route; L9 checks at T-J and the arrival leg |
+
+What the site material cannot settle:
+
+1. The receptacles. The shell is before construction (FS:76) and the new receptacles are on E3.0 only (FS:145-152); the site sheet has no outlet or circuit item. The N17 breaker, whether any K receptacle is GFCI, and any receptacle at E1 come from the panel schedule and the electrician (U-34, U-410). See P5-419.
+2. Cable routes into the wellness room. A design item (PAQ-8), not a measurement.
+3. The hazardous materials question on the sprayed coffer finish. The site sheet asks for photographs only and says not to touch, scrape or drill any sprayed ceiling finish (items M3 and P11); the survey question waits for the D-525 report (D-546 (1)). No hanger is drilled into a coffer or beam before it is answered (Build order step 1).
+
+### Findings
+
+Severity as in the audit: SAFETY (can hurt a person, damage equipment or let a train or turnout move unasked), MAJOR (cannot be made, or a decision cannot be met, without a change), MINOR (record or detail).
+
+**P5-401 (SAFETY) The reversing section needs a CSB1 output of its own, its modes must be set at every boot and locked, and RailSync must never come from it.**
+What. CommandStation-EX 5.6.6 inverts a whole output in MAIN_AUTO or BOOST_AUTO when that output sees an over-current or fault in the ON state. Any other track sharing that output would invert with it, and a booster fed from it would invert every booster district at once, shorting every gap between booster and command-station districts. The firmware sets track A to MAIN and track B to PROG at every boot (TrackManager.cpp:114-120), and PAQ-1 (a), Ron's advice on Q-181, reboots the command station at every stop (system-review.md:1804). After each reboot PD-2 would come up as PROG until something sets it, and plain MAIN would short at every gap crossing. The Throttle allows `<= X ...>` mode changes after confirmation (P5-145), and the firmware accepts AUTO, MAIN_AUTO and INV on any track (TrackManager.cpp:407-434): a `<= A AUTO>` or `<= A MAIN_AUTO>` would make the RailSync output auto-invert.
+Evidence. CommandStation-EX 5.6.6 MotorDriver.h:39-52 (TRACK_MODIFIER_AUTO, TRACK_MODE_MAIN_AUTO, BOOST_AUTO only on ESP32), :287-303 (invertOutput sets the GPIO output-inversion bit); MotorDriver.cpp:578-583 (invert on ON to ALERT when AUTO is set); TrackManager.cpp:114-120 (boot modes), :390-395 (`<=>` lists the modes), :407-434 (`<= id MAIN_AUTO>`, `<= id BOOST_AUTO>`, `<= id AUTO>`, `<= id INV>`); EXRAILMacros.h:531 (AUTOSTART), :719 (SET_TRACK); system-review.md:838 (P5-145), :1804 (PAQ-1 (a)); D-554; FSL:77-78; TI:57 (BOOST_AUTO named on the booster page).
+Recommendation. PD-2 alone on command-station output B in MAIN_AUTO; RailSync from output A in MAIN, never AUTO or INV. Set the modes in the KITT build at boot (EX-RAIL AUTOSTART: SET_TRACK(A, MAIN) and SET_TRACK(B, MAIN_AUTO)) before any power-on command, and read them back with `<=>` before PD-2 is powered. The Throttle and every KITT service refuse `<= A ...>` and `<= B ...>` mode changes in service (P5-145); B goes to PROG only in the logged changeover procedure of P5-413 with the layout stopped, and returns to MAIN_AUTO, read back, before PD-2 is powered; `<= A AUTO>`, `<= A MAIN_AUTO>` and `<= A INV>` are never allowed. Confirm the shipped firmware has the mode before the design is fixed (U-401, U-8); bench check the modes after a VBUS-open reboot (U-419). PQ-401.
+D-527 status. Possible with a stated change (dedicated output; boot modes and mode lock in the KITT build; firmware version confirmed).
+
+**P5-402 (SAFETY) The reversal races the neighbouring district's trip, and a lost race latches PD-1 off with no restore path on a booster.**
+What. When a train bridges G1 or G2 in the wrong polarity, PD-1 and PD-2 both see the short. The DRV8874 in each chops at 6 A minimum within about 3 us and retries every 2 ms. Firmware samples one track per loop pass. PD-1 (non-AUTO) in ALERT goes to OVERLOAD after 5 ms of fault plus over-current, or 100 ms of over-current alone; PD-2 inverts only when it is sampled. If the inversion is later than 5 ms, PD-1 trips. Under D-441 the trip latches; on booster 1 nothing can restore it yet (P5-110). Trains in PD-1 stop (safe direction), but each wrong-polarity crossing would need a person's restore, and the stock firmware's automatic retry, which D-441 forbids, would re-power PD-1 after 40 ms. PD-1 shares booster 1's jack and supply with PD-3, so the chopped short current on PD-1 also loads the supply under PD-3 (U-420). The loop period of the CSB1 firmware is not known, and a booster adds a RailSync-to-output delay (P5-51).
+Evidence. MotorDriver.cpp:593-631, :651-665; MotorDriver.h:372-384 (40 ms, 20 ms, 5 ms, 100 ms constants); TrackManager.cpp:506-518; J-7 (DRV8874 IOCP 6 A min, tOCP 3 us, tRETRY 2 ms); D-441; P5-110; P5-51; PA-1, PA-2; P-13.
+Recommendation. Bench gate before any train enters the wellness route: a loco and the longest lit train cross each gap in the wrong polarity 20 times each way, PD-1 on the booster output as built and on booster 1's chosen supply with PD-3 connected, and PD-1 never reaches OVERLOAD and PD-3 does not drop; log the TRACK ALERT and INVERT lines. The KITT firmware build of PAQ-1 (a) removes only the OVERLOAD to ALERT retry, not the ON to ALERT inversion; check that in the build. If the gate fails, the separate reverser board of PQ-401 (c) is tested the same way.
+D-527 status. UNVERIFIED (bench).
+
+**P5-403 (SAFETY) PD-2 has no source of district-live proof, so its blocks can read clear while a train stands in a hatch opening.**
+What. D-395 counts a district live only on fresh DCC-presence proof, and D-412 places that proof at each turnout node's tap, at the far end of the district bus. PD-2 contains no turnout. When PD-2 is dead, BD20s WR1 and WR2 read clear (a current detector sees no current), the Pi can show the hatches' blocks clear, and a hatch close or a route into PD-2 could be allowed with a stalled train inside. A CSB1-side detector has no 5 V supply and no designed read path. A tap proves only the part of the bus upstream of it: the draft's PD-2 bus had two far ends (a branch up the lounge leg to WR1, and the main run to the WR2 south end), and WR1 and WR2 are separate blocks with double gaps at hatch 1 (D-214), so a break in the WR1 branch would leave WR1 dead and reading clear while a tap at the WR2 end still proved PD-2 live. The same applies to any branched district bus, PD-1 included. The heads at T-L and T-E lead into PD-2; under P5-126 they can show proceed into a dead PD-2, because their nodes tap PD-1. That is the open PQ-120 on Q-166 (not re-asked); whatever is chosen there must use M-PD2's proof.
+Evidence. D-395; D-412 (decisions.md:209: "tapped upstream of every BD20 sense loop at the far end of the bus"); D-214; P5-32; PA-26, L-33; TI:91; FS:566-575 (both hatches inside the section); D-502; system-review.md:764 (P5-126); questions.md:46 (Q-166 PQ-120 open); D-400 (2).
+Recommendation. Run every district bus as one unbranched run with all its taps at the single far end. For PD-2: one run up the lounge leg past the WR1 feeders and back, then east along the north straight outside the room, ending at the WR2 south end, where M-PD2's 6N137 tap sits; M-PD2 also reads BD20 WR2. If a branched PD-2 bus is chosen instead, fit a second 6N137 tap at the WR1 branch end and count PD-2 live only when both taps are fresh. Until PD-2 is proven live, WR1 and WR2 count occupied and neither hatch may close. Bench test each district by breaking its bus between sections and confirming every block beyond the break reads occupied (U-421). PQ-403.
+D-527 status. Possible with a stated change (one more node; tap pair and supply as other nodes; bus route).
+
+**P5-404 (MAJOR) The section length against the longest train is unchecked, and stop points must keep cars out of the hatch openings.**
+What. About 34 ft (10.4 m) between gaps. No train length is recorded. A train longer than the section bridges both gaps; the AUTO output inverts, the other gap shorts, and PD-2 goes to OVERLOAD. A lit car with pickups on both trucks bridging a gap in the wrong polarity is a short through its lighting circuit. A train that must wait for a hatch or for T-E stops inside PD-2 and must stop with no car in either opening.
+Evidence. FS:568-571; FSL:111-113; main kitt/layouts/oval-4x8/README.md:36-37; MotorDriver.cpp:593-631.
+Recommendation. Record the length of every train that may use the wellness route, including the beer trains with momentum and the longest freight with 645 and 688; rule that only trains shorter than the section less stopping distance are routed there; place the WR1 and WR2 stop points clear of both openings at the design stage.
+D-527 status. UNVERIFIED.
+
+**P5-405 (MAJOR) The cables that must enter the wellness room include the PD-2 feeders and the WR2 block sense lead, which PA-38 does not list.**
+What. WR2 lies almost entirely inside the wellness room. Its feeders, and the BD20 sense lead if the BD20 sits outside, need a route into the room, as do ES5 and both hatch devices (PA-38). Feeding WR2 only from its south end outside the room depends on rail resistance over about 6 m, which is not known.
+Evidence. PA-38; FS:566-575; FSL:79-82 (feeders to every piece of rail); main hardware/parts/track-section.toml:4.
+Recommendation. Run the PD-2 bus outside the room as one unbranched run (P5-403): up the lounge leg past the WR1 feeders and back, along the north straight to the east corner, ending at the WR2 south end; feed WR2 from its south end, plus feeders inside the room through the route PAQ-8 settles, taken from the bus upstream of M-PD2's tap; add these conductors to the PAQ-8 list for the report.
+D-527 status. Possible with a stated change (route per PAQ-8, open on Q-184).
+
+**P5-406 (MAJOR) District and booster plan, first pass: five districts on three CSB1, each output at 2.25 A or less, with every turnout on a booster output.**
+What. Phase 1: command station (A RailSync feed, B PD-2 MAIN_AUTO) and booster 1 (A PD-1, B PD-3). Full build-out adds booster 2 (A PD-4, B PD-5). The coin-test margin on 14 AWG is met for every district (0.20 to 0.51 ohm of wire against 2.67 ohm allowed at 12 V and 4.5 A; L-119's 41 m single run, 0.68 ohm, also passes). PD-3 contains all four station turnouts, so its nodes give its presence proof. PD-3 has its own output, but PD-1 and PD-3 share booster 1's jack and supply; whether a PD-3 short (6 to 10 A chopped pulses until the firmware trips) leaves PD-1 running depends on the supply's overload behaviour (UNVERIFIED, U-420). Every turnout is on a booster output, so under J-7 no turnout block may be powered until P5-110 is fixed; the JQ-8 advice on Q-188 cannot be followed for more than one district with one command station (check 7 above).
+Evidence. P-10, P-11, P-13; PA-2, L-22, L-119; PR #122 docs/full-layout-block-control.md:324 (14 AWG); FSL:57-96; FS:640; TI:13-15, :43; D-440; D-554; system-review.md:2068-2072 (J-7), :669 (P5-110); questions.md:24 (Q-188 JQ-8); computations in the Power districts table.
+Recommendation. Use this plan for the report and the Cirkitt district model (FSL:84-94); make the P5-110 fix a gate before any turnout block is powered (Build order steps 1 and 6); bench the shared booster supply (U-420); measure loco draw before the trip values are fixed; add a booster for D-501 growth. PQ-402.
+D-527 status. Possible with a stated change (MAX_CURRENT; pigtails; RailSync resistor; latch per P5-110; supply test).
+
+**P5-407 (SAFETY) A booster above 5 A would halve the BD20's turns and miss resistor-wheelset cars.**
+What. The BD20 allows up to 4 turns on a 5 A booster and 2 turns above 5 A. At 2 turns a single 3.3 kohm axle at 12 V fails (0.91:1), so a car standing alone reads clear.
+Evidence. TI:27, :221; P5-7; main hardware/parts/nce-bd20.toml:12-13 (turn limits: 5 A booster 1 to 4 turns, 10 A booster 1 to 2 turns); FSL:65-69 (option b, one larger booster).
+Recommendation. Keep every district on a 5 A or smaller output with 4 turns, so option (c) of PQ-402 is not advised.
+D-527 status. Possible with 5 A outputs; not possible with 4 turns above 5 A.
+
+**P5-408 (SAFETY) The north passing siding's turnouts, and the fixings along the north straight, are over the south desk row, against L11.**
+What. T-PN1 (about X 15) and T-PN2 (about X 32.6) at Y about 15.4 to 16 sit over the south desk rows of pods 2 and 3 (X 12.7 to 25.1 and 29.3 to 41.7, Y 0 to 18.5). L11 (D-522) requires every turnout and fixing to be reached from a stepladder on open floor, not over a desk. D-531 allows track over desks on the straight with the L22 catch; it does not amend L11. Their nodes, huts, servos and point contacts need maintenance there. T-A (X 45.5) is between pods 3 and 4, on open floor. Moving the west turnout off the desks does not fit: the U-turn occupies X 8.3 to 12.4 and the straight starts at about X 12.4, 0.3 ft from pod 2 (PQ-405 (a)).
+Evidence. FS:206 (L11), :196 (L1), :887 (desk zones); Figure 8 turnout positions and U-turn polyline (fig8-combined.svg:77); D-522, D-528, D-531.
+Recommendation. PQ-405. Whatever the answer, fit the hangers and catch over the desks with the desks cleared and record that as an installation rule.
+D-527 status. Possible with a stated change (delete the siding, or amend L11; moving it needs the U-turn moved, UNVERIFIED).
+
+**P5-409 (MAJOR) 12 V node power at full size: the nodes are constant-power loads, so two worst-case nodes per shared zone run is the limit.**
+What. On item J's per-node budget (drawn through bucks at an assumed 85 % efficiency), node totals are about 99 to 133 W worst in phase 1 and 221 to 247 W at full build-out. Treated as constant-power loads lumped at the end of a shared 14 AWG zone run, three worst-case nodes (44.1 W) at 15 to 25 m see 11.0 to 10.2 V and the supply delivers 48.1 to 51.8 W, at or above the 48 W (80 %) rule; two worst-case nodes plus one 5.2 W node (34.6 W) deliver 37.0 to 39.0 W. 18 AWG over 20 m or more to three worst-case nodes is not possible: the load has no operating point (the input collapses). 14 AWG drops about 1.0 V at 15 m to 1.8 V at 25 m with three nodes, and about 1.1 to 1.5 V with two plus one. Phase 1 needs 4 GST60A12 (two or three nodes per zone), or 5 if the hut fans are fitted; full build-out needs 7, or 8 to 9 with fans. The hut fans are recorded as an owner decision (PR #122 README:22-26), about 4.3 W per hut. Supply grouping makes 0 V groups, and frog feeds or BD20 leads between boxes on different supplies join them (JQ-1 (b) cons).
+Evidence. system-review.md:2009, :2024 (J budget, 85 % buck efficiency assumed); J-10, J-13; L-118; PA-22, PA-40; PR #122 hardware/3d/block-hut/README.md:6, :22-26; OKI input range (P-30); calculation review-work/fin4/v12.py (14 AWG 8.28 milliohm per metre per conductor, PR #122 docs/full-layout-block-control.md:324; 18 AWG about 21 milliohm per metre, handbook value).
+Recommendation. Shared 14 AWG zone runs, each with two worst-case nodes and at most one 5.2 W node, protected by the supply's own limit, with a 2 A fast-blow fuse at each node's tee (J-13); or a radial pair per node; zones drawn so cross-box feeds stay within one supply; bench-measure the node worst case before the supply count is fixed (J-10). PQ-406 for where the supplies sit.
+D-527 status. Possible with a stated change (14 AWG; two worst-case nodes per run; supply count as above).
+
+**P5-410 (MINOR) CAN at full size fits one segment; the chain must only ever extend at its far end.**
+What. About 28 m installed in phase 1 and about 64 to 71 m at full build-out, against 168 m or more for up to 22 nodes. The chain is one line with its E1 end fixed. Phase 1: gateway in E1, T-W, T-L, M-PD2, T-E, T-LD1, T-LD2, T-UN1, T-UN2, T-S (120 ohm end; M-PD1 after T-S if Q-190 is 6). If stage B comes next, it extends from T-S: T-J, T-PS2, T-PS1, and stage A follows: T-PN1 (round the U-turn), T-PN2, T-A (end), about 36 m added. If stage A comes next, a Cat5e run of about 6 m goes from T-S back along the inner west leg past T-W to T-A, then T-PN2, T-PN1; stage B follows round the U-turn: T-PS1, T-PS2, T-J (end), about 43 m added. Either way the far terminator moves to the new last node at each stage and the E1 end never moves. T-LD2 and T-UN1 are drawn about 0.4 ft apart, so their link must still be at least 0.3 m.
+Evidence. L-117; P5-139; P-62 (0.3 m minimum between nodes); PA-52; Figure 8 coordinates (T-S at X 54, Y 31.8; T-J at X 48.6, Y 33; T-W at X 55.6, Y 16; T-A at X 45.5, Y 16).
+Recommendation. Fix the breakout and terminator at E1 permanently; end the phase 1 chain at T-S with a jack for the extension; 60 ohm check after each stage.
+D-527 status. Possible.
+
+**P5-411 (MAJOR) Reader count and reader nodes depend on deferred answers; the 1 m HSU reach decides which readers need a node.**
+What. 5 to 20 readers in phase 1 and 10 to 40 at full build-out. Readers more than about 1 m from a node need a reader node (J-16). In phase 1 the station, south leg and T-L stub readers can plausibly sit within reach of turnout nodes; WR2 needs M-PD2.
+Evidence. J-15, J-16; JQ-10; D-446; D-547; FSL:134-137; system-review.md:2580.
+Recommendation. Plan phase 1 with the minimum of 5 plus M-PD2's inputs; decide the full count in the report (PQ-112, JQ-10).
+D-527 status. Possible with a stated change (reader nodes); reach UNVERIFIED.
+
+**P5-412 (MAJOR) The PR #122 hut is not sized for the D-408 node, and the BD20's size is unknown.**
+What. The hut interior is 166 x 88.3 mm, laid out for a Mega, a PCA9685 bay and an RS-485 module. The D-408 node with item J's changes has far more parts (three bucks, three relays, two drivers, isolated CAN, fuses, RJ45 breakouts). D-456 puts each BD20 in the box nearest its feeder. Three fans per hut add 12 V load. D-246 defers the purchase, so this does not delay phase 1 if temporary boxes are used.
+Evidence. PR #122 hardware/3d/block-hut/README.md:17, :26, :46, :80-90; item J pin map and G7; D-250, D-246, D-456.
+Recommendation. Size the hut from the node drawing once Q-183 and Q-187 are answered; record hut count and confidence in the D-246 list.
+D-527 status. UNVERIFIED.
+
+**P5-413 (MINOR) The programming track at full size has no output of its own.**
+What. CS A is the RailSync feed and CS B is PD-2. FSL:83 keeps PROG on CS output B near the enclosure. Switching B to PROG would put the programming signal on the wellness route unless the output is changed over to a separate track.
+Evidence. FSL:83; TI:47 (one PROG at a time; changing a mode turns its power off); D-440.
+Recommendation. A break-before-make changeover at the enclosure moving CS B from TB-2 (PD-2) to a short programming track, used only with the layout stopped and logged, with B returned to MAIN_AUTO and read back before PD-2 is powered (P5-401); or program on main; or a further output. The Throttle must not change output modes in service (P5-145, P5-401).
+D-527 status. Possible with a stated change (switch part UNVERIFIED).
+
+**P5-414 (MAJOR) E-stop reach in phase 1 along the kitchen legs is not shown, and the master needs a contact per CSB1.**
+What. ES1 to ES5 cluster at the stations and the wellness room (FS:701-704); the master is at the enclosure. The south leg and the inner west leg run along the kitchen. L5 asks for a stop within reach from any point; no reach distance is defined. The master must open each CSB1's J201 lead (PA-1) and the station relays (PA-30): two CSB1 in phase 1, three at full build-out.
+Evidence. FS:200 (L5), :701-705; D-509, D-518; PA-1, PA-30; L-93.
+Recommendation. Add ES-K on the corridor wall at the kitchen or lockers, about 1.2 m AFF, if the reach rule needs it; define the reach distance in the e-stop design; size the master relay for three DC contacts.
+D-527 status. Possible with a stated change; reach UNVERIFIED.
+
+**P5-415 (MAJOR) No receptacle is confirmed at the enclosure, and the GFCI leakage at full size may exceed one device.**
+What. D-542 keeps receptacle changes out of the fit-out; FS section 8 advised a K receptacle at the enclosure. At full build-out the enclosure may feed the Pi supply, three CSB1 supplies, 7 to 9 GST supplies, the hub supply and the TV. Each GST40A leaks up to 0.75 mA at 240 V, about half at 120 V by scaling (UNVERIFIED); seven to nine supplies alone reach about 2.6 to 3.4 mA against a Class A trip of about 4 to 6 mA (UL 943, quoted from memory, UNVERIFIED; U-411).
+Evidence. D-542; FS:744 (section 8 item 1); PA-41; P5-21; J-10; Q-129; system-review.md:2592.
+Recommendation. Confirm a receptacle at E1 or an extension route until surface conduit is allowed; build the 120 V leakage register before the GFCI count is fixed (Q-129 (c) if above about 2 mA per device).
+D-527 status. UNVERIFIED (receptacle); possible with a stated change (GFCI split).
+
+**P5-416 (MINOR) Station siding geometry is schematic.**
+What. Figure 8 draws T-LD2 and T-UN1 about 0.4 ft apart and the sidings about 4 to 5 ft long. Peco SL-E88 and SL-E89 are about 258 mm long (J-39). The D-506 cut-out section, the BD20 for LDS upstream of the relay, and the reader at the stop spot all sit in about 5 ft. The PD-1 to PD-3 district gap must fit between T-E and T-LD1, about 1.0 ft apart on the schematic (fig8-combined.svg:88, :91), clear of both turnouts' fouling points.
+Evidence. Figure 8; FS Appendix A; J-39; D-506; FS:708-715.
+Recommendation. Draw the station segment to scale with the real turnouts and the #172 and #173 station footprints before the node and hut positions are fixed.
+D-527 status. UNVERIFIED.
+
+**P5-417 (MINOR) DCC taps at full size: one pair per node from each district's far end.**
+What. D-412 places each node's tap at the far end of its own district bus, upstream of every BD20 loop. At full build-out that is 17 to 22 tap pairs up to about 20 m long, unfused at the bus unless a resistor or fuse is fitted at the tap end. With one unbranched run per district (P5-403), all of a district's taps leave from the same point.
+Evidence. D-412; L-49, L-120; review/dcc-feed-to-nodes-2026-12-21.md.
+Recommendation. Draw the far end and its tap pairs per district on the wiring model; resistor or fuse at the tap end; route taps with the bus, apart from the 12 V and CAN bundle (PR #122 docs/full-layout-block-control.md:339-340).
+D-527 status. Possible with a stated change.
+
+**P5-418 (MINOR) Main-branch documents describe the full layout out of date.**
+What. FSL:7-8 and :45-47 still design for about 100 ft with room for 170 ft (D-224), which D-523 amended and D-554 bounded; FSL section 1 has no district plan; docs/inventory.md:148-179 proposes a hut map with RS-485 pins and a servo PCA9685 for huts H1 to H6 (bus open, Q-044; rows marked proposal at :154, :163-164), which D-408 and D-412 have overtaken for the turnout nodes; PR #122 decides RS-485 and PCA9685 for the huts while Q-044 is deferred; docs/block-lights.md:261-275 plans a full-size hut light board for a hut Mega that talks to the Pi.
+Evidence. main docs/full-size-layout.md:7-8, :45-47; docs/inventory.md:148-179; docs/block-lights.md:261-275; PR #122 docs/full-layout-block-control.md:31-37; D-523, D-554, D-408, Q-044.
+Recommendation. Update by owner-approved PRs after the report (PA-60 covers the wiring model).
+D-527 status. Not applicable (records).
+
+**P5-419 (MAJOR) The site visit cannot settle the outlets, and the site sheet does not ask for cable routes.**
+What. The suite is a shell before construction; the new receptacles exist only on E3.0. The site sheet has no outlet, circuit or raceway item. Step 4's supply locations, GFCI points and enclosure receptacle stay open after the visit unless taken from the drawings and the electrician.
+Evidence. FS:76, :145-152; review/full-size-layout-study/site-visit-sheet.pdf (M1 to M15, P1 to P14); D-542; U-34.
+Recommendation. Take the N17 breaker and receptacle data from E3.0 and E1.4 and the electrician; add a raceway route along the track to the design brief (FS:761-762).
+D-527 status. PENDING SITE and drawings.
+
+**P5-420 (MAJOR) Block occupancy lights 2 to 4 have no data path at full size.**
+What. The owner approved five status lights per block (2026-12-12). Lights 2, 3 and 4 show the Pi's sensor reading, the Pi's logic and a lost Pi, and are driven from Pi data. On the oval that data reaches hut 0's Mega over USB. At full size the turnout and reader nodes are on CAN, and the gateway only listens: the Pi cannot send them anything (D-400 (2); J-6 action, no transmit socket in any Pi service). Light 1 (BD20) and light 5 (node lost) work locally. Hut 0's PCA9685 at 0x46 stays with the oval and cannot reach the full layout.
+Evidence. main docs/block-lights.md:1-45, :84-98, :111-118, :145-173, :261-275; docs/inventory.md:174-178; PR #133 (7074bc9); D-400; system-review.md:2066 (J-6 action); nce-bd20.toml:51-64.
+Recommendation. PQ-408. Until it is answered, plan light 1 at every block from the reading node's 12 V and a PCA9685 position per node (address UNVERIFIED, U-423).
+D-527 status. Light 1 possible; light 5 possible in principle (U-423); lights 2 to 4 not possible as designed.
+
+### Owner questions
+
+Not re-asked here because they are open or deferred on cards: phase 1 turnout count (Q-190, held open pending the owner's confirmation), node supply rule (Q-187 JQ-1, Q-132), district renaming and turnout block district (Q-188 JQ-8; Q-164 PQ-123), booster restore, RailSync source, district-live rule and dead-district reaction (Q-164 PQ-104, PQ-111, PQ-116, PQ-117), occupancy to EX-RAIL (Q-163 PQ-115), signal heads leading into another district (Q-166 PQ-120), CAN pinout and link spec (Q-189 JQ-14, JQ-15), the track power stop latch (Q-181), RailSync source, readers and Mega or Nano (Q-183, D-539), full-size machine links, enclosure and wellness cabling (Q-184), KITT LINK screen and enclosure positions (Q-170, D-543), full-layout readers (Q-167 PQ-112, D-547), GFCI grouping (Q-129), hut link bus (Q-044). Decided since the draft: feeder gauge (Q-191, D-566: 20 AWG accepted where the check shows WARN). Each question below offers 'Wait for stakeholder report' (D-526), recorded as deferred to the D-525 report (D-533).
+
+#### PQ-401 (SAFETY) How the wellness reversing section reverses polarity (D-554; P5-401, P5-402)
+
+Question. Which device reverses PD-2's polarity: a command-station output in MAIN_AUTO, a booster output in BOOST_AUTO, or a separate auto-reverser board?
+
+Why. D-554 made the wellness route a reversing section with an auto-reverser and asked whether a DCC-EX output can do it. It can, but the whole output inverts and the inversion must beat the neighbour's trip.
+
+Options:
+- (a) Command-station output B in MAIN_AUTO, feeding PD-2 only. How: the KITT build sets B to MAIN_AUTO and A to MAIN at every boot (EX-RAIL AUTOSTART, SET_TRACK) and reads them back before PD-2 is powered; CS A stays the RailSync feed; on a wrong-polarity crossing B inverts itself. Pros: no extra part; trips are seen by the command station and EX-RAIL (D-440); the D-441 latch is in the same firmware. Cons: uses the CS output PROG would use (P5-413); the race against PD-1 is not measured (P5-402); the shipped firmware must include the mode; the firmware boots B as PROG, so the boot setting and a mode lock in the Throttle and services are required (P5-401, U-419); PD-1 next door, with T-L and T-E, is a booster district, so the P5-110 fix is a gate before its turnout blocks are powered (J-7). Effect: PROG by changeover; one bench gate; a KITT build change.
+- (b) A booster output in BOOST_AUTO. How: booster 1 or 2 output set to BOOST_AUTO. Pros: keeps CS B free. Cons: booster trips cannot be latched, reported or restored (P5-110); BOOST_AUTO is listed for ESP32 only (MotorDriver.h:43-47) and depends on the GPIO inversion of a RailSync-routed signal (UNVERIFIED). Effect: PD-2 trips invisible to EX-RAIL.
+- (c) A separate auto-reverser board on a plain district output. How: a commercial reverser between a booster output and the PD-2 bus. Pros: independent of firmware. Cons: no part chosen; it must act before the CSB1's 5 ms window and its hardware retry; another box in the track domain whose trip EX-RAIL does not see unless wired. Effect: one more part and a status input.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a), gated by the P5-402 bench test and the boot-mode check (U-419); (c) as the fallback if the gate fails.
+
+D-527 status: (a) possible with a stated change, timing UNVERIFIED; (b) UNVERIFIED; (c) UNVERIFIED, no part chosen.
+
+#### PQ-402 (MAJOR) The booster scheme at full size (FSL section 1 decision 1; handoff/ron.md entry 00:03 UTC 2026-12-21; P5-406, P5-407)
+
+Question. Where does the full layout's extra track current come from: more CSB1 boards as boosters, 8874 shields on CSB1 boards, or a larger commercial booster with circuit breakers?
+
+Why. The owner asked on 2026-12-21 whether the full layout needs a second or third CSB1 as a booster and how that works with turnout control (handoff/ron.md, entry 00:03 UTC 2026-12-21, 17:03 Vancouver 2026-12-20, UTC-7). The research found that a CSB1 can run as a booster with the standard firmware and a booster configuration, and that the 8874 is not a booster (TI:13-15). On turnout control: each turnout node takes its DCC from its own district's bus (D-412) and each turnout lies wholly inside one district (TI:89), so a booster adds no new turnout control path; the constraint is that a booster trip is not yet latched, reported or restored, and under J-7 no turnout block may be powered on a booster district until that is fixed (P5-110). The full-layout choice was never put on a card.
+
+Options:
+- (a) CSB1 boosters, one per two districts. How: phase 1 one booster, full build-out two; each takes RailSync from CS A through a series resistor and runs BOOSTER_INPUT 32 with a KITT script; MAX_CURRENT 2250 mA or less per output. Pros: same board as the oval, so a booster can be re-flashed as the command station (TI:69); 4-turn BD20 sensitivity kept; one supply each. Cons: about 4.5 A per board (PA-2), with two districts sharing one jack and supply (U-420); booster restore not designed (P5-110, Q-164); every turnout ends up on a booster output, so no turnout block may be powered before the P5-110 fix (J-7), and JQ-8's advice (turnout blocks on the main district, Q-188) can be followed for at most one district with one command station (PAQ-2 (b), Q-183 deferred); RailSync checks (PA-24, PA-27). Effect: 3 CSB1 at full build-out; one master relay contact per board.
+- (b) 8874 shields on booster CSB1 boards. How: each booster gains tracks C and D on the shield. Pros: four districts per board; tracks C and D share the shield's own J201 supply (P-12). Cons: the shield covers the CSB1's J110 (RailSync), J111 and J201 (barrel jack) positions, so stacking headers, a power and RailSync access check and a clearance check are needed (P-12, PAQ-2); the shield's jack rating limits C plus D the way PA-2 limits A plus B (UNVERIFIED); BOOST on tracks C and D is UNVERIFIED; current-sense factor disagrees between sources (PA-58); one more supply per shield; the turnout-block point of (a) applies. Effect: fewer boards, more supplies.
+- (c) A commercial booster above 5 A with an electronic circuit breaker per district. How: FSL:65-69 option (b). Pros: one booster, per-district breakers. Cons: the BD20 drops to 2 turns and misses single resistor-wheelset cars (P5-407); RailSync input and breaker latch behaviour against D-441 UNVERIFIED; no part chosen. Effect: detection rules change.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a), with the P5-110 fix as a gate before any turnout block is powered.
+
+D-527 status: (a) possible with a stated change (PA-2, PA-24, P5-110, U-420); (b) UNVERIFIED (J110, J111 and J201 access and clearance, jack rating, BOOST on C and D); (c) not possible with 4-turn BD20 sensitivity.
+
+#### PQ-403 (SAFETY) How PD-2 proves it is live (D-395, D-412; P5-403)
+
+Question. What proves the wellness district is live, given that it has no turnout node: a monitor node on CAN, a detector at the command station, or both?
+
+Why. Without proof, a dead PD-2 lets its BD20s read clear with a train standing in a hatch opening.
+
+Options:
+- (a) M-PD2 monitor node on one unbranched PD-2 bus. How: a node of the turnout-node design on the CAN chain, with a 6N137 tap at the single far end of the PD-2 bus (the WR2 south end; the WR1 feeders upstream on the same run) and the WR2 BD20 input; reports PD-2 live on CAN like a turnout node. Pros: same design, firmware base and spares; meets D-412's far-end rule; a break anywhere upstream removes the proof. Cons: one more node, supply and hut; the bus doubles back on the lounge leg (about 24 m in all). Effect: one more CAN node and 5.2 W.
+- (b) Command-station-side detector for PD-2. How: 6N137 inside the enclosure with its own floating 5 V and an edge-counting input on a free CSB1 GPIO (PA-26). Pros: no field node. Cons: no 5 V source on the CSB1 (L-33); not at the bus far end, so a break beyond the tap is not seen; conflicts with the 8874 if fitted (PA-25). Effect: CSB1 header use.
+- (c) Both. How: M-PD2 as (a) plus a CSB1-side detector on CS B as (b). Pros: two independent proofs, one at each end of the bus. Cons: the supply and pin limits of (b) apply. Effect: one more 5 V supply and a CSB1 pin.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+D-527 status: (a) possible with a stated change; (b) possible only with a separate 5 V supply and a free GPIO (PA-26); (c) as (a) and (b).
+
+#### PQ-404 (SAFETY) Whether the master e-stop also drops the 12 V node supplies (item J G13; D-509)
+
+Question. When the master e-stop is pressed, do the turnout and monitor node supplies go off as well as track and station power?
+
+Why. D-509 drops track and station power; it does not say whether nodes, and so servos, lose power (system-review.md:2611).
+
+Options:
+- (a) Nodes stay powered. How: the master opens the CSB1 leads and the station relays only. Pros: nodes keep reporting on CAN; dead districts already force signals red and drop lined confirmation (D-412); servo motion stays under the keep-alive and, with JQ-2 (a), only during commanded moves. Cons: a node fault can still move a servo during an e-stop. Effect: none on node design.
+- (b) Nodes off too. How: master contacts also open the 12 V supplies (mains or DC side). Pros: every motor in KITT stops. Cons: every e-stop makes all nodes silent (all blocks unknown) and invokes the node passive state (J-5); restart inrush (J-36); more contacts on the master (4 to 9 supplies). Effect: restart procedure longer.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a), with servo power only during moves (JQ-2 (a)).
+
+D-527 status: both possible; (b) needs master contacts rated for the supplies.
+
+#### PQ-405 (SAFETY) The north passing siding's turnouts over the desks (L11; P5-408)
+
+Question. May the north passing siding's two turnouts stay over the south desk row, or should the siding be dropped or moved with the U-turn?
+
+Why. L11 (D-522) needs every turnout and fixing reachable from a stepladder on open floor; D-531 allowed only the track over desks.
+
+Options:
+- (a) Move both turnouts to open floor. How: east turnout in the gap between pods 3 and 4 (X 41.7 to 46.3); west turnout between X 12.4 and 12.7 at the start of the straight, which leaves no room for an SL-E88 (about 0.85 ft) clear of pod 2, so the U-turn must move west, which brings it over or against pod 1 (U-turn X 8.3 to 12.4, pod 1 X 2.4 to 8.4; fig8-combined.svg:77; FS Appendix A). Pros: L11 met for turnouts. Cons: the geometry does not fit as drawn (UNVERIFIED, U-425); the east turnout is close to T-A. Effect: U-turn and PD-4 block plan redrawn.
+- (b) Delete the north passing siding. How: 12 turnouts at full build-out. Pros: no turnout over desks; two fewer nodes. Cons: one passing place on the oval. Effect: D-554's 14 becomes 12.
+- (c) Keep them over the desks and amend L11 for them. How: maintenance only with the desks cleared and a platform ladder, logged. Pros: as drawn. Cons: work at height over furniture; the L22 catch and node access conflict. Effect: L11 amended.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (b), unless a scale drawing shows (a) fits.
+
+D-527 status: (a) UNVERIFIED geometry (not a site measurement); (b) possible; (c) possible with an L11 amendment.
+
+#### PQ-406 (MAJOR) Where the full-size 12 V node supplies sit (FSL section 7 decision 8; P5-409)
+
+Question. Are the node supplies grouped in the control enclosure with zone runs out, or placed at receptacles near the node groups?
+
+Why. The grouping rule is open on Q-132 and Q-187; this asks only where the supplies stand, which decides receptacles, GFCI points and run lengths. One supply per node is JQ-1 (c) on Q-187 (not re-asked); if chosen there, the supplies sit at the huts and need receptacles along the shelf.
+
+Options:
+- (a) Central at the enclosure. How: 4 (phase 1) to 7 (full; 5 and 8 to 9 with hut fans) GST60A12 on the enclosure GFCI, 14 AWG zone runs with two worst-case nodes each and a 2 A fuse at each node. Pros: one GFCI point; works with D-542 (no new receptacles); supplies reachable for the OVP re-plug. Cons: 10 to 25 m runs; heat in the enclosure; leakage summed on one device (P5-415). Effect: raceway along the track for the 12 V pairs.
+- (b) At K receptacles near node groups. How: supplies at (78.4, 19.1), (65.0, 33.6) and (3.8, 24.4) at 2400 mm (FS:889). Pros: short runs. Cons: GFCI tests from a ladder (PA-41); no receptacle near T-W, T-L or T-A without new ones (D-542); several GFCI points. Effect: depends on receptacle changes.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a) for phase 1; revisit (b) for PD-4 and PD-5 once receptacles can change.
+
+D-527 status: (a) possible with 14 AWG runs and two worst-case nodes per run; (b) needs receptacles near T-W, T-L and T-A (D-542).
+
+#### PQ-407 (MINOR) The test oval's hardware when phase 1 is built (D-440, D-408)
+
+Question. When phase 1 is built, does the test oval stay as the bench with its two CSB1 and four turnout Megas, with new boards bought for phase 1, or do the oval's boards move to phase 1?
+
+Why. The first-pass BoQ counts 2 CSB1 and 6 or 8 turnout nodes for phase 1; the oval has 2 CSB1 and 4 nodes. No record says what happens to the oval.
+
+Options:
+- (a) Keep the oval as the bench; buy new for phase 1. How: order 2 CSB1 and 6 or 8 turnout nodes new for phase 1; the oval keeps its boards. Pros: firmware changes and the bench gates (P5-402, P5-110, D-395) are tried on the oval first; spares on hand. Cons: cost (CSB1 about $164.00 to $173.11 CAD each, TI:127, :260; nodes about $237.64 CAD each from D-408). Effect: BoQ as listed.
+- (b) Move the oval's boards to phase 1 after the oval's tests pass. How: move both CSB1 and the 4 node Megas after the oval's gates pass. Pros: lower cost; boards already proven. Cons: no bench while phase 1 runs; the oval's 4 nodes cover 4 of 6 or 8 turnouts. Effect: BoQ less 2 CSB1 and 4 nodes.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a) for the CSB1 boards, so a bench stays available; reuse the oval's nodes as phase 1 spares later.
+
+D-527 status: both possible; the oval's boards are the same parts.
+
+#### PQ-408 (MAJOR) How block occupancy lights 2 to 4 get their data on the full layout (docs/block-lights.md; P5-420)
+
+Question. At full size, where do block lights 2 (sensor), 3 (logic) and 4 (Pi lost) get their data, given that the Pi cannot send to the nodes on CAN?
+
+Why. The owner approved five lights per block on 2026-12-12; on the oval, lights 2 to 4 are driven from Pi data over hut 0's USB link (docs/block-lights.md:111-118). At full size the nodes are on a CAN chain where the gateway only listens (D-400 (2)), so these three lights have no data path. Lights 1 and 5 work locally.
+
+Options:
+- (a) DCC accessory commands. How: EX-RAIL sends per-block accessory states for lights 2 and 3 from the Pi's occupancy data, and a 'Pi lost' state when the Pi-alive expiry fires (D-400 (1), D-441); each reading node decodes them from its own district tap as it does throws and aspects (D-412, D-228, D-320) and drives a PCA9685. Pros: no new link; D-400 (2) unchanged. Cons: more DCC traffic for 20 blocks; a dead district leaves its lights showing unknown (the correct reading); firmware work in EX-RAIL and the node; for street lamps the owner chose node clocks over DCC commands (D-555). Effect: an accessory address plan for the blocks; a PCA9685 per node (address UNVERIFIED).
+- (b) Light controllers on USB, as hut 0. How: one or more Megas with PCA9685 boards on hub H2, with leads to each fixture. Pros: the approved hut 0 design. Cons: I2C does not reach across the layout (bus length UNVERIFIED), so a controller is needed near each block group; more USB devices beyond one segment (Q-184). Effect: more USB devices and a light bus.
+- (c) The Pi transmits on CAN for lights only. How: a transmit socket for one frame type. Pros: direct. Cons: amends D-400 (2) and the J-6 no-transmit rule on the safety bus. Effect: a Pi-sourced frame type on CAN.
+- (d) Lights 1 and 5 only at full size; lights 2 to 4 shown on KITT LINK. How: fixtures with two LEDs fitted, or five with three unused. Pros: no new path. Cons: changes the owner's 2026-12-12 approval for the full layout. Effect: fixture changes.
+- (e) Wait for stakeholder report.
+
+Ron's advice: (a), because it needs no new link and keeps D-400 (2).
+
+D-527 status: (a) possible with a stated change (EX-RAIL and node firmware; PCA9685 and pins on the node UNVERIFIED, U-423); (b) UNVERIFIED (I2C reach, USB reach); (c) possible physically, against D-400 (2); (d) possible.
+
+### Unverified items
+
+| Item | What must be checked |
+|---|---|
+| U-401 MAIN_AUTO and BOOST_AUTO in the firmware on the replacement CSB1 | Read the banner and version on receipt (U-8); build the KITT firmware and confirm `<= B MAIN_AUTO>` and SET_TRACK(B, MAIN_AUTO) are accepted |
+| U-402 Reversal timing against the neighbour's 5 ms window, same board and across boards | Bench gate of P5-402 with a loco and the longest lit train, logging TRACK ALERT, INVERT and OVERLOAD lines |
+| U-403 BOOST_AUTO inversion of a RailSync-routed signal | Bench, only if PQ-401 (b) is chosen |
+| U-404 Separate reverser board: part, trip current, response time against the DRV8874 retry and the 5 ms window | Choose a part and read its datasheet; bench as U-402 |
+| U-405 Longest train length; lit cars with pickups on both trucks | Measure the roster and record consists for the wellness route |
+| U-406 Rail resistance per metre, code 100 | Measure on the layout (main hardware/parts/track-section.toml:4) and put it into the coin-test prediction |
+| U-407 Loco and car current per district | Measure from the CSB1 current reading (FSL:60-64) |
+| U-408 Hut interior against the D-408 node parts; BD20 dimensions | Draw the node layout; measure a BD20 |
+| U-409 TTL HSU reach at 115200 baud; station reader distance to the station turnout nodes | Scope at the longest lead (system-review.md:2580); scale drawing of the station segment |
+| U-410 Receptacle at E1; N17 breaker; GFCI on any K receptacle | E3.0, E1.4 panel schedule; electrician (U-34) |
+| U-411 GST leakage at 120 V; GST60A derating at 120 V AC; Class A GFCI trip band | Read the MEAN WELL curves; measure (J-10); read UL 943 for the trip band (quoted from memory) |
+| U-412 Station siding geometry and node spacing | Scale drawing with SL-E88 and SL-E89 (P5-416) |
+| U-413 Hatch rail continuity through the hatch frames and the hatch interlock with PD-2 dead | R-wall-hatch result (D-502) |
+| U-414 E-stop reach distance for L5 | Define in the e-stop design (P5-414) |
+| U-415 RailSync-to-output delay at a booster to command-station district boundary | Bench (P5-51) |
+| U-416 KITT no-retry build keeps the ON to ALERT inversion | Read the KITT build diff; bench with U-402 |
+| U-417 PROG changeover switch rating and break-before-make | Choose the part and read its datasheet |
+| U-418 Real-time clock module per node (D-555) | Choose the module; address, current, setting method (item J re-base) |
+| U-419 Modes after a VBUS-open reboot | Bench: cut the command station's DC input with the VBUS-open lead and confirm A returns to MAIN and B to MAIN_AUTO (not PROG), read back with `<=>`, before track power is allowed |
+| U-420 Shared booster supply during a short | Bench with the chosen supply: short PD-3 (6 to 10 A chopped until the firmware trips) and confirm PD-1 keeps running, and the reverse; same for booster 2 |
+| U-421 District bus break test | Bench and commissioning: break each district bus between sections (for PD-2 between the WR1 feeders and WR2) and confirm the far-end taps lose proof and every block beyond the break reads occupied |
+| U-422 Gap G1 position | Scale drawing of T-L, its diverging curve and the north duct band; site items M6 and P4 for the band and the heads; L11 access to the gap |
+| U-423 Block lights on the nodes | PCA9685 address and free pins on the D-408 node (item J pin map); light 5 wiring; LED current from the kit's data |
+| U-424 Rail expansion | Coefficient for the chosen rail alloy; G1 and G2 stay open at 15 degrees C either way |
+| U-425 PQ-405 (a) geometry | Scale drawing of the U-turn, pod 1, pod 2 and an SL-E88 at the start of the north straight |
+| U-426 BD20 LOGIC lead length to M-PD1 (Q-190 answered 6) | Bench the LOGIC input over about 6 m of lead with the 10 kohm pull-up and 0.47 uF |
+
+### For the stakeholder report (D-525)
+
+1. The full layout in one picture: the combined route at 14 turnouts, phase 1 first (D-554), with the five districts and what each feeds (figure a), and the phase 1 wiring (figure b).
+2. The beer chain on the full layout for everyone: order at BOS-1 or KITT LINK (D-501), loading at the fridge and elevator on the PD-3 loading siding with the D-506 cut-out, the train round PD-1 or through the wellness route (PD-2), unloading, wall lift and pickup on the PD-3 unloading siding (D-524), and where a person stands at each step.
+3. The reversing section in plain terms: why the wellness route reverses (D-554), how a CSB1 output flips polarity itself, why its mode is set at every boot and locked, the race with the neighbouring district and the bench gate, the train length rule, and the options of PQ-401.
+4. Fail-safes on the full layout: e-stops ES1 to ES5 and the master, none through the Pi (D-509, D-518); the latching stop (PA-1, Q-181); unknown counts as occupied, including a dead district (D-395, P5-403); one unbranched bus per district with its taps at the far end; hatches never close on an unproven block; the D-506 cut-out; GFCI (D-451); two-person live tests (SAFETY.md:61-62).
+5. The booster scheme options (PQ-402) with the BD20 sensitivity point (P5-407), the booster restore question (Q-164) and why it gates every turnout block (J-7).
+6. Power at full size: node supply counts as constant-power loads and where they sit (P5-409, PQ-406), the hut fans, the master e-stop and node power (PQ-404), receptacles and GFCI leakage (P5-415).
+7. Block occupancy lights at full size and their data path (P5-420, PQ-408).
+8. Physical possibility (D-527) for every link of step 4, from the cable table, with what stays UNVERIFIED and PENDING SITE.
+9. What the site visit settles and what it cannot (P5-419, the coffer finish question), and the build order with its gates.
+10. The first-pass bill of quantities with confidence levels, noting that huts are bought only after all phases (D-246).
+11. The open owner questions PQ-401 to PQ-408, each with 'Wait for stakeholder report', and the cards already open that bear on the full layout (listed under Owner questions).
+
+## KITT LINK as the tool (Phase 5, step 5)
+
+Final, 2026-12-22, for Ron XVIII. Draft written 19:35 UTC (12:35 Vancouver, UTC-7); final revised 20:15 UTC (13:15 Vancouver, UTC-7) after an adversarial check, whose 30 points and their outcome are listed in step5-corrections.md. Basis: `main` at `8f52c19` (read-only worktree; PRs #89 to #91 merged, D-538, D-558, D-562), coordination at `dd4fe81`, GitHub read the same day (PR heads at 20:06 UTC (13:06 Vancouver, UTC-7)). Paper only: nothing was built, bought, flashed or powered, and the power ban stands (D-215 as amended by D-451).
+
+Method:
+- Read KITT LINK's documents and code on main: `docs/link-monitor.md`, `docs/kitt-link-alarms.md`, `docs/permission-modes.md`, `docs/safe-start-design.md`, `docs/supervised-drive.md`, `docs/lap-test.md`, `docs/commissioning.md`, `docs/throttle-design.md`, `docs/cirkitt-designer.md`, `CLAUDE.md`, `docs/SAFETY.md`, and `services/pi_services/` (the `link_*` modules, `kitt_admin.py`, `remote_session.py`, `throttle_gui.py`, `supervised_drive.py`, `supervised_lap.py`, `lap_scheduler.py`, the `cirkitt_*` modules). The Phase 2 record `review/kitt-link.md` and the fix plan `review/phase2-batch2-fix-prs.md` were checked against main by fix id (`git log --grep`) and by the code lines they name.
+- Ran Cirkitt headless on main and on each open Cirkitt PR head (exported with `git archive` or the GitHub tarball, never checked out), on Windows with stub `fcntl`, `grp` and `pwd` modules: `PYTHONPATH="<scratchpad>/stubs;." python -X utf8 -m services.pi_services.cirkitt_checks`, `... cirkitt_erc [--nets]`, `... cirkitt_build --out DIR`, `... cirkitt_circuit` (CLI form from `docs/cirkitt-designer.md:681` and each module's `main()`). Ran `tests/unit/test_cirkitt*.py` on main.
+- Read the open KITT LINK PRs #127, #130, #134, #135, #144 (bodies and file lists) and tested #127 and #144 against main with `git merge-tree`. Read the Cirkitt PR records `review/cirkitt-status-2026-12-22.md`, `review/pr242-review-`, `pr243-review-`, `pr93-245-review-`, `pr246-247-review-`, `pr248-251-review-` and `pr244-250-review-2026-12-22.md`.
+- Decisions D-001 to D-563 and questions Q-095 to Q-192 by id. Earlier Phase 5 ids (P5-1 to P5-54, P5-101 to P5-153, P-ids, L-ids, PA-1 to PA-60, J-1 to J-49, K-ids) are referred to, not repeated.
+
+Not done: the GTK windows were not run (no GTK on this host), Linux CI was not run, and nothing was tested on a Pi. Severity levels are SAFETY, MAJOR and MINOR, as in steps 1 and 2.
+
+Figures:
+- `review/phase5-steps-3-5/step5-kitt-link-roles.svg`: KITT LINK's parts, what each reads and commands, the programs and boards around it, and the safety paths that bypass it.
+- `review/phase5-steps-3-5/step5-operator-day.svg`: the operator's day as a flow, with the check at each step and its state on main.
+
+### Summary
+
+1. On main, KITT LINK is a read-only window with a front desk. It shows the CSB1 and hut 0 Mega traffic, the track plan, sensors, occupancy and the HALT latch; it places beer orders (Orders tab and Console), keeps users, totals and backups, starts the supervised lap in its own terminal and stops it, sends MUTE, and opens the Throttle window. It never opens a serial port. Every action that changes state is refused from a remote session, in every mode (D-497, built in #236, D-512).
+2. KITT LINK is not a safety path and must stay that way (CLAUDE.md:75, D-509). Every stop that protects people is meant to work without the Pi: the master and station e-stops, the latching track power stop, the district latch-off, the Pi-alive expiry, the turnout node keep-alive, the elevator cut-out and the machines' passive safe states. None of these is built yet, and several are not designed. On the test oval today the only stop independent of the Pi is a hand on the track power cut (`docs/supervised-drive.md:230`), under the owner's acceptance of 2026-12-11 (`CLAUDE.md:66-70`; `docs/supervised-drive.md:232`; not a D-id, P5-4).
+3. KITT LINK knows two links, the CSB1 and the hut 0 Mega (`link_monitor.py:63`). The decided test oval also has a CAN gateway, Rev H machine links and BOS-1, each with its own Pi link, and a booster CSB1 with no Pi link (its state reaches the Pi only through the command station, P5-110). KITT LINK cannot show any of the new links, any lined latch or expiry, any district state, or any e-stop (P5-504, P5-506, P5-507).
+4. Nine Phase 2 KITT LINK safety fixes are not on main (S39, S46 to S50, S54 to S56). They must land before the Throttle is armed or any live run starts (P5-503).
+5. The operator's day has no written procedure for start of day, a fault, an e-stop or end of day. Safe-start steps 3 to 5 (written power-on rule, last-known snapshot, CHECKED) are not built; step 6 is the dispatcher, also not built (P5-505, P5-52).
+6. On the full layout the route passes through several rooms, so no single keyboard position is expected to see the train while a person types a run's ON and GO, and no role split is written (P5-501, PQ-502).
+7. `CLAUDE.md:56-57` and `docs/SAFETY.md:63` still say the test track needs no e-stop. D-441 (a latching track power stop before the first live run) and D-509 (station and master e-stops) supersede that wording (P5-502).
+8. Cirkitt on main reads the pre-fault single-CSB1 test track: checks FAIL 0, WARN 0, OK 1, CANNOT CHECK 33, NOT CHECKED 3; ERC 0 errors; 6 wires, all placeholders; 19 system devices in no wiring file. It cannot check any part of the decided test oval. The twelve PRs of the open Cirkitt stack (#92, #93, #242 to #251) change no verdict on the real files; #242, #244 and #250 add five CANNOT CHECK rows that name missing facts. #94, #96, #98 and #120 are still open awaiting the closures of D-537 (2) and (3), and #97 is kept open until after Phase 5 (D-537 (5)). The stack protects future data, and the D-527 checks (connectors, logic levels, isolation, port budgets, bus lengths) are not built (P5-511, P5-512).
+9. Four owner questions are raised (PQ-501 to PQ-504), each with 'Wait for stakeholder report'. PQ-504 proposes amending D-560's C49 order. The KITT LINK screen and control enclosure positions are with the layout study (Q-170, D-543) and are not re-asked here.
+
+### What KITT LINK does on main today
+
+| Function | What it reads | What it can cause | Gate | State on main | Evidence |
+|---|---|---|---|---|---|
+| Monitor tab: plan, blocks and turnouts, sensors, two link panes | Tap datagrams from port owners (`link_tap`), usbmon capture of the CSB1, its JSONL log | Nothing | None | Built | `docs/link-monitor.md:18-68`; `link_monitor.py:63` |
+| Sensors, System and Wiring tabs | The same, plus `hardware/wiring/kitt-system.toml` and `inventory.toml` | Nothing | None | Built. System draws the pre-fault single-CSB1 model with a placeholder e-stop ("what it cuts: ?") | `kitt-system.toml:73-85`, `:368-383` |
+| Schedule and Statistics tabs | Timed and automatic jobs and their EX-RAIL code; totals and leaderboards | Nothing (Statistics' order button only switches to the Orders tab) | None | Built, read only | `link_admin.py:35-38`; `link_monitor_gui.py:2554`, `:2767`; `docs/link-monitor.md:43-44` |
+| Occupancy engine and HALT latch | Tapped OCC and `<Q>`/`<q>` lines | Writes `occupancy_report.json` and `occupancy_halt.json`, which the Throttle and right of way read | HALT acknowledge: admin, local | Built inside the viewer process (P5-107, P5-509). A damaged halt file still drops the latch (S39 not on main) | `link_occupancy.py:58-62`, `:88-96`, `:439`; `link_monitor_gui.py:3721-3724` |
+| Checked by eye | Admin input | Makes a block with no detector CLEAR by logic | Admin, local | Built. D-321's developer-only, expiring form (S49) not on main; first item preselected | `link_monitor_gui.py:1304-1329`, `:3752-3789` |
+| Orders tab | `orders.db`, `beer_queue.json` | Places a beer order | Local only | Built (ordering is from KITT LINK in person or BOS-1, D-501) | `link_monitor_gui.py:2779` |
+| Console, admin and developer modes | Pi sudo through PAM; typed commands | Gates the tabs above; a second ordering path (`console_order`, same queue and fridge rules) | Remote: view only in every mode; orders refused by `may_output` | Built (S57) | `kitt_admin.py:265-270`; `remote_session.py:1-14`; `link_monitor_gui.py:2840`, `:2919-2926` |
+| Test & routes: supervised lap | Routes, sketch, `/proc` | Starts the lap in a terminal widget; STOP LAP sends SIGINT to every supervised lap | Start: developer mode, local. Stop: every mode (D-495) | Built. The live lap is refused by `lap_scheduler` (D-302, D-323) | `link_monitor_gui.py:3900-3931`, `:3975`; `link_debug.py:138-150`; `lap_scheduler.py:672-704` |
+| MUTE | Mute setting | Datagram asking a running lap or drive to send the mute function (D-318) | Local | Built | `link_monitor_gui.py:4009-4011` |
+| Throttle window | KITT LINK's log and occupancy report | Starts `throttle_gui`, which is DRY RUN and opens no port | Local | Built | `link_monitor_gui.py:2004-2009`; `throttle_gui.py:3`; `docs/throttle-design.md:18` |
+| Roster tab | Roster | Priorities in `roster_overrides.json`, read by the Throttle (D-325) | Admin, local | Built | `link_monitor_gui.py:3600` |
+| Users & totals, backups | `services/data` | Records, restore | Admin, local | Built | `link_monitor_gui.py:3347` |
+| Cirkitt Designer tab | Wiring files, parts library | Draft edits exported as a patch | `--cirkitt-preview`, any mode | Built. D-217 (developer mode) not built (P5-510) | `link_admin.py:45`, `:68-69`; `link_monitor.py:1118` |
+| Alarms tab | Planned: every source above | Nothing (acknowledge is UI only) | Planned | Design only, six owner questions in the design, on no card | `docs/kitt-link-alarms.md:3`, `:123-134` |
+| Last-known snapshot panel (D-258) | Planned | Nothing | Planned | Not built (no `last_known` in `services/`) | `docs/safe-start-design.md:212-247`, `:263-272` |
+| Station debug modes (D-504) | Planned | Relax one station's interlocks | Planned | Not built (no station mode in `kitt_admin.py`) | D-504, D-510 (3) |
+| Throttle panels (D-223, D-295) | Planned | One-word intents to the drive | Planned | Design only, PR #130 open | PR #130 `01e7b8f` |
+| Commissioning wizard | Planned | Records commissioning | Planned | Not built; Cirkitt Test panel #94 to be closed and redone (D-537 (2)) | `docs/commissioning.md:40` |
+
+### What KITT LINK reads and commands, and what bypasses it
+
+Figure: `review/phase5-steps-3-5/step5-kitt-link-roles.svg`.
+
+Stops and protections that must work without the Pi or KITT LINK:
+
+| Stop or protection | Decision | State | Where it is covered |
+|---|---|---|---|
+| Master e-stop: drops track and station power | D-509, D-522 L5 | Drafted only as one stop in a CSB1 12 V lead (`kitt-system.toml:73-85`); does not latch as drawn | PA-1; Q-181 waits for the report |
+| Station e-stops (elevator, unloader, lift, fridge, hatches, BOS, wellness room) | D-509, D-518 | Not designed: one relay per station, contacts into each Rev H J2 and J6 (J6 is the STOP input on GP44, P-32, P-49) | P5-40, PA-30 |
+| Latching track power stop, proven on the bench before the first live run | D-441 | Not built | PA-1, P5-2 |
+| District latch-off after a trip; power back only on a person's command | D-441 | Not built; booster districts A1 and A2 cannot latch or report | P5-3, P5-110; Q-164 |
+| CSB1-side Pi-alive expiry; lined latches expire in EX-RAIL | D-441, D-400 | Not built; needs one standing CSB1 writer | P5-103; Q-163 |
+| Turnout node keep-alive: node passive, points on the spring | D-397, D-408 | Not built; the switch part is not buildable as drawn | J-1, J-5, PA-3 |
+| Elevator track cut-out on cart-at-bottom, fail-safe | D-506, D-510 (1) | Not built | P5-13, PA-8 |
+| Machine passive safe states, proven with power removed | D-540 | Not built | PA-4, PA-5 |
+| Test oval today: a hand on the track power cut | Owner acceptance of 2026-12-11, not a D-id (`CLAUDE.md:66-70`; `docs/supervised-drive.md:232`; P5-4) | The only Pi-independent stop on the test oval, for the supervised drive | `docs/supervised-drive.md:218-256`; P5-2, P5-4 |
+
+Where the operator relies on KITT LINK alone today (none of these is a stop):
+- Seeing a link failure: KITT LINK's panes, the Mega lamp and the run's own terminal are the only indications (P5-133).
+- Seeing occupancy and the HALT latch. The Throttle also takes its occupancy input from the occupancy engine inside the viewer (P5-107, P5-509).
+- Starting and answering the supervised lap. When the lap runs inside KITT LINK's terminal widget, Ctrl-C and STOP LAP pass through KITT LINK's GTK loop (`link_monitor_gui.py:3931`, `:4551`). Closing KITT LINK sends the lap SIGHUP, which runs the lap's stop sequence (`link_monitor_gui.py:4414`, `:4582-4592`; `supervised_lap.py:616`). If KITT LINK hangs instead, the lap ends by itself on the CSB1 after 45 s only on a CSB1 flashed with the KITT sketch (`docs/supervised-drive.md:220`; `docs/lap-test.md:285`), which is UNVERIFIED on the replacement CSB1s (D-553 (2)). Whether the lap keeps running its stop logic when KITT LINK stops reading its terminal output is UNVERIFIED: the lap has no watchdog thread (`supervised_lap.py` uses `threading` only for main-thread checks at `:630` and `:804`). The hand on the power cut remains.
+- Placing orders in person (D-501).
+- Between runs no program holds the CSB1 port, so a CSB1 restart, a power change or a short is not seen (`docs/link-monitor.md:1144-1146`). The standing writer that D-441 and D-400 need will change this (P5-103).
+
+Rules for KITT LINK that follow from D-509 and CLAUDE.md:75:
+1. No e-stop, stop or power cut is wired to the Pi or decided by KITT LINK.
+2. Any e-stop state KITT LINK shows comes from a contact read by a board already on a Pi link (for a station, the existing Rev H J6 input reported over J5; for the master stop and the track power stop, a separate status contact on hut 0 Mega), and is an indication only (PQ-501).
+3. KITT LINK's software stops (STOP LAP, the Throttle window's STOP and EMERGENCY STOP, the panels' STOP ALL) are labelled as software stops and are never presented as the e-stop (P5-514).
+4. The occupancy engine moves out of the viewer into its own service, as P5-107's action already asks (P5-509).
+
+### The operator's day
+
+Figure: `review/phase5-steps-3-5/step5-operator-day.svg`.
+
+| Step | Operator does | KITT LINK shows | Check | Does not depend on KITT LINK | State on main |
+|---|---|---|---|---|---|
+| 1. Start of day | Walks the layout before any power | Nothing (Pi off) | Only roster locos on the track (D-307); no tools or metal on the rails; feeders plugged in after cleaning (`docs/SAFETY.md:66-69`); every e-stop released and reset (D-509); full layout: GFCI TEST (D-331, D-451) | All of it | Not written (P5-505). E-stops not designed (P5-40, PA-30) |
+| 2. Power on | Switches on in a set order | Nothing yet | Proposed order, from the first power-on list (`system-review.md:432-437`, items 11 to 16): Pi, then each CSB1 with track power off at boot, then hut 0 Mega, then the 12 V accessory supply; Rev H 24 V last (Ron's proposal; not in that list). CSB1 logic is fed from isolator VBUS whenever the Pi is on (L-2, PA-1; the VBUS-open lead waits on Q-181). No station moves after power-up until the Pi confirms the train state (D-510 (2)). Until the KITT build is flashed, a CSB1 is powered with no rail connected or with its access point confirmed off by a scan (D-553 (2)) | Boot state of each board | Order not written (P5-1). POWEROFF at boot never flashed (P5-52). No program gives D-510's confirmation (P5-102) |
+| 3. Pi and KITT LINK start | Logs in; KITT LINK opens | Every block UNKNOWN (D-310), firmware line, link panes, mode banner | Every link live; no VIEW ONLY banner (D-497); last-known snapshot reviewed (D-258); clock in UTC (D-358, P5-150) | Nothing moves | Login start, D-497 and the occupancy half of D-310 built. Only two links (P5-506). Snapshot not built (P5-505). History still reaches the plan and loco book (S55, P5-503) |
+| 4. Safe start, before every lap, drive or run | Types the checklist, CHECKED, ON, GO | Lap terminal (developer mode), CSB1 pane | Speed 0 to every roster loco with power off (PR #124); CHECKED (D-306); ON clears the district latches (D-441); the person can see the train | Speed 0 and the prompts are in the port owner | Checklist (#219) and speed 0 first (#124) built. CHECKED not built (P5-52). Full layout sight line (P5-501) |
+| 5. Delivery run | Orders; watches the run; types TAKEN | Order state and run step, read only (`docs/beer-delivery-runs.md:287-305`) | Each turnout lined and confirmed (D-249, D-400); every block known clear (D-001); elevator cut-out (D-506); TAKEN (D-511 (1)) | EX-RAIL, CSB1, nodes, cut-out | Design only. Lined confirmation not built (D-302). How occupancy reaches EX-RAIL is not designed (P5-107; PQ-115 on Q-163) |
+| 6a. Fault: short, trip, link lost, ambiguous sensor | Looks at the layout; finds the cause | The ALERT line in the CSB1 pane | District latches off, locos to speed 0 (D-441); the run's stop sequence on any fault (`docs/supervised-drive.md:156-170`); power back only on a person's command; back to step 4 | Latch-off, stop sequence | Latch-off not built. Alarms tab not built (P5-133). Booster trips not seen (P5-110). No recovery procedure (P5-505) |
+| 6b. E-stop pressed | Resets the e-stop after looking | Nothing about the e-stop itself | Hardware removes power (D-509); release does not restore power (D-441); step 4 again with CHECKED | All of it | Master stop does not latch as drawn (PA-1, Q-181). Station e-stops not designed (PA-30). No indication (P5-504) |
+| 7. End of day | Ends runs; shuts down | Stop line; snapshot panel (planned) | CSB1 confirms power off (`<p0`); snapshot written (D-258); daily backup; Pi shut down before the bar is switched off; feeders unplugged before cleaning | Stop sequence in the port owner | Stop sequence and backup built. Snapshot not built. Shutdown order not written (P5-505) |
+
+### What KITT LINK must do for the test oval, then the full layout
+
+Test oval (D-440 districts, D-408 nodes as the working assumption, D-400 CAN gateway):
+
+| # | KITT LINK must | Why | State on main | Waits on |
+|---|---|---|---|---|
+| T1 | Show every Pi link: command station CSB1, hut 0 Mega, CAN gateway, each Rev H J5, BOS-1, each by its fixed name; show the booster's state only as the command station reports it | D-001, D-440, D-545, P5-110, P5-133 | Two links | D-545 names; link owners (P5-102, P5-115) |
+| T2 | Show three districts and PROG, with each district's live proof | D-440, D-395, D-412 | Not modelled | PQ-116 (Q-164); district detectors (PA-26) |
+| T3 | Show lined latch state, the latch expiry and the Pi-alive expiry as the CSB1 reports them | D-249, D-400, D-441 | LATCH and UNLATCH lines get a text meaning only (`link_decode.py:53`, `:164-173`); no latch state, expiry or Pi-alive state is kept or shown, and no test pins the decode (`review/kitt-link.md` finding 89) | EX-RAIL lines (P5-133 action) |
+| T4 | Show turnout positions only from node point contacts; ASSUMED is unknown | D-249, D-204 | All ASSUMED_CLOSED (`link_layout.py:438`, `:470`; `diagram.toml:23`) | S46; JQ-4 (Q-188) |
+| T5 | Alarms tab with link-silent, trip, latch and e-stop sources | P5-133, D-271 | Design only; its six owner questions are on no card | PQ-503 |
+| T6 | Last-known snapshot panel | D-258 | Not built | PQ-503 |
+| T7 | Commissioning register for every device class on the oval | P5-508 | Sensors only | C49, #94 rework |
+| T8 | Station debug modes and station status rows | D-504, D-510 | Not built | Station link specs (D-545) |
+| T9 | Remote sessions view only, every stop kept | D-495 to D-497 | Built (#236) | None |
+| T10 | Cirkitt tab in developer mode only | D-217 | Flag gate | PQ-504 |
+| T11 | E-stop and track power stop state, indication only | D-509 | None | PQ-501 |
+| T12 | Throttle panels with heartbeat (a lost panel stops the train) | D-223, D-295 | Design only (#130) | Refresh of #130 (P5-514) |
+
+Full layout, in addition:
+
+| # | KITT LINK must | Why | State |
+|---|---|---|---|
+| F1 | Load a full-layout folder (map, diagram, occupancy, plan SVG) of about 237 ft of main and 50 ft of sidings | D-523; the lap's `--layout full` is refused (D-316) | No full-layout folder |
+| F2 | Show the station machines, hatches and BOS stations, and the wellness room route as a reversing section | D-501, D-554 | Not modelled |
+| F3 | Serve two people: the operator at the screen and an escort at the train | `CLAUDE.md:56`; D-518 | Roles not written (PQ-502) |
+| F4 | Be readable where the operator stands, with its keyboard in USB reach | Q-170, D-543 | Positions with the layout study |
+| F5 | Feed the full-layout commissioning report | D-534 | Later |
+| F6 | Show the hut and station links whatever Q-044 picks | PQ-114 on Q-167 (deferred to after Phase 5, D-547; listed in D-533) | Open |
+
+### Physical check of KITT LINK's own hardware (D-527)
+
+KITT LINK adds no board and no USB device. It runs on the Pi and reads through the port owners. The rows below reuse the physical audit's part and link ids and add only what step 5 needs.
+
+| # | Part or link | Power input | Data ports used | Check | Status |
+|---|---|---|---|---|---|
+| HW-1 | Raspberry Pi 5 16 GB (P-1) with the 27 W supply (P-2) | USB-C 5.1 V 5 A (PD); the 5 A profile gives the USB-A ports 1.6 A shared | Micro-HDMI 0 to the screen; USB-A for the keyboard and the board links | Port count and budget as PA-15, PA-53 | Reused; KITT LINK adds no port demand beyond the keyboard and screen |
+| HW-2 | Screen or TV (P-9) and its cable (L-18) | Own mains cord, type unknown (H6) | HDMI input, from a micro-HDMI to HDMI cable | A 3-prong cord earths the Pi through the HDMI shield (PA-56). Cable length to each candidate position | UNVERIFIED: model, cord, cable length (positions with the layout study, D-543) |
+| HW-3 | Keyboard and mouse (P-8) | USB bus power (98 mA for the old Unifying receiver) | USB HID, low or full speed | One USB 2.0 segment is at most 5 m, with at most 5 hub tiers (USB 2.0 specification; PA-16 uses the same limits and counts an isolator as a hub tier), so the keyboard must be within 5 m of the Pi or a hub, or behind an active repeater | Class verified; part and wired or wireless open (PQ-118 in the report, D-544 (4)) |
+| HW-4 | Self-powered hub H1 (P-5, L-5) | Own supply | 1 upstream, enough downstream ports for 6 to 9 devices | Bus-powered hub not possible (L-6) | Reused |
+| HW-5 | USB isolators, Adafruit 2107 (P-4) on the command station CSB1 and hut 0 Mega links | Upstream VBUS; isolated 5 V at 100 mA | Low or full speed, set by SW1 (full for the CH340C and the 16U2) | usbmon reads the host side of the bus. An isolator does not enumerate as a hub, so the device keeps its own id, but it counts as one hub tier toward the 5-tier and 5 m per segment limits (PA-16). Capture through the isolator is not tested. Two CH340 devices on one Pi occur only if the booster is ever plugged into the Pi, which PA-15 rules out (booster flashed from a PC; J114 for flashing only, P-11) | UNVERIFIED (bench check after D-451) |
+| HW-6 | Status contacts for the master e-stop and the track power stop (new, only if PQ-501 (a) or (c)) | None of their own: a dry contact into a hut 0 Mega input with INPUT_PULLUP | Form chosen: one NC contact per stop on one input, two inputs in all, never the Pi header (D-267). Closed when released: released reads LOW; pressed or a broken wire reads HIGH, shown as PRESSED, which fails toward refusing a start. There is no UNKNOWN state for a broken wire; the alternative (NO plus NC on two inputs per stop, a mismatch reads UNKNOWN) needs four inputs. Station e-stops need no new contact or input: each Rev H already reads its e-stop contact on J6 (3V3 via 330 R, 4.7 k pull-down, GP44; P-32, P-49), and every Rev H controller socket position is used (P-32), so a new input there is not possible | A separate contact block on each operator, electrically apart from the stop contacts. The Mega's internal pull-up is 20 to 50 kohm (`hardware/parts/arduino-mega-2560.toml:21`), so 0.1 to 0.25 mA at 5 V: gold-clad or low-level contacts, as PA-30 says for J6 at 0.66 mA. Lead length from the master stop to hut 0 Mega depends on the enclosure position. The board that reads a stop's status contact must stay powered when that stop is pressed: whether psu_mega is on the master stop's dropped circuit is UNVERIFIED (D-509; P-54: if psu_mega fails, the board falls onto the isolator's 100 mA) | UNVERIFIED: no e-stop part chosen, so the form stays UNVERIFIED; free inputs on hut 0 Mega not checked |
+| HW-7 | Any second or remote KITT LINK screen (Q-170 options) | As HW-2 | The Pi's second micro-HDMI, or an HDMI extender with its own supply | A network viewer is not allowed: no SSH (D-544 (2)), no screen sharing (D-553 (3)), the Pi is not a server (D-553 (4)). Every KITT LINK screen is therefore wired to the Pi by HDMI and its keyboard by USB (HW-3) | Constraint verified from decisions; extender parts UNVERIFIED |
+
+### Cirkitt as the design and check tool
+
+How it was run (all on Windows, Python, UTF-8 mode, stub `fcntl`, `grp`, `pwd`):
+
+```
+PYTHONPATH="<scratchpad>/stubs;." python -X utf8 -m services.pi_services.cirkitt_checks
+PYTHONPATH="<scratchpad>/stubs;." python -X utf8 -m services.pi_services.cirkitt_erc --nets
+PYTHONPATH="<scratchpad>/stubs;." python -X utf8 -m services.pi_services.cirkitt_build --out <scratch>/s5_build
+PYTHONPATH="<scratchpad>/stubs;." python -X utf8 -m services.pi_services.cirkitt_circuit
+PYTHONPATH="<scratchpad>/stubs;." python -X utf8 -m unittest discover -s tests -p "test_cirkitt*.py"
+```
+
+Result on main `8f52c19`:
+
+| Tool | Result |
+|---|---|
+| `cirkitt_checks` (link level, `kitt-system.toml`) | FAIL 0, WARN 0, OK 1, CANNOT CHECK 33 (14 wires and devices), NOT CHECKED 3 (the three mains links P1 to P3). The one OK is L7, the track-power lamps on Mega D31 to D33 through 220 ohm (8.2 to 14.5 mA, LED Vf assumed). 37 facts to record. Header: "Thresholds as recommended ... not yet decided by the owner" |
+| `cirkitt_erc` (`test-track.toml`) | 5 parts, 6 wires (all placeholder), 4 nets. ERROR 0, WARN 0, OK 4, CANNOT CHECK 1 ("mega is not placed in the wiring files yet"), INFO 1 ("24 of 27 links have no wires yet") |
+| `cirkitt_build` | Wire list, cut list, labels, BOM and netlist written. "DRAFT: 6 of 6 wires are placeholders. Do not wire from these lists." 6 wires without gauge, colour or length. "19 system devices are not in any wiring file yet, so not in the BOM" |
+| `cirkitt_circuit` (solver from #89) | Every wire 0 A: no load is recorded on the track, the PROG track or the CSB1; all six wires taken as ideal (1 mOhm) |
+| Tests | 159 run, OK, 4 skipped (GTK) |
+
+What it says about the wiring model:
+- The model is the pre-fault single-CSB1 test track: one CSB1 with track A to the oval and track B to PROG, one BD20 on block B1, and the e-stop as a placeholder in the CSB1's 12 V lead (`kitt-system.toml:73-85`, `:368-383`). As drawn, that stop does not latch (PA-1). The oval itself still exists, with the B5/B6 shorts unfixed (D-323).
+- It has none of the decided test oval: no booster or RailSync (D-440, D-412), no districts A1, A2, B2, no district detectors (PA-26), no NODE-TC nodes, CAN bus, 12 V node supply or isolators (D-408, D-400, D-327), no Rev H or BOS-1, no station e-stops. `review/cirkitt-status-2026-12-22.md` section 3.3 records the same gap for the districts.
+- With every wire a placeholder, Cirkitt can check nothing electrical about the layout as decided. Its one OK depends on an assumed LED forward voltage, on lamps whose "confirmed" stage rests on pre-fault evidence (`inventory.toml`, cirkitt status 1.6.3).
+- #242's chain tracing reports that link P14 (CSB1 to EX-MotorShield8874) has no `net`, which stops the DCC chain trace. This is a data fact for the D-440 data PR.
+
+Checks Cirkitt cannot do yet:
+
+| Check needed | Why (ids) | State |
+|---|---|---|
+| Connector mating: family, pin count, keying; two mating connectors on one board for different jobs | PA-6 (Rev H J5 lead fits J3), PA-29 | Connector facts recorded for some parts; no check reads them (cirkitt status 4.1, 4.2) |
+| Logic levels between a driver and a receiver | J-14, J-32, PA-17, PA-46; Cirkitt finding 18 | Not built (#248 review names it) |
+| Isolation domains and barrier ratings per link | P5-24, PA-14, PA-42 | #251 adds the first rule (a device on a Pi USB path shares the Pi ground); no ratings |
+| USB port count and the shared 1.6 A budget | PA-15, P5-43, P5-152 | Not modelled |
+| Bus length per link type (USB segment and hub tiers, CAN length and stubs, SPI reach) | PA-16, PA-39, J-16, P5-139 | Not modelled |
+| E-stop contacts, relay ratings and latching | PA-1, PA-30, D-441, D-509 | Not modelled |
+| Districts, boosters, trip settings and latches | D-440, D-441; cirkitt status 3.3 | Not in the wiring data |
+| Turnouts, frogs, track geometry | D-541 (geometry allowed, advice only) | Not built |
+| Thresholds as settings with ranges | D-334 | #250; Q-192 open with the owner |
+| Mains wiring | Q-012 | NOT CHECKED by design; #244 makes it so per wire |
+| Commissioning steps (Test panel) | X12, D-537 (2) | #94 to be closed and redone after C49 |
+
+The open Cirkitt stack, each head run on the real files (heads read 20:06 UTC (13:06 Vancouver, UTC-7); #244 and #250 re-run at the heads shown):
+
+| PR | Head | What it changes | `cirkitt_checks` on the real file | `cirkitt_erc` | Review state |
+|---|---|---|---|---|---|
+| #92 | `d9681d9` | DCC packets encoded (NMRA S-9.1, S-9.2) and decoded back on the simulated scope; simulation only | Same as main | Same as main | Ready; needs the owner's approval at its head (D-561 ended, `handoff/ron.md:132`) |
+| #93 | `81b9e35` | LIVE panel, read only: colours parts and wires by what KITT LINK hears | Same | Same | Changes needed: a stale current reading shows OK (L1); the branch ages by wall clock (L2) (`review/pr93-245-review-2026-12-22.md`); waits for #92 |
+| #242 | `388ef24` | S58: DCC checks over the whole feeder path; trip current against the wire | CANNOT CHECK 38 (was 33): "wire at trip current" rows, `dcc_source` flags and the P14 net asked for | Same | Ready; needs the owner's approval at its head (Q-191 answered, D-566) |
+| #243 | `5253c24` | S60: a wire to a Pi pin other than USB is an ERC error; the editor refuses it | Same | Same (no Pi placed) | Ready (`handoff/ron.md:132`) |
+| #244 | `08a9ec9` (updated 20:00:10 UTC) | S59: mains wires NOT CHECKED per wire (stacked on #242) | CANNOT CHECK 38 (FAIL 0, WARN 0, OK 1, NOT CHECKED 3) | Same (ERROR 0, OK 4, CANNOT CHECK 1, INFO 1) | Ready at `08a9ec9` after round 3 (tests V1, M1, M3 added); needs the owner's approval at this head; merges after #242 (`review/pr244-250-review-2026-12-22.md`, round 3, coordination `dd4fe81`) |
+| #245 | `945fc4f` | Data: stale facts in the wiring and CSB1 files | Same | Same | Ready; outside Cirkitt code, so the owner's own approval |
+| #246 | `52da1c5` | C46: chained bridges make one net | Same | Same | Ready |
+| #247 | `91d4124` | C52: the solver's `transient()` checks its start argument | Same | Same | Ready (`handoff/ron.md:132`) |
+| #248 | `ce5f6d7` | C45: a pull-up must return to a supply (stacked on #243) | Same | Same | Ready (`bassam/log.md:328`) |
+| #249 | `9b52df0` | C48: inventory cross-checks (retired items, unreadable inventory; stacked on #246) | Same | Same | No review record found in `review/` (UNVERIFIED) |
+| #250 | `161f79a` (updated 20:02:01 UTC) | S61: thresholds as settings with recommended ranges and hard limits (stacked on #244; merges `08a9ec9`) | CANNOT CHECK 38; header "the default settings (docs/cirkitt-designer.md 9.5, adjustable per D-334)" | Same | Round 3 re-check at `161f79a` (20:17 UTC): changes needed (R3-1 GUI tests, R3-2 SVG header); round 4 at `0425bd6` under re-check (`review/pr244-250-review-2026-12-22.md`). Q-192 with the owner |
+| #251 | `4115f84` | Pi USB ground: a device on a Pi USB path shares the Pi ground unless isolated (stacked on #243) | Same | Same (no Pi placed) | Ready (`handoff/ron.md:132`) |
+
+What the stack changes: no verdict on today's files. It closes false OKs that would appear once gauges, lengths, mains wires, a Pi or supplies are recorded (S58 to S61, #251). It adds the read-only LIVE view (#93) and the DCC scope (#92). It does not make Cirkitt check the decided test oval. That needs the test-oval wiring data (P5-511) and the hardware-library schema that the item J part sheets were written for (`review/part-sheets-item-j/`; cirkitt status section 4.3).
+
+### Findings
+
+**P5-501 (SAFETY). On the full layout the person who answers a run's prompts at KITT LINK's keyboard is not expected to see the train, and no role split is written.**
+- What: every delivery run is a supervised live test (DR2, D-518). The person types the checklist, ON and GO at the Pi's keyboard, and never pre-answers them (`CLAUDE.md:56-58`). The drive's checklist asks "You can see the whole oval from this keyboard." The full layout is about 237 ft of main through several rooms (D-523), with a wellness room reversing section (D-554), so no single keyboard position is expected to see the route; to confirm with the layout study (D-543). `CLAUDE.md:56` requires two people and e-stop access on the full layout but assigns no roles, and L5 (D-522) puts a stop within reach along the route without saying who is there.
+- Evidence: `CLAUDE.md:56-58`; `services/pi_services/supervised_drive.py:391`; `docs/beer-delivery-runs.md:158-159`, `:335`; D-518, D-522, D-523, D-554; `link_admin.py` `lap_key` (only developer mode passes keys to the lap).
+- Recommendation: owner question PQ-502. Write the roles into the run procedure (P5-505) and into the full-layout commissioning report (D-534).
+- D-527: the keyboard must be within one USB segment (5 m) of the Pi or a hub, or behind an active repeater (HW-3). The Pi and screen positions are open (Q-170, D-543; Q-184). UNVERIFIED for every candidate position.
+
+**P5-502 (SAFETY). `CLAUDE.md` and `docs/SAFETY.md` still allow test-track live runs with no e-stop, against D-441 and D-509.**
+- What: `CLAUDE.md:56-57` says "On the test track, one person and no e-stop are allowed", and `docs/SAFETY.md:63` says an emergency stop is not required on the test track. D-441 requires a latching TRACK POWER STOP, fitted and proven on the bench before the first live run, with no scope limit. D-509 requires an e-stop at every station and a master e-stop, with no scope limit. L5 (D-522) is the full-layout rule. P5-2 records that the test oval's only Pi-independent stop is the hand on the power cut. Ron's reading, to confirm with the wording PR: D-441 and D-509 apply on the test oval. The latching track power stop is required before the first live run there, and each station that runs on the test oval gets its D-509 e-stop before it moves under power. The hand on the power cut stays only as the supervised drive's accepted-gap stop (owner acceptance of 2026-12-11: `CLAUDE.md:66-70`; `docs/supervised-drive.md:232`; not a D-id, P5-4) until the latching stop exists.
+- Evidence: `CLAUDE.md:56-57`, `:66-70`; `docs/SAFETY.md:56`, `:63`; D-441, D-509, D-522; P5-2, P5-4.
+- Recommendation: a `CLAUDE.md` and `docs/SAFETY.md` wording PR, approved by the owner at its head (safety rule text). No new decision is needed if the owner confirms the reading at that head. The same PR can record the 2026-12-11 acceptance by reference, as P5-4 asks.
+- D-527: the latching stop is not physically possible as drawn (PA-1). Its design waits for the report (Q-181).
+
+**P5-503 (SAFETY). Nine Phase 2 KITT LINK safety fixes are not on main.**
+- What: these planned fixes are not in main's history by id, and the code lines they change still read as before:
+  - S39: a damaged halt file still drops the latch. `load_halt` returns None (`link_occupancy.py:88-96`).
+  - S46: assumed turnouts are still used as set (`link_layout.py:438`, `:470`; `kitt/layouts/oval-4x8/diagram.toml:23`).
+  - S47: with no usable report (file missing or damaged), `read_report` returns None (`link_occupancy.py:120-141`), and the Throttle still falls back to last-seen FREE (`review/phase2-batch2-fix-prs.md:311-321`).
+  - S48: assumed placement only in throttle debug (D-326).
+  - S49: checked by eye in developer mode only, expiring, no preselection (D-321). The dialog still preselects (`link_monitor_gui.py:1304-1329`).
+  - S50: the lap gate counts a port as free when holders could not be read (`link_monitor.py:1067`).
+  - S54: `--log` and `--replay` refuse device paths.
+  - S55: reloaded history still reaches the plan's layout state and the loco book (`link_monitor.py:193-194`); the occupancy engine's half of D-310 is built (`link_occupancy.py:374`).
+  - S56: viewer pins.
+- S51 to S53 merged (#228 to #230, D-475 to D-477) and S57 merged (#236, D-512).
+- Evidence: `git log --grep` on `8f52c19` for each id; `review/phase2-batch2-fix-prs.md:245-255`, `:300-420`; the code lines above.
+- Recommendation: land these before the Throttle is armed and before any live lap, drive or run (PQ-503 (a)). They are software fixes with owner decisions already in place (D-310, D-321, D-326, D-001).
+- D-527: not applicable (software only).
+
+**P5-504 (MAJOR). KITT LINK shows no state of any stop or latch that bypasses the Pi.**
+- What: D-509 keeps every e-stop off the Pi, which is correct. The result is that KITT LINK cannot show whether the master e-stop, a station e-stop or the track power stop is pressed. It also cannot show whether a district has latched off, whether the Pi-alive expiry or a lined latch expiry has fired, or whether the elevator cut-out is open. KITT LINK's track power comes from the CSB1's last power report. After a cut of the CSB1's DC input as drafted, the CSB1 may stay up on USB VBUS and keep its last state (PA-1), so the screen can still read power ON while the rails are dead. A release can restore power with stored speeds (PA-1). The System tab draws the e-stop as a placeholder with "what it cuts: ?". Each Rev H station board will already read its own e-stop contact on J6 (D-509; P-32, P-49, PA-30), so the station state exists on a board with a Pi link; nothing reports it.
+- Evidence: `link_monitor.py:63`; `link_system.py:325-340`; `docs/link-monitor.md:1134-1136`; `kitt-system.toml:73-85`; PA-1, PA-30, P-32, P-49; D-441, D-509.
+- Recommendation: owner question PQ-501. Station e-stop states go over each station's J5 link as a message class in its D-545 (2) link spec, from the existing J6 input, with no new contact or input. The master stop and the track power stop each get a separate status contact on hut 0 Mega (HW-6). Every indication is shown as an indication only. The Pi may refuse a start while a stop reads pressed (it only refuses more); it never acts as the stop.
+- D-527: no e-stop part is chosen. The master and track power stop contact blocks, the contact current, low-level contacts, two free inputs on hut 0 Mega and hut 0 Mega staying powered when the master stop is pressed are UNVERIFIED (HW-6). The station path adds no hardware; a station not on a Rev H (BOS-1, the hatches and the wellness room stop, whose boards are not designed) has no reporting path yet (UNVERIFIED).
+
+**P5-505 (MAJOR). There is no written procedure for the operator's day, and the safe-start snapshot is not built.**
+- What: no document covers start of day, the power-up order, recovery after a trip, reset after an e-stop, or shutdown at the end of the day. `docs/SAFETY.md:78-81` lists the "reset procedure" as missing. P5-1 covers only the first power-on (its ordered list is `system-review.md:420-440`) and P5-41 the cleaning. Safe-start steps 3 to 5 are not built: the written power-on rule and test, the last-known snapshot that KITT LINK writes (D-258), and the CHECKED gate (D-306, P5-52). Step 6 is the dispatcher, also not built. There is no `last_known` in `services/`.
+- Evidence: `docs/SAFETY.md:78-81`; `docs/safe-start-design.md:212-247`, `:263-272`; D-258, D-306; P5-1, P5-41, P5-52; D-534.
+- Recommendation: write `docs/operating-day.md` for the test oval with the steps and checks of figure (b). Add the e-stop reset and the trip recovery steps once Q-181 and Q-164 are answered. Build the snapshot writer and panel (D-258). Reuse the text in the D-534 commissioning report for the full layout.
+- D-527: the power-up order needs every supply chosen (P5-19, P5-44, J-10). Partly UNVERIFIED.
+
+**P5-506 (MAJOR). KITT LINK knows two links, and the decided test oval has five kinds of Pi link.**
+- What: KITT LINK's link model is `csb1` at `/dev/ttyUSB0` and `rfid` (hut 0 Mega) at `/dev/ttyACM0`. usbmon watches the first CH340 (1a86:7523) found on the bus. The decided test oval's Pi links are:
+  - the command station CSB1 (known);
+  - hut 0 Mega (known);
+  - a listen-only CAN gateway (D-400);
+  - a Rev H J5 link per machine (D-333);
+  - BOS-1 behind its own isolator (D-503).
+
+  The booster CSB1 (D-440) has no Pi link: J114 is for flashing only (P-11) and it is flashed from a PC (PA-15). Its state can reach KITT LINK only as the command station reports it, and today its trips do not reach the Pi (P5-110). KITT LINK can show none of the three new links, so a silent link has no pane, no staleness label and no alarm source. usbmon capturing the wrong CSB1 (both share one USB id, D-545) is a risk only if the booster is ever plugged into the Pi, which PA-15 rules out.
+- Evidence: `link_monitor.py:63-68`, `:1107-1108`; `link_usbmon.py:34`, `:111`; D-400, D-440, D-503, D-545; P-11, PA-15; P5-101, P5-110, P5-133.
+- Recommendation: a link registry in KITT LINK keyed on the `/dev/kitt` names of D-545, with one pane or row per link, its own staleness, and usbmon bound to a bus and port path rather than the first CH340. Build it with the Alarms tab sources (P5-133).
+- D-527: KITT LINK adds no device. The port count is PA-15. Whether the replacement command station CSB1's USB bridge has a serial number is UNVERIFIED (D-545 then falls back to labelled ports).
+
+**P5-507 (MAJOR). KITT LINK's layout model cannot represent the decided test oval.**
+- What: the oval layout folder has blocks and one detector, but no power districts (D-440) and no district-live source (D-395, D-412; P5-108). Every turnout is ASSUMED_CLOSED because `turnouts_reported = false`. No point contact from a node can reach it, because the CAN reader is not built (P5-115). Signals are computed on the Pi, while D-305 puts the real lamps on the nodes. LATCH and UNLATCH lines get a text meaning only (`link_decode.py:53`, `:164-173`); no latch state, expiry or Pi-alive state is kept or shown, and no test pins the decode (`review/kitt-link.md` finding 89).
+- Evidence: `kitt/layouts/oval-4x8/diagram.toml:23`; `link_layout.py:438`, `:470`; `link_decode.py:53`; `docs/link-monitor.md:1128-1149`; D-249, D-305, D-395, D-400, D-412, D-440, D-441; P5-108, P5-125.
+- Recommendation: add districts and their blocks, and each district's live source, to the layout folder. Keep and show latch state and the expiries from the CSB1's lines, with a test of the decode. Take turnout positions only from node point contacts through the CAN reader, with ASSUMED shown as unknown (S46). Show computed aspects as "computed", never as the lamps.
+- D-527: depends on the node, CAN and district detector designs (item J, PA-26). UNVERIFIED until those are drawn.
+
+**P5-508 (MAJOR). Commissioning covers only the occupancy sensors.**
+- What: `docs/commissioning.md` gives steps for detectors, RFID readers, direction pairs and IR sensors, and says KITT LINK's wizard is not built. The following have no commissioning step or record:
+  - e-stops and the track power stop (D-509, D-441);
+  - district detectors (PA-26);
+  - turnout nodes: point contacts, per-beam IR, keep-alive, CAN identity (J-6);
+  - frog relays;
+  - radios off on every layout board (D-553 (1)) and the Pi's Wi-Fi as a client (D-544 (3)), both of which the decisions say are checked at commissioning;
+  - fixed USB names and identity (D-545);
+  - machine passive safe states (D-540).
+
+  The Cirkitt Test panel (#94) is to be closed and redone after C49 (D-537 (2)), and as written it knows only `mega:` detector channels (cirkitt status 1.6.2).
+- Evidence: `docs/commissioning.md:1-117`, `:40`; D-534, D-537, D-540, D-544, D-545, D-553; `review/cirkitt-status-2026-12-22.md` section 1.6.2.
+- Recommendation: a commissioning register for the test oval by device class (device, test, expected result, evidence, who as a role or initials, date in UTC), kept in the repo. The Cirkitt Test panel rework writes to it after C49, and the D-534 report extends it to the full layout.
+- D-527: every test in it needs power (D-451). Paper only until then.
+
+**P5-509 (MAJOR, extends P5-107). The Throttle's block protection depends on the occupancy engine inside the KITT LINK viewer.**
+- What: P5-107 already asks for the occupancy logic in its own service, with KITT LINK only displaying it (`system-review.md:645`); that action is not repeated here. New for step 5: the Throttle window reads `occupancy_report.json` for block protection and the HALT gate (`throttle_gui.py:1475`, `:2016`), and the Throttle doc says KITT LINK must be running (`docs/throttle-design.md:18`). A stale report makes every block UNKNOWN (`link_occupancy.py:122-141`). Until S47 lands, a missing or damaged report still lets the dry-run Throttle use last-seen FREE (P5-503).
+- Evidence: `throttle_gui.py:1475`, `:2016`; `link_occupancy.py:58-62`, `:120-141`, `:439`; `docs/throttle-design.md:18`; P5-107.
+- Recommendation: do P5-107's action before the Throttle is armed or any automatic run uses occupancy, and land S47 first.
+- D-527: not applicable (software).
+
+**P5-510 (MAJOR). D-217 (the Cirkitt tab in developer mode) is not built and waits behind PR #127, which conflicts with main.**
+- What: the Cirkitt tab is shown only with `--cirkitt-preview`, in any mode. C49 is to follow #127 (D-560; cirkitt status line 850). #127 (head `0e82468`, last updated 2026-12-13) targets `feature/bms-model`, not main, and GitHub reports it mergeable into that base. #100 and #125 were closed because #127 contains them (D-226, D-290). Retargeted to main `8f52c19`, `git merge-tree` reports conflicts in `docs/link-monitor.md`, `tests/unit/test_link_admin.py` and `tests/unit/test_link_monitor.py`. #144 (night mode, `5ba6c0d`) also conflicts with main (`link_monitor_gui.py`, `test_link_monitor.py`). The #94 rework waits for C49 (D-537 (2)).
+- Evidence: `link_admin.py:45`, `:68-69`; `link_monitor.py:1118`; D-217, D-226, D-290, D-537, D-560; `gh pr view 127` (base `feature/bms-model`, MERGEABLE); `git merge-tree` results above.
+- Recommendation: owner question PQ-504 (a proposal to amend D-560's C49 order).
+- D-527: not applicable.
+
+**P5-511 (MAJOR). Cirkitt's wiring model is the pre-fault single-CSB1 test track, so Cirkitt cannot check any part of the decided test oval.**
+- What: see "Result on main" above. Six placeholder wires, 24 of 27 system links with no wires, 19 system devices in no wiring file, and 37 facts to record. The e-stop sits in the CSB1's 12 V lead, the form PA-1 shows does not latch. There is no booster, district, node, CAN, isolator, Rev H or BOS-1. P14 has no `net`.
+- Evidence: headless runs on main and on each PR head (this section); `hardware/wiring/kitt-system.toml:73-85`, `:368-383`; `review/cirkitt-status-2026-12-22.md` section 3.3.
+- Recommendation: a test-oval wiring data PR built from D-440 and the item J part sheets (`review/part-sheets-item-j/`). It records both CSB1, the three districts and PROG with their trip settings, the RailSync link, the 12 V node supply, the NODE-TC nodes, the CAN bus, the isolators and the Rev H boards, with P14's net. The e-stop goes in as Q-181's answer sets it. Then re-run checks, ERC and build, and keep each result in `review/`.
+- D-527: Cirkitt checks only what the data records. Not able to check until the data exists.
+
+**P5-512 (MAJOR). Cirkitt cannot yet do the D-527 checks, so the physical audit stays a manual job.**
+- What: the hardware library records pins, pin types, voltage limits and some connectors, but no check reads connectors, logic levels, isolation ratings, port budgets or bus lengths. Each of these produced a SAFETY or MAJOR finding in the physical audit: PA-6, PA-15, PA-16, PA-17, PA-30 and PA-42. #251 adds the first isolation-domain rule (the Pi USB ground).
+- Evidence: `review/cirkitt-status-2026-12-22.md` sections 4.1, 4.2, 4.6; #248 and #251 records in `review/pr248-251-review-2026-12-22.md`; PA ids above.
+- Recommendation: after the library schema (cirkitt status step 5), add ERC rules in this order:
+  1. connector collision: two mating connectors of one family and pin count on one board for different jobs (the PA-6 class);
+  2. logic level between driver and receiver;
+  3. isolation domain and barrier rating per link;
+  4. USB port count and the shared 1.6 A budget;
+  5. bus length per link type, with USB hub tiers counting each isolator (PA-16).
+
+  Each rule is advice only (D-229) and reports CANNOT CHECK when a fact is missing.
+- D-527: this is the tool D-527 needs. Not built.
+
+**P5-513 (MINOR). The System tab shows the Pi as OK whenever KITT LINK runs, with no Pi health input.**
+- What: `live_health` sets the Pi box to OK, reading "KITT LINK running", on any host. It does not read undervoltage (the Pi warns below 4.63 V, P-1), throttling, temperature, free disk, or whether the host is the KITT Pi. Already listed as a follow-up in the #245 review.
+- Evidence: `link_system.py:328`; `review/pr93-245-review-2026-12-22.md` (#245 follow-ups); P-1.
+- Recommendation: build the Pi box from evidence (undervoltage and throttle flags, the temperature source `pi_temp_bar` uses, free disk, host name). Show UNKNOWN when a reading fails, never OK.
+- D-527: how the replacement Pi image exposes the undervoltage flags is UNVERIFIED.
+
+**P5-514 (MINOR). The open KITT LINK design PRs predate the decisions that now bind them, and software stops are labelled like e-stops.**
+- What: #130 (throttle panels, `01e7b8f`), #134 (throttle test lap, `3243512`) and #135 (LIVE TEST light, `c488fb7`) were last updated 2026-12-13. They predate D-295 (heartbeat), D-358 (UTC), D-441, D-497, D-504, D-509 and D-545. #130's STOP ALL is described as "the only immediate stop (track power off)". The Throttle window has an EMERGENCY STOP control (`docs/throttle-design.md:16, :22`). Both are software stops through a port owner, not D-509 e-stops, and P5-52 notes the Throttle's stop latch lasts only while its window is open. #135's light runs from the hut 0 Mega, an indication that works without KITT LINK, as P5-133 suggests.
+- Evidence: PR #130, #134, #135 bodies and heads; `docs/throttle-design.md:16, :22`; D-295, D-358, D-441, D-497, D-504, D-509, D-545; P5-52, P5-133.
+- Recommendation: refresh each design against those decisions before any build. Label every software stop on screen as a software stop (for example "STOP (software)"), with a line that the e-stops are the hardwired buttons. Keep #135 as the KITT LINK-independent indication for P5-133.
+- D-527: #135's light needs a hut 0 Mega output and its own supply. UNVERIFIED until the design is refreshed.
+
+### Owner questions
+
+Asked only where no decision or open card covers the point. Not re-asked:
+- Q-170, the KITT LINK screen and control enclosure positions: answered 'wait for the report', with two more locations each for the layout study to propose (D-543).
+- PQ-118 (wired keyboard, Bluetooth off), in the report (D-544 (4)).
+- Q-181 (track power stop), Q-184 (full-size machine links) and Q-192 (Cirkitt settings). Q-191 (feeder gauge) was answered at 20:13 UTC: 20 AWG accepted where the check shows WARN (D-566).
+- PQ-115 on Q-163 (how occupancy reaches EX-RAIL), PQ-116 on Q-164 (districts), PQ-114 on Q-167 (Q-044 facts, deferred to after Phase 5, D-547).
+
+Each question below offers 'Wait for stakeholder report' (D-526). That answer is recorded as deferred to the D-525 report, the item goes into the report as an open question with these options (D-533), and Ron's work continues without it.
+
+#### PQ-501 (MAJOR) Should KITT LINK show the state of the e-stops and the track power stop, as an indication only?
+
+Why it is asked: D-509 keeps every e-stop off the Pi, which is right. As a result, nothing on the screen says which stop is pressed, and after a stop the CSB1 can keep showing its last power state (P5-504, PA-1). Each Rev H station board already reads its own e-stop contact on J6 under the D-509 design (P-32, P-49, PA-30), so the station states exist on boards with a Pi link; the master stop and the track power stop are read by no board.
+
+- (a) Station states from J6, plus a status contact on the master stop and the track power stop.
+  - How: each Rev H reports its J6 state as a message class over its J5 link, set in its D-545 (2) link spec; no new contact and no new input. The master stop and the track power stop each get a second contact block, electrically apart from the stop contacts, wired as one NC contact into one hut 0 Mega input (HW-6): pressed or a broken wire reads PRESSED; a stale hut 0 Mega reads UNKNOWN. KITT LINK shows the states on the System and Alarms tabs. The Pi only refuses a start while any stop reads pressed or unknown.
+  - Pros: the operator sees which stop is pressed before resetting; a start is refused with a stop pressed; the station part needs no hardware.
+  - Cons: two contact blocks and two hut 0 Mega inputs; firmware and link-spec work on every Rev H and on hut 0 Mega (D-545); low-level contacts needed (PA-30, HW-6); hut 0 Mega must stay powered when the master is pressed (UNVERIFIED, HW-6); BOS-1, the hatches and the wellness room stop have no reporting path until their boards are designed.
+  - Effect on the rest: two inputs on hut 0 Mega (free inputs UNVERIFIED); one message class in each Rev H link spec; new Alarms sources (P5-133); no change to any stop circuit.
+- (b) Station states from J6 only.
+  - How: as (a) for the stations; the master stop and the track power stop are not shown.
+  - Pros: no new contact or input anywhere.
+  - Cons: the two stops that drop track power are not visible at the screen, and after a master stop the CSB1 can still show its last power state (PA-1).
+  - Effect on the rest: hut 0 Mega unchanged.
+- (c) Master stop and track power stop only.
+  - How: as (a) for those two, on hut 0 Mega; station states stay on their own lamps at the station.
+  - Pros: two inputs on one board; no Rev H firmware work.
+  - Cons: a pressed station e-stop is not visible at the screen, although its board already knows it.
+  - Effect on the rest: Rev H link specs unchanged.
+- (d) No status to the Pi.
+  - How: each e-stop has its own lamp or flag, and the operator walks the layout before a reset.
+  - Pros: nothing added on the Pi side; nothing on screen can be mistaken for the stop.
+  - Cons: the screen gives no help after a stop; relies on the written procedure (P5-505).
+  - Effect on the rest: none.
+- (e) Wait for stakeholder report.
+
+Ron's advice: (a), on the test oval for the stops that exist there and on the full layout, where walking to every button over about 237 ft is slow. Never a stop path through the Pi (D-509).
+
+#### PQ-502 (SAFETY) On the full layout, who watches the train during a supervised delivery run, and where do they stand relative to KITT LINK's keyboard?
+
+Why it is asked: every run is a supervised live test (D-518). Its prompts are typed at the Pi's keyboard (`CLAUDE.md:56-58`). The route passes through several rooms, so no single keyboard position is expected to see all of it (P5-501). `CLAUDE.md:56` requires two people and e-stop access but names no roles.
+
+- (a) Operator and escort.
+  - How: the operator at KITT LINK types the prompts and watches the screen. A train escort walks with the train within reach of the route e-stops (L5) and calls or presses a stop. Both roles go into the run procedure and the D-534 report.
+  - Pros: meets `CLAUDE.md:56`; works with any screen position; the escort's stop is hardwired.
+  - Cons: two people for every run; the escort cannot answer prompts.
+  - Effect on the rest: route e-stop spacing must suit a walking escort (L5); the screen position matters less (D-543).
+- (b) One person who walks with the train.
+  - How: the prompts are answered at the start, at a screen by the loading station, and the person then follows the train.
+  - Pros: one person.
+  - Cons: against `CLAUDE.md:56` (two people on the full layout); prompts during the run cannot be answered.
+  - Effect on the rest: needs the owner to change the live-test rule.
+- (c) Operator with wired route cameras shown on KITT LINK, plus the second person of `CLAUDE.md:56`.
+  - How: wired USB cameras on the Pi (no wireless, D-344, D-553); the view goes on a KITT LINK tab.
+  - Pros: the operator sees more of the route near the Pi.
+  - Cons: USB 2.0 reaches at most about 30 m from the Pi (5 m segments through up to 5 hubs or repeaters, and each isolator counts as a hub tier, PA-16), while the route is about 72 m (237 ft, D-523), so cameras can cover only the part of the route within that reach; beyond it is not possible over USB, and any other wired camera link is UNVERIFIED. Video takes much of the bandwidth of the shared USB 2.0 ports that the board links use (PA-15). The cameras would sit beside track and 24 V wiring with no isolator, extending the Pi ground domain (PA-16). A camera is not a stop; still two people.
+  - Effect on the rest: adds devices to the USB tally and hub tiers (PA-15, PA-16); a new view to build. The camera link is unaudited (L-99, PA-48), and main's `deploy/systemd/system/kitt-camera.service:2-6` waits for the network "so stream can be published", which conflicts with D-553 (4) if the stream is served to the network (not implemented; UNVERIFIED).
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### PQ-503 (MAJOR) Which KITT LINK work must be on main before the test oval's first live run?
+
+Why it is asked: once the isolators are fitted (D-451), the supervised drive may run live under D-317 only after the B5/B6 shorts are fixed and recorded (D-323) and the S19 refusal in `lap_scheduler.py:672-704` is lifted for it by an owner-approved PR. KITT LINK today shows two links and none of the latches (P5-503 to P5-507).
+
+- (a) The safety fixes plus the views the first run depends on.
+  - How: before the first live run, land the nine Phase 2 fixes (P5-503), the link registry for the D-440 links with fixed names (P5-506), the latch and expiry display (P5-507), and the core of the Alarms tab with link-silent alarms (P5-133). The six owner questions in the Alarms design (`docs/kitt-link-alarms.md:123-134`) are on no card: they go to a card before the Alarms build, or the build uses the design's recommended answers pending the owner. The snapshot, commissioning register, station debug modes and throttle panels follow.
+  - Pros: the operator sees every link and latch the first run uses.
+  - Cons: several PRs before the first run.
+  - Effect on the rest: the first live run waits for those PRs.
+- (b) As (a), plus the last-known snapshot (D-258) and the commissioning register (P5-508).
+  - How: those two are also built before the first run.
+  - Pros: the whole operator day is supported from the first run.
+  - Cons: more work first.
+  - Effect on the rest: the first run is later.
+- (c) Only the nine Phase 2 fixes.
+  - How: the rest after the first run.
+  - Pros: soonest.
+  - Cons: no view of the CAN gateway, the booster's reported state or the latches; a lost link shows only as a quiet pane.
+  - Effect on the rest: the first runs rely more on the written procedure.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### PQ-504 (MAJOR) Proposal to amend D-560's C49 order: may the developer-mode gate for the Cirkitt tab (C49, D-217) be built now from main, ahead of PR #127?
+
+Why it is asked: D-560 records 'C49 still after #127', and D-516 lets #127 wait only on Ron's review and the owner's approval at its head. The new fact since D-560: #127 targets `feature/bms-model`, not main, and retargeted to main it conflicts in `docs/link-monitor.md`, `tests/unit/test_link_admin.py` and `tests/unit/test_link_monitor.py` (P5-510). The #94 Test panel rework waits for C49 (D-537 (2)). Option (b) is the order D-560 and D-516 already set; only (a) and (c) change it.
+
+- (a) Amend D-560: C49 now from main; #127 later.
+  - How: C49 from main; #127 gets a new head on top of it later.
+  - Pros: D-217 met now; the Test panel rework can start.
+  - Cons: #127 needs one more conflict fix later.
+  - Effect on the rest: the Cirkitt tab is shown only in developer mode, and the flag tests (`tests/unit/test_link_admin.py:44-53`) change.
+- (b) Keep D-560: refresh #127 onto main, then C49.
+  - How: retarget #127 to main, resolve the conflicts, Ron's review, the owner's approval at its head (D-516), then C49. No new decision is needed; this is Ron's action under D-516 and D-560.
+  - Pros: one order of work, as D-560 set it.
+  - Cons: #127 is large (+573 -176) and removes the Wiring tab (owner's yes on record, V-001; approval at head still needed, D-516); D-217 waits longer.
+  - Effect on the rest: C49 and the #94 rework wait for #127.
+- (c) Amend D-560: close #127; C49 now.
+  - How: keep the System and Wiring tabs as they are.
+  - Pros: simplest.
+  - Cons: drops the owner-approved BMS System view (Q-058, V-001).
+  - Effect on the rest: reverses the Q-058 outcome.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+### Unverified items
+
+1. Whether `LayoutState` ignores reloaded history (S55's plan-side half). `link_monitor.py:193-194` passes every event, history included, to `LayoutState.update`, while `link_layout.py:26` says every block starts unknown. Check: a unit test that reloads a CLEAR and reads the plan state.
+2. usbmon capture through the Adafruit 2107 isolator. Check on the bench after D-451 (HW-5). A second CH340 on the Pi arises only if the booster is ever plugged into the Pi, which PA-15 rules out.
+3. Whether the replacement command station CSB1's USB bridge has a serial number, for D-545's fixed names. Check with `udevadm info` on the Pi.
+4. The screen model, its mains cord (H6), and the HDMI cable length to each candidate position (HW-2, D-543).
+5. E-stop parts with a separate status contact block for the master stop and the track power stop; the chosen contact form (one NC contact per input, HW-6); low-level contact rating at 0.1 to 0.25 mA (`hardware/parts/arduino-mega-2560.toml:21`); two free inputs on hut 0 Mega. The board that reads a stop's status contact must stay powered when that stop is pressed; whether psu_mega is on the master stop's dropped circuit is UNVERIFIED (D-509, P-54). The reporting path for stations not on a Rev H (BOS-1, hatches, wellness room).
+6. Linux CI at each Cirkitt PR head. The reviews record CI passing; this review ran Windows only.
+7. #249's review record: none found in `review/`. Check Ron XVII's records or `bassam/log.md`.
+8. #130's state after the owner approval row at `01e7b8f`: `handoff/ron.md:570` records it held for review changes (packet W-kitt-link-bms). Check its dashboard card for anything newer.
+9. How the replacement Pi image exposes undervoltage and throttle flags (P5-513).
+10. KITT LINK's GTK behaviour (tabs, lap terminal, Ctrl-C mapping, SIGHUP on close) was read from code only, not run.
+11. The lap's 45 s self-stop on the CSB1 (`docs/supervised-drive.md:220`; `docs/lap-test.md:285`) is an EX-RAIL route on the flashed KITT sketch. The replacement CSB1s are not yet flashed with the KITT configuration (D-553 (2)). Check after the flash.
+12. Whether the supervised lap keeps running its stop logic when KITT LINK's terminal widget stops reading its output (KITT LINK hung, lap alive). The lap has no watchdog thread (`supervised_lap.py:71`, `:630`, `:804`). Check with a simulated run whose pty is not drained.
+13. Ron's reading that D-441 and D-509 apply on the test oval (P5-502). Confirm with the owner's approval of the wording PR.
+14. The #250 head `161f79a` was run for verdicts only here; Ron's round 3 re-check of it followed (changes needed), and round 4 (`0425bd6`) is under re-check.
+
+### For the stakeholder report (D-525)
+
+The report should explain:
+1. KITT LINK is the screen and the front desk, not a safety device. It shows, records, places orders and starts the supervised lap. It never opens a port and never powers the track. A remote session can only look (D-497). Use figure (a).
+2. Every stop that protects people works without the Pi: master and station e-stops, the latching track power stop, district latch-off, the Pi-alive expiry, node keep-alive, the elevator cut-out and passive safe states. Show which of these are designed and which are not (Q-181 open, PA-30, P5-40), and that on the test oval today the stop is a hand on the power cut, under the owner's acceptance of 2026-12-11 for the supervised drive.
+3. The beer chain as the operator sees it. An order is placed at KITT LINK in person or at BOS-1 (D-501) and goes into the queue. The run service (not built) checks the gates. EX-RAIL on the CSB1 moves the train only through confirmed turnouts and clear blocks: this is the requirement (D-249, D-001). How block occupancy reaches EX-RAIL is not designed (P5-107) and is open with the owner (Q-163, PQ-115). The elevator loads with its cut-out (D-506), the train delivers, and the person types TAKEN (D-511). KITT LINK only reads the run. Use figure (b) for the operator's day around it.
+4. The options in PQ-501 to PQ-504: e-stop indication, full-layout supervision roles, the KITT LINK work order before the first live run, and the Cirkitt gate (a proposed amendment to D-560), each with how it works, pros, cons and effect.
+5. The open items that touch KITT LINK from other cards, with their partial answers (D-533): Q-170 (screen and enclosure positions, D-543), PQ-118 (keyboard), Q-181, Q-184, Q-192; Q-191 decided (D-566).
+6. The physical constraint on any screen position: KITT LINK's screen is wired to the Pi by HDMI and its keyboard by USB (5 m per segment, at most 5 hub tiers, or an active repeater), because the Pi takes no network viewer (D-544, D-553). This bounds every location the layout study proposes (D-543).
+7. Cirkitt: what it checks today (gauge, drop, trip, ERC, build lists), that it reads the pre-fault test track and checks nothing of the decided oval, what the open stack adds, and what it needs to become the D-527 check tool (the test-oval data PR and the library schema).
+8. The fail-safes, in plain words. A lost link stops the run that owns it. Closing KITT LINK stops a lap running in its terminal (stop sequence) and starts nothing. A hang stops nothing. A stale occupancy report makes every block UNKNOWN. Until S47 lands, a missing or damaged report still lets the dry-run Throttle use last-seen FREE (P5-503). The hardwired stops act at any step.
