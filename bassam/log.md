@@ -337,3 +337,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 20:10 UTC: owner page click relayed to Ron XVIII word for word: {"to": "ron", "kind": "merge", "pr": 92, "head": "d9681d94f403ca3c1d947c3e4c19833f129e0b46", "decision": "approve"}. #92 head d9681d9 matches, CLEAN.
 - 2026-12-22 20:12 UTC: owner page click relayed to Ron XVIII word for word: elaborate Q-192.
 - 2026-12-22 20:13 UTC: owner page click relayed to Ron XVIII word for word: Q-191 answer '(b) 20 AWG accepted where the check shows WARN (rating UNVERIFIED)'.
+- 2026-12-22 20:14 UTC: owner page click relayed to Ron XVIII word for word: Q-190 answer '(b) 8 turnouts, T-W and T-S fixed and dead until their nodes are fitted'.
