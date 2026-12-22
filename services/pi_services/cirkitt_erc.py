@@ -11,9 +11,10 @@ pin's electrical type from the parts library:
 - the system level and the wiring agree: the wires that say they detail a link in
   kitt-system.toml must join that link's two devices;
 - D-267 (SAFETY), checked first: nothing is wired to a Raspberry Pi's header pins. A wire may end only on
-  the Pi's USB-A host ports (to a USB pin of another part), its USB-C power input (to a Pi power supply
-  part) or its fan, PCIe (J20) and RTC battery connectors (to the matching accessory part), and every
-  other pin on that net must be of a part allowed there.
+  the Pi's USB-A host ports (to a USB device port of another part), its USB-C power input (PWR_IN from the
+  5 V plus pin of a Pi supply part, GND from its minus) or its fan, PCIe (J20) and RTC battery connectors
+  (to the matching pin of the matching accessory part). Every other pin on that net must be allowed there,
+  and a net other than ground must not join two Pi connectors.
 
 Pin assignments and the firmware cross-check (a sketch's pin constants) belong to the device
 inventory (``hardware/wiring/inventory.toml`` and kitt_inventory.py, added by the device inventory work,
@@ -33,9 +34,10 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import sys
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import link_system as ls
@@ -49,26 +51,43 @@ PI_RULE_DETAIL = ("the Pi connects to other boards only through its USB-A host p
                   "D-333); its USB-C port is its own power input only, from its own supply, never data (a data use "
                   "would make the Pi a USB device, against D-553); the fan, NVMe base and RTC battery connect only to "
                   "their own accessory parts")
-# The Pi pins a wire may end on, by connector in hardware/parts/raspberry-pi-5.toml, and the part id prefixes
-# allowed at the other end (every other pin on the net, bridges included, apart from the Pi's own pins):
-#   USB_A (USB_1 to USB_4): a USB pin of another part ("usb", see _allowed);
-#   USB_C (PWR_IN, GND): a power supply for the Pi;
-#   FAN: a fan or cooler; J20 (PCIe): an NVMe base; OTHER, RTC_BAT only: an RTC battery.
-# Every other Pi pin (the J8 header, the debug UART, HDMI, ...) is refused whatever is at the other end. No
-# accessory part file exists yet, so today every wire on PWR_IN, GND, FAN, J20 or RTC_BAT reads ERROR until
-# one is added: the safe default. A HAT on J8 is a wire to Pi header pins, so it is refused too.
+# The Pi pins a wire may end on, by connector in hardware/parts/raspberry-pi-5.toml (a test keeps these lists
+# equal to the part file's USB_A, USB_C, FAN and J20 connectors; RTC_BAT is in its OTHER connector). Every
+# other Pi pin (the J8 header, the debug UART, HDMI, ...) is refused whatever is at the other end; a HAT on J8
+# is a wire to Pi header pins, so it is refused too.
 PI_CONNECTORS = {
-    "USB_A": (("USB_1", "USB_2", "USB_3", "USB_4"), "usb"),
-    "USB_C": (("PWR_IN", "GND"), ("raspberry-pi-psu",)),
-    "FAN": (("FAN_5V", "FAN_PWM", "FAN_GND", "FAN_TACH"), ("raspberry-pi-cooler", "raspberry-pi-fan")),
-    "J20": (("PCIE_5V_1", "PCIE_5V_2", "PCIE_GND_3", "PCIE_CLK_P", "PCIE_CLK_N", "PCIE_GND_6", "PCIE_RX_P",
-             "PCIE_RX_N", "PCIE_GND_9", "PCIE_TX_P", "PCIE_TX_N", "PCIE_GND_12", "PCIE_PWR_EN", "PCIE_DET_WAKE",
-             "PCIE_CLKREQ_N", "PCIE_RST_B"), ("raspberry-pi-nvme",)),
-    "RTC_BAT": (("RTC_BAT",), ("raspberry-pi-rtc-battery",)),
+    "USB_A": ("USB_1", "USB_2", "USB_3", "USB_4"),
+    "USB_C": ("PWR_IN", "GND"),
+    "FAN": ("FAN_5V", "FAN_PWM", "FAN_GND", "FAN_TACH"),
+    "J20": ("PCIE_5V_1", "PCIE_5V_2", "PCIE_GND_3", "PCIE_CLK_P", "PCIE_CLK_N", "PCIE_GND_6", "PCIE_RX_P",
+            "PCIE_RX_N", "PCIE_GND_9", "PCIE_TX_P", "PCIE_TX_N", "PCIE_GND_12", "PCIE_PWR_EN", "PCIE_DET_WAKE",
+            "PCIE_CLKREQ_N", "PCIE_RST_B"),
+    "RTC_BAT": ("RTC_BAT",),
 }
-PI_PIN_CONNECTOR = {pin: conn for conn, (pins, _) in PI_CONNECTORS.items() for pin in pins}
-PI_USB_PINS = frozenset(PI_CONNECTORS["USB_A"][0] + PI_CONNECTORS["USB_C"][0])
-PI_ACCESSORY_PREFIXES = tuple(p for _, allowed in PI_CONNECTORS.values() if allowed != "usb" for p in allowed)
+PI_PIN_CONNECTOR = {pin: conn for conn, pins in PI_CONNECTORS.items() for pin in pins}
+PI_USB_PINS = frozenset(PI_CONNECTORS["USB_A"] + PI_CONNECTORS["USB_C"])
+
+# Parts are named by exact id: the parts library has no field that marks a Pi or a Pi accessory, and part
+# files are not edited here. A part id that looks like a Pi or an accessory but is in none of these tables
+# is a WARN, so a new part file is added to the right table. No supply, cooler, NVMe base or RTC battery
+# part file exists yet, so today every wire on PWR_IN, GND, FAN, J20 or RTC_BAT reads ERROR: the safe default.
+PI_BOARD_IDS = frozenset({"raspberry-pi-5", "raspberry-pi-4"})
+# A Pi supply: PWR_IN only from the plus pin of one of its dc [[drives]] ports of about 5 V, GND only from
+# that port's minus pin.
+PI_SUPPLY_IDS = frozenset({"raspberry-pi-psu-27w"})
+PI_SUPPLY_VOLTS = (4.75, 5.25)
+# The other accessories, pin by pin: Pi pin -> the accessory pins allowed on it.
+PI_ACCESSORY_PINS: Dict[str, Dict[str, FrozenSet[str]]] = {
+    "raspberry-pi-cooler": {pin: frozenset({pin}) for pin in PI_CONNECTORS["FAN"]},
+    "raspberry-pi-nvme-base": {pin: frozenset({pin, "PCIE_5V" if "5V" in pin else "PCIE_GND" if "GND" in pin else pin})
+                               for pin in PI_CONNECTORS["J20"]},
+    "raspberry-pi-rtc-battery": {"RTC_BAT": frozenset({"BAT_POS"})},
+}
+# A Pi USB-A host port joins only a USB device port: a part's single USB port pin ("USB": the Mega's USB-B,
+# the CSB1's USB-C, a receiver's plug, the Maestro's Mini-B) or a hub's upstream port. A hub's downstream
+# ports are host ports, and a power pin such as USB_VBUS is not a data port: both are refused.
+USB_DEVICE_PINS = frozenset({"USB", "USB_UP"})
+PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspberry-pi)(-|$)")
 
 ERROR, WARN, OK, CANNOT, INFO = "ERROR", "WARN", "OK", "CANNOT CHECK", "INFO"
 LEVELS = (ERROR, WARN, OK, CANNOT, INFO)
@@ -177,67 +196,90 @@ def check_links(wiring: cm.Wiring) -> List[Finding]:
 
 
 def is_pi_accessory(part_id: str) -> bool:
-    return part_id.startswith(PI_ACCESSORY_PREFIXES)
+    return part_id in PI_SUPPLY_IDS or part_id in PI_ACCESSORY_PINS
 
 
 def is_pi_part(part_id: str) -> bool:
-    """A Raspberry Pi board (any model: "raspberry-pi-5", "raspberry-pi-4", ...), not one of its accessories."""
-    return part_id.startswith("raspberry-pi") and not is_pi_accessory(part_id)
+    """A Raspberry Pi board, by exact id (PI_BOARD_IDS); never one of its accessories."""
+    return part_id in PI_BOARD_IDS
 
 
-def _allowed(wiring: cm.Wiring, connector: str, ref: cm.PinRef) -> bool:
-    """May ``ref`` (a pin of another part) be joined to a Pi pin of ``connector``?"""
-    part_id = wiring.places[ref[0]].part
-    if is_pi_part(part_id):
-        return False                                  # another Pi is another board
-    allowed = PI_CONNECTORS[connector][1]
-    if allowed == "usb":
-        return ref[1].upper().startswith("USB") and not is_pi_accessory(part_id)
-    return part_id.startswith(allowed)
+def _is_ground(pin: str) -> bool:
+    return "GND" in pin
+
+
+def _allowed(wiring: cm.Wiring, pi_pin: str, ref: cm.PinRef) -> bool:
+    """May ``ref`` (a pin of another part) be joined to the Pi pin ``pi_pin``? Pin by pin, never by part alone."""
+    connector = PI_PIN_CONNECTOR.get(pi_pin)
+    part = wiring.part_of(ref[0])
+    if connector is None or is_pi_part(part.id):
+        return False                                  # a header pin, or another Pi (another board)
+    if connector == "USB_A":
+        return ref[1] in USB_DEVICE_PINS and not is_pi_accessory(part.id)
+    if connector == "USB_C":
+        if part.id not in PI_SUPPLY_IDS:
+            return False
+        ports = [p for p in part.drives if p.kind == "dc" and p.volts is not None
+                 and PI_SUPPLY_VOLTS[0] <= p.volts <= PI_SUPPLY_VOLTS[1]]
+        return ref[1] in {p.plus if pi_pin == "PWR_IN" else p.minus for p in ports}
+    return ref[1] in PI_ACCESSORY_PINS.get(part.id, {}).get(pi_pin, frozenset())
 
 
 def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
-    """(wire id, Pi pin, offending pin) for every D-267 violation: a wire end on a Pi pin outside the allowed
-    connectors, or a pin joined to an allowed Pi pin (directly by the wire, or anywhere on its net through other
-    wires and bridges) that is not of a part allowed there. Every violation is listed, so the editor can refuse
-    any change that adds one and export can refuse a draft holding one."""
-    net_of: Dict[cm.PinRef, cm.Net] = {ref: net for net in wiring.nets() for ref in net.pins}
-    pi_ends: Dict[cm.PinRef, List[str]] = {}
-    for wire in wiring.wires:
-        for ref in (wire.a, wire.b):
-            if is_pi_part(wiring.places[ref[0]].part):
-                pi_ends.setdefault(ref, []).append(wire.id)
+    """(wire id, Pi pin, offending pin) for every D-267 violation, so the editor can refuse any change that
+    adds one (even to a draft that holds one already) and export can refuse a draft holding one:
+    - a wire end on a Pi pin outside the allowed connectors, or whose other end is not allowed on that pin;
+    - on every net with a Pi pin (other wires and bridges included): a pin of another part that no Pi pin of
+      the net allows; Pi pins of two boards; on a ground net, a Pi pin that is not a ground; on any other
+      net, Pi pins of more than one connector, or more than one USB-A port."""
     out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
     for wire in wiring.wires:
         for ref, other in ((wire.a, wire.b), (wire.b, wire.a)):
-            if ref not in pi_ends:
-                continue
-            connector = PI_PIN_CONNECTOR.get(ref[1])
-            if connector is None or other[0] == ref[0] or not _allowed(wiring, connector, other):
+            if is_pi_part(wiring.places[ref[0]].part) and (other[0] == ref[0] or not _allowed(wiring, ref[1], other)):
                 out.append((wire.id, ref, other))
-                continue
-            net = net_of.get(ref)
-            # The connectors with a wire on this Pi's pins of the net (one ground conductor joins GND, FAN_GND
-            # and the PCIe grounds, so a supply on GND and a cooler on FAN_GND may share it).
-            here = {PI_PIN_CONNECTOR.get(p[1]) for p in (net.pins if net else ()) if p in pi_ends and p[0] == ref[0]}
-            for pin in (net.pins if net else ()):
-                if pin[0] != ref[0] and pin != other and not any(c and _allowed(wiring, c, pin) for c in here):
-                    out.append((wire.id, ref, pin))
+    for net in wiring.nets():
+        pis = [p for p in net.pins if is_pi_part(wiring.places[p[0]].part)]
+        if not pis:
+            continue
+        on_net = [w for w in wiring.wires if w.a in net.pins]
+
+        def wire_of(pin: cm.PinRef) -> str:
+            touching = [w.id for w in on_net if pin in (w.a, w.b)] or [w.id for w in on_net if w.a in pis or w.b in pis]
+            return (touching or [w.id for w in on_net] or ["?"])[0]
+
+        anchor = pis[0]
+        bad = [p for p in pis if p[0] != anchor[0]]
+        if any(_is_ground(p[1]) for p in pis):
+            bad += [p for p in pis if p[0] == anchor[0] and not _is_ground(p[1])]
+        else:
+            connectors = {PI_PIN_CONNECTOR.get(p[1]) for p in pis}
+            usb = [p for p in pis if PI_PIN_CONNECTOR.get(p[1]) == "USB_A"]
+            if len(connectors) > 1 or len(usb) > 1:
+                bad += [p for p in pis[1:] if p not in bad]
+        bad += [p for p in net.pins if p not in pis and not any(_allowed(wiring, a[1], p) for a in pis)]
+        out += [(wire_of(p), anchor, p) for p in bad]
     return list(dict.fromkeys(out))
 
 
 def describe_pi_violation(wiring: cm.Wiring, ref: cm.PinRef, other: cm.PinRef) -> str:
     pin, joined = cm.describe_pin(wiring, ref), cm.describe_pin(wiring, other)
     if ref[1] not in PI_PIN_CONNECTOR:
-        what = f"{pin} is a Raspberry Pi pin that is not a USB port or an accessory connector (wired to {joined})"
+        what = f"{pin} is a Raspberry Pi pin that is not a USB port or an accessory connector (joined to {joined})"
     else:
-        what = f"{pin} is joined to {joined}, which is not allowed on the Pi's {PI_PIN_CONNECTOR[ref[1]]} connector"
+        what = (f"{pin} is joined to {joined}, which is not allowed on the Pi's {PI_PIN_CONNECTOR[ref[1]]} "
+                "connector or on that net")
     return f"{what}: {PI_HEADER_RULE}; {PI_RULE_DETAIL}."
 
 
 def check_pi_header(wiring: cm.Wiring) -> List[Finding]:
-    return [Finding(ERROR, "D-267", wire_id, describe_pi_violation(wiring, ref, other))
-            for wire_id, ref, other in pi_header_ends(wiring)]
+    found = [Finding(ERROR, "D-267", wire_id, describe_pi_violation(wiring, ref, other))
+             for wire_id, ref, other in pi_header_ends(wiring)]
+    for place in wiring.places.values():
+        if PI_LOOKALIKE.search(place.part) and not is_pi_part(place.part) and not is_pi_accessory(place.part):
+            found.append(Finding(WARN, "D-267", place.id, f"part {place.part} looks like a Raspberry Pi or a Pi "
+                                 "accessory but is in none of cirkitt_erc's Pi tables: its wires are not checked "
+                                 "against D-267 until it is added to one."))
+    return found
 
 
 def run_erc(wiring: cm.Wiring) -> List[Finding]:
