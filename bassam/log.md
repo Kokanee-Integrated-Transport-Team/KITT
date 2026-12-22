@@ -272,3 +272,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 10:35 UTC: usage reset (5-hour 0 %, weekly 31 %). #247 round 4 started (C52 worker resumed, cap 20 calls). Stacked-PR updates wait for Ron's re-checks of #242 and #243 to pass.
 - 2026-12-22 10:37 UTC: #242 round 8 (Y1 to Y3, no kitt-system.toml) and #243 round 3 (Z1, M1 to M3) started with their previous workers (caps 40 and 35 calls); #247 round 4 running: 3 workers.
 - 2026-12-22 10:38 UTC: #247 round 4 9c1f37a (GMIN scaled at t=0, relative pivot), CI pass; 10 kF at 1 ns still SolverError (open, in the body); sent to Ron XVII.
+- 2026-12-22 10:40 UTC: #242 round 8 7db8add (Y1 to Y3 and minors; same-output MAIN/PROG follow-up noted), CI pass; sent to Ron XVII.
