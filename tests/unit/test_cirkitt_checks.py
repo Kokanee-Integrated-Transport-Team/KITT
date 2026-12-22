@@ -949,6 +949,60 @@ class CheckTests(unittest.TestCase):
             data["links"][2]["output"] = "MAIN"
             self.assertEqual(results(data)[0]["P3", "wire at trip current"].verdict, cc.OK, source)
 
+    def test_an_untagged_link_out_of_a_booster_is_asked_about(self) -> None:
+        # Round 14, QU and N1: csb1 (true) -> track, plus an untagged link out of csb1 to b2 (b2 -> tB),
+        # or to t4 with b2 -> t4: csb1 -> track reads CANNOT naming that link's net.
+        for target in ("b2", "t4"):
+            data = self._heavy(self._b2(True), device("tB", "track", 640), device("t4", "track", 660))
+            data["devices"][2]["dcc_source"] = True
+            data["links"] += [link("csb1", target, awg=22, length_m=0.3),
+                              link("b2", "tB" if target == "b2" else "t4", net="dcc", awg=14, length_m=1.0, trip_a=8.0)]
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (target, check))
+                self.assertTrue(any(f.startswith("P4 ") and "net (dc or dcc)" in f for f in row.missing), row.missing)
+
+    def test_a_booster_fed_from_a_group_with_two_outputs_is_not_graded(self) -> None:
+        # Round 14, QI: csb1 (true) -> track, and b2 -> t4 -> csb1: the b2 chain joins two outputs at csb1,
+        # so csb1 -> track reads CANNOT until that fault is cleared.
+        for mid in (device("t4", "track", 640), device("t4", "sensor", 640, dcc_source=False),
+                    device("t4", "sensor", 640)):
+            data = self._heavy(self._b2(True), mid)
+            data["devices"][2]["dcc_source"] = True
+            data["links"][2]["output"] = "MAIN"
+            data["links"] += [link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0),
+                              link("t4", "csb1", net="dcc", awg=14, length_m=0.3)]
+            row = results(data)[0]["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.CANNOT, mid["kind"])
+            self.assertTrue(any(f.startswith("P3 ") and "more than one booster output" in f for f in row.missing))
+
+    def test_a_logic_power_net_link_out_of_a_booster_is_asked_about(self) -> None:
+        # Round 14, N2: csb1 -logic dcc-> t4 with b2 -> t4: csb1 -> track reads CANNOT naming the kind.
+        # HZ: track -logic dcc-> b2 (a booster taking its signal from the rails) still grades.
+        data = self._heavy(self._b2(True), device("t4", "track", 640))
+        data["links"] += [link("csb1", "t4", "logic", net="dcc", volts=14.0),
+                          link("b2", "t4", net="dcc", awg=14, length_m=1.0, trip_a=8.0)]
+        row = results(data)[0]["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("kind: a logic link with net dcc out of CSB1" in f for f in row.missing), row.missing)
+        data = self._heavy(self._b2(True), device("tB", "track", 640, draw_a=1.0))
+        data["links"] += [link("track", "b2", "logic", net="dcc", volts=14.0),
+                          link("b2", "tB", net="dcc", awg=14, length_m=2.0, trip_a=8.0, volts=14.0)]
+        got, _ = results(data)
+        self.assertEqual(got["P3", "wire at trip current"].verdict, cc.OK)
+        self.assertEqual(got["P4", "wire at trip current"].verdict, cc.OK)
+
+    def test_a_trip_already_over_the_gauge_stays_fail(self) -> None:
+        # Round 14 minor: csb1 -> det (unset) -> track on 24 AWG: det's dcc_source is missing, but the 5 A
+        # trip already exceeds 24 AWG, so the row is FAIL with the fact listed, not CANNOT.
+        data = self._heavy(device("det", "sensor", 600))
+        data["links"][2] = link("csb1", "det", net="dcc", awg=14, length_m=1.0, trip_a=5.0, volts=14.0)
+        data["links"].append(link("det", "track", net="dcc", awg=24, length_m=0.3))
+        row = results(data)[0]["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertTrue(any(f.startswith("DET: dcc_source") for f in row.missing), row.missing)
+
     def test_a_booster_fed_its_signal_from_the_track(self) -> None:
         # Round 11, HB: b2 takes its DCC signal from the track over a dcc power link, b2 -> tB with no trip:
         # unset, B2's dcc_source is asked for; recorded true, b2 -> tB asks for its own trip, not the 5 A.
