@@ -69,7 +69,8 @@ PI_USB_PINS = frozenset(PI_CONNECTORS["USB_A"] + PI_CONNECTORS["USB_C"])
 
 # Parts are named by exact id: the parts library has no field that marks a Pi or a Pi accessory, and part
 # files are not edited here. A part id that looks like a Pi or an accessory but is in none of these tables
-# is a WARN, so a new part file is added to the right table. No supply, cooler, NVMe base or RTC battery
+# is a D-267 ERROR (D-001), so a new part file is added to the right table before it is wired. The pattern
+# leaves out Picos (microcontroller boards: "pico", RP2040, RP2350), which are not Pi computers. No supply, cooler, NVMe base or RTC battery
 # part file exists yet, so today every wire on PWR_IN, GND, FAN, J20 or RTC_BAT reads ERROR: the safe default.
 PI_BOARD_IDS = frozenset({"raspberry-pi-5", "raspberry-pi-4"})
 # A Pi supply: PWR_IN only from the plus pin of one of its dc [[drives]] ports of about 5 V, GND only from
@@ -88,6 +89,13 @@ PI_ACCESSORY_PINS: Dict[str, Dict[str, FrozenSet[str]]] = {
 # ports are host ports, and a power pin such as USB_VBUS is not a data port: both are refused.
 USB_DEVICE_PINS = frozenset({"USB", "USB_UP"})
 PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspberry-pi)(-|$)")
+PICO = re.compile(r"pico|rp2040|rp2350")
+
+
+def is_pi_lookalike(part_id: str) -> bool:
+    """An id that looks like a Pi or a Pi accessory but is in none of the tables (a Pico is not one)."""
+    return (bool(PI_LOOKALIKE.search(part_id)) and not PICO.search(part_id)
+            and part_id not in PI_BOARD_IDS and part_id not in PI_SUPPLY_IDS and part_id not in PI_ACCESSORY_PINS)
 
 ERROR, WARN, OK, CANNOT, INFO = "ERROR", "WARN", "OK", "CANNOT CHECK", "INFO"
 LEVELS = (ERROR, WARN, OK, CANNOT, INFO)
@@ -233,6 +241,9 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
       the net allows; Pi pins of two boards; on a ground net, a Pi pin that is not a ground; on any other
       net, Pi pins of more than one connector, or more than one USB-A port."""
     out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
+    for place in wiring.places.values():
+        if is_pi_lookalike(place.part):
+            out.append((place.id, (place.id, ""), (place.id, "")))     # placed, in no table: refused (D-001)
     for wire in wiring.wires:
         for ref, other in ((wire.a, wire.b), (wire.b, wire.a)):
             if is_pi_part(wiring.places[ref[0]].part) and (other[0] == ref[0] or not _allowed(wiring, ref[1], other)):
@@ -262,6 +273,11 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
 
 
 def describe_pi_violation(wiring: cm.Wiring, ref: cm.PinRef, other: cm.PinRef) -> str:
+    if ref[1] == "":
+        place = wiring.places[ref[0]]
+        return (f"{place.ref} {place.title} is part {place.part}, which looks like a Raspberry Pi or a Pi accessory "
+                "but is in none of cirkitt_erc's Pi tables (PI_BOARD_IDS, PI_SUPPLY_IDS, PI_ACCESSORY_PINS): add it "
+                f"to the right table before it is placed or wired (D-001): {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
     pin, joined = cm.describe_pin(wiring, ref), cm.describe_pin(wiring, other)
     if ref[1] not in PI_PIN_CONNECTOR:
         what = f"{pin} is a Raspberry Pi pin that is not a USB port or an accessory connector (joined to {joined})"
@@ -274,11 +290,6 @@ def describe_pi_violation(wiring: cm.Wiring, ref: cm.PinRef, other: cm.PinRef) -
 def check_pi_header(wiring: cm.Wiring) -> List[Finding]:
     found = [Finding(ERROR, "D-267", wire_id, describe_pi_violation(wiring, ref, other))
              for wire_id, ref, other in pi_header_ends(wiring)]
-    for place in wiring.places.values():
-        if PI_LOOKALIKE.search(place.part) and not is_pi_part(place.part) and not is_pi_accessory(place.part):
-            found.append(Finding(WARN, "D-267", place.id, f"part {place.part} looks like a Raspberry Pi or a Pi "
-                                 "accessory but is in none of cirkitt_erc's Pi tables: its wires are not checked "
-                                 "against D-267 until it is added to one."))
     return found
 
 

@@ -203,6 +203,7 @@ PI_PARTS = {p.id: p for p in (
     part("hub-like", [("USB_UP", "passive"), ("USB_DS_1", "passive")]),
     part("buck-usb", [("USB_VBUS", "power_out")]),
     part("rpi-cm5", [("GPIO2", "bidirectional")]),
+    part("rpi-pico", [("GP0", "bidirectional")]),
     part("raspberry-pi-rtc-battery", [("BAT_POS", "passive")]),
     part("mega-like", [("5V", "power_out"), ("GND1", "passive"), ("D2", "bidirectional"), ("USB", "passive")]),
     part("csb1-like", [("TRACK_A_1", "output"), ("TRACK_A_2", "output"), ("USB", "passive")]),
@@ -315,10 +316,13 @@ class PiHeaderTests(unittest.TestCase):
         self.assertError(wires + [("supply:V_OUT", "pi:PWR_IN")], "supply")
         self.assertError([("pi:PWR_IN", "pi:GND")])
 
-    def test_unknown_lookalike_ids_are_a_warning(self) -> None:
-        # Round 2, P3: exact ids; a part that looks like a Pi but is in no table is a WARN, not checked.
+    def test_unknown_lookalike_ids_are_an_error_and_picos_are_not(self) -> None:
+        # Round 2, P3 (D-001): exact ids; a part that looks like a Pi but is in no table is a D-267 ERROR.
         found = self.d267([("cm5:GPIO2", "mega:D2")], [{"id": "cm5", "part": "rpi-cm5", "ref": "U8"}])
-        self.assertEqual([(f.level, f.subject) for f in found], [(ce.WARN, "cm5")])
+        self.assertEqual([(f.level, f.subject) for f in found], [(ce.ERROR, "cm5")])
+        self.assertIn("add it to the right table", found[0].text)
+        for ident in ("raspberry-pico", "rpi-pico", "raspberry-pi-pico-w", "rp2040-zero", "rpi-cm5"):
+            self.assertEqual(ce.is_pi_lookalike(ident), ident == "rpi-cm5", ident)
 
     def test_a_second_violation_on_a_held_net_is_listed(self) -> None:
         # Round 2, P4: the net is checked even when a direct end is already bad.

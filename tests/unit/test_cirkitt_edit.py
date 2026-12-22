@@ -108,6 +108,17 @@ class DraftTests(unittest.TestCase):
         self.assertIn("D-267", str(caught.exception))
         self.assertEqual(json.dumps(d.data, sort_keys=True), before)
 
+    def test_an_unlisted_pi_lookalike_is_refused(self) -> None:
+        # D-001: a part that looks like a Pi but is in no Pi table cannot be placed.
+        from services.pi_services import cirkitt_model as cm
+        d = self.draft
+        d.parts["rpi-cm5"] = cm.parse_part({"id": "rpi-cm5", "title": "CM5", "pins": [{"name": "GPIO2", "type": "passive"}]}, "t")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.place_part("test-track.toml", "cm5", "rpi-cm5", "U7", title="CM5")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
     def test_a_draft_holding_a_pi_header_wire_is_not_exported(self) -> None:
         d = self.draft
         d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
