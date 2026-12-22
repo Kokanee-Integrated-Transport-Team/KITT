@@ -346,3 +346,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 20:47 UTC: #92 merged as 01e24ed. #93 retargeted to main; main merged into feature/cirkitt-live (no conflicts, not yet pushed); worker started on L1 to L3, cap 40 calls.
 - 2026-12-22 20:49 UTC: D-571: page-display requests go to the KITT Dashboard session (local_161c2e16-5437-43c7-b526-15e0bc1ed7e9); hover pop-up notes sent there. Bassam II keeps meta/prs, meta/prmap, approval order and PR rounds.
 - 2026-12-22 20:55 UTC: #93 L1 to L3 at 04cee58 (on main with #92), CI pass; sent to Ron XVIII. Emoji removed from #93's body. No workers running.
+- 2026-12-22 21:08 UTC: Ron XVIII: #93 changes (N1 wire marks follow current freshness, N2 LIVE with no wiring, minors); Windows failures match main. Sent to the #93 worker, cap 35 calls.
