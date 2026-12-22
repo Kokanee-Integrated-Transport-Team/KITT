@@ -70,7 +70,9 @@ PI_USB_PINS = frozenset(PI_CONNECTORS["USB_A"] + PI_CONNECTORS["USB_C"])
 # Parts are named by exact id: the parts library has no field that marks a Pi or a Pi accessory, and part
 # files are not edited here. A part id that looks like a Pi or an accessory but is in none of these tables
 # is a D-267 ERROR (D-001), so a new part file is added to the right table before it is wired. The pattern
-# leaves out Picos (microcontroller boards: "pico", RP2040, RP2350), which are not Pi computers. No supply, cooler, NVMe base or RTC battery
+# catches "raspberry-pi5", "raspberrypi-4b", "compute-module-5" and "rpi-cm5", and leaves out Pico boards
+# themselves ("raspberry-pico", "rpi-pico", "raspberry-pi-pico-w"; RP2040 and RP2350 boards do not match),
+# which are microcontrollers, not Pi computers. An accessory id such as "raspberry-pi-ups-pico" is caught. No supply, cooler, NVMe base or RTC battery
 # part file exists yet, so today every wire on PWR_IN, GND, FAN, J20 or RTC_BAT reads ERROR: the safe default.
 PI_BOARD_IDS = frozenset({"raspberry-pi-5", "raspberry-pi-4"})
 # A Pi supply: PWR_IN only from the plus pin of one of its dc [[drives]] ports of about 5 V, GND only from
@@ -88,13 +90,13 @@ PI_ACCESSORY_PINS: Dict[str, Dict[str, FrozenSet[str]]] = {
 # the CSB1's USB-C, a receiver's plug, the Maestro's Mini-B) or a hub's upstream port. A hub's downstream
 # ports are host ports, and a power pin such as USB_VBUS is not a data port: both are refused.
 USB_DEVICE_PINS = frozenset({"USB", "USB_UP"})
-PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspberry-pi)(-|$)")
-PICO = re.compile(r"pico|rp2040|rp2350")
+PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspberry-?pi|compute-?module)")
+PICO_BOARD = re.compile(r"^(raspberry-?(pi-?)?|rpi-?)pico([-a-z0-9]*)$")      # a Pico board itself only
 
 
 def is_pi_lookalike(part_id: str) -> bool:
     """An id that looks like a Pi or a Pi accessory but is in none of the tables (a Pico is not one)."""
-    return (bool(PI_LOOKALIKE.search(part_id)) and not PICO.search(part_id)
+    return (bool(PI_LOOKALIKE.search(part_id)) and not PICO_BOARD.match(part_id)
             and part_id not in PI_BOARD_IDS and part_id not in PI_SUPPLY_IDS and part_id not in PI_ACCESSORY_PINS)
 
 ERROR, WARN, OK, CANNOT, INFO = "ERROR", "WARN", "OK", "CANNOT CHECK", "INFO"
@@ -223,6 +225,8 @@ def _allowed(wiring: cm.Wiring, pi_pin: str, ref: cm.PinRef) -> bool:
     if connector is None or is_pi_part(part.id):
         return False                                  # a header pin, or another Pi (another board)
     if connector == "USB_A":
+        if wiring.pin(ref).type == "power_out" or ref[1] in {p.plus for p in part.drives}:
+            return False                              # a supply back-feeding the Pi's port
         return ref[1] in USB_DEVICE_PINS and not is_pi_accessory(part.id)
     if connector == "USB_C":
         if part.id not in PI_SUPPLY_IDS:
@@ -233,13 +237,33 @@ def _allowed(wiring: cm.Wiring, pi_pin: str, ref: cm.PinRef) -> bool:
     return ref[1] in PI_ACCESSORY_PINS.get(part.id, {}).get(pi_pin, frozenset())
 
 
+def _conductors(part: cm.Part) -> Dict[str, str]:
+    """Each pin of ``part`` -> one name for the conductor it is on (pins joined by the part's bridges)."""
+    parent = {pin.name: pin.name for pin in part.pins}
+
+    def find(x: str) -> str:
+        while parent.setdefault(x, x) != x:
+            x = parent[x]
+        return x
+    for x, y in part.bridges:
+        parent[find(x)] = find(y)
+    return {name: find(name) for name in list(parent)}
+
+
+def _supply_pairs(part: cm.Part) -> Set[Tuple[str, str]]:
+    """(plus, minus) of each dc drives port of about 5 V: the pairs a Pi supply may put on PWR_IN and GND."""
+    return {(p.plus, p.minus) for p in part.drives if p.kind == "dc" and p.volts is not None
+            and PI_SUPPLY_VOLTS[0] <= p.volts <= PI_SUPPLY_VOLTS[1]}
+
+
 def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
     """(wire id, Pi pin, offending pin) for every D-267 violation, so the editor can refuse any change that
     adds one (even to a draft that holds one already) and export can refuse a draft holding one:
     - a wire end on a Pi pin outside the allowed connectors, or whose other end is not allowed on that pin;
     - on every net with a Pi pin (other wires and bridges included): a pin of another part that no Pi pin of
       the net allows; Pi pins of two boards; on a ground net, a Pi pin that is not a ground; on any other
-      net, Pi pins of more than one connector, or more than one USB-A port."""
+      net, more than one Pi conductor (bridged pins are one), or more than one other pin on a USB net;
+    - PWR_IN and GND not from the same part and the same drives port."""
     out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
     for place in wiring.places.values():
         if is_pi_lookalike(place.part):
@@ -260,15 +284,35 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
 
         anchor = pis[0]
         bad = [p for p in pis if p[0] != anchor[0]]
+        foreign = [p for p in net.pins if p not in pis]
         if any(_is_ground(p[1]) for p in pis):
             bad += [p for p in pis if p[0] == anchor[0] and not _is_ground(p[1])]
+            bad += [p for p in foreign if not any(_allowed(wiring, a[1], p) for a in pis)]
         else:
-            connectors = {PI_PIN_CONNECTOR.get(p[1]) for p in pis}
-            usb = [p for p in pis if PI_PIN_CONNECTOR.get(p[1]) == "USB_A"]
-            if len(connectors) > 1 or len(usb) > 1:
-                bad += [p for p in pis[1:] if p not in bad]
-        bad += [p for p in net.pins if p not in pis and not any(_allowed(wiring, a[1], p) for a in pis)]
-        out += [(wire_of(p), anchor, p) for p in bad]
+            # One conductor per net: the Pi's bridged pins (PCIE_5V_1 and PCIE_5V_2) are one; two conductors
+            # on one net (a jumper on the accessory side, for example) are refused. The conductor allows the
+            # union of what its pins allow.
+            conductor = _conductors(wiring.part_of(anchor[0]))
+            bad += [p for p in pis if p[0] == anchor[0]
+                    and conductor.get(p[1], p[1]) != conductor.get(anchor[1], anchor[1])]
+            bad += [p for p in foreign if not any(_allowed(wiring, a[1], p) for a in pis)]
+            if PI_PIN_CONNECTOR.get(anchor[1]) in ("USB_A", "USB_C"):
+                bad += foreign[1:]                    # one USB-A port joins one device; one supply on PWR_IN
+        out += [(wire_of(p), anchor, p) for p in dict.fromkeys(bad)]
+    # PWR_IN and GND from the same part and the same drives port.
+    for place in wiring.places.values():
+        if not is_pi_part(place.part):
+            continue
+        nets = {ref: net for net in wiring.nets() for ref in net.pins if ref[0] == place.id}
+        pwr, gnd = nets.get((place.id, "PWR_IN")), nets.get((place.id, "GND"))
+        if pwr is None or gnd is None:
+            continue
+        plus = [p for p in pwr.pins if wiring.places[p[0]].part in PI_SUPPLY_IDS]
+        minus = [p for p in gnd.pins if wiring.places[p[0]].part in PI_SUPPLY_IDS]
+        for m in minus:
+            if not any(m[0] == s[0] and (s[1], m[1]) in _supply_pairs(wiring.part_of(s[0])) for s in plus):
+                wire = next((w.id for w in wiring.wires if m in (w.a, w.b)), pwr.wires[0] if pwr.wires else "?")
+                out.append((wire, (place.id, "GND"), m))
     return list(dict.fromkeys(out))
 
 

@@ -190,8 +190,9 @@ PI_PARTS = {p.id: p for p in (
                             ("PWR_IN", "power_in"), ("GND", "passive"), ("GND_H6", "passive"),
                             ("FAN_5V", "power_out"), ("FAN_GND", "passive"), ("PCIE_5V_1", "power_out"),
                             ("RTC_BAT", "passive"), ("UART_TX", "output"), ("FAN_TACH", "input"),
-                            ("PCIE_GND_3", "passive")],
-         bridges=[("GND", "GND_H6"), ("GND", "FAN_GND")]),
+                            ("PCIE_GND_3", "passive"), ("FAN_PWM", "output"), ("PCIE_5V_2", "power_out"),
+                            ("PCIE_RX_P", "passive"), ("PCIE_RX_N", "passive"), ("PCIE_PWR_EN", "output")],
+         bridges=[("GND", "GND_H6"), ("GND", "FAN_GND"), ("PCIE_5V_1", "PCIE_5V_2")]),
     part("raspberry-pi-4", [("GPIO2", "bidirectional"), ("USB_1", "passive")]),
     part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")],
          drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}]),
@@ -199,7 +200,13 @@ PI_PARTS = {p.id: p for p in (
          drives=[{"plus": "V5", "minus": "GND", "volts": 5.0}, {"plus": "V12", "minus": "GND", "volts": 12.0}]),
     part("raspberry-pi-cooler", [("FAN_5V", "power_in"), ("FAN_GND", "passive"), ("FAN_PWM", "input"),
                                  ("FAN_TACH", "open_collector")]),
-    part("raspberry-pi-nvme-base", [("PCIE_5V", "power_in"), ("PCIE_GND", "passive")]),
+    part("raspberry-pi-nvme-base", [("PCIE_5V", "power_in"), ("PCIE_GND", "passive"), ("PCIE_RX_P", "passive"),
+                                    ("PCIE_RX_N", "passive"), ("PCIE_PWR_EN", "input"), ("PCIE_5V_1", "power_in"),
+                                    ("PCIE_5V_2", "power_in")]),
+    part("dual-rail", [("V5", "power_out"), ("COM", "passive"), ("VNEG", "power_out")],
+         drives=[{"plus": "V5", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VNEG", "volts": 5.0}]),
+    part("charger", [("USB", "passive"), ("GND", "passive")], drives=[{"plus": "USB", "minus": "GND", "volts": 5.0}]),
+    part("charger-po", [("USB", "power_out")]),
     part("hub-like", [("USB_UP", "passive"), ("USB_DS_1", "passive")]),
     part("buck-usb", [("USB_VBUS", "power_out")]),
     part("rpi-cm5", [("GPIO2", "bidirectional")]),
@@ -226,7 +233,9 @@ class PiHeaderTests(unittest.TestCase):
                   {"id": "bat", "part": "raspberry-pi-rtc-battery", "ref": "BT1"},
                   {"id": "mega", "part": "mega-like", "ref": "U4"}, {"id": "csb1", "part": "csb1-like", "ref": "U5"},
                   {"id": "psu", "part": "psu", "ref": "PS2"}, {"id": "multi", "part": "multi-supply", "ref": "PS3"},
-                  {"id": "hub", "part": "hub-like", "ref": "U6"}, {"id": "buck", "part": "buck-usb", "ref": "U7"}]
+                  {"id": "hub", "part": "hub-like", "ref": "U6"}, {"id": "buck", "part": "buck-usb", "ref": "U7"},
+                  {"id": "supply2", "part": "raspberry-pi-psu-27w", "ref": "PS4"},
+                  {"id": "charger", "part": "charger", "ref": "PS5"}, {"id": "charger2", "part": "charger-po", "ref": "PS6"}]
         places = [dict(p, title=p["id"]) for p in places + list(extra)]      # "pi" is not a device in system(): it needs a title
         data = {"schema_version": 1, "place": places,
                 "wires": [{"id": f"W{i:03}", "from": a, "to": b} for i, (a, b) in enumerate(wires, 1)]}
@@ -339,6 +348,38 @@ class PiHeaderTests(unittest.TestCase):
         self.assertError([("pi:USB_1", "hub:USB_UP"), ("hub:USB_DS_1", "pi:USB_2")], "hub")
         self.assertError([("pi:USB_1", "buck:USB_VBUS")], "buck")
         self.assertError([("pi:USB_1", "csb1:USB"), ("pi:USB_2", "mega:USB"), ("csb1:USB", "mega:USB")])
+
+    def test_accessory_side_jumpers_are_refused(self) -> None:
+        # Round 3, Z1: the accessory wired correctly, plus a jumper on the accessory side: two Pi conductors on one net.
+        good = [("cooler:FAN_5V", "pi:FAN_5V"), ("cooler:FAN_PWM", "pi:FAN_PWM"), ("cooler:FAN_TACH", "pi:FAN_TACH"),
+                ("nvme:PCIE_5V", "pi:PCIE_5V_1"), ("nvme:PCIE_RX_P", "pi:PCIE_RX_P"), ("nvme:PCIE_RX_N", "pi:PCIE_RX_N"),
+                ("nvme:PCIE_PWR_EN", "pi:PCIE_PWR_EN")]
+        self.assertFalse(self.d267(good))
+        for jumper in (("cooler:FAN_5V", "cooler:FAN_TACH"), ("nvme:PCIE_5V", "nvme:PCIE_RX_P"),
+                       ("cooler:FAN_PWM", "cooler:FAN_TACH"), ("nvme:PCIE_RX_P", "nvme:PCIE_RX_N"),
+                       ("cooler:FAN_5V", "cooler:FAN_PWM"), ("nvme:PCIE_5V", "nvme:PCIE_PWR_EN")):
+            self.assertError(good + [jumper])
+
+    def test_bridged_pi_pins_are_one_conductor(self) -> None:
+        # Round 3, Z1: an NVMe base with pins named like the Pi's stays allowed on both bridged 5 V pins.
+        self.assertFalse(self.d267([("nvme:PCIE_5V_1", "pi:PCIE_5V_1"), ("nvme:PCIE_5V_2", "pi:PCIE_5V_2")]))
+
+    def test_power_and_ground_from_one_supply_port(self) -> None:
+        # Round 3, M1: PWR_IN and GND from the same part and the same drives port; one supply on PWR_IN.
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply2:GND", "pi:GND")], "supply2")
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply2:V_OUT", "pi:PWR_IN"), ("supply:GND", "pi:GND")])
+
+    def test_lookalike_pattern_is_wide_and_leaves_pico_boards_out(self) -> None:
+        # Round 3, M2.
+        for ident in ("raspberry-pi5", "raspberrypi-4b", "compute-module-5", "raspberry-pi-ups-pico"):
+            self.assertTrue(ce.is_pi_lookalike(ident), ident)
+        for ident in ("raspberry-pico", "rpi-pico", "raspberry-pi-pico-w", "raspberrypi-pico2", "rp2040-zero"):
+            self.assertFalse(ce.is_pi_lookalike(ident), ident)
+
+    def test_a_supply_pin_on_usb_is_refused(self) -> None:
+        # Round 3, M3: a power_out or drives-plus USB pin back-feeding a Pi USB-A port.
+        self.assertError([("pi:USB_1", "charger:USB")], "charger")
+        self.assertError([("pi:USB_1", "charger2:USB")], "charger2")
 
     def test_same_wording_as_the_inventory_rule(self) -> None:
         from services.pi_services import kitt_inventory as ki
