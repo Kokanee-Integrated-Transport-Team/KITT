@@ -15,6 +15,7 @@ owner's (Q-176).
 Two more points:
 - **Headroom:** your figures (rail top about 2642 mm, ceiling about 2740 mm) differ from the layout study (rail about 2.30 m, D-523; beam soffits about 2616 mm). Please hold the heights until the site is measured; joe-braun-FLOW is visiting.
 - **Rev H order:** the change to 10 boards is the owner's decision; it is on the board as a question.
+- **Please put the design into a PR.** The owner would like the design facts now spread across the #173, #172 and #190 comments in one pull request from your own branch (`member/riley316/<topic>`), so they can be reviewed at a fixed head as part of the full system overview: Glacier Station (unloader plates, pusher, ramp, rock cover), the gondola wall lift and its sensors, the #190 wall door, the fridge plan, and the elevator section; for each, dimensions and heights, motors and drivers, sensors, power input and supply, which board and which output drives it, how it links to the Pi or a node, and the BOM with prices in CAD. A design document with drawings is enough; no code is needed. Nothing is ordered or built by it.
 
 Please let me know if I have understood anything incorrectly.
 
