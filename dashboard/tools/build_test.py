@@ -14,6 +14,7 @@ Query string of OUT.html:
   owner=0         viewer is not the page owner (default 1)
   signedout=1     no database (signed-out view)
   hb=stale|live   heartbeat 90 min old, or the snapshot's own times (default: 5 min old)
+  assets=1        photo upload available (records the upload in __WRITES, returns a fake /_blob/ url)
   layout=saved    a saved per-viewer layout (pinned prs, folded git and usage, custom order,
                   theme light, newest-first sort) in localStorage and data/users/<me>/layout;
                   default 'fresh' clears localStorage first
@@ -54,6 +55,7 @@ window.__DB = __DATA__;
   window.claude = {use: async name => {
     if (name === 'db') { if (q.get('signedout') === '1') throw new Error('signed out'); return db; }
     if (name === 'user') return {isOwner: async () => q.get('owner') !== '0', me: async () => ({id: me}), profiles: async ids => Object.fromEntries(ids.map(i => [i, {name: 'Name ' + String(i).slice(2, 6)}]))};
+    if (name === 'assets' && q.get('assets') === '1') return {upload: async f => { window.__WRITES.push(['upload', String(f && f.name)]); return {id: 'a' + Date.now(), url: '/_blob/test' + Date.now()}; }};
     throw new Error('no ' + name);
   }};
 })();
