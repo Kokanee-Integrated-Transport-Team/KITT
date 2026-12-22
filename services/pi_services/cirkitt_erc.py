@@ -477,72 +477,111 @@ def _is_ground_pin(pin: cm.Pin) -> bool:
     return "GND" in pin.name.upper() or any(note.upper().startswith("GND") for note in pin.notes)
 
 
-def usb_tied_places(wiring: cm.Wiring, pi_place: str, nets: Optional[List[cm.Net]] = None) -> List[str]:
-    """The places on a USB path from this Pi's USB-A ports with no isolator between: USB is modelled as one pin,
-    so the USB cable's ground, which joins the device's ground to the Pi's, is not a wire in the files. A hub
-    passes the path on through its other USB pins; an isolator (USB_ISOLATOR_IDS) stops it."""
-    nets = nets if nets is not None else _pi_nets(wiring)
+def _usb_paths(wiring: cm.Wiring, pi_place: str, nets: List[cm.Net]) -> Tuple[Dict[str, str], List[Tuple[cm.Net, str]]]:
+    """Walk this Pi's USB paths: (place -> the Pi USB port it hangs from, [(USB net visited, Pi USB port)]). USB is
+    modelled as one pin, so the USB cable's ground, which joins the device's ground to the Pi's, is not a wire in
+    the files. A hub passes the path on through its other USB pins; an isolator (USB_ISOLATOR_IDS) stops it."""
     net_of = {ref: net for net in nets for ref in net.pins if net.wires}
-    todo = [net_of[(pi_place, pin)] for pin in PI_CONNECTORS["USB_A"] if (pi_place, pin) in net_of]
-    seen_nets: List[cm.Net] = []
-    tied: List[str] = []
+    todo = [(net_of[(pi_place, pin)], pin) for pin in PI_CONNECTORS["USB_A"] if (pi_place, pin) in net_of]
+    visited: List[Tuple[cm.Net, str]] = []
+    tied: Dict[str, str] = {}
     while todo:
-        net = todo.pop()
-        if any(net is n for n in seen_nets):
+        net, port = todo.pop(0)
+        if any(net is n for n, _ in visited):
             continue
-        seen_nets.append(net)
+        visited.append((net, port))
         for place in dict.fromkeys(q[0] for q in net.pins):
             part = wiring.places[place].part
             if place == pi_place or place in tied or part in USB_ISOLATOR_IDS or is_pi_part(part):
                 continue
-            tied.append(place)
+            tied[place] = port
             for pin in wiring.part_of(place).pins:
                 if pin.name.upper().startswith("USB") and (place, pin.name) in net_of:
-                    todo.append(net_of[(place, pin.name)])
-    return tied
+                    todo.append((net_of[(place, pin.name)], port))
+    return tied, visited
+
+
+def usb_tied_places(wiring: cm.Wiring, pi_place: str, nets: Optional[List[cm.Net]] = None) -> List[str]:
+    """The places on a USB path from this Pi's USB-A ports with no isolator between (see _usb_paths)."""
+    return list(_usb_paths(wiring, pi_place, nets if nets is not None else _pi_nets(wiring))[0])
+
+
+def _joined_conductors(part: cm.Part) -> Dict[str, str]:
+    """Each drives-port conductor of ``part`` -> one name for the group its drives ports join (a stacked supply's
+    cells are one group; two isolated ports are two)."""
+    conductor = _conductors(part)
+    parent: Dict[str, str] = {}
+
+    def find(x: str) -> str:
+        while parent.setdefault(x, x) != x:
+            x = parent[x]
+        return x
+    for port in part.drives:
+        a, b = conductor.get(port.plus, port.plus), conductor.get(port.minus, port.minus)
+        parent[find(a)] = find(b)
+    return {c: find(c) for c in list(parent)}
 
 
 def _usb_ground_ends(wiring: cm.Wiring, nets: List[cm.Net]) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
     """D-267 on the Pi's ground as the USB cables extend it: the Pi's GND net and the ground nets of every device
-    on a Pi USB path with no isolator are one conductor. A drives port with a dcc pin on it (a track output), or
-    with two of its part's conductors on it (a supply shorted through the USB grounds), is refused."""
+    on a Pi USB path with no isolator are one conductor. Refused: a drives port with a dcc pin on it (a track
+    output); two conductors of one part on it that its drives ports join (a supply shorted through the USB
+    grounds); and on every USB net of the path, a pin whose conductor is power_out or a drives plus (a supply,
+    charger or 5 V rail back-feeding the Pi). These findings name the Pi USB port with a key of their own
+    ("USB_n/GND", "USB_n/VBUS"), so they never stand in for another D-267 finding."""
     out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
     net_of = {ref: net for net in nets for ref in net.pins if net.wires}
     for pi in wiring.places.values():
         if not is_pi_part(pi.part):
             continue
-        ground: Set[cm.PinRef] = {(pi.id, pin.name) for pin in wiring.part_of(pi.id).pins if _is_ground(pin.name)}
-        for place in usb_tied_places(wiring, pi.id, nets):
-            part = wiring.part_of(place)
-            ground |= {(place, pin.name) for pin in part.pins if _is_ground_pin(pin)}
-            # A power source on the path (a charger or supply whose USB pin is power_out or a drives plus), on a
-            # hub's downstream port or any USB pin of the path, can back-feed 5 V into the Pi.
-            pluses = {port.plus for port in part.drives}
-            for pin in part.pins:
-                ref = (place, pin.name)
-                if (pin.name.upper().startswith("USB") and ref in net_of
-                        and (pin.type == "power_out" or pin.name in pluses)):
-                    out.append((_wire_at(wiring, ref), (pi.id, "USB_1"), ref))
-        for ref in list(ground):
+        tied, visited = _usb_paths(wiring, pi.id, nets)
+        first_port = visited[0][1] if visited else "USB_1"
+        for net, port in visited:
+            for ref in net.pins:
+                if ref[0] == pi.id:
+                    continue
+                part = wiring.part_of(ref[0])
+                conductor = _conductors(part)
+                group = [q for q, c in conductor.items() if c == conductor.get(ref[1], ref[1])] or [ref[1]]
+                pluses = {port_.plus for port_ in part.drives}
+                if any((part.pin(q) is not None and part.pin(q).type == "power_out") or q in pluses for q in group):
+                    out.append((_wire_at(wiring, ref), (pi.id, f"{port}/VBUS"), ref))
+        ground: Dict[cm.PinRef, str] = {(pi.id, pin.name): first_port for pin in wiring.part_of(pi.id).pins
+                                        if _is_ground(pin.name)}
+        for place, port in tied.items():
+            for pin in wiring.part_of(place).pins:
+                if _is_ground_pin(pin):
+                    ground[(place, pin.name)] = port
+        for ref, port in list(ground.items()):
             if ref in net_of:
-                ground |= set(net_of[ref].pins)
+                for q in net_of[ref].pins:
+                    ground.setdefault(q, port)
         for place in wiring.places.values():
             if place.id == pi.id:
                 continue
             part = wiring.part_of(place.id)
             conductor = _conductors(part)
-            on_ground: Dict[str, cm.PinRef] = {}
-            for port in part.drives:
-                for name in (port.plus, port.minus):
-                    pins = [(place.id, q) for q, c in conductor.items() if c == conductor.get(name)]
+            joined = _joined_conductors(part)
+            by_group: Dict[str, cm.PinRef] = {}
+            seen: Set[str] = set()
+            for port_ in part.drives:
+                for name in (port_.plus, port_.minus):
+                    c = conductor.get(name, name)
+                    if c in seen:
+                        continue
+                    seen.add(c)
+                    pins = [(place.id, q) for q, cc in conductor.items() if cc == c]
                     hit = next((q for q in pins if q in ground and q in net_of), None)
                     if hit is None:
                         continue
-                    if port.kind == "dcc":
-                        out.append((_wire_at(wiring, hit), (pi.id, "GND"), hit))
-                    on_ground.setdefault(conductor.get(name, name), hit)
-            for hit in list(on_ground.values())[1:]:
-                out.append((_wire_at(wiring, hit), (pi.id, "GND"), hit))
+                    key = (pi.id, f"{ground[hit]}/GND")
+                    if port_.kind == "dcc":
+                        out.append((_wire_at(wiring, hit), key, hit))
+                    group = joined.get(c, c)
+                    if group in by_group:
+                        out.append((_wire_at(wiring, hit), key, hit))
+                    else:
+                        by_group[group] = hit
     return out
 
 
@@ -553,10 +592,15 @@ def describe_pi_violation(wiring: cm.Wiring, ref: cm.PinRef, other: cm.PinRef) -
                 "but is in none of cirkitt_erc's Pi tables (PI_BOARD_IDS, PI_SUPPLY_IDS, PI_ACCESSORY_PINS): add it "
                 f"to the right table before it is placed or wired (D-001): {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
     pin, joined = cm.describe_pin(wiring, ref), cm.describe_pin(wiring, other)
-    if ref[1] == "GND" and not any(other in n.pins for n in _pi_nets(wiring) if (ref[0], "GND") in n.pins):
-        return (f"{joined} is on the Pi's ground through a USB cable (a device on a Pi USB port with no isolator "
-                f"shares {pin}): a supply across two grounds or a track output on ground is a short through the "
-                f"Pi: {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
+    if ref[1].endswith("/GND"):
+        port = ref[1].split("/")[0]
+        return (f"{joined} is on the Pi's ground through the USB cable on {ref[0]}:{port} (a device on a Pi USB "
+                "path with no isolator shares the Pi's ground): a supply across two grounds or a track output on "
+                f"ground is a short through the Pi: {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
+    if ref[1].endswith("/VBUS"):
+        port = ref[1].split("/")[0]
+        return (f"{joined} is a power source on the USB path of {ref[0]}:{port} (power_out or a supply plus on a "
+                f"USB net of the path): it can back-feed the Pi: {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
     if ref[1] not in PI_PIN_CONNECTOR:
         what = f"{pin} is a Raspberry Pi pin that is not a USB port or an accessory connector (joined to {joined})"
     else:

@@ -565,7 +565,11 @@ class PiUsbGroundTests(unittest.TestCase):
         parts["raspberry-pi-psu-27w"] = part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")],
                                              drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}])
         parts["charger"] = part("charger", [("USB", "power_out"), ("GND", "passive")])
-        names = {"chg": "charger", "sup": "raspberry-pi-psu-27w", "pi": "raspberry-pi-5", "m": "arduino-mega-2560", "c": "ex-csb1", "hub": "usb-hub-genesys-0610",
+        parts["charger-b"] = part("charger-b", [("USB", "passive"), ("VOUT", "power_out"), ("GND", "passive")],
+                                  bridges=[("USB", "VOUT")])
+        parts["dual"] = part("dual", [("V5A", "power_out"), ("GNDA", "passive"), ("V5B", "power_out"), ("GNDB", "passive")],
+                             drives=[{"plus": "V5A", "minus": "GNDA", "volts": 5.1}, {"plus": "V5B", "minus": "GNDB", "volts": 5.1}])
+        names = {"chgb": "charger-b", "dual": "dual", "chg": "charger", "sup": "raspberry-pi-psu-27w", "pi": "raspberry-pi-5", "m": "arduino-mega-2560", "c": "ex-csb1", "hub": "usb-hub-genesys-0610",
                  "dc": "psu-dc", "tri": "tri", "iso1": "adafruit-usb-isolator-2107", "iso2": "adafruit-usb-isolator-2107"}
         places = [{"id": ident, "part": part_id, "ref": f"U{i}", "title": ident} for i, (ident, part_id) in enumerate(names.items(), 1)]
         if isolated:
@@ -606,6 +610,33 @@ class PiUsbGroundTests(unittest.TestCase):
         found = self.d267(hub + [("chg:USB", "hub:USB_DS_2")])
         self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
         self.assertFalse(self.d267(hub + [("m:USB", "hub:USB_DS_2")]))
+
+    def test_any_power_source_on_a_usb_net_of_the_path_is_an_error(self) -> None:
+        # #251 review, U1: every USB net the path visits, by conductor (Ron XVII's B1, B2, B4, B6, B9).
+        hub, hubm = [("pi:USB_2", "hub:USB_UP")], [("pi:USB_2", "hub:USB_UP"), ("hub:USB_DS_1", "m:USB")]
+        cases = {"B1": hub + [("sup:V_OUT", "hub:USB_DS_2")], "B2": hub + [("dc:V_POS", "hub:USB_DS_2")],
+                 "B4": hub + [("chgb:USB", "hub:USB_DS_2")], "B6": hubm + [("dc:V_POS", "m:USB")],
+                 "B9": hub + [("m:5V", "hub:USB_DS_2")]}
+        for name, wires in cases.items():
+            with self.subTest(name):
+                found = self.d267(wires)
+                self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
+                self.assertTrue(any("USB_2" in f.text and "back-feed" in f.text for f in found), found)
+
+    def test_two_conductors_count_only_when_the_ports_join_them(self) -> None:
+        # #251 review, U2: Ron XVII's R1 (ruled 0 in #243) and A2 read 0; X4 (stacked cells) stays ERROR.
+        with mock.patch.object(ce, "PI_SUPPLY_IDS", ce.PI_SUPPLY_IDS | {"dual"}):
+            self.assertFalse(self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDA", "pi:GND"), ("dual:GNDB", "pi:GND")]))
+        self.assertFalse(self.d267([("dual:V5A", "m:VIN"), ("dual:GNDA", "m:GND1"), ("dual:V5B", "c:PWR_IN_POS"),
+                                    ("dual:GNDB", "c:PWR_IN_NEG")] + self.MU + self.CU))
+        self.assertTrue(self.d267(self.CASES["X4"]))
+
+    def test_usb_findings_have_their_own_key(self) -> None:
+        # #251 review, U3: a #243 supply finding with no USB wired is not reworded as a USB ground finding.
+        with mock.patch.object(ce, "PI_SUPPLY_IDS", ce.PI_SUPPLY_IDS | {"dual"}):
+            found = self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDB", "pi:GND")])
+        self.assertTrue(found)
+        self.assertFalse([f for f in found if "USB cable" in f.text])
 
     def test_the_usb_path_stops_at_an_isolator_and_passes_a_hub(self) -> None:
         w = cm.parse_wiring(system(), dict(cm.load_parts(), **{
