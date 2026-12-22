@@ -39,6 +39,21 @@ def by_check(results, wire):
 
 
 class WireCheckTests(unittest.TestCase):
+    def test_a_wire_of_another_net_on_a_dcc_fed_node_fails(self) -> None:
+        # Round 8, Y1: the dc wire itself (b2 -> track) shows the wiring fault, not only the DCC wire.
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("b2", "power", 600, supply_v=15.0, supply_a=10.0))
+        data["links"].append(load_bench.link("b2", "track", net="dc", awg=22, length_m=0.3))
+        system = ls.parse_system(data)
+        place = [{"id": "b2", "part": "psu", "ref": "PS2"}, {"id": "track", "part": "rail", "ref": "TR1"}]
+        wires = [{"id": "W1", "from": "b2:V_POS", "to": "track:RAIL_1", "awg": 22, "length_m": 0.3,
+                  "link": "b2 -> track"}]
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {"schema_version": 1, "place": place, "wires": wires})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["net"].verdict, cc.FAIL)
+        self.assertIn("track power and another net are joined", got["net"].text)
+        self.assertEqual(wc.worst_by_wire(wc.run(w))["W1"], cc.FAIL)
+
     def test_current_from_the_link(self) -> None:
         w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {"awg": 18, "length_m": 1.0, "link": "psu -> csb1"}))
         got = by_check(wc.run(w), "W1")

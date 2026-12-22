@@ -85,6 +85,7 @@ metres (the report also shows feet and inches).
 | link | `current_a` | running current, when known or measured (otherwise worked out from `draw_a`) |
 | link | `fuse_a` | fuse rating on this link |
 | link | `trip_a` | the booster output's short-circuit trip current (DCC links) |
+| link | `output` | on a booster output link, its output terminal (e.g. `"OUT_1"`): Cirkitt tells booster outputs apart by this with `trip_a`, never by the link name; with none recorded, each output link counts as its own output |
 | link | `resistor_ohm`, `resistor_w` | a series resistor and its power rating |
 | link | `led_vf`, `led_if_a` | the LED's forward voltage and current rating |
 | link | `pin_limit_a` | the driving pin's recommended current limit |

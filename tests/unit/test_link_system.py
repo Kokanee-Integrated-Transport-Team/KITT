@@ -139,6 +139,16 @@ class SystemParseTests(unittest.TestCase):
             with self.assertRaises(ls.SystemError_, msg=key):
                 ls.parse_system(data)
 
+    def test_a_link_output_must_be_text(self) -> None:
+        # S58 round 8: a booster output link's output terminal (e.g. "OUT_1") is text; absent means "".
+        data = raw_system()
+        self.assertEqual(ls.parse_system(data).links[0].elec.output, "")
+        data["links"][0]["output"] = "OUT_1"
+        self.assertEqual(ls.parse_system(data).links[0].elec.output, "OUT_1")
+        data["links"][0]["output"] = 1
+        with self.assertRaises(ls.SystemError_):
+            ls.parse_system(data)
+
     def test_rejects_a_box_outside_the_drawing(self) -> None:
         data = raw_system()
         data["devices"][0]["x"] = data["width"]

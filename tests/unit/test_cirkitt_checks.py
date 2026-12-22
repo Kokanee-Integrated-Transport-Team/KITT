@@ -555,6 +555,47 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(row.verdict, cc.FAIL)
         self.assertIn("P4 HUB -> LOAD (hub-load) (dc) is taken from HUB", row.text)
         self.assertEqual(got["P4", "net"].verdict, cc.FAIL)
+        # Round 8: its drop is not graded against the 12 V supply above the DCC link.
+        self.assertEqual(got["P4", "voltage drop"].verdict, cc.CANNOT)
+
+    def test_a_dcc_fed_supply_feeding_a_dc_load_asks_to_be_modelled(self) -> None:
+        # Round 8: a rectifier or regulator (supply_v recorded) fed from the track, feeding a dc load.
+        data = bench()
+        data["devices"] += [device("rect", "power", 600, supply_v=12.0, supply_a=1.0),
+                            device("load", "output", 620, draw_a=0.1)]
+        data["links"][2]["to"] = "rect"
+        data["links"].append(link("rect", "load", net="dc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("model its supply terminal as its own node" in f for f in row.missing))
+        self.assertEqual(got["P4", "net"].verdict, cc.CANNOT)
+
+    def test_an_untagged_link_out_of_a_dcc_fed_node_names_its_net(self) -> None:
+        # Round 8, Y2: csb1 -> track, then track -> load with no net: the DCC link cannot be graded.
+        data = bench()
+        data["devices"].append(device("load", "output", 600, draw_a=0.1))
+        data["links"].append(link("track", "load", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P3", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertTrue(any(f.startswith("P4 ") and "net (dc or dcc)" in f for f in row.missing), check)
+
+    def test_boosters_meeting_below_a_link_fail_it(self) -> None:
+        # Round 8, Y3: csb1 -> x -> y <- b2: current between the outputs flows through csb1 -> x too.
+        data = bench()
+        data["devices"] += [device("x", "track", 600), device("y", "track", 620),
+                            device("b2", "power", 640, supply_v=15.0, supply_a=10.0)]
+        data["links"][2]["to"] = "x"
+        data["links"] += [link("x", "y", net="dcc", awg=22, length_m=0.5),
+                          link("b2", "y", net="dcc", awg=22, length_m=0.3, trip_a=8.0)]
+        got, _ = results(data)
+        for ref in ("P3", "P4", "P5"):
+            for check in ("wire at trip current", "short at the far end"):
+                row = got[ref, check]
+                self.assertEqual(row.verdict, cc.FAIL, (ref, check))
+                self.assertIn("Y is fed by more than one booster output", row.text)
 
     def test_a_detector_with_a_dc_supply_is_not_a_fault(self) -> None:
         # Round 6, U4: a block detector (not a power source) with a DCC feed and a DC supply on one node.

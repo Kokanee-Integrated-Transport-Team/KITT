@@ -12,14 +12,17 @@ checks every link that carries power, plus every resistor-and-LED link:
 - a DCC wire's gauge against the booster's trip current: on track power the booster trip is the only
   overcurrent protection, so the wire must be rated for it (docs/cirkitt-designer.md);
 - a power link with no net recorded: CANNOT CHECK, since DC and DCC are checked differently; one into
-  any node of a DCC link's feed, its far node included, makes that link's trip rows CANNOT CHECK too;
+  any node of a DCC link's feed, its far node included, or out of any DCC-fed node on it, makes that
+  link's trip rows CANNOT CHECK too;
 - wiring faults on a DCC feed, FAIL on the trip, short and drop rows of every DCC link into or above the
   node: two or more booster outputs feeding one node, and a power link of another net (dc, ac or logic)
   into or out of a DCC-fed node (that link also FAILs on its "net" row). A booster output is told apart
   by its recorded output terminal (``output``, e.g. OUT_1) with its trip_a, never by the link name (free
   text): with no output recorded, each booster output link counts as its own output, and links with
-  different trip_a are never one output. A device with its own supply terminal (kind sensor, controller
-  or output, not a power source) reads CANNOT CHECK instead, until that terminal is its own node;
+  different trip_a are never one output. Two outputs meeting below a link FAIL it too. A device with its
+  own supply terminal (kind sensor, controller or output, not a power source), or a DCC-fed supply with
+  supply_v feeding another net out, reads CANNOT CHECK instead, until that terminal is its own node; a
+  link of another net taken from a DCC-fed node is not graded against a supply above the DCC link;
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -157,6 +160,8 @@ def supply_volts(system: ls.System, link: ls.Link, _depth: int = 0) -> Optional[
     if _depth > len(system.links):
         return None
     for up in _incoming_power(system, src.id):
+        if up.elec.net == "dcc" and link.elec.net != "dcc":
+            continue                     # track power is not this link's supply (a mixed-net fault)
         volts = supply_volts(system, up, _depth + 1)
         if volts is not None:
             return volts
@@ -228,7 +233,7 @@ NO_NET_TEXT = ("A power link with no net: DC and DCC are checked differently, so
 
 
 def _net_fact(system: ls.System, up: ls.Link) -> List[str]:
-    return _need(system, up, ["net (dc or dcc): a power link into this DCC chain, so the chain is not traced past it"])
+    return _need(system, up, ["net (dc or dcc): a power link joined to this DCC chain, so the chain is not traced past it"])
 
 
 def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
@@ -351,6 +356,20 @@ def _output_text(system: ls.System, link: ls.Link) -> str:
     return text + (f" output {link.elec.output}" if link.elec.output else "")
 
 
+def _dcc_below(system: ls.System, link: ls.Link) -> List[str]:
+    """Every node a DCC link's current flows on to: down its DCC links from its far end. Two booster
+    outputs meeting there put circulating or back-fed current through this link too."""
+    nodes: List[str] = []
+    stack = [link.dst]
+    while stack:
+        node = stack.pop()
+        if node in nodes:
+            continue
+        nodes.append(node)
+        stack += [l.dst for l in _outgoing_power(system, node) if l.elec.net == "dcc"]
+    return nodes
+
+
 def _booster_outputs(system: ls.System, node: str) -> List[ls.Link]:
     """The booster outputs that feed ``node`` through DCC links, one root link per output identity
     (output_identity), so two feeders from one recorded output into a bus or a ring count once."""
@@ -388,6 +407,12 @@ def _other_net(link: ls.Link) -> bool:
     return bool(link.elec.net) and link.elec.net != "dcc"
 
 
+def _split_out(device: ls.Device) -> bool:
+    """A DCC-fed supply (a rectifier or regulator with supply_v) may feed another net from a separate
+    output terminal: its outgoing links of another net need that output modelled, not a FAIL."""
+    return _split_node(device) or _is_supply(device)
+
+
 def _mixed_net_faults(system: ls.System, node: str) -> List[str]:
     """Power links of another net (dc, ac, logic) into or out of a DCC-fed node that cannot be split."""
     if not _dcc_fed(system, node) or _split_node(system.devices[node]):
@@ -395,18 +420,22 @@ def _mixed_net_faults(system: ls.System, node: str) -> List[str]:
     title = system.devices[node].title
     faults = [f"{describe(system, up)} ({up.elec.net}) feeds {title}, which DCC links also feed: "
               "track power and another net are joined" for up in _power_in(system, node) if _other_net(up)]
-    faults += [f"{describe(system, out)} ({out.elec.net}) is taken from {title}, which DCC links feed: "
-               "track power and another net are joined" for out in _power_out(system, node) if _other_net(out)]
+    if not _is_supply(system.devices[node]):
+        faults += [f"{describe(system, out)} ({out.elec.net}) is taken from {title}, which DCC links feed: "
+                   "track power and another net are joined" for out in _power_out(system, node) if _other_net(out)]
     return faults
 
 
 def dcc_faults(system: ls.System, link: ls.Link) -> List[str]:
     """Wiring faults on a DCC link, checked at every node its current flows through or from (its own far
     end included): two or more booster outputs feeding one node (outputs told apart by output_identity),
-    and a power link of another net (dc, ac or logic) into or out of a DCC-fed node, unless the node is a
-    device with its own supply terminal (dcc_notes). Each is a sentence naming the links."""
+    checked below the link too, since current between the outputs flows through every link above where
+    they meet; and a power link of another net (dc, ac or logic) into or out of a DCC-fed node, unless the
+    node is a device with its own supply terminal, or a supply feeding another net out (dcc_notes). Each is
+    a sentence naming the links."""
     faults: List[str] = []
-    for node in _dcc_nodes(system, link):
+    above = _dcc_nodes(system, link)
+    for node in above + [n for n in _dcc_below(system, link) if n not in above]:
         title = system.devices[node].title
         outputs = _booster_outputs(system, node)
         # Report where the outputs meet: a node whose own DCC feeds come from different outputs.
@@ -420,7 +449,7 @@ def dcc_faults(system: ls.System, link: ls.Link) -> List[str]:
                     + "; ".join(_output_text(system, out) for out in outputs))
             if text not in faults:
                 faults.append(text)
-        for text in _mixed_net_faults(system, node):
+        for text in (_mixed_net_faults(system, node) if node in above else []):
             if text not in faults:
                 faults.append(text)
     return faults
@@ -433,9 +462,10 @@ def dcc_notes(system: ls.System, link: ls.Link) -> List[str]:
     notes: List[str] = []
     for node in _dcc_nodes(system, link):
         device = system.devices[node]
-        if not _dcc_fed(system, node) or not _split_node(device):
+        if not _dcc_fed(system, node) or not _split_out(device):
             continue
-        for other in _power_in(system, node) + _power_out(system, node):
+        ins = _power_in(system, node) if _split_node(device) else []
+        for other in ins + _power_out(system, node):
             if _other_net(other):
                 note = (f"{describe(system, other)}: {device.title} has a DCC feed and a {other.elec.net} link on "
                         "one node; model its supply terminal as its own node")
@@ -464,7 +494,7 @@ def check_mixed_net(system: ls.System, link: ls.Link) -> Optional[Result]:
         if not _dcc_fed(system, node):
             continue
         title = system.devices[node].title
-        if _split_node(system.devices[node]):
+        if _split_node(system.devices[node]) or (node == link.src and _is_supply(system.devices[node])):
             return Result(describe(system, link), "net", CANNOT,
                           f"{title} has a DCC feed and this {link.elec.net} link on one node.",
                           _need(system, link, [f"{title}: model its supply terminal as its own node"]))
@@ -505,6 +535,11 @@ def _dcc_walk(system: ls.System, link: ls.Link) -> Tuple[List[List[ls.Link]], bo
     # The far node too: an untagged power link into it may be another supply on this link's wire.
     untagged += [up for up in _incoming_power(system, link.dst) if up is not link and _untagged(up)]
     walk(link, [], {id(link)})
+    # And an untagged power link out of any DCC-fed node: it may take track power to a load of another net.
+    for node in _dcc_nodes(system, link):
+        if _dcc_fed(system, node):
+            untagged += [out for out in _outgoing_power(system, node)
+                         if _untagged(out) and all(out is not u for u in untagged)]
     return chains, looped, untagged
 
 
