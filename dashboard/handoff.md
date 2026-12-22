@@ -99,6 +99,13 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v93 (owner via Bassam II, 23:2x UTC: 'anything im supposed to approve needs to be in the PR ready for approval'): an
+  approved PR that can merge, with Ron's review ready at that head, not queued and with no go row, waits on the owner's
+  go ('PRs ready', filter, strip, plan chips, card pill 'Approved: give Ron the go to queue it'). Built two ways:
+  `v93.html` (sha256 `8b0c31ad`, owner button 'Go: queue #n at <sha7>' writing members/<owner>/approvals/go-<n>-<sha7>
+  {kind 'queue-go'} plus sendNow) and `v93-nobutton.html` (`40f99d11`, a 'tell Ron go' note). Waiting on Ron XIX:
+  does a page row count as the go, and can the queue step set meta/prs queue (asked Bassam II too).
+
 - Mom-era outcomes: done. Workflow `wf_22941296-6e9` (10 agents, 1,150,593 subagent tokens; the checker corrected 29 of
   37), checked by Ron XIX (PR states, ids, ten decisions spot-read; one wording fix), written 22:4x UTC 2026-12-22 as
   `sessions/<id>.outcome` {state, text, refs, checked} (37 merges, version 1 to 2, read back identical). Counts: replaced
