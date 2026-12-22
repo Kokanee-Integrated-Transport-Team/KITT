@@ -61,4 +61,4 @@ unloader and wall lift, #172 fridge). At least:
 ## Timing
 
 Starts after the 05:30 UTC 2026-12-22 usage reset (one-shot cron in Ron XV's session), Opus, high effort, with the
-5-hour stop line of D-521. joe-braun-FLOW's site information (due 2026-12-22) feeds the full-layout part.
+5-hour stop line of D-521. joe-braun-FLOW's site information (due tomorrow, 2026-12-22 Vancouver) feeds the full-layout part.
