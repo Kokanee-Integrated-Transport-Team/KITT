@@ -82,6 +82,20 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(json.dumps(d.data, sort_keys=True), before)
         d.add_wire("test-track.toml", "pi:USB_1", "csb1:USB")
 
+    def test_mega_ground_or_track_output_to_the_pi_power_input_is_refused(self) -> None:
+        # S60 review round, B1: PWR_IN and GND take only a Pi supply part; none exists yet, so all are refused.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.place_part("test-track.toml", "mega9", "arduino-mega-2560", "U8", title="Second Mega")
+        before = json.dumps(d.data, sort_keys=True)
+        for a, b in (("mega9:GND1", "pi:GND"), ("mega9:5V", "pi:PWR_IN"), ("csb1:TRACK_A_1", "pi:PWR_IN"),
+                     ("csb1:TRACK_A_2", "pi:GND"), ("mega9:D2", "pi:USB_1")):
+            with self.assertRaises(ed.EditError) as caught:
+                d.add_wire("test-track.toml", a, b)
+            self.assertIn("D-267", str(caught.exception))
+            self.assertIn({"mega9": "U8 Second Mega", "csb1": "U2"}[a.split(":")[0]], str(caught.exception))
+            self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
     def test_a_draft_holding_a_pi_header_wire_is_not_exported(self) -> None:
         d = self.draft
         d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
