@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:38 UTC 2026-12-22
-(20:38 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524 and the sketch shifted off the desks (D-523 as amended).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:39 UTC 2026-12-22
+(20:39 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524 and the sketch shifted off the desks (D-523 as amended).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -494,6 +494,15 @@ Per D-523 as amended, the design follows S, the sketch shifted off the desks. Th
 the C1 or C2 station positions (pool table room, outside the wellness room) and keep the route off W2, as
 sketch points to settle at the design stage; C2 is the choice if the owner wants the wellness room passed only
 on routed runs (the point D-518 left open).
+
+### 6.4a Route options, for the stakeholder report (D-525)
+
+| Option | How it works | Pros | Cons | Effect on the rest of KITT |
+|---|---|---|---|---|
+| S, the sketch shifted off the desks (Figure 7) | Owner's Phase I loop around the lounge, wellness room, pool table and kitchen; Phase II through the open aisle with two passing sidings and a loop through the arrival area; only the Phase II north line and siding moved south off the desks | Follows the owner's plan (D-523); about 237 ft for several trains and long signal demonstrations; every lap shows the wellness room hatches | As sketched: two W2 crossings, loading inside the wellness room on the suite separation, legs under beams, passing sidings take turnouts past 11 | Hatches cycle every lap (R-wall-hatch); more districts and boosters for the length (`full-size-layout.md` section 1); turnout count above D-396 |
+| C1, east loop (Figure 3) | One loop around the same rooms with both stations in the pool table room; wye tail west for Phase II | Shortest (about 100 ft); all legs in coffers; no wall openings beyond the hatches | Hatches cycle every lap; Phase II length depends on what is added | Smallest first build; stations on floor frames, no fixings into the suite separation |
+| C2, inner loop with a wellness route (Figure 4) | Normal running on an inner loop; a separate interlocked route through the wellness room used only when routed | Hatches stay closed except on routed runs; trains keep running while the room is in use | Two more junctions and about 14 ft more track than C1 | Two more interlocked junctions for the turnout controllers (NODE-TC) and the dispatcher |
+| C3, C1 plus an open-band oval (Figure 5) | C1 plus a closed oval in the open aisle | Second train runs independently of the beer train; long straights for signals | About 165 ft, shorter than the sketch | One more district; no effect on stations |
 
 ### 6.5 Rule check of the candidates
 
