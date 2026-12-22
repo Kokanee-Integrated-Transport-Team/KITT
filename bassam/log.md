@@ -263,3 +263,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:51 UTC: #243 round 2 f5fcee9 (P1 to P5; unknown Pi-like ids WARN, flagged), CI pass; sent to Ron XVII.
 - 2026-12-22 08:51 UTC: #242 round 7 1df3dfb (V1 to V6; new optional link field 'output' in link_system.py), CI pass; sent to Ron XVII.
 - 2026-12-22 08:53 UTC: #245 text edits at 945fc4f (H1, H2 with a D-451 question kept for the test, minors), CI pass; sent to Ron XVII.
+- 2026-12-22 08:54 UTC: #243 aedfc6c (unlisted Pi lookalike ERROR, Pico excluded), CI pass; sent to Ron XVII for the single re-check. #247 round 3 worker running.
