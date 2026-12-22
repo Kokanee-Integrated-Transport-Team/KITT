@@ -187,11 +187,13 @@ class Circuit:
                 A[k][e.b] -= 1
 
         if A is not None:
-            # In the t = 0 solve of a "zero" start, a node an inductor touches gets GMIN * IC_STEP, so
-            # GMIN does not compete with the inductor's dt * IC_STEP / L: the division between inductors
-            # holds to about 0.1 % while L / dt is below 1e9 ohm (1 H at 1 ns, 1 kH at 1 us). Every
-            # other node keeps the full GMIN, so a floating section still sits at 0 V common mode.
-            near_l = {i for e in self.elements if e.kind == "L" for i in (e.a, e.b)} if method == "ic" else set()
+            # In the t = 0 solve of a "zero" start, a node whose every element is an inductor gets
+            # GMIN * IC_STEP, so GMIN does not compete with the inductors' dt * IC_STEP / L there: the
+            # division between inductors holds to about 0.1 % while L / dt is below 1e9 ohm (1 H at
+            # 1 ns, 1 kH at 1 us). Every node that any other element touches keeps the full GMIN, so a
+            # floating section, with or without inductors, still sits at 0 V common mode.
+            near_l = ({i for e in self.elements if e.kind == "L" for i in (e.a, e.b)}
+                      - {i for e in self.elements if e.kind != "L" for i in (e.a, e.b)}) if method == "ic" else set()
             for i in range(len(self.nodes)):
                 A[i][i] += GMIN * IC_STEP if i in near_l else GMIN
         for e in self.elements:

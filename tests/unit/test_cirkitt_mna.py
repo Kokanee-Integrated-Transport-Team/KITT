@@ -297,6 +297,41 @@ class TransientTests(unittest.TestCase):
             self.assertAlmostEqual(tr.voltages["p"][i], 0.0, delta=1e-9, msg=f"switch {i}")
             self.assertAlmostEqual(tr.voltages["q"][i], 0.0, delta=1e-9, msg=f"switch {i}")
 
+    def test_zero_start_floating_sections_with_inductors(self) -> None:
+        """Review round 6, S1: floating sections with inductors, beside a grounded circuit, keep their
+        0 V common mode at t = 0 (GMIN is scaled only on inductor-only nodes)."""
+        def grounded(c: m.Circuit) -> None:
+            c.vsource("V", "a", "0", 5.0)
+            c.resistor("R", "a", "0", 1e3)
+        # A floating 9 V battery with 1 mH across it: +/-4.5 V.
+        c = m.Circuit()
+        grounded(c)
+        c.vsource("B", "p", "q", 9.0)
+        c.inductor("L", "p", "q", 1e-3)
+        tr = c.transient(10e-6, 1e-6, start="zero")
+        self.assertAlmostEqual(tr.voltages["p"][0], 4.5, delta=1e-6)
+        self.assertAlmostEqual(tr.voltages["q"][0], -4.5, delta=1e-6)
+        # A floating 1 H and 10 ohm loop with i0 = 0.1 A: p - q = -1 V, so -0.5 V and +0.5 V.
+        c = m.Circuit()
+        grounded(c)
+        c.inductor("L", "p", "q", 1.0, i0=0.1)
+        c.resistor("Rl", "p", "q", 10)
+        tr = c.transient(10e-6, 1e-6, start="zero")
+        self.assertAlmostEqual(tr.voltages["p"][0], -0.5, delta=1e-6)
+        self.assertAlmostEqual(tr.voltages["q"][0], 0.5, delta=1e-6)
+        self.assertAlmostEqual(tr.currents["L"][0], 0.1, delta=1e-9)
+        # A floating 9 V battery, 100 ohm and 1 mH in series: no current at t = 0, so p = m and the
+        # common mode p + m + q = 0 gives 3 V and -6 V.
+        c = m.Circuit()
+        grounded(c)
+        c.vsource("B", "p", "q", 9.0)
+        c.resistor("Rs", "p", "m", 100)
+        c.inductor("L", "m", "q", 1e-3)
+        tr = c.transient(10e-6, 1e-6, start="zero")
+        self.assertAlmostEqual(tr.voltages["p"][0], 3.0, delta=1e-5)   # v(eps): 2.7e-6 V
+        self.assertAlmostEqual(tr.voltages["m"][0], 3.0, delta=1e-5)   # v(eps): 2.7e-6 V
+        self.assertAlmostEqual(tr.voltages["q"][0], -6.0, delta=1e-5)   # v(eps): 2.7e-6 V
+
     def test_zero_start_trap_first_step(self) -> None:
         """RC from rest with trap: v(dt) and v(RC) follow 5 (1 - exp(-t / RC))."""
         c = m.Circuit()
