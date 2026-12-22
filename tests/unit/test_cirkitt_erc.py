@@ -304,7 +304,8 @@ class PullUpFeedTests(unittest.TestCase):
               {"id": "mae", "part": "pololu-mini-maestro-12", "ref": "U4", "title": "Maestro"},
               {"id": "psu", "part": "psu-dc", "ref": "PS1", "title": "PSU"},
               {"id": "psu2", "part": "psu-dc", "ref": "PS2", "title": "PSU2"},
-              {"id": "r9", "part": "resistor", "ref": "R9", "title": "Pull-up"}]
+              {"id": "r9", "part": "resistor", "ref": "R9", "title": "Pull-up"},
+              {"id": "pisu", "part": "raspberry-pi-psu-27w", "ref": "PS9", "title": "Pi supply"}]
     OC = [{"id": "W1", "from": "bd:LOGIC", "to": "mega:D2", "net": "OCC"},
           {"id": "W2", "from": "r9:1", "to": "mega:D2", "net": "OCC"}]
 
@@ -312,7 +313,11 @@ class PullUpFeedTests(unittest.TestCase):
         real = cm.load_wiring()
         data = {"schema_version": 1, "place": self.PLACES,
                 "wires": [dict(w, id=w.get("id") or f"X{i}") for i, w in enumerate(self.OC + wires)]}
-        w = cm.parse_wiring(real.system, cm.load_parts(), [("probe.toml", data)])
+        # A Pi supply fixture (no part file exists yet): one dc 5 V port, PWR_IN from its plus, GND from its minus.
+        pisu = part("raspberry-pi-psu-27w", [("V5", "power_out"), ("GND", "passive")],
+                    drives=[{"plus": "V5", "minus": "GND", "kind": "dc", "volts": 5.1}])
+        parts = dict(cm.load_parts(), **{pisu.id: pisu})
+        w = cm.parse_wiring(real.system, parts, [("probe.toml", data)])
         found = [f for f in ce.run_erc(w) if f.rule == "pull-up"]
         self.assertEqual(len(found), 1, found)
         return found[0]
@@ -360,12 +365,41 @@ class PullUpFeedTests(unittest.TestCase):
                           self.wire("psu:V_NEG", "mae:GND"), self.wire("bd:GND", "mae:GND_PAD")])
         self.assertEqual(f.level, ce.OK, f.text)
 
+    PI_POWER = [{"id": "", "from": "pisu:V5", "to": "pi:PWR_IN"}, {"id": "", "from": "pisu:GND", "to": "pi:GND"}]
+
     def test_mega_on_pi_usb_is_powered(self) -> None:
         f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "pi:USB_1"),
-                          self.wire("bd:GND", "mega:GND1")])
+                          self.wire("bd:GND", "mega:GND1")] + self.PI_POWER)
         self.assertEqual(f.level, ce.OK, f.text)
         f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "hub:USB_DS_2"),
-                          self.wire("hub:USB_UP", "pi:USB_2"), self.wire("bd:GND", "mega:GND1")])
+                          self.wire("hub:USB_UP", "pi:USB_2"), self.wire("bd:GND", "mega:GND1")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.OK, f.text)
+
+    def test_mega_on_usb_of_an_unpowered_pi(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "pi:USB_1"),
+                          self.wire("bd:GND", "mega:GND1")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U1 Mega 5V, which is on a part that nothing powers", f.text)
+
+    def test_a_feed_needs_a_shared_return(self) -> None:
+        # H1: the supply's minus goes nowhere.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("psu:V_POS", "mae:VIN"),
+                          self.wire("bd:GND", "mae:GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        # H11: the Maestro's ground goes only to the BD20, not back to the Mega that feeds it.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("mega:USB", "pi:USB_1"), self.wire("bd:GND", "mae:GND")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        # H19: the same with the Maestro's ground on the Mega's.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("mega:USB", "pi:USB_1"), self.wire("mae:GND", "mega:GND2"),
+                          self.wire("bd:GND", "mega:GND1")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.OK, f.text)
+        # A: the Mega on VIN from a supply whose minus is on the Mega's ground.
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2")])
         self.assertEqual(f.level, ce.OK, f.text)
         f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "hub:USB_DS_2"),
                           self.wire("bd:GND", "mega:GND1")])

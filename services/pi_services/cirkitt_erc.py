@@ -8,8 +8,9 @@ pin's electrical type from the parts library:
 - nothing floating: an input with nothing that drives it; a supply input with no supply; an
   open-collector output with no pull-up (a BD20's LOGIC needs one). A pull-up is a pin in the place's
   ``pullups`` (INPUT_PULLUP) or a resistor whose other end is on a dc supply (a power_out pin that is not
-  a dcc track output) whose part's logic rail is fed through a chain that reaches a source (a Pi USB port
-  counts for a USB-fed part) and which shares a ground (by pins and bridges) with the open-collector part;
+  a dcc track output) whose part's logic rail is fed through a chain that reaches a source, each feed with
+  its return on the fed part's ground (a powered Pi's USB port or a fed hub counts for a USB-fed part),
+  and which shares a ground (by pins and bridges) with the open-collector part;
   a resistor with a free end is no pull-up, and one returned to ground is a pull-down;
 - no-connect pins stay unconnected; a wire joins two different pins;
 - the system level and the wiring agree: the wires that say they detail a link in
@@ -185,14 +186,23 @@ def _unpowered(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], members: D
                 continue
             other = wiring.part_of(ref[0])
             if usb:
-                if is_pi_part(other.id) and ref[1].startswith("USB_"):
-                    return None
-                if ref[1].startswith("USB_DS") and _unpowered(wiring, groups, members, ref[0], seen) is None:
+                # A USB cable brings its own ground; the Pi or hub upstream must itself be powered.
+                upstream = (is_pi_part(other.id) and ref[1].startswith("USB_")) or ref[1].startswith("USB_DS")
+                if upstream and _unpowered(wiring, groups, members, ref[0], seen) is None:
                     return None
                 continue
             if wiring.pin(ref).type != "power_out":
                 continue
             if any(ref[1] in (port.plus, port.minus) and port.kind != "dc" for port in other.drives):
+                continue
+            # A feed counts only when its return reaches this part's ground: the feeder's dc drives minus,
+            # else its ground pins, must share a pin group with one of this part's return pins.
+            ports = [port for port in other.drives if ref[1] == port.plus and port.kind == "dc"]
+            feeder_returns = [(ref[0], port.minus) for port in ports] or \
+                             [(ref[0], pin.name) for pin in other.pins if _return_pin(other, pin.name)]
+            own_returns = {groups[(place, pin.name)] for pin in part.pins
+                           if _return_pin(part, pin.name) and (place, pin.name) in groups}
+            if not any(groups.get(r) in own_returns for r in feeder_returns):
                 continue
             if _unpowered(wiring, groups, members, ref[0], seen) is None:
                 return None
