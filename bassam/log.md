@@ -286,3 +286,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 11:16 UTC: #242 round 10 e9f1292 (reversed DCC links give CANNOT; E1 names the chain's top link, flagged), CI pass; sent to Ron XVII.
 - 2026-12-22 11:16 UTC: #243 round 5 ebdbaa8 (T1, F1/F2, V1, V2, editor keys), CI pass; three probe rulings and the open lookalike forms sent to Ron XVII. No workers running.
 - 2026-12-22 11:17 UTC: Ron XVII accepted #242 E1 naming; the 'upstream link may be recorded backwards' line is queued for the next #242 commit (after the e9f1292 re-check).
+- 2026-12-22 11:17 UTC: Ron XVII accepted the #243 round 5 rulings; #243 body has a Follow-ups section (lookalikes, RTC ground pin). #242 E1 wording: follow-up in the body if the re-check is clean, else round 11.
