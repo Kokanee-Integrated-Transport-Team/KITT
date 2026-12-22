@@ -234,9 +234,21 @@ class TransientTests(unittest.TestCase):
             c.inductor("L2", "b", "c", 1e-3)
             c.resistor("R", "c", "0", 100)
             tr = c.transient(10e-6, 1e-6, method=method, start="zero")
-            self.assertAlmostEqual(tr.voltages["b"][0], 5.0 / 11, delta=1e-3, msg=method)
-            self.assertAlmostEqual(tr.voltages["c"][0], 0.0, delta=1e-3, msg=method)
+            self.assertAlmostEqual(tr.voltages["b"][0], 5.0 / 11, delta=1e-6, msg=method)
+            self.assertAlmostEqual(tr.voltages["c"][0], 0.0, delta=1e-6, msg=method)
             self.assertAlmostEqual(tr.currents["L1"][0], 0.0, delta=1e-9, msg=method)
+
+    def test_zero_start_large_inductors_divide(self) -> None:
+        """12 V, 100 ohm, 0.5 H, a node, 0.5 H at dt 1 us and 0.1 us: the node starts at 6 V."""
+        for dt in (1e-6, 1e-7):
+            c = m.Circuit()
+            c.vsource("V1", "a", "0", 12.0)
+            c.resistor("R", "a", "b", 100)
+            c.inductor("L1", "b", "c", 0.5)
+            c.inductor("L2", "c", "0", 0.5)
+            tr = c.transient(10 * dt, dt, start="zero")
+            self.assertAlmostEqual(tr.voltages["b"][0], 12.0, delta=1e-6, msg=dt)
+            self.assertAlmostEqual(tr.voltages["c"][0], 6.0, delta=1e-4, msg=dt)   # scaled GMIN: 1.5e-6 V at 1 us
 
     def test_zero_start_trap_first_step(self) -> None:
         """RC from rest with trap: v(dt) and v(RC) follow 5 (1 - exp(-t / RC))."""

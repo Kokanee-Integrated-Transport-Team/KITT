@@ -187,8 +187,9 @@ class Circuit:
                 A[k][e.b] -= 1
 
         if A is not None:
+            gmin = GMIN * IC_STEP if method == "ic" else GMIN   # at t = 0, below every dt * IC_STEP / L
             for i in range(len(self.nodes)):
-                A[i][i] += GMIN
+                A[i][i] += gmin
         for e in self.elements:
             if e.kind == "R":
                 g(e.a, e.b, 1.0 / float(e.value))
@@ -312,7 +313,9 @@ class Circuit:
                   probes: Optional[Sequence[str]] = None) -> Trace:
         """Step from 0 to ``t_end``. ``start``: "dc" (the operating point, with any v0 and i0 given) or
         "zero" (everything at rest). ``probes``: the node and element names to record (all if None).
-        The trace starts at t = 0 for either start, so it has one point more than the step count."""
+        The trace starts at t = 0 for either start, so it has one point more than the step count.
+        For "zero" the t = 0 sample is the solution at dt * IC_STEP, so an RC or L/R much faster than that
+        shows its settled value there."""
         if method not in ("trap", "be"):
             raise SolverError("method must be 'trap' or 'be'")
         if start not in ("dc", "zero"):
@@ -399,13 +402,15 @@ def lu_factor(A: List[List[float]]) -> Tuple[List[List[float]], List[int]]:
     n = len(A)
     M = [row[:] for row in A]
     perm = list(range(n))
+    scale = [max(abs(v) for v in row) for row in A]      # the pivot test is relative to its row's largest entry
     for k in range(n):
         pivot = max(range(k, n), key=lambda r: abs(M[r][k]))
-        if abs(M[pivot][k]) < 1e-18:
+        if abs(M[pivot][k]) <= 1e-18 * scale[pivot]:
             raise ZeroDivisionError("singular matrix")
         if pivot != k:
             M[k], M[pivot] = M[pivot], M[k]
             perm[k], perm[pivot] = perm[pivot], perm[k]
+            scale[k], scale[pivot] = scale[pivot], scale[k]
         pk = M[k][k]
         row_k = M[k]
         for r in range(k + 1, n):
