@@ -268,3 +268,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:56 UTC: Ron XVII: 5-hour window 81 % (resets 10:30 UTC), extra credit spent: no new workers until after 10:30 UTC. No workers running.
 - 2026-12-22 09:00 UTC (02:00 Vancouver 2026-12-22, UTC-7): Ron XVII: #247 at f67fc26 needs round 4 (X1: GMIN swamps the inductor IC conductance; record 48ea9f8), to start after 10:30 UTC. One-shot reminder set for 10:35 UTC (03:35 local) with that and the stacked-PR updates.
 - 2026-12-22 09:06 UTC: Ron XVII: #242 round 8 (Y1 to Y3) and #243 round 3 (Z1, M1 to M3) queued for after 10:30 UTC; second reminder at 10:37 UTC. Asked Ron about the kitt-system.toml header (open #245); default is to leave it out of #242.
+- 2026-12-22 09:06 UTC: Ron XVII agreed (a): #242 round 8 leaves the kitt-system.toml header out; README.md:90 gets 'output'; #245 stays at 945fc4f; the header and the output values go in the later D-440 data PR.
