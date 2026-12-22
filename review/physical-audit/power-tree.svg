@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1400" viewBox="0 0 2000 1400">
+<rect x="0" y="0" width="2000" height="1400" fill="#ffffff"/>
+<text x="20" y="32" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="start" fill="#000000">KITT power tree: wall to every board (as designed, 2026-12-22, desk audit)</text>
+<text x="20" y="52" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="normal" text-anchor="start" fill="#333333">Source: review/physical-audit-2026-12-22.md (Parts, Links, Whole-system sums). Nothing powered. Dashed box or line = part or path not chosen or not designed.</text>
+<rect x="20" y="75" width="200" height="60" fill="#f7eeee" stroke="#333333" stroke-width="1.5"/>
+<text x="27" y="93" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Wall outlet</text>
+<text x="27" y="109" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">120 V AC, test track</text>
+<text x="27" y="124" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(GFCI status unchecked)</text>
+<rect x="20" y="160" width="200" height="80" fill="#f7eeee" stroke="#333333" stroke-width="1.5"/>
+<text x="27" y="178" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Circuit N17 (full layout)</text>
+<text x="27" y="194" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">4 K receptacles at 2400 mm</text>
+<text x="27" y="209" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">120 V AC; breaker not read</text>
+<text x="27" y="224" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">split advised (Q-172)</text>
+<rect x="20" y="1240" width="200" height="70" fill="#f7eeee" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="27" y="1258" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Fridge receptacle</text>
+<text x="27" y="1274" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">floor level, own circuit,</text>
+<text x="27" y="1289" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">GFCI: advised, not installed</text>
+<rect x="250" y="75" width="200" height="170" fill="#fff8f0" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="257" y="93" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">GFCI (not chosen)</text>
+<text x="257" y="109" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">required on the full layout</text>
+<text x="257" y="124" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(D-451); not before the test</text>
+<text x="257" y="139" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">track&#x27;s first power-on</text>
+<text x="257" y="154" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Class A, 4 to 6 mA</text>
+<text x="257" y="169" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">count open (Q-129, Q-174)</text>
+<text x="257" y="184" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">leakage register: none</text>
+<rect x="250" y="270" width="200" height="930" fill="#fff8f0" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="257" y="288" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Switched power bar(s)</text>
+<text x="257" y="304" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">120 V AC, grounded,</text>
+<text x="257" y="319" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">own breaker (not chosen,</text>
+<text x="257" y="334" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">D-331)</text>
+<text x="257" y="349" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000"></text>
+<text x="257" y="364" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">one 120 V AC plug to</text>
+<text x="257" y="379" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">each supply on the right</text>
+<polyline points="220,105 250,105" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="235" y="99" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="220,200 250,200" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="235" y="194" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="350,245 350,270" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="356" y="262" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<rect x="510" y="75" width="280" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="517" y="93" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Raspberry Pi 27 W supply</text>
+<text x="517" y="109" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">100 to 240 V AC in; 5.1 V 5.0 A PD out</text>
+<text x="517" y="124" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">5 A profile needed for 1.6 A USB</text>
+<rect x="510" y="170" width="280" height="72" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="188" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Command station CSB1 supply</text>
+<text x="517" y="204" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">14 to 16 V advised (P5-19), floating</text>
+<text x="517" y="219" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">(D-327), 24 V max at J201, rated above</text>
+<text x="517" y="234" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B2 + PROG + logic: NOT CHOSEN</text>
+<rect x="510" y="274" width="280" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="292" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Booster CSB1 supply</text>
+<text x="517" y="308" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">14 to 16 V, floating, rated above</text>
+<text x="517" y="323" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">A1 + A2 + logic: NOT CHOSEN</text>
+<rect x="510" y="364" width="280" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="382" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">EX-MotorShield8874 supply</text>
+<text x="517" y="398" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">only if PQ-111 (a): 9 to 26 V,</text>
+<text x="517" y="413" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">floating; in no BOM</text>
+<rect x="510" y="455" width="280" height="92" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="517" y="473" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">MEAN WELL GST40A12-P1J</text>
+<text x="517" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">C14 inlet (no C13 cord on any list)</text>
+<text x="517" y="504" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">12 V 3.34 A 40 W; hiccup 105 to 150 %</text>
+<text x="517" y="519" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">OVP latches until re-plugged</text>
+<text x="517" y="534" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">-V not tied to FG</text>
+<rect x="510" y="612" width="280" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="630" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">psu_mega (hut 0)</text>
+<text x="517" y="646" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">7.5 to 9 V into the barrel proposed;</text>
+<text x="517" y="661" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">never the 5V pin: NOT CHOSEN</text>
+<rect x="510" y="698" width="280" height="52" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="716" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">psu_acc 5 V (hut 0)</text>
+<text x="517" y="732" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT CHOSEN; 0 V joined to Mega 0 V</text>
+<rect x="510" y="798" width="280" height="72" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="816" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">24 V supply, one per Rev H (4 to 6)</text>
+<text x="517" y="832" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">floating; rating = motor (not chosen)</text>
+<text x="517" y="847" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">+ about 0.7 A buck input (est.)</text>
+<text x="517" y="862" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT CHOSEN</text>
+<rect x="510" y="935" width="280" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="517" y="953" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">BOS-1 5 V outlet supply</text>
+<text x="517" y="969" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">1 A or more; model and mark</text>
+<text x="517" y="984" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">not recorded</text>
+<rect x="510" y="1018" width="280" height="54" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="1036" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Hub H1 (and H2) supply</text>
+<text x="517" y="1052" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT CHOSEN; output is Pi domain</text>
+<rect x="510" y="1245" width="280" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="517" y="1263" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Fridge relay box</text>
+<text x="517" y="1279" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT CHOSEN; switches compressor or</text>
+<text x="517" y="1294" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">whole fridge: not stated (P5-11)</text>
+<polyline points="450,105 510,105" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="99" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,205 510,205" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="199" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,305 510,305" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="299" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,395 510,395" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="389" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,500 510,500" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="494" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,645 510,645" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="639" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,725 510,725" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="719" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,835 510,835" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="829" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,965 510,965" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="959" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="450,1045 510,1045" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="480" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC</text>
+<polyline points="220,1275 510,1275" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="365" y="1269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC plug (own GFCI circuit advised)</text>
+<rect x="830" y="170" width="230" height="72" fill="#f3ecf8" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="837" y="188" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Master relay contact 1</text>
+<text x="837" y="204" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">latching, manual reset; DC rated</text>
+<text x="837" y="219" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">above the supply output</text>
+<text x="837" y="234" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT DESIGNED (D-509)</text>
+<rect x="830" y="278" width="230" height="54" fill="#f3ecf8" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="837" y="296" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Master relay contact 2</text>
+<text x="837" y="312" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">as contact 1; NOT DESIGNED</text>
+<rect x="830" y="455" width="230" height="92" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="837" y="473" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">12 V strip, one fuse per node</text>
+<text x="837" y="489" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">rating not set; Murata asks 2 A</text>
+<text x="837" y="504" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">fast-blow at each OKI input;</text>
+<text x="837" y="519" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">barrel-to-screw adapter has no</text>
+<text x="837" y="534" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">reverse-polarity protection</text>
+<rect x="830" y="560" width="230" height="62" fill="#f3ecf8" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="837" y="578" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">E-stop loop: master, ES1 to ES7</text>
+<text x="837" y="594" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT DESIGNED: loop supply, relays,</text>
+<text x="837" y="609" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">contact blocks (about 56 m, D-528)</text>
+<rect x="830" y="880" width="230" height="70" fill="#f3ecf8" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="837" y="898" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Station e-stop NC contact +</text>
+<text x="837" y="914" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">master-loop relay contact in J2;</text>
+<text x="837" y="929" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">second isolated contact into J6</text>
+<text x="837" y="944" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">NOT DESIGNED</text>
+<rect x="1150" y="62" width="380" height="82" fill="#eef4ff" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="80" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Raspberry Pi 5 (pi_2)</text>
+<text x="1157" y="96" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">board about 0.8 A typical; M.2 HAT+ gives</text>
+<text x="1157" y="111" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">up to 3 A to the SSD (draw not read)</text>
+<text x="1157" y="126" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB-A x4 + FAN share 1.6 A (5 A supply)</text>
+<rect x="1150" y="158" width="380" height="92" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="176" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Command station EX-CSB1</text>
+<text x="1157" y="192" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J201 (5 A, 24 V) &gt; Q201 &gt; VM &gt; DRV8874 x2:</text>
+<text x="1157" y="207" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B2 MAIN and PROG; MAX_CURRENT not set</text>
+<text x="1157" y="222" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">TPS54302 +5V &gt; D203 &gt; AMS1117 3.3 V</text>
+<text x="1157" y="237" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">VBUS &gt; D204 &gt; same AMS1117 (red line)</text>
+<rect x="1150" y="268" width="380" height="72" fill="#fff3e6" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="286" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Booster EX-CSB1</text>
+<text x="1157" y="302" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J201 (5 A) &gt; A1 and A2, 5000 mA trip each:</text>
+<text x="1157" y="317" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">about 10 A possible through a 5 A jack</text>
+<text x="1157" y="332" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">set MAX_CURRENT 2250 mA or less</text>
+<rect x="1150" y="360" width="380" height="60" fill="#fff3e6" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1157" y="378" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">EX-MotorShield8874 (option)</text>
+<text x="1157" y="394" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">own J201 &gt; Q201 &gt; VM; tracks C, D; the</text>
+<text x="1157" y="409" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">CSB1 VIN pin connects to nothing</text>
+<rect x="1150" y="436" width="380" height="176" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="454" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Turnout node box: 4 (oval), 12 (D-528)</text>
+<text x="1157" y="470" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">12 V in on 18 AWG: 0.5 A typical, 1 A worst</text>
+<text x="1157" y="485" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">OKI-78SR-5/1.5 (7 to 36 V in, 1.2 A) &gt; 5 V logic:</text>
+<text x="1157" y="500" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  Mega 5V pin, MCP2515, 6N137, IR, coils, lamps</text>
+<text x="1157" y="515" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  R1SX-0505 &gt; ISO1042 VCC2: up to 5.75 V idle</text>
+<text x="1157" y="530" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Servo buck NOT CHOSEN &gt; keep-alive switch:</text>
+<text x="1157" y="545" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  2N7000 cannot switch 1 A servo or lamp rail</text>
+<text x="1157" y="560" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Reader buck (not chosen) &gt; 3 x PN532</text>
+<text x="1157" y="575" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Logic about 0.76 A of 1.2 A; 4 nodes 24 W typ,</text>
+<text x="1157" y="590" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  48 W worst on a 40 W supply</text>
+<rect x="1150" y="622" width="380" height="70" fill="#f6eefc" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="640" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Hut 0 Mega 2560</text>
+<text x="1157" y="656" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">X1 barrel; LD1117S50 too hot at 12 V</text>
+<text x="1157" y="671" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">shield, Grove 125 kHz (current not</text>
+<text x="1157" y="686" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">published), BD20 V+</text>
+<rect x="1150" y="705" width="380" height="42" fill="#f6eefc" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="723" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">EPICAC LEDs, BD20 light 1</text>
+<rect x="1150" y="770" width="380" height="112" fill="#fdeeee" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="788" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Rev H board (4 to 6)</text>
+<text x="1157" y="804" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J1 24 V &gt; F1 3 A slow &gt; D1 SS54 &gt; VIN</text>
+<text x="1157" y="819" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">VIN &gt; LMR51430 5 V 3 A: Zero via D2, LEDs</text>
+<text x="1157" y="834" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  J8/J9, fan J7 (LED plan exceeds 3 A)</text>
+<text x="1157" y="849" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">VIN &gt; J2 (e-stop contact) &gt; VM &gt; TMC2209</text>
+<text x="1157" y="864" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">  (12 to 28 V) &gt; J3 motor; VIN bulk cap: none</text>
+<text x="1157" y="879" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Zero LDO 3V3 800 mA; J5 VISO from adapter</text>
+<rect x="1150" y="935" width="380" height="62" fill="#fffbe6" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="953" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">BOS-1 perfboard</text>
+<text x="1157" y="969" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">PN532; ring via D1; Zero 5V via D2</text>
+<text x="1157" y="984" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">about 0.5 A (estimate)</text>
+<rect x="1150" y="1012" width="380" height="66" fill="#eef4ff" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1157" y="1030" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Self-powered hub H1 (7 or more ports)</text>
+<text x="1157" y="1046" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">J5 adapters (ISO7742 side 2, few mA);</text>
+<text x="1157" y="1061" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">2107 #4 &gt; BOS-1 adapter; keyboard</text>
+<rect x="1150" y="1098" width="380" height="60" fill="#f5f7fa" stroke="#333333" stroke-width="1.5"/>
+<text x="1157" y="1116" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Display or KITT LINK TV</text>
+<text x="1157" y="1132" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">3-prong cord would earth the Pi 0 V</text>
+<text x="1157" y="1147" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">through the HDMI shield (H6)</text>
+<rect x="1150" y="1245" width="380" height="62" fill="#f5f7fa" stroke="#333333" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="1157" y="1263" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Compressor (donor or whole fridge)</text>
+<text x="1157" y="1279" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">nameplate unknown</text>
+<rect x="1590" y="62" width="390" height="186" fill="#eef4ff" stroke="#333333" stroke-width="1.5"/>
+<text x="1597" y="80" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">Pi USB-A VBUS 5 V (1.6 A shared)</text>
+<text x="1597" y="96" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">A: 2107 #1 &gt; command station: VBUS must</text>
+<text x="1597" y="111" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">   be cut (VBUS-open A-to-C lead); 15 mA</text>
+<text x="1597" y="126" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">B: 2107 #2 &gt; SH-C30G: its only supply,</text>
+<text x="1597" y="141" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">   draw unpublished, under about 95 mA</text>
+<text x="1597" y="156" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">C: 2107 #3 &gt; hut 0 Mega: about 0 mA while</text>
+<text x="1597" y="171" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">   VIN is above about 6.6 V</text>
+<text x="1597" y="186" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">D: hub H1 upstream (self-powered)</text>
+<text x="1597" y="201" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Each 2107: 100 mA isolated (ADuM5000);</text>
+<text x="1597" y="216" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">up to 290 mA from the Pi (UNVERIFIED)</text>
+<text x="1597" y="231" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Planned about 0.48 A; worst about 1.03 A</text>
+<rect x="1590" y="280" width="350" height="62" fill="#eef9ee" stroke="#333333" stroke-width="1.5"/>
+<text x="1597" y="298" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#000000">DSD TECH SH-C30G</text>
+<text x="1597" y="314" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB only; own isolated DC-DC;</text>
+<text x="1597" y="329" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">isolated +5V terminal unconnected</text>
+<polyline points="790,105 1150,105" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="970" y="99" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB-C 5.1 V 5 A PD, fixed 1.2 m lead</text>
+<polyline points="1530,105 1590,105" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="1560" y="99" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">5 V</text>
+<polyline points="790,205 830,205" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="810" y="199" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">DC lead</text>
+<polyline points="1060,205 1150,205" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="1105" y="199" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">5.5x2.1 plug &gt; J201</text>
+<polyline points="790,305 830,305" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="810" y="299" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">DC lead</text>
+<polyline points="1060,305 1150,305" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="1105" y="299" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">5.5x2.1 &gt; J201</text>
+<polyline points="790,395 1150,395" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="970" y="389" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">2.1 mm barrel, 9 to 26 V, via master relay (not designed)</text>
+<polyline points="790,500 830,500" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="810" y="494" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">P1J 12 V</text>
+<polyline points="1060,500 1150,500" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="1105" y="494" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">18 AWG 12 V</text>
+<polyline points="790,645 1150,645" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="970" y="639" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">5.5x2.1 barrel into X1, 7.5 to 9 V</text>
+<polyline points="790,725 1150,725" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="970" y="719" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">5 V, 0 V joined to Mega 0 V</text>
+<polyline points="790,835 1150,835" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="970" y="829" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">24 V, 2 wires into J1 screw terminal (5.08 mm)</text>
+<polyline points="1060,915 1120,915 1120,865 1150,865" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="1125" y="930" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#7b3fa0" stroke="#ffffff" stroke-width="3" paint-order="stroke">J2 XH-2: VIN to VM</text>
+<polyline points="790,965 1150,965" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="970" y="959" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">5 V soldered leads</text>
+<polyline points="790,1045 1150,1045" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="970" y="1039" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#1f4e9c" stroke="#ffffff" stroke-width="3" paint-order="stroke">DC lead (not chosen)</text>
+<polyline points="450,1128 1150,1128" fill="none" stroke="#8b0000" stroke-width="2"/>
+<text x="800" y="1122" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC, display&#x27;s own cord</text>
+<polyline points="790,1275 1150,1275" fill="none" stroke="#8b0000" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="970" y="1269" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#8b0000" stroke="#ffffff" stroke-width="3" paint-order="stroke">120 V AC switched</text>
+<polyline points="812,591 812,225 830,225" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="9 5"/>
+<polyline points="812,320 830,320" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="9 5"/>
+<polyline points="812,591 830,591" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="9 5"/>
+<polyline points="812,591 812,930 830,930" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="9 5"/>
+<text x="826" y="772" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#7b3fa0" stroke="#ffffff" stroke-width="3" paint-order="stroke">e-stop loop</text>
+<text x="826" y="785" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#7b3fa0" stroke="#ffffff" stroke-width="3" paint-order="stroke">(not designed)</text>
+<polyline points="1590,215 1530,215" fill="none" stroke="#c00000" stroke-width="3"/>
+<text x="1560" y="209" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#c00000" stroke="#ffffff" stroke-width="3" paint-order="stroke">VBUS: cut</text>
+<polyline points="1760,248 1760,280" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="1766" y="270" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="start" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB-B 5 V</text>
+<polyline points="1990,200 1990,655 1530,655" fill="none" stroke="#000000" stroke-width="2"/>
+<text x="1760" y="649" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" text-anchor="middle" fill="#000000" stroke="#ffffff" stroke-width="3" paint-order="stroke">USB-B VBUS via 2107 #3 (fallback only if psu_mega fails)</text>
+<polyline points="1980,200 1990,200" fill="none" stroke="#000000" stroke-width="2"/>
+<rect x="20" y="1322" width="1960" height="70" fill="#ffffff" stroke="#999999" stroke-width="1.5"/>
+<text x="30" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#000000">Legend</text>
+<line x1="100" y1="1336" x2="146" y2="1336" stroke="#8b0000" stroke-width="2.5"/>
+<text x="154" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">120 V AC mains</text>
+<line x1="300" y1="1336" x2="346" y2="1336" stroke="#1f4e9c" stroke-width="2.5"/>
+<text x="354" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">DC supply path, part chosen or on the board</text>
+<line x1="700" y1="1336" x2="746" y2="1336" stroke="#1f4e9c" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="754" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">DC path whose supply or part is not chosen</text>
+<line x1="1100" y1="1336" x2="1146" y2="1336" stroke="#000000" stroke-width="2.5"/>
+<text x="1154" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">USB VBUS</text>
+<line x1="1300" y1="1336" x2="1346" y2="1336" stroke="#c00000" stroke-width="3"/>
+<text x="1354" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">path that must be removed</text>
+<line x1="1580" y1="1336" x2="1626" y2="1336" stroke="#7b3fa0" stroke-width="2.5" stroke-dasharray="9 5"/>
+<text x="1634" y="1340" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">e-stop loop or contact (not designed)</text>
+<text x="100" y="1372" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="normal" text-anchor="start" fill="#000000">Box with a dashed border: part not chosen or not designed. &#x27;&gt;&#x27; inside a box: power flows to the next part. Figures marked est. or UNVERIFIED were not read from the maker.</text>
+</svg>
