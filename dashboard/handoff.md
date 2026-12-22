@@ -87,7 +87,7 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 | 81 | (unchanged republish of v80 by Ron XVIII, 19:1x UTC 2026-12-22) | Ron XVIII, `1797966710-8c3d` | `3bb67083` | none; baseline for this session. Tested here 20:5x UTC: all modes above pass, no errors, no overflow at 375 px. |
 | 82 | KITT Dashboard, Ron XVIII's record correction | Ron XVIII, 20:58 UTC 2026-12-22, `1797973080-f893` (live bytes checked identical) | `7dffd439` | Usage panel marks follow D-563: weekly stop line 95 % with a lighter mark at 90 % (careful starts), amber from 90 %, red from 95 %; 5-hour bar hard stop at 100 %; notes name D-563 as a link. |
 | 83 | KITT Dashboard, owner's round items 1, 2, 4, 5 | Ron XIX, 22:09 UTC 2026-12-22, `1797977384-d7fe` (live bytes checked identical) | `31923753` | Hover pop-ups on every reference (data-ref keys, fallback cards, re-anchor, keyboard, touch); Claude tasks and Hands-on tasks panels; Votes removed; #FLOWGLOW night banner and string lights; packing ResizeObserver on the next frame. |
-| 84 | KITT Dashboard, owner's round items 3, 7, 8, 9 | sent to Ron XIX 22:1x UTC | `c22319fc` (346,103 bytes) | One-paste Work with Ron; GitHub issues panel (meta/issues); Diagrams panel (collection diagrams, img only); Top donors panel (members/<uid>/credits, meta/credits). |
+| 84 | KITT Dashboard, owner's round items 3, 7, 8, 9 | Ron XIX, 22:10 UTC 2026-12-22, `1797977453-f448` (live bytes checked identical) | `c22319fc` (346,103 bytes) | One-paste Work with Ron; GitHub issues panel (meta/issues); Diagrams panel (collection diagrams, img only); Top donors panel (members/<uid>/credits, meta/credits). |
 
 ## Open requests
 
@@ -99,12 +99,12 @@ and takes a task, D-339; donors in tokens, estimated CAD and share of plan; ligh
   `family` Claude tasks and `hands` Hands-on tasks, layout flag `hands83`), 4 (Votes removed), 5 (#FLOWGLOW sign at
   the logo's 92.3 x 24 px box, header #07093a, string lights on the banner's lower edge), plus the packing
   ResizeObserver moved to the next frame (removes an old intermittent browser warning).
-- v84, built on v83, sha256 `c22319fc`, file `scratchpad/dash/v84.html`; sent to Ron XIX after v83 went live. Items 3 (one-paste
+- v84, built on v83, sha256 `c22319fc`, file `scratchpad/dash/v84.html`; live 22:10 UTC as `1797977453-f448`. meta/prompts.work_with written 22:11 UTC (version 8, read back identical to the file). Items 3 (one-paste
   prompt; final work_with text `scratchpad/dash/work_with_v84.txt`, 3834 characters, agreed with Ron XIX; write
   meta/prompts.work_with with ifVersion right after Ron XIX publishes v84), 7 (`diagrams` collection, img from a data
   URI only), 8 (`members/<uid>/credits` rows, `meta/credits` CAD rates set by the owner; lead writes the owner's rows),
   9 (`meta/issues` from `dashboard/tools/refresh_issues.py`, run at Ron's check-in). Layout flag `p84`.
-- Item 6, page review: `dashboard/review-2026-12-22.md`; the owner picks what to build next.
+- Item 6, page review: `dashboard/review-2026-12-22.md`; the owner picks what to build next. Base the next version on v84.
 - Records note sent to Ron XIX: the dlog collection stops at D-498 and lacks 71 cited D ids and V-002.
 
 ## Noticed in v81, not changed (for the owner to decide)
