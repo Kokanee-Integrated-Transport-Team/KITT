@@ -57,7 +57,7 @@ perimeter piers. Grid lines are 10 ft apart, so grid n is at X = 10(n - 1).
    beam and enclosure soffits (L17).
 5. The candidates are C1, an east loop with both stations outside the wellness room; C2, an inner
    loop with the wellness room on a separate, interlocked route used only when the room is free; C3, C1 plus
-   a closed oval in the open band between the pods and the office fronts, for about 175 ft in all.
+   a closed oval in the open band between the pods and the office fronts, for about 165 ft of main in all (177 ft with the wye tail).
 6. Recommended mounting is a hybrid: ceiling-hung track on short drops from the beam soffits and sides for
    the routes in C1 to C3, wall backing around both hatch frames (and for a KITT LINK TV on W2) added before the walls
    are boarded, and floor-standing frames for the stations. Nothing is hung from ducts, enclosures, sprinkler pipe, light
@@ -576,8 +576,9 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
    the arrival.
 6. **Wellness room on every lap (C1) or routed only (C2)?** D-518 did not adopt "trains through the room only
    when it is empty" and left the point open for this study. C2 keeps both hatches closed except on routed runs.
-7. **Length.** Keep about 170 ft (D-224; C3 about 175 ft with C1, about 189 ft with C2), or amend D-224 for the
-   sketch's Phase II (about 250 ft of main plus sidings)?
+7. **Length.** Keep about 170 ft (D-224; C3 about 165 ft with C1, 177 ft with the wye tail, or about 190 ft with
+   C2), or amend D-224 for the sketch's Phase I plus Phase II (about 237 ft of distinct main, 250 ft counting
+   shared sections, plus sidings)?
 8. **Backing in walls.** Add backing around both hatch openings in W1, and in W2 (west face) for a KITT LINK
    TV, to the TI scope now, before the walls are boarded? ID0.01 drywall note 6 already places
    blocking for wall-mounted items in the drywall scope; KITT backing positions need to be on the drawings for it
