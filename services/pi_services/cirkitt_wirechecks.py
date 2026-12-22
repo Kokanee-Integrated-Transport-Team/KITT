@@ -6,11 +6,11 @@ Per wire:
 
 - **current**: the wire's own ``current_a`` if recorded, else the current of the system link it
   details (cirkitt_checks.link_current: recorded, or worked out from the loads). Never guessed.
-- **gauge vs current**: against the AWG table's 60 degC and 75 degC ratings, derated for the bundle
-  its link records (as for links).
+- **gauge vs current**: against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are),
+  derated as for links: the bundle its link records, and never fewer than the circuit's own pair.
 - **gauge vs trip current** (DCC wires): the booster trip is the only overcurrent protection on track
   power, so the wire must be rated for the trip of its link (cirkitt_checks.dcc_trip): WARN above the
-  60 degC rating, FAIL above the 75 degC rating, CANNOT CHECK without the gauge.
+  lower rating, FAIL above the higher rating, CANNOT CHECK without the gauge.
 - **voltage drop on this conductor**: I x R(gauge) x length, one way, with copper's resistance at
   20 degC (as for links). A conductor running at its 60 degC rating has about 16% more resistance, so
   a drop close to a threshold deserves a margin. A circuit has two conductors
@@ -91,16 +91,17 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     if missing:
         out.append(cc.Result(name, "wire current", cc.CANNOT, "Needs the gauge and the current.", missing))
     else:
-        bundle = link.elec.bundle if link is not None else None
+        bundle = cc.circuit_bundle(link) if link is not None else None
         low, high = cw.ampacity(wire.awg, bundle)
-        text = f"{cc._amps(amps)} on {wire.awg} AWG (rated {low:.2f} A at 60 degC, {high:.2f} A at 75 degC"
-        text += f", {bundle} in a bundle as its link records)" if bundle and bundle > 1 else ")"
+        text = f"{cc._amps(amps)} on {wire.awg} AWG, {cw.rating_text(wire.awg, low, high)}" + cc._derated(bundle)
         if amps <= low:
             out.append(cc.Result(name, "wire current", cc.OK, text))
         elif amps <= high:
-            out.append(cc.Result(name, "wire current", cc.WARN, text + ": above the 60 degC rating. Use a heavier gauge."))
+            out.append(cc.Result(name, "wire current", cc.WARN,
+                                 text + f": above {cw.lower_rating(wire.awg)}. Use a heavier gauge."))
         else:
-            out.append(cc.Result(name, "wire current", cc.FAIL, text + ": above the 75 degC rating. Use a heavier gauge."))
+            out.append(cc.Result(name, "wire current", cc.FAIL,
+                                 text + f": above {cw.higher_rating(wire.awg)}. Use a heavier gauge."))
     # Gauge against the booster trip: the only overcurrent protection on track power.
     if net_kind == "dcc":
         out.append(_trip(wiring, wire, link, name))
@@ -123,16 +124,19 @@ def _trip(wiring: cm.Wiring, wire: cm.Wire, link: ls.Link, name: str) -> cc.Resu
         missing.append(f"{wire.id}: the trip current of link {link.src} -> {link.dst} (trip_a)")
     if missing:
         return cc.Result(name, "wire at trip current", cc.CANNOT, "Needs the gauge and the trip current.", missing)
-    low, high = cw.ampacity(wire.awg, link.elec.bundle)
+    bundle = cc.circuit_bundle(link)
+    low, high = cw.ampacity(wire.awg, bundle)
     text = (f"the booster trips at {cc._amps(trip)}, the only overcurrent protection on track power; "
-            f"{wire.awg} AWG is rated {low:.2f} A at 60 degC, {high:.2f} A at 75 degC")
+            f"{wire.awg} AWG is {cw.rating_text(wire.awg, low, high)}" + cc._derated(bundle))
     if trip <= low:
         return cc.Result(name, "wire at trip current", cc.OK, text)
     if trip <= high:
         return cc.Result(name, "wire at trip current", cc.WARN,
-                         text + ": an overload under the trip runs it above its 60 degC rating. Use a heavier gauge.")
+                         text + f": an overload under the trip runs it above {cw.lower_rating(wire.awg)}. "
+                         "Use a heavier gauge.")
     return cc.Result(name, "wire at trip current", cc.FAIL,
-                     text + ": an overload under the trip can overheat it without tripping. Use a heavier gauge.")
+                     text + f": an overload under the trip, above {cw.higher_rating(wire.awg)}, can overheat it "
+                     "without tripping. Use a heavier gauge.")
 
 
 def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: str, name: str) -> cc.Result:
@@ -145,12 +149,13 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
     if volts is None:
         missing.append(f"{wire.id}: the voltage of link {link.src} -> {link.dst} (volts, or supply_v on its supply)")
     if net_kind == "dcc":
-        if link.elec.trip_a is None:
+        trip = cc.dcc_trip(wiring.system, link)          # its own, or the booster output's up the chain
+        if trip is None:
             missing.append(f"{wire.id}: the trip current of link {link.src} -> {link.dst} (trip_a)")
         if missing:
             return cc.Result(name, "wire voltage drop", cc.CANNOT, "Needs gauge, length, voltage and trip current.", missing)
-        drop = link.elec.trip_a * cw.ohm_per_m(wire.awg) * wire.length_m
-        text = (f"{drop:.2f} V on this conductor at {cc._amps(link.elec.trip_a)} (trip) over "
+        drop = trip * cw.ohm_per_m(wire.awg) * wire.length_m
+        text = (f"{drop:.2f} V on this conductor at {cc._amps(trip)} (trip) over "
                 f"{cw.metres_text(wire.length_m)} of {wire.awg} AWG")
         verdict = cc.OK if drop <= WIRE_DCC_WARN_V else cc.WARN if drop <= WIRE_DCC_FAIL_V else cc.FAIL
         if verdict != cc.OK:

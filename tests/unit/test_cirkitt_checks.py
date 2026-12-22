@@ -71,9 +71,9 @@ class WireTableTests(unittest.TestCase):
         self.assertGreater(cw.ohm_per_m(22, 60.0), cw.ohm_per_m(22))
 
     def test_ampacity_and_bundle_derating(self) -> None:
-        self.assertEqual(cw.ampacity(22), (3.0, 7.0))
+        self.assertEqual(cw.ampacity(22), (5.0, 7.0))      # chassis table, confined / free air (vaden p.3)
         low, high = cw.ampacity(22, bundle=3)
-        self.assertAlmostEqual(low, 3.0 * 0.89)
+        self.assertAlmostEqual(low, 5.0 * 0.89)
         self.assertAlmostEqual(high, 7.0 * 0.89)
         self.assertEqual(cw.derating(12), 0.76)
         self.assertEqual(cw.GAUGES, tuple(sorted(PUBLISHED_MOHM_PER_M)))
@@ -192,10 +192,91 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(far.verdict, cc.CANNOT)
         self.assertTrue(any(fact.startswith("P3 ") and "wire gauge" in fact for fact in far.missing))
 
+    def test_an_untagged_link_up_the_chain_is_never_read_as_the_booster(self) -> None:
+        # Review C1 (#242): csb1 -> track with no net, then a DCC feeder with its own trip. The untagged
+        # link used to end the chain, so the short read OK at 377 A through 0.3 m; it is CANNOT CHECK now.
+        data = bench()
+        data["links"][2].pop("net")
+        data["links"][2].update(awg=26, length_m=4.0)
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3, trip_a=5.0))
+        got, _ = results(data)
+        for check in ("short at the far end", "voltage drop at trip current"):
+            row = got["P4", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertTrue(any(fact.startswith("P3 ") and "net (dc or dcc)" in fact for fact in row.missing), check)
+        net = got["P3", "net"]
+        self.assertEqual(net.verdict, cc.CANNOT)
+        self.assertEqual(net.missing, ["P3 CSB1 -> TRACK (csb1-track): net (dc or dcc)"])
+
+    def _two_boosters(self, second_trip=3.0, middle_trip=None):
+        """csb1 -> track (26 AWG, 4 m, trip 5 A) and boost -> track (22 AWG, 0.3 m), then track -> hub
+        -> bd20, the last two with no trip of their own unless middle_trip is given."""
+        data = bench()
+        data["links"][2].update(awg=26, length_m=4.0)
+        data["devices"] += [device("boost", "power", 600), device("hub", "power", 620), device("bd20", "sensor", 640)]
+        extra = {} if second_trip is None else {"trip_a": second_trip}
+        data["links"].append(link("boost", "track", net="dcc", awg=22, length_m=0.3, **extra))
+        hub = {"trip_a": middle_trip} if middle_trip is not None else {}
+        data["links"].append(link("track", "hub", net="dcc", awg=22, length_m=0.3, **hub))
+        data["links"].append(link("hub", "bd20", net="dcc", awg=22, length_m=0.3))
+        return data
+
+    def test_two_chains_use_the_worst_path_and_the_highest_trip(self) -> None:
+        # Review C3: the 4 m csb1 chain has the most resistance; the higher trip (5 A, not 3 A) is used.
+        data = self._two_boosters()
+        system = ls.parse_system(data)
+        far = system.links[-1]
+        self.assertEqual(len(cc.dcc_chains(system, far)), 2)
+        self.assertEqual(cc.dcc_trip(system, far), 5.0)
+        got, _ = results(data)
+        short = got["P6", "short at the far end"]
+        self.assertIn("the 3 links from the booster output", short.text)
+        self.assertIn("5.00 A trip", short.text)
+        self.assertIn("the most resistance is in P3", short.text)        # review M3: names the worst link
+        self.assertNotIn("((", short.text)
+        ohm = 2 * (4.0 * cw.ohm_per_m(26) + 0.6 * cw.ohm_per_m(22))
+        self.assertIn(f"{12.0 / ohm:.2f} A", short.text)
+
+    def test_the_nearest_trip_up_the_chain_applies(self) -> None:
+        system = ls.parse_system(self._two_boosters(middle_trip=2.0))
+        self.assertEqual(cc.dcc_trip(system, system.links[-1]), 2.0)     # hub's 2 A, not the boosters'
+
+    def test_a_chain_with_no_trip_is_not_checked(self) -> None:
+        # Review M1: one source records no trip, so the trip is not known.
+        system = ls.parse_system(self._two_boosters(second_trip=None))
+        self.assertIsNone(cc.dcc_trip(system, system.links[-1]))
+        got, _ = results(self._two_boosters(second_trip=None))
+        self.assertEqual(got["P6", "wire at trip current"].verdict, cc.CANNOT)
+
+    def test_a_length_missing_up_the_chain_is_named(self) -> None:
+        data = bench()
+        data["links"][2].update(awg=22)
+        data["links"][2].pop("length_m")
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("short at the far end", "voltage drop at trip current"):
+            row = got["P4", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertTrue(any(fact.startswith("P3 ") and "length" in fact for fact in row.missing), check)
+
+    def test_a_loop_of_dcc_links_is_not_a_booster_path(self) -> None:
+        # Review M2: a path cut where a loop closes does not start at a booster.
+        data = bench()
+        data["devices"] += [device("bd20", "sensor", 540)]
+        data["links"] += [link("track", "bd20", net="dcc", awg=22, length_m=0.3),
+                          link("bd20", "track", net="dcc", awg=22, length_m=0.3)]
+        got, _ = results(data)
+        row = got["P4", "short at the far end"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("loop" in fact for fact in row.missing))
+
     def test_wire_at_trip_current(self) -> None:
         # S58, cirkitt.md finding 2: the booster trip is the only overcurrent protection on track power.
-        # 5 A trip: 24 AWG (2.1 / 3.5 A) FAIL, 22 AWG (3.0 / 7.0 A) WARN, 20 AWG (5.0 / 11.0 A) OK.
-        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.WARN), (20, cc.OK)):
+        # 5 A trip, the feeder's own pair counted as a bundle of 2 (94%): 24 AWG 1.97 / 3.29 A FAIL,
+        # 22 AWG 4.70 / 6.58 A WARN, 20 AWG 4.70 / 10.34 A WARN (UNVERIFIED source), 18 AWG 9.40 A OK.
+        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.WARN), (20, cc.WARN), (18, cc.OK)):
             data = bench()
             data["devices"].append(device("bd20", "sensor", 540))
             data["links"].append(link("track", "bd20", net="dcc", awg=awg, length_m=0.2))

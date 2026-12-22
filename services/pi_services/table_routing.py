@@ -7,7 +7,8 @@ logic, servo, power, USB) and:
   off another run add the parent's length up to the branch point);
 - checks each run with Cirkitt Designer's own tables and thresholds (cirkitt_wire, cirkitt_wirechecks):
   DCC conductors at the CSB1's trip current (WARN above 0.25 V, FAIL above 0.5 V per conductor), DC
-  conductors against 1.5% / 2.5% of the voltage, gauge against the current when the current is known.
+  conductors against 1.5% / 2.5% of the voltage, gauge against the current when the current is known,
+  and a DCC run's gauge against the trip current even when a running current is recorded (S58).
   When the current is not known it says how much the run could carry instead (never guessed);
 - checks separation: a DCC run and a logic, servo or USB run must stay ``keep_apart_in`` apart when they
   run alongside, and cross at right angles when they cross;
@@ -315,13 +316,13 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
         # current is recorded: an overload under the trip is never cut (S58).
         verdict = cc.OK if trip <= low else cc.WARN if trip <= high else cc.FAIL
         out.append(Check(name, "gauge at trip current", verdict,
-                         f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {bundle} running together "
-                         f"(rated {low:.2f} A at 60 degC)"))
+                         f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {bundle} running together, "
+                         f"{cw.rating_text(run.awg, low, high)}"))
     if run.current_a is not None:
         amps = run.current_a
         verdict = cc.OK if amps <= low else cc.WARN if amps <= high else cc.FAIL
         out.append(Check(name, "gauge vs current", verdict,
-                         f"{amps:g} A on {run.awg} AWG, {bundle} running together (rated {low:.2f} A at 60 degC)"))
+                         f"{amps:g} A on {run.awg} AWG, {bundle} running together, {cw.rating_text(run.awg, low, high)}"))
         if group.net != "dcc":
             if volts:
                 pct = amps * ohm / volts * 100
@@ -330,7 +331,8 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
             else:
                 out.append(Check(name, "voltage drop", cc.CANNOT, "Needs the supply voltage of this group."))
     elif not (group.net == "dcc" and trip):
-        text = f"Current not known. {where} carries up to {low:.2f} A within the 60 degC rating ({bundle} running together)"
+        text = (f"Current not known. {where} can take up to {low:.2f} A within {cw.lower_rating(run.awg)} "
+                f"({bundle} running together)")
         if group.net != "dcc":
             if volts:
                 text += f", and up to {_max_amps_for_drop(volts * cwc.WIRE_DROP_WARN_PCT / 100, run.awg, length_m):.2f} A " \

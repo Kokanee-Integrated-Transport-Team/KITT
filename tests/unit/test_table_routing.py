@@ -147,7 +147,7 @@ class CheckTests(unittest.TestCase):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))
         (c,) = tr.check_run(r, r.run("L"))
         self.assertEqual(c.verdict, cc.CANNOT)
-        self.assertIn("carries up to", c.text)
+        self.assertIn("can take up to", c.text)
 
     def test_known_logic_current_is_checked(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22, "current_a = 0.1"))

@@ -57,12 +57,31 @@ class WireCheckTests(unittest.TestCase):
 
     def test_dcc_wire_against_the_trip(self) -> None:
         # S58: each DCC conductor against the booster trip (5 A), the only overcurrent protection.
-        for awg, verdict in ((24, cc.FAIL), (22, cc.WARN), (20, cc.OK)):
+        for awg, verdict in ((24, cc.FAIL), (22, cc.WARN), (20, cc.WARN), (18, cc.OK)):
             w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": awg, "length_m": 0.2, "link": "csb1 -> track"}))
             got = by_check(wc.run(w), "W1")
             self.assertEqual(got["wire at trip current"].verdict, verdict, awg)
         w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"length_m": 0.2, "link": "csb1 -> track"}))
         self.assertEqual(by_check(wc.run(w), "W1")["wire at trip current"].verdict, cc.CANNOT)
+
+    def test_feeder_wire_takes_the_booster_trip(self) -> None:
+        # Review C4: a feeder wire whose link records no trip uses the booster output's, for its drop too.
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("hub", "power", 600))
+        data["links"][2]["to"] = "hub"                                          # csb1 -> hub, trip 5 A
+        data["links"].append(load_bench.link("hub", "track", net="dcc", awg=22, length_m=0.3))
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 22, "length_m": 1.0,
+                       "link": "hub -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertNotEqual(got["wire voltage drop"].verdict, cc.CANNOT)
+        self.assertIn("5.00 A (trip)", got["wire voltage drop"].text)
+        trip = got["wire at trip current"]
+        self.assertEqual(trip.verdict, cc.WARN)
+        self.assertIn("out-and-back pair", trip.text)                          # review M4: says the derating
 
     def test_dcc_drop_at_trip_current(self) -> None:
         w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": 22, "length_m": 1.0, "link": "csb1 -> track"}))
@@ -97,11 +116,11 @@ class WireCheckTests(unittest.TestCase):
             "schema_version": 1,
             "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"},
                       {"id": "track", "part": "rail", "ref": "TR1"}],
-            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 22, "current_a": 2.5,
+            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 24, "current_a": 2.5,
                        "link": "psu -> csb1"}]})])
         got = by_check(wc.run(w), "W1")["wire current"]
-        self.assertEqual(got.verdict, cc.WARN)              # 2.5 A > 3 A x 0.76 = 2.28 A
-        self.assertIn("5 in a bundle", got.text)
+        self.assertEqual(got.verdict, cc.WARN)              # 24 AWG: 2.5 A > 2.1 A x 0.76 = 1.60 A, < 2.66 A
+        self.assertIn("derated for 5 wires in a bundle", got.text)
 
     def test_missing_facts_are_named(self) -> None:
         w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {}))
