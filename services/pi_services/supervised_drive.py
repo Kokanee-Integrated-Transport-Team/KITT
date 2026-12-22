@@ -5,9 +5,10 @@
 
 Approved by the owner on 2026-12-11, on the test track only, forward only: loco 6313 up to step 24, and
 (later the same day: "645 is on the track not 6313. allow for changing speed up to 60") loco 645 up to step 60.
-Each loco's limits are fixed in DRIVE_LIMITS. A live drive starts a guardian process (drive_guardian.py) that
-sends the stop sequence if this program dies without a confirmed stop. If the Pi itself dies, the loco keeps going
-at up to its cap until track power is cut.
+Each loco's limits are fixed in DRIVE_LIMITS. A live drive with 645 is refused until R-24's CV122 read of its
+decoder is recorded in kitt/locos/roster.toml with Remember Current Speed off (D-373, D-494). A live drive starts a
+guardian process (drive_guardian.py) that sends the stop sequence if this program dies without a confirmed stop.
+If the Pi itself dies, the loco keeps going at up to its cap until track power is cut.
 How to run it, the limits and the power-cut drill: docs/supervised-drive.md.
 
 Named test-oval exception (D-317, CLAUDE.md "Named test-oval exceptions"): on the test oval only, within M-01's
@@ -32,7 +33,8 @@ What a run does, in order:
    or the like) looks like a local terminal and is caught only by the typed checklist item "You can see the
    whole oval from this keyboard". --layout full (the full-size layout needs real
    sensors); --checked (every answer is typed); any loco not in DRIVE_LIMITS (6313 and 645); for a live
-   drive, another program holding the CSB1 port.
+   drive, loco 645 without a usable CV122 record showing Remember Current Speed off (D-373, D-494; checked
+   again in live_transport) and another program holding the CSB1 port.
 2. Preflight: your name, the mute question (only for a loco with a known mute function: 6313's F8) and seven
    checklist items, one at a time. Nothing is pre-typed: you type every answer yourself, and so for ON and GO.
 3. The port opens. If another program also has it open (it opened the port during the checklist), the port
@@ -102,6 +104,7 @@ import subprocess
 import sys
 import threading
 import time
+import tomllib
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
@@ -116,6 +119,13 @@ from services.pi_services import supervised_lap as sl
 
 REPO = sl.REPO
 DEFAULT_LOG = REPO / "services" / "data" / "supervised_drives.log"
+ROSTER = sl.ROSTER     # kitt/locos/roster.toml: the CV122 record (D-494). Looked up when read; no option overrides it.
+
+# D-373, D-491, D-494: these locos run live (drive or lap) only with a recorded CV122 read of their decoder
+# showing Remember Current Speed off. Unknown counts as on (D-001): a missing or unusable record refuses.
+CV122_REQUIRED: FrozenSet[int] = frozenset({645})
+CV122_REMEMBER_SPEED = 2                   # CV122 bit 1 (JMRI's ESU definition, docs/safe-start-design.md)
+CV122_EARLIEST = dt.date(2026, 12, 20)     # D-373's date: an older value (DecoderPro's 2026-08-07) is not a read
 
 APPROVED = "2026-12-11"   # the owner approved the drive's commands, locos and limits on this date
 
@@ -256,7 +266,8 @@ from services.pi_services.remote_session import (  # noqa: E402,F401
 def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional[str]]] = None) -> Optional[str]:
     """Why this drive may not run, or None. Checks the command line, the environment and this program's
     parent processes (remote_ancestor, from /proc), then remote_session.remote_reason, which also catches a
-    running screen-sharing server (D-496): opens no device."""
+    running screen-sharing server (D-496), and for a live 645 drive reads its CV122 record in
+    kitt/locos/roster.toml (D-373, D-494): opens no device."""
     if not (_is_tty(stdin) and _is_tty(stdout)):
         return "the supervised drive needs a terminal for both input and output: a person must type every answer"
     found = next((name for name in _REMOTE_ENV if environ.get(name)), None)
@@ -278,6 +289,77 @@ def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional
     loco = getattr(args, "loco", DRIVE_LOCO)
     if _drive_loco(loco) is None:
         return f"the supervised drive runs loco {drive_locos_text()} only (not {loco})"
+    if not getattr(args, "simulate", False):
+        return cv122_refusal(loco, "drive")
+    return None
+
+
+def _utc_today() -> dt.date:
+    return dt.datetime.now(dt.timezone.utc).date()
+
+
+def read_cv122_record(loco: int) -> Tuple[Optional[int], str, str]:
+    """(cv122, cv122_read, problem) from ``loco``'s entry in ROSTER (D-494). cv122 is None with problem "" when
+    the entry has no cv122 key (no record), and None with a problem when the roster or record cannot be used."""
+    path = pathlib.Path(ROSTER)
+    try:
+        with open(path, "rb") as f:
+            data = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        return None, "", f"cannot read {path.name}: {exc}"
+    entries = data.get("locos")
+    matches = []
+    for raw in entries if isinstance(entries, list) else []:
+        try:
+            if int(raw["id"]) == loco:          # the rule load_roster uses: id = "645" or 645.0 also match
+                matches.append(raw)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+    if len(matches) != 1:
+        return None, "", f"{len(matches)} entries for loco {loco}, not one"
+    raw = matches[0]
+    if type(raw["id"]) is not int:
+        return None, "", f"id {raw['id']!r} is not the integer {loco}"
+    if "cv122" not in raw:
+        return None, "", ""
+    cv122, read = raw["cv122"], raw.get("cv122_read")
+    if type(cv122) is not int or not 0 <= cv122 <= 255:
+        return None, "", f"cv122 {cv122!r} is not an integer 0 to 255"
+    if not isinstance(read, str):
+        return None, "", f"cv122_read {read!r} is not a string starting with the date of the read"
+    found = re.match(r"([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])", read)
+    try:
+        when = dt.date.fromisoformat(found.group(1)) if found else None
+    except ValueError:
+        when = None
+    if when is None:
+        return None, "", f"cv122_read {read!r} does not start with a valid YYYY-MM-DD date"
+    if when < CV122_EARLIEST:
+        return None, "", f"cv122_read is dated {when}, before D-373 ({CV122_EARLIEST})"
+    today = _utc_today()
+    if when > today:
+        return None, "", f"cv122_read is dated {when}, after today ({today} UTC on this computer's clock)"
+    return cv122, read, ""
+
+
+def cv122_refusal(loco, run: str) -> Optional[str]:
+    """Why a live ``run`` ("drive" or "lap") with ``loco`` is refused under D-373, D-491 and D-494, or None.
+    Reads the roster only for a loco in CV122_REQUIRED. Independent of D-323: lap_scheduler's D-323 flag is not
+    read, so lifting it does not lift this, and a record does not lift D-323."""
+    if isinstance(loco, bool) or loco not in CV122_REQUIRED:
+        return None
+    rule = "D-373" if run == "drive" else "D-373 and D-491"
+    head = f"loco {loco} is refused for a live {run} under {rule}"
+    cv122, read, problem = read_cv122_record(loco)
+    if problem:
+        return f"{head}: {loco}'s CV122 record in kitt/locos/roster.toml cannot be used ({problem})"
+    if cv122 is None:
+        tail = f". --drive --simulate --loco {loco} still runs" if run == "drive" else ""
+        return (f"{head}: no recorded CV122 read shows Remember Current Speed (CV122 bit 1) off. R-24's read of "
+                f"{loco}'s decoder goes in kitt/locos/roster.toml (cv122, cv122_read), by a PR the owner approves. "
+                f"No typed checklist item stands in{tail}")
+    if cv122 & CV122_REMEMBER_SPEED:
+        return f"{head}: the recorded CV122 read (cv122 = {cv122}, {read}) shows Remember Current Speed on"
     return None
 
 
@@ -1351,6 +1433,9 @@ def live_transport(port: str, baud: int, command_timeout_s: float,
     plan = DRIVE_PLAN if plan is None else plan
     if DRIVE_PLANS.get(plan.loco) != plan:
         raise ValueError(f"not an approved drive plan: loco {plan.loco!r}")
+    why = cv122_refusal(plan.loco, "drive")      # D-373, D-494: again here, so no caller builds a live 645 link
+    if why:
+        raise ValueError(why)
     link = dcc.SupervisedSerialTransport(port, baud, command_timeout_s, allowed_commands=plan.commands,
                                          arm_live=True, exclusive=True, logger=quiet_log,
                                          tap=lt.LinkTap("csb1", program="lap_scheduler supervised --drive"))
@@ -1424,6 +1509,9 @@ def _drive(args, site: Optional[Tuple[str, int, float]],
     plan = DRIVE_PLANS[getattr(args, "loco", DRIVE_LOCO)]    # refusal() has checked the loco
     note = "" if live else " (Simulated.)"
     _banner(plan, site)
+    if not live and plan.loco in CV122_REQUIRED:
+        print(f"A live drive with loco {plan.loco} is refused under D-373 until its CV122 read is recorded with "
+              "Remember Current Speed off.")
     saved, problem = km.read_state(getattr(args, "mute_state", km.STATE_FILE))
     mute_saved = None if problem else saved.muted
     control = _open_control(site, plan)
@@ -1449,8 +1537,13 @@ def _drive(args, site: Optional[Tuple[str, int, float]],
             return input(prompt)
 
         if live:
-            transport = live_transport(*site, holders=holders, plan=plan,
-                                       log_path=getattr(args, "drive_log", DEFAULT_LOG))
+            try:
+                transport = live_transport(*site, holders=holders, plan=plan,
+                                           log_path=getattr(args, "drive_log", DEFAULT_LOG))
+            except ValueError as exc:     # e.g. 645's CV122 record (D-373) changed since refusal(): nothing opened
+                out.say(f"{exc}. Nothing was opened.")
+                out.close(1.0)
+                return 2
         else:
             transport = FakeCSB1(plan.commands, loco=plan.loco)    # simulation: in-process, nothing is opened
         fd = sys.stdin.fileno()

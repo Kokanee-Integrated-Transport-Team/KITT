@@ -89,6 +89,19 @@ class FirmwareTableTests(unittest.TestCase):
             self.assertEqual(tm.classify_raw(f"<{letter}>")[0], B, letter)
             self.assertEqual(tm.classify_raw(f"<{letter} 1 2>")[0], B, letter)
 
+    def test_cv122_is_protected(self) -> None:
+        # 645's LokPilot 5 "remember current speed" (M-15, D-373): never set from the throttle (S34).
+        self.assertIn(122, tm.PROTECTED_CVS)
+        for command in ("<w 645 122 0>", "<w 645 122 1>", "<b 645 122 1 1>", "<W 122 0>", "<B 122 1 1>"):
+            tier, why = tm.classify_raw(command)
+            self.assertEqual(tier, B, command)
+            self.assertIn("remember its speed", why)
+
+    def test_speed_zero_locos_match_the_lap(self) -> None:
+        from services.pi_services import supervised_lap as sl
+        self.assertEqual(tm.SPEED_ZERO_LOCOS, sl.SPEED_ZERO_LOCOS)
+        self.assertEqual(set(tm.SPEED_ZERO_LOCOS), {6313, 3176, 645, 688})      # M-09
+
     def test_protected_cvs(self) -> None:
         for cv in (1, 2, 3, 4, 5, 6, 7, 8, 17, 18, 19, 20, 21, 22, 23, 24, 25, 29, 65, 66, 67, 80, 94, 95):
             self.assertIn(cv, tm.PROTECTED_CVS, cv)
@@ -197,6 +210,50 @@ class RawSessionTests(unittest.TestCase):
         self.assertIn("e-stop lock", self.session.raw("<t 645 30 1>")[1])
         self.assertTrue(self.session.stop(6313)[0])                       # stopping still works
         self.assertEqual(self.session.wanted[645][0], 0)
+
+    def test_a_raw_power_off_latches_the_stop(self) -> None:
+        # S34: <0> latches as EMERGENCY STOP does; the CSB1 keeps each loco's speed through it.
+        for command in ("<0>", "<0 MAIN>", "<0 PROG>", "<0 A>"):
+            with self.subTest(command):
+                ok, _ = self.session.raw(command)
+                self.assertTrue(ok)
+                self.assertEqual(self.sent()[-1], command)
+                self.assertIn(command, self.session.stop_latch)
+                ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
+                self.assertFalse(ok)
+                self.assertIn("stays off", text)
+                self.assertFalse(self.session.set_speed(6313, 20, True)[0])
+                self.assertFalse(self.session.raw("<t 6313 20 1>")[0])
+                self.assertTrue(self.session.raw("<t 6313 0 1>")[0])          # stopping still works
+                self.assertTrue(self.session.clear_stop("ON")[0])
+
+    def test_raw_power_on_sends_speed_zero_to_every_roster_loco_first(self) -> None:
+        # M-09: speed 0 to every roster loco, then the power on; nothing resumes on its own.
+        self.assertTrue(self.session.add_loco(645)[0])
+        self.session.wanted[645] = (30, False)
+        self.session.wanted[6313] = (20, True)
+        before = len(self.sent())
+        ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
+        self.assertTrue(ok, text)
+        self.assertEqual(self.sent()[before:],
+                         ["<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 0>", "<t 688 0 1>", "<1 MAIN>"])
+        self.assertEqual(self.session.wanted[645], (0, False))
+        self.assertEqual(self.session.wanted[6313], (0, True))
+
+    def test_raw_power_on_stops_extra_locos_too(self) -> None:
+        self.session.wanted[1234] = (0, True)
+        before = len(self.sent())
+        self.assertTrue(self.session.raw("<1>", "CONFIRM")[0])
+        self.assertEqual(self.sent()[before:][-2:], ["<t 1234 0 1>", "<1>"])
+
+    def test_raw_power_on_is_refused_when_speed_zero_cannot_be_recorded(self) -> None:
+        self.session.audit = pathlib.Path(self.tmp.name)                 # a folder: cannot be appended to
+        before = len(self.sent())
+        ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
+        self.assertFalse(ok)
+        self.assertIn("M-09", text)
+        self.assertIn("audit record could not be written", text)
+        self.assertEqual(len(self.sent()), before)                        # nothing sent, the power on included
 
     def test_a_raw_estop_cuts_power_and_holds_speed_at_zero_until_on(self) -> None:
         self.assertTrue(self.session.raw("<!>")[0])

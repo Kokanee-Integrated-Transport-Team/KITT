@@ -1116,8 +1116,17 @@ class ThrottleSession:
         if refused:
             self._audit("raw refused", command=command, why=refused)
             return False, f"Refused even in debug: {refused}."
+        if tm.raw_power_on(command):
+            refused = self._speed_zero_before_power_on()
+            if refused:
+                self._audit("raw refused", command=command, why=refused)
+                return False, f"Refused even in debug: {refused}."
         if tm.raw_estop(command):
             self._all_stopped()
+            self._latch_stop(f"a raw {command} was sent")
+        elif tm.raw_power_off(command):
+            # Track power off latches the stop as EMERGENCY STOP does: the CSB1 keeps each loco's speed through
+            # it, so power returns only after a typed ON, and then with speed 0 sent first (M-09).
             self._latch_stop(f"a raw {command} was sent")
         result = self._send(command, f"raw ({tier}): {why}")
         speed = tm.raw_speed(command)
@@ -1130,6 +1139,24 @@ class ThrottleSession:
         if tm.raw_estop(command):
             self._send("<0>", "all track power off, as the EMERGENCY STOP button does")
         return result
+
+    def _speed_zero_before_power_on(self) -> str:
+        """M-09: before a raw power on, send speed 0 to every roster loco (and any other loco this window has
+        asked a speed of), each recorded, so nothing resumes on its own when power returns. Returns why it could
+        not, or "": then the power on is refused and nothing more is sent."""
+        cabs = list(tm.SPEED_ZERO_LOCOS) + sorted(c for c in self.wanted if c not in tm.SPEED_ZERO_LOCOS)
+        failed = self._audit("speed 0 before power on", locos=cabs)
+        if failed:
+            return f"speed 0 cannot be sent first to every roster loco (M-09): {failed}"
+        for cab in cabs:
+            forward = self.wanted.get(cab, (0, True))[1]
+            ok, text = self._send(tm.cmd_speed(cab, 0, forward), "speed 0 before track power on (M-09)")
+            if not ok or text.find("Warning") >= 0:
+                return f"speed 0 could not be sent to {cab} first (M-09): {text}"
+            if cab in self.wanted:
+                self.wanted[cab] = (0, forward)
+            self.speed_unknown.discard(cab)
+        return ""
 
     def _stop_refusal(self) -> str:
         """Why no speed above 0 may be asked for now, or "": a stop latched in this window, or the CSB1's
