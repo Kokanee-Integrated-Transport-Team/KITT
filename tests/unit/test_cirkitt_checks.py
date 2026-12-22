@@ -1048,6 +1048,20 @@ class CheckTests(unittest.TestCase):
                           link("t6", "s", net="dcc", awg=14, length_m=0.3)]
         self._p3_cannot(data, "X4b")
 
+    def test_a_link_to_another_booster_on_the_same_output(self) -> None:
+        # Round 17, HA: csb1 MAIN -> track and csb1 -> b2 (b2 true) on the same output (case and spaces
+        # ignored): MAIN is joined to b2, so csb1 -> track reads CANNOT. On different outputs it grades.
+        for outputs, verdict in ((("MAIN", "MAIN"), cc.CANNOT), (("OUT_1", "out_1"), cc.CANNOT),
+                                 (("MAIN", "PROG"), cc.OK)):
+            data = self._heavy(self._b2(True))
+            data["devices"][2]["dcc_source"] = True
+            data["links"][2].update(awg=22, output=outputs[0])
+            data["links"].append(link("csb1", "b2", net="dcc", awg=14, length_m=0.3, trip_a=5.0, output=outputs[1]))
+            row = results(data)[0]["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, verdict, outputs)
+            if verdict == cc.CANNOT:
+                self.assertTrue(any("wiring: P4 CSB1 -> B2" in f for f in row.missing), row.missing)
+
     def test_a_logic_power_net_link_out_of_a_booster_is_asked_about(self) -> None:
         # Round 14, N2: csb1 -logic dcc-> t4 with b2 -> t4: csb1 -> track reads CANNOT naming the kind.
         # HZ: track -logic dcc-> b2 (a booster taking its signal from the rails) still grades.

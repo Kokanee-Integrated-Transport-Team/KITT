@@ -560,8 +560,10 @@ def _group_facts(system: ls.System, link: ls.Link, siblings: bool) -> List[str]:
         booster = l.src
         for other in _power_in(system, booster) + _power_out(system, booster):
             far = other.dst if other.src == booster else other.src
-            if other is l or other.elec.net != "dcc" or _booster_source(system, far):
-                continue                   # straight to another booster: the output rule below applies
+            same = (other.src == booster and l.elec.output and other.elec.output
+                    and _same_output(l.elec.output, other.elec.output))
+            if other is l or other.elec.net != "dcc" or (_booster_source(system, far) and not same):
+                continue                   # straight to another booster on another output: the rule below
             if (other.src == booster and l.elec.output and other.elec.output
                     and not _same_output(l.elec.output, other.elec.output)):
                 continue                   # a different output of this booster
