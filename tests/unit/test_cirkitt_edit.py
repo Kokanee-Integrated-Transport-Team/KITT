@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_edit as ed
 from services.pi_services import cirkitt_editor_gui as ceg
@@ -69,6 +70,65 @@ class DraftTests(unittest.TestCase):
         self.assertFalse(d.dirty)
         with self.assertRaises(ed.EditError):
             d.undo()
+
+    def test_a_wire_to_a_pi_header_pin_is_refused(self) -> None:
+        # S60, D-267: the editor refuses it and changes nothing; a USB port is allowed.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.add_wire("test-track.toml", "pi:GPIO2", "csb1:USB")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+        d.add_wire("test-track.toml", "pi:USB_1", "csb1:USB")
+
+    def test_mega_ground_or_track_output_to_the_pi_power_input_is_refused(self) -> None:
+        # S60 review round, B1: PWR_IN and GND take only a Pi supply part; none exists yet, so all are refused.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.place_part("test-track.toml", "mega9", "arduino-mega-2560", "U8", title="Second Mega")
+        before = json.dumps(d.data, sort_keys=True)
+        for a, b in (("mega9:GND1", "pi:GND"), ("mega9:5V", "pi:PWR_IN"), ("csb1:TRACK_A_1", "pi:PWR_IN"),
+                     ("csb1:TRACK_A_2", "pi:GND"), ("mega9:D2", "pi:USB_1")):
+            with self.assertRaises(ed.EditError) as caught:
+                d.add_wire("test-track.toml", a, b)
+            self.assertIn("D-267", str(caught.exception))
+            self.assertIn({"mega9": "U8 Second Mega", "csb1": "U2"}[a.split(":")[0]], str(caught.exception))
+            self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_a_second_violation_on_a_held_draft_is_refused(self) -> None:
+        # Round 2, P4: a draft that already holds a violation still refuses a change that adds another.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.place_part("test-track.toml", "mega9", "arduino-mega-2560", "U8", title="Second Mega")
+        d.data["test-track.toml"].setdefault("wires", []).append({"id": "W900", "from": "mega9:5V", "to": "pi:PWR_IN"})
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.add_wire("test-track.toml", "csb1:TRACK_A_1", "mega9:5V")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_an_unlisted_pi_lookalike_is_refused(self) -> None:
+        # D-001: a part that looks like a Pi but is in no Pi table cannot be placed.
+        from services.pi_services import cirkitt_model as cm
+        d = self.draft
+        d.parts["rpi-cm5"] = cm.parse_part({"id": "rpi-cm5", "title": "CM5", "pins": [{"name": "GPIO2", "type": "passive"}]}, "t")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.place_part("test-track.toml", "cm5", "rpi-cm5", "U7", title="CM5")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_a_draft_holding_a_pi_header_wire_is_not_exported(self) -> None:
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.data["test-track.toml"].setdefault("wires", []).append({"id": "W099", "from": "pi:GPIO2", "to": "csb1:USB"})
+        target = pathlib.Path(tempfile.mkdtemp()) / "out.patch"
+        with mock.patch.object(ed, "check_patch_path", lambda p: pathlib.Path(p)):
+            with self.assertRaises(ed.EditError) as caught:
+                d.export_patch(target)
+        self.assertIn("D-267", str(caught.exception))
+        self.assertFalse(target.exists())
 
     def test_bad_changes_are_refused_and_change_nothing(self) -> None:
         d = self.draft
