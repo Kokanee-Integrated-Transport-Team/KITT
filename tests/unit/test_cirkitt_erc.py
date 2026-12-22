@@ -6,6 +6,7 @@ import io
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
@@ -226,7 +227,7 @@ class PiHeaderTests(unittest.TestCase):
         return [f for f in ce.run_erc(self.wiring_of(wires, extra)) if f.rule == "D-267"]
 
     def wiring_of(self, wires, extra=()):
-        parts = dict(PARTS, **PI_PARTS)
+        parts = dict(PARTS, **PI_PARTS, **getattr(self, "more_parts", {}))
         places = [{"id": "pi", "part": "raspberry-pi-5", "ref": "U1"}, {"id": "pi4", "part": "raspberry-pi-4", "ref": "U2"},
                   {"id": "supply", "part": "raspberry-pi-psu-27w", "ref": "PS1"},
                   {"id": "cooler", "part": "raspberry-pi-cooler", "ref": "M1"},
@@ -242,8 +243,8 @@ class PiHeaderTests(unittest.TestCase):
                 "wires": [{"id": f"W{i:03}", "from": a, "to": b} for i, (a, b) in enumerate(wires, 1)]}
         return cm.parse_wiring(system(), parts, [("bench.toml", data)])
 
-    def assertError(self, wires, *names):
-        found = self.d267(wires)
+    def assertError(self, wires, *names, extra=()):
+        found = self.d267(wires, extra)
         self.assertTrue(found, wires)
         self.assertTrue(all(f.level == ce.ERROR for f in found))
         for name in names:
@@ -404,6 +405,76 @@ class PiHeaderTests(unittest.TestCase):
             self.assertTrue(ce.is_pi_lookalike(ident), ident)
         for ident in ("Raspberry_Pico", "RPi-Pico", "rp2040-zero"):
             self.assertFalse(ce.is_pi_lookalike(ident), ident)
+
+    def round5(self, extra_parts, supplies=(), accessories=None):
+        """Synthetic Pi supply and accessory parts for round 5, listed in the tables for this test only."""
+        self.more_parts = {q.id: q for q in extra_parts}
+        self.addCleanup(lambda: setattr(self, "more_parts", {}))
+        for patcher in (mock.patch.object(ce, "PI_SUPPLY_IDS", ce.PI_SUPPLY_IDS | frozenset(supplies)),
+                        mock.patch.dict(ce.PI_ACCESSORY_PINS, accessories or {})):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def place(self, *places):
+        return [{"id": ident, "part": part_id, "ref": f"X{i}"} for i, (ident, part_id) in enumerate(places, 1)]
+
+    def test_a_real_shaped_usb_c_supply_is_allowed(self) -> None:
+        # Round 5, F1/F2: bridged VBUS pins and four bridged GND pins compare by conductor, not pin name.
+        self.round5([part("psu-usbc", [("VBUS_A", "power_out"), ("VBUS_B", "power_out"), ("GND1", "passive"),
+                                       ("GND2", "passive"), ("GND3", "passive"), ("GND4", "passive"), ("CC", "passive")],
+                          bridges=[("VBUS_A", "VBUS_B"), ("GND1", "GND2"), ("GND2", "GND3"), ("GND3", "GND4")],
+                          drives=[{"plus": "VBUS_A", "minus": "GND1", "volts": 5.1}])], supplies=["psu-usbc"])
+        uc = self.place(("uc", "psu-usbc"))
+        self.assertFalse(self.d267([("uc:VBUS_B", "pi:PWR_IN")], uc))
+        full = [("uc:VBUS_B", "pi:PWR_IN"), ("uc:GND3", "pi:GND"), ("cooler:FAN_5V", "pi:FAN_5V"),
+                ("cooler:FAN_GND", "pi:FAN_GND"), ("nvme:PCIE_5V", "pi:PCIE_5V_1"), ("bat:BAT_POS", "pi:RTC_BAT"),
+                ("pi:USB_1", "csb1:USB")]
+        self.assertFalse(self.d267(full, uc))
+        self.assertError([("uc:VBUS_B", "pi:PWR_IN"), ("uc:GND4", "csb1:TRACK_A_2"), ("pi:USB_1", "csb1:USB")], "uc", extra=uc)
+
+    def test_internal_sources_inside_listed_parts_count(self) -> None:
+        # Round 5, T1: a source pin bridged inside a listed cooler, RTC battery or supply is checked.
+        cooler = {pin: frozenset({pin}) for pin in ce.PI_CONNECTORS["FAN"]}
+        self.round5([part("cooler-12", [("FAN_5V", "power_in"), ("FAN_GND", "passive"), ("V12", "power_out")],
+                          bridges=[("FAN_5V", "V12")]),
+                     part("cooler-9", [("FAN_5V", "power_in"), ("FAN_GND", "passive"), ("V9", "passive"), ("N9", "passive")],
+                          bridges=[("FAN_GND", "V9")], drives=[{"plus": "V9", "minus": "N9", "volts": 9.0}]),
+                     part("rtc-9v", [("BAT_POS", "passive"), ("BAT_NEG", "passive"), ("V9", "power_out")],
+                          bridges=[("BAT_POS", "V9")], drives=[{"plus": "BAT_POS", "minus": "BAT_NEG", "volts": 3.0}]),
+                     part("rtc-cell", [("BAT_POS", "passive"), ("BAT_NEG", "passive")],
+                          drives=[{"plus": "BAT_POS", "minus": "BAT_NEG", "volts": 3.0}]),
+                     part("psu-12", [("V_OUT", "power_out"), ("GND", "passive"), ("V12", "passive"), ("G12", "passive")],
+                          bridges=[("V_OUT", "V12")], drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1},
+                                                              {"plus": "V12", "minus": "G12", "volts": 12.0}])],
+                    supplies=["psu-12"],
+                    accessories={"cooler-12": cooler, "cooler-9": cooler, "rtc-9v": {"RTC_BAT": frozenset({"BAT_POS"})},
+                                 "rtc-cell": {"RTC_BAT": frozenset({"BAT_POS"})}})
+        places = self.place(("c12", "cooler-12"), ("c9", "cooler-9"), ("r9", "rtc-9v"), ("rc", "rtc-cell"), ("p12", "psu-12"))
+        self.assertTrue(self.d267([("c12:FAN_5V", "pi:FAN_5V")], places))
+        self.assertTrue(self.d267([("c9:FAN_GND", "pi:FAN_GND"), ("c9:N9", "mega:5V")], places))
+        self.assertTrue(self.d267([("r9:BAT_POS", "pi:RTC_BAT")], places))
+        self.assertFalse(self.d267([("rc:BAT_POS", "pi:RTC_BAT")], places))
+        self.assertTrue(self.d267([("p12:V_OUT", "pi:PWR_IN"), ("p12:GND", "pi:GND"), ("p12:G12", "mega:5V")], places))
+
+    def test_every_port_of_a_supply_on_the_pi_is_checked(self) -> None:
+        # Round 5, V2: the minus of every port whose plus is on PWR_IN; V1: a split rail's COM on the Pi GND.
+        self.round5([part("psu-two", [("V_OUT", "power_out"), ("GND", "passive"), ("G2", "passive")],
+                          drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}, {"plus": "V_OUT", "minus": "G2", "volts": 9.0}]),
+                     part("psu-split", [("V5", "power_out"), ("COM", "passive"), ("VNEG", "passive")],
+                          drives=[{"plus": "V5", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VNEG", "volts": 5.0}])],
+                    supplies=["psu-two", "psu-split"])
+        two, split = self.place(("two", "psu-two")), self.place(("split", "psu-split"))
+        self.assertError([("two:V_OUT", "pi:PWR_IN"), ("two:GND", "pi:GND"), ("two:G2", "mega:5V")], "two", extra=two)
+        self.assertError([("split:V5", "pi:PWR_IN"), ("split:COM", "pi:GND"), ("split:VNEG", "mega:5V")], "split", extra=split)
+        self.assertFalse(self.d267([("split:V5", "pi:PWR_IN"), ("split:COM", "pi:GND")], split))
+
+    def test_two_violations_never_share_a_key(self) -> None:
+        # Round 5, editor masking: each violation has its own key, so the editor sees a second one.
+        ends = ce.pi_header_ends(self.wiring_of([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "csb1:TRACK_A_2"),
+                                                 ("mega:5V", "pi:FAN_5V")]))
+        self.assertEqual(len(ends), len(set(ends)))
+        self.assertTrue(any(other == ("supply", "GND") for _, _, other in ends))
+        self.assertTrue(any(other == ("mega", "5V") for _, _, other in ends))
 
     def test_same_wording_as_the_inventory_rule(self) -> None:
         from services.pi_services import kitt_inventory as ki

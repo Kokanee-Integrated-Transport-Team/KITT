@@ -232,9 +232,9 @@ def _allowed(wiring: cm.Wiring, pi_pin: str, ref: cm.PinRef) -> bool:
     if connector == "USB_C":
         if part.id not in PI_SUPPLY_IDS:
             return False
-        ports = [p for p in part.drives if p.kind == "dc" and p.volts is not None
-                 and PI_SUPPLY_VOLTS[0] <= p.volts <= PI_SUPPLY_VOLTS[1]]
-        return ref[1] in {p.plus if pi_pin == "PWR_IN" else p.minus for p in ports}
+        conductor = _conductors(part)
+        return conductor.get(ref[1]) in {conductor.get(p.plus if pi_pin == "PWR_IN" else p.minus)
+                                         for p in _five_volt_ports(part)}
     return ref[1] in PI_ACCESSORY_PINS.get(part.id, {}).get(pi_pin, frozenset())
 
 
@@ -276,10 +276,38 @@ def _pi_nets(wiring: cm.Wiring) -> List[cm.Net]:
     return nets
 
 
-def _supply_pairs(part: cm.Part) -> Set[Tuple[str, str]]:
-    """(plus, minus) of each dc drives port of about 5 V: the pairs a Pi supply may put on PWR_IN and GND."""
-    return {(p.plus, p.minus) for p in part.drives if p.kind == "dc" and p.volts is not None
-            and PI_SUPPLY_VOLTS[0] <= p.volts <= PI_SUPPLY_VOLTS[1]}
+def _five_volt_ports(part: cm.Part) -> List[cm.Port]:
+    """The dc drives ports of about 5 V: the ports a Pi supply may put on PWR_IN and GND."""
+    return [p for p in part.drives if p.kind == "dc" and p.volts is not None
+            and PI_SUPPLY_VOLTS[0] <= p.volts <= PI_SUPPLY_VOLTS[1]]
+
+
+def _counts_on_net(wiring: cm.Wiring, ref: cm.PinRef, ends: Set[cm.PinRef]) -> bool:
+    """Is ``ref`` (a pin of another part on a Pi net) checked? A wire end always is, and so is every pin of a part
+    in no Pi table. Inside a Pi supply or accessory, a pin reached only through its bridges is checked when it
+    is a source: a power_out pin or a drives port pin, apart from the accessory's own table pins (an RTC battery's
+    cell on BAT_POS) and a supply's 5 V port pins (with power_out pins bridged to them, such as a second VBUS)."""
+    part = wiring.part_of(ref[0])
+    if ref in ends or not is_pi_accessory(part.id):
+        return True
+    pin = part.pin(ref[1])
+    in_ports = {x for port in part.drives for x in (port.plus, port.minus)}
+    power_out = pin is not None and pin.type == "power_out"
+    if part.id in PI_SUPPLY_IDS:
+        five = _five_volt_ports(part)
+        five_pins = {x for port in five for x in (port.plus, port.minus)}
+        if ref[1] in five_pins:
+            return False
+        other_ports = {x for port in part.drives if port not in five for x in (port.plus, port.minus)}
+        conductor = _conductors(part)
+        return ref[1] in other_ports or (power_out and conductor.get(ref[1]) not in {conductor.get(x) for x in five_pins})
+    table = {x for pins in PI_ACCESSORY_PINS.get(part.id, {}).values() for x in pins}
+    return (power_out or ref[1] in in_ports) and ref[1] not in table
+
+
+def _wire_at(wiring: cm.Wiring, pin: cm.PinRef) -> str:
+    """The wire that ends on ``pin``, else the pin itself, so two violations never share a key by accident."""
+    return next((w.id for w in wiring.wires if pin in (w.a, w.b)), f"{pin[0]}:{pin[1]}")
 
 
 def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
@@ -289,8 +317,9 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
     - on every net with a Pi pin (other wires and bridges included): a pin of another part that no Pi pin of
       the net allows; Pi pins of two boards; on a ground net, a Pi pin that is not a ground; on any other
       net, more than one Pi conductor (bridged pins are one), or more than one other pin on a USB net;
-    - PWR_IN and GND not from the same part and the same drives port: a supply's plus on PWR_IN with its
-      minus anywhere but the Pi's GND net, or a supply minus on the GND net with its plus elsewhere.
+    - a supply on PWR_IN and GND, by conductor and over every drives port: a plus on PWR_IN with its minus
+      wired anywhere but the Pi's GND net, a minus on the GND net with its plus wired anywhere but PWR_IN, a
+      split rail's COM on the GND net with its other rail wired, or a second supply.
     Nets here follow every part's bridges to the end (_pi_nets), so a pin behind a bridge chain counts."""
     out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
     for place in wiring.places.values():
@@ -319,10 +348,8 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
 
         anchor = pis[0]
         bad = [p for p in pis if p[0] != anchor[0]]
-        # Pins of other parts on the net. A pin of a Pi supply or accessory reached only through that part's own
-        # bridges is inside it (its table names the pins wired to the Pi); every other part's bridged pins count.
-        foreign = [p for p in net.pins if p not in pis
-                   and (p in ends or not is_pi_accessory(wiring.places[p[0]].part))]
+        # Pins of other parts on the net (_counts_on_net says which pins inside a Pi supply or accessory count).
+        foreign = [p for p in net.pins if p not in pis and _counts_on_net(wiring, p, ends)]
         if any(_is_ground(p[1]) for p in pis):
             bad += [p for p in pis if p[0] == anchor[0] and not _is_ground(p[1])]
             bad += [p for p in foreign if not any(_allowed(wiring, a[1], p) for a in pis)]
@@ -337,33 +364,39 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
             if PI_PIN_CONNECTOR.get(anchor[1]) in ("USB_A", "USB_C"):
                 bad += foreign[1:]                    # one USB-A port joins one device; one supply on PWR_IN
         out += [(wire_of(p), anchor, p) for p in dict.fromkeys(bad)]
-    # PWR_IN and GND from the same part and the same drives port. A supply whose plus is on PWR_IN has its
-    # matching minus on the Pi's GND net (and so nowhere else); a supply minus on the GND net has its plus on
-    # PWR_IN, or on nothing at all.
-    net_of = {ref: net for net in all_nets for ref in net.pins}
-
-    def wire_at(pin: cm.PinRef, fallback: Optional[cm.Net]) -> str:
-        return next((w.id for w in wiring.wires if pin in (w.a, w.b)),
-                    (fallback.wires[0] if fallback and fallback.wires else "?"))
+    # Supplies, by conductor (bridged pins are one), over every drives port of the part, whatever its voltage:
+    # a port whose plus is on PWR_IN has its minus on the Pi's GND net or unwired; a port whose minus is on the
+    # GND net has its plus on PWR_IN or unwired; a port with its minus on PWR_IN or its plus on the GND net (a
+    # split rail's COM) has its other pin unwired. One supply only on PWR_IN and GND.
+    net_of = {ref: net for net in all_nets for ref in net.pins if net.wires}
     for place in wiring.places.values():
         if not is_pi_part(place.part):
             continue
         pwr, gnd = net_of.get((place.id, "PWR_IN")), net_of.get((place.id, "GND"))
-        pluses = [p for p in (pwr.pins if pwr else ()) if wiring.places[p[0]].part in PI_SUPPLY_IDS]
-        matching = {(s[0], m) for s in pluses for p, m in _supply_pairs(wiring.part_of(s[0])) if p == s[1]}
-        for m in matching:
-            if m in net_of and net_of[m] is not gnd:          # unwired is harmless; anywhere else is not
-                out.append((wire_at(m, pwr), (place.id, "GND"), m))
-        minuses = [m for m in (gnd.pins if gnd else ()) if wiring.places[m[0]].part in PI_SUPPLY_IDS]
-        first = minuses[0][0] if minuses else None
-        for m in minuses:
-            if pluses:
-                bad = m not in matching
-            else:
-                bad = m[0] != first or any(mm == m[1] and (m[0], p) in net_of
-                                           for p, mm in _supply_pairs(wiring.part_of(m[0])))
-            if bad:
-                out.append((wire_at(m, gnd), (place.id, "GND"), m))
+        targets = [n for n in (pwr, gnd) if n is not None]
+        supplies = list(dict.fromkeys(p[0] for n in targets for p in n.pins
+                                      if wiring.places[p[0]].part in PI_SUPPLY_IDS))
+        for extra in supplies[1:]:
+            pin = next(p for n in targets for p in n.pins if p[0] == extra)
+            out.append((_wire_at(wiring, pin), (place.id, "PWR_IN" if pwr and pin in pwr.pins else "GND"), pin))
+        for sid in supplies[:1]:
+            part = wiring.part_of(sid)
+            conductor = _conductors(part)
+
+            def where(pin_name: str) -> Tuple[Optional[cm.Net], cm.PinRef]:
+                pins = [(sid, q) for q, c in conductor.items() if c == conductor.get(pin_name)]
+                wired = [q for q in pins if q in net_of]
+                hit = next((q for q in wired if q in ends), wired[0] if wired else (sid, pin_name))
+                return (net_of[hit] if hit in net_of else None), hit
+            for port in part.drives:
+                (pn, phit), (mn, mhit) = where(port.plus), where(port.minus)
+                checks = ((pwr is not None and pn is pwr, mn, gnd, mhit, "GND"),
+                          (gnd is not None and mn is gnd, pn, pwr, phit, "PWR_IN"),
+                          (pwr is not None and mn is pwr, pn, None, phit, "PWR_IN"),
+                          (gnd is not None and pn is gnd, mn, None, mhit, "GND"))
+                for on_pi, other_net, allowed_net, hit, pi_pin in checks:
+                    if on_pi and other_net is not None and other_net is not allowed_net:
+                        out.append((_wire_at(wiring, hit), (place.id, pi_pin), hit))
     return list(dict.fromkeys(out))
 
 
