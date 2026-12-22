@@ -99,6 +99,10 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v94, sent to Ron XIX 23:5x UTC, sha256 `3c742fc2` (375,190 bytes): owner asked 'why this say this' about a 'model
+  mismatch' pill. modelsMatch(): the same family, and the same version only when both name one (card 'Opus' matches
+  'claude-opus-5-5'); no doubled 'about' before an estimate. The three pills on the board were all false.
+
 - v93, live about 23:35 UTC 2026-12-22 as `1797982431-289a` (live bytes checked identical), sha256 `5629675f` (374,840 bytes); #242 and #243 were queued by then (meta/prs v220): (a) owner via Bassam II, 23:2x UTC: 'anything im
   supposed to approve needs to be in the PR ready for approval'. An approved PR that can merge, with Ron's review ready at
   that head, not queued (p.queue empty) and with no go row, waits on the owner's go ('PRs ready', filter, strip, plan
