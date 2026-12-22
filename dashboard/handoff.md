@@ -94,9 +94,11 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
-- Mom-era outcomes: workflow `wf_22941296-6e9` (5 research agents, 5 adversarial checks) running. When it lands: send Ron XIX
-  the 37 outcomes as a file and its token use; after Ron's check, merge `outcome` {state, text, refs, checked} into each
-  `sessions/<id>` (read fresh, ifVersion). Ron XIX, 22:3x UTC: no further agents or workflows before the 01:30 UTC
+- Mom-era outcomes: done. Workflow `wf_22941296-6e9` (10 agents, 1,150,593 subagent tokens; the checker corrected 29 of
+  37), checked by Ron XIX (PR states, ids, ten decisions spot-read; one wording fix), written 22:4x UTC 2026-12-22 as
+  `sessions/<id>.outcome` {state, text, refs, checked} (37 merges, version 1 to 2, read back identical). Counts: replaced
+  12, merged 7, partly-merged 7, open 4, decided 4, closed 1, dropped 1, unknown 1. Evidence per item is in the session
+  scratchpad `mom/outcomes.json`, not on the board. Ron XIX: no further agents or workflows before the 01:30 UTC
   2026-12-23 reset (one account, 5-hour window a hard stop on this host).
 
 Owner's round, about 21:2x UTC 2026-12-22, given in this session (answers: two task panels; the person's Claude picks
