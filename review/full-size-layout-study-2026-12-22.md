@@ -389,7 +389,7 @@ Station positions, chosen against L17 and L21. Every station stands in a coffer,
   to 53.4, Y 18.6 to 20.6), because W2 itself stands under the grid 6 beam. It is reached by a stub off the wye
   tail. Until it is tested, the stub turnout is locked normal and the lift's relay (D-257) stays open, so no
   train enters the deck. Which "BOS-1 AND LIFT?" position is the planned one, and whether "lift" there means
-  the track lift or the #173 wall lift, is question 20. If the track lift goes to the pool table room's
+  the track lift or the #173 wall lift, is question 20 (Q-168); Figures 3 to 5 show both spots. If the track lift goes to the pool table room's
   north-east corner instead, unloading and the track lift swap positions.
 - **Not on W2.** W2 (X 50.8 to 51.2) stands under the grid 6 beam (X 48.8 to 51.2; ID1.01 coffer edges, M2.1),
   so a station on its west face fails L17.
@@ -605,7 +605,7 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
 18. **Control enclosure.** Print area, or elsewhere?
 19. **Bike rack.** May the bike rack on the pool table east wall move elsewhere to clear the stations? This is
     an interior design change.
-20. **Track lift position.** Which "BOS-1 AND LIFT?" position on M2.1 is the track lift's planned position:
+20. **Track lift position (raised as Q-168).** Which "BOS-1 AND LIFT?" position on M2.1 is the track lift's planned position:
     the print area at the north end of W2 (as drawn in C1 to C3), or the pool table room's north-east corner?
     And does "lift" in that callout mean the track lift or the #173 wall lift? The track lift stays on the
     layout, not integrated until fully tested (D-519, D-435).
