@@ -902,6 +902,53 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(row.verdict, cc.CANNOT)
             self.assertTrue(any("an upstream link may be recorded backwards" in f for f in row.missing), row.missing)
 
+    def test_a_logic_link_with_a_power_net_on_the_track_is_asked_about(self) -> None:
+        # Round 13, H1: b2 -> track recorded as kind logic with net dcc (b2 unset or true), and PROG recorded
+        # as a logic net-dcc link onto MAIN's track: csb1 -> track reads CANNOT naming the link's kind.
+        cases = []
+        for source in (None, True):
+            data = self._heavy(self._b2(source))
+            data["links"].append(link("b2", "track", "logic", net="dcc", awg=14, length_m=0.3, trip_a=8.0))
+            cases.append(data)
+        data = self._heavy()
+        data["links"].append(link("csb1", "track", "logic", net="dcc", awg=22, length_m=0.3, trip_a=0.25))
+        cases.append(data)
+        for data in cases:
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, check)
+                self.assertTrue(any("kind: a logic link with net dcc on TRACK" in f for f in row.missing), row.missing)
+
+    def test_a_booster_signal_input_with_net_dcc_still_grades(self) -> None:
+        # Round 13: csb1 -> b2 as a logic link with net dcc (the booster's signal input) touches only boosters,
+        # so csb1 -> track and b2 -> tB grade.
+        data = self._heavy(self._b2(None), device("tB", "track", 640, draw_a=1.0))
+        data["links"] += [link("b2", "tB", net="dcc", awg=14, length_m=2.0, trip_a=8.0, volts=14.0),
+                          link("csb1", "b2", "logic", net="dcc", volts=5.0)]
+        got, _ = results(data)
+        self.assertEqual(got["P3", "wire at trip current"].verdict, cc.OK)
+        self.assertNotEqual(got["P4", "wire at trip current"].verdict, cc.CANNOT)
+
+    def test_a_dcc_link_between_two_boosters(self) -> None:
+        # Round 13, Q2: csb1 (true) -> track, and b2 (true, or unset with DCC out and none in) -> csb1 net dcc:
+        # the link between the boosters is an output of each (FAIL); csb1 -> track reads CANNOT until its
+        # output terminal is recorded, then grades.
+        for source in (True, None):
+            data = self._heavy(self._b2(source))
+            data["devices"][2]["dcc_source"] = True
+            data["links"].append(link("b2", "csb1", net="dcc", awg=14, length_m=0.3, trip_a=8.0))
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P4", check]
+                self.assertEqual(row.verdict, cc.FAIL, (source, check))
+                self.assertIn("fed by more than one booster output", row.text)
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (source, check))
+                self.assertTrue(any(f.startswith("P3 ") and "output (the output terminal)" in f for f in row.missing))
+            data["links"][2]["output"] = "MAIN"
+            self.assertEqual(results(data)[0]["P3", "wire at trip current"].verdict, cc.OK, source)
+
     def test_a_booster_fed_its_signal_from_the_track(self) -> None:
         # Round 11, HB: b2 takes its DCC signal from the track over a dcc power link, b2 -> tB with no trip:
         # unset, B2's dcc_source is asked for; recorded true, b2 -> tB asks for its own trip, not the 5 A.

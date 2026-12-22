@@ -34,7 +34,11 @@ checks every link that carries power, plus every resistor-and-LED link:
   track section with DCC links out and none in is a booster; with a DCC link in it may or may not be one,
   so the trip, short and drop rows of its DCC group read CANNOT CHECK, naming dcc_source on it. Recorded
   false with DCC links out and none in contradicts itself and reads the same. A chain up from any DCC
-  link in the group that does not reach a booster is named on every link of the group;
+  link in the group that does not reach a booster is named on every link of the group. A DCC link
+  between two boosters is an output of each (FAIL), and the other DCC links out of either read CANNOT
+  CHECK until their output terminal is recorded. A link of another kind (logic, say) with net dcc, dc or
+  ac at a track section or a device of the group that is not a booster reads CANNOT CHECK on the group,
+  naming its kind; a booster's signal input touches only boosters and is not affected;
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -483,12 +487,36 @@ def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
             if fact not in facts:
                 facts.append(fact)
     # A device in the group that may be a booster: record which it is.
-    inner, split, _, _ = dcc_group(system, link)
+    inner, split, edge, links = dcc_group(system, link)
     for node in inner + split:
         if _ambiguous(system, node):
             fact = f"{system.devices[node].title}: {SOURCE_FACT}"
             if fact not in facts:
                 facts.append(fact)
+    # A link of another kind with a power net at a track section or a device of the group that is not a
+    # booster: it may be track power recorded as a signal. A booster's signal input touches only boosters.
+    for node in inner + split:
+        for other in system.links:
+            if (other.kind != "power" and other.elec.net in ("dcc", "dc", "ac") and node in (other.src, other.dst)):
+                fact = _need(system, other, [f"kind: a {other.kind} link with net {other.elec.net} on "
+                                             f"{system.devices[node].title}; record it as a power link, or "
+                                             "remove its net"])[0]
+                if fact not in facts:
+                    facts.append(fact)
+    # A booster that also has a DCC link with another booster: its outputs cannot be told apart until
+    # each link out of it records its output terminal.
+    for l in links:
+        if l.elec.net != "dcc" or l.src not in edge or l.elec.output:
+            continue
+        for other in _power_in(system, l.src) + _power_out(system, l.src):
+            ends = (other.src, other.dst)
+            if (other is not l and other.elec.net == "dcc" and all(_booster_source(system, e) for e in ends)):
+                peer = other.src if other.dst == l.src else other.dst
+                fact = _need(system, l, [f"output (the output terminal): {system.devices[l.src].title} also has "
+                                         f"a DCC link with booster {system.devices[peer].title} "
+                                         f"({describe(system, other)})"])[0]
+                if fact not in facts:
+                    facts.append(fact)
     return facts
 
 
@@ -506,9 +534,10 @@ def _group_findings(system: ls.System, link: ls.Link) -> Tuple[List[str], List[s
     for l in links:
         if _is_root(system, l):
             outputs.setdefault(output_identity(l), l)
-        elif l.elec.net == "dcc" and l.dst in edge:
+        if l.elec.net == "dcc" and l.dst in edge:
             # A DCC link into a booster, whatever its recorded direction, is on that booster's output side
-            # (a booster's DCC signal input is recorded as a logic link).
+            # (a booster's DCC signal input is recorded as a logic link). Between two boosters it is an
+            # output of each, so two outputs are joined.
             outputs.setdefault(("into", id(l)), l)
     if len(outputs) > 1:
         order = list(system.devices)
