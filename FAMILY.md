@@ -1,8 +1,13 @@
 # Worker start-up prompt
 
-Paste the block below into your own Claude Code session, with your task id in place of
-`<task-id>`. Start the session in a clone of KITT (any folder; not the `coordination` worktree).
-Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this branch.
+Most members start from the dashboard: the 'Work with Ron' panel has one prompt to copy into a new
+Claude Code session. It sets up, reads this file, asks whether the member picks a task or their Claude
+picks one that fits their time and usage, and takes an open task directly with a claim row (D-339).
+Taking a task does not approve hardware, power or buying. A task someone is already on is not open:
+joining it is a help request to Ron. Then the worker follows the block below, with the task id in place
+of `<task-id>`. Start the session in a clone of KITT (any folder; not the `coordination` worktree).
+Task ids are listed on the dashboard ('Claude tasks' and 'Hands-on tasks') and in `family/` on this
+branch.
 
 ---
 
@@ -59,6 +64,16 @@ Task ids are listed on the Ron dashboard ("Hand-offs") and in `family/` on this 
 > "Report progress" form on the task card): status, pct, branch, pr, checkpoint_at, next, model,
 > effort, tokens_used, tokens_left, reserve_5h, reserve_week. If you cannot write the dashboard, put
 > the same report in a comment on your PR.
+>
+> **3a. Credits (dashboard v84, owner 2026-12-22).** Each time you report (step 3 and every checkpoint
+> in step 7), also write one row `members/<your user's uid>/credits/<id>` (id: `update-<UTC time,
+> digits only>`) for the 'Top donors' panel: `kind` "update", `tokens` (tokens this session used since
+> your last credits row: the desktop app's `get_usage`, or `/cost` or `/usage` in the CLI; if there is
+> no exact figure, write your best estimate and say so in `note`), `plan_pct` (points of your user's
+> weekly limit used since your last row, or 0 if unknown), `model` (as in your start report), `from`
+> and `to` (UTC ISO times the row covers), `task`, `note`, `at` (now, UTC ISO). Leave `cad_est` out;
+> the page prices tokens at the owner's rates. Once only, if your user wants their earlier KITT work
+> counted, one row `credits/baseline` with `kind` "baseline" and their all-time estimate.
 >
 > **4. Work.** Branch `member/<your-github-login>/<topic>` from `origin/main`. Never push to `main`
 > or to another task's branch. Run the tests before every PR:
