@@ -81,7 +81,7 @@ metres (the report also shows feet and inches).
 | link | `awg` | wire gauge, 10 to 30 |
 | link | `colour` | insulation colour(s) as bought, e.g. `"red/black"` |
 | link | `length_m` | one-way length in metres |
-| link | `bundle` | current-carrying wires sharing the bundle or cable (derates the gauge) |
+| link | `bundle` | every wire with load current run together in the bundle or cable, the link's own out-and-back pair included; 2 or fewer means the pair alone (derates the gauge; `cirkitt_wire.factor`) |
 | link | `current_a` | running current, when known or measured (otherwise worked out from `draw_a`) |
 | link | `fuse_a` | fuse rating on this link |
 | link | `trip_a` | the booster output's short-circuit trip current (DCC links) |

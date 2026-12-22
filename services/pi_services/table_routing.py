@@ -294,9 +294,10 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     if run.awg is None:
         return [Check(name, "electrical", cc.CANNOT, "Needs a gauge (awg).")]
     bundle = shared_bundle(routing, run)
-    # A circuit's own out-and-back pair is not a bundle by itself: the ratings allow for it (cirkitt_wire).
-    # Derate only when other conductors run with it, by the full count running together.
-    low, high = cw.ampacity(run.awg, bundle if bundle > carrying(run) else None)
+    # Derated by the full count running together (cirkitt_wire.factor): a run's own conductors count, so a
+    # lone 4-conductor run is derated; a pair alone (2 or fewer) is derated only on an UNVERIFIED gauge.
+    low, high = cw.ampacity(run.awg, bundle)
+    together = f"{bundle} running together" + (f", {cw.bundle_text(run.awg, bundle)}" if cw.bundle_text(run.awg, bundle) else ", not derated")
     ohm = cw.ohm_per_m(run.awg) * length_m
     where = f"{cw.metres_text(length_m)} of {run.awg} AWG"
     if group.net == "dcc":
@@ -318,13 +319,13 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
         # current is recorded: an overload under the trip is never cut (S58).
         verdict = cc.OK if trip <= low else cc.WARN if trip <= high else cc.FAIL
         out.append(Check(name, "gauge at trip current", verdict,
-                         f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {bundle} running together, "
+                         f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {together}; "
                          f"{cw.rating_text(run.awg, low, high)}"))
     if run.current_a is not None:
         amps = run.current_a
         verdict = cc.OK if amps <= low else cc.WARN if amps <= high else cc.FAIL
         out.append(Check(name, "gauge vs current", verdict,
-                         f"{amps:g} A on {run.awg} AWG, {bundle} running together, {cw.rating_text(run.awg, low, high)}"))
+                         f"{amps:g} A on {run.awg} AWG, {together}; {cw.rating_text(run.awg, low, high)}"))
         if group.net != "dcc":
             if volts:
                 pct = amps * ohm / volts * 100
@@ -334,7 +335,7 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
                 out.append(Check(name, "voltage drop", cc.CANNOT, "Needs the supply voltage of this group."))
     elif not (group.net == "dcc" and trip):
         text = (f"Current not known. {where} can take up to {low:.2f} A within {cw.lower_rating(run.awg)} "
-                f"({bundle} running together)")
+                f"({together})")
         if group.net != "dcc":
             if volts:
                 text += f", and up to {_max_amps_for_drop(volts * cwc.WIRE_DROP_WARN_PCT / 100, run.awg, length_m):.2f} A " \

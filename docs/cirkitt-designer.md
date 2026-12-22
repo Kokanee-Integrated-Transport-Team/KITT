@@ -855,7 +855,9 @@ model-railway wiring guidance and track lengths are mostly in feet. A setting ca
 **9.5 How strict are the gauge checks?**
 *Recommendation:* warn, don't block. Wire current: **WARN above the gauge's lower rating, FAIL above its
 higher rating** (2.9; 60 °C / 75 °C for 10 to 14 AWG, confined / free air for 22 to 28 AWG), derated for
-the bundle recorded. Voltage drop: **WARN above 3%** of the
+the bundle recorded. A link's `bundle` counts every wire with load current run together, its own
+out-and-back pair included: 2 or fewer is the pair alone, not derated on the NEC and chassis rows (their
+values allow for it) and derated to 94 % on an UNVERIFIED row (16, 18, 20, 30 AWG; D-001). Voltage drop: **WARN above 3%** of the
 supply on power nets, **FAIL above 5%**; on the DCC bus at the booster's full trip current, **WARN
 above 0.5 V, FAIL above 1 V**. Short-circuit check: predicted short current must be **at least twice
 the CSB1 trip current** at every point (Ohm's law alone is optimistic). Wire colours: keep

@@ -7,13 +7,13 @@ Per wire:
 - **current**: the wire's own ``current_a`` if recorded, else the current of the system link it
   details (cirkitt_checks.link_current: recorded, or worked out from the loads). Never guessed.
 - **gauge vs current**: against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are),
-  derated as for links: the bundle its link records (a circuit's own pair is not a bundle by itself).
+  derated as for links (cirkitt_wire.factor, from the bundle its link records).
 - **gauge vs trip current** (DCC wires): the booster trip is the only overcurrent protection on track
   power, so the wire must be rated for the trip of its link (cirkitt_checks.dcc_trip): WARN above the
   lower rating, FAIL above the higher rating, CANNOT CHECK without the gauge.
 - **voltage drop on this conductor**: I x R(gauge) x length, one way, with copper's resistance at
-  20 degC (as for links). A conductor running at its 60 degC rating has about 16% more resistance, so
-  a drop close to a threshold deserves a margin. A circuit has two conductors
+  20 degC (as for links). A conductor running hot, at 60 degC, has about 16% more resistance than at
+  20 degC, so a drop close to a threshold deserves a margin. A circuit has two conductors
   (out and back), so each gets half of the link's allowance: WARN above 1.5% and FAIL above 2.5% of
   the voltage on DC; on DCC at the booster's trip current, WARN above 0.25 V, FAIL above 0.5 V.
 - **terminal gauge**: a part whose terminals take only some gauges (the EX-CSB1's track terminals: 16
@@ -87,6 +87,8 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     # A wire on a power link with no net: its link's checks are not done, so neither are its own.
     if link is not None and cc._untagged(link):
         need = [f"{cc.describe(wiring.system, link)}: net (dc or dcc)"]
+        need += [f"{wire.id}: {fact}" for fact, value in (("wire gauge (awg)", wire.awg),
+                                                          ("one-way length (length_m)", wire.length_m)) if value is None]
         out.append(cc.Result(name, "wire current", cc.CANNOT, cc.NO_NET_TEXT, need))
         out.append(cc.Result(name, "wire voltage drop", cc.CANNOT, cc.NO_NET_TEXT, need))
         return out
@@ -99,7 +101,7 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     else:
         bundle = cc.circuit_bundle(link) if link is not None else None
         low, high = cw.ampacity(wire.awg, bundle)
-        text = f"{cc._amps(amps)} on {wire.awg} AWG, {cw.rating_text(wire.awg, low, high)}" + cc._derated(bundle)
+        text = f"{cc._amps(amps)} on {wire.awg} AWG, {cw.rating_text(wire.awg, low, high)}" + cc._derated(wire.awg, bundle)
         if amps <= low:
             out.append(cc.Result(name, "wire current", cc.OK, text))
         elif amps <= high:
@@ -132,7 +134,7 @@ def _trip(wiring: cm.Wiring, wire: cm.Wire, link: ls.Link, name: str) -> cc.Resu
     bundle = cc.circuit_bundle(link)
     low, high = cw.ampacity(wire.awg, bundle)
     text = (f"the booster trips at {cc._amps(trip)}, the only overcurrent protection on track power; "
-            f"{wire.awg} AWG is {cw.rating_text(wire.awg, low, high)}" + cc._derated(bundle))
+            f"{wire.awg} AWG is {cw.rating_text(wire.awg, low, high)}" + cc._derated(wire.awg, bundle))
     if trip <= low:
         return cc.Result(name, "wire at trip current", cc.OK, text)
     if trip <= high:

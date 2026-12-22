@@ -274,9 +274,9 @@ class CheckTests(unittest.TestCase):
 
     def test_wire_at_trip_current(self) -> None:
         # S58, cirkitt.md finding 2: the booster trip is the only overcurrent protection on track power.
-        # 5 A trip, the bundle recorded only (none): 24 AWG 2.1 / 3.5 A FAIL, 22 AWG 5.0 / 7.0 A OK at the
-        # limit, 20 AWG 5.0 / 11.0 A OK at the limit (UNVERIFIED), 18 AWG 10 / 14 A OK (UNVERIFIED).
-        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.OK), (20, cc.OK), (18, cc.OK)):
+        # 5 A trip, no bundle recorded: 24 AWG 2.1 / 3.5 A FAIL, 22 AWG 5.0 / 7.0 A OK at the limit;
+        # UNVERIFIED rows keep the 94% pair derating (S3): 20 AWG 4.70 / 10.34 A WARN, 18 AWG 9.40 A OK.
+        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.OK), (20, cc.WARN), (18, cc.OK)):
             data = bench()
             data["devices"].append(device("bd20", "sensor", 540))
             data["links"].append(link("track", "bd20", net="dcc", awg=awg, length_m=0.2))
@@ -291,15 +291,21 @@ class CheckTests(unittest.TestCase):
         got, _ = results(data)
         row = got["P4", "wire at trip current"]                          # 5.0 x 0.89 = 4.45 A < 5 A
         self.assertEqual(row.verdict, cc.WARN)
-        self.assertIn("derated for 3 wires in a bundle", row.text)
+        self.assertIn("derated for 3 wires run together", row.text)
 
     def test_the_fuse_check_does_not_derate_a_single_link(self) -> None:
-        # Review R3 (#242 round 2): no false FAIL for common fuse and gauge pairs on one DC link.
-        for awg, fuse in ((14, 15.0), (18, 10.0), (20, 5.0)):
+        # Review R3 (#242 round 2): no false FAIL on one DC link for NEC and chassis gauges.
+        for awg, fuse in ((14, 15.0), (22, 5.0)):
             data = bench()
             data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
             got, _ = results(data)
             self.assertEqual(got["P2", "fuse"].verdict, cc.OK, awg)
+        # Round 3, S3 (D-001): an UNVERIFIED rating keeps the 94% pair derating, so these read FAIL.
+        for awg, fuse in ((18, 10.0), (20, 5.0)):
+            data = bench()
+            data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
+            got, _ = results(data)
+            self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL, awg)
 
     def test_a_missing_trip_names_the_booster_output(self) -> None:
         # Review R1: a chain with no trip names its booster output link, not the feeder under test.
@@ -322,6 +328,43 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(row.verdict, cc.CANNOT, check)
             self.assertEqual(row.text, cc.NO_NET_TEXT, check)
             self.assertTrue(any("net (dc or dcc)" in fact for fact in row.missing), check)
+
+    def test_rating_labels_follow_the_source(self) -> None:
+        # Review R4 and S3: which rows are NEC, chassis or UNVERIFIED, and what the messages call them.
+        self.assertEqual({a for a, b in cw.RATING_BASIS.items() if b == cw.UNVERIFIED}, {16, 18, 20, 30})
+        self.assertEqual({a for a, b in cw.RATING_BASIS.items() if b == cw.CHASSIS}, {22, 24, 26, 28})
+        self.assertIn("confined", cw.rating_text(22, 5.0, 7.0))
+        self.assertIn("in free air", cw.rating_text(22, 5.0, 7.0))
+        self.assertIn("at 60 degC", cw.rating_text(14, 15.0, 20.0))
+        self.assertIn("source UNVERIFIED", cw.rating_text(20, 5.0, 11.0))
+        self.assertEqual(cw.ampacity(14), (15.0, 20.0))                       # NEC pair: not derated
+        self.assertEqual(cw.ampacity(20), (5.0 * 0.94, 11.0 * 0.94))          # UNVERIFIED pair: 94%
+        self.assertEqual(cw.ampacity(22, bundle=2), (5.0, 7.0))               # a recorded 2 is the pair alone
+        self.assertAlmostEqual(cw.ampacity(22, bundle=4)[0], 5.0 * 0.83)
+
+    def test_a_feeder_behind_an_untagged_link_asks_for_the_net(self) -> None:
+        # Round 3, S4: the chain stops at an untagged link, so ask for its net, not a trip on the feeder.
+        data = bench()
+        data["links"][2].pop("net")
+        data["links"][2].pop("trip_a")
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any(f.startswith("P3 ") and "net (dc or dcc)" in f for f in row.missing))
+        self.assertFalse(any(f.startswith("P4 ") and "trip_a" in f for f in row.missing))
+
+    def test_untagged_rows_list_every_missing_fact(self) -> None:
+        data = bench()
+        data["links"][2].pop("net")
+        data["links"][2].pop("awg")
+        data["links"][2]["fuse_a"] = 5.0
+        got, _ = results(data)
+        self.assertTrue(any("wire gauge" in f for f in got["P3", "wire current"].missing))
+        self.assertTrue(any("wire gauge" in f for f in got["P3", "voltage drop"].missing))
+        self.assertEqual(got["P3", "fuse"].verdict, cc.CANNOT)
+        self.assertEqual(got["P3", "fuse"].text, cc.NO_NET_TEXT)
 
     def test_wire_at_trip_current_needs_the_gauge(self) -> None:
         data = bench()

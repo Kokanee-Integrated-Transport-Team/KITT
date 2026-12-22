@@ -151,6 +151,17 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(verdicts["gauge at trip current"].verdict, cc.OK)   # 5 A on 22 AWG: 5.0 A confined
         self.assertIn("5.00 A confined", verdicts["gauge at trip current"].text)
 
+    def test_a_lone_multi_conductor_run_is_derated(self):
+        # Round 3, S1: a run's own conductors count; a lone 4-conductor 22 AWG run at 5 A is derated (83%).
+        r = load_text(HEAD + run("D", "dcc", "[[0, 0], [40, 0]]", 22, "carrying = 4"))
+        (c,) = [c for c in tr.check_run(r, r.run("D")) if c.check == "gauge at trip current"]
+        self.assertEqual(c.verdict, cc.WARN)                                   # 4.15 A confined < 5 A
+        self.assertIn("derated for 4 wires run together", c.text)
+        r = load_text(HEAD + run("P", "dcc", "[[0, 0], [40, 0]]", 14, "carrying = 6" + chr(10) + "current_a = 13.0"))
+        (g,) = [c for c in tr.check_run(r, r.run("P")) if c.check == "gauge vs current"]
+        self.assertEqual(g.verdict, cc.WARN)                                   # 15 A x 76% = 11.4 A < 13 A
+        self.assertIn("derated for 6 wires run together", g.text)
+
     def test_unknown_current_is_never_guessed(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))
         (c,) = tr.check_run(r, r.run("L"))

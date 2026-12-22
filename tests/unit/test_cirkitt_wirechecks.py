@@ -57,7 +57,7 @@ class WireCheckTests(unittest.TestCase):
 
     def test_dcc_wire_against_the_trip(self) -> None:
         # S58: each DCC conductor against the booster trip (5 A), the only overcurrent protection.
-        for awg, verdict in ((24, cc.FAIL), (22, cc.OK), (20, cc.OK), (18, cc.OK)):
+        for awg, verdict in ((24, cc.FAIL), (22, cc.OK), (20, cc.WARN), (18, cc.OK)):
             w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": awg, "length_m": 0.2, "link": "csb1 -> track"}))
             got = by_check(wc.run(w), "W1")
             self.assertEqual(got["wire at trip current"].verdict, verdict, awg)
@@ -135,7 +135,7 @@ class WireCheckTests(unittest.TestCase):
                        "link": "psu -> csb1"}]})])
         got = by_check(wc.run(w), "W1")["wire current"]
         self.assertEqual(got.verdict, cc.WARN)              # 24 AWG: 2.5 A > 2.1 A x 0.76 = 1.60 A, < 2.66 A
-        self.assertIn("derated for 5 wires in a bundle", got.text)
+        self.assertIn("derated for 5 wires run together", got.text)
 
     def test_missing_facts_are_named(self) -> None:
         w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {}))

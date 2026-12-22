@@ -4,8 +4,8 @@ Reads hardware/wiring/kitt-system.toml (the one wiring model, see docs/cirkitt-d
 checks every link that carries power, plus every resistor-and-LED link:
 
 - wire current against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are), derated
-  for the bundle recorded; a circuit's own out-and-back pair is not a bundle by itself (nor in
-  table_routing);
+  by cirkitt_wire.factor: a link's bundle counts every wire with load current run together, its own
+  out-and-back pair included (2 or fewer: a pair alone, derated only on an UNVERIFIED row);
 - voltage drop out and back (DC: percent of the supply; DCC: volts at the booster's trip current);
 - predicted short-circuit current at the far end of a DCC wire against the booster's trip current,
   over the whole feeder path from the booster output (every DCC link in the chain, not one wire);
@@ -201,13 +201,13 @@ def _need(system: ls.System, link: ls.Link, names: Sequence[str]) -> List[str]:
 
 
 def circuit_bundle(link: ls.Link) -> Optional[int]:
-    """Wires heating each other on a link: the bundle recorded on it. The circuit's own out-and-back pair
-    is not counted as a bundle: the ratings already allow for it (cirkitt_wire.ampacity)."""
+    """Wires with load current run together on a link, its own out-and-back pair included: the bundle
+    recorded on it (cirkitt_wire.factor treats 2 or fewer as the pair alone)."""
     return link.elec.bundle
 
 
-def _derated(bundle: Optional[int]) -> str:
-    text = cw.bundle_text(bundle)
+def _derated(awg: int, bundle: Optional[int]) -> str:
+    text = cw.bundle_text(awg, bundle)
     return f", {text}" if text else ""
 
 
@@ -231,7 +231,14 @@ def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
     facts: List[str] = []
     for chain in chains:
         if all(l.elec.trip_a is None for l in chain):
-            for fact in _need(system, chain[0], ["the booster output's trip current (trip_a)"]):
+            root = chain[0]
+            untagged = [u for u in _incoming_power(system, root.src) if _untagged(u)]
+            if untagged:
+                # The chain stops at a link with no net, not at a booster output: ask for that net first.
+                need = [f for u in untagged for f in _need(system, u, ["net (dc or dcc)"])]
+            else:
+                need = _need(system, root, ["the booster output's trip current (trip_a)"])
+            for fact in need:
                 if fact not in facts:
                     facts.append(fact)
     return facts
@@ -252,7 +259,10 @@ def check_wire_current(system: ls.System, link: ls.Link) -> Optional[Result]:
         return None
     subject = describe(system, link)
     if _untagged(link):
-        return Result(subject, "wire current", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
+        need = _need(system, link, ["net (dc or dcc)"] + (["wire gauge (awg)"] if link.elec.awg is None else []))
+        if link.elec.current_a is None:
+            need += _need(system, link, ["running current (current_a)"])
+        return Result(subject, "wire current", CANNOT, NO_NET_TEXT, need)
     amps, missing = link_current(system, link)
     if link.elec.awg is None:
         missing = _need(system, link, ["wire gauge (awg)"]) + missing
@@ -260,7 +270,7 @@ def check_wire_current(system: ls.System, link: ls.Link) -> Optional[Result]:
         return Result(subject, "wire current", CANNOT, "Needs the gauge and the current.", missing)
     awg, bundle = link.elec.awg, circuit_bundle(link)
     low, high = cw.ampacity(awg, bundle)
-    where = f"{_amps(amps)} on {awg} AWG, {cw.rating_text(awg, low, high)}" + _derated(bundle)
+    where = f"{_amps(amps)} on {awg} AWG, {cw.rating_text(awg, low, high)}" + _derated(awg, bundle)
     if amps <= low:
         return Result(subject, "wire current", OK, where)
     if amps <= high:
@@ -332,7 +342,7 @@ def _dcc_path(system: ls.System, link: ls.Link) -> Tuple[Optional[float], List[l
     chains, looped, untagged = _dcc_walk(system, link)
     missing: List[str] = []
     for up in untagged:
-        missing += _need(system, up, ["net (dc or dcc): it feeds this DCC path"])
+        missing += _need(system, up, ["net (dc or dcc): a power link into this DCC chain, so the chain is not traced past it"])
     if not chains:
         missing += _need(system, link, ["a booster output up its DCC links (they form a loop)"])
     elif looped:
@@ -367,7 +377,9 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
         return None
     subject = describe(system, link)
     if _untagged(link):
-        return Result(subject, "voltage drop", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
+        lack = [name for name, value in (("wire gauge (awg)", link.elec.awg),
+                                         ("one-way length (length_m)", link.elec.length_m)) if value is None]
+        return Result(subject, "voltage drop", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"] + lack))
     e = link.elec
     missing = _need(system, link, [name for name, value in (("wire gauge (awg)", e.awg),
                                                             ("one-way length (length_m)", e.length_m))
@@ -434,7 +446,7 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
 
 def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
     """On track power the booster trip is the only overcurrent protection, so each DCC wire must be
-    rated for the trip current, as a fuse must be below what its wire may carry
+    rated for the trip current, as a fuse must be below the rating of the wire it protects
     (docs/cirkitt-designer.md). WARN above the gauge's lower rating, FAIL above its higher rating."""
     if link.kind != "power" or link.elec.net != "dcc":
         return None
@@ -446,7 +458,7 @@ def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
     awg, bundle = link.elec.awg, circuit_bundle(link)
     low, high = cw.ampacity(awg, bundle)
     text = (f"the booster trips at {_amps(trip)}, the only overcurrent protection on track power; "
-            f"{awg} AWG is {cw.rating_text(awg, low, high)}" + _derated(bundle))
+            f"{awg} AWG is {cw.rating_text(awg, low, high)}" + _derated(awg, bundle))
     if trip <= low:
         return Result(subject, "wire at trip current", OK, text)
     if trip <= high:
@@ -462,6 +474,8 @@ def check_fuse(system: ls.System, link: ls.Link) -> Optional[Result]:
     if e.fuse_a is None:
         return None
     subject = describe(system, link)
+    if _untagged(link):
+        return Result(subject, "fuse", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
     if e.awg is None:
         return Result(subject, "fuse", CANNOT, f"{_amps(e.fuse_a)} fuse: needs the wire gauge.",
                       _need(system, link, ["wire gauge (awg)"]))

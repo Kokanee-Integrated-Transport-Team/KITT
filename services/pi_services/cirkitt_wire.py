@@ -71,12 +71,29 @@ def derating(bundle: Optional[int]) -> float:
     return BUNDLE_DERATING[min(bundle, 5)]
 
 
+def wires_together(bundle: Optional[int]) -> int:
+    """Wires with load current run together: the count recorded, and never fewer than a circuit's own
+    out-and-back pair (a single conductor is one half of a pair)."""
+    return max(bundle or 2, 2)
+
+
+def factor(awg: int, bundle: Optional[int] = None) -> float:
+    """The share of the single-wire rating allowed. More than 2 wires together: the bundle derating. A
+    circuit's own pair alone: none for the NEC and chassis rows (their values already allow for it), and
+    the 2-wire derating for an UNVERIFIED row, since nothing shows a pair rating for it (D-001)."""
+    n = wires_together(bundle)
+    if n > 2:
+        return derating(n)
+    return derating(2) if RATING_BASIS[awg] == UNVERIFIED else 1.0
+
+
 def ampacity(awg: int, bundle: Optional[int] = None) -> Tuple[float, float]:
-    """(lower, higher) current ratings for this gauge (RATING_BASIS says what they are), derated for
-    the bundle recorded. A circuit's own out-and-back pair is not a bundle by itself: the NEC values
-    already cover up to three conductors, and the chassis table's confined value assumes 15 or more."""
+    """(lower, higher) current ratings for this gauge (RATING_BASIS says what they are), derated by
+    ``factor``: ``bundle`` counts every wire with load current run together, the circuit's own
+    out-and-back pair included. The NEC values already cover up to three conductors and the chassis
+    table's confined value assumes 15 or more, so a pair alone is derated only on an UNVERIFIED row."""
     low, high = AMPACITY[awg]
-    k = derating(bundle)
+    k = factor(awg, bundle)
     return low * k, high * k
 
 
@@ -95,11 +112,14 @@ def higher_rating(awg: int) -> str:
     return RATING_WORDS[RATING_BASIS[awg]][3]
 
 
-def bundle_text(bundle: Optional[int]) -> str:
-    """How a rating was derated, for the messages: '' for a single wire."""
-    if not bundle or bundle <= 1:
-        return ""
-    return f"derated for {bundle} wires in a bundle"
+def bundle_text(awg: int, bundle: Optional[int]) -> str:
+    """How a rating was derated, for the messages: '' when it was not."""
+    n = wires_together(bundle)
+    if n > 2:
+        return f"derated for {n} wires run together"
+    if RATING_BASIS[awg] == UNVERIFIED:
+        return f"derated to {derating(2):.0%} for the circuit's own pair, as the rating is UNVERIFIED"
+    return ""
 
 
 def metres_text(length_m: float) -> str:
