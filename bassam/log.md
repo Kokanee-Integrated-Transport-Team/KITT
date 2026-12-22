@@ -255,3 +255,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:34 UTC (01:34 Vancouver 2026-12-22, UTC-7): C45 opened by its worker as #248 (stacked on #243) at 10046df, CI pass; sent to Ron XVII.
 - 2026-12-22 08:37 UTC: C48 opened by its worker as #249 (stacked on #246) at 36f4afd, CI pass; sent to Ron XVII (overlap with #93 in cirkitt_gui.py noted).
 - 2026-12-22 08:40 UTC: S61 opened by its worker as #250 (stacked on #244) at 7a08d18, CI pass; settings table with ranges sent to Ron XVII (out-of-range WARN per D-334, hard limits refused).
+- 2026-12-22 08:42 UTC: Ron XVII: #247 changes (t=0 solve with a capacitor between two nodes), #246 ready plus _joined fold-in; both sent back to their workers (caps 20 and 15 calls). #92 approved by Ron XVII, queue call held for the owner; #93 waits until #92 merges.
