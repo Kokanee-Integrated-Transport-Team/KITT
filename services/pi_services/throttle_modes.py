@@ -54,6 +54,50 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 
 
 @dataclass(frozen=True)
+class SpeedLimit:
+    """One loco's owner-approved limits on the Throttle. Changing any of them needs a new owner approval (D-255)."""
+    cap: int              # the top speed step (of 126)
+    reverse: bool         # whether it may run in reverse above speed 0
+    decisions: str        # the owner decisions that set these limits
+
+
+# D-309: the M-01 and D-301 drive limits apply in every Throttle mode, throttle debug's raw <t> commands and
+# extra locos included; no mode widens them. The same locos, caps and directions as the supervised lap's
+# LAP_ALLOWLIST and the supervised drive's DRIVE_LIMITS (a test keeps them equal; the Throttle does not import
+# either). 6313: M-01, forward only to step 24. 645: M-01, step 60; reverse only with a separate approval, and
+# none has been given, so forward only. 3176 and 688: D-301, forward only to step 24. Any other loco: speed 0
+# only. Speed 0 (a stop) is always allowed, in either direction.
+SPEED_LIMITS: Dict[int, SpeedLimit] = {
+    6313: SpeedLimit(24, False, "M-01"),
+    645: SpeedLimit(60, False, "M-01"),
+    3176: SpeedLimit(24, False, "D-301"),
+    688: SpeedLimit(24, False, "D-301"),
+}
+
+
+def speed_cap(cab: int) -> int:
+    """The highest speed step the Throttle may ask of ``cab`` (0: none above a stop)."""
+    limit = SPEED_LIMITS.get(cab)
+    return limit.cap if limit is not None else 0
+
+
+def refuse_limit(cab: int, speed: int, forward: bool) -> str:
+    """Why a speed is outside the loco's owner-approved limits (D-309, M-01, D-301), or "". Speed 0 is never refused."""
+    if speed <= 0:
+        return ""
+    limit = SPEED_LIMITS.get(cab)
+    if limit is None:
+        return (f"{cab} has no owner-approved drive limits, so the Throttle asks it for no speed above 0 in any mode "
+                "(D-309); widening needs a new owner approval (D-255)")
+    if not forward and not limit.reverse:
+        return f"{cab} runs forward only ({limit.decisions}, D-309); reverse needs a new owner approval (D-255)"
+    if speed > limit.cap:
+        return (f"{cab} is capped at speed step {limit.cap} in every mode ({limit.decisions}, D-309); a higher cap "
+                "needs a new owner approval (D-255)")
+    return ""
+
+
+@dataclass(frozen=True)
 class ModeOption:
     mode: str
     available: bool

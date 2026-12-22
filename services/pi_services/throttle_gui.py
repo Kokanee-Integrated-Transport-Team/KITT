@@ -1004,6 +1004,9 @@ class ThrottleSession:
             forward = keep
         elif forward is None:
             forward = old_forward
+        limited = tm.refuse_limit(cab, speed, forward)     # D-309: in every mode, before anything is sent
+        if limited:
+            return False, f"Refused: {limited}."
         turning = forward != old_forward or (travel is not None and forward != travel)
         # Checked unless the loco is known to be at that speed or faster: a loco stopped by a raw command, or
         # driven by automation since Hand back, is never restarted (or sped up) unchecked. Known needs the
@@ -1242,6 +1245,10 @@ class ThrottleSession:
         speed = tm.raw_speed(command)
         if speed is not None and speed[1] > 0 and self._stop_refusal():
             return self._stop_refusal()
+        if speed is not None:
+            limited = tm.refuse_limit(*speed)              # D-309: raw <t> keeps the drive limits too
+            if limited:
+                return limited
         cab_for = speed[0] if speed is not None and speed[1] > 0 else tm.raw_function(command)
         if cab_for is None:
             cab_for = tm.raw_cv_cab(command)
@@ -1549,7 +1556,9 @@ def run(args) -> int:
     left.pack_start(message, False, False, 0)
 
     section("SPEED")
-    speed = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, tm.MAX_SPEED, 1)
+    # The slider ends at the loco's drive cap (D-309; at least 1, so a loco with none still shows a slider the
+    # session refuses above 0).
+    speed = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, max(1, tm.speed_cap(session.cab)), 1)
     speed.set_value(0)
     speed.set_digits(0)
     left.pack_start(speed, False, False, 0)
@@ -1820,7 +1829,7 @@ def run(args) -> int:
             if cab not in extra_scales:
                 row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
                 label = Gtk.Label(label=f"{cab}")
-                scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, tm.MAX_SPEED, 1)
+                scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, max(1, tm.speed_cap(cab)), 1)
                 scale.connect("value-changed", lambda s, c=cab: None if ui["updating"]
                               else act(*session.set_speed(c, int(s.get_value()))))
                 row.pack_start(label, False, False, 0)
