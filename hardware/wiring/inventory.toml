@@ -87,7 +87,7 @@ stage = "planned"
 notes = [
     "Replaces pi, retired 2026-12-15 (D-206). Tag PI-01 (D-225). H3 replaces it; the owner supervises (D-212).",
     "No power to it, or to anything it connects to, until D-215's conditions are met.",
-    "Chosen (D-401, answers Q-047 and Q-118): a direct replacement, Raspberry Pi 5 16GB (CanaKit PI5-16GB) with the official Raspberry Pi M.2 HAT+ (RSP-M2HAT); no AI HAT. The old Active Cooler, SSD and case are reused only after each passes H6; the owner places the order.",
+    "Chosen (D-401, answers Q-047 and Q-118): a direct replacement, Raspberry Pi 5 16GB (CanaKit PI5-16GB) with the official Raspberry Pi M.2 HAT+ (RSP-M2HAT); no AI HAT. The old Active Cooler, SSD and Turbine case are reused only after each passes H6; the 27 W supply is added unless the old supply passes H6 (D-401). The owner places the order.",
 ]
 confirm = [
     "Replacement Pi: what do Q-011 (GFCI and USB isolators) and Q-012 (certified plug-in supplies) add to it, for example a USB isolator or a new supply?",
