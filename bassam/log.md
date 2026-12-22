@@ -348,3 +348,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 20:55 UTC: #93 L1 to L3 at 04cee58 (on main with #92), CI pass; sent to Ron XVIII. Emoji removed from #93's body. No workers running.
 - 2026-12-22 21:08 UTC: Ron XVIII: #93 changes (N1 wire marks follow current freshness, N2 LIVE with no wiring, minors); Windows failures match main. Sent to the #93 worker, cap 35 calls.
 - 2026-12-22 21:13 UTC: #93 round 2 0a186a8 (N1 wire marks follow current freshness, N2, GTK-free refresh, minors), CI pass; sent to Ron XVIII. No workers running.
+- 2026-12-22 21:31 UTC: Ron XVIII: #93 READY at 0a186a8 (record 8471f6d). prmap v114 step 2 note: owner's own approval row, after #245.
