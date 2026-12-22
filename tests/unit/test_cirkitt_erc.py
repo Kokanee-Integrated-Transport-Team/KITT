@@ -152,9 +152,38 @@ class ErcTests(unittest.TestCase):
     def test_open_collector_without_pull_up(self) -> None:
         findings = ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"})]))
         self.assertEqual(levels(findings, "pull-up"), [ce.WARN])
-        findings = ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
-                                      ("W2", "r1:1", "mega:D2", {"net": "OCC"})]))
-        self.assertEqual(levels(findings, "pull-up"), [ce.OK])
+
+    def pull_up(self, findings):
+        return [f for f in findings if f.rule == "pull-up"]
+
+    def test_resistor_with_a_free_end_is_no_pull_up(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
+                                                   ("W2", "r1:1", "mega:D2", {"net": "OCC"})])))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("no pull-up", findings[0].text)
+        self.assertIn("R1 Pull-up 1 has a free end", findings[0].text)
+
+    def test_resistor_to_a_supply_is_a_pull_up(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
+                                                   ("W2", "r1:1", "mega:D2", {"net": "OCC"}),
+                                                   ("W3", "r1:2", "psu:V_POS", {"net": "12V"})])))
+        self.assertEqual([f.level for f in findings], [ce.OK])
+        self.assertIn("pulled up by R1 Pull-up 1", findings[0].text)
+
+    def test_resistor_to_ground_is_a_pull_down(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
+                                                   ("W2", "r1:1", "mega:D2", {"net": "OCC"}),
+                                                   ("W3", "r1:2", "mega:GND", {"net": "GND"})])))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("no pull-up", findings[0].text)
+        self.assertIn("R1 Pull-up 1 is a pull-down: its other end is on GND", findings[0].text)
+
+    def test_input_pullup_counts(self) -> None:
+        places = [{"id": "mega", "part": "board", "ref": "U1", "pullups": ["D2"]},
+                  {"id": "det", "part": "detector", "ref": "U2"}]
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"})], places)))
+        self.assertEqual([f.level for f in findings], [ce.OK])
+        self.assertIn("D2", findings[0].text.split("pulled up by")[1])
 
     def test_fights_and_floating(self) -> None:
         findings = ce.run_erc(wiring([("W1", "psu:V_POS", "mega:OUT", {"net": "X"})]))

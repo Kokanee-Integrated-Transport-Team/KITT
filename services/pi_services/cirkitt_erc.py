@@ -6,7 +6,9 @@ pin's electrical type from the parts library:
 - one net, one name: the wires of a net must not carry different net names;
 - no fights: two outputs or two supplies on one net;
 - nothing floating: an input with nothing that drives it; a supply input with no supply; an
-  open-collector output with no pull-up (a BD20's LOGIC needs one);
+  open-collector output with no pull-up (a BD20's LOGIC needs one). A pull-up is a pin in the place's
+  ``pullups`` (INPUT_PULLUP) or a resistor whose other end is on a net a supply (power_out) pin drives;
+  a resistor with a free end is no pull-up, and one returned to ground or a passive-only net is a pull-down;
 - no-connect pins stay unconnected; a wire joins two different pins;
 - the system level and the wiring agree: the wires that say they detail a link in
   kitt-system.toml must join that link's two devices.
@@ -63,6 +65,8 @@ def _pins_text(wiring: cm.Wiring, refs: Sequence[cm.PinRef]) -> str:
 
 def check_nets(wiring: cm.Wiring) -> List[Finding]:
     found: List[Finding] = []
+    nets = wiring.nets()
+    net_of: Dict[cm.PinRef, cm.Net] = {ref: net for net in nets for ref in net.pins}
     for wire in wiring.wires:
         if wire.a == wire.b:
             found.append(Finding(ERROR, "wire", wire.id, f"joins {cm.describe_pin(wiring, wire.a)} to itself."))
@@ -70,7 +74,7 @@ def check_nets(wiring: cm.Wiring) -> List[Finding]:
             if wiring.pin(ref).type == "no_connect":
                 found.append(Finding(ERROR, "no-connect", wire.id,
                                      f"{cm.describe_pin(wiring, ref)} must not be connected."))
-    for net in wiring.nets():
+    for net in nets:
         subject = f"net {net.name}"
         if len(net.names) > 1:
             found.append(Finding(ERROR, "net name", subject, f"its wires carry different names: {', '.join(net.names)}."))
@@ -92,14 +96,28 @@ def check_nets(wiring: cm.Wiring) -> List[Finding]:
             found.append(Finding(WARN, "no supply", subject, f"nothing supplies {_pins_text(wiring, loads)}."))
         collectors = cm.pins_of_type(wiring, net, ("open_collector",))
         if collectors:
-            pulled = [ref for ref in net.pins if ref[1] in wiring.places[ref[0]].pullups
-                      or wiring.places[ref[0]].part == "resistor"]
+            pulled = [ref for ref in net.pins if ref[1] in wiring.places[ref[0]].pullups]
+            notes: List[str] = []
+            for ref in net.pins:
+                if wiring.places[ref[0]].part != "resistor":
+                    continue
+                # A resistor is a pull-up only when its other end is on a net that a supply drives.
+                ends = [net_of.get((ref[0], pin.name)) for pin in wiring.part_of(ref[0]).pins if pin.name != ref[1]]
+                others = [end for end in ends if end is not None and end is not net]
+                if any(cm.pins_of_type(wiring, end, ("power_out",)) for end in others):
+                    pulled.append(ref)
+                elif others:
+                    notes.append(f"{cm.describe_pin(wiring, ref)} is a pull-down: its other end is on "
+                                 f"{', '.join(end.name for end in others)}, which no supply drives")
+                else:
+                    notes.append(f"{cm.describe_pin(wiring, ref)} has a free end, so it pulls nothing up")
             if pulled:
                 found.append(Finding(OK, "pull-up", subject, f"{_pins_text(wiring, collectors)} pulled up by "
                                      f"{_pins_text(wiring, pulled)}."))
             else:
                 found.append(Finding(WARN, "pull-up", subject, f"{_pins_text(wiring, collectors)} has no pull-up: "
-                                     "the input will float when the output is off."))
+                                     "the input will float when the output is off"
+                                     + "".join(f"; {note}" for note in notes) + "."))
     return found
 
 
