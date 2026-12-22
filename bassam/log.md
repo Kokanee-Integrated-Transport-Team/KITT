@@ -217,3 +217,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 01:29 UTC (18:29 Vancouver 2026-12-21, UTC-7): #232 merged (a67f632). S57 #236 74b00b2 and S44 #237 ee1640a CI pass, sent to Ron XIV; both workers overran (about 183k/180k, 186k/150k). Progress-bar page round handed to Ron XIV. Approve next: #235.
 - 2026-12-22 01:44 UTC (18:44 Vancouver 2026-12-21, UTC-7): board refresh: #235 merged (a09c900); joe's #238-#241 placed; meta/prs v156, prmap v84, pr-236..241 docs. Nothing ready to approve. S57 fix worker running.
 - 2026-12-22 01:49 UTC (18:49 Vancouver 2026-12-21, UTC-7): order v86: approve #237 and #239; S57 #236 fixes 1-6 at 54cd839 (worker about 126k against 90k, reported 55k); worker 2 (tests, docs) started.
+- 2026-12-22 01:55 UTC (18:55 Vancouver 2026-12-21, UTC-7): owner: start Bassam II. Handoff written: bassam/handoff.md.
