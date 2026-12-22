@@ -1,6 +1,6 @@
 # Equipment tags: proposals for the open rules
 
-**Status (2026-12-21, updated for D-444 to D-449): the owner answered the eight questions below. Approved rules are marked D-448; the RFID tag form (section 9) and the `DRV-` class still wait for the owner. This page still changes no standard.** The standard is
+**Status (2026-12-21, updated for D-444 to D-449): the owner answered the eight questions below. Approved rules are marked D-448; the RFID tag form (section 9) is decided in D-485 and the `DRV-` class (section 6) in D-489. This page still changes no standard.** The standard is
 `docs/equipment-tags.md` (PR #103, merged as D-251). Ron folds the accepted answers into it (D-448 and later). Nothing here is
 printed, labelled, bought, wired or coded, and `inventory.toml` is not touched. Task `G-equipment-tag-rules`.
 
@@ -19,14 +19,14 @@ items are already settled; section 1 says which. Line numbers below are those of
 | The Maestro is allowed again as a turnout controller type | D-218 (supersedes M-03) | `equipment-tags.md:86-89` |
 | **New 2026-12-21** (owner, via D-444 to D-449) | | |
 | Colour letters, lights with no turnout, off-track job codes, swap and retire rule, a PCA9685 never mixed, `MAE-` | **D-448** (proposals 1, 2, 3, 4, 6, 7; owner: "ok" to each) | sections 2, 3, 4, 5, 7, 8 below |
-| Turnout controller prefix | **D-444**: `MEGA-NODE-TC-` replaces `NODE-TC-` (D-304) for the one-Mega-per-turnout boards (D-408); a separate `DRV-` class is not decided | section 6 |
-| RFID readers on the test track | **D-445**: numbered by block, replacing `RFID-01` to `RFID-08`; the exact form is proposed in section 9 | section 9 |
+| Turnout controller prefix | **D-444**: `MEGA-NODE-TC-` replaces `NODE-TC-` (D-304) for the one-Mega-per-turnout boards (D-408); **D-489**: a separate `DRV-` class for parts inside a controller | section 6 |
+| RFID readers on the test track | **D-445**: numbered by block, replacing `RFID-01` to `RFID-08`; **D-485**: the form is `RFID-B<n>-01` and `-02`, number only (alternative (b) in section 9) | section 9 |
 | Full-layout RFID reader | **D-446**: the PN532 V3 (13.56 MHz, as BOS-1 and the test track), not the Grove 125 kHz; the Grove removal still needs the D-209 vote | section 9 |
 | Label maker | **D-449**: none is owned; one is to be procured. Model and price go to the owner as a purchase question | section 10 |
 
 So packet items 5 (D-210 applied) and 6 (new controller classes) shrink to the board list in section 7 and the
-small rules in sections 6 and 8. The owner has since decided the rest (D-444 to D-449); what is still open is
-the `DRV-` class (section 6) and the exact RFID tag form (section 9).
+small rules in sections 6 and 8. The owner has since decided the rest (D-444 to D-449, D-485, D-489); what is
+still open is the numbering of the `RLY-` relays.
 
 One change since the packet affects this page. **D-408 (2026-12-21 03:44 UTC)**: each of the test track's four
 turnouts gets its own Arduino Mega 2560, linked on CAN, with lamps on plain pins through TBD62083APG drivers and
@@ -178,7 +178,7 @@ owner's yes each time: safer, one more question per swap; possible if the owner 
 **Decided (D-448):** the unit retires, the tag retires only when its position goes, with a `replaces` field.
 Rules 1 to 6 are the proposed wording of that decision; alternative (c) was not chosen.
 
-## 6. Controllers after D-408 (tag decided, D-444; `DRV-` open)
+## 6. Controllers after D-408 (tag decided, D-444; `DRV-` decided, D-489)
 
 D-304 named the small controller at each turnout `NODE-TC-`. D-408 says that controller is a **Mega 2560** with
 a sensor shield, not a Nano. **D-444 (owner): these boards are tagged `MEGA-NODE-TC-`**, which replaces
@@ -192,12 +192,11 @@ The class pattern is `^MEGA-NODE-TC-\d{2}$`. Note that it starts with `MEGA-`, s
 word must test `MEGA-NODE-TC-` before `MEGA-`.
 
 Parts built into a controller use the parent form: `MEGA-NODE-TC-01-DRV-01` (a TBD62083APG lamp driver or a
-frog relay, new class `DRV-`, **still proposed**). The RFID readers are tagged by block, not by the controller
+frog relay, new class `DRV-`, **decided in D-489**). The RFID readers are tagged by block, not by the controller
 that reads them (section 9).
 
-**Open (owner):** is a separate `DRV-` class needed for the lamp driver chips and frog relays (D-444 leaves it
-open)? Proposal unchanged: yes, `DRV-`, as a part inside the controller; the alternative is to leave them untagged
-and show them as pins on the controller's inventory item.
+**Decided (D-489, owner, 2026-12-22):** yes, a separate `DRV-` class, as a part inside the controller. Still open in
+this area: the numbering of the `RLY-` relays.
 
 ## 7. PCA9685 boards (D-210 applied; "never both" approved, D-448)
 
@@ -261,8 +260,10 @@ carries no direction meaning, which is the point of the pair. (c) End letters li
 (`IR-B4-W-01`, west and east): needs a compass end for every block, and the loop blocks have no fixed west or east.
 Recommended: the A/B form above.
 
-**Owner question (new):** confirm `RFID-B<n>-<A|B>-01` with A as the first reader a clockwise train meets?
-If the owner prefers (b), the registry gets 12 tags `RFID-B1-01` to `RFID-B6-02` and nothing else changes.
+**Decided (D-485, owner, 2026-12-22), against the recommendation above:** alternative (b), `RFID-B<n>-01` and
+`-02`. The number has no direction or order meaning ('no direction in tag'); which reader is which is recorded
+with its position in the inventory. A spare at the same spot takes the next free number. The registry gets 12
+tags, `RFID-B1-01` to `RFID-B6-02`.
 
 ## 9a. Noticed, not proposed (for Ron)
 
