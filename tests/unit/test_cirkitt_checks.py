@@ -872,6 +872,36 @@ class CheckTests(unittest.TestCase):
                 if row.verdict == cc.CANNOT:
                     self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), (name, rev, check))
 
+    def test_a_booster_recorded_false_with_dcc_out_and_none_in_is_asked_about(self) -> None:
+        # Round 12, AD1 forward: b2 recorded dcc_source = false, yet DCC links out and none in: the record
+        # contradicts itself, so csb1 -> track reads CANNOT naming dcc_source on B2, never OK.
+        for name, rev, data in self._second_booster_cases(False):
+            if rev:
+                continue
+            got, _ = results(data)
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P3", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (name, check))
+                self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), (name, check))
+        data = self._heavy(device("det", "sensor", 600, dcc_source=False), self._b2(False))
+        data["links"][2] = link("csb1", "det", net="dcc", awg=14, length_m=2.0, trip_a=5.0, volts=14.0)
+        data["links"] += [link("det", "track", net="dcc", awg=14, length_m=1.0),
+                          link("b2", "det", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+        row = results(data)[0]["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)                                   # V3 forward
+        self.assertTrue(any(f.startswith("B2: dcc_source") for f in row.missing), row.missing)
+
+    def test_a_chain_top_anywhere_in_the_group_is_named(self) -> None:
+        # Round 12, AD1 reversed (V1): b2 recorded false, its chain recorded t5 -> t4 -> b2: the chain up from
+        # b2 -> track ends at t5, so csb1 -> track reads CANNOT naming that top link. A false device with a
+        # DCC link in (HF3, V2, V5, V3, HB reversed) is out of reach, like a wrong gauge (Ron's ruling).
+        for name, rev, data in self._second_booster_cases(False):
+            if name != "V1" or not rev:
+                continue
+            row = results(data)[0]["P3", "wire at trip current"]
+            self.assertEqual(row.verdict, cc.CANNOT)
+            self.assertTrue(any("an upstream link may be recorded backwards" in f for f in row.missing), row.missing)
+
     def test_a_booster_fed_its_signal_from_the_track(self) -> None:
         # Round 11, HB: b2 takes its DCC signal from the track over a dcc power link, b2 -> tB with no trip:
         # unset, B2's dcc_source is asked for; recorded true, b2 -> tB asks for its own trip, not the 5 A.

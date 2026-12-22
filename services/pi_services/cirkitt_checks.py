@@ -32,7 +32,9 @@ checks every link that carries power, plus every resistor-and-LED link:
 - booster identity: a device recorded dcc_source = true is a booster whatever its link directions, and
   every DCC link at it counts as one of its outputs; false, never a booster. Unset, a device that is not a
   track section with DCC links out and none in is a booster; with a DCC link in it may or may not be one,
-  so the trip, short and drop rows of its DCC group read CANNOT CHECK, naming dcc_source on it;
+  so the trip, short and drop rows of its DCC group read CANNOT CHECK, naming dcc_source on it. Recorded
+  false with DCC links out and none in contradicts itself and reads the same. A chain up from any DCC
+  link in the group that does not reach a booster is named on every link of the group;
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -358,9 +360,15 @@ def _booster_source(system: ls.System, ident: str) -> bool:
 def _ambiguous(system: ls.System, ident: str) -> bool:
     """A device that may or may not make DCC track power: dcc_source not recorded, not a track section,
     with a DCC link into it (DCC links both in and out, or a DCC link in that may be a booster output
-    recorded the wrong way round). Its group cannot be graded until dcc_source is recorded."""
+    recorded the wrong way round); or recorded false (only passes or uses DCC) with DCC links out and none
+    in, which contradicts itself. Its group cannot be graded until dcc_source is recorded rightly."""
     device = system.devices[ident]
-    return device.elec.dcc_source is None and device.kind != "track" and _dcc_fed(system, ident)
+    if device.kind == "track":
+        return False
+    if device.elec.dcc_source is False:
+        # Recorded as only passing or using DCC, yet DCC links out and none in: the record contradicts itself.
+        return not _dcc_fed(system, ident) and any(l.elec.net == "dcc" for l in _power_out(system, ident))
+    return device.elec.dcc_source is None and _dcc_fed(system, ident)
 
 
 def _is_root(system: ls.System, link: ls.Link) -> bool:
@@ -464,7 +472,12 @@ def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
     # Into a booster at the group's edge too: until it is re-recorded, the booster may not be one.
     links = links + [l for node in edge for l in _incoming_power(system, node) if all(l is not k for k in links)]
     suspects = [l for l in links if _direction_unknown(system, l)]
-    named = [(l, DIRECTION_FACT) for l in suspects] + [(l, TOP_FACT) for l in _dcc_walk(system, link)[3]]
+    # The top of every chain up from any DCC link in the group, not only from this one: a chain that does
+    # not reach a booster may be another booster recorded wrongly, feeding this group.
+    tops: List[ls.Link] = []
+    for l in [link] + [k for k in dcc_group(system, link)[3] if k.elec.net == "dcc" and k is not link]:
+        tops += [t for t in _dcc_walk(system, l)[3] if all(t is not u for u in tops)]
+    named = [(l, DIRECTION_FACT) for l in suspects] + [(l, TOP_FACT) for l in tops]
     for l, text in named:
         for fact in _need(system, l, [text]):
             if fact not in facts:

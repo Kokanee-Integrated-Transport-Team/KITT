@@ -76,7 +76,7 @@ metres (the report also shows feet and inches).
 |---|---|---|
 | device | `supply_v`, `supply_a` | a supply's output voltage and current rating |
 | device | `draw_a` | worst-case current the device draws; on a track, the trains on it |
-| device | `dcc_source` | `true` for a command station or booster output stage (makes DCC track power), `false` for a device that only passes or uses DCC (a detector, reverse-loop module or rectifier). Unset: a device that is not a track section with DCC links out and none in is taken as a booster; one with a DCC link in reads CANNOT CHECK on its DCC group until this is recorded. A booster's DCC signal input is recorded as a logic link |
+| device | `dcc_source` | `true` for a command station or booster output stage (makes DCC track power), `false` for a device that only passes or uses DCC (a detector, reverse-loop module or rectifier). Unset: a device that is not a track section with DCC links out and none in is taken as a booster; one with a DCC link in reads CANNOT CHECK on its DCC group until this is recorded. Recorded `false` with DCC links out and none in also reads CANNOT CHECK (the record contradicts itself). A booster's DCC signal input is recorded as a logic link |
 | link | `net` | `dc`, `ac` (mains: not checked), `dcc` (track power) or `logic` |
 | link | `volts` | voltage on the link, when there is no supply upstream with `supply_v` |
 | link | `awg` | wire gauge, 10 to 30 |
