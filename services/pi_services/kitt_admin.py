@@ -234,6 +234,13 @@ class AdminSession:
 
     def _write_marker(self) -> None:
         if self.marker_folder is None:
+            # $XDG_RUNTIME_DIR unset or not a private folder of this user (admin_token.default_path): no
+            # marker can be written. Fail closed (D-001): a red Console line, audited once. The Throttle
+            # windows read no usable folder either, so they are view only (throttle_gui.marker_check).
+            if not self.marker_problem:
+                self.audit("view_only_marker_failed", error="no private runtime folder")
+            self.marker_problem = ("No private runtime folder ($XDG_RUNTIME_DIR) for the view-only marker: "
+                                   "close every Throttle window opened from this KITT LINK.")
             return
         try:
             at.write_view_only(self.marker_folder, None, self.remote_seen)   # this process's PID

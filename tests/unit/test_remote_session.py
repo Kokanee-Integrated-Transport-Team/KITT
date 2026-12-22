@@ -196,6 +196,13 @@ class SessionViewOnlyTests(tka.AdminBase):
         self.s.leave()
         self.assertTrue(self.s.read_only())
 
+    def test_latch_without_a_marker_folder_fails_closed(self) -> None:
+        self.s.marker_folder = None
+        self.remote.reason = "SSH_CONNECTION is set"
+        self.s.check_remote(force=True)
+        self.assertIn("No private runtime folder", self.s.marker_problem)
+        self.assertIn("view_only_marker_failed", self.events())
+
     def test_a_detector_that_raises_is_view_only(self) -> None:
         self.remote.reason = RuntimeError("no /proc")
         self.assertIn("D-497", self.s.may_output("MUTE"))
@@ -304,6 +311,38 @@ class ThrottleViewOnlyTests(unittest.TestCase):
         self.session.view_only_check = None
         self.assertEqual(self.session.view_only_refusal(), "")
 
+    def test_view_only_latches_for_the_life_of_the_window(self) -> None:
+        self.marker = "SSH_CONNECTION is set"
+        self.assertIn("D-497", self.session.view_only_refusal())
+        self.marker = ""                                         # KITT LINK closed: marker gone
+        self.clock.t += at.CHECK_S
+        self.assert_everything_refused()
+
+    def test_own_remote_check_covers_a_window_from_a_shell(self) -> None:
+        self.session.view_only_check = None
+        self.session.remote_check = lambda: "sshd among this program's parent processes"
+        self.assert_everything_refused()
+
+    def test_own_remote_check_that_raises_is_view_only(self) -> None:
+        def broken():
+            raise OSError("gone")
+        self.session.remote_check = broken
+        self.assertIn("D-497", self.session.view_only_refusal())
+
+    def test_clear_stop_is_refused_while_view_only(self) -> None:
+        self.assertTrue(self.session.estop()[0])
+        self.marker = "TMUX is set"
+        ok, text = self.session.clear_stop("ON")
+        self.assertFalse(ok)
+        self.assertIn("D-497", text)
+        self.assertTrue(self.session.stop_latch)
+
+    def test_marker_check_fails_closed_without_a_private_folder(self) -> None:
+        self.assertIsNone(tg.marker_check(0, None))
+        self.assertTrue(tg.marker_check(4242, None)())
+        folder = pathlib.Path(self.tmp.name)
+        self.assertEqual(tg.marker_check(4242, folder / at.FILE_NAME)(), "")
+
 
 def _functions(name: str):
     tree = ast.parse((PI / name).read_text(encoding="utf-8"))
@@ -337,6 +376,8 @@ class GuiGateTests(unittest.TestCase):
                 self.assertGreaterEqual(self.calls(methods[name], "self.refused"), 1)
         # place: at the start, and again after each question, before the later queue.place calls
         self.assertGreaterEqual(self.calls(methods["place"], "self.refused"), 3)
+        # requeue: at the start, and again after its question (D-497)
+        self.assertGreaterEqual(self.calls(methods["requeue"], "self.refused"), 2)
 
     def test_lap_input_needs_developer_and_not_read_only(self) -> None:
         source = (PI / "link_monitor_gui.py").read_text(encoding="utf-8")
@@ -350,9 +391,11 @@ class GuiGateTests(unittest.TestCase):
     def test_stops_never_call_the_gate(self) -> None:
         self.assertEqual(self.calls(self.fns["stop_lap"], "may_output"), 0)
         throttle, _ = _functions("throttle_gui.py")
-        for name in ("stop", "estop", "clear_stop", "leave"):
+        for name in ("stop", "estop", "leave"):
             with self.subTest(stop=name):
                 self.assertNotIn("view_only", ast.unparse(throttle[name]))
+        # clear_stop lifts the EMERGENCY STOP latch: not a stop, so it is gated (D-497)
+        self.assertIn("view_only_refusal", ast.unparse(throttle["clear_stop"]))
 
     def test_console_order_and_place_call_the_gate(self) -> None:
         fns, _ = _functions("kitt_admin.py")

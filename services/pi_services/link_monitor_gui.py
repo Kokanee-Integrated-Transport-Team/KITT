@@ -1112,6 +1112,8 @@ class OrdersTab:
                     "Only after the beer train and the elevator were checked for beer.",
                     [("Not yet", self.Gtk.ResponseType.CANCEL), ("Put it back", 1)]) != 1:
             return
+        if self.refused("put an order back in the queue"):   # re-checked after the question (D-497)
+            return
         if not self.admin():       # the question may have been open past the idle re-lock
             self.tell(False, "Admin mode is off: nothing was changed.")
             return

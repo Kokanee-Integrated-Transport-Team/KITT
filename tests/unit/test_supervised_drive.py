@@ -468,6 +468,7 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(sd.os, "open", recording_open))
             stack.enter_context(mock.patch.object(sd.pr, "port_holders", fake_holders))
             stack.enter_context(mock.patch.object(sd, "remote_ancestor", lambda: remote_parent))
+            stack.enter_context(mock.patch.object(sd, "remote_reason", lambda *a, **k: None))
             stack.enter_context(mock.patch.object(sd, "FakeCSB1", make_csb1))
             stack.enter_context(mock.patch.object(sd, "spawn_guardian", self.fake_spawn_guardian))
             stack.enter_context(mock.patch.object(sd, "TerminalMode", lambda fd: contextlib.nullcontext()))

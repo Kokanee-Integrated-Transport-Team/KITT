@@ -1405,6 +1405,9 @@ class CommandLineTests(unittest.TestCase):
         refusal = mock.patch.object(ls, "LIVE_LAP_REFUSED", False)    # D-302/D-323 refusal: tested on its own
         refusal.start()
         self.addCleanup(refusal.stop)
+        local = mock.patch.object(ls.rs, "remote_reason", lambda *a, **k: None)   # D-497 check: tested on its own
+        local.start()
+        self.addCleanup(local.stop)
 
     def run_cli(self, replies, stdin=None, extra=(), lamp=False):
         out, err = io.StringIO(), io.StringIO()

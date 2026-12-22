@@ -250,12 +250,13 @@ def _is_tty(stream) -> bool:
 # The remote checks moved to remote_session.py (S57); imported back under the same names, so refusal and
 # the tests that patch supervised_drive.remote_ancestor keep working.
 from services.pi_services.remote_session import (  # noqa: E402,F401
-    REMOTE_PARENTS, _MAX_ANCESTORS, _REMOTE_ENV, _stat, remote_ancestor)
+    REMOTE_PARENTS, _MAX_ANCESTORS, _REMOTE_ENV, _stat, remote_ancestor, remote_reason)
 
 
 def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional[str]]] = None) -> Optional[str]:
     """Why this drive may not run, or None. Checks the command line, the environment and this program's
-    parent processes (remote_ancestor, from /proc): opens no device."""
+    parent processes (remote_ancestor, from /proc), then remote_session.remote_reason, which also catches a
+    running screen-sharing server (D-496): opens no device."""
     if not (_is_tty(stdin) and _is_tty(stdout)):
         return "the supervised drive needs a terminal for both input and output: a person must type every answer"
     found = next((name for name in _REMOTE_ENV if environ.get(name)), None)
@@ -263,11 +264,13 @@ def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional
         parent = (remote_ancestor if remote is None else remote)()
         if parent:
             found = f"{parent} among this program's parent processes"
+        elif remote is None:
+            found = remote_reason(environ)    # a screen-shared terminal (D-496, D-497); fails closed
     else:
         found = f"{found} is set"
     if found:
-        return (f"the supervised drive does not run over SSH or inside tmux or screen ({found}): run it from a "
-                "terminal at the layout, where you can see the whole oval")
+        return (f"the supervised drive does not run over SSH, inside tmux or screen, or while a screen-sharing "
+                f"server runs ({found}): run it from a terminal at the layout, where you can see the whole oval")
     if getattr(args, "layout", "test") != "test":
         return "--layout full is refused: the supervised drive is for the test track only"
     if getattr(args, "checked", False):

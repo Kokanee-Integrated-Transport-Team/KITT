@@ -27,14 +27,19 @@ _REMOTE_ENV = ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT", "TMUX", "STY")
 _MAX_ANCESTORS = 64
 
 # Screen-sharing servers, as /proc/<pid>/comm shows them (the kernel cuts comm to 15 characters).
-# "wayvnc" is from N14 (docs/permission-modes.md). The Raspberry Pi Connect names below are UNVERIFIED:
-# no source in this repository names them. They must be read on the Pi with `ps -eo comm` while Connect
-# screen sharing is active, and this set corrected (S57, blocked-on item 1).
+# "wayvnc" is from N14 (docs/permission-modes.md). Every other name below is UNVERIFIED: no source in this
+# repository names them. They must be read on the Pi with `ps -eo comm` while each server is running, before
+# power returns, and this set corrected (S57, blocked-on item 1).
 SCREEN_SHARE_SERVERS = frozenset({
     "wayvnc",
     "rpi-connect",       # UNVERIFIED (Raspberry Pi Connect)
     "rpi-connectd",      # UNVERIFIED (Raspberry Pi Connect)
-    "rpi-connect-wayv",  # UNVERIFIED (Raspberry Pi Connect, 15-character cut of a wayvnc helper)
+    "rpi-connect-wayv",  # UNVERIFIED (Raspberry Pi Connect wayvnc helper; matched on its 15-character cut)
+    "vncserver-x11-c",   # UNVERIFIED (RealVNC vncserver-x11-core, cut to 15 characters by comm)
+    "vncserver-x11-s",   # UNVERIFIED (RealVNC vncserver-x11-serviced, cut to 15 characters by comm)
+    "x11vnc",            # UNVERIFIED (x11vnc)
+    "Xvnc",              # UNVERIFIED (TigerVNC or RealVNC virtual desktop)
+    "xrdp",              # UNVERIFIED (xrdp remote desktop)
 })
 _COMM_LEN = 15
 

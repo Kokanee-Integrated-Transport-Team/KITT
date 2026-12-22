@@ -61,6 +61,7 @@ from services.pi_services import dispatcher as dp
 from services.pi_services import kitt_mute as km
 from services.pi_services import link_tap as lt
 from services.pi_services import power_lamp as pl
+from services.pi_services import remote_session as rs
 from services.pi_services import supervised_drive as sd
 from services.pi_services import supervised_lap as sl
 from services.utils import kitt_time as kt
@@ -706,6 +707,10 @@ def cmd_supervised(args) -> int:
         return sd.cmd_drive(args)
     if getattr(args, "simulate", False):
         raise ScheduleError("--simulate works only with --drive. Nothing was opened")
+    remote = rs.remote_reason()          # D-497: a screen-shared or SSH terminal is view only; fails closed
+    if remote:
+        raise ScheduleError(f"the live supervised lap does not run from a remote session ({remote}) under D-497: "
+                            "run it from a terminal at the layout. Nothing was opened or sent")
     try:   # only a roster loco; refused before anything is opened
         plan = sl.plan_for(args.loco, sl.roster_locos())
     except sl.Aborted as exc:
