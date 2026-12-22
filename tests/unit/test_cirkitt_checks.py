@@ -142,9 +142,9 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(report.count(cc.FAIL), 1)
 
     def test_gauge_limits(self) -> None:
-        for amps, verdict in ((2.9, cc.OK), (5.0, cc.WARN), (8.0, cc.FAIL)):
+        for amps, verdict in ((1.9, cc.OK), (3.0, cc.WARN), (4.0, cc.FAIL)):   # 24 AWG: 2.1 / 3.5 A
             data = bench()
-            data["links"][1].update(awg=22, current_a=amps)
+            data["links"][1].update(awg=24, current_a=amps)
             got, _ = results(data)
             self.assertEqual(got["P2", "wire current"].verdict, verdict, amps)
 
@@ -274,15 +274,54 @@ class CheckTests(unittest.TestCase):
 
     def test_wire_at_trip_current(self) -> None:
         # S58, cirkitt.md finding 2: the booster trip is the only overcurrent protection on track power.
-        # 5 A trip, the feeder's own pair counted as a bundle of 2 (94%): 24 AWG 1.97 / 3.29 A FAIL,
-        # 22 AWG 4.70 / 6.58 A WARN, 20 AWG 4.70 / 10.34 A WARN (UNVERIFIED source), 18 AWG 9.40 A OK.
-        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.WARN), (20, cc.WARN), (18, cc.OK)):
+        # 5 A trip, the bundle recorded only (none): 24 AWG 2.1 / 3.5 A FAIL, 22 AWG 5.0 / 7.0 A OK at the
+        # limit, 20 AWG 5.0 / 11.0 A OK at the limit (UNVERIFIED), 18 AWG 10 / 14 A OK (UNVERIFIED).
+        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.OK), (20, cc.OK), (18, cc.OK)):
             data = bench()
             data["devices"].append(device("bd20", "sensor", 540))
             data["links"].append(link("track", "bd20", net="dcc", awg=awg, length_m=0.2))
             got, _ = results(data)
             self.assertEqual(got["P4", "wire at trip current"].verdict, verdict, awg)
         self.assertIn("only overcurrent protection", got["P4", "wire at trip current"].text)
+
+    def test_a_recorded_bundle_derates_the_trip_check(self) -> None:
+        data = bench()
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.2, bundle=3))
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]                          # 5.0 x 0.89 = 4.45 A < 5 A
+        self.assertEqual(row.verdict, cc.WARN)
+        self.assertIn("derated for 3 wires in a bundle", row.text)
+
+    def test_the_fuse_check_does_not_derate_a_single_link(self) -> None:
+        # Review R3 (#242 round 2): no false FAIL for common fuse and gauge pairs on one DC link.
+        for awg, fuse in ((14, 15.0), (18, 10.0), (20, 5.0)):
+            data = bench()
+            data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
+            got, _ = results(data)
+            self.assertEqual(got["P2", "fuse"].verdict, cc.OK, awg)
+
+    def test_a_missing_trip_names_the_booster_output(self) -> None:
+        # Review R1: a chain with no trip names its booster output link, not the feeder under test.
+        data = self._two_boosters(second_trip=None)
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P6", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            trip_facts = [f for f in row.missing if "trip_a" in f]
+            self.assertEqual(len(trip_facts), 1, check)
+            self.assertTrue(trip_facts[0].startswith("P4 BOOST -> TRACK"), (check, trip_facts))
+
+    def test_an_untagged_link_reads_no_dc_rows(self) -> None:
+        # Review R2: an untagged power link's own current and drop rows are not done.
+        data = bench()
+        data["links"][2].pop("net")                                         # 22 AWG, 3 m
+        got, _ = results(data)
+        for check in ("wire current", "voltage drop", "net"):
+            row = got["P3", check]
+            self.assertEqual(row.verdict, cc.CANNOT, check)
+            self.assertEqual(row.text, cc.NO_NET_TEXT, check)
+            self.assertTrue(any("net (dc or dcc)" in fact for fact in row.missing), check)
 
     def test_wire_at_trip_current_needs_the_gauge(self) -> None:
         data = bench()
@@ -294,7 +333,7 @@ class CheckTests(unittest.TestCase):
 
     def test_fuse(self) -> None:
         data = bench()
-        data["links"][1].update(awg=22, fuse_a=5.0)
+        data["links"][1].update(awg=24, fuse_a=5.0)                    # 24 AWG is rated 2.1 A confined
         got, _ = results(data)
         self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL)
         self.assertIn("will not protect", got["P2", "fuse"].text)
@@ -302,7 +341,7 @@ class CheckTests(unittest.TestCase):
         got, _ = results(data)
         self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL)
         self.assertIn("will blow", got["P2", "fuse"].text)
-        data["links"][1].update(fuse_a=2.5)
+        data["links"][1].update(fuse_a=2.0)                                       # above the 1.7 A load, within 2.1 A
         got, _ = results(data)
         self.assertEqual(got["P2", "fuse"].verdict, cc.OK)
 

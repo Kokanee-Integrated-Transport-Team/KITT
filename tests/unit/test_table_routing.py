@@ -143,6 +143,14 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(verdicts["gauge at trip current"], cc.FAIL)
         self.assertEqual(verdicts["gauge vs current"], cc.OK)
 
+    def test_a_circuits_own_pair_is_not_derated(self):
+        # Review R5: a lone DCC pair is rated as one circuit; derating starts when other conductors join it.
+        r = load_text(HEAD + run("D", "dcc", "[[0, 0], [40, 0]]", 22, "current_a = 0.5"))
+        self.assertEqual(tr.shared_bundle(r, r.run("D")), 2)
+        verdicts = {c.check: c for c in tr.check_run(r, r.run("D"))}
+        self.assertEqual(verdicts["gauge at trip current"].verdict, cc.OK)   # 5 A on 22 AWG: 5.0 A confined
+        self.assertIn("5.00 A confined", verdicts["gauge at trip current"].text)
+
     def test_unknown_current_is_never_guessed(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))
         (c,) = tr.check_run(r, r.run("L"))

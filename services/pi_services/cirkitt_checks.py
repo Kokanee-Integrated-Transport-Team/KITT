@@ -4,7 +4,8 @@ Reads hardware/wiring/kitt-system.toml (the one wiring model, see docs/cirkitt-d
 checks every link that carries power, plus every resistor-and-LED link:
 
 - wire current against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are), derated
-  for bundles; a circuit's own out-and-back pair counts as a bundle of 2, as in table_routing;
+  for the bundle recorded; a circuit's own out-and-back pair is not a bundle by itself (nor in
+  table_routing);
 - voltage drop out and back (DC: percent of the supply; DCC: volts at the booster's trip current);
 - predicted short-circuit current at the far end of a DCC wire against the booster's trip current,
   over the whole feeder path from the booster output (every DCC link in the chain, not one wire);
@@ -199,11 +200,10 @@ def _need(system: ls.System, link: ls.Link, names: Sequence[str]) -> List[str]:
     return [f"{describe(system, link)}: {name}" for name in names]
 
 
-def circuit_bundle(link: ls.Link) -> int:
-    """Wires heating each other on a power link: its recorded bundle, and never fewer than the circuit's
-    own out-and-back pair, which table_routing also counts (two conductors with current in them)."""
-    recorded = link.elec.bundle or 1
-    return max(recorded, 2) if link.kind == "power" else recorded
+def circuit_bundle(link: ls.Link) -> Optional[int]:
+    """Wires heating each other on a link: the bundle recorded on it. The circuit's own out-and-back pair
+    is not counted as a bundle: the ratings already allow for it (cirkitt_wire.ampacity)."""
+    return link.elec.bundle
 
 
 def _derated(bundle: Optional[int]) -> str:
@@ -215,6 +215,28 @@ def _untagged(link: ls.Link) -> bool:
     return link.kind == "power" and not link.elec.net
 
 
+NO_NET_TEXT = ("A power link with no net: DC and DCC are checked differently, so its own checks and the DCC "
+               "paths through it are not done.")
+
+
+def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
+    """What to record so a DCC link's trip is known: the booster output link at the root of each chain
+    that has no trip_a, never the link under test (a trip copied onto a feeder would hide the other
+    booster's). Empty when dcc_trip is known."""
+    if dcc_trip(system, link) is not None:
+        return []
+    chains = dcc_chains(system, link)
+    if not chains:
+        return _need(system, link, ["the booster output's trip current (trip_a)"])
+    facts: List[str] = []
+    for chain in chains:
+        if all(l.elec.trip_a is None for l in chain):
+            for fact in _need(system, chain[0], ["the booster output's trip current (trip_a)"]):
+                if fact not in facts:
+                    facts.append(fact)
+    return facts
+
+
 # -- checks -----------------------------------------------------------------------------------
 
 def check_net(system: ls.System, link: ls.Link) -> Optional[Result]:
@@ -222,15 +244,15 @@ def check_net(system: ls.System, link: ls.Link) -> Optional[Result]:
     DCC feeder's whole path is traced only through links recorded as DCC."""
     if not _untagged(link):
         return None
-    return Result(describe(system, link), "net", CANNOT, "A power link with no net: DC and DCC are checked "
-                  "differently, so its own checks and the DCC paths through it are not done.",
-                  _need(system, link, ["net (dc or dcc)"]))
+    return Result(describe(system, link), "net", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
 
 
 def check_wire_current(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power" and link.elec.awg is None:
         return None
     subject = describe(system, link)
+    if _untagged(link):
+        return Result(subject, "wire current", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
     amps, missing = link_current(system, link)
     if link.elec.awg is None:
         missing = _need(system, link, ["wire gauge (awg)"]) + missing
@@ -344,6 +366,8 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power":
         return None
     subject = describe(system, link)
+    if _untagged(link):
+        return Result(subject, "voltage drop", CANNOT, NO_NET_TEXT, _need(system, link, ["net (dc or dcc)"]))
     e = link.elec
     missing = _need(system, link, [name for name, value in (("wire gauge (awg)", e.awg),
                                                             ("one-way length (length_m)", e.length_m))
@@ -353,8 +377,7 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
         missing += _need(system, link, ["voltage (volts on the link, or supply_v on its supply)"])
     if e.net == "dcc":
         trip = dcc_trip(system, link)
-        if trip is None:
-            missing += _need(system, link, ["the booster output's trip current (trip_a)"])
+        missing += [fact for fact in trip_facts(system, link) if fact not in missing]
         ohm, chain, lack = _dcc_path(system, link)
         missing += [fact for fact in lack if fact not in missing]
         if missing:
@@ -391,8 +414,7 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
     volts = supply_volts(system, link)
     trip = dcc_trip(system, link)
     ohm, chain, missing = _dcc_path(system, link)
-    if trip is None:
-        missing += _need(system, link, ["the booster output's trip current (trip_a)"])
+    missing += [fact for fact in trip_facts(system, link) if fact not in missing]
     if volts is None:
         missing += _need(system, link, ["peak track voltage (volts, or supply_v on its supply)"])
     if missing:
@@ -418,9 +440,7 @@ def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
         return None
     subject = describe(system, link)
     trip = dcc_trip(system, link)
-    missing = _need(system, link, [name for name, value in (("wire gauge (awg)", link.elec.awg),
-                                                            ("the booster output's trip current (trip_a)", trip))
-                                   if value is None])
+    missing = _need(system, link, ["wire gauge (awg)"] if link.elec.awg is None else []) + trip_facts(system, link)
     if missing:
         return Result(subject, "wire at trip current", CANNOT, "Needs the gauge and the trip current.", missing)
     awg, bundle = link.elec.awg, circuit_bundle(link)

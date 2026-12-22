@@ -294,7 +294,9 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     if run.awg is None:
         return [Check(name, "electrical", cc.CANNOT, "Needs a gauge (awg).")]
     bundle = shared_bundle(routing, run)
-    low, high = cw.ampacity(run.awg, bundle)
+    # A circuit's own out-and-back pair is not a bundle by itself: the ratings allow for it (cirkitt_wire).
+    # Derate only when other conductors run with it, by the full count running together.
+    low, high = cw.ampacity(run.awg, bundle if bundle > carrying(run) else None)
     ohm = cw.ohm_per_m(run.awg) * length_m
     where = f"{cw.metres_text(length_m)} of {run.awg} AWG"
     if group.net == "dcc":

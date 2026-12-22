@@ -57,7 +57,7 @@ class WireCheckTests(unittest.TestCase):
 
     def test_dcc_wire_against_the_trip(self) -> None:
         # S58: each DCC conductor against the booster trip (5 A), the only overcurrent protection.
-        for awg, verdict in ((24, cc.FAIL), (22, cc.WARN), (20, cc.WARN), (18, cc.OK)):
+        for awg, verdict in ((24, cc.FAIL), (22, cc.OK), (20, cc.OK), (18, cc.OK)):
             w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": awg, "length_m": 0.2, "link": "csb1 -> track"}))
             got = by_check(wc.run(w), "W1")
             self.assertEqual(got["wire at trip current"].verdict, verdict, awg)
@@ -80,8 +80,23 @@ class WireCheckTests(unittest.TestCase):
         self.assertNotEqual(got["wire voltage drop"].verdict, cc.CANNOT)
         self.assertIn("5.00 A (trip)", got["wire voltage drop"].text)
         trip = got["wire at trip current"]
-        self.assertEqual(trip.verdict, cc.WARN)
-        self.assertIn("out-and-back pair", trip.text)                          # review M4: says the derating
+        self.assertEqual(trip.verdict, cc.OK)                                  # 22 AWG 5.0 A confined, at the limit
+        self.assertNotIn("derated", trip.text)                                 # no bundle recorded
+
+    def test_untagged_link_wires_are_not_checked(self) -> None:
+        # Review R2: a wire on a power link with no net gets no current or drop verdict.
+        data = load_bench.bench()
+        data["links"][2].pop("net")
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 22, "length_m": 1.0,
+                       "link": "csb1 -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["wire current"].verdict, cc.CANNOT)
+        self.assertEqual(got["wire voltage drop"].verdict, cc.CANNOT)
+        self.assertTrue(any("net (dc or dcc)" in f for f in got["wire current"].missing))
 
     def test_dcc_drop_at_trip_current(self) -> None:
         w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": 22, "length_m": 1.0, "link": "csb1 -> track"}))

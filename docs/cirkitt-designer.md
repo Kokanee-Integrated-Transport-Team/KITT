@@ -237,8 +237,9 @@ These come from the same research and are cited again in the code when it is wri
 
 - **Copper wire** (solid, 20 °C): diameter `d = 0.127 × 92^((36 − AWG)/39)` mm. Resistance per
   metre: 14 AWG 8.29 mΩ, 16 13.2, 18 20.9, 20 33.3, 22 53.0, 24 84.2, 26 134, 28 213, 30 339.
-  Resistance rises about 0.39% per °C. Ampacity: the 60 °C / 75 °C columns of the AWG table
-  (NEC 310.15(B)(16) and *Reference Data for Engineers*), e.g. 22 AWG 3 / 7 A, 24 AWG 2.1 / 3.5 A,
+  Resistance rises about 0.39% per °C. Ampacity: two ratings per gauge (`cirkitt_wire.RATING_BASIS`):
+  60 °C / 75 °C for 10 to 14 AWG (NEC 310.15(B)(16)); "confined" / "free air" for 22 to 28 AWG from the
+  chassis-wiring Table 10 (vaden_1_1100.pdf p.3); 16, 18, 20 and 30 AWG UNVERIFIED. E.g. 22 AWG 5 / 7 A, 24 AWG 2.1 / 3.5 A,
   18 AWG 10 / 14 A; bundle derating 2 wires 94%, 3 89%, 4 83%, 5 76% (MIL-W-5088, *secondary
   source, unconfirmed*). <https://en.wikipedia.org/wiki/American_wire_gauge>
 - **EX-CSB1** (dcc-ex.com product page and full guide): input 10–25 V (the product page says
@@ -852,8 +853,9 @@ set in `docs/permission-modes.md`, PR 55.)
 model-railway wiring guidance and track lengths are mostly in feet. A setting can flip it.
 
 **9.5 How strict are the gauge checks?**
-*Recommendation:* warn, don't block. Wire current: **WARN above the 60 °C ampacity, FAIL above the 75 °C
-ampacity** of the AWG table (2.9), derated for bundles. Voltage drop: **WARN above 3%** of the
+*Recommendation:* warn, don't block. Wire current: **WARN above the gauge's lower rating, FAIL above its
+higher rating** (2.9; 60 °C / 75 °C for 10 to 14 AWG, confined / free air for 22 to 28 AWG), derated for
+the bundle recorded. Voltage drop: **WARN above 3%** of the
 supply on power nets, **FAIL above 5%**; on the DCC bus at the booster's full trip current, **WARN
 above 0.5 V, FAIL above 1 V**. Short-circuit check: predicted short current must be **at least twice
 the CSB1 trip current** at every point (Ohm's law alone is optimistic). Wire colours: keep

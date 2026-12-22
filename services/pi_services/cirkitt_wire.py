@@ -6,12 +6,19 @@ Sources (docs/cirkitt-designer.md section 2.9):
 - Resistance: annealed copper at 20 degC (1.724e-8 ohm m) over that diameter. Matches the
   "length-specific resistance" column of https://en.wikipedia.org/wiki/American_wire_gauge.
 - Ampacity: two ratings per gauge, whose meaning depends on the gauge (RATING_BASIS):
-  - 10 to 18 AWG: the 60 degC and 75 degC columns of the Wikipedia AWG table, read 2026-12-11 (its
-    footnote: NFPA 70, NEC 2014, Table 310.15(B)(16), enclosed wire at 30 degC ambient).
+  - 10 to 14 AWG: the 60 degC and 75 degC columns of the Wikipedia AWG table, read 2026-12-11 (its
+    footnote: NFPA 70, NEC 2014, Table 310.15(B)(16): up to three current-carrying conductors in a
+    raceway, cable or earth, 30 degC ambient).
+  - 16 and 18 AWG: the same Wikipedia table, whose footnote gives "Reference Data for Engineers" Table 11
+    (single unbundled wire in equipment); NEC 310.16 has no 60 or 75 degC value for them. That book
+    was not read: UNVERIFIED.
   - 22 to 28 AWG: "Recommended current ratings (continuous duty) for electronic equipment and chassis
-    wiring", Table 10, columns "Wiring Confined" (15 or more wires in a bundle) and "Wiring in free
-    air", as reproduced in the IEEE 802.3af contribution vaden_1_1100.pdf, p.3
-    (https://www.ieee802.org/3/af/public/nov00/vaden_1_1100.pdf, read 2026-12-22). That abbreviated
+    wiring", Table 10, columns "Wiring Confined" and "Wiring in free air", as reproduced in the IEEE
+    802.3af contribution vaden_1_1100.pdf, p.3 (https://www.ieee802.org/3/af/public/nov00/vaden_1_1100.pdf,
+    read 2026-12-22). The table's stated basis: PVC insulation, 105 degC maximum conductor temperature,
+    60 degC ambient around the wire, a 45 degC rise (40 degC for wires thinner than 22 AWG). "Confined"
+    means 15 or more wires in a bundle, their load currents summing to no more than 20 % of the bundle's
+    confined total; smaller bundles may be rated up toward the single-wire value. That abbreviated
     table stops at 22 AWG.
   - 20 and 30 AWG: no primary source read (the values are the Wikipedia table's): UNVERIFIED.
 - Bundle derating: MIL-W-5088 as quoted in a secondary source (unconfirmed): 2 wires 94%, 3 wires
@@ -34,14 +41,14 @@ AMPACITY: Dict[int, Tuple[float, float]] = {
     20: (5.0, 11.0), 22: (5.0, 7.0), 24: (2.1, 3.5), 26: (1.3, 2.2), 28: (0.83, 1.4), 30: (0.52, 0.86),
 }
 NEC, CHASSIS, UNVERIFIED = "nec", "chassis", "unverified"
-RATING_BASIS: Dict[int, str] = {10: NEC, 12: NEC, 14: NEC, 16: NEC, 18: NEC, 20: UNVERIFIED,
+RATING_BASIS: Dict[int, str] = {10: NEC, 12: NEC, 14: NEC, 16: UNVERIFIED, 18: UNVERIFIED, 20: UNVERIFIED,
                                 22: CHASSIS, 24: CHASSIS, 26: CHASSIS, 28: CHASSIS, 30: UNVERIFIED}
 # basis -> (lower rating's label, higher rating's label, the lower rating, the higher rating)
 RATING_WORDS: Dict[str, Tuple[str, str, str, str]] = {
     NEC: ("at 60 degC", "at 75 degC", "the 60 degC rating", "the 75 degC rating"),
-    CHASSIS: ("confined in a bundle of 15 or more", "in free air", "the confined rating",
-              "the free-air rating"),
-    UNVERIFIED: ("lower rating", "higher rating, source UNVERIFIED", "the lower rating", "the higher rating"),
+    CHASSIS: ("confined", "in free air", "the confined rating", "the free-air rating"),
+    UNVERIFIED: ("as the lower rating", "as the higher rating, source UNVERIFIED", "the lower rating",
+                 "the higher rating"),
 }
 GAUGES = tuple(sorted(AMPACITY))
 # Wires in one bundle or cable -> share of the single-wire rating they may carry.
@@ -66,15 +73,16 @@ def derating(bundle: Optional[int]) -> float:
 
 def ampacity(awg: int, bundle: Optional[int] = None) -> Tuple[float, float]:
     """(lower, higher) current ratings for this gauge (RATING_BASIS says what they are), derated for
-    the bundle. The chassis table's confined rating already assumes a bundle of 15 or more, so derating
-    it again is conservative (D-334 and S61 may settle this)."""
+    the bundle recorded. A circuit's own out-and-back pair is not a bundle by itself: the NEC values
+    already cover up to three conductors, and the chassis table's confined value assumes 15 or more."""
     low, high = AMPACITY[awg]
     k = derating(bundle)
     return low * k, high * k
 
 
 def rating_text(awg: int, low: float, high: float) -> str:
-    """'rated 4.70 A confined in a bundle of 15 or more, 6.58 A in free air'."""
+    """'rated 5.00 A confined, 7.00 A in free air' (RATING_BASIS and the module docstring say what the
+    two ratings assume)."""
     words = RATING_WORDS[RATING_BASIS[awg]]
     return f"rated {low:.2f} A {words[0]}, {high:.2f} A {words[1]}"
 
@@ -91,8 +99,6 @@ def bundle_text(bundle: Optional[int]) -> str:
     """How a rating was derated, for the messages: '' for a single wire."""
     if not bundle or bundle <= 1:
         return ""
-    if bundle == 2:
-        return "derated for the circuit's out-and-back pair running together"
     return f"derated for {bundle} wires in a bundle"
 
 

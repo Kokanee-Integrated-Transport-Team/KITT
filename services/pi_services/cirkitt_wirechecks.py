@@ -7,7 +7,7 @@ Per wire:
 - **current**: the wire's own ``current_a`` if recorded, else the current of the system link it
   details (cirkitt_checks.link_current: recorded, or worked out from the loads). Never guessed.
 - **gauge vs current**: against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are),
-  derated as for links: the bundle its link records, and never fewer than the circuit's own pair.
+  derated as for links: the bundle its link records (a circuit's own pair is not a bundle by itself).
 - **gauge vs trip current** (DCC wires): the booster trip is the only overcurrent protection on track
   power, so the wire must be rated for the trip of its link (cirkitt_checks.dcc_trip): WARN above the
   lower rating, FAIL above the higher rating, CANNOT CHECK without the gauge.
@@ -84,6 +84,12 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
                                      f"AWG; {wire.awg} AWG is {'too thick' if wire.awg < part.wire_awg[0] else 'too thin'} "
                                      + ("for them. Join a short pigtail of a gauge they take, with a proper splice."
                                         if wire.awg < part.wire_awg[0] else "for them to clamp well. Use a ferrule.")))
+    # A wire on a power link with no net: its link's checks are not done, so neither are its own.
+    if link is not None and cc._untagged(link):
+        need = [f"{cc.describe(wiring.system, link)}: net (dc or dcc)"]
+        out.append(cc.Result(name, "wire current", cc.CANNOT, cc.NO_NET_TEXT, need))
+        out.append(cc.Result(name, "wire voltage drop", cc.CANNOT, cc.NO_NET_TEXT, need))
+        return out
     # Current through it, against its gauge.
     amps, missing = wire_current(wiring, wire)
     if wire.awg is None:
@@ -120,8 +126,7 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
 def _trip(wiring: cm.Wiring, wire: cm.Wire, link: ls.Link, name: str) -> cc.Result:
     trip = cc.dcc_trip(wiring.system, link)
     missing = [f"{wire.id}: wire gauge (awg)"] if wire.awg is None else []
-    if trip is None:
-        missing.append(f"{wire.id}: the trip current of link {link.src} -> {link.dst} (trip_a)")
+    missing += cc.trip_facts(wiring.system, link)
     if missing:
         return cc.Result(name, "wire at trip current", cc.CANNOT, "Needs the gauge and the trip current.", missing)
     bundle = cc.circuit_bundle(link)
@@ -150,8 +155,7 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
         missing.append(f"{wire.id}: the voltage of link {link.src} -> {link.dst} (volts, or supply_v on its supply)")
     if net_kind == "dcc":
         trip = cc.dcc_trip(wiring.system, link)          # its own, or the booster output's up the chain
-        if trip is None:
-            missing.append(f"{wire.id}: the trip current of link {link.src} -> {link.dst} (trip_a)")
+        missing += cc.trip_facts(wiring.system, link)
         if missing:
             return cc.Result(name, "wire voltage drop", cc.CANNOT, "Needs gauge, length, voltage and trip current.", missing)
         drop = trip * cw.ohm_per_m(wire.awg) * wire.length_m
