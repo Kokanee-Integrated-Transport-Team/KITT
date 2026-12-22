@@ -295,3 +295,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 11:46 UTC: Ron XVII: #243 round 7 (every other wired supply conductor must be a paired 5 V minus on the Pi GND) started with its worker, cap 30 calls.
 - 2026-12-22 11:49 UTC: #243 round 7 0b4d92c (every wired supply conductor on the Pi ground), CI pass; sent to Ron XVII. No workers running.
 - 2026-12-22 11:53 UTC: Ron XVII: #242 round 12 (AD1 false dcc_source with DCC out is ambiguous; group-wide top fact) started with its worker, cap 30 calls.
+- 2026-12-22 11:56 UTC: #242 round 12 00613f2 (false dcc_source with DCC out ambiguous; group-wide top facts), CI pass; five reversed b2-false cases still OK (b2 has DCC in, accepted class) flagged; sent to Ron XVII. No workers running.
