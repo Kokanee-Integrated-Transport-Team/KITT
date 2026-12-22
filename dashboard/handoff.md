@@ -85,6 +85,7 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 | Version | Built by | Published | sha256 (start) | Change |
 |---|---|---|---|---|
 | 81 | (unchanged republish of v80 by Ron XVIII, 19:1x UTC 2026-12-22) | Ron XVIII, `1797966710-8c3d` | `3bb67083` | none; baseline for this session. Tested here 20:5x UTC: all modes above pass, no errors, no overflow at 375 px. |
+| 82 | KITT Dashboard, Ron XVIII's record correction | Ron XVIII, 20:58 UTC 2026-12-22, `1797973080-f893` (live bytes checked identical) | `7dffd439` | Usage panel marks follow D-563: weekly stop line 95 % with a lighter mark at 90 % (careful starts), amber from 90 %, red from 95 %; 5-hour bar hard stop at 100 %; notes name D-563 as a link. |
 | 83 | KITT Dashboard, owner's round items 1, 2, 4, 5 | Ron XIX, 22:09 UTC 2026-12-22, `1797977384-d7fe` (live bytes checked identical) | `31923753` | Hover pop-ups on every reference (data-ref keys, fallback cards, re-anchor, keyboard, touch); Claude tasks and Hands-on tasks panels; Votes removed; #FLOWGLOW night banner and string lights; packing ResizeObserver on the next frame. |
 | 84 | KITT Dashboard, owner's round items 3, 7, 8, 9 | sent to Ron XIX 22:1x UTC | `c22319fc` (346,103 bytes) | One-paste Work with Ron; GitHub issues panel (meta/issues); Diagrams panel (collection diagrams, img only); Top donors panel (members/<uid>/credits, meta/credits). |
 
