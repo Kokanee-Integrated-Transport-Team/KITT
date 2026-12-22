@@ -317,7 +317,7 @@ class LapSchedulerWiringTests(unittest.TestCase):
             # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): every roster loco to
             # speed 0 forward in the clear step, with track power off.
             "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"}))
-        # Owner-authorised 2026-12-11: the supervised lap for any roster loco. Another loco gets the same
+        # Owner-authorised 2026-12-11, limited by D-297 to the allowlist (6313, 645, 3176, 688). Another loco gets the same
         # commands with its own cab, and "</ RESERVE 1>" + "</ START <cab> 201>" instead of "</ START 101>".
         # Exact strings, no patterns; ALLOWED_PATTERNS above is not used by the supervised transport.
         roster = sl.roster_locos()
