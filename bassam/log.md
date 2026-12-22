@@ -323,3 +323,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 13:20 UTC: Ron XVII: #248 met every requirement at a947b95 but one class; round 5 (X10, rail shorted to its own return) sent to its worker, cap 18 calls. Two workers running (#242 r17, #248 r5).
 - 2026-12-22 13:21 UTC: #242 round 17 388ef24 (HA same output), CI pass, full suite OK, only HA rows changed; sent to Ron XVII. One worker running (#248 r5).
 - 2026-12-22 13:23 UTC: #248 round 5 ce5f6d7 (X10 rail shorted to its own return), CI pass; sent to Ron XVII (Q14, Q17 for his ruling). No workers running.
+- 2026-12-22 13:28 UTC: Ron XVII: #242 READY at 388ef24 (record 57b4e0a), set ready in meta/prs v200 and prmap v108 on his instruction; needs the owner's approval with Q-191. Merged #242's head into #244 (509473d, check_wire conflict) and #244 into #250 (8cffad2, _trip_grade conflict, DCC_DROP_FAIL_V to setting), CI pass on both; sent to Ron for review.
