@@ -296,3 +296,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 11:49 UTC: #243 round 7 0b4d92c (every wired supply conductor on the Pi ground), CI pass; sent to Ron XVII. No workers running.
 - 2026-12-22 11:53 UTC: Ron XVII: #242 round 12 (AD1 false dcc_source with DCC out is ambiguous; group-wide top fact) started with its worker, cap 30 calls.
 - 2026-12-22 11:56 UTC: #242 round 12 00613f2 (false dcc_source with DCC out ambiguous; group-wide top facts), CI pass; five reversed b2-false cases still OK (b2 has DCC in, accepted class) flagged; sent to Ron XVII. No workers running.
+- 2026-12-22 12:03 UTC: Ron XVII: #243 round 8 (J: supplies on the Pi GND alone) started with its worker, cap 25 calls. New SAFETY item X (a device on a Pi USB path without an isolator has its GND and shield on the Pi GND net; real part files) to open as a new PR stacked on #243 after round 8 (D-560); Ron raises it with the owner.
