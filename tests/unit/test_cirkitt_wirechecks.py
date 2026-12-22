@@ -143,23 +143,37 @@ class WireCheckTests(unittest.TestCase):
         self.assertEqual([(r.check, r.verdict) for r in results], [("mains", cc.SKIP)])
         self.assertEqual(wc.worst_by_wire(results)["W1"], cc.SKIP)              # grey NOT CHECKED, never OK
 
-    def test_a_low_voltage_wire_tagged_mains_keeps_its_fail(self) -> None:
-        # S59 review N1: the ac tag drops only the OK rows; a 30 AWG wire at 3 A still fails.
+    def mains_tagged(self, **wire):
+        """W1 psu:V_POS -> csb1:IN_POS tagged with the bench's mains link (net ac, 120 V): its rows."""
         data = load_bench.bench()
         data["links"][0].update(volts=120.0)                                     # mains -> psu, net ac
         system = ls.parse_system(data)
         w = cm.parse_wiring(system, parts(), [("bench.toml", {
             "schema_version": 1,
             "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"}],
-            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 30, "length_m": 5.0,
-                       "current_a": 3.0, "link": "mains -> psu"}]})])
-        results = [r for r in wc.run(w) if r.subject.startswith("W1 ")]
-        got = {r.check: r.verdict for r in results}
-        self.assertEqual(got["wire current"], cc.FAIL)
-        self.assertEqual(got["terminal gauge"], cc.WARN)
-        self.assertNotIn(cc.OK, got.values())
-        self.assertEqual((results[-1].check, results[-1].verdict), ("mains", cc.SKIP))
+            "wires": [dict({"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "link": "mains -> psu"}, **wire)]})])
+        return [r for r in wc.run(w) if r.subject.startswith("W1 ")]
+
+    def test_a_low_voltage_wire_tagged_mains_keeps_its_fail(self) -> None:
+        # S59 review N1 (M3: the full list): the ac tag drops only the OK rows; a 30 AWG wire at 3 A still fails.
+        results = self.mains_tagged(awg=30, length_m=5.0, current_a=3.0)
+        self.assertEqual([(r.check, r.verdict) for r in results],
+                         [("terminal gauge", cc.WARN), ("wire current", cc.FAIL), ("wire voltage drop", cc.FAIL),
+                          ("mains", cc.SKIP)])
         self.assertEqual(wc.worst_by_wire(results)["W1"], cc.FAIL)
+
+    def test_a_mains_tagged_wire_drops_its_ok_rows_beside_a_warn(self) -> None:
+        # S59 review round 2, V1: raw rows terminal gauge WARN, wire current OK, wire voltage drop OK.
+        results = self.mains_tagged(awg=14, length_m=2.0, current_a=10.0)
+        self.assertEqual([(r.check, r.verdict) for r in results], [("terminal gauge", cc.WARN), ("mains", cc.SKIP)])
+        self.assertEqual(wc.worst_by_wire(results)["W1"], cc.WARN)
+
+    def test_a_mains_tagged_wire_keeps_its_cannot_check_rows(self) -> None:
+        # S59 review round 2, M1: no gauge recorded, so CANNOT CHECK stays beside NOT CHECKED.
+        results = self.mains_tagged(length_m=2.0, current_a=1.0)
+        self.assertEqual([(r.check, r.verdict) for r in results],
+                         [("wire current", cc.CANNOT), ("wire voltage drop", cc.CANNOT), ("mains", cc.SKIP)])
+        self.assertEqual(wc.worst_by_wire(results)["W1"], cc.CANNOT)
 
     def test_an_ac_link_into_the_dcc_fed_track_keeps_its_net_fail(self) -> None:
         # S59 review F2: the mixed-net FAIL stays beside the mains row, and nothing else.
