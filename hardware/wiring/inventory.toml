@@ -86,11 +86,12 @@ board = "pi"
 stage = "planned"
 notes = [
     "Replaces pi, retired 2026-12-15 (D-206). Tag PI-01 (D-225). H3 replaces it; the owner supervises (D-212).",
-    "No power to it, or to anything it connects to, until D-215's conditions are met.",
+    "No power to it, or to anything it connects to, until the conditions of D-215, as amended by D-451, are met.",
+    "Chosen (D-401, answers Q-047 and Q-118): a direct replacement, Raspberry Pi 5 16GB (CanaKit PI5-16GB) with the official Raspberry Pi M.2 HAT+ (RSP-M2HAT); no AI HAT. The old Active Cooler, SSD and Turbine case are reused only after each passes H6; the 27 W supply is added unless the old supply passes H6 (D-401). The owner places the order.",
+    "D-327 (Q-011): its USB links to the CSB1 and to the Mega each go through a USB isolator, Adafruit 2107 (ADuM4160 for data, ADuM5000 isoPower for power; physical audit P-4); its isolation rating is UNVERIFIED (PA-14).",
 ]
 confirm = [
-    "Replacement Pi: which model (another Raspberry Pi 5?) and which listing? Not chosen yet (Q-047); H3 decides with the owner's yes.",
-    "Replacement Pi: what do Q-011 (GFCI and USB isolators) and Q-012 (certified plug-in supplies) add to it, for example a USB isolator or a new supply?",
+    "D-451 (Ron's reading, to confirm): does 'procured' mean the isolator is bought and fitted in line, with each supply's 0 V confirmed floating, before power returns?",
 ]
 
 [[items]]
@@ -101,11 +102,12 @@ board = "csb1"
 stage = "planned"
 notes = [
     "Replaces csb1, retired 2026-12-15 (D-206). Tag CSB-01 (D-225). It stays the only authority for track power and motion (D-001).",
-    "No power to it, to the layout or to the test oval until D-215's conditions are met. H3 replaces it; the owner supervises (D-212).",
+    "No power to it, to the layout or to the test oval until the conditions of D-215, as amended by D-451, are met. H3 replaces it; the owner supervises (D-212).",
+    "Chosen (D-384, D-402): DCC-EX EX-CSB1; two are approved in one order. The second board's role and the districts (D-440) are recorded by the D-440 data PR after H3. Revision, firmware and trip settings are UNVERIFIED: read them from the boards at H3.",
+    "D-327 (Q-011): its USB link to the Pi goes through a USB isolator, Adafruit 2107 (ADuM4160 for data, ADuM5000 isoPower for power; physical audit P-4); its isolation rating is UNVERIFIED (PA-14).",
 ]
 confirm = [
-    "Replacement command station: another DCC-EX EX-CSB1 or another model? Not chosen yet (Q-047); H3 decides with the owner's yes.",
-    "Replacement command station: what do Q-011 (GFCI and USB isolators) and Q-012 (certified plug-in supplies) add to it, for example a USB isolator on its link to the Pi?",
+    "D-451 (Ron's reading, to confirm): does 'procured' mean the isolator is bought and fitted in line, with each supply's 0 V confirmed floating, before power returns?",
 ]
 
 [[items]]
@@ -119,8 +121,8 @@ stage_date = "2026-12-16"
 evidence = "PR #146 pin test: 67 of 68 pins pass, D13 fails only the pull-up check; runs mega_pin_test, not kitt_mega, until H4"
 notes = [
     "/dev/ttyACM0. Owner: ONLY ONE MEGA FOR NOW (D-007). D-203: for now this one Mega runs everything; separate microcontrollers are approved, and this Mega goes to EPICAC central command and control eventually.",
-    "Before the fault (2026-12-11 to 15) it ran kitt_mega 1, flashed by Mom on the owner's yes, and printed its READY line and OCC B1 once a second. It was on the Pi's USB during the 2026-12-15 fault (D-206).",
-    "Was powered from the Pi's USB. Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Original record: Owner 2026-12-12 (go-ahead): it gets its own supply, psu_mega: an adapter on the mains power strip that feeds the CSB1.",
+    "Before the fault (2026-12-11 to 15) it ran kitt_mega 1, flashed by Mom (the coordinator before Ron, C-001) on the owner's yes, and printed its READY line and OCC B1 once a second. It was on the Pi's USB during the 2026-12-15 fault (D-206).",
+    "Was powered from the Pi's USB. U-02 confirmed by D-242 (M-08 recorded it first). Supplies follow D-327 (Q-011) and D-331; the rest of Q-012 is deferred (Q-130). Original record: Owner 2026-12-12 (go-ahead): it gets its own supply, psu_mega: an adapter on the mains power strip that feeds the CSB1.",
     "Once the swap is done (a hardware step, with the owner's yes) its USB is for data only.",
 ]
 
@@ -273,7 +275,7 @@ kind = "power"
 board = "none"
 stage = "planned"
 notes = [
-    "Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (go-ahead, replacing the earlier hold): the Arduinos have their own power supplies, not the Pi's USB:",
+    "U-02 confirmed by D-242 (M-08 recorded it first). Supplies follow D-327 (Q-011) and D-331; the rest of Q-012 is deferred (Q-130). Owner 2026-12-12 (go-ahead, replacing the earlier hold): the Arduinos have their own power supplies, not the Pi's USB:",
     "the test-table Mega now and every block Arduino on the full-size layout. USB for data only. Memory: arduino-own-power.",
     "Its own adapter plugs into the mains power strip the CSB1 uses (not into the CSB1's 12 V DC). The physical swap is a hardware step and needs the owner's yes.",
     "Mega 2560 inputs (Arduino docs): barrel jack or VIN, 7-12 V recommended, through the on-board regulator; or a",
@@ -294,7 +296,7 @@ board = "none"
 device = "psu_acc"
 stage = "planned"
 notes = [
-    "Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12: LED driver boards (PCA9685s) and servos on their own 5 V supply, not the Arduinos' (memory: arduino-own-power).",
+    "U-02 confirmed by D-242 (M-08 recorded it first). Supplies follow D-327 (Q-011) and D-331; the rest of Q-012 is deferred (Q-130). Owner 2026-12-12: LED driver boards (PCA9685s) and servos on their own 5 V supply, not the Arduinos' (memory: arduino-own-power).",
     "Feeds the PCA9685s' V+ (LED power and the servo board's servo power). Its ground joins the Arduino's ground.",
     "Sized from the loads once they are chosen: about 36 turnout lamps, the signal and EPICAC lights, and the servos' stall current.",
 ]
@@ -695,7 +697,7 @@ board = "none"
 stage = "planned"
 notes = [
     "Planned, not decided: Q-054 (lift track-power switching under D-001). Next stage only; nothing here is built or wired.",
-    "Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply; Track Lift proposes 9 V into VIN/the barrel jack, like the huts. Separate from the lift motor's supply (PR 105).",
+    "U-02 confirmed by D-242 (M-08 recorded it first). Supplies follow D-327 (Q-011) and D-331; the rest of Q-012 is deferred (Q-130). Owner 2026-12-12 (arduino-own-power): every Arduino has its own supply; Track Lift proposes 9 V into VIN/the barrel jack, like the huts. Separate from the lift motor's supply (PR 105).",
 ]
 confirm = [
     "Lift board supply: the hut pattern feeds 9 V into the barrel jack/VIN. Is that right for the lift board too?",
@@ -1150,7 +1152,7 @@ qty = 6
 stage = "planned"
 notes = [
     "Planned, not decided: Q-044 (the hut bus, RS-485 or CAN). Next stage only; nothing here is built or wired.",
-    "Mom-reported, unproven (M-08, U-02); supplies depend on Q-011 and Q-012. Owner 2026-12-12 (arduino-own-power): every block Arduino has its own supply; USB for data and flashing only.",
+    "U-02 confirmed by D-242 (M-08 recorded it first). Supplies follow D-327 (Q-011) and D-331; the rest of Q-012 is deferred (Q-130). Owner 2026-12-12 (arduino-own-power): every block Arduino has its own supply; USB for data and flashing only.",
 ]
 confirm = [
     "Hut power supplies: which input (barrel/VIN 7-12 V or a regulated 5 V), rating and model? Same answer as psu_mega?",

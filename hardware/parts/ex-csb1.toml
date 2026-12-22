@@ -4,6 +4,7 @@ datasheet = "https://dcc-ex.com/mkdocs-test/support/ex-csb1/ex-csb1-full-guide/"
 sources = [
     "S1: https://dcc-ex.com/mkdocs-test/products/ex-csb1/ : EX-CSB1 product page, footer 2026-10-28, read 2026-12-12 (Features)",
     "S2: https://dcc-ex.com/mkdocs-test/support/ex-csb1/ex-csb1-full-guide/ : EX-CSB1 Full Technical Manual, page date 2026-12-11, no revision (Input Power Barrel Jack, Track A and B Outputs, I2C, GPIO Headers, Powering)",
+    "S3: https://dcc-ex.com/ex-commandstation/rtr-manual.html : EX-CSB1 Operating Manual, no page date (footer (c) 2020-2025), read 2026-12-22 (USB power, RailSync Connector, motor shield GPIO)",
     "S4: https://dcc-ex.com/mkdocs-test/reference/microcontrollers/ex-csb1/csb1-technical/ : EX-CSB1 Technical Reference, 2026-10-22",
     "S5: https://dcc-ex.com/mkdocs-test/_static/images/schematics/csb1-schematic.pdf : EX-CSB1 schematic, 2 pages, printed 2025-04-23, no revision in the title block (image only)",
     "S6: https://github.com/DCC-EX/EX-CSB1 : KiCad design files at commit 1551b3c (2025-02-18); schematic title block 'EX-ESP32-CS RevB 2024-07-01'; gerbers 2024-09-10",
@@ -14,16 +15,16 @@ sources = [
 ]
 licence = "DCC-EX: software GNU (no version, https://dcc-ex.com/mkdocs-test/about/licence/); no licence found for the docs or the hardware files (the EX-CSB1 repo has no LICENSE). Link only."
 notes = [
-    "Post-fault: KITT's EX-CSB1 was lost in the 2026-12-15 120 V fault (burn damage, D-206). This file describes the published EX-CSB1 design; the KITT-specific lines (USB 1a86:7523, /dev/ttyUSB0 on the Pi) are pre-fault evidence. The replacement command station is not chosen yet (Q-047).",
+    "Post-fault: KITT's EX-CSB1 was lost in the 2026-12-15 120 V fault (burn damage, D-206). This file describes the published EX-CSB1 design; the KITT-specific lines (USB 1a86:7523, /dev/ttyUSB0 on the Pi) are pre-fault evidence. Two replacement EX-CSB1 are approved (D-384, D-402); their revision, firmware and trip settings are UNVERIFIED until read from the boards at H3.",
     "ESP32-WROOM-32E module (U103) with two TI DRV8874 drivers: U102 = track A, U101 = track B (S5, S6). Docs just say 'ESP32' (S2).",
-    "Track voltage equals the supply voltage (S2). Output A is usually MAIN, B is PROG (S2); silkscreen 'A (main.)' and 'B (prog.)' on the RevB render (S6). Programming track trips at 250 mA when not reading or writing CVs (S7).",
+    "UNVERIFIED: track voltage equals the supply voltage. S2 does not state it (re-read 2026-12-22); check on the board or the schematic (S5). Output A is usually MAIN, B is PROG (S2); silkscreen 'A (main.)' and 'B (prog.)' on the RevB render (S6). Programming track trips at 250 mA when not reading or writing CVs (S7).",
     "Rated up to 5 A per output (S1, S8). DRV8874: 6 A peak, overcurrent trip 6 A minimum, 10 A typical (TI 6.5). Set motor-shield-max-current to about 90% of a supply under 5 A (S7).",
-    "USB: USB-C J114 to an on-board WCH CH340C (U106), 3.3 V, to ESP32 UART0 through 470 ohm; DTR/RTS do the auto-reset and boot, so there is no BOOT button (S5, S6). The written guide mentions a CH340 only for clone boards (S2) and that USB 'powers the board but not the track outputs' (S3: https://dcc-ex.com/ex-commandstation/rtr-manual.html). KITT's shows USB 1a86:7523 at /dev/ttyUSB0 (Pi lsusb 2026-12-12).",
+    "USB: USB-C J114 to an on-board WCH CH340C (U106), 3.3 V, to ESP32 UART0 through 470 ohm; DTR/RTS do the auto-reset and boot, so there is no BOOT button (S5, S6). The written guide mentions a CH340 only for clone boards (S2) and that USB powers the electronics 'but will not power the track outputs until power is applied through the barrel jack' (S3). KITT's shows USB 1a86:7523 at /dev/ttyUSB0 (Pi lsusb 2026-12-12).",
     "Supply: 12-25 V DC, at least 2 A, 4 A or more suggested (S2 Powering). The barrel-jack section and the RevB silkscreen say 10-25 V (S2, S6): DCC-EX disagree with themselves; v_min 10 is the jack's own rating.",
-    "I2C is 3.3 V: SDA = IO21, SCL = IO22, 5.1 kohm pull-ups via solder jumpers JP101/JP102 (S5; S2 'I2C Jumper Pads'). Qwiic J105 (JST SH 1 mm, 4-pin) is 'ALWAYS 3.3V' (S2). OLED header J111 order GND, V+, SCL, SDA; dual I2C header J106 rows 'SCL, GND, SDA, V+' (S2).",
+    "I2C is 3.3 V: SDA = IO21, SCL = IO22, 5.1 kohm pull-ups via solder jumpers JP101/JP102 (S5; S2 'I2C Jumper Pads'). Qwiic J105 is 'ALWAYS 3.3V' (S2); its connector type, pitch and pin count are UNVERIFIED: S2 does not state them (re-read 2026-12-22), check the part on S6. OLED header J111 order GND, V+, SCL, SDA; dual I2C header J106 rows 'SCL, GND, SDA, V+' (S2).",
     "Four Uno-shaped headers (J107, J108, J112, J113) take an EX-MotorShield8874 as tracks C/D; with a shield fitted no GPIO is free (S2, S3). Their ESP32 mapping is on the schematic (S5); not listed as pins because KITT uses none.",
     "Reset button SW101 (hard reset, S2). LEDs: yellow pairs across each track output, blue WiFi/user LED on IO33, green 3.3 V and 5 V LEDs (S2, S5). WiFi antenna on the ESP32 module: keep objects 2 cm away (S2).",
-    "? Shipped board revision not confirmed: S6 files are RevB, the repo also has a RevC-Proto gerber. Check the revision printed on the bottom of KITT's board.",
+    "? Shipped board revision not confirmed: S6 files are RevB, the repo also has a RevC-Proto gerber. KITT's board, the one to check, was lost in the 2026-12-15 fault (D-206): check the revision printed on the bottom of each replacement board at H3.",
 ]
 
 [ratings]
@@ -40,7 +41,7 @@ holes = [
     { x = 56.0, y = 46.5, d = 2.2 },
     { x = 56.0, y = 28.0, d = 2.2 },
 ]
-hole_notes = ["S6: H101-H104 MountingHole_2.2mm_M2, centres from EX-CSB1-PTH.drl converted from inches. RevB files: confirm on KITT's board."]
+hole_notes = ["S6: H101-H104 MountingHole_2.2mm_M2, centres from EX-CSB1-PTH.drl converted from inches. RevB files: confirm on a replacement board at H3 (KITT's board was lost, D-206)."]
 
 [[connectors]]
 id = "J201"
@@ -184,7 +185,7 @@ connector = "J111"
 position = 4
 notes = ["SDA, ESP32 IO21 (S2, S5)."]
 
-# The two track outputs. Track voltage = the CSB1's supply voltage (S2), so no number here.
+# The two track outputs. No voltage here: that track voltage equals the supply voltage is UNVERIFIED (see notes).
 [[drives]]
 plus = "TRACK_A_1"
 minus = "TRACK_A_2"
