@@ -359,3 +359,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 22:20 UTC: approval order settled by stack to match prmap v117: #243, #248, #251, then #242, #244, #250 (with Q-192). Sent to Ron XIX. Retarget stacked PRs to main as their bases merge.
 - 2026-12-22 22:21 UTC: owner page click relayed to Ron XIX word for word: {"to": "ron", "kind": "merge", "pr": 243, "head": "5253c2462a36f2100557d21ae8e4d6ec50e53a8e", "decision": "approve"}. #243 head matches, CLEAN.
 - 2026-12-22 22:23 UTC: owner page click relayed to Ron XIX word for word: Q-194 answer 'Wait for stakeholder report'.
+- 2026-12-22 22:25 UTC: owner page click relayed to Ron XIX word for word: Q-192 answer '(a) Loose-side hard limits at the range ends: a looser value is refused'. #250 needs a new round (hard limits plus F1 to F6, NF1 to NF3); start on Ron XIX's word.
