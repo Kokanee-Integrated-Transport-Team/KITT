@@ -33,8 +33,9 @@ The owner approved it on 2026-12-11 with these limits, which are fixed in the co
   test-oval exception (D-317, `CLAUDE.md`, "Named test-oval exceptions"), and every live drive is logged as
   a use of it (see "Log"). D-323 still keeps the drive off the oval while the B5/B6 shorts are unfixed.
 - No route, no EX-RAIL task, no turnout command. The drive never sets or moves a turnout.
-- Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is
-  input or output that is not a terminal. There is no password.
+- Run it from a terminal at the layout. SSH, mosh, tmux and screen sessions are refused, and so is a
+  run while a screen-sharing server is running on the Pi (D-496), and input or output that is not a
+  terminal. There is no password.
 - `--checked` is refused: you type `Y` to every checklist item, and `ON` and `GO`, yourself. Nothing is
   pre-typed.
 

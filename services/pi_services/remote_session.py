@@ -27,11 +27,11 @@ _REMOTE_ENV = ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT", "TMUX", "STY")
 _MAX_ANCESTORS = 64
 
 # Screen-sharing servers, as /proc/<pid>/comm shows them (the kernel cuts comm to 15 characters).
-# "wayvnc" is the verified name (docs/permission-modes.md, section 4.2). Every other name below is UNVERIFIED: no source in this
-# repository names them. They must be read on the Pi with `ps -eo comm` while each server is running, before
-# power returns, and this set corrected (S57, blocked-on item 1).
+# All nine names are UNVERIFIED, wayvnc included: nothing records a reading on the Pi (docs/permission-modes.md,
+# section 4.2). Each must be confirmed with `ps -eo comm` on the Pi while its server is running, before power
+# returns, and this set corrected (task H-pi-screenshare-names).
 SCREEN_SHARE_SERVERS = frozenset({
-    "wayvnc",
+    "wayvnc",            # UNVERIFIED (wayvnc, the Raspberry Pi OS default VNC server)
     "rpi-connect",       # UNVERIFIED (Raspberry Pi Connect)
     "rpi-connectd",      # UNVERIFIED (Raspberry Pi Connect)
     "rpi-connect-wayv",  # UNVERIFIED (Raspberry Pi Connect wayvnc helper; matched on its 15-character cut)

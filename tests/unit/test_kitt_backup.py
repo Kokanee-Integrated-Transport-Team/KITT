@@ -25,6 +25,9 @@ class BackupTests(unittest.TestCase):
         self.users = ku.Users(self.data, seed_file=seed, clock=lambda: NOW)
         self.users.add("Kim")
         self.users.place_order("Alex", 2, by="test")
+        local = mock.patch.object(kb.rs, "remote_reason", lambda *a, **k: None)   # D-497: test_cli_restore_refused_from_a_remote_session
+        local.start()
+        self.addCleanup(local.stop)
 
     def tearDown(self) -> None:
         self._tmp.cleanup()

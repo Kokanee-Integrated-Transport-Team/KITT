@@ -365,10 +365,12 @@ full-layout checklist (N12).
   the life of the window.
 - **Best effort.** KITT LINK normally starts from the desktop icon, so its own environment never
   shows a remote viewer; screen sharing is found only by looking for the servers by name, and a
-  server not on the list is not caught. The names are in `remote_session.SCREEN_SHARE_SERVERS`: wayvnc is
-  the verified one. The Raspberry Pi Connect names (rpi-connect, rpi-connectd, rpi-connect-wayv) and the
-  five added in S57 (vncserver-x11-c, vncserver-x11-s, x11vnc, Xvnc, xrdp; the RealVNC names are the
-  15-character cuts that comm shows) are unverified until they are read on the Pi with `ps -eo comm`.
+  server not on the list is not caught. The names are in `remote_session.SCREEN_SHARE_SERVERS`: wayvnc,
+  the Raspberry Pi Connect names (rpi-connect, rpi-connectd, rpi-connect-wayv) and the five added in S57
+  (vncserver-x11-c, vncserver-x11-s, x11vnc, Xvnc, xrdp; the RealVNC names are the 15-character cuts that
+  comm shows). None of the nine is verified: nothing records a reading on the Pi. All nine, wayvnc
+  included, are confirmed with `ps -eo comm` on the Pi while each server runs, before power returns
+  (task H-pi-screenshare-names).
   If RealVNC Server is enabled, vncserver-x11-serviced runs at all times and every session is view only. The person who lifts a safeguard must
   be within reach of track power.
 - **A reason, optional:** `dev testing ROW off with 645` records the words after `dev` as the

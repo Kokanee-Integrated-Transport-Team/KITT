@@ -385,6 +385,12 @@ class CategoryTests(Base):
 
 
 class CliTests(Base):
+    def setUp(self) -> None:
+        super().setUp()
+        local = mock.patch.object(ku.rs, "remote_reason", lambda *a, **k: None)   # D-497: tested in test_add_refused_from_a_remote_session
+        local.start()
+        self.addCleanup(local.stop)
+
     def test_add_list_suggest(self) -> None:
         def run(*argv):
             out, err = io.StringIO(), io.StringIO()
