@@ -16,7 +16,7 @@
    Remember Current Speed (bit 1) off; any missing or unusable record refuses (D-001). The record's place waits on Q-146
    (proposed: `cv122` and `cv122_read` on 645's entry in `kitt/locos/roster.toml`). The drill and the oval step in
    `docs/supervised-drive.md` stop promising that 645 stays stopped after a power cut. No typed checklist item stands in
-   (D-373). `--drive --simulate --loco 645` still runs.
+   (D-373). `--drive --simulate --loco 645` still runs. **D-491 (2026-12-22): the same CV122 check also refuses 645 on a live supervised lap**, from the same record; add it to the lap's live path (after `plan_for`, before the port opens) with its own tests.
 2. **S57** (KITT LINK): a remote session (SSH, tmux, screen, mosh, a screen-sharing server) may enter developer mode, but
    it is view and diagnostics only: every output path to the layout refuses with a message naming D-375 (D-375; Q-138
    confirmed the reading). Scope waits on Q-147 (every remote session in every mode, or developer mode only), Q-148
