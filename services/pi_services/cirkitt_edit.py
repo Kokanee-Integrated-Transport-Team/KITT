@@ -11,6 +11,10 @@ git), with the files' original contents remembered, so a change made to the repo
 meanwhile is noticed. Export writes a patch (unified diff) of the draft against the repository files,
 to apply in a worktree and send as a pull request. The repository files are never written here.
 
+D-267 (SAFETY): a change that adds a Raspberry Pi wiring violation (cirkitt_erc.pi_header_ends: a wire on a
+Pi header pin, or a Pi USB, power, fan, PCIe or RTC battery pin joined to a part not allowed there) is
+refused, and a draft holding one is not exported.
+
 The system level (``kitt-system.toml``: devices and links) and the parts library are not edited by
 the draft. The device inventory (stages, pin assignments) is not either: it is its own file.
 
@@ -109,11 +113,11 @@ class Draft:
         try:
             had = set(ce.pi_header_ends(self.wiring()))
             change(self.data)
-            new = [end for end in ce.pi_header_ends(self.wiring()) if end not in had]
+            wiring = self.wiring()
+            new = [end for end in ce.pi_header_ends(wiring) if end not in had]
             if new:
-                wire_id, ref = new[0]
-                raise EditError(f"{wire_id}: {ref[0]}:{ref[1]} is a Raspberry Pi pin that is not a USB port: "
-                                f"{ce.PI_HEADER_RULE}")
+                wire_id, ref, other = new[0]
+                raise EditError(f"{wire_id}: {ce.describe_pi_violation(wiring, ref, other)}")
         except (cm.ModelError, EditError, KeyError, TypeError, ValueError) as exc:
             self.data = before
             raise EditError(str(exc)) from exc
@@ -242,11 +246,12 @@ class Draft:
         """Write the patch. Refused (nothing written) for a path inside the repository, so an export can
         never land on a tracked file, and for a name that does not end in .patch or .diff."""
         target = check_patch_path(path)
-        held = ce.pi_header_ends(self.wiring())
+        wiring = self.wiring()
+        held = ce.pi_header_ends(wiring)
         if held:
-            wire_id, ref = held[0]
-            raise EditError(f"the draft wires {ref[0]}:{ref[1]} ({wire_id}), a Raspberry Pi pin that is not a USB "
-                            f"port: {ce.PI_HEADER_RULE}. Nothing was exported.")
+            wire_id, ref, other = held[0]
+            raise EditError(f"the draft breaks D-267 at {wire_id}: {ce.describe_pi_violation(wiring, ref, other)} "
+                            "Nothing was exported.")
         _write(target, self.diff())
         return target
 

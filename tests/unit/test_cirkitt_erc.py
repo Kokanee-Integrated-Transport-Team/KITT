@@ -214,34 +214,107 @@ class ErcTests(unittest.TestCase):
         self.assertEqual(levels(findings, "link detail")[0], ce.OK)
 
 
+PI_PARTS = {p.id: p for p in (
+    part("raspberry-pi-5", [("GPIO2", "bidirectional"), ("USB_1", "passive"), ("USB_2", "passive"),
+                            ("PWR_IN", "power_in"), ("GND", "passive"), ("GND_H6", "passive"),
+                            ("FAN_5V", "power_out"), ("FAN_GND", "passive"), ("PCIE_5V_1", "power_out"),
+                            ("RTC_BAT", "passive"), ("UART_TX", "output")],
+         bridges=[("GND", "GND_H6"), ("GND", "FAN_GND")]),
+    part("raspberry-pi-4", [("GPIO2", "bidirectional"), ("USB_1", "passive")]),
+    part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")]),
+    part("raspberry-pi-cooler", [("FAN_5V", "power_in"), ("FAN_GND", "passive")]),
+    part("raspberry-pi-nvme-base", [("PCIE_5V", "power_in")]),
+    part("raspberry-pi-rtc-battery", [("BAT_POS", "passive")]),
+    part("mega-like", [("5V", "power_out"), ("GND1", "passive"), ("D2", "bidirectional"), ("USB", "passive")]),
+    part("csb1-like", [("TRACK_A_1", "output"), ("TRACK_A_2", "output"), ("USB", "passive")]),
+)}
+
+
 class PiHeaderTests(unittest.TestCase):
-    """S60, D-267: nothing is wired to the Raspberry Pi's header pins; only its USB ports."""
+    """S60, D-267: nothing is wired to the Raspberry Pi's header pins. USB-A only to USB pins of other parts;
+    USB-C power only from a Pi supply; FAN, J20 and RTC_BAT only to their own accessory parts."""
 
-    def pi_wiring(self, pin):
-        parts = dict(PARTS)
-        parts["raspberry-pi-5"] = part("raspberry-pi-5", [("GPIO2", "bidirectional"), ("USB_1", "passive"),
-                                                          ("PWR_IN", "power_in"), ("GND", "passive"), ("FAN_5V", "power_out")])
-        places = [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "mega", "part": "raspberry-pi-5", "ref": "U1"}]
-        data = {"schema_version": 1, "place": places, "wires": [{"id": "W001", "from": "psu:V_POS", "to": f"mega:{pin}"}]}
-        return cm.parse_wiring(system(), parts, [("bench.toml", data)])
+    def d267(self, wires):
+        parts = dict(PARTS, **PI_PARTS)
+        places = [{"id": "pi", "part": "raspberry-pi-5", "ref": "U1"}, {"id": "pi4", "part": "raspberry-pi-4", "ref": "U2"},
+                  {"id": "supply", "part": "raspberry-pi-psu-27w", "ref": "PS1"},
+                  {"id": "cooler", "part": "raspberry-pi-cooler", "ref": "M1"},
+                  {"id": "nvme", "part": "raspberry-pi-nvme-base", "ref": "U3"},
+                  {"id": "bat", "part": "raspberry-pi-rtc-battery", "ref": "BT1"},
+                  {"id": "mega", "part": "mega-like", "ref": "U4"}, {"id": "csb1", "part": "csb1-like", "ref": "U5"},
+                  {"id": "psu", "part": "psu", "ref": "PS2"}]
+        places = [dict(p, title=p["id"]) for p in places]      # "pi" is not a device in system(): it needs a title
+        data = {"schema_version": 1, "place": places,
+                "wires": [{"id": f"W{i:03}", "from": a, "to": b} for i, (a, b) in enumerate(wires, 1)]}
+        return [f for f in ce.run_erc(cm.parse_wiring(system(), parts, [("bench.toml", data)])) if f.rule == "D-267"]
 
-    def test_a_header_pin_is_an_error(self) -> None:
-        for pin in ("GPIO2", "FAN_5V"):
-            found = [f for f in ce.run_erc(self.pi_wiring(pin)) if f.rule == "D-267"]
-            self.assertEqual([f.level for f in found], [ce.ERROR], pin)
-            self.assertIn(ce.PI_HEADER_RULE, found[0].text)
-            self.assertEqual(found[0].subject, "W001")
+    def assertError(self, wires, *names):
+        found = self.d267(wires)
+        self.assertTrue(found, wires)
+        self.assertTrue(all(f.level == ce.ERROR for f in found))
+        for name in names:
+            self.assertTrue(any(name in f.text for f in found), (name, found))
+        self.assertIn(ce.PI_HEADER_RULE, found[0].text)
+        self.assertIn(ce.PI_RULE_DETAIL, found[0].text)
 
-    def test_usb_ports_are_allowed(self) -> None:
-        for pin in ("USB_1", "PWR_IN", "GND"):
-            self.assertFalse([f for f in ce.run_erc(self.pi_wiring(pin)) if f.rule == "D-267"], pin)
+    def test_a_header_or_debug_uart_pin_is_an_error(self) -> None:
+        for pin in ("GPIO2", "GND_H6", "UART_TX"):
+            self.assertError([(f"pi:{pin}", "psu:V_POS")])
+            self.assertEqual(self.d267([(f"pi:{pin}", "psu:V_POS")])[0].subject, "W001")
 
-    def test_the_usb_pins_match_the_part_file(self) -> None:
-        # D-527: the allowed pins are exactly the USB_A and USB_C connectors in raspberry-pi-5.toml.
+    def test_mega_ground_or_5v_into_the_pi_power_input_is_an_error(self) -> None:
+        self.assertError([("mega:GND1", "pi:GND")], "mega")
+        self.assertError([("mega:5V", "pi:PWR_IN")], "mega")
+        self.assertError([("mega:D2", "pi:PWR_IN")], "mega")
+
+    def test_csb1_track_output_into_the_pi_is_an_error(self) -> None:
+        self.assertError([("csb1:TRACK_A_1", "pi:PWR_IN"), ("csb1:TRACK_A_2", "pi:GND")], "csb1")
+
+    def test_a_pi_supply_is_allowed_and_nothing_else_on_its_net(self) -> None:
+        self.assertFalse(self.d267([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "pi:GND")]))
+        # The Mega joined to the supply's ground is on the Pi's ground net: refused, naming the Mega.
+        self.assertError([("supply:GND", "pi:GND"), ("supply:GND", "mega:GND1")], "mega")
+        # A generic supply is not a Pi supply.
+        self.assertError([("psu:V_POS", "pi:PWR_IN")], "psu")
+
+    def test_fan_pins_only_to_a_cooler(self) -> None:
+        self.assertFalse(self.d267([("cooler:FAN_5V", "pi:FAN_5V"), ("cooler:FAN_GND", "pi:FAN_GND")]))
+        self.assertFalse(self.d267([("cooler:FAN_GND", "pi:FAN_GND"), ("supply:GND", "pi:GND")]))
+        self.assertError([("mega:D2", "pi:FAN_5V")], "mega")
+        self.assertError([("cooler:FAN_5V", "pi:GND")], "cooler")
+        self.assertError([("supply:V_OUT", "pi:FAN_5V")], "supply")
+
+    def test_pcie_pins_only_to_an_nvme_base(self) -> None:
+        self.assertFalse(self.d267([("nvme:PCIE_5V", "pi:PCIE_5V_1")]))
+        self.assertError([("mega:5V", "pi:PCIE_5V_1")], "mega")
+
+    def test_rtc_battery_pin_only_to_an_rtc_battery(self) -> None:
+        self.assertFalse(self.d267([("bat:BAT_POS", "pi:RTC_BAT")]))
+        self.assertError([("psu:V_POS", "pi:RTC_BAT")], "psu")
+
+    def test_usb_only_to_a_usb_pin_of_another_part(self) -> None:
+        self.assertFalse(self.d267([("pi:USB_1", "mega:USB"), ("pi:USB_2", "csb1:USB")]))
+        self.assertError([("pi:USB_1", "mega:D2")], "mega")
+        self.assertError([("pi:USB_1", "pi:USB_2")])
+        self.assertError([("pi:USB_1", "pi4:USB_1")], "pi4")
+
+    def test_a_second_pi_model_is_a_pi_and_an_accessory_is_not(self) -> None:
+        self.assertTrue(ce.is_pi_part("raspberry-pi-4"))
+        for ident in ("raspberry-pi-psu-27w", "raspberry-pi-cooler", "raspberry-pi-fan", "raspberry-pi-nvme-base",
+                      "raspberry-pi-rtc-battery"):
+            self.assertFalse(ce.is_pi_part(ident), ident)
+        self.assertError([("pi4:GPIO2", "mega:D2")], "pi4")
+        self.assertFalse(self.d267([("pi4:USB_1", "mega:USB")]))
+
+    def test_the_connector_table_matches_the_part_file(self) -> None:
+        # D-527: the pins in PI_CONNECTORS are the part file's USB_A, USB_C, FAN and J20 connectors, and RTC_BAT.
         import tomllib
         data = tomllib.loads((cm.PARTS_DIR / "raspberry-pi-5.toml").read_text(encoding="utf-8"))
-        usb = {pin for c in data["connectors"] if c["id"] in ("USB_A", "USB_C") for pin in c["pins"]}
-        self.assertEqual(usb, set(ce.PI_USB_PINS))
+        conns = {c["id"]: tuple(c["pins"]) for c in data["connectors"]}
+        for conn in ("USB_A", "USB_C", "FAN", "J20"):
+            self.assertEqual(conns[conn], ce.PI_CONNECTORS[conn][0], conn)
+        self.assertIn("RTC_BAT", conns["OTHER"])
+        self.assertEqual(set(conns["USB_A"] + conns["USB_C"]), set(ce.PI_USB_PINS))
 
     def test_same_wording_as_the_inventory_rule(self) -> None:
         from services.pi_services import kitt_inventory as ki
