@@ -90,6 +90,10 @@ PI_ACCESSORY_PINS: Dict[str, Dict[str, FrozenSet[str]]] = {
 # the CSB1's USB-C, a receiver's plug, the Maestro's Mini-B) or a hub's upstream port. A hub's downstream
 # ports are host ports, and a power pin such as USB_VBUS is not a data port: both are refused.
 USB_DEVICE_PINS = frozenset({"USB", "USB_UP"})
+# USB isolators, by exact part id: an isolator on a Pi USB path separates the device's ground from the Pi's.
+# No isolator part file exists yet (the Adafruit USB isolator, product 2107, is the expected one), so today
+# every device on a Pi USB path shares the Pi ground.
+USB_ISOLATOR_IDS = frozenset({"adafruit-usb-isolator-2107"})
 PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspi|raspberry-?pi|compute-?module|pi-?\d|cm\d)")
 PICO_BOARD = re.compile(r"^(raspberry-?(pi-?)?|rpi-?)pico([-a-z0-9]*)$")      # a Pico board itself only
 
@@ -464,7 +468,73 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
                 if (plus_net is not None and plus_net in pi_nets and minus_net is not None
                         and (gnd is None or minus_net is not gnd)):
                     out.append((_wire_at(wiring, minus_hit), (place.id, "GND"), minus_hit))
+    out += _usb_ground_ends(wiring, all_nets)
     return list(dict.fromkeys(out))
+
+
+def _is_ground_pin(pin: cm.Pin) -> bool:
+    """A device's ground: a pin named GND, or one whose part file notes say it is GND (the CSB1's PWR_IN_NEG)."""
+    return "GND" in pin.name.upper() or any(note.upper().startswith("GND") for note in pin.notes)
+
+
+def usb_tied_places(wiring: cm.Wiring, pi_place: str, nets: Optional[List[cm.Net]] = None) -> List[str]:
+    """The places on a USB path from this Pi's USB-A ports with no isolator between: USB is modelled as one pin,
+    so the USB cable's ground, which joins the device's ground to the Pi's, is not a wire in the files. A hub
+    passes the path on through its other USB pins; an isolator (USB_ISOLATOR_IDS) stops it."""
+    nets = nets if nets is not None else _pi_nets(wiring)
+    net_of = {ref: net for net in nets for ref in net.pins if net.wires}
+    todo = [net_of[(pi_place, pin)] for pin in PI_CONNECTORS["USB_A"] if (pi_place, pin) in net_of]
+    seen_nets: List[cm.Net] = []
+    tied: List[str] = []
+    while todo:
+        net = todo.pop()
+        if any(net is n for n in seen_nets):
+            continue
+        seen_nets.append(net)
+        for place in dict.fromkeys(q[0] for q in net.pins):
+            part = wiring.places[place].part
+            if place == pi_place or place in tied or part in USB_ISOLATOR_IDS or is_pi_part(part):
+                continue
+            tied.append(place)
+            for pin in wiring.part_of(place).pins:
+                if pin.name.upper().startswith("USB") and (place, pin.name) in net_of:
+                    todo.append(net_of[(place, pin.name)])
+    return tied
+
+
+def _usb_ground_ends(wiring: cm.Wiring, nets: List[cm.Net]) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
+    """D-267 on the Pi's ground as the USB cables extend it: the Pi's GND net and the ground nets of every device
+    on a Pi USB path with no isolator are one conductor. A drives port with a dcc pin on it (a track output), or
+    with two of its part's conductors on it (a supply shorted through the USB grounds), is refused."""
+    out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
+    net_of = {ref: net for net in nets for ref in net.pins if net.wires}
+    for pi in wiring.places.values():
+        if not is_pi_part(pi.part):
+            continue
+        ground: Set[cm.PinRef] = {(pi.id, pin.name) for pin in wiring.part_of(pi.id).pins if _is_ground(pin.name)}
+        for place in usb_tied_places(wiring, pi.id, nets):
+            ground |= {(place, pin.name) for pin in wiring.part_of(place).pins if _is_ground_pin(pin)}
+        for ref in list(ground):
+            if ref in net_of:
+                ground |= set(net_of[ref].pins)
+        for place in wiring.places.values():
+            if place.id == pi.id:
+                continue
+            part = wiring.part_of(place.id)
+            conductor = _conductors(part)
+            on_ground: Dict[str, cm.PinRef] = {}
+            for port in part.drives:
+                for name in (port.plus, port.minus):
+                    pins = [(place.id, q) for q, c in conductor.items() if c == conductor.get(name)]
+                    hit = next((q for q in pins if q in ground and q in net_of), None)
+                    if hit is None:
+                        continue
+                    if port.kind == "dcc":
+                        out.append((_wire_at(wiring, hit), (pi.id, "GND"), hit))
+                    on_ground.setdefault(conductor.get(name, name), hit)
+            for hit in list(on_ground.values())[1:]:
+                out.append((_wire_at(wiring, hit), (pi.id, "GND"), hit))
+    return out
 
 
 def describe_pi_violation(wiring: cm.Wiring, ref: cm.PinRef, other: cm.PinRef) -> str:
@@ -474,6 +544,10 @@ def describe_pi_violation(wiring: cm.Wiring, ref: cm.PinRef, other: cm.PinRef) -
                 "but is in none of cirkitt_erc's Pi tables (PI_BOARD_IDS, PI_SUPPLY_IDS, PI_ACCESSORY_PINS): add it "
                 f"to the right table before it is placed or wired (D-001): {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
     pin, joined = cm.describe_pin(wiring, ref), cm.describe_pin(wiring, other)
+    if ref[1] == "GND" and not any(other in n.pins for n in _pi_nets(wiring) if (ref[0], "GND") in n.pins):
+        return (f"{joined} is on the Pi's ground through a USB cable (a device on a Pi USB port with no isolator "
+                f"shares {pin}): a supply across two grounds or a track output on ground is a short through the "
+                f"Pi: {PI_HEADER_RULE}; {PI_RULE_DETAIL}.")
     if ref[1] not in PI_PIN_CONNECTOR:
         what = f"{pin} is a Raspberry Pi pin that is not a USB port or an accessory connector (joined to {joined})"
     else:

@@ -552,6 +552,67 @@ class PiHeaderTests(unittest.TestCase):
         self.assertEqual(ce.PI_HEADER_RULE, ki.PI_HEADER_RULE)
 
 
+class PiUsbGroundTests(unittest.TestCase):
+    """D-267: a device on a Pi USB port shares the Pi's ground through the cable unless an isolator is between.
+    Real part files (Pi 5, Mega, CSB1, hub, DC supply); the isolator and the tri-cell supply are synthetic."""
+
+    def d267(self, wires, isolated=False):
+        parts = dict(cm.load_parts())
+        parts["adafruit-usb-isolator-2107"] = part("adafruit-usb-isolator-2107", [("USB_UP", "passive"), ("USB_DS", "passive")])
+        parts["tri"] = part("tri", [(n, "passive") for n in ("A", "AN", "B", "BN", "C", "CN")],
+                            bridges=[("AN", "B"), ("BN", "C")],
+                            drives=[{"plus": p, "minus": m, "volts": 5.0} for p, m in (("A", "AN"), ("B", "BN"), ("C", "CN"))])
+        parts["raspberry-pi-psu-27w"] = part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")],
+                                             drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}])
+        names = {"sup": "raspberry-pi-psu-27w", "pi": "raspberry-pi-5", "m": "arduino-mega-2560", "c": "ex-csb1", "hub": "usb-hub-genesys-0610",
+                 "dc": "psu-dc", "tri": "tri", "iso1": "adafruit-usb-isolator-2107", "iso2": "adafruit-usb-isolator-2107"}
+        places = [{"id": ident, "part": part_id, "ref": f"U{i}", "title": ident} for i, (ident, part_id) in enumerate(names.items(), 1)]
+        if isolated:
+            wires = [w for w in wires if w not in (("pi:USB_3", "m:USB"), ("pi:USB_1", "c:USB"))]
+            wires += [("pi:USB_3", "iso1:USB_UP"), ("iso1:USB_DS", "m:USB"), ("pi:USB_1", "iso2:USB_UP"), ("iso2:USB_DS", "c:USB")]
+        data = {"schema_version": 1, "place": places,
+                "wires": [{"id": f"W{i:03}", "from": a, "to": b} for i, (a, b) in enumerate(wires, 1)]}
+        return [f for f in ce.run_erc(cm.parse_wiring(system(), parts, [("bench.toml", data)])) if f.rule == "D-267"]
+
+    MU, CU = [("pi:USB_3", "m:USB")], [("pi:USB_1", "c:USB")]
+    CASES = {
+        "X1": [("dc:V_POS", "m:GND1"), ("dc:V_NEG", "c:PWR_IN_NEG")] + MU + CU,
+        "X1h": [("dc:V_POS", "m:GND1"), ("dc:V_NEG", "c:PWR_IN_NEG"), ("pi:USB_2", "hub:USB_UP"), ("hub:USB_DS_1", "m:USB")] + CU,
+        "X2": [("sup:V_OUT", "m:GND1"), ("sup:GND", "c:PWR_IN_NEG")] + MU + CU,
+        "X4": [("tri:AN", "m:GND1"), ("tri:CN", "c:PWR_IN_NEG")] + MU + CU,
+        "X5": [("dc:V_POS", "c:PWR_IN_POS"), ("dc:V_NEG", "c:PWR_IN_NEG"), ("c:TRACK_A_2", "m:GND1")] + MU + CU,
+    }
+
+    def test_a_short_through_the_usb_grounds_is_an_error(self) -> None:
+        for name, wires in self.CASES.items():
+            with self.subTest(name):
+                found = self.d267(wires)
+                self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
+                self.assertTrue(any("USB cable" in f.text for f in found), found)
+
+    def test_an_isolator_separates_the_grounds(self) -> None:
+        for name in ("X1", "X4", "X5"):
+            with self.subTest(name):
+                self.assertFalse(self.d267(self.CASES[name], isolated=True))
+
+    def test_a_supply_powering_a_usb_device_is_allowed(self) -> None:
+        self.assertFalse(self.d267([("dc:V_POS", "m:VIN"), ("dc:V_NEG", "m:GND1")] + self.MU))
+        self.assertFalse(self.d267([("dc:V_POS", "c:PWR_IN_POS"), ("dc:V_NEG", "c:PWR_IN_NEG")] + self.CU))
+
+    def test_the_usb_path_stops_at_an_isolator_and_passes_a_hub(self) -> None:
+        w = cm.parse_wiring(system(), dict(cm.load_parts(), **{
+            "adafruit-usb-isolator-2107": part("adafruit-usb-isolator-2107", [("USB_UP", "passive"), ("USB_DS", "passive")])}),
+            [("bench.toml", {"schema_version": 1, "place": [
+                {"id": "pi", "part": "raspberry-pi-5", "ref": "U1", "title": "pi"},
+                {"id": "hub", "part": "usb-hub-genesys-0610", "ref": "U2", "title": "hub"},
+                {"id": "m", "part": "arduino-mega-2560", "ref": "U3", "title": "m"},
+                {"id": "iso", "part": "adafruit-usb-isolator-2107", "ref": "U4", "title": "iso"},
+                {"id": "c", "part": "ex-csb1", "ref": "U5", "title": "c"}],
+                "wires": [{"id": "W1", "from": "pi:USB_1", "to": "hub:USB_UP"}, {"id": "W2", "from": "hub:USB_DS_1", "to": "m:USB"},
+                          {"id": "W3", "from": "pi:USB_2", "to": "iso:USB_UP"}, {"id": "W4", "from": "iso:USB_DS", "to": "c:USB"}]})])
+        self.assertEqual(sorted(ce.usb_tied_places(w, "pi")), ["hub", "m"])
+
+
 class RealFileTests(unittest.TestCase):
     def test_test_track_wiring(self) -> None:
         w = cm.load_wiring()
