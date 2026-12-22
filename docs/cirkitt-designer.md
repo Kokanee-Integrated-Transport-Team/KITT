@@ -874,7 +874,9 @@ range is stricter are the `SETTINGS` table in `services/pi_services/cirkitt_chec
 were proposed in the S61 pull request for the owner's approval. Changed values go in a `[settings]`
 table in `hardware/wiring/cirkitt-settings.toml` (or the file given with `--settings`). A value outside
 its recommended range is used and flagged as a WARN on every report; a value outside its hard limits,
-an unknown name or a code limit is refused. The per-wire limits are half the link limits. Fixed, not
+an unknown name or a code limit is refused. Values in the file merge with the defaults, and each WARN
+value must not exceed its FAIL value, so tightening a FAIL value below its default WARN needs the WARN
+value set too. The per-wire limits are half the link limits. Fixed, not
 settings, because they are code limits: the NEC 240.4(D) ceilings, the NEC adjustment factors, the wire
 table and the wiring-fault rules. Cirkitt stays advice only.
 

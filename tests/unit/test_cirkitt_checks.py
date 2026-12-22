@@ -1415,6 +1415,19 @@ class SettingsCommandLineTests(unittest.TestCase):
         self.assertEqual(self.main("--settings", good, "--system", "/nonexistent/kitt.toml")[0], 2)
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
+    def test_empty_settings_path_is_refused(self) -> None:
+        code, text, err = self.main("--settings", "")
+        self.assertEqual((code, text), (2, ""))
+        self.assertIn("empty path", err)
+
+    def test_tightening_only_a_fail_value_names_its_warn(self) -> None:
+        with self.assertRaises(cc.SettingsError) as caught:
+            cc.check_settings({"wire_heat_fail_share": 0.8})
+        self.assertIn("set wire_heat_warn_share as well, to 0.8 or lower", str(caught.exception))
+        with self.assertRaises(cc.SettingsError) as caught:
+            cc.check_settings({"dc_drop_warn_pct": 4.0, "dc_drop_fail_pct": 3.0})
+        self.assertNotIn("as well", str(caught.exception))
+
     def test_file_checks(self) -> None:
         bom = self.write("bom.toml", "[settings]\npsu_warn_share = 0.5\n", encoding="utf-8-sig")
         self.assertEqual(cc.load_settings(bom)["psu_warn_share"], 0.5)

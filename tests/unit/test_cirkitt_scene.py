@@ -2,6 +2,7 @@
 (cirkitt_gui.py: the PNG render, fitting, the Simulate list). No window, no hardware."""
 
 import importlib.util
+import pathlib
 import unittest
 
 from services.pi_services import cirkitt_checks as cc
@@ -141,9 +142,64 @@ class SettingsInSimulateTests(unittest.TestCase):
         flags = [r for r in rows if r[2] == "setting out of range"]
         self.assertEqual(len(flags), 1)
         self.assertIn("set in s.toml", flags[0][3])
-        rows = gui.simulate_rows(None, None, settings_error="s.toml: bad. Not used: the default thresholds apply here.")
-        self.assertEqual(rows[0][:3], (cc.WARN, "Cirkitt settings", "settings file"))
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def model_with(self, text):
+        """A GUI Model of the repository files, with ``text`` as its settings file."""
+        import tempfile
+        from unittest import mock
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import link_system as links
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = pathlib.Path(folder.name) / "cirkitt-settings.toml"
+        path.write_text(text, encoding="utf-8")
+        with mock.patch.object(cc, "SETTINGS_FILE", path):
+            return gui.Model(links.DEFAULT_SYSTEM), path
+
+    def test_model_applies_a_good_settings_file(self):
+        # S61 review round 2, N-B: the GUI grades on the file's thresholds and shows them.
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_wirechecks as wc
+        model, path = self.model_with("[settings]\npsu_warn_share = 0.95\nwire_heat_warn_share = 0.5\n")
+        self.assertEqual((model.settings_error, model.settings_source), ("", str(path)))
+        self.assertEqual(model.settings["wire_heat_warn_share"], 0.5)
+        self.assertTrue(model.wire_flags)
+        self.assertEqual(model.wire_flags, wc.worst_by_wire(wc.run(model.wiring, model.settings)))
+        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.95", model.thresholds())
+        rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
+                                 model.settings_source, model.settings_error)
+        self.assertEqual(len([r for r in rows if r[2] == "setting out of range"]), 1)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_model_refuses_threshold_verdicts_on_a_bad_settings_file(self):
+        # S61 review round 2, N-A: an in-range FAIL tightened alone is refused by the ordering check.
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_erc as ce
+        from services.pi_services import cirkitt_gui as gui
+        model, _ = self.model_with("[settings]\nwire_heat_fail_share = 0.8\n")
+        self.assertIn("set wire_heat_warn_share as well", model.settings_error)
+        self.assertEqual(model.wire_flags, {})                                   # no colour, no halo
+        self.assertIsNotNone(model.scene)                                        # the drawing is still shown
+        self.assertTrue(model.thresholds().startswith("Settings file not used: "))
+        self.assertTrue(model.thresholds().endswith("No threshold verdicts until it is fixed or removed."))
+        rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
+                                 model.settings_source, model.settings_error)
+        self.assertEqual(rows[0][:3], (ce.ERROR, "Cirkitt settings", "settings file"))
+        graded = [r for r in rows if r[1] != "Cirkitt settings" and r[0] in (cc.OK, cc.WARN, cc.FAIL)
+                  and r[2] in ("wire current", "wire voltage drop", "supply load", "voltage drop")]
+        self.assertEqual(graded, [])
+        self.assertEqual([r[0] for r in rows if r[2] == "threshold checks"], [cc.CANNOT])
+        with_erc = gui.simulate_rows(None, model.wiring, settings_error="x")
+        self.assertEqual(len(with_erc), 2 + len(ce.run_erc(model.wiring)))
+
+    def test_model_survives_a_deeply_nested_settings_file(self):
+        # S61 review round 2, N-C: RecursionError becomes a refused settings file.
+        model, _ = self.model_with("[settings]\nx = " + "[" * 5000 + "]" * 5000 + "\n")
+        self.assertTrue(model.settings_error)
+        self.assertEqual(model.wire_flags, {})
 
 
 if __name__ == "__main__":

@@ -69,6 +69,9 @@ wiring). A fact that is not in the file is reported as missing; it is never gues
 are adjustable settings (D-334): the defaults are the values in `docs/cirkitt-designer.md` 9.5, and
 `hardware/wiring/cirkitt-settings.toml`, when it exists, changes them for the command line, the
 routing report and the Cirkitt GUI. A value outside its recommended range is flagged on every report.
+Values in the file merge with the defaults, and each WARN value must not exceed its FAIL value: to
+tighten a FAIL value below its default WARN, set the WARN value too. A file that cannot be used stops
+the command line and the routing report (exit 2), and the GUI then gives no threshold verdicts.
 The checks are advice only and touch no hardware.
 
 Fill in a fact once it is known. All are optional; numbers must be above 0. Lengths are one way, in

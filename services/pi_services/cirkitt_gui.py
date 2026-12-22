@@ -55,23 +55,28 @@ def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inve
                   settings: Optional[Dict[str, float]] = None, settings_source: str = "",
                   settings_error: str = "") -> List[Tuple[str, str, str, str]]:
     """(verdict, item, check, detail) from the load checks, the ERC and the inventory cross-checks,
-    worst first."""
+    worst first. With ``settings_error`` (a settings file that cannot be used) no threshold check is
+    run: an ERROR row naming the file comes first and one CANNOT CHECK row stands for the checks."""
     rows: List[Tuple[str, str, str, str]] = []
+    first: List[Tuple[str, str, str, str]] = []
     if settings_error:
-        rows.append((cc.WARN, "Cirkitt settings", "settings file", settings_error))
-    if system is not None:
+        first.append((ce.ERROR, "Cirkitt settings", "settings file", settings_error))
+        rows.append((cc.CANNOT, "Cirkitt settings", "threshold checks",
+                     "Not run: the settings file was not used. Fix it or remove it."))
+    elif system is not None:
         for r in cc.run_checks(system, settings=settings, settings_source=settings_source).results:
             detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
             rows.append((r.verdict, r.subject, r.check, detail))
     if wiring is not None:
         for f in ce.run_erc(wiring):
             rows.append((f.level, f.subject, f.rule, f.text))
-        for r in wc.run(wiring, settings, settings_source, flag_settings=system is None):
-            detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
-            rows.append((r.verdict, r.subject, r.check, detail))
+        if not settings_error:
+            for r in wc.run(wiring, settings, settings_source, flag_settings=system is None):
+                detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
+                rows.append((r.verdict, r.subject, r.check, detail))
     for f in cinv.run(wiring, inventory):
         rows.append((f.level, f.subject, f.rule, f.text))
-    return sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
+    return first + sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
 
 
 class Model:
@@ -91,7 +96,8 @@ class Model:
         self.inventory_error = ""
         self.error = ""
         # The same thresholds as the command line (D-334): hardware/wiring/cirkitt-settings.toml when it
-        # exists. A file that cannot be used is named in Simulate and the defaults are used.
+        # exists. A file that cannot be used stops every threshold verdict (the defaults would grade
+        # looser than asked); the drawing, the ERC and the inventory are still shown.
         self.settings: Dict[str, float] = {}
         self.settings_source = "the defaults"
         self.settings_error = ""
@@ -105,7 +111,7 @@ class Model:
             self.settings_error = ""
         except cc.SettingsError as exc:
             self.settings, self.settings_source = {}, "the defaults"
-            self.settings_error = f"{exc}. Not used: the default thresholds apply here."
+            self.settings_error = str(exc)
         try:
             self.system = ls.load_system(self.system_path)
         except ls.SystemError_ as exc:
@@ -130,10 +136,18 @@ class Model:
             self.error = self.error or f"{type(exc).__name__}: {exc}"
 
     def flags(self) -> Dict[str, str]:
+        if self.settings_error:
+            return {}                     # no verdict colour, no halo, no green
         return wc.worst_by_wire(wc.run(self.wiring, self.settings, self.settings_source, flag_settings=False))
 
     def thresholds(self) -> str:
+        if self.settings_error:
+            return self.settings_refused()
         return cc.describe_settings(cc.check_settings(self.settings), self.settings_source)
+
+    def settings_refused(self) -> str:
+        return (f"Settings file not used: {self.settings_error}. "
+                "No threshold verdicts until it is fixed or removed.")
 
     def start_editing(self) -> str:
         """Edit as a draft: resume the saved one, else start from the repository files. Returns a warning
@@ -811,9 +825,14 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
                                                            model.settings, model.settings_source,
                                                            model.settings_error):
             results.append([verdict, item, check, detail, VERDICT_COLOURS.get(verdict, "#202020")])
+        refused = (f'<span foreground="#C62828" weight="bold">{_escape(model.settings_refused())}</span>'
+                   if model.settings_error else "")
         if model.error:
             status.set_markup(f'<span foreground="#C62828" weight="bold">Cannot read the wiring: </span>'
-                              f'<span foreground="#C62828">{_escape(model.error)}</span>')
+                              f'<span foreground="#C62828">{_escape(model.error)}</span>'
+                              + (" " + refused if refused else ""))
+        elif refused:
+            status.set_markup(refused)
         elif model.wiring is not None:
             files = ", ".join(model.wiring.files) or "no wiring files"
             status.set_text(f"{len(model.wiring.places)} parts, {len(model.wiring.wires)} wires from {files} "

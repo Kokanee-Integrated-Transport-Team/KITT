@@ -443,6 +443,13 @@ def _track_paths() -> List[str]:
     return out
 
 
+def _thresholds_text() -> str:
+    """The thresholds in use and any setting outside its recommended range, for the SVG."""
+    flags = [r.text for r in cc.settings_results()]
+    text = cc.describe_settings(cc.active_settings(), cc.active_source())
+    return text + (" WARN, setting out of range: " + " ".join(flags) if flags else "")
+
+
 def render_svg(routing: Routing) -> str:
     w_in = float(routing.table.get("width_in", 96))
     d_in = float(routing.table.get("depth_in", 48))
@@ -463,7 +470,7 @@ def render_svg(routing: Routing) -> str:
         '  <text x="40" y="42" fill="#B03A2E" font-weight="bold">PROPOSAL, NOT MEASURED. DO NOT WIRE FROM THIS. '
         'Drawn on the 4\' x 8\' plan; dashed = placeholder.</text>',
         '  <text x="40" y="58" fill="#555">Generated from the routing TOML by '
-        'services/pi_services/table_routing.py --write</text>',
+        f'services/pi_services/table_routing.py --write. {escape(_thresholds_text())}</text>',
         f'  <rect x="{OX}" y="{OY}" width="{w_in * S}" height="{d_in * S}" rx="4" fill="#F1EFE8" stroke="#888780"/>',
         f'  <g transform="translate({OX - PLAN_OX},{OY - PLAN_OY})">',
     ]

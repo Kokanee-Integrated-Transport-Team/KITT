@@ -188,8 +188,10 @@ def check_settings(values: Mapping[str, object]) -> Dict[str, float]:
         out[key] = float(value)
     for warn, fail in ORDERED:
         if out[fail] < out[warn]:
+            hint = (f"; set {warn} as well, to {out[fail]:g} or lower (a value left out is its default)"
+                    if fail in seen and warn not in seen else "")
             raise SettingsError(f"{fail} = {out[fail]:g} is below {warn} = {out[warn]:g}; "
-                                "it must be the same or higher")
+                                f"it must be the same or higher{hint}")
     return out
 
 
@@ -197,7 +199,7 @@ def load_settings(path: "str | pathlib.Path") -> Dict[str, float]:
     """Read a settings file: one [settings] table of name = value. Anything else is refused."""
     try:
         data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))     # a BOM is allowed
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError) as exc:
         raise SettingsError(f"{path}: {exc}") from exc
     other = sorted(set(data) - {"settings"})
     if other:
@@ -212,6 +214,8 @@ def settings_for_run(path: "str | pathlib.Path | None" = None) -> Tuple[Dict[str
     """The settings for one run and where they came from: the file ``path``, else SETTINGS_FILE when it
     exists, else the defaults ({}, "the defaults"). Raises SettingsError for a file that cannot be used.
     Nothing is applied: pass the values to run_checks(settings=...) or settings_in_use."""
+    if path is not None and not str(path).strip():
+        raise SettingsError("--settings was given an empty path")
     chosen = path or (SETTINGS_FILE if SETTINGS_FILE.exists() else None)
     if chosen is None:
         return {}, "the defaults"

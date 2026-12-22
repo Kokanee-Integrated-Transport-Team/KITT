@@ -200,6 +200,27 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 1.5", text)
         self.assertIn("setting out of range", text)
 
+    def test_main_with_a_good_settings_file(self):
+        # S61 review round 2, N-B and N-E: the report and the --write SVG name the thresholds and flag.
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            good = Path(d) / "s.toml"
+            good.write_text("[settings]\ndcc_drop_warn_v = 1.5\ndcc_drop_fail_v = 2.0\n")
+            routing = Path(d) / "r.toml"
+            box = "[enclosure]\nx_in = 2.0\ny_in = 2.0\nw_in = 8.0\nh_in = 6.0\nstatus = \"placeholder\"\n"
+            routing.write_text(HEAD + box + run("d1", "dcc", "[[0, 0], [10, 0]]"))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertIn(tr.main(["--file", str(routing), "--settings", str(good), "--write"]), (0, 1))
+            svgs = [p.read_text() for p in Path(d).glob("*.svg")]
+        self.assertIn(f"Thresholds: settings from {good}, changed: dcc_drop_warn_v = 1.5", out.getvalue())
+        self.assertIn("setting out of range", out.getvalue())
+        self.assertTrue(svgs)
+        for svg in svgs:
+            ET.fromstring(svg)
+            self.assertIn("dcc_drop_warn_v = 1.5", svg)
+            self.assertIn("WARN, setting out of range", svg)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
     def test_bad_settings_file_exits_2(self):
         import contextlib, io
         with tempfile.TemporaryDirectory() as d:
