@@ -17,8 +17,9 @@ Which board pin each device uses, the sketch constant behind it, and how far eac
 (planned ... confirmed working) are the device inventory's (``hardware/wiring/inventory.toml``,
 kitt_inventory.py, added by the device inventory work, PR 71), not repeated here: one fact, one place.
 
-Nets are worked out from the wires (and from parts' ``bridges``), never typed twice. Design:
-docs/cirkitt-designer.md section 4.
+Nets are worked out from the wires (and from parts' ``bridges``), never typed twice. Bridges chain:
+a part's bridges a-b, b-c and c-d make one conductor, so a wire on a and a wire on d are one net.
+Design: docs/cirkitt-designer.md section 4.
 
 Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library only.
 """
@@ -387,11 +388,19 @@ def build_nets(wiring: Wiring) -> List[Net]:
 
     for wire in wiring.wires:
         join(wire.a, wire.b)
-    used = list(parent)
-    for place, pin in used:
+    # Follow bridges from every pin reached so far, including pins reached through another bridge, so
+    # chained bridges (a-b, b-c, c-d) join all their pins into one net.
+    stack = list(parent)
+    seen = set(stack)
+    while stack:
+        place, pin = stack.pop()
         for x, y in wiring.part_of(place).bridges:
             if pin in (x, y):
                 join((place, x), (place, y))
+                other = (place, y if pin == x else x)
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
     groups: Dict[PinRef, List[PinRef]] = {}
     for ref in list(parent):
         groups.setdefault(find(ref), []).append(ref)

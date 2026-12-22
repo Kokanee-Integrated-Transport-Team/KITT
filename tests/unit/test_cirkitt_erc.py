@@ -25,6 +25,8 @@ PARTS = {p.id: p for p in (
                       ("SENSE_OUT", "passive")], bridges=[("SENSE_IN", "SENSE_OUT")]),
     part("rail", [("RAIL", "passive")]),
     part("resistor", [("1", "passive"), ("2", "passive")]),
+    part("chain", [("A", "passive"), ("B", "passive"), ("C", "passive"), ("D", "passive")],
+         bridges=[("A", "B"), ("B", "C"), ("C", "D")]),
 )}
 
 
@@ -133,6 +135,17 @@ class WiringFileTests(unittest.TestCase):
                                                   ("blk", "RAIL")})
         self.assertEqual(nets["DCC"].wires, ("W1", "W2"))
         self.assertIn("N?mega:VIN", nets)
+
+    def test_chained_bridges_make_one_net(self) -> None:
+        places = [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "mega", "part": "board", "ref": "U1"},
+                  {"id": "gnd", "title": "Ground bus", "part": "chain", "ref": "U3"}]
+        w = wiring([("W1", "psu:V_NEG", "gnd:A", {"net": "GND"}), ("W2", "gnd:D", "mega:GND", {"net": "GND"})],
+                   places)
+        nets = {n.name: n for n in w.nets()}
+        self.assertEqual(set(nets), {"GND"})
+        self.assertEqual(set(nets["GND"].pins), {("psu", "V_NEG"), ("gnd", "A"), ("gnd", "B"), ("gnd", "C"),
+                                                  ("gnd", "D"), ("mega", "GND")})
+        self.assertEqual(nets["GND"].wires, ("W1", "W2"))
 
 
 class ErcTests(unittest.TestCase):
