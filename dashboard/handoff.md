@@ -99,7 +99,7 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
-- v95, sent to Ron XIX about 00:0x UTC 2026-12-23, sha256 `f2020dec` (377,153 bytes): owner, 'make is auto scroll' (the cut
+- v95, live about 23:42 UTC 2026-12-22 as `1797982854-f388` (live bytes checked identical), sha256 `f2020dec` (377,153 bytes): owner, 'make is auto scroll' (the cut
   status line). It scrolls to its end and back when cut; under reduced motion its parts show in turn every 4 s; rebuilt
   only when its text changes.
 - v94, live as `1797982686-4c48` (live bytes checked identical), sha256 `3c742fc2` (375,190 bytes): owner asked 'why this say this' about a 'model
