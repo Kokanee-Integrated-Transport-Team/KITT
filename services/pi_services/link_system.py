@@ -80,6 +80,8 @@ class DeviceElec:
     supply_v: Optional[float] = None     # a supply's output voltage
     supply_a: Optional[float] = None     # a supply's current rating
     draw_a: Optional[float] = None       # what the device itself draws, worst case
+    dcc_source: Optional[bool] = None    # true: makes DCC track power (command station, booster output
+                                         # stage); false: only passes or uses it (detector, rectifier)
 
 
 @dataclass(frozen=True)
@@ -100,6 +102,7 @@ class LinkElec:
     led_vf: Optional[float] = None
     led_if_a: Optional[float] = None
     pin_limit_a: Optional[float] = None  # the driving pin's recommended limit
+    output: str = ""                     # a booster output link: which output terminal (e.g. "OUT_1")
 
 
 NETS = ("dc", "ac", "dcc", "logic")
@@ -189,8 +192,11 @@ def _amount(raw: dict, key: str, where: str) -> Optional[float]:
 
 
 def _device_elec(raw: dict, where: str) -> DeviceElec:
+    dcc_source = raw.get("dcc_source")
+    if dcc_source is not None and not isinstance(dcc_source, bool):
+        raise SystemError_(f"{where}: dcc_source must be true or false")
     return DeviceElec(_amount(raw, "supply_v", where), _amount(raw, "supply_a", where),
-                      _amount(raw, "draw_a", where))
+                      _amount(raw, "draw_a", where), dcc_source)
 
 
 def _link_elec(raw: dict, where: str) -> LinkElec:
@@ -208,7 +214,7 @@ def _link_elec(raw: dict, where: str) -> LinkElec:
                     _amount(raw, "fuse_a", where), _amount(raw, "trip_a", where),
                     _amount(raw, "resistor_ohm", where), _amount(raw, "resistor_w", where),
                     _amount(raw, "led_vf", where), _amount(raw, "led_if_a", where),
-                    _amount(raw, "pin_limit_a", where))
+                    _amount(raw, "pin_limit_a", where), _str(raw, "output", where, ""))
 
 
 def parse_system(data: dict) -> System:

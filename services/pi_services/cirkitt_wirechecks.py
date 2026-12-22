@@ -71,11 +71,15 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     name = subject(wiring, wire)
     link = _link(wiring, wire)
     net_kind = link.elec.net if link is not None else ""
+    # A wire of another net joined to a DCC-fed node: the wiring fault of its link, on the wire itself.
+    mixed = cc.check_mixed_net(wiring.system, link) if link is not None else None
+    if mixed is not None:
+        out.append(cc.Result(name, mixed.check, mixed.verdict, mixed.text, mixed.missing))
     # Mains (AC): outside Cirkitt's low-voltage AWG table, as the link check already says
     # (cirkitt_checks.run_checks); no current or drop row may read OK for it (S59, Q-012).
     if net_kind == "ac":
-        return [cc.Result(name, "mains", cc.SKIP,
-                          "Mains wiring follows the electrical code; it is outside these checks.")]
+        return out + [cc.Result(name, "mains", cc.SKIP,
+                                "Mains wiring follows the electrical code; it is outside these checks.")]
     # Terminals that take only some gauges.
     if wire.awg is not None:
         for ref in (wire.a, wire.b):

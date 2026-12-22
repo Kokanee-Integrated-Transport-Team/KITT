@@ -139,6 +139,28 @@ class SystemParseTests(unittest.TestCase):
             with self.assertRaises(ls.SystemError_, msg=key):
                 ls.parse_system(data)
 
+    def test_a_link_output_must_be_text(self) -> None:
+        # S58 round 8: a booster output link's output terminal (e.g. "OUT_1") is text; absent means "".
+        data = raw_system()
+        self.assertEqual(ls.parse_system(data).links[0].elec.output, "")
+        data["links"][0]["output"] = "OUT_1"
+        self.assertEqual(ls.parse_system(data).links[0].elec.output, "OUT_1")
+        data["links"][0]["output"] = 1
+        with self.assertRaises(ls.SystemError_):
+            ls.parse_system(data)
+
+    def test_dcc_source_is_true_false_or_unset(self) -> None:
+        # S58 round 11: dcc_source says whether a device makes DCC track power; unset is None.
+        data = raw_system()
+        self.assertIsNone(ls.parse_system(data).devices[data["devices"][0]["id"]].elec.dcc_source)
+        for value in (True, False):
+            data["devices"][0]["dcc_source"] = value
+            self.assertIs(ls.parse_system(data).devices[data["devices"][0]["id"]].elec.dcc_source, value)
+        for bad in ("yes", 1):
+            data["devices"][0]["dcc_source"] = bad
+            with self.assertRaises(ls.SystemError_, msg=bad):
+                ls.parse_system(data)
+
     def test_rejects_a_box_outside_the_drawing(self) -> None:
         data = raw_system()
         data["devices"][0]["x"] = data["width"]
