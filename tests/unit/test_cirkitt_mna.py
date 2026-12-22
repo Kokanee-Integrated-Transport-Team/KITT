@@ -181,6 +181,31 @@ class TransientTests(unittest.TestCase):
                     self.assertAlmostEqual(tr.voltages["b"][0], 2.0, delta=1e-4, msg=msg)
                     self.assertAlmostEqual(tr.currents["L"][0], 1e-3, delta=1e-6, msg=msg)
 
+    def test_zero_start_capacitor_between_two_nodes(self) -> None:
+        """Review probe: 5 V, 1 Mohm, a series 1 F capacitor, 1 Mohm to ground, dt 1 us."""
+        for method in ("trap", "be"):
+            c = m.Circuit()
+            c.vsource("V1", "a", "0", 5.0)
+            c.resistor("R1", "a", "b", 1e6)
+            c.capacitor("C", "b", "c", 1.0)
+            c.resistor("R2", "c", "0", 1e6)
+            tr = c.transient(10e-6, 1e-6, method=method, start="zero")
+            self.assertEqual(tr.t[0], 0.0, method)
+            self.assertAlmostEqual(tr.voltages["a"][0], 5.0, places=9, msg=method)
+            self.assertAlmostEqual(tr.voltages["b"][0], 2.5, delta=1e-5, msg=method)  # GMIN on 1 Mohm
+            self.assertAlmostEqual(tr.voltages["c"][0], 2.5, delta=1e-5, msg=method)  # GMIN on 1 Mohm
+            self.assertAlmostEqual(tr.currents["C"][0], 2.5e-6, delta=1e-11, msg=method)
+            self.assertAlmostEqual(tr.voltages["b"][-1] - tr.voltages["c"][-1], 0.0, delta=1e-9, msg=method)
+
+    def test_zero_start_parallel_capacitors_across_a_source(self) -> None:
+        c = m.Circuit()
+        c.vsource("V1", "a", "0", 5.0)
+        c.capacitor("C1", "a", "0", 1e-6)
+        c.capacitor("C2", "a", "0", 1e-6)
+        c.resistor("R", "a", "0", 100)
+        tr = c.transient(10e-6, 1e-6, start="zero")
+        self.assertAlmostEqual(tr.voltages["a"][0], 5.0, places=9)
+
 
 class LuTests(unittest.TestCase):
     def test_lu_with_pivoting(self) -> None:

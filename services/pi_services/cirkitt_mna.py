@@ -30,6 +30,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 GROUND = ("0", "gnd", "GND")
 GMIN = 1e-12                  # siemens from every node to ground
 VT = 0.025852                 # thermal voltage at 27 degC
+R_IC = 1e-6                   # ohms in series with each capacitor in the t = 0 solve of a "zero" start
 Value = Union[float, Callable[[float], float]]
 
 
@@ -137,10 +138,10 @@ class Circuit:
 
     # -- solving ---------------------------------------------------------------------------------
 
-    def _size(self, dc: bool) -> int:
+    def _size(self, dc: bool, method: str = "") -> int:
         n = len(self.nodes)
         for e in self.elements:
-            if e.kind == "V" or (e.kind == "L" and dc):
+            if e.kind == "V" or (e.kind == "L" and dc) or (e.kind == "C" and method == "ic"):
                 e.branch = n
                 n += 1
             else:
@@ -150,7 +151,7 @@ class Circuit:
     def _stamp(self, t: float, dt: Optional[float], method: str, dc: bool, matrix: bool = True
                ) -> Tuple[Optional[List[List[float]]], List[float], bool]:
         """The MNA matrix A and right-hand side z. ``matrix=False``: only z (A is reused, factorised)."""
-        size = self._size(dc)
+        size = self._size(dc, method)
         A = [[0.0] * size for _ in range(size)] if matrix else None
         z = [0.0] * size
         nonlinear = False
@@ -201,6 +202,11 @@ class Circuit:
             elif e.kind == "C":
                 if dc:
                     continue                                  # open at DC (GMIN keeps the nodes defined)
+                if method == "ic":                            # t = 0: a source at its start voltage
+                    branch(e, e.state_v)
+                    if A is not None:
+                        A[e.branch][e.branch] -= R_IC
+                    continue
                 geq = (2.0 if method == "trap" else 1.0) * float(e.value) / dt
                 j = geq * e.state_v + (e.state_i if method == "trap" else 0.0)
                 g(e.a, e.b, geq)
@@ -208,6 +214,9 @@ class Circuit:
             elif e.kind == "L":
                 if dc:
                     branch(e, 0.0)                            # a short at DC
+                    continue
+                if method == "ic":                            # t = 0: a source at its start current
+                    i_out(e.a, e.b, e.state_i)
                     continue
                 geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)
                 k = e.state_i + (geq * e.state_v if method == "trap" else 0.0)
@@ -275,9 +284,13 @@ class Circuit:
             elif e.kind == "C":
                 if dc:
                     out[e.name] = 0.0
+                elif method == "ic":
+                    out[e.name] = x[e.branch]
                 else:
                     geq = (2.0 if method == "trap" else 1.0) * float(e.value) / dt
                     out[e.name] = geq * v - (geq * e.state_v + (e.state_i if method == "trap" else 0.0))
+            elif e.kind == "L" and method == "ic":
+                out[e.name] = e.state_i
             elif e.kind == "L":
                 geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)
                 out[e.name] = geq * v + e.state_i + (geq * e.state_v if method == "trap" else 0.0)
@@ -325,15 +338,15 @@ class Circuit:
                 e.state_i = e.params.get("i0", 0.0) if e.kind == "L" else 0.0
                 if e.kind == "D":
                     e.vd = 0.0
-            # The t = 0 point: a backward-Euler step a millionth of dt long from rest, so each
-            # capacitor holds its start voltage and each inductor its start current (to about 1 ppm)
-            # while the sources set the rest. The element states are left at rest for the first step.
-            eps = dt * 1e-6
+            # The t = 0 point: each capacitor is a voltage source at its start voltage (behind R_IC,
+            # so capacitors in parallel or across a source still solve) and each inductor a current
+            # source at its start current; the sources and the rest of the circuit set the other
+            # values. The element states are left at rest for the first step.
             try:
-                x0 = self._solve_point(0.0, eps, "be", False)
+                x0 = self._solve_point(0.0, None, "ic", False)
             except ZeroDivisionError as exc:
                 raise SolverError("no single solution at t = 0 s") from exc
-            first = self._solution(x0, self._currents(x0, 0.0, eps, "be", False), 0.0)
+            first = self._solution(x0, self._currents(x0, 0.0, None, "ic", False), 0.0)
         node_names = list(self.nodes) if probes is None else [p for p in probes if p in self.nodes]
         element_names = [e.name for e in self.elements] if probes is None else [p for p in probes if p in self._names]
         trace = Trace([], {n: [] for n in node_names}, {n: [] for n in element_names})
