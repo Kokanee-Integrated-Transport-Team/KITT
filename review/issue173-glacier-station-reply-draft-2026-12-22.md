@@ -12,9 +12,9 @@ owner's (Q-176).
 2. **Wall crossings (#190):** the owner made the wall hatches a research task, R-wall-hatch (D-502), before deciding their design; the command path, obstruction, power-loss behaviour, proof of OPEN and CLOSED, boards and e-stop are all part of it. Your rock slab door is a good input to it. On the full-size route (D-528) the track passes through the wellness room's two hatches only.
 3. **Which output drives the wall door stepper:** not decided; it is part of R-wall-hatch, and Ron's physical connection audit (D-527) is checking tonight which Rev H outputs and inputs are actually free.
 
-Two more points:
+Three more points:
 - **Headroom:** the layout's rail is about 2300 mm (D-523), not 2642 mm. The building permit drawings put the beam and duct enclosure soffits at 2616 mm (8 ft 7 in) and the coffers at about 3048 mm (10 ft 0 in), so a rail at 2642 mm could not pass under a beam. At 2300 mm the drawings give about 316 mm under a beam and about 750 mm in a coffer, which is enough for Glacier Station (118 mm) and your wall door (220 mm). Where did the 2642 mm and 2740 mm figures come from? Please hold the heights until the site is measured; joe-braun-FLOW is taping floor-to-beam, floor-to-coffer and floor-to-enclosure heights on the route.
-- **Rev H order:** the change to 10 boards is the owner's decision; it is on the board as a question.
+- **Rev H order:** the owner approves the change to 10 boards (D-530).
 - **Please put the design into a PR.** The owner would like the design facts now spread across the #173, #172 and #190 comments in one pull request from your own branch (`member/riley316/<topic>`), so they can be reviewed at a fixed head as part of the full system overview: Glacier Station (unloader plates, pusher, ramp, rock cover), the gondola wall lift and its sensors, the #190 wall door, the fridge plan, and the elevator section; for each, dimensions and heights, motors and drivers, sensors, power input and supply, which board and which output drives it, how it links to the Pi or a node, and the BOM with prices in CAD. A design document with drawings is enough; no code is needed. Nothing is ordered or built by it.
 
 Please let me know if I have understood anything incorrectly.
