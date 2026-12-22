@@ -100,6 +100,7 @@ class LinkElec:
     led_vf: Optional[float] = None
     led_if_a: Optional[float] = None
     pin_limit_a: Optional[float] = None  # the driving pin's recommended limit
+    output: str = ""                     # a booster output link: which output terminal (e.g. "OUT_1")
 
 
 NETS = ("dc", "ac", "dcc", "logic")
@@ -208,7 +209,7 @@ def _link_elec(raw: dict, where: str) -> LinkElec:
                     _amount(raw, "fuse_a", where), _amount(raw, "trip_a", where),
                     _amount(raw, "resistor_ohm", where), _amount(raw, "resistor_w", where),
                     _amount(raw, "led_vf", where), _amount(raw, "led_if_a", where),
-                    _amount(raw, "pin_limit_a", where))
+                    _amount(raw, "pin_limit_a", where), _str(raw, "output", where, ""))
 
 
 def parse_system(data: dict) -> System:
