@@ -1,3 +1,5 @@
+> Moved into system-review.md by Ron XV at 03:12 UTC 2026-12-22; that copy is the record. Kept here as staged.
+
 ## Communications (Phase 5, step 2)
 
 Basis: Ron's Phase 5 step 2 workflow, 2026-12-22, merged from five area passes and corrected after two checker passes; main 3aeddf1, coordination 4a08327.
