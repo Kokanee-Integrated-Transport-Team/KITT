@@ -240,12 +240,17 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
     return cc.Result(name, "wire voltage drop", verdict, text)
 
 
-def run(wiring: Optional[cm.Wiring], settings: Optional[Mapping[str, object]] = None) -> List[cc.Result]:
-    """Every wire's checks. ``settings`` are used for this run only (cirkitt_checks.settings_in_use)."""
+def run(wiring: Optional[cm.Wiring], settings: Optional[Mapping[str, object]] = None,
+        settings_source: str = "", flag_settings: bool = True) -> List[cc.Result]:
+    """Every wire's checks. ``settings`` are used for this run only (cirkitt_checks.settings_in_use).
+    A setting outside its recommended range gets a WARN first (D-334), unless ``flag_settings`` is False
+    because the link report beside it already has it."""
     if wiring is None:
         return []
     out: List[cc.Result] = []
-    with cc.settings_in_use(settings):
+    with cc.settings_in_use(settings, settings_source):
+        if flag_settings:
+            out += cc.settings_results()
         for wire in wiring.wires:
             out += check_wire(wiring, wire)
     return out
@@ -257,8 +262,8 @@ def worst_by_wire(results: List[cc.Result]) -> Dict[str, str]:
     worst: Dict[str, str] = {}
     for r in results:
         wire = r.subject.split(" ", 1)[0]
-        if r.verdict not in ORDER:          # notes (INFO) do not colour a wire
-            continue
+        if r.verdict not in ORDER or r.check == "setting out of range":   # notes and settings flags
+            continue                                                       # do not colour a wire
         if wire not in worst or ORDER[r.verdict] < ORDER[worst[wire]]:
             worst[wire] = r.verdict
     return worst

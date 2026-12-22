@@ -128,5 +128,23 @@ class NoPycairoTests(unittest.TestCase):
             self.assertEqual(cgui.drawing_unavailable(), "")
 
 
+class SettingsInSimulateTests(unittest.TestCase):
+    """S61 review F1: Simulate uses the given settings, flags them once, and names a refused file."""
+
+    def test_simulate_uses_the_settings(self):
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_model as model
+        from services.pi_services import link_system as links
+        rows = gui.simulate_rows(links.load_system(), model.load_wiring(), settings={"psu_warn_share": 0.95},
+                                 settings_source="s.toml")
+        flags = [r for r in rows if r[2] == "setting out of range"]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("set in s.toml", flags[0][3])
+        rows = gui.simulate_rows(None, None, settings_error="s.toml: bad. Not used: the default thresholds apply here.")
+        self.assertEqual(rows[0][:3], (cc.WARN, "Cirkitt settings", "settings file"))
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+
 if __name__ == "__main__":
     unittest.main()

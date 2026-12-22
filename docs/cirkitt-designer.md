@@ -535,7 +535,7 @@ CANNOT CHECK (with the missing fact named). Runs in milliseconds, re-runs on eve
 | Wire current | Sum of the loads downstream of the wire (the wiring is a tree per supply) |
 | Wire gauge vs current | Compare with a conservative ampacity table for the gauge and bundle size (table and source chosen in 9.5) |
 | Voltage drop | I × R, with R = copper Ω/m for the gauge × length × 2 (out and back). Warn and fail thresholds per net kind (9.5; adjustable settings, D-334) |
-| PSU budget | Sum of worst-case loads on each supply vs its rating (and 80% continuous) |
+| PSU budget | Sum of worst-case loads on each supply vs its rating (WARN above the psu_warn_share setting, 80% by default; FAIL above 100%) |
 | PSU vs booster trip | A CSB1 supply rated below the trip current (about 5 A) means a short may never trip it: warn unless the trip limit was lowered to about 90% of the supply (DCC-EX guidance) |
 | Fuse coordination | Each fuse below the smallest wire it protects can carry; above the normal load |
 | Short-circuit "quarter test", predicted | Loop resistance from booster to the farthest point of each block; predicted short current must be at least twice the CSB1's trip current, or a short at that spot may not trip it. Cross-checked against Gartner's measured feeder limits (2.9), because Ohm's law alone is optimistic |

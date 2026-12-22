@@ -53,7 +53,8 @@ checks every link that carries power, plus every resistor-and-LED link:
 Every result is OK, WARN, FAIL, CANNOT CHECK (naming the facts that are missing) or NOT CHECKED
 (outside these checks, such as mains wiring). A missing fact is never filled in with a guess. The
 only assumption is stated where it is used: an LED whose forward voltage is not recorded is checked
-over 1.8 to 3.2 V, the range of common indicator LEDs, worst case.
+over led_vf_min_v to led_vf_max_v (1.8 to 3.2 V by default, the range of common indicator LEDs), worst
+case.
 
 The thresholds are adjustable settings (D-334, see SETTINGS): the defaults are the values in
 docs/cirkitt-designer.md 9.5, each setting has a recommended range, and a value set outside its range
@@ -114,7 +115,8 @@ class Setting:
     hard_low: float      # refused outside these
     hard_high: float
     unit: str
-    stricter: str        # "lower" or "higher": the end of the range that makes the check stricter
+    stricter: str        # "lower" or "higher": the end of the range that makes the check stricter;
+                         # "none" for a value shown only, which no verdict uses
     why: str
 
 
@@ -135,7 +137,7 @@ SETTINGS: Tuple[Setting, ...] = (
             "A resistor dissipating more than this share of its rating gives a WARN."),
     Setting("led_vf_min_v", 1.8, 1.5, 2.0, 0.5, 5.0, "V", "lower",
             "Lowest LED forward voltage assumed when Vf is not recorded; sets the worst-case current."),
-    Setting("led_vf_max_v", 3.2, 3.0, 3.6, 0.5, 30.0, "V", "higher",
+    Setting("led_vf_max_v", 3.2, 3.0, 3.6, 0.5, 30.0, "V", "none",
             "Highest LED forward voltage assumed when Vf is not recorded; shown only, no verdict uses it."),
     Setting("wire_heat_warn_share", 1.0, 0.5, 1.0, 0.1, 1.0, "of lower rating", "lower",
             "Wire current, or DCC trip current, above this share of the gauge's lower rating gives a WARN."),
@@ -161,13 +163,23 @@ _active_source = "the defaults"
 def check_settings(values: Mapping[str, object]) -> Dict[str, float]:
     """The full settings (defaults plus ``values``), or SettingsError naming what cannot be used."""
     out = dict(DEFAULTS)
+    seen: Dict[str, str] = {}
     for name, value in values.items():
         key = str(name).lower()
+        if key in seen:
+            raise SettingsError(f"{name} and {seen[key]} are the same setting; give it once")
+        seen[key] = str(name)
         if key in FIXED_LIMITS:
             raise SettingsError(f"{name} is a fixed code limit ({FIXED_LIMITS[key]}), not a setting")
         if key not in SETTING:
             raise SettingsError(f"{name} is not a Cirkitt setting (settings: {', '.join(SETTING)})")
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise SettingsError(f"{name} must be a number, not {value!r}")
+        try:
+            value = float(value)
+        except OverflowError:
+            raise SettingsError(f"{name} is too large a number to use") from None
+        if not math.isfinite(value):
             raise SettingsError(f"{name} must be a number, not {value!r}")
         s = SETTING[key]
         if not s.hard_low <= value <= s.hard_high:
@@ -184,7 +196,7 @@ def check_settings(values: Mapping[str, object]) -> Dict[str, float]:
 def load_settings(path: "str | pathlib.Path") -> Dict[str, float]:
     """Read a settings file: one [settings] table of name = value. Anything else is refused."""
     try:
-        data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))     # a BOM is allowed
     except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
         raise SettingsError(f"{path}: {exc}") from exc
     other = sorted(set(data) - {"settings"})
@@ -194,6 +206,16 @@ def load_settings(path: "str | pathlib.Path") -> Dict[str, float]:
     if not isinstance(table, dict):
         raise SettingsError(f"{path}: settings must be a table")
     return check_settings(table)
+
+
+def settings_for_run(path: "str | pathlib.Path | None" = None) -> Tuple[Dict[str, float], str]:
+    """The settings for one run and where they came from: the file ``path``, else SETTINGS_FILE when it
+    exists, else the defaults ({}, "the defaults"). Raises SettingsError for a file that cannot be used.
+    Nothing is applied: pass the values to run_checks(settings=...) or settings_in_use."""
+    chosen = path or (SETTINGS_FILE if SETTINGS_FILE.exists() else None)
+    if chosen is None:
+        return {}, "the defaults"
+    return load_settings(chosen), str(chosen)
 
 
 def use_settings(values: Optional[Mapping[str, object]] = None, source: str = "") -> Dict[str, float]:
@@ -207,7 +229,8 @@ def use_settings(values: Optional[Mapping[str, object]] = None, source: str = ""
 
 @contextlib.contextmanager
 def settings_in_use(values: Optional[Mapping[str, object]], source: str = "") -> Iterator[None]:
-    """Use ``values`` inside the block (None: leave the settings as they are)."""
+    """Use ``values`` inside the block (None: leave the settings as they are). ``values`` are merged
+    with the defaults, not with the settings in use."""
     global _active, _active_source
     if values is None:
         yield
@@ -228,6 +251,10 @@ def active_settings() -> Dict[str, float]:
     return dict(_active)
 
 
+def active_source() -> str:
+    return _active_source
+
+
 def settings_results() -> List["Result"]:
     """A WARN for every setting outside its recommended range, put on every report (D-334)."""
     out = []
@@ -236,10 +263,11 @@ def settings_results() -> List["Result"]:
         if s.low <= value <= s.high:
             continue
         looser = value > s.high if s.stricter == "lower" else value < s.low
+        label = ("shown only; no verdict uses it" if s.stricter == "none"
+                 else f"{'less' if looser else 'more'} strict than the range")
         out.append(Result("Cirkitt settings", "setting out of range", WARN,
                           f"{s.name} = {value:g} {s.unit}, outside the recommended {s.low:g} to {s.high:g} "
-                          f"{s.unit} (default {s.default:g}, set in {_active_source}): "
-                          f"{'less' if looser else 'more'} strict than the range."))
+                          f"{s.unit} (default {s.default:g}, set in {_active_source}): {label}."))
     return out
 
 
@@ -1246,11 +1274,12 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
                   f"{_amps(link.elec.trip_a)} trip is within the supply's rating.")
 
 
-def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[str, object]] = None) -> Report:
-    """Every check over ``system``. ``settings`` (name: value) are used for this run only; without them
-    the settings in use (use_settings, or the defaults) apply. A setting outside its recommended range
-    is flagged first on the report."""
-    with settings_in_use(settings):
+def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[str, object]] = None,
+               settings_source: str = "") -> Report:
+    """Every check over ``system``. ``settings`` (name: value), merged with the defaults, are used for
+    this run only; without them the settings in use (use_settings, or the defaults) apply. A setting
+    outside its recommended range gets a WARN on the report (render_text lists FAILs above it)."""
+    with settings_in_use(settings, settings_source):
         return _run_checks(system, source)
 
 
@@ -1279,11 +1308,16 @@ def _run_checks(system: ls.System, source: str) -> Report:
 # -- output -----------------------------------------------------------------------------------
 
 def settings_line(report: Report) -> str:
-    changed = [f"{s.name} = {report.settings[s.name]:g} (default {s.default:g})" for s in SETTINGS
-               if report.settings[s.name] != s.default]
+    return describe_settings(report.settings, report.settings_source)
+
+
+def describe_settings(values: Mapping[str, float], source: str) -> str:
+    """One line naming the thresholds in use: the defaults, or what was changed and where."""
+    changed = [f"{s.name} = {values[s.name]:g} (default {s.default:g})" for s in SETTINGS
+               if values[s.name] != s.default]
     if not changed:
         return "Thresholds: the default settings (docs/cirkitt-designer.md 9.5, adjustable per D-334)."
-    return f"Thresholds: settings from {report.settings_source}, changed: " + "; ".join(changed) + "."
+    return f"Thresholds: settings from {source}, changed: " + "; ".join(changed) + "."
 
 
 def render_text(report: Report) -> str:
@@ -1322,6 +1356,7 @@ def render_text(report: Report) -> str:
 def render_json(report: Report) -> str:
     return json.dumps({"source": report.source,
                        "settings": report.settings,
+                       "settings_source": report.settings_source,
                        "counts": {v: report.count(v) for v in VERDICTS},
                        "results": [asdict(r) for r in report.results],
                        "facts_to_record": report.facts_to_record()}, indent=2) + "\n"
@@ -1336,13 +1371,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help=f"a settings file, one [settings] table (default: {SETTINGS_FILE.name} beside the "
                         "wiring files, when it exists)")
     args = parser.parse_args(argv)
-    path = args.settings or (str(SETTINGS_FILE) if SETTINGS_FILE.exists() else None)
-    if path is not None:
-        try:
-            use_settings(load_settings(path), path)
-        except SettingsError as exc:
-            print(f"cirkitt_checks: {exc}", file=sys.stderr)
-            return 2
+    try:
+        values, settings_source = settings_for_run(args.settings)     # applied to this run only
+    except SettingsError as exc:
+        print(f"cirkitt_checks: {exc}", file=sys.stderr)
+        return 2
     try:
         system = ls.load_system(args.system)
     except ls.SystemError_ as exc:
@@ -1352,7 +1385,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         source = str(ls.pathlib.Path(args.system).resolve().relative_to(ls.REPO))
     except ValueError:
         source = args.system
-    report = run_checks(system, source)
+    report = run_checks(system, source, settings=values, settings_source=settings_source)
     sys.stdout.write(render_json(report) if args.json else render_text(report))
     return 1 if report.count(FAIL) else 0
 

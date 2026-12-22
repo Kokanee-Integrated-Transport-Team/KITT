@@ -189,5 +189,27 @@ class CheckTests(unittest.TestCase):
             load_text(HEAD + run("L", "logic", "[[0, 0], [1, 0]]", 22).replace("placeholder", "maybe"))
 
 
+class SettingsTests(unittest.TestCase):
+    """S61 review F1, F2: the routing report names its thresholds and flags an out-of-range one."""
+
+    def test_report_names_the_settings(self):
+        routing = load_text(HEAD + run("d1", "dcc", "[[0, 0], [10, 0]]"))
+        self.assertIn("Thresholds: the default settings", tr.render_text(routing))
+        with cc.settings_in_use({"dcc_drop_warn_v": 1.5, "dcc_drop_fail_v": 2.0}, "s.toml"):
+            text = tr.render_text(routing)
+        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 1.5", text)
+        self.assertIn("setting out of range", text)
+
+    def test_bad_settings_file_exits_2(self):
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            bad = Path(d) / "s.toml"
+            bad.write_text("[settings]\nshort_margin = 0.5\n")
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(tr.main(["--file", str(Path(d) / "r.toml"), "--settings", str(bad)]), 2)
+        self.assertIn("short_margin", err.getvalue())
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -51,19 +51,22 @@ HEADER = ("CIRKITT DESIGNER · DEVELOPER PREVIEW",
           "do not wire from this.")
 
 
-def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None
-                  ) -> List[Tuple[str, str, str, str]]:
+def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None,
+                  settings: Optional[Dict[str, float]] = None, settings_source: str = "",
+                  settings_error: str = "") -> List[Tuple[str, str, str, str]]:
     """(verdict, item, check, detail) from the load checks, the ERC and the inventory cross-checks,
     worst first."""
     rows: List[Tuple[str, str, str, str]] = []
+    if settings_error:
+        rows.append((cc.WARN, "Cirkitt settings", "settings file", settings_error))
     if system is not None:
-        for r in cc.run_checks(system).results:
+        for r in cc.run_checks(system, settings=settings, settings_source=settings_source).results:
             detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
             rows.append((r.verdict, r.subject, r.check, detail))
     if wiring is not None:
         for f in ce.run_erc(wiring):
             rows.append((f.level, f.subject, f.rule, f.text))
-        for r in wc.run(wiring):
+        for r in wc.run(wiring, settings, settings_source, flag_settings=system is None):
             detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
             rows.append((r.verdict, r.subject, r.check, detail))
     for f in cinv.run(wiring, inventory):
@@ -87,11 +90,22 @@ class Model:
         self.inventory: Optional[ki.Inventory] = None
         self.inventory_error = ""
         self.error = ""
+        # The same thresholds as the command line (D-334): hardware/wiring/cirkitt-settings.toml when it
+        # exists. A file that cannot be used is named in Simulate and the defaults are used.
+        self.settings: Dict[str, float] = {}
+        self.settings_source = "the defaults"
+        self.settings_error = ""
         self.reload()
 
     def reload(self) -> None:
         """Read the files again. Never raises: whatever goes wrong is kept in ``error`` and shown."""
         self.error = ""
+        try:
+            self.settings, self.settings_source = cc.settings_for_run()
+            self.settings_error = ""
+        except cc.SettingsError as exc:
+            self.settings, self.settings_source = {}, "the defaults"
+            self.settings_error = f"{exc}. Not used: the default thresholds apply here."
         try:
             self.system = ls.load_system(self.system_path)
         except ls.SystemError_ as exc:
@@ -107,13 +121,19 @@ class Model:
         try:
             self.wiring = self.draft.wiring() if (self.editing and self.draft) else cm.load_wiring(self.system_path)
             self.scene = cs.build_scene(self.wiring, stages)
-            self.wire_flags = wc.worst_by_wire(wc.run(self.wiring))
+            self.wire_flags = self.flags()
         except cm.ModelError as exc:
             self.wiring, self.scene = None, None
             self.error = self.error or str(exc)
         except Exception as exc:      # as above
             self.wiring, self.scene = None, None
             self.error = self.error or f"{type(exc).__name__}: {exc}"
+
+    def flags(self) -> Dict[str, str]:
+        return wc.worst_by_wire(wc.run(self.wiring, self.settings, self.settings_source, flag_settings=False))
+
+    def thresholds(self) -> str:
+        return cc.describe_settings(cc.check_settings(self.settings), self.settings_source)
 
     def start_editing(self) -> str:
         """Edit as a draft: resume the saved one, else start from the repository files. Returns a warning
@@ -136,7 +156,7 @@ class Model:
         try:
             self.wiring = self.draft.wiring()
             self.scene = cs.build_scene(self.wiring, self.stages)
-            self.wire_flags = wc.worst_by_wire(wc.run(self.wiring))
+            self.wire_flags = self.flags()
             self.error = ""
         except Exception as exc:
             self.wiring, self.scene, self.error = None, None, f"{type(exc).__name__}: {exc}"
@@ -787,7 +807,9 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
             for row in cs.schedule_rows(model.wiring):
                 verdict = model.wire_flags.get(row[0], "")
                 schedule.append(list(row) + [verdict, VERDICT_COLOURS.get(verdict, "#202020")])
-        for verdict, item, check, detail in simulate_rows(model.system, model.wiring, model.inventory):
+        for verdict, item, check, detail in simulate_rows(model.system, model.wiring, model.inventory,
+                                                           model.settings, model.settings_source,
+                                                           model.settings_error):
             results.append([verdict, item, check, detail, VERDICT_COLOURS.get(verdict, "#202020")])
         if model.error:
             status.set_markup(f'<span foreground="#C62828" weight="bold">Cannot read the wiring: </span>'
@@ -795,7 +817,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         elif model.wiring is not None:
             files = ", ".join(model.wiring.files) or "no wiring files"
             status.set_text(f"{len(model.wiring.places)} parts, {len(model.wiring.wires)} wires from {files} "
-                            f"and {model.system_path.name}.")
+                            f"and {model.system_path.name}. {model.thresholds()}")
         fill_build()
         if canvas.anim["on"] or canvas.anim["mode"] != "as built":
             solve()                                               # the wiring changed: solve it again

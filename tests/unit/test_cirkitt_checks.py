@@ -1280,7 +1280,7 @@ class SettingsTests(unittest.TestCase):
         for s in cc.SETTINGS:
             self.assertTrue(s.low <= s.default <= s.high, s.name)
             self.assertTrue(s.hard_low <= s.low and s.high <= s.hard_high, s.name)
-            self.assertIn(s.stricter, ("lower", "higher"), s.name)
+            self.assertIn(s.stricter, ("none",) if s.name == "led_vf_max_v" else ("lower", "higher"), s.name)
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
     def test_defaults_give_todays_results(self) -> None:
@@ -1360,6 +1360,77 @@ class SettingsTests(unittest.TestCase):
                     cc.load_settings(bad)
 
 
+class SettingsCommandLineTests(unittest.TestCase):
+    """S61 review F4, F5 and the minors: the settings file on the command line, per run only."""
+
+    def setUp(self) -> None:
+        import tempfile
+        from unittest import mock
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.none = ls.pathlib.Path(self.folder.name) / "no-such-settings.toml"
+        patcher = mock.patch.object(cc, "SETTINGS_FILE", self.none)       # hermetic: no developer file
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.addCleanup(cc.use_settings)
+
+    def write(self, name: str, text: str, encoding: str = "utf-8") -> str:
+        path = ls.pathlib.Path(self.folder.name) / name
+        path.write_text(text, encoding=encoding)
+        return str(path)
+
+    def main(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cc.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_settings_option_is_used_for_that_run_only(self) -> None:
+        path = self.write("s.toml", "[settings]\npsu_warn_share = 0.95\n")
+        code, text, _ = self.main("--settings", path)
+        self.assertEqual(code, 0)
+        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.95 (default 0.8).", text)
+        self.assertIn("setting out of range", text)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+        code, text, _ = self.main("--settings", path, "--json")
+        data = json.loads(text)
+        self.assertEqual((data["settings"]["psu_warn_share"], data["settings_source"]), (0.95, path))
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_default_file_is_found(self) -> None:
+        self.write(self.none.name, "[settings]\nshort_margin = 3.0\n")
+        data = json.loads(self.main("--json")[1])
+        self.assertEqual((data["settings"]["short_margin"], data["settings_source"]), (3.0, str(self.none)))
+        self.none.unlink()
+        data = json.loads(self.main("--json")[1])
+        self.assertEqual((data["settings"], data["settings_source"]), (cc.DEFAULTS, "the defaults"))
+        self.assertIn("Thresholds: the default settings", self.main()[1])
+
+    def test_bad_file_exits_2_and_changes_nothing(self) -> None:
+        bad = self.write("bad.toml", "[settings]\npsu_warn_share = 2\n")
+        code, text, err = self.main("--settings", bad)
+        self.assertEqual((code, text), (2, ""))
+        self.assertIn("psu_warn_share", err)
+        good = self.write("good.toml", "[settings]\npsu_warn_share = 0.5\n")
+        self.assertEqual(self.main("--settings", good, "--system", "/nonexistent/kitt.toml")[0], 2)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_file_checks(self) -> None:
+        bom = self.write("bom.toml", "[settings]\npsu_warn_share = 0.5\n", encoding="utf-8-sig")
+        self.assertEqual(cc.load_settings(bom)["psu_warn_share"], 0.5)
+        for text in ("[settings]\npsu_warn_share = 0.5\nPSU_WARN_SHARE = 0.6\n",
+                     "[settings]\nshort_margin = " + "9" * 400 + "\n"):
+            with self.subTest(text=text[:40]), self.assertRaises(cc.SettingsError):
+                cc.load_settings(self.write("bad.toml", text))
+
+    def test_led_vf_max_v_is_shown_only(self) -> None:
+        report = cc.run_checks(ls.parse_system(bench()), settings={"led_vf_max_v": 3.8})
+        flags = [r for r in report.results if r.check == "setting out of range"]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("shown only; no verdict uses it", flags[0].text)
+        self.assertNotIn("strict", flags[0].text)
+
+
 class RealFileTests(unittest.TestCase):
     def test_todays_file(self) -> None:
         report = cc.run_checks(ls.load_system(), "kitt-system.toml")
@@ -1370,6 +1441,10 @@ class RealFileTests(unittest.TestCase):
         self.assertTrue(report.facts_to_record())
 
     def test_command_line(self) -> None:
+        from unittest import mock
+        patcher = mock.patch.object(cc, "SETTINGS_FILE", ls.pathlib.Path(ls.REPO) / "no-such-settings.toml")
+        patcher.start()
+        self.addCleanup(patcher.stop)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(cc.main([]), 0)

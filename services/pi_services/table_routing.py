@@ -6,10 +6,11 @@ logic, servo, power, USB) and:
 - works out each run's one-way length from its path plus a service loop at each end (runs that branch
   off another run add the parent's length up to the branch point);
 - checks each run with Cirkitt Designer's own tables and thresholds (cirkitt_wire, cirkitt_wirechecks):
-  DCC conductors at the CSB1's trip current (WARN above 0.25 V, FAIL above 0.5 V per conductor), DC
-  conductors against 1.5% / 2.5% of the voltage, gauge against the current when the current is known,
+  DCC conductors at the CSB1's trip current (by default WARN above 0.25 V, FAIL above 0.5 V per
+  conductor), DC conductors against 1.5% / 2.5% of the voltage by default, gauge against the current
+  when the current is known,
   and a DCC run's gauge against the trip current even when a running current is recorded (S58).
-  When the current is not known it says how much the run could carry instead (never guessed);
+  When the current is not known it says how much current the run could take instead (never guessed);
 - checks separation: a DCC run and a logic, servo or USB run must stay ``keep_apart_in`` apart when they
   run alongside, and cross at right angles when they cross;
 - draws the proposal as an SVG with the wire list (``--write``).
@@ -17,7 +18,10 @@ logic, servo, power, USB) and:
 The lengths come from the PLAN, not the real table, so every result is a proposal. Advice only: no
 hardware, no ports. Python 3.11, standard library only.
 
-    python3 -m services.pi_services.table_routing [--write] --file F
+The thresholds are the Cirkitt settings (D-334), read as cirkitt_checks reads them: --settings F, else
+hardware/wiring/cirkitt-settings.toml when it exists, else the defaults. The report names them.
+
+    python3 -m services.pi_services.table_routing [--write] [--settings F] --file F
 """
 
 from __future__ import annotations
@@ -405,7 +409,9 @@ def render_text(routing: Routing) -> str:
                      f"({length / IN_PER_M:4.2f} m)  {run.title}")
     for item in routing.inside:
         lines.append(f"{item['id']:8} {item['group']:6} {item['status']:11}  inside the enclosure  {item['title']}")
-    lines += ["", "Checks (Cirkitt settings, D-334; defaults from docs/cirkitt-designer.md 9.5):"]
+    lines += ["", cc.describe_settings(cc.active_settings(), cc.active_source()), "Checks:"]
+    for r in cc.settings_results():
+        lines.append(f"  {r.verdict:12} {r.subject}: {r.check}: {r.text}")
     for c in check_all(routing):
         lines.append(f"  {c.verdict:12} {c.subject}: {c.check}: {c.text}")
     return "\n".join(lines)
@@ -567,7 +573,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--file", type=Path, required=True, help="routing TOML (none ships in the repo yet)")
     ap.add_argument("--stage", choices=STAGES, help="one stage only (default: every stage)")
     ap.add_argument("--write", action="store_true", help="regenerate each stage's SVG next to the TOML")
+    ap.add_argument("--settings", default=None, help="a Cirkitt settings file (default: "
+                    "hardware/wiring/cirkitt-settings.toml when it exists)")
     args = ap.parse_args(argv)
+    try:
+        values, source = cc.settings_for_run(args.settings)
+    except cc.SettingsError as exc:
+        print(f"table_routing: {exc}", file=sys.stderr)
+        return 2
+    with cc.settings_in_use(values, source):
+        return _main(args)
+
+
+def _main(args: argparse.Namespace) -> int:
     failed = False
     for stage in ([args.stage] if args.stage else STAGES):
         routing = load(args.file, stage)

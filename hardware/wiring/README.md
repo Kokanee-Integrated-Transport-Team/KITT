@@ -66,7 +66,9 @@ python3 -m services.pi_services.cirkitt_checks
 
 Each result is OK, WARN, FAIL, CANNOT CHECK (with the facts it still needs) or NOT CHECKED (mains
 wiring). A fact that is not in the file is reported as missing; it is never guessed. The thresholds
-are the ones recommended in `docs/cirkitt-designer.md` (decision 9.5), not yet decided by the owner.
+are adjustable settings (D-334): the defaults are the values in `docs/cirkitt-designer.md` 9.5, and
+`hardware/wiring/cirkitt-settings.toml`, when it exists, changes them for the command line, the
+routing report and the Cirkitt GUI. A value outside its recommended range is flagged on every report.
 The checks are advice only and touch no hardware.
 
 Fill in a fact once it is known. All are optional; numbers must be above 0. Lengths are one way, in
