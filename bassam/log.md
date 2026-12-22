@@ -227,3 +227,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 02:19 UTC (19:19 Vancouver 2026-12-21, UTC-7): Ron XIV: #240 8cf6e1f and #241 883d5bf ready. prmap v91: #238, then #240 and #241, then #236 (recheck running; watch the 6313 step-40 test against #240's cap). Approve next sent.
 - 2026-12-22 02:22 UTC (19:22 Vancouver 2026-12-21, UTC-7): #236 round 4 inline 9ae8f0e (CLI tests pin local, no screen-share name verified, docs, PR body), CI pass (run 50953212792); for-ron sent to Ron XIV.
 - 2026-12-22 02:23 UTC (19:23 Vancouver 2026-12-21, UTC-7): Ron XIV: #236 ready at 9ae8f0e. prmap v92: approve #238, #236, #241 (any order), then #240. Approve next sent.
+- 2026-12-22 02:55 UTC (19:55 Vancouver 2026-12-21, UTC-7): board refresh: #236 c672d0e, #238 5d55c7c, #241 4ece876, #240 cea6630 merged (D-512 to D-515); meta/prs v165 (27 open), prmap v93; nothing waits on the owner. Approve next: none.
