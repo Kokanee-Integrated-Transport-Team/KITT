@@ -24,9 +24,11 @@ Per wire:
   for accessories; a track (DCC) or accessory wire in another colour gets a WARN, never a refusal
   (D-334). An accessory wire is a DC power wire fed from the accessory supply (_is_accessory).
 
-Results use cirkitt_checks' verdicts (OK, WARN, FAIL, CANNOT CHECK). The thresholds are the
-cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5, adjustable within their
-recommended ranges. Advice only.
+Results use cirkitt_checks' verdicts (OK, WARN, FAIL, CANNOT CHECK), and INFO for the colour note.
+A wire on a link with net ``ac`` (mains) is outside the low-voltage table: its checks still run, its OK
+rows are dropped, its WARN, FAIL and CANNOT CHECK rows stay, and it gets one ``mains`` NOT CHECKED row.
+The thresholds are the cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5,
+adjustable within their recommended ranges. Advice only.
 
 Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library only.
 """
@@ -61,7 +63,9 @@ def _is_accessory(system: ls.System, link: ls.Link) -> bool:
         return False
     devices = [system.devices[link.src]] + cc.upstream_supplies(system, link.src)
     return any("accessor" in d.title.lower() or "acc" in d.id.lower().split("_") for d in devices)
-ORDER = {cc.FAIL: 0, cc.WARN: 1, cc.CANNOT: 2, cc.OK: 3}
+
+
+ORDER = {cc.FAIL: 0, cc.WARN: 1, cc.CANNOT: 2, cc.OK: 3, cc.SKIP: 4}
 
 
 def subject(wiring: cm.Wiring, wire: cm.Wire) -> str:
@@ -87,6 +91,19 @@ def wire_current(wiring: cm.Wiring, wire: cm.Wire) -> Tuple[Optional[float], Lis
 
 
 def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
+    rows = _wire_rows(wiring, wire)
+    link = _link(wiring, wire)
+    # Mains (AC): outside Cirkitt's low-voltage AWG table, as the link check already says
+    # (cirkitt_checks.run_checks); no current or drop row may read OK for it (S59, Q-012). The checks
+    # still run, so a low-voltage wire tagged with an ac link keeps its WARN and FAIL rows.
+    if link is not None and link.elec.net == "ac":
+        rows = [r for r in rows if r.verdict in (cc.FAIL, cc.WARN, cc.CANNOT)]
+        rows.append(cc.Result(subject(wiring, wire), "mains", cc.SKIP,
+                              "Mains wiring follows the electrical code; it is outside these checks."))
+    return rows
+
+
+def _wire_rows(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     out: List[cc.Result] = []
     name = subject(wiring, wire)
     link = _link(wiring, wire)
@@ -95,11 +112,6 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     mixed = cc.check_mixed_net(wiring.system, link) if link is not None else None
     if mixed is not None:
         out.append(cc.Result(name, mixed.check, mixed.verdict, mixed.text, mixed.missing))
-    # Mains (AC): outside Cirkitt's low-voltage AWG table, as the link check already says
-    # (cirkitt_checks.run_checks); no current or drop row may read OK for it (S59, Q-012).
-    if net_kind == "ac":
-        return out + [cc.Result(name, "mains", cc.SKIP,
-                                "Mains wiring follows the electrical code; it is outside these checks.")]
     # Terminals that take only some gauges.
     if wire.awg is not None:
         for ref in (wire.a, wire.b):
@@ -240,7 +252,8 @@ def run(wiring: Optional[cm.Wiring], settings: Optional[Mapping[str, object]] = 
 
 
 def worst_by_wire(results: List[cc.Result]) -> Dict[str, str]:
-    """Wire id -> its worst verdict (FAIL, WARN, CANNOT CHECK, OK), for the schedule and the drawing."""
+    """Wire id -> its worst verdict (FAIL, WARN, CANNOT CHECK, OK, NOT CHECKED), for the schedule and the
+    drawing. NOT CHECKED (a mains wire with no other row) ranks below OK and gets no halo."""
     worst: Dict[str, str] = {}
     for r in results:
         wire = r.subject.split(" ", 1)[0]

@@ -143,7 +143,45 @@ class WireCheckTests(unittest.TestCase):
                        "current_a": 1.0, "link": "mains -> psu"}]})])
         results = [r for r in wc.run(w) if r.subject.startswith("W1 ")]
         self.assertEqual([(r.check, r.verdict) for r in results], [("mains", cc.SKIP)])
-        self.assertNotIn("W1", wc.worst_by_wire(results))                       # never coloured OK
+        self.assertEqual(wc.worst_by_wire(results)["W1"], cc.SKIP)              # grey NOT CHECKED, never OK
+
+    def test_a_low_voltage_wire_tagged_mains_keeps_its_fail(self) -> None:
+        # S59 review N1: the ac tag drops only the OK rows; a 30 AWG wire at 3 A still fails.
+        data = load_bench.bench()
+        data["links"][0].update(volts=120.0)                                     # mains -> psu, net ac
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"}],
+            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 30, "length_m": 5.0,
+                       "current_a": 3.0, "link": "mains -> psu"}]})])
+        results = [r for r in wc.run(w) if r.subject.startswith("W1 ")]
+        got = {r.check: r.verdict for r in results}
+        self.assertEqual(got["wire current"], cc.FAIL)
+        self.assertEqual(got["terminal gauge"], cc.WARN)
+        self.assertNotIn(cc.OK, got.values())
+        self.assertEqual((results[-1].check, results[-1].verdict), ("mains", cc.SKIP))
+        self.assertEqual(wc.worst_by_wire(results)["W1"], cc.FAIL)
+
+    def test_an_ac_link_into_the_dcc_fed_track_keeps_its_net_fail(self) -> None:
+        # S59 review F2: the mixed-net FAIL stays beside the mains row, and nothing else.
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("b2", "power", 600, supply_v=15.0, supply_a=10.0))
+        data["links"].append(load_bench.link("b2", "track", net="ac", awg=22, length_m=0.3, volts=120.0))
+        system = ls.parse_system(data)
+        place = [{"id": "b2", "part": "psu", "ref": "PS2"}, {"id": "track", "part": "rail", "ref": "TR1"}]
+        wires = [{"id": "W1", "from": "b2:V_POS", "to": "track:RAIL_1", "awg": 22, "length_m": 0.3,
+                  "current_a": 0.1, "link": "b2 -> track"}]
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {"schema_version": 1, "place": place, "wires": wires})])
+        results = [r for r in wc.run(w) if r.subject.startswith("W1 ")]
+        self.assertEqual([(r.check, r.verdict) for r in results], [("net", cc.FAIL), ("mains", cc.SKIP)])
+        self.assertEqual(wc.worst_by_wire(results)["W1"], cc.FAIL)
+
+    def test_worst_by_wire_ranks_not_checked_below_ok(self) -> None:
+        # S59 review F3: NOT CHECKED only when a wire has no graded row.
+        rows = [cc.Result("W1 a -> b", "mains", cc.SKIP, ""), cc.Result("W2 a -> b", "mains", cc.SKIP, ""),
+                cc.Result("W2 a -> b", "wire current", cc.OK, "")]
+        self.assertEqual(wc.worst_by_wire(rows), {"W1": cc.SKIP, "W2": cc.OK})
 
     def test_untagged_link_wires_are_not_checked(self) -> None:
         # Review R2: a wire on a power link with no net gets no current or drop verdict.
