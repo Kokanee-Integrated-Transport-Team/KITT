@@ -1135,11 +1135,81 @@ class OtherLocoPlanTests(unittest.TestCase):
             with self.subTest(mute=bad), self.assertRaises(ValueError):
                 sl.lap_plan(3176, bad)
 
-    def test_loco_not_in_the_roster_is_refused(self) -> None:
+    def test_loco_not_on_the_allowlist_is_refused(self) -> None:
         roster = sl.roster_locos()
         for bad in (1234, 3, 10239, True, "3176", None):
-            with self.subTest(bad=bad), self.assertRaisesRegex(sl.Aborted, "not in kitt/locos/roster.toml"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(sl.Aborted, "not on the supervised lap's allowlist"):
                 sl.plan_for(bad, roster)
+
+    def test_roster_loco_not_on_the_allowlist_is_refused(self) -> None:
+        # D-297: the roster does not decide which locos the lap drives. A loco added to the roster is refused.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "roster.toml"
+            text = sl.ROSTER.read_text(encoding="utf-8") + '\n[[locos]]\nid = 1234\nname = "Extra"\n'
+            path.write_text(text, encoding="utf-8")
+            roster = sl.roster_locos(path)
+        self.assertIn(1234, roster)
+        with self.assertRaisesRegex(sl.Aborted, "not on the supervised lap's allowlist.*new owner approval"):
+            sl.plan_for(1234, roster)
+        self.assertIsNotNone(sl.lap_limit_refusal(1234))
+
+    def test_allowlisted_loco_not_in_the_roster_is_refused(self) -> None:
+        with self.assertRaisesRegex(sl.Aborted, "not in kitt/locos/roster.toml; the lap runs only 6313, 645$"):
+            sl.plan_for(688, {6313: 8, 645: None})
+
+    def test_allowlist_is_the_four_d297_locos_with_their_caps_and_directions(self) -> None:
+        # D-297 (the four locos), M-01 (6313 forward only to step 24; 645 to step 60, reverse only with a
+        # separate approval, none given) and D-301 (3176 and 688 forward only to step 24 until each passes a
+        # recorded first test). Widening any of these needs a new owner approval: this test must not be
+        # changed without one.
+        self.assertEqual({cab: (lim.cap, lim.directions) for cab, lim in sl.LAP_ALLOWLIST.items()}, {
+            6313: (24, ("forward",)), 645: (60, ("forward",)), 3176: (24, ("forward",)), 688: (24, ("forward",))})
+        self.assertEqual(list(sl.LAP_ALLOWLIST), [6313, 645, 3176, 688])
+        self.assertIn("D-301", sl.LAP_ALLOWLIST[3176].decisions)
+        self.assertIn("D-301", sl.LAP_ALLOWLIST[688].decisions)
+        self.assertIn("M-01", sl.LAP_ALLOWLIST[6313].decisions)
+        self.assertIn("M-01", sl.LAP_ALLOWLIST[645].decisions)
+        # 6313 and 645 have the same caps as the supervised drive's M-01 limits.
+        from services.pi_services import supervised_drive as sd
+        for cab in (6313, 645):
+            self.assertEqual(sl.LAP_ALLOWLIST[cab].cap, sd.DRIVE_LIMITS[cab].cap)
+
+    def test_allowlist_is_not_read_from_the_roster(self) -> None:
+        source = pathlib.Path(sl.__file__).read_text(encoding="utf-8")
+        block = source[source.index("LAP_ALLOWLIST: Dict"):source.index("LAP_SPEED_STEP = ")]
+        self.assertNotIn("roster", block.split("}", 1)[0])       # the dict itself names no roster lookup
+        self.assertIn("Widening it", source)                       # the new-approval comment stays
+
+    def test_lap_speed_and_direction_match_the_sketch(self) -> None:
+        sketch = SKETCH.read_text(encoding="utf-8")
+        speed = int(re.search(r"^#define LAP_SPEED (\d+)", sketch, re.M).group(1))
+        self.assertEqual(speed - 1, sl.LAP_SPEED_STEP)          # EX-RAIL speed 2-127 is DCC step 1-126
+        self.assertEqual(sl.LAP_DIRECTION, "forward")
+        self.assertIn("FWD(LAP_SPEED)", sketch)
+        self.assertNotRegex(sketch, r"\bREV\(")
+
+    def test_every_allowlisted_loco_is_within_its_limits(self) -> None:
+        roster = sl.roster_locos()
+        for cab in sl.LAP_ALLOWLIST:
+            with self.subTest(cab=cab):
+                self.assertIsNone(sl.lap_limit_refusal(cab))
+                self.assertEqual(sl.plan_for(cab, roster).loco, cab)
+
+    def test_lap_outside_a_locos_limits_is_refused(self) -> None:
+        roster = sl.roster_locos()
+        tight = dict(sl.LAP_ALLOWLIST)
+        tight[3176] = sl.LapLocoLimits(20, ("forward",), "test")
+        tight[688] = sl.LapLocoLimits(60, ("reverse",), "test")
+        with mock.patch.object(sl, "LAP_ALLOWLIST", tight):
+            with self.assertRaisesRegex(sl.Aborted, "outside loco 3176's limits"):
+                sl.plan_for(3176, roster)
+            with self.assertRaisesRegex(sl.Aborted, "outside loco 688's limits"):
+                sl.plan_for(688, roster)
+        with mock.patch.object(sl, "LAP_SPEED_STEP", 25):
+            for cab in (6313, 3176, 688):
+                with self.subTest(cab=cab), self.assertRaisesRegex(sl.Aborted, "up to step 24"):
+                    sl.plan_for(cab, roster)
+            self.assertEqual(sl.plan_for(645, roster).loco, 645)
 
     def test_unusable_roster_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1677,7 +1747,7 @@ class CommandLineTests(unittest.TestCase):
         runs = lsc.read_supervised(self.log)     # KITT LINK still reads the line
         self.assertEqual((len(runs), runs[0].completed, runs[0].operators), (1, True, "Matt"))
 
-    def test_loco_not_in_the_roster_is_refused_before_anything_opens(self) -> None:
+    def test_loco_not_on_the_allowlist_is_refused_before_anything_opens(self) -> None:
         for loco in ("1234", "0"):
             with self.subTest(loco=loco):
                 code, out, err, made = self.run_cli([], extra=["--loco", loco])
@@ -1685,7 +1755,7 @@ class CommandLineTests(unittest.TestCase):
                 self.assertEqual(made, [])
                 self.assertFalse(self.transport.opened)
                 self.assertEqual(self.transport.sent, [])
-                self.assertIn("not in kitt/locos/roster.toml", err)
+                self.assertIn("not on the supervised lap's allowlist (D-297)", err)
                 self.assertIn("Nothing was opened or sent", err)
                 self.assertFalse(self.log.exists())
                 self.assertFalse(os.path.exists(os.environ["KITT_LAP_CONTROL_SOCKET"]))

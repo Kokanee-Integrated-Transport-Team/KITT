@@ -711,7 +711,7 @@ def cmd_supervised(args) -> int:
     if remote:
         raise ScheduleError(f"the live supervised lap does not run from a remote session ({remote}) under D-497: "
                             "run it from a terminal at the layout. Nothing was opened or sent")
-    try:   # only a roster loco; refused before anything is opened
+    try:   # only a loco on the D-297 allowlist and in the roster; refused before anything is opened
         plan = sl.plan_for(args.loco, sl.roster_locos())
     except sl.Aborted as exc:
         raise ScheduleError(f"{exc}. Nothing was opened or sent")
@@ -875,9 +875,10 @@ def main(argv: Optional[list] = None) -> int:
     p_sup.add_argument("--mute-state", type=pathlib.Path, default=km.STATE_FILE,
                        help="the remembered MUTE setting, shared with KITT LINK's MUTE button (default: %(default)s)")
     p_sup.add_argument("--loco", type=int, default=sl.LAP_LOCO,
-                       help="the loco to run, from kitt/locos/roster.toml (default: %(default)s). 6313 starts ROUTE "
-                            "101; any other loco: the Pi reserves block 1 and starts SEQUENCE 201 for it, and does "
-                            "not set the turnouts (check turnouts 1 and 2 by eye)")
+                       help="the loco to run, only one on the D-297 allowlist (supervised_lap.LAP_ALLOWLIST: "
+                            "6313, 645, 3176, 688) (default: %(default)s). 6313 starts ROUTE 101; any other loco: "
+                            "the Pi reserves block 1 and starts SEQUENCE 201 for it, and does not set the turnouts "
+                            "(check turnouts 1 and 2 by eye)")
     p_sup.add_argument("--lamp", action="store_true",
                        help="drive the track-power lamp on the Mega (kitt_mega.ino) during the lap, through mega_feed, "
                             "which holds the Mega's port. If mega_feed is not running, the lap runs without the lamp")

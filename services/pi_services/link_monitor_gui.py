@@ -3090,7 +3090,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                                      "off and reports whether the CSB1 confirmed power off.")
     lap_status = Gtk.Label(xalign=0)
     lap_status.set_line_wrap(True)
-    # The loco the lap drives (--loco): the roster's locos, 6313 first. KITT LINK only passes the number on.
+    # The loco the lap drives (--loco): the lap's D-297 allowlist (ldb.LAP_LOCOS), 6313 first, not the roster;
+    # no other roster loco is offered. KITT LINK only passes the number on.
     # It is set here once, when the tab is built; after that only the person changes it. The Start button and
     # "Run this route" both start the lap with the loco shown here (ldb.selected_lap_loco).
     lap_loco_combo = Gtk.ComboBoxText()
@@ -3099,7 +3100,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     if not lap_loco_combo.set_active_id(str(ldb.LAP_DEFAULT_LOCO)):
         lap_loco_combo.set_active(0)
     lap_loco_combo.set_tooltip_text("The loco the lap drives, for this Start button and for \"Run this route\" "
-                                    "(route 101) alike. 6313 runs ROUTE 101 as before. Any other loco: the "
+                                    "(route 101) alike. Only the lap's allowlisted locos are offered "
+                                    "(D-297). 6313 runs ROUTE 101 as before. Any other loco: the "
                                     "lap reserves block 1 itself and does not set the turnouts, so check by eye "
                                     "that turnouts 1 and 2 are closed.")
     lap_bar.pack_start(Gtk.Label(label="Loco"), False, False, 0)
