@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:36 UTC 2026-12-22
-(20:36 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524 with candidate C4.
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:38 UTC 2026-12-22
+(20:38 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524 and the sketch shifted off the desks (D-523 as amended).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -63,8 +63,8 @@ perimeter piers. Grid lines are 10 ft apart, so grid n is at X = 10(n - 1).
 5. The candidates are C1, an east loop with both stations outside the wellness room; C2, an inner
    loop with the wellness room on a separate, interlocked route used only when the room is free; C3, C1 plus
    a closed oval in the open band between the pods and the office fronts, for about 165 ft of main in all (177 ft with the wye tail).
-   C4, C2 plus one loop through the open band and the arrival area, gives about 240 ft of main for D-523's
-   about 237 ft without track over desks.
+   Per D-523 as amended, the layout follows the sketch, shifted off the desks (S, Figure 7): the Phase II north
+   line and siding move about 3.6 ft south into the open band.
 6. Recommended mounting is a hybrid: ceiling-hung track on short drops from the beam soffits and sides for
    the routes in C1 to C3, wall backing around both hatch frames (and for a KITT LINK TV on W2) added before the walls
    are boarded, and floor-standing frames for the stations. Nothing is hung from ducts, enclosures, sprinkler pipe, light
@@ -437,7 +437,7 @@ Turnout positions in Figures 3 to 5 are schematic. In the design every turnout s
   the layout.
 - **Hatch 1 and the grid 8 beam.** As C1.
 - **Length.** Inner loop and wellness route about 114 ft of main. With the C3 oval as Phase II about 190 ft;
-  with the C4 open-band and arrival loop about 240 ft.
+  with the sketch's Phase II as shifted (S) about 250 ft.
 - **Turnouts.** Wellness route junctions 2, loading siding 2 and unloading siding 2 (two interlocked pairs),
   wye 3: 9 of 11.
 - **Crossings.** The inner loop's west and east legs cross the south band; the wellness route crosses the north
@@ -453,51 +453,47 @@ Turnout positions in Figures 3 to 5 are schematic. In the design every turnout s
   one turnout. The oval stays between the enclosure bands, so it crosses only the transverse beams, at right
   angles.
 - **Length.** Oval about 65 ft; with C1 about 165 ft of main, about 177 ft with the wye tail. Short of D-523's
-  about 237 ft; C4 reaches it.
+  about 237 ft; S follows the sketch.
 - **Turnouts.** C1's 9 and the oval junction 1: 10 of 11.
 - **Use.** A second train can circulate on the oval while the beer train works the east loop (D-501). The long
   straights suit signals and block occupancy demonstrations.
 
-### 6.3a C4: about 240 ft without trains over desks (Figure 7)
+### 6.3a S: the owner's sketch, shifted off the desks (Figure 7)
 
-D-523 plans for the sketch's Phase I plus Phase II, about 237 ft of distinct main. The sketch's Phase II north
-leg runs over the south desk row of pods 1 to 3 (section 5), which L1 forbids. C4 reaches the length without
-desks under the track.
+D-523 as amended (owner, 03:35 UTC): the exact length is not a target; the layout follows the sketch, shifted
+slightly wherever it passes over desks so that L1 holds.
 
-- **Route.** C2 (inner loop and wellness route, about 114 ft) as Phase I. Phase II is one closed loop in the open
-  band and the arrival area: north line at Y 19.6 from X 4.5 to X 47.5, down X 47.5 to Y 36 in the arrival area,
-  back up X 42.5, and west along Y 23.3 to X 4.5; radius 22 in at every corner. It joins the wye tail by one
-  turnout. No reversing section is formed.
-- **Length.** Loop about 115 ft; wye tail about 12 ft; with C2 about 240 ft of main. With C1 in place of C2,
-  about 227 ft.
-- **L1.** The north line is about 1.1 ft south of the pod benches (Y 18.5); the south line about 1.5 ft north of
-  the office and boardroom fronts (Y 24.8). The arrival legs pass over lounge seating, not desks (question 1).
-- **Other rules.** No wall crossing (L19): the arrival legs stay west of W2 (X 50.8) and east of the boardroom
-  (X 39.8); they cross the south enclosure band at right angles; the loop's south end is about 2 ft clear of the
-  core line (approximate) and passes near the suite entry D711, so no hanger or post stands in the entry path
-  (L9). L14: the south line is about 1.6 ft from the south band edge; head positions to be measured. L22
-  containment over the arrival seating and the main aisle.
-- **Turnouts.** C2's 9 and the loop junction 1: 10 of 11. The sketch's two 18 ft passing sidings would add 4
-  and exceed D-396's 11 (L8).
-- **Compared with the sketch's Phase II.** Same open-band corridor and the same arrival loop, with the north
-  line moved from Y 16.0 (over desks) to Y 19.6, the U-turn moved east of the west wall door symbols, and the
-  arrival branch kept off W2.
+- **Shift.** Only the Phase II north main and north passing siding pass over desks (the south desk row of pods 1
+  to 3, Y 15.2 to 17.2). Both move south about 3.6 ft into the open band: main at Y 19.6, siding beside it. East
+  of pod 3 (X 44 to 50.2) the main eases back to the Phase I corner at Y 16.0, passing between pods 3 and 4. The
+  west U-turn tightens to span Y 19.6 to 24.2 (radius about 2.3 ft, above the 22 in of L13). Everything else is
+  as sketched.
+- **Length.** About the sketch's length: Phase I about 110 ft, Phase II about 140 ft (about 237 ft distinct, D-523).
+- **L1 after the shift.** The north main is about 1.1 ft south of the pod benches (Y 18.5); the south main
+  (Y 24.2, unchanged) about 0.6 ft north of the office fronts. No other part of the sketch is over desks.
+- **Sketch points not changed by the shift**, for the design stage (section 5): the west leg on the W2 line and
+  under the grid 6 beam; the south-west corner and the Phase II branch crossing W2; loading inside the wellness
+  room on the suite separation; the east siding through hatch 2 beside the main; hatch 1 close to the grid 8
+  pier; the grid 7 leg under the grid 7 beam; the Phase II south main about 0.7 ft from the south enclosure band
+  (sprinkler heads, L14); two passing sidings taking the turnout count past D-396's 11. C1 to C3 show ways to
+  resolve the station and wall points if the owner wants them resolved.
 
 ### 6.4 Comparison
 
-| | Sketch Phase I | C1 | C2 | C3 (with C1) | C4 (with C2) |
+| | Sketch Phase I | C1 | C2 | C3 (with C1) | S (sketch shifted, I and II) |
 |---|---|---|---|---|---|
-| Main length | About 110 ft | About 100 ft | About 114 ft | About 165 ft (177 with the wye tail) | About 240 ft |
+| Main length | About 110 ft | About 100 ft | About 114 ft | About 165 ft (177 with the wye tail) | About 237 ft distinct |
 | Over desks (L1) | No | No | No | No | No |
-| Wall openings beyond the hatches (L19) | 1 at W2 | 0 | 0 | 0 | 0 |
-| Loading in the wellness room | Yes | No | No | No | No |
-| Hatch cycles | Every lap | Every lap | Routed runs only | Every east lap | Routed runs only |
+| Wall openings beyond the hatches (L19) | 1 at W2 | 0 | 0 | 0 | 2 at W2 |
+| Loading in the wellness room | Yes | No | No | No | Yes |
+| Hatch cycles | Every lap | Every lap | Routed runs only | Every east lap | Every east lap |
 | Enclosure crossings | 4 | 4 | 4 | 4 | 6 |
-| Turnouts (D-396, 11) | About 4 | 9 | 9 | 10 | 10 |
+| Turnouts (D-396, 11) | About 4 | 9 | 9 | 10 | About 10, more with stations |
 
-The study's advice, for the owner: C2 as Phase I and C4's loop as Phase II, about 240 ft, which meets D-523's
-length and L1. C1 with the same loop is about 227 ft. C2 is the choice if the owner wants the wellness room passed only on routed runs (the
-point D-518 left open).
+Per D-523 as amended, the design follows S, the sketch shifted off the desks. The study's advice is to take
+the C1 or C2 station positions (pool table room, outside the wellness room) and keep the route off W2, as
+sketch points to settle at the design stage; C2 is the choice if the owner wants the wellness room passed only
+on routed runs (the point D-518 left open).
 
 ### 6.5 Rule check of the candidates
 
@@ -507,7 +503,7 @@ point D-518 left open).
 |---|---|---|---|
 | L1 desks | Meets; print area leg about 1.6 ft south of pod 4, lounge leg about 3.5 ft east of it | Meets; north leg about 2.1 ft south of pod 4 | Meets; north line about 1.1 ft south of the pod benches |
 | L2 expansion | Meets: wye tail to the west | As C1 | Meets: second train on the oval |
-| L3 length | About 100 ft now; Phase II per C4 | About 114 ft now; with C4 about 240 ft (D-523) | About 165 to 177 ft with C1, short of D-523 |
+| L3 length | About 100 ft now; Phase II per S | About 114 ft now; Phase II per S | About 165 to 177 ft with C1, short of D-523 |
 | L4 sidings and cut-out | Meets: loading and unloading off the main; cut-out per 6.6 | Meets | n/a (stations on C1) |
 | L5 e-stops | Per 6.6 | Per 6.6 | Per 6.6, two more along the oval |
 | L6 hatches | Meets: one track through each; hatch 1 under the grid 8 beam (site) | As C1, on the wellness route only | n/a |
@@ -563,7 +559,7 @@ For Ron to confirm before rough-in, for the chosen candidate:
 
 1. K receptacle at 2400 mm at each station: unloading and wall lift (pool table room north-east corner, Y about
    17), loading (pool table east wall; the existing one at Y 19.1 can stay), and the control enclosure (print
-   area); for C4, one near the arrival loop (about X 45, Y 30).
+   area); for Phase II, one near the arrival loop (about X 45, Y 30).
 2. Relocate the wellness room K receptacle (X 78.4, Y 10.9) to serve the hatch motors on the station-motor
    circuit (item 4): one at 2400 mm on the lounge face of W1 near Y 3 (hatch 1), one on the pool table face of
    the wellness south wall near X 77 (hatch 2), or one inside the room feeding both.
@@ -600,7 +596,8 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
    the arrival.
 6. **Wellness room on every lap (C1) or routed only (C2)?** D-518 did not adopt "trains through the room only
    when it is empty" and left the point open for this study. C2 keeps both hatches closed except on routed runs.
-7. **Length.** Answered: plan for about 237 ft of distinct main (D-523); C4 is the study's proposal for it.
+7. **Length.** Answered: follow the sketch, shifted off the desks; the exact length is not a target (D-523 as
+   amended).
 8. **Backing in walls.** Add backing around both hatch openings in W1, and in W2 (west face) for a KITT LINK
    TV, to the TI scope now, before the walls are boarded? ID0.01 drywall note 6 already places
    blocking for wall-mounted items in the drywall scope; KITT backing positions need to be on the drawings for it
@@ -626,7 +623,7 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
 18. **Control enclosure.** Print area, or elsewhere?
 19. **Bike rack.** Answered: may move (D-523).
 20. **Track lift position (Q-168).** Answered: no track lift; "lift" means the #173 wall lift (D-524). The wall
-    lift and BOS-1 stand at the pool table room's north-east corner in C1 to C4 (question 4, Q-170).
+    lift and BOS-1 stand at the pool table room's north-east corner in C1 to C3 (question 4, Q-170).
 
 ## 10. Site visit list for joe-braun-FLOW
 
@@ -634,7 +631,7 @@ Photos and video of the shell, with a tape or laser measure in shot where a dime
 coordinates are those of Figure 1.
 
 1. A slow 360 degree video from three points: the lounge (X 64, Y 7), the print area (X 55, Y 18), the open
-   band (X 25, Y 21). Then walks along the routes of C1, the C2 wellness route, the C3 oval and the C4 loop (including the arrival
+   band (X 25, Y 21). Then walks along the routes of C1, the C2 wellness route, the C3 oval and the sketch's Phase II as shifted (including the arrival
    area to the suite entry).
 2. Beam soffit height at grids 2 to 9, at mid-depth and at the north pier (the haunch). Coffer slab soffit
    height in the coffers at (X 65, Y 7), (X 73, Y 20), (X 56, Y 28).
@@ -699,8 +696,8 @@ To continue (joe-braun-FLOW, or Ron):
   face Y 24.4 to 28.6.
 - C1 main loop corners: (54.0, 16.5), (62.0, 16.5), (62.0, 2.5), (77.3, 2.5), (77.3, 13.6), (76.2, 15.8),
   (76.2, 31.8), (54.0, 31.8), fillet radius 1.83 ft. Unloading siding X 77.3, Y 16.4 to 19.7; loading siding
-  X 77.3, Y 20.2 to 25.3. Wye tail along Y 17.5 from X 55.5 to X 46.5, then to (44.0, 19.6). C4 loop corners:
-  (4.5, 19.6), (47.5, 19.6), (47.5, 36.0), (42.5, 36.0), (42.5, 23.3), (4.5, 23.3), radius 1.83 ft.
+  X 77.3, Y 20.2 to 25.3. Wye tail along Y 17.5 from X 55.5 to X 46.5, then to (44.0, 19.6). S: the sketch's green paths with Y < 18.5
+  and X < 44 moved +3.55 ft, easing to zero at X 50.2; the west U-turn compressed to Y 19.6 to 24.2.
 - C2 inner loop corners: (54.0, 17.0), (75.0, 17.0), (75.0, 31.8), (54.0, 31.8); wellness route (63.5, 17.0),
   (65.5, 16.2), (65.5, 2.5), (77.3, 2.5), (77.3, 18.5), joining the east leg at (75.0, 20.5). Loading siding
   X 76.3, Y 21.3 to 26.2; unloading siding X 76.3, Y 26.7 to 30.6.
