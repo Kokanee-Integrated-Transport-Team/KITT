@@ -6,7 +6,13 @@ pin's electrical type from the parts library:
 - one net, one name: the wires of a net must not carry different net names;
 - no fights: two outputs or two supplies on one net;
 - nothing floating: an input with nothing that drives it; a supply input with no supply; an
-  open-collector output with no pull-up (a BD20's LOGIC needs one);
+  open-collector output with no pull-up (a BD20's LOGIC needs one). A pull-up is a pin in the place's
+  ``pullups`` (INPUT_PULLUP) or a resistor whose other end is on a dc supply (a power_out pin that is not
+  a dcc track output) whose part's logic rail is fed through a chain that reaches a source, each feed with
+  its return on the fed part's ground (a powered Pi's USB port or a fed hub counts for a USB-fed part),
+  and which shares a ground (by pins and bridges) with the open-collector part; a rail shorted to its
+  own return or to that ground is no pull-up and no feed;
+  a resistor with a free end is no pull-up, and one returned to ground is a pull-down;
 - no-connect pins stay unconnected; a wire joins two different pins;
 - the system level and the wiring agree: the wires that say they detail a link in
   kitt-system.toml must join that link's two devices;
@@ -117,8 +123,132 @@ def _pins_text(wiring: cm.Wiring, refs: Sequence[cm.PinRef]) -> str:
     return ", ".join(cm.describe_pin(wiring, ref) for ref in refs)
 
 
+def _return_pin(part: cm.Part, pin: str) -> bool:
+    """A ground or return pin: named GND or NEG, or the minus of a dc port the part drives or loads."""
+    return ("GND" in pin.upper() or "NEG" in pin.upper()
+            or any(pin == port.minus for port in part.drives + part.loads if port.kind == "dc"))
+
+
+# The power inputs that feed each part's logic rail (and the supply pins it makes from it), where a part
+# has more than one power input. A part not listed here with one power input is fed by that input; with
+# more than one, the check cannot tell and says so. A USB pin feeds when it is wired to a Raspberry Pi's
+# USB port or to the downstream port of a hub that is itself fed. Maestro: VIN feeds the logic and the
+# 5V (out) pin; VSRV_POS feeds the servos only (pololu-mini-maestro-12.toml notes, guide p.16 and p.91).
+# Mega: VIN, the barrel jack or USB feed the 5 V rail. The Genesys hub is bus powered from its upstream port.
+LOGIC_FEEDS: Dict[str, Tuple[str, ...]] = {
+    "arduino-mega-2560": ("VIN", "JACK_POS", "USB"),
+    "pololu-mini-maestro-12": ("VIN",),
+    "usb-hub-genesys-0610": ("USB_UP",),
+}
+
+
+def _closure(wiring: cm.Wiring) -> Tuple[Dict[cm.PinRef, cm.PinRef], Dict[cm.PinRef, List[cm.PinRef]]]:
+    """Each wired pin -> its group, with every part's bridges followed to the end, and each group's pins.
+    Nets are compared by these groups, never by name: two separate nets can share a name."""
+    parent: Dict[cm.PinRef, cm.PinRef] = {}
+
+    def find(x: cm.PinRef) -> cm.PinRef:
+        while parent.setdefault(x, x) != x:
+            x = parent[x]
+        return x
+    for wire in wiring.wires:
+        parent[find(wire.a)] = find(wire.b)
+    for place in {ref[0] for ref in list(parent)}:
+        for x, y in wiring.part_of(place).bridges:
+            parent[find((place, x))] = find((place, y))
+    groups = {ref: find(ref) for ref in list(parent)}
+    members: Dict[cm.PinRef, List[cm.PinRef]] = {}
+    for ref, group in groups.items():
+        members.setdefault(group, []).append(ref)
+    return groups, members
+
+
+def _unpowered(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], members: Dict[cm.PinRef, List[cm.PinRef]],
+               place: str, seen: frozenset = frozenset()) -> Optional[str]:
+    """Why the part at ``place`` has no power on its logic rail, or None when a feed chain reaches a source.
+    A part with no power input is a source. A part never feeds itself, and a dcc track output is no feed."""
+    part = wiring.part_of(place)
+    inputs = [pin.name for pin in part.pins if pin.type == "power_in"]
+    feeds = LOGIC_FEEDS.get(part.id)
+    if feeds is None:
+        if not inputs:
+            return None
+        if len(inputs) > 1:
+            return (f"is on a part whose file does not say which of {', '.join(inputs)} feeds it, "
+                    "so the check cannot tell whether it is powered")
+        feeds = tuple(inputs)
+    seen = seen | {place}
+    own_returns = {groups[(place, pin.name)] for pin in part.pins
+                   if _return_pin(part, pin.name) and (place, pin.name) in groups}
+    for feed in feeds:
+        if (place, feed) not in groups:
+            continue
+        usb = part.pin(feed) is not None and part.pin(feed).type != "power_in"
+        for ref in members[groups[(place, feed)]]:
+            if ref[0] in seen:
+                continue
+            other = wiring.part_of(ref[0])
+            if usb:
+                # A USB cable brings its own ground; the Pi or hub upstream must itself be powered.
+                upstream = (is_pi_part(other.id) and ref[1].startswith("USB_")) or ref[1].startswith("USB_DS")
+                if upstream and _unpowered(wiring, groups, members, ref[0], seen) is None:
+                    return None
+                continue
+            if wiring.pin(ref).type != "power_out":
+                continue
+            if any(ref[1] in (port.plus, port.minus) and port.kind != "dc" for port in other.drives):
+                continue
+            # A feed counts only when its return reaches this part's ground: the feeder's dc drives minus,
+            # else its ground pins, must share a pin group with one of this part's return pins.
+            ports = [port for port in other.drives if ref[1] == port.plus and port.kind == "dc"]
+            feeder_returns = [(ref[0], port.minus) for port in ports] or \
+                             [(ref[0], pin.name) for pin in other.pins if _return_pin(other, pin.name)]
+            feeder_groups = {groups[r] for r in feeder_returns if r in groups}
+            if not feeder_groups & own_returns:
+                continue
+            # A feed shorted to its own return or to the fed part's ground feeds nothing.
+            if groups[(place, feed)] in own_returns | feeder_groups:
+                continue
+            if _unpowered(wiring, groups, members, ref[0], seen) is None:
+                return None
+    return "is on a part that nothing powers"
+
+
+def _supply_problem(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef],
+                    members: Dict[cm.PinRef, List[cm.PinRef]], supply: cm.PinRef,
+                    collectors: Sequence[cm.PinRef]) -> Optional[str]:
+    """Why this power_out pin is not a pull-up supply for these open-collector pins, or None when it is."""
+    part = wiring.part_of(supply[0])
+    for port in part.drives:
+        if supply[1] in (port.plus, port.minus) and port.kind != "dc":
+            return f"is a {port.kind} output, not a dc supply"
+    unpowered = _unpowered(wiring, groups, members, supply[0])
+    if unpowered is not None:
+        return unpowered
+    ports = [port for port in part.drives if supply[1] == port.plus and port.kind == "dc"]
+    returns = [(supply[0], port.minus) for port in ports] or \
+              [(supply[0], pin.name) for pin in part.pins if _return_pin(part, pin.name)]
+    return_groups = {groups[ref] for ref in returns if ref in groups}
+    if groups.get(supply) in return_groups:
+        return "is shorted to its own return"
+    for oc in collectors:
+        oc_part = wiring.part_of(oc[0])
+        grounds = {groups[(oc[0], pin.name)] for pin in oc_part.pins
+                   if _return_pin(oc_part, pin.name) and (oc[0], pin.name) in groups}
+        if groups.get(supply) in grounds:
+            return f"is shorted to the ground of {cm.describe_pin(wiring, oc)}"
+        if oc[0] == supply[0]:
+            continue
+        if not grounds & return_groups:
+            return f"shares no ground with {cm.describe_pin(wiring, oc)}"
+    return None
+
+
 def check_nets(wiring: cm.Wiring) -> List[Finding]:
     found: List[Finding] = []
+    nets = wiring.nets()
+    net_of: Dict[cm.PinRef, cm.Net] = {ref: net for net in nets for ref in net.pins}
+    groups, members = _closure(wiring)
     for wire in wiring.wires:
         if wire.a == wire.b:
             found.append(Finding(ERROR, "wire", wire.id, f"joins {cm.describe_pin(wiring, wire.a)} to itself."))
@@ -126,7 +256,7 @@ def check_nets(wiring: cm.Wiring) -> List[Finding]:
             if wiring.pin(ref).type == "no_connect":
                 found.append(Finding(ERROR, "no-connect", wire.id,
                                      f"{cm.describe_pin(wiring, ref)} must not be connected."))
-    for net in wiring.nets():
+    for net in nets:
         subject = f"net {net.name}"
         if len(net.names) > 1:
             found.append(Finding(ERROR, "net name", subject, f"its wires carry different names: {', '.join(net.names)}."))
@@ -148,14 +278,39 @@ def check_nets(wiring: cm.Wiring) -> List[Finding]:
             found.append(Finding(WARN, "no supply", subject, f"nothing supplies {_pins_text(wiring, loads)}."))
         collectors = cm.pins_of_type(wiring, net, ("open_collector",))
         if collectors:
-            pulled = [ref for ref in net.pins if ref[1] in wiring.places[ref[0]].pullups
-                      or wiring.places[ref[0]].part == "resistor"]
+            pulled = [ref for ref in net.pins if ref[1] in wiring.places[ref[0]].pullups]
+            notes: List[str] = []
+            for ref in net.pins:
+                if wiring.places[ref[0]].part != "resistor":
+                    continue
+                # A resistor is a pull-up only when its other end is on a powered dc supply on a shared ground.
+                ends = [net_of.get((ref[0], pin.name)) for pin in wiring.part_of(ref[0]).pins if pin.name != ref[1]]
+                others = [end for end in ends if end is not None and end is not net]
+                supplies_seen = [pin for end in others for pin in cm.pins_of_type(wiring, end, ("power_out",))]
+                problems = {pin: _supply_problem(wiring, groups, members, pin, collectors)
+                            for pin in supplies_seen}
+                if any(problem is None for problem in problems.values()):
+                    pulled.append(ref)
+                elif problems:
+                    notes.extend(f"{cm.describe_pin(wiring, ref)} goes to {cm.describe_pin(wiring, pin)}, which "
+                                 f"{problem}" for pin, problem in problems.items())
+                elif any(_return_pin(wiring.part_of(pin[0]), pin[1]) for end in others for pin in end.pins):
+                    notes.append(f"{cm.describe_pin(wiring, ref)} is a pull-down: its other end is on "
+                                 f"{', '.join(end.name for end in others)}")
+                elif others:
+                    notes.append(f"{cm.describe_pin(wiring, ref)} goes to {', '.join(end.name for end in others)}, "
+                                 "which no supply drives, so it is not a pull-up")
+                elif any(end is net for end in ends):
+                    notes.append(f"{cm.describe_pin(wiring, ref)} has both ends on this net")
+                else:
+                    notes.append(f"{cm.describe_pin(wiring, ref)} has a free end, so it pulls nothing up")
             if pulled:
                 found.append(Finding(OK, "pull-up", subject, f"{_pins_text(wiring, collectors)} pulled up by "
                                      f"{_pins_text(wiring, pulled)}."))
             else:
                 found.append(Finding(WARN, "pull-up", subject, f"{_pins_text(wiring, collectors)} has no pull-up: "
-                                     "the input will float when the output is off."))
+                                     "the input will float when the output is off"
+                                     + "".join(f"; {note}" for note in notes) + "."))
     return found
 
 
