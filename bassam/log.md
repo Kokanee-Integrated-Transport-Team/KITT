@@ -378,3 +378,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 23:40 UTC: #248 queued 23:39 at ce5f6d7 (owner's go for #248 only); queue field set, meta/prs v222. #251 approved (D-593), not queued.
 - 2026-12-22 23:43 UTC: #248 merged 23:41 (67f646f). #251 queued 23:42 at 4115f84 (pos 1), #244 queued 23:42 at 08a9ec9 (pos 2); queue fields set, meta/prs v223 (28 open), prmap v119.
 - 2026-12-22 23:56 UTC: #251 merged 23:43 (e0513c0), #244 merged 23:43 (7ee8490). meta/prs v224 (26 open), prmap v120. Nothing waits on the owner; #250 round and C49 at 01:30 UTC.
+- 2026-12-23 23:56 UTC: Ron XX leads from 23:55 UTC 2026-12-22 (local_5e443774-854b-4e09-b267-127654c6dc43), confirmed on the heartbeat; Ron XIX retired (D-597 records the merges). State sent.
