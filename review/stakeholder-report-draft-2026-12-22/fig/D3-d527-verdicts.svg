@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="730" viewBox="0 0 1240 730">
+<title>Figure D3. Physical connections audit verdicts by group</title>
+<rect x="0" y="0" width="1240" height="730" fill="#ffffff"/>
+<text x="20" y="28" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="bold" text-anchor="start" fill="#111111">Figure D3. Physical connections audit (D-527): verdict of each of the 123 links and power paths, by group</text>
+<text x="20" y="48" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" fill="#111111">Source: system-review.md, 'Physical connections audit (Phase 5, D-527)', Links table L-1 to L-123. Rows an adversarial check corrected are counted at the corrected verdict. Desk audit; nothing was powered.</text>
+<text x="20" y="64" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" fill="#111111">A verdict is about the hardware as designed, considered with the whole system: can both ends mate, do levels match, are pins free, do port counts and current budgets hold, does the cable length suit the bus.</text>
+<text x="20" y="113" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Pi and USB</text>
+<text x="20" y="127" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-1 to L-20, 20 rows</text>
+<rect x="300" y="100" width="44" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="322.0" y="118" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="344" y="100" width="220" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="454.0" y="118" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">10</text>
+<rect x="564" y="100" width="132" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="630.0" y="118" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">6</text>
+<rect x="696" y="100" width="44" height="26" fill="#9e9e9e" stroke="#ffffff" stroke-width="1"/>
+<text x="718.0" y="118" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">2</text>
+<text x="20" y="153" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Command station and booster</text>
+<text x="20" y="167" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-21 to L-37, 17 rows</text>
+<rect x="300" y="140" width="88" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="344.0" y="158" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="388" y="140" width="220" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="498.0" y="158" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">10</text>
+<rect x="608" y="140" width="66" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="641.0" y="158" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+<text x="20" y="193" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Turnout node</text>
+<text x="20" y="207" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-38 to L-59, 22 rows</text>
+<rect x="300" y="180" width="66" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="333.0" y="198" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="366" y="180" width="352" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="542.0" y="198" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">16</text>
+<rect x="718" y="180" width="22" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="729.0" y="198" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="740" y="180" width="44" height="26" fill="#9e9e9e" stroke="#ffffff" stroke-width="1"/>
+<text x="762.0" y="198" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">2</text>
+<text x="20" y="233" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Rev H, BOS-1 and stations</text>
+<text x="20" y="247" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-60 to L-89, 30 rows</text>
+<rect x="300" y="220" width="154" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="377.0" y="238" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">7</text>
+<rect x="454" y="220" width="330" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="619.0" y="238" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">15</text>
+<rect x="784" y="220" width="88" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="828.0" y="238" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">4</text>
+<rect x="872" y="220" width="88" height="26" fill="#9e9e9e" stroke="#ffffff" stroke-width="1"/>
+<text x="916.0" y="238" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">4</text>
+<text x="20" y="273" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Mains, supplies and e-stops</text>
+<text x="20" y="287" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-90 to L-100, 11 rows</text>
+<rect x="300" y="260" width="44" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="322.0" y="278" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">2</text>
+<rect x="344" y="260" width="88" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="388.0" y="278" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">4</text>
+<rect x="432" y="260" width="110" height="26" fill="#9e9e9e" stroke="#ffffff" stroke-width="1"/>
+<text x="487.0" y="278" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">5</text>
+<text x="20" y="313" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Open options</text>
+<text x="20" y="327" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-101 to L-113, 13 rows</text>
+<rect x="300" y="300" width="22" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="311.0" y="318" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="322" y="300" width="220" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="432.0" y="318" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">10</text>
+<rect x="542" y="300" width="22" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="553.0" y="318" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+<rect x="564" y="300" width="22" height="26" fill="#9e9e9e" stroke="#ffffff" stroke-width="1"/>
+<text x="575.0" y="318" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">1</text>
+<text x="20" y="353" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">Cabling and distances</text>
+<text x="20" y="367" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">L-114 to L-123, 10 rows</text>
+<rect x="300" y="340" width="66" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="333.0" y="358" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">3</text>
+<rect x="366" y="340" width="132" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="432.0" y="358" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">6</text>
+<rect x="498" y="340" width="22" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="509.0" y="358" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">1</text>
+<polyline points="20,384 1220,384" fill="none" stroke="#999999" stroke-width="1"/>
+<text x="20" y="407" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="start" fill="#111111">All groups</text>
+<text x="20" y="421" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">123 rows (bar drawn at a smaller scale)</text>
+<rect x="300" y="394" width="118.04878048780489" height="26" fill="#2e7d32" stroke="#ffffff" stroke-width="1"/>
+<text x="359.0243902439024" y="412" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">22 (18 %)</text>
+<rect x="418.0487804878049" y="394" width="380.9756097560976" height="26" fill="#f0b429" stroke="#ffffff" stroke-width="1"/>
+<text x="608.5365853658536" y="412" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">71 (58 %)</text>
+<rect x="799.0243902439024" y="394" width="85.85365853658537" height="26" fill="#c62828" stroke="#ffffff" stroke-width="1"/>
+<text x="841.951219512195" y="412" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#ffffff">16 (13 %)</text>
+<rect x="884.8780487804878" y="394" width="75.1219512195122" height="26" fill="#9e9e9e" stroke="#ffffff" stroke-width="1"/>
+<text x="922.439024390244" y="412" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#111111">14 (11 %)</text>
+<text x="300" y="90" font-family="Arial, Helvetica, sans-serif" font-size="10" text-anchor="start" fill="#444444">group bars: length proportional to the number of rows</text>
+<rect x="20" y="442" width="22" height="14" fill="#2e7d32" stroke="#333333" stroke-width="0.8"/>
+<text x="50" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" fill="#111111">possible</text>
+<rect x="320" y="442" width="22" height="14" fill="#f0b429" stroke="#333333" stroke-width="0.8"/>
+<text x="350" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" fill="#111111">possible with a stated change</text>
+<rect x="620" y="442" width="22" height="14" fill="#c62828" stroke="#333333" stroke-width="0.8"/>
+<text x="650" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" fill="#111111">not possible</text>
+<rect x="920" y="442" width="22" height="14" fill="#9e9e9e" stroke="#333333" stroke-width="0.8"/>
+<text x="950" y="454" font-family="Arial, Helvetica, sans-serif" font-size="12" text-anchor="start" fill="#111111">UNVERIFIED</text>
+<text x="20" y="476" font-family="Arial, Helvetica, sans-serif" font-size="11" text-anchor="start" fill="#111111">possible: works as designed. possible with a stated change: works once the change named in the audit row is made. not possible: cannot be made as designed. UNVERIFIED: maker data not read or a measurement needed.</text>
+<text x="20" y="504" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" text-anchor="start" fill="#111111">Rows that are not possible as designed, and rows still UNVERIFIED, by group (audit rows L-1 to L-123 only)</text>
+<text x="20" y="524" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Pi and USB: not possible: L-6 Bus-powered hub on port D; L-8 Same budget with a 3 A supply (600 mA); L-12 BOS-1 board v1 native USB behind 2107 #4; L-14 Booster CSB1 USB to Pi; L-15 Rev H Zero USB-C to Pi or hub; L-16 Turnout</text>
+<text x="20" y="538" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Mega USB-B to Pi. UNVERIFIED: L-9 Pi 5 A input total; L-17 Pi network.</text>
+<text x="20" y="556" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Command station and booster: not possible: L-30 Route c on Serial2 with the 8874; L-31 Route c over Wi-Fi; L-33 CSB1-side detector supply. UNVERIFIED: none.</text>
+<text x="20" y="574" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Turnout node: not possible: L-53 Servo power path. UNVERIFIED: L-40 12 V into KS0002 jack or VIN; L-51 D-378 loop-back.</text>
+<text x="20" y="592" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Rev H, BOS-1 and stations: not possible: L-67 Elevator bottom limit reused for D-506; L-68 Unloader sensors on one Rev H; L-69 Unloader I2C sensor; L-81 BOS-1 board v1 controller sockets. UNVERIFIED: L-72 Unloader 'not home'</text>
+<text x="20" y="606" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">contact (D-511 (4)); L-78 Hatch OPEN and CLOSED proof to the train; L-85 Fridge mains; L-87 Hatch 1 headroom (220 mm needed).</text>
+<text x="20" y="624" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Mains, supplies and e-stops: not possible: none. UNVERIFIED: L-94 D-506 cut-out relay contacts; L-97 Hut 0 I2C bus; L-98 Grove 125 kHz reader; L-99 Camera stream; L-100 DCC to decoders.</text>
+<text x="20" y="642" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Open options: not possible: L-112 MAX485 on the Nano node. UNVERIFIED: L-110 Pi to isolated USB-RS-485 adapter.</text>
+<text x="20" y="660" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Cabling and distances: not possible: L-122 Full-size readers in blocks with no turnout. UNVERIFIED: none.</text>
+<text x="20" y="688" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Not in this list: rows added by later steps under the same test. Not possible as drawn: J-14, BC-301. UNVERIFIED: BC-303, HW-6.</text>
+<text x="20" y="702" font-family="Arial, Helvetica, sans-serif" font-size="10.5" text-anchor="start" fill="#111111">Not possible as designed: the step 4 USB row (one segment to the stations and hatches) and P5-420 (block light data, lights 2 to 4). See section D.3.4.</text>
+</svg>

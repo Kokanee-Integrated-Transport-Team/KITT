@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" width="1200" height="840" font-family="Arial, Helvetica, sans-serif" font-size="11">
+  <title>Figure C1. The 2026-12-15 fault path as recorded, and where mitigations M1 to M7 break it (M8 to M14 in C.1.5)</title>
+  <rect x="0" y="0" width="1200" height="840" fill="#ffffff"/>
+  <text x="600" y="26" text-anchor="middle" font-size="16" font-weight="bold">Figure C1. The 2026-12-15 fault path as recorded, and where mitigations M1 to M7 break it (M8 to M14 in C.1.5)</text>
+  <text x="600" y="45" text-anchor="middle">Schematic, not to scale. Facts: owner's account (D-206, D-319, Q-041). Path: Ron's reading (family/H2-find-120v-fault.md; system-review.md "Protection study for Q-011"). The return path is UNVERIFIED.</text>
+  <text x="600" y="61" text-anchor="middle">Nothing here was measured. The wand and brush head were thrown away (D-208) and cannot be examined.</text>
+
+  <!-- Row 1: source to rail -->
+  <rect x="50" y="90" width="200" height="90" fill="#ffffff" stroke="#000000"/>
+  <text x="150" y="108" text-anchor="middle" font-weight="bold">Wall outlet A</text>
+  <text x="150" y="124" text-anchor="middle">120 V AC, the vacuum's outlet</text>
+  <text x="150" y="140" text-anchor="middle">GFCI fitted or not: UNVERIFIED</text>
+  <text x="150" y="156" text-anchor="middle">(D-319 (b), H-GFCI-check)</text>
+  <text x="150" y="172" text-anchor="middle">Nothing tripped, as far as known</text>
+
+  <rect x="280" y="90" width="200" height="90" fill="#ffffff" stroke="#000000"/>
+  <text x="380" y="108" text-anchor="middle" font-weight="bold">Vacuum cleaner (mains)</text>
+  <text x="380" y="124" text-anchor="middle">Plugged into outlet A (D-319 (a))</text>
+  <text x="380" y="140" text-anchor="middle">Handheld wand with a</text>
+  <text x="380" y="156" text-anchor="middle">powered brush head (D-206)</text>
+  <text x="380" y="172" text-anchor="middle">Running at the time (Q-041)</text>
+
+  <rect x="510" y="90" width="200" height="90" fill="#ffffff" stroke="#000000"/>
+  <text x="610" y="108" text-anchor="middle" font-weight="bold">Wand or brush-head contact</text>
+  <text x="610" y="124" text-anchor="middle">Metal piece that powers the</text>
+  <text x="610" y="140" text-anchor="middle">wand or brush head touched</text>
+  <text x="610" y="156" text-anchor="middle">the rail (D-206)</text>
+  <text x="610" y="172" text-anchor="middle">No person touching (Q-041)</text>
+
+  <rect x="740" y="90" width="200" height="90" fill="#ffffff" stroke="#000000"/>
+  <text x="840" y="108" text-anchor="middle" font-weight="bold">Track rail</text>
+  <text x="840" y="124" text-anchor="middle">Probably one rail (Q-041)</text>
+  <text x="840" y="140" text-anchor="middle">at mains potential</text>
+  <text x="840" y="156" text-anchor="middle">Loco 6313 on the track:</text>
+  <text x="840" y="172" text-anchor="middle">untested since (H6)</text>
+
+  <rect x="970" y="90" width="200" height="90" fill="#ffffff" stroke="#000000"/>
+  <text x="1070" y="108" text-anchor="middle" font-weight="bold">Track feeder wires</text>
+  <text x="1070" y="124" text-anchor="middle">Rails to the CSB1 track</text>
+  <text x="1070" y="140" text-anchor="middle">output terminal</text>
+  <text x="1070" y="156" text-anchor="middle">Spark at the feeder</text>
+  <text x="1070" y="172" text-anchor="middle">connection (D-206)</text>
+
+  <!-- Row 2: CSB1 to display -->
+  <rect x="970" y="270" width="200" height="95" fill="#ffffff" stroke="#c00000" stroke-width="2.5"/>
+  <text x="1070" y="288" text-anchor="middle" font-weight="bold">EX-CSB1 command station</text>
+  <text x="1070" y="304" text-anchor="middle">DESTROYED: burn damage</text>
+  <text x="1070" y="320" text-anchor="middle">where the current entered</text>
+  <text x="1070" y="336" text-anchor="middle">Track output, board circuitry,</text>
+  <text x="1070" y="352" text-anchor="middle">then USB 0 V (H2 reading)</text>
+
+  <rect x="740" y="270" width="200" height="95" fill="#ffffff" stroke="#000000"/>
+  <text x="840" y="288" text-anchor="middle" font-weight="bold">USB cable, CSB1 to Pi</text>
+  <text x="840" y="304" text-anchor="middle">USB 0 V and shield joined</text>
+  <text x="840" y="320" text-anchor="middle">the CSB1 to the Pi</text>
+  <text x="840" y="336" text-anchor="middle">No isolator at the time</text>
+  <text x="840" y="352" text-anchor="middle">Inspect or replace (H6)</text>
+
+  <rect x="510" y="270" width="200" height="95" fill="#ffffff" stroke="#c00000" stroke-width="2.5"/>
+  <text x="610" y="288" text-anchor="middle" font-weight="bold">Raspberry Pi 5</text>
+  <text x="610" y="304" text-anchor="middle">LOST: red LED only (H6, H3)</text>
+  <text x="610" y="320" text-anchor="middle">NVMe to recover (H1)</text>
+  <text x="610" y="336" text-anchor="middle">In the return path</text>
+  <text x="610" y="352" text-anchor="middle">Replacement approved (D-401)</text>
+
+  <rect x="280" y="270" width="200" height="95" fill="#ffffff" stroke="#000000"/>
+  <text x="380" y="288" text-anchor="middle" font-weight="bold">HDMI cable</text>
+  <text x="380" y="304" text-anchor="middle">Pi HDMI port to the display</text>
+  <text x="380" y="320" text-anchor="middle">Cable shield joins Pi 0 V</text>
+  <text x="380" y="336" text-anchor="middle">to the display chassis</text>
+  <text x="380" y="352" text-anchor="middle">Condition: UNVERIFIED (H6)</text>
+
+  <rect x="50" y="270" width="200" height="95" fill="#ffffff" stroke="#000000"/>
+  <text x="150" y="288" text-anchor="middle" font-weight="bold">HDMI display AVC VTF-6510</text>
+  <text x="150" y="304" text-anchor="middle">Connected at the fault (Q-041)</text>
+  <text x="150" y="320" text-anchor="middle">Mains cord 3-prong (earthed)?</text>
+  <text x="150" y="336" text-anchor="middle">UNVERIFIED (H6). If not, this</text>
+  <text x="150" y="352" text-anchor="middle">reading is wrong (SR:59)</text>
+
+  <!-- Row 3 -->
+  <rect x="50" y="450" width="200" height="80" fill="#ffffff" stroke="#000000"/>
+  <text x="150" y="470" text-anchor="middle" font-weight="bold">Building earth</text>
+  <text x="150" y="486" text-anchor="middle">Through the display's earth pin</text>
+  <text x="150" y="502" text-anchor="middle">to the building wiring</text>
+  <text x="150" y="518" text-anchor="middle">(Ron's reading, UNVERIFIED)</text>
+
+  <rect x="510" y="450" width="200" height="80" fill="#ffffff" stroke="#000000"/>
+  <text x="610" y="468" text-anchor="middle" font-weight="bold">Pi supply, power bar, outlet B</text>
+  <text x="610" y="484" text-anchor="middle">CanaKit supply, model not</text>
+  <text x="610" y="500" text-anchor="middle">recorded (Q-041). Normally</text>
+  <text x="610" y="516" text-anchor="middle">isolated: not the likely return</text>
+
+  <rect x="740" y="450" width="200" height="80" fill="#ffffff" stroke="#000000"/>
+  <text x="840" y="468" text-anchor="middle" font-weight="bold">Arduino Mega 2560 (hut 0)</text>
+  <text x="840" y="484" text-anchor="middle">On Pi USB at the fault</text>
+  <text x="840" y="500" text-anchor="middle">Pin test passed 67 of 68</text>
+  <text x="840" y="516" text-anchor="middle">on 2026-12-16 (H6)</text>
+
+  <rect x="970" y="450" width="200" height="80" fill="#ffffff" stroke="#888888" stroke-dasharray="6,4"/>
+  <text x="1070" y="468" text-anchor="middle" font-weight="bold">CSB1 supply (psu_csb1)</text>
+  <text x="1070" y="484" text-anchor="middle">Barrel jack UNPLUGGED</text>
+  <text x="1070" y="500" text-anchor="middle">(D-206): probably not in</text>
+  <text x="1070" y="516" text-anchor="middle">the current path (H6)</text>
+
+  <!-- Fault path: thick red -->
+  <g stroke="#c00000" stroke-width="5" fill="none">
+    <line x1="250" y1="135" x2="280" y2="135"/>
+    <line x1="480" y1="135" x2="510" y2="135"/>
+    <line x1="710" y1="135" x2="740" y2="135"/>
+    <line x1="940" y1="135" x2="970" y2="135"/>
+    <line x1="1070" y1="180" x2="1070" y2="270"/>
+    <line x1="970" y1="317" x2="940" y2="317"/>
+    <line x1="740" y1="317" x2="710" y2="317"/>
+    <line x1="510" y1="317" x2="480" y2="317"/>
+    <line x1="280" y1="317" x2="250" y2="317"/>
+    <line x1="150" y1="365" x2="150" y2="450"/>
+    <polyline points="50,490 25,490 25,135 50,135"/>
+  </g>
+  <text x="16" y="440" font-size="10" fill="#c00000" transform="rotate(-90 16 440)">Return to the source through earth, not the neutral</text>
+
+  <!-- Non-path connections -->
+  <g stroke="#000000" stroke-width="1.5" fill="none">
+    <line x1="600" y1="365" x2="600" y2="450"/>
+    <polyline points="680,365 680,410 840,410 840,450"/>
+  </g>
+  <text x="594" y="400" font-size="10" text-anchor="end">Pi supply cable (5 V)</text>
+  <text x="686" y="426" font-size="10">USB cable, Pi to Mega</text>
+  <line x1="1130" y1="365" x2="1130" y2="450" stroke="#888888" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="1136" y="400" font-size="10" fill="#555555">barrel</text>
+  <text x="1136" y="412" font-size="10" fill="#555555">jack</text>
+
+  <!-- Mitigation markers -->
+  <g font-size="11" font-weight="bold">
+    <rect x="345" y="190" width="70" height="22" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="380" y="206" text-anchor="middle" fill="#1a7a1a">M1</text>
+    <line x1="380" y1="180" x2="380" y2="190" stroke="#1a7a1a" stroke-width="2"/>
+
+    <rect x="115" y="190" width="70" height="22" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="150" y="206" text-anchor="middle" fill="#1a7a1a">M2</text>
+    <line x1="150" y1="180" x2="150" y2="190" stroke="#1a7a1a" stroke-width="2"/>
+
+    <rect x="1035" y="214" width="70" height="22" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="1070" y="230" text-anchor="middle" fill="#1a7a1a">M3</text>
+    <line x1="1050" y1="208" x2="1090" y2="208" stroke="#1a7a1a" stroke-width="4"/>
+    <line x1="1050" y1="242" x2="1090" y2="242" stroke="#1a7a1a" stroke-width="4"/>
+
+    <rect x="920" y="372" width="70" height="22" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="955" y="388" text-anchor="middle" fill="#1a7a1a">M4</text>
+    <line x1="955" y1="300" x2="955" y2="334" stroke="#1a7a1a" stroke-width="4"/>
+    <line x1="955" y1="334" x2="955" y2="372" stroke="#1a7a1a" stroke-width="1.5"/>
+
+    <rect x="975" y="540" width="70" height="22" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="1010" y="556" text-anchor="middle" fill="#1a7a1a">M5</text>
+    <line x1="1010" y1="540" x2="1010" y2="530" stroke="#1a7a1a" stroke-width="2"/>
+
+    <rect x="770" y="377" width="60" height="20" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="800" y="392" text-anchor="middle" fill="#1a7a1a">M6</text>
+    <line x1="800" y1="400" x2="800" y2="420" stroke="#1a7a1a" stroke-width="4"/>
+
+    <rect x="575" y="230" width="70" height="22" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+    <text x="610" y="246" text-anchor="middle" fill="#1a7a1a">M7</text>
+    <line x1="610" y1="252" x2="610" y2="270" stroke="#1a7a1a" stroke-width="2"/>
+  </g>
+
+  <!-- Mitigation key -->
+  <rect x="20" y="580" width="1160" height="190" fill="#ffffff" stroke="#000000"/>
+  <text x="30" y="598" font-weight="bold" font-size="12">Mitigations and where they break the path (status as recorded on 2026-12-22; details in C.1.5)</text>
+  <text x="30" y="616">M1  Source removed: the vacuum was thrown away; unplug to vacuum (D-208). Done.</text>
+  <text x="30" y="632">M2  GFCI on the outlet mains tools use near the layout (D-327 item 1). Would probably have tripped on an earth return. Full layout only (D-451); none chosen or fitted.</text>
+  <text x="30" y="648">M3  Feeders unplugged at the CSB1 before cleaning and before any mains tool touches the track (D-208, D-327 item 3, D-436). Rule on main (docs/SAFETY.md:66-71); plug-in connector not fitted.</text>
+  <text x="30" y="664">M4  USB isolator CSB1 to Pi, Adafruit 2107 (D-327 item 2); the D-451 condition for power to return. No purchase yes, on no order list (P5-20); rating not read (PA-14).</text>
+  <text x="30" y="680">M5  CSB1 supply floating, DC 0 V not tied to earth (D-327). Supply not chosen (P5-19, P5-22). Not in the 2026-12-15 path: the barrel jack was unplugged.</text>
+  <text x="30" y="696">      Once the supply is plugged in, a non-floating CSB1 supply would give the rail an earth path that bypasses M4.</text>
+  <text x="30" y="712">M6  USB isolator between Pi and the hut 0 Mega (D-327 item 2). Not on the likely path; keeps a track-side fault off the Mega. No purchase yes, on no order list (P5-20).</text>
+  <text x="30" y="728">      Gateway isolator: on the D-403 order list. BOS-1 isolator: purchase approved (D-520). Delivery of any isolator not recorded.</text>
+  <text x="30" y="744">M7  Pi links by USB only, nothing on the Pi header, each link behind an isolator (D-267). Decided; PR #189 elevator firmware still uses the header (P5-13).</text>
+  <text x="30" y="762" font-size="10">M2 is the only mitigation that protects people; it is not required on the test oval before the first power-on (D-451). M3 to M7 protect equipment: a rail at 120 V is a shock hazard whatever the low-voltage wiring (SR:31-33; D-451 note; P5-24).</text>
+
+  <!-- Legend -->
+  <rect x="20" y="780" width="1160" height="50" fill="#ffffff" stroke="#000000"/>
+  <text x="30" y="797" font-weight="bold">Legend</text>
+  <line x1="90" y1="793" x2="140" y2="793" stroke="#c00000" stroke-width="5"/>
+  <text x="146" y="797">fault current path (Ron's reading)</text>
+  <line x1="350" y1="793" x2="400" y2="793" stroke="#000000" stroke-width="1.5"/>
+  <text x="406" y="797">connected at the fault, not the likely path</text>
+  <line x1="640" y1="793" x2="690" y2="793" stroke="#888888" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="696" y="797">unplugged at the fault</text>
+  <rect x="850" y="785" width="30" height="16" fill="#ffffff" stroke="#c00000" stroke-width="2.5"/>
+  <text x="886" y="797">destroyed or lost</text>
+  <rect x="90" y="808" width="40" height="16" fill="#e6f4e6" stroke="#1a7a1a" stroke-width="2"/>
+  <text x="136" y="820">mitigation marker; a thick green bar across a line marks where that link is broken</text>
+  <text x="640" y="820">SR = system-review.md (coordination branch)</text>
+</svg>

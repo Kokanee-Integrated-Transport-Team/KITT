@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1571" viewBox="0 0 1560 1571" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1560" height="1571" fill="#ffffff"/>
+<defs>
+<marker id="ah_flow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<marker id="ah_back" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker>
+</defs>
+<text x="24.0" y="34.0" font-size="19" font-weight="bold" text-anchor="start" fill="#111">Figure A2. The beer chain in plain steps: from order to pickup and return (paper only, 2026-12-22)</text>
+<text x="24.0" y="58.0" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">Schematic flow, not to scale. Read top to bottom. The coloured tab on the left of each step names who or what commands it. Nothing in the chain is built or can run today</text>
+<text x="24.0" y="76.0" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">(system-review.md:2640). The command station CSB1 alone drives and stops the train (D-001, D-228); the Pi only starts the next step after a sensor or a person confirms the step before (D-222).</text>
+<text x="24.0" y="94.0" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">Detailed version with every hand-off: review/phase5-steps-3-5/step3-beer-chain-sequence.svg. Interlocks and safe states: review/phase5-steps-3-5/step3-beer-chain-safety.svg.</text>
+<text x="40.0" y="118.0" font-size="12.5" font-weight="bold" text-anchor="start" fill="#111">Commanded by</text>
+<text x="200.0" y="118.0" font-size="12.5" font-weight="bold" text-anchor="start" fill="#111">Step (station and what happens)</text>
+<text x="890.0" y="118.0" font-size="12.5" font-weight="bold" text-anchor="start" fill="#111">Confirmed by (sensor or reply)</text>
+<text x="1200.0" y="118.0" font-size="12.5" font-weight="bold" text-anchor="start" fill="#111">What a person does; stops in reach</text>
+<polyline points="24.0,126.0 1536.0,126.0" fill="none" stroke="#999" stroke-width="1"/>
+<rect x="30.0" y="138.0" width="150.0" height="88.0" rx="0" fill="#e6e6e6" stroke="#555555" stroke-width="1.6"/>
+<text x="105.0" y="180.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">A person</text>
+<rect x="190.0" y="138.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#555555" stroke-width="1.6"/>
+<text x="202.0" y="159.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">1. Order at BOS-1 or KITT LINK</text>
+<text x="202.0" y="180.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">A person taps a card on the BOS-1 order station (13.56 MHz PN532 reader),</text>
+<text x="202.0" y="195.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">or orders in person at KITT LINK (D-501 (1)). There is no remote access to the Pi (D-544, D-553 (3)).</text>
+<rect x="885.0" y="138.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="160.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Pi answers OK, QUEUED or NO</text>
+<text x="895.0" y="175.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">within 4 s; else the ring shows</text>
+<text x="895.0" y="190.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">red and the tap is forgotten</text>
+<rect x="1195.0" y="138.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="160.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Taps the card.</text>
+<text x="1205.0" y="175.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ES2 stands beside BOS-1 (study 6.6).</text>
+<rect x="30.0" y="247.0" width="150.0" height="88.0" rx="0" fill="#dbe7f6" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="105.0" y="289.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi</text>
+<text x="105.0" y="305.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">(run service)</text>
+<rect x="190.0" y="247.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="202.0" y="268.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">2. Queue the order and check the gates</text>
+<text x="202.0" y="289.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The Pi queues the order, picks the beer train (loco 6313 only, D-517) and checks</text>
+<text x="202.0" y="304.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">power known on, every block empty, turnouts lined, elevator at the bottom.</text>
+<rect x="885.0" y="247.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="269.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Every gate passes; else the order</text>
+<text x="895.0" y="284.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">waits with the failed gate named</text>
+<text x="895.0" y="299.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">(BDR:86)</text>
+<rect x="1195.0" y="247.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="269.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Supervisor answers the run's checklist,</text>
+<text x="1205.0" y="284.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ON and GO (D-498); every run is a</text>
+<text x="1205.0" y="299.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">supervised live test (D-518).</text>
+<rect x="30.0" y="356.0" width="150.0" height="88.0" rx="0" fill="#fde5cc" stroke="#c06000" stroke-width="1.6"/>
+<text x="105.0" y="398.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">CSB1 command</text>
+<text x="105.0" y="414.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">station (EX-RAIL)</text>
+<rect x="190.0" y="356.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#c06000" stroke-width="1.6"/>
+<text x="202.0" y="377.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">3. Leg A: drive to the loading siding</text>
+<text x="202.0" y="398.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The Pi files START for one short EX-RAIL leg. EX-RAIL on the command station</text>
+<text x="202.0" y="413.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">drives the train, creeps at the near beam and stops at the far stop beam.</text>
+<rect x="885.0" y="356.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="378.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Far stop beam (D-517 DR3 (a)); beam</text>
+<text x="895.0" y="393.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">input to the CSB1 NOT DESIGNED</text>
+<text x="895.0" y="408.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">(P5-301): until it exists the stop</text>
+<text x="895.0" y="423.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">depends on the leg timeout (BDR:215-216)</text>
+<rect x="1195.0" y="356.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="378.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Watches the train.</text>
+<text x="1205.0" y="393.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Master e-stop drops track and</text>
+<text x="1205.0" y="408.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">station power (D-509).</text>
+<rect x="30.0" y="465.0" width="150.0" height="88.0" rx="0" fill="#dbe7f6" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="105.0" y="507.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi</text>
+<text x="105.0" y="523.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">(run service)</text>
+<rect x="190.0" y="465.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="202.0" y="486.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">4. Arrival check before any machine moves</text>
+<text x="202.0" y="507.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The Pi confirms the train is where it should be and standing still before it</text>
+<text x="202.0" y="522.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">lets any station act.</text>
+<rect x="885.0" y="465.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="487.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Far beam, fresh BD20 reading,</text>
+<text x="895.0" y="502.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">RFID tag, speed 0, no unexpected</text>
+<text x="895.0" y="517.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">block (BDR:101-116); else HOLD</text>
+<rect x="1195.0" y="465.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="487.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">None, unless the check fails:</text>
+<text x="1205.0" y="502.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">then a person looks and decides.</text>
+<rect x="30.0" y="574.0" width="150.0" height="88.0" rx="0" fill="#dbe7f6" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="105.0" y="616.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi</text>
+<text x="105.0" y="632.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">(run service)</text>
+<rect x="190.0" y="574.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="202.0" y="595.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">5. Arm the elevator; the fridge releases one can</text>
+<text x="202.0" y="616.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The Pi sends GO to the beer elevator (Rev H board 1). After it reports ARMED,</text>
+<text x="202.0" y="631.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">the fridge (Rev H board 2) turns its barrel and releases one can onto the cart.</text>
+<rect x="885.0" y="574.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="596.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ACK GO and STATE ARMED, then</text>
+<text x="895.0" y="611.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">the beer-on-cart switch</text>
+<text x="895.0" y="626.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">(one can per trip, D-517)</text>
+<rect x="1195.0" y="574.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="596.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">If no can arrives (NOBEER), a person</text>
+<text x="1205.0" y="611.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">decides; no automatic retry (D-517).</text>
+<text x="1205.0" y="626.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ES1 at the loading station.</text>
+<rect x="30.0" y="683.0" width="150.0" height="102.0" rx="0" fill="#dcefdc" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="105.0" y="732.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Station board</text>
+<text x="105.0" y="748.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">(firmware) and</text>
+<text x="105.0" y="762.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">D-506 relay</text>
+<rect x="190.0" y="683.0" width="685.0" height="102.0" rx="0" fill="#ffffff" stroke="#2e7d32" stroke-width="1.6"/>
+<text x="202.0" y="704.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">6. Lift the can and load the car</text>
+<text x="202.0" y="725.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The elevator cart rises. While it is off the bottom a relay keeps the loading</text>
+<text x="202.0" y="740.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">siding dead (D-506 cut-out, hardwired). The can rolls onto the car; the cart returns.</text>
+<text x="202.0" y="755.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The cut-out's relay and drive are NOT DEFINED (SA-47); the bottom switch cannot drive it (L-67).</text>
+<rect x="885.0" y="683.0" width="300.0" height="102.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="705.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Beer-on-train switch, then LOADED</text>
+<text x="895.0" y="720.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">and STATE BOTTOM; the train is held</text>
+<text x="895.0" y="735.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">until both arrive (D-265, D-294)</text>
+<rect x="1195.0" y="683.0" width="335.0" height="102.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="705.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Watches the transfer.</text>
+<text x="1205.0" y="720.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ES1 removes the elevator's</text>
+<text x="1205.0" y="735.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">motor power (D-509).</text>
+<rect x="30.0" y="806.0" width="150.0" height="88.0" rx="0" fill="#fde5cc" stroke="#c06000" stroke-width="1.6"/>
+<text x="105.0" y="848.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">CSB1 command</text>
+<text x="105.0" y="864.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">station (EX-RAIL)</text>
+<rect x="190.0" y="806.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#c06000" stroke-width="1.6"/>
+<text x="202.0" y="827.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">7. Leg B: drive to the unloading siding</text>
+<text x="202.0" y="848.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">EX-RAIL drives the train to the unloading spot. On a routed run it passes the</text>
+<text x="202.0" y="863.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">wellness room hatches, which must be proven open first (not designed, D-502).</text>
+<rect x="885.0" y="806.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="828.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Arrival check as step 4;</text>
+<text x="895.0" y="843.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">hatch OPEN proof (R-wall-hatch)</text>
+<rect x="1195.0" y="806.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="828.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ES3 and ES4 at the hatches; ES5</text>
+<text x="1205.0" y="843.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">inside the wellness room (D-518).</text>
+<rect x="30.0" y="915.0" width="150.0" height="102.0" rx="0" fill="#dbe7f6" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="105.0" y="964.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi</text>
+<text x="105.0" y="980.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">(run service)</text>
+<rect x="190.0" y="915.0" width="685.0" height="102.0" rx="0" fill="#ffffff" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="202.0" y="936.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">8. Unload: Glacier Station moves the can to the wall lift</text>
+<text x="202.0" y="957.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">After the Pi confirms the train is stopped, Glacier Station (Rev H) grips the can,</text>
+<text x="202.0" y="972.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">lifts it off the car and rolls it into the wall lift's gondola (D-425, D-511).</text>
+<text x="202.0" y="987.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Until the unloader is commissioned, a person takes the can off the car (D-511 (1)).</text>
+<rect x="885.0" y="915.0" width="300.0" height="102.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="937.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Plate switches; plates open and</text>
+<text x="895.0" y="952.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">clear (S7) before the next leg</text>
+<text x="895.0" y="967.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">(D-425, D-511 (3))</text>
+<rect x="1195.0" y="915.0" width="335.0" height="102.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="937.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Full size: the manual pickup is at about</text>
+<text x="1205.0" y="952.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">2.30 m rail height, with a second person</text>
+<text x="1205.0" y="967.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">at the e-stop and KITT LINK (P5-315).</text>
+<rect x="30.0" y="1038.0" width="150.0" height="88.0" rx="0" fill="#dbe7f6" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="105.0" y="1080.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">Raspberry Pi</text>
+<text x="105.0" y="1096.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">(run service)</text>
+<rect x="190.0" y="1038.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#1f5fbf" stroke-width="1.6"/>
+<text x="202.0" y="1059.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">9. Lower the can to the pickup</text>
+<text x="202.0" y="1080.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The wall lift (Rev H board 4) lowers the gondola from rail height to the pickup</text>
+<text x="202.0" y="1095.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">at about 1.06 m (#173). A person lifts the can out through the guard opening.</text>
+<rect x="885.0" y="1038.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="1060.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Bottom switch; basket-empty</text>
+<text x="895.0" y="1075.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">beam; hand-clear sensor is</text>
+<text x="895.0" y="1090.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">still open (I-15)</text>
+<rect x="1195.0" y="1038.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="1060.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Takes the can.</text>
+<text x="1205.0" y="1075.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">ES2 at the pickup corner.</text>
+<text x="1205.0" y="1090.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Wall lift not integrated until tested (D-524).</text>
+<rect x="30.0" y="1147.0" width="150.0" height="102.0" rx="0" fill="#e6e6e6" stroke="#555555" stroke-width="1.6"/>
+<text x="105.0" y="1196.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">A person</text>
+<rect x="190.0" y="1147.0" width="685.0" height="102.0" rx="0" fill="#ffffff" stroke="#555555" stroke-width="1.6"/>
+<text x="202.0" y="1168.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">10. Confirm the pickup and close the order</text>
+<text x="202.0" y="1189.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Until the unloader is commissioned the person types TAKEN at the Pi's own</text>
+<text x="202.0" y="1204.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">keyboard. The Pi closes the order. When BOS-1 is told DONE (after loading or after</text>
+<text x="202.0" y="1219.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">pickup) is not settled (BODC MAJOR 13).</text>
+<rect x="885.0" y="1147.0" width="300.0" height="102.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="1169.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Typed TAKEN is logged; the train</text>
+<text x="895.0" y="1184.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">waits with no timeout until then</text>
+<text x="895.0" y="1199.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">(BDR:259-261)</text>
+<rect x="1195.0" y="1147.0" width="335.0" height="102.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="1169.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Types TAKEN. Where pickup is confirmed</text>
+<text x="1205.0" y="1184.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">at full size is open (PQ-306, Q-197).</text>
+<rect x="30.0" y="1270.0" width="150.0" height="88.0" rx="0" fill="#fde5cc" stroke="#c06000" stroke-width="1.6"/>
+<text x="105.0" y="1312.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#111">CSB1 command</text>
+<text x="105.0" y="1328.0" font-size="11" font-weight="normal" text-anchor="middle" fill="#333">station (EX-RAIL)</text>
+<rect x="190.0" y="1270.0" width="685.0" height="88.0" rx="0" fill="#ffffff" stroke="#c06000" stroke-width="1.6"/>
+<text x="202.0" y="1291.0" font-size="13.5" font-weight="bold" text-anchor="start" fill="#111">11. Leg C: return to parking, or the next can</text>
+<text x="202.0" y="1312.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">EX-RAIL takes the train to the parking siding, or the Pi starts again at</text>
+<text x="202.0" y="1327.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">step 3 for the next can. The machines return to home.</text>
+<rect x="885.0" y="1270.0" width="300.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="895.0" y="1292.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Arrival check at the parking</text>
+<text x="895.0" y="1307.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">siding (parking position is</text>
+<text x="895.0" y="1322.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">a placeholder, BDR:74)</text>
+<rect x="1195.0" y="1270.0" width="335.0" height="88.0" rx="0" fill="#fafafa" stroke="#999" stroke-width="1"/>
+<text x="1205.0" y="1292.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Watches the train.</text>
+<text x="1205.0" y="1307.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Master e-stop at the enclosure.</text>
+<polyline points="532.0,226.0 532.0,247.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,335.0 532.0,356.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,444.0 532.0,465.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,553.0 532.0,574.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,662.0 532.0,683.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,785.0 532.0,806.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,894.0 532.0,915.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,1017.0 532.0,1038.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,1126.0 532.0,1147.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="532.0,1249.0 532.0,1270.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<polyline points="30.0,1314.0 14.0,1314.0 14.0,400.0 30.0,400.0" fill="none" stroke="#555" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#ah_back)"/>
+<text x="18.0" y="458.0" font-size="10" font-weight="normal" text-anchor="start" fill="#555" font-style="italic">next can (loop from step 11)</text>
+<rect x="30.0" y="1383.0" width="1500.0" height="92.0" rx="0" fill="#ffffff" stroke="#b00020" stroke-width="1.6"/>
+<text x="42.0" y="1403.0" font-size="12.5" font-weight="bold" text-anchor="start" fill="#b00020">Protections that do not depend on the Pi (D-509, D-506, D-540, D-441). Status: decided, none built or fully designed.</text>
+<text x="42.0" y="1423.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Station e-stops ES1 to ES5 remove that station's motor power; the master e-stop drops track and station power; none runs through the Pi (D-509). A station e-stop does not stop the train (P5-308).</text>
+<text x="42.0" y="1440.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">The loading siding is dead while the elevator cart is off the bottom (D-506). Every machine must have a passive safe state proven with power removed (D-540). A latching track power</text>
+<text x="42.0" y="1457.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">stop and a Pi-alive expiry that stops every loco are decided (D-441). Gaps still open are listed in the safety section of this report (for example the stop-beam path to the CSB1, P5-301).</text>
+<text x="30.0" y="1491.0" font-size="12.5" font-weight="bold" text-anchor="start" fill="#111">Legend: who commands each step</text>
+<rect x="30.0" y="1501.0" width="34.0" height="18.0" rx="0" fill="#e6e6e6" stroke="#555555" stroke-width="1.4"/>
+<text x="72.0" y="1515.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">A person</text>
+<rect x="154.8" y="1501.0" width="34.0" height="18.0" rx="0" fill="#dbe7f6" stroke="#1f5fbf" stroke-width="1.4"/>
+<text x="196.8" y="1515.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Raspberry Pi (run service, not built)</text>
+<rect x="471.0" y="1501.0" width="34.0" height="18.0" rx="0" fill="#fde5cc" stroke="#c06000" stroke-width="1.4"/>
+<text x="513.0" y="1515.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">CSB1 command station running EX-RAIL</text>
+<rect x="780.6" y="1501.0" width="34.0" height="18.0" rx="0" fill="#dcefdc" stroke="#2e7d32" stroke-width="1.4"/>
+<text x="822.6" y="1515.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">Station board firmware or a hardwired relay</text>
+<polyline points="1146.4,1510.0 1186.4,1510.0" fill="none" stroke="#333" stroke-width="1.8" marker-end="url(#ah_flow)"/>
+<text x="1194.4" y="1515.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">next step</text>
+<polyline points="1276.4,1510.0 1316.4,1510.0" fill="none" stroke="#555" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#ah_back)"/>
+<text x="1324.4" y="1515.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#111">loop back for the next can</text>
+<text x="30.0" y="1541.0" font-size="11" font-weight="normal" text-anchor="start" fill="#333">Grey boxes on the right: what confirms the step (a sensor, a reply or a typed answer) and what a person does. ES1 to ES5 are the phase 1 e-stop positions of the layout study, section 6.6.</text>
+<text x="30.0" y="1557.0" font-size="11" font-weight="normal" text-anchor="start" fill="#333">Sources: system-review.md 'The beer chain (Phase 5, step 3)' (tables 1 and 2, sequence of events); review/delivery-basis-of-design-2026-12-22.md section 3; docs/beer-delivery-runs.md (BDR) on main 01e24ed.</text>
+</svg>

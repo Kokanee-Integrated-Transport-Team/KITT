@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 956" width="1300" height="956" font-family="Arial, Helvetica, sans-serif" font-size="11">
+  <title>Figure C2. Test oval power: supplies, ground domains, isolation barriers, the track power stop and the e-stop</title>
+  <rect x="0" y="0" width="1300" height="956" fill="#ffffff"/>
+  <text x="650" y="26" text-anchor="middle" font-size="16" font-weight="bold">Figure C2. Test oval power: supplies, ground domains, isolation barriers, the track power stop and the e-stop</text>
+  <text x="650" y="45" text-anchor="middle">Schematic, not to scale. As designed on paper, 2026-12-22; nothing is bought, built or powered (D-215 as amended by D-451). Districts per D-440. Dashed = not chosen or not designed.</text>
+  <text x="650" y="61" text-anchor="middle">Full detail: review/physical-audit/power-tree.svg and review/physical-audit/isolation-domains.svg. Domain letters in brackets follow isolation-domains.svg; they are domain labels, not turnout names.</text>
+
+  <!-- Mains row -->
+  <rect x="40" y="80" width="220" height="62" fill="#ffffff" stroke="#000000"/>
+  <text x="150" y="98" text-anchor="middle" font-weight="bold">[E] Wall outlet, test track</text>
+  <text x="150" y="114" text-anchor="middle">120 V AC, building earth</text>
+  <text x="150" y="130" text-anchor="middle">GFCI today: UNVERIFIED (D-319)</text>
+
+  <rect x="300" y="80" width="320" height="62" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="460" y="98" text-anchor="middle" font-weight="bold">GFCI, Class A (about 4 to 6 mA, UNVERIFIED)</text>
+  <text x="460" y="114" text-anchor="middle">Not required before the test track's first power-on;</text>
+  <text x="460" y="130" text-anchor="middle">required on the full layout (D-451, D-522 L7). None chosen.</text>
+
+  <rect x="660" y="80" width="280" height="62" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="800" y="98" text-anchor="middle" font-weight="bold">Switched power bar</text>
+  <text x="800" y="114" text-anchor="middle">120 V AC, grounded, own breaker</text>
+  <text x="800" y="130" text-anchor="middle">Not chosen (D-331, P-52)</text>
+
+  <rect x="980" y="80" width="300" height="62" fill="#ffffff" stroke="#000000"/>
+  <text x="1130" y="98" text-anchor="middle" font-weight="bold">Leakage on one GFCI</text>
+  <text x="1130" y="114" text-anchor="middle">GST40A: up to 0.75 mA at 240 V each</text>
+  <text x="1130" y="130" text-anchor="middle">No 120 V register yet (P5-21, PA-41, Q-129)</text>
+
+  <g stroke="#000000" stroke-width="2" fill="none">
+    <line x1="260" y1="111" x2="300" y2="111"/>
+    <line x1="620" y1="111" x2="660" y2="111"/>
+    <polyline points="800,142 800,162"/>
+    <line x1="135" y1="162" x2="1185" y2="162"/>
+    <line x1="135" y1="162" x2="135" y2="185"/>
+    <line x1="345" y1="162" x2="345" y2="185"/>
+    <line x1="555" y1="162" x2="555" y2="185"/>
+    <line x1="765" y1="162" x2="765" y2="185"/>
+    <line x1="975" y1="162" x2="975" y2="185"/>
+    <line x1="1185" y1="162" x2="1185" y2="185"/>
+  </g>
+  <text x="820" y="157" font-size="10">120 V AC to each plug-in supply (one plug per supply)</text>
+
+  <!-- Supplies row -->
+  <rect x="40" y="185" width="190" height="80" fill="#ffffff" stroke="#000000"/>
+  <text x="135" y="202" text-anchor="middle" font-weight="bold">Raspberry Pi 27 W supply</text>
+  <text x="135" y="218" text-anchor="middle">5.1 V 5 A, USB-C PD</text>
+  <text x="135" y="234" text-anchor="middle">Two-pin plug (PA-56)</text>
+  <text x="135" y="250" text-anchor="middle">D-401; old unit: Q-131 (PQ-4)</text>
+
+  <rect x="250" y="185" width="190" height="80" fill="#ffffff" stroke="#000000"/>
+  <text x="345" y="202" text-anchor="middle" font-weight="bold">Display mains cord</text>
+  <text x="345" y="218" text-anchor="middle">120 V AC</text>
+  <text x="345" y="234" text-anchor="middle">3-prong or 2-prong:</text>
+  <text x="345" y="250" text-anchor="middle">UNVERIFIED (H6)</text>
+
+  <rect x="460" y="185" width="190" height="80" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="555" y="202" text-anchor="middle" font-weight="bold">Command station supply</text>
+  <text x="555" y="218" text-anchor="middle">14 to 16 V DC advised (P5-19)</text>
+  <text x="555" y="234" text-anchor="middle">Floating 0 V (D-327)</text>
+  <text x="555" y="250" text-anchor="middle">NOT CHOSEN</text>
+
+  <rect x="670" y="185" width="190" height="80" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="765" y="202" text-anchor="middle" font-weight="bold">Booster supply</text>
+  <text x="765" y="218" text-anchor="middle">14 to 16 V DC, floating</text>
+  <text x="765" y="234" text-anchor="middle">NOT CHOSEN</text>
+  <text x="765" y="250" text-anchor="middle">J201 jack rated 5 A (PA-2)</text>
+
+  <rect x="880" y="185" width="190" height="80" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="975" y="202" text-anchor="middle" font-weight="bold">psu_mega (hut 0)</text>
+  <text x="975" y="218" text-anchor="middle">7 to 12 V DC, barrel jack</text>
+  <text x="975" y="234" text-anchor="middle">Floating required</text>
+  <text x="975" y="250" text-anchor="middle">NOT CHOSEN (P5-23)</text>
+
+  <rect x="1090" y="185" width="190" height="80" fill="#ffffff" stroke="#000000"/>
+  <text x="1185" y="202" text-anchor="middle" font-weight="bold">MEAN WELL GST40A12-P1J</text>
+  <text x="1185" y="218" text-anchor="middle">12 V 3.34 A 40 W, floating</text>
+  <text x="1185" y="234" text-anchor="middle">(-V not tied to FG)</text>
+  <text x="1185" y="250" text-anchor="middle">Undersized (J-10; Q-187)</text>
+
+  <!-- Power lines supplies to domains -->
+  <g stroke="#000000" stroke-width="2" fill="none">
+    <line x1="135" y1="265" x2="135" y2="380"/>
+    <line x1="345" y1="265" x2="345" y2="380"/>
+    <line x1="555" y1="265" x2="555" y2="380"/>
+    <line x1="765" y1="265" x2="765" y2="380"/>
+    <line x1="975" y1="265" x2="975" y2="380"/>
+    <line x1="1185" y1="265" x2="1185" y2="380"/>
+  </g>
+  <text x="141" y="290" font-size="10">5.1 V, USB-C</text>
+  <text x="351" y="290" font-size="10">120 V AC</text>
+  <text x="490" y="282" font-size="10">DC to J201</text>
+  <text x="771" y="282" font-size="10">DC to J201</text>
+  <text x="981" y="300" font-size="10">7 to 12 V, barrel</text>
+  <text x="1191" y="290" font-size="10">12 V, fused per</text>
+  <text x="1191" y="302" font-size="10">node (J-13)</text>
+
+  <!-- K1 relay: track power stop and master e-stop -->
+  <rect x="470" y="290" width="380" height="58" fill="#fff0f0" stroke="#c00000" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="660" y="306" text-anchor="middle" font-weight="bold">K1: TRACK POWER STOP and master e-stop (D-441, D-509)</text>
+  <text x="660" y="322" text-anchor="middle">Latching relay or contactor, a DC-rated contact in each CSB1 J201</text>
+  <text x="660" y="338" text-anchor="middle">lead, open when de-energised, separate manual reset (PAQ-1 (a), Q-181)</text>
+
+  <!-- Domain row -->
+  <rect x="40" y="380" width="400" height="140" fill="#f4f4ff" stroke="#000000"/>
+  <text x="240" y="398" text-anchor="middle" font-weight="bold">[P] Pi domain</text>
+  <text x="240" y="414" text-anchor="middle">Raspberry Pi 5 (D-401), HDMI display, keyboard</text>
+  <text x="240" y="430" text-anchor="middle">Earthed only through a 3-prong display cord, if any (PA-56)</text>
+  <text x="240" y="446" text-anchor="middle">Nothing on the GPIO header; USB links only (D-267)</text>
+  <text x="240" y="462" text-anchor="middle">Runs KITT LINK and the dispatcher: not a safety device</text>
+  <text x="240" y="478" text-anchor="middle">(CLAUDE.md; D-509: no e-stop runs through the Pi)</text>
+  <text x="240" y="494" text-anchor="middle">USB for data only (D-242); the CSB1 logic still draws from</text>
+  <text x="240" y="510" text-anchor="middle">isolator VBUS unless the VBUS-open lead is fitted (PA-1)</text>
+
+  <rect x="460" y="380" width="190" height="140" fill="#fff8ec" stroke="#000000"/>
+  <text x="555" y="398" text-anchor="middle" font-weight="bold">[T1] CS track (domain)</text>
+  <text x="555" y="414" text-anchor="middle">EX-CSB1 (command station)</text>
+  <text x="555" y="430" text-anchor="middle">One output: main district</text>
+  <text x="555" y="446" text-anchor="middle">Other: programming track</text>
+  <text x="555" y="462" text-anchor="middle">(D-440; rename, D-567)</text>
+  <text x="555" y="478" text-anchor="middle">0 V = rails = USB 0 V</text>
+  <text x="555" y="494" text-anchor="middle">Feeders on a plug-in</text>
+  <text x="555" y="510" text-anchor="middle">connector (D-327 item 3)</text>
+
+  <rect x="670" y="380" width="190" height="140" fill="#fff8ec" stroke="#000000"/>
+  <text x="765" y="398" text-anchor="middle" font-weight="bold">[T2] Booster track (domain)</text>
+  <text x="765" y="414" text-anchor="middle">EX-CSB1 (booster)</text>
+  <text x="765" y="430" text-anchor="middle">Districts A1 and A2</text>
+  <text x="765" y="446" text-anchor="middle">No Pi link (PC flash only)</text>
+  <text x="765" y="462" text-anchor="middle">Trips not latched or</text>
+  <text x="765" y="478" text-anchor="middle">reported (P5-110, Q-164)</text>
+  <text x="765" y="494" text-anchor="middle">Wheels join [T1] and [T2]</text>
+  <text x="765" y="510" text-anchor="middle">at district gaps (PA-42)</text>
+
+  <rect x="880" y="380" width="190" height="140" fill="#f0f8f0" stroke="#000000"/>
+  <text x="975" y="398" text-anchor="middle" font-weight="bold">[H] Hut 0</text>
+  <text x="975" y="414" text-anchor="middle">Arduino Mega 2560</text>
+  <text x="975" y="430" text-anchor="middle">EPICAC lamps (psu_acc 5 V,</text>
+  <text x="975" y="446" text-anchor="middle">not chosen)</text>
+  <text x="975" y="462" text-anchor="middle">BD20 detector outputs</text>
+  <text x="975" y="478" text-anchor="middle">(coil sense; no contact: to confirm)</text>
+  <text x="975" y="494" text-anchor="middle">Own supply, USB for data</text>
+  <text x="975" y="510" text-anchor="middle">only (D-242, D-408)</text>
+
+  <rect x="1090" y="380" width="190" height="140" fill="#f0f8f0" stroke="#000000"/>
+  <text x="1185" y="398" text-anchor="middle" font-weight="bold">[N] Turnout nodes T1 to T4</text>
+  <text x="1185" y="414" text-anchor="middle">4 x Mega 2560 (D-408)</text>
+  <text x="1185" y="430" text-anchor="middle">Servos, lamps, 12 readers</text>
+  <text x="1185" y="446" text-anchor="middle">One 0 V group on one 12 V</text>
+  <text x="1185" y="462" text-anchor="middle">supply (Q-132, Q-187)</text>
+  <text x="1185" y="478" text-anchor="middle">Keep-alive relay drops</text>
+  <text x="1185" y="494" text-anchor="middle">servo, lamps, frog-enable</text>
+  <text x="1185" y="510" text-anchor="middle">(D-397, J-1)</text>
+
+  <!-- T1-T2 RailSync barrier -->
+  <line x1="650" y1="440" x2="670" y2="440" stroke="#000000" stroke-width="2"/>
+  <line x1="657" y1="430" x2="657" y2="450" stroke="#d06000" stroke-width="3"/>
+  <line x1="663" y1="430" x2="663" y2="450" stroke="#d06000" stroke-width="3"/>
+  <text x="660" y="360" text-anchor="middle" font-size="10" fill="#d06000">RailSync: TLP2361 opto (J110)</text>
+  <text x="660" y="372" text-anchor="middle" font-size="9" fill="#d06000">external series resistor required (PA-24)</text>
+  <line x1="660" y1="375" x2="660" y2="430" stroke="#d06000" stroke-width="1" stroke-dasharray="2,2"/>
+
+  <!-- Track to node coupling -->
+  <polyline points="820,520 820,548 1120,548 1120,520" fill="none" stroke="#000000" stroke-width="2"/>
+  <line x1="1060" y1="538" x2="1060" y2="558" stroke="#d06000" stroke-width="3"/>
+  <line x1="1066" y1="538" x2="1066" y2="558" stroke="#d06000" stroke-width="3"/>
+  <text x="968" y="562" text-anchor="end" font-size="10">DCC tap via 6N137 opto; frog feed via</text>
+  <text x="968" y="574" text-anchor="end" font-size="10">relay contacts (D-412, D-395)</text>
+
+  <!-- Pi USB links and isolators -->
+  <rect x="130" y="580" width="150" height="46" fill="#ffffff" stroke="#d06000" stroke-width="2"/>
+  <text x="205" y="596" text-anchor="middle" font-weight="bold">Adafruit 2107 #2</text>
+  <text x="205" y="610" text-anchor="middle">USB isolator</text>
+  <text x="205" y="622" text-anchor="middle" font-size="10">rating not read (PA-14)</text>
+
+  <rect x="480" y="580" width="150" height="46" fill="#ffffff" stroke="#d06000" stroke-width="2"/>
+  <text x="555" y="596" text-anchor="middle" font-weight="bold">Adafruit 2107 #1</text>
+  <text x="555" y="610" text-anchor="middle">USB isolator</text>
+  <text x="555" y="622" text-anchor="middle" font-size="10">rating not read (PA-14)</text>
+
+  <rect x="900" y="580" width="150" height="46" fill="#ffffff" stroke="#d06000" stroke-width="2"/>
+  <text x="975" y="596" text-anchor="middle" font-weight="bold">Adafruit 2107 #3</text>
+  <text x="975" y="610" text-anchor="middle">USB isolator</text>
+  <text x="975" y="622" text-anchor="middle" font-size="10">rating not read (PA-14)</text>
+
+  <g stroke="#1f4fbf" stroke-width="2" fill="none">
+    <line x1="205" y1="520" x2="205" y2="580"/>
+    <polyline points="300,520 300,603 480,603"/>
+    <line x1="555" y1="580" x2="555" y2="520"/>
+    <polyline points="360,520 360,660 880,660 880,603 900,603"/>
+    <line x1="975" y1="580" x2="975" y2="520"/>
+    <line x1="205" y1="626" x2="205" y2="690"/>
+    <polyline points="280,720 700,720"/>
+    <line x1="1185" y1="690" x2="1185" y2="520"/>
+  </g>
+  <text x="306" y="596" font-size="10" fill="#1f4fbf">USB</text>
+  <text x="561" y="545" font-size="10" fill="#1f4fbf">USB-C lead, VBUS open</text>
+  <text x="561" y="557" font-size="10" fill="#1f4fbf">(PA-1, proposed)</text>
+  <text x="366" y="654" font-size="10" fill="#1f4fbf">USB</text>
+  <text x="981" y="536" font-size="10" fill="#1f4fbf">USB-B</text>
+  <text x="211" y="550" font-size="10" fill="#1f4fbf">USB</text>
+  <text x="440" y="714" font-size="10" fill="#1f4fbf">CAN, Cat5e daisy chain</text>
+  <line x1="1175" y1="660" x2="1195" y2="660" stroke="#d06000" stroke-width="3"/>
+  <line x1="1175" y1="666" x2="1195" y2="666" stroke="#d06000" stroke-width="3"/>
+  <text x="1170" y="652" text-anchor="end" font-size="10" fill="#d06000">ISO1042 at each node (1060 Vrms)</text>
+  <text x="1170" y="680" text-anchor="end" font-size="10" fill="#d06000">with R1SX-0505 (not recorded)</text>
+
+  <rect x="130" y="690" width="150" height="60" fill="#ffffff" stroke="#000000"/>
+  <text x="205" y="706" text-anchor="middle" font-weight="bold">DSD TECH SH-C30G</text>
+  <text x="205" y="720" text-anchor="middle">USB-to-CAN, listen-only</text>
+  <text x="205" y="734" text-anchor="middle">(D-400); isolation not</text>
+  <text x="205" y="746" text-anchor="middle">rated (PA-44)</text>
+
+  <rect x="700" y="690" width="580" height="60" fill="#f4f4ff" stroke="#000000"/>
+  <text x="990" y="708" text-anchor="middle" font-weight="bold">[C] CAN island</text>
+  <text x="990" y="724" text-anchor="middle">SH-C30G CAN side, Cat5e chain, ISO1042 side 2 at each node, R1SX-0505 isolated supply</text>
+  <text x="990" y="740" text-anchor="middle">No 0 V reference: static bleed not settled (P5-48)</text>
+
+  <!-- Notes -->
+  <rect x="20" y="768" width="1260" height="112" fill="#ffffff" stroke="#000000"/>
+  <text x="30" y="785" font-weight="bold">Reading the figure</text>
+  <text x="30" y="801">Every decided path from a rail to the Pi crosses at least one barrier (P5-24): [T1] to [P] through 2107 #1; [N] to [P] through ISO1042, SH-C30G and 2107 #2; [H] to [P] through 2107 #3.</text>
+  <text x="30" y="817">None of these barriers protects people, and none has a rating read for the part as bought (PA-14, PA-42). [T1] and [T2] are joined by loco wheels at every district gap.</text>
+  <text x="30" y="833">Test oval today: one person, no e-stop required (CLAUDE.md:56-57); the stop is a hand on the track power cut (CLAUDE.md:66-70). K1 must latch before the first live run (D-441).</text>
+  <text x="30" y="849">Full layout: K1 also opens every station's 24 V; station e-stops ES1 to ES5 act on their own station only; ES6 and ES7 (full build-out, candidate C3) are reach stops (D-509, D-518; FS:699-706; P5-414).</text>
+  <text x="30" y="865">Pi to BOS-1 and stations: through a hub and isolators (D-503, D-545). [T1], [T2], [N], [H], [C], [P] and [E] are domain labels (C.2.3); the test oval turnouts T1 to T4 are a different thing.</text>
+
+  <!-- Legend -->
+  <rect x="20" y="890" width="1260" height="56" fill="#ffffff" stroke="#000000"/>
+  <text x="30" y="908" font-weight="bold">Legend</text>
+  <line x1="90" y1="904" x2="140" y2="904" stroke="#000000" stroke-width="2"/>
+  <text x="146" y="908">power (label gives voltage)</text>
+  <line x1="320" y1="904" x2="370" y2="904" stroke="#1f4fbf" stroke-width="2"/>
+  <text x="376" y="908">data link (USB, CAN)</text>
+  <line x1="530" y1="896" x2="530" y2="912" stroke="#d06000" stroke-width="3"/>
+  <line x1="536" y1="896" x2="536" y2="912" stroke="#d06000" stroke-width="3"/>
+  <text x="546" y="908">isolation barrier on a line; orange box = isolator board</text>
+  <rect x="880" y="896" width="30" height="14" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="916" y="908">not chosen or not designed</text>
+  <rect x="90" y="920" width="30" height="14" fill="#fff0f0" stroke="#c00000" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="126" y="932">stop device (proposed form)</text>
+  <rect x="320" y="920" width="30" height="14" fill="#fff8ec" stroke="#000000"/>
+  <text x="356" y="932">track domain (rails at this 0 V)</text>
+  <rect x="580" y="920" width="30" height="14" fill="#f0f8f0" stroke="#000000"/>
+  <text x="616" y="932">low-voltage logic domain</text>
+  <rect x="800" y="920" width="30" height="14" fill="#f4f4ff" stroke="#000000"/>
+  <text x="836" y="932">Pi domain and CAN island</text>
+</svg>

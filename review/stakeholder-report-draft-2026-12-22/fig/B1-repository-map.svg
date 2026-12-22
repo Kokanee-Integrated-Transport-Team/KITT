@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1010" width="1240" height="1010" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <title>Figure B1. The KITT repository on main at 01e24ed: top folders, what each contains, and where it runs</title>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a11d1d"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777777"/></marker></defs>
+  <rect x="0" y="0" width="1240" height="1010" fill="#ffffff"/>
+  <text x="620.0" y="28" font-size="16" font-weight="bold" text-anchor="middle">Figure B1. The KITT repository on main at 01e24ed: top folders, what each contains, and where it runs</text>
+  <text x="620.0" y="47" font-size="11.5" text-anchor="middle">Read from the tree at 01e24ed (the merge of PR #92, 2026-12-22 20:46:39 UTC, 13:46 Vancouver, UTC-7; D-570). Box colour = where the folder's contents run or what they are (legend). Not a file listing: groups only.</text>
+  <text x="620.0" y="63" font-size="11.5" text-anchor="middle">Ron's records are on the separate orphan branch 'coordination', which is never merged into main, and are not shown.</text>
+  <rect x="20" y="80" width="590" height="270" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="28" y="96" font-size="12.5" font-weight="bold">services/pi_services/   (runs on the Raspberry Pi; Python 3.11, standard library only)</text>
+  <text x="30" y="115" font-size="11.5">KITT LINK viewer: 22 link_*.py modules, including link_monitor.py (entry point) and</text>
+  <text x="30" y="130" font-size="11.5">   link_monitor_gui.py (GTK window, tabs); kitt_admin.py (modes), remote_session.py</text>
+  <text x="30" y="145" font-size="11.5">Serial port owners and runs: dccex_serial.py (CSB1 transport, allowlist, port lock),</text>
+  <text x="30" y="160" font-size="11.5">   mega_feed.py (hut 0 Mega port owner), supervised_lap.py, supervised_drive.py,</text>
+  <text x="30" y="175" font-size="11.5">   drive_guardian.py, lap_scheduler.py (live runs refused in code), prog_reader.py</text>
+  <text x="30" y="190" font-size="11.5">Occupancy and planning, dry run: occupancy.py, link_occupancy.py, right_of_way.py,</text>
+  <text x="30" y="205" font-size="11.5">   dispatcher.py, dispatch_map.py, table_routing.py</text>
+  <text x="30" y="220" font-size="11.5">Throttle window, dry run: throttle_gui.py, throttle_modes.py, throttle_auth.py,</text>
+  <text x="30" y="235" font-size="11.5">   admin_token.py</text>
+  <text x="30" y="250" font-size="11.5">Orders and records: beer_orders.py, kitt_users.py, kitt_backup.py, kitt_mute.py,</text>
+  <text x="30" y="265" font-size="11.5">   kitt_inventory.py</text>
+  <text x="30" y="280" font-size="11.5">Lights worked out on the Pi: block_lights.py, beer_signal.py, power_lamp.py,</text>
+  <text x="30" y="295" font-size="11.5">   pi_temp_bar.py, epicac.py</text>
+  <text x="30" y="310" font-size="11.5">Cirkitt Designer: 17 cirkitt_*.py modules (checks, ERC, build lists, solver, scope, DCC)</text>
+  <text x="30" y="325" font-size="11.5">Scaffolds (placeholders that log or print; send nothing): train_orchestrator.py,</text>
+  <text x="30" y="340" font-size="11.5">   sensor_gateway.py, loadcell_monitor.py, display_dashboard.py</text>
+  <rect x="20" y="362" width="590" height="90" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="28" y="378" font-size="12.5" font-weight="bold">services/orders/, services/utils/, services/dispatch/   (Pi)</text>
+  <text x="30" y="397" font-size="11.5">orders/: api.py, models.py, storage.py (SQLite): an order service scaffold</text>
+  <text x="30" y="412" font-size="11.5">utils/kitt_time.py: every recorded time in UTC, Vancouver for reference (D-358)</text>
+  <text x="30" y="427" font-size="11.5">utils/mqtt_topics.py: MQTT topic names (no MQTT service is in use)</text>
+  <text x="30" y="442" font-size="11.5">dispatch/map.example.toml: an example dispatch map</text>
+  <rect x="20" y="464" width="590" height="105" rx="4" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="28" y="480" font-size="12.5" font-weight="bold">tests/   (runs on any PC and in CI; never opens hardware)</text>
+  <text x="30" y="499" font-size="11.5">unit/: 62 test_*.py files, about 1,950 test functions (1,953 'def test_' lines)</text>
+  <text x="30" y="514" font-size="11.5">integration/sim_train_run.py: a simulated train run</text>
+  <text x="30" y="529" font-size="11.5">Static safety tests: viewer and Cirkitt modules may not import serial, pty or fcntl,</text>
+  <text x="30" y="544" font-size="11.5">   use write-path names, open a device, start a program or send a signal</text>
+  <text x="30" y="559" font-size="11.5">   (test_link_monitor.py:455, test_link_debug.py:572, test_cirkitt_checks.py:279-332)</text>
+  <rect x="20" y="581" width="590" height="75" rx="4" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="28" y="597" font-size="12.5" font-weight="bold">.github/workflows/ci.yml   (runs on GitHub's servers)</text>
+  <text x="30" y="616" font-size="11.5">One job, 'tests': Ubuntu, Python 3.11, python -m unittest discover -s tests -p "test_*.py"</text>
+  <text x="30" y="631" font-size="11.5">Runs on every push, every pull request and every merge queue group (merge_group)</text>
+  <text x="30" y="646" font-size="11.5">GTK is not installed there, so window tests are skipped</text>
+  <rect x="20" y="668" width="590" height="135" rx="4" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="28" y="684" font-size="12.5" font-weight="bold">deploy/   (install files for the Pi)</text>
+  <text x="30" y="703" font-size="11.5">install.sh, uninstall.sh, README-deploy.md</text>
+  <text x="30" y="718" font-size="11.5">link-monitor/: run-link-monitor.sh (starts KITT LINK), desktop icons, setup-usbmon.sh</text>
+  <text x="30" y="733" font-size="11.5">systemd/user/kitt-mega-feed.service: the one complete service unit (starts mega_feed)</text>
+  <text x="30" y="748" font-size="11.5">systemd/system/: orchestrator, health, camera, mqtt units: placeholders</text>
+  <text x="30" y="763" font-size="11.5">   (their ExecStart lines are comments)</text>
+  <text x="30" y="778" font-size="11.5">udev/99-kitt-devices.rules: examples only; fixed device names (D-545) not built</text>
+  <text x="30" y="793" font-size="11.5">mosquitto/, paths/: broker configuration and a layout path example</text>
+  <rect x="20" y="815" width="590" height="45" rx="4" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="28" y="831" font-size="12.5" font-weight="bold">webapp/backend/data/   (data only)</text>
+  <text x="30" y="850" font-size="11.5">Leaderboard and staff roster JSON read by KITT LINK's Statistics and Users &amp; totals tabs; no server code</text>
+  <rect x="630" y="80" width="590" height="120" rx="4" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="638" y="96" font-size="12.5" font-weight="bold">kitt/   (layout configuration; one file runs on the CSB1)</text>
+  <text x="640" y="115" font-size="11.5">ex-csb1/myAutomation.ino, myConfig.h: the EX-RAIL sketch for the EX-CSB1 command</text>
+  <text x="640" y="130" font-size="11.5">   station (runs on the CSB1): logical blocks, turnouts, routes</text>
+  <text x="640" y="145" font-size="11.5">layouts/oval-4x8/: the test oval: track-plan.svg, map.toml, diagram.toml,</text>
+  <text x="640" y="160" font-size="11.5">   occupancy.toml, block_signals.toml, and a candidate sketch that is not flashed</text>
+  <text x="640" y="175" font-size="11.5">locos/roster.toml, writeups.toml; routes/routes.toml</text>
+  <text x="640" y="190" font-size="11.5">epicac.toml, pi_temp_bar.toml: light panel settings</text>
+  <rect x="630" y="212" width="590" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2"/>
+  <text x="638" y="228" font-size="12.5" font-weight="bold">firmware/   (runs on the microcontroller boards)</text>
+  <text x="640" y="247" font-size="11.5">arduino/kitt_mega/kitt_mega.ino: the hut 0 Arduino Mega sketch on /dev/ttyACM0</text>
+  <text x="640" y="262" font-size="11.5">   (BD20 OCC lines, RFID TAG lines, track power lamp, Pi temperature bar)</text>
+  <text x="640" y="277" font-size="11.5">arduino/bd20_bench_test, mega_pin_test: bench test sketches</text>
+  <text x="640" y="292" font-size="11.5">arduino/mega_io, rfid_reader_mega: older one-job sketches that kitt_mega replaced</text>
+  <text x="640" y="307" font-size="11.5">elevator_controller, fridge_controller, lift_controller, rfid_reader: MicroPython</text>
+  <text x="640" y="322" font-size="11.5">   placeholders in .ino files. The Rev H station firmware is not on main</text>
+  <rect x="630" y="344" width="590" height="105" rx="4" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="638" y="360" font-size="12.5" font-weight="bold">hardware/   (data: the wiring model and the parts library)</text>
+  <text x="640" y="379" font-size="11.5">wiring/kitt-system.toml: the one system model (devices, power and logic links);</text>
+  <text x="640" y="394" font-size="11.5">   test-track.toml (wiring level); inventory.toml (every device and its stage).</text>
+  <text x="640" y="409" font-size="11.5">   Read by KITT LINK's System tab and by Cirkitt. Today: the pre-fault test track</text>
+  <text x="640" y="424" font-size="11.5">parts/: 19 part files (pins, pin types, voltage limits), for example ex-csb1.toml</text>
+  <text x="640" y="439" font-size="11.5">bom/parts.csv; 3d/turnout-signal/; schematics/ (README only)</text>
+  <rect x="630" y="461" width="590" height="120" rx="4" fill="#eeeeee" stroke="#555555" stroke-width="1.2"/>
+  <text x="638" y="477" font-size="12.5" font-weight="bold">docs/   (design and operating documents; 28 top-level pages)</text>
+  <text x="640" y="496" font-size="11.5">SAFETY.md, permission-modes.md, link-monitor.md, kitt-link-alarms.md,</text>
+  <text x="640" y="511" font-size="11.5">   supervised-drive.md, lap-test.md, safe-start-design.md, commissioning.md,</text>
+  <text x="640" y="526" font-size="11.5">   throttle-design.md, beer-delivery-runs.md, cirkitt-designer.md, ARCHITECTURE.md</text>
+  <text x="640" y="541" font-size="11.5">om/: test oval O&amp;M pages (products, installation, commissioning,</text>
+  <text x="640" y="556" font-size="11.5">   maintenance, full layout, the 2026-12-15 incident)</text>
+  <text x="640" y="571" font-size="11.5">cirkitt/: Cirkitt scope (accepted by D-229), repository audit and status</text>
+  <rect x="630" y="593" width="590" height="75" rx="4" fill="#eeeeee" stroke="#555555" stroke-width="1.2"/>
+  <text x="638" y="609" font-size="12.5" font-weight="bold">Repository root</text>
+  <text x="640" y="628" font-size="11.5">CLAUDE.md: the rules every session follows (safety rules, port owners, code rules)</text>
+  <text x="640" y="643" font-size="11.5">README.md, CONTRIBUTING.md, LICENSE, requirements.txt (optional extras only), .gitignore</text>
+  <text x="640" y="658" font-size="11.5">_codeql_detected_source_root: a link left by GitHub code scanning (CodeQL); not used by KITT</text>
+  <rect x="630" y="680" width="590" height="90" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="638" y="696" font-size="12.5" font-weight="bold">Not in git: services/data/ on the Pi</text>
+  <text x="640" y="715" font-size="11.5">Users, orders (orders.db, beer_queue.json), admin audit log, backups, lap logs,</text>
+  <text x="640" y="730" font-size="11.5">   link_monitor.jsonl, occupancy_report.json, occupancy_halt.json,</text>
+  <text x="640" y="745" font-size="11.5">   roster_overrides.json. Stays on the Pi and is listed in .gitignore</text>
+  <text x="640" y="760" font-size="11.5">   (CLAUDE.md, 'Private data')</text>
+  <text x="20" y="905" font-size="13" font-weight="bold">Legend</text>
+  <rect x="20" y="915" width="26" height="16" rx="2" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="52" y="928" font-size="11.5">Runs on the Raspberry Pi</text>
+  <rect x="225" y="915" width="26" height="16" rx="2" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2"/>
+  <text x="257" y="928" font-size="11.5">Runs on a microcontroller board</text>
+  <rect x="430" y="915" width="26" height="16" rx="2" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="462" y="928" font-size="11.5">Data and configuration files</text>
+  <rect x="635" y="915" width="26" height="16" rx="2" fill="#eeeeee" stroke="#555555" stroke-width="1.2"/>
+  <text x="667" y="928" font-size="11.5">Documents and rules</text>
+  <rect x="840" y="915" width="26" height="16" rx="2" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="872" y="928" font-size="11.5">Tests, CI and install tooling</text>
+  <rect x="1045" y="915" width="26" height="16" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="1077" y="928" font-size="11.5">Kept on the Pi only, never in git</text>
+  <text x="20" y="955" font-size="11">File and test counts were taken from the tree at 01e24ed on 2026-12-22 (61 test files and 1,941 test lines at 8f52c19, before #92). 'Scaffold' and 'placeholder' mean the file exists but does no working job yet.</text>
+  <text x="20" y="971" font-size="11">Section B.2 gives the same map as a table with the O&amp;M relevance of each folder.</text>
+</svg>

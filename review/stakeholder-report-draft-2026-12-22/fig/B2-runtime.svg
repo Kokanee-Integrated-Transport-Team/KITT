@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 1075" width="1290" height="1075" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <title>Figure B2. Runtime picture: the programs on the Pi, the boards, how they talk, and the stops that must not depend on the Pi</title>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a11d1d"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777777"/></marker></defs>
+  <rect x="0" y="0" width="1290" height="1075" fill="#ffffff"/>
+  <text x="645.0" y="28" font-size="16" font-weight="bold" text-anchor="middle">Figure B2. Runtime picture: the programs on the Pi, the boards, how they talk, and the stops that must not depend on the Pi</text>
+  <text x="645.0" y="47" font-size="11.5" text-anchor="middle">Main at 01e24ed and the decided test oval. Solid outline: on main. Dashed outline: decided or planned, not built. Schematic, not to scale.</text>
+  <text x="645.0" y="63" font-size="11.5" text-anchor="middle">Nothing is powered (D-215 as amended by D-451). The Pi used before the fault was lost (D-206); the replacement is approved (D-401) and not yet in service.</text>
+  <rect x="20" y="76" width="1250" height="432" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+  <text x="30" y="94" font-size="12.5" font-weight="bold">Raspberry Pi 5 (P-1): runs every KITT program below. Wi-Fi client only, no SSH, no listening service (D-544, D-553). Header pins unused (D-267).</text>
+  <rect x="40" y="106" width="430" height="150" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="48" y="122" font-size="12.5" font-weight="bold">KITT LINK viewer (link_monitor --gui)</text>
+  <text x="50" y="141" font-size="11.5">One GTK process, started from the desktop icon (run-link-monitor.sh)</text>
+  <text x="50" y="156" font-size="11.5">Banner: NOT A SAFETY DEVICE (link_monitor.py:70). Opens no serial port</text>
+  <text x="50" y="171" font-size="11.5">Tabs: Monitor, Sensors, System, Wiring, Schedule, Statistics, Orders,</text>
+  <text x="50" y="186" font-size="11.5">Console, Test &amp; routes, Users &amp; totals, Roster, Cirkitt Designer (B.4)</text>
+  <text x="50" y="201" font-size="11.5">Occupancy engine runs inside it (link_occupancy.py, occupancy.py; P5-509)</text>
+  <text x="50" y="216" font-size="11.5">Modes: normal, admin, developer; Pi sudo through PAM (kitt_admin.py)</text>
+  <text x="50" y="231" font-size="11.5">Remote session: view only in every mode, every stop kept (D-497, D-495)</text>
+  <text x="50" y="246" font-size="11.5">usbmon reader: read-only copy of the CSB1's USB traffic (link_usbmon.py)</text>
+  <rect x="40" y="290" width="430" height="105" rx="4" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="48" y="306" font-size="12.5" font-weight="bold">Files in services/data (on the Pi, never in git)</text>
+  <text x="50" y="325" font-size="11.5">occupancy_report.json: rewritten every 2 s; older than 10 s = all UNKNOWN</text>
+  <text x="50" y="340" font-size="11.5">occupancy_halt.json: the HALT latch, kept until an admin acknowledges it</text>
+  <text x="50" y="355" font-size="11.5">roster_overrides.json: train ranking only (D-325)</text>
+  <text x="50" y="370" font-size="11.5">orders.db, beer_queue.json: beer orders; admin_audit.jsonl: admin actions</text>
+  <text x="50" y="385" font-size="11.5">link_monitor.jsonl: KITT LINK's log, reloaded as history only (D-310)</text>
+  <rect x="40" y="420" width="430" height="60" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="48" y="436" font-size="12.5" font-weight="bold">Throttle window (throttle_gui.py)</text>
+  <text x="50" y="455" font-size="11.5">DRY RUN: opens no port and sends nothing (throttle_gui.py:3)</text>
+  <text x="50" y="470" font-size="11.5">Opened from KITT LINK; reads the occupancy report and the HALT</text>
+  <rect x="600" y="106" width="400" height="90" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="608" y="122" font-size="12.5" font-weight="bold">Supervised lap or drive (lap_scheduler supervised)</text>
+  <text x="610" y="141" font-size="11.5">Owns /dev/ttyUSB0: flock; TIOCEXCL for the drive only</text>
+  <text x="610" y="156" font-size="11.5">Sends only allowlisted DCC-EX commands (dccex_serial.py)</text>
+  <text x="610" y="171" font-size="11.5">A person answers the checklist, ON and GO at the keyboard</text>
+  <text x="610" y="186" font-size="11.5">Live runs refused in code (lap_scheduler.py:677-678)</text>
+  <rect x="600" y="210" width="250" height="60" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="608" y="226" font-size="12.5" font-weight="bold">drive_guardian.py</text>
+  <text x="610" y="245" font-size="11.5">Sends the stop sequence if the</text>
+  <text x="610" y="260" font-size="11.5">drive program dies</text>
+  <rect x="600" y="282" width="400" height="60" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="608" y="298" font-size="12.5" font-weight="bold">mega_feed (systemd user service)</text>
+  <text x="610" y="317" font-size="11.5">Owns /dev/ttyACM0 (flock). Reads OCC, TAG and READY lines</text>
+  <text x="610" y="332" font-size="11.5">Writes only lamp letters, '?' and temperature bar letters</text>
+  <rect x="600" y="354" width="400" height="45" rx="4" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="608" y="370" font-size="12.5" font-weight="bold">prog_reader.py</text>
+  <text x="610" y="389" font-size="11.5">Borrows /dev/ttyUSB0 for about 1 s, only when no owner has it</text>
+  <rect x="600" y="410" width="400" height="86" rx="4" fill="#ffffff" stroke="#777777" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="608" y="426" font-size="12.5" font-weight="bold">Not built: planned Pi programs</text>
+  <text x="610" y="444" font-size="11.5">CAN reader on can0, listen-only (D-400; P5-115)</text>
+  <text x="610" y="458" font-size="11.5">Machine and BOS-1 link owners with link specs (D-545; P5-102)</text>
+  <text x="610" y="472" font-size="11.5">Standing CSB1 writer: Pi-alive expiry, lined latches (P5-103)</text>
+  <text x="610" y="486" font-size="11.5">Delivery run service (docs/beer-delivery-runs.md); armed dispatcher</text>
+  <rect x="1030" y="106" width="230" height="330" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+  <text x="1038" y="122" font-size="12.5" font-weight="bold">How the programs talk</text>
+  <text x="1040" y="141" font-size="11">(1) Tap datagram: a JSON copy of</text>
+  <text x="1040" y="156" font-size="11">each serial line, sent by the port</text>
+  <text x="1040" y="171" font-size="11">owner to kitt-link.sock. Never blocks;</text>
+  <text x="1040" y="186" font-size="11">dropped if nobody listens (link_tap.py)</text>
+  <text x="1040" y="201" font-size="11">(2) KITT LINK to the lap: start</text>
+  <text x="1040" y="216" font-size="11">(developer mode, local only), STOP</text>
+  <text x="1040" y="231" font-size="11">LAP (SIGINT, any mode, D-495), MUTE</text>
+  <text x="1040" y="246" font-size="11">request on kitt-lap-control.sock</text>
+  <text x="1040" y="261" font-size="11">(D-318)</text>
+  <text x="1040" y="276" font-size="11">(3) Lamp letters from the lap to</text>
+  <text x="1040" y="291" font-size="11">mega_feed on the lamp socket</text>
+  <text x="1040" y="306" font-size="11">(power_lamp.py)</text>
+  <text x="1040" y="321" font-size="11">(4) KITT LINK writes the shared</text>
+  <text x="1040" y="336" font-size="11">files in services/data</text>
+  <text x="1040" y="351" font-size="11">(5) The Throttle window reads the</text>
+  <text x="1040" y="366" font-size="11">occupancy report, the HALT and</text>
+  <text x="1040" y="381" font-size="11">roster_overrides.json (D-325);</text>
+  <text x="1040" y="396" font-size="11">block_lights.py reads the report</text>
+  <text x="1040" y="411" font-size="11">Each serial port has one owner at</text>
+  <text x="1040" y="426" font-size="11">a time (CLAUDE.md, 'Serial ports').</text>
+  <line x1="600" y1="140" x2="470" y2="140" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <rect x="517" y="123" width="23" height="15" fill="#ffffff"/>
+  <text x="520" y="134" font-size="11">(1)</text>
+  <path d="M600,300 H540 V250 H470" fill="none" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <rect x="541" y="279" width="23" height="15" fill="#ffffff"/>
+  <text x="544" y="290" font-size="11">(1)</text>
+  <line x1="470" y1="185" x2="600" y2="185" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <rect x="517" y="169" width="23" height="15" fill="#ffffff"/>
+  <text x="520" y="180" font-size="11">(2)</text>
+  <line x1="950" y1="200" x2="950" y2="282" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <rect x="953" y="235" width="23" height="15" fill="#ffffff"/>
+  <text x="956" y="246" font-size="11">(3)</text>
+  <line x1="150" y1="256" x2="150" y2="290" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <rect x="155" y="273" width="23" height="15" fill="#ffffff"/>
+  <text x="158" y="284" font-size="11">(4)</text>
+  <line x1="300" y1="420" x2="300" y2="399" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <rect x="305" y="405" width="23" height="15" fill="#ffffff"/>
+  <text x="308" y="416" font-size="11">(5)</text>
+  <rect x="20" y="565" width="198" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2"/>
+  <text x="28" y="581" font-size="12.5" font-weight="bold">EX-CSB1 command station</text>
+  <text x="30" y="600" font-size="11">/dev/ttyUSB0, CH340, 115200</text>
+  <text x="30" y="615" font-size="11">baud, DCC-EX text commands</text>
+  <text x="30" y="630" font-size="11">Runs EX-RAIL: kitt/ex-csb1/</text>
+  <text x="30" y="645" font-size="11">myAutomation.ino</text>
+  <text x="30" y="660" font-size="11">Sole authority for track</text>
+  <text x="30" y="675" font-size="11">power and motion (D-001)</text>
+  <rect x="230" y="565" width="198" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="238" y="581" font-size="12.5" font-weight="bold">EX-CSB1 booster</text>
+  <text x="240" y="600" font-size="11">Districts A1 and A2 (D-440)</text>
+  <text x="240" y="615" font-size="11">DCC from the command</text>
+  <text x="240" y="630" font-size="11">station over RailSync</text>
+  <text x="240" y="645" font-size="11">No Pi link; its trips are</text>
+  <text x="240" y="660" font-size="11">not seen by the Pi (P5-110)</text>
+  <rect x="440" y="565" width="198" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2"/>
+  <text x="448" y="581" font-size="12.5" font-weight="bold">Hut 0 Arduino Mega 2560</text>
+  <text x="450" y="600" font-size="11">/dev/ttyACM0, 115200 baud</text>
+  <text x="450" y="615" font-size="11">Runs firmware/arduino/</text>
+  <text x="450" y="630" font-size="11">kitt_mega/kitt_mega.ino</text>
+  <text x="450" y="645" font-size="11">BD20 OCC lines, RFID TAG</text>
+  <text x="450" y="660" font-size="11">lines, track power lamp</text>
+  <rect x="650" y="565" width="198" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="658" y="581" font-size="12.5" font-weight="bold">CAN gateway SH-C30G</text>
+  <text x="660" y="600" font-size="11">Listen-only (D-400)</text>
+  <text x="660" y="615" font-size="11">Isolated CAN bus to the</text>
+  <text x="660" y="630" font-size="11">turnout nodes (D-408)</text>
+  <text x="660" y="645" font-size="11">No reader on the Pi yet</text>
+  <text x="660" y="660" font-size="11">(P5-115)</text>
+  <rect x="860" y="565" width="198" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="868" y="581" font-size="12.5" font-weight="bold">Rev H station boards</text>
+  <text x="870" y="600" font-size="11">Elevator, fridge, unloader,</text>
+  <text x="870" y="615" font-size="11">wall lift, hatches (audit L-10)</text>
+  <text x="870" y="630" font-size="11">J5: ISO7742 on the board, then</text>
+  <text x="870" y="645" font-size="11">a USB-serial adapter (D-333)</text>
+  <text x="870" y="660" font-size="11">with a serial number (D-545)</text>
+  <text x="870" y="675" font-size="11">Firmware not on main</text>
+  <rect x="1070" y="565" width="198" height="120" rx="4" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="1078" y="581" font-size="12.5" font-weight="bold">BOS-1 ordering station</text>
+  <text x="1080" y="600" font-size="11">Behind its own isolator</text>
+  <text x="1080" y="615" font-size="11">(D-503); orders in person</text>
+  <text x="1080" y="630" font-size="11">or at BOS-1 (D-501)</text>
+  <text x="1080" y="645" font-size="11">Link spec not written</text>
+  <text x="1080" y="660" font-size="11">(D-545 (2))</text>
+  <line x1="119" y1="508" x2="119" y2="565" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <rect x="122" y="538.5" width="61" height="14.5" fill="#ffffff"/>
+  <text x="125" y="549" font-size="10.5">USB serial</text>
+  <line x1="539" y1="508" x2="539" y2="565" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <rect x="542" y="538.5" width="61" height="14.5" fill="#ffffff"/>
+  <text x="545" y="549" font-size="10.5">USB serial</text>
+  <line x1="749" y1="508" x2="749" y2="565" stroke="#777777" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahg)" marker-start="url(#ahg)"/>
+  <rect x="752" y="538.5" width="77" height="14.5" fill="#ffffff"/>
+  <text x="755" y="549" font-size="10.5">USB (planned)</text>
+  <line x1="959" y1="508" x2="959" y2="565" stroke="#777777" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahg)" marker-start="url(#ahg)"/>
+  <rect x="962" y="538.5" width="77" height="14.5" fill="#ffffff"/>
+  <text x="965" y="549" font-size="10.5">USB (planned)</text>
+  <line x1="1169" y1="508" x2="1169" y2="565" stroke="#777777" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahg)" marker-start="url(#ahg)"/>
+  <rect x="1172" y="538.5" width="77" height="14.5" fill="#ffffff"/>
+  <text x="1175" y="549" font-size="10.5">USB (planned)</text>
+  <rect x="220" y="515.5" width="849" height="15.5" fill="#ffffff"/>
+  <text x="645.0" y="527" font-size="11" text-anchor="middle">USB 2.0 from the Pi: Adafruit 2107 isolator on the CSB1, Mega, CAN gateway and BOS-1 links; Rev H isolated on the board (J5, ISO7742). See note A</text>
+  <line x1="218" y1="640" x2="230" y2="640" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <text x="224" y="700" font-size="10.5" text-anchor="middle">RailSync: DCC signal</text>
+  <text x="224" y="713" font-size="10.5" text-anchor="middle">command station to booster</text>
+  <rect x="20" y="730" width="1250" height="225" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+  <rect x="20" y="730" width="1250" height="225" rx="4" fill="none" stroke="#a11d1d" stroke-width="2"/>
+  <text x="30" y="748" font-size="12.5" font-weight="bold" fill="#a11d1d">Stops that must work without the Pi or KITT LINK (D-509; CLAUDE.md:75). None of the designed stops is built; several are not designed.</text>
+  <rect x="32" y="760" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="40" y="776" font-size="12.5" font-weight="bold">Master e-stop</text>
+  <text x="42" y="795" font-size="11">Drops track and station power (D-509)</text>
+  <text x="42" y="810" font-size="11">As drafted it does not latch (PA-1);</text>
+  <text x="42" y="825" font-size="11">Q-181 open</text>
+  <rect x="342" y="760" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="350" y="776" font-size="12.5" font-weight="bold">Station e-stops</text>
+  <text x="352" y="795" font-size="11">Each removes its station's motor</text>
+  <text x="352" y="810" font-size="11">power (D-509); contact also read</text>
+  <text x="352" y="825" font-size="11">on Rev H J6 (PA-30)</text>
+  <rect x="652" y="760" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="660" y="776" font-size="12.5" font-weight="bold">Latching track power stop</text>
+  <text x="662" y="795" font-size="11">Fitted and proven on the bench</text>
+  <text x="662" y="810" font-size="11">before the first live run (D-441)</text>
+  <rect x="962" y="760" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="970" y="776" font-size="12.5" font-weight="bold">District latch-off on a trip</text>
+  <text x="972" y="795" font-size="11">Power back only on a person's</text>
+  <text x="972" y="810" font-size="11">command (D-441); booster</text>
+  <text x="972" y="825" font-size="11">districts cannot latch (P5-110)</text>
+  <rect x="32" y="848" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="40" y="864" font-size="12.5" font-weight="bold">Pi-alive and lined latch expiry</text>
+  <text x="42" y="883" font-size="11">In EX-RAIL on the CSB1: locos stop</text>
+  <text x="42" y="898" font-size="11">when the Pi stops refreshing</text>
+  <text x="42" y="913" font-size="11">(D-441, D-400; P5-103)</text>
+  <rect x="342" y="848" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="350" y="864" font-size="12.5" font-weight="bold">Turnout node keep-alive</text>
+  <text x="352" y="883" font-size="11">Node goes passive, points on</text>
+  <text x="352" y="898" font-size="11">the spring (D-397, D-408; J-1)</text>
+  <rect x="652" y="848" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="660" y="864" font-size="12.5" font-weight="bold">Elevator track cut-out</text>
+  <text x="662" y="883" font-size="11">Fail-safe, on cart at bottom</text>
+  <text x="662" y="898" font-size="11">(D-506; P5-13, PA-8)</text>
+  <rect x="962" y="848" width="298" height="80" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="970" y="864" font-size="12.5" font-weight="bold">Test oval today: in place</text>
+  <text x="972" y="883" font-size="11">A hand on the track power cut</text>
+  <text x="972" y="898" font-size="11">(CLAUDE.md:66-70): the only stop</text>
+  <text x="972" y="913" font-size="11">independent of the Pi (P5-4)</text>
+  <text x="30" y="946" font-size="11.5" fill="#a11d1d">Each acts on track power or station motor power directly. No stop path passes through the Pi. KITT LINK may show a stop's state as an indication only (PQ-501, card Q-197, open).</text>
+  <line x1="119" y1="730" x2="119" y2="685" stroke="#a11d1d" stroke-width="2" marker-end="url(#ahr)"/>
+  <rect x="122" y="713.5" width="55" height="14.5" fill="#ffffff"/>
+  <text x="125" y="724" font-size="10.5" fill="#a11d1d">hardwired</text>
+  <line x1="329" y1="730" x2="329" y2="685" stroke="#a11d1d" stroke-width="2" marker-end="url(#ahr)"/>
+  <rect x="332" y="713.5" width="55" height="14.5" fill="#ffffff"/>
+  <text x="335" y="724" font-size="10.5" fill="#a11d1d">hardwired</text>
+  <line x1="959" y1="730" x2="959" y2="685" stroke="#a11d1d" stroke-width="2" marker-end="url(#ahr)"/>
+  <rect x="962" y="713.5" width="55" height="14.5" fill="#ffffff"/>
+  <text x="965" y="724" font-size="10.5" fill="#a11d1d">hardwired</text>
+  <text x="20" y="977" font-size="13" font-weight="bold">Legend</text>
+  <rect x="90" y="965" width="26" height="15" rx="2" fill="#dbe9f7" stroke="#2b5d8c" stroke-width="1.2"/>
+  <text x="122" y="977" font-size="11">Program on the Pi</text>
+  <rect x="240" y="965" width="26" height="15" rx="2" fill="#fde7cf" stroke="#b5651d" stroke-width="1.2"/>
+  <text x="272" y="977" font-size="11">Board</text>
+  <rect x="330" y="965" width="26" height="15" rx="2" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="362" y="977" font-size="11">Shared files</text>
+  <rect x="455" y="965" width="26" height="15" rx="2" fill="#ffffff" stroke="#777777" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="487" y="977" font-size="11">Decided or planned, not built</text>
+  <rect x="670" y="965" width="26" height="15" rx="2" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="702" y="977" font-size="11">Stop or protection (hardware or CSB1)</text>
+  <line x1="930" y1="973" x2="970" y2="973" stroke="#1f5fa8" stroke-width="1.4" marker-end="url(#ahb)"/>
+  <text x="976" y="977" font-size="11">Between programs on the Pi</text>
+  <line x1="1135" y1="973" x2="1170" y2="973" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <text x="1176" y="977" font-size="11">USB serial</text>
+  <line x1="90" y1="997" x2="130" y2="997" stroke="#a11d1d" stroke-width="2" marker-end="url(#ahr)"/>
+  <text x="136" y="1001" font-size="11">Hardwired stop path that bypasses the Pi</text>
+  <line x1="400" y1="997" x2="440" y2="997" stroke="#777777" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahg)" marker-start="url(#ahg)"/>
+  <text x="446" y="1001" font-size="11">Planned USB link</text>
+  <text x="20" y="1045" font-size="11">Note A: the CSB1, CAN gateway and Mega each use their own Pi USB-A port through 2107 #1 to #3; hub H1 on the fourth port feeds BOS-1 (2107 #4)</text>
+  <text x="20" y="1060" font-size="11">and the Rev H J5 USB-serial adapters (physical audit L-2 to L-5, L-10, L-11; P-4; D-327, D-333, D-400, D-503).</text>
+  <text x="20" y="1027" font-size="11">More detail on KITT LINK's parts and links: review/phase5-steps-3-5/step5-kitt-link-roles.svg on the coordination branch. Hardware ids (P-, PA-) are from the physical connections audit.</text>
+</svg>

@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Arial, Helvetica, sans-serif" font-size="11">
+  <title>Figure C3. KITT fail-safe layers: what acts, whether it works with the Pi offline, and its status</title>
+  <rect x="0" y="0" width="1200" height="860" fill="#ffffff"/>
+  <text x="600" y="26" text-anchor="middle" font-size="16" font-weight="bold">Figure C3. KITT fail-safe layers: what acts, whether it works with the Pi offline, and its status</text>
+  <text x="600" y="45" text-anchor="middle">Layered view, not a wiring diagram. Layer 1 is the most direct (a person opens a circuit by hand); layer 8 depends on the Pi. Sources: system-review.md step 3</text>
+  <text x="600" y="61" text-anchor="middle">("Interlocks and fail-safes", I-1 to I-24) and step 5 ("Stops and protections that must work without the Pi or KITT LINK"). Nothing here is built or powered (D-215).</text>
+  <rect x="90" y="86" width="200" height="32" fill="#e8e8e8" stroke="#000000"/>
+  <text x="190.0" y="106" text-anchor="middle" font-weight="bold">Layer</text>
+  <rect x="290" y="86" width="330" height="32" fill="#e8e8e8" stroke="#000000"/>
+  <text x="455.0" y="106" text-anchor="middle" font-weight="bold">What it does</text>
+  <rect x="620" y="86" width="90" height="32" fill="#e8e8e8" stroke="#000000"/>
+  <text x="665.0" y="106" text-anchor="middle" font-weight="bold">Pi offline?</text>
+  <rect x="710" y="86" width="120" height="32" fill="#e8e8e8" stroke="#000000"/>
+  <text x="770.0" y="99" text-anchor="middle" font-weight="bold" font-size="10">Stops a train driven</text>
+  <text x="770.0" y="112" text-anchor="middle" font-weight="bold" font-size="10">by hand at the CSB1?</text>
+  <rect x="830" y="86" width="130" height="32" fill="#e8e8e8" stroke="#000000"/>
+  <text x="895.0" y="106" text-anchor="middle" font-weight="bold">Decision</text>
+  <rect x="960" y="86" width="220" height="32" fill="#e8e8e8" stroke="#000000"/>
+  <text x="1070.0" y="106" text-anchor="middle" font-weight="bold">Status on 2026-12-22</text>
+  <rect x="90" y="118" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="147.0" font-weight="bold">1. Hardwired e-stops</text>
+  <text x="98" y="161.0" font-weight="bold">(master and station)</text>
+  <rect x="290" y="118" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="140.0">Master: drops CSB1 DC and every station 24 V.</text>
+  <text x="296" y="154.0">Station: removes that station's motor power.</text>
+  <text x="296" y="168.0">Hardwired; none through the Pi.</text>
+  <rect x="620" y="118" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="154.0" text-anchor="middle">Yes</text>
+  <rect x="710" y="118" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="147.0" text-anchor="middle">Master: yes</text>
+  <text x="770.0" y="161.0" text-anchor="middle">Station: no</text>
+  <rect x="830" y="118" width="130" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="836" y="154.0">D-509, D-518</text>
+  <rect x="960" y="118" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="140.0" fill="#9a0000">Decided; not designed. Master does</text>
+  <text x="966" y="154.0" fill="#9a0000">not latch as drawn (PA-1); relay per</text>
+  <text x="966" y="168.0" fill="#9a0000">station needed (PA-30).</text>
+  <rect x="90" y="182" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="211.0" font-weight="bold">2. Track power stop</text>
+  <text x="98" y="225.0" font-weight="bold">(latching)</text>
+  <rect x="290" y="182" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="204.0">Cuts both CSB1 DC inputs and stays off;</text>
+  <text x="296" y="218.0">release cannot restore stored loco speeds.</text>
+  <text x="296" y="232.0">Proven on the bench before the first live run.</text>
+  <rect x="620" y="182" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="218.0" text-anchor="middle">Yes</text>
+  <rect x="710" y="182" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="218.0" text-anchor="middle">Yes</text>
+  <rect x="830" y="182" width="130" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="836" y="218.0">D-441</text>
+  <rect x="960" y="182" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="211.0" fill="#9a0000">Not built. How it latches is open</text>
+  <text x="966" y="225.0" fill="#9a0000">(Q-181, PAQ-1).</text>
+  <rect x="90" y="246" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="282.0" font-weight="bold">3. District latch after a trip</text>
+  <rect x="290" y="246" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="268.0">After a short trips a district it stays off,</text>
+  <text x="296" y="282.0">EX-RAIL sets its locos to speed 0, and power</text>
+  <text x="296" y="296.0">returns only on a person's command.</text>
+  <rect x="620" y="246" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="282.0" text-anchor="middle">Yes</text>
+  <rect x="710" y="246" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="282.0" text-anchor="middle">Yes</text>
+  <rect x="830" y="246" width="130" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="836" y="282.0">D-441</text>
+  <rect x="960" y="246" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="268.0" fill="#9a0000">Not built. Booster districts cannot</text>
+  <text x="966" y="282.0" fill="#9a0000">latch or report a trip (P5-110,</text>
+  <text x="966" y="296.0" fill="#9a0000">Q-164 PQ-104).</text>
+  <rect x="90" y="310" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="339.0" font-weight="bold">4. CSB1 Pi-alive expiry</text>
+  <text x="98" y="353.0" font-weight="bold">and lined-latch expiry</text>
+  <rect x="290" y="310" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="332.0">EX-RAIL on the CSB1 stops every loco when</text>
+  <text x="296" y="346.0">the Pi stops refreshing it; a Pi-set lined</text>
+  <text x="296" y="360.0">latch expires on its own.</text>
+  <rect x="620" y="310" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="332.0" text-anchor="middle">Yes (acts</text>
+  <text x="665.0" y="346.0" text-anchor="middle">when the Pi</text>
+  <text x="665.0" y="360.0" text-anchor="middle">stops)</text>
+  <rect x="710" y="310" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="332.0" text-anchor="middle" font-size="10">Pi-alive expiry:</text>
+  <text x="770.0" y="346.0" text-anchor="middle" font-size="10">yes, when the Pi stops</text>
+  <text x="770.0" y="360.0" text-anchor="middle" font-size="10">Lined latch: no</text>
+  <rect x="830" y="310" width="130" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="836" y="346.0">D-441, D-400</text>
+  <rect x="960" y="310" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="339.0" fill="#9a0000">Not built; needs one standing</text>
+  <text x="966" y="353.0" fill="#9a0000">CSB1 writer (P5-103).</text>
+  <rect x="90" y="374" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="410.0" font-weight="bold">5. Turnout node keep-alive</text>
+  <rect x="290" y="374" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="396.0">A hung or silent node drops servo, lamps and</text>
+  <text x="296" y="410.0">frog-enable; the Peco spring holds the points;</text>
+  <text x="296" y="424.0">a dead district gives no proceed aspect.</text>
+  <rect x="620" y="374" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="410.0" text-anchor="middle">Yes</text>
+  <rect x="710" y="374" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="396.0" text-anchor="middle">No: the node</text>
+  <text x="770.0" y="410.0" text-anchor="middle">goes passive</text>
+  <text x="770.0" y="424.0" text-anchor="middle">(P5-34)</text>
+  <rect x="830" y="374" width="130" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="836" y="403.0">D-397, D-329,</text>
+  <text x="836" y="417.0">D-395, D-412</text>
+  <rect x="960" y="374" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="396.0" fill="#9a0000">Not built; the ordered switch part</text>
+  <text x="966" y="410.0" fill="#9a0000">cannot do it (J-1, PA-3). Servo</text>
+  <text x="966" y="424.0" fill="#9a0000">power rule open (JQ-2).</text>
+  <rect x="90" y="438" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="474.0" font-weight="bold">6. Track cut-outs</text>
+  <rect x="290" y="438" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="460.0">Loading siding dead unless the cart is at the</text>
+  <text x="296" y="474.0">bottom, dead on a broken wire or failed relay.</text>
+  <text x="296" y="488.0">Unloading siding cut-out proposed.</text>
+  <rect x="620" y="438" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="474.0" text-anchor="middle">Yes</text>
+  <rect x="710" y="438" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="474.0" text-anchor="middle">Yes</text>
+  <rect x="830" y="438" width="130" height="64" fill="#eef7ee" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="836" y="467.0">D-506;</text>
+  <text x="836" y="481.0">PQ-301 open</text>
+  <rect x="960" y="438" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="460.0" fill="#9a0000">Not built. A welded contact is not</text>
+  <text x="966" y="474.0" fill="#9a0000">detected (BC-306). PQ-301 on</text>
+  <text x="966" y="488.0" fill="#9a0000">Q-193.</text>
+  <rect x="90" y="502" width="200" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="98" y="538.0" font-weight="bold">7. Passive safe states</text>
+  <rect x="290" y="502" width="330" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="296" y="524.0">With power removed: unloader plates open; the</text>
+  <text x="296" y="538.0">elevator, wall lift and fridge barrel hold</text>
+  <text x="296" y="552.0">under rated load (spring, brake, counterweight).</text>
+  <rect x="620" y="502" width="90" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="665.0" y="538.0" text-anchor="middle">Yes</text>
+  <rect x="710" y="502" width="120" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="770.0" y="538.0" text-anchor="middle">n/a</text>
+  <rect x="830" y="502" width="130" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="836" y="538.0">D-540, D-511</text>
+  <rect x="960" y="502" width="220" height="64" fill="#eef7ee" stroke="#000000"/>
+  <text x="966" y="524.0" fill="#9a0000">Not built; no mechanism designed</text>
+  <text x="966" y="538.0" fill="#9a0000">except riley316's plate study.</text>
+  <text x="966" y="552.0" fill="#9a0000">Release links: D-535.</text>
+  <rect x="90" y="566" width="200" height="64" fill="#f2f2f2" stroke="#000000"/>
+  <text x="98" y="602.0" font-weight="bold">8. Pi checks</text>
+  <rect x="290" y="566" width="330" height="64" fill="#f2f2f2" stroke="#000000"/>
+  <text x="296" y="582.0" font-size="10">Block known EMPTY by a fresh BD20 (unknown = occupied);</text>
+  <text x="296" y="594.0" font-size="10">block occupied while a turnout in it is not lined, its</text>
+  <text x="296" y="606.0" font-size="10">frog is dead or its node is silent (D-567); no timing</text>
+  <text x="296" y="618.0" font-size="10">separation; arrival check; next leg after a sensor or person.</text>
+  <rect x="620" y="566" width="90" height="64" fill="#f2f2f2" stroke="#000000"/>
+  <text x="665.0" y="595.0" text-anchor="middle">No: nothing</text>
+  <text x="665.0" y="609.0" text-anchor="middle">new starts</text>
+  <rect x="710" y="566" width="120" height="64" fill="#f2f2f2" stroke="#000000"/>
+  <text x="770.0" y="602.0" text-anchor="middle">No</text>
+  <rect x="830" y="566" width="130" height="64" fill="#f2f2f2" stroke="#000000"/>
+  <text x="836" y="588.0">D-001, D-213,</text>
+  <text x="836" y="602.0">D-222, D-425,</text>
+  <text x="836" y="616.0">D-567</text>
+  <rect x="960" y="566" width="220" height="64" fill="#f2f2f2" stroke="#000000"/>
+  <text x="966" y="588.0" fill="#9a0000">Decided in part; run service and</text>
+  <text x="966" y="602.0" fill="#9a0000">station links not built (I-1 to</text>
+  <text x="966" y="616.0" fill="#9a0000">I-14).</text>
+  <rect x="90" y="630" width="200" height="64" fill="#eef2fb" stroke="#000000"/>
+  <text x="98" y="666.0" font-weight="bold">9. People</text>
+  <rect x="290" y="630" width="330" height="64" fill="#eef2fb" stroke="#000000"/>
+  <text x="296" y="652.0">Every delivery run supervised; ON and GO</text>
+  <text x="296" y="666.0">answered by a person; two people and e-stop</text>
+  <text x="296" y="680.0">reach on the full layout; restore by a person.</text>
+  <rect x="620" y="630" width="90" height="64" fill="#eef2fb" stroke="#000000"/>
+  <text x="665.0" y="666.0" text-anchor="middle">n/a</text>
+  <rect x="710" y="630" width="120" height="64" fill="#eef2fb" stroke="#000000"/>
+  <text x="770.0" y="659.0" text-anchor="middle">Person at the</text>
+  <text x="770.0" y="673.0" text-anchor="middle">e-stop</text>
+  <rect x="830" y="630" width="130" height="64" fill="#eef2fb" stroke="#000000"/>
+  <text x="836" y="659.0">D-518, D-498,</text>
+  <text x="836" y="673.0">CLAUDE.md:56-57</text>
+  <rect x="960" y="630" width="220" height="64" fill="#eef2fb" stroke="#000000"/>
+  <text x="966" y="652.0" fill="#9a0000">Decided; the full-size test order</text>
+  <text x="966" y="666.0" fill="#9a0000">does not yet state the two-person</text>
+  <text x="966" y="680.0" fill="#9a0000">rule (BODC MAJOR 6).</text>
+  <polyline points="80,122 70,122 70,562 80,562" fill="none" stroke="#1a7a1a" stroke-width="2"/>
+  <text x="58" y="342.0" text-anchor="middle" fill="#1a7a1a" font-weight="bold" transform="rotate(-90 58 342.0)">Must work with the Pi offline (D-509; step 5)</text>
+  <polyline points="80,570 70,570 70,626 80,626" fill="none" stroke="#555555" stroke-width="2"/>
+  <text x="58" y="598.0" text-anchor="middle" fill="#555555" font-weight="bold" font-size="10" transform="rotate(-90 58 598.0)">Needs the Pi</text>
+  <polyline points="80,634 70,634 70,690 80,690" fill="none" stroke="#1f4fbf" stroke-width="2"/>
+  <text x="58" y="662.0" text-anchor="middle" fill="#1f4fbf" font-weight="bold" font-size="10" transform="rotate(-90 58 662.0)">People</text>
+  <line x1="30" y1="118" x2="30" y2="620" stroke="#000000" stroke-width="1.5"/>
+  <polygon points="25,616 35,616 30,628" fill="#000000"/>
+  <text x="22" y="374" text-anchor="middle" font-size="10" transform="rotate(-90 22 374)">more direct, fewer parts in the chain  to  more logic, more parts</text>
+  <rect x="20" y="708" width="1160" height="90" fill="#ffffff" stroke="#000000"/>
+  <text x="30" y="724" font-weight="bold">Reading the figure</text>
+  <text x="30" y="739">A train driven by hand from the CSB1 console bypasses the Pi and every Pi gate (D-425, P5-39). Layers 1, 2, 3 and 6 stop it; layer 4 stops it only through the</text>
+  <text x="30" y="752">Pi-alive expiry, when the Pi stops. A station e-stop stops its own machine, not the train (P5-308).</text>
+  <text x="30" y="765">Stock CommandStation-EX 5.6.6 starts every output off (main myAutomation.ino:201-203); the replacement boards' firmware version is unread (H3), so power-off at boot</text>
+  <text x="30" y="778">is UNVERIFIED. Under D-553 (2) the KITT build, and PAQ-1 (a)'s no-retry build, are flashed after the first power-on, so the D-441 bench proof comes after that flash.</text>
+  <text x="30" y="791">Today on the test oval the only stop that does not depend on the Pi is a hand on the track power cut (CLAUDE.md:66-70; docs/supervised-drive.md). KITT LINK is not a safety device (CLAUDE.md:75).</text>
+  <rect x="20" y="804" width="1160" height="44" fill="#ffffff" stroke="#000000"/>
+  <text x="30" y="822" font-weight="bold">Legend</text>
+  <rect x="90" y="812" width="30" height="14" fill="#eef7ee" stroke="#000000"/>
+  <text x="126" y="823">works without the Pi</text>
+  <rect x="300" y="812" width="30" height="14" fill="#f2f2f2" stroke="#000000"/>
+  <text x="336" y="823">depends on the Pi</text>
+  <rect x="510" y="812" width="30" height="14" fill="#eef2fb" stroke="#000000"/>
+  <text x="546" y="823">people</text>
+  <rect x="720" y="812" width="30" height="14" fill="#ffffff" stroke="#000000" stroke-dasharray="6,4"/>
+  <text x="756" y="823">decision partly open</text>
+  <text x="930" y="823" fill="#9a0000">red text = status gap</text>
+  <text x="30" y="840" font-size="10">BODC = review/delivery-bod-check-2026-12-22.md. BC- = step 3 physical checks. P5-, PA-, J- = findings in system-review.md. Q- = dashboard card.</text>
+</svg>

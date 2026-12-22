@@ -1,0 +1,449 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1243" viewBox="0 0 1800 1243" font-family="Arial, Helvetica, sans-serif">
+<rect x="0" y="0" width="1800" height="1243" fill="#ffffff"/>
+<defs>
+
+</defs>
+<text x="20.0" y="34.0" font-size="18" font-weight="bold" text-anchor="start" fill="#111">Figure A3. Status map: every KITT component by DECIDED, PROPOSED or NOT DEFINED (test oval and full size, paper only, 2026-12-22)</text>
+<text x="20.0" y="56.0" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">Not a wiring diagram. Each bar is one component or design item; the SA number matches the register in section A.4 (SA-93 to SA-102 were added in the final draft and sit in their groups). Colour and the letter give the status.</text>
+<text x="20.0" y="74.0" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">DECIDED means an owner decision (D-id) fixes the item; it may still be unbought, unbuilt and unpowered (D-215 as amended by D-451). PROPOSED means a review or design proposes it and an owner card is open or</text>
+<text x="20.0" y="92.0" font-size="12.5" font-weight="normal" text-anchor="start" fill="#333">not yet asked. NOT DEFINED means no part, design or method is chosen. For software, DECIDED means the code is on main 01e24ed (PR #92 merged, D-570); it does not mean the code is complete or safe to arm.</text>
+<rect x="20.0" y="120.0" width="430.0" height="388.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="28.0" y="140.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Command and track power</text>
+<rect x="26.0" y="150.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="165.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="165.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-01</text>
+<text x="104.0" y="165.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">EX-CSB1 command station</text>
+<rect x="26.0" y="175.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="190.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="190.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-02</text>
+<text x="104.0" y="190.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">EX-CSB1 booster 1</text>
+<rect x="26.0" y="200.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="215.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="215.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-03</text>
+<text x="104.0" y="215.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Booster scheme at full size</text>
+<rect x="26.0" y="225.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="240.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="240.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-04</text>
+<text x="104.0" y="240.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">CSB1 DC supplies (floating)</text>
+<rect x="26.0" y="250.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="265.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="265.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-05</text>
+<text x="104.0" y="265.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">RailSync source output</text>
+<rect x="26.0" y="275.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="290.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="290.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-06</text>
+<text x="104.0" y="290.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Reversing method, wellness route</text>
+<rect x="26.0" y="300.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="315.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="315.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-07</text>
+<text x="104.0" y="315.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Booster trip latch and restore</text>
+<rect x="26.0" y="325.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="340.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="340.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-08</text>
+<text x="104.0" y="340.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">District presence detectors (CSB1 side)</text>
+<rect x="26.0" y="350.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="365.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="365.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-09</text>
+<text x="104.0" y="365.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">PROG changeover switch</text>
+<rect x="26.0" y="375.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="390.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="390.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-10</text>
+<text x="104.0" y="390.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">District buses PD-1 to PD-5</text>
+<rect x="26.0" y="400.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="415.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="415.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-11</text>
+<text x="104.0" y="415.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Feeders 20 AWG or heavier</text>
+<rect x="26.0" y="425.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="440.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="440.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-12</text>
+<text x="104.0" y="440.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Track: code 100, 22 in radius, SL-E88/89</text>
+<rect x="26.0" y="450.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="465.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="465.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-95</text>
+<text x="104.0" y="465.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Track terminal blocks at each CSB1 output</text>
+<rect x="26.0" y="475.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="490.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="490.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-96</text>
+<text x="104.0" y="490.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Insulated gaps; G1 and G2 positions</text>
+<rect x="470.0" y="120.0" width="430.0" height="463.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="478.0" y="140.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Turnout nodes and other node boards</text>
+<rect x="476.0" y="150.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="165.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="165.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-13</text>
+<text x="554.0" y="165.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Mega 2560 + KS0006, test oval</text>
+<rect x="476.0" y="175.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="482.0" y="190.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="508.0" y="190.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-14</text>
+<text x="554.0" y="190.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Full-size board: Mega or Nano, per turnout or pair</text>
+<rect x="476.0" y="200.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="215.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="215.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-15</text>
+<text x="554.0" y="215.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">CAN interface MCP2515, ISO1042, R1SX</text>
+<rect x="476.0" y="225.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="240.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="240.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-16</text>
+<text x="554.0" y="240.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">CAN gateway SH-C30G, listen-only</text>
+<rect x="476.0" y="250.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="265.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="265.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-17</text>
+<text x="554.0" y="265.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">DCC tap 6N137 from own district</text>
+<rect x="476.0" y="275.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="482.0" y="290.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="508.0" y="290.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-18</text>
+<text x="554.0" y="290.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Node 12 V supply</text>
+<rect x="476.0" y="300.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="482.0" y="315.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="508.0" y="315.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-19</text>
+<text x="554.0" y="315.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Servo supply and keep-alive switch</text>
+<rect x="476.0" y="325.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="482.0" y="340.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="508.0" y="340.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-20</text>
+<text x="554.0" y="340.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Brown-out protection</text>
+<rect x="476.0" y="350.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="365.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="365.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-21</text>
+<text x="554.0" y="365.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Point contacts: microswitches</text>
+<rect x="476.0" y="375.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="482.0" y="390.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="508.0" y="390.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-22</text>
+<text x="554.0" y="390.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Frog relays G2R-1-E</text>
+<rect x="476.0" y="400.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="415.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="415.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-23</text>
+<text x="554.0" y="415.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">IR foul sensors TSSP4038, TSAL6200</text>
+<rect x="476.0" y="425.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="440.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="440.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-24</text>
+<text x="554.0" y="440.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Lamp drivers TBD62083APG</text>
+<rect x="476.0" y="450.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="465.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="465.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-25</text>
+<text x="554.0" y="465.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Real-time clock for street lamps</text>
+<rect x="476.0" y="475.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="490.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="490.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-26</text>
+<text x="554.0" y="490.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Huts, one per node</text>
+<rect x="476.0" y="500.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="482.0" y="515.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="508.0" y="515.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-27</text>
+<text x="554.0" y="515.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Monitor nodes M-PD2, M-PD1</text>
+<rect x="476.0" y="525.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="540.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="540.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-93</text>
+<text x="554.0" y="540.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Hut 0 Mega (test oval only)</text>
+<rect x="476.0" y="550.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="565.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="565.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-94</text>
+<text x="554.0" y="565.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">CAN terminators, 120 ohm, two ends only</text>
+<rect x="920.0" y="120.0" width="430.0" height="263.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="928.0" y="140.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Detection and RFID</text>
+<rect x="926.0" y="150.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="165.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="165.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-28</text>
+<text x="1004.0" y="165.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">NCE BD20, one per block</text>
+<rect x="926.0" y="175.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="932.0" y="190.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="958.0" y="190.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-29</text>
+<text x="1004.0" y="190.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Which board reads each BD20</text>
+<rect x="926.0" y="200.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="215.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="215.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-30</text>
+<text x="1004.0" y="215.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">PN532 V3 readers, 13.56 MHz</text>
+<rect x="926.0" y="225.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="932.0" y="240.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="958.0" y="240.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-31</text>
+<text x="1004.0" y="240.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Reader wiring on the oval nodes</text>
+<rect x="926.0" y="250.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="265.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="265.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-32</text>
+<text x="1004.0" y="265.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Full-size readers and reader nodes</text>
+<rect x="926.0" y="275.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="290.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="290.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-33</text>
+<text x="1004.0" y="290.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Stop-spot beams via a siding node</text>
+<rect x="926.0" y="300.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="315.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="315.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-34</text>
+<text x="1004.0" y="315.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Stop-beam path to a CSB1 input</text>
+<rect x="926.0" y="325.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="340.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="340.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-35</text>
+<text x="1004.0" y="340.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Block lights 2 to 4 data at full size</text>
+<rect x="926.0" y="350.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="365.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="365.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-36</text>
+<text x="1004.0" y="365.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Car-present check at the elevator top</text>
+<rect x="1370.0" y="120.0" width="430.0" height="438.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="1378.0" y="140.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Stations and machines</text>
+<rect x="1376.0" y="150.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="1382.0" y="165.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="1408.0" y="165.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-37</text>
+<text x="1454.0" y="165.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">BOS-1 perfboard station</text>
+<rect x="1376.0" y="175.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="190.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="190.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-38</text>
+<text x="1454.0" y="190.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">BOS-1 board v1 (design approved, D-311)</text>
+<rect x="1376.0" y="200.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="1382.0" y="215.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="1408.0" y="215.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-39</text>
+<text x="1454.0" y="215.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Fridge and can release (Rev H board 2)</text>
+<rect x="1376.0" y="225.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="1382.0" y="240.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="1408.0" y="240.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-40</text>
+<text x="1454.0" y="240.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Beer elevator (Rev H board 1)</text>
+<rect x="1376.0" y="250.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="1382.0" y="265.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="1408.0" y="265.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-41</text>
+<text x="1454.0" y="265.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Rev H J5 and J3 share one connector part</text>
+<rect x="1376.0" y="275.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="1382.0" y="290.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="1408.0" y="290.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-42</text>
+<text x="1454.0" y="290.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Glacier Station unloader</text>
+<rect x="1376.0" y="300.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="315.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="315.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-43</text>
+<text x="1454.0" y="315.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Glacier Station second board</text>
+<rect x="1376.0" y="325.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="1382.0" y="340.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="1408.0" y="340.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-44</text>
+<text x="1454.0" y="340.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Wall lift and pickup (Rev H board 4)</text>
+<rect x="1376.0" y="350.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="365.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="365.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-45</text>
+<text x="1454.0" y="365.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Wall lift hold and hand-clear sensor</text>
+<rect x="1376.0" y="375.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="390.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="390.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-46</text>
+<text x="1454.0" y="390.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Wellness room hatches 1 and 2</text>
+<rect x="1376.0" y="400.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="415.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="415.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-47</text>
+<text x="1454.0" y="415.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Loading cut-out relay and its drive (D-506)</text>
+<rect x="1376.0" y="425.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="1382.0" y="440.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="1408.0" y="440.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-48</text>
+<text x="1454.0" y="440.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Unloading siding cut-out</text>
+<rect x="1376.0" y="450.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="465.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="465.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-49</text>
+<text x="1454.0" y="465.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Can retention on the car</text>
+<rect x="1376.0" y="475.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="490.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="490.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-50</text>
+<text x="1454.0" y="490.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">L22 derailment catch</text>
+<rect x="1376.0" y="500.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="1382.0" y="515.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="1408.0" y="515.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-51</text>
+<text x="1454.0" y="515.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Beer train loco 6313</text>
+<rect x="1376.0" y="525.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="540.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="540.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-97</text>
+<text x="1454.0" y="540.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Cable route into the wellness room</text>
+<rect x="920.0" y="401.0" width="430.0" height="288.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="928.0" y="421.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Pi and its links</text>
+<rect x="926.0" y="431.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="446.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="446.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-52</text>
+<text x="1004.0" y="446.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Raspberry Pi 5 16 GB, M.2 HAT+, 27 W</text>
+<rect x="926.0" y="456.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="471.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="471.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-53</text>
+<text x="1004.0" y="471.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">USB isolators, four</text>
+<rect x="926.0" y="481.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="932.0" y="496.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="958.0" y="496.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-54</text>
+<text x="1004.0" y="496.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Self-powered hub H1, 7 ports or more</text>
+<rect x="926.0" y="506.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="521.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="521.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-55</text>
+<text x="1004.0" y="521.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">USB-to-serial adapters, FTDI or CP2102N</text>
+<rect x="926.0" y="531.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="546.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="546.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-56</text>
+<text x="1004.0" y="546.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Full-size machine links (H2 or station bus)</text>
+<rect x="926.0" y="556.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="571.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="571.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-57</text>
+<text x="1004.0" y="571.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">BOS-1 by CAN or Cat cable</text>
+<rect x="926.0" y="581.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="932.0" y="596.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="958.0" y="596.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-58</text>
+<text x="1004.0" y="596.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Network: Wi-Fi client, no SSH, firewall</text>
+<rect x="926.0" y="606.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="932.0" y="621.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="958.0" y="621.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-59</text>
+<text x="1004.0" y="621.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Keyboard wired, Bluetooth off</text>
+<rect x="926.0" y="631.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="646.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="646.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-60</text>
+<text x="1004.0" y="646.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Link spec per machine and BOS-1</text>
+<rect x="926.0" y="656.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="932.0" y="671.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="958.0" y="671.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-61</text>
+<text x="1004.0" y="671.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Camera stream from the train</text>
+<rect x="20.0" y="526.0" width="430.0" height="163.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="28.0" y="546.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Enclosures</text>
+<rect x="26.0" y="556.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="571.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="571.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-62</text>
+<text x="104.0" y="571.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Control enclosure contents</text>
+<rect x="26.0" y="581.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="596.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="596.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-63</text>
+<text x="104.0" y="596.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Enclosure position E1, E2 or E3</text>
+<rect x="26.0" y="606.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="621.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="621.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-64</text>
+<text x="104.0" y="621.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">KITT LINK screen position T1 to T4</text>
+<rect x="26.0" y="631.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="646.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="646.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-65</text>
+<text x="104.0" y="646.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Enclosure heat and ventilation</text>
+<rect x="26.0" y="656.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="671.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="671.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-66</text>
+<text x="104.0" y="671.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Test oval track boxes</text>
+<rect x="1370.0" y="576.0" width="430.0" height="213.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="1378.0" y="596.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Power supplies</text>
+<rect x="1376.0" y="606.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="621.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="621.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-67</text>
+<text x="1454.0" y="621.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Rev H 24 V supplies, one per board</text>
+<rect x="1376.0" y="631.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="646.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="646.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-68</text>
+<text x="1454.0" y="646.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">BOS-1 5 V supply</text>
+<rect x="1376.0" y="656.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="1382.0" y="671.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="1408.0" y="671.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-69</text>
+<text x="1454.0" y="671.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">GFCI devices and arrangement</text>
+<rect x="1376.0" y="681.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="696.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="696.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-70</text>
+<text x="1454.0" y="696.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Switched power bar</text>
+<rect x="1376.0" y="706.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="721.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="721.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-71</text>
+<text x="1454.0" y="721.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Receptacles at enclosure and stations</text>
+<rect x="1376.0" y="731.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="746.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="746.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-72</text>
+<text x="1454.0" y="746.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">UPS for the Pi (optional)</text>
+<rect x="1376.0" y="756.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="1382.0" y="771.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="1408.0" y="771.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-98</text>
+<text x="1454.0" y="771.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Fridge 120 V relay box</text>
+<rect x="470.0" y="601.0" width="430.0" height="288.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="478.0" y="621.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">E-stops and stops</text>
+<rect x="476.0" y="631.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="646.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="646.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-73</text>
+<text x="554.0" y="646.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Station e-stops ES1 to ES5 (ES6, ES7)</text>
+<rect x="476.0" y="656.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="671.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="671.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-74</text>
+<text x="554.0" y="671.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Master e-stop</text>
+<rect x="476.0" y="681.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="482.0" y="696.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="508.0" y="696.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-75</text>
+<text x="554.0" y="696.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Master stop latch method</text>
+<rect x="476.0" y="706.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="482.0" y="721.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="508.0" y="721.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-76</text>
+<text x="554.0" y="721.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">E-stop loop and station relays</text>
+<rect x="476.0" y="731.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="482.0" y="746.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="508.0" y="746.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-77</text>
+<text x="554.0" y="746.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Master stop and the 12 V node supplies</text>
+<rect x="476.0" y="756.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="482.0" y="771.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="508.0" y="771.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-78</text>
+<text x="554.0" y="771.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Latching track power stop</text>
+<rect x="476.0" y="781.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="796.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="796.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-79</text>
+<text x="554.0" y="796.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi-alive expiry in EX-RAIL</text>
+<rect x="476.0" y="806.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="482.0" y="821.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="508.0" y="821.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-80</text>
+<text x="554.0" y="821.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Passive safe state rule</text>
+<rect x="476.0" y="831.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="482.0" y="846.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="508.0" y="846.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-81</text>
+<text x="554.0" y="846.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Brake, spring or counterweight per machine</text>
+<rect x="476.0" y="856.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="482.0" y="871.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="508.0" y="871.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-82</text>
+<text x="554.0" y="871.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Welded-contact detection on relays</text>
+<rect x="20.0" y="707.0" width="430.0" height="388.0" rx="0" fill="#f7f8fa" stroke="#8a8a8a" stroke-width="1"/>
+<text x="28.0" y="727.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Software (state on main 01e24ed)</text>
+<rect x="26.0" y="737.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="752.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="752.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-83</text>
+<text x="104.0" y="752.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">KITT LINK viewer and front desk</text>
+<rect x="26.0" y="762.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="777.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="777.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-84</text>
+<text x="104.0" y="777.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Cirkitt design and check tool</text>
+<rect x="26.0" y="787.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="802.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="802.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-85</text>
+<text x="104.0" y="802.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">EX-RAIL leg routes and booster script</text>
+<rect x="26.0" y="812.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="827.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="827.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-86</text>
+<text x="104.0" y="827.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Dispatcher (dry run only)</text>
+<rect x="26.0" y="837.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="852.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="852.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-87</text>
+<text x="104.0" y="852.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Run service</text>
+<rect x="26.0" y="862.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="877.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="877.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-88</text>
+<text x="104.0" y="877.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Pi owners for station and BOS-1 links</text>
+<rect x="26.0" y="887.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="902.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="902.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-89</text>
+<text x="104.0" y="902.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Turnout node firmware</text>
+<rect x="26.0" y="912.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="927.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="927.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-90</text>
+<text x="104.0" y="927.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Elevator (Rev G) and BOS-1 firmware (PR #189)</text>
+<rect x="26.0" y="937.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="952.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="952.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-91</text>
+<text x="104.0" y="952.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Fridge, unloader, wall lift firmware</text>
+<rect x="26.0" y="962.0" width="418.0" height="21.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="32.0" y="977.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="58.0" y="977.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-92</text>
+<text x="104.0" y="977.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Occupancy engine as its own service</text>
+<rect x="26.0" y="987.0" width="418.0" height="21.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="32.0" y="1002.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="58.0" y="1002.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-99</text>
+<text x="104.0" y="1002.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Web ordering app</text>
+<rect x="26.0" y="1012.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1027.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="1027.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-100</text>
+<text x="104.0" y="1027.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Supervised lap and drive (port owners)</text>
+<rect x="26.0" y="1037.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1052.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="1052.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-101</text>
+<text x="104.0" y="1052.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Hut 0 Mega firmware (kitt_mega)</text>
+<rect x="26.0" y="1062.0" width="418.0" height="21.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="32.0" y="1077.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="58.0" y="1077.0" font-size="10" font-weight="normal" text-anchor="start" fill="#333">SA-102</text>
+<text x="104.0" y="1077.0" font-size="11" font-weight="normal" text-anchor="start" fill="#111">Programming track reader (prog_reader)</text>
+<rect x="20.0" y="1119.0" width="1760.0" height="112.0" rx="0" fill="#ffffff" stroke="#8a8a8a" stroke-width="1"/>
+<text x="32.0" y="1141.0" font-size="13" font-weight="bold" text-anchor="start" fill="#111">Legend</text>
+<rect x="32.0" y="1153.0" width="60.0" height="20.0" rx="0" fill="#e3f2e3" stroke="#222222" stroke-width="1.2"/>
+<text x="40.0" y="1167.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#222222">[D]</text>
+<text x="102.0" y="1167.0" font-size="12" font-weight="normal" text-anchor="start" fill="#111">DECIDED: 39 items</text>
+<rect x="292.0" y="1153.0" width="60.0" height="20.0" rx="0" fill="#fff2cc" stroke="#a86a00" stroke-width="1.2" stroke-dasharray="7,4"/>
+<text x="300.0" y="1167.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#a86a00">[P]</text>
+<text x="362.0" y="1167.0" font-size="12" font-weight="normal" text-anchor="start" fill="#111">PROPOSED: 25 items</text>
+<rect x="552.0" y="1153.0" width="60.0" height="20.0" rx="0" fill="#fbdcdc" stroke="#b00020" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="560.0" y="1167.0" font-size="10.5" font-weight="bold" text-anchor="start" fill="#b00020">[N]</text>
+<text x="622.0" y="1167.0" font-size="12" font-weight="normal" text-anchor="start" fill="#111">NOT DEFINED: 38 items</text>
+<text x="32.0" y="1195.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#333">The basis (decision, finding or card) and what is still open for each SA item are in the register table of section A.4. Open owner cards that settle PROPOSED items: Q-162, Q-163, Q-164, Q-165, Q-167, Q-170,</text>
+<text x="32.0" y="1211.0" font-size="11.5" font-weight="normal" text-anchor="start" fill="#333">Q-178, Q-180, Q-181, Q-183, Q-184, Q-187, Q-189, Q-190 (D-568), Q-192, Q-193, Q-194, Q-195. Sources: system-review.md (physical audit, item J, steps 3 to 5), review/full-size-layout-study-2026-12-22.md, decisions.md.</text>
+</svg>

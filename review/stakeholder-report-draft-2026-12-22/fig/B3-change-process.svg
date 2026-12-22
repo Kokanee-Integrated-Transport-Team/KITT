@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 760" width="1260" height="760" font-family="Arial, Helvetica, sans-serif" font-size="12">
+  <title>Figure B3. How a code change reaches main: branch, tests, review, the owner's approval at the PR head, and the merge queue</title>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a11d1d"/></marker><marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#777777"/></marker></defs>
+  <rect x="0" y="0" width="1260" height="760" fill="#ffffff"/>
+  <text x="630.0" y="28" font-size="16" font-weight="bold" text-anchor="middle">Figure B3. How a code change reaches main: branch, tests, review, the owner's approval at the PR head, and the merge queue</text>
+  <text x="630.0" y="47" font-size="11.5" text-anchor="middle">As practised on 2026-12-22 (CLAUDE.md, 'Working alongside other sessions'; D-234, D-281, D-516, D-560). Process diagram: boxes are steps, not programs.</text>
+  <rect x="20" y="80" width="280" height="128" rx="4" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="28" y="96" font-size="12.5" font-weight="bold">1. Branch</text>
+  <text x="30" y="115" font-size="11.5">From main, in the author's own clone</text>
+  <text x="30" y="130" font-size="11.5">or worktree, never on the Pi's main</text>
+  <text x="30" y="145" font-size="11.5">checkout. Name: member/&lt;login&gt;/&lt;topic&gt;</text>
+  <text x="30" y="160" font-size="11.5">(feature/, fix/, chore/ also valid).</text>
+  <text x="30" y="175" font-size="11.5">Nobody pushes to main.</text>
+  <rect x="340" y="80" width="280" height="128" rx="4" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="348" y="96" font-size="12.5" font-weight="bold">2. Change and test locally</text>
+  <text x="350" y="115" font-size="11.5">Edit code, data or documents.</text>
+  <text x="350" y="130" font-size="11.5">Run the same command CI runs:</text>
+  <text x="350" y="145" font-size="11.5">python -m unittest discover -s tests</text>
+  <text x="350" y="160" font-size="11.5">   -p "test_*.py"</text>
+  <text x="350" y="175" font-size="11.5">Tests use fakes; never real hardware.</text>
+  <rect x="660" y="80" width="280" height="128" rx="4" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="668" y="96" font-size="12.5" font-weight="bold">3. Push and open a pull request</text>
+  <text x="670" y="115" font-size="11.5">Pull request (PR) against main. A</text>
+  <text x="670" y="130" font-size="11.5">Cirkitt PR may be stacked on the PR it</text>
+  <text x="670" y="145" font-size="11.5">depends on (D-560): its base is that</text>
+  <text x="670" y="160" font-size="11.5">PR's branch, and it merges after it.</text>
+  <text x="670" y="175" font-size="11.5">Each push makes a new head commit.</text>
+  <rect x="980" y="80" width="280" height="128" rx="4" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="988" y="96" font-size="12.5" font-weight="bold">4. CI: the 'tests' check</text>
+  <text x="990" y="115" font-size="11.5">GitHub runs .github/workflows/ci.yml</text>
+  <text x="990" y="130" font-size="11.5">on the PR head: Ubuntu, Python 3.11,</text>
+  <text x="990" y="145" font-size="11.5">every unit test. A failure blocks the</text>
+  <text x="990" y="160" font-size="11.5">merge. GTK window tests are skipped</text>
+  <text x="990" y="175" font-size="11.5">there (no GTK installed).</text>
+  <line x1="300" y1="144.0" x2="340" y2="144.0" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <line x1="620" y1="144.0" x2="660" y2="144.0" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <line x1="940" y1="144.0" x2="980" y2="144.0" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <rect x="980" y="300" width="280" height="128" rx="4" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="988" y="316" font-size="12.5" font-weight="bold">5. Ron's review at the head</text>
+  <text x="990" y="335" font-size="11.5">Adversarial review rounds, recorded in</text>
+  <text x="990" y="350" font-size="11.5">review/ on the coordination branch.</text>
+  <text x="990" y="365" font-size="11.5">Verdict: ready, or changes needed</text>
+  <text x="990" y="380" font-size="11.5">with numbered findings. Safety text</text>
+  <text x="990" y="395" font-size="11.5">(CLAUDE.md, SAFETY.md) needs the owner.</text>
+  <rect x="660" y="300" width="280" height="128" rx="4" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="668" y="316" font-size="12.5" font-weight="bold">6. Owner's approval at the head</text>
+  <text x="670" y="335" font-size="11.5">matthew-wahl-FLOW approves this exact</text>
+  <text x="670" y="350" font-size="11.5">head commit: a dashboard row in the</text>
+  <text x="670" y="365" font-size="11.5">owner's members/&lt;uid&gt;/approvals area,</text>
+  <text x="670" y="380" font-size="11.5">or a PR review, or a PR or issue comment,</text>
+  <text x="670" y="395" font-size="11.5">from the owner's own login. A relayed</text>
+  <text x="670" y="410" font-size="11.5">message is not an approval.</text>
+  <rect x="340" y="300" width="280" height="128" rx="4" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="348" y="316" font-size="12.5" font-weight="bold">7. Ron adds it to the merge queue</text>
+  <text x="350" y="335" font-size="11.5">Only Ron adds PRs to the queue; nobody</text>
+  <text x="350" y="350" font-size="11.5">bypasses it. GitHub required reviews</text>
+  <text x="350" y="365" font-size="11.5">stay 0: the owner's approval is the</text>
+  <text x="350" y="380" font-size="11.5">gate, checked by Ron before queueing</text>
+  <text x="350" y="395" font-size="11.5">(D-234, D-281).</text>
+  <rect x="20" y="300" width="280" height="128" rx="4" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="28" y="316" font-size="12.5" font-weight="bold">8. Queue test, then merge</text>
+  <text x="30" y="335" font-size="11.5">GitHub builds the PR merged with the</text>
+  <text x="30" y="350" font-size="11.5">latest main and runs 'tests' again</text>
+  <text x="30" y="365" font-size="11.5">(merge_group). Pass: a merge commit on</text>
+  <text x="30" y="380" font-size="11.5">main. Fail: the PR leaves the queue</text>
+  <text x="30" y="395" font-size="11.5">and goes back to step 2.</text>
+  <line x1="1120.0" y1="208" x2="1120.0" y2="300" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <rect x="1123" y="247.0" width="29" height="15" fill="#ffffff"/>
+  <text x="1126.0" y="258.0" font-size="11">pass</text>
+  <line x1="980" y1="364.0" x2="940" y2="364.0" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <line x1="660" y1="364.0" x2="620" y2="364.0" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <line x1="340" y1="364.0" x2="300" y2="364.0" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <path d="M1040,300 V260 H540 V208" fill="none" stroke="#a11d1d" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahr)"/>
+  <rect x="597" y="243" width="372" height="15" fill="#ffffff"/>
+  <text x="600" y="254" font-size="11" fill="#a11d1d">changes needed or CI fails: fix, push a new head, back to step 2</text>
+  <path d="M700,428 V458 H1180 V428" fill="none" stroke="#a11d1d" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahr)"/>
+  <rect x="937" y="463" width="384" height="15" fill="#ffffff"/>
+  <text x="940" y="474" font-size="11" fill="#a11d1d">any new push: the approval lapses; review and approve the new head</text>
+  <rect x="20" y="490" width="600" height="100" rx="4" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="28" y="506" font-size="12.5" font-weight="bold">9. After the merge</text>
+  <text x="30" y="525" font-size="11.5">main now includes the change. On the Pi, the KITT LINK desktop icon runs the worktree</text>
+  <text x="30" y="540" font-size="11.5">.claude/worktrees/run-main, which is moved to the new main (git fetch, git checkout</text>
+  <text x="30" y="555" font-size="11.5">--detach origin/main) and KITT LINK is restarted there. Ron sets any KITT LINK version</text>
+  <text x="30" y="570" font-size="11.5">(tag kitt-link-vX.Y); authors do not tag. Next PR in a stack is retargeted to main.</text>
+  <line x1="160.0" y1="428" x2="160.0" y2="490" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <rect x="163" y="452.0" width="40" height="15" fill="#ffffff"/>
+  <text x="166.0" y="463.0" font-size="11">merged</text>
+  <rect x="640" y="490" width="600" height="100" rx="4" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="648" y="506" font-size="12.5" font-weight="bold">Not done through this process (CLAUDE.md)</text>
+  <text x="650" y="525" font-size="11.5">Flashing a board, opening a port, powering the track, moving a train or changing wiring</text>
+  <text x="650" y="540" font-size="11.5">needs the yes of the owner or the person at the hardware, in the session doing it.</text>
+  <text x="650" y="555" font-size="11.5">Flashing also needs a saved backup of the current firmware. Nothing is powered until</text>
+  <text x="650" y="570" font-size="11.5">D-215, as amended by D-451, is met. Merged code changes none of these rules.</text>
+  <text x="20" y="625" font-size="13" font-weight="bold">Legend</text>
+  <rect x="90" y="613" width="26" height="15" rx="2" fill="#fff6cc" stroke="#8a6d00" stroke-width="1.2"/>
+  <text x="122" y="625" font-size="11">Step done by a person or a Claude session</text>
+  <rect x="400" y="613" width="26" height="15" rx="2" fill="#ebe3f5" stroke="#5b3f8c" stroke-width="1.2"/>
+  <text x="432" y="625" font-size="11">Automatic check on GitHub</text>
+  <rect x="620" y="613" width="26" height="15" rx="2" fill="#e2f2dc" stroke="#3c7a2e" stroke-width="1.2"/>
+  <text x="652" y="625" font-size="11">Result on main and on the Pi</text>
+  <rect x="850" y="613" width="26" height="15" rx="2" fill="#fbe1e1" stroke="#a11d1d" stroke-width="1.2"/>
+  <text x="882" y="625" font-size="11">Hardware actions: outside this process</text>
+  <line x1="90" y1="645" x2="130" y2="645" stroke="#000000" stroke-width="1.4" marker-end="url(#ah)"/>
+  <text x="136" y="649" font-size="11">Normal flow</text>
+  <line x1="260" y1="645" x2="300" y2="645" stroke="#a11d1d" stroke-width="1.4" stroke-dasharray="6,4" marker-end="url(#ahr)"/>
+  <text x="306" y="649" font-size="11">Loop back: a new head commit must pass steps 4 to 6 again</text>
+  <text x="20" y="681" font-size="11">Terms: a head is the newest commit on a PR's branch; approving 'at the head' approves that commit only. The merge queue tests each PR against the newest main before it merges, so</text>
+  <text x="20" y="697" font-size="11">a PR does not need main merged into it first. D-561 let Ron approve Cirkitt PRs for two sessions; it has ended (D-565 is the first Cirkitt approval by the owner after it).</text>
+</svg>
