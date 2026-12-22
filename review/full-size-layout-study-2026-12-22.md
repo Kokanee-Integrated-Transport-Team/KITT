@@ -748,6 +748,10 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
 
 ## 10. Site visit list for joe-braun-FLOW
 
+A printable version for the site, located by gridlines only with the planned track overlaid, is
+`review/full-size-layout-study/site-visit-sheet.pdf` (plan page with points M1 to M14 and P1 to P14, and a
+fill-in checklist).
+
 Photos and video of the shell, with a tape or laser measure in shot where a dimension is asked for. The
 coordinates are those of Figure 1.
 
