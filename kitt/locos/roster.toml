@@ -18,6 +18,15 @@
 # mute     the function number that mutes all its sound, read from the decoder or its DecoderPro roster entry
 #          (optional). Only set it once it has been checked: KITT LINK's MUTE button skips, and names,
 #          every loco without it. Never assume F8.
+# cv122    the CV122 value read back from the decoder on the programming track, after any write (optional).
+# cv122_read  the read as a string: its date first (YYYY-MM-DD), who read it, and the decisions.md entry for it,
+#          e.g. "2027-01-05, <operator>, DecoderPro read-back, decisions.md D-nnn".
+#          D-373, D-491, D-494: a live supervised drive or lap with loco 645 is refused unless its entry has
+#          both keys, cv122_read is dated 2026-12-20 or later (and not after today), and cv122 shows
+#          Remember Current Speed (bit 1, value 2) off. A missing or unusable record refuses (D-001). Only a
+#          read-back from the decoder counts: a value from a DecoderPro roster file does not. Both keys are
+#          added only by a PR the owner approves, and removed by PR after any decoder reset, replacement or
+#          reprogramming of 645. They go at loco level, before [locos.history].
 #
 # [locos.history]  the prototype's history, shown in KITT LINK on the Roster and as the loco
 #          table's tooltip (every key optional):
