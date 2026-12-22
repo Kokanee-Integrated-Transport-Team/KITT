@@ -43,8 +43,9 @@ Checked in the CommandStation-EX 5.6.6 source (docs/lap-test.md, "Serial port an
 
 ### What can turn track power on
 
-Only a person typing `ON` in a supervised lap or a supervised drive, at the layout, once power is allowed
-again. Power returns only when the conditions of D-215 are recorded as met (the H6 checks passed and Q-011
+The main track: only a person typing `ON` in a supervised lap or a supervised drive, at the layout, once power
+is allowed again. The one exception is the programming track, which `prog_reader`'s decoder read powers (the
+`prog_reader` row below, and rule 2). Power returns only when the conditions of D-215 are recorded as met (the H6 checks passed and Q-011
 decided), and each power-on still needs a yes from the person at the hardware in that session. Nothing else
 can turn it on:
 
@@ -185,7 +186,7 @@ Every lap and drive would send all four, whichever loco it runs. No other new st
 This is already true, and it becomes a written rule with a test:
 
 - No program sends `<1 ...>` without a person at the layout typing `ON` in that same run.
-- No program started at login or by a timer ever powers the main track. The one exception is the programming-track read: `prog_reader`, the approved login-started borrower of the CSB1 port, powers the programming output for each `<R>` it sends (up to `READ_TIMEOUT_S`, 10 s, per read). `<R>` is the only command it sends; it never sends `<1 ...>`.
+- No program started at login or by a timer ever powers the main track. The one exception is the programming-track read: `prog_reader`, the approved login-started borrower of the CSB1 port, powers the programming output for each `<R>` it sends; the CSB1 decides how long the output stays on, and the read holds the port for up to `READ_TIMEOUT_S` (10 s). `<R>` is the only command it sends; it never sends `<1 ...>`.
 
 The test fails if a new program puts `<1 MAIN>` in an allowlist without such a gate.
 
