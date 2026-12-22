@@ -99,7 +99,7 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
-- v93, sent to Ron XIX 23:4x UTC, sha256 `5629675f` (374,840 bytes): (a) owner via Bassam II, 23:2x UTC: 'anything im
+- v93, live about 23:35 UTC 2026-12-22 as `1797982431-289a` (live bytes checked identical), sha256 `5629675f` (374,840 bytes); #242 and #243 were queued by then (meta/prs v220): (a) owner via Bassam II, 23:2x UTC: 'anything im
   supposed to approve needs to be in the PR ready for approval'. An approved PR that can merge, with Ron's review ready at
   that head, not queued (p.queue empty) and with no go row, waits on the owner's go ('PRs ready', filter, strip, plan
   chips, card pill 'Approved: give Ron the go to queue it'). The owner said yes to the button in Ron XIX's session at
