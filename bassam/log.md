@@ -219,3 +219,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 01:49 UTC (18:49 Vancouver 2026-12-21, UTC-7): order v86: approve #237 and #239; S57 #236 fixes 1-6 at 54cd839 (worker about 126k against 90k, reported 55k); worker 2 (tests, docs) started.
 - 2026-12-22 01:55 UTC (18:55 Vancouver 2026-12-21, UTC-7): owner: start Bassam II. Handoff written: bassam/handoff.md.
 - 2026-12-22 01:57 UTC (18:57 Vancouver 2026-12-21, UTC-7): Bassam II started (local_09dd6c80) and takes over; Bassam I stops. Board cron stopped. #236 902510b CI pass but DIRTY again; passed to Bassam II.
+- 2026-12-22 02:00 UTC (19:00 Vancouver 2026-12-21, UTC-7): Bassam II takes over (owner's request); Bassam I stopped; Ron XIV leads (heartbeat v241). #237 and #239 merged; #236 went CONFLICTING, main merged in as 6a85c4d (refusal docstring only), CI pass (run 50949530529), sent to Ron XIV for recheck. meta/prs v160 (31 open), meta/prmap v88: #240, #241, #238, #236.
