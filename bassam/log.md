@@ -300,3 +300,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:06 UTC: #243 round 8 5253c24 (supplies on the Pi GND alone), CI pass; sent to Ron XVII. X (Pi USB path shares the Pi ground unless isolated) started as a new PR stacked on #243: worktree KITT-bassam-piusb, branch member/ron/fix-pi-usb-ground, same worker, cap 40 calls.
 - 2026-12-22 12:10 UTC: X opened by its worker as #251 (stacked on #243) at bde9107, CI pass; sent to Ron XVII (partial: two checks on USB-tied grounds, full supply rule his call). No workers running.
 - 2026-12-22 12:10 UTC: Ron XVII accepted #251's partial scope (Pi-supply rule stays on the Pi GND net, D-242 Mega supply); reason added to the body. #251 review after #243's re-check.
+- 2026-12-22 12:12 UTC: Ron XVII: #242 round 13 (H1 logic links with a power net; Q2 DCC between boosters) started with its worker, cap 25 calls.
