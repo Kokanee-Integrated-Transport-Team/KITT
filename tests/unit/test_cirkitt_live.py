@@ -3,6 +3,7 @@ the wiring, and the reported-vs-predicted track current. Fed through KITT LINK's
 the tap and usbmon would; no device, no hardware."""
 
 import ast
+import dataclasses
 import pathlib
 import unittest
 from types import SimpleNamespace
@@ -19,8 +20,10 @@ PI = pathlib.Path(cl.__file__).parent
 def state_with(*lines):
     state = lm.MonitorState()
     state.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
+    stamped = "mono" in {f.name for f in dataclasses.fields(lm.Event)}   # main ages reports by mono (D-358)
     for ts, link, line in lines:
-        state.ingest(lm.Event(ts=ts, link=link, dir="rx", line=line))
+        extra = {"mono": ts} if stamped else {}
+        state.ingest(lm.Event(ts=ts, link=link, dir="rx", line=line, **extra))
     return state
 
 
