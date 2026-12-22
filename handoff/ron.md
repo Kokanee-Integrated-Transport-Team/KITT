@@ -97,6 +97,7 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 - **Sidebar (01:34, owner chose 'Sidebar group'):** this session detached to top level and is filed in the section "KITT"; the first Ron session (`local_2211d23f`, with the second and third Rons, Joe and Joe's workers nested under it) moved to the new section "Ron (past)". The owner folds that section. Rule added to `handoff/start-here.md` item 8 for every later handover.
 
 - **18:29 UTC 2026-12-22 (11:29 Vancouver, UTC-7), Ron XVII:** context compacted to 11 %, so Ron XVII keeps the lead and the Ron XVIII start is not needed now. The section below stays as the brief for whenever the handover happens. Check-ins 18:10 and 18:29 found nothing new; heartbeat v298, meta/usage v121 (weekly 39 %).
+- **19:09 UTC 2026-12-22 (12:09 Vancouver, UTC-7), Ron XVII:** the owner said 'Start Ron XVIII' in Ron XVII's session (first relayed by Bassam II at 19:0x). Seventeenth handover: Ron XVII hands the lead to **Ron XVIII**; the section below is the brief. **D-561 ends at this handover.** Check-ins 18:49 found nothing new; heartbeat v299, meta/usage v122 (weekly 39 %, 5-hour 2 %, resets 20:30 UTC). #244 (509473d) and #250 (8cffad2) are held by Bassam II for Ron XVIII's first review.
 
 ## Next steps for Ron XVIII (12:03 UTC 2026-12-22 (05:03 Vancouver, UTC-7), handover from Ron XVII)
 
