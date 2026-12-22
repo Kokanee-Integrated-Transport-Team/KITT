@@ -315,3 +315,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:49 UTC: #248 round 3 3091d30 (grounds by pins and bridges, feed chain, LOGIC_FEEDS, USB feed), CI pass; sent to Ron XVII (Maestro USB and C/F/X7 pull-up rows for his call). No workers running.
 - 2026-12-22 12:59 UTC: Ron XVII: #242 round 16 (any outstanding fact in a sibling group, normalised outputs) and #248 round 4 (X9 shared return, V1 Pi powered) sent to their workers.
 - 2026-12-22 13:03 UTC: #248 round 4 a947b95 (shared return, Pi powered), CI pass; sent to Ron XVII. Follow-up: a Pi supply part file is needed for the real layout's pull-up to read OK. One worker running (#242 r16).
+- 2026-12-22 13:03 UTC: #242 round 16 6804b48 (sibling-group facts, normalised outputs), CI pass, full suite OK; sent to Ron XVII (QR P3 and H5 rows for his call). No workers running.
