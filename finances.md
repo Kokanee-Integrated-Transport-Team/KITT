@@ -1,0 +1,43 @@
+# KITT finances
+
+Record of every KITT expense: what it is for, the amount, who approved it, who orders it, and its status. Kept by Ron on the `coordination` branch (owner, 23:42 UTC 2026-12-22 (16:42 Vancouver, UTC-7), D-596). The dashboard panel 'Parts and costs' (collection `fin`) shows the same rows; this file is the record. Only Ron edits it.
+
+Rules: amounts as "$97 CAD" or "$34.95 USD" (D-247); prices default to Canadian dollars. Nothing is bought without the owner's yes, except where a decision delegates it (D-344, D-427). Buying is not powering: the power ban (D-215 as amended by D-451) stands for everything below. A status changes only on a record (a decision row, an owner's word recorded in Ron's session, or a receipt the buyer posts); "not recorded" means no record of an order or a delivery has reached Ron.
+
+Last checked: 23:43 UTC 2026-12-22 (16:43 Vancouver, UTC-7), from decisions.md up to D-595 and the dashboard collection `fin`.
+
+## 1. Approved purchases
+
+| # | Item | Amount (approved or estimated) | Decision | Who orders | Status |
+|---|---|---|---|---|---|
+| F-1 | Two replacement EX-CSB1 command stations, one shipment | About $346.22 CAD (Smart Hobby, currency not confirmed) or $380.85 CAD (DCC-EX store, $132.00 USD each), before tax, duty and shipping | D-384, D-402 | Owner | Approved; order not recorded |
+| F-2 | Replacement Raspberry Pi 5 16GB (CanaKit PI5-16GB, $385.00 USD) and official M.2 HAT+ (RSP-M2HAT, $14.95 USD); 27 W supply ($12.95 USD) unless the old one passes H6 | About $576.97 CAD before shipping, duty and tax (supply extra) | D-401 | Owner | Approved; order not recorded |
+| F-3 | Four Arduino Mega 2560 turnout controllers with sensor shields, CAN (MCP2515 + ISO1042), for T1 to T4 | About $922.34 CAD (held lines out) plus $28.20 CAD MCP2515 line | D-408 (replaces the Nano node purchase of D-403) | Owner | Approved; order not recorded |
+| F-4 | RFID bench lot (PN532 readers and tags for bench checks) | $45.40 CAD | D-410, D-547 | Owner | Approved as the first step; order not recorded |
+| F-5 | RFID bench lot widening: one pack of anti-metal tags and real-height tests | Price not yet stated | D-584 (Q-189 JQ-11 (a)) | Owner | Approved in principle; Ron gives the price before any order |
+| F-6 | 3.3 kohm wheelset resistors (200 Yageo RC1206FR-073K3L, DigiKey.ca) and 9 mL Wire Glue (Electronix Express) | About $26.30 CAD with shipping | D-386 | Whoever takes H-wheelsets-3k3 | Approved; order not recorded |
+| F-7 | Wall basket lift mechanical parts (riley316's list on #159) | About $156 CAD to $205 CAD, then riley316's judgment with no ceiling | D-426, D-427 | riley316 | Approved; order not recorded |
+| F-8 | #173 bill of materials: train unloader and gondola light and sensor towers | $129.70 CAD or more before tax and shipping ($72.40 CAD or more, $15.90 CAD, plus D-426 parts) | D-480 | riley316 | Approved; order not recorded |
+| F-9 | Rev H elevator boards, 10 assembled (PCBWay, PR #160) | Quote for 5 assembled: $97.19 USD before shipping; price for 10 not quoted | D-530 (earlier D-287, D-322) | riley316 | Approved; order not recorded |
+| F-10 | One USB isolator for BOS-1's link to the Pi | About $51 CAD (repo figure, unverified) | D-503, D-520 | Owner | Approved; not ordered; Ron confirms the part and its CAD price first (dashboard `fin/usb-isolator-bos1`) |
+
+## 2. Costs approved on a condition (not yet to be bought)
+
+| # | Item | Amount | Decision | Condition |
+|---|---|---|---|---|
+| C-1 | 18 more BD20 block detectors | About $431.82 CAD | D-378 | Only after the BD20 loop-back bench check passes |
+| C-2 | RFID full order (13 PN532 V3 readers, 50 MIFARE Classic 1K stickers, allowances) | $306.50 CAD before tax and shipping (reader price an estimate) | D-410, D-547 | Only after the bench lot's checks pass and PQ-110 is answered (PQ-110 answered (a), D-585) |
+| C-3 | One more USB isolator for in-place turnout Mega updates | About $51.00 CAD | D-439 | Only if in-place updates become routine |
+| C-4 | Q-011 protection parts (GFCI, two USB isolators CSB1-Pi and Pi-Mega, feeder plug) | About $130 CAD to $160 CAD before tax (listings, not quotes) | D-327 | Needs the owner's yes to buy; fitted before the first power-on |
+
+## 3. Costs named in open questions or the stakeholder report (not approved)
+
+Amounts quoted in open cards and in the D-525 report are estimates for decisions still to be made; they are listed in the report (Section E and A.5.7) and come here only when the owner approves a purchase. Examples: a fourth CSB1 for growth at full size (about $164 CAD to $190 CAD, PQ-402), two turnout nodes for keeping the north passing siding (about $475.28 CAD, PQ-405), the 8874 shield (about $57.70 CAD, PQ-111).
+
+## 4. Actual spending
+
+No receipt or order confirmation has been recorded yet. When an order is placed, the buyer (or the owner in Ron's session) gives the date, seller, amount paid with currency, and what arrived; Ron records it here and on the dashboard.
+
+| Date | Item (row above) | Seller | Amount paid | Recorded from |
+|---|---|---|---|---|
+| (none yet) | | | | |
