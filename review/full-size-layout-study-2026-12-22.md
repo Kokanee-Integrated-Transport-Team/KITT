@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 07:38 UTC 2026-12-22
-(00:38 Vancouver, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 07:40 UTC 2026-12-22
+(00:40 Vancouver, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -74,7 +74,7 @@ perimeter piers. Grid lines are 10 ft apart, so grid n is at X = 10(n - 1).
    or corridor wall without the agreement of the coordinating registered professional (or a code consultant if
    one is retained), the landlord and, where required, the City.
 7. Construction has not started. Backing in walls, receptacle positions, a hazardous materials check of the
-   coffer spray texture, and the structural engineer's scope for hangers can still be set before rough-in.
+   coffer spray texture, and how hangers are sized and checked (section 4.6) can still be set before rough-in.
    Owner questions 8 to 13 cover these.
 
 ## 2. Reading of the floor plan
@@ -116,7 +116,7 @@ Figure 1 shows the reading. Figure 6 shows the heights at a crossing.
 
 | Wall | Construction (BP partition schedule) | Rating (ID0.00 code analysis) | Use for KITT |
 |---|---|---|---|
-| W1, wellness room west wall (under the grid 8 beam) and south wall; office and boardroom fronts in part | Full height to U/S slab, 3-5/8 in steel stud at 16 in, 1/2 in GWB both sides, batt insulation | No rating stated in the schedule | The two hatches (#190, D-399; design open, D-502); wall shelves with backing |
+| W1, wellness room west wall (under the grid 8 beam) and south wall; office and boardroom fronts in part | Full height to U/S slab, 3-5/8 in steel stud at 16 in, 1/2 in GWB both sides, batt insulation | Not rated (D-546; the BP schedule states none) | The two hatches (#190, D-399; design open, D-502); wall shelves with backing |
 | W2, kitchen west wall (13 ft 4 in long, Y 20.8 to 34.1, X 50.8 to 51.2) | Full height plumbing partition to U/S slab, 6 in steel stud, 1/2 in GWB both sides | No rating stated | Under the grid 6 beam (L17). West face (arrival side): client signage (ID1.00 keynote 2, ID2.00 E4); the owner's markup proposes a KITT LINK TV there. East face has kitchen millwork to 8 ft 0 in |
 | GL1, glazing | 12 mm tempered glass to U/S bulkhead, W1 bulkhead above | n/a | No fixings |
 | Demising wall at grid 9 (east) | Existing to remain | Taken as the suite separation: "not less than 1 hour" (ID0.00 table, VBBL 3.3.1.1); the wall is not tagged on ID1.00. Confirm (site item 6) | Floor-standing frames against it; fixings only with the code consultant's or the City's agreement |
@@ -138,7 +138,7 @@ closure.
   S2, non-structural elements and falling hazards within the project area restrained against earthquake; N1,
   restrain all falling elements in exits and paths of travel (the list names ceilings, ducts, equipment,
   sprinklers, conduit and lights). This study treats ceiling-hung track over a path of travel as within N1; the
-  structural engineer is to confirm.
+  sizing and checking follow section 4.6 (D-546).
 
 ### 2.5 Power and data (E3.0, flexible per the owner)
 
@@ -182,7 +182,7 @@ margin).
 13. N17 breaker size.
 14. Phone pod position and roof height (under the C1 lounge leg).
 15. Final bike rack position, and the D718 door swing.
-16. W1 rating value (known to the owner, D-399 note).
+16. W1 rating: not rated (D-546).
 
 ## 3. Rule set
 
@@ -208,11 +208,11 @@ records each rule rests on. L13 to L22 are proposed by this study from the readi
 | L13 | Minimum radius 22 in (559 mm) on main and sidings, the test oval's design radius (`main:kitt/layouts/oval-4x8/README.md:30`, confirmed 2026-12-09); turnouts Peco SL-E88 #5.5 ElectroFrog as listed by the owner (`handoff/owner-work-list-2026-12-20.md:28`), size to confirm (`main:docs/full-size-layout.md` section 0, item 3) | Proposed |
 | L14 | No track or hanger directly under a sprinkler head; horizontal distance from each head per the NFPA 13 obstruction rules in the edition VBBL 2025 references; no shelf or deck wider than the NFPA 13 limit for obstructions that need sprinklers below them (1.2 m in recent editions); no part of the train envelope (cars and cans) within the sprinkler designer's stated clearance of any head or escutcheon, and where that cannot be met the head is relocated by the sprinkler contractor or the track is lowered | Proposed; sprinkler designer to confirm the edition and values |
 | L15 | Nothing supported from ducts, duct enclosures, sprinkler pipe, light stems, conduit or cable tray | Proposed |
-| L16 | No fixings into the exposed-aggregate core wall; fixings into the suite separation or corridor wall only with the agreement of the coordinating registered professional (or a code consultant if one is retained), the landlord and, where required, the City | Proposed |
+| L16 | No fixings into the exposed-aggregate core wall; fixings into the suite separation or corridor wall only with the agreement of the coordinating registered professional (or a code consultant if one is retained), the landlord and, where required, the City | Proposed. The landlord and code consultant part is disregarded by the owner (D-546, question 13); the rest stands |
 | L17 | A station that lifts or moves a can (elevator, unloader, wall lift) sits in a coffer, clear of beam and enclosure soffits | Proposed |
 | L18 | Track crosses beams and enclosure bands at right angles; no track runs along an enclosure band within the sprinkler obstruction distance | Proposed |
 | L19 | No new wall openings other than the two wellness room hatches (W2, office fronts, the demising wall and the corridor wall stay whole) | Proposed |
-| L20 | Every KITT element in the project area is restrained against earthquake under S2, and every overhead element over an exit or path of travel under N1; designed, field reviewed and covered by a letter of assurance from a structural engineer registered in BC retained for the TI restraint work (ID1.00 construction general note 4); who that is has not been established (question 11) | Proposed (ID0.00 upgrade levels) |
+| L20 | Every KITT element in the project area is restrained against earthquake under S2, and every overhead element over an exit or path of travel under N1; sized and checked per section 4.6 (no structural engineer for this scope, D-546) | Proposed. No structural engineer for this scope (D-546); sizing and checking per section 4.6 |
 | L21 | The pickup point, BOS-1 and the KITT LINK screen are reachable without entering the wellness room | Proposed (D-518 left the wellness room point open for this study) |
 | L22 | Wherever track is over occupied floor, food preparation or circulation, a continuous containment (raised edge or catch tray sized for a derailed car and a can) is provided; stations that lift a can have a catch below the lift path | Required over desks (D-531) and over the kitchen island, lounge seating and pool table (D-532); proposed elsewhere |
 
@@ -259,7 +259,7 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
 - **Load path.** Shelf on hangers (threaded rod or strut) at about 1.2 m centres, into post-installed anchors
   in the concrete beams (side or soffit) or the coffer slab soffit, with lateral bracing. ID1.01 tags the beam
   and coffer surfaces as GWB; whether anchors go through GWB cladding into concrete is to be confirmed on site.
-  Beam soffit and side anchors are limited by edge distance and bottom reinforcement (structural engineer).
+  Beam soffit and side anchors are limited by edge distance and bottom reinforcement (section 4.6).
   From a beam soffit the drop is about 300 mm to the shelf underside; mid-coffer it is about 0.75 m to the
   10 ft 0 in ceiling in ID1.01, and needs bracing. Track runs in the coffers; hangers may still fix to the beam
   sides.
@@ -268,8 +268,9 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   unknown).
 - **Maintenance access.** Two-sided, from a stepladder on open floor. Over the kitchen, pool table and lounge
   the floor is open; over desks it is not (L1, L11).
-- **Fire and building.** S2 and N1 restraint, designed and reviewed by a structural engineer (L20; ID1.00
-  construction general note 4 calls for a field review report and letter of assurance for restraint). Anchors
+- **Fire and building.** S2 and N1 restraint (L20). ID1.00 construction general note 4 calls for a field review
+  report and letter of assurance for restraint; D-546: no structural engineer for this scope, so sizing and
+  checking follow section 4.6. Anchors
   only after a scan for reinforcement or tendons and acceptance by the landlord and the landlord's structural
   engineer (this study extends the ID0.01 and E4.0 coring step to anchors). The coffer finish needs a hazardous
   materials check before any drilling (question 10). Landlord consent for fixing to the base building
@@ -288,7 +289,7 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   them.
 - **Fire and building.** Sidewall sprinkler heads at windows were seen on level 17; suite 710 is not known.
   Exterior wall; no penetration of the envelope. Anchors into the piers (structural columns) only after a scan,
-  landlord acceptance and structural engineer design, as 4.2. The mechanical designer confirms the shelf does
+  sizing and checking per section 4.6, as 4.2. The mechanical designer confirms the shelf does
   not obstruct induction unit discharge along the glass.
 - **Where.** North perimeter at grids 7 to 9 (lounge and wellness room). Elsewhere the window zone is the
   workstation zone (L1).
@@ -297,8 +298,7 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
 
 - **(a) Station frames.** Steel or aluminium frames on the floor for the fridge and elevator, and for the
   unloader and wall lift, standing against a wall without fixing through it, anchored to the slab (X-ray for
-  walkerduct first) and restrained against overturning by its own bracing to structure, designed by the
-  structural engineer; the track joins the station through a joint that allows relative movement. This keeps
+  walkerduct first) and restrained against overturning by its own bracing to structure, sized and checked per section 4.6; the track joins the station through a joint that allows relative movement. This keeps
   fixings out of the suite separation and gives each station a stiff, level base for its alignment tolerance
   (+/-8 mm at the unloader, #173).
 - **Clearances.** Frames stand within the station footprint against the wall; no post in open floor (L9). The
@@ -311,7 +311,7 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   2460 mm and the can top at about 2597 mm, about 20 mm under a beam soffit. Not recommended except
   inside one coffer.
 - **Fire and building.** Station frames are falling hazards within the project area and are restrained against
-  overturning under S2; the restraint and any height threshold are for the structural engineer to set.
+  overturning under S2; the restraint is sized and checked per section 4.6.
 
 ### 4.4a Considerations common to all strategies
 
@@ -328,6 +328,34 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   wiring along the shelf: for the electrical consultant through Ron.
 - Obstruction of fire alarm devices, exit signs and emergency lights by the shelf: checked against the
   electrical lighting and fire alarm layout (E1.0 lighting general note C).
+
+### 4.6 Sizing and checking without a structural engineer (D-546)
+
+D-546: no structural engineer for this scope. Hangers, bracing, wall brackets and station frames are then sized
+and checked by Flow, and the stakeholder report states the method (L14, L16, L20). The method proposed here:
+
+1. **Loads.** Dead load of shelf, roadbed, track, catch edge or tray (L22) and the heaviest trains on each span;
+   station frames with their machines and a full can load; a person's hand load on a station during maintenance.
+   Each load is written down per hanger and per frame anchor.
+2. **Earthquake.** The lateral force on each hung or floor-standing element taken from the non-structural
+   component provisions of VBBL 2025 Division B Article 4.1.8.18, with the site's seismic data; bracing in both
+   horizontal directions at each run and at each change of direction; the S2 and N1 upgrade levels on ID0.00
+   apply to the project area (L20).
+3. **Components.** Only parts with published load ratings: strut channel and fittings, threaded rod, seismic
+   bracing kits, post-installed anchors with published capacities for the base material (concrete beam side or
+   soffit, slab, partition stud with backing), each used at or below its rating with the maker's safety factors.
+   No fixing into ducts, enclosures, sprinkler pipe, light stems or conduit (L15).
+4. **Base material.** Scan before drilling (E1.0 general note C, E4.0 26.2.3 for the slab); edge distance and
+   bottom reinforcement in beams; no anchors into the coffer finish until the hazardous materials question
+   (question 10) is answered.
+5. **Sprinklers.** Hanger and shelf positions against the head positions found on site (M15) and the
+   base-building sprinkler drawing (D-546), under the NFPA 13 obstruction rules (L14).
+6. **Check.** A written calculation per typical hanger, brace, bracket and frame, reviewed by a second Flow
+   engineer (internal review is peer review by another team member), before anything is fixed.
+
+ID1.00 construction general note 4 asks for a structural engineer's field review report and letter of assurance
+for restraint of non-structural elements in the fit-out. Whether that note covers KITT, which is owner equipment,
+is the owner's decision; D-546 records no structural engineer for this scope.
 
 ### 4.5 Comparison
 
@@ -732,19 +760,18 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
    to be included. This is an instruction to the designer and general contractor and may cost extra.
 9. **Receptacles.** Answered: not in the fit-out for now (D-542). Relocate and add K receptacles, split N17, and add a floor-level fridge receptacle as in
    section 8, before electrical rough-in?
-10. **Hazardous materials.** Is there a hazardous materials survey for suite 710 covering the coffer finish
+10. **Hazardous materials.** Waits for the stakeholder report (D-546). Is there a hazardous materials survey for suite 710 covering the coffer finish
     (spray texture seen on other floors; ID1.01 shows GWB)? None was found in the folders read. Needed before
     any anchor into the coffer slab.
-11. **Structural.** No structural engineer is named on the BP set. Who is retained for the S2 and N1 restraint
-    and letter of assurance (ID1.00 general note 4), and should the same engineer design the track hangers,
-    bracing and station frame anchors?
-12. **Sprinklers.** Can the base building sprinkler layout for level 7 north be obtained, and will the TI
+11. **Structural.** Answered: no structural engineer for this scope (D-546); method in section 4.6.
+12. **Sprinklers.** Answered: ask the site contact for the base-building sprinkler drawing; joe-braun-FLOW marks
+    the heads on the site sheet (D-546, site sheet M15). Can the base building sprinkler layout for level 7 north be obtained, and will the TI
     sprinkler contractor review the track as an obstruction?
-13. **Landlord and code.** Is landlord consent needed for anchors into the base building beams, slab and piers,
+13. **Landlord and code.** Disregarded by the owner (D-546). Is landlord consent needed for anchors into the base building beams, slab and piers,
     and should it be sought with the TI? Is a code consultant or coordinating registered professional retained
     for the TI (the ID0.00 field is blank)?
 14. **Shelf material.** Answered: timber or MDF subject to the code professional's review (D-523).
-15. **Wellness wall rating.** For the record, what is the W1 rating (D-399 says it is known)? The BP schedule
+15. **Wellness wall rating.** Answered: W1 is not rated (D-546). For the record, what is the W1 rating (D-399 says it is known)? The BP schedule
     shows W1 with no rating.
 16. **Desk positions.** Have pod positions changed since the BP furniture plan (ID1.03)?
 17. **Rail height.** Answered: about 2.30 m (D-523); #173 to be checked.
