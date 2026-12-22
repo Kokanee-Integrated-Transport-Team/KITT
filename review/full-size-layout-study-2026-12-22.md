@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 04:46 UTC 2026-12-22
-(21:46 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 06:21 UTC 2026-12-22
+(23:21 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -193,7 +193,7 @@ records each rule rests on. L13 to L22 are proposed by this study from the readi
 
 | Rule | Text | Status and basis |
 |---|---|---|
-| L1 | No trains over people's desks, except the oval's straight section in the combined route | Confirmed (D-522); amended by D-528 and D-531 (straight section over desks allowed). Scope of the rest: question 1 |
+| L1 | No trains over people's desks, except the oval's straight section in the combined route | Confirmed (D-522); amended by D-528 and D-531 (straight section over desks allowed). Track over the kitchen island, lounge seating and pool table is acceptable with N1 restraint and the L22 catch (D-532). The window-row chair zone and the private offices wait for the stakeholder report (D-525) |
 | L2 | The layout allows future expansion in delivery trains, track, lifts and BOS order stations | Yes for now; basis D-501 |
 | L3 | Design for about 100 ft now; plan for the sketch's Phase I plus Phase II, about 237 ft of distinct main plus about 50 ft of sidings | Confirmed (D-522); amended by D-523 (was about 170 ft, D-224) |
 | L4 | Loading and unloading on dedicated sidings so other trains pass; fail-safe track cut-out at the elevator | Yes for now; basis D-506, in principle D-510 |
@@ -214,7 +214,7 @@ records each rule rests on. L13 to L22 are proposed by this study from the readi
 | L19 | No new wall openings other than the two wellness room hatches (W2, office fronts, the demising wall and the corridor wall stay whole) | Proposed |
 | L20 | Every KITT element in the project area is restrained against earthquake under S2, and every overhead element over an exit or path of travel under N1; designed, field reviewed and covered by a letter of assurance from a structural engineer registered in BC retained for the TI restraint work (ID1.00 construction general note 4); who that is has not been established (question 11) | Proposed (ID0.00 upgrade levels) |
 | L21 | The pickup point, BOS-1 and the KITT LINK screen are reachable without entering the wellness room | Proposed (D-518 left the wellness room point open for this study) |
-| L22 | Wherever track is over occupied floor, food preparation or circulation, a continuous containment (raised edge or catch tray sized for a derailed car and a can) is provided; stations that lift a can have a catch below the lift path | Required wherever track is over desks (D-531); proposed elsewhere |
+| L22 | Wherever track is over occupied floor, food preparation or circulation, a continuous containment (raised edge or catch tray sized for a derailed car and a can) is provided; stations that lift a can have a catch below the lift path | Required over desks (D-531) and over the kitchen island, lounge seating and pool table (D-532); proposed elsewhere |
 
 ## 4. Mounting strategies
 
@@ -511,7 +511,12 @@ the sketch.
   "about 11" (L8).
 - **L1 and L22.** The oval's north straight (Y 16.0) and its passing siding run over the south desk row of pods
   1 to 3, as the owner allows on the straight section (D-528, D-531). A continuous derailment catch (raised edge
-  or catch tray sized for a derailed car and a can) is required along that straight over the desks (D-531). The U-turn and the curves into J2 stay off the desks (the U-turn
+  or catch tray sized for a derailed car and a can) is required along that straight over the desks (D-531).
+  D-532 accepts track over the kitchen island, lounge seating and pool table with N1 restraint and the same
+  catch. On the combined route the catch is therefore also required on the wellness route's lounge leg and its
+  north leg through the lounge (X 65.5, Y 2.5 to 12.2; Y 2.5, X 65.5 to 69.1), the inner loop's west and south
+  legs over the kitchen (X 54, Y 20 to 31.8; Y 31.8, X 54 to 64), and the arrival loop over the arrival lounge
+  seating (X 41.5 to 48, Y 27.3 to 37). No track in the combined route passes over the pool table. The U-turn and the curves into J2 stay off the desks (the U-turn
   sits between pods 1 and 2; the line passes about 1.1 ft south of pod 4). L1 is amended accordingly (D-531).
 - **Walls and beams.** No wall crossings: the oval passes north of the W2 end (W2 starts at Y 20.8) and keeps the
   arrival legs between the boardroom (X 39.8) and W2. Legs at X 41.5, 48, 54, 65.5, 75 and 77.3 are in coffers;
