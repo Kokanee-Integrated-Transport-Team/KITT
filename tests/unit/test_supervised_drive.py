@@ -6,6 +6,7 @@ a serial port or a terminal device.
 import ast
 import contextlib
 import dataclasses
+import datetime as dt
 import functools
 import io
 import logging
@@ -30,6 +31,22 @@ from services.pi_services import throttle_modes as tm   # read-only import: the 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 PI = REPO / "services" / "pi_services"
 EXAMPLE_MAP = REPO / "services" / "dispatch" / "map.example.toml"
+
+GOOD_CV122 = ("cv122 = 1", 'cv122_read = "2026-12-21, Pat Example, DecoderPro read-back, decisions.md D-999"')
+TODAY = dt.date(2026, 12, 22)      # sd._utc_today() in the CV122 tests: the Pi's clock, patched
+
+
+def roster_copy(directory, lines=(), text=None) -> pathlib.Path:
+    """A copy of kitt/locos/roster.toml with ``lines`` added to 645's entry (loco level, just after its id), or
+    ``text`` as the whole file. The drive reads it once sd.ROSTER is patched to it (D-494)."""
+    if text is None:
+        text = (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8")
+        assert text.count("\nid = 645\n") == 1
+        text = text.replace("\nid = 645\n", "\nid = 645\n" + "".join(f"{line}\n" for line in lines))
+    path = pathlib.Path(directory) / "roster.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
 
 QUIET = logging.getLogger("kitt.test.supervised_drive")
 QUIET.addHandler(logging.NullHandler())
@@ -390,6 +407,16 @@ class CommandLineTests(unittest.TestCase):
         refusal = mock.patch.object(ls, "LIVE_DRIVE_REFUSED", False)  # D-323 refusal: tested in its own tests
         refusal.start()
         self.addCleanup(refusal.stop)
+        self.use_roster()                    # no CV122 record for 645 (D-494), as on main
+
+    def use_roster(self, *lines) -> None:
+        """Point the drive at a copy of the roster with ``lines`` on 645's entry; the clock says TODAY."""
+        roster = mock.patch.object(sd, "ROSTER", roster_copy(tempfile.mkdtemp(dir=self.tmp.name), lines))
+        roster.start()
+        self.addCleanup(roster.stop)
+        today = mock.patch.object(sd, "_utc_today", lambda: TODAY)
+        today.start()
+        self.addCleanup(today.stop)
 
     def _close_guardian_fds(self) -> None:
         for *_, fd in self.guardians:
@@ -724,6 +751,8 @@ class CommandLineTests(unittest.TestCase):
                          + [c for c in PLAN_645.lap.stop_sequence if c is not None])
         self.assertFalse(any("6313" in c for c in t.sent if c not in sl.SPEED_ZERO))
         self.assertIn("SUPERVISED DRIVE: loco 645, forward only, top speed step 60 in notches of 4", out)
+        self.assertIn("A live drive with loco 645 is refused under D-373 until its CV122 read is recorded with "
+                      "Remember Current Speed off.", out)     # the simulation runs with no record
         self.assertIn("No mute function known for loco 645", out)
         self.assertIn("T3 and T4 are set so nothing shorts", out)
         self.assertFalse(self.mute_state.exists())                   # no mute answer to save
@@ -733,6 +762,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(any("Mute" in prompt for prompt in self.prompts))
 
     def test_live_drive_with_645_uses_its_own_allowlist_and_its_guardian(self) -> None:
+        self.use_roster(*GOOD_CV122)         # D-373: a recorded CV122 read with bit 1 off
         answers = ["y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
                                       live_fake=functools.partial(sd.FakeCSB1, loco=645),
@@ -750,6 +780,64 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual([(g[1], str(g[2])) for g in self.guardians], [(645, str(self.drive_log))])
         self.assertEqual(self.guardian_heard(), sd.dg.RELEASE)     # released only after the confirmed stop
         self.assertIn("mode=live operators=Pat Example loco=645 cap=60 top_step=4", self.drive_log.read_text())
+
+    def test_live_645_without_a_cv122_record_is_refused_before_anything_opens(self) -> None:
+        # D-373, D-494: no record (main has none). D-323's flag is patched off in setUp: this refusal is separate.
+        code, out, err = self.run_cli(["y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+                                      extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                      live_fake=functools.partial(sd.FakeCSB1, loco=645))
+        self.assertEqual(code, 2)
+        self.assertIn("loco 645 is refused for a live drive under D-373", err)
+        self.assertIn("Nothing was opened", err)
+        self.assertEqual(self.built, [])
+        self.assertEqual(self.holders_called, [])     # refused before the port is even looked at
+        self.assertEqual(self.guardians, [])
+        self.assertFalse(any(p.startswith("/dev") for p in self.opened_paths))
+        self.assert_nothing_opened()
+
+    def test_live_645_refused_for_each_unusable_or_on_record(self) -> None:
+        cases = {"old date": ("cv122 = 1", 'cv122_read = "2026-08-07, DecoderPro roster"'),
+                 "bad value": ("cv122 = true", GOOD_CV122[1]),
+                 "bit 1 on": ("cv122 = 3", GOOD_CV122[1])}
+        for name, lines in cases.items():
+            with self.subTest(name=name):
+                self.use_roster(*lines)
+                code, _, err = self.run_cli(["y"] * 7 + ["ON", "GO"],
+                                            extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                            live_fake=functools.partial(sd.FakeCSB1, loco=645))
+                self.assertEqual(code, 2)
+                self.assertIn("D-373", err)
+                self.assertEqual((self.built, self.holders_called, self.prompts), ([], [], []))
+
+    def test_a_cv122_record_does_not_lift_d323(self) -> None:
+        self.use_roster(*GOOD_CV122)
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
+            code, _, err = self.run_cli(["y"] * 7 + ["ON", "GO"],
+                                        extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                        live_fake=functools.partial(sd.FakeCSB1, loco=645))
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised drive is refused under D-323", err)
+        self.assertEqual((self.built, self.holders_called), ([], []))
+        self.assert_nothing_opened()
+
+    def test_late_cv122_refusal_in_live_transport_opens_nothing(self) -> None:
+        # The record passes in refusal() but not in live_transport() (changed during the checklist).
+        calls = []
+        real = sd.cv122_refusal
+
+        def late(loco, run):
+            calls.append(run)
+            return None if len(calls) == 1 else real(loco, run)
+        with mock.patch.object(sd, "cv122_refusal", late):
+            code, out, err = self.run_cli(["y"] * 7, extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                          live_fake=functools.partial(sd.FakeCSB1, loco=645))
+        self.assertEqual(code, 2, err)
+        self.assertEqual(calls, ["drive", "drive"])
+        self.assertIn("loco 645 is refused for a live drive under D-373", out)
+        self.assertIn("Nothing was opened.", out)
+        self.assertNotIn("Traceback", err)
+        self.assertEqual((self.built, self.fakes, self.guardians), ([], [], []))
+        self.assertFalse(self.drive_log.exists())        # nothing was opened: no drive log line
 
     def test_live_banner_for_6313_names_the_guardian_and_step_24(self) -> None:
         code, out, _ = self.run_cli(["N", "n"], extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1)
@@ -836,9 +924,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(ast.unparse(kw["allowed_commands"]), "plan.commands")
         # ... and that plan must be one of the approved ones (DRIVE_PLANS), checked just before it.
         self.assertIn("if DRIVE_PLANS.get(plan.loco) != plan:", source)
-        with self.assertRaises(ValueError):
-            sd.live_transport("/dev/null", 115200, 1.0, holders=lambda port: [],
-                              plan=dataclasses.replace(PLAN_645, cap=64))
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(sd, "ROSTER", roster_copy(tmp, GOOD_CV122)), \
+                mock.patch.object(sd, "_utc_today", lambda: TODAY):
+            with self.assertRaisesRegex(ValueError, "not an approved drive plan"):
+                sd.live_transport("/dev/null", 115200, 1.0, holders=lambda port: [],
+                                  plan=dataclasses.replace(PLAN_645, cap=64))
+        # The CV122 check (D-373) comes after the plan check and before the transport is built.
+        func = next(f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and f.name == "live_transport")
+        plan_check = next(n for n in ast.walk(func) if isinstance(n, ast.If)
+                          and ast.unparse(n.test) == "DRIVE_PLANS.get(plan.loco) != plan")
+        cv122 = next(n for n in ast.walk(func) if isinstance(n, ast.Call) and name(n.func) == "cv122_refusal")
+        self.assertLess(plan_check.lineno, cv122.lineno)
+        self.assertLess(cv122.lineno, site.lineno)
         tap = kw["tap"]
         self.assertIsInstance(tap, ast.Call)
         self.assertEqual(name(tap.func), "LinkTap")
@@ -929,6 +1027,146 @@ class RefusalFunctionTests(unittest.TestCase):
     def test_port_refusal_reads_holders_only(self) -> None:
         self.assertIsNone(sd.port_refusal("/dev/ttyUSB0", lambda port: []))
         self.assertIn("held by", sd.port_refusal("/dev/ttyUSB0", lambda port: ["python3", "python3"]))
+
+
+class Cv122RecordTests(unittest.TestCase):
+    """D-373, D-491, D-494: a live drive or lap with 645 needs a recorded CV122 read with bit 1 off (D-001)."""
+
+    class Args:
+        layout, checked, loco, simulate = "test", False, 645, False
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        today = mock.patch.object(sd, "_utc_today", lambda: TODAY)
+        today.start()
+        self.addCleanup(today.stop)
+
+    def why(self, *lines, text=None, args=None):
+        path = roster_copy(tempfile.mkdtemp(dir=self.tmp.name), lines, text)
+        with mock.patch.object(sd, "ROSTER", path):
+            return sd.refusal(args or self.Args(), {}, FakeTty(), FakeTty(), remote=lambda: None)
+
+    def test_no_record_refused(self) -> None:
+        why = self.why()
+        for words in ("loco 645 is refused for a live drive under D-373", "CV122", "Remember Current Speed",
+                      "kitt/locos/roster.toml", "No typed checklist item stands in",
+                      "--drive --simulate --loco 645 still runs"):
+            self.assertIn(words, why)
+
+    def test_bit_1_on_refused(self) -> None:
+        why = self.why("cv122 = 3", GOOD_CV122[1])
+        self.assertIn("under D-373: the recorded CV122 read (cv122 = 3, 2026-12-21, Pat Example", why)
+        self.assertIn("shows Remember Current Speed on", why)
+        self.assertIn("shows Remember Current Speed on", self.why("cv122 = 2", GOOD_CV122[1]))
+
+    def test_good_record_allowed(self) -> None:
+        self.assertIsNone(self.why(*GOOD_CV122))
+        self.assertIsNone(self.why("cv122 = 0", 'cv122_read = "2026-12-20"'))       # D-373's own date
+        self.assertIsNone(self.why("cv122 = 253", 'cv122_read = "2026-12-22, read today"'))
+
+    def test_unusable_records_refused(self) -> None:
+        read = GOOD_CV122[1]
+        cases = {
+            "cv122 true": ("cv122 = true", read), "cv122 string": ('cv122 = "1"', read),
+            "cv122 256": ("cv122 = 256", read), "cv122 -1": ("cv122 = -1", read), "cv122 float": ("cv122 = 1.0", read),
+            "read missing": ("cv122 = 1",), "read empty": ("cv122 = 1", 'cv122_read = ""'),
+            "read not a date": ("cv122 = 1", 'cv122_read = "soon"'),
+            "read not a string": ("cv122 = 1", "cv122_read = 2026-12-21"),
+            "read impossible date": ("cv122 = 1", 'cv122_read = "2026-02-30, Pat"'),
+            "read date too long": ("cv122 = 1", 'cv122_read = "2026-12-210, Pat"'),
+            "read before D-373": ("cv122 = 1", 'cv122_read = "2026-08-07, DecoderPro roster"'),
+            "read after today": ("cv122 = 1", 'cv122_read = "2026-12-23, Pat"'),
+        }
+        for name, lines in cases.items():
+            with self.subTest(name=name):
+                why = self.why(*lines)
+                self.assertIsNotNone(why)
+                self.assertIn("loco 645 is refused for a live drive under D-373", why)
+                self.assertIn("cannot be used", why)
+
+    def test_unreadable_roster_or_entries_refused(self) -> None:
+        base = (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8")
+        second = "\n[[locos]]\nid = 645\ncv122 = 1\n" + GOOD_CV122[1] + "\n"
+        cases = {
+            "unparseable": "[[locos]\nid = 645\n",
+            "no 645": base.replace("\nid = 645\n", "\nid = 646\n"),
+            "two entries": base.replace("\nid = 645\n", "\nid = 645\ncv122 = 1\n" + GOOD_CV122[1] + "\n")
+                           + second,
+            "645 and string 645": base.replace("\nid = 645\n", "\nid = 645\ncv122 = 1\n" + GOOD_CV122[1]
+                                               + "\n") + second.replace("id = 645", 'id = "645"'),
+            "string id": base.replace("\nid = 645\n", '\nid = "645"\ncv122 = 1\n' + GOOD_CV122[1] + "\n"),
+            "float id": base.replace("\nid = 645\n", "\nid = 645.0\ncv122 = 1\n" + GOOD_CV122[1] + "\n"),
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                why = self.why(text=text)
+                self.assertIsNotNone(why)
+                self.assertIn("cannot be used", why)
+        with mock.patch.object(sd, "ROSTER", pathlib.Path(self.tmp.name) / "missing.toml"):
+            self.assertIn("cannot be used (cannot read missing.toml", sd.refusal(
+                self.Args(), {}, FakeTty(), FakeTty(), remote=lambda: None))
+
+    def test_simulation_and_6313_never_read_the_record(self) -> None:
+        def never(loco):
+            raise AssertionError("the CV122 record was read")
+        simulate = self.Args()
+        simulate.simulate = True
+        live_6313 = self.Args()
+        live_6313.loco = 6313
+        with mock.patch.object(sd, "ROSTER", pathlib.Path(self.tmp.name) / "missing.toml"), \
+                mock.patch.object(sd, "read_cv122_record", never):
+            self.assertIsNone(sd.refusal(simulate, {}, FakeTty(), FakeTty(), remote=lambda: None))
+            self.assertIsNone(sd.refusal(live_6313, {}, FakeTty(), FakeTty(), remote=lambda: None))
+            self.assertIsNone(sd.cv122_refusal(6313, "lap"))
+
+    def test_the_roster_on_main_refuses_a_live_645_drive(self) -> None:
+        # Main has no CV122 record. The PR that adds R-24's read must change this test, where the owner sees it.
+        self.assertEqual(sd.ROSTER, REPO / "kitt" / "locos" / "roster.toml")
+        why = sd.refusal(self.Args(), {}, FakeTty(), FakeTty(), remote=lambda: None)
+        self.assertIn("no recorded CV122 read shows Remember Current Speed (CV122 bit 1) off", why)
+        self.assertIn("D-373 and D-491", sd.cv122_refusal(645, "lap"))
+
+    def test_the_roster_header_documents_the_two_keys(self) -> None:
+        header = [line for line in (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8").splitlines()
+                  if line.startswith("#")]
+        text = "\n".join(header)
+        for words in ("# cv122 ", "# cv122_read ", "D-373, D-491, D-494", "Remember Current Speed (bit 1, value 2)",
+                      "2026-12-20", "Only a", "read-back from the decoder counts", "a PR the owner approves",
+                      "reset, replacement or", "before [locos.history]"):
+            self.assertIn(words, text)
+
+    def test_lap_refusal_names_d491_and_no_simulation(self) -> None:
+        with mock.patch.object(sd, "ROSTER", roster_copy(self.tmp.name)):
+            why = sd.cv122_refusal(645, "lap")
+        self.assertIn("loco 645 is refused for a live lap under D-373 and D-491", why)
+        self.assertNotIn("--simulate", why)
+
+    def test_link_locos_reads_a_roster_with_the_record(self) -> None:
+        from services.pi_services import link_locos as llo
+        roster, problem = llo.load_roster(roster_copy(self.tmp.name, GOOD_CV122), overrides=None)
+        self.assertEqual(problem, "")
+        self.assertIn(645, roster)
+        self.assertEqual(sl.plan_for(645, {cab: e.mute for cab, e in roster.items()}).loco, 645)
+
+    def test_the_record_is_read_only_from_the_module_roster(self) -> None:
+        # Patching sd.ROSTER changes the answer: the constant is looked up at call time.
+        self.assertIsNotNone(self.why())
+        self.assertIsNone(self.why(*GOOD_CV122))
+        tree = ast.parse((PI / "supervised_drive.py").read_text())
+        funcs = {f.name: f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)}
+        for fname in ("read_cv122_record", "cv122_refusal"):
+            f = funcs[fname]
+            self.assertEqual((f.args.defaults, f.args.kw_defaults), ([], []), fname)
+            self.assertNotIn("environ", ast.unparse(f), fname)
+            self.assertNotIn("LIVE_DRIVE_REFUSED", ast.unparse(f), fname)     # independent of D-323
+        names = {n.id for n in ast.walk(funcs["read_cv122_record"]) if isinstance(n, ast.Name)}
+        self.assertIn("ROSTER", names)
+        options = [a.value for c in ast.walk(ast.parse((PI / "lap_scheduler.py").read_text()))
+                   if isinstance(c, ast.Call) and getattr(c.func, "attr", "") == "add_argument"
+                   for a in c.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+        self.assertIn("--drive", options)
+        self.assertFalse([o for o in options if "roster" in o.lower()])
 
 
 # ---- preflight ------------------------------------------------------------------------------------------

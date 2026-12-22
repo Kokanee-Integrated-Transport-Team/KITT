@@ -248,7 +248,10 @@ facts to include, and the rule that the engine never reads the snapshot).
 
 1. **645:** in DecoderPro, read CV7, CV8, CV29 and CV122 on the programming track. If CV122 bit 1
    ("Remember Current Speed") is on, I recommend turning it off. That changes only bit 1 (for example
-   3 becomes 1). Writing it needs your yes.
+   3 becomes 1). Writing it needs your yes. Confirm the CV122 bit layout against ESU's LokPilot 5 manual (the
+   bit meanings above come from JMRI's definition). Record the value read back in `kitt/locos/roster.toml`
+   (`cv122`, `cv122_read`) by a PR the owner approves; the live drive and the live lap refuse 645 until then
+   (D-373, D-491, D-494).
 2. **6313:** read it in DecoderPro and save, which is still open for the CV29 = 34 change (M-15, Mom's record, unproven). Check the
    SoundTraxx Tsunami2 manual for any power-loss speed memory.
 3. **3176 and 688:** read CV7 and CV8 to identify the decoders, then check them the same way.
@@ -278,10 +281,10 @@ on. It still matters if the track is ever powered by something else.
    and tested; then it is reviewed. This sets how step 5 is built.
 3. **Answered (D-258).** KITT LINK writes the snapshot, as this design says (merged as PR #107). If KITT LINK
    was closed when power was lost, the snapshot is older and shows its time.
-4. **Recorded, waits for D-215.** 645's CV122 ("Remember Current Speed") is M-15's open item; R-24, Ron's
-   recommendation, is to read it in DecoderPro and turn it off once a programming track is powered again,
-   with the yes of the person at the hardware. Nothing is read or written before power may return (D-215, as
-   amended by D-451).
+4. **Answered (D-373, Q-098; D-491, Q-145).** 645 is not driven on the supervised drive, or run on the
+   supervised lap, until R-24's CV122 read shows Remember Current Speed off; no typed checklist item stands
+   in. The read itself still waits for power to return (D-215, as amended by D-451), with the yes of the
+   person at the hardware. The record is two keys on 645's roster entry (D-494).
 5. **Answered (D-307, 2026-12-20, Q-094): yes.** The lap's and the drive's checklists have the typed item
    "Only roster locos are on the track" (a parked loco that is not in the roster gets no speed 0 and could
    move at power-on with speed memory).
