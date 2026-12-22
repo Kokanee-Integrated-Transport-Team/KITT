@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:58 UTC 2026-12-22
-(20:58 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 04:33 UTC 2026-12-22
+(21:33 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -601,6 +601,15 @@ cut-out at the unloading siding is not decided (D-511 covers the unloader's own 
 - In a coffer: about 750 mm from the rail to the 10 ft 0 in ceiling tagged on ID1.01 (about 900 mm if the
   coffers are open to a 10 ft 10 in slab), room for the elevator, unloader and lift heads (L17).
 - Kitchen: uppers to 2438 mm; the track stands off their faces.
+- Figures on #173 (riley316, 04:25 UTC 2026-12-22, rough, to be measured): rail top about 2642 mm and ceiling
+  about 2740 mm, leaving 98 mm above the rail against 118 mm needed by the unloader and 220 mm by the wall
+  door design. These do not match the drawings read here. A rail at 2642 mm would sit above the 2616 mm beam
+  and enclosure soffits (ID2.00, ID1.01, and the same value on other floors), so it could not pass under a beam;
+  a 2740 mm (about 9 ft 0 in) ceiling matches neither the 8 ft 7 in soffit nor the 10 ft 0 in coffer tag. At the
+  2300 mm rail of D-523 the drawings give about 316 mm under a beam and about 750 mm in a coffer (to a 10 ft 0 in
+  ceiling): room for the unloader (118 mm) and the wall door (220 mm), with hatch 1 under the grid 8 beam
+  depending on the haunch (site item 2). The source of the #173 figures is not stated. Site items 2 and 19
+  settle it.
 
 ## 8. Receptacle advice (outlets are flexible)
 
@@ -709,6 +718,10 @@ coordinates are those of Figure 1.
 17. Grid 6 beam east edge and grid 8 beam west edge measured from grid 1, at Y 18 to 24 and Y 0 to 5; whether
     the coffers are GWB-lined at 10 ft 0 in or open to the slab.
 18. Any planned phone pod position and its roof height.
+19. Heights for the #173 check: floor to beam soffit, floor to coffer ceiling, and floor to duct enclosure
+    underside, each at two places on the combined route (for example X 54, Y 22 and X 30, Y 21), with the tape
+    in shot. #173 (04:25 UTC) gives a rough 2740 mm ceiling and 2642 mm rail; the drawings give 2616 mm soffits
+    and a 3048 mm coffer; the measurement decides.
 
 ## 11. Hand-over
 
