@@ -21,12 +21,16 @@ Every result is OK, WARN, FAIL, CANNOT CHECK (naming the facts that are missing)
 only assumption is stated where it is used: an LED whose forward voltage is not recorded is checked
 over 1.8 to 3.2 V, the range of common indicator LEDs, worst case.
 
-The thresholds are the ones recommended in docs/cirkitt-designer.md (decision 9.5); the owner has
-not decided them yet. Advice only: nothing here arms, allows or switches anything.
+The thresholds are adjustable settings (D-334, see SETTINGS): the defaults are the values in
+docs/cirkitt-designer.md 9.5, each setting has a recommended range, and a value set outside its range
+is flagged on every report. Code limits (NEC 240.4(D), the NEC adjustment factors, the wire table and
+the wiring-fault rules) are fixed and are not settings. Advice only: nothing here arms, allows or
+switches anything.
 
     python3 -m services.pi_services.cirkitt_checks            # report on kitt-system.toml
     python3 -m services.pi_services.cirkitt_checks --json     # the same, as JSON
     python3 -m services.pi_services.cirkitt_checks --system other.toml
+    python3 -m services.pi_services.cirkitt_checks --settings my-settings.toml   # a [settings] table
 
 Exit status: 0 no FAIL, 1 at least one FAIL, 2 the file cannot be read.
 
@@ -36,10 +40,14 @@ Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library o
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import math
+import pathlib
 import sys
+import tomllib
 from dataclasses import asdict, dataclass, field
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
 from services.pi_services import cirkitt_wire as cw
 from services.pi_services import link_system as ls
@@ -47,13 +55,177 @@ from services.pi_services import link_system as ls
 FAIL, WARN, OK, CANNOT, SKIP = "FAIL", "WARN", "OK", "CANNOT CHECK", "NOT CHECKED"
 VERDICTS = (FAIL, WARN, OK, CANNOT, SKIP)
 
-# Thresholds recommended in docs/cirkitt-designer.md 9.5, waiting for the owner's decision.
-DROP_WARN_PCT, DROP_FAIL_PCT = 3.0, 5.0          # DC: voltage drop as a share of the supply
-DCC_DROP_WARN_V, DCC_DROP_FAIL_V = 0.5, 1.0       # DCC: drop at the booster's trip current
-SHORT_MARGIN = 2.0                                 # predicted short current >= 2 x trip current
-PSU_WARN_SHARE = 0.8                               # continuous load above 80% of a supply's rating
-RESISTOR_DERATE = 0.5                              # a resistor runs at no more than half its rating
-LED_VF_RANGE = (1.8, 3.2)                          # common indicator LEDs, used only when Vf is missing
+# -- settings (D-334) ---------------------------------------------------------------------------
+# The check thresholds are adjustable settings. Each has a default (docs/cirkitt-designer.md 9.5), a
+# recommended range proposed for the owner's approval, and hard limits. A value outside its recommended
+# range is used and flagged on every report (settings_results). A value outside its hard limits, a
+# name that is not a setting, or a fixed code limit is refused with SettingsError. Nothing is clamped.
+#
+# Fixed, NOT settings (code limits): the NEC 240.4(D) ceilings (cirkitt_wire.NEC_FUSE_MAX), the NEC
+# adjustment factors (cirkitt_wire.NEC_ADJUST), the wire table (cirkitt_wire.AMPACITY) and the
+# wiring-fault rules (dcc_faults). The per-wire limits in cirkitt_wirechecks are half the link limits,
+# worked out from these settings, not settings of their own.
+
+
+class SettingsError(ValueError):
+    """A settings value that cannot be used."""
+
+
+@dataclass(frozen=True)
+class Setting:
+    name: str
+    default: float
+    low: float           # recommended range, proposed for the owner's approval (D-334)
+    high: float
+    hard_low: float      # refused outside these
+    hard_high: float
+    unit: str
+    stricter: str        # "lower" or "higher": the end of the range that makes the check stricter
+    why: str
+
+
+SETTINGS: Tuple[Setting, ...] = (
+    Setting("dc_drop_warn_pct", 3.0, 1.0, 5.0, 0.1, 20.0, "% of supply", "lower",
+            "DC voltage drop, out and back, that gives a WARN."),
+    Setting("dc_drop_fail_pct", 5.0, 2.0, 8.0, 0.1, 20.0, "% of supply", "lower",
+            "DC voltage drop, out and back, that gives a FAIL."),
+    Setting("dcc_drop_warn_v", 0.5, 0.25, 1.0, 0.05, 5.0, "V", "lower",
+            "DCC drop at the booster's trip current that gives a WARN."),
+    Setting("dcc_drop_fail_v", 1.0, 0.5, 2.0, 0.05, 5.0, "V", "lower",
+            "DCC drop at the booster's trip current that gives a FAIL."),
+    Setting("short_margin", 2.0, 2.0, 4.0, 1.0, 10.0, "x trip current", "higher",
+            "Predicted short current at the far end must be at least this times the trip current."),
+    Setting("psu_warn_share", 0.8, 0.5, 0.9, 0.1, 1.0, "of supply rating", "lower",
+            "Continuous load on a supply above this share gives a WARN; over 1.0 is always a FAIL."),
+    Setting("resistor_derate", 0.5, 0.25, 0.5, 0.05, 1.0, "of resistor rating", "lower",
+            "A resistor dissipating more than this share of its rating gives a WARN."),
+    Setting("led_vf_min_v", 1.8, 1.5, 2.0, 0.5, 5.0, "V", "lower",
+            "Lowest LED forward voltage assumed when Vf is not recorded; sets the worst-case current."),
+    Setting("led_vf_max_v", 3.2, 3.0, 3.6, 0.5, 30.0, "V", "higher",
+            "Highest LED forward voltage assumed when Vf is not recorded; shown only, no verdict uses it."),
+    Setting("wire_heat_warn_share", 1.0, 0.5, 1.0, 0.1, 1.0, "of lower rating", "lower",
+            "Wire current, or DCC trip current, above this share of the gauge's lower rating gives a WARN."),
+    Setting("wire_heat_fail_share", 1.0, 0.5, 1.0, 0.1, 1.0, "of higher rating", "lower",
+            "Wire current, or DCC trip current, above this share of the gauge's higher rating gives a FAIL."),
+)
+SETTING: Dict[str, Setting] = {s.name: s for s in SETTINGS}
+DEFAULTS: Dict[str, float] = {s.name: s.default for s in SETTINGS}
+ORDERED = (("dc_drop_warn_pct", "dc_drop_fail_pct"), ("dcc_drop_warn_v", "dcc_drop_fail_v"),
+           ("led_vf_min_v", "led_vf_max_v"), ("wire_heat_warn_share", "wire_heat_fail_share"))
+FIXED_LIMITS = {
+    "nec_fuse_max": "cirkitt_wire.NEC_FUSE_MAX, the NEC 240.4(D) ceilings",
+    "nec_adjust": "cirkitt_wire.NEC_ADJUST, the NEC adjustment factors",
+    "ampacity": "cirkitt_wire.AMPACITY, the wire table",
+    "dcc_faults": "cirkitt_checks.dcc_faults, the wiring-fault rules",
+}
+SETTINGS_FILE = pathlib.Path(ls.REPO) / "hardware" / "wiring" / "cirkitt-settings.toml"
+
+_active: Dict[str, float] = dict(DEFAULTS)
+_active_source = "the defaults"
+
+
+def check_settings(values: Mapping[str, object]) -> Dict[str, float]:
+    """The full settings (defaults plus ``values``), or SettingsError naming what cannot be used."""
+    out = dict(DEFAULTS)
+    for name, value in values.items():
+        key = str(name).lower()
+        if key in FIXED_LIMITS:
+            raise SettingsError(f"{name} is a fixed code limit ({FIXED_LIMITS[key]}), not a setting")
+        if key not in SETTING:
+            raise SettingsError(f"{name} is not a Cirkitt setting (settings: {', '.join(SETTING)})")
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise SettingsError(f"{name} must be a number, not {value!r}")
+        s = SETTING[key]
+        if not s.hard_low <= value <= s.hard_high:
+            raise SettingsError(f"{name} = {value:g} {s.unit} is outside the limits it can take "
+                                f"({s.hard_low:g} to {s.hard_high:g} {s.unit}); it was not used")
+        out[key] = float(value)
+    for warn, fail in ORDERED:
+        if out[fail] < out[warn]:
+            raise SettingsError(f"{fail} = {out[fail]:g} is below {warn} = {out[warn]:g}; "
+                                "it must be the same or higher")
+    return out
+
+
+def load_settings(path: "str | pathlib.Path") -> Dict[str, float]:
+    """Read a settings file: one [settings] table of name = value. Anything else is refused."""
+    try:
+        data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        raise SettingsError(f"{path}: {exc}") from exc
+    other = sorted(set(data) - {"settings"})
+    if other:
+        raise SettingsError(f"{path}: only a [settings] table is read, not {', '.join(other)}")
+    table = data.get("settings", {})
+    if not isinstance(table, dict):
+        raise SettingsError(f"{path}: settings must be a table")
+    return check_settings(table)
+
+
+def use_settings(values: Optional[Mapping[str, object]] = None, source: str = "") -> Dict[str, float]:
+    """Use these settings from now on (None: the defaults); returns the settings in use before."""
+    global _active, _active_source
+    new = check_settings(values or {})
+    old = dict(_active)
+    _active, _active_source = new, source or ("the defaults" if not values else "settings given")
+    return old
+
+
+@contextlib.contextmanager
+def settings_in_use(values: Optional[Mapping[str, object]], source: str = "") -> Iterator[None]:
+    """Use ``values`` inside the block (None: leave the settings as they are)."""
+    global _active, _active_source
+    if values is None:
+        yield
+        return
+    old, old_source = dict(_active), _active_source
+    use_settings(values, source)
+    try:
+        yield
+    finally:
+        _active, _active_source = old, old_source
+
+
+def setting(name: str) -> float:
+    return _active[name]
+
+
+def active_settings() -> Dict[str, float]:
+    return dict(_active)
+
+
+def settings_results() -> List["Result"]:
+    """A WARN for every setting outside its recommended range, put on every report (D-334)."""
+    out = []
+    for s in SETTINGS:
+        value = _active[s.name]
+        if s.low <= value <= s.high:
+            continue
+        looser = value > s.high if s.stricter == "lower" else value < s.low
+        out.append(Result("Cirkitt settings", "setting out of range", WARN,
+                          f"{s.name} = {value:g} {s.unit}, outside the recommended {s.low:g} to {s.high:g} "
+                          f"{s.unit} (default {s.default:g}, set in {_active_source}): "
+                          f"{'less' if looser else 'more'} strict than the range."))
+    return out
+
+
+def heat_verdict(amps: float, low: float, high: float) -> str:
+    """Wire heat: OK up to the warn share of the lower rating, WARN up to the fail share of the higher
+    rating, FAIL above (defaults: the 60 degC and 75 degC ratings themselves)."""
+    if amps <= low * setting("wire_heat_warn_share"):
+        return OK
+    if amps <= high * setting("wire_heat_fail_share"):
+        return WARN
+    return FAIL
+
+
+def heat_limit(awg: int, verdict: str) -> str:
+    """The limit a WARN or FAIL crossed, in words: 'the 60 degC rating', or '80% of the 60 degC rating'."""
+    if verdict == WARN:
+        share, words = setting("wire_heat_warn_share"), cw.lower_rating(awg)
+    else:
+        share, words = setting("wire_heat_fail_share"), cw.higher_rating(awg)
+    return words if share == 1.0 else f"{share * 100:g}% of {words}"
 
 
 @dataclass
@@ -69,6 +241,8 @@ class Result:
 class Report:
     source: str
     results: List[Result]
+    settings: Dict[str, float] = field(default_factory=lambda: dict(DEFAULTS))   # the settings it was run with
+    settings_source: str = "the defaults"
 
     def count(self, verdict: str) -> int:
         return sum(1 for r in self.results if r.verdict == verdict)
@@ -280,11 +454,10 @@ def check_wire_current(system: ls.System, link: ls.Link) -> Optional[Result]:
     awg, bundle = link.elec.awg, circuit_bundle(link)
     low, high = cw.ampacity(awg, bundle)
     where = f"{_amps(amps)} on {awg} AWG, {cw.rating_text(awg, low, high)}" + _derated(awg, bundle)
-    if amps <= low:
+    verdict = heat_verdict(amps, low, high)
+    if verdict == OK:
         return Result(subject, "wire current", OK, where)
-    if amps <= high:
-        return Result(subject, "wire current", WARN, where + f": above {cw.lower_rating(awg)}. Use a heavier gauge.")
-    return Result(subject, "wire current", FAIL, where + f": above {cw.higher_rating(awg)}. Use a heavier gauge.")
+    return Result(subject, "wire current", verdict, where + f": above {heat_limit(awg, verdict)}. Use a heavier gauge.")
 
 
 def _loop_ohm(link: ls.Link) -> float:
@@ -515,9 +688,9 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
         drop = trip * ohm
         text = (f"{drop:.2f} V lost out and back at {_amps(trip)} over "
                 + _path_text(system, chain, f"{cw.metres_text(e.length_m)} of {e.awg} AWG"))
-        verdict = OK if drop <= DCC_DROP_WARN_V else WARN if drop <= DCC_DROP_FAIL_V else FAIL
+        verdict = OK if drop <= setting('dcc_drop_warn_v') else WARN if drop <= setting('dcc_drop_fail_v') else FAIL
         if verdict != OK:
-            text += f" (limit {DCC_DROP_WARN_V} V, fail above {DCC_DROP_FAIL_V} V). Shorter run or heavier gauge."
+            text += f" (limit {setting('dcc_drop_warn_v')} V, fail above {setting('dcc_drop_fail_v')} V). Shorter run or heavier gauge."
         return Result(subject, "voltage drop at trip current", verdict, text)
     amps, lack = link_current(system, link)
     missing += lack
@@ -527,9 +700,9 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     pct = drop / volts * 100
     text = (f"{drop:.3f} V ({pct:.1f}% of {volts:g} V) lost out and back at {_amps(amps)} over "
             f"{cw.metres_text(e.length_m)} of {e.awg} AWG")
-    verdict = OK if pct <= DROP_WARN_PCT else WARN if pct <= DROP_FAIL_PCT else FAIL
+    verdict = OK if pct <= setting('dc_drop_warn_pct') else WARN if pct <= setting('dc_drop_fail_pct') else FAIL
     if verdict != OK:
-        text += f" (limit {DROP_WARN_PCT:g}%, fail above {DROP_FAIL_PCT:g}%). Shorter run or heavier gauge."
+        text += f" (limit {setting('dc_drop_warn_pct'):g}%, fail above {setting('dc_drop_fail_pct'):g}%). Shorter run or heavier gauge."
     return Result(subject, "voltage drop", verdict, text)
 
 
@@ -556,11 +729,11 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
     through = "the wire alone" if len(chain) == 1 else _path_text(system, chain, "")
     text = (f"a short at the far end would draw about {_amps(amps)} through {through}, "
             f"against a {_amps(trip)} trip (wiring only: rail and joiners not included)")
-    if amps >= SHORT_MARGIN * trip:
+    if amps >= setting('short_margin') * trip:
         return Result(subject, "short at the far end", OK, text)
     if amps >= trip:
         return Result(subject, "short at the far end", WARN,
-                      text + f": under {SHORT_MARGIN:g} x the trip current. Do the quarter test there.")
+                      text + f": under {setting('short_margin'):g} x the trip current. Do the quarter test there.")
     return Result(subject, "short at the far end", FAIL, text + ": a short there may never trip the booster.")
 
 
@@ -595,13 +768,14 @@ def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
     low, high = cw.ampacity(awg, bundle)
     text = (f"the booster trips at {_amps(trip)}, the only overcurrent protection on track power; "
             f"{awg} AWG is {cw.rating_text(awg, low, high)}" + _derated(awg, bundle))
-    if trip <= low:
+    verdict = heat_verdict(trip, low, high)
+    if verdict == OK:
         return Result(subject, "wire at trip current", OK, text)
-    if trip <= high:
+    if verdict == WARN:
         return Result(subject, "wire at trip current", WARN,
-                      text + f": an overload under the trip runs it above {cw.lower_rating(awg)}. Use a heavier gauge.")
+                      text + f": an overload under the trip runs it above {heat_limit(awg, WARN)}. Use a heavier gauge.")
     return Result(subject, "wire at trip current", FAIL,
-                  text + f": an overload under the trip, above {cw.higher_rating(awg)}, can overheat it without "
+                  text + f": an overload under the trip, above {heat_limit(awg, FAIL)}, can overheat it without "
                   "tripping. Use a heavier gauge.")
 
 
@@ -648,7 +822,7 @@ def check_led(system: ls.System, link: ls.Link) -> Optional[Result]:
     if e.led_vf is not None:
         low_vf, high_vf, assumed = e.led_vf, e.led_vf, False
     else:
-        (low_vf, high_vf), assumed = LED_VF_RANGE, True
+        (low_vf, high_vf), assumed = (setting('led_vf_min_v'), setting('led_vf_max_v')), True
     worst = max(0.0, (e.volts - low_vf) / e.resistor_ohm)
     least = max(0.0, (e.volts - high_vf) / e.resistor_ohm)
     shown = (f"{_amps(least)} to {_amps(worst)} (LED Vf not recorded: assumed {low_vf:g} to {high_vf:g} V)"
@@ -667,8 +841,9 @@ def check_led(system: ls.System, link: ls.Link) -> Optional[Result]:
             problems.append(f"above the LED's {_amps(e.led_if_a)} rating")
     watts = worst ** 2 * e.resistor_ohm
     if e.resistor_w is not None:
-        if watts > e.resistor_w * RESISTOR_DERATE:
-            warnings.append(f"the resistor dissipates {watts * 1000:.0f} mW, over half its {e.resistor_w:g} W rating")
+        if watts > e.resistor_w * setting('resistor_derate'):
+            warnings.append(f"the resistor dissipates {watts * 1000:.0f} mW, over "
+                            f"{setting('resistor_derate') * 100:g}% of its {e.resistor_w:g} W rating")
         else:
             text += f"; resistor {watts * 1000:.0f} mW of {e.resistor_w:g} W"
     else:
@@ -702,10 +877,10 @@ def check_supply(system: ls.System, device: ls.Device) -> Optional[Result]:
         return Result(subject, "supply load", CANNOT, "Needs the supply's rating and every load it feeds.", missing)
     share = total / device.elec.supply_a
     text = f"{_amps(total)} of {_amps(device.elec.supply_a)} ({share * 100:.0f}%)"
-    if share <= PSU_WARN_SHARE:
+    if share <= setting('psu_warn_share'):
         return Result(subject, "supply load", OK, text)
     if share <= 1.0:
-        return Result(subject, "supply load", WARN, text + f": above {PSU_WARN_SHARE * 100:.0f}% for continuous use.")
+        return Result(subject, "supply load", WARN, text + f": above {setting('psu_warn_share') * 100:.0f}% for continuous use.")
     return Result(subject, "supply load", FAIL, text + ": over the supply's rating.")
 
 
@@ -733,8 +908,16 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
                   f"{_amps(link.elec.trip_a)} trip is within the supply's rating.")
 
 
-def run_checks(system: ls.System, source: str = "") -> Report:
-    results: List[Result] = []
+def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[str, object]] = None) -> Report:
+    """Every check over ``system``. ``settings`` (name: value) are used for this run only; without them
+    the settings in use (use_settings, or the defaults) apply. A setting outside its recommended range
+    is flagged first on the report."""
+    with settings_in_use(settings):
+        return _run_checks(system, source)
+
+
+def _run_checks(system: ls.System, source: str) -> Report:
+    results: List[Result] = settings_results()
     for link in system.links:
         if link.kind == "power" and link.elec.net == "ac":
             results.append(Result(describe(system, link), "mains", SKIP,
@@ -749,14 +932,22 @@ def run_checks(system: ls.System, source: str = "") -> Report:
         result = check_supply(system, device)
         if result is not None:
             results.append(result)
-    return Report(source, results)
+    return Report(source, results, active_settings(), _active_source)
 
 
 # -- output -----------------------------------------------------------------------------------
 
+def settings_line(report: Report) -> str:
+    changed = [f"{s.name} = {report.settings[s.name]:g} (default {s.default:g})" for s in SETTINGS
+               if report.settings[s.name] != s.default]
+    if not changed:
+        return "Thresholds: the default settings (docs/cirkitt-designer.md 9.5, adjustable per D-334)."
+    return f"Thresholds: settings from {report.settings_source}, changed: " + "; ".join(changed) + "."
+
+
 def render_text(report: Report) -> str:
     lines = [f"Cirkitt Designer: gauge and load checks for {report.source}",
-             "Thresholds as recommended in docs/cirkitt-designer.md (9.5), not yet decided by the owner.",
+             settings_line(report),
              "Advice only. Nothing here was measured on the layout.",
              " · ".join(f"{v} {report.count(v)}" for v in VERDICTS), ""]
     for verdict in (FAIL, WARN, OK, SKIP):
@@ -789,6 +980,7 @@ def render_text(report: Report) -> str:
 
 def render_json(report: Report) -> str:
     return json.dumps({"source": report.source,
+                       "settings": report.settings,
                        "counts": {v: report.count(v) for v in VERDICTS},
                        "results": [asdict(r) for r in report.results],
                        "facts_to_record": report.facts_to_record()}, indent=2) + "\n"
@@ -799,7 +991,17 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--system", default=str(ls.DEFAULT_SYSTEM), help="the wiring file to check")
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
+    parser.add_argument("--settings", default=None,
+                        help=f"a settings file, one [settings] table (default: {SETTINGS_FILE.name} beside the "
+                        "wiring files, when it exists)")
     args = parser.parse_args(argv)
+    path = args.settings or (str(SETTINGS_FILE) if SETTINGS_FILE.exists() else None)
+    if path is not None:
+        try:
+            use_settings(load_settings(path), path)
+        except SettingsError as exc:
+            print(f"cirkitt_checks: {exc}", file=sys.stderr)
+            return 2
     try:
         system = ls.load_system(args.system)
     except ls.SystemError_ as exc:

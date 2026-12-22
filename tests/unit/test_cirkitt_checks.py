@@ -577,6 +577,108 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(any("loop" in fact for fact in current.missing))
 
 
+class SettingsTests(unittest.TestCase):
+    """S61, D-334: the check thresholds are adjustable settings with recommended ranges."""
+
+    def tearDown(self) -> None:
+        cc.use_settings(None)
+
+    @staticmethod
+    def verdicts(report):
+        return [(r.subject, r.check, r.verdict) for r in report.results]
+
+    @staticmethod
+    def find(report, check):
+        return [r for r in report.results if r.check == check]
+
+    def test_defaults_are_the_9_5_values(self) -> None:
+        self.assertEqual(cc.DEFAULTS, {
+            "dc_drop_warn_pct": 3.0, "dc_drop_fail_pct": 5.0, "dcc_drop_warn_v": 0.5, "dcc_drop_fail_v": 1.0,
+            "short_margin": 2.0, "psu_warn_share": 0.8, "resistor_derate": 0.5, "led_vf_min_v": 1.8,
+            "led_vf_max_v": 3.2, "wire_heat_warn_share": 1.0, "wire_heat_fail_share": 1.0})
+        for s in cc.SETTINGS:
+            self.assertTrue(s.low <= s.default <= s.high, s.name)
+            self.assertTrue(s.hard_low <= s.low and s.high <= s.hard_high, s.name)
+            self.assertIn(s.stricter, ("lower", "higher"), s.name)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_defaults_give_todays_results(self) -> None:
+        system = ls.parse_system(bench())
+        today = cc.run_checks(system, "bench")
+        self.assertEqual(self.verdicts(cc.run_checks(system, "bench", settings={})), self.verdicts(today))
+        self.assertEqual(self.verdicts(cc.run_checks(system, "bench", settings=dict(cc.DEFAULTS))),
+                         self.verdicts(today))
+        self.assertFalse(self.find(today, "setting out of range"))
+        self.assertIn("the default settings", cc.render_text(today))
+
+    def test_a_setting_in_range_changes_the_verdict(self) -> None:
+        system = ls.parse_system(bench())
+        # The supply runs at 57%: OK at the default 0.8, WARN at 0.5.
+        self.assertEqual(self.find(cc.run_checks(system), "supply load")[0].verdict, cc.OK)
+        stricter = cc.run_checks(system, settings={"psu_warn_share": 0.5})
+        self.assertEqual(self.find(stricter, "supply load")[0].verdict, cc.WARN)
+        self.assertIn("above 50%", self.find(stricter, "supply load")[0].text)
+        self.assertFalse(self.find(stricter, "setting out of range"))
+        # S58's grading: a 5 A trip on 22 AWG is OK at the full lower rating, WARN at half of it.
+        self.assertEqual(self.find(cc.run_checks(system), "wire at trip current")[0].verdict, cc.OK)
+        half = self.find(cc.run_checks(system, settings={"wire_heat_warn_share": 0.5}), "wire at trip current")[0]
+        self.assertEqual(half.verdict, cc.WARN)
+        self.assertIn("50% of", half.text)
+        # The settings given to one run are not kept.
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_out_of_range_is_flagged_on_every_report(self) -> None:
+        system = ls.parse_system(bench())
+        report = cc.run_checks(system, "bench", settings={"psu_warn_share": 0.95})
+        flags = self.find(report, "setting out of range")
+        self.assertEqual([r.verdict for r in flags], [cc.WARN])
+        self.assertIn("psu_warn_share = 0.95", flags[0].text)
+        self.assertIn("less strict", flags[0].text)
+        self.assertIn("psu_warn_share = 0.95 (default 0.8)", cc.render_text(report))
+        cc.use_settings({"short_margin": 5.0}, "a test")
+        for _ in range(2):
+            flags = self.find(cc.run_checks(system), "setting out of range")
+            self.assertEqual(len(flags), 1)
+            self.assertIn("more strict", flags[0].text)
+        self.assertEqual(json.loads(cc.render_json(cc.run_checks(system)))["settings"]["short_margin"], 5.0)
+
+    def test_values_that_cannot_be_used_are_refused(self) -> None:
+        for bad in ({"psu_warn_share": 1.5}, {"wire_heat_warn_share": 1.2}, {"wire_heat_fail_share": 0.0},
+                    {"short_margin": 0.5}, {"dc_drop_warn_pct": "3"}, {"dc_drop_warn_pct": True},
+                    {"dc_drop_warn_pct": float("nan")}, {"no_such_setting": 1.0},
+                    {"dc_drop_warn_pct": 6.0, "dc_drop_fail_pct": 4.0},
+                    {"wire_heat_warn_share": 0.9, "wire_heat_fail_share": 0.6}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(cc.SettingsError):
+                    cc.use_settings(bad)
+                with self.assertRaises(cc.SettingsError):
+                    cc.run_checks(ls.parse_system(bench()), settings=bad)
+                self.assertEqual(cc.active_settings(), cc.DEFAULTS)      # never clamped, never half applied
+
+    def test_fixed_limits_are_not_settings(self) -> None:
+        before = (dict(cw.NEC_FUSE_MAX), tuple(cw.NEC_ADJUST), copy.deepcopy(cw.AMPACITY))
+        for name in ("NEC_FUSE_MAX", "nec_adjust", "AMPACITY", "dcc_faults"):
+            with self.subTest(name=name):
+                with self.assertRaises(cc.SettingsError) as caught:
+                    cc.use_settings({name: 99.0})
+                self.assertIn("fixed code limit", str(caught.exception))
+        self.assertEqual((dict(cw.NEC_FUSE_MAX), tuple(cw.NEC_ADJUST), copy.deepcopy(cw.AMPACITY)), before)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_settings_file(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            good = ls.pathlib.Path(folder) / "good.toml"
+            good.write_text("[settings]\npsu_warn_share = 0.5\n", encoding="utf-8")
+            self.assertEqual(cc.load_settings(good)["psu_warn_share"], 0.5)
+            for text in ("NEC_FUSE_MAX = 40\n", "[settings]\nampacity = 40\n", "[settings]\npsu_warn_share = 2\n",
+                         "[settings\n"):
+                bad = ls.pathlib.Path(folder) / "bad.toml"
+                bad.write_text(text, encoding="utf-8")
+                with self.subTest(text=text), self.assertRaises(cc.SettingsError):
+                    cc.load_settings(bad)
+
+
 class RealFileTests(unittest.TestCase):
     def test_todays_file(self) -> None:
         report = cc.run_checks(ls.load_system(), "kitt-system.toml")

@@ -306,10 +306,11 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
             out.append(Check(name, "drop at trip current", cc.CANNOT, "Needs the CSB1 trip current (rules.dcc_trip_a)."))
         else:
             drop = trip * ohm
-            verdict = cc.OK if drop <= cwc.WIRE_DCC_WARN_V else cc.WARN if drop <= cwc.WIRE_DCC_FAIL_V else cc.FAIL
+            warn_v, fail_v = cwc.wire_dcc_v()
+            verdict = cc.OK if drop <= warn_v else cc.WARN if drop <= fail_v else cc.FAIL
             out.append(Check(name, "drop at trip current", verdict,
                              f"{drop:.2f} V per conductor at {trip:g} A over {where} "
-                             f"(WARN above {cwc.WIRE_DCC_WARN_V:g} V, FAIL above {cwc.WIRE_DCC_FAIL_V:g} V)"))
+                             f"(WARN above {warn_v:g} V, FAIL above {fail_v:g} V)"))
         if not any(c in run.colour.lower() for c in cwc.TRACK_COLOURS):
             out.append(Check(name, "colour", INFO, "Track power is red/black by convention (hardware/wiring/README.md)."))
     volts = group.volts
@@ -319,19 +320,20 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     elif group.net == "dcc" and trip:
         # The trip is the only overcurrent protection on track power, so it is checked even when a running
         # current is recorded: an overload under the trip is never cut (S58).
-        verdict = cc.OK if trip <= low else cc.WARN if trip <= high else cc.FAIL
+        verdict = cc.heat_verdict(trip, low, high)
         out.append(Check(name, "gauge at trip current", verdict,
                          f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {together}; "
                          f"{cw.rating_text(run.awg, low, high)}"))
     if run.current_a is not None:
         amps = run.current_a
-        verdict = cc.OK if amps <= low else cc.WARN if amps <= high else cc.FAIL
+        verdict = cc.heat_verdict(amps, low, high)
         out.append(Check(name, "gauge vs current", verdict,
                          f"{amps:g} A on {run.awg} AWG, {together}; {cw.rating_text(run.awg, low, high)}"))
         if group.net != "dcc":
             if volts:
                 pct = amps * ohm / volts * 100
-                verdict = cc.OK if pct <= cwc.WIRE_DROP_WARN_PCT else cc.WARN if pct <= cwc.WIRE_DROP_FAIL_PCT else cc.FAIL
+                warn_pct, fail_pct = cwc.wire_drop_pct()
+                verdict = cc.OK if pct <= warn_pct else cc.WARN if pct <= fail_pct else cc.FAIL
                 out.append(Check(name, "voltage drop", verdict, f"{pct:.2f}% of {volts:g} V per conductor over {where}"))
             else:
                 out.append(Check(name, "voltage drop", cc.CANNOT, "Needs the supply voltage of this group."))
@@ -340,8 +342,9 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
                 f"({together})")
         if group.net != "dcc":
             if volts:
-                text += f", and up to {_max_amps_for_drop(volts * cwc.WIRE_DROP_WARN_PCT / 100, run.awg, length_m):.2f} A " \
-                        f"for a {cwc.WIRE_DROP_WARN_PCT:g}% drop on {volts:g} V"
+                warn_pct = cwc.wire_drop_pct()[0]
+                text += f", and up to {_max_amps_for_drop(volts * warn_pct / 100, run.awg, length_m):.2f} A " \
+                        f"for a {warn_pct:g}% drop on {volts:g} V"
             else:
                 text += "; the drop needs the supply voltage"
         out.append(Check(name, "gauge vs current", cc.CANNOT, text + "."))
@@ -402,7 +405,7 @@ def render_text(routing: Routing) -> str:
                      f"({length / IN_PER_M:4.2f} m)  {run.title}")
     for item in routing.inside:
         lines.append(f"{item['id']:8} {item['group']:6} {item['status']:11}  inside the enclosure  {item['title']}")
-    lines += ["", "Checks (Cirkitt thresholds, docs/cirkitt-designer.md 9.5):"]
+    lines += ["", "Checks (Cirkitt settings, D-334; defaults from docs/cirkitt-designer.md 9.5):"]
     for c in check_all(routing):
         lines.append(f"  {c.verdict:12} {c.subject}: {c.check}: {c.text}")
     return "\n".join(lines)

@@ -504,7 +504,8 @@ model, switchable:
 gauge (drop-down 10–30), length, cable/bundle, net, label text, status. The canvas draws each wire
 in its real insulation colour and with a line width that grows with the gauge, so a thin wire on a
 fat bus stands out. Wire colour convention (`hardware/wiring/README.md`: red/black track power,
-yellow/black accessories) is checked, as a warning only (9.5).
+yellow/black accessories) is checked: a track or accessory wire in another colour gets a WARN, never a
+refusal (9.5, D-334).
 
 **Wire schedule.** The table under the canvas: number, from (device:pin), to, net, colour, AWG,
 length, current, status, and the device's stage. It is editable in place and sortable; it is the same data
@@ -531,7 +532,7 @@ CANNOT CHECK (with the missing fact named). Runs in milliseconds, re-runs on eve
 |---|---|
 | Wire current | Sum of the loads downstream of the wire (the wiring is a tree per supply) |
 | Wire gauge vs current | Compare with a conservative ampacity table for the gauge and bundle size (table and source chosen in 9.5) |
-| Voltage drop | I × R, with R = copper Ω/m for the gauge × length × 2 (out and back). Warn and fail thresholds per net kind (9.5) |
+| Voltage drop | I × R, with R = copper Ω/m for the gauge × length × 2 (out and back). Warn and fail thresholds per net kind (9.5; adjustable settings, D-334) |
 | PSU budget | Sum of worst-case loads on each supply vs its rating (and 80% continuous) |
 | PSU vs booster trip | A CSB1 supply rated below the trip current (about 5 A) means a short may never trip it: warn unless the trip limit was lowered to about 90% of the supply (DCC-EX guidance) |
 | Fuse coordination | Each fuse below the smallest wire it protects can carry; above the normal load |
@@ -863,6 +864,16 @@ above 0.5 V, FAIL above 1 V**. Short-circuit check: predicted short current must
 the CSB1 trip current** at every point (Ohm's law alone is optimistic). Wire colours: keep
 `hardware/wiring/README.md`'s convention (red/black track, yellow/black accessories) and only warn
 on a mismatch.
+
+*Decided (D-334, Q-097):* these thresholds are **adjustable settings with recommended ranges**, not
+fixed values. The values above are the defaults. The settings, their ranges and which end of each
+range is stricter are the `SETTINGS` table in `services/pi_services/cirkitt_checks.py`; the ranges
+were proposed in the S61 pull request for the owner's approval. Changed values go in a `[settings]`
+table in `hardware/wiring/cirkitt-settings.toml` (or the file given with `--settings`). A value outside
+its recommended range is used and flagged as a WARN on every report; a value outside its hard limits,
+an unknown name or a code limit is refused. The per-wire limits are half the link limits. Fixed, not
+settings, because they are code limits: the NEC 240.4(D) ceilings, the NEC adjustment factors, the wire
+table and the wiring-fault rules. Cirkitt stays advice only.
 
 **9.6 Labels.**
 Which labels do you use (printer and label size), if any? *Recommendation:* start with a plain

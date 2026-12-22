@@ -1,10 +1,9 @@
 """Tests for Cirkitt's per-wire checks (cirkitt_wirechecks.py): gauge, voltage drop on each conductor,
-terminal gauges and the track-power colour note. Text only, no hardware."""
+terminal gauges and the track and accessory colour warning. Text only, no hardware."""
 
 import unittest
 
 from services.pi_services import cirkitt_checks as cc
-from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_wirechecks as wc
 from services.pi_services import link_system as ls
@@ -23,10 +22,13 @@ def parts():
     )}
 
 
-def wiring(*wires):
+def wiring(*wires, psu_title=None):
     """The load-check bench (12 V 3 A supply -> CSB1 drawing 0.2 A -> track drawing 1.5 A, DCC trip 5 A)
-    with its supply, station and track placed."""
-    system = ls.parse_system(load_bench.bench())
+    with its supply, station and track placed. ``psu_title`` renames the supply (an accessory supply)."""
+    data = load_bench.bench()
+    if psu_title is not None:
+        next(d for d in data["devices"] if d["id"] == "psu")["title"] = psu_title
+    system = ls.parse_system(data)
     data = {"schema_version": 1,
             "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"},
                       {"id": "track", "part": "rail", "ref": "TR1"}],
@@ -190,13 +192,46 @@ class WireCheckTests(unittest.TestCase):
         self.assertTrue(any("link" in m for m in got["wire voltage drop"].missing))
         self.assertEqual(wc.worst_by_wire(wc.run(w)), {"W1": cc.CANNOT})
 
-    def test_track_colour_note(self) -> None:
+    def test_track_colour_warns(self) -> None:
+        # S61, D-334: a track wire in another colour is a WARN, not a note.
         w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"colour": "green", "link": "csb1 -> track"}),
                    ("W2", "csb1:OUT_2", "track:RAIL_2", {"colour": "black/red", "link": "csb1 -> track"}))
         results = wc.run(w)
-        self.assertEqual(by_check(results, "W1")["colour convention"].verdict, ce.INFO)
+        self.assertEqual(by_check(results, "W1")["colour convention"].verdict, cc.WARN)
+        self.assertIn("red/black for track power", by_check(results, "W1")["colour convention"].text)
         self.assertNotIn("colour convention", by_check(results, "W2"))
-        self.assertNotEqual(wc.worst_by_wire(results).get("W1"), ce.INFO)    # a note never colours a wire
+
+    def test_accessory_colour_warns(self) -> None:
+        # Accessory power (fed from the accessory supply) is yellow/black.
+        w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {"colour": "red", "link": "psu -> csb1"}),
+                   ("W2", "psu:V_NEG", "csb1:IN_NEG", {"colour": "yellow/black", "link": "psu -> csb1"}),
+                   psu_title="Accessory supply")
+        results = wc.run(w)
+        self.assertEqual(by_check(results, "W1")["colour convention"].verdict, cc.WARN)
+        self.assertIn("yellow/black for accessory power", by_check(results, "W1")["colour convention"].text)
+        self.assertNotIn("colour convention", by_check(results, "W2"))
+        # Other DC power has no colour convention in hardware/wiring/README.md.
+        plain = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {"colour": "red", "link": "psu -> csb1"}))
+        self.assertNotIn("colour convention", by_check(wc.run(plain), "W1"))
+
+    def test_per_wire_limits_follow_the_settings(self) -> None:
+        # S61: each conductor gets half of the link settings; the defaults give 1.5% / 2.5% and 0.25 V / 0.5 V.
+        self.assertEqual(wc.wire_drop_pct(), (1.5, 2.5))
+        self.assertEqual(wc.wire_dcc_v(), (0.25, 0.5))
+        # 1.7 A x 20.95 mOhm/m x 2 m = 0.071 V = 0.59% of 12 V: OK by default, WARN at a 1% link setting.
+        w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {"awg": 18, "length_m": 2.0, "link": "psu -> csb1"}))
+        self.assertEqual(by_check(wc.run(w), "W1")["wire voltage drop"].verdict, cc.OK)
+        got = by_check(wc.run(w, settings={"dc_drop_warn_pct": 1.0}), "W1")["wire voltage drop"]
+        self.assertEqual(got.verdict, cc.WARN)
+        self.assertIn("0.5%", got.text)
+        # S58's trip grading is a setting too: 18 AWG at a 5 A trip is OK, WARN at half its lower rating.
+        w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": 18, "length_m": 0.2, "link": "csb1 -> track"}))
+        self.assertEqual(by_check(wc.run(w), "W1")["wire at trip current"].verdict, cc.OK)
+        got = by_check(wc.run(w, settings={"wire_heat_warn_share": 0.5}), "W1")["wire at trip current"]
+        self.assertEqual(got.verdict, cc.WARN)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+        with self.assertRaises(cc.SettingsError):
+            wc.run(w, settings={"wire_heat_fail_share": 1.5})
 
     def test_real_test_track(self) -> None:
         results = wc.run(cm.load_wiring())
