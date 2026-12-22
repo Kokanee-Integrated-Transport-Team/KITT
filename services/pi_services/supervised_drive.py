@@ -269,8 +269,8 @@ def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional
     else:
         found = f"{found} is set"
     if found:
-        return (f"the supervised drive does not run over SSH, inside tmux or screen, or while a screen-sharing "
-                f"server runs ({found}): run it from a terminal at the layout, where you can see the whole oval")
+        return (f"the supervised drive does not run over SSH, while a screen-sharing server runs, or inside tmux "
+                f"or screen ({found}): run it from a terminal at the layout, where you can see the whole oval")
     if getattr(args, "layout", "test") != "test":
         return "--layout full is refused: the supervised drive is for the test track only"
     if getattr(args, "checked", False):
