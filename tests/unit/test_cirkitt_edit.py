@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_edit as ed
 from services.pi_services import cirkitt_editor_gui as ceg
@@ -69,6 +70,28 @@ class DraftTests(unittest.TestCase):
         self.assertFalse(d.dirty)
         with self.assertRaises(ed.EditError):
             d.undo()
+
+    def test_a_wire_to_a_pi_header_pin_is_refused(self) -> None:
+        # S60, D-267: the editor refuses it and changes nothing; a USB port is allowed.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.add_wire("test-track.toml", "pi:GPIO2", "csb1:USB")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+        d.add_wire("test-track.toml", "pi:USB_1", "csb1:USB")
+
+    def test_a_draft_holding_a_pi_header_wire_is_not_exported(self) -> None:
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.data["test-track.toml"].setdefault("wires", []).append({"id": "W099", "from": "pi:GPIO2", "to": "csb1:USB"})
+        target = pathlib.Path(tempfile.mkdtemp()) / "out.patch"
+        with mock.patch.object(ed, "check_patch_path", lambda p: pathlib.Path(p)):
+            with self.assertRaises(ed.EditError) as caught:
+                d.export_patch(target)
+        self.assertIn("D-267", str(caught.exception))
+        self.assertFalse(target.exists())
 
     def test_bad_changes_are_refused_and_change_nothing(self) -> None:
         d = self.draft

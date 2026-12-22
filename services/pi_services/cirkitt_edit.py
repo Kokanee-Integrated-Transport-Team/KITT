@@ -32,6 +32,7 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_toml as ct
 from services.pi_services import link_system as ls
@@ -106,8 +107,13 @@ class Draft:
         """Run ``change`` on a copy; keep it only if the whole model still reads."""
         before = copy.deepcopy(self.data)
         try:
+            had = set(ce.pi_header_ends(self.wiring()))
             change(self.data)
-            self.wiring()
+            new = [end for end in ce.pi_header_ends(self.wiring()) if end not in had]
+            if new:
+                wire_id, ref = new[0]
+                raise EditError(f"{wire_id}: {ref[0]}:{ref[1]} is a Raspberry Pi pin that is not a USB port: "
+                                f"{ce.PI_HEADER_RULE}")
         except (cm.ModelError, EditError, KeyError, TypeError, ValueError) as exc:
             self.data = before
             raise EditError(str(exc)) from exc
@@ -236,6 +242,11 @@ class Draft:
         """Write the patch. Refused (nothing written) for a path inside the repository, so an export can
         never land on a tracked file, and for a name that does not end in .patch or .diff."""
         target = check_patch_path(path)
+        held = ce.pi_header_ends(self.wiring())
+        if held:
+            wire_id, ref = held[0]
+            raise EditError(f"the draft wires {ref[0]}:{ref[1]} ({wire_id}), a Raspberry Pi pin that is not a USB "
+                            f"port: {ce.PI_HEADER_RULE}. Nothing was exported.")
         _write(target, self.diff())
         return target
 

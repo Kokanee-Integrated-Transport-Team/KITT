@@ -537,8 +537,8 @@ CANNOT CHECK (with the missing fact named). Runs in milliseconds, re-runs on eve
 | Short-circuit "quarter test", predicted | Loop resistance from booster to the farthest point of each block; predicted short current must be at least twice the CSB1's trip current, or a short at that spot may not trip it. Cross-checked against Gartner's measured feeder limits (2.9), because Ohm's law alone is optimistic |
 | Resistor | Power I²R vs rating, derated to 50% |
 | LED | I = (V − Vf) / R vs the LED's If and the driving pin's limit |
-| Board pin limits | Mega: per-pin and per-port current; Pi GPIO 3.3 V only; total 5 V draw from the Pi's USB ports |
-| Logic levels | 5 V output into a 3.3 V-only input (Pi), open collector without pull-up (a BD20 output needs `INPUT_PULLUP` or 10 kΩ to 5 V) |
+| Board pin limits | Mega: per-pin and per-port current; total 5 V draw from the Pi's USB ports. Nothing is wired to the Pi header: a wire end on any Raspberry Pi pin other than its USB ports is an ERC ERROR, and the draft editor refuses it and will not export a draft holding one. On the layout the Pi connects only through USB (D-267; a USB-to-serial adapter, D-333) |
+| Logic levels | open collector without pull-up (a BD20 output needs `INPUT_PULLUP` or 10 kΩ to 5 V) |
 | Block detection | BD20 turns vs the booster size it allows; long blocks flagged for a desensitising resistor; bus twist rate noted where detection is used |
 | Pin table and firmware | Wire's board pin = pin table = sketch constant (the 22/23 vs 31–33 gap above) |
 

@@ -185,6 +185,40 @@ class ErcTests(unittest.TestCase):
         self.assertEqual(levels(findings, "link detail")[0], ce.OK)
 
 
+class PiHeaderTests(unittest.TestCase):
+    """S60, D-267: nothing is wired to the Raspberry Pi's header pins; only its USB ports."""
+
+    def pi_wiring(self, pin):
+        parts = dict(PARTS)
+        parts["raspberry-pi-5"] = part("raspberry-pi-5", [("GPIO2", "bidirectional"), ("USB_1", "passive"),
+                                                          ("PWR_IN", "power_in"), ("GND", "passive"), ("FAN_5V", "power_out")])
+        places = [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "mega", "part": "raspberry-pi-5", "ref": "U1"}]
+        data = {"schema_version": 1, "place": places, "wires": [{"id": "W001", "from": "psu:V_POS", "to": f"mega:{pin}"}]}
+        return cm.parse_wiring(system(), parts, [("bench.toml", data)])
+
+    def test_a_header_pin_is_an_error(self) -> None:
+        for pin in ("GPIO2", "FAN_5V"):
+            found = [f for f in ce.run_erc(self.pi_wiring(pin)) if f.rule == "D-267"]
+            self.assertEqual([f.level for f in found], [ce.ERROR], pin)
+            self.assertIn(ce.PI_HEADER_RULE, found[0].text)
+            self.assertEqual(found[0].subject, "W001")
+
+    def test_usb_ports_are_allowed(self) -> None:
+        for pin in ("USB_1", "PWR_IN", "GND"):
+            self.assertFalse([f for f in ce.run_erc(self.pi_wiring(pin)) if f.rule == "D-267"], pin)
+
+    def test_the_usb_pins_match_the_part_file(self) -> None:
+        # D-527: the allowed pins are exactly the USB_A and USB_C connectors in raspberry-pi-5.toml.
+        import tomllib
+        data = tomllib.loads((cm.PARTS_DIR / "raspberry-pi-5.toml").read_text(encoding="utf-8"))
+        usb = {pin for c in data["connectors"] if c["id"] in ("USB_A", "USB_C") for pin in c["pins"]}
+        self.assertEqual(usb, set(ce.PI_USB_PINS))
+
+    def test_same_wording_as_the_inventory_rule(self) -> None:
+        from services.pi_services import kitt_inventory as ki
+        self.assertEqual(ce.PI_HEADER_RULE, ki.PI_HEADER_RULE)
+
+
 class RealFileTests(unittest.TestCase):
     def test_test_track_wiring(self) -> None:
         w = cm.load_wiring()

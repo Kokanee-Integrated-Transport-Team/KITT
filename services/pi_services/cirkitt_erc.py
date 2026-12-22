@@ -36,6 +36,14 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import link_system as ls
 
+# D-267 (SAFETY): nothing is wired to the Raspberry Pi's header pins; the Pi connects to other boards only
+# through its USB ports (D-333: a USB-to-serial adapter, not the debug UART). Same wording as the inventory
+# rule (kitt_inventory.PI_HEADER_RULE, #168). A Raspberry Pi part is one whose id starts "raspberry-pi".
+PI_HEADER_RULE = "nothing is wired to the Raspberry Pi's header pins; the Pi connects only through its USB ports (D-267)"
+# The pins of the USB_A host ports and the USB_C power input in hardware/parts/raspberry-pi-5.toml
+# (connectors USB_A and USB_C); every other pin (the J8 header, FAN, the debug UART, PCIe, ...) is refused.
+PI_USB_PINS = frozenset({"USB_1", "USB_2", "USB_3", "USB_4", "PWR_IN", "GND"})
+
 ERROR, WARN, OK, CANNOT, INFO = "ERROR", "WARN", "OK", "CANNOT CHECK", "INFO"
 LEVELS = (ERROR, WARN, OK, CANNOT, INFO)
 DRIVERS = ("output", "power_out", "bidirectional", "tri_state", "open_collector", "open_emitter")
@@ -142,8 +150,27 @@ def check_links(wiring: cm.Wiring) -> List[Finding]:
     return found
 
 
+def is_pi_part(part_id: str) -> bool:
+    return part_id.startswith("raspberry-pi")
+
+
+def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef]]:
+    """(wire id, pin) for every wire end on a Raspberry Pi pin that is not a USB port (D-267)."""
+    out: List[Tuple[str, cm.PinRef]] = []
+    for wire in wiring.wires:
+        for ref in (wire.a, wire.b):
+            if is_pi_part(wiring.places[ref[0]].part) and ref[1] not in PI_USB_PINS:
+                out.append((wire.id, ref))
+    return out
+
+
+def check_pi_header(wiring: cm.Wiring) -> List[Finding]:
+    return [Finding(ERROR, "D-267", wire_id, f"{cm.describe_pin(wiring, ref)} is a Raspberry Pi pin that is not a "
+                    f"USB port: {PI_HEADER_RULE}.") for wire_id, ref in pi_header_ends(wiring)]
+
+
 def run_erc(wiring: cm.Wiring) -> List[Finding]:
-    return check_nets(wiring) + check_links(wiring)
+    return check_pi_header(wiring) + check_nets(wiring) + check_links(wiring)
 
 
 def render(wiring: cm.Wiring, findings: List[Finding], nets: bool = False) -> str:
