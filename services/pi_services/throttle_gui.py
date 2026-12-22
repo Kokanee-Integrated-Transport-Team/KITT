@@ -318,7 +318,7 @@ class ThrottleSession:
         self.full_unlocked = False
         self.last_action = self.clock()
         self._audit("view only", reason=why, decision="D-497")
-        return (f"VIEW ONLY: this session is remote ({why}). Under D-497 every loco "
+        return (f"VIEW ONLY: {session_text(why)} ({why}). Under D-497 every loco "
                 "driven here was stopped (speed 0) and no mode can be chosen. STOP and EMERGENCY STOP still work.")
 
     def view_only_refusal(self) -> str:
@@ -327,7 +327,7 @@ class ThrottleSession:
         why = self._view_only
         if not why:
             return ""
-        return f"Refused: view only, this session is remote ({why}) (D-497)."
+        return f"Refused: view only, {session_text(why)} ({why}) (D-497)."
 
     def check_admin(self, force: bool = False) -> str:
         """While in throttle debug: if admin mode has ended in KITT LINK, stop every loco driven here and drop
@@ -1404,6 +1404,16 @@ def _span(text: str, colour: Optional[str] = None, bold: bool = False, size: Opt
 
 
 DIM, RED, AMBER, GREEN = "#8A8A8A", "#C62828", "#B45309", "#1A7F37"
+
+
+# Reasons that mean the view-only marker could not be used, not that a remote session was seen. The window is
+# still view only (fail closed, D-001), but the text says KITT cannot confirm the session is local.
+_UNCONFIRMED = ("no private runtime folder", "the view-only marker ", "the view-only check failed")
+
+
+def session_text(why: str) -> str:
+    """How the view-only text names the session for reason ``why``."""
+    return "KITT cannot confirm this session is local" if why.startswith(_UNCONFIRMED) else "this session is remote"
 
 
 def marker_check(link_pid: int, token_path: Optional[pathlib.Path]) -> Optional[Callable[[], str]]:

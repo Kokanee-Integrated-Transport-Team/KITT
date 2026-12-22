@@ -114,8 +114,9 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    4. Only roster locos are on the track (`kitt/locos/roster.toml`): any other loco is taken off first
       (D-307: a loco not in the roster gets no speed 0 and could move at power-on).
    5. The main loop is clear of people, hands, tools and other trains.
-   6. You can see the whole oval from this keyboard. This is also the only check against a remote desktop,
-      which the refusals cannot detect.
+   6. You can see the whole oval from this keyboard. The refusals catch a running screen-sharing server by
+      name (`refusal()` through `remote_session.remote_reason`, D-496, D-497); this item is the check against
+      a remote desktop that is not on that list.
    7. You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore
       it: the CSB1 keeps the last speed.
 4. The port opens and is checked again for other programs. The drive guardian starts and reports ready

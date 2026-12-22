@@ -343,6 +343,16 @@ class ThrottleViewOnlyTests(unittest.TestCase):
         folder = pathlib.Path(self.tmp.name)
         self.assertEqual(tg.marker_check(4242, folder / at.FILE_NAME)(), "")
 
+    def test_unusable_marker_says_local_cannot_be_confirmed(self) -> None:
+        # The marker folder cannot be used: still view only (D-001), but the text does not call it remote.
+        self.marker = "no private runtime folder ($XDG_RUNTIME_DIR) to read KITT LINK's view-only marker"
+        why = self.session.view_only_refusal()
+        self.assertIn("KITT cannot confirm this session is local", why)
+        self.assertNotIn("session is remote", why)
+        self.assertEqual(tg.session_text("SSH_CONNECTION is set"), "this session is remote")
+        self.assertEqual(tg.session_text("the view-only marker is damaged"),
+                         "KITT cannot confirm this session is local")
+
 
 def _functions(name: str):
     tree = ast.parse((PI / name).read_text(encoding="utf-8"))

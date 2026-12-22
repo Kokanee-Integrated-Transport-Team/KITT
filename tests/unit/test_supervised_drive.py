@@ -993,6 +993,15 @@ class RefusalFunctionTests(unittest.TestCase):
         self.assertIn("SSH_TTY is set", sd.refusal(self.Args(), {"SSH_TTY": "/dev/pts/1"}, FakeTty(), FakeTty(),
                                                    remote=never))
 
+    def test_screen_sharing_server_refused(self) -> None:
+        # No remote= argument and no remote parent: refusal asks remote_session.remote_reason (D-496, D-497).
+        with mock.patch.object(sd, "remote_ancestor", lambda *a, **k: None), \
+                mock.patch.object(sd, "remote_reason", lambda *a, **k: "screen-sharing server wayvnc is running"):
+            why = sd.refusal(self.Args(), {}, FakeTty(), FakeTty())
+        self.assertIsNotNone(why)
+        self.assertIn("while a screen-sharing server runs", why)
+        self.assertIn("(screen-sharing server wayvnc is running)", why)
+
     def write_proc(self, root, procs):
         for pid, (comm, ppid) in procs.items():
             d = pathlib.Path(root) / str(pid)

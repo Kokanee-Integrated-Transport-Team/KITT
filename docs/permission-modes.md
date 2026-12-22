@@ -136,7 +136,7 @@ pinned tests), not behind a mode check.
 | On screen | purple banner `link_admin.py:98-103`, widget `link_monitor_gui.py:1416-1432`; prompt `kitt#` `kitt_admin.py:343-344` | `ADMIN MODE · user · re-locks after 15 min idle (N min left)` |
 | Admin tabs | `link_admin.py:37`, `:48-51` | Test & routes, Users & totals, Roster. Test & routes stays shown while a lap runs (`link_monitor_gui.py:3286-3290`) |
 | Proof for the Throttle window | `admin_token.py` (hash in `$XDG_RUNTIME_DIR/kitt-admin-token.json`, 0600, pid and expiry checked `:130-150`); passed in `KITT_ADMIN_TOKEN` `link_monitor_gui.py:1795-1798` | Re-checked every 2 s (`CHECK_S` `admin_token.py:43`) and before each debug action |
-| SSH | (none) | **Nothing refuses SSH or X forwarding** for admin mode |
+| SSH | `remote_session.remote_reason` (`remote_session.py:95`), passed to `AdminSession` (`kitt_admin.py:115`) | **Built by S57 (D-497):** SSH (X forwarding included), tmux, screen, mosh or a running screen-sharing server makes the session view only, so admin mode is refused |
 | Audit | `services/data/admin_audit.jsonl` (`kitt_admin.py:51`, `:242-257`) | `admin_on`, `admin_off` (with reason), `admin_refused`, `admin_wrong_password`, and every admin change. Secret-looking keys dropped |
 
 ### 2.2 Privileged actions and who can use them today
@@ -365,8 +365,11 @@ full-layout checklist (N12).
   the life of the window.
 - **Best effort.** KITT LINK normally starts from the desktop icon, so its own environment never
   shows a remote viewer; screen sharing is found only by looking for the servers by name, and a
-  server not on the list is not caught. The names (wayvnc and the Raspberry Pi Connect names) are
-  unverified until they are read on the Pi with `ps -eo comm`. The person who lifts a safeguard must
+  server not on the list is not caught. The names are in `remote_session.SCREEN_SHARE_SERVERS`: wayvnc is
+  the verified one. The Raspberry Pi Connect names (rpi-connect, rpi-connectd, rpi-connect-wayv) and the
+  five added in S57 (vncserver-x11-c, vncserver-x11-s, x11vnc, Xvnc, xrdp; the RealVNC names are the
+  15-character cuts that comm shows) are unverified until they are read on the Pi with `ps -eo comm`.
+  If RealVNC Server is enabled, vncserver-x11-serviced runs at all times and every session is view only. The person who lifts a safeguard must
   be within reach of track power.
 - **A reason, optional:** `dev testing ROW off with 645` records the words after `dev` as the
   session's reason, in the audit with every bypass made in that session. `dev` alone works too.
@@ -521,8 +524,9 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
 4. **Developer mode in KITT LINK.** *First part built 2026-12-12 with the Test & routes move: `dev`
    and the password, the banner and prompt, `exit`, the 10/60 min limits, the audit, and the `level`
    field in the admin proof (`admin_token.check(..., level="developer")`; step 3's part).* Still to
-   build: `dev` in the Console from normal or admin mode, then the password (same check as admin), SSH
-   refusal, optional reason, the confirm screen, banner, timeouts, leaving, audit summary. Developer mode
+   build: `dev` in the Console from normal or admin mode, then the password (same check as admin), optional
+   reason, the confirm screen, banner, timeouts, leaving, audit summary. The SSH refusal is
+   built (S57, D-497): a remote session is view only in every mode. Developer mode
    unlocks nothing yet. Waits for the KITT LINK restyle session (Console look, banner) to merge, as
    both touch the Console and the banner.
 5. **Throttle window on the new levels.** DEBUG needs `developer`; each debug bypass becomes a switch

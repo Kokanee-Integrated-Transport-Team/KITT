@@ -29,9 +29,9 @@ What a run does, in order:
 
 1. Refusals, before anything opens: input or output is not a terminal; an SSH or mosh session, or a tmux or
    screen session (one can be attached from another computer), found from the environment variables those
-   set or from this program's parent processes in /proc. That is all it detects: a remote desktop (VNC, RDP
-   or the like) looks like a local terminal and is caught only by the typed checklist item "You can see the
-   whole oval from this keyboard". --layout full (the full-size layout needs real
+   set or from this program's parent processes in /proc; a running screen-sharing server (VNC, RDP, Raspberry
+   Pi Connect), found by remote_session.remote_reason (D-496, D-497). A server not on its list is not caught:
+   the typed checklist item "You can see the whole oval from this keyboard" is the check for that. --layout full (the full-size layout needs real
    sensors); --checked (every answer is typed); any loco not in DRIVE_LIMITS (6313 and 645); for a live
    drive, loco 645 without a usable CV122 record showing Remember Current Speed off (D-373, D-494; checked
    again in live_transport) and another program holding the CSB1 port.
