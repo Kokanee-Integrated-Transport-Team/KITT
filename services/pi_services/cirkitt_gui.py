@@ -1076,7 +1076,15 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
             flows = ccir.solve_dc(model.wiring)
             view = clive.snapshot(model.wiring, state, now, fmt_age, flows)
         except Exception as exc:                 # a picture must never take KITT LINK down
-            live_compare.set_text(f"LIVE cannot read the state: {type(exc).__name__}: {exc}")
+            # Grey every part and wire with the reason: the last good colours are no longer current.
+            why = f"{type(exc).__name__}: {exc}"
+            view = clive.unreadable(model.wiring, why)
+            live_state["view"] = view
+            live_store.clear()
+            for health, item, text, colour in clive.rows(model.wiring, view):
+                live_store.append([ls.HEALTH_WORDS.get(health, health), item, text, colour])
+            live_compare.set_text(f"LIVE cannot read the state: {why}")
+            live_canvas.render()
             return True
         live_state["view"] = view
         live_store.clear()

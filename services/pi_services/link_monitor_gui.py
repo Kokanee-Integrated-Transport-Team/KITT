@@ -3628,7 +3628,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     # part file is broken, the tab says so instead (cgui.safe_page). Without the gate an empty page keeps the
     # notebook's page numbers in step with TABS; it is never shown.
     cirkitt_page, cirkitt = (cgui.safe_page(Gtk, Gdk, args.system, pathlib.Path(args.data_dir) / "cirkitt",
-                                            lambda: (state, time.monotonic(), lm.fmt_age))   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
+                                            lambda: (state, mono_clock(), lm.fmt_age))   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
                              if developer_preview
                              else (Gtk.Box(), {}))
     if args.snapshot is not None and getattr(args, "cirkitt_panel", None) and "open" in cirkitt:

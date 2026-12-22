@@ -662,8 +662,12 @@ python3 -m services.pi_services.link_monitor --gui --cirkitt-preview --tab cirki
   and the mega_feed lines (OCC, READY). Nothing is opened or sent. Each part and wire is green (OK),
   amber (stale), red (fault) or grey (no report yet, or not watched), with what was heard; a table
   lists them worst first. Each track output's current, as the CSB1 last reported it after power-on,
-  is set beside the wiring's DC solution; where either is missing it says "not known". It refreshes
-  once a second, only while it is showing. Not a safety device.
+  is set beside the wiring's DC solution; where either is missing it says "not known". The CSB1
+  reports that current once per power-on, so a reading is compared only while the track's power is ON,
+  the CSB1 view is live, the track has no alert, and the reading came after this power-on; otherwise
+  the row reads STALE or NOT KNOWN with the reading's age, never OK. If a refresh fails, every part
+  and wire turns grey with the reason. It refreshes once a second, only while it is showing. Not a
+  safety device.
 - **Reload files** re-reads the files after an edit.
 
 ### Roster tab

@@ -9,10 +9,12 @@ no device, sends nothing to a board, and adds no traffic: it only looks at what 
   watched), as on the System page; a wiring-only item (a gapped rail) is "not watched".
 - **Wires**: a wire that details a system link takes that link's health and text (track A: power and
   the current the CSB1 last reported); a wire with no link is "not watched".
-- **Compare**: the CSB1 reports each track's current after power-on. Where the DC solution of the
-  wiring (cirkitt_circuit) predicts a current for the same output, the two are set side by side; a big
-  difference is a WARN. Where nothing was reported, or nothing can be predicted, it says so: "not
-  known" is never filled in with a guess.
+- **Compare**: the CSB1 reports each track's current once, after power-on. Where the DC solution of
+  the wiring (cirkitt_circuit) predicts a current for the same output, the two are set side by side; a
+  big difference is a WARN. A reading counts only while the track's power is ON, the CSB1 view is live,
+  the track has no alert, and the reading came at or after this power-on (D-001): otherwise the row
+  is STALE or NOT KNOWN, with the reading's age, never OK. Where nothing was reported, or nothing can
+  be predicted, it says so: "not known" is never filled in with a guess.
 
 LIVE is not a safety device (CLAUDE.md): it never decides that power is off.
 
@@ -52,7 +54,7 @@ class Mark:
 class LiveView:
     places: Dict[str, Mark]
     wires: Dict[str, Mark]
-    compare: List[Tuple[str, str, str]]          # (verdict: OK/WARN/NOT KNOWN, subject, text)
+    compare: List[Tuple[str, str, str]]          # (verdict: OK/WARN/STALE/NOT KNOWN, subject, text)
     measured_amps: Dict[str, float]              # track letter -> amps the CSB1 last reported
 
 
@@ -68,6 +70,32 @@ def measured_track_amps(state) -> Dict[str, float]:
         if match:
             out[letter] = float(match.group(1)) / 1000.0
     return out
+
+
+def current_status(state, letter: str, now: float, fmt_age: Callable[[float], str]) -> Tuple[str, str]:
+    """Whether the track's last reported current belongs to the power-on that is running now:
+    ("", "") when it does, else (verdict, why) with verdict STALE or NOT KNOWN. The CSB1 reports the
+    current once after power-on, so a fixed age limit would always read stale; instead the reading
+    must be at or after this power-on's stamp (D-001: unproven is unsafe)."""
+    reading = state.sensors.reading(f"current:{letter}")
+    if reading is None:
+        return "NOT KNOWN", "no current reported"
+    age = "time not known" if reading.mono is None else fmt_age(now - reading.mono)
+    alerts = state.sensors.faults("csb1", letter)
+    if alerts:
+        return "NOT KNOWN", f"the CSB1 reports {alerts[0]}; reading {age}"
+    power = state.last.power
+    tracks = getattr(state.last, "power_tracks", {}) or {}
+    track_power = tracks.get(letter, tracks.get(""))
+    if power is None or track_power != "ON":
+        why = "not seen" if power is None else power.value
+        return "STALE", f"track power is {why}; reading {age}"
+    view, reason = state.board_view("csb1", power)
+    if view != "live":
+        return "STALE", f"the CSB1 view is not live ({reason or view}); reading {age}"
+    if reading.mono is None or power.mono is None or reading.mono < power.mono:
+        return "STALE", f"the reading ({age}) is from before this power-on"
+    return "", ""
 
 
 def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], str], flows=None) -> LiveView:
@@ -96,11 +124,14 @@ def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], st
         else:
             wires[wire.id] = Mark(ls.UNWATCHED, "not watched by KITT LINK")
     measured = measured_track_amps(state)
-    compare = _compare(wiring, measured, flows)
+    status = {letter: current_status(state, letter, now, fmt_age) for letter in measured}
+    compare = _compare(wiring, measured, flows, status)
     return LiveView(places, wires, compare, measured)
 
 
-def _compare(wiring: cm.Wiring, measured: Dict[str, float], flows) -> List[Tuple[str, str, str]]:
+def _compare(wiring: cm.Wiring, measured: Dict[str, float], flows,
+             status: Optional[Dict[str, Tuple[str, str]]] = None) -> List[Tuple[str, str, str]]:
+    status = status or {}
     out: List[Tuple[str, str, str]] = []
     for place in wiring.places.values():
         for port in wiring.part_of(place.id).drives:
@@ -120,6 +151,10 @@ def _compare(wiring: cm.Wiring, measured: Dict[str, float], flows) -> List[Tuple
             elif seen is None:
                 out.append(("NOT KNOWN", subject, f"Predicted {predicted:.2f} A; the CSB1 has not reported a current "
                                                   "yet (it reports one after power-on)."))
+            elif status.get(letter, ("NOT KNOWN", "freshness not checked"))[0]:
+                verdict, why = status.get(letter, ("NOT KNOWN", "freshness not checked"))
+                out.append((verdict, subject, f"The CSB1 last reported {seen * 1000:.0f} mA, but {why}; "
+                                              "it is not compared."))
             elif not loads_known:
                 out.append(("NOT KNOWN", subject, f"The CSB1 last reported {seen * 1000:.0f} mA; nothing to compare "
                                                   "with (no draw recorded on what it feeds)."))
@@ -132,6 +167,14 @@ def _compare(wiring: cm.Wiring, measured: Dict[str, float], flows) -> List[Tuple
                     text += " They differ a lot: a load or a wire is not as recorded (or the reading is old)."
                 out.append((verdict, subject, text))
     return out
+
+
+def unreadable(wiring: cm.Wiring, why: str) -> LiveView:
+    """The view after a failed refresh: every part and wire grey with the reason, no compare rows, so
+    the last good colours are never left on screen as if current."""
+    text = f"not known: LIVE could not read KITT LINK's state ({why})"
+    return LiveView({p: Mark(ls.WAITING, text) for p in wiring.places},
+                    {w.id: Mark(ls.WAITING, text) for w in wiring.wires}, [], {})
 
 
 def rows(wiring: cm.Wiring, view: LiveView) -> List[Tuple[str, str, str, str]]:
