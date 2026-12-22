@@ -202,7 +202,8 @@ PI_PARTS = {p.id: p for p in (
                                  ("FAN_TACH", "open_collector")]),
     part("raspberry-pi-nvme-base", [("PCIE_5V", "power_in"), ("PCIE_GND", "passive"), ("PCIE_RX_P", "passive"),
                                     ("PCIE_RX_N", "passive"), ("PCIE_PWR_EN", "input"), ("PCIE_5V_1", "power_in"),
-                                    ("PCIE_5V_2", "power_in")]),
+                                    ("PCIE_5V_2", "power_in"), ("G2", "passive"), ("G3", "passive"), ("M2_GND", "passive")],
+         bridges=[("PCIE_5V_1", "PCIE_5V_2"), ("PCIE_GND", "G2"), ("G2", "G3"), ("G3", "M2_GND")]),
     part("dual-rail", [("V5", "power_out"), ("COM", "passive"), ("VNEG", "power_out")],
          drives=[{"plus": "V5", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VNEG", "volts": 5.0}]),
     part("charger", [("USB", "passive"), ("GND", "passive")], drives=[{"plus": "USB", "minus": "GND", "volts": 5.0}]),
@@ -380,6 +381,29 @@ class PiHeaderTests(unittest.TestCase):
         # Round 3, M3: a power_out or drives-plus USB pin back-feeding a Pi USB-A port.
         self.assertError([("pi:USB_1", "charger:USB")], "charger")
         self.assertError([("pi:USB_1", "charger2:USB")], "charger2")
+
+    def test_supply_minus_only_on_the_pi_ground(self) -> None:
+        # Round 4, M1b: a supply's plus on PWR_IN needs its minus on the Pi's GND net and nowhere else.
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "csb1:TRACK_A_2"), ("pi:USB_1", "csb1:USB")],
+                         "supply")
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "mega:5V")], "supply")
+        self.assertError([("supply:GND", "pi:GND"), ("supply:V_OUT", "mega:5V")], "supply")
+        self.assertFalse(self.d267([("supply:V_OUT", "pi:PWR_IN")]))        # minus unwired: harmless
+
+    def test_a_pin_behind_a_bridge_chain_is_on_the_net(self) -> None:
+        # Round 4, Z2: the full bridge closure, whatever build_nets does.
+        self.assertFalse(self.d267([("nvme:PCIE_GND", "pi:PCIE_GND_3")]))
+        self.assertError([("nvme:PCIE_GND", "pi:PCIE_GND_3"), ("nvme:M2_GND", "mega:5V")], "mega")
+
+    def test_a_crossed_wire_on_one_conductor_is_allowed(self) -> None:
+        # Round 4, minor: the per-wire check uses the union of the conductor's pins.
+        self.assertFalse(self.d267([("nvme:PCIE_5V_2", "pi:PCIE_5V_1")]))
+
+    def test_lookalike_ids_are_matched_in_any_case_and_with_underscores(self) -> None:
+        for ident in ("Raspberry_Pi_5", "RPi-5", "raspi-5", "pi-5", "cm5", "rpi5"):
+            self.assertTrue(ce.is_pi_lookalike(ident), ident)
+        for ident in ("Raspberry_Pico", "RPi-Pico", "rp2040-zero"):
+            self.assertFalse(ce.is_pi_lookalike(ident), ident)
 
     def test_same_wording_as_the_inventory_rule(self) -> None:
         from services.pi_services import kitt_inventory as ki

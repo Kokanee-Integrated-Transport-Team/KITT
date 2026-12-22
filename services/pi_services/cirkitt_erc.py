@@ -90,13 +90,14 @@ PI_ACCESSORY_PINS: Dict[str, Dict[str, FrozenSet[str]]] = {
 # the CSB1's USB-C, a receiver's plug, the Maestro's Mini-B) or a hub's upstream port. A hub's downstream
 # ports are host ports, and a power pin such as USB_VBUS is not a data port: both are refused.
 USB_DEVICE_PINS = frozenset({"USB", "USB_UP"})
-PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspberry-?pi|compute-?module)")
+PI_LOOKALIKE = re.compile(r"(^|-)(rpi|raspi|raspberry-?pi|compute-?module|pi-?\d|cm\d)")
 PICO_BOARD = re.compile(r"^(raspberry-?(pi-?)?|rpi-?)pico([-a-z0-9]*)$")      # a Pico board itself only
 
 
 def is_pi_lookalike(part_id: str) -> bool:
     """An id that looks like a Pi or a Pi accessory but is in none of the tables (a Pico is not one)."""
-    return (bool(PI_LOOKALIKE.search(part_id)) and not PICO_BOARD.match(part_id)
+    name = part_id.lower().replace("_", "-")
+    return (bool(PI_LOOKALIKE.search(name)) and not PICO_BOARD.match(name)
             and part_id not in PI_BOARD_IDS and part_id not in PI_SUPPLY_IDS and part_id not in PI_ACCESSORY_PINS)
 
 ERROR, WARN, OK, CANNOT, INFO = "ERROR", "WARN", "OK", "CANNOT CHECK", "INFO"
@@ -250,6 +251,31 @@ def _conductors(part: cm.Part) -> Dict[str, str]:
     return {name: find(name) for name in list(parent)}
 
 
+def _pi_nets(wiring: cm.Wiring) -> List[cm.Net]:
+    """The nets of the wires with every part's bridges followed to the end (the full closure, as
+    _conductors), so a foreign pin behind a chain of bridges is on the net. Used by the D-267 check only."""
+    parent: Dict[cm.PinRef, cm.PinRef] = {}
+
+    def find(x: cm.PinRef) -> cm.PinRef:
+        while parent.setdefault(x, x) != x:
+            x = parent[x]
+        return x
+    for wire in wiring.wires:
+        parent[find(wire.a)] = find(wire.b)
+    for place in {ref[0] for ref in list(parent)}:
+        for x, y in wiring.part_of(place).bridges:
+            parent[find((place, x))] = find((place, y))
+    groups: Dict[cm.PinRef, List[cm.PinRef]] = {}
+    for ref in list(parent):
+        groups.setdefault(find(ref), []).append(ref)
+    nets = []
+    for members in groups.values():
+        pins = tuple(sorted(members))
+        wires = tuple(w.id for w in wiring.wires if w.a in members)
+        nets.append(cm.Net(f"N?{pins[0][0]}:{pins[0][1]}", pins, wires, ()))
+    return nets
+
+
 def _supply_pairs(part: cm.Part) -> Set[Tuple[str, str]]:
     """(plus, minus) of each dc drives port of about 5 V: the pairs a Pi supply may put on PWR_IN and GND."""
     return {(p.plus, p.minus) for p in part.drives if p.kind == "dc" and p.volts is not None
@@ -263,16 +289,25 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
     - on every net with a Pi pin (other wires and bridges included): a pin of another part that no Pi pin of
       the net allows; Pi pins of two boards; on a ground net, a Pi pin that is not a ground; on any other
       net, more than one Pi conductor (bridged pins are one), or more than one other pin on a USB net;
-    - PWR_IN and GND not from the same part and the same drives port."""
+    - PWR_IN and GND not from the same part and the same drives port: a supply's plus on PWR_IN with its
+      minus anywhere but the Pi's GND net, or a supply minus on the GND net with its plus elsewhere.
+    Nets here follow every part's bridges to the end (_pi_nets), so a pin behind a bridge chain counts."""
     out: List[Tuple[str, cm.PinRef, cm.PinRef]] = []
     for place in wiring.places.values():
         if is_pi_lookalike(place.part):
             out.append((place.id, (place.id, ""), (place.id, "")))     # placed, in no table: refused (D-001)
     for wire in wiring.wires:
         for ref, other in ((wire.a, wire.b), (wire.b, wire.a)):
-            if is_pi_part(wiring.places[ref[0]].part) and (other[0] == ref[0] or not _allowed(wiring, ref[1], other)):
+            if not is_pi_part(wiring.places[ref[0]].part):
+                continue
+            conductor = _conductors(wiring.part_of(ref[0]))
+            group = ([q for q, c in conductor.items() if c == conductor.get(ref[1])] if not _is_ground(ref[1])
+                     else [ref[1]]) or [ref[1]]
+            if other[0] == ref[0] or not any(_allowed(wiring, q, other) for q in group):
                 out.append((wire.id, ref, other))
-    for net in wiring.nets():
+    all_nets = _pi_nets(wiring)
+    ends = {ref for wire in wiring.wires for ref in (wire.a, wire.b)}
+    for net in all_nets:
         pis = [p for p in net.pins if is_pi_part(wiring.places[p[0]].part)]
         if not pis:
             continue
@@ -284,7 +319,10 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
 
         anchor = pis[0]
         bad = [p for p in pis if p[0] != anchor[0]]
-        foreign = [p for p in net.pins if p not in pis]
+        # Pins of other parts on the net. A pin of a Pi supply or accessory reached only through that part's own
+        # bridges is inside it (its table names the pins wired to the Pi); every other part's bridged pins count.
+        foreign = [p for p in net.pins if p not in pis
+                   and (p in ends or not is_pi_accessory(wiring.places[p[0]].part))]
         if any(_is_ground(p[1]) for p in pis):
             bad += [p for p in pis if p[0] == anchor[0] and not _is_ground(p[1])]
             bad += [p for p in foreign if not any(_allowed(wiring, a[1], p) for a in pis)]
@@ -299,20 +337,33 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
             if PI_PIN_CONNECTOR.get(anchor[1]) in ("USB_A", "USB_C"):
                 bad += foreign[1:]                    # one USB-A port joins one device; one supply on PWR_IN
         out += [(wire_of(p), anchor, p) for p in dict.fromkeys(bad)]
-    # PWR_IN and GND from the same part and the same drives port.
+    # PWR_IN and GND from the same part and the same drives port. A supply whose plus is on PWR_IN has its
+    # matching minus on the Pi's GND net (and so nowhere else); a supply minus on the GND net has its plus on
+    # PWR_IN, or on nothing at all.
+    net_of = {ref: net for net in all_nets for ref in net.pins}
+
+    def wire_at(pin: cm.PinRef, fallback: Optional[cm.Net]) -> str:
+        return next((w.id for w in wiring.wires if pin in (w.a, w.b)),
+                    (fallback.wires[0] if fallback and fallback.wires else "?"))
     for place in wiring.places.values():
         if not is_pi_part(place.part):
             continue
-        nets = {ref: net for net in wiring.nets() for ref in net.pins if ref[0] == place.id}
-        pwr, gnd = nets.get((place.id, "PWR_IN")), nets.get((place.id, "GND"))
-        if pwr is None or gnd is None:
-            continue
-        plus = [p for p in pwr.pins if wiring.places[p[0]].part in PI_SUPPLY_IDS]
-        minus = [p for p in gnd.pins if wiring.places[p[0]].part in PI_SUPPLY_IDS]
-        for m in minus:
-            if not any(m[0] == s[0] and (s[1], m[1]) in _supply_pairs(wiring.part_of(s[0])) for s in plus):
-                wire = next((w.id for w in wiring.wires if m in (w.a, w.b)), pwr.wires[0] if pwr.wires else "?")
-                out.append((wire, (place.id, "GND"), m))
+        pwr, gnd = net_of.get((place.id, "PWR_IN")), net_of.get((place.id, "GND"))
+        pluses = [p for p in (pwr.pins if pwr else ()) if wiring.places[p[0]].part in PI_SUPPLY_IDS]
+        matching = {(s[0], m) for s in pluses for p, m in _supply_pairs(wiring.part_of(s[0])) if p == s[1]}
+        for m in matching:
+            if m in net_of and net_of[m] is not gnd:          # unwired is harmless; anywhere else is not
+                out.append((wire_at(m, pwr), (place.id, "GND"), m))
+        minuses = [m for m in (gnd.pins if gnd else ()) if wiring.places[m[0]].part in PI_SUPPLY_IDS]
+        first = minuses[0][0] if minuses else None
+        for m in minuses:
+            if pluses:
+                bad = m not in matching
+            else:
+                bad = m[0] != first or any(mm == m[1] and (m[0], p) in net_of
+                                           for p, mm in _supply_pairs(wiring.part_of(m[0])))
+            if bad:
+                out.append((wire_at(m, gnd), (place.id, "GND"), m))
     return list(dict.fromkeys(out))
 
 
