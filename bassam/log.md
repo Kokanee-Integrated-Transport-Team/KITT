@@ -284,3 +284,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 11:11 UTC: Ron XVII: #247 ready at 91d4124 (the -1e9 V and 1024 V follow-ups confirmed on main 8f52c19); prmap v105. #242 round 10 (reversed DCC links give CANNOT) started with its worker, cap 40 calls.
 - 2026-12-22 11:12 UTC: Ron XVII: #243 round 5 (T1 internal sources in listed accessories, F1/F2 USB-C supply by conductors, V1, V2, editor masking) started with its worker, cap 40 calls. Two workers running (#242 r10, #243 r5).
 - 2026-12-22 11:16 UTC: #242 round 10 e9f1292 (reversed DCC links give CANNOT; E1 names the chain's top link, flagged), CI pass; sent to Ron XVII.
+- 2026-12-22 11:16 UTC: #243 round 5 ebdbaa8 (T1, F1/F2, V1, V2, editor keys), CI pass; three probe rulings and the open lookalike forms sent to Ron XVII. No workers running.
