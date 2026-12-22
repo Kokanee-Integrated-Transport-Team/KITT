@@ -264,3 +264,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:51 UTC: #242 round 7 1df3dfb (V1 to V6; new optional link field 'output' in link_system.py), CI pass; sent to Ron XVII.
 - 2026-12-22 08:53 UTC: #245 text edits at 945fc4f (H1, H2 with a D-451 question kept for the test, minors), CI pass; sent to Ron XVII.
 - 2026-12-22 08:54 UTC: #243 aedfc6c (unlisted Pi lookalike ERROR, Pico excluded), CI pass; sent to Ron XVII for the single re-check. #247 round 3 worker running.
+- 2026-12-22 08:56 UTC: #245 placed for the owner (prmap v104); #247 round 3 f67fc26 (t=0 charge split, inductor Norton, first trap step be), CI pass; sent to Ron XVII. Ron XVI retired; item J part sheets on coordination (89d21f0).
