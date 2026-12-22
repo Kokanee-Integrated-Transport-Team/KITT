@@ -295,46 +295,109 @@ def _dcc_incoming(system: ls.System, link: ls.Link) -> List[ls.Link]:
     return [l for l in _incoming_power(system, link.src) if l.elec.net == "dcc"]
 
 
-def _mixed_into_chain(system: ls.System, link: ls.Link) -> List[ls.Link]:
-    """Power links tagged with another net (dc, logic, ...) that feed a node in the middle of a DCC chain
-    to ``link``: a node that DCC links also feed. A booster's own supply feeds the chain's root source,
-    which no DCC link feeds, so it is not counted."""
-    found: List[ls.Link] = []
-    stack, seen = [link], set()
+def _dcc_nodes(system: ls.System, link: ls.Link) -> List[str]:
+    """Every node a DCC link's current flows through or from: its far end, and every device up its DCC
+    links (a loop is cut where it closes)."""
+    nodes: List[str] = []
+    stack = [link.dst, link.src]
+    while stack:
+        node = stack.pop()
+        if node in nodes:
+            continue
+        nodes.append(node)
+        stack += [l.src for l in _incoming_power(system, node) if l.elec.net == "dcc"]
+    return nodes
+
+
+def _booster_outputs(system: ls.System, node: str) -> List[Tuple[str, str]]:
+    """The booster outputs that feed ``node`` through DCC links: one per output (source device and output
+    name), not per link, so two feeders from one output into a bus or a ring count once."""
+    found: List[Tuple[str, str]] = []
+    stack, seen = [node], set()
     while stack:
         current = stack.pop()
-        if id(current) in seen:
+        if current in seen:
             continue
-        seen.add(id(current))
-        incoming = _dcc_incoming(system, current)
-        if incoming:
-            for up in _incoming_power(system, current.src):
-                if up.elec.net and up.elec.net != "dcc" and all(up is not f for f in found):
-                    found.append(up)
-        stack += incoming
+        seen.add(current)
+        for up in _incoming_power(system, current):
+            if up.elec.net != "dcc":
+                continue
+            if not [l for l in _incoming_power(system, up.src) if l.elec.net == "dcc"]:
+                key = (up.src, up.name)
+                if key not in found:
+                    found.append(key)
+            else:
+                stack.append(up.src)
     return found
 
 
+def _is_power_source(device: ls.Device) -> bool:
+    return device.kind == "power" or _is_supply(device)
+
+
 def dcc_faults(system: ls.System, link: ls.Link) -> List[str]:
-    """Wiring faults on a DCC link's feed, each a sentence naming the links: another net feeding the middle
-    of its DCC chain (mixed nets), and more than one booster output feeding it (two boosters must never
-    feed one node; grading against one trip would hide it)."""
-    faults = [f"{describe(system, up)} ({up.elec.net}) feeds {system.devices[up.dst].title}, a node of this "
-              "DCC chain: track power and another net are joined" for up in _mixed_into_chain(system, link)]
-    roots: List[ls.Link] = []
-    for chain in dcc_chains(system, link):
-        if all(chain[0] is not r for r in roots):
-            roots.append(chain[0])
-    if len(roots) > 1:
-        faults.append("more than one booster output feeds it: " + "; ".join(describe(system, r) for r in roots))
+    """Wiring faults on a DCC link, checked at every node its current flows through or from (its own far
+    end included): two or more booster outputs feeding one node, and a power link tagged with another
+    net into a power-source node that DCC links feed (mixed nets). Each is a sentence naming the links."""
+    faults: List[str] = []
+    for node in _dcc_nodes(system, link):
+        title = system.devices[node].title
+        outputs = _booster_outputs(system, node)
+        # Report where the outputs meet: a node whose own DCC feeds come from different outputs.
+        feeds = []
+        for up in _incoming_power(system, node):
+            if up.elec.net == "dcc":
+                root = not [l for l in _incoming_power(system, up.src) if l.elec.net == "dcc"]
+                feeds.append(frozenset([(up.src, up.name)]) if root else frozenset(_booster_outputs(system, up.src)))
+        if len(outputs) > 1 and len(set(feeds)) > 1:
+            text = (f"{title} is fed by more than one booster output: "
+                    + "; ".join(f"{system.devices[src].title} {name}" for src, name in outputs))
+            if text not in faults:
+                faults.append(text)
+        fed_by_dcc = any(l.elec.net == "dcc" for l in _incoming_power(system, node))
+        if fed_by_dcc and _is_power_source(system.devices[node]):
+            for up in _incoming_power(system, node):
+                if up.elec.net and up.elec.net != "dcc":
+                    text = (f"{describe(system, up)} ({up.elec.net}) feeds {title}, which DCC links also feed: "
+                            "track power and another net are joined")
+                    if text not in faults:
+                        faults.append(text)
     return faults
 
 
-def _fault_result(system: ls.System, link: ls.Link, check: str) -> Optional[Result]:
+def dcc_notes(system: ls.System, link: ls.Link) -> List[str]:
+    """Facts to record before a DCC link can be graded: a device that is not a power source (a block
+    detector, say) with both a DCC feed and another net into it is one node here, so its supply terminal
+    must be modelled as its own node before the joined nets can be told apart."""
+    notes: List[str] = []
+    for node in _dcc_nodes(system, link):
+        device = system.devices[node]
+        if _is_power_source(device):
+            continue
+        ins = _incoming_power(system, node)
+        if any(l.elec.net == "dcc" for l in ins):
+            for up in ins:
+                if up.elec.net and up.elec.net not in ("dcc", "ac"):
+                    note = (f"{describe(system, up)}: {device.title} has a DCC feed and a {up.elec.net} supply on "
+                            "one node; model its supply terminal as its own node")
+                    if note not in notes:
+                        notes.append(note)
+    return notes
+
+
+def dcc_fault_result(system: ls.System, link: ls.Link, subject: str, check: str) -> Optional[Result]:
+    """FAIL for a wiring fault on the DCC feed; CANNOT CHECK while a node must be split first; else None."""
     faults = dcc_faults(system, link)
-    if not faults:
-        return None
-    return Result(describe(system, link), check, FAIL, "Wiring fault: " + ". ".join(faults) + ".")
+    if faults:
+        return Result(subject, check, FAIL, "Wiring fault: " + ". ".join(faults) + ".")
+    notes = dcc_notes(system, link)
+    if notes:
+        return Result(subject, check, CANNOT, "A device on this DCC feed joins it to another net on one node.", notes)
+    return None
+
+
+def _fault_result(system: ls.System, link: ls.Link, check: str) -> Optional[Result]:
+    return dcc_fault_result(system, link, describe(system, link), check)
 
 
 def _dcc_walk(system: ls.System, link: ls.Link) -> Tuple[List[List[ls.Link]], bool, List[ls.Link]]:

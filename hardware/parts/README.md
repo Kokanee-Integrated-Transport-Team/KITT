@@ -7,6 +7,11 @@ each fact. Read by `services/pi_services/cirkitt_model.py`; design in `docs/cirk
   later KiCad export), `type` (KiCad's electrical types: `input`, `output`, `bidirectional`,
   `tri_state`, `passive`, `power_in`, `power_out`, `open_collector`, `open_emitter`, `no_connect`),
   and optional `i_max_a`, `v_min`, `v_max`, `notes`.
+- `[[drives]]`: pin pairs the part drives, for the circuit solver: `plus`, `minus`, `kind` (`dc` or
+  `dcc`) and optional `volts` (else the device's `supply_v`, or the voltage upstream of it). A DC
+  supply's output, the EX-CSB1's two track outputs.
+- `[[loads]]`: pin pairs the device's own `draw_a` (kitt-system.toml) is taken from: the EX-CSB1's
+  barrel jack, a track section's rails (its trains).
 - `bridges`: pairs of pins that are the same conductor inside the part (a wire passed through a
   BD20's sense hole goes in at `SENSE_IN` and out at `SENSE_OUT`).
 - `sources`: where the facts come from, one string per document: a short key, the URL, then title, revision or date and the
