@@ -10,7 +10,8 @@ pin's electrical type from the parts library:
   ``pullups`` (INPUT_PULLUP) or a resistor whose other end is on a dc supply (a power_out pin that is not
   a dcc track output) whose part's logic rail is fed through a chain that reaches a source, each feed with
   its return on the fed part's ground (a powered Pi's USB port or a fed hub counts for a USB-fed part),
-  and which shares a ground (by pins and bridges) with the open-collector part;
+  and which shares a ground (by pins and bridges) with the open-collector part; a rail shorted to its
+  own return or to that ground is no pull-up and no feed;
   a resistor with a free end is no pull-up, and one returned to ground is a pull-down;
 - no-connect pins stay unconnected; a wire joins two different pins;
 - the system level and the wiring agree: the wires that say they detail a link in
@@ -177,6 +178,8 @@ def _unpowered(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], members: D
                     "so the check cannot tell whether it is powered")
         feeds = tuple(inputs)
     seen = seen | {place}
+    own_returns = {groups[(place, pin.name)] for pin in part.pins
+                   if _return_pin(part, pin.name) and (place, pin.name) in groups}
     for feed in feeds:
         if (place, feed) not in groups:
             continue
@@ -200,9 +203,11 @@ def _unpowered(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], members: D
             ports = [port for port in other.drives if ref[1] == port.plus and port.kind == "dc"]
             feeder_returns = [(ref[0], port.minus) for port in ports] or \
                              [(ref[0], pin.name) for pin in other.pins if _return_pin(other, pin.name)]
-            own_returns = {groups[(place, pin.name)] for pin in part.pins
-                           if _return_pin(part, pin.name) and (place, pin.name) in groups}
-            if not any(groups.get(r) in own_returns for r in feeder_returns):
+            feeder_groups = {groups[r] for r in feeder_returns if r in groups}
+            if not feeder_groups & own_returns:
+                continue
+            # A feed shorted to its own return or to the fed part's ground feeds nothing.
+            if groups[(place, feed)] in own_returns | feeder_groups:
                 continue
             if _unpowered(wiring, groups, members, ref[0], seen) is None:
                 return None
@@ -224,12 +229,16 @@ def _supply_problem(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef],
     returns = [(supply[0], port.minus) for port in ports] or \
               [(supply[0], pin.name) for pin in part.pins if _return_pin(part, pin.name)]
     return_groups = {groups[ref] for ref in returns if ref in groups}
+    if groups.get(supply) in return_groups:
+        return "is shorted to its own return"
     for oc in collectors:
-        if oc[0] == supply[0]:
-            continue
         oc_part = wiring.part_of(oc[0])
         grounds = {groups[(oc[0], pin.name)] for pin in oc_part.pins
                    if _return_pin(oc_part, pin.name) and (oc[0], pin.name) in groups}
+        if groups.get(supply) in grounds:
+            return f"is shorted to the ground of {cm.describe_pin(wiring, oc)}"
+        if oc[0] == supply[0]:
+            continue
         if not grounds & return_groups:
             return f"shares no ground with {cm.describe_pin(wiring, oc)}"
     return None

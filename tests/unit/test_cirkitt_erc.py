@@ -405,6 +405,38 @@ class PullUpFeedTests(unittest.TestCase):
                           self.wire("bd:GND", "mega:GND1")])
         self.assertIn("nothing powers", f.text)
 
+    def test_a_rail_shorted_to_its_return_is_no_pull_up(self) -> None:
+        # S1: the Mega's VIN shorted to its own ground feeds nothing.
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2"),
+                          self.wire("mega:VIN", "mega:GND3")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        # S2: the supply's plus also on the BD20 ground, where its minus is.
+        f = self.pull_up([self.wire("r9:2", "psu:V_POS"), self.wire("psu:V_NEG", "bd:GND"),
+                          self.wire("psu:V_POS", "bd:GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("PS1 PSU V_POS, which is shorted to its own return", f.text)
+        # S4: the Maestro's VIN on a Mega 5V that is tied to the Mega's ground.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("mae:GND", "mega:GND2"), self.wire("bd:GND", "mae:GND"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND3"),
+                          self.wire("mega:5V", "mega:GND4")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U4 Maestro 5V_OUT, which is on a part that nothing powers", f.text)
+        # Q12: the Maestro's 5V_OUT on its own VSRV_NEG.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("psu:V_POS", "mae:VIN"),
+                          self.wire("psu:V_NEG", "mae:GND"), self.wire("bd:GND", "mae:GND"),
+                          self.wire("mae:5V_OUT", "mae:VSRV_NEG")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U4 Maestro 5V_OUT, which is shorted to its own return", f.text)
+        # S5: the Mega's 5V tied to the BD20's ground.
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2"),
+                          self.wire("mega:5V", "bd:GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("shorted", f.text)
+
     def test_part_file_that_does_not_say_which_input_feeds(self) -> None:
         dual = part("dual", [("VA", "power_in"), ("VB", "power_in"), ("5V", "power_out"), ("GND", "passive")])
         parts = dict(PARTS, dual=dual)
