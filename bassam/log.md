@@ -289,3 +289,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 11:17 UTC: Ron XVII accepted the #243 round 5 rulings; #243 body has a Follow-ups section (lookalikes, RTC ground pin). #242 E1 wording: follow-up in the body if the re-check is clean, else round 11.
 - 2026-12-22 11:30 UTC: Ron XVII: #243 round 6 (R1 port pairing regression, R2 RTC minus elsewhere) started with its worker, cap 35 calls.
 - 2026-12-22 11:33 UTC: Ron XVII: #242 round 11 (new device field dcc_source; E1 wording folded in) started with its worker, cap 45 calls. Two workers running (#242 r11, #243 r6).
+- 2026-12-22 11:34 UTC: #243 round 6 95afc53 (R1 port pairing by conductor, R2 accessory table pins only, VBUS), CI pass; two open items (NVMe false ERROR, editor same-key masking) sent to Ron XVII.
