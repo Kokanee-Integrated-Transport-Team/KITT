@@ -350,3 +350,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 21:13 UTC: #93 round 2 0a186a8 (N1 wire marks follow current freshness, N2, GTK-free refresh, minors), CI pass; sent to Ron XVIII. No workers running.
 - 2026-12-22 21:31 UTC: Ron XVIII: #93 READY at 0a186a8 (record 8471f6d). prmap v114 step 2 note: owner's own approval row, after #245.
 - 2026-12-22 21:50 UTC: Ron XIX leads from 21:49 UTC (local_43ecb5d8-3b8d-4ab1-9f69-67ba6386f8bb), confirmed on the heartbeat; Ron XVIII retired. State and approval order sent.
+- 2026-12-22 22:00 UTC: owner page click relayed to Ron XIX word for word: {"to": "ron", "kind": "merge", "pr": 245, "head": "945fc4ffb8c630f9cedd8fbf955ab67786db634c", "decision": "approve"}. #245 head 945fc4f matches, CLEAN.
