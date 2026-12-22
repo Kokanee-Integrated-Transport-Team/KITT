@@ -94,7 +94,7 @@ answer, overlaps, and whether it is up for grabs. A "Run Ron locally" panel give
 1. A GitHub issue labelled `refactor-proposal`: what changes, files and lines, benefits with numbers, risks, test plan, estimated tokens, and the cost of not doing it.
 2. Mirrored on the dashboard as a vote card.
 3. The vote of record is an issue comment from the voter's own login, or a dashboard ballot in `members/<uid>/ballots/<proposal-id>` whose uid matches `people.md`. Each vote goes in `decisions.md` with the link.
-4. A majority of core users (3 of 4 since D-209) approves. No deadline; no vote is not approval.
+4. A majority of core users (3 of 4 since D-209) approves. No deadline; no vote is not approval. **While matthew-wahl-FLOW hosts Ron (D-488), no vote is held: the owner's own yes approves a removal, refactor or rebase.**
 5. Then one small PR per change. Merges still follow the merge rule.
 
 ## 8. Token discipline (Ron and every worker)
