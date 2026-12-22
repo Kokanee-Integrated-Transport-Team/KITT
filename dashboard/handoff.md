@@ -89,7 +89,7 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 | 83 | KITT Dashboard, owner's round items 1, 2, 4, 5 | Ron XIX, 22:09 UTC 2026-12-22, `1797977384-d7fe` (live bytes checked identical) | `31923753` | Hover pop-ups on every reference (data-ref keys, fallback cards, re-anchor, keyboard, touch); Claude tasks and Hands-on tasks panels; Votes removed; #FLOWGLOW night banner and string lights; packing ResizeObserver on the next frame. |
 | 84 | KITT Dashboard, owner's round items 3, 7, 8, 9 | Ron XIX, 22:10 UTC 2026-12-22, `1797977453-f448` (live bytes checked identical) | `c22319fc` (346,103 bytes) | One-paste Work with Ron; GitHub issues panel (meta/issues); Diagrams panel (collection diagrams, img only); Top donors panel (members/<uid>/credits, meta/credits). |
 | 85 | KITT Dashboard, owner's request (question cards easier to read) | Ron XIX, `1797977768-0f77` (live bytes checked identical) | `7156548b` | fmtNodes: options run together in a line become one bullet each, letter in bold; questionCard: answer buttons grouped by sub-question (PQ-402 ...), 'For the whole card' last; saved answer format unchanged. |
-| 86 | KITT Dashboard, owner's request (page review top four) | sent to Ron XIX 22:2x UTC | `5e2e2bc7` (357,762 bytes) | prTurnSet: parallel steps never take the turn; 'Waiting on you' strip (owner: questions, ready PRs with Approve, purchases, own tasks; members: own tasks, GitHub login link); panel order inbox, prs, phases first (flag ord86); dlog opens only Outstanding; members/<uid>/requests/iam login link. |
+| 86 | KITT Dashboard, owner's request (page review top four) | Ron XIX, 22:19 UTC 2026-12-22, `1797977993-98fe` (live bytes checked identical) | `5e2e2bc7` (357,762 bytes) | prTurnSet: parallel steps never take the turn; 'Waiting on you' strip (owner: questions, ready PRs with Approve, purchases, own tasks; members: own tasks, GitHub login link); panel order inbox, prs, phases first (flag ord86); dlog opens only Outstanding; members/<uid>/requests/iam login link. |
 
 ## Open requests
 
@@ -106,7 +106,7 @@ and takes a task, D-339; donors in tokens, estimated CAD and share of plan; ligh
   meta/prompts.work_with with ifVersion right after Ron XIX publishes v84), 7 (`diagrams` collection, img from a data
   URI only), 8 (`members/<uid>/credits` rows, `meta/credits` CAD rates set by the owner; lead writes the owner's rows),
   9 (`meta/issues` from `dashboard/tools/refresh_issues.py`, run at Ron's check-in). Layout flag `p84`.
-- Item 6, page review: `dashboard/review-2026-12-22.md`; the owner picks what to build next. Owner then asked (22:1x UTC) for readable question cards (v85) and the review's top four (v86). Base the next version on v86 once live.
+- Item 6, page review: `dashboard/review-2026-12-22.md`; the owner picks what to build next. Owner then asked (22:1x UTC) for readable question cards (v85) and the review's top four (v86). Base the next version on v86 (live). iam login links: Ron confirms each (a GitHub comment from that login), sets the uid in meta/people and answers (start-here rule 9j). Still open from the review: little-used panels (photos, mom, shopping and fin merge, asron fold), card answering, Decision log upkeep, 'Ron now' line, header counts, task cards, phone fixes, panel names.
 - Records note sent to Ron XIX: the dlog collection stops at D-498 and lacks 71 cited D ids and V-002.
 
 ## Noticed in v81, not changed (for the owner to decide)
