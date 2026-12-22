@@ -26,6 +26,16 @@ from services.pi_services import supervised_lap as sl
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 EXAMPLE_MAP = REPO / "services" / "dispatch" / "map.example.toml"
+GOOD_CV122 = ("cv122 = 1", 'cv122_read = "2026-12-21, Matt, DecoderPro read-back, decisions.md D-999"')
+
+
+def cv122_roster(directory, lines=()) -> pathlib.Path:
+    """A copy of kitt/locos/roster.toml with ``lines`` on 645's entry: its CV122 record (D-494)."""
+    text = (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8")
+    text = text.replace("\nid = 645\n", "\nid = 645\n" + "".join(f"{line}\n" for line in lines), 1)
+    path = pathlib.Path(directory) / "roster.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
 LAP_MS = 45000
 
 QUIET = logging.getLogger("kitt.test.supervised")
@@ -1817,8 +1827,10 @@ class CommandLineTests(unittest.TestCase):
             seen.append(prompt)
             return sl.MAIN_LOOP_CLEAR if sl.MAIN_LOOP_CLEAR in prompt else default or "Matt"
 
-        with mock.patch.object(ls, "ask_with_default", fake_ask):
-            code, out, _, made = self.run_cli([], extra=["--loco", "645"])
+        with mock.patch.object(ls, "ask_with_default", fake_ask), \
+                mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)), \
+                mock.patch.object(ls.sd, "_utc_today", lambda: ls.sd.dt.date(2026, 12, 22)):
+            code, out, _, made = self.run_cli([], extra=["--loco", "645"])     # D-373, D-491: 645 has its record
         self.assertEqual(code, 0)
         self.assertEqual(out.splitlines()[0], "LAP LOCO: 645 (BC Rail 645)")
         self.assertLess(out.index("LAP LOCO: 645"), out.index("Route Overview"))
@@ -1831,6 +1843,39 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("CSB1: <l 6313 0 129 1>  (the CSB1's status of loco 6313, not the lap loco 645: ignored)", out)
         self.assertIn("CSB1: <l 645 0 129 0>\n", out)              # the lap loco's own report: no note
         self.assertIn("loco=645 ", self.log.read_text())
+
+    def test_live_645_lap_refused_without_a_usable_cv122_record(self) -> None:
+        # D-373, D-491, D-494: after plan_for, before the map, the control socket or the port. Unknown is on.
+        cases = {"no record": (), "old date": ("cv122 = 1", 'cv122_read = "2026-08-07, DecoderPro roster"'),
+                 "bad value": ("cv122 = 300", GOOD_CV122[1]), "bit 1 on": ("cv122 = 3", GOOD_CV122[1])}
+        for name, lines in cases.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(ls.sd, "ROSTER", cv122_roster(tmp, lines)), \
+                    mock.patch.object(ls.sd, "_utc_today", lambda: ls.sd.dt.date(2026, 12, 22)), \
+                    mock.patch.object(ls.dm, "load_map", side_effect=AssertionError("the map was read")):
+                code, out, err, made = self.run_cli([], extra=["--loco", "645"])
+                self.assertEqual(code, 2)
+                self.assertIn("loco 645 is refused for a live lap under D-373 and D-491", err)
+                self.assertIn("Nothing was opened or sent", err)
+                self.assertEqual(made, [])
+                self.assertFalse(self.transport.opened)
+                self.assertEqual(self.transport.sent, [])
+                self.assertEqual(out, "")
+                self.assertFalse(self.log.exists())
+                self.assertFalse(os.path.exists(os.environ["KITT_LAP_CONTROL_SOCKET"]))
+
+    def test_the_cv122_check_does_not_touch_other_locos_or_lift_d302_d323(self) -> None:
+        def never(loco):
+            raise AssertionError("the CV122 record was read")
+        with mock.patch.object(ls.sd, "read_cv122_record", never), mock.patch.object(ls.pl, "FeedLamp"):
+            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"])          # 6313: no record needed
+        self.assertEqual(code, 0)
+        with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), \
+                mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)):
+            code, _, err, made = self.run_cli([], extra=["--loco", "645"])
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised lap is refused under D-302", err)
+        self.assertEqual(made, [])
 
     def test_default_lap_names_6313_first(self) -> None:
         code, out, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])

@@ -19,7 +19,8 @@ Commands, from the repo root:
 `run-now` runs one lap through the same path as a scheduled run, at any time of day (dry run).
 `supervised --drive --simulate` practises the supervised drive (supervised_drive.py) against a stand-in for the
 CSB1: no port or device is opened. `supervised --drive` drives loco 6313 (or `--loco 645`) for real, with a
-person at the layout (docs/supervised-drive.md).
+person at the layout (docs/supervised-drive.md). A live drive or lap with loco 645 is refused until its CV122 read
+is recorded in kitt/locos/roster.toml with Remember Current Speed off (D-373, D-491, D-494).
 `serve --times` tests the scheduling itself at a time you choose.
 
 Fail-closed choices:
@@ -710,6 +711,9 @@ def cmd_supervised(args) -> int:
         plan = sl.plan_for(args.loco, sl.roster_locos())
     except sl.Aborted as exc:
         raise ScheduleError(f"{exc}. Nothing was opened or sent")
+    why = sd.cv122_refusal(plan.loco, "lap")     # D-373, D-491, D-494: 645 needs its CV122 record; before any open
+    if why:
+        raise ScheduleError(f"{why}. Nothing was opened or sent")
     dmap = dm.load_map(args.map, dm.load_sketch_manifest())
     sl.check_lap_target(dmap)
     lap_ms, _ = read_lap_settings()
@@ -884,7 +888,8 @@ def main(argv: Optional[list] = None) -> int:
     p_sup.add_argument("--drive", action="store_true",
                        help="supervised drive instead of a lap: you set the loco's speed from the keyboard "
                             "(loco 6313 up to step 24 or --loco 645 up to step 60; forward only, test track only; "
-                            "see docs/supervised-drive.md). Practise with --simulate first")
+                            "see docs/supervised-drive.md; a live 645 drive is refused until its CV122 read is "
+                            "recorded, D-373). Practise with --simulate first")
     p_sup.add_argument("--simulate", action="store_true",
                        help="with --drive: practise against a stand-in for the CSB1 inside the program; no port "
                             "or device is opened")

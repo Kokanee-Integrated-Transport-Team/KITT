@@ -17,6 +17,10 @@ The owner approved it on 2026-12-11 with these limits, which are fixed in the co
 | 645 (`--loco 645`) | 60 (0, 4, ..., 60: 15 notches) | 4 steps | none known: no question, no mute command | 2026-12-11, "645 is on the track not 6313. allow for changing speed up to 60. shorts will be addressed. right now turnouts set to not short." |
 
 - Only these two locos. Any other `--loco` is refused before anything opens.
+- 645's live drive is refused until R-24's CV122 read of its decoder is recorded in `kitt/locos/roster.toml`
+  (`cv122`, `cv122_read`) with Remember Current Speed (CV122 bit 1) off (D-373, D-494). No typed checklist
+  item stands in. The record is added only by a PR the owner approves. The live supervised lap refuses 645 on
+  the same record (D-491).
 - Forward only. Set which way the loco faces by hand before you start.
 - Step 24 is the same speed step as the test lap's `FWD(25)`. Step 60 is speed byte 61, about half of the
   126 steps. The caps are constants in the code, not command-line options.
@@ -42,7 +46,8 @@ Code: `services/pi_services/supervised_drive.py`. Tests: `tests/unit/test_superv
 python3 -m services.pi_services.lap_scheduler supervised --drive --simulate
 ```
 
-Add `--loco 645` to practise with 645's limits.
+Add `--loco 645` to practise with 645's limits (practice only: the live drive refuses 645 until its CV122
+record exists, D-373).
 
 This runs the whole drive (checklist, ON, GO, the keys, the timers and the stop sequence) against a
 stand-in for the CSB1 inside the program. It opens no port or device and no train moves. Use it to learn
@@ -55,7 +60,9 @@ procured (D-451, which amends D-215); Ron's reading, to confirm with the owner, 
 first. Ron records in `decisions.md` when the condition is met. After that, each power-on still needs the yes
 of the owner or the person at the hardware, in the session doing it. D-323 also
 keeps the drive off the oval until the B5/B6 shorts are fixed and the fix is recorded: the oval's main loop
-passes the south straight, and the live drive is refused in code until then. `--simulate` (above) runs today.
+passes the south straight, and the live drive is refused in code until then. A live drive with 645 is also
+refused until its CV122 record exists (D-373); that refusal is separate, and the record does not lift D-323.
+`--simulate` (above) runs today.
 
 Once those conditions are met, from the repo root, at the Pi, beside the oval:
 
@@ -63,7 +70,7 @@ Once those conditions are met, from the repo root, at the Pi, beside the oval:
 python3 -m services.pi_services.lap_scheduler supervised --drive --port /dev/ttyUSB0
 ```
 
-For 645:
+For 645 (refused until its CV122 record exists, D-373):
 
 ```bash
 python3 -m services.pi_services.lap_scheduler supervised --drive --port /dev/ttyUSB0 --loco 645
@@ -237,6 +244,15 @@ If you cut track power by hand during a drive:
 The CSB1 keeps the stored speed. If you restore power before the stop sequence has run, the loco starts again
 at the speed it had.
 
+The drill keeps a train stopped only if its decoder does not remember its speed through a power loss. 645's ESU
+LokPilot 5 has CV122 bit 1, Remember Current Speed. Its saved value (3, possibly a JMRI default,
+`docs/safe-start-design.md`) is treated as on. With the bit on, the stop sequence runs while the rails are dead,
+and the decoder never gets the e-stop. 645 may start again at its remembered speed at the next track power-on
+(the next drive's or lap's ON, or anything else that powers the track), before the CSB1's refresh reaches it.
+Restoring the hand cut may not be that power-on: Ctrl-C's stop sequence turns track power off, and what the
+hand cut cuts is still a bench check (below). This is why the live drive and the live lap refuse 645 until the
+read is recorded with the bit off (D-373, D-491).
+
 ## Log
 
 Each run writes one line to `services/data/supervised_drives.log` (not in git): time, `mode=live` or
@@ -256,7 +272,7 @@ fault: D-206 records loco 6313 on the track during the 2026-12-15 fault, and it 
 loco is there before you start. Put the loco on the oval with your hand on track power. Use low
 notches only (step 8 at most). Record the results below. If `<l LOCO ...>` does not come back as expected,
 stop: the speed confirmation must be redesigned before any further driving. The examples below use 6313;
-for 645 read 645.
+for 645 read 645. 645's bench checks wait for its CV122 record (D-373).
 
 These were read from the firmware source and have not been checked on the flashed CSB1
 (CommandStation-EX 5.6.6). The bench test must check each one:
@@ -295,10 +311,13 @@ owner or the person at the hardware for that power-on, and the B5/B6 fix recorde
 loop passes the south straight).
 
 - [ ] Climb notch by notch to step 24. Check that 24 looks like the test lap's speed (`FWD(25)`).
-- [ ] 645 only, after the checks at 24 pass: climb on to step 60 one notch at a time, watching the curves.
+- [ ] 645 only, once its CV122 record exists (D-373) and after the checks at 24 pass: climb on to step 60
+      one notch at a time, watching the curves.
 - [ ] SPACE stop from 24. Time the stop (expected about 1.3 to 1.6 s; unmeasured).
 - [ ] Ctrl-C at 24: an instant stop and power off confirmed.
-- [ ] The power-cut drill: cut power, press Ctrl-C, then restore. The train stays stopped.
+- [ ] The power-cut drill (for 645, only once its CV122 record exists, D-373): cut power, press Ctrl-C,
+      then restore. Expected: the train stays stopped when you restore and at the next track power-on.
+      Record what it does.
 - [ ] With your hand on track power: `kill -9` the drive at notch 4. The guardian should stop the train and
       print "the CSB1 confirmed track power is off"; the drive log gets a `mode=guardian` line.
 - [ ] What the CSB1 does when the USB cable is pulled while 6313 moves (expected: it keeps the last speed).
