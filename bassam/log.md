@@ -339,3 +339,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 20:13 UTC: owner page click relayed to Ron XVIII word for word: Q-191 answer '(b) 20 AWG accepted where the check shows WARN (rating UNVERIFIED)'.
 - 2026-12-22 20:14 UTC: owner page click relayed to Ron XVIII word for word: Q-190 answer '(b) 8 turnouts, T-W and T-S fixed and dead until their nodes are fitted'.
 - 2026-12-22 20:14 UTC: owner, word for word: "actually, wait until the stakeholder report" (right after the Q-190 click). Relayed to Ron XVIII as withdrawing the Q-190 (b) answer: Q-190 waits for the stakeholder report. Q-191 (b) stands.
+- 2026-12-22 20:17 UTC: owner page click relayed to Ron XVIII word for word: Q-188 answer 'JQ-4 (a): microswitches | JQ-5 (a): block occupied while a frog is dead | JQ-7 (a): modify the laid turnouts | JQ-8 (a): rename; main district'.
