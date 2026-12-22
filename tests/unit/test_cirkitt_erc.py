@@ -638,6 +638,20 @@ class PiUsbGroundTests(unittest.TestCase):
         self.assertTrue(found)
         self.assertFalse([f for f in found if "USB cable" in f.text])
 
+    def test_usb_ground_findings_only_for_tied_places(self) -> None:
+        # #251 review round 2: N1, no USB wired, no USB finding; M1, the port comes from the tied hit.
+        usb = lambda found: [f for f in found if "USB cable" in f.text]
+        n1 = self.d267([("dc:V_POS", "pi:GND"), ("dc:V_NEG", "pi:GND_H6")])
+        self.assertTrue(n1)
+        self.assertFalse(usb(n1))
+        m1 = usb(self.d267([("dc:V_POS", "pi:GND"), ("dc:V_NEG", "c:OLED_GND"), ("pi:USB_3", "m:USB"), ("pi:USB_1", "c:USB")]))
+        self.assertEqual(len(m1), 1, m1)
+        self.assertIn("pi:USB_1", m1[0].text)
+
+    def test_one_back_feed_finding_per_conductor(self) -> None:
+        found = [f for f in self.d267([("pi:USB_2", "hub:USB_UP"), ("m:5V", "hub:USB_DS_2")]) if "back-feed" in f.text]
+        self.assertEqual(len(found), 1, found)
+
     def test_the_usb_path_stops_at_an_isolator_and_passes_a_hub(self) -> None:
         w = cm.parse_wiring(system(), dict(cm.load_parts(), **{
             "adafruit-usb-isolator-2107": part("adafruit-usb-isolator-2107", [("USB_UP", "passive"), ("USB_DS", "passive")])}),

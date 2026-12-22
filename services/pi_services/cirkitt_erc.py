@@ -535,34 +535,44 @@ def _usb_ground_ends(wiring: cm.Wiring, nets: List[cm.Net]) -> List[Tuple[str, c
         if not is_pi_part(pi.part):
             continue
         tied, visited = _usb_paths(wiring, pi.id, nets)
-        first_port = visited[0][1] if visited else "USB_1"
+        fed: Set[Tuple[str, str]] = set()
         for net, port in visited:
             for ref in net.pins:
                 if ref[0] == pi.id:
                     continue
                 part = wiring.part_of(ref[0])
                 conductor = _conductors(part)
-                group = [q for q, c in conductor.items() if c == conductor.get(ref[1], ref[1])] or [ref[1]]
+                c = conductor.get(ref[1], ref[1])
+                group = [q for q, cc in conductor.items() if cc == c] or [ref[1]]
                 pluses = {port_.plus for port_ in part.drives}
-                if any((part.pin(q) is not None and part.pin(q).type == "power_out") or q in pluses for q in group):
+                if ((ref[0], c) not in fed and any((part.pin(q) is not None and part.pin(q).type == "power_out")
+                                                   or q in pluses for q in group)):
+                    fed.add((ref[0], c))                  # one finding per conductor
                     out.append((_wire_at(wiring, ref), (pi.id, f"{port}/VBUS"), ref))
-        ground: Dict[cm.PinRef, str] = {(pi.id, pin.name): first_port for pin in wiring.part_of(pi.id).pins
-                                        if _is_ground(pin.name)}
+        # The ground the USB cables extend: the Pi's own ground pins and the ground nets of the places the walk
+        # reached. Only pins reached from a tied place's ground carry a Pi USB port; a finding is reported on
+        # those, naming that port, so a fault on the Pi's own GND net alone is left to the rules above.
+        ground: Set[cm.PinRef] = {(pi.id, pin.name) for pin in wiring.part_of(pi.id).pins if _is_ground(pin.name)}
+        port_of: Dict[cm.PinRef, str] = {}
         for place, port in tied.items():
             for pin in wiring.part_of(place).pins:
                 if _is_ground_pin(pin):
-                    ground[(place, pin.name)] = port
-        for ref, port in list(ground.items()):
+                    port_of.setdefault((place, pin.name), port)
+        for ref, port in list(port_of.items()):
             if ref in net_of:
                 for q in net_of[ref].pins:
-                    ground.setdefault(q, port)
+                    port_of.setdefault(q, port)
+        for ref in list(ground):
+            if ref in net_of:
+                ground |= set(net_of[ref].pins)
+        ground |= set(port_of)
         for place in wiring.places.values():
             if place.id == pi.id:
                 continue
             part = wiring.part_of(place.id)
             conductor = _conductors(part)
             joined = _joined_conductors(part)
-            by_group: Dict[str, cm.PinRef] = {}
+            hits: Dict[str, List[Tuple[cm.PinRef, bool]]] = {}
             seen: Set[str] = set()
             for port_ in part.drives:
                 for name in (port_.plus, port_.minus):
@@ -574,14 +584,11 @@ def _usb_ground_ends(wiring: cm.Wiring, nets: List[cm.Net]) -> List[Tuple[str, c
                     hit = next((q for q in pins if q in ground and q in net_of), None)
                     if hit is None:
                         continue
-                    key = (pi.id, f"{ground[hit]}/GND")
-                    if port_.kind == "dcc":
-                        out.append((_wire_at(wiring, hit), key, hit))
-                    group = joined.get(c, c)
-                    if group in by_group:
-                        out.append((_wire_at(wiring, hit), key, hit))
-                    else:
-                        by_group[group] = hit
+                    hits.setdefault(joined.get(c, c), []).append((hit, port_.kind == "dcc"))
+            for group_hits in hits.values():
+                for hit, dcc in group_hits:
+                    if hit in port_of and (dcc or len(group_hits) > 1):
+                        out.append((_wire_at(wiring, hit), (pi.id, f"{port_of[hit]}/GND"), hit))
     return out
 
 
