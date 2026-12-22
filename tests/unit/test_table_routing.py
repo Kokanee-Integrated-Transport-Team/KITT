@@ -136,6 +136,13 @@ class CheckTests(unittest.TestCase):
         verdicts = {c.check: c.verdict for c in tr.check_run(r, r.run("D"))}
         self.assertEqual(verdicts["drop at trip current"], cc.FAIL)
 
+    def test_dcc_run_with_a_current_is_still_checked_at_the_trip(self):
+        # S58: a recorded running current does not replace the trip check on track power.
+        r = load_text(HEAD + run("D", "dcc", "[[0, 0], [40, 0]]", 24, "current_a = 0.5"))
+        verdicts = {c.check: c.verdict for c in tr.check_run(r, r.run("D"))}
+        self.assertEqual(verdicts["gauge at trip current"], cc.FAIL)
+        self.assertEqual(verdicts["gauge vs current"], cc.OK)
+
     def test_unknown_current_is_never_guessed(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))
         (c,) = tr.check_run(r, r.run("L"))

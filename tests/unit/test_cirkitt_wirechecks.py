@@ -55,6 +55,15 @@ class WireCheckTests(unittest.TestCase):
         self.assertEqual(got["wire voltage drop"].verdict, cc.FAIL)         # 3 A x 0.213 x 2 = 1.28 V = 10.6%
         self.assertEqual(wc.worst_by_wire(wc.run(w)), {"W1": cc.FAIL})
 
+    def test_dcc_wire_against_the_trip(self) -> None:
+        # S58: each DCC conductor against the booster trip (5 A), the only overcurrent protection.
+        for awg, verdict in ((24, cc.FAIL), (22, cc.WARN), (20, cc.OK)):
+            w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": awg, "length_m": 0.2, "link": "csb1 -> track"}))
+            got = by_check(wc.run(w), "W1")
+            self.assertEqual(got["wire at trip current"].verdict, verdict, awg)
+        w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"length_m": 0.2, "link": "csb1 -> track"}))
+        self.assertEqual(by_check(wc.run(w), "W1")["wire at trip current"].verdict, cc.CANNOT)
+
     def test_dcc_drop_at_trip_current(self) -> None:
         w = wiring(("W1", "csb1:OUT_1", "track:RAIL_1", {"awg": 22, "length_m": 1.0, "link": "csb1 -> track"}))
         got = by_check(wc.run(w), "W1")

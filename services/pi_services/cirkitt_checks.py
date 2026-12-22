@@ -5,7 +5,10 @@ checks every link that carries power, plus every resistor-and-LED link:
 
 - wire current against the gauge's rating (60 degC rating, 75 degC rating, derated for bundles);
 - voltage drop out and back (DC: percent of the supply; DCC: volts at the booster's trip current);
-- predicted short-circuit current at the far end of a DCC wire against the booster's trip current;
+- predicted short-circuit current at the far end of a DCC wire against the booster's trip current,
+  over the whole feeder path from the booster output (every DCC link in the chain, not one wire);
+- a DCC wire's gauge against the booster's trip current: on track power the booster trip is the only
+  overcurrent protection, so the wire must be rated for it (docs/cirkitt-designer.md);
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
@@ -219,6 +222,70 @@ def _loop_ohm(link: ls.Link) -> float:
     return cw.ohm_per_m(link.elec.awg) * link.elec.length_m * 2
 
 
+def _dcc_incoming(system: ls.System, link: ls.Link) -> List[ls.Link]:
+    return [l for l in _incoming_power(system, link.src) if l.elec.net == "dcc"]
+
+
+def dcc_chains(system: ls.System, link: ls.Link) -> List[List[ls.Link]]:
+    """Every chain of DCC power links from a booster output (a DCC link with no DCC link into its
+    source) down to ``link``, booster end first. A feeder hung off a bus is judged over the whole
+    path a short current takes, not on its own wire (docs/cirkitt-designer.md). A loop of links is cut
+    where it closes."""
+    chains: List[List[ls.Link]] = []
+
+    def walk(current: ls.Link, below: List[ls.Link], seen: Set[int]) -> None:
+        path = [current] + below
+        ups = [u for u in _dcc_incoming(system, current) if id(u) not in seen]
+        if not ups:
+            chains.append(path)
+            return
+        for up in ups:
+            walk(up, path, seen | {id(up)})
+
+    walk(link, [], {id(link)})
+    return chains
+
+
+def dcc_trip(system: ls.System, link: ls.Link) -> Optional[float]:
+    """The booster trip current that protects a DCC link: its own trip_a, else the nearest one recorded
+    up its feeder chain (the booster output's). The highest, when chains disagree: the worst case."""
+    if link.elec.trip_a is not None:
+        return link.elec.trip_a
+    found = []
+    for chain in dcc_chains(system, link):
+        trips = [l.elec.trip_a for l in reversed(chain) if l.elec.trip_a is not None]
+        if trips:
+            found.append(trips[0])
+    return max(found) if found else None
+
+
+def _dcc_path(system: ls.System, link: ls.Link) -> Tuple[Optional[float], List[ls.Link], List[str]]:
+    """The worst-case (highest) loop resistance from the booster output to the far end of ``link``,
+    the chain it runs through, and the facts missing on any link of any chain."""
+    missing: List[str] = []
+    worst, worst_chain = None, [link]
+    for chain in dcc_chains(system, link):
+        for l in chain:
+            lack = [name for name, value in (("wire gauge (awg)", l.elec.awg),
+                                             ("one-way length (length_m)", l.elec.length_m)) if value is None]
+            for fact in _need(system, l, lack):
+                if fact not in missing:
+                    missing.append(fact)
+        if any(l.elec.awg is None or l.elec.length_m is None for l in chain):
+            continue
+        ohm = sum(_loop_ohm(l) for l in chain)
+        if worst is None or ohm > worst:
+            worst, worst_chain = ohm, chain
+    return (None, worst_chain, missing) if missing else (worst, worst_chain, [])
+
+
+def _path_text(chain: List[ls.Link], awg_text: str) -> str:
+    if len(chain) == 1:
+        return awg_text
+    metres = sum(l.elec.length_m for l in chain)
+    return f"the {len(chain)} links from the booster output ({cw.metres_text(metres)} one way)"
+
+
 def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power":
         return None
@@ -231,14 +298,17 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     if volts is None:
         missing += _need(system, link, ["voltage (volts on the link, or supply_v on its supply)"])
     if e.net == "dcc":
-        if e.trip_a is None:
+        trip = dcc_trip(system, link)
+        if trip is None:
             missing += _need(system, link, ["the booster output's trip current (trip_a)"])
+        ohm, chain, lack = _dcc_path(system, link)
+        missing += [fact for fact in lack if fact not in missing]
         if missing:
             return Result(subject, "voltage drop at trip current", CANNOT,
-                          "Needs gauge, length, voltage and trip current.", missing)
-        drop = e.trip_a * _loop_ohm(link)
-        text = (f"{drop:.2f} V lost out and back at {_amps(e.trip_a)} over {cw.metres_text(e.length_m)} "
-                f"of {e.awg} AWG")
+                          "Needs gauge, length, voltage and trip current, on every link from the booster.", missing)
+        drop = trip * ohm
+        text = (f"{drop:.2f} V lost out and back at {_amps(trip)} over "
+                + _path_text(chain, f"{cw.metres_text(e.length_m)} of {e.awg} AWG"))
         verdict = OK if drop <= DCC_DROP_WARN_V else WARN if drop <= DCC_DROP_FAIL_V else FAIL
         if verdict != OK:
             text += f" (limit {DCC_DROP_WARN_V} V, fail above {DCC_DROP_FAIL_V} V). Shorter run or heavier gauge."
@@ -264,26 +334,52 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power" or link.elec.net != "dcc":
         return None
     subject = describe(system, link)
-    e = link.elec
     volts = supply_volts(system, link)
-    missing = _need(system, link, [name for name, value in (("wire gauge (awg)", e.awg),
-                                                            ("one-way length (length_m)", e.length_m),
-                                                            ("the booster output's trip current (trip_a)", e.trip_a))
-                                   if value is None])
+    trip = dcc_trip(system, link)
+    ohm, chain, missing = _dcc_path(system, link)
+    if trip is None:
+        missing += _need(system, link, ["the booster output's trip current (trip_a)"])
     if volts is None:
         missing += _need(system, link, ["peak track voltage (volts, or supply_v on its supply)"])
     if missing:
-        return Result(subject, "short at the far end", CANNOT, "Needs gauge, length, voltage and trip current.",
-                      missing)
-    amps = volts / _loop_ohm(link)
-    text = (f"a short at the far end would draw about {_amps(amps)} through the wire alone, "
-            f"against a {_amps(e.trip_a)} trip (wiring only: rail and joiners not included)")
-    if amps >= SHORT_MARGIN * e.trip_a:
+        return Result(subject, "short at the far end", CANNOT,
+                      "Needs gauge, length, voltage and trip current, on every link from the booster.", missing)
+    amps = volts / ohm
+    through = "the wire alone" if len(chain) == 1 else _path_text(chain, "")
+    text = (f"a short at the far end would draw about {_amps(amps)} through {through}, "
+            f"against a {_amps(trip)} trip (wiring only: rail and joiners not included)")
+    if amps >= SHORT_MARGIN * trip:
         return Result(subject, "short at the far end", OK, text)
-    if amps >= e.trip_a:
+    if amps >= trip:
         return Result(subject, "short at the far end", WARN,
                       text + f": under {SHORT_MARGIN:g} x the trip current. Do the quarter test there.")
     return Result(subject, "short at the far end", FAIL, text + ": a short there may never trip the booster.")
+
+
+def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
+    """On track power the booster trip is the only overcurrent protection, so each DCC wire must be
+    rated for the trip current, as a fuse must be below what its wire may carry
+    (docs/cirkitt-designer.md). WARN above the 60 degC rating, FAIL above the 75 degC rating."""
+    if link.kind != "power" or link.elec.net != "dcc":
+        return None
+    subject = describe(system, link)
+    trip = dcc_trip(system, link)
+    missing = _need(system, link, [name for name, value in (("wire gauge (awg)", link.elec.awg),
+                                                            ("the booster output's trip current (trip_a)", trip))
+                                   if value is None])
+    if missing:
+        return Result(subject, "wire at trip current", CANNOT, "Needs the gauge and the trip current.", missing)
+    low, high = cw.ampacity(link.elec.awg, link.elec.bundle)
+    text = (f"the booster trips at {_amps(trip)}, the only overcurrent protection on track power; "
+            f"{link.elec.awg} AWG is rated {low:.2f} A at 60 degC, {high:.2f} A at 75 degC")
+    text += f" ({link.elec.bundle} in a bundle)" if link.elec.bundle and link.elec.bundle > 1 else ""
+    if trip <= low:
+        return Result(subject, "wire at trip current", OK, text)
+    if trip <= high:
+        return Result(subject, "wire at trip current", WARN,
+                      text + ": an overload under the trip runs it above its 60 degC rating. Use a heavier gauge.")
+    return Result(subject, "wire at trip current", FAIL,
+                  text + ": an overload under the trip can overheat it without tripping. Use a heavier gauge.")
 
 
 def check_fuse(system: ls.System, link: ls.Link) -> Optional[Result]:
@@ -412,8 +508,8 @@ def run_checks(system: ls.System, source: str = "") -> Report:
             results.append(Result(describe(system, link), "mains", SKIP,
                                   "Mains wiring follows the electrical code; it is outside these checks."))
             continue
-        for check in (check_wire_current, check_voltage_drop, check_short, check_fuse, check_led,
-                      check_trip_vs_supply):
+        for check in (check_wire_current, check_voltage_drop, check_short, check_trip_vs_wire, check_fuse,
+                      check_led, check_trip_vs_supply):
             result = check(system, link)
             if result is not None:
                 results.append(result)

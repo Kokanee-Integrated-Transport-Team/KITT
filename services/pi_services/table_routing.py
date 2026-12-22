@@ -310,12 +310,14 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
             out.append(Check(name, "colour", INFO, "Track power is red/black by convention (hardware/wiring/README.md)."))
     volts = group.volts
     trip = float(routing.rules.get("dcc_trip_a", 0) or 0)
-    if group.net == "dcc" and run.current_a is None and trip:
+    if group.net == "dcc" and trip:
+        # The trip is the only overcurrent protection on track power, so it is checked even when a running
+        # current is recorded: an overload under the trip is never cut (S58).
         verdict = cc.OK if trip <= low else cc.WARN if trip <= high else cc.FAIL
         out.append(Check(name, "gauge at trip current", verdict,
                          f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {bundle} running together "
                          f"(rated {low:.2f} A at 60 degC)"))
-    elif run.current_a is not None:
+    if run.current_a is not None:
         amps = run.current_a
         verdict = cc.OK if amps <= low else cc.WARN if amps <= high else cc.FAIL
         out.append(Check(name, "gauge vs current", verdict,
@@ -327,7 +329,7 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
                 out.append(Check(name, "voltage drop", verdict, f"{pct:.2f}% of {volts:g} V per conductor over {where}"))
             else:
                 out.append(Check(name, "voltage drop", cc.CANNOT, "Needs the supply voltage of this group."))
-    else:
+    elif not (group.net == "dcc" and trip):
         text = f"Current not known. {where} carries up to {low:.2f} A within the 60 degC rating ({bundle} running together)"
         if group.net != "dcc":
             if volts:

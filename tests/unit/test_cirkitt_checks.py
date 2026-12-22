@@ -163,6 +163,54 @@ class CheckTests(unittest.TestCase):
         got, _ = results(data)
         self.assertEqual(got["P3", "short at the far end"].verdict, cc.FAIL)
 
+    def test_short_over_the_whole_feeder_path(self) -> None:
+        # S58, cirkitt.md finding 1: a feeder hung off a DCC bus is judged over the path from the booster.
+        # Each link alone: 26 AWG, 4 m one way, 1.071 ohm loop, 11.2 A from 12 V, OK against 2 x 5 A.
+        # Through both: 2.142 ohm, 5.6 A, under 2 x 5 A: WARN. The feeder records no trip_a of its own.
+        data = bench()
+        data["links"][2].update(awg=26, length_m=4.0)
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=26, length_m=4.0))
+        got, _ = results(data)
+        self.assertEqual(got["P3", "short at the far end"].verdict, cc.OK)
+        self.assertIn("11.20 A through the wire alone", got["P3", "short at the far end"].text)
+        far = got["P4", "short at the far end"]
+        self.assertEqual(far.verdict, cc.WARN)
+        self.assertIn("5.60 A through the 2 links from the booster output", far.text)
+        self.assertIn("5.00 A trip", far.text)                               # the booster's trip, inherited
+        drop = got["P4", "voltage drop at trip current"]                     # 5 A x 2.142 ohm = 10.71 V
+        self.assertEqual(drop.verdict, cc.FAIL)
+        self.assertIn("10.71 V", drop.text)
+
+    def test_a_missing_fact_up_the_chain_is_named(self) -> None:
+        data = bench()
+        data["links"][2].pop("awg")
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        far = got["P4", "short at the far end"]
+        self.assertEqual(far.verdict, cc.CANNOT)
+        self.assertTrue(any(fact.startswith("P3 ") and "wire gauge" in fact for fact in far.missing))
+
+    def test_wire_at_trip_current(self) -> None:
+        # S58, cirkitt.md finding 2: the booster trip is the only overcurrent protection on track power.
+        # 5 A trip: 24 AWG (2.1 / 3.5 A) FAIL, 22 AWG (3.0 / 7.0 A) WARN, 20 AWG (5.0 / 11.0 A) OK.
+        for awg, verdict in ((28, cc.FAIL), (24, cc.FAIL), (22, cc.WARN), (20, cc.OK)):
+            data = bench()
+            data["devices"].append(device("bd20", "sensor", 540))
+            data["links"].append(link("track", "bd20", net="dcc", awg=awg, length_m=0.2))
+            got, _ = results(data)
+            self.assertEqual(got["P4", "wire at trip current"].verdict, verdict, awg)
+        self.assertIn("only overcurrent protection", got["P4", "wire at trip current"].text)
+
+    def test_wire_at_trip_current_needs_the_gauge(self) -> None:
+        data = bench()
+        data["links"][2].pop("awg")
+        got, _ = results(data)
+        row = got["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertTrue(any("wire gauge" in fact for fact in row.missing))
+
     def test_fuse(self) -> None:
         data = bench()
         data["links"][1].update(awg=22, fuse_a=5.0)
