@@ -214,8 +214,14 @@ _UNTIL_IR = "(blocked until the IR foul sensors are fitted)"
 # CVs a raw write may never touch: the address (1, 17, 18) and consist address and functions (19-22: CV20
 # extends the consist address, RCN-225 / S-9.2.2; a loco in a consist ignores its own speed packets); what a
 # speed step means (2, 5, 6, 25, 29, 65-95: start, top and mid voltage, speed table, configuration incl. direction,
-# kick start and trims); momentum (3, 4, 23, 24), which makes a stop coast; the version and the reset (7, 8).
-PROTECTED_CVS = frozenset((*range(1, 9), *range(17, 26), 29, *range(65, 96)))
+# kick start and trims); momentum (3, 4, 23, 24), which makes a stop coast; the version and the reset (7, 8);
+# CV122, which on 645's ESU LokPilot 5 turns on "remember current speed", so the loco resumes its last speed when
+# power returns (M-15, D-373: it must be read off before 645 is driven; never set from the throttle).
+PROTECTED_CVS = frozenset((*range(1, 9), *range(17, 26), 29, *range(65, 96), 122))
+
+# M-09 safe restart: every roster loco is set to speed 0 before track power returns, so nothing resumes on its own.
+# The same locos and strings as supervised_lap.SPEED_ZERO_LOCOS (a test checks they match).
+SPEED_ZERO_LOCOS = (6313, 3176, 645, 688)
 
 _BLOCKED = (
     (re.compile(r"^<e>$"), "erases the CSB1's stored settings, with no undo"),
@@ -261,7 +267,9 @@ _ALLOWED = (
     (re.compile(r"^<(s|R|Q|c|#|=|T|S|Z|/|J [A-Z]+|D CABS|V \d{1,4} \d{1,3}|t \d{1,5}|! Q)>$"), "a read or status query"),
 )
 _CONFIRM_WHY = (
-    (re.compile(r"^<1( (MAIN|PROG|[A-H]))?>$"), "turns track power on (never while a stop is latched in this window)"),
+    (re.compile(r"^<1( (MAIN|PROG|[A-H]))?>$"),
+     "turns track power on (never while a stop is latched in this window; speed 0 goes to every roster loco "
+     "first, M-09)"),
     (re.compile(r"^<! P>$", re.I),
      "locks the CSB1's e-stop: every loco stops, but the CSB1 keeps each loco's speed and resumes it when the lock "
      "is released, which only <! R> from a laptop does. The window also sends <!> so every stored speed becomes "
@@ -316,12 +324,18 @@ def raw_cv_write(command: str) -> Optional[int]:
 
 
 _RAW_POWER_ON = re.compile(r"^<1( (MAIN|PROG|[A-H]))?>$")
+_RAW_POWER_OFF = re.compile(r"^<0( (MAIN|PROG|[A-H]))?>$")
 _RAW_FUNCTION = re.compile(r"^<F (\d{1,5}) \d{1,2} [01]>$")
 
 
 def raw_power_on(command: str) -> bool:
     """True when a raw command turns track power on."""
     return bool(_RAW_POWER_ON.match(canonical_raw(command)))
+
+
+def raw_power_off(command: str) -> bool:
+    """True when a raw command turns track power off (<0>, <0 MAIN>, <0 PROG>, <0 A>)."""
+    return bool(_RAW_POWER_OFF.match(canonical_raw(command)))
 
 
 def raw_function(command: str) -> Optional[int]:
@@ -432,7 +446,8 @@ def classify_raw(command: str) -> Tuple[str, str]:
             return BLOCKED, "a CV write in a form the throttle cannot check (CV 1-1024, value 0-255, bit 0-7 set to 0 or 1)"
         if cv in PROTECTED_CVS:
             return BLOCKED, (f"writes CV{cv}, which changes the loco's address, consist, direction, speed steps or momentum, "
-                             "or resets the decoder: do this from DecoderPro")
+                             "makes it remember its speed through a power cut, or resets the decoder: do this from "
+                             "DecoderPro")
         return CONFIRM, f"writes decoder CV{cv} (permanent until written again)"
     return BLOCKED, _NOT_ON_LIST
 
