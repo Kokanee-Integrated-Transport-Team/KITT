@@ -96,6 +96,29 @@ class DraftTests(unittest.TestCase):
             self.assertIn({"mega9": "U8 Second Mega", "csb1": "U2"}[a.split(":")[0]], str(caught.exception))
             self.assertEqual(json.dumps(d.data, sort_keys=True), before)
 
+    def test_a_second_violation_on_a_held_draft_is_refused(self) -> None:
+        # Round 2, P4: a draft that already holds a violation still refuses a change that adds another.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.place_part("test-track.toml", "mega9", "arduino-mega-2560", "U8", title="Second Mega")
+        d.data["test-track.toml"].setdefault("wires", []).append({"id": "W900", "from": "mega9:5V", "to": "pi:PWR_IN"})
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.add_wire("test-track.toml", "csb1:TRACK_A_1", "mega9:5V")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_an_unlisted_pi_lookalike_is_refused(self) -> None:
+        # D-001: a part that looks like a Pi but is in no Pi table cannot be placed.
+        from services.pi_services import cirkitt_model as cm
+        d = self.draft
+        d.parts["rpi-cm5"] = cm.parse_part({"id": "rpi-cm5", "title": "CM5", "pins": [{"name": "GPIO2", "type": "passive"}]}, "t")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.place_part("test-track.toml", "cm5", "rpi-cm5", "U7", title="CM5")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
     def test_a_draft_holding_a_pi_header_wire_is_not_exported(self) -> None:
         d = self.draft
         d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
