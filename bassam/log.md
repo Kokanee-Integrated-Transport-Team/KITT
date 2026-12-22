@@ -230,3 +230,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 02:55 UTC (19:55 Vancouver 2026-12-21, UTC-7): board refresh: #236 c672d0e, #238 5d55c7c, #241 4ece876, #240 cea6630 merged (D-512 to D-515); meta/prs v165 (27 open), prmap v93; nothing waits on the owner. Approve next: none.
 - 2026-12-22 02:57 UTC (19:57 Vancouver 2026-12-21, UTC-7): on Ron XIV's say-so, removed 15 Bassam PR worktrees, each clean and at its MERGED PR head (#175 to #237); remote branches kept. Only KITT-joe remains.
 - 2026-12-22 02:58 UTC (19:58 Vancouver 2026-12-21, UTC-7): D-516 (no votes): vote wording removed from prmap/pr-127, pr-95, pr-96 and meta/prmap v94 (#127 step and practice line). Reported to Ron XIV.
+- 2026-12-22 03:05 UTC (20:05 Vancouver 2026-12-21, UTC-7): Ron XV announces the lead from 03:03 UTC (5-hour 73 %, keep workers small until 05:30). Heartbeat v245 names Ron XV as local_6c5de6bf, the message came from local_bc1bc51c; asked which id leads.
