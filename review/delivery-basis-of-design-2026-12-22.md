@@ -39,8 +39,8 @@ a CSB1 input, DR3 and DR8), and the hatch interlock and power-loss state.
 | Beer train and its legs | 6313 runs leg A (to load), leg B (to unload), leg C (to park); EX-RAIL drives and stops; far siding-end IR is the proposed stop authority (`beer-delivery-runs.md:27-33`) | Arrival check (IR, BD20, RFID, speed 0) before any station acts (`beer-delivery-runs.md:101-116`); every block known EMPTY, every turnout lined (section 5 of #196) | Track power from the CSB1 and boosters; USB isolators CSB1 to Pi and Pi to Mega (D-327); GFCI for the full layout (D-451) | Designed on paper (#196, D-455); 6313 only, test oval only, forward only, step 24 or below (M-01); no live laps (D-302, D-323, D-481) |
 | Unloader (train to wall) | Two plates close on the can, lift it off the car and roll it over the wall-side plate into the gondola (#173, comment 2026-12-22 00:07) | Pusher or plates move only after the Pi confirms the train stopped, and are retracted and locked out otherwise; Pi holds the next leg until the train-release sensor reads clear (D-425). Train controller side not designed (D-481) | Two Rev H boards (pusher and lift) linked through J5 (#173 comment 2026-12-21 01:20, point 3; Ron's reply 01:41); 24 V supply held for design review (D-426, D-427) | Detailed design approved (D-426); parts may be ordered (D-480); pinch hazard to-do (D-482, card `R-unloader-pinch`) |
 | Wall lift (gondola) to pickup | Lowers the can about 1.35 m from rail height (2.40 m) to pickup at about 1.05 m on a C-beam and T8 lead screw (#173 body, steps 5 and 6) | None to the train directly (inferred: it only receives a can after the unloader cycle). Hand-clear sensor S6 gating descent is an open question (#173 Ron's comment 2026-12-21 05:25, point 4) | Rev H board (second of the two), NEMA 17; 24 V supply held (D-426) | Mechanical parts approved for purchase (D-426, D-427); sensors, supply, wall fixings, guard held (D-427) |
-| Pickup point | A person lifts the can out through an opening in a clear guard at about 1.06 m (#173 body, step 6) | `#196` today: a person types `TAKEN`; the train waits with no timeout (`beer-delivery-runs.md:93`, section 6.4) | None of its own (inferred) | Typed `TAKEN` in #196; can-present sensor open (DR7); light and sensor towers in the #173 BOM (D-480) |
-| Wellness room wall hatches (2) | Close the two wall openings where the track passes through, and open for a train (#190) | Required: no train passes unless OPEN is proven and fresh; the hatch never closes on an occupied path (owner work list item I; #190) | Not designed | Not designed; requirements only (section 6); wall rating known to the owner (D-399 note, `decisions.md:196`) |
+| Pickup point | A person lifts the can out through an opening in a clear guard at about 1.06 m (#173 body, step 6) | `#196` today: a person types `TAKEN`; the train waits with no timeout, and KITT LINK shows "waiting for pickup" after about 10 min (est.) (`beer-delivery-runs.md:93`, section 6.4) | None of its own (inferred) | Typed `TAKEN` in #196; can-present sensor open (DR7); light and sensor towers in the #173 BOM (D-480) |
+| Wellness room wall hatches (2) | Close the two wall openings where the track passes through, and open for a train (#190) | Required: "proof of OPEN and CLOSED, interlocked like a turnout" (owner work list item I); "a train does not enter the block before OPEN is proven and the hatch does not close on a train" (#190). Inferred from D-249 and D-400: the OPEN proof must also be fresh, and the hatch never closes on an occupied path | Not designed | Not designed; requirements only (section 6); wall rating known to the owner (D-399 note, `decisions.md:196`) |
 | Track lift | A lift section whose relay in series with the CSB1 output closes only at LOCKED_TOP (D-257) | Relay in series; open on fault or unknown (D-257) | Own supply (inferred from `main:docs/full-size-layout.md:355-356`, isolatable lift circuits) | Controller on `main` fails unsafe; no firmware or wiring passes Ron's check until fixed (D-435). Its place on the delivery path is not shown in any source |
 
 ## 2. Scope
@@ -128,8 +128,8 @@ plan.
 - Open: board v1 powers from the Pi's USB-C and links over USB serial while `main.py` uses GP7/GP8
   (`README.md:41-43`); D-311 requires its own supply before layout use. Buzzer code and level shifter
   (`README.md:44-46`). Where the card-to-user list lives (#196 "Phase 1" row, `beer-delivery-runs.md:343`;
-  D-005: `services/data/` never in git). The full-size plan also names "the KITT webapp on a screen,
-  wired or Wi-Fi" as the ordering station (`full-size-layout.md:368-369`); D-344's no-wireless rule
+  D-005: `services/data/` never in git). The full-size plan also names the KITT webapp on a screen, wired
+  or over Wi-Fi, as the ordering station (paraphrased) (`full-size-layout.md:368-369`); D-344's no-wireless rule
   covers the elevator, fridge and lift (`decisions.md:141`).
 
 ### 5.2 Fridge and can release (#172)
@@ -219,8 +219,9 @@ No source places the track lift on the delivery route. Owner question 19.
 2. Each needs a motor, proof of OPEN and proof of CLOSED, and an interlock so a train does not enter the
    block before OPEN is proven and the hatch does not close on a train; state on power loss and on a fault
    to be decided (#190).
-3. Owner work list item I: interlocked like a turnout; the train never passes unless OPEN is proven and
-   fresh; the hatch never closes on an occupied path (`owner-work-list-2026-12-20.md:73`).
+3. Owner work list item I: "proof of OPEN and CLOSED, interlocked like a turnout"
+   (`owner-work-list-2026-12-20.md:73`). Inferred from D-249 and D-400, not in item I or #190: the OPEN proof
+   must be fresh, and the hatch never closes on an occupied path.
 4. Wall rating: known per the owner (D-399 note); not written down (section 4, item 4).
 5. Open in #190: hole size (set by the clearance outline with a can), one board for both hatches or one
    each, and how the dispatcher treats a hatch (riley316 suggests "like a signal or a turnout that must
@@ -302,7 +303,7 @@ leg through it starts until a person or the run confirms OPEN (inferred from D-0
 | BOS-1 | Own 5 V (perfboard); board v1 must get its own supply before layout use | USB-to-serial adapter, 3.3 V, adapter power pins not connected | Isolator on this link not stated | `README.md:22`, `:41-42`; `BOS1_PROTOCOL.md:3`, `:11`; D-311 |
 | Fridge | Mains compressor loop with a relay box; logic supply not stated | Controller not chosen | Outlet and GFCI open (Q-129); no power from the Pi, USB only, no wireless (D-344) | D-377, D-437, #172 |
 | Elevator | Own 24 V on J1, F1 3 A, 5 V buck for logic; J2 motor supply switch | J5, ISO7742DWR, USB-to-serial adapter | Local STOP on J6; USB-only mode for bench programming only | `revH/README.md:11-39`; D-333 |
-| Unloader and wall lift | Two Rev H boards; 24 V supply held until the design review | J5 on each | As the elevator (D-426 conditions) | D-426, D-427; #173 |
+| Unloader and wall lift | Two Rev H boards; 24 V supply held (D-426 gives no release condition) | J5 on each | As the elevator (D-426 conditions) | D-426, D-427; #173 |
 | Track and train | CSB1 and boosters on the switched power bar | CSB1 to Pi USB isolator | Feeders unplugged before cleaning and before mains tools touch the track (D-327, D-436); GFCI for the full layout (D-451) | `decisions.md:292`, `:233`, `:248` |
 | Turnout controllers | 12 V supply, about 48 W worst case for 4 nodes against a 40 W supply (under evaluation) | CAN, listen-only gateway | D-412 DCC from each district; D-400 | `owner-work-list-2026-12-20.md:75` (item J) |
 | Hatches | Not designed | Not designed | Not designed | #190 |
@@ -433,3 +434,46 @@ Candidate cards for Ron. DR1 to DR9 are from #196 and are to be put with this do
 - #159 (order list) and #153 (Rev H thread) comments were not read.
 - The communications step of Phase 5 (D-487) and the turnout node power evaluation (item J), which
   affect sections 6.5 and 8.
+
+## Checker's findings (Bassam, 2026-12-22)
+
+Adversarial check of the load-bearing claims against the sources at the heads the document names (`main` `3aeddf1`, `coordination` `05fa58d`, `feature/bos-1` `681375a`, `member/riley316/beer-elevator` `a6d956c`) and issues #173 and #190. Not checked: #172 comments, the #173 BOM comment times, `docs/SAFETY.md:64`.
+
+| Claim (document line) | Verdict | Evidence |
+| --- | --- | --- |
+| BOS-1 protocol: `TAP`, reply within 4 s, heartbeat 3.5 s, `READER FAULT` retry 5 s, `DONE`, `CANCEL` two red flashes (L36, L64, L83, L127-128) | Confirmed | `BOS1_PROTOCOL.md:3`, `:11`, `:13`, `:20`, `:21`, `:35`, `:36`, `:42` at `681375a` |
+| D-267 puts each Pi USB link behind an isolator under Q-011; D-327 names only CSB1 to Pi and Pi to Mega (L124-125) | Confirmed | D-267 and D-327 rows; D-327 item (2) lists only those two links |
+| BOS-1 board v1 takes the Pi's USB 5 V; D-311 requires its own supply before layout use; perfboard has its own 5 V (L129, L302) | Confirmed | D-311 row; `hardware/bos1/README.md:22`, `:41-46` at `681375a` |
+| Full-size plan quoted as "the KITT webapp on a screen, wired or Wi-Fi" (L131-132) | Wrong as a quote | `docs/full-size-layout.md:368-369` reads "the KITT webapp on a screen, at a spot the owner chooses ... whether it is wired or Wi-Fi". The substance (Wi-Fi is an open owner choice) is right |
+| D-344's no-wireless rule covers the elevator, fridge and lift only (L133, L422) | Confirmed | D-344 at `decisions.md:141`; D-377 applies it to the fridge, D-435 to both lifts; no other decision row names wireless or Wi-Fi |
+| D-265, D-294: train held until the elevator reports BOTTOM (L38, L287) | Confirmed | D-265 and D-294 rows; `beer-delivery-runs.md:244` |
+| Elevator protocol says "Restart the train" on `LOADED` (`PI_PROTOCOL.md:36`) and shows the GPIO UART and GPIO17 STOP wire (`:8-21`), against D-265, D-294 and D-267 (L157-159) | Confirmed | `firmware/beer_elevator/PI_PROTOCOL.md:8-21`, `:36` at `681375a`; D-267 row |
+| `GO` then `STATE ARMED` before the fridge feeds (L37); states and timeouts (L153-154) | Confirmed | `PI_PROTOCOL.md:28-40`, `:59-61`, `:68` |
+| D-425 (`decisions.md:222`): interlocks through the Pi over J5, next leg held until S7 reads clear, mechanism moves only after the Pi confirms the train stopped; D-425 names the pusher (L179-180, L184, L290) | Confirmed | D-425 row at line 222 of `05fa58d` |
+| D-482 names the plates, 48 N, unguarded; release, not only power cut (L180, L194, L241) | Confirmed | D-482 row; #173 BOM comment "The plates close at up to 48 N and are not guarded" |
+| Finding: #173 moved from pusher to plates, so D-425's wording and D-482 differ (L178-180) | Confirmed | #173 BOM comment ("The train stops with the car between two plates"); D-425 text says "pusher" |
+| D-481: no live laps until the train controller side of the D-425 interlock exists (L195) | Confirmed | D-481 row at line 278 |
+| Finding: #196 says no lift or unloader is designed and uses typed `TAKEN`; out of date against D-426 and D-480 (L79-81, L399) | Confirmed | `beer-delivery-runs.md:28`, `:93`, section 6.4 at `:257-259`; D-426 (detailed design), D-480 (may order) |
+| #196 keeps a `NOBEER` order `in progress` and holds (L84-85) | Confirmed | `beer-delivery-runs.md:89`, section 7 |
+| `TAKEN`: the train waits with no timeout (L42) | Confirmed, incomplete | `beer-delivery-runs.md:93` also says that after 10 min (est.) KITT LINK shows "waiting for pickup" |
+| Finding: wall rating known (D-399) but not written in any source (L100-102) | Confirmed | D-399 row at `decisions.md:196`; Q-117 at `questions.md:47` says rating not confirmed; #190 body asked for a check before any hole is cut, which D-399 later set aside |
+| Hatch rule attributed to owner work list item I (`owner-work-list-2026-12-20.md:73`) and #190: "never passes unless OPEN is proven and fresh; never closes on an occupied path" (L43, L222-223) | Wrong attribution | Item I says only "proof of OPEN and CLOSED, interlocked like a turnout". #190 says "a train does not enter the block before OPEN is proven and the hatch does not close on a train". "Fresh" and "occupied path" are not in either source |
+| #190 suggests treating a hatch "like a signal or a turnout" (L226) | Confirmed | #190 body, open points |
+| Turnout analogies D-228, D-249, D-400, D-413 (L237-240) | Confirmed | D-228, D-249, D-400, D-413 rows |
+| #173 numbers: rail 2.40 m, pickup 1.05 m, 183 mm, 193 mm, 205 mm, notch 170 x 133 mm, 45 x 80 mm assumed, +/-8 mm, 46 s, detent torque not verified (L92-96, L103, L173, L201-203) | Confirmed | #173 body lines "Given", "Numbers", questions 3 to 5; BOM comment open points |
+| Rev H: STOP wired closed to run, J5 only on the layout, USB-C bench only, heartbeat and link-loss stop not in firmware (L156, L289); D-333 own 24 V | Confirmed | `revH/README.md:17`, `:36-37`, `:84-86` at `a6d956c`; D-333, D-287 rows |
+| D-437 conditions include a door interlock (`decisions.md:234`) (L141-144, L286) | Confirmed | D-437 row at line 234 |
+| Unloader and wall lift: "24 V supply held until the design review" (D-426) (L305) | Unverifiable | D-426 lists the 24 V supply under "Held" and gives no release condition; "until the design review" is not in the row |
+| Power: D-242 own supply per board, USB for data only (L309, L318) | Confirmed | D-242 row (written for every Arduino; D-333 applies it to Rev H) |
+| D-257 relay closed only at LOCKED_TOP; D-435 says the track lift controller on `main` fails unsafe (L209-210) | Confirmed | D-257 and D-435 rows |
+| Finding: no source places the track lift on the delivery route (L211) | Unverifiable | Absence claim; nothing contrary found in the sources read for this check |
+| Decision line numbers `:141`, `:196`, `:222`, `:233`, `:234`, `:248`, `:278`, `:292` (L133, L100, L184, L306, L286, L290) | Confirmed at `05fa58d` | At the current `coordination` head `48a4c9e`, D-327 is at line 293, so the numbers hold only for the commit named in L11-12 |
+
+Corrections the document needs:
+
+1. L43 and L222-223: quote owner work list item I as written ("proof of OPEN and CLOSED, interlocked like a turnout") and #190 as written ("does not enter the block before OPEN is proven ... does not close on a train"); mark "fresh" and "occupied path" as inferred from D-249 and D-400.
+2. L131-132: remove the quotation marks or quote `full-size-layout.md:368-369` exactly.
+3. L305: remove "until the design review" or give its source; D-426 lists the 24 V supply as held with no condition.
+4. L42: add that `beer-delivery-runs.md:93` shows "waiting for pickup" on KITT LINK after about 10 min (est.); the train still waits.
+
+Corrections 1 to 4 above were applied by Bassam on 2026-12-22 after the check.
