@@ -257,3 +257,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:40 UTC: S61 opened by its worker as #250 (stacked on #244) at 7a08d18, CI pass; settings table with ranges sent to Ron XVII (out-of-range WARN per D-334, hard limits refused).
 - 2026-12-22 08:42 UTC: Ron XVII: #247 changes (t=0 solve with a capacitor between two nodes), #246 ready plus _joined fold-in; both sent back to their workers (caps 20 and 15 calls). #92 approved by Ron XVII, queue call held for the owner; #93 waits until #92 merges.
 - 2026-12-22 08:45 UTC: #246 fold-in 52da1c5 (_joined transitive), CI pass; #249 updated onto it at 9b52df0; #250 body follow-ups added; sent to Ron XVII. #247 fix round running.
+- 2026-12-22 08:45 UTC: #247 review round cbf0f0e (t=0 by initial-condition sources), CI pass; sent to Ron XVII.
