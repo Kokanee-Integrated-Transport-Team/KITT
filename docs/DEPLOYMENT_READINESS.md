@@ -34,7 +34,7 @@ commission the Pi only with the layout, the test oval and the CSB1 unpowered and
   - **Hardware subsystems (MCUs)**: Local actuator control, limit switch enforcement,
     safety interlocks. They accept high‑level commands and enforce physical safety.
 - **Data flow (summary)**:
-  - Webapp → MQTT → Orchestrator → dispatcher (not built yet; dry run by default) → EX‑RAIL
+  - KITT LINK → order service → Orchestrator → dispatcher (not built yet; dry run by default) → EX‑RAIL
   - Sensors/MCUs → MQTT → Sensor gateway/Orchestrator (state confirmation)
 
 ---
@@ -118,7 +118,7 @@ commission the Pi only with the layout, the test oval and the CSB1 unpowered and
 1. **Clone the repository**
    - `git clone https://github.com/Kokanee-Integrated-Transport-Team/KITT.git /opt/kitt`
 2. **Directory layout expectation**
-   - `/opt/kitt` holds the repo (`deploy/`, `services/`, `webapp/`, etc.)
+   - `/opt/kitt` holds the repo (`deploy/`, `services/`, etc.)
    - See `deploy/paths/kitt-layout.example` for the target filesystem layout.
 3. **Create a Python virtual environment**
    - `cd /opt/kitt`

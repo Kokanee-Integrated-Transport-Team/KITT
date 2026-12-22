@@ -2,7 +2,7 @@
 
 ## System Overview
 The `services/` directory holds Raspberry Pi automation services and shared Python
-libraries. These services coordinate the rail controller, sensors, and webapp without
+libraries. These services coordinate the rail controller, sensors, and KITT LINK without
 controlling motors directly. They use MQTT to exchange intent and state between the Pi
 and microcontrollers. DecoderPro on the Pi is used only for programming decoders.
 
@@ -11,7 +11,6 @@ and microcontrollers. DecoderPro on the Pi is used only for programming decoders
   monitoring, dashboard output, the dispatcher and KITT LINK.
 - **EX-CSB1/EX-RAIL**: Receives high-level dispatch intent from the Pi and owns real-time
   train motion. Services only request actions through MQTT and KITT's dispatcher.
-- **Web app**: Serves orders, staff roster, and leaderboard updates that feed automation.
 - **Python automation**: Orchestrator, sensor gateway, load cell monitor, and dashboard
   simulation live here.
 - **Microcontrollers**: Consume MQTT/UART commands generated from these services.
@@ -19,7 +18,7 @@ and microcontrollers. DecoderPro on the Pi is used only for programming decoders
 - **Messaging**: All services assume MQTT is the shared bus for commands and telemetry.
 
 ## Control Flow
-1. Webapp submits an order and publishes the `kitt/order/new` topic.
+1. KITT LINK submits an order to the order service.
 2. Train orchestrator receives the order intent and plans a route for EX-RAIL (sending
    the train command is not built yet; it will go through KITT's dispatcher, dry run by default).
 3. Sensor gateway and load cell monitor publish normalized state topics.
@@ -29,7 +28,7 @@ and microcontrollers. DecoderPro on the Pi is used only for programming decoders
 - **Orders**: `services/orders` SQLite database is the authoritative source.
 - **Train motion**: EX-CSB1/EX-RAIL remains authoritative for DCC commands.
 - **Sensor state**: Sensor gateway output topics are authoritative for normalized state.
-- **UI state**: Webapp reads from order service data and MQTT telemetry.
+- **UI state**: KITT LINK reads from order service data and MQTT telemetry.
 
 ## Startup & Runtime Behavior
 - Services are started via systemd units from `deploy/systemd/system`.
@@ -62,8 +61,8 @@ python services/pi_services/display_dashboard.py
 ```
 
 ## Order Service (Persistent Storage)
-The `services/orders` package provides a SQLite-backed order service used by the
-webapp and automation services. It owns order persistence and derived stats.
+The `services/orders` package provides a SQLite-backed order service used by
+KITT LINK and the automation services. It owns order persistence and derived stats.
 
 ### Usage
 ```python
