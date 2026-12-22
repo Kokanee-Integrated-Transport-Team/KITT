@@ -293,7 +293,7 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(row.verdict, cc.WARN)
         self.assertIn("derated for 3 wires run together", row.text)
 
-    def test_the_fuse_check_does_not_derate_a_single_link(self) -> None:
+    def test_fuse_on_a_single_link_by_rating_basis(self) -> None:
         # Review R3 (#242 round 2): no false FAIL on one DC link for NEC and chassis gauges.
         for awg, fuse in ((14, 15.0), (22, 5.0)):
             data = bench()
@@ -306,6 +306,7 @@ class CheckTests(unittest.TestCase):
             data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
             got, _ = results(data)
             self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL, awg)
+            self.assertIn("240.4(D)" if awg == 18 else "UNVERIFIED", got["P2", "fuse"].text, awg)   # 18 AWG: 7 A ceiling first
 
     def test_a_missing_trip_names_the_booster_output(self) -> None:
         # Review R1: a chain with no trip names its booster output link, not the feeder under test.
@@ -328,6 +329,46 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(row.verdict, cc.CANNOT, check)
             self.assertEqual(row.text, cc.NO_NET_TEXT, check)
             self.assertTrue(any("net (dc or dcc)" in fact for fact in row.missing), check)
+
+    def test_fuse_above_the_nec_small_conductor_ceiling(self) -> None:
+        # Round 4, N2: NEC 240.4(D) limits the fuse on small conductors.
+        for awg, fuse in ((18, 9.0), (16, 11.0), (14, 16.0)):
+            data = bench()
+            data["links"][1].update(awg=awg, fuse_a=fuse, current_a=1.7)
+            got, _ = results(data)
+            self.assertEqual(got["P2", "fuse"].verdict, cc.FAIL, awg)
+            self.assertIn("240.4(D)", got["P2", "fuse"].text, awg)
+
+    def test_nec_rows_use_nec_adjustment_factors(self) -> None:
+        # Round 4, N3: 14 AWG with 10 wires together is 50% (7.5 A); 3 wires is not derated.
+        self.assertEqual(cw.ampacity(14, bundle=3), (15.0, 20.0))
+        self.assertEqual(cw.ampacity(14, bundle=6), (12.0, 16.0))
+        self.assertEqual(cw.ampacity(14, bundle=9), (15.0 * 0.70, 20.0 * 0.70))
+        data = bench()
+        data["links"][1].update(awg=14, bundle=10, current_a=10.0)
+        got, _ = results(data)
+        self.assertNotEqual(got["P2", "wire current"].verdict, cc.OK)
+        self.assertIn("derated to 50% for 10 wires run together (NEC)", got["P2", "wire current"].text)
+
+    def _untagged_into_the_middle(self, other_trip):
+        """csb1 -> x (DCC, trip 5 A), b2 -> x with no net (trip other_trip or none), x -> track (DCC 22 AWG)."""
+        data = bench()
+        data["devices"] += [device("x", "power", 600), device("b2", "power", 620)]
+        data["links"][2]["to"] = "x"
+        extra = {} if other_trip is None else {"trip_a": other_trip}
+        data["links"].append(link("b2", "x", awg=22, length_m=0.3, **extra))
+        data["links"].append(link("x", "track", net="dcc", awg=22, length_m=0.3))
+        return data
+
+    def test_an_untagged_link_into_the_middle_of_a_chain(self) -> None:
+        # Round 4, N1: the trip-based rows are CANNOT, naming the untagged link's net, with or without its trip.
+        for other in (8.0, None):
+            got, _ = results(self._untagged_into_the_middle(other))
+            for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+                row = got["P5", check]
+                self.assertEqual(row.verdict, cc.CANNOT, (other, check))
+                nets = [f for f in row.missing if f.startswith("P4 ") and "net (dc or dcc)" in f]
+                self.assertEqual(len(nets), 1, (other, check, row.missing))   # named once, not twice
 
     def test_rating_labels_follow_the_source(self) -> None:
         # Review R4 and S3: which rows are NEC, chassis or UNVERIFIED, and what the messages call them.

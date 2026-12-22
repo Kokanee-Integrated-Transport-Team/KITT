@@ -83,6 +83,23 @@ class WireCheckTests(unittest.TestCase):
         self.assertEqual(trip.verdict, cc.OK)                                  # 22 AWG 5.0 A confined, at the limit
         self.assertNotIn("derated", trip.text)                                 # no bundle recorded
 
+    def test_a_wire_below_an_untagged_link_is_not_graded(self) -> None:
+        # Round 4, N1 per wire: a feeder below a node fed by an untagged link gets no trip verdict.
+        data = load_bench.bench()
+        data["devices"] += [load_bench.device("x", "power", 600), load_bench.device("b2", "power", 620)]
+        data["links"][2]["to"] = "x"
+        data["links"].append(load_bench.link("b2", "x", awg=22, length_m=0.3, trip_a=8.0))
+        data["links"].append(load_bench.link("x", "track", net="dcc", awg=22, length_m=0.3))
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 22, "length_m": 1.0,
+                       "link": "x -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["wire at trip current"].verdict, cc.CANNOT)
+        self.assertEqual(got["wire voltage drop"].verdict, cc.CANNOT)
+
     def test_untagged_link_wires_are_not_checked(self) -> None:
         # Review R2: a wire on a power link with no net gets no current or drop verdict.
         data = load_bench.bench()

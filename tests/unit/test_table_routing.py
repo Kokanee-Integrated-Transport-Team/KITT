@@ -159,8 +159,8 @@ class CheckTests(unittest.TestCase):
         self.assertIn("derated for 4 wires run together", c.text)
         r = load_text(HEAD + run("P", "dcc", "[[0, 0], [40, 0]]", 14, "carrying = 6" + chr(10) + "current_a = 13.0"))
         (g,) = [c for c in tr.check_run(r, r.run("P")) if c.check == "gauge vs current"]
-        self.assertEqual(g.verdict, cc.WARN)                                   # 15 A x 76% = 11.4 A < 13 A
-        self.assertIn("derated for 6 wires run together", g.text)
+        self.assertEqual(g.verdict, cc.WARN)                                   # NEC: 15 A x 80% = 12 A < 13 A
+        self.assertIn("derated to 80% for 6 wires run together (NEC)", g.text)
 
     def test_unknown_current_is_never_guessed(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))

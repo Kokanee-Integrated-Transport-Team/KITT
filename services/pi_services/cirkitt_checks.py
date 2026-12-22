@@ -219,23 +219,32 @@ NO_NET_TEXT = ("A power link with no net: DC and DCC are checked differently, so
                "paths through it are not done.")
 
 
+def _net_fact(system: ls.System, up: ls.Link) -> List[str]:
+    return _need(system, up, ["net (dc or dcc): a power link into this DCC chain, so the chain is not traced past it"])
+
+
 def trip_facts(system: ls.System, link: ls.Link) -> List[str]:
-    """What to record so a DCC link's trip is known: the booster output link at the root of each chain
-    that has no trip_a, never the link under test (a trip copied onto a feeder would hide the other
-    booster's). Empty when dcc_trip is known."""
-    if dcc_trip(system, link) is not None:
-        return []
-    chains = dcc_chains(system, link)
-    if not chains:
-        return _need(system, link, ["the booster output's trip current (trip_a)"])
+    """What to record so a DCC link's trip is known for certain: the net of every untagged power link
+    into any node of its chains (its current and trip are unknown, so a trip found elsewhere does not
+    cover it), and the booster output link at the root of each chain that has no trip_a, never the link
+    under test (a trip copied onto a feeder would hide the other booster's). Empty when nothing is missing."""
+    chains, _, untagged = _dcc_walk(system, link)
     facts: List[str] = []
+    for up in untagged:
+        for fact in _net_fact(system, up):
+            if fact not in facts:
+                facts.append(fact)
+    if dcc_trip(system, link) is not None:
+        return facts
+    if not chains:
+        return facts + _need(system, link, ["the booster output's trip current (trip_a)"])
     for chain in chains:
         if all(l.elec.trip_a is None for l in chain):
             root = chain[0]
             untagged = [u for u in _incoming_power(system, root.src) if _untagged(u)]
             if untagged:
                 # The chain stops at a link with no net, not at a booster output: ask for that net first.
-                need = [f for u in untagged for f in _need(system, u, ["net (dc or dcc)"])]
+                need = [f for u in untagged for f in _net_fact(system, u)]
             else:
                 need = _need(system, root, ["the booster output's trip current (trip_a)"])
             for fact in need:
@@ -260,8 +269,8 @@ def check_wire_current(system: ls.System, link: ls.Link) -> Optional[Result]:
     subject = describe(system, link)
     if _untagged(link):
         need = _need(system, link, ["net (dc or dcc)"] + (["wire gauge (awg)"] if link.elec.awg is None else []))
-        if link.elec.current_a is None:
-            need += _need(system, link, ["running current (current_a)"])
+        amps, lack = link_current(system, link)      # asks for current_a only when the loads do not give it
+        need += [fact for fact in lack if fact not in need]
         return Result(subject, "wire current", CANNOT, NO_NET_TEXT, need)
     amps, missing = link_current(system, link)
     if link.elec.awg is None:
@@ -342,7 +351,7 @@ def _dcc_path(system: ls.System, link: ls.Link) -> Tuple[Optional[float], List[l
     chains, looped, untagged = _dcc_walk(system, link)
     missing: List[str] = []
     for up in untagged:
-        missing += _need(system, up, ["net (dc or dcc): a power link into this DCC chain, so the chain is not traced past it"])
+        missing += _net_fact(system, up)
     if not chains:
         missing += _need(system, link, ["a booster output up its DCC links (they form a loop)"])
     elif looped:
@@ -479,10 +488,18 @@ def check_fuse(system: ls.System, link: ls.Link) -> Optional[Result]:
     if e.awg is None:
         return Result(subject, "fuse", CANNOT, f"{_amps(e.fuse_a)} fuse: needs the wire gauge.",
                       _need(system, link, ["wire gauge (awg)"]))
-    low, _ = cw.ampacity(e.awg, circuit_bundle(link))
+    ceiling = cw.NEC_FUSE_MAX.get(e.awg)
+    if ceiling is not None and e.fuse_a > ceiling:
+        return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above the {_amps(ceiling)} that NEC 240.4(D) "
+                      f"allows on {e.awg} AWG: it will not protect this wire (NEC is a US reference; the CEC "
+                      "governs in BC).")
+    bundle = circuit_bundle(link)
+    low, _ = cw.ampacity(e.awg, bundle)
     if e.fuse_a > low:
-        return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above what {e.awg} AWG may carry "
-                      f"({low:.2f} A): it will not protect this wire.")
+        how = cw.bundle_text(e.awg, bundle)
+        note = (f", {how}" if how else "") + (", source UNVERIFIED" if cw.RATING_BASIS[e.awg] == cw.UNVERIFIED and not how else "")
+        return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above the {e.awg} AWG rating "
+                      f"({low:.2f} A{note}): it will not protect this wire.")
     amps, missing = link_current(system, link)
     if amps is None:
         return Result(subject, "fuse", CANNOT, f"{_amps(e.fuse_a)} fuse protects the wire; needs the load to "

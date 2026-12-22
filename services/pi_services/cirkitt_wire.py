@@ -21,8 +21,17 @@ Sources (docs/cirkitt-designer.md section 2.9):
     confined total; smaller bundles may be rated up toward the single-wire value. That abbreviated
     table stops at 22 AWG.
   - 20 and 30 AWG: no primary source read (the values are the Wikipedia table's): UNVERIFIED.
-- Bundle derating: MIL-W-5088 as quoted in a secondary source (unconfirmed): 2 wires 94%, 3 wires
-  89%, 4 wires 83%, 5 or more 76%.
+- Bundle derating:
+  - 10 to 14 AWG (the NEC rows): NEC's adjustment factors for more than three conductors with load
+    current together: 4 to 6 wires 80%, 7 to 9 wires 70%, 10 to 20 wires 50% (NEC 2020 310.15(C)(1);
+    NEC 2014 310.15(B)(3)(a)). Up to three: none, as the NEC values already cover them.
+  - Other rows: MIL-W-5088 as quoted in a secondary source (unconfirmed): 2 wires 94%, 3 wires 89%,
+    4 wires 83%, 5 or more 76%.
+- Small-conductor overcurrent ceilings (check_fuse): NEC 240.4(D): 18 AWG 7 A, 16 AWG 10 A, 14 AWG 15 A,
+  12 AWG 20 A, 10 AWG 30 A.
+- The NEC values are a US reference. In British Columbia the Canadian Electrical Code governs
+  installations; whether its values differ was not checked: UNVERIFIED. The NEC text itself was not
+  read for this module; the values are as cited in review/pr242-review-2026-12-22.md.
 
 Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library only.
 """
@@ -51,8 +60,12 @@ RATING_WORDS: Dict[str, Tuple[str, str, str, str]] = {
                  "the higher rating"),
 }
 GAUGES = tuple(sorted(AMPACITY))
-# Wires in one bundle or cable -> share of the single-wire rating they may carry.
+# Wires in one bundle or cable -> share of the single-wire rating allowed (MIL-W-5088, secondary source).
 BUNDLE_DERATING = {1: 1.0, 2: 0.94, 3: 0.89, 4: 0.83, 5: 0.76}
+# NEC adjustment factors for the NEC rows: (most wires together, share allowed), in order.
+NEC_ADJUST = ((3, 1.0), (6, 0.80), (9, 0.70), (20, 0.50))
+# NEC 240.4(D): the largest overcurrent device for small conductors, amps.
+NEC_FUSE_MAX: Dict[int, float] = {18: 7.0, 16: 10.0, 14: 15.0, 12: 20.0, 10: 30.0}
 
 
 def diameter_mm(awg: int) -> float:
@@ -82,6 +95,11 @@ def factor(awg: int, bundle: Optional[int] = None) -> float:
     circuit's own pair alone: none for the NEC and chassis rows (their values already allow for it), and
     the 2-wire derating for an UNVERIFIED row, since nothing shows a pair rating for it (D-001)."""
     n = wires_together(bundle)
+    if RATING_BASIS[awg] == NEC:
+        for most, share in NEC_ADJUST:
+            if n <= most:
+                return share
+        return NEC_ADJUST[-1][1]        # more than 20: NEC's next steps are lower still; 50% is optimistic
     if n > 2:
         return derating(n)
     return derating(2) if RATING_BASIS[awg] == UNVERIFIED else 1.0
@@ -115,6 +133,8 @@ def higher_rating(awg: int) -> str:
 def bundle_text(awg: int, bundle: Optional[int]) -> str:
     """How a rating was derated, for the messages: '' when it was not."""
     n = wires_together(bundle)
+    if RATING_BASIS[awg] == NEC:
+        return f"derated to {factor(awg, bundle):.0%} for {n} wires run together (NEC)" if n > 3 else ""
     if n > 2:
         return f"derated for {n} wires run together"
     if RATING_BASIS[awg] == UNVERIFIED:
