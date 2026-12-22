@@ -52,7 +52,7 @@ class ColourTests(unittest.TestCase):
     def test_current_colours(self) -> None:
         self.assertEqual(canim.current_rgb(0.0, 22), canim.GREY)
         self.assertEqual(canim.current_rgb(1.0, None), canim.BLUE)     # flowing, rating unknown
-        self.assertEqual(canim.current_rgb(5.0, 22), canim.RED)        # above 22 AWG's 3 A
+        self.assertEqual(canim.current_rgb(6.0, 22), canim.RED)        # above 22 AWG's 5 A confined rating
         cool, warm = canim.current_rgb(0.3, 22), canim.current_rgb(2.5, 22)
         self.assertGreater(warm[0] - warm[2], cool[0] - cool[2])
 
@@ -64,7 +64,7 @@ class ColourTests(unittest.TestCase):
         by_volts = canim.wire_colours("voltage", wires, {}, volts)
         self.assertEqual(by_volts["W1"], canim.GREEN)
         self.assertEqual(by_volts["W2"], canim.GREY)
-        by_amps = canim.wire_colours("current", wires, {"W1": 5.0, "W2": 0.5}, volts)
+        by_amps = canim.wire_colours("current", wires, {"W1": 6.0, "W2": 0.5}, volts)
         self.assertEqual(by_amps, {"W1": canim.RED, "W2": canim.BLUE})
 
 
