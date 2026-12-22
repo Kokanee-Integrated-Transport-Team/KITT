@@ -327,7 +327,7 @@ full-layout checklist (N12).
 | N11 | Anything automatic needs every block KNOWN clear and no HALT | nobody (owner 2026-12-11) | |
 | N12 | Full layout: second person and e-stop in the checklist (the lap's preflight; for developer switches, asked the first time one affecting motion is switched off on the full layout in a session) | nobody | motion switches allowed on the full layout (Q6) |
 | N13 | One program owns the CSB1 port | partly enforced (S21) | |
-| N14 | Developer mode only at the Pi's own screen: not over SSH, tmux/screen/mosh, or a known screen-sharing session | new; best effort (4.2) | |
+| N14 | View only in every mode when remote (D-497): SSH, tmux/screen/mosh, or a running screen-sharing server even with no viewer (D-496); every stop stays (D-495) | new; best effort (4.2) | |
 
 ## 4. Entering and leaving each mode
 
@@ -352,13 +352,22 @@ full-layout checklist (N12).
   already on: admin mode can be left on unattended for up to 15 min, and developer mode should need
   the person to be there now. (This reverses "throttle debug needs admin mode, not a second
   password"; the owner accepted that, Q8.) No separate `kitt-dev` group.
-- **At the layout only, best effort:** refused when KITT LINK's environment shows SSH
-  (`SSH_CONNECTION`, `SSH_TTY`), when a parent process is sshd, tmux, screen or mosh (reusing the
-  supervised drive's parent walk, `supervised_drive.py:186-200` on d2dadce), or when a known
-  screen-sharing server (wayvnc, Raspberry Pi Connect) is running. KITT LINK normally starts from the
-  desktop icon, so its own environment never shows a remote viewer; screen sharing can only be
-  detected by looking for those servers, and a new one would not be caught. The person who lifts a
-  safeguard must be within reach of track power.
+- **Remote sessions are view only, in every mode (D-497, widens D-375).** A remote KITT LINK
+  session can read and diagnose in normal, admin and developer mode, but cannot move anything or
+  change state: no train control, throttle debug, turnout or servo moves, orders (including ordering
+  beer), MUTE, HALT acknowledgements, blocks confirmed by eye, order requeues or backup restores.
+  Every stop stays (D-495): STOP LAP, Ctrl-C into the lap, and the Throttle window's STOP and
+  EMERGENCY STOP. Remote means KITT LINK's environment shows SSH (`SSH_CONNECTION`, `SSH_TTY`), a
+  parent process is sshd, tmux, screen or mosh (the supervised drive's parent walk, now in
+  `remote_session.py`), or a screen-sharing server is running on the Pi, even with no viewer
+  connected (D-496). Once seen, view only lasts until KITT LINK closes; a restart checks again from
+  the start. Throttle windows opened from KITT LINK read its view-only marker and stay view only for
+  the life of the window.
+- **Best effort.** KITT LINK normally starts from the desktop icon, so its own environment never
+  shows a remote viewer; screen sharing is found only by looking for the servers by name, and a
+  server not on the list is not caught. The names (wayvnc and the Raspberry Pi Connect names) are
+  unverified until they are read on the Pi with `ps -eo comm`. The person who lifts a safeguard must
+  be within reach of track power.
 - **A reason, optional:** `dev testing ROW off with 645` records the words after `dev` as the
   session's reason, in the audit with every bypass made in that session. `dev` alone works too.
 - **The two hard switches (X13, X14)** ask the Pi password again the first time either is switched off

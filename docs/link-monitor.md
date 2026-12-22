@@ -288,8 +288,13 @@ design is `docs/permission-modes.md`; what is built so far is only this:
   ends it stays shown until you leave the tab, so its last lines (power off confirmed or not) can be
   read; then it disappears. Starting a lap needs developer mode, and so does answering its questions:
   outside developer mode the lap's terminal takes no typing, and Ctrl-C in it does what STOP LAP does.
+- **A remote session is view only, in every mode (D-497).** Over SSH, tmux, screen or mosh, or
+  while a screen-sharing server runs on the Pi even with no viewer (D-496), the banner shows
+  VIEW ONLY, REMOTE (D-497) and every admin or developer action that moves a train or changes state
+  is refused with a D-497 message. Every stop stays (D-495). View only lasts until KITT LINK closes.
+  See permission-modes.md N14 and 4.2.
 - **Not built yet:** the developer switches (right of way, interlocks and the rest), the confirm
-  screen, the SSH refusal and throttle debug moving here. Throttle debug still opens from admin mode.
+  screen and throttle debug moving here. Throttle debug still opens from admin mode.
 
 **Throttle debug opens only from admin mode (2026-12-11).** Double-clicking a loco while admin mode
 is on opens the Throttle window with proof of admin mode (a random token in its environment, checked
