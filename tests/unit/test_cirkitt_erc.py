@@ -213,7 +213,7 @@ PI_PARTS = {p.id: p for p in (
     part("buck-usb", [("USB_VBUS", "power_out")]),
     part("rpi-cm5", [("GPIO2", "bidirectional")]),
     part("rpi-pico", [("GP0", "bidirectional")]),
-    part("raspberry-pi-rtc-battery", [("BAT_POS", "passive")]),
+    part("raspberry-pi-rtc-battery", [("BAT_POS", "passive"), ("BAT_NEG", "passive")]),
     part("mega-like", [("5V", "power_out"), ("GND1", "passive"), ("D2", "bidirectional"), ("USB", "passive")]),
     part("csb1-like", [("TRACK_A_1", "output"), ("TRACK_A_2", "output"), ("USB", "passive")]),
 )}
@@ -467,6 +467,35 @@ class PiHeaderTests(unittest.TestCase):
         self.assertError([("two:V_OUT", "pi:PWR_IN"), ("two:GND", "pi:GND"), ("two:G2", "mega:5V")], "two", extra=two)
         self.assertError([("split:V5", "pi:PWR_IN"), ("split:COM", "pi:GND"), ("split:VNEG", "mega:5V")], "split", extra=split)
         self.assertFalse(self.d267([("split:V5", "pi:PWR_IN"), ("split:COM", "pi:GND")], split))
+
+    def test_one_port_pairs_pwr_in_and_gnd(self) -> None:
+        # Round 6, R1: PWR_IN and GND from the plus and minus of one 5 V port, by conductor.
+        self.round5([part("psu-dual", [("V5A", "power_out"), ("GNDA", "passive"), ("V5B", "power_out"), ("GNDB", "passive")],
+                          drives=[{"plus": "V5A", "minus": "GNDA", "volts": 5.1}, {"plus": "V5B", "minus": "GNDB", "volts": 5.1}]),
+                     part("psu-pm", [("VP", "power_out"), ("COM", "passive"), ("VN", "power_out")],
+                          drives=[{"plus": "VP", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VN", "volts": 5.0}]),
+                     part("psu-stack", [("V10", "power_out"), ("MID", "passive"), ("GNDA", "passive")],
+                          drives=[{"plus": "V10", "minus": "MID", "volts": 5.0}, {"plus": "MID", "minus": "GNDA", "volts": 5.0}])],
+                    supplies=["psu-dual", "psu-pm", "psu-stack"])
+        places = self.place(("dual", "psu-dual"), ("pm", "psu-pm"), ("stack", "psu-stack"))
+        self.assertError([("dual:V5A", "pi:PWR_IN"), ("dual:GNDB", "pi:GND")], "dual", extra=places)
+        self.assertError([("pm:VP", "pi:PWR_IN"), ("pm:VN", "pi:GND")], "pm", extra=places)
+        self.assertError([("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "pi:GND")], "stack", extra=places)
+        self.assertFalse([f for f in self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDA", "pi:GND")], places)])
+
+    def test_an_rtc_battery_minus_wired_anywhere_is_refused(self) -> None:
+        # Round 6, R2: BAT_POS on RTC_BAT; BAT_NEG on the Mega's 5 V or the track output is refused.
+        self.assertFalse(self.d267([("bat:BAT_POS", "pi:RTC_BAT")]))
+        self.assertError([("bat:BAT_POS", "pi:RTC_BAT"), ("bat:BAT_NEG", "mega:5V")], "bat")
+        self.assertError([("bat:BAT_POS", "pi:RTC_BAT"), ("bat:BAT_NEG", "csb1:TRACK_A_2")], "bat")
+
+    def test_bridged_vbus_pins_side_by_side_are_one_supply(self) -> None:
+        # Round 6, optional: four bridged VBUS pins on PWR_IN are one conductor, one finding at most.
+        self.round5([part("psu-vbus4", [("VB1", "power_out"), ("VB2", "passive"), ("VB3", "passive"), ("VB4", "passive"),
+                                        ("GND", "passive")], bridges=[("VB1", "VB2"), ("VB2", "VB3"), ("VB3", "VB4")],
+                          drives=[{"plus": "VB1", "minus": "GND", "volts": 5.1}])], supplies=["psu-vbus4"])
+        places = self.place(("v4", "psu-vbus4"))
+        self.assertFalse(self.d267([(f"v4:VB{i}", "pi:PWR_IN") for i in range(1, 5)] + [("v4:GND", "pi:GND")], places))
 
     def test_two_violations_never_share_a_key(self) -> None:
         # Round 5, editor masking: each violation has its own key, so the editor sees a second one.

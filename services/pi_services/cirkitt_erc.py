@@ -233,8 +233,11 @@ def _allowed(wiring: cm.Wiring, pi_pin: str, ref: cm.PinRef) -> bool:
         if part.id not in PI_SUPPLY_IDS:
             return False
         conductor = _conductors(part)
-        return conductor.get(ref[1]) in {conductor.get(p.plus if pi_pin == "PWR_IN" else p.minus)
-                                         for p in _five_volt_ports(part)}
+        five = _five_volt_ports(part)
+        five_pins = {x for p in five for x in (p.plus, p.minus)}
+        if any(ref[1] == p.plus for p in part.drives if p not in five) and ref[1] not in five_pins:
+            return False                              # the plus of a port other than 5 V only (a 12 V plus bridged on)
+        return conductor.get(ref[1]) in {conductor.get(p.plus if pi_pin == "PWR_IN" else p.minus) for p in five}
     return ref[1] in PI_ACCESSORY_PINS.get(part.id, {}).get(pi_pin, frozenset())
 
 
@@ -362,7 +365,11 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
                     and conductor.get(p[1], p[1]) != conductor.get(anchor[1], anchor[1])]
             bad += [p for p in foreign if not any(_allowed(wiring, a[1], p) for a in pis)]
             if PI_PIN_CONNECTOR.get(anchor[1]) in ("USB_A", "USB_C"):
-                bad += foreign[1:]                    # one USB-A port joins one device; one supply on PWR_IN
+                # One USB-A port joins one device; one supply on PWR_IN. Counted by conductor, so a supply's
+                # bridged VBUS pins wired side by side are one.
+                keys = list(dict.fromkeys((p[0], _conductors(wiring.part_of(p[0])).get(p[1], p[1])) for p in foreign))
+                bad += [p for p in foreign
+                        if (p[0], _conductors(wiring.part_of(p[0])).get(p[1], p[1])) in keys[1:]]
         out += [(wire_of(p), anchor, p) for p in dict.fromkeys(bad)]
     # Supplies, by conductor (bridged pins are one), over every drives port of the part, whatever its voltage:
     # a port whose plus is on PWR_IN has its minus on the Pi's GND net or unwired; a port whose minus is on the
@@ -397,6 +404,50 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
                 for on_pi, other_net, allowed_net, hit, pi_pin in checks:
                     if on_pi and other_net is not None and other_net is not allowed_net:
                         out.append((_wire_at(wiring, hit), (place.id, pi_pin), hit))
+            # Port pairing: when the supply is on both PWR_IN and GND, one 5 V port has its plus on PWR_IN and
+            # its minus on GND, by conductor; two 5 V ports, a split rail or a stacked supply are refused.
+            on_pwr = {conductor.get(p[1]) for p in (pwr.pins if pwr else ()) if p[0] == sid}
+            on_gnd = {conductor.get(p[1]) for p in (gnd.pins if gnd else ()) if p[0] == sid}
+            if on_pwr and on_gnd and not any(conductor.get(port.plus) in on_pwr and conductor.get(port.minus) in on_gnd
+                                             for port in _five_volt_ports(part)):
+                pin = next((p for p in gnd.pins if p[0] == sid and p in ends),
+                           next(p for p in gnd.pins if p[0] == sid))
+                out.append((_wire_at(wiring, pin), (place.id, "GND"), pin))
+        # A listed accessory (not a supply) attached to this Pi has wires only on its table pins: an RTC battery's
+        # BAT_NEG wired anywhere is refused, whether or not its part file declares the cell as a drives port.
+        for other in wiring.places.values():
+            table = PI_ACCESSORY_PINS.get(other.part)
+            attached = [n for n in all_nets if n.wires and any(q[0] == place.id for q in n.pins)
+                        and any(q[0] == other.id for q in n.pins)]
+            if not table or not attached:
+                continue
+            allowed_pins = {x for pins in table.values() for x in pins}
+            anchor = next(q for q in attached[0].pins if q[0] == place.id)
+            for wire in wiring.wires:
+                for end in (wire.a, wire.b):
+                    if end[0] == other.id and end[1] not in allowed_pins:
+                        out.append((wire.id, anchor, end))
+        # Any part with a drives port whose plus is on a pin of this Pi (an RTC battery's cell on RTC_BAT, a
+        # cooler declaring FAN_GND as a plus): its minus, if wired, is on the Pi's GND net.
+        pi_nets = [n for n in all_nets if n.wires and any(q[0] == place.id for q in n.pins)]
+        for other in wiring.places.values():
+            if other.id == place.id or is_pi_part(other.part):
+                continue
+            part = wiring.part_of(other.id)
+            conductor = _conductors(part)
+            for port in part.drives:
+                def net_with(pin_name: str) -> Tuple[Optional[cm.Net], cm.PinRef]:
+                    pins = [(other.id, q) for q, c in conductor.items() if c == conductor.get(pin_name)]
+                    for n in pi_nets + [n for n in all_nets if n.wires]:
+                        hit = next((q for q in pins if q in n.pins), None)
+                        if hit is not None:
+                            return n, next((q for q in pins if q in n.pins and q in ends), hit)
+                    return None, (other.id, pin_name)
+                plus_net, _ = net_with(port.plus)
+                minus_net, minus_hit = net_with(port.minus)
+                if (plus_net is not None and plus_net in pi_nets and minus_net is not None
+                        and (gnd is None or minus_net is not gnd)):
+                    out.append((_wire_at(wiring, minus_hit), (place.id, "GND"), minus_hit))
     return list(dict.fromkeys(out))
 
 
