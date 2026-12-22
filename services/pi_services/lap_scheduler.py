@@ -755,11 +755,16 @@ def cmd_supervised(args) -> int:
         _save_mute(answer, f"supervised lap ({args.name or '?'})", args.mute_state)
 
     cleared: list = []        # D-315: who typed "main loop is clear" and when, for the run log
+
+    def on_clear(clear) -> None:
+        sl.log_exception_use(args.log, clear)       # logged when typed; a use that cannot be logged is refused
+        cleared.append(clear)
+
     try:
         try:
             layout, names, mute = sl.preflight(ask_with_default, print, layout=args.layout, name=args.name,
                                                checked=args.checked, mute_default=mute_default, on_mute=answered,
-                                               plan=plan, on_clear=cleared.append)
+                                               plan=plan, on_clear=on_clear)
         except (sl.Aborted, KeyboardInterrupt, EOFError) as exc:
             print(f"\nCancelled before the port was opened: {exc or 'Ctrl-C'}. Nothing was sent.")
             return 1

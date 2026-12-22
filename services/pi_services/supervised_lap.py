@@ -6,9 +6,9 @@ locked for unattended runs. Instead a person at the terminal confirms each step.
 
 Named test-oval exception (D-315, CLAUDE.md "Named test-oval exceptions"): the oval's main loop has no occupancy
 sensor, so the lap runs it on the operator's typed "main loop is clear" (MAIN_LOOP_CLEAR), on the test oval only
-(--layout full is refused, D-316). Each use is logged in the run log: exception=D-315 with which loop, who typed it
-and when (append_log). It applies only once lined confirmation (D-249) is built and D-302 is lifted; until then the
-live lap is refused before any port opens (lap_scheduler.LIVE_LAP_REFUSED, D-302 and D-323). Everywhere else, and
+(--layout full is refused, D-316). Each use is logged in the run log: exception=D-315 with which loop, who typed
+it, when and what was typed, once as it is typed (log_exception_use) and again on the run's end line (append_log).
+It applies only once lined confirmation (D-249) is built and D-302 is lifted; until then the live lap is refused before any port opens (lap_scheduler.LIVE_LAP_REFUSED, D-302 and D-323). Everywhere else, and
 for the dispatcher (which refuses no_occupancy_sensor), D-001 is unchanged: unknown counts as occupied.
 
 1. Layout and names. Test track only, one person (M-01, D-316). --layout full is refused until the
@@ -461,10 +461,12 @@ MAIN_LOOP = "test-oval-main"      # the loop it names: the oval's main loop, blo
 
 @dataclass(frozen=True)
 class LoopClear:
-    """One use of the D-315 named exception: who typed "main loop is clear", when (UTC) and for which loop."""
+    """One use of the D-315 named exception: who typed "main loop is clear", when (UTC), for which loop, and the
+    text as typed (ends stripped; only the phrase passes, in any case)."""
     by: str
     at: dt.datetime
     loop: str = MAIN_LOOP
+    typed: str = MAIN_LOOP_CLEAR
 
 
 def ask_main_loop_clear(ask: "Ask", name: str, wall: Callable[[], dt.datetime] = kt.utc_now) -> LoopClear:
@@ -473,7 +475,21 @@ def ask_main_loop_clear(ask: "Ask", name: str, wall: Callable[[], dt.datetime] =
     typed = ask(f'Look along the whole main loop. Type "{MAIN_LOOP_CLEAR}" if it is clear (D-315): ', "")
     if typed.strip().lower() != MAIN_LOOP_CLEAR:
         raise Aborted(f'"{MAIN_LOOP_CLEAR}" was not typed (D-315: the main loop has no occupancy sensor)')
-    return LoopClear(name, wall().replace(microsecond=0))
+    return LoopClear(name, wall().replace(microsecond=0), typed=typed.strip())
+
+
+def log_exception_use(path: pathlib.Path, clear: LoopClear, layout: str = "test") -> None:
+    """D-315: record the use in the run log as soon as "main loop is clear" is typed, before the port opens, so it
+    is logged even if the run log's end-of-run line is never written. A use that cannot be logged is refused
+    (Aborted), and nothing is opened. KITT LINK's lap list skips this line (it has no result)."""
+    try:
+        path = pathlib.Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"{kt.iso_utc(clear.at)} layout={layout} use{_exception_fields(clear)}\n")
+    except OSError as exc:
+        raise Aborted(f"the D-315 use could not be logged ({exc}); the main loop exception is used only when "
+                      "logged") from exc
 PORT_NOTE = "Opening the CSB1 port may restart it. A restart leaves track power off."
 
 
@@ -1032,4 +1048,5 @@ def _exception_fields(clear: Optional[LoopClear]) -> str:
     if clear is None:
         return ""
     by = "_".join(clear.by.split()) or "unknown"
-    return f" exception=D-315 loop={clear.loop} clear_typed_by={by} clear_typed_at={kt.iso_utc(clear.at)}"
+    return (f" exception=D-315 loop={clear.loop} clear_typed_by={by} clear_typed_at={kt.iso_utc(clear.at)} "
+            f'clear_typed="{clear.typed}"')

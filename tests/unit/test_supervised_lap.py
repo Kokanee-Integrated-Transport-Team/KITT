@@ -210,7 +210,8 @@ class PreflightTests(unittest.TestCase):
                              on_clear=cleared.append, wall=lambda: at)
                 prompt = next(p for p in defaults if sl.MAIN_LOOP_CLEAR in p)
                 self.assertEqual(defaults[prompt], "")                         # nothing pre-typed
-                self.assertEqual(cleared, [sl.LoopClear("Matt", at.replace(microsecond=0), "test-oval-main")])
+                self.assertEqual(cleared, [sl.LoopClear("Matt", at.replace(microsecond=0), "test-oval-main",
+                                                        "Main loop is clear")])
 
     def test_anything_but_main_loop_clear_cancels(self) -> None:
         for typed in ("", "y", "Y", "yes", "main loop clear", "loop is clear"):
@@ -1107,7 +1108,22 @@ class TargetAndLogTests(unittest.TestCase):
                           wall=lambda: __import__("datetime").datetime(2026, 12, 22, 1, 9, tzinfo=utc))
             line = path.read_text().splitlines()[0]
         self.assertTrue(line.endswith(" exception=D-315 loop=test-oval-main clear_typed_by=Matt_Wahl "
-                                      "clear_typed_at=2026-12-22T01:02:03Z"), line)
+                                      'clear_typed_at=2026-12-22T01:02:03Z clear_typed="main loop is clear"'), line)
+
+    def test_d315_use_is_logged_when_typed(self) -> None:
+        utc = __import__("datetime").timezone.utc
+        clear = sl.LoopClear("Matt", __import__("datetime").datetime(2026, 12, 22, 1, 2, 3, tzinfo=utc),
+                             typed="Main loop is clear")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "sub" / "laps.log"
+            sl.log_exception_use(path, clear)
+            self.assertEqual(path.read_text(), '2026-12-22T01:02:03Z layout=test use exception=D-315 '
+                             'loop=test-oval-main clear_typed_by=Matt clear_typed_at=2026-12-22T01:02:03Z '
+                             'clear_typed="Main loop is clear"\n')
+            from services.pi_services import link_schedule as lsc
+            self.assertEqual(lsc.read_supervised(path), [])          # KITT LINK lists runs, not uses
+            with self.assertRaisesRegex(sl.Aborted, "D-315 use could not be logged"):
+                sl.log_exception_use(pathlib.Path(tmp), clear)        # a folder: no record, so refused
 
     def test_log_line(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1602,8 +1618,10 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.transport.sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sl.START] + STOP)
         self.assertIn("confirmed track power is off", out)
         self.assertIn("layout=test operators=Matt checklist=typed mute=N result=completed", self.log.read_text())
-        self.assertRegex(self.log.read_text(), r" exception=D-315 loop=test-oval-main clear_typed_by=Matt "
-                                               r"clear_typed_at=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\n")   # D-315, each use
+        lines = self.log.read_text().splitlines()
+        self.assertRegex(lines[0], r"^\S+Z layout=test use exception=D-315 loop=test-oval-main clear_typed_by=Matt ")
+        self.assertRegex(lines[-1], r" exception=D-315 loop=test-oval-main clear_typed_by=Matt "
+                                    r'clear_typed_at=\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ clear_typed="main loop is clear"$')
 
     def test_mute_sends_f8_on_after_power_on_and_before_start(self) -> None:
         code, out, _, _ = self.run_cli(["Y", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])
@@ -1868,7 +1886,7 @@ class CommandLineTests(unittest.TestCase):
         def never(loco):
             raise AssertionError("the CV122 record was read")
         with mock.patch.object(ls.sd, "read_cv122_record", never), mock.patch.object(ls.pl, "FeedLamp"):
-            code, _, _, _ = self.run_cli(["N", "y", "ON", "GO"])          # 6313: no record needed
+            code, _, _, _ = self.run_cli(["N", "y", sl.MAIN_LOOP_CLEAR, "ON", "GO"])          # 6313: no record needed
         self.assertEqual(code, 0)
         with mock.patch.object(ls, "LIVE_LAP_REFUSED", True), \
                 mock.patch.object(ls.sd, "ROSTER", cv122_roster(self.tmp.name, GOOD_CV122)):

@@ -49,7 +49,7 @@ _SENDLOCO_RE = re.compile(r"SENDLOCO\((\d+),\s*(\d+)\)")
 # clear_typed_by=... clear_typed_at=...) only for a lap that used that named exception (supervised_lap.append_log).
 _SUPERVISED_RE = re.compile(r"^(\S+) layout=(\S+) operators=(\S*)(?: loco=\d+)?(?: checklist=\S+)?(?: mute=(\S+))? "
                             r"result=(.*?) csb1_restart_on_open=\S+(?: exception=D-315 loop=\S+ clear_typed_by=\S+ "
-                            r"clear_typed_at=\S+)?$")
+                            r"clear_typed_at=\S+ clear_typed=\"[^\"]*\")?$")
 
 
 @dataclass
