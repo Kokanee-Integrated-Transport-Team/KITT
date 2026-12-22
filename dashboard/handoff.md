@@ -91,16 +91,18 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 Owner's round, about 21:2x UTC 2026-12-22, given in this session (answers: two task panels; the person's Claude picks
 and takes a task, D-339; donors in tokens, estimated CAD and share of plan; lights always in night mode):
 
-- v83 (display only): 1 hover pop-ups on every reference, always (sweep running); 2 hands-on and Claude tasks in
-  separate panels (built); 4 Votes panel removed (built); 5 night mode: #FLOWGLOW neon sign at the logo's width
-  (92.3 x 24 px), deep Flow-blue header, string lights on the banner's lower edge (built). Work file `v83a.html`.
-- v84 (records, questions sent to Ron XIX): 3 one copy-and-paste prompt (meta/prompts work_with); 7 diagrams
-  collection; 8 donors (members/<uid>/credits rows, meta/credits CAD rates); 9 GitHub issues (meta/issues from
-  `dashboard/tools/refresh_issues.py`).
-- 6 page review: workflow running; the result goes to the owner.
-
-(Base the next version on v82. Worker task reports keep their own reserve fields, defaults 70 % and
-60 % shown only when a worker fills one in; left as they are.)
+- v83, display only, sent to Ron XIX 22:1x UTC: sha256 `31923753`, file `scratchpad/dash/v83.html`. Items 1 (hover
+  pop-ups on every reference: data-ref keys, fallback cards, re-anchor after renders, keyboard and touch), 2 (panels
+  `family` Claude tasks and `hands` Hands-on tasks, layout flag `hands83`), 4 (Votes removed), 5 (#FLOWGLOW sign at
+  the logo's 92.3 x 24 px box, header #07093a, string lights on the banner's lower edge), plus the packing
+  ResizeObserver moved to the next frame (removes an old intermittent browser warning).
+- v84, built on v83, sha256 `c22319fc`, file `scratchpad/dash/v84.html`; send after v83 is live. Items 3 (one-paste
+  prompt; final work_with text `scratchpad/dash/work_with_v84.txt`, 3834 characters, agreed with Ron XIX; write
+  meta/prompts.work_with with ifVersion right after Ron XIX publishes v84), 7 (`diagrams` collection, img from a data
+  URI only), 8 (`members/<uid>/credits` rows, `meta/credits` CAD rates set by the owner; lead writes the owner's rows),
+  9 (`meta/issues` from `dashboard/tools/refresh_issues.py`, run at Ron's check-in). Layout flag `p84`.
+- Item 6, page review: `dashboard/review-2026-12-22.md`; the owner picks what to build next.
+- Records note sent to Ron XIX: the dlog collection stops at D-498 and lacks 71 cited D ids and V-002.
 
 ## Noticed in v81, not changed (for the owner to decide)
 
