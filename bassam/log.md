@@ -352,3 +352,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 21:50 UTC: Ron XIX leads from 21:49 UTC (local_43ecb5d8-3b8d-4ab1-9f69-67ba6386f8bb), confirmed on the heartbeat; Ron XVIII retired. State and approval order sent.
 - 2026-12-22 22:00 UTC: owner page click relayed to Ron XIX word for word: {"to": "ron", "kind": "merge", "pr": 245, "head": "945fc4ffb8c630f9cedd8fbf955ab67786db634c", "decision": "approve"}. #245 head 945fc4f matches, CLEAN.
 - 2026-12-22 22:05 UTC: owner page clicks relayed to Ron XIX word for word: #245 approve again (repeat) and {"to": "ron", "kind": "merge", "pr": 93, "head": "0a186a8c0490453e189cd995b0d5aa1aa6621666", "decision": "approve"}. #93 head 0a186a8 matches, CLEAN.
+- 2026-12-22 22:08 UTC: Ron XIX queued #245 (22:07:26, D-572) and #93 (22:07:28, D-573) on the owner's go. meta/prs v216, prmap v115 (#92 done, #245 and #93 queued, #243 group moved before #242 group to match the order).
