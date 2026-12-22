@@ -355,3 +355,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 22:08 UTC: Ron XIX queued #245 (22:07:26, D-572) and #93 (22:07:28, D-573) on the owner's go. meta/prs v216, prmap v115 (#92 done, #245 and #93 queued, #243 group moved before #242 group to match the order).
 - 2026-12-22 22:11 UTC: owner page click relayed to Ron XIX word for word: Q-197 answer 'PQ-501 (a): stations plus master and track power stop | PQ-503 (a): nine fixes plus registry, latches, core Alarms | PQ-504 (a): C49 now, #127 later | PQ-306 (a): Pi keyboard in sight'. C49 start waits on Ron XIX.
 - 2026-12-22 22:13 UTC: D-574: C49 ahead of #127; prmap v116 step 7. C49 starts at 01:33 UTC 2026-12-23 (one-shot reminder in this session) after the 5-hour reset, or earlier on Ron XIX's word.
+- 2026-12-22 22:16 UTC: #245 merged 22:09 as 2fb7d2f, #93 merged 22:09 as c5683a6. meta/prs v217 (31 open), prmap v117.
