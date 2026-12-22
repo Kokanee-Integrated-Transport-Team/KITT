@@ -90,9 +90,14 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 | 84 | KITT Dashboard, owner's round items 3, 7, 8, 9 | Ron XIX, 22:10 UTC 2026-12-22, `1797977453-f448` (live bytes checked identical) | `c22319fc` (346,103 bytes) | One-paste Work with Ron; GitHub issues panel (meta/issues); Diagrams panel (collection diagrams, img only); Top donors panel (members/<uid>/credits, meta/credits). |
 | 85 | KITT Dashboard, owner's request (question cards easier to read) | Ron XIX, `1797977768-0f77` (live bytes checked identical) | `7156548b` | fmtNodes: options run together in a line become one bullet each, letter in bold; questionCard: answer buttons grouped by sub-question (PQ-402 ...), 'For the whole card' last; saved answer format unchanged. |
 | 86 | KITT Dashboard, owner's request (page review top four) | Ron XIX, 22:19 UTC 2026-12-22, `1797977993-98fe` (live bytes checked identical) | `5e2e2bc7` (357,762 bytes) | prTurnSet: parallel steps never take the turn; 'Waiting on you' strip (owner: questions, ready PRs with Approve, purchases, own tasks; members: own tasks, GitHub login link); panel order inbox, prs, phases first (flag ord86); dlog opens only Outstanding; members/<uid>/requests/iam login link. |
-| 87 | KITT Dashboard, owner's requests (wait per sub-question, little-used panels, Mom results) | sent to Ron XIX 22:4x UTC | `29653e3e` (361,703 bytes) | Per-sub-question 'Wait for stakeholder report' (saved as '<id>: Wait for stakeholder report'); Photo drop moved onto hands-on cards; Shopping folded into 'Parts and costs'; Work as Ron and Usage folded (flag ord87), Work as Ron opens while Ron is away; Mom era shows sessions/<id>.outcome results with filters. |
+| 87 | KITT Dashboard, owner's requests (wait per sub-question, little-used panels, Mom results) | Ron XIX, 22:34 UTC 2026-12-22, `1797978868-dabf` (live bytes checked identical) | `29653e3e` (361,703 bytes) | Per-sub-question 'Wait for stakeholder report' (saved as '<id>: Wait for stakeholder report'); Photo drop moved onto hands-on cards; Shopping folded into 'Parts and costs'; Work as Ron and Usage folded (flag ord87), Work as Ron opens while Ron is away; Mom era shows sessions/<id>.outcome results with filters. |
 
 ## Open requests
+
+- Mom-era outcomes: workflow `wf_22941296-6e9` (5 research agents, 5 adversarial checks) running. When it lands: send Ron XIX
+  the 37 outcomes as a file and its token use; after Ron's check, merge `outcome` {state, text, refs, checked} into each
+  `sessions/<id>` (read fresh, ifVersion). Ron XIX, 22:3x UTC: no further agents or workflows before the 01:30 UTC
+  2026-12-23 reset (one account, 5-hour window a hard stop on this host).
 
 Owner's round, about 21:2x UTC 2026-12-22, given in this session (answers: two task panels; the person's Claude picks
 and takes a task, D-339; donors in tokens, estimated CAD and share of plan; lights always in night mode):
