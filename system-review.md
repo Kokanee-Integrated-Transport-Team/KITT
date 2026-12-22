@@ -1881,3 +1881,732 @@ ES5 and the hatch devices need cables into a room that takes no new openings exc
 
 Ron's advice: (a).
 
+## Turnout node power and wiring, and the RFID approach (Phase 5, owner work list item J)
+
+Added by Ron XVI at 08:00 UTC 2026-12-22 (01:00 Vancouver, UTC-7) from workflow wf_983fccb3-503 (five area reviews, each with an adversarial check; whole-node sums and a completeness critic; writer), read in full by Ron before adding. Text unchanged below this note.
+
+Re-base, 2026-12-22. The section was written at coordination 7439cb3. Since then the owner recorded D-550 to D-555. Those that bear on it:
+
+- D-550: the open questions below are answered by the owner on 2026-12-22 (Vancouver) and go into the final draft of the D-525 report.
+- D-547 (Q-167): the RFID bench lot first; JQ-11 asks only to widen it (an anti-metal tag pack and the car-height and metal tests). PQ-112 (full-layout readers) waits for the report; JQ-10 is its advice.
+- D-539 (Q-183) already defers JQ-9, JQ-10, JQ-17 and JQ-18 to the report, and D-541 (7) defers JQ-6; they are not asked again before the report.
+- D-555 (Q-166 PQ-119 (c)): a clock on each node switches its street lamps. On this pin map the Mega's I2C pins D20 and D21 are free (with 10 kohm pull-ups on the reference board), so a real-time clock module on them is physically possible; the module, its address, its 5 V current and how each clock is set are UNVERIFIED and go into the node drawing.
+- D-553 (Q-162): radios off on every layout board; the turnout nodes as drawn have no radio.
+- D-554 (Q-185): the full-size wellness route is a reversing section with an auto-reverser; its district and reverser are full-size work, not part of this oval section.
+- Owner cards raised from this section: Q-187 (JQ-1 to JQ-3, node power), Q-188 (JQ-4, JQ-5, JQ-7, JQ-8, track side), Q-189 (JQ-11 to JQ-16, readers and CAN).
+
+Basis: owner work list item J (handoff/owner-work-list-2026-12-20.md:74), which asks for a thorough evaluation of the preliminary turnout node power and wiring diagram (D-417, decisions.md:214) and of the RFID approach (D-410, decisions.md:207). It covers four Arduino Mega 2560 turnout nodes, T1 to T4, on the test oval under the D-408 working assumption (decisions.md:205). The test is D-527 (decisions.md:324): a solution counts only if it is physically possible across the whole system. This section also contains the D-539 work for the stakeholder report (decisions.md:336): Nano against Mega, cost, and one controller per turnout against one per pair. Date 2026-12-22. This is a paper review only. Nothing was bought, built, powered, edited in the repository, committed or posted (D-215, decisions.md:85, as amended by D-451, decisions.md:248).
+
+Method: five area reviews (node power; track side; CAN bus and pins; RFID; Nano and D-539). Each was followed by an adversarial check that re-read the sources and the maker data. Every correction from the checks is applied below, and refuted claims are listed under "Refuted in checking". Whole-node sums (pins, current, links end to end) and a completeness critic followed.
+
+Sources:
+- Main at 030fe21 (C:/Users/matt/Ron/KITT-cirkitt, read with git show and git grep only): hardware/parts/arduino-mega-2560.toml, optocoupler-6n137.toml, nce-bd20.toml; docs/om/installation.md, docs/om/full-layout.md, docs/hardware-reference.md, docs/full-size-layout.md; kitt/layouts/oval-4x8 (README.md, occupancy.toml, track-plan.svg, block_signals.toml); services/pi_services/occupancy.py.
+- Coordination branch as read at 7439cb3: review/turnout-wiring-preliminary-2026-12-21/turnout-wiring.html (TW below), review/node-tc-bom-4-turnouts-2026-12-21.md (BOM), review/test-track-order-list-2026-12-21.md (OL), review/rfid-bom-test-oval-2026-12-21.md, review/nano-node-lamps-i2c-can-2026-12-21.md (NN), review/can-pi-gateway-2026-12-21.md, review/dcc-feed-to-nodes-2026-12-21.md, review/q033-failsafe-2026-12-20.md, review/turnout-interlock-2026-12-21.md, review/rfid-13mhz-2026-12-20.md, review/physical-audit/mega-node-pinmap.svg, system-review.md (Power and protection step 1, Communications step 2, item K, and the physical connections audit PA-1 to PA-60), decisions.md and questions.md. Decision line numbers are at 7439cb3; the file has grown since some earlier citations, so the ids govern.
+- Diagram version: D-417 and the owner work list name version 5; the work list notes a copy at version 8; the folder README names version 9 on claude.ai (review/turnout-wiring-preliminary-2026-12-21/README.md:11). This review used the coordination copy. The RFID check compared the live page and found the same reader rows (row 24, D22 to D24, 0.45 A reader rail, 0.5 m SPI open point).
+- Maker data read on 2026-12-22: MEAN WELL GST40A-SPEC and GST60A-SPEC (both 2026-04-03); Murata OKI-78SR-W36 MDC_OKI-78SR-W36.C01 (farnell.com/datasheets/1790439.pdf); Omron G2R (nonprod.docs.rs-online.com/0c96/0900766b81404903.pdf); onsemi 2N7000 (as read in the audit); TI ISO1042 SLLSF09F; TI DRV8874 SLVSF66A; RECOM R1SX REV 7/2023; Toshiba TBD62083A series 2026-05-13; NXP PN532/C1 Rev. 3.6 (doc 115436) and AN10609_3 Rev. 1.2; Elechouse PN532 V3 user guide and schematic NFC_EASY_SHIELD_V2.1; Atmel ATmega2560 datasheet 2549Q-AVR-02/2014; Microchip megaAVR 0-series DS40002016B; Renesas RA4M1 R01DS0355EJ0100; Arduino A000005, ABX00028 and ABX00142 manuals; ArduinoCore-avr boards.txt; ArduinoCore-megaavr nona4809 variant; arduino-libraries/Servo (avr, megaavr, renesas); Keyestudio KS0006 page; Olimex RFID1356-STI-25MM-MIFARE page; Kadee HO coupler height handout; wiringfordcc.com/switches_peco.htm; DigiKey.ca product pages.
+
+Severity: SAFETY (can hurt a person, damage equipment or let a train or turnout move unasked), MAJOR (the link or path cannot be made, or a decision cannot be met, without a change), MINOR (record or detail). Money is in CAD before tax and shipping. Finding ids J-1 onward and question ids JQ-1 onward are provisional; area ids (POWER-, TRACK-, BUS-, RFID-, NANO-) are given for traceability to the scratch results.
+
+### Summary
+
+What is possible as drawn. The CAN physical layer works on the oval: about 5 to 7 m of Cat5e at 125 kbit/s with no stubs, ISO1042 levels matching the MCP2515 at 5 V, and the interrupts on D2 and D3 free and separate. The drawn pin map uses 34 pins with none assigned twice by function, and 21 digital pins are free. The 18 AWG radial 12 V feeds drop about 0.15 V. Feeding the Mega at its 5V pin from a buck is sound. The TBD62083APG lamp drivers have no supply pin and an internal input pull-down, so lamps are dark when a Mega pin floats. An unpowered ISO1042 releases the CAN chain. The Omron G2R-1-E is adequate as the frog relay (D-541 (7)) under a switching rule.
+
+What is not possible as drawn. The 40 W GST40A12 on the BOM and order list cannot supply the four-node worst case of about 58.7 W; it would sit in its hiccup band. The 2N7000 keep-alive switch cannot switch the servo stall or the lamp rail (PA-3). The PN532 readers cannot share the MCP2515's SPI bus: reader MISO high is 2.7 to 3.4 V against a Mega input threshold of 3.0 to 3.15 V, and the 5 V chip selects push clamp current into each reader's 3.3 V pads all the time. The frog feed is drawn as one wire; it needs a red detected feed and a black feed. A Mega per pair of turnouts and any Nano per pair do not fit. A classic Nano cannot take the readers.
+
+What is unsafe as drawn and must change before power. A Peco Electrofrog as supplied feeds its frog through the blades, so the relay dead-frog fail-safe of D-395 and D-397 does not work and a reed or blade disagreement shorts through the relay contacts (J-3). A dead frog can hide a stalled vehicle from the BD20 (J-4). The keep-alive has no switch that can be built (J-1). The Mega's stock brown-out level of 2.7 V lets it run out of specification while the servo rail is live (J-2). The turnout passive safe state with node power removed holds only with the Peco spring kept, the Electrofrog isolated and the keep-alive failing off (J-5). The CAN link has no written spec and no unique node id, so one turnout's "lined" can stand for another's (J-6). The block names B1 and B2 match the command station's district names, one of which is the programming track, and the booster districts retry a short every 2 ms with no latch (J-7).
+
+What needs a change but is otherwise sound. Three 5 V bucks per node (logic, switched accessory, readers); a G2R-2 DC5 keep-alive relay on the accessory buck; two 12 V supplies with two nodes each; keyed connectors that cannot be swapped, with reverse-polarity protection; 5 V-side fuses or PTCs; readers on HSU (Serial1 to Serial3, at most three per Mega) with a pull-up on each Mega RX; one CAN pinout (S-9.7.1.1) with a correction to main's O&M colour rule; a preload on the R1SX; D31 separated from the route relay gate; pull-ups on D3 and D53; the MCP2515 reset RC; the point contacts mounted on the tie-bar side of the servo linkage; staggered reader positions; reader nodes on CAN for full-size blocks with no turnout.
+
+What is unverified. The owned shield is not identified (KS0006 is a candidate only), so every header statement rests on the candidate. The SG90 stall current, the clone PN532 boards, the Peco SL-E88 and SL-E89 underside and spring, the read range at real car height with metal behind the tag, fuse selectivity against the supply hiccup, the R1SX output at 2 % load, and all currents that have to be measured. The IR foul beams, signal lamps and node box were not checked by any area (Gaps).
+
+Counts: 49 findings, of which 9 SAFETY (2 apply only if a Nano or a pair controller is chosen), 25 MAJOR and 15 MINOR. 18 owner questions.
+
+### Pin map
+
+Usable pins: 68 (D2 to D53 and A0 to A15; D0 and D1 stay reserved for the USB bridge and bench flashing, D-439, decisions.md:236). Recount from TW:233-242: 31 digital pins (D2, D3, D7 to D10, D22 to D24, D30, D31, D34 to D53) and 3 analog pins (A0 to A2), 34 in all. The drawing's "about 19 digital free" should read 21.
+
+Node pin map with every change in this section applied (readers on HSU):
+
+| Pin | Use | Source | Status |
+|---|---|---|---|
+| D0, D1 | Bridge to the USB chip through 1 kohm | mega-node-pinmap.svg | Reserved for bench flashing (D-439) |
+| D2 (INT4) | MCP2515 INT | TW:234 | Drawn |
+| D3 (INT5) | 6N137 VO, DCC (NmraDcc) | TW:233 | Drawn. Needs a 330 ohm to 4 kohm pull-up to logic 5 V (main hardware/parts/optocoupler-6n137.toml:12); none drawn (J-22) |
+| D4, D5 | BD20 loop-back outputs (D-378), wire through the BD20 hole | audit proposal | Proposal. A current transformer passes no DC, so the pin must toggle (Gaps G4) |
+| D6 | Servo power gate, if JQ-2 (a) is chosen | this review | New proposal |
+| D7 | Keep-alive pulse | TW:241 | Drawn |
+| D8 | Frog-enable, through a 2N7000 | TW:238 | Drawn |
+| D9 (OC2B) | Servo signal (Servo library on Timer5) | TW:236 | Drawn. D9 is a Timer2 output: the D10 carrier setup must leave COM2B1:0 = 0 (J-22) |
+| D10 (OC2A) | 38 kHz carrier, Timer2 CTC | TW:239 | Drawn |
+| D11, D12 | Reader resets 1 and 2 (RSTPD_N is on the J1 pads only, J-46) | this review | Optional; interface stage UNVERIFIED |
+| D13 | Free (on-board L LED) | svg | Free |
+| D14 to D19 | Serial3, Serial2, Serial1 for readers 3, 2, 1 on HSU; 4.7 kohm pull-up on each Mega RX | J-15 | Proposal. D18 and D19 are also INT3 and INT2; do not attach interrupts there. Shield header for these pins UNVERIFIED (G1) |
+| D20, D21 | Free (10 kohm pull-ups on the reference board) | svg | Free |
+| D22 to D24 | Reader chip selects (SPI option) | TW:235 | Freed under HSU. If SPI is kept: 10 kohm pull-ups and a 5 V tri-state buffer per reader (J-14) |
+| D25 to D27 | Per-beam emitter enables (P5-113, SAFETY) | audit proposal | Proposal; gate part not chosen (G5) |
+| D28 | Keep-alive readback | audit proposal | Proposal. Senses the accessory rail; add about 10 kohm in series for rails that come up out of order |
+| D29 | Reader reset 3 | this review | Optional |
+| D30 | Normal contact | TW:237 | Drawn. Add about 1 kohm series and a clamp (J-40) |
+| D31 | Reverse contact | TW:237 | Drawn. Used twice electrically: the same node is the route relay P-MOSFET gate (PA-19). Separate them and drive the route relay through the P5-30 latch (J-22, G3) |
+| D32, D33 | BD20 LOGIC inputs (10 kohm pull-up, 0.47 uF) | audit, PQ-115 | Proposal; depends on D-541 (6), open |
+| D34 to D36 | TSSP4038 outputs | TW:239 | Drawn. VS from logic 5 V, never from a shield V pin |
+| D37 to D49, A0 to A2 | 16 lamp inputs to 2 x TBD62083APG | TW:240 | Drawn. D44 to D46 are plain outputs (Timer5 taken by Servo). Internal input pull-down confirmed (J-44) |
+| D50 to D52 | SPI, MCP2515 only | TW:234 | Drawn. Not shared once readers are on HSU. Also the ICSP lines used for the BOD fuse (G10) |
+| D53 | MCP2515 CS | TW:234 | Drawn. Add a 10 kohm pull-up; set as OUTPUT first in setup() (J-42) |
+| A3 to A7, A12 to A15 | Free | svg | Free |
+| A8 to A11 | Node id straps (P5-106) | audit proposal | Proposal (J-6) |
+| 5V pin | Logic 5 V in, from buck 1 | J-11 | Must not enter through the shield terminal (PA-18) |
+| VIN, barrel | Unused | | KS0002 regulator not identified (P-15) |
+
+| Configuration | Pins used of 68 |
+|---|---|
+| Audit proposals (system-review.md:1565) | 49 |
+| Plus the servo power gate (JQ-2 (a)) | 50 |
+| Plus three reader resets (optional) | 53 |
+| Free with all of the above | 15 (D13, D20, D21, A3 to A7, A12 to A15, and D22 to D24 freed) |
+
+Pins and buses used twice: D31 (contact sense and route relay gate; fix required); D9 and D10 (both Timer2 outputs; setup rule required); D50 to D52 (shared with the readers only if SPI readers are kept, which is not possible as drawn; also the ICSP lines); the shield's digital-side V pins (all on the switched servo rail with the jumper removed, so any header used for a logic part leaves its V pin unconnected). Nothing else is used twice. Item K's MAX7219 is not adopted (system-review.md:1137) and adds no pins.
+
+### Current budget
+
+Built from the corrected area values. A figure not from a maker datasheet says so.
+
+Logic rail (OKI-78SR-5/1.5 number 1; 1.5 A rated, 1.2 A BOM derating):
+
+| Load | A | Basis |
+|---|---|---|
+| KS0002 Mega | 0.10 | Estimate; not published |
+| MCP2515 | 0.010 | Maximum (MCP DS20001801J, via P-17) |
+| ISO1042 VCC1 | 0.0035 | Maximum (SLLSF09F) |
+| R1SX input: 40 mA quiescent max, 73.4 mA dominant max, about 20 mA preload (J-21) | 0.15 | Estimate; efficiency curve not read |
+| 6N137 and pull-up | 0.02 | Estimate |
+| 3 x TSSP4038 | 0.003 | Estimate |
+| 3 IR emitters | 0.06 | Estimate (about 20 mA each) |
+| Route relay coil, G2R-1-E DC5 | 0.106 | Omron |
+| Keep-alive relay coil, G2R-2 DC5 | 0.106 | Taken equal to the G2R-1-E coil; read the G2R-2 row |
+| Keep-alive timer | 0.005 | Part not chosen |
+| BD20 loop-back while testing (2 x 5 V / 330 ohm) | 0.03 | Computed |
+| Pull-ups, lamp driver inputs, HSU pull-ups | 0.01 | Estimate |
+| Logic total | about 0.60 | 50 % of 1.2 A |
+
+The Mega 5V pin sees only the board and the loads its own pins source, about 0.15 A against Arduino's 0.8 A (main hardware/parts/arduino-mega-2560.toml:12), provided the other logic parts take 5 V by their own wire.
+
+Accessory rail (OKI number 2, switched by the keep-alive relay):
+
+| Load | A | Basis |
+|---|---|---|
+| Servo stall | 1.0 | Estimate. One secondary source gives 0.55 A; TowerPro publishes nothing |
+| 16 lamps | 0.16 | All lit; about 0.08 A in normal aspects |
+| Frog-enable coil | 0.106 | Omron |
+| Accessory total | 1.27 | |
+
+Against 1.5 A rated this is acceptable as a brief stall (OKI note 3: RMS current within the derating curve). It is over the 1.2 A continuous derating if the servo stalls at rest. JQ-2 (a) removes the standing stall.
+
+Reader rail (OKI number 3): 3 x 0.181 A = 0.54 A (NXP ITVDD maximum 150 mA plus IDVDD 25 mA and IAVDD 6 mA typical; NXP gives no maximum for the last two). With Elechouse's 120 mA maximum per board: 0.36 A. Typical: 0.27 A. This assumes all three fields on at once, which D-409 (1) does not allow as decided (JQ-13); under alternate fields it is about 0.25 A.
+
+| Per node | 5 V | At 12 V |
+|---|---|---|
+| Worst | 0.60 + 1.27 + 0.54 = 2.41 A, 12.1 W | 14.2 W at an assumed 85 % buck efficiency (curve not read), plus about 0.5 W in a reverse-polarity Schottky (J-12): about 14.7 W, 1.22 A |
+| Typical | about 0.9 A (logic 0.41, accessory 0.2, readers 0.27) | about 5 W |
+
+The worst case is 61 % of a 2 A fast-blow fuse; an 18 AWG pair over 3 m drops about 0.15 V; the OKI input range is 7 to 36 V.
+
+| Four nodes (T1 to T4) | Rating | Load | Result |
+|---|---|---|---|
+| Typical | | about 20 W | |
+| Worst | | about 58.7 W, 4.9 A at 12 V (about 54 W with Elechouse reader figures) | |
+| GST40A12 as ordered (BOM:43, OL:21) | 40 W, 3.34 A | 147 % | Inside the 105 to 150 % hiccup band: not possible |
+| One GST60A12 | 60 W, 5 A | 98 % | Below the 63 W start of hiccup with no margin; derating at 120 VAC not read |
+| Two GST40A12, two nodes each | 40 W each | 29.4 W each, 73 % | Possible |
+
+The barrel-to-screw adapter must be rated at least 3.34 A (GST40A12) or 5 A (GST60A12); no rating is on any list.
+
+Full size (no 12 V plan exists, PA-40): 20 nodes built as turnout nodes is about 294 W worst and 100 W typical. 12 turnout nodes (D-528) plus 8 reader-only nodes (PA-39; about 0.3 A logic plus 0.54 A readers, about 5.2 W at 12 V) is about 218 W worst. At 80 % loading a GST60A12 takes 3 turnout nodes and a GST40A12 takes 2, so about 5 to 7 GST60A12 or about 10 GST40A12, each with fused radial feeds. PA-40's 144 W used 12 W per node; on this budget 12 turnout nodes take about 176 W.
+
+Other ratings checked: R1SX about 0.094 A out against 200 mA; largest Mega pin loads D4 and D5 at 15 mA against 20 mA; TBD62083APG outputs 10 mA per lamp against 500 mA; G2R-1-E frog contacts 16 A at 30 VDC against the 5 A firmware trip and 6 to 10 A DRV8874 retry pulses; G2R-2 keep-alive contact 5 A against 1.27 A.
+
+### Findings
+
+**J-1 (SAFETY) Keep-alive switching: no switch that can be built is specified; a G2R-2 DC5 relay on a dedicated accessory buck works.** (POWER-2, PA-3)
+Finding. PA-3 stands: the 2N7000 (200 mA continuous, N-channel) cannot switch the servo stall (about 1 A) and cannot high-side switch the 5 V lamp rail from a 5 V gate. As drawn the keep-alive sits on 12 V with 5 V loads after it and no regulator between (P5-25), and its timer supply is not stated. A form that can be built from datasheet values: one dedicated 5 V accessory buck per node feeding only the servo V+, the lamp rail common and the frog-enable coil; one Omron G2R-2 DC5 contact (both poles in parallel if wanted) in series with that buck's output; the relay coil (5 V, about 106 mA) on the logic rail, switched low side by a 2N7000 from the keep-alive timer. The G2R-1-E is not suitable here: Omron gives a minimum permissible load of 100 mA at 5 VDC for the 16 A G2R-1-E and 10 mA for the G2R-2. When the relay closes, the accessory rail draws only servo idle current (lamps off at reset, frog-enable held off by D8), which is below 100 mA. The G2R-2 (5 A at 30 VDC, already named at BOM:27) fits 1.27 A with margin. The 2N7000 RDS(on) is 5.3 ohm maximum at VGS 4.5 V, giving about 0.56 V at 106 mA and about 4.4 V on the coil, above the 3.5 V must-operate; this needs a CMOS timer with a near-rail output, because a bipolar 555-class output sits well below 5 V when high (UNVERIFIED, no 555 datasheet read) and the 2N7000 has no RDS(on) figure below 4.5 V. The relay opens when the timer output, the timer supply or the logic rail is lost, so servo, lamps and frog-enable fail off together (D-397 (2), D-329 layer 4). When the relay first applies V+, an analogue SG90 can jerk or run toward an arbitrary position if no pulse or a wrong pulse is present (TowerPro publishes nothing; UNVERIFIED). D-204 requires nothing to move at power-up. A welded contact or a MOSFET failed short defeats layer 4 (q033 residual risk 2).
+Evidence. system-review.md:1632 (PA-3), :1358 (P-27 G2R), :1360 (P-29), :193 (P5-10), :249 (P5-25), :743 (P5-121); Omron G2R datasheet (RS copy above) ratings and minimum-load table; onsemi 2N7000 via L-54 (system-review.md:1484); TW:137, :185, :206 (row 6), :247-248; OL:15-16, :59; BOM:27-28; review/q033-failsafe-2026-12-20.md:32-35; decisions.md:74 (D-204), :194 (D-397), :350 (D-329).
+Physical check. Not possible as ordered (2N7000). Possible with a stated change (G2R-2 DC5 on a dedicated accessory buck, CMOS timer).
+Action. Redraw the node power path: 12 V to the accessory buck, then the keep-alive relay contact, then the servo V+, lamp common and frog-enable coil; 12 V to the logic buck for the Mega, CAN, opto, IR, contacts, route relay coil, timer and keep-alive coil. Specify the timer (Gaps G2): CMOS output, edge-triggered so D7 stuck high or low drops the relay, supplied from the logic rail, off when unpowered, undervoltage cut-off near 4.5 V (J-2). Correct BOM line 9 and OL line 9. Add one G2R-2 DC5 per set and its coil row to the budget. Firmware order at start: write the pulse for the end sensed by D30 and D31, attach, then pulse the keep-alive so V+ arrives last (P5-121). Bench tests before installation: D7 stopped high and low, timer supply removed, logic buck removed, contact bridged, relay closure with the linkage fitted at each end.
+
+**J-2 (SAFETY) Brown-out: the Mega's stock BOD is 2.7 V and the OKI has no undervoltage lockout, so the Mega can run out of specification while the switched rails are live.** (POWER-4)
+Finding. The Arduino core sets the Mega extended fuse to 0xFD, BOD 2.7 V. The ATmega2560 is specified at 0 to 16 MHz only from 4.5 to 5.5 V (verified). The OKI has no undervoltage shutdown and no start-up threshold, so the logic rail follows a decaying 12 V down slowly: on GST hiccup (J-10), a mains dip longer than the 15 ms hold-up, a sagging feed or a logic buck overload. Between about 4.5 V and 2.7 V the Mega runs out of specification, while the accessory buck on its own input can stay at 5 V and the keep-alive can stay closed if it sees pulses. Wrong code in that window could pulse D7, drive D8 high or send servo pulses (D-204). This is plausible and has not been demonstrated. The ISO1042 goes recessive below its VCC2 threshold, so CAN reports stop, but nothing in the turnout path stops. Atmel's Table 31-6 note 1 says devices are production tested down to VBOT with BODLEVEL 100 (4.1 / 4.3 / 4.5 V) at 16 MHz, which guarantees a reset before correct operation is lost. Fuse 0xFC alone therefore closes the window; a supervisor IC is an alternative. The fuse needs ISP; the bootloader cannot write fuses. A spare Mega running ArduinoISP into the target's ICSP header can do it with parts already owned.
+Evidence. ArduinoCore-avr boards.txt (mega.menu.cpu.atmega2560.bootloader.extended_fuses=0xFD, line 313); Atmel 2549Q-AVR-02/2014 p.1 ('ATmega2560/ATmega2561: 0 - 16MHz @ 4.5V - 5.5V') and Table 31-6 p.361 with note 1; OKI MDC_OKI-78SR-W36.C01 p.3 (Start-Up Voltage NA, Undervoltage Shutdown NA); GST40A-SPEC (hold-up 15 ms at 115 VAC); ISO1042 SLLSF09F (UVVCC2 falling 3.8 / 4.0 / 4.25 V); NN brown-out row (BOD 4.3 V on the Nano); decisions.md:74 (D-204), :350 (D-329).
+Physical check. Possible with a stated change (fuse 0xFC by ISP, plus keep-alive undervoltage cut-off).
+Action. JQ-3. Set BOD 4.3 V on each turnout Mega at the bench (D-439 bench-only rule; D53 pull-up first, G10). Give the keep-alive timer its own undervoltage cut-off, because the accessory buck is independent of the logic rail. Bench test: ramp the 12 V input down and up slowly with the servo attached; the relay opens before the logic rail leaves 4.5 V and the servo does not move.
+
+**J-3 (SAFETY) A Peco Electrofrog as supplied defeats the dead-frog fail-safe; the modification is in no drawing or list.** (TRACK-1)
+Finding. The design relies on a frog that is live only through the route and enable relays (D-395, D-397; TW:58-63, rows 18 to 20). A Peco code 100 Electrofrog as supplied has factory jumpers on the underside joining the closure rails to the frog, and the blades take power from the stock rails they touch. Unless modified: opening the enable relay does not kill the frog; the relay feed runs in parallel with the blade path, so any disagreement between the reverse reed and the actual blade shorts the district through the relay contacts and blade contact; and the open blade has the opposite rail's polarity. Main's installation.md:109-110 says to cut the factory link "TO CONFIRM" and gives no closure-to-stock bond, and installation.md:57-58 and :62 forbid other wires on a block's rails, so a builder following main leaves the bonds out. The owner work list leaves "no modification to frog or modified frog" open (handoff/owner-work-list-2026-12-20.md:28); under D-395 and D-397 only the modified frog meets the design. Forum sources say the Code 100 Electrofrog is an older design, so isolation may need closure-rail cuts in place of jumper cuts (UNVERIFIED until the Peco sheet is read).
+Evidence. wiringfordcc.com/switches_peco.htm (read 2026-12-22): jumpers on the back do the power routing; for DCC remove them, bond stock to closure rail, feed the frog from a power-routing device, fit insulated joiners; bonds across the hinge can stiffen the points. Main 030fe21 docs/om/installation.md:57-62, :101-111; TW:151, :156, :220-221; review/turnout-interlock-2026-12-21.md:420; decisions.md:192 (D-395), :194 (D-397), :338 (D-541 (4), (5)); dccwiki.com/Electrofrog and cs.trains.com/mrr/f/11/t/266279.aspx (forum, not maker).
+Physical check. Possible with a stated change. UNVERIFIED: the underside of current SL-E88 and SL-E89 production.
+Action. JQ-7. Read the Peco instruction sheet, then add to the turnout drawing and a track BOM per turnout: isolate the frog per the Peco Code 100 instructions (jumper cuts or closure-rail cuts); one flexible bond from each closure rail to its stock rail, under the turnout and clear of the hinge; frog wire to the enable relay only; insulated joiners on both frog rails (also D-214 gaps, J-39). Do this on the bench before laying. Unpowered meter check per turnout: frog open to both stock rails at each end; each closure rail continuous to its stock rail. Amend installation.md:57-62 and :109-110 by a PR the owner approves.
+
+**J-4 (SAFETY) A dead frog can hide a stalled vehicle from the BD20, so B1 or B2 reads clear while occupied.** (TRACK-2)
+Finding. D-395 kills the frog whenever the turnout is not proven (UNKNOWN, mismatch, D-413 foul stop, keep-alive drop, node reset, 12 V loss). Detection on the frog (TW:258, installation.md:106-107) holds only while the frog is live. On an Electrofrog the frog rails up to the heel joiners are bonded to the frog and are dead too. A vehicle whose pickups on one side all sit in that zone draws no current, and the BD20 reads clear. Each curve block holds two turnouts (T1 and T4 in B1, T2 and T3 in B2), so a train can be admitted at one turnout while a vehicle stands on the other's dead frog, against D-001. A stall on a dead frog is the expected outcome when the enable drops under a moving short loco.
+Evidence. decisions.md:23 (D-001), :192 (D-395), :210 (D-413); TW:61-62, :220, :258; main docs/om/installation.md:42, :106-108; kitt/layouts/oval-4x8/README.md:47-48; review/turnout-interlock-2026-12-21.md:420.
+Physical check. Possible with a stated change (occupancy rule; no new hardware). UNVERIFIED: dead-zone length and roster pickup spans.
+Action. JQ-5. Occupancy rule in the Pi occupancy.py and the EX-RAIL path (PQ-115): a turnout block counts OCCUPIED while any turnout in it is not lined, its frog-enable is open or its node heartbeat is missing; it clears only after the turnout is proven again and the BD20 reads clear. Measure the dead-zone length on one SL-E88 and the shortest one-side pickup span of each roster loco and detected car. Bench check: drop the keep-alive with a loco on the frog; the block stays occupied.
+
+**J-5 (SAFETY) The turnout passive safe state with node power removed holds only under three conditions.** (POWER-5)
+Finding. With 12 V removed from a node: the servo has no torque, and the blades stay only by the Peco over-centre spring or gear friction; the G2R-1-E enable relay opens and the route relay falls to normal, so the frog is dead only if J-3's modification is made; lamps are dark (TBD62083A input off current 1 uA maximum, lamp rail off); the ISO1042 releases the bus and the node's heartbeat stops (UNKNOWN, D-329 layer 3); the DCC opto still draws 11 to 15 mA from the district bus; readers are off. If a BD20 output lands on a turnout Mega (D-541 (6) open), that block's occupancy is lost with the node. Partial losses: logic buck lost drops the timer supply, so the keep-alive must open (J-1); accessory or reader buck lost is safe; out-of-order rails can back-feed (J-37). D-540 is scoped to the machines (unloader, elevator, wall lift, fridge barrel); for turnouts the basis is D-329 layer 4 and q033 item 4, applied here by analogy to D-540, which the owner should confirm. With power off, a frog still fed through blade contact matches the blade it touches and is not a hazard by itself; the hazard is the relay path in parallel at the opposite polarity.
+Evidence. decisions.md:337 (D-540), :338 (D-541), :350 (D-329); review/q033-failsafe-2026-12-20.md:32-35; TW:219-221; ISO1042 SLLSF09F features ('Ideal passive, high-impedance bus terminals when unpowered'); TBD62083A datasheet (IIN(OFF) 1 uA at 0 V; pins 9 GND, 10 COMMON); Walthers 552 listing ('positively sprung points'); review/dcc-feed-to-nodes-2026-12-21.md:16.
+Physical check. Possible with a stated change. UNVERIFIED: spring force against a servo linkage; Electrofrog internal feed.
+Action. JQ-2 and JQ-7. Write the turnout safe state into the build drawing: spring kept, frog isolated per J-3, keep-alive fails off. Bench tests per turnout with the linkage fitted: remove 12 V, then each buck output in turn, then the logic rail alone; each time the blades stay at the end reached when pushed by hand with a flange-sized force, the frog reads 0 V to both rails, lamps are dark and the CAN chain runs. Settle D-541 (6) so no occupancy input depends on a turnout node's power.
+
+**J-6 (SAFETY) The CAN turnout link has no written link spec and no unique node identity.** (BUS-5)
+Finding. D-545 requires, for every machine and BOS-1 link, an identity check, a heartbeat each way, the device's own safe state on Pi silence and every other program refused the port. Applying it to the CAN turnout link is an extension, and nothing comparable exists. No node-id rule exists; the four nodes run the same firmware, and the ATmega2560 offers no unique id the firmware is known to read (UNVERIFIED). Two nodes on one id, or a box fitted at the wrong turnout, let T1's "lined" stand for T2 (P5-106). "Heartbeat each way" cannot be met on CAN as decided: D-400 (2) forbids a gateway heartbeat and keeps the gateway listen-only. A node does not act on Pi silence; its safety comes from DCC presence on its district (D-412) and its keep-alive, and Pi silence is covered by the CSB1 latch and Pi-alive expiry (D-400 (1), D-441). Listen-only is a host setting the SH-C30G does not enforce in hardware. The SH-C30G is also a KITT USB device under D-545 (1): gs_usb creates a network interface (can0), which needs a fixed name keyed on the USB serial and an identity check; a second adapter could swap can0 and can1. Whether its firmware reports a unique serial is UNVERIFIED.
+Evidence. decisions.md:342 (D-545), :197 (D-400), :209 (D-412), :238 (D-441), :405 (D-249), :241 (D-444); system-review.md:609-622 (P5-105), :626-629 (P5-106); mega-node-pinmap.svg (A8 to A11 straps); review/can-pi-gateway-2026-12-21.md:35, :144; main docs/om/full-layout.md:116-118.
+Physical check. Possible with a stated change (EEPROM id plus straps on free pins A8 to A11; firmware and Pi configuration).
+Action. JQ-15. Write a CAN link spec before the first powered run: id in EEPROM at commissioning, checked against straps at every boot (mismatch is FAULT, no keep-alive); each frame has the id, the D-444 tag, the firmware build and the DCC accessory address obeyed, and the Pi refuses a frame whose address does not match its turnout; a commissioning throw test per node; heartbeat node to Pi only with sequence and boot counters and a maximum age; Pi to node replaced by DCC presence (D-412) and the CSB1 expiries, stated in the spec; node silent means UNKNOWN and UNLATCH; ListenOnly=yes with a start-up check and no transmit socket in any Pi service; udev name and identity check for the gateway.
+
+**J-7 (SAFETY) District and block names clash, and the booster districts retry a short with no latch.** (TRACK check, missed items)
+Finding. D-440 names the command station's districts B2 (main) and B1 (programming track). The oval's curve blocks are also B1 (T1, T4) and B2 (T2, T3). An instruction such as "frog feed from B1" could be wired to the programming output. Which district feeds each turnout block is not settled (TW open point). On booster districts A1 and A2 nothing latches a trip (P5-110): the DRV8874 cuts at 6 A minimum, 10 A typical within about 3 us and retries every 2 ms. Every frog short case in J-3, J-24, J-38 and J-41 would then repeat with no end on A1 or A2, through 22 AWG feeders, rail joints and 18 AWG frog leads. The G2R-1-E 16 A continuous rating covers the pulses; the wiring and joints are the concern.
+Evidence. decisions.md:237 (D-440), :238 (D-441); system-review.md:669 (P5-110), :1628 (PA-1); TI DRV8874 SLVSF66A (IOCP 6 A min, 10 A typ, tOCP 3 us, tRETRY 2 ms); main docs/om/installation.md:42; TW open points.
+Physical check. Possible with a stated change (renaming; district assignment; P5-110 fix for booster districts).
+Action. JQ-8. Rename the districts or the blocks on every drawing so no block name equals a district name. State that no frog feed, feeder or node DCC tap may come from the programming output. Map B1 and B2 to a district before TW rows 19, 20 and 26 are redrawn. Do not put turnout blocks on A1 or A2 until P5-110 is fixed.
+
+**J-8 (SAFETY, applies only if a classic Nano is chosen) The classic Nano node has no pin for the per-beam emitter drive or the keep-alive readback, and its 38 kHz pin collides with CAN INT.** (NANO-2)
+Finding. P5-113 (SAFETY) requires each IR emitter driven on its own so crosstalk cannot make a fouled beam read clear. The Nano map drives all three emitters from one MOSFET on A2 and uses 18 of 18 pins. Per-beam drive needs two more outputs and PA-3 asks for a readback input. They fit only with the beam enables on the MCP23017 (beam gating then depends on I2C) or with CAN INT dropped and the MCP2515 polled. The 38 kHz drive needs Timer2: OC2B is D3 (CAN INT) and OC2A is D11 (MOSI); Servo takes Timer1. A separate 38 kHz oscillator gated per beam (NN:26) frees the Timer2 conflict but still needs the two enables.
+Evidence. system-review.md:691 (P5-113), :1632 (PA-3); NN:18-26, :34, :37; ATmega328P DS40002061B (OC2A on PB3, OC2B on PD3).
+Physical check. Possible with a stated change (beam enables and readback on the MCP23017; CAN polled or external oscillator); UNVERIFIED until a crosstalk bench test with the bus held.
+Action. Only if JQ-17 (c) is chosen: beam enables and readback on MCP23017 outputs with pull-downs so a released output means emitter off; a hung bus is UNKNOWN and FAULT; each emitter tested alone.
+
+**J-9 (SAFETY, applies only if a pair controller is chosen) One controller per pair reverses D-387 and removes D-329 layer 5's independent confirmations.** (NANO-9)
+Finding. D-387 set one controller per turnout, close pairs included, so each turnout keeps its own controller and D-329 layer 5 gets two independent confirmations. With a pair controller both "lined" confirmations for a route through the pair come from one firmware image on one board; one common-mode fault (wrong pin map, stuck input buffer, a hung loop sending stale frames) can confirm both at once. The frog route relays still follow each turnout's own contacts in hardware (D-397 (1)), and the keep-alive still darkens both on a hang. On the oval the route pairs T1 with T2 and T4 with T3 are also the physically closest (0.81 m centre to centre); T1 with T4 and T2 with T3 share a curve block and are 1.12 m apart.
+Evidence. decisions.md:184 (D-387), :350 (D-329), :194 (D-397), :336 (D-539); main kitt/layouts/oval-4x8/README.md:47-52, :58-61, :68-71, track-plan.svg (T1 x 214 to 274, T2 x 406 to 466, T4 y 326; 6 px per inch), block_signals.toml:13-14.
+Physical check. Possible for the frog path; fails D-329 layer 5 as written.
+Action. JQ-18. Keep D-387. A pair controller needs an owner decision reversing D-387 and an independent second check per pair (for example the CSB1 reading each turnout's spare contact), whose cost and pins remove most of the saving (J-34).
+
+**J-10 (MAJOR) 12 V node supply: about 58.7 W worst case for four nodes against the 40 W GST40A12.** (POWER-1)
+Finding. On the corrected per-node budget (Current budget), the four-node worst case is about 58.7 W (4.9 A at 12 V), with every servo stalled, every lamp lit and every reader field on; a firmware fault can produce the lamp and reader parts. The GST40A12 (3.34 A, 40 W, hiccup at 105 to 150 % of rated power, OVP shuts down until re-powered) would sit inside its hiccup band, and all four nodes would cycle together: the safe direction, but in service. A GST60A12-P1J (12 V, 5 A, 60 W, same P1J plug, C14 inlet and protections) runs at about 98 %, below its 63 W hiccup point with no margin; GST60A-SPEC note 7 says derating may be needed at low input voltage and the curve was not read for 120 VAC. Two GST40A12 with two nodes each run at about 73 %. The diagram's system view already asks for "60 W or more (open point)" (TW:106); "not possible as ordered" applies to BOM line 19 and OL:21. Earth leakage: up to 0.75 mA per GST at 240 VAC, about half at 120 VAC by scaling (UNVERIFIED); when GFCI is added (D-331, D-451), all supplies on one GFCI must be summed against its trip level.
+Evidence. TW:106, :244-256; BOM:43 (line 19); OL:21; GST40A-SPEC and GST60A-SPEC 2026-04-03 (https://www.meanwell.com/Upload/PDF/GST40A/GST40A-SPEC.PDF, .../GST60A/GST60A-SPEC.PDF); NXP PN532/C1 Rev. 3.6 Table 1 p.4; system-review.md:1352 (P-21, Elechouse 120 mA), :1607, :1670 (PA-22), :220 (P5-17); decisions.md:348 (D-331), :413 (D-242).
+Physical check. Not possible as ordered (40 W). Possible with a stated change (two 40 W supplies, or one 60 W if the measured worst case is under about 48 W).
+Action. JQ-1. Replace BOM line 19. Measure the per-node draw on the bench (servo stall, all lamps lit, all reader fields on) before the supply is fixed. Add the C13 mains cord (PA-22). Read the GST60A derating curve at 120 VAC. Read prices on a seller page (none read). Record about 176 W for 12 turnout nodes at full size.
+
+**J-11 (MAJOR) Power distribution in the node: three bucks are needed, and no logic part or servo may take 5 V through the shield.** (POWER-3, BUS-7, RFID-9)
+Finding. As drawn: one OKI-78SR-5/1.5 logic buck per node (BOM line 6), a servo regulator marked "open point", a reader buck on the diagram and a central "about 2 A" reader supply on the RFID BOM and OL. OKI facts: input 7 to 36 V; output 0 to 1.5 A with no minimum load; current limit inception 3.5 A; hiccup with 10 mA output in a hard short; no reverse-polarity protection; no undervoltage shutdown; 2 A fast-blow fuse recommended; maximum capacitive load 300 uF (low ESR) or 3300 uF; brief full-current outputs allowed if RMS stays within the derating curve (note 3). Logic at about 0.60 A fits one OKI. Readers at up to 0.54 A fit a second OKI per node. The central 2 A reader supply exceeds its rating only if every field is on at once (12 x 0.181 A = 2.17 A, a firmware fault case); under D-409 (1) alternate fields it is about 1 A. The per-node reader buck is still the better form because it avoids a 5 V bus between boxes and joins no second 0 V path (PA-55). The diagram's 0.45 A for readers is a load estimate (TW:250); no buck rating is drawn (TW:136). The accessory rail (servo, lamps, frog-enable coil) at 1.27 A fits an OKI as a brief stall; continuous stall needs a 2 A part (none read). This split meets D-242 as recorded (LED drivers and servos on their own 5 V supply). The KS0006 page says the digital-side V pins take the blue terminal's voltage; with the jumper off that is the switched servo rail. A CAN board, 6N137 (VCC 4.5 to 5.5 V), IR receivers, pull-ups or readers fed from a shield V pin lose power whenever the keep-alive drops, so the node could not report FAULT when it matters. On a 6 V servo rail the TSSP4038 VS would sit at its 6.0 V maximum and the PN532 VBAT at its 6.0 V absolute maximum. Row 4's "shield power header" is not a documented path into the Mega 5 V rail (PA-18). Servo V+ must go to the servo lead straight from the accessory rail, because the shield terminal and trace ratings are not published. The Mega takes logic 5 V at a 5V pin, not VIN.
+Evidence. Murata MDC_OKI-78SR-W36.C01 pp.2-3 and notes 3, 7, 9; NXP PN532/C1 Rev. 3.6 Table 1 p.4, Table 290 p.194; Elechouse schematic (header VCC to VBAT pin 40); Keyestudio KS0006 page; review/rfid-bom-test-oval-2026-12-21.md:22; OL:14, :54; BOM:25, :170; TW:135-136, :204, :207, :216, :246, :250; decisions.md:206 (D-409), :413 (D-242); system-review.md:1346-1347 (P-15, P-16), :1361 (P-30), :1662 (PA-18), :1736 (PA-55), :251 (P5-26); main hardware/parts/arduino-mega-2560.toml:12, :24-27, optocoupler-6n137.toml:21.
+Physical check. Possible with a stated change (three bucks; logic 5 V by its own wire; servo V+ off the shield). UNVERIFIED: the accessory buck size until the SG90 stall is measured.
+Action. Specify three 5 V bucks per node: logic, accessory (switched, J-1) and readers, each 0.6 A or more, OKI-78SR-5/1.5 for logic and readers. BOM line 6 becomes 15 units for 5 sets (10 more at $8.52 CAD, read 2026-12-20 per BOM:25, that is $85.20 CAD; stock not re-read), or 10 plus 5 of a 2 A part. Remove the OL "reader 5 V supply, about 2 A" line ($20.00 CAD estimate). On the drawing: logic 5 V to a Mega 5V pin; CAN board, 6N137, receivers, pull-ups and any reader buffers on the logic rail by their own wire; only signal pins from shield headers, V pins of those headers left unconnected; servo V+ wired straight to the servo lead. Read the OKI derating curve for the node box ambient (G7).
+
+**J-12 (MAJOR) The 12 V, DCC tap and frog feed are all two-pin screw terminals that can be swapped at the D-439 unplug, and the bucks have no reverse-polarity protection.** (POWER-6)
+Finding. D-439 requires the 12 V, DCC tap, frog feed and CAN unplugged before every bench flash. Rows 3, 19 and 26 are screw terminals. Reconnecting a DCC tap or frog feed into the 12 V input puts track DCC (about 14 to 16 V bipolar) on the buck inputs; the OKI has no reverse-polarity protection and is reverse biased every half cycle, and the track domain joins node 0 V, which all four nodes share through one 12 V supply. A series diode blocks the reverse half cycle but does not stop a misplugged DCC pair from joining a rail to node 0 V, so keyed connectors are the real fix. The logic 5 V link into the Mega must also be unplugged for USB flashing (PA-57; the OKI is not meant to sink reverse current), and no connector is drawn for it.
+Evidence. decisions.md:236 (D-439), :352 (D-327); TW:203 (row 3), :204, :220 (row 19), :227 (row 26); OKI MDC_OKI-78SR-W36.C01 p.3 and notes 7, 9; system-review.md:1740 (PA-57), :251 (P5-26), :253 (P5-27).
+Physical check. Possible with a stated change.
+Action. Use a different keyed pluggable connector family or pin count for 12 V in, DCC tap, frog feed, the logic 5 V link and CAN (RJ45 already differs), so no two can mate. Add series reverse-polarity protection after the fuse at each node's 12 V input (Schottky or P-MOSFET ideal diode; part not chosen). Label each plug. Add connector part numbers with datasheet ratings to the BOM.
+
+**J-13 (MAJOR) Fusing: the 12 V node fuse is not selective against the shared supply, and soft faults on a 5 V rail up to 3.5 A have nothing to open them.** (POWER-7)
+Finding. The diagram shows "one inline fuse per node feed" with no rating, and no fuse is on any list. A 2 A fast-blow per node (Murata's figure per OKI) runs at about 61 % at worst case. On a hard 12 V short, a GST40A12 limits at about 3.5 to 5 A (1.75 to 2.5 times the fuse rating) and hiccups; a fast-blow at that multiple may take seconds to minutes (IEC 60127-2 gates quoted from memory, UNVERIFIED), so the supply probably hiccups first and the whole oval stops: the safe direction, with the fuse's purpose not assured. Hard shorts on a 5 V rail put the OKI into hiccup. Soft faults between about 1.5 and 3.5 A (a partly shorted servo lead, a failed lamp driver) are delivered continuously: 3.5 A at 5 V is about 1.6 A at the 12 V input, under the 2 A fuse. A 26 AWG servo lead, 2.54 mm Dupont pins and shield traces could see up to 3.5 A with nothing to open them.
+Evidence. TW:123, :134, :202; OKI MDC_OKI-78SR-W36.C01 p.3 (2 A fast blow; current limit inception 3.5 A; short-circuit output 10 mA) and note 9; GST40A-SPEC and GST60A-SPEC (overload 105 to 150 %, hiccup); system-review.md:222 (P5-18), :1670 (PA-22), :1468 (L-38).
+Physical check. Possible with a stated change. Selectivity UNVERIFIED until the bench test.
+Action. A 2 A fast-blow fuse in a rated holder per node at the strip end of each 18 AWG pair, with spares; read its melting I2t (J-36). A fuse or PTC of about 1.5 A on each accessory rail and one sized for each reader rail, or datasheet proof that every lead and connector on the rail is rated for 3.5 A. Run the P5-18 selectivity test (deliberate short at the far end of one feed, after the D-451 conditions and with a yes for that power-on); if the supply hiccups first, the owner accepts it or a per-node electronic limit is added.
+
+**J-14 (MAJOR) The PN532 readers cannot share the MCP2515's SPI bus as drawn.** (BUS-1, BUS-2, RFID-1)
+Finding. TW puts the MCP2515 (CS D53) and about 3 PN532 V3 readers (CS D22 to D24) on D50 to D52. On the Elechouse V3 the PN532 host pins run on PVDD, which is the chip's own LDO output (2.7 V min, 3 V typ, 3.4 V max); there is no separate 3.3 V regulator and only 100 ohm series resistors on SPI. MISO VOH is PVDD less 0.4 V at 4 mA. Against the Mega's VIH of 3.0 to 3.15 V (0.6 VCC at 5.0 to 5.25 V) the margin is -0.45 to +0.4 V, so a high can read low. The 5 V SCK, MOSI and chip selects drive inputs referred to PVDD (absolute maximum 4.0 V) through only 100 ohm, pushing about 11 mA per line through the pad clamps into the reader's 3.3 V net, which an LDO output cannot sink. A deselected chip select is high, so D22 to D24 each source this continuously; the PN532 runs SPI mode 0, so SCK idles low. MISO release: NXP section 8.3.1.2 says MISO is push-pull in SPI mode and AN10609_3 p.17 says the same; Fig 18 p.82 draws MISO at mid level outside NSS low, the usual high-impedance convention, but no text states it. If deselected readers do drive MISO, three idle readers low against the MCP2515 SO would pull D50 near 0 V (about 33 ohm, about 150 mA demand, computed). A reader or lead fault on a shared bus can also silence CAN, which D-409 (3) forbids (P5-118).
+Evidence. NXP PN532/C1 Rev. 3.6 Table 1 p.4, section 8.3.1.2 p.49, Fig 18 p.82, Table 290 p.194, Table 311 p.205; NXP AN10609_3 Rev. 1.2 pp.11, 15, 17; Elechouse schematic NFC_EASY_SHIELD_V2.1 (U1 pins 23, 39, 40; R10 to R14); Elechouse V3 guide p.3; system-review.md:1346 (P-15 VIH), :1352 (P-21), :1475 (L-45), :1660 (PA-17), :718 (P5-118); TW:225 (row 24), :234-235; main hardware/parts/arduino-mega-2560.toml:10, :19.
+Physical check. Not possible as drawn (level margin and continuous clamp current). Possible with a stated change (HSU, J-15; or per reader a 5 V tri-state buffer with TTL inputs on MISO, 74HCT125 class, enabled by its CS, plus 5 V to 3.3 V shifting on SCK, MOSI and CS, CS pull-ups and 1 MHz or less).
+Action. JQ-9. Keep the MCP2515 alone on hardware SPI, wired on the node board under 100 mm. Move the readers to HSU. If SPI is kept, fit the buffer and shifter per reader and scope MISO on the clone boards with NSS high, all readers powered and one unpowered.
+
+**J-15 (MAJOR) Readers on HSU (Serial1 to Serial3) work on a 5 V Mega with one pull-up per reader TX line, at most three per Mega.** (BUS-3, RFID-2, RFID-3)
+Finding. The V3 ships in HSU mode. HSU uses the 4-pin header (GND, VCC, SDA = HSU_TX, SCL = HSU_RX). On the schematic each line passes through one half of a 2N7002DM pass-FET shifter with 4.7 kohm pull-ups on the PN532 side only. Reader TX to Mega RX is therefore open drain at the header and needs about 4.7 kohm to logic 5 V at each Mega RX; it then swings 0 to 5 V. Mega TX drives reader RX through the shifter. With the reader's 5 V off, the FET gate is at 0 V and its body diode does not conduct from the header side, so the Mega cannot back-power a dead reader; a dead reader shows as a timeout. Serial1 (D18, D19), Serial2 (D16, D17) and Serial3 (D14, D15) are free. Serial0 is the USB bridge (D-439), so a Mega takes at most three HSU readers, matching D-456's three per box and using every spare UART. Baud: at 16 MHz the AVR runs 115200 at 117,647 baud (U2X, +2.1 %), 0.06 % inside NXP's host range of 113,096 to 117,712; the AVR's own U2X receive tolerance (about +/-1.5 % recommended, page not re-read, UNVERIFIED) is below +2.1 %, so both directions need a bench check. 57600 is no better on the stock core (U2X off at 57600 and 16 MHz, 58,824 baud, outside NXP's 58,730 limit); 38400 runs at 38,462 (+0.16 %). The PN532 restarts at its default rate after each reset, so a rate change is re-sent each boot. The wake-up preamble is in AN10609_3 p.23. Reach at 115200 with 4.7 kohm and about 110 pF per metre: the line crosses VIH in about 0.06 bit and the 10 to 90 % rise is about 0.13 bit, so about 1 m is conservative (estimate). Which shield header brings out D14 to D19 is image-only on the Keyestudio page (UNVERIFIED, G1). Software SPI also meets the MISO level problem, so PQ-110 (c) "no new parts" is not assured; PAQ-3 already advises HSU and PQ-110 (system-review.md:951) should be aligned with it.
+Evidence. Elechouse V3 guide pp.2-3, p.5 (Mega HSU wiring); Elechouse schematic (Q1A, Q1B 2N7002DM; R6, R7 4.7K; JP1); NXP PN532/C1 p.49, p.73, p.78 (baud table); NXP AN10609_3 p.23; review/can-pi-gateway-2026-12-21.md:120; system-review.md:943-951 (PQ-110), :1476 (L-46), :1565, :1825-1829 (PAQ-3); decisions.md:206 (D-409), :242 (D-445), :253 (D-456).
+Physical check. Possible with a stated change. UNVERIFIED: shield header, clone board match, AVR receive tolerance, KS0002 clock source.
+Action. JQ-9 (a). Each reader on its own UART; a reader-to-Mega table with at most three per Mega; 4-core shielded leads; 4.7 kohm pull-up on each Mega RX; HSU switch checked on receipt; a non-blocking driver with a per-reader timeout marking FAULT (P5-119); bench check at 115200 on one KS0002 and one clone at the longest lead, falling back to 38400.
+
+**J-16 (MAJOR) Full layout: readers in blocks with no turnout can be reached only by reader nodes on CAN.** (RFID-4)
+Finding. D-446 puts the same PN532 V3 on the full layout. Readers in blocks with no turnout are metres from any turnout Mega (P2 to J2 about 7.6 m, PA-39). SPI over metres fails D-409 (5) (L-122). TTL HSU reaches about 1 m. HSU over RS-422 needs a free UART, and a turnout Mega with three HSU readers has none; Serial0 is the bench flashing port. The option that meets D-409 (5) is a reader node on the CAN chain beside each reader group, using the turnout node's checked parts (MCP2515 alone on SPI, ISO1042, R1SX, two RJ45, node buck, three HSU readers). A classic Nano cannot take readers (J-28). Whether D-344's no-wireless rule (written for the elevator, fridge and lift purchases) applies to layout nodes is open. Each reader node adds load to a full-size 12 V plan that does not exist (PA-40). With one Mega per pair, a box would serve six readers against three UARTs, so the pair option also forces reader nodes or buffered SPI.
+Evidence. system-review.md:1556 (L-122), :1704 (PA-39), :1706 (PA-40), :1716 (PA-45), :772 (P5-130), :961 (PQ-112); decisions.md:243 (D-446), :141 (D-344), :336 (D-539); main docs/full-size-layout.md:131-141.
+Physical check. Possible with a stated change (reader nodes on CAN). Not possible on turnout Mega SPI.
+Action. JQ-10. Plan reader nodes on CAN for the D-525 report; count them and their 12 V load into PA-40.
+
+**J-17 (MAJOR) Reader placement: main and bypass readers at 2 in centres jam each other and may read the other track.** (RFID-5)
+Finding. The Elechouse board is 42.7 x 40.4 mm with its antenna round the edge and both headers inside the loop; leads must cross the antenna at 90 degrees. Main and bypass run at 2 in (50.8 mm) centres in sections about 22 in (560 mm) long, so boards side by side are about 8 to 10 mm apart, well inside the roughly 150 mm at which two 13.56 MHz fields interfere. Staggering readers at 150 mm along the track deals with jamming only: each bypass reader still sits 50.8 mm sideways from the main centreline, so a main-track tag passes about 17 mm beyond the bypass board edge wherever the reader is placed, and the cross-read risk is unchanged. A cross-read is not harmless: a commissioned read anchors the train in the reader's block or halts the layout ("detected in two places"). Leaving fields on together departs from D-409 (1) (fields switched alternately), which needs the owner's amendment.
+Evidence. Elechouse schematic sheet 2; Elechouse V3 guide p.2, p.4; main kitt/layouts/oval-4x8/README.md:35-36, occupancy.toml:76-79, :88, services/pi_services/occupancy.py:946-962, :1014-1016; review/rfid-13mhz-2026-12-20.md:61; decisions.md:206 (D-409).
+Physical check. Possible with a stated change for jamming (staggered positions). Cross-read UNVERIFIED (bench).
+Action. Draw every reader position inside its block's gaps, staggered 150 mm or more from every other reader including the parallel track's, leads leaving at 90 degrees. Bench check: two boards at 50.8 mm centres (jamming), and a tag on the adjacent track at real height (cross-read). Add a cross-read check per parallel pair to commissioning. JQ-13 for D-409 (1).
+
+**J-18 (MAJOR) Tag height and metal: car stickers sit higher than the RFID note assumed, and insulation does not stop metal detuning.** (RFID-6)
+Finding. The RFID note assumed the tag 2 to 4 mm above the railhead. HO coupler centreline height is 25/64 in (about 10 mm), so a sticker under a car floor is likely 8 to 12 mm above the railhead (inference; fleet not measured). That gives about 12.5 to 16.5 mm to an antenna directly under the ties, or 17.5 to 21.5 mm under 5 mm of cork (J-46's pocket). Maker ranges are best cases with no metal: Elechouse up to 5 cm for flexible S50 tags (guide p.8; p.2 gives 5 to 7 cm for V3), Olimex 60 mm with its own reader. Metal close behind the coil detunes it (die-cast chassis, steel car weights; UNVERIFIED for this fleet). D-409's insulation stops electrical contact and does nothing against detuning; distance from the metal or a ferrite-backed tag helps. The bench lot tests a plain sticker under a chassis but not a car at real floor height or over a steel weight. The Olimex stickers have a 7-byte UID (14 hex characters), unlike the 4-byte BOS-1 samples, so the tag ID format must accept both.
+Evidence. review/rfid-13mhz-2026-12-20.md:20, :42-48, :116; review/rfid-bom-test-oval-2026-12-21.md:11, :45-52; decisions.md:206; Kadee height gauge handout (kadee.com/media/documents/height_gauge_handout.pdf); Elechouse V3 guide p.2, p.8; Olimex RFID1356-STI-25MM-MIFARE page (read 2026-12-22: MIFARE Classic EV1 1K, 7 byte UID, 60 mm).
+Physical check. UNVERIFIED: read range at 12.5 to 21.5 mm with rails over the antenna and metal behind the tag.
+Action. JQ-11. Widen the bench lot: a car at real floor height with and without its weight; a die-cast loco with insulation alone, with a measured spacer and with one anti-metal tag; measure read distance and clearance left; read one sticker's UID and SAK. Set the tag ID format to 14 hex characters (and 8 for BOS tags if kept).
+
+**J-19 (MAJOR) Curve-block readers cannot complete a direction pair inside the 10 s window at yard speed.** (RFID-7)
+Finding. D-456 puts readers at block ends. A curve block runs from the gaps past one turnout round the 22 in curve to the gaps past the other, about 2.37 m gap to gap, so its two readers are about 1.8 to 2.3 m apart. With pair_window_s = 10 s, pairs complete only above about 180 to 230 mm/s (35 to 45 mph scale; 1 scale mph is 5.13 mm/s in HO). Moving both curve readers to one end puts four readers on one Mega, which HSU cannot take. Straight blocks (readers about 0.45 m apart) complete above about 45 mm/s (about 9 mph scale); a train that stops between the two readers never completes its pair, and direction stays UNKNOWN until the next pass.
+Evidence. main kitt/layouts/oval-4x8/occupancy.toml:33, :76-79, :88, README.md:30, :35-36, :40-41, services/pi_services/occupancy.py:170, :1006; main docs/full-size-layout.md:135; decisions.md:242 (D-445), :253 (D-456); review/rfid-13mhz-2026-12-20.md:52-57.
+Physical check. Possible for identity as drawn. Direction from curve pairs not possible below about 35 to 45 mph scale.
+Action. JQ-12. Take direction from the straight-block pairs; record the choice in the tag rules doc (#215).
+
+**J-20 (MAJOR) The CAN cable pinout is written three ways; main's colour rule puts CAN on the pins D-412 keeps open.** (BUS-4)
+Finding. TW row 9 follows S-9.7.1.1: pin 1 CAN_H, 2 CAN_L, 3 and 6 CAN_GND and shield, 4, 5, 7, 8 not connected. Main's O&M doc puts CAN-H and CAN-L on the blue pair (pins 4/5 in T568A and T568B) and ground on the brown pair (7/8), on screw terminals with RJ45 optional. Nodes wired by the two rules will not talk. Main's rule also conflicts with D-412 (SAFETY: "pins 4 and 5 stay open") and with S-9.7.1.1 section 6, which reserves the ALT pair for DCC, and puts CAN ground on the LCC PWR_NEG and PWR_POS pins (cable power voltage UNVERIFIED; KITT has no LCC device). S-9.7.1.1 section 4 requires a two-jack node to pass all eight conductors; passing 4, 5, 7 and 8 jack to jack with nothing connected at the node satisfies both rules. The Wurth 615008144221 has a 1.27 mm staggered footprint that does not fit perfboard.
+Evidence. TW:209 (row 9); main docs/om/full-layout.md:76-77, :89-96; NN:198-209; decisions.md:209 (D-412); system-review.md:1351 (P-20), :1418 (P-62), :1474 (L-44), :1730 (PA-52).
+Physical check. Possible with a stated change.
+Action. JQ-14. Adopt S-9.7.1.1 with pass-through; use an RJ45 breakout with screw terminals or a through-hole jack that fits perfboard; correct main's colour rule by a PR the owner approves (D-412 compliance); label every lead "CAN, NOT ETHERNET"; straight-through leads only.
+
+**J-21 (MAJOR) The R1SX-0505 output is unspecified at the ISO1042's idle load.** (BUS-6)
+Finding. The R1SX has no minimum load (datasheet: 0 %), but its output is specified only from 10 % to 100 % load, with up to +15 % (5.75 V) at 10 %. The ISO1042 bus side idles at 2.8 typ / 4.1 max mA, about 2 % of 200 mA, where the output is unspecified, against VCC2 4.5 to 5.5 V recommended and 6 V absolute maximum. Dominant current is up to 73.4 mA. The R1SX 1 kVDC for 1 s isolation (3 kVDC for /H) sets the node-to-island barrier, below the ISO1042's 5000 Vrms. Its 40 mA maximum quiescent input belongs in the logic budget.
+Evidence. RECOM R1SX REV 7/2023 (recom-power.com/pdf/Econoline/R1SX.pdf) p.1 and specification table; TI ISO1042 SLLSF09F; system-review.md:1349 (P-18), :1350 (P-19), :1473 (L-43), :1666 (PA-20), :299 (P5-48); BOM:23-24.
+Physical check. Possible with a stated change. UNVERIFIED: actual R1SX voltage at 2 % load.
+Action. JQ-16. A preload of about 20 mA on VCC2 (about 250 ohm, 0.25 W, since it dissipates about 0.13 W at 5.75 V) or regulation; record the barrier in the isolation table; bench-measure VCC2 at idle before fitting the ISO1042.
+
+**J-22 (MAJOR) Pin map: D31 is used twice, D3 has no pull-up, and Timer2 drives both D9 and D10.** (BUS-8)
+Finding. The drawn 34 pins are assigned once each by function; 21 digital pins are free. D31's contact node is also the route relay P-MOSFET gate, so a firmware OUTPUT LOW on D31 energises the route relay (PA-19), and the relay follows the reverse contact alone (P5-30). The 6N137 output on D3 has no pull-up (Vishay 330 ohm to 4 kohm). D9 is PH6/OC2B, a Timer2 output; the 38 kHz CTC carrier on OC2A (D10) must leave COM2B1:0 = 0, or Timer2 takes over the servo pin. The audit's 49 of 68 includes the loop-back pins D4 and D5. TBD62083A input current is 0.1 mA maximum at 2.5 V; it is not tabulated at 5 V and is still far below any port-group limit.
+Evidence. TW:217-218, :232-243; mega-node-pinmap.svg; system-review.md:1565, :1664 (PA-19), :263 (P5-30), :842 (P5-147); main hardware/parts/arduino-mega-2560.toml:19-22, optocoupler-6n137.toml:12, :77; review/dcc-feed-to-nodes-2026-12-21.md:94.
+Physical check. Possible with a stated change.
+Action. Correct the free count to 21. Isolate D31's sense input from the gate node and drive the route relay through the P5-30 latch from both contacts (G3). Add the D3 pull-up (1 to 4 kohm to logic 5 V). Write the COM2B rule into the firmware design. Fix the pin map as in the Pin map table.
+
+**J-23 (MAJOR) The point contacts have no mounting point; with an under-board servo and a compliant link they would sense the servo, not the blades.** (TRACK-3)
+Finding. The approved design puts the contacts on the throwbar or point stretcher, away from the servo horn, so a slipping linkage shows as UNKNOWN. The diagram gives only "End-of-travel, 2 reeds + magnet" and "soldered at the reed". The usual Peco servo drive is a wire through the tie-bar hole and a table slot, often with a compliant loop. A contact on the horn or below the compliance reads LINED at the commanded end while a broken wire leaves the blades in place; the route relay then sets the frog for a route the blades are not on, and a train shorts at the frog or takes an unset route. No closure threshold is stated; a blade 0.5 mm off the stock rail can be split by a flange (inference).
+Evidence. review/turnout-interlock-2026-12-21.md:333, :356; TW:58-60, :153, :217; BOM:30 (line 11, part not chosen); decisions.md:192 (D-395), :74 (D-204).
+Physical check. Possible with a stated change. UNVERIFIED: tie-bar hole, blade throw, table build at T1 to T4, contact operate travel.
+Action. JQ-4. Draw the mounting: a rigid dropper from the tie bar to a slide under the table that holds the actuator, with any compliance between servo and slide only; or contacts above the table on the tie-bar end under a cover. Commissioning per turnout: a 0.5 mm shim between blade and stock rail reads OPEN at each end; with the wire unhooked, a throw ends UNKNOWN.
+
+**J-24 (MAJOR) Reed contacts near the track can be operated by locomotive magnets, and a spurious change flips the frog under a moving loco.** (TRACK-4)
+Finding. Every loco has permanent-magnet motor magnets, and sound locos add speaker magnets (M-15: 6313 is a Tsunami2). The route relay follows the reverse reed alone through the P-MOSFET (P5-30, PA-19). With the points normal, a magnet that closes the reverse reed energises the route relay and puts the frog to thrown polarity under the wheels before firmware drops D8, shorting the district. With the points reversed, an opposing field that releases the reverse reed drops the route relay and puts the frog to normal polarity under the wheel. A normal reed held open only gives UNKNOWN and a dead frog (J-4). A magnet between the rails could also act as an uncoupler (roster coupler type not recorded).
+Evidence. TW:58-60, :153, :218; system-review.md:263 (P5-30), :1664 (PA-19); decisions.md:455 (M-15), :238 (D-441).
+Physical check. Possible with a stated change. UNVERIFIED: field strength at the reed position; roster coupler type.
+Action. JQ-4. Prefer microswitches at the tie-bar side of the compliance. In every case build the P5-30 hardware latch: the route relay changes state only with exactly one contact closed, keeps its state with both closed, and the enable opens in hardware with both or neither (G3). If reeds stay, bench test every roster loco passing over and stopped above a fitted reed.
+
+**J-25 (MAJOR) The frog feed is drawn as one wire; it needs a red detected feed and a black feed, and one feed per pair crosses between boxes.** (TRACK-5)
+Finding. TW:192 and row 19 show one feeder from "the detected side of the BD20". The BD20 is on the red feeder only (installation.md:66-67). The SPDT route relay needs two inputs: red from the BD20 detected side and black from the same district's black bus. From the geometry (bypass inside each straight, red on the inner rail) the frog joins the main's inner rail and the bypass's outer rail, so at all four turnouts it is red when closed and black when thrown (inference until metered): NC to red, NO to black. Main's installation.md:106-107 already calls for both feeds on the track side of the BD20; TW differs from the merged doc. T1 and T4 share B1, T2 and T3 share B2, and each BD20 sits in one box (D-456), so one turnout of each pair takes its red frog feed from another box, about 1.1 m straight line across the curve. That puts track-power wiring between boxes (and between 0 V groups under JQ-1 (b), G4).
+Evidence. TW:192, :220; main docs/om/installation.md:42, :57-62, :66-67, :106-108; kitt/layouts/oval-4x8/README.md:30-41, :47-61; decisions.md:253 (D-456), :237 (D-440).
+Physical check. Possible with a stated change. UNVERIFIED: district of each block (J-7); polarity rule until metered.
+Action. Redraw rows 19 and 20 per turnout: NC from the red detected side of the block's BD20, NO from the same district's black bus, COM to the enable NO, enable COM to the frog, 18 AWG. Show the cross-box run, or place each curve's BD20 midway. Commissioning: with track power on and no loco, meter AC volts frog to each stock rail at each end; about 0 V to the rail it should match.
+
+**J-26 (MAJOR) The M-15 B5/B6 short pattern fits both B5 and B6 feeders swapped; the relay design will not cure it.** (TRACK-6)
+Finding. M-15: B5 shorts with T3 and T4 closed, B6 with both thrown (D-323 bans running there). With correct colours and gaps, the routed block's rail at the frog-rail gap matches the frog. If B5 and B6 are both fed with red and black swapped, a train crossing into B5 (closed) or B6 (thrown) shorts at both heel gaps, which matches both halves of M-15. A single swapped block with a bridged gap explains only one half, and correct colours with bridged gaps would short the oval in both positions. A relay-fed frog with the same rule shorts in the same places. B1's false OCCUPIED (system-review.md:456) may share a cause. The open item names the oval's turnouts as SL-E88 or SL-E89; whether their frog link is cut is open, and laid Electrofrogs would need lifting for J-3.
+Evidence. decisions.md:455 (M-15), :356 (D-323); system-review.md:456; main kitt/layouts/oval-4x8/README.md:91-95, :100-119, docs/om/installation.md:46-50, :59-61.
+Physical check. Possible (unpowered meter checks). UNVERIFIED: the cause.
+Action. JQ-7. Before any frog relay is fitted, as part of H-B5B6-shorts with the track unpowered (D-215): read the turnout model; meter each feeder to its rail at B1 to B6 against the red-inner rule; meter each frog-rail gap open; meter the frog to each adjoining rail at each end; include B1's false OCCUPIED. Record cause and fix (D-323).
+
+**J-27 (MAJOR) Over-centre spring and servo: the spring decision is open and the mounting parts are on no list.** (TRACK-7)
+Finding. Peco Streamline turnouts have an over-centre spring; Peco's motor adaptor base without spring relies on it. The fail-safe note assumes the points "hold by their own spring or detent" (q033:34). With the spring and a rigid link the SG90 drives against the spring and can stall continuously, making PA-3's 1 A a standing load. With a compliant link the spring sets the final blade force and the blades rest only at an end; a keep-alive drop past mid-travel lets the spring finish the throw, which differs from D-413's "stops where it is". With the spring removed an unpowered servo can be back-driven and the blades can drift (UNKNOWN, frog dead). No servo mount, linkage wire, slot or bracket is on the BOM or OL, and the table build at each turnout is not recorded.
+Evidence. peco-uk.com turnout motor adaptor base without over-centre spring (read by the area worker; the check could not re-read it, HTTP 429); forum.trains.com/t/peco-code-100-spring-and-tortoise/220536 (forum); review/q033-failsafe-2026-12-20.md:34; system-review.md:1632 (PA-3), :743 (P5-121); decisions.md:74 (D-204), :210 (D-413); BOM:26.
+Physical check. Possible with a stated change. UNVERIFIED: spring presence and force on SL-E88 and SL-E89, SG90 torque, table build.
+Action. JQ-2. A servo mount and linkage design per turnout; end points set so the servo is not stalled at rest; supply sized for the chosen case; power-up twitch bench test with the J-1 start order.
+
+**J-28 (MAJOR) A classic Nano (ATmega328P) cannot host the D-409 readers within D-409 (3).** (NANO-1)
+Finding. The approved Nano node uses 18 of 18 usable pins with no readers. SPI: no pin is free for chip selects and the bus is the MCP2515's (PA-17 again). UART: the one USART (D0, D1) is the USB bridge port used for bench flashing. I2C: the PN532 address is fixed at 0x24, so three readers need a multiplexer on the lamp and relay bus, where a reader fault hangs the bus that drives the lamps and frog-enable. A6 and A7 are analog-only on the ATmega328P (the A000005 manual's header table wrongly labels them "/GPIO"; the chip datasheet governs).
+Evidence. Arduino A000005 manual p.2; Microchip ATmega328P DS40002061B; NN:30-46; review/rfid-bom-test-oval-2026-12-21.md:28; system-review.md:1352 (P-21), :1539 (L-106), :1660 (PA-17), :1716 (PA-45); decisions.md:206 (D-409).
+Physical check. Not possible (readers on the node). Possible with a stated change (separate reader nodes on CAN).
+Action. JQ-17. Do not put readers on a classic Nano node.
+
+**J-29 (MAJOR) The Nano safe state needs more hardware than the Mega's, none of it on an order list.** (NANO-3)
+Finding. The Mega drives lamps through TBD62083APG drivers with no state of their own, dark at reset. The Nano keeps lamp and relay state in I2C chips: the PCA9685 has no reset pin, keeps the last aspect while the bus is hung and resets only below 0.2 V; the MCP23017 keeps its outputs through a Nano reset unless RESET is driven. D-397 (1) and (2) are met on the Nano only with: source-wired lamps, or sink wiring with the lamp rail switched by the keep-alive (D-397 (2) allows either; sink wiring lights every lamp at any PCA9685 power-on reset while the rail is live, NN:73); OE gated by the keep-alive through two series MOSFETs with a pull-up of 4.3 kohm or less against the Adafruit 815's 10 kohm pull-down; a pull-down on MCP23017 RESET (A3 is already in the map); a nine-clock bus clear; Wire.setWireTimeout with every return code checked; and the frog route relay switched by the contacts in hardware. None is on an order list. PA-3 applies to both boards.
+Evidence. NN:43, :68-73, :114-121, :136-155; system-review.md:1720 (PA-47), :1668 (PA-21), :1632 (PA-3), :1198-1200; decisions.md:194 (D-397); BOM:124, :128.
+Physical check. Possible with a stated change. UNVERIFIED: PCA9685 VDD falling below 0.2 V when switched off with the bus pulled up (NN bench test 11).
+Action. Count these parts and NN bench tests 1 to 11 against any Nano option.
+
+**J-30 (MAJOR) Nano memory fits the turnout firmware without readers but is marginal with them; nothing has been compiled.** (NANO-4)
+Finding. ATmega328P: 2,048 B SRAM; 30,720 B flash with the 2 kB bootloader. The Nano note estimates 0.8 to 1.1 kB RAM without readers. A PN532 driver adds at least a 64 B buffer and per-reader state. Flash for NmraDcc, an MCP2515 library, Wire, PCA9685 and MCP23017 code, Servo, a PN532 driver and the safety logic is estimated at 25 to 35 kB. The Mega has 8 kB SRAM and 256 kB flash; the Nano Every 6 kB and 48 kB; the Nano R4 32 kB and 256 kB. P5-35 notes the D-395 "Nano RAM" bench check lapsed after D-408.
+Evidence. A000005 manual p.2; ABX00028 manual p.2; ABX00142 datasheet pp.5-6; NN:86-90; system-review.md:273 (P5-35); decisions.md:192 (D-395).
+Physical check. UNVERIFIED: compile the full firmware for the chosen board.
+Action. If any Nano is chosen, compile the full sketch with readers before ordering, keep 25 % SRAM free and restore the RAM check to the D-395 list.
+
+**J-31 (MAJOR) Nano Every (ATmega4809): one free UART and a 3.5 V input threshold, so still one reader within D-409 (3) on the standard core.** (NANO-5)
+Finding. USB goes through a SAMD11 bridge on PB04/PB05, so Serial1 on D0/D1 is free for one HSU reader. 23 header GPIO are usable (D0 to D13, A0 to A7, AREF). VIN takes up to 21 V through an MPM3610; the +5V pin is "Power Out". The standard megaAVR core defines only Serial and Serial1 for this board (variants/nona4809/pins_arduino.h; UART.h), so readers 2 and 3 need the shared SPI bus or a third-party core with PORTMUX remapping (UNVERIFIED). The ATmega4809 VIH is 0.7 VDD, 3.5 V at 5 V, so a 3.3 V PN532 MISO needs a buffer (verified). Timers differ (TCA0, TCB0 to TCB3), so the 38 kHz drive, Servo and NmraDcc need porting checks (UNVERIFIED).
+Evidence. ABX00028 manual pp.2, 4, 5, 8; Microchip DS40002016B Table 4-16 p.17; ArduinoCore-megaavr variants/nona4809/pins_arduino.h and cores/arduino/UART.h; NN:26.
+Physical check. Not possible within D-409 (3) on the standard core; possible with a stated change (remapped UARTs, UNVERIFIED) or with reader nodes.
+Action. Consider the Every only with a proven core exposing USART0 and USART2 on header pins and a TTL buffer on any SPI MISO.
+
+**J-32 (MAJOR) Nano R4 (RA4M1): on-chip CAN removes PA-17 by design, but reader MISO fails its input threshold, the pin budget is full and the stock Servo library starts at 1500 us.** (NANO-6)
+Finding. RA4M1 at 5 V; VIN 6 to 21 V; 21 GPIO at 8 mA; Serial over native USB, so Serial1 on D0/D1 is free; on-chip CAN on D4 (TX) and D5 (RX) with an external transceiver, which the ISO1042 VCC1 range matches. With CAN off the SPI bus, a reader lead fault can only affect readers. The RA4M1 needs VCC x 0.8 = 4.0 V for a high on peripheral inputs (Table 2.4), so the PN532's 3.3 V MISO needs a 74AHCT125-class buffer enabled by each chip select. The listed functions (one HSU reader, two SPI readers with two chip selects, CAN, DCC, servo, keep-alive and readback, three IR receivers, one carrier, PCA9685 OE, I2C, with contacts, beam enables and frog-enable on an MCP23017) sum to 20 pins; the 21st can be the MCP23017 RESET or a district-live input, not both, and nothing is left for BD20 inputs or a node id strap. In arduino-libraries/Servo src/renesas/Servo.cpp, writeMicroseconds() before attach() is ignored and attach() starts at DEFAULT_PULSE_WIDTH 1500 us, so the D-204 mitigation of writing the sensed end first does not work on the R4 (verified). D-395 approved an ATmega328P node; an RA4M1 is a new platform. NmraDcc, the R4 CAN library and attachInterrupt on D2 are UNVERIFIED on the Renesas core.
+Evidence. ABX00142 datasheet pp.5, 7, 9, 10, 13 (docs.arduino.cc/resources/datasheets/ABX00142-datasheet.pdf); Renesas R01DS0355EJ0100 Table 2.4; arduino-libraries/Servo src/renesas/Servo.cpp, src/Servo.h; system-review.md:1349 (P-18), :1352 (P-21), :1660 (PA-17).
+Physical check. Possible with a stated change (MISO buffer, MCP23017, servo power held off until the sensed-end pulse runs). UNVERIFIED: Renesas library support.
+Action. Treat the R4 as a later candidate after a bench prototype: one R4, an ISO1042, a 74AHCT125 on reader MISO, one HSU reader; prove NmraDcc, CAN against an MCP2515 node, watchdog reset to a safe state, loop time with readers, and servo start with V+ held off until attach() and the sensed-end pulse have both run.
+
+**J-33 (MAJOR) A Mega per pair does not fit as drawn: pins, readers, 5 V budget, lead lengths and DCC district.** (NANO-10)
+Finding. A second turnout adds about 27 pins (servo, two contacts, three receivers, three beam enables, frog-enable, readback, 16 lamps) to 49, about 76 of 68; it fits only with lamps on shift registers or expanders. A pair box serves six readers against three UARTs. The logic buck load would be about 1.19 A (0.2 board + 2 x 0.43 + 0.13 R1SX) against the 1.2 A derating, and two servos need their own rails. Centres are 0.81 m (T1 to T2) and 1.12 m (T1 to T4), so a centred box gives leads of 0.4 to 0.6 m and a box at one turnout 0.8 to 1.1 m, against D-456's few inches; TSSP4038 outputs (33 kohm internal pull-up) on those leads need a stronger pull-up and a noise check (UNVERIFIED). If a pair spans two districts, the node needs two optos and two decoders (NmraDcc on two streams UNVERIFIED).
+Evidence. system-review.md:1565, :1608 and :1361 (node logic buck, P-30), :1632 (PA-3), :1660 (PA-17), :1736 (PA-55), :1353 (P-22); TW power table; NN:12, :82; main kitt/layouts/oval-4x8/track-plan.svg; decisions.md:209 (D-412), :237 (D-440), :253 (D-456).
+Physical check. Not possible as drawn; possible with stated changes (lamp drivers, 2 A buck, one district per pair, three readers per node).
+Action. JQ-18. Not advised.
+
+**J-34 (MAJOR) Cost: the Nano family is a few dollars per node either side of the Mega; once readers need their own nodes the Mega is cheapest on the oval; the pair saving is small.** (NANO-8, NANO-11)
+Finding. Per-node board-dependent parts are in the D-539 section below. The Nano-family figures exclude the Nano-only safe-state and level parts (J-8, J-29, J-31, J-32), so their savings are overstated by those parts (small; not priced). The test-oval figure of $1,031.89 CAD for the Nano option is computed ($1,003.69 at BOM:176 plus the $28.20 MCP2515 line at BOM:72 and :184); no source states it. The Nano per pair is not possible (NN pair node: 18 of 18 pins, no RESET pin, 1.16 A of 1.2 A). Each node removed saves about $94.66 CAD; a pair node adds a larger buck and lamp shift registers (about $20 to $25, parts not chosen). Net saving: about $120 CAD on the oval (3 sets for 5), about $255 to $300 CAD at full size (4 fewer nodes; pair count taken from D-396, since D-528 does not state it). All estimates. On the oval every lap passes T1 to T4, so one dead node stops laps under either plan.
+Evidence. BOM:20-37, :50, :72, :100, :122, :176, :184; OL:77; DigiKey.ca pages read 2026-12-22 (A000067, ABX00028, ABX00143, A000005); NN:50-55, :82; decisions.md:193 (D-396), :325 (D-528); main kitt/layouts/oval-4x8/block_signals.toml:13-14.
+Physical check. Not applicable (cost of the options found possible).
+Action. Use the per-node table in the report. Read Keyestudio, Adafruit 815 and clone prices on a seller page at order time. State the full-size reader-node count before a full-size total.
+
+**J-35 (MINOR) Wiring gauge and drops are sufficient; the barrel adapter and servo lead connectors have no rating; no C13 cord is listed.** (POWER-8)
+Finding. The GST lead is 16 AWG, 1000 mm. 18 AWG pairs up to 3 m drop about 0.15 V at 1.22 A. A 1 m 26 AWG servo extension (about 0.134 ohm/m out and back) drops about 0.27 V at 1 A, leaving about 4.7 V. The 5.5 x 2.1 barrel-to-screw adapter (row 2) has no rating and must pass 3.34 A or 5 A. MEAN WELL rates its quick-adapter plugs at 5 A or 7.5 A by type; the P1J figure was not resolved. The 2.54 mm Dupont servo plug and the shield terminal have no published rating. The GST has an IEC C14 inlet and no C13 cord is listed (P-53).
+Evidence. GST40A-SPEC p.3, pp.4-5; TW:202-206, :216; decisions.md:253 (D-456); system-review.md:1399 (P-53), :1550 (L-116).
+Physical check. Possible with a stated change. UNVERIFIED: adapter, P1J and Dupont ratings.
+Action. An adapter or panel jack rated 5 A or more, or land the 16 AWG lead on the strip; add the C13 cord; 22 or 24 AWG for servo extensions over about 0.5 m; servo current off the shield (J-11).
+
+**J-36 (MINOR) Inrush: buck I2t against the node fuse, switched-rail capacitance and hot-plugging are unchecked.** (POWER-9)
+Finding. GST cold-start inrush is 35 A at 115 VAC; set-up 1000 ms. Each OKI has 0.16 A2s inrush, about 0.48 A2s for three through one 2 A fast-blow; the fuse's melting I2t is not read. Closing the keep-alive relay into servo and lamp capacitance gives a current step; added bulk capacitance must stay within the OKI's 300 uF or 3300 uF limit. Hot-plugging 12 V rings the input capacitors; the OKI's 36 V maximum is well above 2 x 12 V. D-204 is a firmware rule and does not cover the servo's own reaction when V+ first arrives (J-1).
+Evidence. GST40A-SPEC and GST60A-SPEC (inrush, set-up); OKI MDC_OKI-78SR-W36.C01 p.3; decisions.md:74 (D-204), :236 (D-439).
+Physical check. Possible. UNVERIFIED: fuse I2t; accessory buck if a 2 A part is chosen.
+Action. Fuse melting I2t at least 3 to 5 times the buck inrush sum; accessory buck rated 30 V input or more; one scope measurement of the 12 V input at hot-plug.
+
+**J-37 (MINOR) Back-powering paths between rails that start independently.** (POWER-10)
+Finding. Under HSU the 2N7002 shifter blocks back-feed into a dead reader (J-15). A reader powered before the Mega can drive its TX line into an unpowered Mega RX through the Mega-side pull-up path and pin clamps; with SPI kept, MISO behind 100 ohm does the same. With the keep-alive open and the Mega running, D9 pulses feed the servo signal input with V+ removed (SG90 input circuit not published, UNVERIFIED). Feeding 5 V into the Mega 5V pin with VIN open reverse-biases the on-board regulator; the LD1117S50 is the Arduino Rev3e part and the KS0002's own regulator is not identified (P-15). The OKI starts into a pre-biased output, so back-feed does not stop the logic buck from starting.
+Evidence. Elechouse V3 guide and schematic; main hardware/parts/arduino-mega-2560.toml:25, :27; system-review.md:1346 (P-15), :1352 (P-21), :1673; OKI datasheet (pre-bias start-up).
+Physical check. Possible with a stated change. UNVERIFIED until bench measurement.
+Action. Switch the reader rail with the logic rail, or feed the reader buck from the logic rail's power-good. Firmware stops servo pulses whenever the keep-alive is not fed. Bench-check with a meter in the signal lines.
+
+**J-38 (MINOR) Frog relay rating (D-541 (7)): the G2R-1-E is adequate under a switching rule; retry pulses and contact wetting to note.** (TRACK-8)
+Finding. Omron G2R-1-E: 16 A at 30 VDC resistive, 16 A continuous, 125 VDC maximum; 5 VDC coil 106 mA, 47 ohm, about 0.53 W, must operate 70 %, release 15 %; 5,000 VAC coil to contacts; operate 15 ms max, release 5 ms max (20 ms with a diode). UL and CSA list 16 A for the NO contact only. The fault current through a frog is cut by the DRV8874 at 6 A min, 10 A typ within about 3 us, but retried every 2 ms, and on booster districts nothing ends the retries (J-7); the 16 A continuous rating covers this, and adequacy does not depend on a fast clear. If the route relay changes over while the enable relay is closed with a wheel on the frog, the frog takes the wrong polarity for up to the operate time. The G2R-1-E minimum permissible load is 100 mA at 5 VDC; under the switching rule the route contacts never make or break current, and an idle loco or lit car may draw less, so contact film can build over time. BOM line 8 still lists G2R-2 at 5 A (PA-54); OL:15 has the G2R-1-E.
+Evidence. Omron G2R datasheet (RS copy) pp.4-8, approvals UL E41643, CSA LR31928; TI DRV8874 SLVSF66A; system-review.md:669 (P5-110), :1628, :1734 (PA-54); review/dcc-feed-to-nodes-2026-12-21.md:15; OL:15; BOM:27; decisions.md:338 (D-541 (7)).
+Physical check. Possible. UNVERIFIED: NC contact rating (approvals list NO only); break-before-make transfer.
+Action. JQ-6. G2R-1-E for both frog relays; frog current made and broken only by the enable NO contact; route relay changes over only with the enable open (drop D8, wait 25 ms or more, move; after the far contact closes wait 25 ms and a settle time before D8 high). Fix BOM line 8. Add a frog continuity check to periodic maintenance.
+
+**J-39 (MINOR) Gaps, joiners and turnout hands: counts hold; the heel joints cannot be soldered; track parts are on no list.** (TRACK-9)
+Finding. Every turnout heel is a block boundary, so all four rail ends at each heel are insulated: 16 positions, matching the README and D-214. The two frog-rail gaps are also the Electrofrog's frog isolation. D-541 (5) "solder every joint" cannot apply at these 16 joints; they are also where expansion movement can be taken. From the plan, T1 and T3 are right-hand (SL-E88) and T2 and T4 left-hand (SL-E89). SL-E88 and SL-E89 are 258 mm, 12 degrees, 1524 mm radius per retailer listings (not the Peco catalogue). The README assumes "#4 or #5 turnouts about 9 in long"; 258 mm shortens the isolated straights and bypass. The owner work list's "Large #5.5" does not match a 12 degree frog (about #4.7 by cot 12 degrees). Insulated joiners, closure bonds and frog wires are on no BOM.
+Evidence. main kitt/layouts/oval-4x8/README.md:30-41, :56-61, :100-119; docs/om/installation.md:46-50; decisions.md:84 (D-214), :338 (D-541); footplate.co.uk and railsofsheffield.com SL-E88 and SL-E89 listings (read 2026-12-22); handoff/owner-work-list-2026-12-20.md:28.
+Physical check. Possible. UNVERIFIED: bypass geometry at 2 in centres with 258 mm turnouts.
+Action. Track BOM per turnout: 4 insulated code 100 joiners, 2 closure bonds, frog wire; 2 SL-E88 and 2 SL-E89 plus spares. Mark the 16 heel joints insulated and unsoldered on the geometry file. Ask Cirkitt to check the oval geometry with 258 mm turnouts and to evaluate the D-541 (5) thermal expansion (G14).
+
+**J-40 (MINOR) Track-to-node isolation: contact leads sit at the boundary with no stated separation.** (TRACK-10)
+Finding. Node 0 V meets the track at the 6N137 DCC tap, the BD20 sense transformers (no rating published), the frog relays (5,000 VAC coil to contact) and the point contacts, whose leads run beside the rails and frog wire. A single reed lead touching a rail only shifts the floating node domain to that rail's potential, with no current. All four nodes share one 12 V supply and its 0 V, so a reed lead touching one rail at one node and any lead touching the other rail at another node puts the district short (6 to 10 A pulses) through two 24 AWG contact leads, the node ground traces and the shared 12 V return. The servo linkage must touch only plastic at the tie bar.
+Evidence. TW:58-63, :133, :156, :202, :217-221, :227; system-review.md:1710 (PA-42); Omron G2R datasheet; main hardware/parts/nce-bd20.toml.
+Physical check. Possible with a stated change. UNVERIFIED: BD20 isolation; contact rating; perfboard spacing.
+Action. Keep frog relay contacts, frog and feeder terminals and BD20 wiring on one board edge apart from logic, and record the spacing in the P5-24 barrier table. About 1 kohm series and a clamp at each contact input. Route contact leads apart from feeders. Consider a fuse or PTC per node 0 V return or per lead. Plastic horns and a non-conducting link.
+
+**J-41 (MINOR) Wrong and half throw: outcomes as designed, once J-3, J-23 and J-24 are applied.** (TRACK-11)
+Finding. (a) Servo stops mid-travel: neither contact made, UNKNOWN, enable open, frog dead, signals stop; blades mid-gap, or at an end with the spring kept; protection against an overrun is the stop signal and D-249's lined check only. (b) Points fully at the wrong end: the route relay follows the actual end, the command mismatch keeps D8 low and the frog dead (J-4 applies). (c) Linkage broken: correct only if the contacts sense the tie bar (J-23). (d) A trailing entry from the leg not set shorts at the frog-rail gap; D-441 latches the district off on the command station, while on A1 or A2 the short repeats on every DRV8874 retry (J-7). (e) Contact chatter or a spurious closure: needs the P5-30 latch. TW row 18a drops the enable on any foul, wider than D-413 (P5-31).
+Evidence. TW:59-63, :218-219; decisions.md:192 (D-395), :210 (D-413), :238 (D-441), :405 (D-249); main docs/om/installation.md:95-111; system-review.md:263 (P5-30), :265 (P5-31), :669 (P5-110).
+Physical check. Possible (bench and commissioning tests after the D-451 conditions).
+Action. Add cases (a) to (e) to the D-395 bench checks and to the commissioning step for frog relays.
+
+**J-42 (MINOR) Chip selects and the MCP2515 RESET float.** (BUS-9)
+Finding. Mega pins are inputs during reset and the bootloader, so D53 (and D22 to D24 if SPI readers stay) float, and every SPI device can be selected at once. The MCP2515 RESET pin (VIH 0.85 VDD) is connected to nothing, and the datasheet's RC is on no list. The MCP2515 SO is high impedance while CS is high. D53 also floats while a target is held in reset for ISP (G10).
+Evidence. system-review.md:1348 (P-17), :1471 (L-41), :733 (P5-120), :1668 (PA-21); TW:207, :234.
+Physical check. Possible with a stated change.
+Action. 10 kohm pull-up on D53 and any other CS; MCP2515 RESET RC; D53 as output first in setup(); MCP2515 reset over SPI at boot; parts on the order list.
+
+**J-43 (MINOR) CAN termination, node spacing, listen-only acknowledgement and the gateway terminal.** (BUS-10)
+Finding. The chain is terminator, T1, T2, T3, T4, gateway, about 5 to 7 m at 125 kbit/s with no stubs if each box has IN and OUT jacks. The gateway end can get two terminators (the SH-C30G's built-in 120 ohm, switching not published, plus one at the breakout), giving 40 ohm. TN-9.7.1.1 asks for 0.3 m between nodes. A listen-only gateway sends no ACK, so a single powered node retransmits without end and bring-up with one node fails (safe: the Pi sees silence). The SH-C30G 4-pin terminal has an isolated +5V output that must stay unconnected, and the maker page gives two different terminal orders, so a wrong landing at the row 12 breakout could put CAN_H or CAN_GND on it. MCP2515 bit timing with the 8 MHz crystal is not recorded. The CAN island has no static drain (P5-48).
+Evidence. TW:210-212 (rows 10 to 12); NN:194-206, :241; review/can-pi-gateway-2026-12-21.md:45-46, :131, :143; system-review.md:1327 (P-6), :1420 (P-64), :1730 (PA-52), :299 (P5-48).
+Physical check. Possible with a stated change. UNVERIFIED: SH-C30G terminator switching and terminal order.
+Action. One terminator at each end only; 60 ohm across pins 1 and 2 with power off; patch leads 0.3 m or more; meter the gateway terminal order before connecting; bring up with two active nodes; record the bit timing and sample point; settle the island reference.
+
+**J-44 (MINOR) TBD62083APG lamp drivers: pinout and internal input pull-down confirmed.** (BUS-11)
+Finding. Inputs I1 to I8 on pins 1 to 8, GND 9, COMMON 10, outputs O8 to O1 on pins 11 to 18. The equivalent circuit (p.2) shows an input series resistor, a resistor to GND, then a second series resistor to the DMOS gate: an internal pull-down, value not given. IIN(OFF) is 1 uA maximum at 0 V. The table gives VIN(ON) 2.5 V as a maximum condition (IOUT 100 mA, VOUT 2 V) though p.1 labels it minimum, and IIN(ON) 0.1 mA maximum at 2.5 V. Lamps stay dark with floating Mega pins, provided the lamp rail is switched as J-1 requires.
+Evidence. Toshiba TBD62083A/TBD62084A datasheet 2026-05-13 pp.1-5 (toshiba.semicon-storage.com/info/docget.jsp?did=29893); BOM:122, :128; TW:223-224; system-review.md:1185-1196 (K-9).
+Physical check. Possible.
+Action. External 100 kohm pull-downs optional. Set lamp pins LOW early in setup().
+
+**J-45 (MINOR) Read throughput: separate UARTs let readers poll in parallel, which D-409 (1) does not yet allow.** (RFID-8)
+Finding. P5-148 gives about 1.3 attempts per reader at 60 mph scale with alternating fields (about 30 ms per exchange, estimate; dwell 114 ms). With HSU and no field switching, each reader gets about 3 attempts. UART time is about 3 to 4 ms per 40 bytes at 115200, so the RF exchange dominates. InAutoPoll exists (AN10609_3 section 3.4.3). Parallel polling departs from D-409 (1) and needs the owner's amendment (JQ-13). No maximum scale speed over readers is recorded.
+Evidence. system-review.md:844 (P5-148); review/rfid-13mhz-2026-12-20.md:52-61; decisions.md:206 (D-409 (1)).
+Physical check. Possible. UNVERIFIED: exchange time (bench).
+Action. Set a maximum scale speed over readers; require two or more attempts per dwell at that speed; time-stamp reads on the Mega.
+
+**J-46 (MINOR) Reader lead, pocket and reset.** (RFID-10, RFID check missed items)
+Finding. HSU needs 4 cores (GND, 5 V, TX, RX). Leads leave the board at 90 degrees to the antenna. The board (42.7 x 40.4 mm) is wider than HO ties (about 30 mm), so the pocket goes into the table top under the cork with leads dropping through a hole. PN532 ESD rating is 2 kV HBM, so the board stays covered. Heat in a closed pocket is up to about 0.9 W per board (5 V x 0.18 A input), the IC's own Ptot limit being 0.5 W. RSTPDN is fixed by a 10 kohm and 20 kohm divider and brought out only on the 1.27 mm J1 pads, not the 4-pin header; a hung reader can be recovered only by cycling the shared reader buck, which drops all three.
+Evidence. system-review.md:733 (P5-120); Elechouse V3 guide p.4; Elechouse schematic (R1, R9, J1); NXP PN532/C1 Table 290 p.194; review/rfid-13mhz-2026-12-20.md:48.
+Physical check. Possible with a stated change. UNVERIFIED: tie length and cork width; reset interface stage.
+Action. Add to the drawing: 4-core shielded lead, vertical exit, pocket depth, material and cover, latching connector at the node. Either wire J1 RSTPD_N to a Mega pin (D11, D12, D29) through a suitable open-drain or divider stage, or switch power per reader.
+
+**J-47 (MINOR) 3.3 V Nanos and clone chips are not suitable.** (NANO-7)
+Finding. The Nano 33 IoT, 33 BLE and ESP32 run 3.3 V logic with an on-module radio kept off only by firmware (PA-11). D-344 bars wireless on the delivery machines; for turnout nodes PA-11 is the basis. Their pins are not 5 V tolerant, so the TSSP4038 output, the 6N137 pull-up and 5 V headers need level work. Clones on other chips (for example LGT8F328P) differ in fuses, BOD and watchdog (UNVERIFIED).
+Evidence. A000005 manual p.4; system-review.md:1648 (PA-11), :1353 (P-22); decisions.md:141 (D-344). Facts on the 3.3 V boards from general knowledge, datasheets not read (UNVERIFIED).
+Physical check. Not possible without level shifting on several links.
+Action. Exclude these boards. Any clone used must have the ATmega328P, with bootloader and fuses recorded at the H6 check.
+
+**J-48 (MINOR) Power entry differs between Nano boards, and two 5 V rails create back-power paths.** (NANO-12)
+Finding. Mega: buck to the 5V pin (TW row 4). Classic Nano: VIN 7 to 15 V or regulated 5 V on pin 27. Every: +5V is "Power Out" from the MPM3610, back-feed UNVERIFIED; VIN up to 21 V. R4: 5V is "USB power" behind a power-OR circuit; VIN 6 to 21 V. For the Every and R4 the safe entry is 12 V on VIN from the fused node feed, with the OKI rail for lamps, relays and IR. Board I/O pins then connect to chips on the other rail, so when one rail is down current back-powers through the I/O clamps.
+Evidence. A000005 manual p.2; ABX00028 manual pp.2, 6, 8; ABX00142 datasheet pp.9, 13; system-review.md:1740 (PA-57); TW row 4.
+Physical check. Possible with a stated change. UNVERIFIED: 5V-pin back-feed on the Every and R4; injection limits.
+Action. If a Nano-family board is chosen: 12 V to VIN, the board 5V pin not tied to the node buck, I2C chips, pull-ups and TSSP4038 VS on the board's own 5V output or sequencing proven; the PA-57 flashing step.
+
+**J-49 (MINOR) Watchdog and reset behaviour must be bench-proven on the chosen board; the keep-alive stays the primary safe path.** (NANO-13)
+Finding. ATmega328P watchdog 16 ms to 8 s, staying enabled after a watchdog reset (old bootloaders can loop; Optiboot clears it). Mega stk500v2 bootloaders are reported to loop on a watchdog reset (UNVERIFIED, P5-35). ATmega4809 has window mode; RA4M1 has WDT and IWDT. On every board D-329 layer 4 (the keep-alive cut, once J-1 is made) is what makes a hung or resetting board safe. The pre-attach servo write works on the AVR and megaAVR cores only; on the R4 the stock library starts at 1500 us (J-32).
+Evidence. NN:123-129, :151-152; system-review.md:273 (P5-35), :743 (P5-121), :1632 (PA-3); ABX00028 manual p.2; R01DS0355EJ0100; arduino-libraries/Servo src/megaavr/Servo.cpp, src/renesas/Servo.cpp.
+Physical check. Possible with a stated change. UNVERIFIED until bench test.
+Action. P5-35 bench checks on the chosen board: 10 watchdog resets in a row with no loop, the servo never moving at reset, lamps dark then red.
+
+Refuted in checking. These claims from the area results were dropped or reversed by the checks:
+- RFID-11 (tag UID length not confirmed): refuted. The Olimex page states a 7-byte UID; the fact is now in J-18.
+- RFID-4's action to correct the brief's "PA-17 readers" reference to PA-39: refuted. PA-17 is the reader shared-SPI finding and the brief named it correctly.
+- BUS-1's statement that deselected readers drive MISO "even when every reader is healthy" as a datasheet fact: reduced to an inference. NXP Fig 18 p.82 draws MISO released outside NSS low; the text says push-pull. The SPI option still fails on level margin and clamp current (J-14).
+- RFID-1's level margin of -0.3 to +0.4 V: corrected to -0.45 to +0.4 V (VIH 3.0 to 3.15 V).
+- POWER-2's choice of the G2R-1-E as the keep-alive relay: refuted by its 100 mA minimum load at 5 VDC; G2R-2 DC5 used (J-1).
+- POWER-3's "central 2 A reader regulator not possible at maker maximum": overstated. It exceeds its rating only with every field on; about 1 A under D-409 (1).
+- POWER-4's supervisor as a need and its 4.5 V speed-grade limit as UNVERIFIED: the speed grade is verified and fuse 0xFC is sufficient by Atmel's production-test note; a supervisor is an alternative.
+- POWER-1's "NXP maximum" of 0.21 A per reader: IDVDD and IAVDD are typical and SVDD is unused; 0.181 A used.
+- POWER-7's "shorts on any 5 V rail do not reach the 12 V side": holds for hard shorts only (J-13).
+- BUS-6's "runs below its minimum load": the R1SX has no minimum load; its output is unspecified below 10 % (J-21).
+- BUS-11's internal pull-down as UNVERIFIED: confirmed from the equivalent circuit (J-44).
+- BUS-3's lower-rate fallback and the RFID check's preference for 57600: 57600 runs at +2.1 % on the stock core, outside NXP's range; 38400 is used (J-15).
+- RFID-5's conclusion that staggered readers avoid cross-reads and need no field switching: refuted; staggering fixes jamming only, and D-409 (1) still applies (J-17, JQ-13).
+- RFID-9's "per-node reader buck (0.45 A)": 0.45 A is a load estimate with no rating attached; lead drop is about 40 to 50 mV per metre, not 20 mV.
+- RFID-10's 0.5 W pocket heat: about 0.9 W per board.
+- TRACK-4's roster evidence (interlock:41 is a rule-of-thumb table with no roster) and its reverse-case mechanism: corrected (J-24).
+- TRACK-6's alternative cause (single swap with a bridged gap "gives similar results"): refuted; only both B5 and B6 swapped explains both halves of M-15 (J-26).
+- TRACK-10's single-fault mechanism: a single lead fault gives no current; the hazard needs a double fault across nodes (J-40).
+- NANO-9's statement that T1 with T4 are the physically close pair: refuted; T1 with T2 are closer (0.81 m).
+- NANO-11's full-size net saving of $250 to $380 CAD: corrected to about $255 to $300 CAD; $380 was the gross figure.
+- NANO-13's "pre-attach write holds on every board": refuted for the Nano R4 (J-32).
+- NANO-5's 22 header GPIO and "believed" VIH: 23 GPIO; VIH 3.5 V verified.
+- NANO-6's 21 of 21 pin budget: the listed functions sum to 20; the 21st must be named (J-32).
+
+### Mega or Nano, and one controller per turnout or per pair (D-539, for the stakeholder report)
+
+D-539 asks whether a Nano can meet the turnout node requirements (D-395, D-397, D-409, D-412, PA-3, PA-17, PA-45), the cost difference against the Mega, and one controller per turnout against one per pair (D-387, D-456, D-408), each with the D-527 check. D-408 stays the working assumption until the report.
+
+Requirements check:
+
+| Requirement | Mega 2560 + shield (D-408) | Classic Nano (D-395) | Nano Every | Nano R4 |
+|---|---|---|---|---|
+| Readers on the node within D-409 (3) | Yes, three on HSU (J-15) | No (J-28) | One on Serial1; more need SPI or a non-standard core (J-31) | One on HSU plus two buffered SPI; CAN on-chip so reader faults cannot silence CAN (J-32) |
+| Per-beam emitter drive and readback (P5-113, PA-3) | Yes (D25 to D28) | Only via MCP23017 or polled CAN (J-8) | Pins available; timers to port | Via MCP23017 |
+| Lamps dark on controller failure (D-397 (2)) | TBD62083APG, no state, internal pull-down (J-44) | PCA9685 OE gate, RESET, bus clear needed (J-29) | As classic Nano | As classic Nano |
+| Reader MISO level at 3.3 V | Fails on SPI; HSU is level-shifted | Not applicable | Fails (VIH 3.5 V) | Fails (VIH 4.0 V) |
+| Memory | 8 kB / 256 kB | 2 kB / 30.7 kB, marginal with readers (J-30) | 6 kB / 48 kB | 32 kB / 256 kB |
+| Servo start without movement | Pre-attach write works | Works | Works | Stock library starts at 1500 us (J-32) |
+| Pins used | 49 to 53 of 68 | 18 of 18 without readers | about 20 of 23 with one reader | 21 of 21 |
+| Platform risk | Known | Known (D-395) | Core and timer porting | New platform, libraries UNVERIFIED |
+
+Cost per node, board-dependent parts only, CAD before tax and shipping (Nano-family figures exclude their extra safe-state and level parts, J-34):
+
+| Board option | Parts | Per node | 5 sets vs Mega | About 20 nodes vs Mega |
+|---|---|---|---|---|
+| Mega KS0002 + KS0006 + 2 TBD62083APG + MCP2515 set | $35.63 + $12.12 + $8.82 + $5.64 | $62.21 | baseline | baseline |
+| Genuine Nano A000005 + MCP23017 + Adafruit 815 + MCP2515 set | $38.68 + $2.71 + $22.45 + $5.64 | $69.48 | +$36.35 | +$145.40 |
+| Clone Nano | $13.14 in place of $38.68 | $43.94 | -$91.35 | -$365.40 |
+| Nano Every ABX00028 | $20.00 board | $50.80 | -$57.05 | -$228.20 |
+| Nano R4 ABX00143, no MCP2515 set | $20.02 + $2.71 + $22.45 | $45.18 | -$85.15 | -$340.60 |
+| Genuine Arduino Mega A000067 | $75.11 + $12.12 + $8.82 + $5.64 | $101.69 | +$197.40 | +$789.60 |
+
+Prices: DigiKey.ca read 2026-12-22 (A000067 $75.11, 3,372 in stock; ABX00028 $20.00, 3,207 in stock; ABX00143 $20.02, 552 in stock; A000005 $38.68, currency not labelled on the page); Keyestudio KS0002 and KS0006 from BOM:100, read 2026-12-20 at 1.4426 CAD per USD and not re-read; other parts from the BOM as cited in J-34.
+
+Once readers need their own nodes (any Nano-family board on the oval except the R4 with buffers), four reader nodes are added (one per box, D-456). Common reader-node parts: ISO1042 $9.84, R1SX $7.35, 2 RJ45 $3.56, OKI $8.52, perfboard and terminals $12.00 estimate. Reader node: genuine Nano $85.59, Every $66.91, R4 $61.29, Mega $94.66. Oval totals against the Mega with readers on HSU: genuine Nano about +$378.71, Every about +$210.59, R4 about +$160.01. At full size reader nodes are needed for any board (J-16), so the difference is the per-node figure times the node count.
+
+One controller per pair: it reverses D-387 (SAFETY) and D-329 layer 5 (J-9). A Mega per pair does not fit as drawn (J-33). A Nano per pair is not possible (J-34). The net saving is about $120 CAD on the oval and about $255 to $300 CAD at full size (estimates). On the oval one dead node already stops laps, so the saving buys no running benefit; at full size a dead pair node takes out both turnouts of an interlocked pair.
+
+Ron's reading for the report: keep one Mega 2560 per turnout (D-408 made final), readers on HSU (PAQ-3 (a)), and reader nodes of the same design at full size. The Nano R4 is a candidate for later only after a bench prototype (J-32). The owner's choices are JQ-17 and JQ-18.
+
+### Owner questions
+
+Asked only where a recorded decision or the drawing is physically impossible as drawn or needs a choice. Each offers "Wait for stakeholder report" (D-526): that answer defers the item to the D-525 report as an open question with these options (D-533), and Ron's work continues without it. JQ-9, JQ-10, JQ-17 and JQ-18 restate parts of Q-183 that D-539 already deferred; JQ-6 is D-541 (7), also deferred.
+
+#### JQ-1 How the 12 V reaches the four turnout nodes (J-10; refines Q-132 and PQ-10)
+
+The four-node worst case is about 58.7 W and the typical load about 20 W; the ordered GST40A12 is 40 W.
+
+- (a) One GST60A12-P1J for T1 to T4. How: one certified floating 60 W supply, a 2 A fast-blow fuse per node, the bench-measured four-node worst case confirmed under about 48 W first. Pros: one mains plug, matches PQ-10 (a). Cons: 98 % on the paper worst case, no margin; derating at 120 VAC not read. Effect on the rest: D-403 and D-408 recorded as amending D-242 for these nodes; one 0 V group.
+- (b) Two GST40A12-P1J, two nodes each. How: each supply feeds two nodes through fused radial pairs. Pros: about 73 % each on the paper worst case; one supply fault stops two nodes. Cons: two mains plugs, twice the earth leakage; two 0 V groups, so a frog feed or BD20 lead between boxes on different supplies joins them (J-25, G4). Effect: pair the nodes so cross-box frog feeds stay within one supply (T1 with T4, T2 with T3).
+- (c) One certified supply per node (D-242 as recorded). How: four supplies. Pros: full fault separation. Cons: four plugs, four 0 V groups, more leakage. Effect: every cross-box feed joins 0 V groups.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (b), unless the bench-measured worst case is under about 48 W, then (a). All options fail in the safe direction.
+
+#### JQ-2 Servo holding, the Peco spring and servo power (J-5, J-27; D-540 extension)
+
+- (a) Keep the spring; compliant link; servo powered only during a move. How: Peco sprung tiebar kept, servo end points set so it is not stalled at rest, servo V+ switched by D6 in series with the keep-alive and on only during a commanded move plus settle time; the turnout passive safe state recorded as D-329 layer 4 and q033 item 4, extended by analogy to D-540. Pros: blades stay at an end with no power; no standing stall; a hung or browned-out Mega has no live servo between moves. Cons: one more pin and a series switch; contacts must sense the tie-bar side (J-23). Effect: accessory buck sized on brief stalls (J-11); D-397 keep-alive unchanged.
+- (b) Keep the spring; servo powered whenever the keep-alive runs (as drawn). Pros: no extra switch. Cons: standing stall if end points are tight; servo live between moves. Effect: accessory buck sized for continuous stall.
+- (c) Remove the spring; the servo holds the blades. Pros: no spring force. Cons: needs servo power at all times, which conflicts with the keep-alive cut; blades can drift with power off. Effect: D-540-style passive state not met.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-3 Brown-out protection for each turnout Mega (J-2)
+
+- (a) BOD 4.3 V by fuse. How: extended fuse 0xFC written at the bench with a spare Mega as ArduinoISP into the ICSP header; plus an undervoltage cut-off on each keep-alive timer. Pros: Atmel guarantees reset before correct operation is lost; no wiring change on the Mega; no purchase. Cons: a bench procedure per board and after any bootloader reflash. Effect: G10 (D53 pull-up before ISP).
+- (b) A 4.3 to 4.6 V supervisor IC on each Mega RESET and on the timer. Pros: no fuse change. Cons: an extra part per node (not chosen). Effect: none on firmware.
+- (c) Both.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-4 Point contacts: part and mounting (J-23, J-24)
+
+- (a) Microswitches at the tie-bar side of the compliance. How: rigid dropper to a slide under the table, or on the tie-bar end above the table under a cover; P5-30 hardware latch. Pros: immune to loco magnets; sharper switching point for the 0.5 mm shim test. Cons: mechanical work per turnout. Effect: G3 latch design.
+- (b) Reeds and magnet as drawn, mounted at the tie-bar side. How: as (a) with reeds; every roster loco passed over a fitted reed on the bench. Pros: no mechanical contact. Cons: stray-field risk; wider switching band. Effect: same latch.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-5 Turnout block occupancy while a frog is dead (J-4)
+
+- (a) Block counts OCCUPIED while any turnout in it is not lined, its frog-enable is open or its node is silent, until proven and clear. Pros: follows D-001; no new hardware. Cons: a firmware and service rule to write and test. Effect: occupancy.py and the EX-RAIL path (PQ-115).
+- (b) Rely on the BD20 after measuring the dead-zone length against the roster. Pros: no rule. Cons: any vehicle shorter than the dead zone on one side is missed. Effect: roster limits to record.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a), with the measurement as well.
+
+#### JQ-6 Frog relay rating (D-541 (7), J-38)
+
+- (a) Accept the G2R-1-E for both frog relays with the switching rule (only the enable makes and breaks frog current; route changes over only with the enable open) and the firmware delays; correct BOM line 8. Pros: 16 A continuous against 6 to 10 A pulses; already on the order list. Cons: NC rating not listed by UL and CSA; contact wetting below 100 mA. Effect: periodic frog continuity check.
+- (b) A heavier relay. Pros: none found. Cons: larger coil and part. Effect: budget change.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-7 Electrofrog modification and the M-15 checks (J-3, J-26)
+
+The owner work list leaves "no modification to frog or modified frog" open; under D-395 and D-397 only the modified frog meets the design.
+
+- (a) Meter checks now with the track unpowered (D-215), then lift and modify the laid Electrofrogs. How: H-B5B6-shorts checks (J-26); frog isolated, closure rails bonded per the Peco sheet (J-3). Pros: closes D-323's open item sooner; reuses laid turnouts. Cons: lifting soldered track. Effect: installation.md PR.
+- (b) Meter checks now; replace the laid turnouts with new SL-E88 and SL-E89 modified on the bench. Pros: modification done flat on the bench. Cons: purchase. Effect: as (a).
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a) or (b), whichever the installed model allows, and record that the unmodified option is closed by D-395.
+
+#### JQ-8 District for the turnout blocks, and the B1/B2 names (J-7)
+
+- (a) Rename and assign now. How: rename the districts on every drawing (for example CS-MAIN and CS-PROG) so no block name equals a district name; put blocks B1 and B2 on the command station's main district, where the firmware acts on an overload (PA-1, PAQ-1 still apply); no frog feed or tap from the programming output. Pros: frog wiring can be drawn; no unlatched retries. Cons: load on the main district to check against its trip (UNVERIFIED). Effect: TW rows 19, 20 and 26 redrawn.
+- (b) Put the turnout blocks on booster districts A1 or A2 after P5-110 gives them a latch. Pros: spreads load. Cons: waits on P5-110; until then shorts repeat every 2 ms. Effect: frog wiring waits.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a), with the main district load checked.
+
+#### JQ-9 Where the oval's 12 readers connect (J-14, J-15; Q-183 PAQ-3, Q-165 PQ-110)
+
+- (a) HSU on Serial1 to Serial3, three per Mega. How: 4-core leads, 4.7 kohm pull-up per Mega RX, MCP2515 alone on SPI, non-blocking driver. Pros: level-shifted at the reader; no back-feed into a dead reader; reader faults off the CAN bus (D-409 (3)). Cons: every spare UART used; HSU driver to write. Effect: D22 to D24 freed; P5-118 and P5-120 closed by design.
+- (b) SPI with a 5 V tri-state buffer on MISO and 5 V to 3.3 V shifting per reader, CS pull-ups, 1 MHz or less. Pros: existing SPI library. Cons: more parts; readers still share the CAN controller's clock and data lines. Effect: P5-118 reduced, not removed.
+- (c) A reader node per box on CAN. Pros: readers fully off the turnout node. Cons: four more nodes with isolated CAN and supply. Effect: about +$94.66 CAD per node (Mega design).
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a). As Q-183 already waits for the report, (d) with (a) recorded as the advice is consistent with D-533.
+
+#### JQ-10 Full-layout readers in blocks with no turnout, and their board (J-16; PA-39, PQ-112, Q-167)
+
+- (a) Reader nodes on CAN with the turnout node's design (Mega, isolated CAN, HSU readers). Pros: one board type, one firmware base, one spare pool. Cons: more CAN nodes and 12 V load (PA-40). Effect: node count into the full-size plan.
+- (b) Reader nodes on a cheaper board (Nano R4, about $33 CAD less per node) after the J-32 prototype. Pros: lower cost. Cons: second firmware and spare pool; unproven libraries. Effect: depends on JQ-17 (b) bench results.
+- (c) Readers only at turnouts. Pros: no reader nodes. Cons: blocks without turnouts get no identity or direction. Effect: tracking gaps.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-11 RFID order: bench lot first (J-15, J-17, J-18; D-410, PQ-122)
+
+D-410 tentatively approved the full order ($306.50 CAD).
+
+- (a) Bench lot first ($45.40 CAD as listed, plus one anti-metal tag pack). How: HSU to a 5 V Mega with a pull-up and both baud directions; a reader with its 5 V off; two boards at 50.8 mm centres (jamming and cross-read); a car at real floor height with and without its weight; a die-cast loco with insulation, a measured spacer and an anti-metal tag; UID and SAK read; clone board inspected against the Elechouse schematic. Then the full order and the loco tag type. Pros: results decide whether the 13 readers and 50 stickers are the right parts. Cons: delay. Effect: runs on a D-264 bench supply.
+- (b) Full order now; same checks on delivered boards. Pros: no delay. Cons: parts may prove wrong. Effect: none.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-12 Direction on the curve blocks (J-19)
+
+- (a) Direction from the straight-block pairs (B3 to B6) only; curve readers give identity. Pros: no hardware change; matches the rule of a pair on a straight. Cons: direction only after a straight. Effect: tag rules doc (#215).
+- (b) A longer pair window for curve pairs (code and config change by PR). Pros: direction on the curves. Cons: more chance of pairing reads from different passes. Effect: occupancy.toml change.
+- (c) Both curve readers near one turnout. Cons: four readers on one Mega, not possible on HSU. Effect: needs SPI with buffers or a reader node.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-13 Reader fields: alternate or all on (D-409 (1); J-17, J-45)
+
+- (a) Keep D-409 (1): fields switched alternately within each box. Pros: no field interference; lower reader current. Cons: about 1.3 attempts per reader at 60 mph scale. Effect: maximum scale speed over readers set low.
+- (b) Amend D-409 (1) to allow fields on together for readers the bench shows do not interfere (staggered 150 mm or more). Pros: about 3 attempts at 60 mph scale. Cons: needs bench proof per spacing; does not address cross-reads. Effect: reader rail sized for all fields on (already in the budget).
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a) until the bench lot (JQ-11) measures interference, then revisit.
+
+#### JQ-14 CAN cable pinout (J-20)
+
+- (a) S-9.7.1.1: pins 1/2 CAN_H/CAN_L, 3/6 CAN_GND, pins 4, 5, 7 and 8 passed between jacks and connected to nothing at the node; main's colour rule corrected by PR. Pros: matches the standard and D-412. Cons: a jack or breakout that fits perfboard needed. Effect: main docs/om/full-layout.md PR.
+- (b) Main's colour rule (blue pair CAN, brown pair ground) on screw terminals. Cons: conflicts with D-412 and S-9.7.1.1 section 6. Effect: D-412 would need amending.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-15 The CAN turnout link spec under D-545 (J-6)
+
+- (a) A written CAN link spec: EEPROM id checked against straps at boot; id, D-444 tag, build and obeyed DCC address in every frame, checked by the Pi; commissioning throw test per node; heartbeat node to Pi only with D-400 (2) unchanged; Pi-to-node direction replaced by DCC presence (D-412) and the CSB1 expiries (D-400 (1), D-441); listen-only enforced and checked on the Pi; fixed name for the gateway. Pros: meets D-545's intent with no transmit path from the Pi onto CAN (D-228, D-400). Cons: D-545 wording "each way" read as satisfied by other paths. Effect: firmware and Pi service work (G16).
+- (b) Add a fixed, rate-limited gateway heartbeat frame. Pros: literal "each way". Cons: reverses D-400 (2); the gateway is no longer listen-only. Effect: a Pi transmit path onto the bus.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-16 Isolated CAN side supply (J-21)
+
+- (a) Keep the R1SX-0505 with a 250 ohm 0.25 W preload or a small regulator on VCC2; record the 1 kVDC barrier. Pros: parts already ordered. Cons: about 20 mA wasted per node. Effect: logic budget includes it.
+- (b) R1SX-0505/H (3 kVDC) with the same preload. Pros: higher barrier. Cons: different part. Effect: order change.
+- (c) An isolated CAN transceiver with integrated isolated power (for example TI ISOW1044; price, stock, footprint UNVERIFIED). Pros: one part fewer per node. Cons: SMD on an adapter; not checked. Effect: BOM change.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a) for the oval, with VCC2 measured before the ISO1042 is fitted; price (c) for full size.
+
+#### JQ-17 Turnout controller board (D-539; Q-183 PAQ-4; D-408 working assumption)
+
+- (a) Confirm one Mega 2560 with sensor shield per turnout, readers on HSU. Pros: pins for every function (49 to 53 of 68), 8 kB SRAM, no I2C lamp state; cheapest on the oval once readers are counted. Cons: larger board and box. Effect: D-408 final.
+- (b) Nano R4 per turnout after a bench prototype. Pros: on-chip CAN, about $17 CAD less per node. Cons: MISO buffers, 21 of 21 pins, Servo start defect, libraries UNVERIFIED; D-395 re-approval. Effect: new platform.
+- (c) Classic Nano per turnout (D-395) with reader nodes on CAN. Pros: smaller board. Cons: reverses D-409 and D-410 for the oval; about +$379 CAD on the oval; beam enables on the MCP23017. Effect: four more CAN nodes on the oval.
+- (d) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+#### JQ-18 One controller per turnout or per pair (D-539; D-387, D-456)
+
+- (a) Keep one controller per turnout. Pros: keeps D-329 layer 5 independence; fits as drawn. Cons: none beyond cost. Effect: none.
+- (b) One Mega per pair (T1 with T2, T4 with T3). How: lamp shift registers, a 2 A or larger buck, both turnouts in one district, readers capped at three, leads of 0.4 to 1.1 m. Pros: saves about $120 CAD on the oval and $255 to $300 CAD at full size (estimates). Cons: reverses D-387 (SAFETY) and D-329 layer 5; does not fit as drawn. Effect: redraw of box positions against D-456.
+- (c) Wait for stakeholder report.
+
+Ron's advice: (a).
+
+### Unverified items
+
+Each needs the check named.
+
+- Shield identity: the owned "Mega Sensor Shield v1.3" is not identified (main docs/hardware-reference.md:47). Photograph both sides; then confirm the D14 to D19, D50 to D53 and ICSP headers, the V-pin source, jumper and terminal rating.
+- KS0002 regulator, USB chip and clock source (crystal or resonator): inspect a board (P-15). The clock decides the HSU baud margin.
+- KS0002 board current (budgeted 0.10 A): measure.
+- SG90 stall and running current (budgeted 1.0 A; one secondary source 0.55 A): measure at 5 V. SG90 torque, behaviour when V+ is first applied, and signal-input behaviour with V+ removed: bench test.
+- 6N137 supply current (Vishay 84732) and TSSP4038 supply current (Vishay 82458): read the datasheets.
+- R1SX input current under dominant load and output at 2 % load: read the efficiency curve; measure VCC2 at idle.
+- OKI efficiency at 12 V input (85 % assumed) and derating in a closed box; GST40A and GST60A derating curves at 120 VAC: read the curves as numbers.
+- Accessory buck if a 2 A part is needed: choose and read its datasheet.
+- G2R-2 DC5 coil current and electrical life at 5 VDC with capacitive load; G2R-1-E NC contact rating and break-before-make: read the Omron rows.
+- Keep-alive timer part and its output-high level (G2): choose and read.
+- 2 A fast-blow fuse melting I2t and time-current at 1.75 to 3.75 times rating; IEC 60127-2 gates (quoted from memory); MEAN WELL hiccup timing: read the fuse datasheet; run the P5-18 selectivity test.
+- Barrel-to-screw adapter, MEAN WELL P1J plug, 2.54 mm Dupont servo plug, shield terminal and trace ratings: read or choose rated parts.
+- LD1117S50 (or the KS0002's regulator) with 5 V on its output and input open: read the regulator datasheet once identified.
+- Peco SL-E88 and SL-E89: underside jumpers or rail cuts, frog wire, spring presence and force, blade throw, tie-bar hole: inspect one turnout and read the Peco instruction sheet. SL-E89 dimensions from retailer listings only: read the Peco catalogue.
+- Dead-zone length on an SL-E88 and the roster's shortest one-side pickup spans: measure.
+- Point contact part, operate and release travel, rating, and whether it opens at a 0.5 mm blade gap: choose and bench test.
+- Loco and speaker magnet field at the reed position; roster coupler type: measure and record.
+- Table top build at T1 to T4: record.
+- Turnouts laid on the oval now (model, fixed or not, frog link cut or not) and the cause of M-15: unpowered meter checks (J-26).
+- District feeding B1 and B2; derived frog polarity rule: settle (JQ-8) and meter at commissioning.
+- NCE BD20 isolation rating, loop-back toggle frequency and amplitude against its sensitivity: read NCE data or measure.
+- PN532 clone boards against the Elechouse schematic (PVDD from the LDO, 100 ohm series, 2N7002 shifter, pull-ups, mode switch, RSTPD_N): inspect and probe the first board.
+- PN532 MISO with NSS high (Fig 18 shows release; text says push-pull): scope a deselected reader.
+- PN532 input tolerance above PVDD and injection limit: not published; avoid by HSU.
+- AVR U2X receive tolerance at +2.1 % (ATmega2560 datasheet asynchronous reception tables): re-read; bench test both directions.
+- TTL HSU reach at 115200 with 4.7 kohm (about 1 m estimate, 100 pF/m assumed): scope at the longest lead.
+- PN532 InAutoPoll timing and exchange time per InListPassiveTarget: bench.
+- Reader positions, lead lengths, tie length and cork width on the oval: draw and measure.
+- Cross-read and field interference at 50.8 mm centres; read range at 12.5 to 21.5 mm with rails above and metal behind: bench lot.
+- Reader current while polling (NXP typical about 91 mA, maximum about 181 mA): measure (U-29).
+- ATmega2560 unique id readable by firmware: read the signature row description; assume none.
+- SH-C30G terminator switching, terminal order, USB current and USB serial number: check on receipt; meter before connecting.
+- MCP2515 bit timing and sample point at 125 kbit/s with the 8 MHz crystal against S-9.7.1.1 section 5.1: compute and record.
+- Servo library on the Mega using Timer5 first (ServoTimers.h not re-read): read.
+- Integrated isolated CAN transceiver (for example ISOW1044) price, stock and footprint: read a seller page.
+- LCC cable power voltage on pin 8: read S-9.7.1.1 if needed (no LCC device planned).
+- Nano family: ATmega328P bootloader watchdog behaviour; Every PORTMUX core, timers, +5V back-feed; R4 NmraDcc, CAN library, attachInterrupt on D2, 5V back-feed; full firmware compile size on each: bench prototype and compile.
+- Earth leakage at 120 VAC per GST (about half of 0.75 mA by scaling) and the Class A GFCI trip band (UL 943, quoted from memory): read and sum when GFCI is chosen.
+- Prices not read on a seller page: GST60A12-P1J, fuses and holders, reverse-protection parts, connectors, rated barrel adapter, C13 cord, Keyestudio KS0002 and KS0006 (repo figures 2026-12-20), Adafruit 815, clone Nano, pair-node parts, PN532 V3 (estimate $15.00 CAD), anti-metal tags (USD listing converted 2026-12-20). OKI $8.52 CAD from BOM:25 with stock not re-read.
+
+### Gaps
+
+No area covered the following, or two areas disagreed.
+
+- G1 Shield and board identity. Every header, V-pin, jumper and terminal statement rests on the KS0006 candidate (main docs/hardware-reference.md:47). The KS0002 regulator, USB chip and clock are unverified (P-15). Photograph the shield and one KS0002 before the drawing is redrawn.
+- G2 Keep-alive timer. No area chose a part. Together the areas require: CMOS near-rail output; edge-triggered so D7 stuck high or low drops it; supply from the logic rail; output off when unpowered; undervoltage cut-off near 4.5 V; hold time under the watchdog time (about 100 ms against 250 ms). One specification and part are needed.
+- G3 Route relay hardware latch (P5-30), D31 separation, contact series resistors and clamps, and the P-MOSFET part. All areas require them; none designed the circuit or listed parts. The frog's SAFETY behaviour depends on it: exactly one contact closed changes over; both closed keeps the last state; both or neither opens the enable.
+- G4 BD20 link and D-378 loop-back. D-541 (6) is open (six BD20s across four boxes, or the hut 0 Mega). A BD20 is a current transformer, so a DC loop-back gives no output; the pin must toggle, and the frequency and amplitude against its 8 mA single-turn sensitivity are UNVERIFIED (nce-bd20.toml notes). The loop-back wire (node 0 V) shares the hole with the track feeder, separated only by insulation, and is missing from every isolation table. If loop-back pin and reading input are on different boards, two firmwares must coordinate. Under JQ-1 (b) or (c), a BD20 lead between boxes on different supplies joins 0 V groups. D-320 block light 1 on the BD20 relay output (TB3/TB4, 150 mA): its V_POS supply and 0 V are not drawn.
+- G5 IR foul beams (P5-113, SAFETY). No area checked emitter current and resistor, the TSAL6200 pulsed rating, beam length and alignment, mounting, office ambient light and sunlight, or crosstalk with per-beam gating. Only pins were covered.
+- G6 Signal lamps and block lights. No area checked LED part, colour, Vf, resistor values, mast and head location, 30 AWG lead length or the TBD62083 output voltage at 10 mA.
+- G7 Node box. No area covered enclosure size and material, mounting at each turnout (D-456), ambient for OKI and GST derating, heat from three bucks, three relay coils (about 0.5 W each) and readers (up to about 0.9 W per pocket), strain relief, labelling and access for the D-439 unplug.
+- G8 ESD and touch in an open office. Only the readers (2 kV HBM) were covered. Lamp leads, signal masts, servo and contact leads run to Mega pins with no TVS or series protection.
+- G9 Relay lines. Per set: route relay G2R-1-E, enable relay G2R-1-E, keep-alive relay G2R-2 DC5. BOM line 8 still lists the G2R-2 at 5 A (PA-54) and OL:15 has the G2R-1-E. One corrected line is needed: 2 x G2R-1-E plus 1 x G2R-2 per set; read the G2R-2 coil row.
+- G10 BOD fuse by ISP. The ICSP header shares D50 to D52 with the MCP2515, and D53 floats while the target is in reset, so the D53 pull-up (J-42) is needed first. The ArduinoISP Mega needs its own bench setup under D-439. The KS0002 bootloader on a watchdog reset is UNVERIFIED.
+- G11 Node behaviour on CAN faults. No area set what the node does on MCP2515 bus-off, error-passive, a TX queue that never clears (listen-only gateway, single node) or an ISO1042 TXD dominant timeout. Firmware must never block on CAN transmit (D-409 (2) by analogy); whether bus-off drops the keep-alive needs an owner rule.
+- G12 Districts. Which of A1, A2 or the main district feeds each turnout block, the B1/B2 naming clash and the booster retries (P5-110) are preconditions (J-7, JQ-8). The DCC tap and black frog feed cannot be drawn until settled.
+- G13 Master e-stop (D-509). No area states whether the master e-stop drops the 12 V node supply as well as track power. If it does, the node passive state (J-5) applies at every e-stop; if not, nodes stay live with the track dead, which D-412 covers. An owner rule is needed with the e-stop design.
+- G14 Decisions needing owner action, gathered: D-409 (1) against parallel polling (JQ-13); D-545 "heartbeat each way" against D-400 (2) (JQ-15); D-540 extended to turnouts (JQ-2); D-242 amended by D-403 and D-408 (JQ-1); D-387 kept (JQ-18); the owner list's "no modification to frog" closed by D-395 (JQ-7); D-541 (5) thermal expansion not evaluated in item J (hand to Cirkitt with the 16 insulated joints, J-39).
+- G15 Main-branch documents in conflict with the design: docs/om/full-layout.md:89-96 (CAN on pins 4/5, against D-412); docs/om/installation.md:57-62 and :109-110 (no closure-to-stock bonds); PQ-110 advice at system-review.md:951 (align with PAQ-3). Each needs a PR the owner approves.
+- G16 Firmware. None exists for the HSU reader driver and PN532 wake-up (AN10609_3), the CAN link spec and node id, the safe start order (pulse, attach, V+ last), the Timer2 COM2B rule, the BOD fuse procedure, or the dead-frog occupancy rule. The bench tests from all areas (J-1, J-2, J-5, J-13, J-15, J-17, J-18, J-21, J-23, J-24, J-27, J-36, J-37, J-41, J-43, J-49) are not yet gathered into one D-395 bench plan.
+- G17 Cost of the changes. Only the 10 extra OKI ($85.20 CAD) was priced. Unpriced: one G2R-2 per set; the GST60A12 or a second GST40A12; fuses and holders; Schottky diodes; keyed connectors; a 5 A barrel adapter; a C13 cord; pull-ups, RC parts, preload resistors, latch parts, timer, reader power switch and 4-core leads; Peco bonds, insulated joiners and servo mounts. Removing the $20.00 CAD central reader supply offsets part.
+- G18 Diagram version. D-417 and the owner work list name version 5; the work list mentions a copy at 8; the folder README says 9. This review used the coordination copy at 7439cb3 and the live page's reader rows; the report must name the version checked.
