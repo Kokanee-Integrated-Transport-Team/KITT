@@ -6,21 +6,21 @@
 <text x="120" y="164.0" font-size="11">coffer</text>
 <line x1="90" y1="513.2" x2="610" y2="513.2" stroke="#b00" stroke-width="1.5" stroke-dasharray="5,3"/>
 <text x="620" y="517.2" font-size="11" fill="#b00">2030 minimum headroom at doors and exits (ID0.00 code analysis)</text>
-<line x1="90" y1="416.0" x2="610" y2="416.0" stroke="#555" stroke-width="1.5" stroke-dasharray="3,3"/>
-<text x="620" y="420.0" font-size="11" fill="#555">shelf underside about 2300 (assumed 100 mm shelf and roadbed)</text>
-<line x1="90" y1="380.0" x2="610" y2="380.0" stroke="#d00" stroke-width="1.5"/>
-<text x="620" y="392.0" font-size="11" fill="#d00">rail top 2400 (#173 unloader and lift design)</text>
+<line x1="90" y1="452.0" x2="610" y2="452.0" stroke="#555" stroke-width="1.5" stroke-dasharray="3,3"/>
+<text x="620" y="456.0" font-size="11" fill="#555">shelf underside about 2200 (assumed 100 mm shelf and roadbed)</text>
+<line x1="90" y1="416.0" x2="610" y2="416.0" stroke="#d00" stroke-width="1.5"/>
+<text x="620" y="428.0" font-size="11" fill="#d00">rail top about 2300 (D-523; #173 designed at 2400, to be checked)</text>
 <line x1="90" y1="366.3" x2="610" y2="366.3" stroke="#776" stroke-width="1.5" stroke-dasharray="2,2"/>
-<text x="620" y="364.3" font-size="11" fill="#776">top of kitchen upper cabinets 2438 (ID2.00 E1, 8 ft 0 in)</text>
-<line x1="90" y1="330.7" x2="610" y2="330.7" stroke="#06c" stroke-width="1.5"/>
-<text x="620" y="340.7" font-size="11" fill="#06c">top of can on a flat car about 2537 (122 mm can plus about 15 mm deck, estimate)</text>
+<text x="620" y="378.3" font-size="11" fill="#776">top of kitchen upper cabinets 2438 (ID2.00 E1, 8 ft 0 in)</text>
+<line x1="90" y1="366.7" x2="610" y2="366.7" stroke="#06c" stroke-width="1.5"/>
+<text x="620" y="362.7" font-size="11" fill="#06c">top of can on a flat car about 2437 (122 mm can plus about 15 mm deck, estimate)</text>
 <line x1="90" y1="302.2" x2="610" y2="302.2" stroke="#345" stroke-width="1.5"/>
 <text x="620" y="300.2" font-size="11" fill="#345">beam and duct enclosure soffit 2616 (8 ft 7 in; ID2.00 and level 7 records)</text>
 <line x1="90" y1="55.3" x2="610" y2="55.3" stroke="#345" stroke-width="1.5"/>
 <text x="620" y="59.3" font-size="11" fill="#345">coffer: 3048 (10 ft 0 in, ID1.01 tag) to about 3302 (10 ft 10 in, other floors); measure</text>
-<rect x="300" y="330.7" width="52" height="49.3" fill="#06c" fill-opacity="0.35"/>
-<rect x="250" y="380.0" width="150" height="36.0" fill="#c96" fill-opacity="0.6"/>
+<rect x="300" y="366.7" width="52" height="49.3" fill="#06c" fill-opacity="0.35"/>
+<rect x="250" y="416.0" width="150" height="36.0" fill="#c96" fill-opacity="0.6"/>
 <line x1="90" y1="560.0" x2="610" y2="560.0" stroke="#333" stroke-width="1" stroke-dasharray="8,4"/>
 <text x="620" y="564.0" font-size="11" fill="#333">scale break; floor at 0 is 1900 mm below this line</text>
-<text x="30" y="600" font-size="11" fill="#555">Pendent sprinkler heads seen on other floors sit on the enclosure soffits. A can on a car passes about 79 mm below the soffit; a station that lifts a can needs to sit in a coffer.</text>
+<text x="30" y="600" font-size="11" fill="#555">Pendent sprinkler heads seen on other floors sit on the enclosure soffits. At a 2300 mm rail a can on a car passes about 179 mm below the soffit; a station that lifts a can sits in a coffer.</text>
 </svg>

@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:21 UTC 2026-12-22
-(20:21 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:36 UTC 2026-12-22
+(20:36 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524 with candidate C4.
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -26,9 +26,14 @@ coordinates; the building permit drawings themselves are not reproduced, because
 
 Decisions recorded while this study was written: D-519 (owner, 03:05 UTC 2026-12-22): the preliminary floor
 plan given to this study is the basis for route, station and hatch positions, the unloader track offset and
-test order 11.3; the track lift stays on the full-size layout in its planned position, not to be integrated
-until fully tested (D-435; corrected by the owner at 03:11 UTC). Every candidate includes it. D-518: every delivery run is a supervised live test, and an e-stop sits inside the wellness room.
-D-517: loading and unloading spots are named parameters; one can per trip.
+test order 11.3. D-524 (03:25 UTC): there is no track lift on the full layout; "lift" in the floor plan's
+"BOS-1 AND LIFT?" callout, and in the owner's 03:11 correction to D-519, means the #173 wall lift that brings
+the beer down to people, which stays on the layout, not integrated until fully tested. D-522 (03:24 UTC): L1
+to L12 confirmed; L7 flexible on the number of GFCI devices only. D-523 (03:25 UTC): D-224 amended to the
+sketch's Phase I plus Phase II, about 237 ft of distinct main plus about 50 ft of sidings; rail at about
+2.30 m (L12 amended; #173 to be checked); shelves timber or MDF subject to the code professional's review; the
+bike rack may move. D-518: every delivery run is a supervised live test, and an e-stop sits inside the
+wellness room. D-517: loading and unloading spots are named parameters; one can per trip.
 
 
 Coordinates in this study: X in feet east from grid line 1; Y in feet south from the inner face of the north
@@ -51,13 +56,15 @@ perimeter piers. Grid lines are 10 ft apart, so grid n is at X = 10(n - 1).
    suite separation that the ID0.00 code analysis requires to be not less than 1 hour. The west leg follows
    the line of the kitchen wall W2, and the south-west corner and the Phase II branch cross W2, a full-height
    plumbing partition. That would make a third wall opening.
-4. A rail at 2400 mm passes about 216 mm below the beam and enclosure soffits; a can on a car clears them by
-   about 79 mm (Figure 6). On other floors pendent sprinkler heads sit on the enclosure soffits; if suite 710
+4. A rail at about 2300 mm (D-523) passes about 316 mm below the beam and enclosure soffits; a can on a car
+   clears them by about 179 mm (Figure 6). On other floors pendent sprinkler heads sit on the enclosure soffits; if suite 710
    matches, they are expected to govern at each crossing. Stations that lift a can sit in a coffer, clear of the
    beam and enclosure soffits (L17).
 5. The candidates are C1, an east loop with both stations outside the wellness room; C2, an inner
    loop with the wellness room on a separate, interlocked route used only when the room is free; C3, C1 plus
    a closed oval in the open band between the pods and the office fronts, for about 165 ft of main in all (177 ft with the wye tail).
+   C4, C2 plus one loop through the open band and the arrival area, gives about 240 ft of main for D-523's
+   about 237 ft without track over desks.
 6. Recommended mounting is a hybrid: ceiling-hung track on short drops from the beam soffits and sides for
    the routes in C1 to C3, wall backing around both hatch frames (and for a KITT LINK TV on W2) added before the walls
    are boarded, and floor-standing frames for the stations. Nothing is hung from ducts, enclosures, sprinkler pipe, light
@@ -145,7 +152,7 @@ closure.
 ### 2.6 Kitchen heights (ID2.00, ID3.00)
 
 Base cabinets 3 ft 0 in, backsplash 2 ft 0 in, upper cabinets 3 ft 0 in: top of uppers at 8 ft 0 in
-(2438 mm), above a rail at 2400 mm. The full-height fridge cabinet tops out at the same line. Track along the
+(2438 mm), above the rail at about 2300 mm. The full-height fridge cabinet tops out at the same line. Track along the
 kitchen walls stands off the upper cabinet faces at rail height; a route on top of the uppers is excluded
 (Figure 6: a can on a shelf above the uppers is about 20 mm under a beam soffit, which is no working
 margin).
@@ -179,14 +186,14 @@ margin).
 
 Status: L1 to L12 were proposed in this session on 2026-12-22 UTC (2026-12-21 Vancouver); the owner answered
 "all rules for now yes except L7 ... Flexible" (owner's words in this session, to confirm with a dashboard row).
-"Yes for now" in the table means that session answer, not a recorded decision; the basis column gives the
+D-522 (03:24 UTC) confirmed L1 to L12; "Yes for now" in the table below is that confirmation. The basis column gives the
 records each rule rests on. L13 to L22 are proposed by this study from the reading above.
 
 | Rule | Text | Status and basis |
 |---|---|---|
 | L1 | No trains over people's desks | Yes for now; new in this session. Scope: question 1 |
 | L2 | The layout allows future expansion in delivery trains, track, lifts and BOS order stations | Yes for now; basis D-501 |
-| L3 | Design for about 100 ft now, room for about 170 ft | Yes for now; basis D-224 |
+| L3 | Design for about 100 ft now; plan for the sketch's Phase I plus Phase II, about 237 ft of distinct main plus about 50 ft of sidings | Confirmed (D-522); amended by D-523 (was about 170 ft, D-224) |
 | L4 | Loading and unloading on dedicated sidings so other trains pass; fail-safe track cut-out at the elevator | Yes for now; basis D-506, in principle D-510 |
 | L5 | An e-stop at every station and a master e-stop for layout power, none through the Pi; a stop button within reach from any point along the route | Yes for now; basis D-509, D-518 (wellness room e-stop); reach clause in the text the owner accepted |
 | L6 | Two motorised hatches where the track passes through the wellness room walls | Yes for now; requirement from #190 and D-399; design open, research task R-wall-hatch (D-502) |
@@ -195,7 +202,7 @@ records each rule rests on. L13 to L22 are proposed by this study from the readi
 | L9 | No track or support crosses a door swing, blocks an egress route or exit sign, or reduces headroom on a path of travel | Yes for now; new in this session |
 | L10 | No track or support blocks sprinkler discharge, sits too close to a head, or blocks access to ceiling equipment that needs servicing | Yes for now; new in this session |
 | L11 | Every turnout, station, hatch and fixing reachable from a stepladder standing on open floor, not over a counter, cabinet, induction unit or desk, and not in a door swing or egress path while in use | Yes for now (wording widened by this study's check); new in this session |
-| L12 | Rail height about 2.40 m, the height the unloader and wall lift are designed to (#173) | Yes for now; basis #173 |
+| L12 | Rail height about 2.30 m; the unloader and wall lift (#173, designed at 2.40 m) to be checked for it | Confirmed (D-522); amended by D-523 |
 | L13 | Minimum radius 22 in (559 mm) on main and sidings, the test oval's design radius (`main:kitt/layouts/oval-4x8/README.md:30`, confirmed 2026-12-09); turnouts Peco SL-E88 #5.5 ElectroFrog as listed by the owner (`handoff/owner-work-list-2026-12-20.md:28`), size to confirm (`main:docs/full-size-layout.md` section 0, item 3) | Proposed |
 | L14 | No track or hanger directly under a sprinkler head; horizontal distance from each head per the NFPA 13 obstruction rules in the edition VBBL 2025 references; no shelf or deck wider than the NFPA 13 limit for obstructions that need sprinklers below them (1.2 m in recent editions); no part of the train envelope (cars and cans) within the sprinkler designer's stated clearance of any head or escutcheon, and where that cannot be met the head is relocated by the sprinkler contractor or the track is lowered | Proposed; sprinkler designer to confirm the edition and values |
 | L15 | Nothing supported from ducts, duct enclosures, sprinkler pipe, light stems, conduit or cable tray | Proposed |
@@ -225,7 +232,7 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   brackets at about 400 mm centres, screwed through the gypsum board into backing between the studs (steel,
   or fire rated blocking matching ID1.00 keynote 1, installed before the boards go on), then studs, then the
   floor and slab tracks.
-- **Clearances.** Rail at 2400 mm, shelf underside about 2300 mm. ID0.00 gives 2030 mm headroom at doors and
+- **Clearances.** Rail at about 2300 mm (D-523), shelf underside about 2200 mm. ID0.00 gives 2030 mm headroom at doors and
   exits; the headroom for the access to exit under VBBL 2025 Part 3 is to be confirmed by the coordinating
   registered professional before the rail height (question 17) is fixed. Shelf depth about 200 to 300 mm; at
   the unloader #173 gives the track centre as 183 mm from the wall face in the first concept and 193 mm in the
@@ -238,8 +245,8 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   for "fire rated blocking in wall for TV mount" (ID1.00 keynote 1), the same kind of item. The building is
   non-combustible construction (ID0.00, VBBL 3.2.2.56) with a 150 flame-spread limit for wall and ceiling
   finishes. Whether a timber or MDF shelf is acceptable as millwork, or must be non-combustible, is a code
-  question (question 14). An aluminium or steel shelf removes the shelf from that question; roadbed, ties,
-  wiring and enclosures remain combustible, and their acceptability is part of question 14. Seismic restraint
+  question; D-523 chose timber or MDF shelves subject to the code professional's review. Roadbed, ties,
+  wiring and enclosures are combustible in any case and are part of that review. Seismic restraint
   per S2.
 - **Where.** Short lengths only, at the hatch frames and on the solid part of the wellness south wall. W1 and W2
   stand under transverse beams, so a station on them fails L17. Not on glazing, the core, or the corridor wall
@@ -254,7 +261,7 @@ derailed car (L22). Both share the load path and fire points below; the shelf is
   From a beam soffit the drop is about 300 mm to the shelf underside; mid-coffer it is about 0.75 m to the
   10 ft 0 in ceiling in ID1.01, and needs bracing. Track runs in the coffers; hangers may still fix to the beam
   sides.
-- **Clearances.** About 216 mm from rail to soffit; about 79 mm from a can to the soffit at a crossing
+- **Clearances.** About 316 mm from rail to soffit; about 179 mm from a can to the soffit at a crossing
   (Figure 6). Pendent heads on the enclosure soffits; pendant luminaires on stems in each coffer (height
   unknown).
 - **Maintenance access.** Two-sided, from a stepladder on open floor. Over the kitchen, pool table and lounge
@@ -349,7 +356,7 @@ Measured from the vector markup on M2.1 (18 pt per ft). Figure 2 redraws it on t
 |---|---|---|---|
 | L1 desks | Meets | Fails | Phase I: the corner at (X 51 to 60, Y 16.1) is about 1 ft south of pod 4's printer counter; the grid 7 leg is about 2.4 ft east of pod 4. Phase II: the north main at Y 16.1 and the north siding (Y 15.9 to 17.3) run over the south desk row of pods 1 to 3 (Y 15.3 to 17.5) in the BP furniture. On the M2.1 background (rev 02, 2026-11-06) the owner drew on, those pods ended near Y 12 |
 | L2 expansion | Meets | Meets | Phase II is drawn |
-| L3 length | Meets (about 110 ft) | Exceeds | Phase I plus Phase II mains is about 237 ft of distinct track (about 250 ft counting shared sections), plus about 50 ft of sidings, against "about 170 ft" (D-224). Question 7 |
+| L3 length | Meets (about 110 ft) | Meets D-523 | Phase I plus Phase II mains is about 237 ft of distinct track (about 250 ft counting shared sections), plus about 50 ft of sidings, against "about 170 ft" (D-224). Question 7 |
 | L4 sidings | Partly | n/a | Both stations have a siding. The east siding starts inside the wellness room and passes through the wellness south wall beside the main, so hatch 2 would pass two tracks or the turnout moves south of the wall |
 | L5 e-stops | Not shown | Not shown | For the design stage |
 | L6 hatches | Meets in count | n/a | Hatch 1 is in the W1 west wall within about 0.75 ft of the grid 8 pier face; hatch 2 in the 3 ft solid part of the south wall. Hatch 1 needs room for its frame and motor beside the pier |
@@ -357,7 +364,7 @@ Measured from the vector markup on M2.1 (18 pt per ft). Figure 2 redraws it on t
 | L9 egress | Meets | Check | The Phase II branch loops over the arrival lounge next to the suite entry D711 (shelf underside about 2.3 m, above the ID0.00 door value; access-to-exit value to confirm); the west U-turn passes the grid 1 door symbols (site item 10) |
 | L10, L14, L18 sprinklers | Check | Fails as drawn | Phase I crosses the enclosure bands four times (grid 7 leg, west leg, east leg twice), and its grid 7 leg and west leg run lengthwise under the grid 7 and grid 6 beams. Phase II's south main at Y 24.2 runs along the south enclosure band edge about 0.7 ft away for about 35 ft; its north main runs about 1.4 ft south of the north band |
 | L11 access | Meets | Fails at desks | Ladder access over pods is not available |
-| L12 height | Check | Check | 2.40 m clears headroom; at crossings a can clears soffits by about 79 mm |
+| L12 height | Check | Check | At 2.30 m a can clears soffits by about 179 mm; access-to-exit headroom to confirm |
 | L13 radius | Freehand | Freehand | Corners need at least 22 in; the west U-turn (about 4 ft) is fine |
 | L16 fixings | Check | n/a | The east leg and the loading station sit on the 1-hour suite separation |
 | L17 stations in coffers | Fails in part | n/a | The fridge and elevator at Y 9.5 to 11.6 are in a coffer; the W2 option is under the grid 6 beam |
@@ -379,18 +386,12 @@ Station positions, chosen against L17 and L21. Every station stands in a coffer,
   room and the kitchen.
 - **Loading (fridge and elevator):** pool table room, east wall, C1 and C3: siding about Y 20.2 to 25.3,
   station about Y 21 to 24; receptacle K at (X 78.4, Y 19.1) is beside it. The bike rack (Y 19.5 to 29.5)
-  moves elsewhere (question 19). Dedicated loading siding with its fail-safe cut-out section (D-506,
+  moves elsewhere (D-523). Dedicated loading siding with its fail-safe cut-out section (D-506,
   section 6.6).
 - **C2 stations:** the wellness route rejoins the east leg at about Y 20.5, so in C2 loading is at about Y 21.3
   to 26.2 and unloading at about Y 26.7 to 30.6, north of the DE01 door swing (X 74.9 to 77.9, Y 31.1 to 34.1).
-- **Track lift (D-519):** on the layout in every candidate, not integrated until fully tested (its controller on
-  `main` fails unsafe, D-435). Its planned position is read here as the owner's first "BOS-1 AND LIFT?"
-  position, the north end of W2 in the print area; the deck is shifted east into the coffer (deck about X 51.6
-  to 53.4, Y 18.6 to 20.6), because W2 itself stands under the grid 6 beam. It is reached by a stub off the wye
-  tail. Until it is tested, the stub turnout is locked normal and the lift's relay (D-257) stays open, so no
-  train enters the deck. Which "BOS-1 AND LIFT?" position is the planned one, and whether "lift" there means
-  the track lift or the #173 wall lift, is question 20 (Q-168); Figures 3 to 5 show both spots. If the track lift goes to the pool table room's
-  north-east corner instead, unloading and the track lift swap positions.
+- **No track lift (D-524).** The wall lift at the unloading station is the "lift" of the owner's callout; it is
+  on the layout, not integrated until fully tested.
 - **Not on W2.** W2 (X 50.8 to 51.2) stands under the grid 6 beam (X 48.8 to 51.2; ID1.01 coffer edges, M2.1),
   so a station on its west face fails L17.
 - **Control enclosure (Pi, CSB1, boosters):** print area, near the electrical middle of Phase I and the
@@ -412,9 +413,9 @@ Turnout positions in Figures 3 to 5 are schematic. In the design every turnout s
   items 2 and 17 confirm the beam position.
 - **Length.** Main loop about 100 ft; unloading and loading sidings about 4 and 6 ft of separate track
   (sidings drawn apart for legibility; centres per the station designs); passing siding on the south leg about
-  17 ft; wye legs about 13 ft; wye tail toward the open band about 12 ft; track lift stub about 3 ft.
+  17 ft; wye legs about 13 ft; wye tail toward the open band about 12 ft.
 - **Turnouts.** Unloading siding 2, loading siding 2 and passing siding 2 (three of D-396's interlocked
-  pairs), wye 3, track lift stub 1: 10 of 11.
+  pairs), wye 3: 9 of 11.
 - **Crossings.** North enclosure band twice (lounge leg at X 62, east leg at X 77.3); south band twice (west
   leg, east leg). Every leg runs in a coffer, clear of the transverse beams (lounge leg X 62, west leg X 54,
   east leg X 76.2 to 77.3). Each crossing is placed between sprinkler heads once the heads are located.
@@ -435,10 +436,10 @@ Turnout positions in Figures 3 to 5 are schematic. In the design every turnout s
   did not adopt a rule that trains pass the room only when it is empty; C2 keeps that option without stopping
   the layout.
 - **Hatch 1 and the grid 8 beam.** As C1.
-- **Length.** Inner loop and wellness route about 114 ft of main. With the C3 oval as Phase II about 190 ft
-  (question 7).
+- **Length.** Inner loop and wellness route about 114 ft of main. With the C3 oval as Phase II about 190 ft;
+  with the C4 open-band and arrival loop about 240 ft.
 - **Turnouts.** Wellness route junctions 2, loading siding 2 and unloading siding 2 (two interlocked pairs),
-  wye 3, track lift stub 1: 10 of 11.
+  wye 3: 9 of 11.
 - **Crossings.** The inner loop's west and east legs cross the south band; the wellness route crosses the north
   band twice.
 - **Rules.** Section 6.5. L3: about 114 ft against "about 100 ft now".
@@ -451,27 +452,51 @@ Turnout positions in Figures 3 to 5 are schematic. In the design every turnout s
   north line at Y 19.6, south line at Y 23.3, ends at X 14 and X 44, radius 22 in; joined to the C1 wye tail by
   one turnout. The oval stays between the enclosure bands, so it crosses only the transverse beams, at right
   angles.
-- **Length.** Oval about 65 ft; with C1 about 165 ft of main, about 177 ft with the wye tail, against D-224's
-  "about 170 ft" (question 7).
-- **Turnouts.** C1's 10 and the oval junction 1: 11. A passing siding on the oval would exceed D-396's 11
-  (question 7).
+- **Length.** Oval about 65 ft; with C1 about 165 ft of main, about 177 ft with the wye tail. Short of D-523's
+  about 237 ft; C4 reaches it.
+- **Turnouts.** C1's 9 and the oval junction 1: 10 of 11.
 - **Use.** A second train can circulate on the oval while the beer train works the east loop (D-501). The long
   straights suit signals and block occupancy demonstrations.
 
+### 6.3a C4: about 240 ft without trains over desks (Figure 7)
+
+D-523 plans for the sketch's Phase I plus Phase II, about 237 ft of distinct main. The sketch's Phase II north
+leg runs over the south desk row of pods 1 to 3 (section 5), which L1 forbids. C4 reaches the length without
+desks under the track.
+
+- **Route.** C2 (inner loop and wellness route, about 114 ft) as Phase I. Phase II is one closed loop in the open
+  band and the arrival area: north line at Y 19.6 from X 4.5 to X 47.5, down X 47.5 to Y 36 in the arrival area,
+  back up X 42.5, and west along Y 23.3 to X 4.5; radius 22 in at every corner. It joins the wye tail by one
+  turnout. No reversing section is formed.
+- **Length.** Loop about 115 ft; wye tail about 12 ft; with C2 about 240 ft of main. With C1 in place of C2,
+  about 227 ft.
+- **L1.** The north line is about 1.1 ft south of the pod benches (Y 18.5); the south line about 1.5 ft north of
+  the office and boardroom fronts (Y 24.8). The arrival legs pass over lounge seating, not desks (question 1).
+- **Other rules.** No wall crossing (L19): the arrival legs stay west of W2 (X 50.8) and east of the boardroom
+  (X 39.8); they cross the south enclosure band at right angles; the loop's south end is about 2 ft clear of the
+  core line (approximate) and passes near the suite entry D711, so no hanger or post stands in the entry path
+  (L9). L14: the south line is about 1.6 ft from the south band edge; head positions to be measured. L22
+  containment over the arrival seating and the main aisle.
+- **Turnouts.** C2's 9 and the loop junction 1: 10 of 11. The sketch's two 18 ft passing sidings would add 4
+  and exceed D-396's 11 (L8).
+- **Compared with the sketch's Phase II.** Same open-band corridor and the same arrival loop, with the north
+  line moved from Y 16.0 (over desks) to Y 19.6, the U-turn moved east of the west wall door symbols, and the
+  arrival branch kept off W2.
+
 ### 6.4 Comparison
 
-| | Sketch Phase I | C1 | C2 | C3 (with C1) |
-|---|---|---|---|---|
-| Main length | About 110 ft | About 100 ft | About 114 ft | About 165 ft (177 with the wye tail) |
-| Over desks (L1) | No | No | No | No |
-| Wall openings beyond the hatches (L19) | 1 at W2 | 0 | 0 | 0 |
-| Loading in the wellness room | Yes | No | No | No |
-| Hatch cycles | Every lap | Every lap | Routed runs only | Every east lap |
-| Enclosure crossings | 4 | 4 | 4 | 4 |
-| Turnouts (D-396, 11) | About 4 | 10 | 10 | 11 |
+| | Sketch Phase I | C1 | C2 | C3 (with C1) | C4 (with C2) |
+|---|---|---|---|---|---|
+| Main length | About 110 ft | About 100 ft | About 114 ft | About 165 ft (177 with the wye tail) | About 240 ft |
+| Over desks (L1) | No | No | No | No | No |
+| Wall openings beyond the hatches (L19) | 1 at W2 | 0 | 0 | 0 | 0 |
+| Loading in the wellness room | Yes | No | No | No | No |
+| Hatch cycles | Every lap | Every lap | Routed runs only | Every east lap | Routed runs only |
+| Enclosure crossings | 4 | 4 | 4 | 4 | 6 |
+| Turnouts (D-396, 11) | About 4 | 9 | 9 | 10 | 10 |
 
-The study's advice, for the owner: C1 or C2 as Phase I, with C3's oval as Phase II (about 165 to 177 ft with
-C1, about 190 ft with C2). Every candidate includes the track lift (D-519). C2 is the choice if the owner wants the wellness room passed only on routed runs (the
+The study's advice, for the owner: C2 as Phase I and C4's loop as Phase II, about 240 ft, which meets D-523's
+length and L1. C1 with the same loop is about 227 ft. C2 is the choice if the owner wants the wellness room passed only on routed runs (the
 point D-518 left open).
 
 ### 6.5 Rule check of the candidates
@@ -481,21 +506,21 @@ point D-518 left open).
 | Rule | C1 | C2 | C3 (Phase II oval) |
 |---|---|---|---|
 | L1 desks | Meets; print area leg about 1.6 ft south of pod 4, lounge leg about 3.5 ft east of it | Meets; north leg about 2.1 ft south of pod 4 | Meets; north line about 1.1 ft south of the pod benches |
-| L2 expansion | Meets: wye tail to the west; the track lift in place for later integration | As C1 | Meets: second train on the oval |
-| L3 length | About 100 ft now | About 114 ft now, over "about 100 ft" (question 7) | About 165 to 177 ft with C1, about 190 ft with C2 (question 7) |
+| L2 expansion | Meets: wye tail to the west | As C1 | Meets: second train on the oval |
+| L3 length | About 100 ft now; Phase II per C4 | About 114 ft now; with C4 about 240 ft (D-523) | About 165 to 177 ft with C1, short of D-523 |
 | L4 sidings and cut-out | Meets: loading and unloading off the main; cut-out per 6.6 | Meets | n/a (stations on C1) |
 | L5 e-stops | Per 6.6 | Per 6.6 | Per 6.6, two more along the oval |
 | L6 hatches | Meets: one track through each; hatch 1 under the grid 8 beam (site) | As C1, on the wellness route only | n/a |
 | L7 GFCI | Required (D-451); number of devices open (Q-129) | As C1 | As C1 |
-| L8 turnouts | 10, three interlocked pairs | 10, two pairs plus two junctions | 11 with C1 |
+| L8 turnouts | 9, three interlocked pairs | 9, two pairs plus two junctions | 10 with C1 |
 | L9 egress | Meets with no hanger or post in the DE01 swing under the south-east corner; shelf underside about 2.3 m, access-to-exit headroom to confirm | As C1 | As C1, over the main aisle |
 | L10, L14, L18 sprinklers | Site: four right-angle crossings of the enclosure bands placed between heads | Site: as C1 | Site: south line about 1.7 ft from the south band edge |
 | L11 access | Meets: open floor under every leg | Meets | Meets |
-| L12 height | 2.40 m; about 79 mm can clearance at crossings | As C1 | As C1 |
+| L12 height | 2.30 m (D-523); about 179 mm can clearance at crossings | As C1 | As C1 |
 | L13 radius | Meets: 22 in at every corner | Meets | Meets: 22 in ends |
 | L15 no support from services | Meets by design | Meets | Meets |
 | L16 fixings | Meets: station frame stands against the suite separation without fixings | Meets | Meets |
-| L17 stations in coffers | Meets: both stations and the track lift deck in coffers | Meets | n/a |
+| L17 stations in coffers | Meets: both stations in coffers | Meets | n/a |
 | L19 wall openings | Meets: none beyond the hatches | Meets | Meets |
 | L20 restraint | Required throughout (S2), over paths of travel (N1) | As C1 | As C1 |
 | L21 wellness | Meets: no station in the room | Meets | Meets |
@@ -506,7 +531,7 @@ point D-518 left open).
 Positions, for the e-stop design that D-509 calls for (paper only), at about 1.2 m AFF:
 
 - ES1 loading station (pool table east wall); ES2 unloading, wall lift and BOS-1 (pool table room north-east
-  corner, beside the pickup); ES8 track lift (print area, per its PR #105 design); ES3 hatch 1 (lounge face of W1 near Y 2.5); ES4 hatch 2 (pool table face of the wellness south wall,
+  corner, beside the pickup); ES3 hatch 1 (lounge face of W1 near Y 2.5); ES4 hatch 2 (pool table face of the wellness south wall,
   X 75.8 to 78.8); ES5 inside the wellness room (D-518). C3 adds ES6 at the oval's west end (near X 15, Y 24.5)
   and ES7 near X 40, so a button is within reach from any point (L5).
 - Master e-stop at the control enclosure in the print area, dropping track and station power by hardwiring.
@@ -522,14 +547,13 @@ cut-out at the unloading siding is not decided (D-511 covers the unloader's own 
 
 ## 7. Heights and clearances
 
-- Rail at 2400 mm (L12, #173). Shelf underside about 2300 mm. ID0.00 gives 2030 mm at doors and exits; the
-  access-to-exit headroom is to be confirmed before the rail height is fixed (question 17).
-- Under beams and enclosures: about 216 mm to the soffit; a can on a flat car at about 2537 mm clears by about
-  79 mm (estimate, not from the records: 122 mm can and about 15 mm deck). Pendent heads below the soffit
-  reduce this, and a train must not pass within the sprinkler designer's clearance of a head (L14). Owner
-  question 17 asks whether to lower the rail to about 2300 mm (shelf underside about 2200 mm) for more margin;
-  that changes the wall lift travel in #173 by 100 mm.
-- In a coffer: about 650 mm from the rail to the 10 ft 0 in ceiling tagged on ID1.01 (about 900 mm if the
+- Rail at about 2300 mm (L12 as amended by D-523). Shelf underside about 2200 mm. ID0.00 gives 2030 mm at doors
+  and exits; the access-to-exit headroom is to be confirmed by the coordinating registered professional.
+- Under beams and enclosures: about 316 mm to the soffit; a can on a flat car at about 2437 mm clears by about
+  179 mm (estimate, not from the records: 122 mm can and about 15 mm deck). Pendent heads below the soffit
+  reduce this, and a train must not pass within the sprinkler designer's clearance of a head (L14). The wall lift
+  travel in #173 (2.40 m to 1.05 m) shortens by about 100 mm; #173 is to be checked (D-523).
+- In a coffer: about 750 mm from the rail to the 10 ft 0 in ceiling tagged on ID1.01 (about 900 mm if the
   coffers are open to a 10 ft 10 in slab), room for the elevator, unloader and lift heads (L17).
 - Kitchen: uppers to 2438 mm; the track stands off their faces.
 
@@ -538,8 +562,8 @@ cut-out at the unloading siding is not decided (D-511 covers the unloader's own 
 For Ron to confirm before rough-in, for the chosen candidate:
 
 1. K receptacle at 2400 mm at each station: unloading and wall lift (pool table room north-east corner, Y about
-   17), loading (pool table east wall; the existing one at Y 19.1 can stay), the track lift (print area), and
-   the control enclosure (print area).
+   17), loading (pool table east wall; the existing one at Y 19.1 can stay), and the control enclosure (print
+   area); for C4, one near the arrival loop (about X 45, Y 30).
 2. Relocate the wellness room K receptacle (X 78.4, Y 10.9) to serve the hatch motors on the station-motor
    circuit (item 4): one at 2400 mm on the lounge face of W1 near Y 3 (hatch 1), one on the pool table face of
    the wellness south wall near X 77 (hatch 2), or one inside the room feeding both.
@@ -576,9 +600,7 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
    the arrival.
 6. **Wellness room on every lap (C1) or routed only (C2)?** D-518 did not adopt "trains through the room only
    when it is empty" and left the point open for this study. C2 keeps both hatches closed except on routed runs.
-7. **Length.** Keep about 170 ft (D-224; C3 about 165 ft with C1, 177 ft with the wye tail, or about 190 ft with
-   C2), or amend D-224 for the sketch's Phase I plus Phase II (about 237 ft of distinct main, 250 ft counting
-   shared sections, plus sidings)?
+7. **Length.** Answered: plan for about 237 ft of distinct main (D-523); C4 is the study's proposal for it.
 8. **Backing in walls.** Add backing around both hatch openings in W1, and in W2 (west face) for a KITT LINK
    TV, to the TI scope now, before the walls are boarded? ID0.01 drywall note 6 already places
    blocking for wall-mounted items in the drywall scope; KITT backing positions need to be on the drawings for it
@@ -596,20 +618,15 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
 13. **Landlord and code.** Is landlord consent needed for anchors into the base building beams, slab and piers,
     and should it be sought with the TI? Is a code consultant or coordinating registered professional retained
     for the TI (the ID0.00 field is blank)?
-14. **Shelf material.** Aluminium or steel shelves, or timber or MDF subject to the coordinating registered
-    professional's view? Roadbed, wiring and enclosures remain combustible either way. Advice: aluminium shelves.
+14. **Shelf material.** Answered: timber or MDF subject to the code professional's review (D-523).
 15. **Wellness wall rating.** For the record, what is the W1 rating (D-399 says it is known)? The BP schedule
     shows W1 with no rating.
 16. **Desk positions.** Have pod positions changed since the BP furniture plan (ID1.03)?
-17. **Rail height.** Keep 2.40 m, or lower to about 2.30 m for more clearance under beams and sprinkler heads?
-    The unloader and wall lift design (#173) is at 2.40 m.
+17. **Rail height.** Answered: about 2.30 m (D-523); #173 to be checked.
 18. **Control enclosure.** Print area, or elsewhere?
-19. **Bike rack.** May the bike rack on the pool table east wall move elsewhere to clear the stations? This is
-    an interior design change.
-20. **Track lift position (raised as Q-168).** Which "BOS-1 AND LIFT?" position on M2.1 is the track lift's planned position:
-    the print area at the north end of W2 (as drawn in C1 to C3), or the pool table room's north-east corner?
-    And does "lift" in that callout mean the track lift or the #173 wall lift? The track lift stays on the
-    layout, not integrated until fully tested (D-519, D-435).
+19. **Bike rack.** Answered: may move (D-523).
+20. **Track lift position (Q-168).** Answered: no track lift; "lift" means the #173 wall lift (D-524). The wall
+    lift and BOS-1 stand at the pool table room's north-east corner in C1 to C4 (question 4, Q-170).
 
 ## 10. Site visit list for joe-braun-FLOW
 
@@ -617,7 +634,8 @@ Photos and video of the shell, with a tape or laser measure in shot where a dime
 coordinates are those of Figure 1.
 
 1. A slow 360 degree video from three points: the lounge (X 64, Y 7), the print area (X 55, Y 18), the open
-   band (X 25, Y 21). Then walks along the routes of C1, the C2 wellness route and the C3 oval.
+   band (X 25, Y 21). Then walks along the routes of C1, the C2 wellness route, the C3 oval and the C4 loop (including the arrival
+   area to the suite entry).
 2. Beam soffit height at grids 2 to 9, at mid-depth and at the north pier (the haunch). Coffer slab soffit
    height in the coffers at (X 65, Y 7), (X 73, Y 20), (X 56, Y 28).
 3. Both duct enclosure bands: underside height, width, Y position from the north pier face, and every pendent
@@ -681,8 +699,8 @@ To continue (joe-braun-FLOW, or Ron):
   face Y 24.4 to 28.6.
 - C1 main loop corners: (54.0, 16.5), (62.0, 16.5), (62.0, 2.5), (77.3, 2.5), (77.3, 13.6), (76.2, 15.8),
   (76.2, 31.8), (54.0, 31.8), fillet radius 1.83 ft. Unloading siding X 77.3, Y 16.4 to 19.7; loading siding
-  X 77.3, Y 20.2 to 25.3. Wye tail along Y 17.5 from X 55.5 to X 46.5, then to (44.0, 19.6). Track lift stub
-  from (53.6, 17.5) to (52.5, 20.5); deck X 51.6 to 53.4, Y 18.6 to 20.6.
+  X 77.3, Y 20.2 to 25.3. Wye tail along Y 17.5 from X 55.5 to X 46.5, then to (44.0, 19.6). C4 loop corners:
+  (4.5, 19.6), (47.5, 19.6), (47.5, 36.0), (42.5, 36.0), (42.5, 23.3), (4.5, 23.3), radius 1.83 ft.
 - C2 inner loop corners: (54.0, 17.0), (75.0, 17.0), (75.0, 31.8), (54.0, 31.8); wellness route (63.5, 17.0),
   (65.5, 16.2), (65.5, 2.5), (77.3, 2.5), (77.3, 18.5), joining the east leg at (75.0, 20.5). Loading siding
   X 76.3, Y 21.3 to 26.2; unloading siding X 76.3, Y 26.7 to 30.6.
