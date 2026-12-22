@@ -320,3 +320,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 13:07 UTC: #251 message round 4115f84 (USB GND findings for tied places only, one VBUS finding per conductor), CI pass, no verdict changed; sent to Ron XVII. No workers running.
 - 2026-12-22 13:09 UTC: Ron XVII: #251 READY at 4115f84 (record 5d46b17); set ready in meta/prs v199 and prmap v107 on his instruction. Merges after #243; owner's approval.
 - 2026-12-22 13:18 UTC: Ron XVII: #242 met every requirement at 6804b48 but one line; round 17 (HA, booster link recording the same output) sent to its worker, cap 12 calls.
+- 2026-12-22 13:20 UTC: Ron XVII: #248 met every requirement at a947b95 but one class; round 5 (X10, rail shorted to its own return) sent to its worker, cap 18 calls. Two workers running (#242 r17, #248 r5).
