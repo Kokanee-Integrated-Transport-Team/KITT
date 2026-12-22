@@ -1003,6 +1003,51 @@ class CheckTests(unittest.TestCase):
                         self.assertTrue(any(f.startswith("P3 ") and "more than one booster output" in f
                                             for f in row.missing), key)
 
+    def _csb1_and_t4(self, outputs, *devices):
+        """csb1 (true) -> track 22 AWG (P3) and csb1 -> t4 (P4), the two links recording ``outputs``."""
+        data = self._heavy(device("t4", "track", 640), *devices)
+        data["devices"][2]["dcc_source"] = True
+        data["links"][2]["awg"] = 22
+        second = link("csb1", "t4", net="dcc", awg=14, length_m=0.3, trip_a=5.0)
+        for raw, out in zip((data["links"][2], second), outputs):
+            if out:
+                raw["output"] = out
+        data["links"].append(second)
+        return data
+
+    def _p3_cannot(self, data, key):
+        row = results(data)[0]["P3", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.CANNOT, key)
+        self.assertTrue(any(f.startswith("P3 ") and "wiring: P4 CSB1 -> T4" in f for f in row.missing), (key, row.missing))
+
+    def test_another_net_in_a_sibling_group_stops_the_booster(self) -> None:
+        # Round 16, QD: psu2 -> t4 as dc, ac or untagged, in the group of csb1's other link: csb1 -> track
+        # reads CANNOT unless the two csb1 links record different outputs. Outputs compare without case or
+        # extra spaces, so "MAIN" and " main" are one output.
+        for net in ("dc", "ac", None):
+            for outputs in ((None, None), ("MAIN", "MAIN"), ("MAIN", " main"), ("MAIN", "PROG")):
+                data = self._csb1_and_t4(outputs, device("psu2", "power", 700, supply_v=15.0, supply_a=10.0))
+                data["links"].append(link("psu2", "t4", awg=18, length_m=0.3, **({"net": net} if net else {})))
+                if outputs[1] == "PROG":
+                    self.assertEqual(results(data)[0]["P3", "wire at trip current"].verdict, cc.OK, net)
+                else:
+                    self._p3_cannot(data, (net, outputs))
+
+    def test_an_unrecorded_device_in_a_sibling_group_stops_the_booster(self) -> None:
+        # Round 16, X1: csb1 -> t4 -> dev (unset, DCC in and out) -> t6.
+        for kind in ("power", "controller", "sensor"):
+            data = self._csb1_and_t4((None, None), device("dev", kind, 660), device("t6", "track", 680))
+            data["links"] += [link("t4", "dev", net="dcc", awg=14, length_m=0.3),
+                              link("dev", "t6", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+            self._p3_cannot(data, kind)
+
+    def test_an_unknown_direction_in_a_sibling_group_stops_the_booster(self) -> None:
+        # Round 16, X4b: csb1 -> t4 <- s (unset) <- t6.
+        data = self._csb1_and_t4((None, None), device("s", "sensor", 660), device("t6", "track", 680))
+        data["links"] += [link("s", "t4", net="dcc", awg=14, length_m=0.3),
+                          link("t6", "s", net="dcc", awg=14, length_m=0.3)]
+        self._p3_cannot(data, "X4b")
+
     def test_a_logic_power_net_link_out_of_a_booster_is_asked_about(self) -> None:
         # Round 14, N2: csb1 -logic dcc-> t4 with b2 -> t4: csb1 -> track reads CANNOT naming the kind.
         # HZ: track -logic dcc-> b2 (a booster taking its signal from the rails) still grades.

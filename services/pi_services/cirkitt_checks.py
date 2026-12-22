@@ -41,7 +41,9 @@ checks every link that carries power, plus every resistor-and-LED link:
   naming its kind, and so does one out of a booster at the group's edge onto a track section or a
   non-booster device; a booster's signal input (between boosters, or from the rails into a booster) is
   not affected. A booster with another DCC link, in or out, in a group fed by more than one output (unless the
-  two links record different output terminals), or with an
+  two links record different output terminals), or whose group has any fault or fact of its own to
+  record (another net, an untagged link, an ambiguous device, an unknown direction, a logic link with a
+  power net), or with an
   untagged power link in or out, makes its DCC links CANNOT CHECK too. A DCC wire whose known trip
   already exceeds its gauge stays FAIL, with the missing facts listed;
 - fuses against the wire they protect and the load they carry;
@@ -391,7 +393,7 @@ def output_identity(link: ls.Link) -> tuple:
     trip_a are one output. Otherwise each link is its own output, since a link name is free text. Links
     with different trip_a are never one output."""
     if link.elec.output:
-        return ("output", link.src, link.elec.output, link.elec.trip_a)
+        return ("output", link.src, _norm_output(link.elec.output), link.elec.trip_a)
     return ("link", id(link))
 
 
@@ -472,6 +474,33 @@ SOURCE_FACT = ("dcc_source: true if it makes DCC track power (a command station 
 
 
 def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
+    """What to record before a DCC link can be graded (_group_facts), siblings at a booster included."""
+    return _group_facts(system, link, siblings=True)
+
+
+def _sibling_issue(system: ls.System, other: ls.Link) -> Optional[str]:
+    """Why the DCC group of ``other`` (another DCC link at a booster) cannot be graded on its own: more than
+    one booster output, a wiring fault, a fact to record, or an untagged link. None when it is clear. It
+    does not look at that group's own siblings, so it never recurses."""
+    _, _, edge, links = dcc_group(system, other)
+    if len(_group_outputs(system, edge, links)) > 1:
+        return "is in a DCC group fed by more than one booster output; clear that fault first"
+    faults, notes = _group_findings(system, other)
+    if faults or notes or group_untagged(system, other) or _group_facts(system, other, siblings=False):
+        return "is in a DCC group with a wiring fault or a missing fact of its own; clear that first"
+    return None
+
+
+def _same_output(a: str, b: str) -> bool:
+    return _norm_output(a) == _norm_output(b)
+
+
+def _norm_output(value: str) -> str:
+    """An output terminal as recorded, compared without case or extra spaces ('MAIN', 'main ', 'Main')."""
+    return " ".join(value.split()).upper()
+
+
+def _group_facts(system: ls.System, link: ls.Link, siblings: bool) -> List[str]:
     """What to re-record before a DCC link's trip, short and drop can be graded: a DCC link in its group,
     or into a booster at its edge, whose direction is unknown (_direction_unknown), and the top link of any
     chain up from it that does not start at a booster; and every device in the group that may or may not
@@ -525,7 +554,7 @@ def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
     # A booster with another DCC link, in or out, in a group fed by more than one booster output: its own
     # outputs may be joined to that group, so links out of it cannot be graded until that fault is cleared,
     # unless the two links record different output terminals.
-    for l in links:
+    for l in (links if siblings else []):
         if l.elec.net != "dcc" or l.src not in edge:
             continue
         booster = l.src
@@ -533,13 +562,13 @@ def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
             far = other.dst if other.src == booster else other.src
             if other is l or other.elec.net != "dcc" or _booster_source(system, far):
                 continue                   # straight to another booster: the output rule below applies
-            if other.src == booster and l.elec.output and other.elec.output and l.elec.output != other.elec.output:
+            if (other.src == booster and l.elec.output and other.elec.output
+                    and not _same_output(l.elec.output, other.elec.output)):
                 continue                   # a different output of this booster
-            _, _, other_edge, other_links = dcc_group(system, other)
-            if len(_group_outputs(system, other_edge, other_links)) > 1:
-                fact = _need(system, l, [f"wiring: {describe(system, other)} at {system.devices[booster].title} is "
-                                         "in a DCC group fed by more than one booster output; clear that fault "
-                                         "first"])[0]
+            issue = _sibling_issue(system, other)
+            if issue:
+                fact = _need(system, l, [f"wiring: {describe(system, other)} at {system.devices[booster].title} "
+                                         + issue])[0]
                 if fact not in facts:
                     facts.append(fact)
     # A booster that also has a DCC link with another booster: its outputs cannot be told apart until
