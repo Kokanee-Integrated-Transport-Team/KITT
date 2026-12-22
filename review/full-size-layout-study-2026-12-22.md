@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 06:21 UTC 2026-12-22
-(23:21 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 06:52 UTC 2026-12-22
+(23:52 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -549,6 +549,61 @@ on routed runs (the point D-518 left open).
 | C2, inner loop with a wellness route (Figure 4) | Normal running on an inner loop; a separate interlocked route through the wellness room used only when routed | Hatches stay closed except on routed runs; trains keep running while the room is in use | Two more junctions and about 14 ft more track than C1 | Two more interlocked junctions for the turnout controllers (NODE-TC) and the dispatcher |
 | C3, C1 plus an open-band oval (Figure 5) | C1 plus a closed oval in the open aisle | Second train runs independently of the beer train; long straights for signals | About 165 ft, shorter than the sketch | One more district; no effect on stations |
 
+### 6.7 KITT LINK screen and control enclosure locations (D-543)
+
+Owner's words on Q-170 (D-543): "Wait for stakeholder report | Note: suggest 2 additional locations and mention
+in the report things to consider if choosing other locations and how it impacts everything else." Both positions
+wait for the stakeholder report (D-525). Each candidate below is checked for physical possibility first (D-527),
+against the physical audit (`review/physical-audit-2026-12-22.md`, links L-n and findings PA-n). D-542: no wall
+backing and no receptacle changes go into the fit-out for now, so a wall-mounted screen needs a surface frame or
+opened boards later, and any new receptacle needs surface conduit later.
+
+**KITT LINK screen.** The screen is a TV on HDMI from the Pi's micro-HDMI port (L-18), with its own mains cord
+(a 3-prong cord earths the Pi 0 V through the HDMI shield, P-9). Keyboard and mouse sit on the Pi's hub (L-13).
+
+| Screen | Where | Physically possible (D-527) | Pros | Cons and effects |
+|---|---|---|---|---|
+| T1, studied | W2 west face, arrival side, Y 24.4 to 28.6 | Possible with a stated change: no backing in W2 now (D-542), so a surface frame on the studs or a floor stand; HDMI about 3 to 5 m from a print-area enclosure | Faces the arrival and the suite entry; next to the print-area enclosure | Replaces or sits beside the client signage (ID2.00 E4); a wall mount later means opening the boards |
+| T2, studied | Wellness room W1 west face, lounge side, Y 3 to 8.3 | Possible with a stated change: no backing (D-542); W1 stands under the grid 8 beam (fine for a TV); HDMI about 12 to 14 m by route from a print-area enclosure, beyond a passive HDMI run; needs an active cable or an HDMI-over-Cat extender | Seen from the lounge and the north workstations | Long video run; the extender adds a powered box at each end; not visible from the arrival |
+| T3, new | Floor stand in the pool table room facing the pickup, about X 72, Y 30, clear of the DE01 swing | Possible with a stated change: floor stand needs no backing (D-542) and is restrained against overturning (S2); HDMI about 9 to 12 m from a print-area enclosure (active cable), about 2 m from a pool-table-room enclosure (E2); no floor-level receptacle shown there on E3.0, so an extension from the corridor wall until surface conduit | Beside the pickup and BOS-1, where people wait for a can; near the stations an operator watches | A stand in a room with a pool table and lockers; mains extension until a receptacle is added |
+| T4, new | Floor stand in the arrival lounge, about X 44, Y 33, facing the suite entry | Possible: floor stand, no backing; HDMI about 4 to 6 m from a print-area enclosure (passive); a general receptacle shown on E3.0 on the boardroom's arrival face at about X 40.6, Y 29.4 (circuit and use to confirm) | First thing a visitor sees; short video run; no wall work | Under the C4 or combined route's arrival loop (catch required, D-532); a stand in a seating area |
+
+**Control enclosure.** The enclosure holds the Pi, the CSB1 command station and booster, the USB isolators and
+hub H1, the CAN gateway, the supplies, the master e-stop relay and the layout GFCI bar (`full-size-layout.md`
+section 10; physical audit port plan).
+
+| Enclosure | Where | Physically possible (D-527) | Pros | Cons and effects |
+|---|---|---|---|---|
+| E1, studied | Print area, about X 52 to 56, Y 17 to 20 (clear of the route) | Possible with a stated change: stations 7.7 to 10.9 m by route, beyond one USB segment (PA-16, L-20), so adapters at the boards on a station hub H2 through an active repeater, or a station bus (PAQ-6 (a) or (c)); district bus about 41 m to the oval's far end passes with about 0.52 ohm left (L-119) | Near the electrical middle of the combined route; short track feeds both ways; near T1 and T4 | Station links need H2 or a bus (Q-184); hatches not within 5 m of H2 |
+| E2, new | Pool table room, against the corridor wall east of the lockers, about X 70.5 to 74.5, Y 32.5 to 34 (clear of the DE01 swing) | Possible with a stated change: stations and BOS-1 within about 2 to 6 m (one USB segment, short J5 leads, PAQ-6 (b)); hatch 2 about 6 m, hatch 1 about 12 m (beyond 5 m); district runs to the oval's west end about 7 to 8 m longer than from E1, so the L-119 margin shrinks and the district plan (PA-40) decides on heavier bus or a second booster position; K receptacle at X 65, Y 33.6 (2400 mm AFF) nearby, none at floor level | Short machine links; an operator at the stations also has the master e-stop | Long track feeds to the oval; RailSync stays under 0.5 m inside the box (L-25); the box sits in a room with a pool table; TV and keyboard move with it (T3) |
+| E3, new | Arrival area, against the boardroom's east face, about X 40.0 to 41.0, Y 28 to 33 | Possible with a stated change: shortest district runs to the oval's west half; stations about 13 to 16 m by route, so a station bus or H2 with repeaters (PA-16); general receptacle on that face at about X 40.6, Y 29.4 (E3.0) | Close to the oval and to T4; visible demonstration of the control box | Longest machine links; under the arrival loop (catch, D-532); in a seating area; corridor of the suite entry (L9: nothing in the entry path) |
+
+**What to consider for any location, and its effect on the rest:**
+
+1. Machine and BOS links (USB): one passive full-speed segment is about 5 m (L-20); every isolator counts as a hub
+   tier (PA-16); hatches and stations beyond 5 m need an active repeater and a station hub H2, or a station bus
+   on Cat5e (PAQ-6, Q-184, PQ-114). Each tier and box needs power and a place.
+2. CAN turnout chain: about 60 to 65 m installed on the combined route against about 180 m allowed for 20 nodes
+   (L-117); the gateway sits in the enclosure, so the chain starts there.
+3. Track feeds and districts: the boosters sit in the enclosure; a 14 AWG bus to the far end must still trip at
+   twice the configured current (L-119); a farther enclosure means heavier bus, more districts or a second booster
+   position (PA-40). RailSync between the command station and the booster stays under 0.5 m (L-25).
+4. Video and input: HDMI from the Pi's micro-HDMI; about 10 m and beyond needs an active cable or an extender;
+   keyboard and mouse on the hub; a 3-prong TV cord earths the Pi 0 V (P-9, L-18).
+5. Network: Ethernet or Wi-Fi to the office network is open (L-17, PQ-113); a data drop at the enclosure is not
+   on the drawings and D-542 keeps receptacle and drop changes out of the fit-out for now.
+6. Power and GFCI: the layout GFCI bar sits at the enclosure on one outlet (D-451; Q-129 for the number of
+   devices); the fridge compressor on its own circuit; D-542 means extensions or later surface conduit wherever
+   no receptacle is shown.
+7. E-stop reach: the master e-stop sits at the enclosure and the station e-stops at the stations (D-509, D-518);
+   a stop button within reach from any point (L5) applies whatever the enclosure position.
+8. Visibility and access: the screen faces where people wait or arrive; the enclosure needs front access for
+   maintenance, ventilation, and no position in a door swing or egress path (L9, L11).
+9. Building rules (Q-173): floor-standing boxes and stands restrained against overturning (S2); no fixings into
+   the suite separation, the corridor wall or the core; landlord and code professional for any anchor.
+10. Effect on the track plan: an enclosure position moves the district boundaries, the CAN chain start and the
+    station link method; a screen position moves only the video and input runs.
+
 ### 6.5 Rule check of the candidates
 
 "Site" means the rule depends on a site measurement listed in section 10.
@@ -618,6 +673,9 @@ cut-out at the unloading siding is not decided (D-511 covers the unloader's own 
 
 ## 8. Receptacle advice (outlets are flexible)
 
+D-542 (owner, 06:48 UTC 2026-12-22): none of the receptacle changes below, and no wall backing, go into the
+fit-out scope for now; the GFCI requirement stands (D-451). The advice below stays for later work.
+
 For Ron to confirm before rough-in, for the chosen candidate:
 
 1. K receptacle at 2400 mm at each station: unloading and wall lift (pool table room north-east corner, Y about
@@ -654,18 +712,18 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
    pool table east wall.
 4. **Unloading, wall lift, pickup and BOS-1.** Pool table room north-east corner (C1 to C3)? W2 is under the
    grid 6 beam and fails L17. Advice: the pool table room corner.
-5. **KITT LINK screen.** A new TV on the W2 west face (in place of or beside the client signage), or on the
+5. **KITT LINK screen.** Waits for the stakeholder report; candidates T1 to T4 in section 6.7 (D-543). A new TV on the W2 west face (in place of or beside the client signage), or on the
    wellness room west wall (lounge side)? The only BP TV (EQ1) is in boardroom 713. Advice: W2 west face, facing
    the arrival.
 6. **Wellness room on every lap (C1) or routed only (C2)?** D-518 did not adopt "trains through the room only
    when it is empty" and left the point open for this study. C2 keeps both hatches closed except on routed runs.
 7. **Length.** Answered: follow the sketch, shifted off the desks; the exact length is not a target (D-523 as
    amended).
-8. **Backing in walls.** Add backing around both hatch openings in W1, and in W2 (west face) for a KITT LINK
+8. **Backing in walls.** Answered: not in the fit-out for now (D-542). Add backing around both hatch openings in W1, and in W2 (west face) for a KITT LINK
    TV, to the TI scope now, before the walls are boarded? ID0.01 drywall note 6 already places
    blocking for wall-mounted items in the drywall scope; KITT backing positions need to be on the drawings for it
    to be included. This is an instruction to the designer and general contractor and may cost extra.
-9. **Receptacles.** Relocate and add K receptacles, split N17, and add a floor-level fridge receptacle as in
+9. **Receptacles.** Answered: not in the fit-out for now (D-542). Relocate and add K receptacles, split N17, and add a floor-level fridge receptacle as in
    section 8, before electrical rough-in?
 10. **Hazardous materials.** Is there a hazardous materials survey for suite 710 covering the coffer finish
     (spray texture seen on other floors; ID1.01 shows GWB)? None was found in the folders read. Needed before
@@ -683,7 +741,7 @@ For Ron to raise as cards. Ron's advice is given where the study supports one.
     shows W1 with no rating.
 16. **Desk positions.** Have pod positions changed since the BP furniture plan (ID1.03)?
 17. **Rail height.** Answered: about 2.30 m (D-523); #173 to be checked.
-18. **Control enclosure.** Print area, or elsewhere?
+18. **Control enclosure.** Waits for the stakeholder report; candidates E1 to E3 in section 6.7 (D-543).
 19. **Bike rack.** Answered: may move (D-523).
 20. **Track lift position (Q-168).** Answered: no track lift; "lift" means the #173 wall lift (D-524). The wall
     lift and BOS-1 stand at the pool table room's north-east corner in C1 to C3 (question 4, Q-170).
