@@ -508,11 +508,21 @@ class PiHeaderTests(unittest.TestCase):
             "H1": [("x125:V5", "pi:PWR_IN"), ("x125:G12", "mega:GND1")],
             "H2": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "hub:USB_UP"), ("mega:USB", "hub:USB_DS_1")],
             "H3b": [("tri:A", "pi:PWR_IN"), ("tri:AN", "pi:GND"), ("tri:CN", "mega:GND1")],
+            # Round 8: a supply on the Pi ground alone is checked the same way.
+            "J1": [("tri:AN", "pi:GND"), ("tri:CN", "mega:GND1"), ("pi:USB_1", "mega:USB")],
+            "J1b": [("tri:AN", "pi:GND"), ("tri:CN", "csb1:TRACK_A_2"), ("pi:USB_1", "csb1:USB")],
+            "J1c": [("cooler:FAN_GND", "pi:FAN_GND"), ("tri:AN", "cooler:FAN_GND"), ("tri:CN", "mega:GND1")],
+            "J5": [("tri:BN", "pi:GND"), ("tri:A", "mega:GND1")],
+            "J7": [("bstack:GNDB", "pi:GND"), ("bstack:V5A", "mega:GND1")],
+            "J7b": [("bstack:GNDB", "pi:GND"), ("bstack:V5A", "mega:5V")],
+            "J8": [("pm:VN", "pi:GND"), ("pm:VP", "mega:GND1")],
+            "J8h": [("pm:VN", "pi:GND"), ("pm:VP", "mega:GND1"), ("pi:USB_1", "hub:USB_UP"), ("mega:USB", "hub:USB_DS_1")],
         }
         for name, wires in cases.items():
             with self.subTest(name):
                 self.assertError(wires, extra=places)
         self.assertFalse(self.d267([("tri:A", "pi:PWR_IN"), ("tri:AN", "pi:GND")], places))
+        self.assertFalse(self.d267([("tri:AN", "pi:GND")], places))         # a minus alone, its plus unwired
         self.assertFalse(self.d267([("bstack:V5A", "pi:PWR_IN"), ("bstack:GNDA", "pi:GND")], places))
 
     def test_an_rtc_battery_minus_wired_anywhere_is_refused(self) -> None:

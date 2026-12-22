@@ -413,16 +413,17 @@ def pi_header_ends(wiring: cm.Wiring) -> List[Tuple[str, cm.PinRef, cm.PinRef]]:
                 pin = next((p for p in gnd.pins if p[0] == sid and p in ends),
                            next(p for p in gnd.pins if p[0] == sid))
                 out.append((_wire_at(wiring, pin), (place.id, "GND"), pin))
-            # Every wired conductor of a supply whose plus is on PWR_IN: either that plus, or the minus of a 5 V
-            # port whose plus is on PWR_IN, on the Pi's GND net. Anything else (the lower minus of a stacked
-            # supply, a second port's minus, a 12 V port bridged on) is refused, wherever it is wired.
-            if on_pwr:
-                good_minus = {conductor.get(port.minus) for port in _five_volt_ports(part)
-                              if conductor.get(port.plus) in on_pwr} & on_gnd
+            # Every wired conductor of a supply on PWR_IN or on the Pi's GND net: either its 5 V plus on PWR_IN,
+            # or the minus of a 5 V port, on the Pi's GND net, whose plus is on PWR_IN or unwired. Anything else
+            # (the lower minus of a stacked supply, a second port, a 12 V port bridged on, the far end of a
+            # supply sitting on the Pi ground alone) is refused, wherever it is wired.
+            if on_pwr or on_gnd:
                 wired: Dict[str, List[cm.PinRef]] = {}
                 for (q_place, q_pin), net in net_of.items():
                     if q_place == sid:
                         wired.setdefault(conductor.get(q_pin, q_pin), []).append((q_place, q_pin))
+                good_minus = {conductor.get(port.minus) for port in _five_volt_ports(part)
+                              if conductor.get(port.plus) in on_pwr or conductor.get(port.plus) not in wired} & on_gnd
                 for c, pins in wired.items():
                     if c in on_pwr or c in good_minus:
                         continue
