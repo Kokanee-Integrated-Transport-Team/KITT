@@ -53,7 +53,7 @@ can turn it on:
 | Supervised lap, supervised drive | Only after `ON` is typed by the person at the layout, in that run. |
 | Throttle window | No: dry run only (`DRY_RUN = True`). |
 | Scheduled laps (`lap_scheduler serve --live`) | No: refused until the dispatcher's persistence store and a main-loop occupancy sensor exist. Not started at login. |
-| `prog_reader` | No: it borrows the port for about a second to read decoders. |
+| `prog_reader` | The main track, no. The programming track, yes: each `<R>` read makes the CSB1 power its programming output to read the decoder there (the decoder answers by pulsing its motor), and the read holds the port for up to `READ_TIMEOUT_S` (10 s) when nothing answers. It is the one program allowed to borrow the port when started at login (`CLAUDE.md`, the port table); like every live step it waits for D-215. |
 | KITT LINK | No: it never sends anything. |
 
 The login autostart on the Pi that failed ran only KITT LINK and `prog_reader`; the replacement Pi has none yet.
@@ -185,7 +185,7 @@ Every lap and drive would send all four, whichever loco it runs. No other new st
 This is already true, and it becomes a written rule with a test:
 
 - No program sends `<1 ...>` without a person at the layout typing `ON` in that same run.
-- No program started at login or by a timer ever powers the track.
+- No program started at login or by a timer ever powers the main track. The one exception is the programming-track read: `prog_reader`, the approved login-started borrower of the CSB1 port, powers the programming output for each `<R>` it sends (up to `READ_TIMEOUT_S`, 10 s, per read). `<R>` is the only command it sends; it never sends `<1 ...>`.
 
 The test fails if a new program puts `<1 MAIN>` in an allowlist without such a gate.
 
