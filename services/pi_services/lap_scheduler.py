@@ -750,11 +750,12 @@ def cmd_supervised(args) -> int:
         control.poll()
         _save_mute(answer, f"supervised lap ({args.name or '?'})", args.mute_state)
 
+    cleared: list = []        # D-315: who typed "main loop is clear" and when, for the run log
     try:
         try:
             layout, names, mute = sl.preflight(ask_with_default, print, layout=args.layout, name=args.name,
                                                checked=args.checked, mute_default=mute_default, on_mute=answered,
-                                               plan=plan)
+                                               plan=plan, on_clear=cleared.append)
         except (sl.Aborted, KeyboardInterrupt, EOFError) as exc:
             print(f"\nCancelled before the port was opened: {exc or 'Ctrl-C'}. Nothing was sent.")
             return 1
@@ -801,7 +802,8 @@ def cmd_supervised(args) -> int:
                 print("The port was not opened; nothing was sent.")
             lamp.close()
             sl.append_log(args.log, layout, names, result, runner.restarted_on_open if runner.opened else None,
-                          checklist="flag" if args.checked else "typed", mute=runner.mute, loco=plan.loco)
+                          checklist="flag" if args.checked else "typed", mute=runner.mute, loco=plan.loco,
+                          clear=cleared[-1] if cleared else None)
         return code
 
     finally:

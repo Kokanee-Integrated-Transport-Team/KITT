@@ -2,7 +2,14 @@
 default; with --loco, only a loco on the D-297 allowlist, LAP_ALLOWLIST (see "Other locos" below).
 
 For early testing, before any occupancy sensor exists. It does not use the dispatcher, which stays
-locked for unattended runs. Instead a person at the terminal confirms each step:
+locked for unattended runs. Instead a person at the terminal confirms each step.
+
+Named test-oval exception (D-315, CLAUDE.md "Named test-oval exceptions"): the oval's main loop has no occupancy
+sensor, so the lap runs it on the operator's typed "main loop is clear" (MAIN_LOOP_CLEAR), on the test oval only
+(--layout full is refused, D-316). Each use is logged in the run log: exception=D-315 with which loop, who typed it
+and when (append_log). It applies only once lined confirmation (D-249) is built and D-302 is lifted; until then the
+live lap is refused before any port opens (lap_scheduler.LIVE_LAP_REFUSED, D-302 and D-323). Everywhere else, and
+for the dispatcher (which refuses no_occupancy_sensor), D-001 is unchanged: unknown counts as occupied.
 
 1. Layout and names. Test track only, one person (M-01, D-316). --layout full is refused until the
    owner approves a full-layout lap.
@@ -446,6 +453,27 @@ def checklist_items(loco: int = LAP_LOCO) -> Tuple[str, ...]:
 
 
 TEST_CHECKLIST_ITEMS = checklist_items(LAP_LOCO)
+
+# D-315: the typed statement that stands in for the main loop's missing occupancy sensor, on the test oval only.
+MAIN_LOOP_CLEAR = "main loop is clear"
+MAIN_LOOP = "test-oval-main"      # the loop it names: the oval's main loop, block 1 (the lap's </ RESERVE 1>)
+
+
+@dataclass(frozen=True)
+class LoopClear:
+    """One use of the D-315 named exception: who typed "main loop is clear", when (UTC) and for which loop."""
+    by: str
+    at: dt.datetime
+    loop: str = MAIN_LOOP
+
+
+def ask_main_loop_clear(ask: "Ask", name: str, wall: Callable[[], dt.datetime] = kt.utc_now) -> LoopClear:
+    """D-315: the operator types "main loop is clear" (nothing pre-typed, --checked does not answer it).
+    Anything else cancels before the port opens."""
+    typed = ask(f'Look along the whole main loop. Type "{MAIN_LOOP_CLEAR}" if it is clear (D-315): ', "")
+    if typed.strip().lower() != MAIN_LOOP_CLEAR:
+        raise Aborted(f'"{MAIN_LOOP_CLEAR}" was not typed (D-315: the main loop has no occupancy sensor)')
+    return LoopClear(name, wall().replace(microsecond=0))
 PORT_NOTE = "Opening the CSB1 port may restart it. A restart leaves track power off."
 
 
@@ -510,7 +538,9 @@ FULL_LAYOUT_REFUSAL = ("--layout full is refused: the supervised lap is for the 
 def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = None,
               name: Optional[str] = None, checked: bool = False, mute_default: bool = False,
               on_mute: Optional[Callable[[bool], None]] = None,
-              plan: Optional[LapPlan] = None) -> Tuple[str, List[str], Optional[bool]]:
+              plan: Optional[LapPlan] = None,
+              on_clear: Optional[Callable[[LoopClear], None]] = None,
+              wall: Callable[[], dt.datetime] = kt.utc_now) -> Tuple[str, List[str], Optional[bool]]:
     """Layout, names, checklist and mute. Returns (layout, names, mute). Raises Aborted. Opens nothing.
 
     layout and name are asked only when not given. On the test track (one person, CONTRIBUTING.md) the
@@ -519,7 +549,9 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
     a time, and refuses `checked`.
     on_mute(answer) is called as soon as the Mute question is answered (the command line saves it there).
     plan: the loco's LapPlan (default 6313). A loco with no checked mute function is not asked about mute
-    (mute is None) and on_mute is not called. A loco other than 6313 adds the turnout check."""
+    (mute is None) and on_mute is not called. A loco other than 6313 adds the turnout check.
+    On the test track the operator then types "main loop is clear" (D-315), even with --checked; on_clear(LoopClear)
+    is called with who typed it and when, for the run log."""
     plan = DEFAULT_PLAN if plan is None else plan
     if layout is None:
         layout = ask("Which layout is this, test or full? ", "test").strip().lower()
@@ -541,6 +573,9 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
             say(f"Confirmed on the command line (--checked) by {names[0]}.\n")
         else:
             _yes(ask, "All true? Open the port now")
+        clear = ask_main_loop_clear(ask, names[0], wall)
+        if on_clear is not None:
+            on_clear(clear)
         return layout, names, mute
     if layout == "full":
         say(bullets("Full-size layout:", ("Two different people.", "An emergency stop within reach.")))
@@ -978,8 +1013,10 @@ class SupervisedLap:
 
 def append_log(path: pathlib.Path, layout: str, names: Sequence[str], result: str, restarted: Optional[bool],
                wall: Callable[[], dt.datetime] = kt.utc_now, checklist: str = "typed",
-               mute: Optional[bool] = None, loco: int = LAP_LOCO) -> None:
-    """One line per run. ``loco=N`` is written only for a loco other than 6313, so 6313's lines are as before."""
+               mute: Optional[bool] = None, loco: int = LAP_LOCO, clear: Optional[LoopClear] = None) -> None:
+    """One line per run. ``loco=N`` is written only for a loco other than 6313, so 6313's lines are as before.
+    ``clear``: the run used the D-315 named exception; the line ends with exception=D-315, the loop, who typed
+    "main loop is clear" and when."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     restart = "unknown" if restarted is None else ("yes" if restarted else "no")
@@ -987,4 +1024,12 @@ def append_log(path: pathlib.Path, layout: str, names: Sequence[str], result: st
     with open(path, "a", encoding="utf-8") as fh:
         fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} layout={layout} operators={'+'.join(names)}{other} "
                  f"checklist={checklist} mute={'unknown' if mute is None else ('Y' if mute else 'N')} "
-                 f"result={result} csb1_restart_on_open={restart}\n")
+                 f"result={result} csb1_restart_on_open={restart}{_exception_fields(clear)}\n")
+
+
+def _exception_fields(clear: Optional[LoopClear]) -> str:
+    """The run log's D-315 fields, or "" for a run that did not use the exception."""
+    if clear is None:
+        return ""
+    by = "_".join(clear.by.split()) or "unknown"
+    return f" exception=D-315 loop={clear.loop} clear_typed_by={by} clear_typed_at={kt.iso_utc(clear.at)}"
