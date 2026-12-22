@@ -313,3 +313,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:48 UTC: #251 review round 0d93306 (U1, U2, U3), CI pass; sent to Ron XVII with H7 flagged (reads 0, wanted ERROR). Two workers running (#242 r15, #248 r3).
 - 2026-12-22 12:48 UTC: #242 round 15 6949127 (QO), CI pass, full suite OK; sent to Ron XVII (V1 rows to check). One worker running (#248 r3).
 - 2026-12-22 12:49 UTC: #248 round 3 3091d30 (grounds by pins and bridges, feed chain, LOGIC_FEEDS, USB feed), CI pass; sent to Ron XVII (Maestro USB and C/F/X7 pull-up rows for his call). No workers running.
+- 2026-12-22 12:59 UTC: Ron XVII: #242 round 16 (any outstanding fact in a sibling group, normalised outputs) and #248 round 4 (X9 shared return, V1 Pi powered) sent to their workers.
