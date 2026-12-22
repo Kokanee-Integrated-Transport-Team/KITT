@@ -136,7 +136,7 @@ live = "mega"
 x = 920
 y = 90
 notes = [
-    "Sketch firmware/arduino/kitt_mega (kitt_mega 2, D-429): BD20 detector, RFID reader, track-power lamp and Pi temperature bar in one. USB serial /dev/ttyACM0, 115200 baud.",
+    "Sketch firmware/arduino/kitt_mega (kitt_mega 2, D-429): BD20 detector, RFID reader, track-power lamp and Pi temperature bar in one. USB serial /dev/ttyACM0, 115200 baud. kitt_mega 2 is merged but not flashed to the Mega (D-429).",
     "Pins: 17 RFID (RX2), 24 BD20 B1, 31 yellow, 32 red, 33 green, 20 and 21 (I2C) to the temperature bar's PCA9685 at 0x43, 5 to its OE (kitt_mega 2, D-429). Kept free: 18, 19 (Serial1).",
     "Only mega_feed opens its port; the lap's lamp letters go through mega_feed.",
     "Was powered from the Pi's USB port until the 2026-12-15 fault (D-206). D-242 (U-02 confirmed): it gets its own supply (psu_mega in inventory.toml) and its USB is for data only; that swap is a hardware step and is not done. Its USB link to the Pi goes behind the D-327 isolator (D-408). Nothing on it connects to a rail or the CSB1.",
@@ -220,7 +220,7 @@ w = 200
 h = 44
 notes = [
     "Reads the tag on a passing train. Placed in the block named by diagram.toml [rfid].",
-    "To be removed: the owner's work list removes the Grove 125 kHz reader and its tags (D-341; no vote needed, D-516). The test track uses PN532 V3 13.56 MHz readers, two per block, on the four turnout Megas (D-408, D-409) (D-408 is the working assumption until the D-525 report, D-539), and the full layout uses the same kind (D-446). kitt_mega 2 still reads this reader on pin 17 until a firmware change removes it.",
+    "To be removed: the owner's work list removes the Grove 125 kHz reader and its tags (D-341; no vote needed, D-516); the removal itself needs the owner's yes (D-488). The test track uses PN532 V3 13.56 MHz readers, two per block, on the four turnout Megas (D-408, D-409) (D-408 is the working assumption until the D-525 report, D-539), and the full layout uses the same kind (D-446). kitt_mega 2 still reads this reader on pin 17 until a firmware change removes it.",
 ]
 
 [[devices]]

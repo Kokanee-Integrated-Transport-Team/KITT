@@ -24,7 +24,7 @@ notes = [
     "I2C is 3.3 V: SDA = IO21, SCL = IO22, 5.1 kohm pull-ups via solder jumpers JP101/JP102 (S5; S2 'I2C Jumper Pads'). Qwiic J105 is 'ALWAYS 3.3V' (S2); its connector type, pitch and pin count are UNVERIFIED: S2 does not state them (re-read 2026-12-22), check the part on S6. OLED header J111 order GND, V+, SCL, SDA; dual I2C header J106 rows 'SCL, GND, SDA, V+' (S2).",
     "Four Uno-shaped headers (J107, J108, J112, J113) take an EX-MotorShield8874 as tracks C/D; with a shield fitted no GPIO is free (S2, S3). Their ESP32 mapping is on the schematic (S5); not listed as pins because KITT uses none.",
     "Reset button SW101 (hard reset, S2). LEDs: yellow pairs across each track output, blue WiFi/user LED on IO33, green 3.3 V and 5 V LEDs (S2, S5). WiFi antenna on the ESP32 module: keep objects 2 cm away (S2).",
-    "? Shipped board revision not confirmed: S6 files are RevB, the repo also has a RevC-Proto gerber. Check the revision printed on the bottom of KITT's board.",
+    "? Shipped board revision not confirmed: S6 files are RevB, the repo also has a RevC-Proto gerber. KITT's board, the one to check, was lost in the 2026-12-15 fault (D-206): check the revision printed on the bottom of each replacement board at H3.",
 ]
 
 [ratings]
@@ -41,7 +41,7 @@ holes = [
     { x = 56.0, y = 46.5, d = 2.2 },
     { x = 56.0, y = 28.0, d = 2.2 },
 ]
-hole_notes = ["S6: H101-H104 MountingHole_2.2mm_M2, centres from EX-CSB1-PTH.drl converted from inches. RevB files: confirm on KITT's board."]
+hole_notes = ["S6: H101-H104 MountingHole_2.2mm_M2, centres from EX-CSB1-PTH.drl converted from inches. RevB files: confirm on a replacement board at H3 (KITT's board was lost, D-206)."]
 
 [[connectors]]
 id = "J201"
