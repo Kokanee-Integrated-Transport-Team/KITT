@@ -4,7 +4,7 @@
 |---|---|
 | Task id | `W-s44-s57-safety` |
 | Title | S44 (D-373) and S57 (D-375): two SAFETY code fixes, one PR each |
-| State | blocked on owner questions Q-146 (S44), Q-147 to Q-149 (S57); written 2026-12-22 01:08 UTC (Ron XIV) |
+| State | S44 part open (Q-146 answered: D-494, two keys on 645's roster entry, no git check); S57 part blocked on Q-147 to Q-149; written 2026-12-22 01:08 UTC (Ron XIV) |
 | Kind | SAFETY code fixes; no hardware, no ports, no power |
 | Model (D-359) | Opus, effort high |
 | Estimate | about 150k tokens for both PRs |
