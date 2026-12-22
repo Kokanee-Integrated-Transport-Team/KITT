@@ -99,7 +99,10 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
-- v94, sent to Ron XIX 23:5x UTC, sha256 `3c742fc2` (375,190 bytes): owner asked 'why this say this' about a 'model
+- v95, sent to Ron XIX about 00:0x UTC 2026-12-23, sha256 `f2020dec` (377,153 bytes): owner, 'make is auto scroll' (the cut
+  status line). It scrolls to its end and back when cut; under reduced motion its parts show in turn every 4 s; rebuilt
+  only when its text changes.
+- v94, live as `1797982686-4c48` (live bytes checked identical), sha256 `3c742fc2` (375,190 bytes): owner asked 'why this say this' about a 'model
   mismatch' pill. modelsMatch(): the same family, and the same version only when both name one (card 'Opus' matches
   'claude-opus-5-5'); no doubled 'about' before an estimate. The three pills on the board were all false.
 
