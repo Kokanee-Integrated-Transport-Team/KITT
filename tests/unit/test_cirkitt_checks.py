@@ -977,6 +977,32 @@ class CheckTests(unittest.TestCase):
             self.assertEqual(row.verdict, cc.CANNOT, mid["kind"])
             self.assertTrue(any(f.startswith("P3 ") and "more than one booster output" in f for f in row.missing))
 
+    def test_a_booster_feeding_a_group_with_two_outputs_is_not_graded(self) -> None:
+        # Round 15, QO: csb1 (true) -> track, csb1 -> t4 (one deep) or csb1 -> t5 -> t4 (two deep), and
+        # b2 -> t4: csb1 -> track reads CANNOT unless the two csb1 links record different outputs.
+        for mid in (device("t4", "track", 640), device("t4", "sensor", 640, dcc_source=False),
+                    device("t4", "sensor", 640)):
+            for deep in (False, True):
+                for outputs in ((None, None), ("MAIN", "MAIN"), ("MAIN", "PROG")):
+                    data = self._heavy(self._b2(True), mid, device("t5", "track", 660))
+                    data["devices"][2]["dcc_source"] = True
+                    data["links"][2]["awg"] = 22
+                    second = link("csb1", "t5" if deep else "t4", net="dcc", awg=14, length_m=0.3, trip_a=5.0)
+                    for raw, out in zip((data["links"][2], second), outputs):
+                        if out:
+                            raw["output"] = out
+                    data["links"] += [second, link("b2", "t4", net="dcc", awg=14, length_m=0.3, trip_a=8.0)]
+                    if deep:
+                        data["links"].append(link("t5", "t4", net="dcc", awg=14, length_m=0.3))
+                    row = results(data)[0]["P3", "wire at trip current"]
+                    key = (mid["kind"], mid.get("dcc_source"), deep, outputs)
+                    if outputs == ("MAIN", "PROG"):
+                        self.assertEqual(row.verdict, cc.OK, key)           # MAIN is its own output: graded
+                    else:
+                        self.assertEqual(row.verdict, cc.CANNOT, key)
+                        self.assertTrue(any(f.startswith("P3 ") and "more than one booster output" in f
+                                            for f in row.missing), key)
+
     def test_a_logic_power_net_link_out_of_a_booster_is_asked_about(self) -> None:
         # Round 14, N2: csb1 -logic dcc-> t4 with b2 -> t4: csb1 -> track reads CANNOT naming the kind.
         # HZ: track -logic dcc-> b2 (a booster taking its signal from the rails) still grades.

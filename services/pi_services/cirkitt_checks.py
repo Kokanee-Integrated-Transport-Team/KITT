@@ -40,7 +40,8 @@ checks every link that carries power, plus every resistor-and-LED link:
   ac at a track section or a device of the group that is not a booster reads CANNOT CHECK on the group,
   naming its kind, and so does one out of a booster at the group's edge onto a track section or a
   non-booster device; a booster's signal input (between boosters, or from the rails into a booster) is
-  not affected. A booster with a DCC link into it from a group fed by more than one output, or with an
+  not affected. A booster with another DCC link, in or out, in a group fed by more than one output (unless the
+  two links record different output terminals), or with an
   untagged power link in or out, makes its DCC links CANNOT CHECK too. A DCC wire whose known trip
   already exceeds its gauge stays FAIL, with the missing facts listed;
 - fuses against the wire they protect and the load they carry;
@@ -521,18 +522,24 @@ def direction_facts(system: ls.System, link: ls.Link) -> List[str]:
                                              "remove its net"])[0]
                 if fact not in facts:
                     facts.append(fact)
-    # A booster with a DCC link into it from a group fed by more than one booster output: its own outputs
-    # may be joined to them, so links out of it cannot be graded until that fault is cleared.
+    # A booster with another DCC link, in or out, in a group fed by more than one booster output: its own
+    # outputs may be joined to that group, so links out of it cannot be graded until that fault is cleared,
+    # unless the two links record different output terminals.
     for l in links:
         if l.elec.net != "dcc" or l.src not in edge:
             continue
-        for into in _incoming_power(system, l.src):
-            if into is l or into.elec.net != "dcc" or _booster_source(system, into.src):
-                continue                   # straight from another booster: the output rule below applies
-            _, _, into_edge, into_links = dcc_group(system, into)
-            if len(_group_outputs(system, into_edge, into_links)) > 1:
-                fact = _need(system, l, [f"wiring: {describe(system, into)} into {system.devices[l.src].title} is in "
-                                         "a DCC group fed by more than one booster output; clear that fault first"])[0]
+        booster = l.src
+        for other in _power_in(system, booster) + _power_out(system, booster):
+            far = other.dst if other.src == booster else other.src
+            if other is l or other.elec.net != "dcc" or _booster_source(system, far):
+                continue                   # straight to another booster: the output rule below applies
+            if other.src == booster and l.elec.output and other.elec.output and l.elec.output != other.elec.output:
+                continue                   # a different output of this booster
+            _, _, other_edge, other_links = dcc_group(system, other)
+            if len(_group_outputs(system, other_edge, other_links)) > 1:
+                fact = _need(system, l, [f"wiring: {describe(system, other)} at {system.devices[booster].title} is "
+                                         "in a DCC group fed by more than one booster output; clear that fault "
+                                         "first"])[0]
                 if fact not in facts:
                     facts.append(fact)
     # A booster that also has a DCC link with another booster: its outputs cannot be told apart until
