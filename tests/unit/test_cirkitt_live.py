@@ -78,7 +78,7 @@ class LiveTests(unittest.TestCase):
     def test_wires_follow_their_links(self) -> None:
         view = cl.snapshot(self.wiring, state_with(), 1.0, lm.fmt_age)
         self.assertEqual(view.wires["W003"].health, ls.UNWATCHED)            # its link has no live key
-        self.assertIn(view.wires["W001"].health, (ls.WAITING, ls.STALE, ls.OK))
+        self.assertIn(view.wires["W001"].health, (ls.WAITING, ls.STALE))    # nothing heard is never OK
 
     def test_rows_worst_first(self) -> None:
         view = cl.snapshot(self.wiring, state_with((1.0, "csb1", "<* TRACK A ALERT FAULT *>")), 2.0, lm.fmt_age)
@@ -138,6 +138,97 @@ class CurrentFreshnessTests(unittest.TestCase):
         verdict, _s, text = self.verdict(state_with(ON, (2.0, "csb1", A410)))
         self.assertEqual(verdict, "STALE")
         self.assertIn("not live", text)
+
+    def test_per_track_power_off_then_current_is_stale(self) -> None:
+        state = state_with(OPEN, ON, (2.0, "csb1", "<p0 A>"), (3.0, "csb1", A410))
+        verdict, _s, text = self.verdict(state, now=4.0)
+        self.assertEqual(verdict, "STALE")
+        self.assertIn("OFF", text)
+
+    def test_power_by_track_name_only_is_stale(self) -> None:
+        """N4: <p1 MAIN> alone does not say which output is track A (D-440)."""
+        verdict, _s, text = self.verdict(state_with(OPEN, (1.0, "csb1", "<p1 MAIN>"), (2.0, "csb1", A410)))
+        self.assertEqual(verdict, "STALE")
+        self.assertIn("D-440", text)
+
+    def test_reading_after_now_is_a_clock_mismatch(self) -> None:
+        verdict, _s, text = self.verdict(state_with(OPEN, ON, (20.0, "csb1", A410)), now=3.0)
+        self.assertEqual(verdict, "STALE")
+        self.assertIn("clock mismatch", text)
+
+    def test_ok_text_gives_the_age(self) -> None:
+        _v, _s, text = self.verdict(state_with(OPEN, ON, (2.0, "csb1", A410)), now=7.0)
+        self.assertIn(lm.fmt_age(5.0), text)
+
+
+class TrackMainMarkTests(unittest.TestCase):
+    """N1: W001, W002 and the track_main box take track:main; a current not from this power-on is
+    never shown as current there, and the mark is not OK."""
+
+    def setUp(self) -> None:
+        self.wiring = cm.load_wiring()
+
+    def marks(self, state, now):
+        view = cl.snapshot(self.wiring, state, now, lm.fmt_age, FLOWS)
+        return [view.wires["W001"], view.wires["W002"], view.places["track_main"]]
+
+    def check_not_current(self, state, now) -> None:
+        for mark in self.marks(state, now):
+            self.assertNotEqual(mark.health, ls.OK, mark.text)
+            self.assertIn("current not known", mark.text)
+            self.assertNotIn("· 410 mA", mark.text)
+
+    def test_fresh_reading_stays_ok_with_its_current(self) -> None:
+        for mark in self.marks(state_with(OPEN, ON, (2.0, "csb1", A410)), 3.0):
+            self.assertEqual(mark.health, ls.OK)
+            self.assertIn("410 mA", mark.text)
+
+    def test_power_off_then_on_without_a_new_current(self) -> None:
+        self.check_not_current(state_with(OPEN, ON, (2.0, "csb1", A410), (5.0, "csb1", "<p0>"),
+                                          (6.0, "csb1", "<p1>")), 7.0)
+
+    def test_power_off(self) -> None:
+        self.check_not_current(state_with(OPEN, ON, (2.0, "csb1", A410), (5.0, "csb1", "<p0>")), 7.0)
+
+    def test_csb1_restart(self) -> None:
+        self.check_not_current(state_with(OPEN, ON, (2.0, "csb1", A410),
+                                          (5.0, "csb1", "<iDCC-EX V-5.4.0 / MEGA / STANDARD_MOTOR_SHIELD G-devel>")), 7.0)
+
+
+class RefreshTests(unittest.TestCase):
+    """N3: the LIVE refresh without GTK (cirkitt_live.refresh)."""
+
+    def setUp(self) -> None:
+        self.wiring = cm.load_wiring()
+
+    def test_missing_wiring_shows_nothing_as_current(self) -> None:
+        view, table, label = cl.refresh(None, "ValueError: bad file", lambda: 1 / 0, lambda w: None)
+        self.assertEqual((view.places, view.wires, view.compare, table), ({}, {}, [], []))
+        self.assertEqual(label, "LIVE cannot show: the wiring did not load (ValueError: bad file)")
+
+    def test_state_read_failure_greys_everything(self) -> None:
+        def broken():
+            raise RuntimeError("boom")
+        view, table, label = cl.refresh(self.wiring, "", broken, lambda w: None)
+        self.assertEqual({r[0] for r in table}, {ls.WAITING})
+        self.assertIn("LIVE cannot read the state: RuntimeError: boom", label)
+        self.assertEqual(view.compare, [])
+
+    def test_solve_failure_keeps_the_readings_and_says_why(self) -> None:
+        def broken(_wiring):
+            raise ValueError("no solution")
+        state = state_with(OPEN, ON, (2.0, "csb1", A410))
+        view, table, label = cl.refresh(self.wiring, "", lambda: (state, 3.0, lm.fmt_age), broken)
+        self.assertEqual(view.wires["W001"].health, ls.OK)
+        self.assertIn("DC solution failed (ValueError: no solution)", label)
+        self.assertNotIn("KITT LINK's state", label)
+
+    def test_normal_refresh(self) -> None:
+        state = state_with(OPEN, ON, (2.0, "csb1", A410))
+        view, table, label = cl.refresh(self.wiring, "", lambda: (state, 3.0, lm.fmt_age), lambda w: FLOWS)
+        self.assertTrue(label.startswith("Track current, reported vs the wiring's DC solution:"))
+        self.assertIn("OK: ", label)
+        self.assertEqual(len(table), len(self.wiring.places) + len(self.wiring.wires))
 
 
 class UnreadableTests(unittest.TestCase):

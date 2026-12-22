@@ -665,9 +665,11 @@ python3 -m services.pi_services.link_monitor --gui --cirkitt-preview --tab cirki
   is set beside the wiring's DC solution; where either is missing it says "not known". The CSB1
   reports that current once per power-on, so a reading is compared only while the track's power is ON,
   the CSB1 view is live, the track has no alert, and the reading came after this power-on; otherwise
-  the row reads STALE or NOT KNOWN with the reading's age, never OK. If a refresh fails, every part
-  and wire turns grey with the reason. It refreshes once a second, only while it is showing. Not a
-  safety device.
+  the row reads STALE or NOT KNOWN with the reading's age, never OK. The track wires and the track box
+  follow the same rule: a current from before this power-on reads "current not known" there, not OK.
+  If a refresh fails, every part and wire turns grey with the reason; if the wiring did not load,
+  LIVE shows nothing and says why. It refreshes once a second, only while the Cirkitt tab and LIVE
+  are showing. Not a safety device.
 - **Reload files** re-reads the files after an edit.
 
 ### Roster tab

@@ -565,9 +565,9 @@ def unavailable_text(exc: BaseException) -> str:
 
 def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
                live_source: Optional[Callable] = None):
-    """``live_source()``: (KITT LINK's MonitorState, now, fmt_age), read in memory by the LIVE panel."""
     """The tab's page. Returns (page widget, helpers dict) where helpers has "reload" and "pick"
-    (for tests and snapshots)."""
+    (for tests and snapshots). ``live_source()``: (KITT LINK's MonitorState, now, fmt_age), read in
+    memory by the LIVE panel."""
     model = Model(pathlib.Path(system_path), pathlib.Path(draft_dir) if draft_dir else None)
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     page.set_border_width(6)
@@ -1065,33 +1065,19 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     panels.append_page(live_box, Gtk.Label(label="LIVE"))
 
     def live_refresh() -> bool:
-        """Once a second, only while LIVE is showing: read KITT LINK's state (no I/O) and redraw."""
+        """Once a second, only while the Cirkitt tab and LIVE are showing: read KITT LINK's state (no
+        I/O) and redraw. The work is clive.refresh, which has no GTK and is tested."""
         if live_source is None:
             live_compare.set_text("LIVE needs KITT LINK's monitor state; this window has none.")
             return False
-        if panels.get_current_page() != PANELS.index("LIVE") or model.wiring is None:
+        if panels.get_current_page() != PANELS.index("LIVE") or not live_box.get_mapped():
             return True
-        try:
-            state, now, fmt_age = live_source()
-            flows = ccir.solve_dc(model.wiring)
-            view = clive.snapshot(model.wiring, state, now, fmt_age, flows)
-        except Exception as exc:                 # a picture must never take KITT LINK down
-            # Grey every part and wire with the reason: the last good colours are no longer current.
-            why = f"{type(exc).__name__}: {exc}"
-            view = clive.unreadable(model.wiring, why)
-            live_state["view"] = view
-            live_store.clear()
-            for health, item, text, colour in clive.rows(model.wiring, view):
-                live_store.append([ls.HEALTH_WORDS.get(health, health), item, text, colour])
-            live_compare.set_text(f"LIVE cannot read the state: {why}")
-            live_canvas.render()
-            return True
+        view, table, label = clive.refresh(model.wiring, model.error, live_source, ccir.solve_dc)
         live_state["view"] = view
         live_store.clear()
-        for health, item, text, colour in clive.rows(model.wiring, view):
+        for health, item, text, colour in table:
             live_store.append([ls.HEALTH_WORDS.get(health, health), item, text, colour])
-        live_compare.set_text("Track current, reported vs the wiring's DC solution:\n" + "\n".join(
-            f"{verdict}: {subject}: {text}" for verdict, subject, text in view.compare) if view.compare else "")
+        live_compare.set_text(label)
         live_canvas.render()
         return True
 

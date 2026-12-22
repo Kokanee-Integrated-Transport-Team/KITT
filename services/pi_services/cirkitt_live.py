@@ -74,19 +74,24 @@ def measured_track_amps(state) -> Dict[str, float]:
 
 def current_status(state, letter: str, now: float, fmt_age: Callable[[float], str]) -> Tuple[str, str]:
     """Whether the track's last reported current belongs to the power-on that is running now:
-    ("", "") when it does, else (verdict, why) with verdict STALE or NOT KNOWN. The CSB1 reports the
+    ("", age) when it does, else (verdict, why) with verdict STALE or NOT KNOWN. The CSB1 reports the
     current once after power-on, so a fixed age limit would always read stale; instead the reading
     must be at or after this power-on's stamp (D-001: unproven is unsafe)."""
     reading = state.sensors.reading(f"current:{letter}")
     if reading is None:
         return "NOT KNOWN", "no current reported"
     age = "time not known" if reading.mono is None else fmt_age(now - reading.mono)
+    if reading.mono is not None and reading.mono > now:
+        return "STALE", "clock mismatch: the reading is stamped after now"
     alerts = state.sensors.faults("csb1", letter)
     if alerts:
         return "NOT KNOWN", f"the CSB1 reports {alerts[0]}; reading {age}"
     power = state.last.power
     tracks = getattr(state.last, "power_tracks", {}) or {}
     track_power = tracks.get(letter, tracks.get(""))
+    if power is not None and track_power is None and tracks:
+        return "STALE", (f"power was reported only by track name ({power.value}), not for track {letter}; "
+                         f"which output a name means is open (D-440); reading {age}")
     if power is None or track_power != "ON":
         why = "not seen" if power is None else power.value
         return "STALE", f"track power is {why}; reading {age}"
@@ -95,13 +100,15 @@ def current_status(state, letter: str, now: float, fmt_age: Callable[[float], st
         return "STALE", f"the CSB1 view is not live ({reason or view}); reading {age}"
     if reading.mono is None or power.mono is None or reading.mono < power.mono:
         return "STALE", f"the reading ({age}) is from before this power-on"
-    return "", ""
+    return "", age
 
 
 def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], str], flows=None) -> LiveView:
     """``state``: KITT LINK's MonitorState (duck-typed). ``flows``: cirkitt_circuit.solve_dc(wiring), or
     None to skip the comparison."""
     live = ls.live_health(state, now, fmt_age)
+    if "track:main" in live:
+        live["track:main"] = _track_main(state, live["track:main"], now, fmt_age)
     devices = ls.device_health(wiring.system, live)
     places: Dict[str, Mark] = {}
     for place in wiring.places.values():
@@ -127,6 +134,24 @@ def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], st
     status = {letter: current_status(state, letter, now, fmt_age) for letter in measured}
     compare = _compare(wiring, measured, flows, status)
     return LiveView(places, wires, compare, measured)
+
+
+def _track_main(state, health: ls.Health, now: float, fmt_age: Callable[[float], str]) -> ls.Health:
+    """track:main as live_health gives it, unless track A's last current is not from this power-on:
+    then the mA is not shown as current and the mark is not OK (D-001). The wires and the box that
+    take track:main all get this."""
+    reading = state.sensors.reading("current:A")
+    if reading is None:
+        return health
+    verdict, why = current_status(state, "A", now, fmt_age)
+    if not verdict:
+        return health
+    power = state.last.power
+    note = f"current not known (last {reading.value}: {why})"
+    text = health.text if health.health == ls.FAULT else f"power {power.value if power else 'not seen'} · {note}"
+    facts = [f"Current at last power-on: {note}" if f.startswith("Current at last power-on:") else f
+             for f in health.facts]
+    return ls.Health(ls.FAULT if health.health == ls.FAULT else ls.STALE, text, facts)
 
 
 def _compare(wiring: cm.Wiring, measured: Dict[str, float], flows,
@@ -161,7 +186,9 @@ def _compare(wiring: cm.Wiring, measured: Dict[str, float], flows,
             else:
                 diff = abs(seen - abs(predicted))
                 verdict = "WARN" if diff > DIFFER_MIN_A and diff > DIFFER_SHARE * max(seen, abs(predicted)) else "OK"
-                text = (f"The CSB1 last reported {seen * 1000:.0f} mA; the wiring's DC solution predicts "
+                age = status.get(letter, ("", "time not known"))[1]
+                text = (f"The CSB1 last reported {seen * 1000:.0f} mA ({age}, this power-on); the wiring's "
+                        "DC solution predicts "
                         f"{abs(predicted) * 1000:.0f} mA.")
                 if verdict == "WARN":
                     text += " They differ a lot: a load or a wire is not as recorded (or the reading is old)."
@@ -175,6 +202,38 @@ def unreadable(wiring: cm.Wiring, why: str) -> LiveView:
     text = f"not known: LIVE could not read KITT LINK's state ({why})"
     return LiveView({p: Mark(ls.WAITING, text) for p in wiring.places},
                     {w.id: Mark(ls.WAITING, text) for w in wiring.wires}, [], {})
+
+
+def refresh(wiring: Optional[cm.Wiring], wiring_error: str, live_source: Callable, solve: Callable):
+    """One LIVE refresh without GTK: (view, table rows, label). ``live_source()`` gives (state, now,
+    fmt_age); ``solve(wiring)`` the DC solution. A missing wiring, a failed state read or a failed
+    snapshot never leaves the last good frame on screen; a failed DC solve only drops the compare."""
+    if wiring is None:
+        return (LiveView({}, {}, [], {}), [],
+                f"LIVE cannot show: the wiring did not load ({wiring_error or 'no reason given'})")
+    try:
+        state, now, fmt_age = live_source()
+    except Exception as exc:                     # a picture must never take KITT LINK down
+        why = f"{type(exc).__name__}: {exc}"
+        view = unreadable(wiring, why)
+        return view, rows(wiring, view), f"LIVE cannot read the state: {why}"
+    solve_error = ""
+    try:
+        flows = solve(wiring)
+    except Exception as exc:
+        flows, solve_error = None, f"{type(exc).__name__}: {exc}"
+    try:
+        view = snapshot(wiring, state, now, fmt_age, flows)
+    except Exception as exc:
+        why = f"{type(exc).__name__}: {exc}"
+        view = unreadable(wiring, why)
+        return view, rows(wiring, view), f"LIVE cannot read the state: {why}"
+    if solve_error:
+        view.compare = [("NOT KNOWN", "track current", f"The wiring's DC solution failed ({solve_error}); "
+                                                         "nothing is compared. KITT LINK's readings are shown.")]
+    label = ("Track current, reported vs the wiring's DC solution:\n" + "\n".join(
+        f"{verdict}: {subject}: {text}" for verdict, subject, text in view.compare)) if view.compare else ""
+    return view, rows(wiring, view), label
 
 
 def rows(wiring: cm.Wiring, view: LiveView) -> List[Tuple[str, str, str, str]]:
