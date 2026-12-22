@@ -295,6 +295,48 @@ def _dcc_incoming(system: ls.System, link: ls.Link) -> List[ls.Link]:
     return [l for l in _incoming_power(system, link.src) if l.elec.net == "dcc"]
 
 
+def _mixed_into_chain(system: ls.System, link: ls.Link) -> List[ls.Link]:
+    """Power links tagged with another net (dc, logic, ...) that feed a node in the middle of a DCC chain
+    to ``link``: a node that DCC links also feed. A booster's own supply feeds the chain's root source,
+    which no DCC link feeds, so it is not counted."""
+    found: List[ls.Link] = []
+    stack, seen = [link], set()
+    while stack:
+        current = stack.pop()
+        if id(current) in seen:
+            continue
+        seen.add(id(current))
+        incoming = _dcc_incoming(system, current)
+        if incoming:
+            for up in _incoming_power(system, current.src):
+                if up.elec.net and up.elec.net != "dcc" and all(up is not f for f in found):
+                    found.append(up)
+        stack += incoming
+    return found
+
+
+def dcc_faults(system: ls.System, link: ls.Link) -> List[str]:
+    """Wiring faults on a DCC link's feed, each a sentence naming the links: another net feeding the middle
+    of its DCC chain (mixed nets), and more than one booster output feeding it (two boosters must never
+    feed one node; grading against one trip would hide it)."""
+    faults = [f"{describe(system, up)} ({up.elec.net}) feeds {system.devices[up.dst].title}, a node of this "
+              "DCC chain: track power and another net are joined" for up in _mixed_into_chain(system, link)]
+    roots: List[ls.Link] = []
+    for chain in dcc_chains(system, link):
+        if all(chain[0] is not r for r in roots):
+            roots.append(chain[0])
+    if len(roots) > 1:
+        faults.append("more than one booster output feeds it: " + "; ".join(describe(system, r) for r in roots))
+    return faults
+
+
+def _fault_result(system: ls.System, link: ls.Link, check: str) -> Optional[Result]:
+    faults = dcc_faults(system, link)
+    if not faults:
+        return None
+    return Result(describe(system, link), check, FAIL, "Wiring fault: " + ". ".join(faults) + ".")
+
+
 def _dcc_walk(system: ls.System, link: ls.Link) -> Tuple[List[List[ls.Link]], bool, List[ls.Link]]:
     """(chains from a booster output to ``link``, whether a loop cut some path short, the power links
     with no net that feed into any chain). A booster output is a DCC link with no DCC link into its source.
@@ -397,6 +439,9 @@ def check_voltage_drop(system: ls.System, link: ls.Link) -> Optional[Result]:
     if volts is None:
         missing += _need(system, link, ["voltage (volts on the link, or supply_v on its supply)"])
     if e.net == "dcc":
+        fault = _fault_result(system, link, "voltage drop at trip current")
+        if fault:
+            return fault
         trip = dcc_trip(system, link)
         missing += [fact for fact in trip_facts(system, link) if fact not in missing]
         ohm, chain, lack = _dcc_path(system, link)
@@ -432,6 +477,9 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power" or link.elec.net != "dcc":
         return None
     subject = describe(system, link)
+    fault = _fault_result(system, link, "short at the far end")
+    if fault:
+        return fault
     volts = supply_volts(system, link)
     trip = dcc_trip(system, link)
     ohm, chain, missing = _dcc_path(system, link)
@@ -453,6 +501,16 @@ def check_short(system: ls.System, link: ls.Link) -> Optional[Result]:
     return Result(subject, "short at the far end", FAIL, text + ": a short there may never trip the booster.")
 
 
+def nec_ceiling_text(amps: float, awg: int, what: str) -> str:
+    """The FAIL text when ``amps`` (a fuse, or a booster trip) is above NEC 240.4(D)'s ceiling for this
+    gauge, else ''. The same wording for the fuse, the trip, per wire and per routing run."""
+    ceiling = cw.NEC_FUSE_MAX.get(awg)
+    if ceiling is None or amps <= ceiling:
+        return ""
+    return (f"{what} {_amps(amps)}, above the {_amps(ceiling)} that NEC 240.4(D) allows on {awg} AWG: it will not "
+            "protect this wire (NEC is a US reference; the CEC governs in BC).")
+
+
 def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
     """On track power the booster trip is the only overcurrent protection, so each DCC wire must be
     rated for the trip current, as a fuse must be below the rating of the wire it protects
@@ -460,11 +518,17 @@ def check_trip_vs_wire(system: ls.System, link: ls.Link) -> Optional[Result]:
     if link.kind != "power" or link.elec.net != "dcc":
         return None
     subject = describe(system, link)
+    fault = _fault_result(system, link, "wire at trip current")
+    if fault:
+        return fault
     trip = dcc_trip(system, link)
     missing = _need(system, link, ["wire gauge (awg)"] if link.elec.awg is None else []) + trip_facts(system, link)
     if missing:
         return Result(subject, "wire at trip current", CANNOT, "Needs the gauge and the trip current.", missing)
     awg, bundle = link.elec.awg, circuit_bundle(link)
+    over = nec_ceiling_text(trip, awg, "the booster trips at")
+    if over:
+        return Result(subject, "wire at trip current", FAIL, over)
     low, high = cw.ampacity(awg, bundle)
     text = (f"the booster trips at {_amps(trip)}, the only overcurrent protection on track power; "
             f"{awg} AWG is {cw.rating_text(awg, low, high)}" + _derated(awg, bundle))
@@ -488,16 +552,15 @@ def check_fuse(system: ls.System, link: ls.Link) -> Optional[Result]:
     if e.awg is None:
         return Result(subject, "fuse", CANNOT, f"{_amps(e.fuse_a)} fuse: needs the wire gauge.",
                       _need(system, link, ["wire gauge (awg)"]))
-    ceiling = cw.NEC_FUSE_MAX.get(e.awg)
-    if ceiling is not None and e.fuse_a > ceiling:
-        return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above the {_amps(ceiling)} that NEC 240.4(D) "
-                      f"allows on {e.awg} AWG: it will not protect this wire (NEC is a US reference; the CEC "
-                      "governs in BC).")
+    over = nec_ceiling_text(e.fuse_a, e.awg, "the fuse is")
+    if over:
+        return Result(subject, "fuse", FAIL, over)
     bundle = circuit_bundle(link)
     low, _ = cw.ampacity(e.awg, bundle)
     if e.fuse_a > low:
         how = cw.bundle_text(e.awg, bundle)
-        note = (f", {how}" if how else "") + (", source UNVERIFIED" if cw.RATING_BASIS[e.awg] == cw.UNVERIFIED and not how else "")
+        unverified = cw.RATING_BASIS[e.awg] == cw.UNVERIFIED and "UNVERIFIED" not in how
+        note = (f", {how}" if how else "") + (", source UNVERIFIED" if unverified else "")
         return Result(subject, "fuse", FAIL, f"{_amps(e.fuse_a)} fuse is above the {e.awg} AWG rating "
                       f"({low:.2f} A{note}): it will not protect this wire.")
     amps, missing = link_current(system, link)

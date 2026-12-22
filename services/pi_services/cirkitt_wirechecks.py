@@ -126,11 +126,17 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
 
 
 def _trip(wiring: cm.Wiring, wire: cm.Wire, link: ls.Link, name: str) -> cc.Result:
+    faults = cc.dcc_faults(wiring.system, link)
+    if faults:
+        return cc.Result(name, "wire at trip current", cc.FAIL, "Wiring fault: " + ". ".join(faults) + ".")
     trip = cc.dcc_trip(wiring.system, link)
     missing = [f"{wire.id}: wire gauge (awg)"] if wire.awg is None else []
     missing += cc.trip_facts(wiring.system, link)
     if missing:
         return cc.Result(name, "wire at trip current", cc.CANNOT, "Needs the gauge and the trip current.", missing)
+    over = cc.nec_ceiling_text(trip, wire.awg, "the booster trips at")
+    if over:
+        return cc.Result(name, "wire at trip current", cc.FAIL, over)
     bundle = cc.circuit_bundle(link)
     low, high = cw.ampacity(wire.awg, bundle)
     text = (f"the booster trips at {cc._amps(trip)}, the only overcurrent protection on track power; "
@@ -156,6 +162,9 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
     if volts is None:
         missing.append(f"{wire.id}: the voltage of link {link.src} -> {link.dst} (volts, or supply_v on its supply)")
     if net_kind == "dcc":
+        faults = cc.dcc_faults(wiring.system, link)
+        if faults:
+            return cc.Result(name, "wire voltage drop", cc.FAIL, "Wiring fault: " + ". ".join(faults) + ".")
         trip = cc.dcc_trip(wiring.system, link)          # its own, or the booster output's up the chain
         missing += cc.trip_facts(wiring.system, link)
         if missing:

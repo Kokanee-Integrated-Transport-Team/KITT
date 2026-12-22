@@ -100,6 +100,20 @@ class WireCheckTests(unittest.TestCase):
         self.assertEqual(got["wire at trip current"].verdict, cc.CANNOT)
         self.assertEqual(got["wire voltage drop"].verdict, cc.CANNOT)
 
+    def test_wire_above_the_nec_ceiling_fails(self) -> None:
+        # Round 5, T1 per wire: 18 AWG behind an 8 A trip.
+        data = load_bench.bench()
+        data["links"][2]["trip_a"] = 8.0
+        system = ls.parse_system(data)
+        w = cm.parse_wiring(system, parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "csb1", "part": "station", "ref": "U1"}, {"id": "track", "part": "rail", "ref": "TR1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "track:RAIL_1", "awg": 18, "length_m": 0.5,
+                       "link": "csb1 -> track"}]})])
+        got = by_check(wc.run(w), "W1")
+        self.assertEqual(got["wire at trip current"].verdict, cc.FAIL)
+        self.assertIn("240.4(D)", got["wire at trip current"].text)
+
     def test_untagged_link_wires_are_not_checked(self) -> None:
         # Review R2: a wire on a power link with no net gets no current or drop verdict.
         data = load_bench.bench()

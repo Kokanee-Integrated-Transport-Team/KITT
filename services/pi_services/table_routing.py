@@ -314,7 +314,9 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
             out.append(Check(name, "colour", INFO, "Track power is red/black by convention (hardware/wiring/README.md)."))
     volts = group.volts
     trip = float(routing.rules.get("dcc_trip_a", 0) or 0)
-    if group.net == "dcc" and trip:
+    if group.net == "dcc" and trip and cc.nec_ceiling_text(trip, run.awg, "the CSB1 trips at"):
+        out.append(Check(name, "gauge at trip current", cc.FAIL, cc.nec_ceiling_text(trip, run.awg, "the CSB1 trips at")))
+    elif group.net == "dcc" and trip:
         # The trip is the only overcurrent protection on track power, so it is checked even when a running
         # current is recorded: an overload under the trip is never cut (S58).
         verdict = cc.OK if trip <= low else cc.WARN if trip <= high else cc.FAIL

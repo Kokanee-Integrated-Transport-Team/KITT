@@ -162,6 +162,13 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(g.verdict, cc.WARN)                                   # NEC: 15 A x 80% = 12 A < 13 A
         self.assertIn("derated to 80% for 6 wires run together (NEC)", g.text)
 
+    def test_trip_above_the_nec_ceiling_fails(self):
+        # Round 5, T1 per routing run: 18 AWG at the HEAD's 5 A is fine; at an 8 A trip it is above 7 A.
+        r = load_text(HEAD.replace("dcc_trip_a = 5.0", "dcc_trip_a = 8.0") + run("D", "dcc", "[[0, 0], [40, 0]]", 18))
+        (c,) = [c for c in tr.check_run(r, r.run("D")) if c.check == "gauge at trip current"]
+        self.assertEqual(c.verdict, cc.FAIL)
+        self.assertIn("240.4(D)", c.text)
+
     def test_unknown_current_is_never_guessed(self):
         r = load_text(HEAD + run("L", "logic", "[[0, 0], [40, 0]]", 22))
         (c,) = tr.check_run(r, r.run("L"))

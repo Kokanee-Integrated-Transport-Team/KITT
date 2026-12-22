@@ -177,6 +177,8 @@ class CheckTests(unittest.TestCase):
         far = got["P4", "short at the far end"]
         self.assertEqual(far.verdict, cc.WARN)
         self.assertIn("5.60 A through the 2 links from the booster output", far.text)
+        self.assertIn("the most resistance is in P3", far.text)                  # review M3
+        self.assertNotIn("((", far.text)
         self.assertIn("5.00 A trip", far.text)                               # the booster's trip, inherited
         drop = got["P4", "voltage drop at trip current"]                     # 5 A x 2.142 ohm = 10.71 V
         self.assertEqual(drop.verdict, cc.FAIL)
@@ -222,32 +224,31 @@ class CheckTests(unittest.TestCase):
         data["links"].append(link("hub", "bd20", net="dcc", awg=22, length_m=0.3))
         return data
 
-    def test_two_chains_use_the_worst_path_and_the_highest_trip(self) -> None:
-        # Review C3: the 4 m csb1 chain has the most resistance; the higher trip (5 A, not 3 A) is used.
+    def test_two_booster_outputs_into_one_node_is_a_fault(self) -> None:
+        # Round 5, T3: two booster outputs feeding one node is a wiring fault, named, not graded on one trip.
         data = self._two_boosters()
         system = ls.parse_system(data)
         far = system.links[-1]
         self.assertEqual(len(cc.dcc_chains(system, far)), 2)
-        self.assertEqual(cc.dcc_trip(system, far), 5.0)
+        self.assertEqual(cc.dcc_trip(system, far), 5.0)                    # the function still reports the highest
         got, _ = results(data)
-        short = got["P6", "short at the far end"]
-        self.assertIn("the 3 links from the booster output", short.text)
-        self.assertIn("5.00 A trip", short.text)
-        self.assertIn("the most resistance is in P3", short.text)        # review M3: names the worst link
-        self.assertNotIn("((", short.text)
-        ohm = 2 * (4.0 * cw.ohm_per_m(26) + 0.6 * cw.ohm_per_m(22))
-        self.assertIn(f"{12.0 / ohm:.2f} A", short.text)
+        for check in ("short at the far end", "voltage drop at trip current", "wire at trip current"):
+            row = got["P6", check]
+            self.assertEqual(row.verdict, cc.FAIL, check)
+            self.assertIn("more than one booster output feeds it", row.text)
+            self.assertIn("P3 CSB1 -> TRACK", row.text)
+            self.assertIn("P4 BOOST -> TRACK", row.text)
 
     def test_the_nearest_trip_up_the_chain_applies(self) -> None:
         system = ls.parse_system(self._two_boosters(middle_trip=2.0))
         self.assertEqual(cc.dcc_trip(system, system.links[-1]), 2.0)     # hub's 2 A, not the boosters'
 
     def test_a_chain_with_no_trip_is_not_checked(self) -> None:
-        # Review M1: one source records no trip, so the trip is not known.
+        # Review M1: one source records no trip, so the trip is not known (and two sources are a fault, T3).
         system = ls.parse_system(self._two_boosters(second_trip=None))
         self.assertIsNone(cc.dcc_trip(system, system.links[-1]))
         got, _ = results(self._two_boosters(second_trip=None))
-        self.assertEqual(got["P6", "wire at trip current"].verdict, cc.CANNOT)
+        self.assertEqual(got["P6", "wire at trip current"].verdict, cc.FAIL)
 
     def test_a_length_missing_up_the_chain_is_named(self) -> None:
         data = bench()
@@ -310,14 +311,17 @@ class CheckTests(unittest.TestCase):
 
     def test_a_missing_trip_names_the_booster_output(self) -> None:
         # Review R1: a chain with no trip names its booster output link, not the feeder under test.
-        data = self._two_boosters(second_trip=None)
+        data = bench()
+        data["links"][2].pop("trip_a")
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=22, length_m=0.3))
         got, _ = results(data)
         for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
-            row = got["P6", check]
+            row = got["P4", check]
             self.assertEqual(row.verdict, cc.CANNOT, check)
             trip_facts = [f for f in row.missing if "trip_a" in f]
             self.assertEqual(len(trip_facts), 1, check)
-            self.assertTrue(trip_facts[0].startswith("P4 BOOST -> TRACK"), (check, trip_facts))
+            self.assertTrue(trip_facts[0].startswith("P3 CSB1 -> TRACK"), (check, trip_facts))
 
     def test_an_untagged_link_reads_no_dc_rows(self) -> None:
         # Review R2: an untagged power link's own current and drop rows are not done.
@@ -369,6 +373,31 @@ class CheckTests(unittest.TestCase):
                 self.assertEqual(row.verdict, cc.CANNOT, (other, check))
                 nets = [f for f in row.missing if f.startswith("P4 ") and "net (dc or dcc)" in f]
                 self.assertEqual(len(nets), 1, (other, check, row.missing))   # named once, not twice
+
+    def test_trip_above_the_nec_ceiling_fails(self) -> None:
+        # Round 5, T1: 18 AWG behind an 8 A trip is above NEC 240.4(D)'s 7 A.
+        data = bench()
+        data["links"][2]["trip_a"] = 8.0
+        data["devices"].append(device("bd20", "sensor", 540))
+        data["links"].append(link("track", "bd20", net="dcc", awg=18, length_m=0.2))
+        got, _ = results(data)
+        row = got["P4", "wire at trip current"]
+        self.assertEqual(row.verdict, cc.FAIL)
+        self.assertIn("240.4(D)", row.text)
+
+    def test_another_net_into_the_middle_of_a_chain_is_a_fault(self) -> None:
+        # Round 5, T2: csb1 -> x (DCC, trip 5), b2 -> x tagged dc, x -> track (DCC 22 AWG).
+        data = bench()
+        data["devices"] += [device("x", "power", 600), device("b2", "power", 620, supply_v=15.0, supply_a=10.0)]
+        data["links"][2]["to"] = "x"
+        data["links"].append(link("b2", "x", net="dc", awg=22, length_m=0.3))
+        data["links"].append(link("x", "track", net="dcc", awg=22, length_m=0.3))
+        got, _ = results(data)
+        for check in ("wire at trip current", "short at the far end", "voltage drop at trip current"):
+            row = got["P5", check]
+            self.assertEqual(row.verdict, cc.FAIL, check)
+            self.assertIn("P4 B2 -> X", row.text, check)
+            self.assertIn("track power and another net are joined", row.text, check)
 
     def test_rating_labels_follow_the_source(self) -> None:
         # Review R4 and S3: which rows are NEC, chassis or UNVERIFIED, and what the messages call them.
