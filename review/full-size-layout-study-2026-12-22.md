@@ -4,8 +4,8 @@ Owner work list item G ("study the space and propose mounting strategies", `hand
 row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side session of Ron XIV (not a recorded
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
-Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 06:52 UTC 2026-12-22
-(23:52 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 07:38 UTC 2026-12-22
+(00:38 Vancouver, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
@@ -492,47 +492,54 @@ slightly wherever it passes over desks so that L1 holds.
 | Enclosure crossings | 4 | 4 | 4 | 4 | 6 |
 | Turnouts (D-396, 11) | About 4 | 9 | 9 | 10 | About 10, more with stations |
 
-### 6.3b Combined route (Figure 8)
+### 6.3b Combined route, revision 2 (Figure 8)
 
-Owner in this session, 2026-12-22 UTC (2026-12-21 Vancouver), to confirm with a dashboard row: combine C2 and
-the sketch; the loops connect; the oval may run over the desks in the straight section; the oval is drawn like
-the sketch.
+Recorded as D-528 (owner's words: "combine ideas from fig4-c2, fig2-owner-sketch. the loops need to connect. it
+can be over the desks in the straight section make the green oval similar to the sketch"). Revision 2 follows
+the owner's markup of Figure 8 and the site sheet in this session on 2026-12-22 (Vancouver), with the
+instruction "REVISE TRACK": the inner loop's separate north leg and the link from hatch 2 into the inner loop are
+removed; the north straight runs east to the east wall; the east leg runs close to the east wall with the
+station sidings on its room side; the arrival leg drops from the north straight to the suite entry; the south
+leg runs west through W2 to the arrival leg; the link round the north end of W2 is removed.
 
-- **Route.** C2 as drawn: the inner loop round the print area, kitchen and pool table (north leg Y 17, east leg
-  X 75.0, south leg Y 31.8, west leg X 54), and the wellness room route through both hatches, joining the east
-  leg at J4. The green oval leaves the inner loop's west leg at J1 (Y 22), passes north of the W2 end at Y 19.9,
-  runs down the arrival area at X 48 to Y 37 and back up X 41.5, west along Y 24.2 (as sketched) to a U-turn of
-  about 4.1 ft radius between pods 1 and 2 (X 8.3 to 12.4), and east along Y 16.0 (as sketched) to join the inner
-  loop's north leg at J2. A train leaving at J1 northbound returns at J2 eastbound, so no reversing section is
-  formed. Two passing sidings of about 18 ft sit on the oval's straights as in the sketch.
-- **Length.** Inner loop about 69 ft, wellness route about 45 ft, oval about 128 ft: about 242 ft of main, plus
-  passing sidings about 35 ft and the station sidings.
-- **Turnouts.** J1 to J4 (4), loading siding 2, unloading siding 2, passing sidings 4: 12, one over D-396's
-  "about 11" (L8).
-- **L1 and L22.** The oval's north straight (Y 16.0) and its passing siding run over the south desk row of pods
-  1 to 3, as the owner allows on the straight section (D-528, D-531). A continuous derailment catch (raised edge
-  or catch tray sized for a derailed car and a can) is required along that straight over the desks (D-531).
-  D-532 accepts track over the kitchen island, lounge seating and pool table with N1 restraint and the same
-  catch. On the combined route the catch is therefore also required on the wellness route's lounge leg and its
-  north leg through the lounge (X 65.5, Y 2.5 to 12.2; Y 2.5, X 65.5 to 69.1), the inner loop's west and south
-  legs over the kitchen (X 54, Y 20 to 31.8; Y 31.8, X 54 to 64), and the arrival loop over the arrival lounge
-  seating (X 41.5 to 48, Y 27.3 to 37). No track in the combined route passes over the pool table. The U-turn and the curves into J2 stay off the desks (the U-turn
-  sits between pods 1 and 2; the line passes about 1.1 ft south of pod 4). L1 is amended accordingly (D-531).
-- **Walls and beams.** No wall crossings: the oval passes north of the W2 end (W2 starts at Y 20.8) and keeps the
-  arrival legs between the boardroom (X 39.8) and W2. Legs at X 41.5, 48, 54, 65.5, 75 and 77.3 are in coffers;
-  the oval crosses beams and the south enclosure band at right angles.
-- **Points to check.** The oval's south straight at Y 24.2 is about 0.6 ft north of the office and boardroom
-  fronts and about 0.7 ft from the south enclosure band edge (sprinkler heads, L14). The north straight is about
-  1.6 ft south of the north band. The arrival loop's south end (Y 37) is about 1 ft from the approximate core
-  line and about 3 ft from the suite entry D711 (L9: no hanger or post in the entry path). The north passing
-  siding over the desks needs ladder access from the aisle side only (L11).
-- **Stations.** As C2: loading and unloading on sidings off the inner loop's east leg in the pool table room,
-  outside the wellness room; the #173 wall lift at the unloading station, not integrated until fully tested
-  (D-524).
+- **Route, by gridline.** North straight: one line about 1.1 ft south of the workstation pods, from the U-turn
+  between grids 2 and 3 east to the east wall near grid 9 (over the south desk row of the pods between grids 2
+  and 5, as allowed). East leg: about 1.4 ft inside the east wall (grid 9), from the north straight south to the
+  corridor wall. South leg: about 2.3 ft north of the corridor wall, from the east leg west through an opening in
+  W2 to the arrival leg. Inner west leg: on the kitchen side of W2, from the south leg north to the north
+  straight. Arrival leg: leaves the north straight between grids 5 and 6, runs south just west of W2 to the suite
+  entry, turns west, comes back north near the boardroom's east wall and runs west as the south straight (as
+  sketched) to the U-turn. Wellness room route: leaves the north straight between grids 7 and 8, up through the
+  lounge, through hatch 1 and the wellness room, through hatch 2 and into the east leg.
+- **Direction of running.** One direction everywhere: north straight eastbound, east leg southbound, south leg
+  westbound, arrival leg southbound, south straight westbound, inner west leg northbound, wellness route
+  northbound then southbound into the east leg. Every turnout faces this direction, so the network has no
+  reversing section (checked segment by segment). The wellness route's junction with the north straight must
+  face eastbound; the markup's curve there reads westbound, which would make the wellness route a reversing
+  loop.
+- **Length.** About 255 ft of main (north straight and east and south legs about 110 ft, arrival leg and south
+  straight about 72 ft, U-turn about 13 ft, inner west leg about 19 ft, wellness route about 46 ft, less the
+  overlaps at the turnouts), plus passing sidings about 35 ft and the station sidings.
+- **Turnouts.** Six junctions (T-A, T-W, T-L, T-E, T-S, T-J), loading siding 2, unloading siding 2, passing
+  sidings 4: 14, against D-396's "about 11" (L8; D-528 noted 12).
+- **L1 and L22.** As D-531 and D-532: the north straight runs over the south desk row of the pods between grids 2
+  and 5, with the derailment catch along it; the catch is also required over the lounge (wellness route), the
+  kitchen (inner west leg, south leg) and the arrival seating (arrival leg). No track passes over the pool table.
+- **Walls.** The south leg crosses W2 near the corridor end: a third wall opening, in a full-height plumbing
+  partition, through the zone of the upper cabinets on W2's kitchen face (top of uppers 2438 mm against a 2300 mm
+  rail), so the opening also needs a notch or gap in the uppers there. No backing or openings go into the fit-out
+  for now (D-542). Proposed L19 (no new wall openings beyond the hatches) is not met; the owner's markup sets it.
+- **Stations.** Loading and unloading sidings on the room side of the east leg in the pool table room. With the
+  main line about 1.4 ft from the east wall, the fridge, elevator, unloader and wall lift stand on the room side
+  of their sidings, not against the wall, or reach across the main; the station designs (#172, #173) set which.
+  The #173 wall lift stays not integrated until fully tested (D-524).
+- **Points to check.** The arrival leg just west of W2 is near the grid 6 beam edge (L17, L18); the south straight
+  is about 0.6 ft north of the office fronts and about 0.7 ft from the south duct band (sprinkler heads, L14);
+  the arrival leg's south end is about 3 ft from the suite entry (L9: no hanger or post in the entry path).
 
-The study's advice: the combined route meets every rule except the L1 desk allowance (owner's) and the
-turnout count (12 against about 11). S (6.3a) and C1 to C3 stay in the study as options for the stakeholder
-report (6.4a).
+The study's advice on revision 2: settle the wellness junction direction (eastbound) and the W2 opening and
+upper-cabinet notch at the design stage; the turnout count (14) goes to the owner against D-396. S (6.3a) and
+C1 to C3 stay in the study as options for the stakeholder report (6.4a).
 
 For S, the study's advice is to take
 the C1 or C2 station positions (pool table room, outside the wellness room) and keep the route off W2, as
@@ -543,7 +550,7 @@ on routed runs (the point D-518 left open).
 
 | Option | How it works | Pros | Cons | Effect on the rest of KITT |
 |---|---|---|---|---|
-| Combined route (Figure 8), current | C2's inner loop, wellness route and pool table room stations, joined at two turnouts to an oval like the owner's sketch, with two passing sidings and a loop through the arrival area | Follows the owner's sketch for the oval; about 242 ft of main; second train on the oval; hatches closed except on routed runs; stations outside the wellness room; no wall crossings | Over the south desk row on the oval's north straight (owner allows); 12 turnouts; south straight close to the office fronts and the south enclosure band | Four junctions and two passing sidings for the turnout controllers and dispatcher; districts and boosters sized for about 242 ft (`full-size-layout.md` section 1) |
+| Combined route, revision 2 (Figure 8), current | One north straight east to the east wall, east leg with the station sidings, south leg through W2 into the arrival leg, inner west leg, wellness route, and the sketch's south straight and U-turn; one direction of running | Follows the owner's markup; about 255 ft of main; second train on the oval; hatches closed except on routed runs; stations outside the wellness room; no wall crossings | Over the south desk row on the north straight (owner allows); 14 turnouts; a W2 opening through the upper cabinets; south straight close to the office fronts and the south enclosure band | Six junctions and two passing sidings for the turnout controllers and dispatcher; districts and boosters sized for about 255 ft (`full-size-layout.md` section 1) |
 | S, the sketch shifted off the desks (Figure 7) | Owner's Phase I loop around the lounge, wellness room, pool table and kitchen; Phase II through the open aisle with two passing sidings and a loop through the arrival area; only the Phase II north line and siding moved south off the desks | Follows the owner's plan (D-523); about 237 ft for several trains and long signal demonstrations; every lap shows the wellness room hatches | As sketched: two W2 crossings, loading inside the wellness room on the suite separation, legs under beams, passing sidings take turnouts past 11 | Hatches cycle every lap (R-wall-hatch); more districts and boosters for the length (`full-size-layout.md` section 1); turnout count above D-396 |
 | C1, east loop (Figure 3) | One loop around the same rooms with both stations in the pool table room; wye tail west for Phase II | Shortest (about 100 ft); all legs in coffers; no wall openings beyond the hatches | Hatches cycle every lap; Phase II length depends on what is added | Smallest first build; stations on floor frames, no fixings into the suite separation |
 | C2, inner loop with a wellness route (Figure 4) | Normal running on an inner loop; a separate interlocked route through the wellness room used only when routed | Hatches stay closed except on routed runs; trains keep running while the room is in use | Two more junctions and about 14 ft more track than C1 | Two more interlocked junctions for the turnout controllers (NODE-TC) and the dispatcher |
