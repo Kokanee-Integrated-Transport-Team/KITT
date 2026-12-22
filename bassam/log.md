@@ -307,3 +307,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:29 UTC: Ron XVII: #242 round 14 (QU/N1 untagged out of boosters, QI multi-output inputs, N2 logic power-net at the booster end, minor D3) started with its worker, cap 25 calls.
 - 2026-12-22 12:33 UTC: Ron XVII: #248 changes (P1 pull-up to a dcc output, P2 unpowered or unshared-ground supply, canonical test at 5 V) sent to the C45 worker, cap 25 calls. Two workers running (#242 r14, #248).
 - 2026-12-22 12:34 UTC: #242 round 14 67ab5e8 (QU/N1, QI, N2, HZ grading, minor), CI pass, full suite OK; two exceptions sent to Ron XVII.
+- 2026-12-22 12:36 UTC: #248 review round 674022c (P1 dcc output, P2 unpowered or no shared ground), CI pass; sent to Ron XVII. Board meta/prs v197. No workers running.
