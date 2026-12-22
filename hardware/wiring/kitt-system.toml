@@ -95,7 +95,10 @@ status = "known"
 live = "pi"
 x = 680
 y = 90
-notes = ["Runs KITT's Python services and this window. Talks to the CSB1 and the Mega over USB."]
+notes = [
+    "Runs KITT's Python services and this window. Talks to the CSB1 and the Mega over USB.",
+    "The Pi in service until 2026-12-15 was lost in the 120 V fault (D-206). Its direct replacement, a Raspberry Pi 5 16GB, is approved (D-401) and is not in service. No power until D-215 is met.",
+]
 
 [[devices]]
 id = "csb1"
@@ -108,7 +111,8 @@ x = 680
 y = 390
 notes = [
     "CommandStation-EX. Track A is the main, track B the programming track.",
-    "USB serial through a CH340 adapter, /dev/ttyUSB0, 115200 baud.",
+    "USB serial through the on-board WCH CH340C (hardware/parts/ex-csb1.toml), /dev/ttyUSB0, 115200 baud.",
+    "The EX-CSB1 in service until 2026-12-15 was lost (burn damage, D-206). Two replacement EX-CSB1 are approved (D-384, D-402) and are not in service; their roles and districts (D-440) are recorded by the D-440 data PR after H3. No power until D-215 is met.",
 ]
 
 [[devices]]
@@ -132,10 +136,10 @@ live = "mega"
 x = 920
 y = 90
 notes = [
-    "Sketch firmware/arduino/kitt_mega: BD20 detector, RFID reader and track-power lamp in one. USB serial /dev/ttyACM0, 115200 baud.",
-    "Pins: 17 RFID (RX2), 24 BD20 B1, 31 yellow, 32 red, 33 green. Kept free: 18, 19 (Serial1), 20, 21 (I2C).",
+    "Sketch firmware/arduino/kitt_mega (kitt_mega 2, D-429): BD20 detector, RFID reader, track-power lamp and Pi temperature bar in one. USB serial /dev/ttyACM0, 115200 baud.",
+    "Pins: 17 RFID (RX2), 24 BD20 B1, 31 yellow, 32 red, 33 green, 20 and 21 (I2C) to the temperature bar's PCA9685 at 0x43, 5 to its OE (kitt_mega 2, D-429). Kept free: 18, 19 (Serial1).",
     "Only mega_feed opens its port; the lap's lamp letters go through mega_feed.",
-    "Powered from the Pi's USB port. Nothing on it connects to a rail or the CSB1.",
+    "Was powered from the Pi's USB port until the 2026-12-15 fault (D-206). D-242 (U-02 confirmed): it gets its own supply (psu_mega in inventory.toml) and its USB is for data only; that swap is a hardware step and is not done. Nothing on it connects to a rail or the CSB1.",
 ]
 
 [[devices]]
@@ -214,7 +218,10 @@ x = 1140
 y = 60
 w = 200
 h = 44
-notes = ["Reads the tag on a passing train. Placed in the block named by diagram.toml [rfid]."]
+notes = [
+    "Reads the tag on a passing train. Placed in the block named by diagram.toml [rfid].",
+    "To be removed: the owner's work list removes the Grove 125 kHz reader and its tags (D-341). The test track uses PN532 V3 13.56 MHz readers, two per block, on the four turnout Megas (D-408, D-409), and the full layout uses the same kind (D-446). kitt_mega 2 still reads this reader on pin 17 until a firmware change removes it.",
+]
 
 [[devices]]
 id = "power_leds"
@@ -382,6 +389,8 @@ label = "12 V DC in: ?"
 status = "placeholder"
 net = "dc"
 
+# The pre-fault state. D-242 replaces it with the Mega's own supply (psu_mega in inventory.toml) once the
+# owner says yes to the swap; until then this link stays as the last known wiring.
 [[links]]
 from = "pi"
 to = "mega"
