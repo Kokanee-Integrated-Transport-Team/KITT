@@ -2,7 +2,8 @@
 
 **Status (2026-12-21): prefixes approved by the owner ("Yes, approve the prefixes", 2026-12-12); the tag
 rules of `docs/equipment-tags-proposals.md` decided in D-448 and the test-track turnout controller prefix in D-444 are
-folded in below. Two things are still open (marked *open*): the RFID reader tag form and the `DRV-` class.
+folded in below, with the RFID reader tag form (D-485) and the `DRV-` class (D-489). One thing is still open
+(marked *open*): the numbering of the `RLY-` relays.
 The reasoning for each decided rule is in `docs/equipment-tags-proposals.md`.** The tags the owner gave are fixed: `BEER-01`, `BEER-02`, `COLD-01`, `BOS-01`, and the
 light pattern `L-B3-B4-T2-CCW-G-01` (the owner dropped the lone `4` of their first example on
 2026-12-12: "Drop it").
@@ -57,13 +58,14 @@ Approved by the owner on 2026-12-12. **Bold** = the owner's own words.
 | `LIFT-` | track lift | `LIFT-01` |
 | `ELEV-` | elevator | `ELEV-01` |
 | `DET-` | block detector (BD20 or other) | `DET-<block>-<nn>`: `DET-B1-01` |
-| `RFID-` | loco ID RFID reader on the track (not the BOS) | `RFID-01` to `RFID-08` (full layout, not yet replaced). The tags on the locos belong to their train (`BEER-01`), no tag of their own. The test track now plans 12 PN532 13.56 MHz readers, 2 per block, on the turnout Megas (D-409, tentatively approved in D-410), and they are numbered by block (D-445), replacing `RFID-01` to `RFID-08` for the test track. *Open:* the exact form (D-445 says by block; the form, for example `RFID-B<n>-A-01`, is not decided). The owner decides, through Ron's card |
+| `RFID-` | loco ID RFID reader on the track (not the BOS) | `RFID-01` to `RFID-08` (full layout, not yet replaced). The tags on the locos belong to their train (`BEER-01`), no tag of their own. The test track now plans 12 PN532 13.56 MHz readers, 2 per block, on the turnout Megas (D-409, tentatively approved in D-410), and they are numbered by block (D-445), replacing `RFID-01` to `RFID-08` for the test track. *Decided (D-485):* the test track readers are `RFID-B<n>-01` and `RFID-B<n>-02` (block `B1` to `B6`, then a number only). The number has no direction or order meaning; which reader is which is recorded with its position in the inventory, not in the tag. A spare at the same spot takes the next free number. `RFID-01` to `RFID-08` stay for the full layout until replaced |
 | `IR-` | IR sensor on the track (turnout foul, siding) | `IR-T1-01` (T1 foul); siding ends `IR-B4-W-01`, `IR-B4-E-01` |
 | `SPOT-` | spot sensor (a track position, e.g. delivery exit) | `SPOT-01` loop exit, `SPOT-02` staging exit, `SPOT-03` delivery exit |
 | `T` | turnout (track) | keeps its track name `T1` to `T4`, as in the light tags |
 | `SRV-` | servo (turnout motor or other) | turnouts `SRV-T1-01`; in a machine `COLD-01-SRV-01` |
 | `MTR-` | motor (lift, elevator) | `LIFT-01-MTR-01` |
 | `RLY-` | relay | `COLD-01-RLY-01` (Peltier), `COLD-01-RLY-02` (fan) |
+| `DRV-` | part inside a controller, written as part of its parent (D-489) | the TBD62083APG lamp drivers (D-408) and the frog relays (D-397) in each turnout Mega: `MEGA-NODE-TC-01-DRV-01`, `MEGA-NODE-TC-01-DRV-02` |
 | `LSW-` | limit switch | `LIFT-01-LSW-01` (up), `LIFT-01-LSW-02` (down) |
 | `SEN-` | other sensor built into a machine (door, temperature, stock) | `COLD-01-SEN-01` (door) |
 | `LC-` | load cell (with its amplifier) | `BEER-01-LC-01` once it is known which car carries it |
@@ -90,8 +92,8 @@ Maestro board gets the class `MAE-` (`MAE-01`; the Maestro is allowed again as a
 Maestro drives turnouts, their servos keep `SRV-`.
 *Decided (D-444):* the test track's four turnout controllers are Arduino Mega 2560 boards on CAN (D-408), tagged
 `MEGA-NODE-TC-`. They use no PCA9685, so no `PWM-` tag.
-*Open:* whether their lamp driver chips and frog relays need a separate `DRV-` class (D-444 leaves it open), and the
-numbering of the `RLY-` relays. The owner decides both, through Ron's card.
+*Decided (D-489):* their lamp driver chips and frog relays get the class `DRV-`, written as part of the controller
+(`MEGA-NODE-TC-01-DRV-01`). *Open:* the numbering of the `RLY-` relays. The owner decides, through Ron's card.
 
 A class the table doesn't cover gets a new prefix only with the owner's yes, added here first.
 
