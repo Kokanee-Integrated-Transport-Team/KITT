@@ -250,6 +250,53 @@ class TransientTests(unittest.TestCase):
             self.assertAlmostEqual(tr.voltages["b"][0], 12.0, delta=1e-6, msg=dt)
             self.assertAlmostEqual(tr.voltages["c"][0], 6.0, delta=1e-4, msg=dt)   # scaled GMIN: 1.5e-6 V at 1 us
 
+    def test_dc_start_large_capacitor_on_high_impedance(self) -> None:
+        """Review round 5, R1: 1 uA into n2, open switch n2 to ground, 10 F (and 1 kF) from n2 to n3,
+        1 Gohm n3 to n0, 1 kohm n0 to ground. n2 sits at 1e-6 / (1e-9 + 1e-12) = 999.000999 V, and
+        every step solves (no SolverError from the pivot test)."""
+        for cap in (10.0, 1e3):
+            for method in ("trap", "be"):
+                c = m.Circuit()
+                c.resistor("R1", "n3", "n0", 1e9)
+                c.resistor("R2", "0", "n0", 1e3)
+                c.capacitor("C", "n2", "n3", cap)
+                c.isource("I", "0", "n2", 1e-6)
+                c.switch("S", "n2", "0", False)
+                tr = c.transient(2e-6, 1e-6, method=method, start="dc")
+                msg = f"{cap} {method}"
+                self.assertAlmostEqual(tr.voltages["n2"][0], 999.000999, delta=1e-5, msg=msg)
+                if cap == 10.0 and method == "trap":     # the reviewed case; the others solve, with the
+                    self.assertAlmostEqual(tr.voltages["n2"][-1], 999.000999, delta=1e-3, msg=msg)
+                    # roundoff of a 1e7 S or larger companion beside 1e-9 S in the steps (as at f101291)
+
+    def test_zero_start_floating_sections_sit_at_zero_common_mode(self) -> None:
+        """Review round 5, R2: a floating 9 V battery alone, with 1 kohm across it, and a floating
+        closed switch, each beside a grounded circuit, start at +/-4.5 V (or 0 V) and stay there."""
+        cases = {
+            "alone": lambda c: None,
+            "1k": lambda c: c.resistor("Rf", "p", "q", 1e3),
+        }
+        for label, extra in cases.items():
+            c = m.Circuit()
+            c.vsource("V", "a", "0", 5.0)
+            c.resistor("R", "a", "0", 1e3)
+            c.vsource("B", "p", "q", 9.0)
+            extra(c)
+            tr = c.transient(10e-6, 1e-6, start="zero")
+            for i in (0, 1, -1):
+                self.assertAlmostEqual(tr.voltages["p"][i], 4.5, delta=1e-6, msg=f"{label} {i}")
+                self.assertAlmostEqual(tr.voltages["q"][i], -4.5, delta=1e-6, msg=f"{label} {i}")
+            if label == "1k":
+                self.assertAlmostEqual(tr.currents["Rf"][0], 9e-3, delta=1e-9)
+        c = m.Circuit()
+        c.vsource("V", "a", "0", 5.0)
+        c.resistor("R", "a", "0", 1e3)
+        c.switch("S", "p", "q", True)
+        tr = c.transient(10e-6, 1e-6, start="zero")
+        for i in (0, 1, -1):
+            self.assertAlmostEqual(tr.voltages["p"][i], 0.0, delta=1e-9, msg=f"switch {i}")
+            self.assertAlmostEqual(tr.voltages["q"][i], 0.0, delta=1e-9, msg=f"switch {i}")
+
     def test_zero_start_trap_first_step(self) -> None:
         """RC from rest with trap: v(dt) and v(RC) follow 5 (1 - exp(-t / RC))."""
         c = m.Circuit()

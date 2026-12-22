@@ -187,9 +187,13 @@ class Circuit:
                 A[k][e.b] -= 1
 
         if A is not None:
-            gmin = GMIN * IC_STEP if method == "ic" else GMIN   # at t = 0, below every dt * IC_STEP / L
+            # In the t = 0 solve of a "zero" start, a node an inductor touches gets GMIN * IC_STEP, so
+            # GMIN does not compete with the inductor's dt * IC_STEP / L: the division between inductors
+            # holds to about 0.1 % while L / dt is below 1e9 ohm (1 H at 1 ns, 1 kH at 1 us). Every
+            # other node keeps the full GMIN, so a floating section still sits at 0 V common mode.
+            near_l = {i for e in self.elements if e.kind == "L" for i in (e.a, e.b)} if method == "ic" else set()
             for i in range(len(self.nodes)):
-                A[i][i] += gmin
+                A[i][i] += GMIN * IC_STEP if i in near_l else GMIN
         for e in self.elements:
             if e.kind == "R":
                 g(e.a, e.b, 1.0 / float(e.value))
@@ -244,13 +248,13 @@ class Circuit:
                 lu = cache.get(key)
                 if lu is None:
                     A, z, nonlinear = self._stamp(t, dt, method, dc)
-                    lu = cache[key] = lu_factor(A)
+                    lu = cache[key] = lu_factor(A, relative=method == "ic")
                 else:
                     _, z, nonlinear = self._stamp(t, dt, method, dc, matrix=False)
                 x = lu_solve(lu, z)
             else:
                 A, z, nonlinear = self._stamp(t, dt, method, dc)
-                x = lu_solve(lu_factor(A), z)
+                x = lu_solve(lu_factor(A, relative=method == "ic"), z)
             if not nonlinear:
                 return x
             converged = True
@@ -398,14 +402,16 @@ def _limit(new: float, old: float, nvt: float) -> float:
 
 # -- dense LU with partial pivoting (small circuits: tens to low hundreds of nodes) ----------------
 
-def lu_factor(A: List[List[float]]) -> Tuple[List[List[float]], List[int]]:
+def lu_factor(A: List[List[float]], relative: bool = False) -> Tuple[List[List[float]], List[int]]:
+    """``relative``: the pivot test is against 1e-18 times the pivot row's largest entry (the t = 0 solve
+    of a "zero" start, whose rows can all be small); otherwise against an absolute 1e-18."""
     n = len(A)
     M = [row[:] for row in A]
     perm = list(range(n))
-    scale = [max(abs(v) for v in row) for row in A]      # the pivot test is relative to its row's largest entry
+    scale = [max(abs(v) for v in row) for row in A] if relative else [1.0] * n
     for k in range(n):
         pivot = max(range(k, n), key=lambda r: abs(M[r][k]))
-        if abs(M[pivot][k]) <= 1e-18 * scale[pivot]:
+        if (abs(M[pivot][k]) <= 1e-18 * scale[pivot]) if relative else (abs(M[pivot][k]) < 1e-18):
             raise ZeroDivisionError("singular matrix")
         if pivot != k:
             M[k], M[pivot] = M[pivot], M[k]
