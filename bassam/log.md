@@ -280,3 +280,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 10:53 UTC: Ron XVII: #242 round 9 (DCC groups regardless of direction) and #243 round 4 (M1b, Z2) started with their workers (caps 50 and 35 calls). Weekly 32 %. State note written to the side-session notes folder.
 - 2026-12-22 10:58 UTC: #243 round 4 0b3908b (M1b supply minus, Z2 own bridge closure, minors), CI pass; sent to Ron XVII with a ruling asked (cool-chain id) and the lookalike breadth.
 - 2026-12-22 11:00 UTC: #242 round 9 6b2e7bf (DCC groups regardless of direction; passes through split devices over DCC links, departure flagged), CI pass; sent to Ron XVII. No workers running.
+- 2026-12-22 11:09 UTC: #247 round 6 91d4124 (GMIN scaled only on inductor-only nodes), CI pass; asked Ron to check whether the -1e9 V zero-start trap follow-up comes from the PR; sent.
