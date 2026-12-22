@@ -260,3 +260,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:45 UTC: #247 review round cbf0f0e (t=0 by initial-condition sources), CI pass; sent to Ron XVII.
 - 2026-12-22 08:46 UTC: Ron XVII: #242 round 7 (V1 to V6, booster outputs by recorded identity) to a new worker (KITT-bassam-s58, cap 45 calls); #243 round 2 (P1 to P5) back to its worker (cap 35).
 - 2026-12-22 08:51 UTC: #245 text-edit worker started (KITT-bassam-pr245, cap 25). Board meta/prs v183 (#246 52da1c5 for Ron's review), meta/prmap v103. #93 waits for #92 to merge. Follow-up (no PR): link_system.py:327 sets the Pi box OK whenever KITT LINK runs on any host, while no Pi is in service.
+- 2026-12-22 08:51 UTC: #243 round 2 f5fcee9 (P1 to P5; unknown Pi-like ids WARN, flagged), CI pass; sent to Ron XVII.
