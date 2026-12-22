@@ -266,3 +266,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 08:54 UTC: #243 aedfc6c (unlisted Pi lookalike ERROR, Pico excluded), CI pass; sent to Ron XVII for the single re-check. #247 round 3 worker running.
 - 2026-12-22 08:56 UTC: #245 placed for the owner (prmap v104); #247 round 3 f67fc26 (t=0 charge split, inductor Norton, first trap step be), CI pass; sent to Ron XVII. Ron XVI retired; item J part sheets on coordination (89d21f0).
 - 2026-12-22 08:56 UTC: Ron XVII: 5-hour window 81 % (resets 10:30 UTC), extra credit spent: no new workers until after 10:30 UTC. No workers running.
+- 2026-12-22 09:00 UTC (02:00 Vancouver 2026-12-22, UTC-7): Ron XVII: #247 at f67fc26 needs round 4 (X1: GMIN swamps the inductor IC conductance; record 48ea9f8), to start after 10:30 UTC. One-shot reminder set for 10:35 UTC (03:35 local) with that and the stacked-PR updates.
