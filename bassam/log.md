@@ -310,3 +310,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 12:36 UTC: #248 review round 674022c (P1 dcc output, P2 unpowered or no shared ground), CI pass; sent to Ron XVII. Board meta/prs v197. No workers running.
 - 2026-12-22 12:41 UTC: Ron XVII: #251 changes (U1 back-feed on every USB net, U2 two conductors only when joined, U3 own USB finding key) sent to its worker, cap 30 calls.
 - 2026-12-22 12:44 UTC: Ron XVII: #242 round 15 (QO, QI both directions) and #248 round 3 (N1/X3 grounds by pins and bridges, N2 feed chain, X1 logic-rail inputs, N3 USB feed) sent to their workers. Three workers running (#242, #248, #251).
+- 2026-12-22 12:48 UTC: #251 review round 0d93306 (U1, U2, U3), CI pass; sent to Ron XVII with H7 flagged (reads 0, wanted ERROR). Two workers running (#242 r15, #248 r3).
