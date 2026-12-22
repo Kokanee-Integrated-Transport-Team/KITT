@@ -26,7 +26,7 @@ records, not owner decisions.
 2. **Every step is confirmed by a sensor or by a person.** Arrival: the stop-spot IR, the block's BD20
    and the RFID reader agree. Loading: the elevator reports `LOADED` and then `STATE BOTTOM`. Unloading:
    a person types that the can was taken (no lift or unloader is being designed; owner work list item F).
-   Any missing, late, stale or disagreeing reading means HOLD and alert (`CLAUDE.md:51-52`).
+   Any missing, late, stale or disagreeing reading means HOLD and alert (`CLAUDE.md:54-55`).
 3. **The stop authority is the far siding-end IR, read by the CSB1 itself** (CANDIDATE). The train
    slows to a creep speed at the near siding-end IR and stops when its nose breaks the far one. An
    EX-RAIL `ATTIMEOUT` stops it anyway if the far IR is not reached in time. These are the siding IRs
@@ -280,7 +280,7 @@ it is not designed (DR7).
 | CSB1 restart mid-run | Track power off, EX-RAIL tasks lost (`docs/dispatch-design.md` section 6); safe start (M-09) before any power; the run does not resume by itself | needs attention; a person checks for a can on the train |
 | A person takes over the train | Only with the train stopped: `release_mid_order` with typed CONFIRM (`beer_orders.py:734-762`) ends the run | `released mid-order`, needs attention (existing) |
 | Cancel while a can is on the elevator | Existing `cancel pending`; the train goes to `PARK_SPOT` with the can | `cancelled`, note "the last beer dispensed is on the train" (existing) |
-| Disagreeing sensors at any step | STOP (or HOLD if already stopped) and alert (`CLAUDE.md:51-52`) | needs attention |
+| Disagreeing sensors at any step | STOP (or HOLD if already stopped) and alert (`CLAUDE.md:54-55`) | needs attention |
 
 "Needs attention" orders are not served again until a person clears them (`requeue`, existing).
 
