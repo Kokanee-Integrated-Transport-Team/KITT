@@ -360,3 +360,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 22:21 UTC: owner page click relayed to Ron XIX word for word: {"to": "ron", "kind": "merge", "pr": 243, "head": "5253c2462a36f2100557d21ae8e4d6ec50e53a8e", "decision": "approve"}. #243 head matches, CLEAN.
 - 2026-12-22 22:23 UTC: owner page click relayed to Ron XIX word for word: Q-194 answer 'Wait for stakeholder report'.
 - 2026-12-22 22:25 UTC: owner page click relayed to Ron XIX word for word: Q-192 answer '(a) Loose-side hard limits at the range ends: a looser value is refused'. #250 needs a new round (hard limits plus F1 to F6, NF1 to NF3); start on Ron XIX's word.
+- 2026-12-22 22:26 UTC: D-578 (Q-192 (a)): #250 set to changes in meta/prs v218 on Ron XIX's instruction; its round held with C49 for 01:30 UTC (reminder 01:37 UTC). Order: #243 (approved, queue go pending), #248, #251, #242, #244; #250 after its round.
