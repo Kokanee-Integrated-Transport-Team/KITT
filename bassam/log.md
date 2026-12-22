@@ -344,3 +344,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 20:24 UTC: #250 round 3 0425bd6 (GUI tests with real verdicts, mutants A4 B2 B4 A8 A9 killed; routing SVG header lines, repo-relative path; minors), CI pass; sent to Ron XVIII. No workers running.
 - 2026-12-22 20:40 UTC: Ron XVIII: #250 READY at 0425bd6 (record d199c94). prmap v112: #250 after #244; owner's approval also approves the ranges (D-557) with the Q-192 answer. Ten minor items wait for the round after Q-192.
 - 2026-12-22 20:47 UTC: #92 merged as 01e24ed. #93 retargeted to main; main merged into feature/cirkitt-live (no conflicts, not yet pushed); worker started on L1 to L3, cap 40 calls.
+- 2026-12-22 20:49 UTC: D-571: page-display requests go to the KITT Dashboard session (local_161c2e16-5437-43c7-b526-15e0bc1ed7e9); hover pop-up notes sent there. Bassam II keeps meta/prs, meta/prmap, approval order and PR rounds.
