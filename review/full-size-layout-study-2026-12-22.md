@@ -5,7 +5,7 @@ row G at `:71`), started on the owner's request on 2026-12-22 UTC as a side sess
 decision). Paper only, as for Phase 5 (D-487). Dates in this study are UTC; Vancouver is UTC-7, one calendar
 day earlier after 17:00 Vancouver.
 Started 02:11 UTC 2026-12-22 (19:11 Vancouver 2026-12-21, UTC-7); this version 03:58 UTC 2026-12-22
-(20:58 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524 the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
+(20:58 Vancouver 2026-12-21, UTC-7), after an adversarial check by five reviewers (geometry, records, code and building, writing and privacy, completeness); updated for D-522 to D-524, the sketch shifted off the desks (D-523 as amended), and the combined route (Figure 8).
 
 Paper only. Nothing here is bought, built, fixed, wired or powered (D-215 as amended by D-451, D-487).
 No decision is made here. Rules marked "proposed" are this study's, for the owner to accept or strike.
