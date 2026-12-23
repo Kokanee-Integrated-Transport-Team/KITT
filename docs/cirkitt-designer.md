@@ -526,14 +526,19 @@ CHECKED:
 4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
    place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
    itself runs outside Cirkitt.
-5. Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
-   or across turnouts, FAILs.
+5. Wiring: where wires are recorded, each driver pin must reach the actuator's signal side and each
+   contact the controller (the driver's place), else FAIL; a missing wire is CANNOT CHECK, never OK.
+   Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
+   or across turnouts, FAILs. A multi-channel switching part placed once and serving two turnouts
+   FAILs too (fail-safe).
 6. Power-up: D-204 asks that nothing moves at power-up; NOT CHECKED, said in the row.
 7. Frog relay: D-328 asks that the frog relay switches with the points; no frog is modelled yet, so
    NOT CHECKED, said in the row.
 
 Point feedback counts only places whose part is a confirmed contact part, so a controller pin or a
-servo pin is not a second switch. A place in two roles in one turnout FAILs the double use row. A
+servo pin is not a second switch; the two must be two physical switches, which the model cannot see.
+The servo supply switch must be a confirmed switching part (none is confirmed yet, D-527) wired
+between a supply output and the servo's power pin. A place in two roles in one turnout FAILs the double use row. A
 placeholder turnout is marked `[placeholder]` in every row.
 
 Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
@@ -761,7 +766,7 @@ none of them can import a serial module or a command path, or open a device.
 | `cirkitt_checks.py` | Link-level checks: gauge, voltage drop, short trip, fuses, LEDs, supplies | No |
 | `cirkitt_model.py` | Parts library and wiring files: places, wires, nets (read only) | No |
 | `cirkitt_erc.py` | Electrical rules check over the nets; wires against the links they detail | No |
-| `cirkitt_turnout.py` | Turnout driver checks: driver pins, point feedback, actuator power, foul sensors (4.6) | No |
+| `cirkitt_turnout.py` | Turnout driver checks: driver, point feedback, actuator power, foul sensor, wiring, double use, power-up, frog relay (4.6) | No |
 | `cirkitt_inventory.py` | Cross-checks with the device inventory (`kitt_inventory.py`) and `occupancy.toml` | No |
 | `cirkitt_wirechecks.py` | Per-wire gauge, voltage drop, terminal gauges, colour note | No |
 | `cirkitt_scene.py` | Where the Design drawing puts boxes, pins and wires; hit-testing | No |

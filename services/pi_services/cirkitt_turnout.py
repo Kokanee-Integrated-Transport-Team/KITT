@@ -26,8 +26,13 @@ sensors. These checks read those facts and give each turnout one row per check:
   pair, a TSSP4038 receiver and a TSAL6200 emitter (D-416): OK needs a confirmed receiver and a
   confirmed emitter; a place whose part is neither reads CANNOT CHECK. Cirkitt models the sensors and
   their wiring; the check itself runs outside Cirkitt (scope section 6).
+- ``wiring``: where wires are recorded, each driver pin must reach the actuator's signal side and
+  each contact the controller (the driver's place), else FAIL; a missing wire is CANNOT CHECK.
 - ``double use``: a driver pin, actuator, switch, contact or foul sensor used twice, within one
-  turnout or across turnouts, FAILs.
+  turnout or across turnouts, FAILs. A multi-channel switching part placed once and serving two
+  turnouts FAILs too (fail-safe: place one per turnout, or confirm it another way).
+- The servo supply switch must be a confirmed switching part (SWITCH_PARTS, empty until one passes its
+  datasheet check) wired between a supply output and the actuator's power pin.
 - ``power-up``: D-204 asks that nothing moves at power-up. Not checked here: NOT CHECKED, said in the
   row. ``frog relay``: D-328 asks that the frog relay switches with the points; no frog is modelled yet,
   so NOT CHECKED, said in the row.
@@ -61,6 +66,13 @@ CONTACT_PARTS = frozenset({"microswitch-spdt"})
 FOUL_RECEIVER_PARTS = frozenset({"ir-foul-sensor"})       # D-416: TSSP4038 receiver
 FOUL_EMITTER_PARTS = frozenset({"ir-foul-emitter"})       # D-416: TSAL6200 emitter
 TURNOUT_PARTS = SERVO_PARTS | CONTACT_PARTS | FOUL_RECEIVER_PARTS | FOUL_EMITTER_PARTS
+# Switching parts for a servo supply (D-579). None is confirmed yet: the switching part and its pin need
+# their datasheet check first (D-527), so a servo's power row cannot read OK until one is added here.
+SWITCH_PARTS: frozenset = frozenset()
+
+
+def _nets(wiring: cm.Wiring) -> Dict[cm.PinRef, cm.Net]:
+    return {ref: net for net in wiring.nets() for ref in net.pins}
 
 
 def _subject(turnout: cm.Turnout) -> str:
@@ -160,7 +172,8 @@ def check_feedback(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                          "D-204 asks for a point position sensor on every turnout; it is not fully recorded "
                          "or its parts are not confirmed as contacts.", missing)
     names = "; ".join(cm.describe_pin(wiring, ref) for ref in turnout.feedback)
-    return cc.Result(subject, check, cc.OK, f"Microswitch contacts on the tie-bar side: {names}.")
+    return cc.Result(subject, check, cc.OK, f"Microswitch contacts on the tie-bar side: {names}. They must be "
+                     "two physical switches: the model cannot see one switch placed twice.")
 
 
 def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
@@ -207,6 +220,23 @@ def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
             return cc.Result(subject, check, cc.FAIL,
                              f"The switch {_name(wiring, turnout.switch)} is a servo, contact or foul sensor "
                              "part, not a switching part (D-579).")
+        if _part(wiring, turnout.switch) not in SWITCH_PARTS:
+            missing.append(_need(turnout, f"switch on a confirmed switching part, not {_name(wiring, turnout.switch)}"))
+        if turnout.power is not None:
+            nets = _nets(wiring)
+            net = nets.get(turnout.power)
+            if net is None:
+                missing.append(_need(turnout, f"a wire from the switch to {cm.describe_pin(wiring, turnout.power)}"))
+            elif not any(place == turnout.switch for place, _ in net.pins):
+                return cc.Result(subject, check, cc.FAIL,
+                                 f"{cm.describe_pin(wiring, turnout.power)} is wired, but not to the switch "
+                                 f"{_name(wiring, turnout.switch)}, so the servo supply is not switched (D-579).")
+            elif not any(other is not net and any(p == turnout.switch for p, _ in other.pins)
+                         and any(r[0] != turnout.switch and wiring.pin(r).type == "power_out" for r in other.pins)
+                         for other in wiring.nets()):
+                missing.append(_need(turnout, f"a wire from a supply output to the switch {_name(wiring, turnout.switch)}"))
+    if not turnout.driver:
+        missing.append(_need(turnout, "driver (to check that the switch is not the controller)"))
     if turnout.actuator is not None and not _servo_actuator(wiring, turnout):
         missing.append(_need(turnout, f"actuator on a confirmed servo part, not {_name(wiring, turnout.actuator)}"))
     if turnout.power_switched is None:
@@ -294,7 +324,37 @@ def check_frog(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                      "turnout model records no frog yet: not checked here.")
 
 
-CHECKS = (check_driver, check_feedback, check_power, check_foul, check_double_use, check_power_up, check_frog)
+def check_wiring(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
+    """Where wires are recorded: each driver pin reaches the actuator's signal side and each point contact
+    reaches the controller (the driver's place). A missing wire is CANNOT CHECK, never OK."""
+    subject, check = _subject(turnout), "wiring"
+    if not turnout.driver or turnout.actuator is None or not turnout.feedback:
+        return cc.Result(subject, check, cc.CANNOT, "The driver, actuator and contacts are needed to check the wiring.",
+                         [_need(turnout, "driver, actuator and feedback")])
+    nets = _nets(wiring)
+    missing, wrong = [], []
+    for ref in turnout.driver:
+        net = nets.get(ref)
+        if net is None:
+            missing.append(_need(turnout, f"a wire from {cm.describe_pin(wiring, ref)} to the actuator"))
+        elif not any(p == turnout.actuator and wiring.pin((p, n)).type != "power_in" for p, n in net.pins):
+            wrong.append(f"{cm.describe_pin(wiring, ref)} is not wired to the actuator {_name(wiring, turnout.actuator)}")
+    controllers = {place for place, _ in turnout.driver}
+    for place in dict.fromkeys(p for p, _ in turnout.feedback):
+        contact_nets = [nets[r] for r in turnout.feedback if r[0] == place and r in nets]
+        if not contact_nets:
+            missing.append(_need(turnout, f"a wire from the contact {_name(wiring, place)} to the controller"))
+        elif not any(p in controllers for net in contact_nets for p, _ in net.pins):
+            wrong.append(f"the contact {_name(wiring, place)} is not wired to the controller")
+    if wrong:
+        return cc.Result(subject, check, cc.FAIL, "; ".join(wrong) + ".")
+    if missing:
+        return cc.Result(subject, check, cc.CANNOT, "Wires are not recorded.", missing)
+    return cc.Result(subject, check, cc.OK, "The driver pins reach the actuator and each contact reaches the controller.")
+
+
+CHECKS = (check_driver, check_feedback, check_power, check_foul, check_wiring, check_double_use, check_power_up,
+          check_frog)
 
 
 def check_turnouts(wiring: cm.Wiring) -> List[cc.Result]:
