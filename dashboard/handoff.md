@@ -109,6 +109,11 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v107, sent to Bassam II 04:51 UTC 2026-12-23 at `scratchpad/dash/v107.html`, sha256 `95cf634e` (385,956 bytes), on
+  v106: owner 'can you make it snowing on the dashboard' ('Whole page, behind panels'). div#snow (fixed, z 0) with 48
+  transform-animated flakes (24 on phones); .board/.board-end/.waitstrip at z 1; a Snow button (layout.snowOff);
+  --snow colour per theme. Review wf_c418eefa-378: the phone stamp.msg width, an opaque dragged panel and
+  .panel/.pb opaque layers are fixed; GPU per-frame compositing is left (the Snow button turns it off).
 - **v106 LIVE** as `1797999526-734d` (published by Bassam II over v105 `1797996756-c727`; live sha256 checked
   identical). Next build goes on v106. Waiting on the owner's look at the ticker.
 - v106, sent to Bassam II 04:17 UTC 2026-12-23 at `scratchpad/dash/v106.html`, sha256 `d35b48c6` (383,043 bytes), on
