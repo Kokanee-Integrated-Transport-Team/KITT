@@ -8,7 +8,8 @@ How the 4' x 8' test oval is wired. Block and turnout numbers are from
 
 ![Track wiring: blocks B1 to B6, turnouts T1 to T4, cut gaps, red and black bus, BD20 detectors and turnout servos and relays](img/track-wiring.svg)
 
-Printable version: [KITT track wiring page](https://claude.ai/artifact/J1H5SLEVdKi2FB1kKJCU5Z).
+The printable version is withdrawn until the diagram is redrawn: it shows the first design without
+the warning below. Do not wire from an old printout.
 
 **The diagram shows the first design** (servo driver and MCP23017 on the command station's I2C bus, a
 timed frog relay). The turnout part is superseded: see [Turnouts and frog relays](#turnouts-and-frog-relays).
@@ -56,9 +57,10 @@ T1 and T4 belong to B1 (west curve). T2 and T3 belong to B2 (east curve).
 
 ## Bus and feeders
 
-- One red and one black bus per power district, from that district's command station output, run under
-  the table. The test oval has three power districts plus a programming track on the two command
-  stations (D-440); which blocks each district feeds is set by D-440.
+- One red and one black bus per power district, from that district's command station output, run
+  under the table. The test oval has three power districts plus a programming track on the two
+  command stations (D-440); the turnout blocks, B1 and B2, are on the command station's main
+  district (D-567 JQ-8). Which of the other blocks each district feeds is needed and not decided.
 - Each block has one red and one black feeder, soldered to that block's rails. No other wire connects
   to a block's rails, apart from the frog feeds.
 - Red is the inner rail and black the outer rail, on every block including the bypasses. The colours
@@ -147,19 +149,21 @@ The full design is in `review/turnout-interlock-2026-12-21.md` on the `coordinat
 - Required for the full layout (D-331, D-451): GFCI on the layout's mains supply and on the outlet
   that mains tools use (D-327 item 1). Not fitted or confirmed yet (D-436).
 - Before the track is cleaned, and before any mains tool touches the track, the track feeders are
-  unplugged at every EX-CSB1 that feeds the track (D-208, D-327 item 3, D-436). The test oval has two
-  (D-440): the command station, which feeds the main district (B2) and the programming track (B1), and
-  the booster, which feeds districts A1 and A2. Unplug all four outputs' feeders, at both units. For
-  vacuuming, unplug everything (D-208). Each output that feeds the track needs a plug-in feeder
-  connector (D-327 item 3). The steps are in [maintenance.md](maintenance.md).
+  unplugged at every EX-CSB1 that feeds the track (D-208, D-327 item 3, D-436). The test oval has
+  two (D-440): the command station, which feeds the main district and the programming track
+  (district labels B2 and B1 in D-440; they are not blocks B1 and B2 and are to be renamed, D-567
+  JQ-8), and the booster, which feeds districts A1 and A2. Unplug all four outputs' feeders, at both
+  units. For vacuuming, unplug everything (D-208). Each output that feeds the track needs a plug-in
+  feeder connector (D-327 item 3). The steps are in [maintenance.md](maintenance.md).
 - Certified plug-in products only, one supply per job and a fuse per low-voltage branch are still open
   (Q-012): the supplies stay TO CONFIRM.
 - **There is no common ground point.** No wire joins the 0 V of any two of these: the track and the
   command stations with their supplies; the Pi; the hut 0 Mega with its supply and loads. The only
-  links between them are the two isolated USB links. A 0 V wire between them bypasses the isolators
-  and rebuilds the path of the 2026-12-15 fault. This replaces the first design's single ground
-  point, which the diagram still shows. How the accessory supply's 0 V and each turnout controller's
-  0 V are arranged is needed and not decided.
+  links between them are the two isolated USB links. The booster has no USB link to the Pi or to any
+  other computer. A 0 V wire or a plain USB or serial cable between them bypasses the isolators and
+  rebuilds the path of the 2026-12-15 fault. This replaces the first design's single ground point,
+  which the diagram still shows. How the accessory supply's 0 V and each turnout controller's 0 V
+  are arranged is needed and not decided.
 
 ## Full layout notes
 

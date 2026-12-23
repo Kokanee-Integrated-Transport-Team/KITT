@@ -9,17 +9,22 @@ with the emergency stop in reach of one of them (see [`docs/SAFETY.md`](../SAFET
 Steps 1, 2 and 5 replace `kitt_mega` on the Mega or need the bench. Step 8 puts it back.
 
 **Power ban (D-215 as amended by D-451).** No power returns to the layout, the test oval or any
-replacement command station until all of these are true: (1) the USB isolators are bought and
-fitted in line, one between the EX-CSB1 and the Pi and one between the Pi and the Mega, and each
-supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each thing that was
-connected during the 2026-12-15 fault and is powered again has passed and is recorded (D-215,
-D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in `decisions.md` that 1 to
-3 are met. Before power returns to the full layout, GFCI protection also covers the layout's mains
-supply and the outlet that mains tools use (D-327 item 1, D-331, D-451). The owner confirmed this
-reading of D-451 (row Q-141, 2026-12-22). None of this is met today: the isolators are not fitted.
-After Ron's record, each power-on still needs a yes from the owner or the person at the hardware in
-that session. Steps 6 and 7 need track power and wait for all of this, and for the
-[checks before track power](#before-track-power-first-power-on-checks).
+replacement EX-CSB1 (command station or booster) until all of these are true: (1) the USB isolators
+are bought and fitted in line, so that every USB link between an EX-CSB1 and the Pi, and the link
+between the Pi and the Mega, goes through a fitted isolator, with no bare USB link from either
+EX-CSB1 to the Pi, and each supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6
+check of each thing that was connected during the 2026-12-15 fault and is powered again has passed
+and is recorded (D-215, D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in
+`decisions.md` that 1 to 3 are met. Before power returns to the full layout, GFCI protection also
+covers the layout's mains supply and the outlet that mains tools use (D-327 item 1, D-331, D-451),
+and Ron records in `decisions.md` that it is fitted and tested. The owner confirmed this reading of
+D-451 (row Q-141, 2026-12-22). None of this is met today: the isolators are not fitted. After Ron's
+record, each power-on still needs a yes from the owner or the person at the hardware in that
+session. Steps 1, 2, 5 and 8 power the Mega or a turnout controller. Whether a board may be powered
+alone on the bench before the ban is lifted, with nothing connected to the track, an EX-CSB1 or the
+Pi, and from which supply, is needed and not decided. Until it is, nothing that was connected during
+the fault is powered (D-215, D-242). Steps 6 and 7 need track power and wait for all of this, and
+for the [checks before track power](#before-track-power-first-power-on-checks).
 
 ## 1. Mega pin test
 
@@ -78,12 +83,16 @@ Power off, feeders disconnected from the bus. Meter on continuity.
 
 ## 4. No short, polarity matches
 
-Power off, feeders connected to the bus.
+Power off. Unplug the feeders at the EX-CSB1 outputs; leave each block's feeders connected to its
+bus. Test each district's bus and the programming track's bus, one at a time (D-440).
 
-- Meter on resistance across the bus red and black: open circuit with no loco on the track.
-- Repeat with every turnout thrown the other way, and with T3 and T4 both closed and both thrown.
-  The known shorts on the south straight show only in some turnout positions (B5 with T3 and T4
-  closed, B6 with both thrown; D-323). They are not fixed. A short in any position fails this step.
+- Meter on resistance across that bus's red and black: open circuit with no loco on the track.
+- Repeat with every turnout thrown the other way, and with every combination of T3 and T4: both
+  closed, both thrown, and one of each. The known shorts on the south straight show only in some
+  turnout positions (B5 with T3 and T4 closed, B6 with both thrown; D-323). They are not fixed. A
+  short in any position fails this step. An unpowered meter cannot see a short that runs through a
+  frog relay, because the relay is open with no power, so a pass here does not prove the south
+  straight.
 - At every gap, both sides match: red on the inner rail, black on the outer rail.
 
 ## 5. One turnout proved end to end on the bench
@@ -115,8 +124,11 @@ decision on it.
   the power ban above).
 - **Isolators in line.** A USB isolator is in the cable between the command station and the Pi, and
   another in the cable between the Pi and the hut 0 Mega (D-327 item 2, D-451). Check by eye that
-  neither is bypassed by a second cable. The isolator model, its speed setting and the cable to the
-  command station are TO CONFIRM.
+  neither is bypassed: the booster has no USB cable to the Pi or to any other computer, and no USB,
+  serial or other cable runs from either EX-CSB1 or from the track to the Pi, the Mega or anything
+  earthed, except through these two isolators. How an EX-CSB1 or the Mega is flashed without
+  breaking this is needed and not decided. The isolator model, its speed setting and the cable to
+  the command station are TO CONFIRM.
 - **Supplies floating.** The DC 0 V of the command station supplies and of the Mega supply is
   confirmed floating (not earthed) (D-327 item 2, D-451). How this is measured, and what reading
   passes, is needed and not decided.
@@ -132,8 +144,9 @@ decision on it.
   own Wi-Fi access point may come up. Ron's note in D-553: that power-on is done with no rail
   connected, or with the access point confirmed off by a scan.
 - **No loco on the rails** until the coin test has passed in every district.
-- **South straight.** The B5/B6 shorts are not fixed (D-323). Step 4 must pass in every turnout
-  position before power reaches those blocks.
+- **South straight.** The B5/B6 shorts are not fixed (D-323). No power reaches those blocks until
+  their cause is found and fixed and the fix is recorded in `decisions.md`. Step 4 passing is a
+  further check, not a replacement for that record.
 - **Stops and booster.** Before the first live run, a latching TRACK POWER STOP is fitted and proven
   on the bench (D-441), and the booster bench checks and the handler that powers the booster's
   districts off when RailSync is lost are done (D-440). None of these is fitted or built. Steps 6
@@ -156,8 +169,9 @@ district and the booster's districts A1 and A2, one at a time.
   behaviour of D-441 is not built, so this step cannot pass until it is built and flashed.
 - On A1 and A2 the booster trips, not the command station; the command station sees trips on its
   own district only (D-440). Each district is tested on the unit that feeds it.
-- If a district does not trip, or does not stay off, do not run trains until the cause is found and
-  fixed.
+- If a district does not trip, or does not stay off, lift the coin and switch track power off
+  straight away: a coin across a district that keeps re-powering gets hot. Do not run trains until
+  the cause is found and fixed.
 
 ## 7. Detector check per block
 
