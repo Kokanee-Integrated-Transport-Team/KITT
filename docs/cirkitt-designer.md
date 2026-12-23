@@ -502,11 +502,11 @@ spring = "peco_over_centre"            # D-579: the spring holds the blades betw
 feedback = ["t1_ms_n:COM", "t1_ms_r:COM"]   # point contacts, one per position
 feedback_type = "microswitch"          # D-567 JQ-4
 feedback_side = "tie_bar"              # D-567 JQ-4
-foul_sensors = ["t1_ir"]               # IR foul sensor places
+foul_sensors = ["t1_ir", "t1_ir_tx"]   # the IR foul beam's receiver and emitter places (D-416)
 ```
 
 Every field except `id` is optional, so a turnout can be drawn before its driver is chosen. A name
-that is not placed, or a pin its part does not have, is a model error. `cirkitt_turnout.py` checks
+that is not placed, a pin its part does not have, or a key the table does not take is a model error. `cirkitt_turnout.py` checks
 each turnout, one row per check, each OK, WARN, FAIL, CANNOT CHECK (naming the missing fact) or NOT
 CHECKED:
 
@@ -516,11 +516,22 @@ CHECKED:
    separate switches FAILs, as one switch cannot tell the far position from mid-travel (D-001:
    ambiguous is STOP). Switches are counted by place, so the NO and NC pins of one SPDT are one
    switch; a contact recorded twice also FAILs.
-3. Actuator power: a servo on a supply that is always on, or with no spring, FAILs (D-579); a
-   switched supply with no switching place is CANNOT CHECK; an OK row says the switching part and its
-   pin still need their datasheet check (D-527). Supply rules for the other types are NOT CHECKED.
-4. Foul sensor: none recorded is CANNOT CHECK (D-001, D-204). The foul check itself runs outside
-   Cirkitt.
+3. Actuator power: the actuator is required and its power must be a supply input (power_in, not a
+   ground) on the actuator place, else FAIL. A servo (driver_type servo, or a servo part as the
+   actuator, which also WARNs on the driver row) on a supply that is always on, or with no spring,
+   FAILs (D-579); a switch that is the actuator, the controller, or a servo, contact or foul sensor
+   part FAILs; a switched supply with no switching place is CANNOT CHECK; an OK row says the switching
+   part and its pin still need their datasheet check (D-527). Supply rules for the other types are
+   NOT CHECKED.
+4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
+   place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
+   itself runs outside Cirkitt.
+5. Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
+   or across turnouts, FAILs.
+6. Power-up: D-204 asks that nothing moves at power-up; NOT CHECKED, said in the row.
+
+Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
+beam part only when `cirkitt_turnout.py` lists it; a chosen model's part is added there first.
 
 Shorts through turnout positions (backlog item 9, SAFETY). A turnout also records `blocks` (the
 blocks its routes join) and `short_tested` (the record of a test of each position with no short).
@@ -541,8 +552,9 @@ with `blocks` and `short_tested`; without them, or with no turnout recorded at a
 CANNOT CHECK naming the missing fact (D-001). The real wiring files record no turnout yet, so today
 the rule reads one CANNOT CHECK.
 
-The generic parts `servo-hobby`, `ir-foul-sensor` and `microswitch-spdt` stand in until models are
-chosen. They have no ratings on their pins; the typical values in their notes are marked UNVERIFIED.
+The generic parts `servo-hobby` and `microswitch-spdt` stand in until models are chosen;
+`ir-foul-sensor` (TSSP4038) and `ir-foul-emitter` (TSAL6200) are the D-416 pair, generic until their
+datasheets are read. None has a rating recorded; anything not from a datasheet is marked UNVERIFIED.
 Cirkitt only describes the turnout and adds no turnout command path: nothing is sent to hardware
 (D-229).
 
