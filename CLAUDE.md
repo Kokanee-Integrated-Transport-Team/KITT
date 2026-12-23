@@ -9,9 +9,10 @@ KITT (Kokanee Integrated Transportation Team) is a DCC model railroad on a Raspb
 delivers a can of Kokanee. Real hardware is attached to this Pi. Code you run can move trains,
 switch track power or reset boards.
 
-The Pi named above was lost in the 120 V fault of 2026-12-15 (D-206). The replacement Pi and
-command station are not chosen (Q-047, "Not chosen yet", owner, 2026-12-19). Until they are in
-service, the rules below apply to any hardware that is attached.
+The Pi named above was lost in the 120 V fault of 2026-12-15 (D-206). The replacement Pi
+(D-401) and two replacement EX-CSB1, a command station and a booster (D-384, D-402, D-440), are
+chosen and approved for purchase. Neither is in service. Until they are, the rules below apply to
+any hardware that is attached.
 
 ## Safety rules (never relax these without the owner's explicit OK)
 
@@ -53,9 +54,11 @@ service, the rules below apply to any hardware that is attached.
   widens nothing today.
 - **Ambiguous sensor state → STOP and alert.** The orchestrator never assumes success without
   confirmation.
-- **Live tests:** the full layout needs two people and e-stop access. On the test track, one
-  person and no e-stop are allowed. The person answers the lap's checklist, ON and GO prompts;
-  never pre-answer them or script around them.
+- **Live tests:** the full layout needs two people and e-stop access. Its e-stops are hardwired,
+  one at every station and a master e-stop for layout power, none through the Pi (D-509); they are
+  not built. On the test track, one person is allowed, and no live run happens before a latching
+  TRACK POWER STOP is fitted and proven on the bench (D-441); it is not fitted. The person answers
+  the lap's checklist, ON and GO prompts; never pre-answer them or script around them.
 - **Named test-oval exceptions (owner-approved).** Exactly two, each on the test oval only, each
   use logged (who, when, what was typed):
   - The supervised drive (D-317): the operator's typed by-eye turnout checklist stands in for the
@@ -69,9 +72,17 @@ service, the rules below apply to any hardware that is attached.
   for every supervised drive; that hand is the stop (`docs/supervised-drive.md`, "The gap when the Pi stops" and the
   power-cut drill).
 
-  Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before D-215 is met.
-  The lap's `--layout full` stays refused (D-316). No drive or lap goes through the oval's south
-  straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed (D-323).
+  Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before the power ban is
+  lifted (D-215 as amended by D-451; "No power after the fault", below). After that, these holds on
+  live runs still stand, with any others recorded in `decisions.md`: no live lap testing with
+  locomotives until the train side of the unloader's "train clear" interlock is developed (D-481);
+  before the first live run, the latching TRACK POWER STOP (D-441), and the booster bench checks and
+  the handler that powers the booster's districts off when RailSync is lost (D-440); before any
+  Pi-commanded or Pi-held run other than the supervised drive (D-317), the CSB1-side Pi-alive
+  expiry, whose absence is that drive's accepted gap until the expiry is built and proven on the
+  bench (D-441, D-670); before any automated run, a CSB1 lined latch that expires on its own
+  (D-400). The lap's `--layout full` stays refused (D-316). No drive or lap goes through the oval's
+  south straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed (D-323).
 - KITT LINK (`link_monitor`) is **not a safety device**. Never use it to decide power is off.
 
 ## Serial ports: one owner each
@@ -128,14 +139,27 @@ the Pi in the 120 V fault of 2026-12-15, and her rules no longer apply.
   (flashing a board, opening a port, powering the track, moving a train, changing wiring) or a
   permission prompt comes from the owner or the person at the hardware, directly in your session;
   flashing needs the owner and a saved backup of the current firmware first.
-- **No power after the fault.** No power returns to the layout, the test oval or any replacement
-  command station until D-215 is met. The cause of the 2026-12-15 120 V fault is recorded in D-206.
-  D-215 requires the H6 checks of everything connected during the fault to have passed and to be
-  recorded, on top of D-208 (the vacuum is gone; unplug to vacuum). Q-011 is decided (D-327, with
-  D-331 adding GFCI protection for the full layout), so the H6 checks are the open condition. Ron
-  records in `decisions.md` that the condition is met. Until then the ban stays. A yes in a session
-  does not cover this, and each power-on still needs the yes of the owner or the person at the
-  hardware in the session doing it.
+- **No power after the fault.** The cause of the 2026-12-15 120 V fault is recorded in D-206. The
+  power ban is D-215 as amended by D-451. No power returns to the layout, the test oval or any
+  replacement EX-CSB1 (command station or booster) until all of these are true: (1) the USB
+  isolators are bought and fitted in line, so that every USB link between an EX-CSB1 and the Pi, and
+  the link between the Pi and the Mega, goes through a fitted isolator, with no bare USB link from
+  either EX-CSB1 to the Pi, and each supply's 0 V is confirmed floating (D-451, D-327 item 2); (2)
+  the H6 check of each thing that was connected during the 2026-12-15 fault and is powered again has
+  passed and is recorded (D-215, D-451); (3) `main` has passed the audit of D-660; (4) Ron has
+  recorded in `decisions.md` that 1 to 3 are met. Before power returns to the full layout, GFCI
+  protection also covers the layout's mains supply and the outlet that mains tools use (D-327 item
+  1, D-331, D-451), and Ron records in `decisions.md` that it is fitted and tested.
+
+  Today none of this is met. The isolators are not fitted, and no GFCI is fitted or confirmed
+  (D-319). Some H6 checks need power (the BD20 DCC test, the loco decoder test); how those count as
+  passed is needed and not decided. D-451 does not require the GFCI before the test oval's first
+  power-on, so there the feeder rule is the protection against a repeat of the fault: the track
+  feeders are unplugged at every EX-CSB1 before the track is cleaned or any mains tool touches it
+  (D-436), and everything is unplugged for vacuuming (D-208; the vacuum from the fault is gone).
+  `docs/SAFETY.md` has the procedure. The isolators protect the Pi and the boards, not people. Until
+  Ron's record the ban stays. A yes in a session does not cover this, and each power-on still needs
+  the yes of the owner or the person at the hardware in the session doing it.
 - **Starting work.** Paste the prompt in `FAMILY.md` on the `coordination` branch into your session,
   with your task id. It covers your handoff packet, your usage reserve, checkpoints, and how to ask
   Ron a question (a dashboard request plus a `for-ron` comment on your PR or an issue).

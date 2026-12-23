@@ -32,21 +32,41 @@ This list gives the safety rules in `CLAUDE.md` ("Safety rules"), with the USB-o
   - The supervised lap's main loop with no occupancy sensor (D-315): only after lined confirmation
     (D-249) is built and D-302 is lifted, on the operator's typed "main loop is clear".
 
-  Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before D-215 is met. The
-  lap's `--layout full` stays refused (D-316). Both exceptions are bound by D-323: no drive or lap
-  goes through the oval's south straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed, so
-  neither runs round the oval until they are fixed.
+  Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before the power ban is
+  lifted (D-215 as amended by D-451; "Power ban", below). After that, these holds on live runs still
+  stand, with any others recorded in `decisions.md`: no live lap testing with locomotives until the
+  train side of the unloader's "train clear" interlock is developed (D-481); before the first live
+  run, the latching TRACK POWER STOP (D-441), and the booster bench checks and the handler that
+  powers the booster's districts off when RailSync is lost (D-440); before any Pi-commanded or
+  Pi-held run other than the supervised drive (D-317), the CSB1-side Pi-alive expiry, whose absence
+  is that drive's accepted gap until the expiry is built and proven on the bench (D-441, D-670);
+  before any automated run, a CSB1 lined latch that expires on its own (D-400). The lap's `--layout
+  full` stays refused (D-316). Both exceptions are bound by D-323: no drive or lap goes through the
+  oval's south straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed, so neither runs round
+  the oval until they are fixed.
 - **Debug mode.** It may bypass software interlocks. It never bypasses the e-stop, the stop sequence
   or power-off on a fault, and it is always logged. It is entered only from admin mode. No mode
   widens an approval (D-255).
-- **Power ban (D-215).** No power returns to the layout, the test oval or any replacement command
-  station until D-215 is met. The cause of the 2026-12-15 120 V fault is recorded in D-206. D-215
-  requires the H6 checks of everything connected during the fault to have passed and to be recorded,
-  on top of D-208 (the vacuum is gone; unplug to vacuum). Q-011 is decided (D-327, with D-331 adding
-  GFCI protection for the full layout). Ron records in `decisions.md` that the condition is met.
-  Until then the ban stays. A yes in a session does not cover this, and each power-on also needs the
-  yes of the owner or the person at the hardware in the session doing it (see `CLAUDE.md`, "No power
-  after the fault").
+- **Power ban (D-215 as amended by D-451).** The cause of the 2026-12-15 120 V fault is recorded in
+  D-206. No power returns to the layout, the test oval or any replacement EX-CSB1 (command station
+  or booster) until all of these are true: (1) the USB isolators are bought and fitted in line, so
+  that every USB link between an EX-CSB1 and the Pi, and the link between the Pi and the Mega, goes
+  through a fitted isolator, with no bare USB link from either EX-CSB1 to the Pi, and each supply's
+  0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each thing that was connected
+  during the 2026-12-15 fault and is powered again has passed and is recorded (D-215, D-451); (3)
+  `main` has passed the audit of D-660; (4) Ron has recorded in `decisions.md` that 1 to 3 are met.
+  Before power returns to the full layout, GFCI protection also covers the layout's mains supply and
+  the outlet that mains tools use (D-327 item 1, D-331, D-451), and Ron records in `decisions.md`
+  that it is fitted and tested.
+
+  Today none of this is met. The isolators are not fitted, and no GFCI is fitted or confirmed
+  (D-319). Some H6 checks need power (the BD20 DCC test, the loco decoder test); how those count as
+  passed is needed and not decided. D-451 does not require the GFCI before the test oval's first
+  power-on, so there the feeder rule below ("Cleaning and power-off procedure") is the protection
+  against a repeat of the fault. The isolators protect the Pi and the boards, not people. Until
+  Ron's record the ban stays. A yes in a session does not cover this, and each power-on also needs
+  the yes of the owner or the person at the hardware in the session doing it (see `CLAUDE.md`, "No
+  power after the fault").
 - **USB only (D-267).** Nothing is wired to the Raspberry Pi's GPIO header pins. The Pi connects to
   other boards only through its USB ports. On the layout the elevator control board (Rev H) connects
   to the Pi only through J5 (ISO7742DWR, then a USB-to-serial adapter; D-266, D-287, D-333).
@@ -60,13 +80,20 @@ This list gives the safety rules in `CLAUDE.md` ("Safety rules"), with the USB-o
 ## Operational Procedures
 - Full-size layout: two-person rule for live tests with the train or lift energized.
 - Full-size layout: verify emergency stop access and announce live test start/end.
-- Test track layout: one person may run live tests, and an emergency stop is not required.
+- Full-size layout: the e-stops are hardwired, one at every station and a master e-stop for layout
+  power, none through the Pi (D-509). They are not built.
+- Test track layout: one person may run live tests. No live run happens before a latching TRACK
+  POWER STOP is fitted and proven on the bench (D-441). It is not fitted.
 - Use a dry-run (no beverage) before any user-facing demo.
 
 ## Cleaning and power-off procedure (P5-41)
 - Before the track is cleaned, and before any mains-powered tool touches the track (soldering iron,
-  rotary tool, heat gun, vacuum), unplug the track feeders at the EX-CSB1 (D-208, D-327 item 3,
-  D-436).
+  rotary tool, heat gun, vacuum), unplug the track feeders at every EX-CSB1 that feeds the track
+  (D-208, D-327 item 3, D-436). The test oval has two (D-440): the command station, which feeds the
+  main district (B2) and the programming track (B1), and the booster, which feeds districts A1 and
+  A2. Unplug all four outputs' feeders, at both units. For vacuuming, unplug everything (D-208).
+- A step to label the feeder plugs and to check by eye that none is left in before the tool is
+  plugged in is needed and not decided.
 - A GFCI requirement for these tools is to be added later, when a GFCI is fitted (D-331). No GFCI is
   fitted or confirmed yet (D-319, D-436).
 
