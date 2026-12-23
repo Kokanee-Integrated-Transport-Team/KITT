@@ -215,7 +215,9 @@ def load_settings(path: "str | pathlib.Path") -> Dict[str, float]:
     name = display_path(path)
     try:
         data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"))     # a BOM is allowed
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError) as exc:
+    except OSError as exc:            # strerror only: the exception text repeats the absolute path
+        raise SettingsError(f"{name}: {exc.strerror or type(exc).__name__}") from exc
+    except (ValueError, RecursionError) as exc:      # bad bytes, bad TOML, an integer too long to read
         raise SettingsError(f"{name}: {exc}") from exc
     other = sorted(set(data) - {"settings"})
     if other:
@@ -238,7 +240,7 @@ def settings_for_run(path: "str | pathlib.Path | None" = None) -> Tuple[Dict[str
     chosen = path or (SETTINGS_FILE if SETTINGS_FILE.exists() else None)
     if chosen is None:
         return {}, "the defaults"
-    return load_settings(chosen), str(chosen)
+    return load_settings(chosen), display_path(chosen)
 
 
 def use_settings(values: Optional[Mapping[str, object]] = None, source: str = "") -> Dict[str, float]:

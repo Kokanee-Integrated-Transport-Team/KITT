@@ -230,6 +230,23 @@ class SettingsTests(unittest.TestCase):
             self.assertTrue(all(len(t) <= 180 for t in texts))
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
+    def test_header_lines_grow_the_drawing(self):
+        # F2, F6: one line per header entry, the body moved down by 14 px per line, wrapped lines.
+        routing = load_text(HEAD + "[enclosure]\nx_in = 2.0\ny_in = 2.0\nw_in = 8.0\nh_in = 6.0\n"
+                            + run("d1", "dcc", "[[0, 0], [10, 0]]"))
+        def height(svg):
+            return int(ET.fromstring(svg).get("height"))
+        plain = tr.render_svg(routing)
+        self.assertIn('translate(0,14)', plain)
+        with cc.settings_in_use({"dcc_drop_warn_v": 0.2}, "s.toml"):
+            lines = tr._threshold_lines()
+            svg = tr.render_svg(routing)
+        self.assertEqual([c for _, c in lines], ["#555", "#555", tr.WARN_COLOUR])
+        self.assertIn(f'translate(0,{14 * len(lines)})', svg)
+        self.assertEqual(height(svg) - height(plain), 14 * (len(lines) - 1))
+        self.assertTrue(all(len(text) <= 140 + len("WARN, setting out of range: ") for text, _ in lines))
+        self.assertIn('xml:space="preserve"', svg)
+
     def test_bad_settings_file_exits_2(self):
         import contextlib, io
         with tempfile.TemporaryDirectory() as d:

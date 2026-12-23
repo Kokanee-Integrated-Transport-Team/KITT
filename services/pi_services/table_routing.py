@@ -488,7 +488,7 @@ def render_svg(routing: Routing) -> str:
         'Drawn on the 4\' x 8\' plan; dashed = placeholder.</text>',
         '  <text x="40" y="58" fill="#555">Generated from the routing TOML by '
         'services/pi_services/table_routing.py --write</text>',
-        f'  <text x="40" y="72">{tspans}</text>',
+        f'  <text x="40" y="72" xml:space="preserve">{tspans}</text>',
         f'  <g transform="translate(0,{shift})">',
         f'  <rect x="{OX}" y="{OY}" width="{w_in * S}" height="{d_in * S}" rx="4" fill="#F1EFE8" stroke="#888780"/>',
         f'  <g transform="translate({OX - PLAN_OX},{OY - PLAN_OY})">',
@@ -608,7 +608,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except cc.SettingsError as exc:
         print(f"table_routing: {exc}", file=sys.stderr)
         return 2
-    with cc.settings_in_use(values, source if source == "the defaults" else cc.display_path(source)):
+    with cc.settings_in_use(values, source):          # source is repo-relative (settings_for_run)
         return _main(args)
 
 

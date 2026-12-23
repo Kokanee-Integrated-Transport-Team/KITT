@@ -1389,18 +1389,20 @@ class SettingsCommandLineTests(unittest.TestCase):
         path = self.write("s.toml", "[settings]\npsu_warn_share = 0.4\n")
         code, text, _ = self.main("--settings", path)
         self.assertEqual(code, 0)
-        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.4 (default 0.8).", text)
+        name = ls.pathlib.Path(path).name                      # F4: never the absolute local path
+        self.assertIn(f"Thresholds: settings from {name}, changed: psu_warn_share = 0.4 (default 0.8).", text)
+        self.assertNotIn(self.folder.name, text)
         self.assertIn("setting out of range", text)
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
         code, text, _ = self.main("--settings", path, "--json")
         data = json.loads(text)
-        self.assertEqual((data["settings"]["psu_warn_share"], data["settings_source"]), (0.4, path))
+        self.assertEqual((data["settings"]["psu_warn_share"], data["settings_source"]), (0.4, name))
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
     def test_default_file_is_found(self) -> None:
         self.write(self.none.name, "[settings]\nshort_margin = 3.0\n")
         data = json.loads(self.main("--json")[1])
-        self.assertEqual((data["settings"]["short_margin"], data["settings_source"]), (3.0, str(self.none)))
+        self.assertEqual((data["settings"]["short_margin"], data["settings_source"]), (3.0, self.none.name))
         self.none.unlink()
         data = json.loads(self.main("--json")[1])
         self.assertEqual((data["settings"], data["settings_source"]), (cc.DEFAULTS, "the defaults"))
@@ -1414,6 +1416,27 @@ class SettingsCommandLineTests(unittest.TestCase):
         good = self.write("good.toml", "[settings]\npsu_warn_share = 0.5\n")
         self.assertEqual(self.main("--settings", good, "--system", "/nonexistent/kitt.toml")[0], 2)
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_unreadable_files_exit_2(self) -> None:
+        # F1, NF1: a deep array, bad bytes, an integer too long to read and a missing file all exit 2.
+        files = {"deep.toml": b"[settings]\nx = " + b"[" * 5000 + b"]" * 5000 + b"\n",
+                 "bytes.toml": b"[settings]\npsu_warn_share = 0.5 \xff\xfe\n",
+                 "huge.toml": b"[settings]\nshort_margin = " + b"9" * 5000 + b"\n"}
+        for name, data in files.items():
+            path = ls.pathlib.Path(self.folder.name) / name
+            path.write_bytes(data)
+            with self.subTest(name=name):
+                code, text, err = self.main("--settings", str(path))
+                self.assertEqual((code, text), (2, ""))
+                self.assertTrue(err.startswith(f"cirkitt_checks: {name}: "), err)
+        code, _, err = self.main("--settings", str(ls.pathlib.Path(self.folder.name) / "missing.toml"))
+        self.assertEqual(code, 2)
+        self.assertNotIn(self.folder.name, err)                          # F3: strerror, no absolute path
+
+    def test_display_path_in_the_repository(self) -> None:
+        # NF2: a file inside the repository is named relative to it.
+        self.assertEqual(cc.display_path(ls.pathlib.Path(ls.REPO) / "hardware" / "wiring" / "cirkitt-settings.toml"),
+                         "hardware/wiring/cirkitt-settings.toml")
 
     def test_empty_settings_path_is_refused(self) -> None:
         code, text, err = self.main("--settings", "")
