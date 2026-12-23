@@ -427,3 +427,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:02 UTC: Ron XX: #256 and #257 changes (BLOCKING T1; G1, G2); cards set (meta/prs v237); #256 retitled SAFETY. Both rounds queued for the next free slots. New on the board: #263, #264, #265 (T-cror-signals session).
 - 2026-12-23 02:02 UTC: #260 CI fixed at 63c190f (413 OK), sent to Ron XX; scratchpad pr_body.md collision noted (briefly wrong body on #260, corrected). #96, #98 closing notes ready for the owner. #256 round started (T1 BLOCKING).
 - 2026-12-23 02:03 UTC: backlog 3 open as #262 (40ab53b) and backlog 2 as #266 (3759d4c), CI pass, sent to Ron XX. #257 round started (G1, G2 BLOCKING). Running: #256 round, #257 round, turnout driver.
+- 2026-12-23 02:05 UTC: #262 and #266 READY (Ron XX), set in meta/prs v238 (33 open; new #267 joe's wall-hatch docs). Waiting on the owner's approval: #118, #255, #259, #262, #266.
