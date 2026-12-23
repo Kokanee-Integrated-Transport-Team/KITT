@@ -5,9 +5,14 @@
 # DRAFT. Every wire here is a PLACEHOLDER: which rail each feeder goes to, the gauges, colours and
 # lengths are not recorded. Do not wire anything from this file.
 #
-# NOT HERE YET: the Mega's pins (BD20 LOGIC, RFID, track-power lamp). The Mega's pin map is being
-# changed by the combined Mega sketch work and the open lamp and RFID PRs; its wires and
-# assignments go in the device inventory (inventory.toml, PR 71) once that settles, so this file never fights the firmware.
+# The Mega (U1) is placed with the BD20's LOGIC and GND wires (from PR 96) and the track-power
+# lamp's wires (from PR 98): D33 green, D32 red, D31 yellow, each through a 220 ohm resistor. Its pin
+# ASSIGNMENTS live in the device inventory (inventory.toml); these are the wires.
+# NOT HERE: the Grove RFID reader on D17 (to be removed, D-341; PN532 readers go on the turnout
+# controllers, D-409, D-446), the temperature bar (its own PCA9685 at 0x43, reached from the Mega's
+# I2C pins D20 and D21 with OE on D5, D-429; its wires are not recorded here), and the Mega's own
+# supply (psu_mega: input type open under Q-132, so no wire is drawn).
+# Nothing connects to the Pi's header pins; the Pi reaches the Mega only by USB (D-267).
 #
 #   python3 -m services.pi_services.cirkitt_erc --nets
 
@@ -43,6 +48,65 @@ notes = ["The gapped rail of B1 that the BD20 watches. Which rail is gapped is n
 id = "bd20"
 part = "nce-bd20"
 ref = "U5"
+
+[[place]]
+id = "mega"
+part = "arduino-mega-2560"
+ref = "U1"
+status = "known"
+pullups = ["D24"]
+notes = ["kitt_mega sets INPUT_PULLUP on D24 (the BD20 output). From PR 96.", "UNVERIFIED: the D24 pull-up is the ATmega2560's internal one, 20 to 50 kohm (not the 10 kohm the BD20 table assumes), and it exists only while kitt_mega runs (the Mega runs mega_pin_test until H4).", "Design requirement (docs/full-size-layout.md:243, inventory bd20_b1): a presence wire in the BD20's plug, so an unplugged or broken lead reads UNKNOWN. It is required and its pin is not assigned yet; until it is, an open lead reads CLEAR with the pull-up alone (D-001: unknown must count as occupied).", "kitt_mega also sets one on D17 for the Grove reader; that reader is to be removed (D-341), so D17 is not listed here."]
+
+[[place]]
+id = "lamp_r_green"
+part = "resistor"
+ref = "R1"
+title = "Track-power lamp green resistor, 220 ohm"
+ohms = 220.0
+status = "placeholder"
+notes = ["220 ohm from inventory lamp_green (owner, 2026-12-11).", "UNVERIFIED: power rating not recorded (the checks assume 8.2 to 14.5 mA through it)."]
+
+[[place]]
+id = "lamp_led_green"
+part = "led"
+ref = "D1"
+title = "Track-power lamp green LED"
+status = "placeholder"
+notes = ["UNVERIFIED: forward voltage (vf) and forward current (if_a) not recorded; the checks assume 8.2 to 14.5 mA per pin."]
+
+[[place]]
+id = "lamp_r_red"
+part = "resistor"
+ref = "R2"
+title = "Track-power lamp red resistor, 220 ohm"
+ohms = 220.0
+status = "placeholder"
+notes = ["220 ohm from inventory lamp_red (owner, 2026-12-11).", "UNVERIFIED: power rating not recorded (the checks assume 8.2 to 14.5 mA through it)."]
+
+[[place]]
+id = "lamp_led_red"
+part = "led"
+ref = "D2"
+title = "Track-power lamp red LED"
+status = "placeholder"
+notes = ["UNVERIFIED: forward voltage (vf) and forward current (if_a) not recorded; the checks assume 8.2 to 14.5 mA per pin."]
+
+[[place]]
+id = "lamp_r_yellow"
+part = "resistor"
+ref = "R3"
+title = "Track-power lamp yellow resistor, 220 ohm"
+ohms = 220.0
+status = "placeholder"
+notes = ["220 ohm from inventory lamp_yellow (owner, 2026-12-11).", "UNVERIFIED: power rating not recorded (the checks assume 8.2 to 14.5 mA through it)."]
+
+[[place]]
+id = "lamp_led_yellow"
+part = "led"
+ref = "D3"
+title = "Track-power lamp yellow LED"
+status = "placeholder"
+notes = ["The lamp was confirmed by the owner by eye on 2026-12-11 with kitt_mega 1, before the 2026-12-15 fault. The post-fault pin test (PR 146) covers the Mega's pins, not the LEDs, so these places stay placeholder.", "UNVERIFIED: forward voltage (vf) and forward current (if_a) not recorded; the checks assume 8.2 to 14.5 mA per pin."]
 
 # -- wires ----------------------------------------------------------------------------------------
 
@@ -96,3 +160,90 @@ to = "track_prog:RAIL_2"
 net = "TRACK_B_2"
 link = "csb1 -> track_prog"
 status = "placeholder"
+
+[[wires]]
+id = "W007"
+from = "bd20:LOGIC"
+to = "mega:D24"
+net = "OCC_B1"
+link = "mega -> bd20"
+status = "placeholder"
+notes = ["From PR 96. kitt_mega reads detector B1 on D24 (firmware/arduino/kitt_mega). Colour and length not recorded.", "Design requirement (docs/full-size-layout.md:243, inventory bd20_b1): a presence wire in the BD20's plug, so an unplugged or broken lead reads UNKNOWN. It is required and its pin is not assigned yet; until it is, an open lead reads CLEAR with the pull-up alone (D-001: unknown must count as occupied).", "UNVERIFIED: the D24 pull-up is the ATmega2560's internal one, 20 to 50 kohm (not the 10 kohm the BD20 table assumes), and it exists only while kitt_mega runs (the Mega runs mega_pin_test until H4)."]
+
+[[wires]]
+id = "W008"
+from = "bd20:GND"
+to = "mega:GND1"
+net = "GND"
+link = "mega -> bd20"
+status = "placeholder"
+notes = ["From PR 96. UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+
+[[wires]]
+id = "W009"
+from = "mega:D33"
+to = "lamp_r_green:1"
+net = "LAMP_GREEN"
+status = "placeholder"
+notes = ["From PR 98. kitt_mega kGreenPin = 33 (inventory lamp_green). Colour and length not recorded. No link field: Cirkitt has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+
+[[wires]]
+id = "W010"
+from = "lamp_r_green:2"
+to = "lamp_led_green:A"
+net = "LAMP_GREEN_A"
+status = "placeholder"
+
+[[wires]]
+id = "W011"
+from = "lamp_led_green:K"
+to = "mega:GND3"
+net = "GND"
+status = "placeholder"
+notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+
+[[wires]]
+id = "W012"
+from = "mega:D32"
+to = "lamp_r_red:1"
+net = "LAMP_RED"
+status = "placeholder"
+notes = ["From PR 98. kitt_mega kRedPin = 32 (inventory lamp_red). Colour and length not recorded. No link field: Cirkitt has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+
+[[wires]]
+id = "W013"
+from = "lamp_r_red:2"
+to = "lamp_led_red:A"
+net = "LAMP_RED_A"
+status = "placeholder"
+
+[[wires]]
+id = "W014"
+from = "lamp_led_red:K"
+to = "mega:GND3"
+net = "GND"
+status = "placeholder"
+notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+
+[[wires]]
+id = "W015"
+from = "mega:D31"
+to = "lamp_r_yellow:1"
+net = "LAMP_YELLOW"
+status = "placeholder"
+notes = ["From PR 98. kitt_mega kYellowPin = 31 (inventory lamp_yellow). Colour and length not recorded. No link field: Cirkitt has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+
+[[wires]]
+id = "W016"
+from = "lamp_r_yellow:2"
+to = "lamp_led_yellow:A"
+net = "LAMP_YELLOW_A"
+status = "placeholder"
+
+[[wires]]
+id = "W017"
+from = "lamp_led_yellow:K"
+to = "mega:GND3"
+net = "GND"
+status = "placeholder"
+notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]

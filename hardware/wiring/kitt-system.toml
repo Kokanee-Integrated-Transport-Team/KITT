@@ -38,7 +38,10 @@ kind = "power"
 status = "placeholder"
 x = 20
 y = 390
-notes = ["Not recorded yet: which outlet or power strip feeds the layout."]
+notes = [
+    "Not recorded yet: which outlet or power strip feeds the layout.",
+    "D-242: on the test layout the supplies share one power bar, one certified adapter per board on the CSB1's grounded, switched power bar. Buying is confirm-first and nothing is powered before D-215 is met. From PR 98, re-sourced.",
+]
 
 [[devices]]
 id = "psu_pi"
@@ -70,7 +73,23 @@ kind = "power"
 status = "placeholder"
 x = 240
 y = 700
-notes = ["Not recorded yet: what powers the signal LEDs and the turnout motors, and at what voltage."]
+notes = [
+    "Not recorded yet: what powers the signal LEDs and the turnout motors, and at what voltage.",
+    "D-242: LED drivers and servos get their own 5 V supply, never an Arduino's regulator (owner 2026-12-12, PR 98). Model and rating not recorded. The turnout nodes' supply is still open (Q-187 JQ-1, D-579), so no voltage is set here.",
+]
+
+[[devices]]
+id = "psu_mega"
+title = "Mega power supply (planned)"
+spec = "planned, not fitted: input type, model, amps ?"
+kind = "power"
+status = "placeholder"
+x = 240
+y = 240
+notes = [
+    "D-242 (U-02 confirmed): every Arduino gets its own supply and its USB is for data only. Inventory item psu_mega. Not fitted: the swap is a hardware step that needs the owner's yes. From PR 98, re-sourced.",
+    "Input type is open (Q-132): barrel jack or VIN (7 to 12 V) or a regulated 5 V supply on the 5V pin, so no wire to the Mega is drawn. D-327: the Mega supply floats, and the Mega's USB to the Pi goes through an isolator.",
+]
 
 [[devices]]
 id = "estop"
@@ -370,6 +389,25 @@ name = "mains"
 label = "mains: ?"
 status = "placeholder"
 net = "ac"
+
+[[links]]
+from = "mains"
+to = "psu_mega"
+kind = "power"
+name = "mains"
+label = "mains: ?"
+status = "placeholder"
+net = "ac"
+
+[[links]]
+from = "psu_mega"
+to = "mega"
+kind = "power"
+name = "Mega power"
+label = "planned: own supply, input ? (Q-132)"
+status = "placeholder"
+net = "dc"
+via = [[905, 270], [905, 140]]
 
 [[links]]
 from = "psu_pi"
