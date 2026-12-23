@@ -296,7 +296,8 @@ class ReviewShapeTests(unittest.TestCase):
         rng = random.Random(626)
         for name, (reverses, conn, blocks, turnouts) in shapes.items():
             owners = blocks + turnouts
-            for _ in range(40):
+            # the trunk-to-trunk balloon is caught by a narrow set of search orders, so it gets more namings
+            for _ in range(400 if "trunk to trunk" in name else 40):
                 new = rng.sample([f"N{i:02d}" for i in range(60)], len(owners))
                 ren = dict(zip(owners, new))
 
@@ -307,6 +308,13 @@ class ReviewShapeTests(unittest.TestCase):
                 t = track([[port(a), port(b)] for a, b in conn], [ren[b] for b in blocks],
                           [ren[x] for x in turnouts])
                 self.assertEqual(bool(cl.reversing(t)), reverses, (name, ren))
+
+    def test_turnout_joined_to_itself_refused(self):
+        conn = [["m.B", "T.trunk"], ["T.straight", "T.diverging"]]
+        t = track(conn, ["m"], ["T"])
+        self.assertTrue(cl.reversing(t))
+        with self.assertRaises(cl.CrorLayoutError):
+            cl.locations(t, ["T"])
 
     def test_wye_refused(self):
         conn = [["W1.straight", "a.A"], ["a.B", "W2.straight"], ["W2.diverging", "b.A"], ["b.B", "W3.diverging"],
