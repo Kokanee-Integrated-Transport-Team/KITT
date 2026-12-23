@@ -155,3 +155,12 @@ Ron XXII re-check d6d74c7, section 'Re-check of the round at #263 a6a3e35, #264 
   proof as an automatic run. 3.9 must give a Pi Throttle drive a way to request and hold a route into a beer zone
   (UNVERIFIED where DCC-EX facts are not read), and the zone-entrance signal (438) logic (3.6 SI-1 to SI-3) must
   cover it.
+
+
+## Added by Ron XXII, 18:14 UTC 2026-12-23 (11:14 Vancouver, UTC-7): #265 final review findings (do in the same round)
+
+- F265-1 (SHOULD): A route can name a next signal that locations() has dropped, and nothing reports it. Fix: Make the result self-consistent and test it. Either (a) locations() raises CrorLayoutError when a route's next signal is not a location, or (b) a route that ends at a dropped location is not produced (repeat until stable, since that can empty another location), or (c) keep a location with no route so a signal stands there and always shows 439. Add a test that every route's next_signal is None or a key of the result on the shape tests, and have incomplete() list each such route. Say in the load() docstring that a caller must treat a non-empty incomplete() as not usable, or have load() refuse.
+- F265-2 (MINOR): chain() is not tested on a route with two turnouts, and lists names that are not locations. Fix: Add a chain test over the crossover shape with only the first turnout set (expect it to stop at the first signal), and stop chain() before appending a name that is not in locs, or say in its docstring that the last name may not be a location.
+- F265-3 (MINOR): The module and the draft body do not say that zone arm signals (D-649) are outside it. Fix: Add one line to the module docstring and the body: arm signals (D-649, #263 3.10) and block signals are not produced here and wait for Q10; the zone-entrance limit of D-669 is applied in #264 (zone_entrance, zone_position), not in this module.
+- PR body (draft, unposted): tighten the wording the final review lists in review/cror-263-265-review-2026-12-23.md section '#265 D-659 Fable final review at 88d5da1'.
+- D-669 (Q-232 per route): remove the 'provisional pending Q16' marks. D-670 (Q-231): #263 3.9 and Q15 drop the 'while lit' framing, stopped-Pi case only; D-626 stands.
