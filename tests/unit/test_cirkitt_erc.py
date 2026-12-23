@@ -932,6 +932,29 @@ class RealFileTests(unittest.TestCase):
         self.assertIn("mega", w.places)
         self.assertEqual(w.places["mega"].pullups, ("D24",))
 
+    def test_salvaged_wires_are_there(self) -> None:
+        # PR 96's BD20 wires and PR 98's track-power lamp, salvaged in PR 260.
+        w = cm.load_wiring()
+        ends = {(x.a[0] + ":" + x.a[1], x.b[0] + ":" + x.b[1]) for x in w.wires}
+        self.assertIn(("bd20:LOGIC", "mega:D24"), ends)
+        self.assertIn(("bd20:GND", "mega:GND1"), ends)
+        for pin, colour in (("D33", "green"), ("D32", "red"), ("D31", "yellow")):
+            self.assertIn(("mega:" + pin, f"lamp_r_{colour}:1"), ends)
+            self.assertIn((f"lamp_r_{colour}:2", f"lamp_led_{colour}:A"), ends)
+            self.assertEqual(w.places[f"lamp_r_{colour}"].ohms, 220.0)
+
+    def test_left_out_items_stay_out(self) -> None:
+        # Left out of PR 260 by later decisions: the Grove reader (D-341), the temperature bar on Mega
+        # pins (D-429), the planned Mega supply's place (Q-132), and any wire to the Mega's D17 or D2 to D11.
+        w = cm.load_wiring()
+        self.assertFalse({"rfid", "psu_mega"} & set(w.places))
+        self.assertFalse([p for p in w.places if p.startswith("bar_")])
+        self.assertFalse([p for p in w.places.values() if p.part == "grove-rfid-125khz"])
+        banned = {"D17"} | {f"D{n}" for n in range(2, 12)}
+        pins = {r[1] for x in w.wires for r in (x.a, x.b) if r[0] == "mega"}
+        self.assertFalse(pins & banned, pins)
+        self.assertNotIn("D17", w.places["mega"].pullups)
+
     def test_command_line(self) -> None:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

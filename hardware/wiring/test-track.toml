@@ -8,9 +8,10 @@
 # The Mega (U1) is placed with the BD20's LOGIC and GND wires (from PR 96) and the track-power
 # lamp's wires (from PR 98): D33 green, D32 red, D31 yellow, each through a 220 ohm resistor. Its pin
 # ASSIGNMENTS live in the device inventory (inventory.toml); these are the wires.
-# NOT HERE: the Grove RFID reader on D17 (removed under D-341; PN532 readers go on the turnout
-# controllers, D-409, D-446), the temperature bar (on its own PCA9685 at 0x43, D-429, not on Mega
-# pins), and the Mega's own supply (psu_mega: input type open under Q-132, so no wire is drawn).
+# NOT HERE: the Grove RFID reader on D17 (to be removed, D-341; PN532 readers go on the turnout
+# controllers, D-409, D-446), the temperature bar (its own PCA9685 at 0x43, reached from the Mega's
+# I2C pins D20 and D21 with OE on D5, D-429; its wires are not recorded here), and the Mega's own
+# supply (psu_mega: input type open under Q-132, so no wire is drawn).
 # Nothing connects to the Pi's header pins; the Pi reaches the Mega only by USB (D-267).
 #
 #   python3 -m services.pi_services.cirkitt_erc --nets
@@ -54,7 +55,7 @@ part = "arduino-mega-2560"
 ref = "U1"
 status = "known"
 pullups = ["D24"]
-notes = ["kitt_mega sets INPUT_PULLUP on D24 (the BD20 output). From PR 96.", "kitt_mega also sets one on D17 for the Grove reader; that reader is removed under D-341, so D17 is not listed here."]
+notes = ["kitt_mega sets INPUT_PULLUP on D24 (the BD20 output). From PR 96.", "UNVERIFIED: the D24 pull-up is the ATmega2560's internal one, 20 to 50 kohm (not the 10 kohm the BD20 table assumes), and it exists only while kitt_mega runs (the Mega runs mega_pin_test until H4).", "Design requirement (docs/full-size-layout.md:243, inventory bd20_b1): a presence wire in the BD20's plug, so an unplugged or broken lead reads UNKNOWN. It is required and its pin is not assigned yet; until it is, an open lead reads CLEAR with the pull-up alone (D-001: unknown must count as occupied).", "kitt_mega also sets one on D17 for the Grove reader; that reader is to be removed (D-341), so D17 is not listed here."]
 
 [[place]]
 id = "lamp_r_green"
@@ -63,7 +64,7 @@ ref = "R1"
 title = "Track-power lamp green resistor, 220 ohm"
 ohms = 220.0
 status = "placeholder"
-notes = ["220 ohm from inventory lamp_green (owner, 2026-12-11)."]
+notes = ["220 ohm from inventory lamp_green (owner, 2026-12-11).", "UNVERIFIED: power rating not recorded (the checks assume 8.2 to 14.5 mA through it)."]
 
 [[place]]
 id = "lamp_led_green"
@@ -71,6 +72,7 @@ part = "led"
 ref = "D1"
 title = "Track-power lamp green LED"
 status = "placeholder"
+notes = ["UNVERIFIED: forward voltage (vf) and forward current (if_a) not recorded; the checks assume 8.2 to 14.5 mA per pin."]
 
 [[place]]
 id = "lamp_r_red"
@@ -79,7 +81,7 @@ ref = "R2"
 title = "Track-power lamp red resistor, 220 ohm"
 ohms = 220.0
 status = "placeholder"
-notes = ["220 ohm from inventory lamp_red (owner, 2026-12-11)."]
+notes = ["220 ohm from inventory lamp_red (owner, 2026-12-11).", "UNVERIFIED: power rating not recorded (the checks assume 8.2 to 14.5 mA through it)."]
 
 [[place]]
 id = "lamp_led_red"
@@ -87,6 +89,7 @@ part = "led"
 ref = "D2"
 title = "Track-power lamp red LED"
 status = "placeholder"
+notes = ["UNVERIFIED: forward voltage (vf) and forward current (if_a) not recorded; the checks assume 8.2 to 14.5 mA per pin."]
 
 [[place]]
 id = "lamp_r_yellow"
@@ -95,7 +98,7 @@ ref = "R3"
 title = "Track-power lamp yellow resistor, 220 ohm"
 ohms = 220.0
 status = "placeholder"
-notes = ["220 ohm from inventory lamp_yellow (owner, 2026-12-11)."]
+notes = ["220 ohm from inventory lamp_yellow (owner, 2026-12-11).", "UNVERIFIED: power rating not recorded (the checks assume 8.2 to 14.5 mA through it)."]
 
 [[place]]
 id = "lamp_led_yellow"
@@ -103,7 +106,7 @@ part = "led"
 ref = "D3"
 title = "Track-power lamp yellow LED"
 status = "placeholder"
-notes = ["The lamp was confirmed by the owner by eye on 2026-12-11 with kitt_mega 1, before the 2026-12-15 fault. The post-fault pin test (PR 146) covers the Mega's pins, not the LEDs, so these places stay placeholder."]
+notes = ["The lamp was confirmed by the owner by eye on 2026-12-11 with kitt_mega 1, before the 2026-12-15 fault. The post-fault pin test (PR 146) covers the Mega's pins, not the LEDs, so these places stay placeholder.", "UNVERIFIED: forward voltage (vf) and forward current (if_a) not recorded; the checks assume 8.2 to 14.5 mA per pin."]
 
 # -- wires ----------------------------------------------------------------------------------------
 
@@ -165,7 +168,7 @@ to = "mega:D24"
 net = "OCC_B1"
 link = "mega -> bd20"
 status = "placeholder"
-notes = ["From PR 96. kitt_mega reads detector B1 on D24 (firmware/arduino/kitt_mega). Colour and length not recorded."]
+notes = ["From PR 96. kitt_mega reads detector B1 on D24 (firmware/arduino/kitt_mega). Colour and length not recorded.", "Design requirement (docs/full-size-layout.md:243, inventory bd20_b1): a presence wire in the BD20's plug, so an unplugged or broken lead reads UNKNOWN. It is required and its pin is not assigned yet; until it is, an open lead reads CLEAR with the pull-up alone (D-001: unknown must count as occupied).", "UNVERIFIED: the D24 pull-up is the ATmega2560's internal one, 20 to 50 kohm (not the 10 kohm the BD20 table assumes), and it exists only while kitt_mega runs (the Mega runs mega_pin_test until H4)."]
 
 [[wires]]
 id = "W008"
