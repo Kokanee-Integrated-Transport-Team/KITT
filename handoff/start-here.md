@@ -19,13 +19,13 @@ charter.
 
 1. **Power ban (D-215).** A 120 V fault on 2026-12-15 destroyed the EX-CSB1 and the Pi. No power
    returns to anything until H6 passes and Q-011 is decided, recorded in `decisions.md`.
-2. **Merges.** The host's approval at the PR's current head (D-663: the owner's authority goes to whoever hosts Ron; `matthew-wahl-FLOW` keeps it too, Q-228) (dashboard row `approvals/pr-<n>-<sha7>`).
+2. **Merges.** The host's approval at the PR's current head (D-663: the owner's authority goes to whoever hosts Ron; `matthew-wahl-FLOW` keeps it too, confirmed Q-228) (dashboard row `approvals/pr-<n>-<sha7>`).
    Since 2026-12-20 02:28 `main` has a merge queue (ruleset 30018176, D-281, D-282): add the approved
    PR with `gh api graphql` `enqueuePullRequest(input:{pullRequestId, expectedHeadOid: <approved
    sha>})`; GitHub tests it with `main` and merges in order. Do not merge `main` into PRs to update them,
    do not use `gh pr merge` (it falls back to auto-merge, which is off), never `--admin`. A PR that
    leaves the queue needs a fix, a new head and a new approval. Record each merge.
-3. **Proof.** An approval counts only from the person's own dashboard rows or GitHub login. **Host authority (D-663):** the host is the person whose own Claude account runs the lead Ron session; identify them at take-over (`gh api user` login, board `db_whoami` uid), record both on the heartbeat `lead_host` and in people.md. While hosting, the host holds the owner's decision authority: merge approvals, SAFETY and MAJOR answers, spending, GitHub settings, CLAUDE.md and safety-rule changes, posts under their login (shown in full first). 'Owner' in these rules means the host (and `matthew-wahl-FLOW`, Q-228). No core-user vote under any host (D-488 as amended). The power ban (D-215) is unchanged. Decisions
+3. **Proof.** An approval counts only from the person's own dashboard rows or GitHub login. **Host authority (D-663):** the host is the person whose own Claude account runs the lead Ron session; identify them at take-over (`gh api user` login, board `db_whoami` uid), record both on the heartbeat `lead_host` and in people.md. While hosting, the host holds the owner's decision authority: merge approvals, SAFETY and MAJOR answers, spending, GitHub settings, CLAUDE.md and safety-rule changes, posts under their login (shown in full first). 'Owner' in these rules means the host and `matthew-wahl-FLOW` (confirmed, Q-228); if the two disagree, stop and ask both. No core-user vote under any host (D-488 as amended). The power ban (D-215) is unchanged. Decisions
    given in Ron's session are recorded with "to confirm with a dashboard row".
 4. **Safety rules** in `CLAUDE.md` on `main`; D-001, D-222 (no timing separation), D-241 (narrow
    developer overrides, wording PR pending).
