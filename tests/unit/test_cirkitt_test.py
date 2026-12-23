@@ -29,6 +29,32 @@ PI = pathlib.Path(ct.__file__).parent
 UTC = datetime.timezone.utc
 COMMAND = ct.DistrictMap({"mega:B1": (("Main", "command"),)})   # B1 on a command station district (D-630)
 
+# Three detectors, none commissioned, whatever the repository's occupancy.toml says today. B1's table names
+# B2's sensor in a comment; B3's table has no commissioned line and an uncommissioned reader comes after it.
+THREE_DETECTORS = """schema_version = 1
+
+[[detectors]]
+block = "west_curve"
+# the neighbour has sensor = "mega:B2"
+sensor = "mega:B1"
+commissioned = false
+date = "2026-12-12"
+
+[[detectors]]
+block = "east_curve"
+sensor = "mega:B2"
+commissioned = false
+date = "2026-12-13"
+
+[[detectors]]
+block = "north_main"
+sensor = "mega:B3"
+
+[[rfid_readers]]
+id = "RFID-A"
+commissioned = false
+"""
+
 
 def fixture_inventory_text() -> str:
     """The repository's inventory with B1's detector at "tested", the stage these tests start from,
@@ -249,6 +275,21 @@ class StepTests(unittest.TestCase):
         self.assertEqual(ct.check_reading(step, 0.12)[0], ct.PASS)
         self.assertEqual(ct.check_reading(step, 5.0)[0], ct.FAIL)
         self.assertEqual(ct.check_reading(step, None), (ct.FAIL, "open circuit"))
+        result, evidence = ct.check_reading(step, -1.0)                      # F9-M2 (F48): no such resistance
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("measured -1 ohm", evidence)
+
+    def test_detectors_pin_on_another_board_is_no_mega_channel(self) -> None:
+        # F9-M2 (G7), R5: "B1" on a hut's own board is not the Mega's B1
+        def item(board):
+            pin = ki.PinUse("det_x", board, "D24", "digital-in", "firmware", firmware="detectors:B1")
+            return ki.Item("det_x", "Block detector X", "sensor", "tested", pins=(pin,))
+
+        self.assertEqual(ct.detector_channel(item("mega")), "B1")
+        self.assertIsNone(ct.detector_channel(item("hut_h2")))
+        [step] = ct.steps_for(SimpleNamespace(items=[item("hut_h2")]), None, {"B1": "west_curve"}, COMMAND)
+        self.assertEqual(step.kind, "manual")
+        self.assertIn("a detector the panel does not model", step.refusal)
 
 
 class WatchTests(unittest.TestCase):
@@ -490,6 +531,43 @@ class WatchTests(unittest.TestCase):
         clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
         self.assertEqual(ct.watch(clear_again, live(own, mega_open=18.5), 20.0, 22.0)[0], ct.PASS)
 
+    def b1_book(self, *late, power_mono=10.0):
+        """A Mega with B1 only: open at 0.5, CLEAR every second up to Start (20.0), then the ``late`` lines."""
+        steady = [(float(t), "rx", "OCC B1 CLEAR") for t in range(1, 21)]
+        return book_state([(0.5, "open", "")] + steady + [(t, "rx", line) for t, line in late], power_mono)
+
+    def test_silence_just_over_the_limit_fails(self) -> None:
+        # N9-M3 (J11): 1.5625 s (exact in binary) is over the 1.5 s limit, ended or still running
+        b1_only = ct.Step("d:clear", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        ended = self.b1_book((20.25, "OCC B1 CLEAR"), (21.8125, "OCC B1 CLEAR"))
+        result, evidence = ct.watch(b1_only, ended, 20.0, 22.5)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("silent for more than 1.5 s, up to 1.8 s after Start", evidence)
+        running = self.b1_book((20.5, "OCC B1 CLEAR"))
+        result, evidence = ct.watch(b1_only, running, 20.0, 22.0625)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("no Mega line for 1.6 s", evidence)
+
+    def test_silence_ended_by_a_line_that_is_no_detector_report_fails(self) -> None:
+        # N9-M3 (J15): the line that ends the silence may be a lamp answer, a tag or a reader error
+        b1_only = ct.Step("d:clear", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        for line in ("OK green", "WATCHDOG flash", "TAG 0A1B2C3D4E", "ERR"):
+            state = self.b1_book((21.75, line), (22.0, "OCC B1 CLEAR"))
+            result, evidence = ct.watch(b1_only, state, 20.0, 22.5)
+            self.assertEqual(result, ct.FAIL, line)
+            self.assertIn("silent for more than 1.5 s, up to 1.8 s after Start", evidence, line)
+
+    def test_clear_waits_for_lines_past_a_power_on_after_start(self) -> None:
+        # N9-M3 (J28): power proven ON at 22.0, after Start: ':clear' needs lines read to 22.5, not to 20.5
+        b1_only = ct.Step("d:clear", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        late = [(21.0, "OCC B1 CLEAR"), (22.125, "OCC B1 CLEAR")]
+        for more in ([], [(22.4375, "OK green")]):
+            state = self.b1_book(*late, *more, power_mono=22.0)
+            self.assertEqual(ct.power_on(state), (22.0, ""))
+            self.assertEqual(ct.watch(b1_only, state, 20.0, 22.75), (ct.WAITING, ""), more)
+        state = self.b1_book(*late, (22.5, "OK green"), power_mono=22.0)
+        self.assertEqual(ct.watch(b1_only, state, 20.0, 22.75)[0], ct.PASS)
+
     def test_reloaded_history_needs_one_live_change_before_clear(self) -> None:
         # V8-N1: a reloaded OCC reading has no change time. After the recovery (mega-feed reopened, READY
         # read) ':clear' still fails until B1 changes state once before Start.
@@ -604,6 +682,23 @@ class WatchTests(unittest.TestCase):
         state = live(tag=ld.Fact("0A1B2C3D4E", 1_766_000_000.0, 21.0))
         self.assertEqual(ct.watch(self.tag, state, 20.0, 21.5)[0], ct.PASS)
         self.assertEqual(ct.watch(self.tag, state, 22.0, 22.5)[0], ct.WAITING)       # read before Start
+
+    def test_tag_needs_proven_power(self) -> None:
+        # F9-M2 (G15): a tag read after Start is no evidence while power is not proven ON
+        tag = ld.Fact("0A1B2C3D4E", 1_766_000_000.0, 21.0)
+        for state, why in ((live(tag=tag, power="OFF"), "not every track is reported ON"),
+                           (live(tag=tag, power=None), "track power not seen"),
+                           (live(tag=tag, tracks={"MAIN": "ON", "PROG": "ON"}), "only by track name")):
+            self.assertEqual(ct.watch(self.tag, state, 20.0, 21.5), (ct.WAITING, ""), why)
+            result, evidence = ct.watch(self.tag, state, 20.0, 20.0 + ct.WATCH_TIMEOUT_S + 1)
+            self.assertEqual(result, ct.FAIL, why)
+            self.assertIn(why, evidence)
+
+    def test_tag_stamped_after_now_waits(self) -> None:
+        # F9-M2 (F14)
+        state = live(tag=ld.Fact("0A1B2C3D4E", 1_766_000_000.0, 25.0))
+        self.assertEqual(ct.watch(self.tag, state, 20.0, 21.5), (ct.WAITING, ""))
+        self.assertEqual(ct.watch(self.tag, state, 20.0, 25.0)[0], ct.PASS)
 
     def test_utc_text(self) -> None:
         self.assertEqual(ct.utc_clock(0.0), "00:00:00 UTC")
@@ -725,12 +820,45 @@ class StageTests(unittest.TestCase):
         self.assertEqual(d.diff(), "")
 
     def test_confirm_needs_the_owner(self) -> None:
+        # F9-S1: every other condition is met (the last case proves it), so only the owner rule can refuse:
+        # a detector with every watch step passed under this power-on, and a tested item that is no detector.
+        def ready():
+            self.session = FakeSession()
+            d = self.draft()
+            d.inventory_text = ct.set_stage(d.inventory_text, "mega", "tested", "2026-12-20", "x")
+            steps, results = self.passed(d)
+            return d, {"steps": steps, "step_results": results, "power_mono": 10.0}
+
+        mega = ready()[0].inventory().item("mega")
+        self.assertFalse(ct.looks_like_detector(mega) or ct.looks_like_reader(mega))
+        for item in ("bd20_b1", "mega"):
+            for owner, evidence in (("", "loco on and off"), (" \t ", "loco on and off"), ("Owner", ""),
+                                    ("Owner", " \t "), ("", ""), (" ", " ")):
+                with self.subTest(item=item, owner=owner, evidence=evidence):
+                    d, kw = ready()
+                    before = (d.inventory_text, d.occupancy_text)
+                    with self.assertRaisesRegex(ct.TestError, "needs the owner's name and the owner's own evidence"):
+                        d.change_stage(item, "confirmed", evidence, self.session.recorder(), owner=owner, **kw)
+                    self.assertEqual((d.inventory_text, d.occupancy_text), before)
+                    self.assertEqual((d.changes, self.session.lines), ([], []))        # nothing recorded
+        for item in ("bd20_b1", "mega"):
+            d, kw = ready()
+            d.change_stage(item, "confirmed", "loco on and off", self.session.recorder(), owner="Owner", **kw)
+            self.assertEqual(d.inventory().item(item).stage, "confirmed")
+
+    def test_confirm_needs_a_tested_item(self) -> None:
+        # F9-M2 (F43): never straight from installed, with the steps passed and the owner's word given
         d = self.draft()
-        for owner, evidence in (("", "loco on and off"), ("Owner", ""), (" ", " ")):
-            with self.assertRaises(ct.TestError):
-                d.change_stage("bd20_b1", "confirmed", evidence, self.session.recorder(), owner=owner)
-        self.assertEqual(self.session.lines, [])                            # nothing recorded
-        self.assertEqual(d.diff(), "")
+        for item in ("bd20_b1", "mega"):
+            d.inventory_text = ct.set_stage(d.inventory_text, item, "installed", "2026-12-20", "x")
+        steps, results = self.passed(d)
+        before = (d.inventory_text, d.occupancy_text)
+        for item in ("bd20_b1", "mega"):
+            with self.assertRaisesRegex(ct.TestError, "is installed: only a tested item can be confirmed working"):
+                d.change_stage(item, "confirmed", "loco on and off", self.session.recorder(), owner="Owner",
+                               steps=steps, step_results=results, power_mono=10.0)
+        self.assertEqual((d.inventory_text, d.occupancy_text), before)
+        self.assertEqual((d.changes, self.session.lines), ([], []))
 
     def test_strict_audit_line_and_utc_date(self) -> None:
         d = self.draft()
@@ -770,6 +898,7 @@ class StageTests(unittest.TestCase):
     def test_tested_needs_every_step_passed(self) -> None:
         self.inventory.write_text(ct.set_stage(self.fixture, "bd20_b1", "installed", "2026-12-12", "rewired"),
                                   encoding="utf-8")
+        (self.layout / occ.CONFIG_FILE).write_text(THREE_DETECTORS, encoding="utf-8")
         d = self.draft()
         steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"}, COMMAND)
         results = {s.id: ct.Outcome(ct.PASS, "now", "seen") for s in steps if s.item == "bd20_b1"}
@@ -787,6 +916,24 @@ class StageTests(unittest.TestCase):
                        power_mono=10.0)
         self.assertEqual(d.inventory().item("bd20_b1").stage, "tested")
         self.assertIn("OCCUPIED 0.8 s after Start", d.inventory().item("bd20_b1").evidence)
+        # F9-S2 (F58): commissioning happens only at the owner's Confirm; Mark tested leaves occupancy.toml alone
+        self.assertEqual(d.occupancy_text, THREE_DETECTORS)
+        self.assertEqual(d.occupancy_text, d.occupancy_base)
+        self.assertNotIn("commissioned = true", d.occupancy_text)
+        [audit] = self.session.lines
+        self.assertEqual((audit["to"], audit["commissioned"]), ("tested", ""))
+
+    def test_mark_tested_takes_no_sensor(self) -> None:
+        # F9-S2 (G12): Mark tested commissions nothing, so naming a sensor is refused, even the item's own
+        d = self.draft()
+        d.inventory_text = ct.set_stage(d.inventory_text, "bd20_b1", "installed", "2026-12-12", "rewired")
+        steps, results = self.passed(d)
+        before = (d.inventory_text, d.occupancy_text)
+        with self.assertRaisesRegex(ct.TestError, "bd20_b1 commissions no detector, not mega:B1"):
+            d.change_stage("bd20_b1", "tested", "", self.session.recorder(), step_results=results, steps=steps,
+                           power_mono=10.0, sensor="mega:B1")
+        self.assertEqual((d.inventory_text, d.occupancy_text), before)
+        self.assertEqual((d.changes, self.session.lines), ([], []))
 
     def test_refused_moves(self) -> None:
         d = self.draft()
@@ -822,6 +969,21 @@ class StageTests(unittest.TestCase):
         with self.assertRaises(ct.TestError):
             ct.set_stage(self.fixture, "nope", "confirmed", "2026-12-13", "x")
 
+    def test_set_commissioned_edits_only_that_sensors_table(self) -> None:
+        # F9-M2 (G9, G10): several [[detectors]] tables, a comment naming another sensor, a reader table after
+        b2 = ct.set_commissioned(THREE_DETECTORS, "mega:B2", "2026-12-20")
+        self.assertEqual(b2, THREE_DETECTORS.replace('commissioned = false\ndate = "2026-12-13"',
+                                                     'commissioned = true\ndate = "2026-12-20"'))
+        b3 = ct.set_commissioned(THREE_DETECTORS, "mega:B3", "2026-12-20")          # the reader stays as it was
+        self.assertEqual(b3, THREE_DETECTORS.replace('sensor = "mega:B3"\n', 'sensor = "mega:B3"\n'
+                                                     'commissioned = true\ndate = "2026-12-20"\n'))
+        for text, only in ((b2, "mega:B2"), (b3, "mega:B3")):
+            data = tomllib.loads(text)
+            self.assertEqual([x["sensor"] for x in data["detectors"] if x.get("commissioned")], [only])
+            self.assertFalse(data["rfid_readers"][0]["commissioned"])
+        with self.assertRaisesRegex(ct.TestError, "no .*detectors.* with sensor = 'mega:B9'"):
+            ct.set_commissioned(THREE_DETECTORS, "mega:B9", "2026-12-20")
+
 
 class WiringTests(unittest.TestCase):
     """The panel is wired to KITT LINK's existing guard, session audit and monotonic clock."""
@@ -844,6 +1006,57 @@ class WiringTests(unittest.TestCase):
         self.assertEqual(source.count("step_results=self.results, steps=self.steps"), 2)
         self.assertEqual(source.count("power_mono=self._current_power()"), 2)
         self.assertIn("self._set(step, result, evidence, ct.power_on(state)[0])", source)
+
+    # The panel's own methods on a stand-in panel (as test_reload_clears_results): no GTK is needed.
+
+    def test_gui_refuses_a_sensor_listed_on_two_blocks(self) -> None:
+        # F9-M2 (G6): the duplicates list reaches steps_for
+        inv = ki.parse(tomllib.loads(fixture_inventory_text()))
+        for duplicates, refusal in (([], ""), (["B1"], "more than one block in occupancy.toml")):
+            panel = mock.MagicMock()
+            panel.draft.inventory.return_value, panel.model.wiring = inv, None
+            with mock.patch.object(ct, "duplicate_detectors", return_value=duplicates), \
+                    mock.patch.object(ct, "detector_blocks", return_value={"B1": "west_curve"}), \
+                    mock.patch.object(ct, "detector_districts", return_value=COMMAND):
+                ctg.TestPanel.refresh(panel)
+            mine = [s for s in panel.steps if s.item == "bd20_b1"]
+            self.assertEqual(len(mine), 3)
+            for step in mine:
+                self.assertIn(refusal, step.refusal)
+                self.assertEqual(bool(step.refusal), bool(duplicates))
+
+    def test_gui_start_takes_kitt_links_monotonic_clock(self) -> None:
+        # F9-M2 (F77): Start is live_source's stamp, the clock _tick compares it with
+        panel = mock.MagicMock()
+        panel.token = 4
+        panel.live_source = lambda: (live(), 20.5, None)
+        ctg.TestPanel._start(panel)
+        self.assertEqual(panel.running, (panel._selected(), 20.5, 5))
+        panel.GLib.timeout_add.assert_called_once_with(500, panel._tick, 5)
+
+    def test_gui_tick_keeps_the_power_on_and_fails_on_a_read_error(self) -> None:
+        # F9-M2: the result keeps the power-on it was taken under; no readable state is a FAIL (D-001)
+        def panel_at(source):
+            panel = mock.MagicMock()
+            panel.running, panel.live_source = (WatchTests.occupied, 20.0, 5), source
+            return panel
+
+        def broken():
+            raise RuntimeError("no state")
+
+        state = live({"occ:B1": reading("OCCUPIED", 22.0)}, power_mono=12.0)
+        panel = panel_at(lambda: (state, 22.5, None))
+        self.assertFalse(ctg.TestPanel._tick(panel, 4))                              # an older Start's timer
+        panel._set.assert_not_called()
+        self.assertFalse(ctg.TestPanel._tick(panel, 5))
+        panel._set.assert_called_once_with(WatchTests.occupied, ct.PASS, mock.ANY, 12.0)
+        self.assertIsNone(panel.running)
+        panel = panel_at(broken)
+        self.assertFalse(ctg.TestPanel._tick(panel, 5))
+        [call] = panel._set.call_args_list
+        self.assertEqual(call.args[:2], (WatchTests.occupied, ct.FAIL))
+        self.assertIn("no state", call.args[2])
+        self.assertIsNone(panel.running)
 
 
 if __name__ == "__main__":
