@@ -400,3 +400,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 00:52 UTC: #250 merged 00:52 UTC as d1eee08.
 - 2026-12-23 00:53 UTC: owner, in this session, word for word: "Yes, queue them" (D-599 confirmed). Bassam II queues on Ron's message naming PR and head after checking the approval row and GitHub's head. Sent to Ron XX; dlog/D-603 written.
 - 2026-12-23 00:54 UTC: #252 merged 00:53 UTC as c9b945f. meta/prs v231 (25 open), prmap v122 (S58-S61 step and C49 step done).
+- 2026-12-23 00:56 UTC: D-605 (Ron approves non-SAFETY, non-MAJOR PRs for the owner) and D-606 (#246 approved under it at 2cc21b8): dlog rows written. Asking the owner to confirm D-605 in this session before queuing #246.
