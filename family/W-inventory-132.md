@@ -324,3 +324,8 @@ Round 2 (2026-12-19 19:59 UTC): Ron's batch review (`review/batch-review-2026-12
 Round 3 (2026-12-19 20:15 UTC): Ron's re-check (`review/recheck-round2-2026-12-19.md`) fixes applied; heads above are final.
 
 Round 4 (2026-12-19 20:22 UTC): Ron's focused check items applied to #132 (OPTIONS line, temperature-bar comment as U-03 Mom-reported, `rs485_lift` Q-044, Q-033 in the body). Round closed: all three heads final.
+
+## 12. Checkpoint (flowylinds, 2026-12-23)
+Sonnet 5.6, medium. Reserve kept at 70 % / 60 %. #132, #113, #123 merged.
+Branch member/flowylinds/inventory-followups (593e577), replacement PR for #108, #114 and part of #133
+(lights 2-5 dropped per D-421). Next: CI, Ron's review, Ron closes the old PRs. No hardware touched.
