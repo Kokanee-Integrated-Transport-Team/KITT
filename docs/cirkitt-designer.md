@@ -529,6 +529,12 @@ CHECKED:
 5. Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
    or across turnouts, FAILs.
 6. Power-up: D-204 asks that nothing moves at power-up; NOT CHECKED, said in the row.
+7. Frog relay: D-328 asks that the frog relay switches with the points; no frog is modelled yet, so
+   NOT CHECKED, said in the row.
+
+Point feedback counts only places whose part is a confirmed contact part, so a controller pin or a
+servo pin is not a second switch. A place in two roles in one turnout FAILs the double use row. A
+placeholder turnout is marked `[placeholder]` in every row.
 
 Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
 beam part only when `cirkitt_turnout.py` lists it; a chosen model's part is added there first.
