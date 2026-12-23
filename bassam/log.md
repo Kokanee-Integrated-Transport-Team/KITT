@@ -436,3 +436,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:16 UTC: #257 round 2 at 23880a7, #258 round at 19d3cf2, #260 round at 104761c, all CI pass, sent to Ron XX; meta/prs v242. Running: #261 round.
 - 2026-12-23 02:16 UTC: #258 and #260 READY (Ron XX), meta/prs v243. dlog/D-615 (outstanding) and task card T-scheduled-runs (later, not up for grabs). Ron XXI handover coming.
 - 2026-12-23 02:17 UTC: #257 READY at 23880a7 (SAFETY; covers three new settings), meta/prs v244.
+- 2026-12-23 02:19 UTC: dlog/D-616, Q-198 closed (yes, not connected to the Pi). #261 round cd4a8fa (M1-M5), CI pass, sent to Ron XX. No workers running except the v102 publish.
