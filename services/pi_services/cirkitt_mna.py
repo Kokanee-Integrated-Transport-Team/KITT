@@ -30,6 +30,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 GROUND = ("0", "gnd", "GND")
 GMIN = 1e-12                  # siemens from every node to ground
 VT = 0.025852                 # thermal voltage at 27 degC
+IC_STEP = 1e-6                # the t = 0 solve of a "zero" start: a backward-Euler step of dt times this
 Value = Union[float, Callable[[float], float]]
 
 
@@ -137,10 +138,10 @@ class Circuit:
 
     # -- solving ---------------------------------------------------------------------------------
 
-    def _size(self, dc: bool) -> int:
+    def _size(self, dc: bool, method: str = "") -> int:
         n = len(self.nodes)
         for e in self.elements:
-            if e.kind == "V" or (e.kind == "L" and dc):
+            if e.kind == "V" or (e.kind == "L" and dc) or (e.kind == "C" and method == "ic"):
                 e.branch = n
                 n += 1
             else:
@@ -150,7 +151,7 @@ class Circuit:
     def _stamp(self, t: float, dt: Optional[float], method: str, dc: bool, matrix: bool = True
                ) -> Tuple[Optional[List[List[float]]], List[float], bool]:
         """The MNA matrix A and right-hand side z. ``matrix=False``: only z (A is reused, factorised)."""
-        size = self._size(dc)
+        size = self._size(dc, method)
         A = [[0.0] * size for _ in range(size)] if matrix else None
         z = [0.0] * size
         nonlinear = False
@@ -186,8 +187,15 @@ class Circuit:
                 A[k][e.b] -= 1
 
         if A is not None:
+            # In the t = 0 solve of a "zero" start, a node whose every element is an inductor gets
+            # GMIN * IC_STEP, so GMIN does not compete with the inductors' dt * IC_STEP / L there: the
+            # division between inductors holds to about 0.1 % while L / dt is below 1e9 ohm (1 H at
+            # 1 ns, 1 kH at 1 us). Every node that any other element touches keeps the full GMIN, so a
+            # floating section, with or without inductors, still sits at 0 V common mode.
+            near_l = ({i for e in self.elements if e.kind == "L" for i in (e.a, e.b)}
+                      - {i for e in self.elements if e.kind != "L" for i in (e.a, e.b)}) if method == "ic" else set()
             for i in range(len(self.nodes)):
-                A[i][i] += GMIN
+                A[i][i] += GMIN * IC_STEP if i in near_l else GMIN
         for e in self.elements:
             if e.kind == "R":
                 g(e.a, e.b, 1.0 / float(e.value))
@@ -201,6 +209,11 @@ class Circuit:
             elif e.kind == "C":
                 if dc:
                     continue                                  # open at DC (GMIN keeps the nodes defined)
+                if method == "ic":                            # t = 0: v = v0 + i dt / C, in series form
+                    branch(e, e.state_v)
+                    if A is not None:
+                        A[e.branch][e.branch] -= dt / float(e.value)
+                    continue
                 geq = (2.0 if method == "trap" else 1.0) * float(e.value) / dt
                 j = geq * e.state_v + (e.state_i if method == "trap" else 0.0)
                 g(e.a, e.b, geq)
@@ -209,7 +222,7 @@ class Circuit:
                 if dc:
                     branch(e, 0.0)                            # a short at DC
                     continue
-                geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)
+                geq = (0.5 if method == "trap" else 1.0) * dt / float(e.value)   # "ic" stamps as "be"
                 k = e.state_i + (geq * e.state_v if method == "trap" else 0.0)
                 g(e.a, e.b, geq)
                 i_out(e.a, e.b, k)
@@ -237,13 +250,13 @@ class Circuit:
                 lu = cache.get(key)
                 if lu is None:
                     A, z, nonlinear = self._stamp(t, dt, method, dc)
-                    lu = cache[key] = lu_factor(A)
+                    lu = cache[key] = lu_factor(A, relative=method == "ic")
                 else:
                     _, z, nonlinear = self._stamp(t, dt, method, dc, matrix=False)
                 x = lu_solve(lu, z)
             else:
                 A, z, nonlinear = self._stamp(t, dt, method, dc)
-                x = lu_solve(lu_factor(A), z)
+                x = lu_solve(lu_factor(A, relative=method == "ic"), z)
             if not nonlinear:
                 return x
             converged = True
@@ -275,6 +288,8 @@ class Circuit:
             elif e.kind == "C":
                 if dc:
                     out[e.name] = 0.0
+                elif method == "ic":
+                    out[e.name] = x[e.branch]
                 else:
                     geq = (2.0 if method == "trap" else 1.0) * float(e.value) / dt
                     out[e.name] = geq * v - (geq * e.state_v + (e.state_i if method == "trap" else 0.0))
@@ -303,9 +318,14 @@ class Circuit:
     def transient(self, t_end: float, dt: float, method: str = "trap", start: str = "dc",
                   probes: Optional[Sequence[str]] = None) -> Trace:
         """Step from 0 to ``t_end``. ``start``: "dc" (the operating point, with any v0 and i0 given) or
-        "zero" (everything at rest). ``probes``: the node and element names to record (all if None)."""
+        "zero" (everything at rest). ``probes``: the node and element names to record (all if None).
+        The trace starts at t = 0 for either start, so it has one point more than the step count.
+        For "zero" the t = 0 sample is the solution at dt * IC_STEP, so an RC or L/R much faster than that
+        shows its settled value there."""
         if method not in ("trap", "be"):
             raise SolverError("method must be 'trap' or 'be'")
+        if start not in ("dc", "zero"):
+            raise SolverError("start must be 'dc' or 'zero'")
         if not (dt > 0 and t_end > 0):
             raise SolverError("dt and t_end must be above 0")
         if start == "dc":
@@ -317,26 +337,39 @@ class Circuit:
                 if e.kind == "C" and "v0" in e.params:
                     e.state_i = 0.0
         else:
-            first = None
             for e in self.elements:
                 e.state_v = e.params.get("v0", 0.0) if e.kind == "C" else 0.0
                 e.state_i = e.params.get("i0", 0.0) if e.kind == "L" else 0.0
                 if e.kind == "D":
                     e.vd = 0.0
+            # The t = 0 point: a backward-Euler step of dt * IC_STEP from rest. Each capacitor stamps
+            # in series form (its start voltage behind dt * IC_STEP / C on its own branch row), so the
+            # matrix keeps the node conductances and capacitors share charge as they should; each
+            # inductor stamps its Norton form (i0 beside dt * IC_STEP / L), so a node joined only by
+            # inductors divides as they do. The element states are left at rest for the first step.
+            eps = dt * IC_STEP
+            try:
+                x0 = self._solve_point(0.0, eps, "ic", False)
+            except ZeroDivisionError as exc:
+                raise SolverError("no single solution at t = 0 s") from exc
+            first = self._solution(x0, self._currents(x0, 0.0, eps, "ic", False), 0.0)
         node_names = list(self.nodes) if probes is None else [p for p in probes if p in self.nodes]
         element_names = [e.name for e in self.elements] if probes is None else [p for p in probes if p in self._names]
         trace = Trace([], {n: [] for n in node_names}, {n: [] for n in element_names})
         cache: Dict = {}
         steps = int(round(t_end / dt))
-        if first is not None:
-            self._record(trace, first)
+        self._record(trace, first)
         for step in range(1, steps + 1):
             t = step * dt
+            # After a "zero" start the states hold no consistent capacitor current or inductor
+            # voltage for trap to use, so the first step is backward Euler (outside the LU cache).
+            first_be = start == "zero" and step == 1
+            step_method = "be" if first_be else method
             try:
-                x = self._solve_point(t, dt, method, False, cache)
+                x = self._solve_point(t, dt, step_method, False, None if first_be else cache)
             except ZeroDivisionError as exc:
                 raise SolverError(f"no single solution at t = {t:g} s") from exc
-            currents = self._currents(x, t, dt, method, False)
+            currents = self._currents(x, t, dt, step_method, False)
             for e in self.elements:
                 e.state_v = self._node_v(x, e.a) - self._node_v(x, e.b)
                 e.state_i = currents[e.name]
@@ -371,17 +404,21 @@ def _limit(new: float, old: float, nvt: float) -> float:
 
 # -- dense LU with partial pivoting (small circuits: tens to low hundreds of nodes) ----------------
 
-def lu_factor(A: List[List[float]]) -> Tuple[List[List[float]], List[int]]:
+def lu_factor(A: List[List[float]], relative: bool = False) -> Tuple[List[List[float]], List[int]]:
+    """``relative``: the pivot test is against 1e-18 times the pivot row's largest entry (the t = 0 solve
+    of a "zero" start, whose rows can all be small); otherwise against an absolute 1e-18."""
     n = len(A)
     M = [row[:] for row in A]
     perm = list(range(n))
+    scale = [max(abs(v) for v in row) for row in A] if relative else [1.0] * n
     for k in range(n):
         pivot = max(range(k, n), key=lambda r: abs(M[r][k]))
-        if abs(M[pivot][k]) < 1e-18:
+        if (abs(M[pivot][k]) <= 1e-18 * scale[pivot]) if relative else (abs(M[pivot][k]) < 1e-18):
             raise ZeroDivisionError("singular matrix")
         if pivot != k:
             M[k], M[pivot] = M[pivot], M[k]
             perm[k], perm[pivot] = perm[pivot], perm[k]
+            scale[k], scale[pivot] = scale[pivot], scale[k]
         pk = M[k][k]
         row_k = M[k]
         for r in range(k + 1, n):
