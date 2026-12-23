@@ -679,7 +679,11 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   ban to lift. An RFID reader on a serial pin gets a tag step; a wire with its gauge and length gets
   a continuity step you type from a meter; anything else is a by-eye yes or no with a note.
   A watch step passes only on a report stamped on the monotonic clock at or after both Start and this
-  power-on, with every track reported ON, and fails if any other detector changed after Start: a
+  power-on, with the command station CSB1's power proven ON for every output (a bare ON for all tracks,
+  every other entry ON, never names or one letter alone, D-440), no CSB1 track alert, the CSB1 view
+  live, a report standing 0.5 s, and a base moved past any CSB1 fault that ended after Start. It
+  fails if any other detector changed after Start. The booster's districts A1 and A2 are not seen
+  (D-440, D-441, D-589): the steps say to check them by eye. A
   reading from before Start never passes. A reload clears every result. Times are shown
   in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
   name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the

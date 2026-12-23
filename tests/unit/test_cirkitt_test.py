@@ -21,6 +21,7 @@ from services.pi_services import kitt_inventory as ki
 from services.pi_services import link_admin as lad
 from services.pi_services import link_decode as ld
 from services.pi_services import link_layout as lay
+from services.pi_services import link_monitor as lm
 from services.pi_services import link_sensors as lsens
 from services.pi_services import occupancy as occ
 
@@ -86,6 +87,7 @@ class StepTests(unittest.TestCase):
         self.assertTrue(all(s.kind == "watch" and s.channel == "occ:B1" for s in mine))
         self.assertIn("west_curve", mine[1].do)
         self.assertTrue(all("power ban" in s.do and "DCC on the rails" in s.do for s in mine))
+        self.assertTrue(all("A1 and A2" in s.do and "booster" in s.do for s in mine))     # V-N1: not seen, said
         self.assertTrue(all("occ:B2" in s.others for s in mine))   # every detector step watches the others
 
     def test_unmodelled_detector_gets_the_power_note(self) -> None:
@@ -155,16 +157,51 @@ class WatchTests(unittest.TestCase):
     def test_own_track_off_refuses_even_with_another_on(self) -> None:
         # T2: MAIN OFF, PROG ON: a BD20 on an unpowered track reads CLEAR; that is no evidence.
         clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
-        state = live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"A": "OFF", "B": "ON"})
+        state = live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"": "ON", "A": "OFF", "B": "ON"})
         self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.WAITING)
         self.assertEqual(ct.watch(clear_again, live({"occ:B1": reading("CLEAR", 21.0)},
-                                                   tracks={"A": "ON", "B": "ON"}), 20.0, 22.0)[0], ct.PASS)
+                                                   tracks={"": "ON", "A": "ON", "B": "ON"}), 20.0, 22.0)[0], ct.PASS)
+        # F3: one letter after a reset (no bare <p1>) leaves the other output unknown: refused.
+        self.assertEqual(ct.watch(clear_again, live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"A": "ON"}),
+                                  20.0, 22.0)[0], ct.WAITING)
+
+    def test_real_power_on_burst_through_monitor_state(self) -> None:
+        # F1: the CSB1 burst (test_link_monitor.test_power_burst_reads_as_one_word) proves power ON.
+        state = lm.MonitorState()
+        state.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
+        lines = [(0.5, "", "open"), (1.0, "<p1 A>", "rx"), (1.1, "<p1 B>", "rx"), (1.2, "<p1>", "rx"),
+                 (1.3, "<p1 MAIN>", "rx"), (1.4, "<p1 PROG>", "rx")]
+        for mono, line, direction in lines:
+            state.ingest(lm.Event(ts=1_766_000_000.0 + mono, link="csb1", dir=direction, line=line, mono=mono))
+        stamp, why = ct.power_on(state)
+        self.assertEqual(why, "")
+        self.assertIsNotNone(stamp)
+        state.ingest(lm.Event(ts=1_766_000_021.0, link="csb1", dir="rx", line="<p1 MAIN>", mono=21.0))
+        self.assertEqual(ct.power_on(state)[1], "")        # names beside the bare entry are fine
+
+    def test_fault_inside_the_window_moves_the_base(self) -> None:
+        # F2: an alert that began and ended (NORMAL at 23.0) after Start: a CLEAR from 21.5 never passes.
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        state = live({"occ:B1": reading("CLEAR", 21.5), "alert:A": reading("NORMAL", 23.0)})
+        self.assertEqual(ct.power_on(state)[0], 23.0)
+        self.assertEqual(ct.watch(clear_again, state, 20.0, 23.5)[0], ct.WAITING)
+        self.assertEqual(ct.watch(clear_again, live({"occ:B1": reading("CLEAR", 24.0),
+                                                     "alert:A": reading("NORMAL", 23.0)}), 20.0, 24.5)[0], ct.PASS)
+        unstamped = live({"occ:B1": reading("CLEAR", 21.5), "alert:A": lsens.Reading("NORMAL", 1.0, 1.0, "", None, None)})
+        self.assertIsNone(ct.power_on(unstamped)[0])
+
+    def test_settle_time(self) -> None:
+        # F5: a report passes only after SETTLE_S, so a neighbour changing just after it is caught.
+        state = live({"occ:B1": reading("OCCUPIED", 22.0)})
+        self.assertEqual(ct.watch(self.occupied, state, 20.0, 22.2)[0], ct.WAITING)
+        state = live({"occ:B1": reading("OCCUPIED", 22.0), "occ:B2": reading("OCCUPIED", 22.3)})
+        self.assertEqual(ct.watch(self.occupied, state, 20.0, 22.6)[0], ct.FAIL)
 
     def test_power_follows_lives_rule(self) -> None:
         # R1: name-only tracks (D-440), a CSB1 track alert, or a CSB1 view that is not live all refuse.
         clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
         b1 = {"occ:B1": reading("CLEAR", 21.0)}
-        for state, why in ((live(b1, tracks={"MAIN": "ON", "PROG": "ON"}), "track name"),
+        for state, why in ((live(b1, tracks={"MAIN": "ON", "PROG": "ON"}), "only by track name"),
                            (live(b1, alerts=["track A FAULT"]), "track A FAULT"),
                            (live(b1, view="waiting"), "not live")):
             self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.WAITING, why)

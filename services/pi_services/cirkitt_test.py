@@ -16,8 +16,8 @@ files and the layout's ``occupancy.toml``:
 
 Readings (review/cirkitt-status-2026-12-22.md 1.6.2; D-001: unproven is unsafe). A watch step passes
 only on a report whose MONOTONIC stamp (``mono``, ``since_mono``, ``tag.mono``) is at or after both the
-Start press and the newest power report's stamp, with EVERY track KITT LINK has a power state for
-reported ON (KITT LINK does not map a block to its track yet, so no track may be OFF), not after now
+Start press and the base stamp (the newest power report, or a CSB1 fault ending later), with power
+proven ON for every output as power_on() says (a bare ON plus every entry ON; D-440), not after now
 and not after the watch window. Any later power report moves that base forward, which can only fail
 or delay a step (it fails safe). A report with no monotonic stamp, or from before Start or before
 this power-on, never passes, so a reading taken before Start cannot become commissioning evidence.
@@ -71,8 +71,12 @@ AUDIT_EVENT = "cirkitt_stage_change"
 MARK_TESTED, CONFIRM, SAVE, EXPORT = ("Test: mark item tested", "Test: owner confirms working",
                                       "Test: save test draft", "Test: export patch")
 ANSWER = "Test: record a reading or a by-eye answer"
+SETTLE_S = 0.5                  # a detector report must stand this long (one poll) before it passes a step
 POWER_NOTE = ("Needs DCC on the rails (docs/commissioning.md): only when track power is allowed, never "
               "while the power ban stands.")
+BOOSTER_NOTE = ("KITT LINK does not see the booster CSB1's districts A1 and A2 (D-440) or a booster trip "
+                "(D-441, D-589): if the block is on a booster district, check by eye that the district is on and "
+                "not tripped before Start.")
 
 
 class TestError(ValueError):
@@ -162,16 +166,16 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
             key = f"occ:{channel}"
             own += [
                 Step(f"{item.id}:clear", item.id, "watch", f"{block} reads CLEAR",
-                     f"{POWER_NOTE} Make sure nothing is on {block} (check by eye), then press Start.",
-                     f"{key} reports CLEAR after Start, with every track reported ON, and no other detector "
+                     f"{POWER_NOTE} {BOOSTER_NOTE} Make sure nothing is on {block} (check by eye), then press Start.",
+                     f"{key} reports CLEAR after Start, with CSB1 power proven ON for every output, and no other detector "
                      "changes.", key, "CLEAR", others),
                 Step(f"{item.id}:occupied", item.id, "watch", f"{block} reads OCCUPIED",
-                     f"{POWER_NOTE} Press Start, then put one loco or a resistor wheelset on {block} only.",
-                     f"{key} changes to OCCUPIED with every track reported ON, and no other detector changes.",
+                     f"{POWER_NOTE} {BOOSTER_NOTE} Press Start, then put one loco or a resistor wheelset on {block} only.",
+                     f"{key} changes to OCCUPIED with CSB1 power proven ON for every output, and no other detector changes.",
                      key, "OCCUPIED", others),
                 Step(f"{item.id}:clear-again", item.id, "watch", f"{block} back to CLEAR",
-                     f"{POWER_NOTE} Press Start, then lift it off {block}.",
-                     f"{key} changes back to CLEAR with every track reported ON, and no other detector changes.",
+                     f"{POWER_NOTE} {BOOSTER_NOTE} Press Start, then lift it off {block}.",
+                     f"{key} changes back to CLEAR with CSB1 power proven ON for every output, and no other detector changes.",
                      key, "CLEAR", others),
             ]
         elif is_reader(item):
@@ -205,31 +209,47 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
 # -- watching: monotonic stamps from this power-on only ---------------------------------------
 
 def power_on(state) -> Tuple[Optional[float], str]:
-    """(monotonic stamp of the newest power report, "") when the CSB1 last reported EVERY track it named
-    ON (no track OFF), with a monotonic stamp, no track reported only by name (D-440), no CSB1 track alert and the CSB1 view
-    live (LIVE's rule, cirkitt_live.current_status), else (None, why). KITT LINK does not map a block to its
-    track yet, so a track OFF anywhere refuses: a BD20 on an unpowered track reads CLEAR. Any later
-    power line moves the stamp forward, which only fails or delays a step (fails safe). The same facts
-    LIVE's freshness rule uses (cirkitt_live.current_status)."""
+    """(base stamp, "") when the command station CSB1's power is proven ON for every output, else
+    (None, why). Proven means: the bare ``<p1>`` entry (all tracks) is ON and every other entry it
+    reported (letters, or names such as MAIN and PROG in the power-on burst) is ON too, so a report of
+    one letter or of names only never passes (D-440: which output a name means is open); no CSB1 track
+    alert now; the CSB1 view live (LIVE's checks, cirkitt_live.current_status); and a monotonic stamp.
+    KITT LINK does not map a block to its track yet, so any output OFF refuses: a BD20 on an unpowered
+    track reads CLEAR. The base is the LATEST of the power stamp and the time any CSB1 alert:* reading
+    last changed (a fault that began and ended inside the window moves the base past it), so a CLEAR
+    reported during a fault never passes. Any later power line or alert moves the base forward, which
+    only fails or delays a step (fails safe). NOT SEEN: the booster CSB1's districts A1 and A2 (D-440);
+    KITT LINK has no input for a booster trip (D-441, D-589), so the steps say to check the booster by eye."""
     power = state.last.power
     tracks = getattr(state.last, "power_tracks", {}) or {}
     if power is None:
         return None, "track power not seen"
-    names = [t for t in tracks if not (t == "" or (len(t) == 1 and "A" <= t <= "H"))]
-    if names:          # as LIVE: which output a track name means is open (D-440)
-        return None, f"power was reported by track name ({', '.join(names)}), not by track letter (D-440)"
+    if "" in tracks and tracks[""] != "ON":
+        return None, f"not every track is reported ON (all {tracks['']})"
+    if tracks.get("") != "ON":
+        named = ", ".join(f"{t} {v}" for t, v in tracks.items() if t) or power.value
+        names = [t for t in tracks if t]
+        if names and all(not (len(t) == 1 and "A" <= t <= "H") for t in names):
+            return None, f"power was reported only by track name ({named}), not for every track (D-440)"
+        return None, f"no ON for all tracks (a bare <p1>) since the last reset ({named})"
+    if any(value != "ON" for value in tracks.values()):
+        off = ", ".join(f"{t or 'all'} {v}" for t, v in tracks.items())
+        return None, f"not every track is reported ON ({off})"
     alerts = state.sensors.faults("csb1")
     if alerts:
         return None, f"the CSB1 reports {alerts[0]}"
     view, reason = state.board_view("csb1", power)
     if view != "live":
         return None, f"the CSB1 view is not live ({reason or view})"
-    if not tracks or any(value != "ON" for value in tracks.values()):
-        off = ", ".join(f"{t or 'all'} {v}" for t, v in tracks.items()) or power.value
-        return None, f"not every track is reported ON ({off})"
     if power.mono is None:
         return None, "the power report has no monotonic stamp"
-    return power.mono, ""
+    base = power.mono
+    for key, seen in (getattr(state.sensors, "readings", None) or {}).items():
+        if str(key).startswith("alert:"):
+            if seen.since_mono is None:
+                return None, f"when the CSB1's {key} last changed is not known (no monotonic stamp)"
+            base = max(base, seen.since_mono)
+    return base, ""
 
 
 def _fresh(stamp: Optional[float], base: float, now: float, started: float) -> bool:
@@ -269,10 +289,13 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
             if why:
                 return FAIL, why
         if reading is not None and reading.value == step.want:
-            if step.want == "CLEAR" and step.id.endswith(":clear") and _fresh(reading.mono, base, now, started):
+            # settle: a detector step passes only SETTLE_S after the report, so a neighbour changing just
+            # after it is still caught by other_changed
+            if step.want == "CLEAR" and step.id.endswith(":clear") and _fresh(reading.mono, base, now, started) \
+                    and now - reading.mono >= SETTLE_S:
                 return PASS, (f"{step.channel} CLEAR reported {reading.mono - started:.1f} s after Start "
                               f"({utc_clock(reading.ts)})")
-            if _fresh(reading.since_mono, base, now, started):
+            if _fresh(reading.since_mono, base, now, started) and now - reading.since_mono >= SETTLE_S:
                 return PASS, (f"{step.channel} changed to {step.want} {reading.since_mono - started:.1f} s after "
                               f"Start ({utc_clock(reading.since)})")
     if now - started > WATCH_TIMEOUT_S:
