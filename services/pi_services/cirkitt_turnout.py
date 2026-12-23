@@ -29,7 +29,12 @@ sensors. These checks read those facts and give each turnout one row per check:
 - ``double use``: a driver pin, actuator, switch, contact or foul sensor used twice, within one
   turnout or across turnouts, FAILs.
 - ``power-up``: D-204 asks that nothing moves at power-up. Not checked here: NOT CHECKED, said in the
-  row.
+  row. ``frog relay``: D-328 asks that the frog relay switches with the points; no frog is modelled yet,
+  so NOT CHECKED, said in the row.
+
+Point feedback counts only places whose part is a confirmed contact part. A place in two roles in one
+turnout (a contact that is also the driver, say) FAILs the double use row. A placeholder turnout is
+marked ``[placeholder]`` in every row.
 
 A part is confirmed for a role only when it is listed in the sets below; a chosen model's part file
 is added to the right set before it can read OK. Every row reads OK, WARN, FAIL, CANNOT CHECK (naming
@@ -59,7 +64,8 @@ TURNOUT_PARTS = SERVO_PARTS | CONTACT_PARTS | FOUL_RECEIVER_PARTS | FOUL_EMITTER
 
 
 def _subject(turnout: cm.Turnout) -> str:
-    return f"turnout {turnout.id} {turnout.title}" if turnout.title != turnout.id else f"turnout {turnout.id}"
+    text = f"turnout {turnout.id} {turnout.title}" if turnout.title != turnout.id else f"turnout {turnout.id}"
+    return text + " [placeholder]" if turnout.status == cm.ls.PLACEHOLDER else text
 
 
 def _need(turnout: cm.Turnout, fact: str) -> str:
@@ -132,11 +138,13 @@ def check_feedback(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     if len(set(turnout.feedback)) < len(turnout.feedback):
         return cc.Result(subject, check, cc.FAIL,
                          "A point contact is recorded twice; each position needs its own microswitch.")
-    if turnout.feedback and len(switches) < 2:
+    confirmed = [p for p in switches if _part(wiring, p) in CONTACT_PARTS]
+    if turnout.feedback and len(confirmed) < 2:
         return cc.Result(subject, check, cc.FAIL,
-                         "The point contacts are on one switch, so they cannot tell the other position from "
-                         "mid-travel; D-001 treats an ambiguous sensor state as STOP. Record a separate "
-                         "microswitch for each position (two pins of one switch count as one).")
+                         "Fewer than two separate confirmed microswitches: one switch (two pins of one switch "
+                         "count as one), or a place that is not a confirmed contact part, cannot tell the other "
+                         "position from mid-travel; D-001 treats an ambiguous sensor state as STOP. Record a "
+                         "separate microswitch for each position.")
     missing = []
     if not turnout.feedback:
         missing.append(_need(turnout, "feedback (the point contacts' pins, one per position)"))
@@ -259,6 +267,14 @@ def check_double_use(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
             users.setdefault(thing, []).append(f"{other.id} {role}")
     twice = [f"{thing} ({', '.join(users[thing])})" for thing in dict.fromkeys(t for t, _ in _uses(turnout))
              if len(users[thing]) > 1]
+    roles: Dict[str, List[str]] = {}
+    for place, _ in turnout.driver:
+        roles.setdefault(place, []).append("driver")
+    for thing, role in _uses(turnout):
+        if thing.startswith("place "):
+            roles.setdefault(thing[6:], []).append(role)
+    twice += [f"place {place} in two roles ({', '.join(dict.fromkeys(r))})" for place, r in roles.items()
+              if len(set(r)) > 1]
     if twice:
         return cc.Result(subject, check, cc.FAIL, "Used twice, within this turnout or by another: "
                          + "; ".join(twice) + ". Each turnout needs its own (D-527).")
@@ -272,7 +288,13 @@ def check_power_up(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                      "on the driver); check it on the build.")
 
 
-CHECKS = (check_driver, check_feedback, check_power, check_foul, check_double_use, check_power_up)
+def check_frog(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
+    return cc.Result(_subject(turnout), "frog relay", cc.SKIP,
+                     "D-328: the frog relay switches with the points so a mismatched pair cannot short. The "
+                     "turnout model records no frog yet: not checked here.")
+
+
+CHECKS = (check_driver, check_feedback, check_power, check_foul, check_double_use, check_power_up, check_frog)
 
 
 def check_turnouts(wiring: cm.Wiring) -> List[cc.Result]:

@@ -101,8 +101,9 @@ class CheckTests(unittest.TestCase):
     def test_a_complete_servo_turnout_reads_ok(self) -> None:
         found = rows()
         self.assertEqual(list(found), ["driver", "point feedback", "actuator power", "foul sensor", "double use",
-                                       "power-up"])
-        self.assertTrue(all(r.verdict == cc.OK for c, r in found.items() if c != "power-up"), found)
+                                       "power-up", "frog relay"])
+        self.assertTrue(all(r.verdict == cc.OK for c, r in found.items() if c not in ("power-up", "frog relay")),
+                        found)
         self.assertEqual(found["power-up"].verdict, cc.SKIP)
         self.assertIn("D-204", found["power-up"].text)
         self.assertIn("D-527", found["actuator power"].text)
@@ -224,9 +225,14 @@ class CheckTests(unittest.TestCase):
                 self.assertEqual(rows(foul_sensors=sensors)["foul sensor"].verdict, cc.CANNOT)
 
     def test_s3_feedback_must_be_on_contact_parts(self) -> None:
-        for pins in (["mega:OUT", "ms1r:COM"], ["sv1:V+", "ms1r:COM"]):
+        # B1r: a place that is not a confirmed contact part is not a switch.
+        for pins in (["mega:OUT", "ms1r:COM"], ["sv1:V+", "ms1r:COM"], ["mega:OUT", "sv1:V+"],
+                     ["sv1:V+", "ir1:OUT"]):
             with self.subTest(pins=pins):
-                self.assertEqual(rows(feedback=pins)["point feedback"].verdict, cc.CANNOT)
+                self.assertEqual(rows(feedback=pins)["point feedback"].verdict, cc.FAIL)
+        # two confirmed switches and one extra place that is not confirmed: not OK
+        r = rows(feedback=["ms1n:COM", "ms1r:COM", "mega:OUT"])["point feedback"]
+        self.assertEqual(r.verdict, cc.CANNOT)
 
     def test_s4_double_use_fails(self) -> None:
         self.assertEqual(rows(driver_type="stall_motor", driver=["mega:OUT", "mega:OUT"])["driver"].verdict, cc.FAIL)
@@ -245,6 +251,26 @@ class CheckTests(unittest.TestCase):
         double = {r.subject: r for r in ct.check_turnouts(w) if r.check == "double use"}
         self.assertTrue(all(r.verdict == cc.FAIL for r in double.values()))   # the foul beam is shared
         self.assertTrue(all("place ir1" in r.text for r in double.values()))
+
+    def test_t1_a_contact_twice_with_a_second_switch_fails(self) -> None:
+        r = rows(feedback=["ms1n:COM", "ms1n:COM", "ms1r:COM"])["point feedback"]
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("twice", r.text)
+
+    def test_r1_placeholder_is_marked(self) -> None:
+        self.assertTrue(all("[placeholder]" in r.subject for r in rows().values()))
+        self.assertFalse(any("[placeholder]" in r.subject for r in rows(status="known").values()))
+
+    def test_r2_one_place_in_two_roles_fails(self) -> None:
+        r = rows(driver="ms1n:NO", driver_type="other", feedback=["ms1n:COM", "ms1r:COM"])["double use"]
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("two roles", r.text)
+        self.assertEqual(rows(foul_sensors=["ir1", "ir1", "ire1"])["double use"].verdict, cc.FAIL)
+
+    def test_r3_frog_relay_is_not_checked_and_says_so(self) -> None:
+        r = rows()["frog relay"]
+        self.assertEqual(r.verdict, cc.SKIP)
+        self.assertIn("D-328", r.text)
 
     def test_s5_power_up_is_not_checked_and_says_so(self) -> None:
         r = rows()["power-up"]
