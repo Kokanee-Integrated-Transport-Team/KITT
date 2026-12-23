@@ -51,7 +51,7 @@ Order of work:
 4. **Mega port by id (R-12; owner 2026-12-20: "don't forget"), only after PR #74 is on `main`:** one
    small PR that stops `kitt-mega-feed` and `mega_feed` naming `/dev/ttyACM0`. The unit and the feed
    take the Mega's `/dev/serial/by-id/...` path from one setting (the exact name is read on the new
-   Pi, since it carries the board's serial number), refuse to start when the setting is missing, and
+   Pi, since it includes the board's serial number), refuse to start when the setting is missing, and
    never fall back to `ttyACM0`. Update `deploy/README-deploy.md`, the install script and the
    kitt_mega README, with tests. Must be on `main` before the service is enabled on the new Pi;
    enabling itself stays a hardware action with the owner's yes in that Pi's session (R-12).
