@@ -434,3 +434,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:12 UTC: dlog D-613, D-614 written. #260 changes (D1-D3, minors), round started. #269 (SAFETY B5/B6 rule) opened by the job 11 worker. meta/prs v240 (35 open).
 - 2026-12-23 02:12 UTC: #261 changes (M1, M2 BLOCKING), round started. Job 11 open as #269 (SAFETY B5/B6, stacked on #268) at b973b19, CI pass, sent to Ron XX. All D-612 jobs now opened; running: #258, #260, #261 rounds. Context near full; summary will follow.
 - 2026-12-23 02:16 UTC: #257 round 2 at 23880a7, #258 round at 19d3cf2, #260 round at 104761c, all CI pass, sent to Ron XX; meta/prs v242. Running: #261 round.
+- 2026-12-23 02:16 UTC: #258 and #260 READY (Ron XX), meta/prs v243. dlog/D-615 (outstanding) and task card T-scheduled-runs (later, not up for grabs). Ron XXI handover coming.
