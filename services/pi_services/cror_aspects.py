@@ -21,7 +21,10 @@ The rules, in short:
 - With every need met, the aspect comes from the route's speed (normal or Slow) and from what the next
   signal shows (table ``_TABLE``): 405, 409, 411, 431, 434 or 435.
 - 438 Take or Leave Siding replaces 431 or 435 only, with a fresh special-instruction authorisation for
-  this signal and every proceed need met.
+  this signal and every proceed need met. A route into a beer zone shows only 439 or 438, and there 438
+  replaces any Slow aspect (D-649, D-669).
+- A route through a beer zone arm, into the zone or out of it, also needs the zone node's fresh proof of the
+  arm and the dead section (docs/cror-signals.md 3.2 row 11). That proof is necessary, never sufficient.
 - The next signal's aspect is the more restrictive of what EX-RAIL set and what its controller reports
   shown; either one missing or stale counts as Stop.
 - 436 Restricting and 437 Stop and Proceed are never chosen: nothing automatic enters an occupied block
@@ -184,6 +187,7 @@ NORMAL, SLOW = "normal", "slow"                 # route speed through the turnou
 STRAIGHT, DIVERGING = "straight", "diverging"   # turnout positions
 CLEAR, OCCUPIED, FOULED, UNKNOWN = "clear", "occupied", "fouled", "unknown"
 LOCKED, LIVE, RESERVED, NONE, AUTHORISED = "locked", "live", "reserved", "none", "authorised"
+PROVEN = "proven"   # a beer zone arm and its dead section (docs/cror-signals.md 3.2 row 11)
 
 
 @dataclass(frozen=True)
@@ -210,6 +214,7 @@ class MaxAge:
     reservation: float = 2.5
     next_signal: float = 2.5
     special: float = 2.5     # a 438 special-instruction authorisation
+    zone_arm: float = 2.5    # the zone node's arm and dead section proof (3.2 row 11)
     future_tolerance: float = 0.5   # a reading this far in the future is a clock fault: not fresh
                                     # (capped at MAX_FUTURE)
 
@@ -246,8 +251,15 @@ class SignalInputs:
     next_set: Reading = MISSING                  # the aspect EX-RAIL set for the next signal
     next_reported: Reading = MISSING             # the aspect the next signal's controller reports shown
     special_438: Reading = MISSING               # AUTHORISED: show 438 here (special instruction)
-    zone_entrance: bool = False                  # this route leads into a beer zone: only 439 or 438 (D-649,
-                                                 # read per route pending owner question Q16)
+    zone_entrance: bool = False                  # this route leads into a beer zone: only 439 or 438 (D-649);
+                                                 # the signal's other routes are not limited (D-669)
+    through_zone_arm: bool = False               # this route passes a beer zone arm, entry or exit
+    zone_arm: Reading = MISSING                  # PROVEN: the zone node's frame says the arm is proven up and
+                                                 # authorised for this route and loco, and the dead section is
+                                                 # fed for this train; timed at the zone node's measurement
+                                                 # (3.2 row 11). The arm's position alone is never proof (D-662).
+                                                 # A route past more than one arm: PROVEN only when every arm and
+                                                 # section on it is, timed at the oldest of those measurements
 
 
 @dataclass(frozen=True)
@@ -310,7 +322,8 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     if not _number(now):
         return Decision(inputs.signal, STOP, ("clock not valid",))
     if not all(_limit(getattr(max_age, f)) for f in
-               ("turnout", "block", "district", "reservation", "next_signal", "special", "future_tolerance")):
+               ("turnout", "block", "district", "reservation", "next_signal", "special", "zone_arm",
+                "future_tolerance")):
         return Decision(inputs.signal, STOP, ("age limits not valid",))
     if max_age.future_tolerance > MAX_FUTURE:
         return Decision(inputs.signal, STOP, ("future tolerance above its cap",))
@@ -368,6 +381,16 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     if _value(inputs.conflicts, now, max_age.reservation, tol) != NONE:
         reasons.append("a conflicting signal may be off")
 
+    # Need 11 (docs/cror-signals.md 3.2 row 11): a route into a beer zone, or through a zone arm either way, needs
+    # the arm and its dead section proven. Necessary, never sufficient: it lifts no other need, and the 438
+    # authority does not stand in for it.
+    if inputs.through_zone_arm is not True and inputs.through_zone_arm is not False:
+        reasons.append("through_zone_arm must be True or False")
+    if inputs.zone_entrance is not False or inputs.through_zone_arm is not False:
+        arm = _value(inputs.zone_arm, now, max_age.zone_arm, tol)
+        if arm != PROVEN:
+            reasons.append(f"zone arm {arm or 'unknown or stale'}")
+
     if reasons:
         return Decision(inputs.signal, STOP, tuple(reasons))
 
@@ -381,9 +404,8 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     authorised = (inputs.turnouts[0].wanted == DIVERGING
                   and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED)
     if inputs.zone_entrance is not False:
-        # D-649: the signal into a beer zone shows only 439 or 438. This follows the per-route reading,
-        # pending owner question Q16 (docs/cror-signals.md 3.10); a per-signal reading would apply it to
-        # every route of the entrance turnout's facing signal.
+        # D-649: the signal into a beer zone shows only 439 or 438. The limit is per route (D-669): the entrance
+        # turnout's facing signal shows its normal aspects on its other routes (docs/cror-signals.md 3.10).
         if inputs.zone_entrance is True and authorised and speed_of(aspect) == SLOW:
             return Decision(inputs.signal, "438")
         return Decision(inputs.signal, STOP, ("a route into a beer zone shows only 439 or 438 (D-649)",))

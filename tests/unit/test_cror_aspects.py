@@ -208,7 +208,8 @@ class StopOnEveryFailedNeedTests(unittest.TestCase):
         self.assertStop(good(reservation=R(ca.RESERVED, True)), "bool time")
         self.assertEqual(ca.choose(good(), True).aspect, "439")
         for limits in (ca.MaxAge(block=float("inf")), ca.MaxAge(block=-1.0), ca.MaxAge(future_tolerance=float("inf")),
-                       ca.MaxAge(turnout=float("nan")), ca.MaxAge(special="0.5")):
+                       ca.MaxAge(turnout=float("nan")), ca.MaxAge(special="0.5"), ca.MaxAge(zone_arm=float("inf")),
+                       ca.MaxAge(zone_arm=ca.MAX_LIMIT + 0.1)):
             self.assertEqual(ca.choose(good(), NOW, limits).aspect, "439", limits)
 
     def test_value_must_be_a_plain_str(self):
@@ -554,6 +555,32 @@ class NodeTests(unittest.TestCase):
                 ca.node_config(kind, pairs, zone_position=zone)
         bad = ca.NodeConfig("S", (("slow", "diverging"),), False, ca.DIVERGING)
         self.assertEqual(self.shows(bad, "431", ca.DIVERGING).aspect, "439")
+        # 438 into the zone still needs every other node check
+        window = ca.NodeWindow()
+        for changes in (dict(ir=fresh(ca.FOULED)), dict(ir=R(ca.CLEAR, NOW - window.sensors - 0.01)),
+                        dict(district=fresh("dead")), dict(district=R(ca.LIVE, NOW - window.district - 0.01)),
+                        dict(points=fresh(ca.STRAIGHT))):
+            d = self.shows(entrance, "438", **changes)
+            self.assertEqual(d.aspect, "439", changes)
+            self.assertTrue(d.reasons, changes)
+        self.assertEqual(self.shows(no_si, "438", ca.DIVERGING).aspect, "439")
+        # a Slow route that is straight at the own turnout fits the points, and 438 is still refused there
+        throat = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.STRAIGHT, ca.SLOW), (ca.DIVERGING, ca.SLOW)],
+                                si_438=True, zone_position=ca.DIVERGING)
+        self.assertEqual(self.shows(throat, "438", ca.DIVERGING).aspect, "438")
+        self.assertEqual(self.shows(throat, "438", ca.STRAIGHT).aspect, "439")
+
+    def test_malformed_zone_configuration(self):
+        class S(str):
+            pass
+
+        for config in (ca.NodeConfig("F", None, False, ca.DIVERGING),
+                       ca.NodeConfig("F", (("slow",),), False, ca.DIVERGING),
+                       ca.NodeConfig("F", ((1, 2),), False, ca.DIVERGING),
+                       ca.NodeConfig("F", (("slow", "diverging"),), True, S(ca.DIVERGING))):
+            self.assertTrue(ca.config_problems(config), config)
+            for rule in ("431", "438"):
+                self.assertEqual(self.shows(config, rule, ca.DIVERGING).aspect, "439", (config, rule))
 
     def test_bad_windows(self):
         for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True),
@@ -590,7 +617,7 @@ class MoreChooseTests(unittest.TestCase):
     def test_default_windows_pinned(self):
         # docs/cror-signals.md 3.4 and 4.4: a change here is a change to the doc, made on purpose.
         self.assertEqual(ca.MaxAge(), ca.MaxAge(turnout=2.5, block=2.0, district=1.0, reservation=2.5,
-                                                next_signal=2.5, special=2.5, future_tolerance=0.5))
+                                                next_signal=2.5, special=2.5, zone_arm=2.5, future_tolerance=0.5))
         self.assertEqual(ca.NodeWindow(), ca.NodeWindow(aspect=2.5, district=1.0, sensors=0.5))
 
     def test_subclassed_inputs_refused(self):
@@ -661,14 +688,23 @@ class MoreChooseTests(unittest.TestCase):
                           "T7: not lined"),
                          ((turnout("T7", ca.DIVERGING, lock=fresh("free")), turnout("T8", ca.DIVERGING)),
                           "T7: route lock"),
-                         ((turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, foul=R(ca.CLEAR, old))), "T8: IR")):
+                         ((turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, foul=R(ca.CLEAR, old))),
+                          "T8: IR"),
+                         ((turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, lined=R(ca.DIVERGING, old))),
+                          "T8: not lined"),
+                         ((turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, lock=R(ca.LOCKED, old))),
+                          "T8: route lock")):
             d = ca.choose(good(ca.SLOW, turnouts=ts), NOW)
             self.assertEqual(d.aspect, "439")
             self.assertTrue(any(r.startswith(word) for r in d.reasons), (word, d.reasons))
         stale = NOW - ca.MaxAge().district - 0.01
+        late = NOW - ca.MaxAge().block - 0.01
         for blocks, word in (((block("a", district=fresh("dead")), block("b")), "a: district"),
-                             ((block("a"), block("b", district=R(ca.LIVE, stale))), "b: district")):
+                             ((block("a"), block("b", district=R(ca.LIVE, stale))), "b: district"),
+                             ((block("a", occupancy=fresh(ca.OCCUPIED)), block("b")), "a: occupied"),
+                             ((block("a"), block("b", occupancy=R(ca.CLEAR, late))), "b: unknown or stale")):
             d = ca.choose(good(blocks=blocks), NOW)
+            self.assertEqual(d.aspect, "439")
             self.assertTrue(any(r.startswith(word) for r in d.reasons), (word, d.reasons))
 
     def test_wanted_type_checked_itself(self):
@@ -688,23 +724,115 @@ class MoreChooseTests(unittest.TestCase):
         self.assertEqual(ca.choose(good(ca.SLOW, "439", turnouts=ts, special_438=fresh(ca.AUTHORISED)), NOW).aspect,
                          "435")
 
+    def zone(self, nxt="439", authorised=True, **changes):
+        """A route into a beer zone with every need met, the zone arm's (3.2 row 11) included."""
+        base = good(ca.SLOW, nxt, zone_entrance=True, through_zone_arm=True, zone_arm=fresh(ca.PROVEN),
+                    special_438=fresh(ca.AUTHORISED) if authorised else ca.MISSING)
+        return replace(base, **changes)
+
     def test_zone_entrance_only_439_or_438(self):
-        for nxt in ("405", "431", "435", "439"):
-            with_auth = good(ca.SLOW, nxt, zone_entrance=True, special_438=fresh(ca.AUTHORISED))
-            self.assertEqual(ca.choose(with_auth, NOW).aspect, "438", nxt)
-            without = good(ca.SLOW, nxt, zone_entrance=True)
-            d = ca.choose(without, NOW)
+        # on a zone route 438 replaces any Slow aspect, 434 included (D-649)
+        for nxt in ("405", "431", "434", "435", "439"):
+            self.assertEqual(ca.choose(self.zone(nxt), NOW).aspect, "438", nxt)
+            d = ca.choose(self.zone(nxt, authorised=False), NOW)
             self.assertEqual(d.aspect, "439", nxt)
             self.assertTrue(d.reasons)
-        self.assertEqual(ca.choose(good(zone_entrance=True, special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439")
-        self.assertEqual(ca.choose(good(ca.SLOW, "439", zone_entrance="yes",
-                                        special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439")
-        for value in (None, 1, "True"):
-            self.assertEqual(ca.choose(good(ca.SLOW, "439", zone_entrance=value,
-                                            special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439", value)
-        # on a zone route 438 replaces any Slow aspect, 434 included (D-649)
-        self.assertEqual(ca.choose(good(ca.SLOW, "434", zone_entrance=True,
-                                        special_438=fresh(ca.AUTHORISED)), NOW).aspect, "438")
+        straight = self.zone(speed=ca.NORMAL, turnouts=(turnout("T1"),))
+        self.assertEqual(ca.choose(straight, NOW).aspect, "439")
+        for value in (None, 0, 0.0, 1, "", "yes", "True"):
+            for through in (False, True):
+                zone = self.zone(zone_entrance=value, through_zone_arm=through)
+                self.assertEqual(ca.choose(zone, NOW).aspect, "439", (value, through))
+        # straight at the signal's own turnout, diverging at a second one: no 438, so 439
+        ts = (turnout("T7", ca.STRAIGHT), turnout("T8", ca.DIVERGING))
+        self.assertEqual(ca.choose(self.zone(turnouts=ts), NOW).aspect, "439")
+
+    def test_zone_entrance_needs_every_proceed_need(self):
+        def own(**changes):
+            return dict(turnouts=(turnout("T1", ca.DIVERGING, **changes),))
+
+        cases = ((dict(route_requested=False), "no route requested"),
+                 (own(lined=fresh(ca.STRAIGHT)), "T1: not lined"),
+                 (own(foul=fresh(ca.FOULED)), "T1: IR"),
+                 (own(lock=fresh("free")), "T1: route lock"),
+                 (dict(blocks=(block("a", occupancy=fresh(ca.OCCUPIED)),)), "a: occupied"),
+                 (dict(blocks=(block("a", district=fresh("dead")),)), "a: district"),
+                 (dict(reservation=fresh("other")), "route not reserved"),
+                 (dict(conflicts=fresh("T2M")), "a conflicting signal"),
+                 (dict(speed=ca.NORMAL), "route speed"),
+                 (dict(special_438=R(ca.AUTHORISED, NOW - 2.6)), "a route into a beer zone"))
+        for changes, word in cases:
+            d = ca.choose(self.zone(**changes), NOW)
+            self.assertEqual(d.aspect, "439", word)
+            self.assertTrue(any(r.startswith(word) for r in d.reasons), (word, d.reasons))
+
+    def test_zone_arm_must_be_proven(self):
+        # need 11 (docs/cror-signals.md 3.2 row 11), into the zone (either flag) and out of it
+        unproven = (ca.MISSING, R(ca.PROVEN, NOW - 2.6), R(ca.PROVEN, NOW + 0.6), R(ca.PROVEN, None),
+                    R(True, NOW), fresh(ca.UNKNOWN), fresh("up"), fresh("down"))
+        for entrance, through in ((True, True), (True, False), (False, True)):
+            for authorised in (True, False):
+                route = self.zone(authorised=authorised, zone_entrance=entrance, through_zone_arm=through)
+                for reading in unproven:
+                    d = ca.choose(replace(route, zone_arm=reading), NOW)
+                    self.assertEqual(d.aspect, "439", (entrance, through, authorised, reading))
+                    self.assertTrue(any(r.startswith("zone arm") for r in d.reasons), d.reasons)
+        self.assertEqual(ca.choose(self.zone(zone_arm=R(ca.PROVEN, NOW - 2.5)), NOW).aspect, "438")
+
+    def test_zone_exit_with_the_arm_proven(self):
+        for nxt, want in (("405", "431"), ("431", "434"), ("439", "435")):
+            leaving = self.zone(nxt, authorised=False, zone_entrance=False)
+            self.assertEqual(ca.choose(leaving, NOW).aspect, want, nxt)
+        self.assertEqual(ca.choose(self.zone(zone_entrance=False), NOW).aspect, "438")
+        # necessary, never sufficient
+        occupied = self.zone(zone_entrance=False, blocks=(block(occupancy=fresh(ca.OCCUPIED)),))
+        self.assertEqual(ca.choose(occupied, NOW).aspect, "439")
+
+    def test_through_zone_arm_must_be_true_or_false(self):
+        for value in (None, 0, 0.0, 1, "", "yes", "True"):
+            for entrance, authorised in itertools.product((True, False), (True, False)):
+                route = self.zone(authorised=authorised, zone_entrance=entrance, through_zone_arm=value)
+                self.assertEqual(ca.choose(route, NOW).aspect, "439", (value, entrance, authorised))
+
+    def test_zone_arm_on_every_kind_of_route(self):
+        # need 11 with each next signal, on a normal-speed route, over two turnouts, and with the proof left out
+        for nxt in ("405", "431", "439"):
+            for entrance, through in ((True, True), (True, False), (False, True)):
+                for authorised in (True, False):
+                    route = self.zone(nxt, authorised=authorised, zone_entrance=entrance, through_zone_arm=through,
+                                      zone_arm=ca.MISSING)
+                    self.assertEqual(ca.choose(route, NOW).aspect, "439", (nxt, entrance, through, authorised))
+        straight = good(through_zone_arm=True)
+        self.assertEqual(ca.choose(straight, NOW).aspect, "439")
+        self.assertEqual(ca.choose(replace(straight, zone_arm=fresh(ca.PROVEN)), NOW).aspect, "405")
+        two = (turnout("T7", ca.DIVERGING), turnout("T8", ca.STRAIGHT))
+        self.assertEqual(ca.choose(self.zone(turnouts=two, zone_arm=ca.MISSING), NOW).aspect, "439")
+        self.assertEqual(ca.SignalInputs("x").zone_arm, ca.MISSING)
+        self.assertEqual(ca.PROVEN, "proven")
+        # the zone arm has its own age limit
+        self.assertEqual(ca.choose(self.zone(zone_arm=R(ca.PROVEN, NOW - 1.5)), NOW, ca.MaxAge(zone_arm=1.0)).aspect,
+                         "439")
+        self.assertEqual(ca.choose(self.zone(zone_arm=R(ca.PROVEN, NOW - 4.0)), NOW, ca.MaxAge(zone_arm=5.0)).aspect,
+                         "438")
+
+    def test_zone_exit_needs_every_proceed_need(self):
+        def own(**changes):
+            return dict(turnouts=(turnout("T1", ca.DIVERGING, **changes),))
+
+        cases = ((dict(route_requested=False), "no route requested"),
+                 (own(lined=fresh(ca.STRAIGHT)), "T1: not lined"),
+                 (own(foul=fresh(ca.FOULED)), "T1: IR"),
+                 (own(lock=fresh("free")), "T1: route lock"),
+                 (dict(blocks=(block("a", occupancy=fresh(ca.OCCUPIED)),)), "a: occupied"),
+                 (dict(blocks=(block("a", district=fresh("dead")),)), "a: district"),
+                 (dict(reservation=fresh("other")), "route not reserved"),
+                 (dict(conflicts=fresh("T2M")), "a conflicting signal"),
+                 (dict(speed=ca.NORMAL), "route speed"))
+        for changes, word in cases:
+            for authorised in (True, False):
+                d = ca.choose(self.zone(authorised=authorised, zone_entrance=False, **changes), NOW)
+                self.assertEqual(d.aspect, "439", word)
+                self.assertTrue(any(r.startswith(word) for r in d.reasons), (word, d.reasons))
 
     def test_438_only_off_the_own_diverging_leg(self):
         # a throat route: straight at the signal's own turnout, diverging at a second one
