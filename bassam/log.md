@@ -391,3 +391,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 00:33 UTC: Ron XX queue call for #250 at 11539b3 (D-601; owner's row verified on the board). dlog/D-601 written. Not queued: waiting for the owner's own yes on D-599 in this session.
 - 2026-12-23 00:42 UTC: owner page click: assign R-wall-hatch to joe-braun-FLOW. tasks/R-wall-hatch v2 updated (assignee, status assigned); relayed to Ron XX word for word.
 - 2026-12-23 00:43 UTC: owner, word for word: "follow best practice" on bringing #246 up to date. #246 conflicts with main only in tests/unit/test_cirkitt_erc.py. Asked Ron XX which route (merge main, reopen from main, or rule-2 commit) per its earlier ask.
+- 2026-12-23 00:43 UTC: answers/asg-R-wall-hatch-20261223004210 written. D-398 GitHub notice to joe-braun-FLOW drafted (new issue 'Task R-wall-hatch ...'); shown to the owner before posting (kitt-show-posts-first).
