@@ -481,6 +481,50 @@ build" in Build; Test is where `installed` becomes `tested` and `confirmed`; LIV
 and later). A "Devices & pins" view in the Cirkitt tab shows the inventory and the free pins of each
 board, to answer "do we need another Arduino?".
 
+### 4.6 Turnouts and their drivers (backlog item 8)
+
+A turnout is modelled by a `[[turnout]]` table in a wiring file, read by `cirkitt_model.py`. The
+controller that moves it is not decided, so the driver is an abstraction (scope section 6, D-204):
+the turnout names a driver of any type, and the controller's own part file holds the pin facts.
+When the owner picks a controller, only that part, its place and the wires change.
+
+```toml
+[[turnout]]
+id = "T1"
+title = "East crossover"
+driver_type = "servo"                  # servo, stall_motor, solenoid_pair or other (D-204)
+driver = "hut1_pwm:CH0"                # the controller's output pin(s): one for a servo, two for the others
+actuator = "t1_servo"                  # the servo, motor or solenoid place
+power = "t1_servo:V+"                  # the actuator's supply pin
+power_switched = true                  # D-579: the servo is powered only during a move
+switch = "t1_servo_sw"                 # the place that switches that supply
+spring = "peco_over_centre"            # D-579: the spring holds the blades between moves
+feedback = ["t1_ms_n:COM", "t1_ms_r:COM"]   # point contacts, one per position
+feedback_type = "microswitch"          # D-567 JQ-4
+feedback_side = "tie_bar"              # D-567 JQ-4
+foul_sensors = ["t1_ir"]               # IR foul sensor places
+```
+
+Every field except `id` is optional, so a turnout can be drawn before its driver is chosen. A name
+that is not placed, or a pin its part does not have, is a model error. `cirkitt_turnout.py` checks
+each turnout, one row per check, each OK, WARN, FAIL, CANNOT CHECK (naming the missing fact) or NOT
+CHECKED:
+
+1. Driver: the pin count suits the type; a pin that cannot drive (input, power, no_connect) FAILs, a
+   passive pin WARNs; type `other` is checked for its pins only.
+2. Point feedback: microswitches on the tie-bar side (D-567 JQ-4), else FAIL; one contact FAILs, as
+   it cannot tell the far position from mid-travel (D-001: ambiguous is STOP).
+3. Actuator power: a servo on a supply that is always on, or with no spring, FAILs (D-579); a
+   switched supply with no switching place is CANNOT CHECK; an OK row says the switching part and its
+   pin still need their datasheet check (D-527). Supply rules for the other types are NOT CHECKED.
+4. Foul sensor: none recorded is CANNOT CHECK (D-001, D-204). The foul check itself runs outside
+   Cirkitt.
+
+The generic parts `servo-hobby`, `ir-foul-sensor` and `microswitch-spdt` stand in until models are
+chosen. They have no ratings on their pins; the typical values in their notes are marked UNVERIFIED.
+Cirkitt only describes the turnout and adds no turnout command path: nothing is sent to hardware
+(D-229).
+
 ---
 
 ## 5. The five panels
@@ -671,6 +715,7 @@ none of them can import a serial module or a command path, or open a device.
 | `cirkitt_checks.py` | Link-level checks: gauge, voltage drop, short trip, fuses, LEDs, supplies | No |
 | `cirkitt_model.py` | Parts library and wiring files: places, wires, nets (read only) | No |
 | `cirkitt_erc.py` | Electrical rules check over the nets; wires against the links they detail | No |
+| `cirkitt_turnout.py` | Turnout driver checks: driver pins, point feedback, actuator power, foul sensors (4.6) | No |
 | `cirkitt_inventory.py` | Cross-checks with the device inventory (`kitt_inventory.py`) and `occupancy.toml` | No |
 | `cirkitt_wirechecks.py` | Per-wire gauge, voltage drop, terminal gauges, colour note | No |
 | `cirkitt_scene.py` | Where the Design drawing puts boxes, pins and wires; hit-testing | No |
