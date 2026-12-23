@@ -109,6 +109,10 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v113, sent to Bassam II 09:05 UTC 2026-12-23 at `scratchpad/dash/v113.html`, sha256 `4967c3f1` (407,175 bytes), on
+  v112: owner (circled odd tier tips) 'please revise', 'make the tree more continous', 'remove the balls from the top
+  of the trees'. Straight lean, apex under the tier above, hT 1.9 step, puff taper and k [0.6, 0.55], simpler flare
+  hems, no circles. Numeric check wf_dedf0b23-d36 (script scratchpad/verify/check_fix.py): worst poke-out about 1 px.
 - **v112 LIVE** as `1798013926-6071` (published by Bassam II over v111 `1798013001-c4cc`; live sha256 checked
   identical). Next build goes on v112. Waiting on the owner's look at the new trees.
 - v112, sent to Bassam II 08:17 UTC 2026-12-23 at `scratchpad/dash/v112.html`, sha256 `4f32fcd7` (407,344 bytes), on
