@@ -109,6 +109,9 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v101, sent to Bassam II 01:06 UTC 2026-12-23 at `scratchpad/dash/v101.html`, sha256 `f9888fed` (379,321 bytes), on
+  v100: owner, 'work as ron doesn't collapse'. While Ron was away the page forced Work as Ron open and Fold did nothing;
+  now folding it then is remembered against that heartbeat (layout.asronAway) and it reopens only on a new absence.
 - v100, sent to Bassam II 01:03 UTC 2026-12-23 at `scratchpad/dash/v100.html`, sha256 `202d3a55` (378,723 bytes), to be
   published instead of v98 and v99 (it includes both): owner, 'collapse the already taken Claude tasks while keep the up
   for grabs one visible'. Up for grabs shows only grabbable Claude tasks; taken ones sit in a fold 'Taken by someone (n)',
