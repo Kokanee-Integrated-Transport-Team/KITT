@@ -24,7 +24,7 @@ import html
 import pathlib
 import sys
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from services.pi_services import cirkitt_wire as cw
@@ -77,12 +77,13 @@ class SystemError_(ValueError):
 @dataclass(frozen=True)
 class DeviceElec:
     """Electrical facts about a device, for Cirkitt Designer's checks. None = not recorded."""
+    mains: bool = field(default=False, kw_only=True)  # true: on the mains side (an outlet, strip, relay
+                                                      # or switch on mains); set by _with_mains (#261)
     supply_v: Optional[float] = None     # a supply's output voltage
     supply_a: Optional[float] = None     # a supply's current rating
     draw_a: Optional[float] = None       # what the device itself draws, worst case
     dcc_source: Optional[bool] = None    # true: makes DCC track power (command station, booster output
                                          # stage); false: only passes or uses it (detector, rectifier)
-    mains: bool = False                  # true: on the mains side (an outlet, strip, relay or switch on mains)
 
 
 @dataclass(frozen=True)
@@ -192,15 +193,20 @@ def _amount(raw: dict, key: str, where: str) -> Optional[float]:
     return float(value)
 
 
+def _with_mains(elec: DeviceElec, raw: dict, where: str) -> DeviceElec:
+    """Adds the device's mains marker (#261): mains = true puts it on the mains side."""
+    mains = raw.get("mains", False)
+    if mains is not False and mains is not True:
+        raise SystemError_(f"{where}: mains must be true or false")
+    return replace(elec, mains=True) if mains else elec
+
+
 def _device_elec(raw: dict, where: str) -> DeviceElec:
     dcc_source = raw.get("dcc_source")
     if dcc_source is not None and not isinstance(dcc_source, bool):
         raise SystemError_(f"{where}: dcc_source must be true or false")
-    mains = raw.get("mains", False)
-    if mains is not False and mains is not True:
-        raise SystemError_(f"{where}: mains must be true or false")
     return DeviceElec(_amount(raw, "supply_v", where), _amount(raw, "supply_a", where),
-                      _amount(raw, "draw_a", where), dcc_source, mains)
+                      _amount(raw, "draw_a", where), dcc_source)
 
 
 def _link_elec(raw: dict, where: str) -> LinkElec:
@@ -241,7 +247,7 @@ def parse_system(data: dict) -> System:
         device = Device(ident, _str(raw, "title", where), _str(raw, "spec", where, ""), kind, status,
                         _int(raw, "x", where), _int(raw, "y", where), _int(raw, "w", where, 190),
                         _int(raw, "h", where, 60), _live_ok(_str(raw, "live", where, ""), where),
-                        bool(raw.get("sensor", False)), tuple(notes), _device_elec(raw, where))
+                        bool(raw.get("sensor", False)), tuple(notes), _with_mains(_device_elec(raw, where), raw, where))
         if device.x + device.w > width or device.y < BANNER_H or device.y + device.h > height:
             raise SystemError_(f"{where}: {ident} is outside the drawing")
         devices[ident] = device
