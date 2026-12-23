@@ -1438,7 +1438,12 @@ def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
         row = _regulator_input(system, device, subject, link, vin)
         results.append(row)
         if vin is not None and vin > reg and row.verdict != FAIL:
-            results += _regulator_heat(system, device, subject, link, vin)
+            heat = _regulator_heat(system, device, subject, link, vin)
+            if row.missing:                            # input limits not all recorded: say the input is unchecked
+                heat = [Result(r.subject, r.check, r.verdict, r.text + " The input voltage is not fully checked against "
+                               "the regulator's limits (see the regulator input row).", r.missing)
+                        if r.check == "regulator heat" else r for r in heat]
+            results += heat
     for link in usb + pin5:
         results.append(_rail_volts(system, device, subject, link))
     title = lambda links: ", ".join(system.devices[l.src].title for l in links)
@@ -1461,6 +1466,26 @@ def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
                               f"{len(regs)} supplies feed the regulator input ({title(regs)}): they back-feed each "
                               "other unless a diode isolates them. Feed the regulator from one supply."))
         flagged = True
+    if usb and regs:
+        # Round 2, N1: the board switches USB VBUS out only above about 6.6 V on VIN (part file :27, DERIVED);
+        # below the recommended minimum USB stays joined to +5V beside the regulator output.
+        low = device.elec.regulator_vin_low
+        vins = [(l, supply_volts(system, l)) for l in regs]
+        under = [l for l, v in vins if v is not None and low is not None and v < low]
+        if under:
+            results.append(Result(subject, "regulated rail", WARN,
+                                  f"The regulator input from {title(under)} is below the recommended {low:g} V, so the "
+                                  "board may not switch USB out: USB VBUS and the regulator output both feed the "
+                                  f"{reg:g} V rail and back-feed each other. Raise the input or feed the board one way."))
+            flagged = True
+        elif low is None or any(v is None for _, v in vins):
+            results.append(Result(subject, "regulated rail", CANNOT,
+                                  "USB and the regulator both feed the board: whether it switches USB out depends on "
+                                  "the regulator's input voltage.",
+                                  ([f"{device.title}: its lowest recommended input (regulator_vin_low), cited"]
+                                   if low is None else []) +
+                                  [f"{describe(system, l)}: the supply's voltage" for l, v in vins if v is None]))
+            flagged = True
     if len(rail) > len(others) and others:
         results.append(Result(subject, "regulated rail", SKIP,
                               "The Raspberry Pi feeds the rail over USB beside another rail supply: back-feed into "

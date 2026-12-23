@@ -1422,6 +1422,23 @@ class RegulatorTests(unittest.TestCase):
         self.assertNotIn("PI", rows[0].text)
         self.assertEqual(self.verdicts(regulator_bench([("pi", 5.0, {"into": "usb"})]), "regulated rail"), [cc.OK])
 
+    def test_n1_usb_beside_a_low_regulator_input_warns(self) -> None:
+        for usb in (("pi", 5.0, {"into": "usb"}), ("usb5", 5.0, {"into": "usb"})):
+            for volts in (6.5, 5.0):
+                rows = self.rows(regulator_bench([usb, ("psu", volts, {"into": "regulator", "current_a": 0.05})]),
+                                 "regulated rail")
+                self.assertIn(cc.WARN, [r.verdict for r in rows], (usb[0], volts))
+                self.assertNotIn(cc.OK, [r.verdict for r in rows], (usb[0], volts))
+        rows = self.rows(regulator_bench([("usb5", 5.0, {"into": "usb"}),
+                                          ("psu", 9.0, {"into": "regulator", "current_a": 0.05})],
+                                         regulator_vin_low=None), "regulated rail")
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
+
+    def test_heat_says_when_the_input_is_unchecked(self) -> None:
+        row = self.rows(self.into_reg(24.0, 0.01, regulator_vin_max=None), "regulator heat")[0]
+        self.assertIn("not fully checked against the regulator's limits", row.text)
+        self.assertNotIn("not fully checked", self.heat(0.05).text)
+
     def test_rail_cannot_check_when_an_input_is_not_recorded(self) -> None:
         rows = self.rows(regulator_bench([("usb5", 5.0, {"into": "usb"}), ("psu", 5.0, {})]), "regulated rail")
         self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
