@@ -40,8 +40,8 @@ TAB_TITLES = {"monitor": "Monitor", "sensors": "Sensors", "system": "System", "w
 ADMIN_TABS = ("users", "roster")
 # Developer-mode tabs (docs/permission-modes.md). Test & routes moved here from the admin tabs (owner,
 # 2026-12-12: the test lap tab "should only be in dev mode"). The Cirkitt Designer tab (row X10) is a
-# developer tab too, but KITT LINK builds its page only when started with --cirkitt-preview (a
-# PLACEHOLDER gate), so until the page is always built it is shown only with that flag, in any mode.
+# developer tab too (D-217, owner, 2026-12-19): KITT LINK builds its page the first time developer mode
+# is on and hides it again when developer mode ends.
 DEVELOPER_TABS = ("test", "cirkitt")
 # Gdk key names: 1 is the first tab shown, 0 the tenth, - (minus) the eleventh.
 TAB_KEYS = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus")
@@ -53,20 +53,17 @@ AUDIT_SHOWN = 8
 
 # -- tabs ------------------------------------------------------------------------------------------
 
-def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False,
-                 cirkitt_preview: bool = False) -> Tuple[str, ...]:
+def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False) -> Tuple[str, ...]:
     """The tabs shown, in order. Admin tabs only in admin mode (developer mode includes it); developer
-    tabs only in developer mode. While a supervised lap runs, Test & routes stays shown in every mode, so
-    its STOP LAP button never disappears under a running lap. The Cirkitt Designer tab is shown only with
-    ``cirkitt_preview`` (--cirkitt-preview), the only time its page is built; developer mode alone would
-    show an empty tab."""
+    tabs (Test & routes, Cirkitt Designer) only in developer mode. While a supervised lap runs, Test &
+    routes stays shown in every mode, so its STOP LAP button never disappears under a running lap."""
     def shown(t: str) -> bool:
         if t in ADMIN_TABS:
             return admin or developer
         if t == "test":
             return developer or lap_running
         if t == "cirkitt":
-            return cirkitt_preview
+            return developer
         return True
     return tuple(t for t in TABS if shown(t))
 
@@ -96,7 +93,7 @@ def tab_for_key(key: str, shown: Sequence[str]) -> Optional[str]:
 
 def keys_text(shown: Sequence[str]) -> str:
     """'1-8', '1-9, 0' or '1-9, 0, -', for the footer; '1-9, 0, - (first 11)' when more tabs are shown
-    than there are number keys (the Cirkitt preview tab is then the twelfth)."""
+    than there are number keys (the Cirkitt Designer tab is then the twelfth)."""
     count = min(len(shown), len(TAB_KEYS))
     if count <= 9:
         return f"1-{count}"
@@ -104,7 +101,7 @@ def keys_text(shown: Sequence[str]) -> str:
     return text + f" (first {len(TAB_KEYS)})" if len(shown) > len(TAB_KEYS) else text
 
 
-def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool, cirkitt_preview: bool = False) -> str:
+def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool) -> str:
     """'' if KITT LINK may open on ``tab``; otherwise why not. Admin and developer tabs need those modes,
     which are entered only in the Console; the one exception is an off-screen test snapshot
     (--snapshot-admin draws the admin and developer views)."""
@@ -112,9 +109,7 @@ def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool, cirkitt_previe
         return "--snapshot-admin is for test snapshots only and needs --snapshot"
     if tab not in TABS:
         return f"there is no tab called {tab}"
-    if tab == "cirkitt" and not cirkitt_preview:
-        return f"the {TAB_TITLES[tab]} tab is shown only when KITT LINK is started with --cirkitt-preview"
-    if tab in DEVELOPER_TABS and tab != "cirkitt" and not snapshot_admin:
+    if tab in DEVELOPER_TABS and not snapshot_admin:
         return (f"the {TAB_TITLES[tab]} tab is shown only in developer mode: open KITT LINK, type dev on the "
                 "Console tab, then pick the tab")
     if tab in ADMIN_TABS and not snapshot_admin:

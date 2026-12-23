@@ -1396,10 +1396,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     # ``clock``: the wall clock, for what is shown and logged. ``mono_clock``: the monotonic clock the
     # occupancy engine times its hold-off, coasting, stale and RFID-pair windows on (D-358).
     snapshot_admin = bool(getattr(args, "snapshot_admin", False))
-    # PLACEHOLDER gate kept from before developer mode existed: --cirkitt-preview also shows the Cirkitt
-    # Designer tab (only that one). Developer mode itself is entered with dev in the Console.
-    developer_preview = bool(getattr(args, "cirkitt_preview", False))
-    refused = lad.check_tab_arg(args.tab, args.snapshot is not None, snapshot_admin, developer_preview)
+    # --cirkitt-preview is accepted but ignored: the Cirkitt Designer tab is a developer tab (D-217).
+    refused = lad.check_tab_arg(args.tab, args.snapshot is not None, snapshot_admin)
     if refused:
         print(f"KITT Link Monitor: {refused}", file=sys.stderr)
         return 2
@@ -3624,16 +3622,27 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     notebook.append_page(roster_page, Gtk.Label(label=TAB_TITLES["roster"]))
 
     # -- Cirkitt Designer (developer mode; edits only as a draft, never the repository; cirkitt_gui.py) --
-    # Built only behind the developer gate, and it can never stop KITT LINK from starting: if a wiring or
-    # part file is broken, the tab says so instead (cgui.safe_page). Without the gate an empty page keeps the
-    # notebook's page numbers in step with TABS; it is never shown.
-    cirkitt_page, cirkitt = (cgui.safe_page(Gtk, Gdk, args.system, pathlib.Path(args.data_dir) / "cirkitt",
-                                            lambda: (state, mono_clock(), lm.fmt_age))   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
-                             if developer_preview
-                             else (Gtk.Box(), {}))
-    if args.snapshot is not None and getattr(args, "cirkitt_panel", None) and "open" in cirkitt:
-        # TEST ONLY: a --snapshot picture of that panel (or "Devices" for Design's Devices & pins)
-        GLib.idle_add(lambda: cirkitt["open"](args.cirkitt_panel) and False)
+    # An empty holder keeps the notebook's page numbers in step with TABS. The page itself is built inside
+    # it only the first time developer mode is on (D-217, build_cirkitt below), so outside developer mode
+    # no Cirkitt code runs. When developer mode ends the tab is hidden with the other developer tabs; the
+    # page stays built, so an unsaved draft edit is not lost. It can never stop KITT LINK from starting:
+    # if a wiring or part file is broken, the tab says so instead (cgui.safe_page).
+    cirkitt_page = Gtk.Box()
+    cirkitt: dict = {}
+
+    def build_cirkitt() -> None:
+        if cirkitt.get("built"):
+            return
+        cirkitt["built"] = True
+        page, helpers = cgui.safe_page(Gtk, Gdk, args.system, pathlib.Path(args.data_dir) / "cirkitt",
+                                       lambda: (state, mono_clock(), lm.fmt_age))   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
+        cirkitt.update(helpers)
+        cirkitt_page.pack_start(page, True, True, 0)
+        page.show_all()
+        if args.snapshot is not None and getattr(args, "cirkitt_panel", None) and "open" in cirkitt:
+            # TEST ONLY: a --snapshot picture of that panel (or "Devices" for Design's Devices & pins)
+            GLib.idle_add(lambda: cirkitt["open"](args.cirkitt_panel) and False)
+
     notebook.append_page(cirkitt_page, Gtk.Label(label=TAB_TITLES["cirkitt"]))
 
     def reload_roster() -> None:
@@ -3656,8 +3665,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                 or debug["show_result"])
 
     def apply_admin_view() -> None:
-        """Show the admin tabs only in admin mode, the developer tabs (Test & routes) only in developer mode
-        (Test & routes also while a lap runs), and the banner."""
+        """Show the admin tabs only in admin mode, the developer tabs (Test & routes, Cirkitt Designer)
+        only in developer mode (Test & routes also while a lap runs), and the banner."""
         real = session.is_admin()
         real_dev = session.is_developer()
         if (real, real_dev) != (admin_ui["was_on"], admin_ui["was_dev"]):
@@ -3669,7 +3678,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             console_prompt_set(console.prompt(), console.awaiting_password)
         on = admin_view()
         dev = dev_view()
-        shown = lad.visible_tabs(on, lap_active(), dev, cirkitt_preview=developer_preview)
+        shown = lad.visible_tabs(on, lap_active(), dev)
+        if "cirkitt" in shown:
+            build_cirkitt()                   # first time in developer mode (D-217)
         if on:
             text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin(),
                                    developer=dev, read_only=session.read_only())
@@ -4073,7 +4084,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                 + _span("→ Pi to board  ", TEXT_COLOURS["tx"]) + _span("← board to Pi  ", TEXT_COLOURS["rx"])
                 + _span("✖ refused  ", TEXT_COLOURS["refused"]) + _span("◆◇⚠ link", TEXT_COLOURS["open"]))
 
-    footer.set_markup(footer_markup(lad.visible_tabs(False, cirkitt_preview=developer_preview)))
+    footer.set_markup(footer_markup(lad.visible_tabs(False)))
     outer.pack_start(footer, False, False, 0)
 
     # -- updating --
@@ -4572,7 +4583,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             ui["loco"], ui["note"], ui["card"] = None, "", None
             refresh(clock(), force=True)
         elif name in lad.TAB_KEYS:
-            tab = lad.tab_for_key(name, admin_ui["shown"] or lad.visible_tabs(False, cirkitt_preview=developer_preview))
+            tab = lad.tab_for_key(name, admin_ui["shown"] or lad.visible_tabs(False))
             if tab is not None:          # only tabs that are shown: never an admin or developer tab outside its mode
                 notebook.set_current_page(TABS.index(tab))
         return True

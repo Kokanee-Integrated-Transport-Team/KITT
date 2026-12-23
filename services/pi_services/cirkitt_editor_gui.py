@@ -6,8 +6,8 @@ is kept; a refused change says why and changes nothing. The repository's wiring 
 written: Save keeps the draft on the Pi (``services/data/cirkitt/draft/``), Export writes a patch to
 make a pull request from.
 
-A developer-mode feature (docs/permission-modes.md, X11). Until developer mode exists it is shown
-only with --cirkitt-preview, like the rest of the tab. No serial port, no command, no device.
+A developer-mode feature (docs/permission-modes.md, X11), shown in developer mode only, like the rest
+of the tab. No serial port, no command, no device.
 
 GTK 3 through the caller's gi modules.
 """

@@ -24,7 +24,7 @@ class TabTests(unittest.TestCase):
                                   "console"))
         self.assertEqual(lad.TAB_TITLES["orders"], "Orders")
         self.assertEqual(lad.visible_tabs(True), tuple(t for t in lad.TABS if t not in lad.DEVELOPER_TABS))
-        self.assertEqual(lad.visible_tabs(True, developer=True, cirkitt_preview=True), lad.TABS)
+        self.assertEqual(lad.visible_tabs(True, developer=True), lad.TABS)
         for tab in lad.ADMIN_TABS:
             self.assertNotIn(tab, normal)
         self.assertNotIn("debug", lad.TABS)
@@ -32,7 +32,7 @@ class TabTests(unittest.TestCase):
 
     def test_developer_tabs(self) -> None:
         """Test & routes is a developer tab (owner, 2026-12-12: the test lap tab "should only be in dev mode").
-        Cirkitt Designer is a developer tab that --cirkitt-preview also shows."""
+        Cirkitt Designer is a developer tab too (D-217)."""
         self.assertEqual(lad.DEVELOPER_TABS, ("test", "cirkitt"))
         self.assertEqual(lad.ADMIN_TABS, ("users", "roster"))
         self.assertEqual(lad.TAB_TITLES["cirkitt"], "Cirkitt Designer")
@@ -41,24 +41,43 @@ class TabTests(unittest.TestCase):
         self.assertIn("users", admin)
         developer = lad.visible_tabs(True, developer=True)
         self.assertIn("test", developer)
-        # Its page is built only with --cirkitt-preview: developer mode alone must not show an empty tab.
-        self.assertNotIn("cirkitt", developer)
-        self.assertIn("cirkitt", lad.visible_tabs(True, developer=True, cirkitt_preview=True))
         self.assertIn("users", lad.visible_tabs(False, developer=True))   # developer mode includes admin
-        preview = lad.visible_tabs(False, cirkitt_preview=True)
-        self.assertIn("cirkitt", preview)
-        self.assertNotIn("test", preview)                                 # the preview gate shows only Cirkitt
-        self.assertNotIn("test", lad.visible_tabs(True, cirkitt_preview=True))
-        self.assertIn("--cirkitt-preview", lad.check_tab_arg("cirkitt", False, False))
-        self.assertEqual(lad.check_tab_arg("cirkitt", False, False, cirkitt_preview=True), "")
         self.assertIn("developer mode", lad.check_tab_arg("test", False, False))
-        self.assertIn("type dev", lad.check_tab_arg("test", False, False, cirkitt_preview=True))
         self.assertEqual(lad.check_tab_arg("test", True, True), "")       # a --snapshot-admin test picture
-        everything = lad.visible_tabs(True, developer=True, cirkitt_preview=True)
+        everything = lad.visible_tabs(True, developer=True)
         self.assertEqual(everything, lad.TABS)
         self.assertEqual(lad.keys_text(everything), "1-9, 0, - (first 11)")      # no key for the twelfth tab
         self.assertIsNone(lad.tab_for_key("x", developer))
-        self.assertIn("admin mode", lad.check_tab_arg("users", False, False, cirkitt_preview=True))
+        self.assertIn("admin mode", lad.check_tab_arg("users", False, False))
+
+    def test_cirkitt_tab_only_in_developer_mode(self) -> None:
+        """D-217 (owner, 2026-12-19): the Cirkitt Designer tab needs developer mode; --cirkitt-preview no
+        longer shows it."""
+        # Off: hidden in normal mode, in admin mode and while a lap runs.
+        for admin, lap in ((False, False), (True, False), (False, True), (True, True)):
+            self.assertNotIn("cirkitt", lad.visible_tabs(admin, lap))
+        # On: shown.
+        self.assertIn("cirkitt", lad.visible_tabs(True, developer=True))
+        self.assertIn("cirkitt", lad.visible_tabs(False, developer=True))
+        # Toggling developer mode off removes it again (admin mode may stay on).
+        on = lad.visible_tabs(True, False, True)
+        off = lad.visible_tabs(True, False, False)
+        self.assertIn("cirkitt", on)
+        self.assertNotIn("cirkitt", off)
+        self.assertIn("users", off)
+        # --tab cirkitt is refused like any developer tab, except in a --snapshot-admin test picture.
+        self.assertIn("type dev", lad.check_tab_arg("cirkitt", False, False))
+        self.assertIn("type dev", lad.check_tab_arg("cirkitt", True, False))
+        self.assertEqual(lad.check_tab_arg("cirkitt", True, True), "")
+
+    def test_cirkitt_preview_flag_is_ignored(self) -> None:
+        """The flag is still accepted, so old command lines start, but it shows nothing."""
+        from services.pi_services import link_monitor_gui as gui
+
+        args = lm.build_parser().parse_args(["--gui", "--cirkitt-preview"])
+        self.assertTrue(args.cirkitt_preview)
+        args = lm.build_parser().parse_args(["--gui", "--demo", "--tab", "cirkitt", "--cirkitt-preview"])
+        self.assertEqual(gui.run_gui(args), 2)
 
     def test_banner_says_which_mode(self) -> None:
         self.assertTrue(lad.banner_text("tester", 600).startswith("ADMIN MODE · tester"))

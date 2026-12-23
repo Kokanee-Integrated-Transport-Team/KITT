@@ -11,8 +11,8 @@ Test and LIVE say which step brings them.
 
 No serial port, no command, no device. It never writes the repository's files: edits go to a draft on
 the Pi (cirkitt_edit.py) and exports go where the person chooses. The tab is a developer-mode tab (row X10 of
-docs/permission-modes.md). Developer mode is not built yet, so KITT LINK shows it only when started
-with --cirkitt-preview: a PLACEHOLDER gate, to be replaced by kitt_modes.py.
+docs/permission-modes.md, D-217): KITT LINK builds it the first time developer mode is on (dev in the
+Console) and hides it when developer mode ends.
 
 GTK 3 through the caller's gi modules (passed in, as the rest of KITT LINK does).
 """
@@ -48,10 +48,9 @@ VERDICT_COLOURS = {cc.FAIL: "#C62828", ce.ERROR: "#C62828", cc.WARN: "#B45309", 
 VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.WARN, cc.CANNOT, cc.OK, ce.INFO, cc.SKIP))}
 # Halo around a wire whose own checks found a problem (rgba).
 HALOS = {cc.FAIL: (0.78, 0.16, 0.16, 0.35), cc.WARN: (0.95, 0.60, 0.05, 0.35)}
-HEADER = ("CIRKITT DESIGNER · DEVELOPER PREVIEW",
-          "Shown because KITT LINK was started with --cirkitt-preview (a placeholder until developer mode "
-          "exists). Edits go to a draft, never to the repository's files. Draft wiring with placeholders: "
-          "do not wire from this.")
+HEADER = ("CIRKITT DESIGNER · DEVELOPER MODE",
+          "Shown in developer mode only. Edits go to a draft, never to the repository's files. Draft wiring "
+          "with placeholders: do not wire from this.")
 
 
 def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None
