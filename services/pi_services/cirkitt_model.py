@@ -186,6 +186,7 @@ class Short:
     source: str
     fixed: str = ""
     file: str = ""
+    status: str = ls.PLACEHOLDER             # known once the record is checked; placeholder rows are marked
 
 
 @dataclass
@@ -430,8 +431,14 @@ def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], t
     joined = {b for t in turnouts if t.id in positions for b in t.blocks}
     if joined and not set(blocks) <= joined:
         raise ModelError(f"{where}: blocks {', '.join(sorted(set(blocks) - joined))} are not blocks its turnouts join")
+    unknown = sorted(set(raw) - {"blocks", "turnouts", "source", "fixed", "status", "notes"} - ({"fixed"} if tested else set()))
+    if unknown or (tested and "fixed" in raw):
+        raise ModelError(f"{where}: unknown key(s) {', '.join(unknown or ['fixed'])}")
+    status = _text(raw, "status", where, ls.PLACEHOLDER)
+    if status not in STATUSES:
+        raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
     return Short(blocks, tuple(sorted(positions.items())), _fact(raw, "source", where, True),
-                 "" if tested else _fact(raw, "fixed", where, False), file)
+                 "" if tested else _fact(raw, "fixed", where, False), file, status)
 
 
 def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]]) -> Wiring:
