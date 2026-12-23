@@ -55,10 +55,12 @@ HEADER = ("CIRKITT DESIGNER · DEVELOPER MODE",
 
 def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None,
                   settings: Optional[Dict[str, float]] = None, settings_source: str = "",
-                  settings_error: str = "") -> List[Tuple[str, str, str, str]]:
+                  settings_error: str = "", inventory_error: Optional[str] = None) -> List[Tuple[str, str, str, str]]:
     """(verdict, item, check, detail) from the load checks, the ERC and the inventory cross-checks,
     worst first. With ``settings_error`` (a settings file that cannot be used) no threshold check is
-    run: an ERROR row naming the file comes first and one CANNOT CHECK row stands for the checks."""
+    run: an ERROR row naming the file comes first and one CANNOT CHECK row stands for the checks.
+    ``inventory_error``: why the inventory could not be read (None: not asked for); it gives a CANNOT
+    CHECK row."""
     rows: List[Tuple[str, str, str, str]] = []
     first: List[Tuple[str, str, str, str]] = []
     if settings_error:
@@ -76,7 +78,7 @@ def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inve
             for r in wc.run(wiring, settings, settings_source, flag_settings=system is None):
                 detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
                 rows.append((r.verdict, r.subject, r.check, detail))
-    for f in cinv.run(wiring, inventory):
+    for f in cinv.run(wiring, inventory, problem=inventory_error):
         rows.append((f.level, f.subject, f.rule, f.text))
     return first + sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
 
@@ -107,6 +109,7 @@ class Model:
         self.draft: Optional[ed.Draft] = None
         self.editing = False
         self.stages: Dict[str, str] = {}
+        self.badges: Dict[str, str] = {}          # place id -> badge text (a retired item's reason)
         self.wire_flags: Dict[str, str] = {}      # wire id -> worst per-wire check
         self.system: Optional[ls.System] = None
         self.wiring: Optional[cm.Wiring] = None
@@ -144,11 +147,13 @@ class Model:
             self.inventory, self.inventory_error = cinv.load()
         except Exception as exc:      # as above
             self.inventory, self.inventory_error = None, f"{type(exc).__name__}: {exc}"
-        stages = {place: item.stage for place, item in cinv.stage_by_place(self.inventory).items()}
+        by_place = cinv.stage_by_place(self.inventory)
+        stages = {place: cinv.stage_of(item) for place, item in by_place.items()}
         self.stages = stages
+        self.badges = {place: cinv.badge_word(item) for place, item in by_place.items() if item.retired}
         try:
             self.wiring = self.draft.wiring() if (self.editing and self.draft) else cm.load_wiring(self.system_path)
-            self.scene = cs.build_scene(self.wiring, stages)
+            self.scene = cs.build_scene(self.wiring, stages, self.badges)
             self.wire_flags = self.flags()
         except cm.ModelError as exc:
             self.wiring, self.scene = None, None
@@ -191,11 +196,19 @@ class Model:
         """Rebuild from the draft after a change (the change was already checked)."""
         try:
             self.wiring = self.draft.wiring()
-            self.scene = cs.build_scene(self.wiring, self.stages)
+            self.scene = cs.build_scene(self.wiring, self.stages, self.badges)
             self.wire_flags = self.flags()
             self.error = ""
         except Exception as exc:
             self.wiring, self.scene, self.error = None, None, f"{type(exc).__name__}: {exc}"
+
+
+def fit_badge(word: str, room: float, measure) -> str:
+    """The badge text that fits in ``room`` (``measure(text)``: its width with padding). A reason that does
+    not fit is dropped and the badge shows its first word alone (RETIRED); place_details keeps the reason."""
+    if measure(word) <= room:
+        return word
+    return word.split(":", 1)[0]
 
 
 def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float, offset: Tuple[float, float],
@@ -293,9 +306,12 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
             text(box.x + 6, box.y + 4, f"{box.ref}  {box.title}", 11, edge, bold=True)
             if box.stage:
                 fill, ink = cinv.STAGE_RGB.get(box.stage, ((0.9, 0.9, 0.9), (0.3, 0.3, 0.3)))
-                word = box.stage.upper()
-                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
                 cr.set_font_size(9)
+                part_width = cr.text_extents(box.part + ("  PLACEHOLDER" if box.placeholder else "")).x_advance
+                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                word = fit_badge(box.badge or box.stage.upper(), box.w - part_width - 18,
+                                 lambda t: cr.text_extents(t).x_advance + 8)
                 width = cr.text_extents(word).x_advance + 8
                 cr.rectangle(box.x + box.w - width - 4, box.y + 18, width, 13)
                 cr.set_source_rgb(*fill)
@@ -836,7 +852,10 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         for pin, can, used in ki.pin_map_rows(inv):
             pin_store.append([pin, can, used])
         counts = ", ".join(f"{n} {ki.STAGE_LABELS[stage]}" for stage, n, _units in ki.stage_counts(inv) if n)
-        lines = [f"{len(inv.items)} devices in hardware/wiring/inventory.toml: {counts}.",
+        retired = inv.retired_items()
+        lines = [f"{len(inv.active().items)} devices in service in hardware/wiring/inventory.toml: {counts}."
+                 + (" Retired, not counted: " + "; ".join(f"{i.id} ({i.retired_reason})" for i in retired) + "."
+                    if retired else ""),
                  *ki.verdict(ki.capacity(inv)),
                  "Pins marked * are proposed, not in the firmware. The inventory owns stages and pin assignments; "
                  "Cirkitt checks the wiring against them (Simulate)."]
@@ -1164,9 +1183,14 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
                 schedule.append(list(row) + [verdict, VERDICT_COLOURS.get(verdict, "#202020")])
         for verdict, item, check, detail in simulate_rows(model.system, model.wiring, model.inventory,
                                                            model.settings, model.settings_source,
-                                                           model.settings_error):
+                                                           model.settings_error, model.inventory_error):
             results.append([verdict, item, check, detail, VERDICT_COLOURS.get(verdict, "#202020")])
         markup = status_markup(model)
+        if model.inventory is None:
+            markup = (markup + "\n" if markup else "") + (
+                f'<span foreground="#C62828" weight="bold">Cannot read the device inventory: </span>'
+                f'<span foreground="#C62828">{_escape(model.inventory_error)}. The inventory cross-checks in '
+                f'Simulate did not run (CANNOT CHECK).</span>')
         if markup is not None:
             status.set_markup(markup)
         fill_build()

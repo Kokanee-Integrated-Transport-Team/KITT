@@ -113,13 +113,71 @@ class DetectorStageTests(unittest.TestCase):
         found = cinv.check_detectors(inventory(self.item("tested")), self.layout_with(False))
         self.assertEqual(levels(found, "detector stage"), [ce.OK])
 
-    def test_a_detector_with_no_item(self) -> None:
-        self.assertEqual(levels(cinv.check_detectors(inventory(), self.layout_with(True)), "detector stage"),
+    def test_a_commissioned_detector_with_no_item_is_an_error(self) -> None:
+        found = cinv.check_detectors(inventory(), self.layout_with(True))
+        self.assertEqual(levels(found, "detector stage"), [ce.ERROR])
+        self.assertIn("no item in service", found[0].text)
+
+    def test_an_uncommissioned_detector_with_no_item_is_a_warning(self) -> None:
+        self.assertEqual(levels(cinv.check_detectors(inventory(), self.layout_with(False)), "detector stage"),
                          [ce.WARN])
+
+    def test_a_retired_item_does_not_stand_for_a_commissioned_detector(self) -> None:
+        raw = self.item("confirmed")
+        raw.update(retired="2026-12-15", retired_reason="burn damage (D-206)")
+        found = cinv.check_detectors(inventory(raw), self.layout_with(True))
+        self.assertEqual(levels(found, "detector stage"), [ce.ERROR])
+
+    def test_unreadable_inventory_gives_a_cannot_check_row(self) -> None:
+        found = cinv.run(None, None, problem="bad TOML")
+        self.assertEqual([(f.level, f.rule) for f in found], [(ce.CANNOT, "inventory")])
+        self.assertIn("bad TOML", found[0].text)
+        self.assertIn("commissioned", found[0].text)
+        self.assertEqual(cinv.run(None, None), [])
+
+    def test_unreadable_inventory_with_no_reason_still_gives_the_row(self) -> None:
+        rows = cinv.run(None, None, problem="")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].level, ce.CANNOT)
+        self.assertIn("no reason given", rows[0].text)
 
     def test_unreadable_layout(self) -> None:
         found = cinv.check_detectors(inventory(), self.layout / "no-such-folder")
         self.assertEqual(found[0].level, ce.CANNOT)
+
+
+class RetiredItemTests(unittest.TestCase):
+    def retired(self, **extra):
+        raw = {"retired": "2026-12-15", "retired_reason": "burn damage in the fault (D-206)"}
+        raw.update(extra)
+        return detector("confirmed", **raw)
+
+    def test_retired_items_are_not_checked(self) -> None:
+        w = bench.wiring([("W1", "det:LOGIC", "mega:D2")])
+        self.assertEqual(levels(cinv.check_items(w, inventory(detector())), "wired as assigned"), [ce.OK])
+        self.assertEqual(levels(cinv.check_items(w, inventory(self.retired())), "wired as assigned"), [])
+
+    def test_retired_shows_as_retired_with_its_reason(self) -> None:
+        w = bench.wiring([("W1", "det:LOGIC", "mega:D2")])
+        inv = inventory(self.retired())
+        item = cinv.stage_by_place(inv)["det"]
+        self.assertEqual(cinv.stage_of(item), "retired")
+        self.assertEqual(cinv.badge_word(item), "RETIRED: burn damage in the fault (D-206)")
+        self.assertIn("retired", cinv.STAGE_RGB)
+        scene = cs.build_scene(w, {"det": cinv.stage_of(item)}, {"det": cinv.badge_word(item)})
+        self.assertEqual(scene.boxes["det"].stage, "retired")
+        self.assertIn("D-206", scene.boxes["det"].badge)
+        text = "\n".join(cs.place_details(w, "det", item))
+        self.assertIn("Stage: retired 2026-12-15, burn damage in the fault (D-206)", text)
+        self.assertNotIn("confirmed", text)
+
+    def test_an_item_in_service_wins_over_a_retired_one_for_the_same_place(self) -> None:
+        new = detector("installed", id="det_2")
+        self.assertEqual(cinv.stage_by_place(inventory(self.retired(), new))["det"].id, "det_2")
+
+    def test_a_long_reason_is_shortened_in_the_badge(self) -> None:
+        item = cinv.stage_by_place(inventory(self.retired(retired_reason="x" * 80)))["det"]
+        self.assertLessEqual(len(cinv.badge_word(item)), len("RETIRED: ") + cinv.BADGE_REASON_CHARS)
 
 
 class SceneStageTests(unittest.TestCase):
@@ -139,7 +197,7 @@ class SceneStageTests(unittest.TestCase):
         inv, problem = cinv.load()
         self.assertIsNotNone(inv, problem)
         self.assertEqual(cinv.stage_by_place(inv)["bd20"].id, "bd20_b1")
-        self.assertEqual(cinv.stage_by_place(inv)["csb1"].stage, "confirmed")
+        self.assertEqual(cinv.stage_of(cinv.stage_by_place(inv)["csb1"]), "retired")
 
 
 if __name__ == "__main__":
