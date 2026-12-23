@@ -65,7 +65,22 @@ python3 -m services.pi_services.cirkitt_checks
 ```
 
 Each result is OK, WARN, FAIL, CANNOT CHECK (with the facts it still needs) or NOT CHECKED (mains
-wiring). A fact that is not in the file is reported as missing; it is never guessed. The thresholds
+wiring).
+
+Mains is found whatever the tags (D-612, #261): a device with `mains = true`, a supply with `supply_v`
+above 30 V, or a device with no power feed that an `ac` link leaves (the outlet) is on the mains side, and
+so is every device fed from it, except a supply whose `supply_v` is 30 V or less (a PSU). A link is mains
+when it is tagged `ac`, touches a mains-side device, or is above 30 V; a wire is mains when its link is, or
+when its pins join a mains-side device. Mains rows are NOT CHECKED: OK rows are dropped, WARN and FAIL
+rows stay. A device downstream of mains whose voltage cannot be told (a supply with no `supply_v`, or one
+whose links out are tagged `dc` or `dcc`) gives its links and wires a `mains side` CANNOT CHECK row
+asking for `supply_v`; no row of theirs reads OK. The ERC's voltage-domain rule reports a conductor that
+joins two domains (mains, DCC, DC of different voltages) as ERROR; on mains, every pin of a part rated for
+low voltage is ERROR, and a pin whose part file says nothing is CANNOT CHECK. 30 V is the CSA C22.1
+extra-low-voltage limit as remembered (UNVERIFIED); it may only ever be lowered (D-578). Limits: line,
+neutral and earth are one mains domain; an outlet whose links are all tagged another net, with no
+`supply_v`, `mains = true` or `volts` above 30 V, is not found; an unrated supply with only a logic link
+out is not flagged. A fact that is not in the file is reported as missing; it is never guessed. The thresholds
 are adjustable settings (D-334): the defaults are the values in `docs/cirkitt-designer.md` 9.5, and
 `hardware/wiring/cirkitt-settings.toml`, when it exists, changes them for the command line, the
 routing report and the Cirkitt GUI. A value outside its recommended range on the strict side is flagged on every report; a value
@@ -81,6 +96,7 @@ metres (the report also shows feet and inches).
 | On | Field | Meaning |
 |---|---|---|
 | device | `supply_v`, `supply_a` | a supply's output voltage and current rating |
+| device | `mains` | `true`: the device is on the mains side (an outlet, strip, relay or switch on mains) |
 | device | `draw_a` | worst-case current the device draws; on a track, the trains on it |
 | device | `dcc_source` | `true` for a command station or booster output stage (makes DCC track power), `false` for a device that only passes or uses DCC (a detector, reverse-loop module or rectifier). Unset: a device that is not a track section with DCC links out and none in is taken as a booster; one with a DCC link in reads CANNOT CHECK on its DCC group until this is recorded. Recorded `false` with DCC links out and none in also reads CANNOT CHECK (the record contradicts itself). A booster's DCC signal input is recorded as a logic link |
 | link | `net` | `dc`, `ac` (mains: not checked), `dcc` (track power) or `logic` |

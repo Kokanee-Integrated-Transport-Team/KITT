@@ -360,9 +360,10 @@ supply_v = 12.0                    # a supply's output voltage
 supply_a = 5.0                     # a supply's current rating
 draw_a = 0.2                       # worst-case draw of the device itself (on a track: its trains)
 dcc_source = false                 # true: a command station or booster output stage; false: passes or uses DCC
+mains = true                       # on the mains side (an outlet, strip, relay or switch on mains); see below
 
 [[links]]                          # existing fields unchanged; optional electrical facts:
-net = "dcc"                        # dc | ac (mains: not checked) | dcc | logic
+net = "dcc"                        # dc | ac (mains: not checked) | dcc | logic; mains is also found by place or volts
 volts = 5.0                        # when no supply upstream records supply_v
 awg = 14                           # 10-30
 colour = "red/black"
