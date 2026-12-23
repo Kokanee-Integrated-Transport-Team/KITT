@@ -337,6 +337,9 @@ class CheckTests(unittest.TestCase):
     def test_switch_checks_each_decide_alone(self) -> None:
         # each probe is caught by one switch check only (Ron's mutants 04 to 07 and 26)
         self.assertEqual(rows(actuator="sw1", power="sw1:IN", switch="sw1")["actuator power"].verdict, cc.FAIL)
+        loop = [{"id": "W9", "from": "sw1:OUT", "to": "sw1:IN"}]     # only the switch-is-actuator check decides
+        self.assertEqual(rows(actuator="sw1", power="sw1:IN", switch="sw1", wires=loop)["actuator power"].verdict,
+                         cc.FAIL)
         self.assertEqual(rows(switch="mega", wires=[])["actuator power"].verdict, cc.FAIL)
         self.assertEqual(rows(switch="ir1", wires=[])["actuator power"].verdict, cc.FAIL)
         fed = [{"id": "W2", "from": "psu:V_POS", "to": "sw1:IN"}, {"id": "W8", "from": "sw1:OUT", "to": "sw2:IN"}]
