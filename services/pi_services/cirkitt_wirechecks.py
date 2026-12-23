@@ -104,10 +104,11 @@ def mains_reason(wiring: cm.Wiring, wire: cm.Wire) -> str:
     devices = cc.mains_devices(wiring.system)
     if not devices:
         return ""
+    from services.pi_services import cirkitt_erc as ce     # here: the ERC's split of a relay's pins (R3-N3)
     for net in wiring.nets():
         if wire.id in net.wires:
-            for place, _pin in net.pins:
-                if place in devices:
+            for place, pin in net.pins:
+                if place in devices and pin in ce.mains_pins(wiring.part_of(place)):
                     return f"on the mains side, joined to {wiring.places[place].title}"
     return ""
 
