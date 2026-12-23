@@ -177,7 +177,8 @@ These rules belong to whatever drives the lamps (the turnout controller, D-305, 
 5. **Failed lamp:** a burnt-out LED cannot be sensed by the planned drivers (UNVERIFIED until item K is chosen).
    Under CROR rule 27(b), when a signal has some lamps out and a green or yellow lamp still shows, a movement
    may, when practicable, pass it at Slow through turnouts, prepared to stop at the next signal. The exception:
-   when only a steady yellow shows in the bottom position and one or all of the other positions are dark, it is read as
+   when only a steady yellow shows in the bottom position and one or all of the other positions are dark, it is
+   read as
    Restricting, for a movement already approaching at Restricted speed or prepared to stop or to keep to
    Restricted or Reduced speed. A person driving by hand applies rule 27 to what they see (D-626). KITT's
    automatic moves do not read the lamps: EX-RAIL gates each move on its own decision and on the controller's
@@ -246,7 +247,8 @@ while the Mega is in reset (lamps lit, against D-397), and D13 is kept off lamps
 the reader-reset pins D11, D12, D29), with none spare. D22 to D24 are free only if the RFID readers move to
 hardware serial (the J-15 proposal). With SPI readers they are chip selects, but D14 to D19 (the readers'
 serial ports under J-15) are then free instead, so the count still reaches 15; SPI readers are themselves not
-possible as drawn (J-14). UNVERIFIED until J-15 is decided. In either case the optional reader resets and a DV lamp (3 more per
+possible as drawn (J-14). UNVERIFIED until J-15 is decided. In either case the optional reader resets and a DV lamp
+(3 more per
 turnout) do not fit without another driver. A Nano controller (D-408 is not final) would need a second PCA9685
 (UNVERIFIED). This is owner question Q1 and goes to the D-525 report with KQ-1.
 
@@ -261,7 +263,8 @@ unknown IR is fouled (D-001), an unknown district is dead (D-412, D-589), an unk
 
 KITT's signals display what the interlocking has decided, and **trains and people driving by hand obey them**
 (owner, D-626). EX-RAIL never releases a train past a signal at 439, and a hand-driven train is capped to the
-speed the signal ahead permits; a signal that drops within a train's stopping distance can still be passed (3.9). A late or lost aspect packet can make a signal
+speed the signal ahead permits; a signal that drops within a train's stopping distance can still be passed (3.9). A
+late or lost aspect packet can make a signal
 more restrictive than the interlocking, or less restrictive for no longer than the controller's aspect window
 (4.4), and the controller's own checks (Part 4.3) make sure that a signal's own inputs never let it be less
 restrictive for longer than their freshness windows.
@@ -345,8 +348,8 @@ This replaces PR #129 section 4 and PR #121 section 6, which put the lock in the
 - **The node's own lock** (TI, D-548): the node refuses every throw, from EX-RAIL or from a hand throw at the Pi's
   screen, while any signal over its points shows anything but 439, and while its IR reads fouled or unknown.
 - **Approach locking.** When a cleared signal is taken back to 439 with a train possibly approaching, the route
-  stays reserved in EX-RAIL until one of: the train is known past (the block beyond goes occupied and the blocks
-  over the points then read clear); the approach block was known clear when the signal was taken back and stayed
+  stays reserved in EX-RAIL until one of: the train is known past (passed as defined in 3.9, and the blocks over
+  the points then read clear); the approach block was known clear when the signal was taken back and stayed
   clear; or the approach time has run (proposed 30 s, PR #121 Q11). On the node, the same approach time runs after
   any proceed aspect over its points drops to 439: throws stay refused until it ends. Unknown never releases a lock.
 - **Pi offline:** the lined and block-clear latches expire (D-400, D-587), so every signal goes to 439 and nothing
@@ -365,7 +368,8 @@ This replaces PR #129 section 4 and PR #121 section 6, which put the lock in the
 Rule 438's indication is set by special instructions at each place it is used. KITT's are:
 
 - **SI-1, Take Siding.** On the signal leading into a loading or unloading siding (D-506, D-522 L4), 438 replaces
-  435 when the beer run is in progress for this train, needs 1 to 8 hold for the route into the siding, the siding
+  431 or 435 (and on a zone entrance route, D-649, it is the only proceed aspect) when the beer run is in progress
+  for this train, needs 1 to 8 hold for the route into the siding, the siding
   is known clear, and for the loading siding the elevator reports BOTTOM (D-265, D-510) and its track cut-out has
   power (D-506). Indication: enter at Restricted speed (the creep speed, D-517 DR6) and stop at the spot.
 - **SI-2, held while loading or unloading.** The signal leading out of the siding shows 439 from the moment the train
@@ -378,7 +382,8 @@ Only the signals named in an SI may show 438: the controller refuses 438 anywher
 as a Slow aspect, so a facing signal shows it only where the route into the siding is a Slow route at that
 location (4.3 item 4). Each beer siding leaves its turnout by the diverging leg, and both the reference model and
 the controller enforce it: 438 is offered only on a route that leaves the signal's own turnout by the diverging
-leg, and a facing signal shows it only with its points diverging (4.3 item 6). The spots are named parameters (D-517 DR1). On the test oval they are not chosen; the south straight is barred
+leg, and a facing signal shows it only with its points diverging (4.3 item 6). The spots are named parameters
+(D-517 DR1). On the test oval they are not chosen; the south straight is barred
 while its shorts are unfixed (D-323). On the full layout the sidings are on the room side of the east leg (D-549).
 
 ### 3.7 Rules covered and not used
@@ -429,54 +434,99 @@ under rule 27(a) anyway). Until the sensors are commissioned every signal shows 
 lit until then **no hand drive can move under D-635**, not only the named exceptions of Q7 (Q13 asks the owner to
 confirm).
 
-**What KITT can sense.** Trains are detected by block (BD20, D-587), by each turnout's IR foul beams, which sit just
-past every signal at that turnout, and by the stop-spot beams of the beer sidings (D-416). A point inside a block
-other than a beam cannot be seen. Where each foul beam sits against its signals is UNVERIFIED (installation).
+**What KITT can sense.** Blocks, by BD20 current detection (D-587), which sees only axles that draw current: a
+vehicle ahead of the first drawing axle is not seen, and only the last car has a resistor wheelset (commissioning).
+Each turnout's IR foul beam (D-416), one per turnout in its fouling zone: near the two leg signals, but a turnout
+length past the facing signal; it reports any object in the beam and can read CLEAR in the gaps between cars. The
+stop-spot beams of the beer sidings (D-517 DR3), and the siding IR beams near each end of each bypass on the oval
+(occupancy.toml `[[siding_ir]]`, placeholders). A point inside a block other than a beam cannot be seen. Beam
+count, place and gap behaviour are UNVERIFIED (installation, 5.3 item 13).
 
-**Passing a signal.** A signal at a turnout counts as passed by a train when that turnout's IR goes FOULED while the
-route over it is reserved for that train. From then on the next signal governs, and the signal's return to 439 is
-the normal return to Stop behind the train, not a stop event. The route and the IR lock stay held for the train
-until its points read clear and the blocks over them read clear (3.5).
+**Passing a signal.** One definition, used here and in 3.5. A signal at a turnout counts as passed by a train only
+when all of these hold:
+
+1. the turnout's IR goes FOULED in a fresh reading (a stale or missing IR is never a pass);
+2. the train has been in the approach block long enough, at its commanded step, to reach the beam (a bench
+   minimum, UNVERIFIED);
+3. the block past the points on the reserved route goes OCCUPIED within a bounded time (a bench value).
+
+Until (3) is seen, the train is held to the lower of its step and Slow. If (1) comes without (2), or (3) does not
+follow in time, it is treated as a drop before the signal is passed: stop and alert (D-001). A foul that arrives
+after the train has truly reached the points looks the same as the train's own foul; the stop-point sensors of
+D-635 (a) close that gap. The controller reports the reason with each aspect in one frame (439 because of IR), so
+a "439 shown" report cannot arrive ahead of the IR reading of the same period; where that is not possible, the drop
+is judged only after the IR reading of the same report period is in hand, and the added delay goes into the
+margin. "Passed" is latched for the train until its route is released: a beam reading CLEAR between cars does not
+undo it, and a signal already passed is not cleared again for the same reservation. From then on the signal's
+return to 439 is the normal return to Stop behind the train, and the route and the IR lock stay held until the
+points and the blocks over them read clear (3.5).
 
 **Which signal a train is approaching.** Every block on the oval is the approach block of two signals facing
-opposite ways, so it depends on the train's running direction on the track. That comes from the order in which the
-two RFID readers of a block read its tag (D-409, D-485; docs/commissioning.md). A tag gives no direction, and the
-Throttle's forward bit is relative to the loco, so it counts only relative to an orientation the reads have proved;
-a mismatch is a stop and an alert. Until the direction is proved, the cap is the most restrictive of both signals
-whose approach block the train is in. A newly placed loco gets its first proof by a creep move allowed only with
-both signals of its block at 439 and the margin clear, or by a person's typed confirmation (UNVERIFIED, design
-point). A train across a block joint takes the most restrictive cap of the two blocks.
+opposite ways, so it depends on the train's running direction. That comes from the order in which the two RFID
+readers of a block read its tag (D-409, D-485; docs/commissioning.md), with D-584 JQ-12's longer pairing window on
+the curve blocks, where all four facing signals have their approach blocks; an ambiguous pair counts as unproved.
+UNVERIFIED: reader places (placeholders), reads at speed. The Throttle's forward bit counts only relative to an
+orientation the reads have proved; a mismatch is a stop and an alert. Until the direction is proved, the cap is
+the most restrictive of both signals whose approach block the train is in. **A newly placed loco** gets its first
+proof from a person's typed, logged confirmation of its orientation, and a mismatch at its first RFID pair is a
+stop and an alert; a loco lifted and set down again loses its proof and needs a new confirmation (UNVERIFIED,
+design point). Which blocks hold one train is itself tracked, not sensed: a BD20 cannot tell one train across a
+joint from two trains (UNVERIFIED, 5.3 item 13).
 
-**The speed rule (automatic moves and the hand cap alike)**, keyed to the signal ahead whose approach block the
-train is in, taking the more restrictive of EX-RAIL's decision and the controller's report:
+**The speed rule (automatic moves and the hand cap alike).** The speed is the lowest of:
 
-| Signal ahead shows | Speed from entry to its approach block |
+- (i) the row below for the first signal ahead, in the proved running direction, not yet passed, taking the more
+  restrictive of EX-RAIL's decision and the controller's report (a missing or stale decision or report counts as
+  439); and
+- (ii) the Slow step kept from any signal passed under a Slow aspect, until the blocks over that signal's points
+  read clear.
+
+| First signal ahead not yet passed shows | Speed from entry to its approach block |
 |---|---|
-| 439, or a dark or stale signal, or a block end marker (3.3) | zero: stop on entry, with the margin |
-| 431, 434 or 435 | the Slow step, kept until the blocks over that signal's points read clear |
-| 438, under its special instruction | the creep speed |
+| 439, dark or stale | a low step, stopping at a sensed stop point with the margin where one exists; otherwise zero, stop on entry (below) |
+| a block end marker (3.3), under 411 or 435 | the Slow or normal step, stopping with the margin before the marker |
+| 431, 434 or 435 | the Slow step |
+| 438, under its special instruction | the creep speed until the train stops at the spot (below) |
 | 405, 409 or 411 | the normal step |
 
-Under this rule 409 and 411 come out as the CROR intends: the train meets the next signal's own speed on entry to
-its approach block. The rule is pinned for the reference model in the generator PR. The speeds never exceed the
-drive limits (M-01, D-256, D-309).
+Worked example on the oval: a train leaving the north bypass past T1S under 431 is on T1's diverging points inside
+west_curve, which is T4F's approach block. Row (i) for T4F may be the normal step, but (ii) keeps Slow until
+west_curve reads clear, so the points are run at Slow. The rule is pinned for the reference model in the generator
+PR. A train across a block joint takes the lowest speed over its blocks, each keyed to its own first signal not yet
+passed; a change of direction while across a joint, or while its own turnout's IR is fouled, gives zero and an
+alert. The speeds never exceed the drive limits (M-01, D-256, D-309).
 
-**The margin.** The reaction distance (the worst-case delay from a train entering a block to the stop reaching the
-decoder, BD20 to node to CAN to the Pi to the CSB1 to the track, times the approach speed; P5-123 has no figures
-yet) plus the stopping distance with momentum (P5-34) must fit inside the approach block before the signal. Where
-it does not, the train enters at a lower step whose margin does fit, automatic or hand-driven. Both distances are
-bench measurements (5.3).
+**Stopping where a train has room.** Under a 439 ahead, stopping on entry to the approach block leaves the train's
+rear on the turnout it has just used: on the oval every route is one block long and the turnouts sit inside the
+curve blocks, so a train that meets a 439 on a bypass stops with its tail on the turnout, the turnout's signals stay
+at 439 and the main through it is shut. Where a sensed stop point exists (the siding IR beams on the oval, the
+D-635 (a) sensors later), the train runs at a low step from entry and stops at that beam, with the margin measured
+from it. Where none exists, the train stops on entry and the turnout behind it stays fouled; a meet that needs the
+yielding train clear of its turnout cannot be run there.
+
+**Beer siding entry (438).** Under 438 the train creeps from entry to the 438 signal's approach block until it stops
+at the spot; the stop-spot beam (D-517 DR3) is the stop point, with the reaction and stopping margin at the creep
+speed. The siding's exit signal does not govern before SI-3. A hand drive is stopped at the spot by the drive process
+on the beam's report (UNVERIFIED). A stub siding is entered the same way and stopped at the spot marker's beam.
+
+**The margin.** For any reduction, not only a stop: the reaction distance (the worst-case delay from the sensor to
+the command reaching the decoder: BD20 or beam, node, CAN, gateway, Pi, the latch write or the drive process, the
+serial port, the CSB1 queue and the DCC packet, times the approach speed; P5-123 has no figures yet) plus the
+distance to slow from the approach step to the lower step, momentum included (P5-34), must fit before the point
+where the lower step must hold: the signal for a stop, the governing signal's points for Slow or creep. Where it
+does not fit, the train enters at the lower step. Both distances are bench measurements (5.3 item 13); a polled
+wait in EX-RAIL adds its loop period (5.3 item 10).
 
 **Automatic moves (EX-RAIL).**
 
 - **The gate.** EX-RAIL releases a train into a signal's approach block at the speed above only while it holds that
-  speed's aspect for the signal and route and the controller's fresh report shows it; under 439 the train stops on
-  entry. EX-RAIL never releases a train past a signal at 439.
-- **A drop before the signal is passed.** If the signal drops to 439 after the train has entered its approach block
-  and before it is passed (above), the stop sequence runs at once and an alert is raised. If the drop comes within
-  the train's stopping distance, the train can pass the signal at 439; the design does not claim otherwise.
+  speed's aspect for the signal and route and the controller's fresh report shows it. EX-RAIL never releases a train
+  past a signal at 439.
+- **A drop before the signal is passed** (above): the stop sequence runs at once and an alert is raised. If the drop
+  comes within the train's stopping distance, the train can pass the signal at 439; the design does not claim
+  otherwise.
 - **Stale reports.** EX-RAIL latches do not age, so the Pi-set report of what a signal shows must expire on its own,
-  as D-400 (1) requires for the lined latch (UNVERIFIED, generator PR).
+  as D-400 (1) requires for the lined latch (UNVERIFIED, generator PR, 5.3 item 10).
 
 **Hand-driven trains (D-635).**
 
@@ -484,21 +534,24 @@ bench measurements (5.3).
   drive process, which owns the CSB1 port and keeps the drive limits (D-223), refuses any speed above the cap of
   the speed rule, and the Throttle shows the cap and the signal that sets it. When the cap falls below the speed
   already commanded, the drive process sends the new cap at once.
-- **Asking for a route.** A hand drive gets a proceed aspect only through a route EX-RAIL sets (3.2 input 1). How a
-  Pi Throttle drive asks EX-RAIL for the route ahead is not designed (UNVERIFIED, generator PR).
-- **How the Pi learns EX-RAIL's decision.** DCC-EX 5.6.6 does not report an `ASPECT` send on the serial port, and its
-  status command shows only red, amber and green signal states. So the generated EX-RAIL must print or broadcast
-  each aspect change, or set a flag per aspect class; otherwise the cap rests on the controller's report alone.
+- **Asking for and holding a route.** A hand drive gets a proceed aspect only through a route EX-RAIL sets (3.2
+  input 1). The DCC-EX 5.6.6 parser takes START, RESERVE, FREE, LATCH and UNLATCH on the serial port, so the drive
+  process can ask EX-RAIL to set and reserve the route ahead and to free it once passed; the design of that exchange
+  is for the generator PR (UNVERIFIED). Under D-648 the same applies to a hand-driven beer run into a zone (3.10).
+- **How the Pi learns EX-RAIL's decision.** DCC-EX 5.6.6 does not report an `ASPECT` send on the serial port; `PRINT`
+  writes a fixed string to it, so the generated EX-RAIL prints each aspect change, one `PRINT` per signal and
+  aspect. A missing or stale decision counts as 439 (the cap does not fall back to the controller's report alone).
   UNVERIFIED: the CSB1 serial load, and the firmware on the CSB1 in hand (H3).
 - **Unknown.** A stale or missing aspect counts as 439. An unknown block, or an unproved direction with no
   restrictive pair to fall back on, means zero: stop and alert (D-001).
 - **If the Pi stops**, the CSB1 keeps the last speed with no cap, and D-295 does not cover it (its heartbeat stop is
-  the drive process on the Pi stopping when the viewer's heartbeats stop). So Pi-Throttle hand drives are limited
-  to the accepted gap of CLAUDE.md (the test oval, supervised, a person within reach of the power cut) until a
-  CSB1-side stop exists, for example an EX-RAIL expiry that stops a held loco, or `WAIT_WHILE_RED` on a `SETLOCO`
-  task (UNVERIFIED, 5.3 item 13).
-- **Other hand throttles** (the CSB1 console, WiFi throttles) are kept out while the signals are lit (D-635). How, on
-  the CSB1 as built, is open and UNVERIFIED (Q13).
+  the drive process on the Pi stopping when the viewer's heartbeats stop). The CLAUDE.md accepted gap is granted to
+  the D-317 supervised drive only, which runs with every signal at 439, so it does not cover a hand drive under lit
+  signals. D-441 has decided a CSB1-side Pi-alive expiry that stops every loco; until it is built and bench-proven,
+  Pi-Throttle hand drives under lit signals have no stop for a stopped Pi. Owner question Q15 (SAFETY).
+- **Other hand throttles** (the CSB1 console, WiFi throttles) are kept out while the signals are lit (D-635). On main,
+  `kitt/ex-csb1/myConfig.h` sets `ENABLE_WIFI` and `ENABLE_ETHERNET` false (compile-time), and the USB console is the
+  port the Pi holds; the firmware and config on the replacement CSB1 in hand are UNVERIFIED (H3, Q13).
 - **EX-RAIL as a backstop** is not part of D-635. Facts from the DCC-EX 5.6.6 source, for the later design: no hook
   clamps throttle commands, and a throttle's next speed command overrides an EX-RAIL `SPEED(0)`.
   `WAIT_WHILE_RED` re-sends speed 0 every 500 ms to the one loco its task holds (`SETLOCO`) while an EX-RAIL signal
@@ -511,6 +564,35 @@ bench measurements (5.3).
 stopped at the signal and passing it is known without the foul beam. Before the design, the D-527 checks: the
 sensor type and how it sees a train (IR beam, RFID, current), free inputs on the controller (none spare with 27
 lamps, 2.4), wiring and power to the node, and its place for each signal and direction. All UNVERIFIED.
+
+### 3.10 Beer zone barrier arms (D-639, D-648, D-649, D-651 to D-657)
+
+Owner decisions since this design was drafted, with what they change here. The zone arm design note is being
+redrawn for fail-up (D-657); this section follows the decisions as recorded, and the full design follows with that
+note.
+
+- **Signals:** the facing signal of a siding's entrance turnout shows only 439 or 438 on the route into the siding
+  (D-649 (a)); the reference model applies this per route (`zone_entrance`) and the controller refuses anything else
+  with its points set into the zone (`zone_position`). Read per route, the same signal keeps its normal aspects on
+  the main; read per signal, the oval's T1F and T2F could never clear the main once the north bypass is a beer zone
+  (D-642). Owner question Q16.
+- **Arm signals:** each zone arm gets its own signal at the arm (D-649 (b)), at both ends of each siding (D-651).
+  These are signals with no turnout, outside the turnout-only rule of 2.3 and 5.2 (Q10); the reference model
+  (`choose` refuses a route with no turnout) and the layout module (a location needs a turnout and a leg) need an
+  arm location kind, in a later round with the arm design note.
+- **Proof:** the proceed condition at an arm is the dead section in front of it fed and proven for the right train
+  (D-653), on a zone node per siding (D-652). An arm reading up is never proof: up is its failed state (D-657), and
+  an arm left up after an e-stop (D-655) is not a proceed condition.
+- **Sensing:** a train standing on a dead section draws no current, so its BD20 reads CLEAR. While the section is
+  dead its occupancy is unknown and counts as occupied (D-001), and the stop margin of 3.9 must end before the dead
+  section. Whether a dead section counts as a dead district under D-589 PQ-117 (e-stop every loco) is to settle with
+  4.3 item 2 and `cror_layout.district_errors`.
+- **Timer:** on the 60 s hardware timer's run-out (D-656) the arm signal returns to 439 and the section stays dead;
+  the creep step must take the longest beer train through in 60 s (D-644 measurement).
+- **Hand-driven beer runs (D-648):** a Pi Throttle drive may make a beer run under the D-635 cap, and the arm rises
+  for it on the same proof as for an automatic run. The drive asks for and holds the route into the zone as in 3.9
+  ("Asking for and holding a route"), with the train identified by its RFID reads, and the 438 creep and the stop at
+  the spot apply to it. UNVERIFIED until the generator PR and the arm design note.
 
 ## Part 4. Where it runs
 
@@ -598,7 +680,9 @@ the firmware is not written (the controller board is not final, D-408, and the l
   (an `AUTOSTART` sequence that recomputes each aspect, sends it, waits, and repeats), and send at once on a change.
 - Estimated track time: about 8 ms per extended packet, so about 31 ms per aspect burst. The test oval's 12
   locations take about 0.4 s per refresh cycle; the full layout's 42 at most take about 1.3 s.
-- Proposed: refresh every 1 s on the test oval (2 s on the full layout), node window 2.5 refresh periods. A change
+- Proposed: refresh every 1 s on the test oval (2 s on the full layout), node aspect window 2.5 refresh periods
+  (2.5 s on the oval, the reference model's default; 5 s on the full layout). The node's own IR and point readings
+  are trusted for 0.5 s and its district proof for 1.0 s (`NodeWindow`). A change
   is sent at once, downgrades first.
 - To measure on the bench before any build (Part 5.4): packets per burst, the delay of a signal packet behind
   locomotive packets, the cycle time, and whether the window holds the P5-34 stopping distance.
@@ -669,7 +753,11 @@ the firmware is not written (the controller board is not final, D-408, and the l
    G2R-2 relay on the BOM and order list in place of the 2N7000, the bench checks (a) 1 to 3, and the residual risk
    of a welded relay contact leaving a hung controller lit.
 9. (closed: the Transport Canada pictures show 437's two-head form staggered and 439's in line.)
-10. EX-RAIL capacity: in DCC-EX 5.6.6 latches and reservations share one 256-entry flag array, and a next-signal
+10. EX-RAIL latches (DCC-EX 5.6.6): a latched id reads true whatever its sign, so `AT(-id)` cannot wait for a latch
+    to clear and every wait on a latch going off is a polled `IFNOT` whose loop period counts in the margin; an id
+    that is not latched reads the real pin of the same number, so latch ids must be numbers with no pin or HAL
+    device behind them, checked by a generator test (pin ranges on the CSB1 build UNVERIFIED). Capacity: latches
+    and reservations share one 256-entry flag array, and a next-signal
     aspect per signal is not a latch. How input 9 is held per signal, and the flag count for the full layout, are
     open until the generator PR.
 11. The progression window of 3.1: how long the signal behind can show 405 or 409 after the next signal drops to
@@ -678,7 +766,9 @@ the firmware is not written (the controller board is not final, D-408, and the l
 13. Movement gated on signals (3.9): EX-RAIL waiting on a per-signal state and on the controller's report, and the
     report latch expiring on its own; the reaction delay (P5-123) and the stopping distance with momentum (P5-34)
     against each approach block; where each foul beam sits against its signals; the direction proof from RFID read
-    order and a new loco's first proof; how a Pi Throttle drive asks for a route; how the Pi learns EX-RAIL's
+    order and a new loco's typed confirmation; which blocks hold one train (tracked, not sensed); the pass rule's
+    bench minimum and bounded time; the window in which a signal can drop within a train's stopping distance; how a
+    Pi Throttle drive asks for and holds a route; how the Pi learns EX-RAIL's
     decision; a CSB1-side stop for a stopped Pi; keeping the CSB1 console and WiFi throttles out (Q13); the
     stop-point sensors (D-635 (a), later).
 
@@ -702,7 +792,8 @@ Each card also offers "Wait for stakeholder report" (D-526).
    room for the optional reader resets or a DV lamp. (b) The D-396 count: a two-head facing signal, a one-head
    main-leg signal with an A plate and a plateless one-lamp short-mast siding-leg signal, 12 lamps per turnout;
    every aspect the logic uses is shown except 434 (shown as 435) and 409 at the main-leg signal (shown as 411),
-   both more restrictive, and a main-leg signal's Slow route (none on the oval) is never signalled; 18 pins spare. Advice: (a)
+   both more restrictive, and a main-leg signal's Slow route (none on the oval) is never signalled; 18 pins spare.
+   Advice: (a)
    if D-245's wording stands, (b) if "every aspect KITT uses" is enough. Goes to the D-525 report with KQ-1.
 2. **Q2 (MAJOR), Diverging family.** (a) Use the Slow aspects for diverging routes, with no DV plate or marker.
    (b) Fixed DV plates, on locations that only ever show the Diverging family (the standard CROR way). (c) A lit DV
@@ -745,4 +836,10 @@ Each card also offers "Wait for stakeholder report" (D-526).
     until the sensors are commissioned no hand drive can move (3.9).
 14. **Q14, decided (D-635).** The hand-drive cap is the Pi drive process refusing a speed above the block's cap
     (3.9); stop-point sensors follow on the full layout. Still open, for the owner: the stop margin rule inside the
-    approach block (3.9), set against the P5-34 check.
+    approach block (3.9), set against P5-123 (reaction) and P5-34 (stopping and slowing distance).
+15. **Q15 (SAFETY), a stopped Pi during a hand drive.** D-295 does not cover it, and the CLAUDE.md gap is the D-317
+    supervised drive's only (3.9). Choose: (a) Pi-Throttle hand drives under lit signals wait until D-441's
+    CSB1-side Pi-alive expiry is built and bench-proven; or (b) the owner extends the CLAUDE.md gap to them by name.
+16. **Q16 (SAFETY), D-649 at a zone entrance turnout.** Does "only 439 or 438" apply to the route into the siding
+    only (this design), or to every route of that facing signal? On the oval the second reading would stop the
+    main at T1F and T2F once the north bypass is a beer zone (3.10).
