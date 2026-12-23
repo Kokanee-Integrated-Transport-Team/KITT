@@ -1,0 +1,79 @@
+{
+  "updated": "2026-12-23T07:03:34Z",
+  "status": "Projected whole-build ranges from finances.md F-1 to F-11, C-1 to C-4, the system-review.md bill of quantities and the D-525 report draft 3; most figures are estimates, track prices are unverified web listings, and much wiring, structure, the node and CSB1 supplies and all rolling stock are not yet costed.",
+  "fx": {
+    "USD": 1.4347,
+    "as_of": "2026-12-22",
+    "source": "Bank of Canada Valet API, series FXUSDCAD (daily average, indicative, not a transaction rate): https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=5"
+  },
+  "categories": [
+    {
+      "key": "hardware",
+      "low": 244,
+      "high": 297,
+      "basis": "Approved ESTIMATES: F-7 wall lift (about $156 to $205) plus F-8's unloader ($72.40 or more) and towers ($15.90); F-8's other $41.40 is D-426 lift parts already in F-7, so it is not added again. High adds the $4.00 gap to riley316's corrected BOM ($133.70, handoff/ron.md, not yet in finances.md). Open upper end (D-427 no ceiling). Not costed: hangers, strut, anchors, shelves, L22 catch, enclosures, huts, station and hatch frames, lift sensors, 24 V supply, fixings and guard."
+    },
+    {
+      "key": "track",
+      "low": 1379,
+      "high": 1857,
+      "basis": "ESTIMATE, UNVERIFIED web listings; no track price is in the records. About 300 ft of code 100 flex track as 100 Peco SL-100 36 in lengths at $8.99 (sale) to $11.98 (market price), read 2026-12-23 on the OVR Trains product page (ovrtrains.com); brand not recorded, lengths PENDING SITE (D-600). 12 large radius turnouts (14 at build-out less the north siding's 2, PQ-405 open) at $39.99 to $54.95: these are listings for the Insulfrog SL-88 (an eBay.ca listing and modelebt.com, sold out), not the SL-E88 and SL-E89 named in D-541 (4), and were not re-read on a seller page; a search result showed the SL-E88 at $46.99 at OVR Trains, page not read. Any reuse of the oval's 4 turnouts is not recorded. Not costed: insulated joiners (about 80), rail joiners, spares."
+    },
+    {
+      "key": "rolling",
+      "low": 26,
+      "high": 288,
+      "basis": "F-6 wheelset resistors and glue (about $26.30, approved ESTIMATE; Wire Glue shipping, duty and tax not included). High adds, both ESTIMATES from review/wheelset-3k3-plan-2026-12-21.md: Intermountain metal insulated wheelsets, 12 packs at $20.99, only if the cars need them ($251.88; 10 packs would be $209.90), and a second Wire Glue jar ($6.50, currency not named on the page, taken as USD, $9.33 at 1.4347). Not costed: locomotives and the 30 added cars."
+    },
+    {
+      "key": "controls",
+      "low": 5317,
+      "high": 6930,
+      "basis": "Approved or conditional, $2,875 to $3,164: F-1 ($346.22, currency UNVERIFIED, to $380.85), F-2 ($576.97; high adds the 27 W supply, $12.95 USD), F-3 with its MCP2515 line ($950.54 held lines out to $995.54 held lines in), F-4, F-9 (5-board quote $97.19 USD = $139 to an ESTIMATE of twice that for 10), F-10 (UNVERIFIED), F-11 (currency UNVERIFIED), C-1, C-2 (reader price an ESTIMATE), C-3 ($0 to $51). Proposed, all ESTIMATES: item J changes on the oval's 5 node sets ($85.20 for 10 more regulators; high adds 5 relays at $10.90, computed); keyboard and mouse ($20 to $30, D-544); EPICAC lighting ($30 to $120, docs/epicac.md); full-size build-out $2,307 to $3,476: 8 new turnout nodes (12 turnouts less the oval's 4; 7 if the F-3 spare set goes into service, an assumption) at $237.64 plus $27.94 of item J parts (computed; the $237.64 includes a share of the oval's one-off parts, so it runs high), 3 to 8 monitor and reader nodes at $94.66, a third CSB1 ($164.00 to $132.00 USD), 0 to 27 more PN532 readers at $15.00 (ESTIMATE). Not costed (no price in the records): CSB1 floating supplies, GST60A12 node supplies, F-5 tags, F-11 adapter and cord, RTCs, 6N137 taps, e-stop parts and relays, RailSync resistors, PROG switch, Rev H 24 V supplies, hubs, block lights."
+    },
+    {
+      "key": "wiring",
+      "low": 181,
+      "high": 272,
+      "basis": "C-4 protection parts ($130 to $160, listings, ESTIMATE; includes two USB isolators), 2 A fuse and holder on 17 to 22 node feeds at about $3 (ESTIMATE, not read on a seller page), and high adds one more GFCI adapter if Q-129 (c) calls for it ($45.98, listing read 2026-12-19, UNVERIFIED). Not costed: feeders, 14 AWG district bus, 12 V zone runs, full-size Cat5e, e-stop loop cable, terminal blocks, Q-012 switched bar and stop switch."
+    },
+    {
+      "key": "other",
+      "low": 34,
+      "high": 52,
+      "basis": "ESTIMATE. Label maker for equipment tags (D-449; model not chosen): Brother PT-H110 $34.19 refurbished (out of stock when seen) to about $51.99, both unconfirmed listings from docs/equipment-tags-proposals.md. Tape not included."
+    }
+  ],
+  "total_low": 7181,
+  "total_high": 9696,
+  "options": [
+    {
+      "name": "Keep the north passing siding (PQ-405)",
+      "low": 611,
+      "high": 641,
+      "note": "Not in the totals. Two turnout nodes ($475.28, finances.md section 3), two turnouts ($79.98 to $109.90, UNVERIFIED web listings for the SL-88, as in the track basis) and item J parts for two nodes ($55.88, computed). ESTIMATE."
+    },
+    {
+      "name": "Fourth CSB1 for growth beyond the build-out (PQ-402, D-569)",
+      "low": 164,
+      "high": 189,
+      "note": "Not in the totals. DCC Supply Canada $164.00 (sold out when read) to DCC-EX store $132.00 USD ($189.38 at 1.4347); finances.md section 3 shows $164 to $190 at the older rate. Supply, relay pole and enclosure space not priced. ESTIMATE."
+    },
+    {
+      "name": "8874 shield on the command station (PQ-111)",
+      "low": 0,
+      "high": 58,
+      "note": "Not in the totals. $0 if already owned (not recorded), about $57.70 if bought (ESTIMATE); fit on a CSB1 UNVERIFIED."
+    },
+    {
+      "name": "Full-size build-out controls beyond the phase 1 oval (D-554 scope)",
+      "low": 2307,
+      "high": 3476,
+      "note": "Inside the controls range, shown so the panel can split it out. ESTIMATE. New turnout nodes with item J parts, monitor and reader nodes, third CSB1, extra readers. CSB1 and node supplies are not priced in the records and are not included. Base is 12 turnouts; counts wait on site measurements (D-600). Track and wiring ranges cover the whole build and are not split."
+    }
+  ],
+  "amount_cad": {
+    "F-9": 139
+  },
+  "notes": "Sources: finances.md (F-1 to F-11, C-1 to C-4, section 3), decisions.md rows it cites, system-review.md bill of quantities and item J, review/node-tc-bom-4-turnouts-2026-12-21.md and review/wheelset-3k3-plan-2026-12-21.md, handoff/ron.md (F-8 correction), the D-525 report draft 3, origin/main docs/epicac.md and docs/equipment-tags-proposals.md, and web listings for track only. All CAD before tax, duty and shipping unless a row says otherwise. Approved CAD amounts are used as recorded, including those converted at an older rate; USD-only figures are converted at 1.4347. Only F-9's 5-board figure is a quote; the price for 10 boards is not quoted. Most build-out figures are ESTIMATES; F-1 low, F-10, F-11 and all track prices are UNVERIFIED. Duplicates across sources were counted once (F-8 lift parts, BD20s, readers, Pi supply); the USB isolators in F-3, F-10, C-3 and C-4 are separate units (system-review.md P5-20). The GST60A12 node supplies and the CSB1 supplies have no price in the records and are left out of the ranges. F-3 board type is not final until Phase 5 (Q-141, Q-183). Not costed anywhere: rolling stock, most wiring runs, structure, node and CSB1 supplies, e-stop and relay parts, RTCs, block lights. Spent is not in this file."
+}
