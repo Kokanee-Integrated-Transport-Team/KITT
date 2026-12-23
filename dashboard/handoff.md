@@ -109,6 +109,12 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v100, sent to Bassam II 01:03 UTC 2026-12-23 at `scratchpad/dash/v100.html`, sha256 `202d3a55` (378,723 bytes), to be
+  published instead of v98 and v99 (it includes both): owner, 'collapse the already taken Claude tasks while keep the up
+  for grabs one visible'. Up for grabs shows only grabbable Claude tasks; taken ones sit in a fold 'Taken by someone (n)',
+  closed by default, remembered per viewer (layout.takenOpen); 'Other Claude tasks' keeps untaken non-grabs tasks.
+- Owner, 01:0x UTC: board uid u_h35TmAbtMxh3J6_ZN16BBQ is flowylinds ('she is flowylinds'); passed to Bassam II and
+  Ron XX to link in meta/people (start-here 9j); not a dashboard row.
 - v99, sent to Bassam II 00:59 UTC 2026-12-23 at `scratchpad/dash/v99.html`, sha256 `e2de8dec` (377,547 bytes), to be
   published instead of v98 (it includes v98): owner, 'why does it say both?' (a taken task showing 'Up for grabs'). A
   taken task (assignee or claim row) no longer shows the 'Up for grabs' pills before the take is recorded on the task.
