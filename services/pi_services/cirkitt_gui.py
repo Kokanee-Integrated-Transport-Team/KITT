@@ -11,8 +11,8 @@ Test and LIVE say which step brings them.
 
 No serial port, no command, no device. It never writes the repository's files: edits go to a draft on
 the Pi (cirkitt_edit.py) and exports go where the person chooses. The tab is a developer-mode tab (row X10 of
-docs/permission-modes.md). Developer mode is not built yet, so KITT LINK shows it only when started
-with --cirkitt-preview: a PLACEHOLDER gate, to be replaced by kitt_modes.py.
+docs/permission-modes.md, D-217): KITT LINK builds it the first time developer mode is on (dev in the
+Console) and hides it when developer mode ends.
 
 GTK 3 through the caller's gi modules (passed in, as the rest of KITT LINK does).
 """
@@ -48,10 +48,9 @@ VERDICT_COLOURS = {cc.FAIL: "#C62828", ce.ERROR: "#C62828", cc.WARN: "#B45309", 
 VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.WARN, cc.CANNOT, cc.OK, ce.INFO, cc.SKIP))}
 # Halo around a wire whose own checks found a problem (rgba).
 HALOS = {cc.FAIL: (0.78, 0.16, 0.16, 0.35), cc.WARN: (0.95, 0.60, 0.05, 0.35)}
-HEADER = ("CIRKITT DESIGNER · DEVELOPER PREVIEW",
-          "Shown because KITT LINK was started with --cirkitt-preview (a placeholder until developer mode "
-          "exists). Edits go to a draft, never to the repository's files. Draft wiring with placeholders: "
-          "do not wire from this.")
+HEADER = ("CIRKITT DESIGNER · DEVELOPER MODE",
+          "Shown in developer mode only. Edits go to a draft, never to the repository's files. Draft wiring "
+          "with placeholders: do not wire from this.")
 
 
 def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None,
@@ -330,6 +329,19 @@ def drawing_unavailable() -> str:
     return ""
 
 
+BUILD_EXPORT = "export the Cirkitt build files"
+
+
+def build_export_check(model, guard: Optional[Callable[[str], str]] = None) -> Tuple[bool, str]:
+    """build_export_allowed, and then ``guard`` (KITT LINK: developer mode and D-497, remote sessions are
+    view only)."""
+    allowed, why = build_export_allowed(model)
+    if allowed and guard is not None:
+        why = guard(BUILD_EXPORT)
+        allowed = not why
+    return allowed, why
+
+
 def build_export_allowed(model) -> Tuple[bool, str]:
     """Build's Export writes wire lists and labels people wire from: never from an unreviewed draft."""
     if model.wiring is None:
@@ -599,11 +611,11 @@ class Canvas:
 
 
 def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
-              live_source: Optional[Callable] = None):
+              live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None):
     """build_page, but anything that goes wrong gives a page saying why instead of an exception, so the
     Cirkitt tab can never stop KITT LINK (Monitor, HALT banner, STOP LAP) from starting."""
     try:
-        return build_page(Gtk, Gdk, system_path, draft_dir, live_source)
+        return build_page(Gtk, Gdk, system_path, draft_dir, live_source, guard)
     except Exception as exc:
         note = Gtk.Label(xalign=0, yalign=0)
         note.set_line_wrap(True)
@@ -618,10 +630,11 @@ def unavailable_text(exc: BaseException) -> str:
 
 
 def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
-               live_source: Optional[Callable] = None):
+               live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None):
     """The tab's page. Returns (page widget, helpers dict) where helpers has "reload" and "pick"
     (for tests and snapshots). ``live_source()``: (KITT LINK's MonitorState, now, fmt_age), read in
-    memory by the LIVE panel."""
+    memory by the LIVE panel. ``guard(what)``: "" if Save draft, Export patch or Build Export may write
+    now, else the refusal text (KITT LINK passes developer mode and D-497)."""
     model = Model(pathlib.Path(system_path), pathlib.Path(draft_dir) if draft_dir else None)
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     page.set_border_width(6)
@@ -692,7 +705,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     schedule_scroll.set_size_request(-1, 150)
     schedule_scroll.add(schedule_view)
     editor = ceg.EditorBar(Gtk, model, lambda keep: refill(keep), lambda: canvas.picked,
-                           lambda: page.get_toplevel())
+                           lambda: page.get_toplevel(), guard)
     wiring_split = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
     wiring_split.pack1(design_top, True, False)
     wiring_split.pack2(schedule_scroll, False, False)
@@ -1049,7 +1062,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
                                   + build_note.get_label())
 
     def export(*_args) -> None:
-        allowed, why = build_export_allowed(model)          # not only a greyed button: checked here too
+        allowed, why = build_export_check(model, guard)     # not only a greyed button: checked here too
         if not allowed:
             build_note.set_text(why)
             return
@@ -1063,6 +1076,10 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
             folder = pathlib.Path(dialog.get_filename())
         finally:
             dialog.destroy()
+        allowed, why = build_export_check(model, guard)     # rechecked: developer mode may have ended
+        if not allowed:
+            build_note.set_text(why)
+            return
         try:
             written = cb.write_outputs(model.wiring, folder)
         except OSError as exc:

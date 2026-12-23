@@ -1,5 +1,5 @@
 """KITT LINK must start even when a Cirkitt wiring or part file is broken (review of PR 66): the
-Cirkitt tab is built only behind --cirkitt-preview, and then shows what is wrong instead of failing.
+Cirkitt tab is built only in developer mode (--snapshot-admin here), and then shows what is wrong instead of failing.
 Runs KITT LINK off screen (--snapshot, --demo): no display, no hardware. Skipped without GTK 3."""
 
 import importlib.util
@@ -65,8 +65,8 @@ class StartTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder = pathlib.Path(tmp)
             system = broken_copy(folder)
-            self.run_link(system, folder)                                          # without the preview
-            self.run_link(system, folder, "--cirkitt-preview", "--tab", "cirkitt")  # with it: the tab says why
+            self.run_link(system, folder)                                          # not in developer mode
+            self.run_link(system, folder, "--snapshot-admin", "--tab", "cirkitt")   # developer view: the tab says why
 
 
     def test_starts_in_the_editor_with_a_saved_draft(self) -> None:
@@ -81,7 +81,7 @@ class StartTests(unittest.TestCase):
             draft.place_part("test-track.toml", "psu_csb1", "psu-dc", "PS1")
             draft.add_wire("test-track.toml", "psu_csb1:V_POS", "csb1:PWR_IN_POS", colour="red", awg=16)
             draft.save(folder / "data" / "cirkitt")
-            self.run_link(system, folder, "--cirkitt-preview", "--tab", "cirkitt", "--cirkitt-panel", "Edit",
+            self.run_link(system, folder, "--snapshot-admin", "--tab", "cirkitt", "--cirkitt-panel", "Edit",
                           "--data-dir", str(folder / "data"))
 
 
@@ -89,7 +89,7 @@ class StartTests(unittest.TestCase):
         """LIVE reads KITT LINK's demo state in memory: it starts, refreshes and draws, no traceback."""
         with tempfile.TemporaryDirectory() as tmp:
             folder = pathlib.Path(tmp)
-            self.run_link(ls.DEFAULT_SYSTEM, folder, "--cirkitt-preview", "--tab", "cirkitt", "--cirkitt-panel", "LIVE")
+            self.run_link(ls.DEFAULT_SYSTEM, folder, "--snapshot-admin", "--tab", "cirkitt", "--cirkitt-panel", "LIVE")
 
 
 if __name__ == "__main__":

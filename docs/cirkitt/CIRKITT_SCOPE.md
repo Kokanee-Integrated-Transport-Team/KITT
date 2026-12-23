@@ -78,7 +78,7 @@ hardware/parts/*.toml ─┐
 test-track.toml (place, wires) ─┤
 kitt-system.toml ── link_system ─┼── cirkitt_model ── cirkitt_checks / cirkitt_erc / cirkitt_wirechecks
 inventory.toml ── kitt_inventory ┤                  ├─ cirkitt_inventory ── occupancy.load_config (occupancy.toml)
-                                 │                  ├─ cirkitt_scene ── cirkitt_gui ── link_monitor_gui (tab, --cirkitt-preview)
+                                 │                  ├─ cirkitt_scene ── cirkitt_gui ── link_monitor_gui (tab, developer mode)
                                  │                  ├─ cirkitt_build ── build/cirkitt/*
                                  │                  ├─ cirkitt_edit / cirkitt_toml / cirkitt_editor_gui ── services/data/cirkitt/draft
                                  │                  └─ cirkitt_mna (not yet wired in on main)

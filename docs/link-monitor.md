@@ -20,8 +20,7 @@ HALT override), [commissioning.md](commissioning.md) (proving each sensor sits a
 The graphical window (`--gui`) has eight tabs for everyone, two **admin tabs** (Users & totals,
 Roster) shown only in **admin mode**, and the developer tab **Test & routes**, shown only in
 **developer mode**, which includes admin mode (see "Admin mode" and "Developer mode" below). The
-Cirkitt Designer tab, also a developer tab, is shown only with `--cirkitt-preview` for now (its page
-is built only then). The number keys switch between the tabs that are shown: `1` is the first,
+Cirkitt Designer tab is also a developer tab, shown only in developer mode (D-217). The number keys switch between the tabs that are shown: `1` is the first,
 `0` the tenth and `-` the eleventh. `--tab NAME` opens on one (`monitor`, `sensors`, `system`,
 `wiring`, `schedule`, `statistics`, `orders`, `console`); an admin or developer tab (`users`,
 `roster`, `test`, `cirkitt`) is refused, because those modes are entered only on the Console tab.
@@ -53,7 +52,7 @@ mode (or while a lap runs):
 | **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
 | **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
-| **Cirkitt Designer** | Developer-mode tab, shown only with `--cirkitt-preview` until developer mode exists. Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test comes in a later step (`docs/cirkitt-designer.md`). |
+| **Cirkitt Designer** | Developer-mode tab, shown only in developer mode (D-217). Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test comes in a later step (`docs/cirkitt-designer.md`). |
 
 The System and Wiring tabs both draw `hardware/wiring/kitt-system.toml`. **It is a draft.** Items
 taken from KITT's firmware and BOM notes are drawn solid, but they have not been checked against
@@ -597,19 +596,21 @@ The right side lists the backups (newest first) with **Backup now** (an extra ba
 `backups/manual-<time>/`) and **Restore selected…**, which asks first, saves the current state as a
 pre-restore backup, then restores. Below that are the newest admin changes from the audit log.
 
-### Cirkitt Designer tab (developer preview)
+### Cirkitt Designer tab (developer mode)
 
 A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
-The tab appears only when KITT LINK is started with `--cirkitt-preview`, in any mode: KITT LINK
-builds its page only then. That flag is a placeholder gate; developer mode (`dev` in the Console,
-built 2026-12-12) will show it once the page is always built. The
+The tab appears only in developer mode (`dev` in the Console; D-217, owner, 2026-12-19). KITT LINK
+builds its page the first time developer mode is on; the page is not built until then.
+Save draft, Export patch and Build Export need developer mode, are refused in a remote session
+(D-497, view only), and are checked again after their file dialog closes. When developer mode ends the tab is hidden; the page stays built, so an unsaved draft is kept. The
+`--cirkitt-preview` flag that gated the tab before is still accepted but ignored. The
 tab reads `hardware/wiring/kitt-system.toml`, the wiring files it includes, `hardware/parts/` and the
 device inventory. It never writes them: edits go to a draft on the Pi (Edit draft, below). Export
 patch writes only outside every git working tree (it offers `~/cirkitt-patches/`); Build's Export
 writes its lists into the folder you choose. It opens no port and sends nothing.
 
 ```bash
-python3 -m services.pi_services.link_monitor --gui --cirkitt-preview --tab cirkitt
+python3 -m services.pi_services.link_monitor --gui      # then dev on the Console tab, then the Cirkitt Designer tab
 ```
 
 - **Design** draws every placed part with its wired pins, and every wire in its insulation colour

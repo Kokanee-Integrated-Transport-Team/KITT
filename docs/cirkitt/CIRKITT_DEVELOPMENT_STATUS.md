@@ -45,7 +45,7 @@ Nothing half done. The branch has the audit documents and the one test change.
 | 4 | Land PR 95 (symlink-safe writes) | owned module, PR by an earlier session | Q2 | S |
 | 5 | Land stack A (PRs 89 to 94): circuit, animate, scope, DCC, LIVE, Test | owned | Q2 | L (review) |
 | 6 | Rebase stack B (96, 98, 120) after the temperature bar is reconciled with `docs/pi-temp-bar.md` (PCA9685 0x43) and turnout notes are marked planned | owned + shared wiring files | Q2, Q5, Q3 | M |
-| 7 | Gate the tab on developer mode instead of `--cirkitt-preview` | `link_admin.py`, `link_monitor_gui.py`, `test_link_admin.py` (shared) | Q4 | S |
+| 7 | Gate the tab on developer mode instead of `--cirkitt-preview` (done, C49) | `link_admin.py`, `link_monitor_gui.py`, `test_link_admin.py` (shared) | Q4 | S |
 | 8 | Turnout driver abstraction in the wiring model (scope section 6); servo and IR foul sensor parts | owned parts and wiring | Q3 for the part choice; abstraction can start | M |
 | 9 | ERC rule for the B5/B6 short with T3/T4 (`supervised_drive.py:126-128`) | owned checks | turnout wiring in the model (#8) | M |
 | 10 | Define the CIRKITT audit-line schema for `admin_audit.jsonl` | shared with `kitt_admin.py` | Q6 | S |
@@ -63,7 +63,7 @@ commanded steps). No hardware test has been run by this contributor.
 | Q1 | Confirm CIRKITT scope as written in CIRKITT_SCOPE.md | project owner | accept / amend | sets what this contributor may edit | before task 7 | scope as written; edit owned files only |
 | Q2 | Open PRs 89 to 98 and 120 were made by earlier sessions. May this contributor review, rebase and merge them, and in what order? | project owner (Mom relays decisions on the Pi) | keep as is / hand over / close | most remaining CIRKITT features are in them | before tasks 4 to 6 | do not modify them; suggested order 95, 89-94, 96/98/120, 97 |
 | Q3 | Turnout servo controller | project owner | Arduino (hut Mega + PCA9685), Pololu Maestro, DCC accessory decoder, other | turnout parts, wiring, checks | before part files for task 8 | abstraction only, nothing recorded as decided |
-| Q4 | Cirkitt tab gate: keep `--cirkitt-preview` or require developer mode now? | project owner | keep flag until Test/LIVE land / developer mode now | who can see draft tools | before task 7 | keep the flag |
+| Q4 | Cirkitt tab gate: keep `--cirkitt-preview` or require developer mode now? | project owner | keep flag until Test/LIVE land / developer mode now | who can see draft tools | before task 7 | answered D-217: developer mode now (C49) |
 | Q5 | Temperature bar wiring: direct on Mega D2 to D11 (PR 96) or PCA9685 at 0x43 (main doc) | project owner | | stack B rebase | before task 6 | main doc (PCA9685) is current |
 | Q6 | Audit-line schema for `admin_audit.jsonl` (three shapes today) | KITT LINK / admin owner | | Test panel stage changes | before stack A Test panel goes live | use `kitt_admin` shape `{ts, user, event}` plus fields |
 | Q7 | Signal PCA9685s on Pi I2C (kitt-system, block_signals) or Mega I2C (inventory)? | project owner | | wiring model | before signal wiring is modelled | none recorded |
@@ -73,7 +73,7 @@ commanded steps). No hardware test has been run by this contributor.
 ## 6. Known defects and risks
 
 1. Main still writes through a fixed `<path>.tmp` (`cirkitt_edit.py:313`, `cirkitt_build.py:197`); fixed only in unmerged PR 95.
-2. The tab is visible with `--cirkitt-preview` in any mode.
+2. Fixed by C49: the tab is shown only in developer mode (D-217); `--cirkitt-preview` is ignored.
 3. Stack A and stack B conflict with each other in `cirkitt_model.py` and `cirkitt_edit.py`.
 4. The local Windows workstation cannot run the full suite; results here are simulated until CI runs.
 
