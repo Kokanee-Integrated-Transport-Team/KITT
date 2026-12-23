@@ -180,6 +180,7 @@ margin).
     design (#173, D-511) is assumed, not measured, and no record gives the can height. (Ron XXII, D-664: Riley's car figures give about 80 mm with the can on its side; see section 7; review/riley-notes-2026-12-23.md D-527 flag 1.)
 12. Haunch depth of the grid 8 beam at hatch 1 (W1 is under that beam).
 13. N17 breaker size.
+14. Fridge space behind the elevator (owner, 18:05 UTC 2026-12-23, D-671: 'to be coordinated with the full size layout ... remember this'). riley316 estimates about 248 mm left behind the elevator with the track straight 193 mm from the wall; his cold box was drawn about 285 deep x 246 wide for a 300 mm gap, with 25 mm insulation on the wall and elevator sides and the motor 63 mm out of the back (about 2 mm spare if the 246 mm width spans the gap, about 37 mm short if the 285 mm depth does). A whole small fridge on top of the box raises the stack (the 1268 mm figure was for the donor loop on the 1018 mm box), with the Pi and controller proposed on top (Q-184). Site figures needed: the exact gap, the cart floor height above the room floor, the space above the box. Sources: #172, #173 (2026-12-22 item 8, 2026-12-23 248 mm note), review/riley-notes-2026-12-23.md items unloaders-42, -29, -41, -40, miss-11.
 14. Phone pod position and roof height (under the C1 lounge leg).
 15. Final bike rack position, and the D718 door swing.
 16. W1 rating: not rated (D-546).
