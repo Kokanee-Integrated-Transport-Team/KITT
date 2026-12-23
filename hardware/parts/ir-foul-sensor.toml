@@ -1,0 +1,29 @@
+id = "ir-foul-sensor"
+title = "IR foul sensor module, three-wire (generic, model not chosen)"
+generic = true
+notes = [
+    "Generic: the IR foul sensor model is not chosen. No rating here is from a datasheet.",
+    "UNVERIFIED: supply 3.3 to 5 V, the range commonly printed for IR obstacle modules. Not used by any check; record the chosen model's datasheet value.",
+    "UNVERIFIED: output type and its active level (many modules pull OUT low on a detection). The pin is typed passive until the model is chosen, so no ERC rule trusts it.",
+    "D-001: an unknown foul sensor reading counts as fouled. The foul check runs outside Cirkitt; Cirkitt models the sensor and its wiring (scope section 6).",
+]
+
+[[pins]]
+name = "VCC"
+number = "1"
+type = "power_in"
+notes = ["Module supply. UNVERIFIED range, see the part notes."]
+
+[[pins]]
+name = "GND"
+number = "2"
+type = "power_in"
+
+[[pins]]
+name = "OUT"
+number = "3"
+type = "passive"
+notes = ["Detection output. UNVERIFIED type and active level."]
+
+[footprint]
+kicad = ""

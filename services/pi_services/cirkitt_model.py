@@ -12,6 +12,14 @@ holds:
 - ``[[wires]]``: one wire from ``place:PIN`` to ``place:PIN``, with ``net``, ``colour``, ``awg``,
   ``length_m``, ``current_a`` (when known or measured), ``status`` and, optionally,
   ``link = "<from> -> <to>"``: the system link this wire details.
+- ``[[turnout]]``: a turnout and its driver abstraction (scope section 6, D-204): ``driver_type``
+  (any controller type: ``servo``, ``stall_motor``, ``solenoid_pair`` or ``other``), ``driver`` (the
+  controller's output pins, ``place:PIN``), ``actuator`` (the servo, motor or solenoid place),
+  ``power`` (the actuator's supply pin), ``power_switched`` and ``switch`` (D-579), ``spring``,
+  ``feedback`` with ``feedback_type`` and ``feedback_side`` (point contacts, D-567 JQ-4) and
+  ``foul_sensors`` (the IR foul sensors' places). Every field is optional so a turnout can be drawn
+  before its driver is chosen; the checks in cirkitt_turnout.py name what is missing. Cirkitt only
+  describes the turnout: nothing is sent to hardware (D-229).
 
 Which board pin each device uses, the sketch constant behind it, and how far each device has got
 (planned ... confirmed working) are the device inventory's (``hardware/wiring/inventory.toml``,
@@ -127,6 +135,34 @@ class Net:
     names: Tuple[str, ...]         # every net name its wires use (more than one is an ERC error)
 
 
+DRIVER_TYPES = ("servo", "stall_motor", "solenoid_pair", "other")   # D-204: any controller type
+DRIVER_PINS = {"servo": 1, "stall_motor": 2, "solenoid_pair": 2}     # driver outputs each type needs
+FEEDBACK_TYPES = ("microswitch", "reed", "other")
+FEEDBACK_SIDES = ("tie_bar", "other")
+SPRINGS = ("peco_over_centre", "none", "other")
+
+
+@dataclass(frozen=True)
+class Turnout:
+    """A turnout place and its driver abstraction. ``None`` or an empty tuple means not recorded."""
+    id: str
+    title: str
+    driver_type: Optional[str] = None
+    driver: Tuple[PinRef, ...] = ()          # the controller's output pin(s) that move it
+    actuator: Optional[str] = None           # the servo, motor or solenoid place
+    power: Optional[PinRef] = None           # the actuator's supply pin
+    power_switched: Optional[bool] = None    # True: the supply is on only during a move (D-579)
+    switch: Optional[str] = None             # the place that switches the supply
+    spring: Optional[str] = None             # what holds the blades between moves
+    feedback: Tuple[PinRef, ...] = ()        # point position contacts (normal, reverse)
+    feedback_type: Optional[str] = None
+    feedback_side: Optional[str] = None
+    foul_sensors: Tuple[str, ...] = ()       # IR foul sensor places
+    status: str = ls.PLACEHOLDER
+    source: str = ""
+    notes: Tuple[str, ...] = ()
+
+
 @dataclass
 class Wiring:
     system: ls.System
@@ -134,6 +170,7 @@ class Wiring:
     places: Dict[str, Place]
     wires: Tuple[Wire, ...]
     files: Tuple[str, ...] = ()
+    turnouts: Tuple[Turnout, ...] = ()
 
     def part_of(self, place: str) -> Part:
         return self.parts[self.places[place].part]
@@ -277,6 +314,59 @@ def _link_ref(text: object, where: str) -> Tuple[str, str]:
     return src, dst
 
 
+def _choice(raw: dict, key: str, where: str, allowed: Sequence[str]) -> Optional[str]:
+    if key not in raw:
+        return None
+    value = raw[key]
+    if value not in allowed:
+        raise ModelError(f"{where}: {key} must be one of {', '.join(allowed)}")
+    return value
+
+
+def _place_name(value: object, where: str, key: str, places: Dict[str, Place]) -> str:
+    if not isinstance(value, str) or value not in places:
+        raise ModelError(f"{where}: {key} {value!r} is not placed in any wiring file")
+    return value
+
+
+def _placed_pin(value: object, where: str, key: str, places: Dict[str, Place], parts: Dict[str, Part]) -> PinRef:
+    ref = _pin_ref(value, f"{where} {key}")
+    _place_name(ref[0], where, key, places)
+    if parts[places[ref[0]].part].pin(ref[1]) is None:
+        raise ModelError(f"{where}: {key}: {places[ref[0]].part} has no pin {ref[1]!r}")
+    return ref
+
+
+def parse_turnout(raw: dict, where: str, source: str, places: Dict[str, Place],
+                  parts: Dict[str, Part]) -> Turnout:
+    """One [[turnout]] table. Names it uses must exist; facts it leaves out stay None."""
+    ident = _text(raw, "id", where)
+
+    def pins(key: str) -> Tuple[PinRef, ...]:
+        value = raw.get(key, [])
+        if isinstance(value, str):
+            value = [value]
+        if not isinstance(value, list):
+            raise ModelError(f"{where}: {key} must be place:PIN or a list of them")
+        return tuple(_placed_pin(v, where, key, places, parts) for v in value)
+
+    switched = raw.get("power_switched")
+    if switched is not None and not isinstance(switched, bool):
+        raise ModelError(f"{where}: power_switched must be true or false")
+    status = _text(raw, "status", where, ls.PLACEHOLDER)
+    if status not in STATUSES:
+        raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
+    return Turnout(
+        ident, _text(raw, "title", where, ident), _choice(raw, "driver_type", where, DRIVER_TYPES), pins("driver"),
+        _place_name(raw["actuator"], where, "actuator", places) if "actuator" in raw else None,
+        _placed_pin(raw["power"], where, "power", places, parts) if "power" in raw else None,
+        switched, _place_name(raw["switch"], where, "switch", places) if "switch" in raw else None,
+        _choice(raw, "spring", where, SPRINGS), pins("feedback"),
+        _choice(raw, "feedback_type", where, FEEDBACK_TYPES), _choice(raw, "feedback_side", where, FEEDBACK_SIDES),
+        tuple(_place_name(v, where, "foul_sensors", places) for v in _texts(raw, "foul_sensors", where)),
+        status, source, _texts(raw, "notes", where))
+
+
 def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]]) -> Wiring:
     """Build the wiring from (file name, parsed TOML) pairs, checking every name it uses."""
     places: Dict[str, Place] = {}
@@ -284,6 +374,7 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
     wires: List[Wire] = []
     wire_ids = set()
     raw_wires: List[Tuple[str, int, dict]] = []
+    raw_turnouts: List[Tuple[str, int, dict]] = []
     for name, data in files:
         if data.get("schema_version") != 1:
             raise ModelError(f"{name}: schema_version must be 1")
@@ -316,6 +407,7 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
                                   _texts(raw, "notes", where), _number(raw, "ohms", where), vf,
                                   _number(raw, "if_a", where))
         raw_wires += [(name, i, raw) for i, raw in enumerate(_tables(data, "wires", name))]
+        raw_turnouts += [(name, i, raw) for i, raw in enumerate(_tables(data, "turnout", name))]
     for name, i, raw in raw_wires:
         where = f"{name} wires[{i}]"
         ident = _text(raw, "id", where)
@@ -340,7 +432,13 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
         wires.append(Wire(ident, ends[0], ends[1], _text(raw, "net", where, ""), _text(raw, "colour", where, ""),
                           awg, _number(raw, "length_m", where), status, link, name, _texts(raw, "notes", where),
                           _number(raw, "current_a", where)))
-    return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files))
+    turnouts: List[Turnout] = []
+    for name, i, raw in raw_turnouts:
+        turnout = parse_turnout(raw, f"{name} turnout[{i}]", name, places, parts)
+        if any(t.id == turnout.id for t in turnouts):
+            raise ModelError(f"{name} turnout[{i}]: turnout {turnout.id} is listed twice")
+        turnouts.append(turnout)
+    return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files), tuple(turnouts))
 
 
 def included_files(system_path: pathlib.Path = ls.DEFAULT_SYSTEM) -> List[pathlib.Path]:
