@@ -942,5 +942,69 @@ class RealFileTests(unittest.TestCase):
             self.assertEqual(ce.main(["--system", "/nonexistent/kitt.toml"]), 2)
 
 
+class VoltageDomainTests(unittest.TestCase):
+    """D-612 N6 (SAFETY): a conductor joining two voltage domains is an ERROR naming both; an input pin whose
+    part file does not say what it takes reads CANNOT CHECK, never a silent pass."""
+
+    PARTS = dict(PARTS, psu=part("psu", [("V_POS", "power_out"), ("V_NEG", "passive")],
+                                 drives=[{"plus": "V_POS", "minus": "V_NEG", "kind": "dc"}]),   # at its supply_v
+                 rated=cm.parse_part({"id": "rated", "title": "rated", "pins": [
+        {"name": "VIN", "type": "power_in", "v_max": 12.0}, {"name": "GND", "type": "passive"}]}, "rated"))
+
+    def findings(self, wires, data=None):
+        from tests.unit import test_cirkitt_checks as load_bench
+        system = ls.parse_system(data if data is not None else load_bench.bench())   # mains -> 12 V psu -> ...
+        places = [{"id": "mains", "part": "rail", "ref": "X1"}, {"id": "psu", "part": "psu", "ref": "PS1"},
+                  {"id": "csb1", "part": "booster", "ref": "U1"}, {"id": "mega", "part": "rated", "ref": "U2"},
+                  {"id": "bare", "title": "Bare board", "part": "board", "ref": "U3"},
+                  {"id": "reg", "title": "Regulator", "part": "reg", "ref": "U4"}]
+        data = {"schema_version": 1, "place": places,
+                "wires": [dict(zip(("id", "from", "to"), w[:3]), **(w[3] if len(w) > 3 else {})) for w in wires]}
+        found = ce.check_domains(cm.parse_wiring(system, self.PARTS, [("bench.toml", data)]))
+        return [(f.level, f.text) for f in found]
+
+    def test_mains_on_a_low_voltage_input_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "mega:VIN")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("mains", text)
+        self.assertIn("rated up to 12 V", text)
+
+    def test_two_dc_supplies_of_different_voltages_are_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "psu:V_POS", "reg:5V")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("12 V DC", text)
+        self.assertIn("5 V DC", text)
+
+    def test_dcc_joined_to_dc_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "csb1:T1", "psu:V_POS")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("DCC", text)
+        self.assertIn("12 V DC", text)
+
+    def test_a_low_voltage_wire_tagged_mains_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "psu:V_POS", "mega:VIN", {"link": "mains -> psu"})])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("mains", text)
+        self.assertIn("12 V DC", text)
+
+    def test_a_pin_the_part_file_does_not_rate_cannot_be_checked(self) -> None:
+        (level, text), = self.findings([("W1", "psu:V_POS", "bare:VIN")])
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("does not say what voltage pin VIN takes", text)
+
+    def test_a_rated_input_on_its_own_voltage_passes(self) -> None:
+        self.assertEqual([lv for lv, _t in self.findings([("W1", "psu:V_POS", "mega:VIN")])], [ce.OK])
+        (level, text), = self.findings([("W1", "reg:5V", "mega:VIN")])
+        self.assertEqual(level, ce.OK)
+
+    def test_the_rule_is_part_of_run_erc(self) -> None:
+        from tests.unit import test_cirkitt_checks as load_bench
+        w = cm.parse_wiring(ls.parse_system(load_bench.bench()), self.PARTS, [("bench.toml", {
+            "schema_version": 1, "place": [{"id": "mains", "part": "rail", "ref": "X1"},
+                                           {"id": "mega", "part": "rated", "ref": "U2"}],
+            "wires": [{"id": "W1", "from": "mains:RAIL", "to": "mega:VIN"}]})])
+        self.assertIn(ce.ERROR, levels(ce.run_erc(w), ce.DOMAIN_RULE))
+
+
 if __name__ == "__main__":
     unittest.main()
