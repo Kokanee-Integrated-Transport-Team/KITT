@@ -242,6 +242,22 @@ class ReviewShapeTests(unittest.TestCase):
         with self.assertRaisesRegex(cl.CrorLayoutError, "reversing track"):
             cl.locations(t, ["T1", "T2"])
 
+    def test_reversing_part_in_a_separate_piece_of_track(self):
+        # A plain piece (names sorted first) and, apart from it, a balloon: the balloon must still be found.
+        conn = [["A0.B", "A9.trunk"], ["A9.straight", "A1.A"], ["A9.diverging", "A2.A"],
+                ["main.B", "T1.trunk"], ["T1.straight", "L.A"], ["L.B", "T1.diverging"]]
+        t = track(conn, ["A0", "A1", "A2", "main", "L"], ["A9", "T1"])
+        self.assertTrue(cl.reversing(t))
+        with self.assertRaises(cl.CrorLayoutError):
+            cl.locations(t, ["A9", "T1"])
+
+    def test_balloon_through_a_block_to_block_joint(self):
+        for loop in (["L1", "L2"], ["L1", "L2", "L3"]):
+            conn = [["main.B", "T1.trunk"], ["T1.straight", f"{loop[0]}.A"], [f"{loop[-1]}.B", "T1.diverging"]]
+            conn += [[f"{a}.B", f"{b}.A"] for a, b in zip(loop, loop[1:])]
+            t = track(conn, ["main"] + loop, ["T1"])
+            self.assertTrue(cl.reversing(t), loop)
+
     def test_wye_refused(self):
         conn = [["W1.straight", "a.A"], ["a.B", "W2.straight"], ["W2.diverging", "b.A"], ["b.B", "W3.diverging"],
                 ["W3.straight", "c.A"], ["c.B", "W1.diverging"], ["W1.trunk", "main.A"], ["W2.trunk", "x.A"],
