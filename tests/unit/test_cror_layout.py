@@ -256,7 +256,9 @@ class ReviewShapeTests(unittest.TestCase):
         # block-to-block joint of the loop.
         conn = [["main.B", "A1.trunk"], ["A1.straight", "L0.A"], ["L0.B", "L1.A"], ["L1.B", "A1.diverging"]]
         problems = cl.reversing(track(conn, ["main", "L0", "L1"], ["A1"]))
-        self.assertIn("L1.A to L0.B: reverses the running direction", problems)
+        # Some line names the L0/L1 joint; which way round depends on the search order, which this test
+        # does not pin (the renaming test below covers the result).
+        self.assertTrue(any("L0.B" in line and "L1.A" in line for line in problems), problems)
 
     def test_reversing_shapes_found_under_every_naming(self):
         # The result must not depend on where the search starts: rename every block and turnout at random
@@ -272,6 +274,22 @@ class ReviewShapeTests(unittest.TestCase):
                            ["b.B", "W3.diverging"], ["W3.straight", "c.A"], ["c.B", "W1.diverging"],
                            ["W1.trunk", "x.A"], ["W2.trunk", "y.A"], ["W3.trunk", "z.A"]],
                     ["a", "b", "c", "x", "y", "z"], ["W1", "W2", "W3"]),
+            "balloon closed B to B": (True, [["m.B", "T.trunk"], ["T.straight", "p.A"], ["p.B", "q.B"],
+                                              ["q.A", "T.diverging"]], ["m", "p", "q"], ["T"]),
+            "balloon closed A to A": (True, [["m.B", "T.trunk"], ["T.straight", "p.B"], ["p.A", "q.A"],
+                                              ["q.B", "T.diverging"]], ["m", "p", "q"], ["T"]),
+            "balloon closed trunk to trunk": (
+                True, [["m.B", "T.trunk"], ["T.straight", "p.A"], ["p.B", "U.straight"], ["U.trunk", "V.trunk"],
+                       ["V.straight", "q.A"], ["q.B", "T.diverging"], ["U.diverging", "r.A"],
+                       ["V.diverging", "s.A"]], ["m", "p", "q", "r", "s"], ["T", "U", "V"]),
+            "compact wye": (True, [["W1.straight", "W2.straight"], ["W2.diverging", "W3.diverging"],
+                                   ["W3.straight", "W1.diverging"], ["W1.trunk", "x.A"], ["W2.trunk", "y.A"],
+                                   ["W3.trunk", "z.A"]], ["x", "y", "z"], ["W1", "W2", "W3"]),
+            "oval": (False, [["w.A", "T1.trunk"], ["w.B", "T4.trunk"], ["e.A", "T2.trunk"], ["e.B", "T3.trunk"],
+                             ["n.A", "T1.straight"], ["n.B", "T2.straight"], ["nb.A", "T1.diverging"],
+                             ["nb.B", "T2.diverging"], ["s.A", "T4.straight"], ["s.B", "T3.straight"],
+                             ["sb.A", "T4.diverging"], ["sb.B", "T3.diverging"]],
+                     ["w", "e", "n", "nb", "s", "sb"], ["T1", "T2", "T3", "T4"]),
             "passing loop": (False, [["w.B", "Y.trunk"], ["Y.straight", "l.A"], ["l.B", "X.straight"],
                                      ["X.diverging", "Y.diverging"], ["X.trunk", "z.A"]], ["w", "l", "z"], ["X", "Y"]),
         }
