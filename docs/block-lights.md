@@ -3,9 +3,10 @@
 **Status 2026-12-12: designed; the owner approved the meanings, colours and mount, that these stay status
 lights for people (not CROR signals: "Keep them as status lights"), and the hut-0 pin map ("Yes, approve the
 hut-0 map"), which puts lights 2–5 on a PCA9685 at 0x46 with OE on D4. Nothing is wired, bought, printed or
-flashed yet.** The Mega line is agreed with the Mega Firmware session. Inventory rows: PR 133. Still with the
-owner: the breakout, the resistors, the self-flashing LED model, the Mega supply's voltage and the LED kit's
-specs.
+flashed yet.** The Mega line is agreed with the Mega Firmware session. Since then D-421 (2026-12-21) took
+lights 2–5 off the hut 0 Mega (lights next to a turnout go on that turnout's controller, D-320), so the 0x46 map
+below is out of date; the inventory lists light 1 and the LED kit only. Still with the owner: the breakout, the
+resistors, the self-flashing LED model, the Mega supply's voltage and the LED kit's specs.
 
 The owner asked for this on 2026-12-12:
 

@@ -2002,3 +2002,330 @@ board = "pca9685"
 stage = "planned"
 pins = [{ board = "pca9685", pin = "CH11", role = "pwm-channel", driver = "pi_temp_board", item_pin = "A", assigned = "proposed", label = "bar 12 spare" }]
 on_hold = "spare position, not fitted (owner's design: 12 positions, 10 LEDs)"
+
+# ---- block occupancy lights (docs/block-lights.md) ------------------------------------------------
+# Only light 1 (current draw, driven by the block's BD20) is listed. Lights 2 to 5 are no longer on the hut 0
+# Mega (D-421): lights next to a turnout go on that turnout's controller (D-320), which has no items here yet,
+# so no board, pins or addresses are held for them.
+
+[[items]]
+id = "block_light_b1_1"
+title = "Block light B1 1: current draw (white, west curve)"
+kind = "light"
+board = "none"
+stage = "planned"
+notes = [
+    "Wired to B1's NCE BD20, not to a board pin: psu_mega + -> BD20 terminal 4 -> R1 -> anode, cathode -> BD20 terminal 3 (relay driver, 150 mA max), psu_mega - -> terminal 1 (BD20 manual rev 07/01/02).",
+    "R1 from the Mega supply's voltage (about 4 mA for a white LED): 9 V 1.5 kohm, 12 V 2.2 kohm.",
+]
+confirm = ["What voltage is the Mega's own supply (psu_mega)? It sets R1 for the BD20 lights."]
+
+[[items]]
+id = "block_lights_1_b2_b6"
+title = "Block lights 1 (current draw) for B2-B6 (white)"
+kind = "light"
+board = "none"
+qty = 5
+stage = "planned"
+notes = [
+    "Each needs a BD20 on its block; B2-B6 have none on the test track. Wired like block_light_b1_1 once one is fitted.",
+    "D-213 decided one NCE BD20 per block; buying needs the owner's yes.",
+]
+on_hold = "no BD20 on B2-B6 yet"
+
+[[items]]
+id = "block_lights_white_leds"
+title = "LEDs for the block lights (owner's kit)"
+kind = "light"
+board = "none"
+qty = "?"
+stage = "acquired"
+stage_date = "2026-12-11"
+notes = ["The owner's LED kit, Amazon B073QMYKDM (owner 2026-12-11: \"these are the lights we have\"). Light 1 is listed per block above."]
+confirm = [
+    "LED kit B073QMYKDM: what diameter (the fixture assumes 5 mm), forward voltage and rated current, and does it have white and red?",
+]
+
+# ---- EPICAC: activity lights and the blue "beer being ordered" row (docs/epicac.md) -------------
+# Owner 2026-12-11/12. Board: for now the one hut 0 Mega (D-203, D-408). Driver: the OWNER'S CHOICE, NOT
+# DECIDED. Until then both driver options hold their pins so nothing else takes them. Drop the option the
+# owner doesn't pick.
+
+[[items]]
+id = "epicac_lights"
+title = "EPICAC activity lights (6 groups of 8) and blue beer-order row (8)"
+kind = "light"
+board = "mega"
+qty = 56
+stage = "planned"
+notes = [
+    "Counts are placeholders (kitt/epicac.toml): 6 link groups x 8 + 8 blue. Owner picks counts and colours.",
+    "Pi side reads usbmon and the beer queue only (services/pi_services/epicac.py, beer_signal.py).",
+    "Mounted on a removable front panel on the central control enclosure, one keyed 2x5 IDC connector (proposal).",
+    "LED power from a 5 V supply, never through Mega pins.",
+    "Board: for now the one hut 0 Mega drives EPICAC (D-203, D-408); the original Mega goes to EPICAC central command and control eventually (D-203).",
+]
+part_choice = "the owner's LED kit, Amazon.ca B073QMYKDM"
+confirm = [
+    "EPICAC lights: what is in the LED kit (Amazon.ca B073QMYKDM): title, LED size, colours and counts, resistors included? A photo of the box settles it.",
+    "EPICAC: which driver: MAX7219 (hard blink), PCA9685 (soft glow), 74HC595, or direct pins?",
+]
+
+[[items]]
+id = "epicac_max7219"
+title = "EPICAC MAX7219 LED driver chain (shared-Mega option A, SPI)"
+kind = "board"
+board = "mega"
+stage = "planned"
+pins = [
+    { board = "mega", pin = "D50", role = "spi-miso", item_pin = "MISO", assigned = "proposed" },
+    { board = "mega", pin = "D51", role = "spi-mosi", item_pin = "DIN", assigned = "proposed" },
+    { board = "mega", pin = "D52", role = "spi-sck", item_pin = "CLK", assigned = "proposed" },
+    { board = "mega", pin = "D53", role = "spi-ss", item_pin = "LOAD", assigned = "proposed" },
+]
+notes = [
+    "64 lights per chip, up to 8 chips on these pins. D50 (MISO) is unused by the MAX7219 but held by the SPI hardware.",
+    "? Owner choice pending (docs/epicac.md 3.1). If the owner picks another driver, remove this item.",
+]
+part_choice = "MAX7219 LED driver (module or DIP chip)"
+confirm = [
+    "EPICAC: which driver: MAX7219 (hard blink), PCA9685 (soft glow), 74HC595, or direct pins?",
+]
+
+[[items]]
+id = "epicac_pca9685"
+title = "EPICAC PCA9685 LED drivers, up to 4 boards (shared-Mega option B, I2C)"
+kind = "board"
+board = "mega"
+stage = "planned"
+i2c = ["0x58", "0x59", "0x5A", "0x5B"]
+pins = [
+    { board = "mega", pin = "D20", role = "i2c-sda", item_pin = "SDA", assigned = "proposed" },
+    { board = "mega", pin = "D21", role = "i2c-scl", item_pin = "SCL", assigned = "proposed" },
+]
+notes = [
+    "Addresses held for up to 4 EPICAC boards (16 lights each; the blue row on spare channels).",
+    "Kept clear of 0x40/0x41 (LED boards), 0x44/0x45 (SHT3x/SHT4x, a fridge temperature option) and 0x48-0x4B (the Turnout Stop Lights proposal).",
+    "Every PCA9685 also answers the all-call address 0x70 at power-up (MODE1 ALLCALL). Nothing else may use 0x70 (a TCA9548A mux defaults there) unless the sketch clears ALLCALL.",
+    "? Owner choice pending (docs/epicac.md 3.1). If the owner picks another driver, remove this item.",
+    "Tag prefix PWM-L- (D-210); a PCA9685 never drives both lights and servos (D-448).",
+]
+part_choice = "PCA9685 16-channel PWM board"
+confirm = [
+    "EPICAC: which driver: MAX7219 (hard blink), PCA9685 (soft glow), 74HC595, or direct pins?",
+]
+
+[[items]]
+id = "epicac_beer_row_driver"
+title = "EPICAC blue beer-order row: whole-row dimmer (one PWM pin + MOSFET)"
+kind = "board"
+board = "mega"
+stage = "planned"
+pins = [
+    { board = "mega", pin = "D44", role = "pwm", item_pin = "GATE", assigned = "proposed" },
+]
+notes = [
+    "Only needed if the blue row dims as one (kitt/epicac.toml whole_row = true) with the MAX7219 option; on a PCA9685 it uses spare channels.",
+    "D44 is a PWM pin. EPICAC takes no second PWM pin.",
+    "Logic-level N-MOSFET (e.g. 2N7000, up to ~200 mA) switching the row's low side; each LED has its own resistor from 5 V.",
+    "? Owner choice pending (docs/epicac.md 7.2).",
+]
+confirm = [
+    "EPICAC: which driver: MAX7219 (hard blink), PCA9685 (soft glow), 74HC595, or direct pins?",
+]
+
+# ---- peripherals and cables that were plugged into the old Pi (docs/hardware-reference.md) --------
+# Pre-fault evidence (M-16): a read-only survey on the old Pi, 2026-12-12 (lsusb, lsusb -t,
+# /sys/bus/usb/devices, lspci, lsblk, /sys/class/drm, /sys/class/hwmon). No port or device was opened. The
+# 2026-12-15 fault came after (D-206), so nothing here is confirmed now.
+
+[[items]]
+id = "usb_hub_1"
+title = "USB 2.0 hub, 4 ports (Genesys Logic controller)"
+kind = "peripheral"
+part = "usb-hub-genesys-0610"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi lsusb 2026-12-12: 05e3:0610 enumerated on usb3 port 2, with the Logitech receiver working behind it"
+notes = [
+    "Plugged into the Pi. PID 0610 is the Genesys GL852G family's default; the chip is not proven.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
+confirm = [
+    "What brand and model is the USB hub on the Pi, and does it have its own power supply? (photo of the label)",
+]
+
+[[items]]
+id = "usb_hub_2"
+title = "Second USB hub"
+kind = "peripheral"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "the owner's hardware list (Mom-reported, unproven; 2026-12-12) names two USB hubs"
+notes = ["? The Pi sees only one hub (lsusb 2026-12-12): this one is not plugged into the Pi, or is power-only."]
+confirm = [
+    "Where is the second USB hub plugged in, what is it (brand, model), and is it powered?",
+]
+
+[[items]]
+id = "unifying_rx"
+title = "Logitech Unifying USB receiver"
+kind = "peripheral"
+part = "logitech-unifying-receiver"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi lsusb 2026-12-12: 046d:c52b on hub port 3-2.1; its keyboard and mouse report in /sys/class/power_supply"
+notes = [
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
+confirm = [
+    "What model is the Logitech receiver? (label on the dongle; Logitech's MK540 page gives C-U0007)",
+]
+
+[[items]]
+id = "keyboard"
+title = "Logitech wireless keyboard (reports 'K540/K545')"
+kind = "peripheral"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi 2026-12-12: paired on the Unifying receiver as 'Logitech K540/K545' (wireless id 4076), battery reported"
+notes = [
+    "Wireless: no wired pins, so no part file.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
+confirm = [
+    "Is the keyboard a K540 or a K545? (label underneath)",
+]
+
+[[items]]
+id = "mouse"
+title = "Logitech wireless mouse"
+kind = "peripheral"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi 2026-12-12: paired on the Unifying receiver as 'Logitech Wireless Mouse' (wireless id 4055), battery reported"
+notes = [
+    "Wireless: no wired pins, so no part file.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
+confirm = [
+    "What model is the mouse? (label underneath)",
+]
+
+[[items]]
+id = "display"
+title = "HDMI display (EDID 'AVC VTF-6510')"
+kind = "peripheral"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi /sys/class/drm 2026-12-12: HDMI-A-1 connected, EDID maker AVC, name VTF-6510, 2017"
+notes = [
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "It was connected during the fault (Q-041, H6).",
+]
+confirm = [
+    "What make and model is the display, and how is it powered? (label on the back)",
+]
+
+[[items]]
+id = "nvme"
+title = "NVMe SSD (BIWIN CE430T5D100-512G; lspci: KingSpec NX series), on a PCIe adapter"
+kind = "peripheral"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi lspci and lsblk 2026-12-12: KingSpec NX series NVMe on PCIe 0001:01:00.0; the old Pi ran from it (root on nvme0n1p2)"
+notes = [
+    "On the Pi's PCIe FFC connector (raspberry-pi-5 J20) through an adapter that is not identified.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "One drive under two names. Recovery: H1. Reused on the replacement Pi only after it passes H6 (D-401).",
+]
+confirm = [
+    "Which M.2 adapter holds the NVMe drive (Raspberry Pi M.2 HAT+ or another)? (photo)",
+]
+
+[[items]]
+id = "pi_fan"
+title = "Pi cooling fan"
+kind = "peripheral"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi /sys/class/hwmon 2026-12-12: pwmfan reports about 7000 rpm"
+notes = [
+    "On the Pi's FAN header (raspberry-pi-5 FAN_*); shares the USB current limit.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "It was on the old Pi. If it is the Active Cooler, it is reused only after it passes H6 (D-401).",
+]
+confirm = [
+    "Is the fan the Raspberry Pi Active Cooler, a case fan, or another? Which case is the Pi in? (photo)",
+]
+
+[[items]]
+id = "power_bar"
+title = "Power bar"
+kind = "power"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "the owner's hardware list (Mom-reported, unproven; 2026-12-12)"
+notes = [
+    "The Pi was plugged into a power bar during the fault (D-206). Its condition after is unknown; check in H6 before reuse.",
+]
+confirm = [
+    "What power bar is it (model, rating, surge protection), and what is plugged into it?",
+]
+
+[[items]]
+id = "cable_usb_csb1"
+title = "USB cable, Pi to EX-CSB1 (Pi host port to USB-C)"
+kind = "cable"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi lsusb 2026-12-12: the CSB1's CH340C (1a86:7523) enumerated on usb1 port 1"
+notes = [
+    "The CSB1 end is USB-C (ex-csb1 J114). The Pi end is one of the Pi's four USB host ports.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "Its far end was the CSB1 destroyed in the fault (D-206).",
+]
+confirm = [
+    "How long is the Pi-to-CSB1 USB cable, and which Pi socket is it in?",
+]
+
+[[items]]
+id = "cable_usb_mega"
+title = "USB cable, Pi to Arduino Mega (Pi host port to USB-B)"
+kind = "cable"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi lsusb 2026-12-12: the Mega (2341:0042) enumerated on usb3 port 1"
+notes = [
+    "The Mega end is USB-B (arduino-mega-2560 USB). It also powers the Mega.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
+confirm = [
+    "How long is the Pi-to-Mega USB cable, and which Pi socket is it in?",
+]
+
+[[items]]
+id = "cable_usb_hub"
+title = "USB cable, Pi to USB hub"
+kind = "cable"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi lsusb 2026-12-12: the hub (05e3:0610) enumerated on usb3 port 2"
+notes = [
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
+confirm = [
+    "What cable joins the hub to the Pi (fixed lead or separate cable, length), and which Pi socket is it in?",
+]
