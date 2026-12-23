@@ -20,6 +20,7 @@ Last checked: 23:43 UTC 2026-12-22 (16:43 Vancouver, UTC-7), from decisions.md u
 | F-8 | #173 bill of materials: train unloader and gondola light and sensor towers | $129.70 CAD or more before tax and shipping ($72.40 CAD or more, $15.90 CAD, plus D-426 parts) | D-480 | riley316 | Approved; order not recorded |
 | F-9 | Rev H elevator boards, 10 assembled (PCBWay, PR #160) | Quote for 5 assembled: $97.19 USD before shipping; price for 10 not quoted | D-530 (earlier D-287, D-322) | riley316 | Approved; order not recorded |
 | F-10 | One USB isolator for BOS-1's link to the Pi | About $51 CAD (repo figure, unverified) | D-503, D-520 | Owner | Approved; not ordered; Ron confirms the part and its CAD price first (dashboard `fin/usb-isolator-bos1`) |
+| F-11 | Second MEAN WELL GST40A12-P1J 12 V 40 W supply for the turnout nodes (two nodes each, D-633), plus a barrel-to-screw adapter rated at least 3.34 A and a C13 mains cord if not included | About $27 CAD for the supply (order list, currency UNVERIFIED); adapter and cord not yet named or priced | D-634 (Q-205) | Owner, with the next order | Approved; not ordered; Ron names and prices the adapter and cord first |
 
 ## 2. Costs approved on a condition (not yet to be bought)
 
