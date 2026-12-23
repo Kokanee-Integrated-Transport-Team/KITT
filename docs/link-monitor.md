@@ -693,10 +693,20 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   The table must sit in exactly one of the two files (a district in both lists its detectors twice,
   which refuses them), `station` must be exactly `command` (no other spelling, case or spacing), and
   `station` is not yet checked against the CSB1 device that feeds the district. A detector the panel
-  does not model (no Mega detectors channel) is refused too. A watch step fails, naming the gap, if
-  the Mega view was not live for the whole window (not live now, the link opened after Start, or a
-  READY line after Start). A
-  reading from before Start never passes. A reload clears every result. Times are shown
+  does not model (no Mega detectors channel) is refused too. A detector watch step (not the TAG step) fails,
+  naming the gap, if the Mega view was not live for the whole window: not live now (checked on every
+  tick, with track power on or off), the link opened after Start or less than 1.5 s before it, when
+  the link opened not known, a READY line after Start (also one glued to a half line or after a
+  garbage byte), a READY line with no stamp, no stamped Mega line, or no Mega line for more than
+  1.5 s at any time from Start (kitt_mega reports every block once a second; 1.5 s is one report
+  period plus margin). A step passes only on lines KITT LINK has already read, SETTLE_S (0.5 s) past
+  its evidence. After KITT LINK starts, the reloaded history has no monotonic stamps, so every
+  detector step fails (open time not known, READY with no stamp) until mega-feed reopens the port;
+  after mega-feed resets a silent Mega the link stays LINK DOWN and every detector step fails too.
+  To recover, restart mega-feed after KITT LINK has started, wait for its READY, then press Start.
+  Not detected: lost tap datagrams (no sequence number; a loss shorter than 1.5 s with no link event
+  or READY is not seen), and a program that opens and closes the Mega port between two holder scans.
+  A reading from before Start never passes. A reload clears every result. Times are shown
   in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
   name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the
   same change, only after its three watch steps passed under this power-on; RFID readers and

@@ -59,6 +59,7 @@ from services.pi_services import cirkitt_edit as ed
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_wire as cw
 from services.pi_services import kitt_inventory as ki
+from services.pi_services import link_sensors as lsens
 from services.pi_services import link_layout as lay
 from services.pi_services import occupancy as occ
 
@@ -305,26 +306,44 @@ def _fresh(stamp: Optional[float], base: float, now: float, started: float) -> b
     return stamp is not None and base <= stamp <= min(now, started + WATCH_TIMEOUT_S)
 
 
-def mega_gap(state, started: float) -> str:
+MEGA_RECOVERY = "restart mega-feed after KITT LINK has started, wait for its READY, then press Start"
+
+
+def mega_gap(state, started: float, now: Optional[float] = None) -> str:
     """Why the Mega's detector reports may have a gap since Start, or "" when the view was live the whole
     window (D-001: unknown is occupied). A gap: the Mega view not live now, the Mega link (re)opened after
-    Start or its open time not known, or a Mega READY line (a restart) at or after Start. Detector
-    changes inside a gap are never received, so neither the step's own detector nor a neighbour can be
-    trusted for the window."""
+    Start or less than MEGA_SILENCE_S before it (R7-M1) or its open time not known, a Mega READY line
+    (a restart) at or after Start, no stamped rfid line, or an rfid silence longer than MEGA_SILENCE_S
+    ending at or after Start or still running at ``now`` (R7-S1: a lost or garbled READY, a hung Mega).
+    Detector changes inside a gap are never received, so neither the step's own detector nor a
+    neighbour can be trusted for the window."""
     reason = state.blind_reason("rfid")
     if reason:
         return f"the Mega view is not live ({reason})"
     if not state.usb_watching("rfid"):
         link = (getattr(state.last, "links", None) or {}).get("rfid")
         if link is None or link.value != "open":
-            return "the Mega link is not open in a tapped program"
+            return f"the Mega link is not open in a tapped program ({MEGA_RECOVERY})"
         if link.mono is None:
-            return "when the Mega link opened is not known (no monotonic stamp)"
+            return f"when the Mega link opened is not known (no monotonic stamp; {MEGA_RECOVERY})"
         if link.mono >= started:
             return f"the Mega link opened {link.mono - started:.1f} s after Start"
+        if link.mono > started - lsens.MEGA_SILENCE_S:
+            return (f"the Mega link opened {started - link.mono:.1f} s before Start, less than one report "
+                    f"period ({lsens.MEGA_SILENCE_S:g} s), so the detectors' state at Start is not known")
     ready = state.sensors.reading("mega:ready")
     if ready is not None and (ready.mono is None or ready.mono >= started):
-        return "the Mega restarted (READY) after Start" if ready.mono is not None else "a Mega READY line has no stamp"
+        return ("the Mega restarted (READY) after Start" if ready.mono is not None
+                else f"a Mega READY line has no stamp ({MEGA_RECOVERY})")
+    heard = state.sensors.heard_mono("rfid")
+    if heard is None:
+        return "no stamped Mega line has been heard"
+    if now is not None and now - heard > lsens.MEGA_SILENCE_S:
+        return f"no Mega line for {now - heard:.1f} s (a hung or restarting Mega)"
+    gap_end = state.sensors.rx_gap_end("rfid")
+    if gap_end is not None and gap_end >= started:
+        return (f"the Mega was silent for more than {lsens.MEGA_SILENCE_S:g} s, up to "
+                f"{gap_end - started:.1f} s after Start (a hung or restarting Mega, or a lost READY)")
     return ""
 
 
@@ -348,6 +367,12 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
     LINK's live_source gives mono_clock()). Reads KITT LINK's in-memory state only."""
     if step.refusal:
         return FAIL, step.refusal
+    if step.channel != "tag":
+        # V7-N1: the Mega view is sampled on every tick, power proven or not. A gap seen while power is off
+        # fails the step at once (the panel keeps a FAIL), so it is not forgotten when power returns.
+        gap = mega_gap(state, started, now)
+        if gap:
+            return FAIL, f"{gap}: detector changes in the window may be missing, so the step cannot pass"
     base_on, why_not = power_on(state)
     base = None if base_on is None else max(started, base_on)
     if base is not None and step.channel == "tag":
@@ -356,10 +381,10 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
             return PASS, f"TAG {tag.value} read {tag.mono - started:.1f} s after Start ({utc_clock(tag.ts)})"
     elif base is not None:
         reading = state.sensors.reading(step.channel)
+        # V7-N3: judge only what KITT LINK has read: a step passes only when rfid lines up to SETTLE_S past
+        # its evidence have been ingested (a report still in the socket is not yet seen)
+        heard = state.sensors.heard_mono("rfid")
         if step.channel != "tag":
-            gap = mega_gap(state, started)
-            if gap:
-                return FAIL, f"{gap}: detector changes in the window may be missing, so the step cannot pass"
             why = other_changed(state, step, started, now)
             if why:
                 return FAIL, why
@@ -378,10 +403,11 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
             # settle: a detector step passes only SETTLE_S after the report, so a neighbour changing within
             # SETTLE_S of it is caught by other_changed. A change after the PASS (before the next Start) is not.
             if step.want == "CLEAR" and step.id.endswith(":clear") and _fresh(reading.mono, base, now, started) \
-                    and now - reading.mono >= SETTLE_S:
+                    and now - reading.mono >= SETTLE_S and heard is not None and heard >= base + SETTLE_S:
                 return PASS, (f"{step.channel} CLEAR reported {reading.mono - started:.1f} s after Start "
                               f"({utc_clock(reading.ts)})")
-            if _fresh(reading.since_mono, base, now, started) and now - reading.since_mono >= SETTLE_S:
+            if _fresh(reading.since_mono, base, now, started) and now - reading.since_mono >= SETTLE_S \
+                    and heard is not None and heard >= reading.since_mono + SETTLE_S:
                 return PASS, (f"{step.channel} changed to {step.want} {reading.since_mono - started:.1f} s after "
                               f"Start ({utc_clock(reading.since)})")
     if now - started > WATCH_TIMEOUT_S:

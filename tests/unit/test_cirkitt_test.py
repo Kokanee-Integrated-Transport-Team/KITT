@@ -67,7 +67,7 @@ def reading(value, mono, since_mono=None, ts=1_766_000_000.0):
 
 
 def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, alerts=(), view="live", previous=None,
-         mega_open=0.5, mega_blind=""):
+         mega_open=0.5, mega_blind="", heard=float("inf"), gap_end=None):
     """KITT LINK's in-memory state, as watch() reads it, built from the real Reading and Fact classes."""
     readings = readings or {}
     fact = None if power is None else ld.Fact("<p1>" if power == "ON" else "<p0>", 0.0, power_mono)
@@ -75,11 +75,31 @@ def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, aler
         tracks = {} if power is None else {"": power}
     last = SimpleNamespace(power=fact, power_tracks=tracks, tag=tag)
     sensors = SimpleNamespace(reading=readings.get, readings=readings, faults=lambda link, track=None: list(alerts),
-                              previous=dict(previous or {}))
+                              previous=dict(previous or {}),
+                              heard_mono=lambda link: heard if link == "rfid" else None,
+                              rx_gap_end=lambda link: gap_end if link == "rfid" else None)
     last.links = {"rfid": ld.Fact("open", 0.0, mega_open)} if mega_open is not None else {}
     return SimpleNamespace(sensors=sensors, last=last, board_view=lambda link, fact: (view, "" if view == "live" else "restarted"),
                            blind_reason=lambda link: mega_blind if link == "rfid" else "",
                            usb_watching=lambda link: False)
+
+
+def mega_reports(times, extra=()):
+    """(mono, direction, line) for a Mega link opened at 0.6 that reports B1 and B2 CLEAR at each time."""
+    out = [(0.6, "open", "")] + list(extra)
+    for t in times:
+        out += [(t, "rx", "OCC B1 CLEAR"), (t + 0.01, "rx", "OCC B2 CLEAR")]
+    return sorted(out, key=lambda event: event[0])
+
+
+def book_state(events, power_mono=10.0):
+    """watch()'s state over a real SensorBook fed the rfid events."""
+    book = lsens.SensorBook()
+    for mono, direction, line in events:
+        book.update("rfid", direction, line, 1_766_000_000.0 + mono, mono=mono)
+    state = live(power_mono=power_mono)
+    state.sensors = book
+    return state
 
 
 class StepTests(unittest.TestCase):
@@ -192,6 +212,10 @@ class StepTests(unittest.TestCase):
         spaced.write_text('[[districts]]\nname = "Main"\nstation = "command\\t"\ndetectors = ["mega:B1"]\n',
                           encoding="utf-8")
         self.assertIn("only a command station", ct.district_refusal("B1", ct.detector_districts([spaced])))   # R6-M1
+        capital = folder / "capital.toml"                                         # R7-M3 (G24): case, via the reader
+        capital.write_text('[[districts]]\nname = "Main"\nstation = "Command"\ndetectors = ["mega:B1"]\n',
+                           encoding="utf-8")
+        self.assertIn("only a command station", ct.district_refusal("B1", ct.detector_districts([capital])))
         occupancy = folder / occ.CONFIG_FILE
         occupancy.write_text('detectors = ["x"]\n', encoding="utf-8")
         self.assertEqual((ct.detector_blocks(folder), ct.duplicate_detectors(folder)), ({}, []))
@@ -210,6 +234,10 @@ class StepTests(unittest.TestCase):
         self.assertTrue(mine)
         self.assertTrue(all(s.kind == "manual" and "D-630" in s.refusal and "R5" in s.do for s in mine))   # V6-N1
         self.assertTrue(ct._not_passed(mine, {s.id: ct.Outcome(ct.PASS, "now", "yes", None) for s in mine}, None))
+        # R7-S2 (G21): a command map that lists mega:B2 does not make the by-eye step passable
+        both = ct.DistrictMap({"mega:B1": (("Main", "command"),), "mega:B2": (("Main", "command"),)})
+        mapped = [s for s in ct.steps_for(inv, None, {}, both) if s.item == "det_b2"]
+        self.assertTrue(mapped and all(s.kind == "manual" and "D-630" in s.refusal for s in mapped))
 
     def test_only_installed_or_tested_items(self) -> None:
         stages = {i.id: i.stage for i in self.inv.items}
@@ -388,6 +416,78 @@ class WatchTests(unittest.TestCase):
         before = live(dict(own, **{"mega:ready": reading("READY kitt_mega", 5.0)}))      # READY before Start: fine
         self.assertEqual(ct.watch(clear_again, before, 20.0, 22.0)[0], ct.PASS)
 
+    def test_mega_silence_or_garbled_ready_fails_detector_steps(self) -> None:
+        # R7-S1: a restart whose READY is lost, glued to a half line or after a garbage byte, or a hung Mega
+        steady = [float(t) for t in range(1, 23)]
+        self.assertEqual(ct.watch(self.clear, book_state(mega_reports(steady)), 20.0, 22.6)[0], ct.PASS)
+        for text in ("OCC B1 CLREADY kitt_mega 2 occ B1:24", "\ufffdREADY kitt_mega 2", "\x00READY kitt_mega 2",
+                     "READY"):
+            state = book_state(mega_reports(steady, [(20.5, "rx", text)]))
+            self.assertTrue(state.sensors.reading("mega:ready").value.startswith("READY"), repr(text))
+            result, evidence = ct.watch(self.clear, state, 20.0, 22.6)
+            self.assertEqual(result, ct.FAIL, repr(text))
+            self.assertIn("READY", evidence)
+        lost = book_state(mega_reports([float(t) for t in range(1, 20)] + [21.8, 22.8]))   # READY not delivered
+        self.assertEqual(lost.sensors.rx_gap_end("rfid"), 21.8)
+        for step in (self.clear, self.occupied):
+            result, evidence = ct.watch(step, lost, 20.0, 23.4)
+            self.assertEqual(result, ct.FAIL, step.id)
+            self.assertIn("silent", evidence)
+        hung = book_state(mega_reports([float(t) for t in range(1, 21)]))                # silent since 20.01
+        result, evidence = ct.watch(self.clear, hung, 20.0, 22.0)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("no Mega line", evidence)
+        own = {"occ:B1": reading("CLEAR", 21.0)}
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        for state in (live(own, heard=20.2), live(own, heard=None), live(own, gap_end=21.0), live(own, gap_end=20.0)):
+            self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.FAIL)
+        self.assertEqual(ct.watch(clear_again, live(own, gap_end=19.0), 20.0, 22.0)[0], ct.PASS)
+
+    def test_pass_needs_lines_read_past_the_evidence(self) -> None:
+        # V7-N3: a report still in the socket is not seen, so a step passes only on lines already read
+        early = mega_reports([float(t) for t in range(1, 20)] + [20.3])
+        self.assertEqual(ct.watch(self.clear, book_state(early), 20.0, 21.0)[0], ct.WAITING)
+        later = book_state(early + [(20.9, "rx", "OCC B2 CLEAR")])
+        self.assertEqual(ct.watch(self.clear, later, 20.0, 21.0)[0], ct.PASS)
+        b1 = {"occ:B1": reading("OCCUPIED", 21.0)}
+        self.assertEqual(ct.watch(self.occupied, live(b1, heard=21.2), 20.0, 22.0)[0], ct.WAITING)
+        self.assertEqual(ct.watch(self.occupied, live(b1, heard=21.6), 20.0, 22.0)[0], ct.PASS)
+
+    def test_mega_gap_edges(self) -> None:
+        # R7-S2: unknown open time, unstamped READY; G5/G9: equality at Start; R7-M1: a reopen just before Start
+        own = {"occ:B1": reading("CLEAR", 21.0)}
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR", ("occ:B2",))
+        unknown_open = live(own)
+        unknown_open.last.links = {"rfid": ld.Fact("open", 0.0, None)}
+        unstamped = live(dict(own, **{"mega:ready": lsens.Reading("READY kitt_mega", 1.0, 1.0, "", None, None)}))
+        cases = {"open time not known": (unknown_open, "not known"), "READY no stamp": (unstamped, "no stamp"),
+                 "opened at Start": (live(own, mega_open=20.0), "after Start"),
+                 "READY at Start": (live(dict(own, **{"mega:ready": reading("READY kitt_mega", 20.0)})), "READY"),
+                 "opened 1 s before": (live(own, mega_open=19.0), "before Start")}
+        for why, (state, text) in cases.items():
+            for step in (self.clear, self.occupied, clear_again):
+                result, evidence = ct.watch(step, state, 20.0, 22.0)
+                self.assertEqual(result, ct.FAIL, (why, step.id))
+                self.assertIn(text, evidence, why)
+        self.assertEqual(ct.watch(clear_again, live(own, mega_open=18.4), 20.0, 22.0)[0], ct.PASS)
+
+    def test_mega_gap_while_power_is_off_fails(self) -> None:
+        # V7-N1: a foreign program on the Mega port while power is off is a FAIL at once, not WAITING
+        own = {"occ:B1": reading("CLEAR", 21.0)}
+        for power in ("OFF", None):
+            state = live(own, power=power, mega_blind="cat has the port, not tapped")
+            for step in (self.clear, self.occupied):
+                result, evidence = ct.watch(step, state, 20.0, 21.0)
+                self.assertEqual(result, ct.FAIL, (power, step.id))
+                self.assertIn("cat has the port", evidence)
+
+    def test_gui_refuses_an_answer_to_a_refused_step(self) -> None:
+        # R7-M3 (G22): read from source, as no GTK here
+        body = (PI / "cirkitt_test_gui.py").read_text(encoding="utf-8").split("def _answer", 1)[1]
+        body = body.split("\n    def ", 1)[0]
+        self.assertIn("if step.refusal:", body)
+        self.assertLess(body.index("if step.refusal:"), body.index("self._set("))
+
     def test_occupied_before_start_emptied_after_fails_clear(self) -> None:
         # N5 mutant: OCCUPIED before Start, CLEAR after: the first CLEAR step fails
         state = live({"occ:B1": reading("CLEAR", 21.0)}, previous={"occ:B1": reading("OCCUPIED", 15.0)})
@@ -455,7 +555,7 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(ct.watch(self.occupied, stray, 20.0, 22.5)[0], ct.FAIL)
 
     def test_timeout(self) -> None:
-        result, evidence = ct.watch(self.occupied, live(mega_open=-1.0), 0.0, ct.WATCH_TIMEOUT_S + 1)
+        result, evidence = ct.watch(self.occupied, live(mega_open=-2.0), 0.0, ct.WATCH_TIMEOUT_S + 1)
         self.assertEqual(result, ct.FAIL)
         self.assertIn("nothing reported", evidence)
 
