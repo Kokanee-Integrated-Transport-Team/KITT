@@ -699,13 +699,25 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   the link opened not known, a READY line after Start (also one glued to a half line or after a
   garbage byte), a READY line with no stamp, no stamped Mega line, or no Mega line for more than
   1.5 s at any time from Start (kitt_mega reports every block once a second; 1.5 s is one report
-  period plus margin). A step passes only on lines KITT LINK has already read, SETTLE_S (0.5 s) past
-  its evidence. After KITT LINK starts, the reloaded history has no monotonic stamps, so every
+  period plus margin; a silence, or a link open before Start, of exactly 1.5 s counts as live). A step
+  passes only on lines KITT LINK has already read: a step that waits for a change needs lines read
+  SETTLE_S (0.5 s) past the change, and a `:clear` step needs lines read to at least SETTLE_S after
+  Start and a CLEAR report at least SETTLE_S old. The settle period is not checked to be live: a PASS
+  vouches for the detector up to the last line read, which can be up to about 1 s before the PASS if
+  the Mega stops or restarts, or lines are lost, just after that line. A change in that time is not
+  seen, the same as a change after the PASS. After KITT LINK starts, the reloaded history has no monotonic stamps, so every
   detector step fails (open time not known, READY with no stamp) until mega-feed reopens the port;
   after mega-feed resets a silent Mega the link stays LINK DOWN and every detector step fails too.
-  To recover, restart mega-feed after KITT LINK has started, wait for its READY, then press Start.
+  To recover, restart mega-feed after KITT LINK has started, wait for its READY, then occupy and clear
+  each block whose detector the step reads or watches, then press Start: an OCC reading reloaded from
+  the log has no change time until its detector changes state once, and until then the step fails
+  ("when it changed is not known").
   Not detected: lost tap datagrams (no sequence number; a loss shorter than 1.5 s with no link event
-  or READY is not seen), and a program that opens and closes the Mega port between two holder scans.
+  or READY is not seen, nor is a Mega restart whose READY line is lost and whose silence is 1.5 s or
+  less), a silence over 1.5 s that ended less than 1.5 s before Start (only a link open in that time
+  fails), an rfid line with `OCC ` that does not parse (dropped, but it still counts as a heard Mega
+  line, so a blip reported on it is lost), and a program that opens and closes the Mega port between
+  two holder scans (which can also garble Mega lines by splitting the bytes with mega_feed).
   A reading from before Start never passes. A reload clears every result. Times are shown
   in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
   name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the

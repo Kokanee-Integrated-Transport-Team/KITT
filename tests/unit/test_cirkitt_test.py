@@ -441,7 +441,16 @@ class WatchTests(unittest.TestCase):
         clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
         for state in (live(own, heard=20.2), live(own, heard=None), live(own, gap_end=21.0), live(own, gap_end=20.0)):
             self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.FAIL)
+        # N8-M2: a silence that ended before Start is not checked, even less than 1.5 s before it (documented)
         self.assertEqual(ct.watch(clear_again, live(own, gap_end=19.0), 20.0, 22.0)[0], ct.PASS)
+        # N8-S1 (H7): the silence clock starts at a stamped open. With no stamped rx before it, an open at
+        # 18.4 and the first B1 report at 20.1 is a silence of 1.7 s across Start.
+        for step_id, value in (("d:clear", "CLEAR"), ("d:occupied", "OCCUPIED")):
+            b1_only = ct.Step(step_id, "d", "watch", "", "", "", "occ:B1", value)
+            opened = book_state([(18.4, "open", "")] + [(t, "rx", f"OCC B1 {value}") for t in (20.1, 21.1)])
+            result, evidence = ct.watch(b1_only, opened, 20.0, 21.7)
+            self.assertEqual(result, ct.FAIL, step_id)
+            self.assertIn("silent", evidence, step_id)
 
     def test_pass_needs_lines_read_past_the_evidence(self) -> None:
         # V7-N3: a report still in the socket is not seen, so a step passes only on lines already read
@@ -470,6 +479,38 @@ class WatchTests(unittest.TestCase):
                 self.assertEqual(result, ct.FAIL, (why, step.id))
                 self.assertIn(text, evidence, why)
         self.assertEqual(ct.watch(clear_again, live(own, mega_open=18.4), 20.0, 22.0)[0], ct.PASS)
+
+    def test_exactly_one_silence_limit_counts_as_live(self) -> None:
+        # N8-M5 (H8, H14, H18): 1.5 s exactly is live on all three boundaries; every time here is exact in binary
+        b1_only = ct.Step("d:clear", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        spaced = book_state([(0.5, "open", "")] + [(t, "rx", "OCC B1 CLEAR") for t in (17.0, 18.5, 20.0, 21.5)])
+        self.assertEqual(spaced.sensors.rx_gap_end("rfid"), 17.0)
+        self.assertEqual(ct.watch(b1_only, spaced, 20.0, 23.0)[0], ct.PASS)      # 1.5 s silence at now
+        own = {"occ:B1": reading("CLEAR", 21.0)}
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        self.assertEqual(ct.watch(clear_again, live(own, mega_open=18.5), 20.0, 22.0)[0], ct.PASS)
+
+    def test_reloaded_history_needs_one_live_change_before_clear(self) -> None:
+        # V8-N1: a reloaded OCC reading has no change time. After the recovery (mega-feed reopened, READY
+        # read) ':clear' still fails until B1 changes state once before Start.
+        b1_only = ct.Step("d:clear", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+
+        def recovered(extra=()):
+            book = lsens.SensorBook()
+            book.update("rfid", "rx", "OCC B1 CLEAR", 1_766_000_000.0, mono=None)   # reloaded from the log
+            events = [(100.0, "open", ""), (100.5, "rx", "READY kitt_mega 2")] + list(extra)
+            events += [(float(t), "rx", "OCC B1 CLEAR") for t in range(101, 124)]
+            for mono, direction, line in sorted(events, key=lambda event: event[0]):
+                book.update("rfid", direction, line, 1_766_000_000.0 + mono, mono=mono)
+            state = live()
+            state.sensors = book
+            return state
+
+        result, evidence = ct.watch(b1_only, recovered(), 120.0, 123.6)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("not known", evidence)
+        changed = recovered([(110.2, "rx", "OCC B1 OCCUPIED")])
+        self.assertEqual(ct.watch(b1_only, changed, 120.0, 123.6)[0], ct.PASS)
 
     def test_mega_gap_while_power_is_off_fails(self) -> None:
         # V7-N1: a foreign program on the Mega port while power is off is a FAIL at once, not WAITING
