@@ -109,7 +109,11 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
-- v98, sent to Bassam II about 00:2x UTC 2026-12-23, sha256 `7ba39e18` (377,351 bytes): owner, 'only scroll that way.
+- v99, sent to Bassam II 00:59 UTC 2026-12-23 at `scratchpad/dash/v99.html`, sha256 `e2de8dec` (377,547 bytes), to be
+  published instead of v98 (it includes v98): owner, 'why does it say both?' (a taken task showing 'Up for grabs'). A
+  taken task (assignee or claim row) no longer shows the 'Up for grabs' pills before the take is recorded on the task.
+- v98, sent to Bassam II about 00:2x UTC 2026-12-23, sha256 `7ba39e18` (377,351 bytes; Bassam II publishes after the
+  01:30 UTC reset): owner, 'only scroll that way.
   and should be continuous. and slower' and 'the lights aren't blinking' then 'Blink anyway': continuous leftward ticker
   (text, gap, text; about 25 px a second; paused on hover); the lights blink under reduced motion too.
 - v96 = Ron XX's unchanged republish of v95 at the handover (`1797983730-6315`, f2020dec).
