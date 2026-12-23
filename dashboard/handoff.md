@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v109 LIVE** as `1798007926-ad27` (published by Bassam II after the 06:30 UTC reset, over v108 `1798002324-497c`; live
+  sha256 checked identical). Next build goes on v109; drop the unused `const cur` in renderFin's item loop then.
 - v109, sent to Bassam II 05:06 UTC 2026-12-23 at `scratchpad/dash/v109.html`, sha256 `ed31595e` (399,312 bytes), on
   v108: the Waiting on you strip's approved chips are in CAD (shared helper cadText).
 - **v108 LIVE** as `1798002324-497c` (published by Bassam II over v107 `1798001563-ef8a`; live sha256 checked identical).
