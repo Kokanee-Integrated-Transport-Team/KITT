@@ -188,7 +188,7 @@ Corrections to the design record:
    CommandStation-EX 5.6.6 for AVR at the time. It has since been built for the CSB1's ESP32 and
    flashed (lap-test.md, "Flashed build").
 3. Open question 16 says the RFID reader is read through another program's server. That is wrong.
-   mega_feed.py reads the Mega's own USB serial port (`/dev/ttyACM0` by default). The CSB1 port is
+   mega_feed.py reads the Mega's own USB serial port (its `/dev/serial/by-id/...` name from `KITT_MEGA_PORT`; there is no default). The CSB1 port is
    separate.
 4. docs/SAFETY.md:11 is a checklist item (e-stop wiring is present and tested). It does not say the
    hardware e-stop is the only verified stop. Cite DEPLOYMENT_READINESS.md:70 instead.

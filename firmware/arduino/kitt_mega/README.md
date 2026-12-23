@@ -1,6 +1,7 @@
 # kitt_mega: KITT's one Arduino Mega sketch
 
-Arduino C++ for the Arduino Mega 2560 on `/dev/ttyACM0`. Version 2 does four jobs at once:
+Arduino C++ for the Arduino Mega 2560 on USB to the Pi, opened only by its `/dev/serial/by-id/...` name
+(the `KITT_MEGA_PORT` setting; see `deploy/systemd/user/mega-feed.env.example`). Version 2 does four jobs at once:
 
 - **block occupancy** from the NCE BD20 detector on block B1 (`OCC` lines);
 - **tag reads** from the Seeed Grove 125 kHz RFID reader (`TAG` / `ERR` lines);
@@ -112,7 +113,7 @@ The supervised lap's `--lamp` (`power_lamp.FeedLamp`) never opens the port. It c
 socket (`$XDG_RUNTIME_DIR/kitt-mega-lamp.sock`, mode 0600, one client at a time) and sends letters there:
 
 ```
-CSB1 <p1 MAIN> → lap (LampTap, PowerBelief) → FeedLamp → lamp socket → mega_feed → /dev/ttyACM0 → kitt_mega
+CSB1 <p1 MAIN> → lap (LampTap, PowerBelief) → FeedLamp → lamp socket → mega_feed → KITT_MEGA_PORT (/dev/serial/by-id/...) → kitt_mega
 ```
 
 - The lap sends each change at once, and repeats its letter every second.
@@ -151,23 +152,26 @@ with `systemctl --user status kitt-mega-feed`.
 
 ## Build and flash
 
-`/dev/ttyUSB0` is the EX-CSB1. **Do not upload to it.** On the KITT Pi the Mega is `/dev/ttyACM0`. Flashing resets
+`/dev/ttyUSB0` is the EX-CSB1. **Do not upload to it.** On the KITT Pi the Mega is named only by its
+`/dev/serial/by-id/...` name, the `KITT_MEGA_PORT` setting in `~/.config/kitt/mega-feed.env` (a `/dev/tty*`
+number can change after a reboot). Flashing resets
 the Mega and replaces whatever it runs now. Stop `mega_feed` first, because it holds the port
 (`systemctl --user stop kitt-mega-feed`, or Ctrl-C if it runs in a terminal). Upload with track power off and no
 lap running. Afterwards: `systemctl --user start kitt-mega-feed`.
 
 ```bash
+. ~/.config/kitt/mega-feed.env   # sets KITT_MEGA_PORT=/dev/serial/by-id/...
 arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/kitt_mega
-arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/kitt_mega
+arduino-cli upload -p "$KITT_MEGA_PORT" --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/kitt_mega
 ```
 
 ## Bench check
 
 1. After the upload the lamp flashes red. Start the feed: `systemctl --user start kitt-mega-feed` (or, with the
-   service stopped, `python3 -m services.pi_services.mega_feed`).
+   service stopped, `KITT_MEGA_PORT=/dev/serial/by-id/... python3 -m services.pi_services.mega_feed`).
    KITT LINK's RFID pane shows `Mega started/restarted (kitt_mega 2 ...)` and `OCC B1 ...` once a second.
 2. **Lamp:** stop the feed (`systemctl --user stop kitt-mega-feed`), then open the port by hand:
-   `arduino-cli monitor -p /dev/ttyACM0 -c baudrate=115200`. Type `G`, `B`, `R`, `F`, `Y`, `O`, `?`, each
+   `arduino-cli monitor -p "$KITT_MEGA_PORT" -c baudrate=115200`. Type `G`, `B`, `R`, `F`, `Y`, `O`, `?`, each
    followed by Enter. Check each LED and the reply. After `G`, wait 3 s with nothing sent:
    `WATCHDOG flash`, and the lamp flashes red.
 3. **Detector:** put a loco (or a resistor wheelset) on B1: `OCC B1 OCCUPIED`. Lift it off: `OCC B1 CLEAR`.

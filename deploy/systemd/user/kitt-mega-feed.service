@@ -1,6 +1,6 @@
 # kitt-mega-feed.service: a systemd USER service (runs as you, not as root).
 #
-# Starts mega_feed, the one owner of the Arduino Mega's port (/dev/ttyACM0), when you log in to the Pi:
+# Starts mega_feed, the one owner of the Arduino Mega's port, when you log in to the Pi:
 #  - the Mega's OCC and TAG lines reach KITT LINK;
 #  - the supervised lap's --lamp (KITT LINK, Test & routes) can drive the track-power lamp.
 #
@@ -18,6 +18,13 @@
 # Never two: if a mega_feed started by hand already serves the lamp socket, this one exits with status 3
 # and systemd does not restart it (RestartPreventExitStatus=3, mega_feed.EXIT_ALREADY_RUNNING).
 # Any other lamp-socket problem is not an exit: mega_feed keeps reading the sensors without the lamp.
+#
+# The port: one setting, KITT_MEGA_PORT, in ~/.config/kitt/mega-feed.env (example: mega-feed.env.example
+# beside this file). It is the Mega's /dev/serial/by-id/... name, read on the Pi with ls -l /dev/serial/by-id/.
+# There is no default port. Without that file the unit does not start: systemd counts that as a failure and
+# tries again every 5 s until the start limit (5 in 2 minutes), then stops. With the setting missing, not a
+# by-id name or not the Mega's usb-Arduino name, mega_feed exits with status 4 (EXIT_NO_PORT) and systemd
+# does not restart it.
 
 [Unit]
 Description=KITT mega_feed: the Arduino Mega's port owner (sensors to KITT LINK, track-power lamp)
@@ -29,10 +36,11 @@ StartLimitBurst=5
 Type=simple
 WorkingDirectory=@REPO@
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/bin/python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
+EnvironmentFile=%h/.config/kitt/mega-feed.env
+ExecStart=/usr/bin/python3 -m services.pi_services.mega_feed
 Restart=on-failure
 RestartSec=5
-RestartPreventExitStatus=3
+RestartPreventExitStatus=3 4
 TimeoutStopSec=10
 
 [Install]

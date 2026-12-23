@@ -1126,7 +1126,7 @@ the user service `kitt-mega-feed.service` (see
 is stopped:
 
 ```bash
-python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
+KITT_MEGA_PORT=/dev/serial/by-id/usb-Arduino...-if00 python3 -m services.pi_services.mega_feed
 ```
 
 `mega_feed` sends every line the Mega prints (`TAG` and `OCC`) to the monitor. It also writes to the
@@ -1278,10 +1278,10 @@ The RFID reader is a Seeed Grove 125 kHz reader on an Arduino Mega running
 `firmware/arduino/kitt_mega` (pin map, protocol and flashing are in its README). It prints
 `TAG <id>` once per tag read. `mega_feed` reads the Mega's port, with an exclusive lock, and passes
 every line to the monitor; no separate RFID program is needed. The service below starts it; by hand,
-with the service stopped:
+with the service stopped (the Mega's `/dev/serial/by-id/...` name in `KITT_MEGA_PORT`):
 
 ```bash
-python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
+KITT_MEGA_PORT=/dev/serial/by-id/usb-Arduino...-if00 python3 -m services.pi_services.mega_feed
 ```
 
 `kitt_mega` runs the BD20 detector, the RFID reader and the track-power lamp at once. `mega_feed` is
@@ -1302,7 +1302,7 @@ keeps its log (`journalctl --user -u kitt-mega-feed`).
 
 **What it does:**
 
-- Starts `python3 -m services.pi_services.mega_feed --port /dev/ttyACM0` from the checkout it was
+- Starts `python3 -m services.pi_services.mega_feed` from the checkout it was
   installed from. If the Mega is unplugged, `mega_feed` keeps retrying the port every 2 s (KITT LINK's
   RFID pane says *cannot open*).
 - Runs unattended, so `mega_feed`'s own recovery runs unattended too: if a reporting sketch goes silent
@@ -1320,7 +1320,11 @@ keeps its log (`journalctl --user -u kitt-mega-feed`).
   reconnects on its next 1-second heartbeat as the one lamp client. Still, restart it between laps,
   not during one.
 
-**Owner: enable it** (once; the Mega must be on `/dev/ttyACM0`). Install from the checkout KITT LINK's
+**Owner: enable it** (once). First set the Mega's port: copy
+`deploy/systemd/user/mega-feed.env.example` to `~/.config/kitt/mega-feed.env` and set `KITT_MEGA_PORT` to
+the Mega's `/dev/serial/by-id/...` name (`ls -l /dev/serial/by-id/`). That one setting is the only place
+the port is named; `mega_feed` has no default port and exits with status 4 (`mega_feed.EXIT_NO_PORT`,
+not restarted) when the setting is missing or is not a by-id name. Install from the checkout KITT LINK's
 menu entry runs, `run-main`, once it has this change; the unit remembers that path:
 
 ```bash

@@ -46,5 +46,12 @@ if [ "$RELOAD" -eq 1 ]; then
     systemctl --user daemon-reload
 fi
 
+ENVFILE="$HOME/.config/kitt/mega-feed.env"   # the unit reads %h/.config/kitt/mega-feed.env
+if [ ! -f "$ENVFILE" ]; then
+    echo "The Mega's port is not set: $ENVFILE does not exist, and the service will not start without it."
+    echo "  Copy $HERE/mega-feed.env.example there and set KITT_MEGA_PORT to the Mega's"
+    echo "  /dev/serial/by-id/... name (ls -l /dev/serial/by-id/). There is no default port."
+fi
+
 echo "Not enabled or started. To start it now and at every login:"
 echo "  systemctl --user enable --now kitt-mega-feed.service"
