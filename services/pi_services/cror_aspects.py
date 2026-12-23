@@ -54,7 +54,7 @@ class Lamp:
 
 @dataclass(frozen=True)
 class Aspect:
-    """A CROR aspect in its three-head form, as read from the chart (docs/cror-signals.md 1.3)."""
+    """A CROR aspect in its three-head form (docs/cror-signals.md 1.3, CROR version of January 28, 2025)."""
 
     rule: str
     name: str
@@ -81,9 +81,10 @@ def _heads(spec: str) -> Tuple[Lamp, Lamp, Lamp]:
     return (lamps[0], lamps[1], lamps[2])
 
 
-# rule, name, three-head lamps, DV plate, used by KITT. UNVERIFIED against the Transport Canada text:
-# read from the CC BY 4.0 chart by Signalfanjack (Wikimedia Commons). 437 and 440 have no three-head
-# colour-light form and are not in this table (docs/cror-signals.md 2.1).
+# rule, name, three-head lamps, DV plate, used by KITT. First read from the CC BY 4.0 chart by Signalfanjack
+# (Wikimedia Commons), then checked against the CROR, version of January 28, 2025 (D-614), which changed 438
+# to R/R/fR. Open there: whether 425A's yellow flashes. 437 and 440 have no three-head colour-light form and
+# are not in this table (docs/cror-signals.md 2.1).
 _TABLE_ROWS = (
     ("405", "Clear", "G/R/R", False, True),
     ("406", "Clear to Limited", "Y/fG/R", False, False),
@@ -123,7 +124,7 @@ _TABLE_ROWS = (
     ("434A", "Diverging to Diverging", "R/fY/fY", True, False),
     ("435", "Slow to Stop", "R/R/fY", False, True),
     ("436", "Restricting", "R/R/Y", False, False),
-    ("438", "Take or Leave Siding or Other Track", "R/fR/R", False, True),
+    ("438", "Take or Leave Siding or Other Track", "R/R/fR", False, True),
     ("439", "Stop", "R/R/R", False, True),
 )
 
