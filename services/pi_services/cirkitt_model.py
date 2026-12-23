@@ -17,9 +17,15 @@ holds:
   controller's output pins, ``place:PIN``), ``actuator`` (the servo, motor or solenoid place),
   ``power`` (the actuator's supply pin), ``power_switched`` and ``switch`` (D-579), ``spring``,
   ``feedback`` with ``feedback_type`` and ``feedback_side`` (point contacts, D-567 JQ-4) and
-  ``foul_sensors`` (the IR foul sensors' places). Every field is optional so a turnout can be drawn
-  before its driver is chosen; the checks in cirkitt_turnout.py name what is missing. Cirkitt only
-  describes the turnout: nothing is sent to hardware (D-229).
+  ``foul_sensors`` (the IR foul sensors' places), ``blocks`` (the blocks its routes join) and
+  ``short_tested`` (the record of a test of each position with no short). Every field is optional so
+  a turnout can be drawn before its driver is chosen; the checks in cirkitt_turnout.py and the ERC's
+  turnout short rule name what is missing. Cirkitt only describes the turnout: nothing is sent to
+  hardware (D-229).
+- ``[[short]]``: a short found on the layout with some turnout positions (M-15: B5 with T3 and T4
+  both closed): ``blocks``, ``turnouts`` (a table of turnout id = "closed" or "thrown"), ``source``
+  (the record) and, once the fix is recorded, ``fixed`` (D-323). The ERC reads each one as ERROR
+  until ``fixed`` is recorded.
 
 Which board pin each device uses, the sketch constant behind it, and how far each device has got
 (planned ... confirmed working) are the device inventory's (``hardware/wiring/inventory.toml``,
@@ -161,6 +167,21 @@ class Turnout:
     status: str = ls.PLACEHOLDER
     source: str = ""
     notes: Tuple[str, ...] = ()
+    blocks: Tuple[str, ...] = ()             # the blocks its routes join (B5, B6)
+    short_tested: str = ""                   # the record of a test of each position with no short
+
+
+TURNOUT_POSITIONS = ("closed", "thrown")
+
+
+@dataclass(frozen=True)
+class Short:
+    """A short found on the layout with these turnout positions (M-15). ``fixed`` empty: not fixed."""
+    blocks: Tuple[str, ...]
+    turnouts: Tuple[Tuple[str, str], ...]    # (turnout id, closed or thrown)
+    source: str
+    fixed: str = ""
+    file: str = ""
 
 
 @dataclass
@@ -171,6 +192,7 @@ class Wiring:
     wires: Tuple[Wire, ...]
     files: Tuple[str, ...] = ()
     turnouts: Tuple[Turnout, ...] = ()
+    shorts: Tuple[Short, ...] = ()
 
     def part_of(self, place: str) -> Part:
         return self.parts[self.places[place].part]
@@ -364,7 +386,26 @@ def parse_turnout(raw: dict, where: str, source: str, places: Dict[str, Place],
         _choice(raw, "spring", where, SPRINGS), pins("feedback"),
         _choice(raw, "feedback_type", where, FEEDBACK_TYPES), _choice(raw, "feedback_side", where, FEEDBACK_SIDES),
         tuple(_place_name(v, where, "foul_sensors", places) for v in _texts(raw, "foul_sensors", where)),
-        status, source, _texts(raw, "notes", where))
+        status, source, _texts(raw, "notes", where), _texts(raw, "blocks", where),
+        _text(raw, "short_tested", where, ""))
+
+
+def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout]) -> Short:
+    """One [[short]] table: the turnouts it names must be recorded, each closed or thrown."""
+    blocks = _texts(raw, "blocks", where)
+    if not blocks:
+        raise ModelError(f"{where}: blocks must name the block(s) that short")
+    positions = raw.get("turnouts")
+    if not isinstance(positions, dict) or not positions:
+        raise ModelError(f"{where}: turnouts must be a table of turnout id = closed or thrown")
+    known = {t.id for t in turnouts}
+    for ident, position in positions.items():
+        if ident not in known:
+            raise ModelError(f"{where}: turnout {ident!r} is not recorded in any [[turnout]]")
+        if position not in TURNOUT_POSITIONS:
+            raise ModelError(f"{where}: {ident} must be closed or thrown")
+    return Short(blocks, tuple(sorted(positions.items())), _text(raw, "source", where),
+                 _text(raw, "fixed", where, ""), file)
 
 
 def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]]) -> Wiring:
@@ -375,6 +416,7 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
     wire_ids = set()
     raw_wires: List[Tuple[str, int, dict]] = []
     raw_turnouts: List[Tuple[str, int, dict]] = []
+    raw_shorts: List[Tuple[str, int, dict]] = []
     for name, data in files:
         if data.get("schema_version") != 1:
             raise ModelError(f"{name}: schema_version must be 1")
@@ -408,6 +450,7 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
                                   _number(raw, "if_a", where))
         raw_wires += [(name, i, raw) for i, raw in enumerate(_tables(data, "wires", name))]
         raw_turnouts += [(name, i, raw) for i, raw in enumerate(_tables(data, "turnout", name))]
+        raw_shorts += [(name, i, raw) for i, raw in enumerate(_tables(data, "short", name))]
     for name, i, raw in raw_wires:
         where = f"{name} wires[{i}]"
         ident = _text(raw, "id", where)
@@ -438,7 +481,8 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
         if any(t.id == turnout.id for t in turnouts):
             raise ModelError(f"{name} turnout[{i}]: turnout {turnout.id} is listed twice")
         turnouts.append(turnout)
-    return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files), tuple(turnouts))
+    shorts = tuple(parse_short(raw, f"{name} short[{i}]", name, turnouts) for name, i, raw in raw_shorts)
+    return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files), tuple(turnouts), shorts)
 
 
 def included_files(system_path: pathlib.Path = ls.DEFAULT_SYSTEM) -> List[pathlib.Path]:

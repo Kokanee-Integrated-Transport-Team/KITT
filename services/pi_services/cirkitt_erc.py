@@ -21,6 +21,12 @@ pin's electrical type from the parts library:
   5 V plus pin of a Pi supply part, GND from its minus) or its fan, PCIe (J20) and RTC battery connectors
   (to the matching pin of the matching accessory part). Every other pin on that net must be allowed there,
   and a net other than ground must not join two Pi connectors.
+- turnout shorts (SAFETY, D-323, D-001): a short recorded on the layout with some turnout positions
+  (``[[short]]``, such as M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown, the shorts
+  supervised_drive.py keeps every drive away from) is an ERROR until its fix is recorded (``fixed``),
+  then OK naming the fix. Every other turnout reads OK only with ``short_tested`` (a record of a test
+  of each position with no short) and its ``blocks``; without them, or with no turnout recorded at
+  all, it is CANNOT CHECK naming the missing fact. Unknown is never clear.
 
 Pin assignments and the firmware cross-check (a sketch's pin constants) belong to the device
 inventory (``hardware/wiring/inventory.toml`` and kitt_inventory.py, added by the device inventory work,
@@ -783,8 +789,51 @@ def check_pi_header(wiring: cm.Wiring) -> List[Finding]:
     return found
 
 
+SHORT_RULE = "turnout short"
+
+
+def _positions(short: cm.Short) -> str:
+    return ", ".join(f"{ident} {position}" for ident, position in short.turnouts)
+
+
+def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
+    """D-323 and M-15: shorts between blocks through turnout positions. Recorded and not fixed: ERROR."""
+    if not wiring.turnouts:
+        return [Finding(CANNOT, SHORT_RULE, "wiring files",
+                        "no [[turnout]] is recorded, so a short through a turnout's positions cannot be checked "
+                        "(M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown; D-323). Record each "
+                        "turnout with blocks, and each short found ([[short]]) or short_tested.")]
+    found: List[Finding] = []
+    for short in wiring.shorts:
+        subject = f"{', '.join(short.blocks)} with {_positions(short)}"
+        if short.fixed:
+            found.append(Finding(OK, SHORT_RULE, subject, f"short recorded ({short.source}); fix recorded: {short.fixed}."))
+        else:
+            found.append(Finding(ERROR, SHORT_RULE, subject,
+                                 f"{', '.join(short.blocks)} shorts with {_positions(short)} ({short.source}). "
+                                 "D-323: no train through these blocks and turnouts until the fix is recorded "
+                                 "(fixed on this [[short]])."))
+    in_shorts = {ident for short in wiring.shorts for ident, _ in short.turnouts}
+    for turnout in wiring.turnouts:
+        if turnout.id in in_shorts:
+            continue
+        subject = f"turnout {turnout.id}"
+        missing = []
+        if not turnout.blocks:
+            missing.append("blocks (the blocks its routes join)")
+        if not turnout.short_tested:
+            missing.append("short_tested (a test of each position with no short) or a [[short]] record")
+        if missing:
+            found.append(Finding(CANNOT, SHORT_RULE, subject, "not known to be free of shorts; record "
+                                 + " and ".join(missing) + " (D-001: unknown is not clear)."))
+        else:
+            found.append(Finding(OK, SHORT_RULE, subject, f"joins {', '.join(turnout.blocks)}; no short in "
+                                 f"either position: {turnout.short_tested}."))
+    return found
+
+
 def run_erc(wiring: cm.Wiring) -> List[Finding]:
-    return check_pi_header(wiring) + check_nets(wiring) + check_links(wiring)
+    return check_pi_header(wiring) + check_turnout_shorts(wiring) + check_nets(wiring) + check_links(wiring)
 
 
 def render(wiring: cm.Wiring, findings: List[Finding], nets: bool = False) -> str:

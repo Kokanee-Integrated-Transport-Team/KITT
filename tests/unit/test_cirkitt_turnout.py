@@ -187,3 +187,81 @@ class CheckTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def oval(shorts=(), t3=None, t4=None, turnouts=True):
+    """The south straight of the oval: T3 and T4 join B5 (main) and B6 (bypass), with M-15's shorts."""
+    from services.pi_services import cirkitt_erc as ce
+    data = {"schema_version": 1, "place": PLACES}
+    if turnouts:
+        data["turnout"] = [dict({"id": "T3", "blocks": ["B5", "B6"]}, **(t3 or {})),
+                           dict({"id": "T4", "blocks": ["B5", "B6"]}, **(t4 or {}))]
+    if shorts:
+        data["short"] = list(shorts)
+    w = cm.parse_wiring(te.system(), PARTS, [("oval.toml", data)])
+    return w, [f for f in ce.run_erc(w) if f.rule == ce.SHORT_RULE]
+
+
+M15_B5 = {"blocks": ["B5"], "turnouts": {"T3": "closed", "T4": "closed"}, "source": "M-15"}
+M15_B6 = {"blocks": ["B6"], "turnouts": {"T3": "thrown", "T4": "thrown"}, "source": "M-15"}
+
+
+class TurnoutShortRuleTests(unittest.TestCase):
+    """The ERC rule for the B5/B6 short with T3/T4 (backlog item 9, M-15, D-323)."""
+
+    def levels(self, findings):
+        return sorted(f.level for f in findings)
+
+    def test_m15_shorts_read_error(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        w, found = oval([M15_B5, M15_B6])
+        self.assertEqual(self.levels(found), [ce.ERROR, ce.ERROR])
+        self.assertEqual(w.shorts[0].turnouts, (("T3", "closed"), ("T4", "closed")))
+        self.assertIn("B5 shorts with T3 closed, T4 closed (M-15)", found[0].text)
+        self.assertIn("D-323", found[0].text)
+        self.assertIn("B6", found[1].subject)
+
+    def test_a_short_with_its_fix_recorded_reads_ok(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        fixed = dict(M15_B5, fixed="frogs isolated and closure rails bonded, D-567 JQ-7, test record X")
+        _, found = oval([fixed, M15_B6])
+        self.assertEqual(self.levels(found), [ce.ERROR, ce.OK])
+        self.assertIn("fix recorded", next(f for f in found if f.level == ce.OK).text)
+
+    def test_tested_turnouts_with_no_short_read_ok(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        tested = {"short_tested": "2026-12-23 each position, no short"}
+        _, found = oval(t3=tested, t4=tested)
+        self.assertEqual(self.levels(found), [ce.OK, ce.OK])
+
+    def test_untested_turnouts_are_cannot(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        _, found = oval()
+        self.assertEqual(self.levels(found), [ce.CANNOT, ce.CANNOT])
+        self.assertIn("short_tested", found[0].text)
+
+    def test_turnout_without_blocks_is_cannot(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        _, found = oval(t3={"blocks": [], "short_tested": "tested"}, t4={"short_tested": "tested"})
+        self.assertEqual(self.levels(found), [ce.CANNOT, ce.OK])
+        self.assertIn("blocks", next(f for f in found if f.level == ce.CANNOT).text)
+
+    def test_no_turnouts_recorded_is_cannot(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        _, found = oval(turnouts=False)
+        self.assertEqual([f.level for f in found], [ce.CANNOT])
+        self.assertIn("M-15", found[0].text)
+
+    def test_bad_shorts_are_refused(self) -> None:
+        for bad in ({"turnouts": {"T3": "closed"}, "source": "M-15"},
+                    {"blocks": ["B5"], "turnouts": {"T9": "closed"}, "source": "M-15"},
+                    {"blocks": ["B5"], "turnouts": {"T3": "half"}, "source": "M-15"},
+                    {"blocks": ["B5"], "turnouts": {}, "source": "M-15"},
+                    {"blocks": ["B5"], "turnouts": {"T3": "closed"}}):
+            with self.subTest(bad=bad), self.assertRaises(cm.ModelError):
+                oval([bad])
+
+    def test_an_unfixed_short_makes_the_erc_exit_1(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        w, _ = oval([M15_B5])
+        self.assertTrue(any(f.level == ce.ERROR for f in ce.run_erc(w)))
