@@ -170,6 +170,17 @@ class DistrictTests(unittest.TestCase):
             errors = cl.district_errors(self.locs, {b: d[b] for b in BLOCKS}, {t: d[t] for t in TURNOUTS})
             self.assertTrue(errors, d)
 
+    def test_overlap_turnout_in_another_district_is_listed_once(self):
+        turnouts = {t: "D1" for t in TURNOUTS}
+        turnouts["T2"] = "D2"
+        errors = cl.district_errors(self.locs, {b: "D1" for b in BLOCKS}, turnouts)
+        self.assertIn("T1F: turnout T2 is in D2, not D1", errors)
+        self.assertEqual(len(errors), len(set(errors)))
+
+    def test_unknown_block_district_is_listed(self):
+        errors = cl.district_errors(self.locs, {}, {t: "D1" for t in TURNOUTS})
+        self.assertIn("T1F: block north_main is in an unknown district, not D1", errors)
+
     def test_unknown_district_is_listed(self):
         errors = cl.district_errors(self.locs, {}, {"T1": "D1"})
         self.assertTrue(any("not known" in e for e in errors))
@@ -220,18 +231,62 @@ class ReviewShapeTests(unittest.TestCase):
 
     def test_reversing_loop_refused(self):
         conn = [["main.B", "T1.trunk"], ["T1.straight", "L.A"], ["L.B", "T1.diverging"]]
-        with self.assertRaisesRegex(cl.CrorLayoutError, "reversing loop"):
+        with self.assertRaisesRegex(cl.CrorLayoutError, "reversing track"):
             cl.locations(track(conn, ["main", "L"], ["T1"]), ["T1"])
 
-    def test_overlap_includes_a_crossover_partner(self):
+    def test_balloon_with_a_turnout_inside_refused(self):
+        conn = [["main.B", "T1.trunk"], ["T1.straight", "L1.A"], ["L1.B", "T2.trunk"], ["T2.straight", "L2.A"],
+                ["L2.B", "T1.diverging"], ["T2.diverging", "spur.A"]]
+        t = track(conn, ["main", "L1", "L2", "spur"], ["T1", "T2"])
+        self.assertTrue(cl.reversing(t))
+        with self.assertRaisesRegex(cl.CrorLayoutError, "reversing track"):
+            cl.locations(t, ["T1", "T2"])
+
+    def test_wye_refused(self):
+        conn = [["W1.straight", "a.A"], ["a.B", "W2.straight"], ["W2.diverging", "b.A"], ["b.B", "W3.diverging"],
+                ["W3.straight", "c.A"], ["c.B", "W1.diverging"], ["W1.trunk", "main.A"], ["W2.trunk", "x.A"],
+                ["W3.trunk", "tail.A"]]
+        t = track(conn, ["a", "b", "c", "main", "x", "tail"], ["W1", "W2", "W3"])
+        self.assertTrue(cl.reversing(t))
+        with self.assertRaises(cl.CrorLayoutError):
+            cl.locations(t, ["W1", "W2", "W3"])
+
+    def test_passing_loop_is_not_reversing(self):
+        # Y and X joined straight to each other on the short side: every path runs W to Z one way.
+        conn = [["W.B", "Y.trunk"], ["Y.straight", "L.A"], ["L.B", "X.straight"], ["X.diverging", "Y.diverging"],
+                ["X.trunk", "Z.A"]]
+        t = track(conn, ["W", "L", "Z"], ["X", "Y"])
+        self.assertEqual(cl.reversing(t), [])
+        locs = cl.locations(t, ["X", "Y"])
+        self.assertIn("YF", locs)
+
+    def test_known_shapes_are_not_reversing(self):
+        with open(OVAL / "block_signals.toml", "rb") as fh:
+            oval = tomllib.load(fh)["connections"]
+        self.assertEqual(cl.reversing(track(oval, BLOCKS, TURNOUTS)), [])
         conn = [["w1.B", "T5.trunk"], ["T5.straight", "e1.A"], ["T5.diverging", "T6.diverging"],
-                ["w2.B", "T6.straight"], ["T6.trunk", "e2.A"], ["e1.B", "T7.straight"], ["T7.trunk", "x.A"],
-                ["T7.diverging", "y.A"]]
-        locs = cl.locations(track(conn, ["w1", "e1", "w2", "e2", "x", "y"], ["T5", "T6", "T7"]), ["T5", "T6", "T7"])
-        t5m = [r for loc in locs.values() for r in loc.routes if r.next_signal == "T5M"]
-        self.assertTrue(t5m)
-        for r in t5m:
-            self.assertEqual(set(r.overlap), {"T5", "T6"})
+                ["w2.B", "T6.straight"], ["T6.trunk", "e2.A"]]
+        self.assertEqual(cl.reversing(track(conn, ["w1", "e1", "w2", "e2"], ["T5", "T6"])), [])
+
+    def test_overlap_follows_the_direction_of_travel(self):
+        # T5 and T6 a crossover; T6's trunk joined straight to T9's trunk; T8 feeds T5's trunk through w1.
+        conn = [["w1.B", "T5.trunk"], ["T5.straight", "e1.A"], ["T5.diverging", "T6.diverging"],
+                ["w2.B", "T6.straight"], ["T6.trunk", "T9.trunk"], ["T9.straight", "e2.A"], ["T9.diverging", "e3.A"],
+                ["e1.B", "T7.straight"], ["T7.trunk", "x.A"], ["T7.diverging", "y.A"],
+                ["w1.A", "T8.straight"], ["T8.trunk", "z.A"], ["T8.diverging", "q.A"]]
+        names = ["w1", "e1", "w2", "e2", "e3", "x", "y", "z", "q"]
+        tns = ["T5", "T6", "T7", "T8", "T9"]
+        locs = cl.locations(track(conn, names, tns), tns)
+        into_m = [r for r in locs["T7F"].routes if r.next_signal == "T5M"]
+        self.assertTrue(into_m)
+        for r in into_m:
+            # a train past T5M leaves T5 by its trunk: T6 and T9 cannot be reached
+            self.assertEqual(r.overlap, ("T5",))
+        into_f = [r for r in locs["T8F"].routes if r.next_signal == "T5F"]
+        self.assertTrue(into_f)
+        for r in into_f:
+            # past T5F the diverging leg leads through T6 and on to T9 (two joints away)
+            self.assertEqual(set(r.overlap), {"T5", "T6", "T9"})
 
     def test_district_errors_check_later_and_overlap_turnouts(self):
         conn = [["w1.B", "T5.trunk"], ["T5.straight", "e1.A"], ["T5.diverging", "T6.diverging"],

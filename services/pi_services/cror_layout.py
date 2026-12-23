@@ -12,8 +12,9 @@ join each other directly, with no block between (a crossover), are part of one r
 between them. A dead end ahead gives no next signal, which the aspect logic treats as Stop (411 or 435
 at most). A turnout leg with nothing connected gives no route: no signal ever clears onto undescribed
 track, and a location left with no route is dropped (``incomplete`` lists both). A turnout met twice on
-one path, and a route that comes back to a turnout already on it (a reversing loop), are refused with
-CrorLayoutError until reversing sections are designed (docs/cror-signals.md Q10).
+one path is refused, and so is any track that reverses a train's direction (a balloon, a reversing loop, a
+wye: ``reversing`` finds them by giving every block and turnout one running direction), with
+CrorLayoutError, until reversing sections are designed (docs/cror-signals.md Q10).
 
 The track description is the ``connections`` list of the layout folder's block_signals.toml, validated
 by ``link_signals.parse_signals``. Pure functions: no I/O apart from ``load``, no device, no command.
@@ -44,9 +45,10 @@ class Route:
     turnouts: Tuple[Tuple[str, str], ...]   # (turnout, wanted position), in the order a train meets them
     blocks: Tuple[str, ...]                 # blocks entered, in order, up to the next signal
     next_signal: Optional[str]              # None: a dead end ahead
-    overlap: Tuple[str, ...] = ()           # the next signal's turnout and every turnout joined straight
-                                            # to it: their points and foul zones are reserved with the route
-                                            # (docs/cror-signals.md 3.2 input 7)
+    overlap: Tuple[str, ...] = ()           # the next signal's turnout and every turnout a train that ran
+                                            # past that signal could reach through direct turnout joints, in
+                                            # its direction of travel: their points and foul zones are
+                                            # reserved with the route (docs/cror-signals.md 3.2 input 7)
 
     @property
     def speed(self) -> str:
@@ -66,16 +68,55 @@ def _signal_name(turnout: str, leg: str) -> str:
     return f"{turnout}{SUFFIX[leg]}"
 
 
-def _joined(track: ls.Track, turnout: str) -> Tuple[str, ...]:
-    """``turnout`` and every turnout joined to it through turnout-to-turnout joints (no block between)."""
+def _ends(port: ls.Port, blocks) -> int:
+    """1 for a port at the "forward" end of its element (a block's B end, a turnout's straight or diverging
+    leg), 0 for the other end (a block's A end, a turnout's trunk)."""
+    if port.owner in blocks:
+        return 1 if port.side == "B" else 0
+    return 0 if port.side == TRUNK else 1
+
+
+def reversing(track: ls.Track) -> List[str]:
+    """Every connection at which no single running direction fits: track that turns a train round (a
+    balloon, a reversing loop, a wye). Each block and turnout is given a direction (forward or back); a
+    connection must join a forward end to a back end in running order. Returns one line per conflict."""
+    flip: Dict[str, int] = {}
+    problems: List[str] = []
+    seen = set()
+    owners = sorted({p.owner for p in track.peers})
+    for root in owners:
+        if root in flip:
+            continue
+        flip[root] = 0
+        queue = [root]
+        while queue:
+            owner = queue.pop()
+            for port, peer in track.peers.items():
+                if port.owner != owner:
+                    continue
+                key = tuple(sorted((str(port), str(peer))))
+                need = 1 ^ _ends(port, track.blocks) ^ _ends(peer, track.blocks) ^ flip[owner]
+                if peer.owner not in flip:
+                    flip[peer.owner] = need
+                    queue.append(peer.owner)
+                elif flip[peer.owner] != need and key not in seen:
+                    seen.add(key)
+                    problems.append(f"{port} to {peer}: reverses the running direction")
+    return problems
+
+
+def _overlap(track: ls.Track, turnout: str, entered: str) -> Tuple[str, ...]:
+    """``turnout`` and every turnout a train entering it by ``entered`` could reach through direct
+    turnout-to-turnout joints, keeping its direction of travel."""
     found = [turnout]
-    i = 0
-    while i < len(found):
-        for leg in (TRUNK, STRAIGHT, DIVERGING):
-            peer = track.peers.get(ls.Port(found[i], leg))
+    stack = [(turnout, entered)]
+    while stack:
+        tn, leg_in = stack.pop()
+        for leg_out in ((STRAIGHT, DIVERGING) if leg_in == TRUNK else (TRUNK,)):
+            peer = track.peers.get(ls.Port(tn, leg_out))
             if peer is not None and peer.owner not in track.blocks and peer.owner not in found:
                 found.append(peer.owner)
-        i += 1
+                stack.append((peer.owner, peer.side))
     return tuple(found)
 
 
@@ -109,11 +150,8 @@ def _walk(track: ls.Track, signal: str, turnout: str, leg_in: str) -> List[Route
                 routes.append(Route(signal, here, blocks, None))
             elif blocks:
                 # arrived at a turnout leg from a block: that leg has a signal location
-                overlap = _joined(track, peer.owner)
-                if any(t in overlap for t, _ in here):
-                    raise CrorLayoutError(f"{signal}: route comes back to {peer.owner} (a reversing loop); "
-                                          f"not supported until reversing sections are designed (Q10)")
-                routes.append(Route(signal, here, blocks, _signal_name(peer.owner, peer.side), overlap))
+                routes.append(Route(signal, here, blocks, _signal_name(peer.owner, peer.side),
+                                    _overlap(track, peer.owner, peer.side)))
             else:
                 # turnout joined straight to turnout: no signal between them, keep going
                 stack.append((peer.owner, peer.side, here))
@@ -121,7 +159,12 @@ def _walk(track: ls.Track, signal: str, turnout: str, leg_in: str) -> List[Route
 
 
 def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
-    """Every signal location, keyed by name (``T1F``, ``T1M``, ``T1S``), in turnout order."""
+    """Every signal location, keyed by name (``T1F``, ``T1M``, ``T1S``), in turnout order. Raises
+    CrorLayoutError on track that reverses a train (``reversing``) until Q10."""
+    turned = reversing(track)
+    if turned:
+        raise CrorLayoutError("reversing track, not supported until reversing sections are designed (Q10): "
+                              + "; ".join(turned))
     out: Dict[str, Location] = {}
     for tn in turnouts:
         for leg in (TRUNK, STRAIGHT, DIVERGING):
@@ -186,19 +229,24 @@ def district_errors(locs: Mapping[str, Location], block_district: Mapping[str, s
     fallback (a second DCC-presence input on its controller, a new card) or an owner decision
     (docs/cror-signals.md 5.2)."""
     problems: List[str] = []
+
+    def add(line: str) -> None:
+        if line not in problems:
+            problems.append(line)
+
     for name, loc in locs.items():
         own = turnout_district.get(loc.turnout)
         if own is None:
-            problems.append(f"{name}: district of {loc.turnout} not known")
+            add(f"{name}: district of {loc.turnout} not known")
             continue
         for route in loc.routes:
             # The overlap turnouts are checked too: the route reserves them (3.2 input 7).
             for tn in [t for t, _ in route.turnouts] + list(route.overlap):
                 d = turnout_district.get(tn)
                 if d != own:
-                    problems.append(f"{name}: turnout {tn} is in {d or 'an unknown district'}, not {own}")
+                    add(f"{name}: turnout {tn} is in {d or 'an unknown district'}, not {own}")
             for b in route.blocks:
                 d = block_district.get(b)
                 if d != own:
-                    problems.append(f"{name}: block {b} is in {d or 'an unknown district'}, not {own}")
+                    add(f"{name}: block {b} is in {d or 'an unknown district'}, not {own}")
     return problems
