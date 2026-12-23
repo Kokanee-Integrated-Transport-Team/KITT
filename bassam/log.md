@@ -403,3 +403,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 00:56 UTC: D-605 (Ron approves non-SAFETY, non-MAJOR PRs for the owner) and D-606 (#246 approved under it at 2cc21b8): dlog rows written. Asking the owner to confirm D-605 in this session before queuing #246.
 - 2026-12-23 00:58 UTC: owner, in this session, word for word: "Yes, queue on Ron's" (D-605 confirmed). #246 QUEUED at 00:57:59 UTC (position 1), expectedHeadOid 2cc21b8, on Ron's D-606 approval; GitHub head checked.
 - 2026-12-23 01:00 UTC: #246 merged 00:59 as c9923e6. #249 retargeted to main; conflicts in cirkitt_gui.py (5 real code regions vs S61 and C49). Asked Ron XX: merge main once, or reopen C48 from main; work after the 01:30 reset.
+- 2026-12-23 01:01 UTC: dlog/D-607 written (#246 merged c9923e6). Ron XX: #249 by route (b), rebuild C48 from main; scheduled 01:45 UTC. v99 replaces v98 for the 01:32 publish. Asked Ron to confirm the login for the W-inventory-132 claim.
