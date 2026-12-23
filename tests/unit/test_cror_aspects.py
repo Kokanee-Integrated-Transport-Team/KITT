@@ -215,6 +215,9 @@ class StopOnEveryFailedNeedTests(unittest.TestCase):
         class Sneaky(str):
             def __eq__(self, other):
                 return True
+
+            def __ne__(self, other):
+                return False
             __hash__ = str.__hash__
         self.assertStop(good(blocks=(block(occupancy=R(Sneaky("occupied"), NOW)),)), "str subclass")
         self.assertStop(good(blocks=(block(occupancy=R(1, NOW)),)), "int value")
@@ -311,28 +314,104 @@ class CodeTests(unittest.TestCase):
         self.assertEqual(ca.code_of("999"), 0)
 
 
+class GoldenTableTests(unittest.TestCase):
+    """The lamp table and the DCC code table, pinned. A change here is a change to docs/cror-signals.md
+    1.3 and 4.2, and to the controller firmware, made on purpose."""
+
+    # rule: (three-head lamps, DV plate, used by KITT); docs/cror-signals.md 1.3, checked against the
+    # CROR version of January 28, 2025 (D-614). 438 is R/R/fR (its three-head form, bottom lamp flashing).
+    LAMPS = {
+        "405": ("G/R/R", False, True), "406": ("Y/fG/R", False, False), "407": ("Y/G/R", False, False),
+        "408": ("Y/Y/R", True, False), "409": ("Y/Y/R", False, True), "410": ("Y/R/fR", False, False),
+        "411": ("Y/R/R", False, True), "412": ("fY/fG/R", False, False), "413": ("fY/G/R", False, False),
+        "414": ("fY/Y/R", False, False), "414A": ("fY/Y/R", True, False), "415": ("fY/R/R", False, False),
+        "416": ("R/fG/R", False, False), "417": ("R/fG/fG", False, False), "418": ("R/fG/G", False, False),
+        "419": ("R/fG/fY", False, False), "419A": ("R/fG/fY", True, False), "420": ("R/fY/fR", False, False),
+        "421": ("R/fY/R", False, False), "422": ("R/G/R", False, False), "423": ("R/G/fG", False, False),
+        "424": ("R/G/G", False, False), "425": ("R/G/fY", False, False), "425A": ("R/G/fY", True, False),
+        "426": ("R/Y/fR", False, False), "427": ("R/Y/R", False, False), "428": ("R/R/G", True, False),
+        "429": ("R/R/fY", True, False), "430": ("R/R/Y", True, False), "431": ("R/R/G", False, True),
+        "432": ("R/fY/fG", False, False), "432A": ("R/fY/fG", True, False), "433": ("R/fY/G", False, False),
+        "433A": ("R/fY/G", True, False), "434": ("R/fY/fY", False, True), "434A": ("R/fY/fY", True, False),
+        "435": ("R/R/fY", False, True), "436": ("R/R/Y", False, False), "438": ("R/R/fR", False, True),
+        "439": ("R/R/R", False, True),
+    }
+    CODES = {0: "439", 1: "405", 2: "406", 3: "407", 4: "409", 5: "410", 6: "411", 7: "412", 8: "413",
+             9: "414", 10: "415", 11: "416", 12: "417", 13: "418", 14: "419", 15: "420", 16: "421",
+             17: "422", 18: "423", 19: "424", 20: "425", 21: "426", 22: "427", 23: "431", 24: "432",
+             25: "433", 26: "434", 27: "435", 28: "436", 29: "438"}
+
+    def test_lamp_table(self):
+        got = {r: (a.lamps, a.dv, a.used) for r, a in ca.ASPECTS.items()}
+        self.assertEqual(got, self.LAMPS)
+
+    def test_438_lamps(self):
+        self.assertEqual(ca.ASPECTS["438"].lamps, "R/R/fR")
+
+    def test_code_table(self):
+        self.assertEqual(ca.CODES, self.CODES)
+        self.assertEqual(ca.RULE_CODES, {r: c for c, r in self.CODES.items()})
+
+
+ORDINARY = {
+    "F": ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.DIVERGING, ca.SLOW)]),
+    "M": ca.node_config("M", [(ca.STRAIGHT, ca.NORMAL)]),
+    "S": ca.node_config("S", [(ca.DIVERGING, ca.SLOW)]),
+}
+BEER_S = ca.node_config("S", [(ca.DIVERGING, ca.SLOW)], si_438=True)
+BEER_F = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.DIVERGING, ca.SLOW)], si_438=True)
+
+
 class NodeTests(unittest.TestCase):
     """The controller only ever lowers an aspect to 439 (docs/cror-signals.md 4.3)."""
 
-    def shows(self, kind="F", rule="405", **changes):
+    def shows(self, config, rule="405", position=None, **changes):
+        if position is None:
+            position = ca.STRAIGHT if ca.speed_of(rule) == ca.NORMAL else ca.DIVERGING
         args = dict(code=fresh(ca.code_of(rule)), district=fresh(ca.LIVE), ir=fresh(ca.CLEAR),
-                    points=fresh(ca.needed_position(kind, rule)))
+                    points=fresh(position))
         args.update(changes)
-        return ca.node_shows(kind, now=NOW, **args)
+        return ca.node_shows(config, now=NOW, **args)
 
     def test_passes_a_good_aspect(self):
-        for kind, rule in (("F", "405"), ("F", "411"), ("F", "409"), ("F", "435"), ("F", "431"), ("F", "438"),
-                           ("M", "405"), ("M", "411"), ("S", "431"), ("S", "435"), ("S", "438")):
-            self.assertEqual(self.shows(kind, rule).aspect, rule, (kind, rule))
+        cases = ((ORDINARY["F"], ("405", "409", "411", "431", "434", "435")),
+                 (ORDINARY["M"], ("405", "409", "411")),
+                 (ORDINARY["S"], ("431", "434", "435")),
+                 (BEER_S, ("438",)), (BEER_F, ("438",)))
+        for config, rules in cases:
+            for rule in rules:
+                self.assertEqual(self.shows(config, rule).aspect, rule, (config.kind, rule))
 
-    def test_stop_code_is_stop(self):
-        self.assertEqual(self.shows(rule="439").aspect, "439")
+    def test_stop_code_is_stop_with_a_reason(self):
+        d = self.shows(ORDINARY["F"], "439")
+        self.assertEqual(d.aspect, "439")
+        self.assertTrue(d.reasons)
 
-    def test_facing_position_must_match(self):
-        self.assertEqual(self.shows("F", "405", points=fresh(ca.DIVERGING)).aspect, "439")
-        self.assertEqual(self.shows("F", "435", points=fresh(ca.STRAIGHT)).aspect, "439")
-        self.assertEqual(self.shows("M", "405", points=fresh(ca.DIVERGING)).aspect, "439")
-        self.assertEqual(self.shows("S", "431", points=fresh(ca.STRAIGHT)).aspect, "439")
+    def test_speed_must_fit_the_location(self):
+        # A normal aspect at a siding-leg signal, a Slow aspect at a main-leg signal: refused.
+        for rule in ("405", "409", "411"):
+            self.assertEqual(self.shows(ORDINARY["S"], rule, ca.DIVERGING).aspect, "439", rule)
+        for rule in ("431", "434", "435"):
+            self.assertEqual(self.shows(ORDINARY["M"], rule, ca.STRAIGHT).aspect, "439", rule)
+
+    def test_points_must_fit_the_speed(self):
+        self.assertEqual(self.shows(ORDINARY["F"], "405", ca.DIVERGING).aspect, "439")
+        self.assertEqual(self.shows(ORDINARY["F"], "435", ca.STRAIGHT).aspect, "439")
+        self.assertEqual(self.shows(ORDINARY["M"], "405", ca.DIVERGING).aspect, "439")
+        self.assertEqual(self.shows(ORDINARY["S"], "431", ca.STRAIGHT).aspect, "439")
+
+    def test_back_to_back_slow_route_straight_at_own_points(self):
+        # A facing signal whose route is straight at its own turnout, then diverging at a turnout joined
+        # straight to it: Slow over straight points is allowed only where the layout has such a route.
+        throat = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.STRAIGHT, ca.SLOW), (ca.DIVERGING, ca.SLOW)])
+        self.assertEqual(self.shows(throat, "435", ca.STRAIGHT).aspect, "435")
+        self.assertEqual(self.shows(ORDINARY["F"], "435", ca.STRAIGHT).aspect, "439")
+
+    def test_438_only_with_a_special_instruction(self):
+        for config in ORDINARY.values():
+            position = ca.STRAIGHT if config.kind == "M" else ca.DIVERGING
+            self.assertEqual(self.shows(config, "438", position).aspect, "439", config.kind)
+        self.assertEqual(self.shows(BEER_S, "438").aspect, "438")
 
     def test_every_bad_input_is_stop(self):
         bad = (ca.MISSING, R("x", NOW - 100), R("x", NOW + 60), R("x", None), R("x", float("nan")))
@@ -340,52 +419,106 @@ class NodeTests(unittest.TestCase):
             for reading in bad + (fresh(ca.UNKNOWN), fresh(ca.FOULED), fresh(ca.MOVING), fresh(ca.FAULT)):
                 if reading.value == "x":
                     reading = R(value, reading.at)
-                d = self.shows("F", "405", **{field_name: reading})
+                d = self.shows(ORDINARY["F"], "405", **{field_name: reading})
                 self.assertEqual(d.aspect, "439", (field_name, reading))
                 self.assertTrue(d.reasons)
-        for reading in (ca.MISSING, R(1, NOW - 100), R(1, NOW + 60), fresh(30), fresh(31), fresh("1"), fresh(None)):
-            self.assertEqual(self.shows("F", "405", code=reading).aspect, "439", reading)
+        for reading in (ca.MISSING, R(1, NOW - 100), R(1, NOW + 60), fresh(30), fresh(31), fresh("1"),
+                        fresh(None), fresh(True)):
+            self.assertEqual(self.shows(ORDINARY["F"], "405", code=reading).aspect, "439", reading)
 
     def test_never_shows_an_unused_aspect(self):
+        every = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.STRAIGHT, ca.SLOW),
+                                     (ca.DIVERGING, ca.NORMAL), (ca.DIVERGING, ca.SLOW)], si_438=True)
         for rule, aspect in ca.ASPECTS.items():
             if aspect.used or aspect.dv:
                 continue
-            for kind in ("F", "M", "S"):
-                d = self.shows(kind, rule)
-                self.assertEqual(d.aspect, "439", (kind, rule))
+            for position in (ca.STRAIGHT, ca.DIVERGING):
+                self.assertEqual(self.shows(every, rule, position).aspect, "439", (rule, position))
+
+    def test_bad_configuration(self):
+        for config in (None, "F", ca.NodeConfig("X", ()), ca.NodeConfig("F", [("normal", "straight")])):
+            d = ca.node_shows(config, fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW)
+            self.assertEqual(d.aspect, "439", config)
+        with self.assertRaises(ValueError):
+            ca.node_config("X", [])
+        with self.assertRaises(ValueError):
+            ca.node_config("F", [("sideways", ca.NORMAL)])
+        with self.assertRaises(ValueError):
+            ca.node_config("F", [], si_438="yes")
 
     def test_bad_windows(self):
-        for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True)):
-            d = ca.node_shows("F", fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW, w)
+        for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True),
+                  ca.NodeWindow(aspect=1e9), ca.NodeWindow(sensors=ca.MAX_LIMIT + 0.1)):
+            d = ca.node_shows(ORDINARY["F"], fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW, w)
             self.assertEqual(d.aspect, "439", w)
 
-    def test_unknown_kind_is_stop(self):
-        self.assertEqual(self.shows("X", "405", points=fresh(ca.STRAIGHT)).aspect, "439")
-
     def test_bad_clock(self):
-        self.assertEqual(self.shows(rule="405").aspect, "405")
-        d = ca.node_shows("F", fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), float("nan"))
+        self.assertEqual(self.shows(ORDINARY["F"], "405").aspect, "405")
+        d = ca.node_shows(ORDINARY["F"], fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT),
+                          float("nan"))
         self.assertEqual(d.aspect, "439")
 
     def test_window_edges(self):
         w = ca.NodeWindow()
-        self.assertEqual(self.shows(code=R(1, NOW - w.aspect)).aspect, "405")
-        self.assertEqual(self.shows(code=R(1, NOW - w.aspect - 0.01)).aspect, "439")
-        self.assertEqual(self.shows(code=R(1, NOW + 0.01)).aspect, "439")
+        f = ORDINARY["F"]
+        self.assertEqual(self.shows(f, code=R(1, NOW - w.aspect)).aspect, "405")
+        self.assertEqual(self.shows(f, code=R(1, NOW - w.aspect - 0.01)).aspect, "439")
+        self.assertEqual(self.shows(f, code=R(1, NOW + 0.01)).aspect, "439")
+        for field_name, value, limit in (("district", ca.LIVE, w.district), ("ir", ca.CLEAR, w.sensors),
+                                         ("points", ca.STRAIGHT, w.sensors)):
+            at = self.shows(f, **{field_name: R(value, NOW - limit)})
+            past = self.shows(f, **{field_name: R(value, NOW - limit - 0.01)})
+            self.assertEqual((at.aspect, past.aspect), ("405", "439"), field_name)
+
+
+class MoreChooseTests(unittest.TestCase):
+    def test_district_age_edge(self):
+        limit = ca.MaxAge().district
+        self.assertEqual(ca.choose(good(blocks=(block(district=R(ca.LIVE, NOW - limit)),)), NOW).aspect, "405")
+        self.assertEqual(ca.choose(good(blocks=(block(district=R(ca.LIVE, NOW - limit - 0.01)),)), NOW).aspect,
+                         "439")
+
+    def test_route_with_no_turnouts(self):
+        d = ca.choose(good(turnouts=()), NOW)
+        self.assertEqual(d.aspect, "439")
+        self.assertIn("route has no turnouts", d.reasons)
+
+    def test_limit_ceiling(self):
+        for limits in (ca.MaxAge(block=1e9), ca.MaxAge(turnout=ca.MAX_LIMIT + 0.1)):
+            self.assertEqual(ca.choose(good(), NOW, limits).aspect, "439", limits)
+
+    def test_malformed_input_gives_stop_not_an_exception(self):
+        for inputs in (None, "T1F", replace(good(), blocks="ab"), replace(good(), turnouts=(None,)),
+                       replace(good(), turnouts=(ca.TurnoutInput(["T1"], ca.STRAIGHT),)),
+                       replace(good(), blocks=[block()])):
+            self.assertEqual(ca.choose(inputs, NOW).aspect, "439", inputs)
+        self.assertEqual(ca.choose(good(), NOW, max_age=None).aspect, "439")
+        self.assertEqual(ca.lamps([]), ca.ASPECTS["439"].heads)
+        self.assertEqual(ca.code_of([]), 0)
 
 
 class PurityTests(unittest.TestCase):
-    def test_no_io_imports(self):
+    """No command path (docs/cror-signals.md 4.1): only these imports, and no I/O names."""
+
+    ALLOWED = {"__future__", "math", "dataclasses", "typing"}
+    BANNED = {"open", "__import__", "exec", "eval", "compile", "importlib", "SerialTransport", "send_command",
+              "print", "input"}
+
+    def test_imports_and_names(self):
         import ast
         import pathlib
-        src = pathlib.Path(ca.__file__).read_text(encoding="utf-8")
-        names = set()
-        for node in ast.walk(ast.parse(src)):
+        tree = ast.parse(pathlib.Path(ca.__file__).read_text(encoding="utf-8"))
+        imported = set()
+        for node in ast.walk(tree):
             if isinstance(node, ast.Import):
-                names.update(a.name.split(".")[0] for a in node.names)
+                imported.update(a.name for a in node.names)
             elif isinstance(node, ast.ImportFrom):
-                names.add((node.module or "").split(".")[0])
-        self.assertFalse(names & {"serial", "termios", "fcntl", "socket", "subprocess", "os", "time"}, names)
+                imported.add(node.module or "")
+            elif isinstance(node, ast.Name):
+                self.assertNotIn(node.id, self.BANNED, node.id)
+            elif isinstance(node, ast.Attribute):
+                self.assertNotIn(node.attr, self.BANNED, node.attr)
+        self.assertLessEqual(imported, self.ALLOWED)
 
 
 if __name__ == "__main__":

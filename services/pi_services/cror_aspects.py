@@ -137,7 +137,7 @@ STOP = "439"
 
 def lamps(rule: str) -> Tuple[Lamp, Lamp, Lamp]:
     """The three lit lamps of ``rule``; an unknown rule gives Stop's lamps (dark or unknown is Stop)."""
-    aspect = ASPECTS.get(rule)
+    aspect = ASPECTS.get(rule) if type(rule) is str else None
     return (aspect or ASPECTS[STOP]).heads
 
 
@@ -234,7 +234,8 @@ class SignalInputs:
     route_requested: bool = False
     speed: str = NORMAL                          # NORMAL or SLOW
     turnouts: Tuple[TurnoutInput, ...] = ()      # every turnout from this signal to the next
-    blocks: Tuple[BlockInput, ...] = ()          # every block to the next signal, and its overlap
+    blocks: Tuple[BlockInput, ...] = ()          # every block to the next signal (the overlap past
+                                                 # it is held by EX-RAIL's RESERVE: ``reservation``)
     reservation: Reading = MISSING               # RESERVED: route and blocks reserved for this move
     conflicts: Reading = MISSING                 # NONE: no conflicting or opposing signal is off Stop
     next_set: Reading = MISSING                  # the aspect EX-RAIL set for the next signal
@@ -270,8 +271,11 @@ def _number(x) -> bool:
     return type(x) in (int, float) and math.isfinite(x)
 
 
+MAX_LIMIT = 10.0   # no age limit or window may exceed this (KITT LINK's own report limit)
+
+
 def _limit(x) -> bool:
-    return _number(x) and x >= 0
+    return _number(x) and 0 <= x <= MAX_LIMIT
 
 
 def _fresh(reading: Reading, now: float, max_age: float, tolerance: float) -> bool:
@@ -289,7 +293,12 @@ def _value(reading: Reading, now: float, max_age: float, tolerance: float) -> Op
 
 
 def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Decision:
-    """Choose the aspect for one signal. Returns 439 with reasons unless every proceed need is met."""
+    """Choose the aspect for one signal. Returns 439 with reasons unless every proceed need is met.
+    Malformed input gives 439 with a reason, not an exception."""
+    if not isinstance(inputs, SignalInputs):
+        return Decision(str(getattr(inputs, "signal", "?")), STOP, ("inputs not valid",))
+    if not isinstance(max_age, MaxAge):
+        return Decision(inputs.signal, STOP, ("age limits not valid",))
     if not _number(now):
         return Decision(inputs.signal, STOP, ("clock not valid",))
     if not all(_limit(getattr(max_age, f)) for f in
@@ -298,12 +307,23 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     tol = max_age.future_tolerance
     reasons = []
 
+    if not (isinstance(inputs.turnouts, tuple) and all(
+            isinstance(t, TurnoutInput) and type(t.turnout) is str for t in inputs.turnouts)):
+        return Decision(inputs.signal, STOP, ("turnout inputs not valid",))
+    if not (isinstance(inputs.blocks, tuple) and all(
+            isinstance(b, BlockInput) and type(b.block) is str for b in inputs.blocks)):
+        return Decision(inputs.signal, STOP, ("block inputs not valid",))
+
     if inputs.route_requested is not True:
         reasons.append("no route requested")
     if type(inputs.speed) is not str or inputs.speed not in (NORMAL, SLOW):
         reasons.append(f"route speed {inputs.speed!r} not known")
     if not inputs.blocks:
         reasons.append("route has no blocks")
+    if not inputs.turnouts:
+        # Every KITT signal stands at a turnout (docs/cror-signals.md 2.3); block signals between
+        # turnouts wait for Q10.
+        reasons.append("route has no turnouts")
     names = [t.turnout for t in inputs.turnouts]
     if len(set(names)) != len(names):
         reasons.append("a turnout is listed twice on the route")
@@ -360,8 +380,9 @@ def choose_all(inputs: Mapping[str, SignalInputs], now: float,
 #
 # One extended accessory address per signal location; the packet's aspect value is the code below.
 # DCC-EX sends values 0 to 31 only (5 bits), and NMRA S-9.2.1 makes 0 the absolute stop aspect. The
-# Diverging family is not coded: it shows the same lamps as its Slow partner plus the DV marker, which
-# has its own address (owner question Q2).
+# Diverging family is not coded: each shows the same lamps as its non-DV partner (436 for 430) plus the
+# DV marker, which would need its own address and its own node rules first (owner question Q2). The
+# numbering is pinned by a test: a change here is a change to docs/cror-signals.md 4.2 and the firmware.
 
 MAX_CODE = 31
 CODES: Dict[int, str] = {0: STOP}
@@ -373,7 +394,7 @@ RULE_CODES: Dict[str, int] = {rule: code for code, rule in CODES.items()}
 
 def code_of(rule: str) -> int:
     """The DCC code for ``rule``; any rule without a code (a DV aspect, an unknown rule) sends 0, Stop."""
-    return RULE_CODES.get(rule, 0)
+    return RULE_CODES.get(rule, 0) if type(rule) is str else 0
 
 
 def rule_of(code) -> str:
@@ -387,11 +408,50 @@ def rule_of(code) -> str:
 #
 # Reference for the controller firmware, which is not written yet (the board is not final, D-408, and
 # the lamp driver waits for KQ-1). The controller only ever lowers an aspect to 439, never raises one.
+#
+# Each signal location gets a NodeConfig worked out from its routes (cror_layout): which point positions
+# of its own turnout its routes use at each speed, and whether a beer special instruction lets it show
+# 438. The controller then refuses any aspect whose speed does not fit the location, or whose speed does
+# not fit the points as they are proven, instead of guessing the route from the aspect.
 
 FACING, MAIN_LEG, SIDING_LEG = "F", "M", "S"
+KINDS = (FACING, MAIN_LEG, SIDING_LEG)
 MOVING, FAULT = "moving", "fault"
-# Aspects whose route is the straight one at a facing signal: the Clear family, 405 to 415.
-_STRAIGHT_RULES = frozenset(r for r in ASPECTS if r[:3].isdigit() and 405 <= int(r[:3]) <= 415)
+# The Clear family, 405 to 415: the train passes the signal at normal speed.
+_NORMAL_RULES = frozenset(r for r in ASPECTS if r[:3].isdigit() and 405 <= int(r[:3]) <= 415)
+
+
+def speed_of(rule: str) -> Optional[str]:
+    """NORMAL for the Clear family (405 to 415), SLOW for every other proceed aspect (438 included),
+    None for Stop or an unknown rule."""
+    if type(rule) is not str or rule not in ASPECTS or rule == STOP:
+        return None
+    return NORMAL if rule in _NORMAL_RULES else SLOW
+
+
+@dataclass(frozen=True)
+class NodeConfig:
+    """What one signal location may show (docs/cror-signals.md 4.3)."""
+
+    kind: str                                   # F, M or S
+    positions: Tuple[Tuple[str, str], ...]      # (speed, own-turnout position) pairs its routes use
+    si_438: bool = False                        # a beer special instruction applies here (3.6)
+
+
+def node_config(kind: str, routes, si_438: bool = False) -> NodeConfig:
+    """Build a NodeConfig from ``routes``: (own-turnout position, route speed) pairs, one per route, as
+    cror_layout gives them (the first turnout of a route is the signal's own). Raises ValueError on a
+    value it does not know, so a wrong configuration is found before it reaches a controller."""
+    if kind not in KINDS:
+        raise ValueError(f"signal kind {kind!r} not known")
+    pairs = set()
+    for position, speed in routes:
+        if position not in (STRAIGHT, DIVERGING) or speed not in (NORMAL, SLOW):
+            raise ValueError(f"route ({position!r}, {speed!r}) not known")
+        pairs.add((speed, position))
+    if si_438 is not True and si_438 is not False:
+        raise ValueError("si_438 must be True or False")
+    return NodeConfig(kind, tuple(sorted(pairs)), si_438)
 
 
 @dataclass(frozen=True)
@@ -403,28 +463,20 @@ class NodeWindow:
     sensors: float = 0.5     # its own point contacts and IR beams
 
 
-def needed_position(kind: str, rule: str) -> Optional[str]:
-    """The point position a proceed aspect needs at a signal of ``kind`` (F, M or S)."""
-    if kind == MAIN_LEG:
-        return STRAIGHT
-    if kind == SIDING_LEG:
-        return DIVERGING
-    if kind == FACING:
-        return STRAIGHT if rule in _STRAIGHT_RULES else DIVERGING
-    return None
-
-
-def node_shows(kind: str, code: Reading, district: Reading, ir: Reading, points: Reading, now: float,
-               window: NodeWindow = NodeWindow()) -> Decision:
+def node_shows(config: NodeConfig, code: Reading, district: Reading, ir: Reading, points: Reading,
+               now: float, window: NodeWindow = NodeWindow()) -> Decision:
     """What a turnout controller shows on one signal of its turnout.
 
     ``code`` is the last DCC code received for the signal's address and when; ``district`` is LIVE with
     the time of the last valid decoded packet; ``ir`` is the turnout's IR state; ``points`` is the proven
     point position (STRAIGHT, DIVERGING, MOVING, UNKNOWN or FAULT)."""
+    kind = config.kind if isinstance(config, NodeConfig) else None
     name = f"node {kind}"
+    if kind not in KINDS or not isinstance(config.positions, tuple):
+        return Decision(name, STOP, ("signal configuration not valid",))
     if not _number(now):
         return Decision(name, STOP, ("clock not valid",))
-    if not all(_limit(getattr(window, f)) for f in ("aspect", "district", "sensors")):
+    if not all(_limit(getattr(window, f, None)) for f in ("aspect", "district", "sensors")):
         return Decision(name, STOP, ("windows not valid",))
     tol = 0.0
     reasons = []
@@ -435,18 +487,20 @@ def node_shows(kind: str, code: Reading, district: Reading, ir: Reading, points:
         reasons.append("no fresh aspect")
     elif rule == STOP and received != 0:
         reasons.append(f"code {received!r} not in the table")
+    elif rule == STOP:
+        reasons.append("Stop sent (code 0)")
     elif not ASPECTS[rule].used:
         reasons.append(f"aspect {rule} is never chosen by KITT")
+    elif rule == "438" and config.si_438 is not True:
+        reasons.append("438 has no special instruction at this signal")
     if _value(district, now, window.district, tol) != LIVE:
         reasons.append("district not proven live")
     if _value(ir, now, window.sensors, tol) != CLEAR:
         reasons.append("IR not clear")
     position = _value(points, now, window.sensors, tol)
-    wanted = needed_position(kind, rule)
-    if wanted is None:
-        reasons.append(f"signal kind {kind!r} not known")
-    elif rule != STOP and position != wanted:
-        reasons.append(f"points {position or 'unknown or stale'}, aspect needs {wanted}")
+    speed = speed_of(rule)
+    if speed is not None and (speed, position) not in config.positions:
+        reasons.append(f"points {position or 'unknown or stale'} do not fit a {speed} route at this signal")
     if reasons:
         return Decision(name, STOP, tuple(reasons))
     return Decision(name, rule)
