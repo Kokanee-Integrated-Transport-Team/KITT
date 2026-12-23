@@ -102,7 +102,7 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 ## Open requests
 
 - v96 = Ron XX's unchanged republish of v95 at the handover (`1797983730-6315`, f2020dec).
-- v97, sent to Ron XX about 00:0x UTC 2026-12-23, sha256 `2450ccc1` (376,817 bytes): owner 'revise' then 'Scroll anyway':
+- v97, live 00:05 UTC 2026-12-23 as `1797984305-4091` (Ron XX; live bytes checked identical), sha256 `2450ccc1` (376,817 bytes): owner 'revise' then 'Scroll anyway':
   the cut status line glides under reduced motion too (the reduced-motion rule and the 4 s cycling removed); lights
   still hold still under reduced motion.
 
