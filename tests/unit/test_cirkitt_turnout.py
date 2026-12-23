@@ -284,11 +284,7 @@ class CheckTests(unittest.TestCase):
         self.assertIn("nothing is sent to hardware", out.getvalue())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-def oval(shorts=(), t3=None, t4=None, turnouts=True):
+def oval(shorts=(), t3=None, t4=None, turnouts=True, no_shorts=()):
     """The south straight of the oval: T3 and T4 join B5 (main) and B6 (bypass), with M-15's shorts."""
     from services.pi_services import cirkitt_erc as ce
     data = {"schema_version": 1, "place": PLACES}
@@ -297,59 +293,98 @@ def oval(shorts=(), t3=None, t4=None, turnouts=True):
                            dict({"id": "T4", "blocks": ["B5", "B6"]}, **(t4 or {}))]
     if shorts:
         data["short"] = list(shorts)
+    if no_shorts:
+        data["no_short"] = list(no_shorts)
     w = cm.parse_wiring(te.system(), PARTS, [("oval.toml", data)])
     return w, [f for f in ce.run_erc(w) if f.rule == ce.SHORT_RULE]
 
 
 M15_B5 = {"blocks": ["B5"], "turnouts": {"T3": "closed", "T4": "closed"}, "source": "M-15"}
 M15_B6 = {"blocks": ["B6"], "turnouts": {"T3": "thrown", "T4": "thrown"}, "source": "M-15"}
+MIXED = [{"turnouts": {"T3": "closed", "T4": "thrown"}, "source": "test 1"},
+         {"turnouts": {"T3": "thrown", "T4": "closed"}, "source": "test 2"}]
+ALL_FOUR = MIXED + [{"turnouts": {"T3": "closed", "T4": "closed"}, "source": "test 3"},
+                    {"turnouts": {"T3": "thrown", "T4": "thrown"}, "source": "test 4"}]
+FIX = "frogs isolated and closure rails bonded, D-567 JQ-7, test record X"
+
+
+def by(findings):
+    return {f.subject: f.level for f in findings}
 
 
 class TurnoutShortRuleTests(unittest.TestCase):
     """The ERC rule for the B5/B6 short with T3/T4 (backlog item 9, M-15, D-323)."""
 
-    def levels(self, findings):
-        return sorted(f.level for f in findings)
-
     def test_m15_shorts_read_error(self) -> None:
         from services.pi_services import cirkitt_erc as ce
         w, found = oval([M15_B5, M15_B6])
-        self.assertEqual(self.levels(found), [ce.ERROR, ce.ERROR])
+        errors = [f for f in found if f.level == ce.ERROR]
+        self.assertEqual(len(errors), 2)
         self.assertEqual(w.shorts[0].turnouts, (("T3", "closed"), ("T4", "closed")))
-        self.assertIn("B5 shorts with T3 closed, T4 closed (M-15)", found[0].text)
-        self.assertIn("D-323", found[0].text)
-        self.assertIn("B6", found[1].subject)
+        self.assertIn("B5 shorts with T3 closed, T4 closed (M-15)", errors[0].text)
+        self.assertIn("D-323", errors[0].text)
+        self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)      # the mixed positions are not recorded
 
-    def test_a_short_with_its_fix_recorded_reads_ok(self) -> None:
+    def test_both_fixed_and_mixed_tested_reads_ok(self) -> None:
         from services.pi_services import cirkitt_erc as ce
-        fixed = dict(M15_B5, fixed="frogs isolated and closure rails bonded, D-567 JQ-7, test record X")
-        _, found = oval([fixed, M15_B6])
-        self.assertEqual(self.levels(found), [ce.ERROR, ce.OK])
-        self.assertIn("fix recorded", next(f for f in found if f.level == ce.OK).text)
+        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)], no_shorts=MIXED)
+        self.assertEqual(set(by(found).values()), {ce.OK})
+        self.assertIn("supervised_drive.py keeps its own D-323 guard", found[0].text)
 
-    def test_tested_turnouts_with_no_short_read_ok(self) -> None:
+    def test_b1_one_fixed_short_does_not_hide_the_other(self) -> None:
         from services.pi_services import cirkitt_erc as ce
-        tested = {"short_tested": "2026-12-23 each position, no short"}
-        _, found = oval(t3=tested, t4=tested)
-        self.assertEqual(self.levels(found), [ce.OK, ce.OK])
+        _, found = oval([dict(M15_B5, fixed=FIX)])
+        self.assertEqual(by(found)["M-15 B6"], ce.CANNOT)
+        self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
+        self.assertFalse(any(f.level == ce.OK for f in found if f.subject.startswith("turnout")))
+
+    def test_vn1_tests_alone_cannot_clear_m15(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        _, found = oval(no_shorts=ALL_FOUR)
+        self.assertEqual(by(found)["M-15 B5"], ce.CANNOT)
+        self.assertEqual(by(found)["M-15 B6"], ce.CANNOT)
+        self.assertEqual(by(found)["turnouts T3, T4"], ce.OK)
+
+    def test_s1_a_missing_t3_or_t4_is_reported(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        data = {"schema_version": 1, "place": PLACES, "turnout": [{"id": "T1", "blocks": ["B1"]}],
+                "no_short": [{"turnouts": {"T1": "closed"}, "source": "a"}, {"turnouts": {"T1": "thrown"}, "source": "b"}]}
+        w = cm.parse_wiring(te.system(), PARTS, [("oval.toml", data)])
+        found = by(f for f in ce.run_erc(w) if f.rule == ce.SHORT_RULE)
+        self.assertEqual((found["M-15 B5"], found["M-15 B6"], found["turnouts T1"]), (ce.CANNOT, ce.CANNOT, ce.OK))
 
     def test_untested_turnouts_are_cannot(self) -> None:
         from services.pi_services import cirkitt_erc as ce
         _, found = oval()
-        self.assertEqual(self.levels(found), [ce.CANNOT, ce.CANNOT])
-        self.assertIn("short_tested", found[0].text)
+        self.assertEqual(sorted(by(found).values()), [ce.CANNOT] * 3)
+        self.assertIn("T3 closed, T4 thrown", next(f for f in found if f.subject == "turnouts T3, T4").text)
 
     def test_turnout_without_blocks_is_cannot(self) -> None:
         from services.pi_services import cirkitt_erc as ce
-        _, found = oval(t3={"blocks": [], "short_tested": "tested"}, t4={"short_tested": "tested"})
-        self.assertEqual(self.levels(found), [ce.CANNOT, ce.OK])
-        self.assertIn("blocks", next(f for f in found if f.level == ce.CANNOT).text)
+        _, found = oval(t3={"blocks": []})
+        self.assertEqual(by(found)["turnout T3"], ce.CANNOT)
 
     def test_no_turnouts_recorded_is_cannot(self) -> None:
         from services.pi_services import cirkitt_erc as ce
         _, found = oval(turnouts=False)
-        self.assertEqual([f.level for f in found], [ce.CANNOT])
+        self.assertEqual(by(found), {"M-15 B5": ce.CANNOT, "M-15 B6": ce.CANNOT})
         self.assertIn("M-15", found[0].text)
+
+    def test_s2_blank_text_is_not_a_fact(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        _, found = oval([dict(M15_B5, fixed="   ")])
+        self.assertEqual(by(found)["B5 with T3 closed, T4 closed"], ce.ERROR)
+        for bad in (dict(M15_B5, source="  "), dict(M15_B5, blocks=[""]), dict(M15_B5, blocks=[" "])):
+            with self.subTest(bad=bad), self.assertRaises(cm.ModelError):
+                oval([bad])
+        with self.assertRaises(cm.ModelError):
+            oval(t3={"blocks": [" "]})
+        with self.assertRaises(cm.ModelError):
+            oval(no_shorts=[{"turnouts": {"T3": "closed"}, "source": " "}])
+
+    def test_m1_short_blocks_must_be_its_turnouts_blocks(self) -> None:
+        with self.assertRaises(cm.ModelError):
+            oval([dict(M15_B5, blocks=["B99"])])
 
     def test_bad_shorts_are_refused(self) -> None:
         for bad in ({"turnouts": {"T3": "closed"}, "source": "M-15"},
@@ -360,7 +395,15 @@ class TurnoutShortRuleTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(cm.ModelError):
                 oval([bad])
 
-    def test_an_unfixed_short_makes_the_erc_exit_1(self) -> None:
+    def test_short_tested_is_no_longer_a_turnout_key(self) -> None:
+        with self.assertRaises(cm.ModelError):
+            oval(t3={"short_tested": "tested"})
+
+    def test_an_unfixed_short_is_an_erc_error(self) -> None:
         from services.pi_services import cirkitt_erc as ce
         w, _ = oval([M15_B5])
         self.assertTrue(any(f.level == ce.ERROR for f in ce.run_erc(w)))
+
+
+if __name__ == "__main__":
+    unittest.main()

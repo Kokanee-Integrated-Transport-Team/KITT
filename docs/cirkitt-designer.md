@@ -540,23 +540,30 @@ Feedback contacts must also be on a confirmed contact part. A part counts as a s
 beam part only when `cirkitt_turnout.py` lists it; a chosen model's part is added there first.
 
 Shorts through turnout positions (backlog item 9, SAFETY). A turnout also records `blocks` (the
-blocks its routes join) and `short_tested` (the record of a test of each position with no short).
-A short found on the layout is a `[[short]]` table in a wiring file:
+blocks its routes join). A short found on the layout is a `[[short]]` table in a wiring file, and a
+test that found no short is a `[[no_short]]` table. Add `fixed` (the record of the fix) to a
+`[[short]]` only once there is one (D-323):
 
 ```toml
 [[short]]
 blocks = ["B5"]
 turnouts = { T3 = "closed", T4 = "closed" }
 source = "M-15"
-# fixed = "..."                        # the record of the fix, once there is one (D-323)
+
+[[no_short]]
+turnouts = { T3 = "closed", T4 = "thrown" }
+source = "the test record"
 ```
 
 The ERC's `turnout short` rule reads each `[[short]]` as ERROR until `fixed` is recorded, then OK
-naming the fix. These are the M-15 shorts (B5 with T3 and T4 both closed, B6 with both thrown) that
-`supervised_drive.py` keeps every drive away from (D-323). A turnout in no `[[short]]` reads OK only
-with `blocks` and `short_tested`; without them, or with no turnout recorded at all, the rule reads
-CANNOT CHECK naming the missing fact (D-001). The real wiring files record no turnout yet, so today
-the rule reads one CANNOT CHECK.
+naming the fix. An OK does not lift D-323: `supervised_drive.py` keeps its own guard until the owner
+records the fix there. These are the M-15 shorts (B5 with T3 and T4 both closed, B6 with both
+thrown); each reads CANNOT CHECK until a matching `[[short]]` is recorded. A turnout with no `blocks`
+is CANNOT CHECK. Turnouts that share a block need a `[[short]]` or a `[[no_short]]` for every
+combination of their positions, since a test of one turnout alone cannot rule out a short that two
+make together; a combination with no record is CANNOT CHECK (D-001). Blank text counts as missing,
+and a short's blocks must be blocks its turnouts join. The real wiring files record no turnout yet,
+so today the rule reads two CANNOT CHECK (the M-15 shorts).
 
 The generic parts `servo-hobby` and `microswitch-spdt` stand in until models are chosen;
 `ir-foul-sensor` (TSSP4038) and `ir-foul-emitter` (TSAL6200) are the D-416 pair, generic until their

@@ -47,7 +47,7 @@ Nothing half done. The branch has the audit documents and the one test change.
 | 6 | Rebase stack B (96, 98, 120) after the temperature bar is reconciled with `docs/pi-temp-bar.md` (PCA9685 0x43) and turnout notes are marked planned | owned + shared wiring files | Q2, Q5, Q3 | M |
 | 7 | Gate the tab on developer mode instead of `--cirkitt-preview` (done, C49) | `link_admin.py`, `link_monitor_gui.py`, `test_link_admin.py` (shared) | Q4 | S |
 | 8 | Turnout driver abstraction in the wiring model (scope section 6); servo and IR foul sensor parts | owned parts and wiring | Q3 for the part choice; abstraction can start | M |
-| 9 | ERC rule for the B5/B6 short with T3/T4 (`supervised_drive.py:126-128`) | owned checks | turnout wiring in the model (#8) | M |
+| 9 | ERC rule for the B5/B6 short with T3/T4 (`supervised_drive.py:126-128`); in review as PR #269 | owned checks | turnout wiring in the model (#8) | M |
 | 10 | Define the CIRKITT audit-line schema for `admin_audit.jsonl` | shared with `kitt_admin.py` | Q6 | S |
 | 11 | KiCad netlist export (PR 97 design) | owned | stack A (`ohms` field) | M |
 
