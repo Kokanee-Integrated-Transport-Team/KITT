@@ -84,6 +84,11 @@ class DeviceElec:
                                          # stage); false: only passes or uses it (detector, rectifier)
     regulator_v: Optional[float] = None  # output of the board's own linear regulator (an Arduino's 5 V)
     regulator_w: Optional[float] = None  # that regulator's safe dissipation, cited (W)
+    regulator_vin_max: Optional[float] = None    # its absolute maximum input voltage, cited
+    regulator_vin_low: Optional[float] = None    # the board's recommended input range, cited
+    regulator_vin_high: Optional[float] = None
+    regulator_dropout_v: Optional[float] = None  # the regulator's worst dropout, cited
+    regulator_a: Optional[float] = None          # its output current rating, cited
 
 
 @dataclass(frozen=True)
@@ -106,11 +111,12 @@ class LinkElec:
     pin_limit_a: Optional[float] = None  # the driving pin's recommended limit
     output: str = ""                     # a booster output link: which output terminal (e.g. "OUT_1")
     into: str = ""                       # a power link into a board with regulator_v: the input it feeds,
-                                         # "regulator" (VIN or barrel jack) or "rail" (5V pin or USB)
+                                         # "regulator" (VIN or barrel jack), "usb" (USB VBUS, which the
+                                         # board switches out) or "5v" (straight onto the 5V pin)
 
 
 NETS = ("dc", "ac", "dcc", "logic")
-INPUTS = ("regulator", "rail")
+INPUTS = ("regulator", "usb", "5v")
 NO_DEVICE_ELEC, NO_LINK_ELEC = DeviceElec(), LinkElec()
 
 
@@ -202,7 +208,9 @@ def _device_elec(raw: dict, where: str) -> DeviceElec:
         raise SystemError_(f"{where}: dcc_source must be true or false")
     return DeviceElec(_amount(raw, "supply_v", where), _amount(raw, "supply_a", where),
                       _amount(raw, "draw_a", where), dcc_source, _amount(raw, "regulator_v", where),
-                      _amount(raw, "regulator_w", where))
+                      _amount(raw, "regulator_w", where), _amount(raw, "regulator_vin_max", where),
+                      _amount(raw, "regulator_vin_low", where), _amount(raw, "regulator_vin_high", where),
+                      _amount(raw, "regulator_dropout_v", where), _amount(raw, "regulator_a", where))
 
 
 def _link_elec(raw: dict, where: str) -> LinkElec:

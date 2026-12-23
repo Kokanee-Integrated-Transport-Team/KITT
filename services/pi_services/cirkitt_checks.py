@@ -49,9 +49,11 @@ checks every link that carries power, plus every resistor-and-LED link:
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
-- a board's own linear regulator (an Arduino's 5 V, regulator_v on the device): heat (input volts -
-  output volts) x load against its recorded safe dissipation, WARN only (R-08); and two supplies wired
-  straight onto its regulated rail (back-feed), leaving a Raspberry Pi feed to cirkitt_erc's D-267 rule;
+- a board's own linear regulator (an Arduino's 5 V, regulator_v on the device): its input voltage
+  against the cited absolute maximum (FAIL), recommended range and dropout (WARN); heat (input volts -
+  output volts) x load against its recorded safe dissipation, WARN only (R-08); its load against its
+  current rating; each supply on its 5 V rail against a tolerance of regulator_v (FAIL); and supplies
+  that back-feed each other on the rail, leaving a Raspberry Pi feed to cirkitt_erc's D-267 rule;
 
 Every result is OK, WARN, FAIL, CANNOT CHECK (naming the facts that are missing) or NOT CHECKED
 (outside these checks, such as mains wiring). A missing fact is never filled in with a guess. The
@@ -153,10 +155,15 @@ SETTINGS: Tuple[Setting, ...] = (
     Setting("regulator_warn_share", 0.5, 0.25, 0.75, 0.05, 0.75, "of regulator rating", "lower",
             "A board's own linear regulator dissipating more than this share of its recorded safe "
             "dissipation (regulator_w) gives a WARN."),
-    # The 7 to 12 V range is the Mega's recommended VIN (Arduino Mega 2560 datasheet 2.1, p.5, as in
-    # hardware/parts/arduino-mega-2560.toml); the hard limits are UNVERIFIED (D-527). Advice text only.
+    # The 7 to 12 V range is the Mega's recommended VIN (Arduino Mega 2560 datasheet 2.1, p.5,
+    # hardware/parts/arduino-mega-2560.toml:54); the 15 V hard high is the LD1117S50's absolute maximum input
+    # (ST LD1117 Table 1, part file :25); the 6 V hard low is UNVERIFIED (D-527). Advice text only.
     Setting("regulator_example_v", 9.0, 7.0, 12.0, 6.0, 15.0, "V", "none",
             "Lower input voltage worked out as an example in the regulator advice; shown only, no verdict uses it."),
+    # New in the #257 review round (G1). UNVERIFIED (D-527) and not approved by the owner (D-334): 5% is the
+    # USB 4.75 to 5.25 V band; 10%, the loose hard limit (D-578), is 5.5 V on a 5 V rail.
+    Setting("rail_v_tolerance_pct", 5.0, 2.0, 10.0, 0.5, 10.0, "% of regulator_v", "lower",
+            "A supply on a board's regulated rail (USB or the 5V pin) further than this from regulator_v gives a FAIL."),
 )
 SETTING: Dict[str, Setting] = {s.name: s for s in SETTINGS}
 DEFAULTS: Dict[str, float] = {s.name: s.default for s in SETTINGS}
@@ -1293,100 +1300,183 @@ def _is_pi(device: ls.Device) -> bool:
     return device.id == "pi" or "raspberry pi" in device.title.lower()
 
 
-def _rail_advice(device: ls.Device, load: Optional[float]) -> str:
+def _rail_advice(device: ls.Device, load: Optional[float], vin: float) -> str:
     """The safer ways to power a board whose regulator runs hot."""
     reg, example = device.elec.regulator_v, setting('regulator_example_v')
     lower = ""
-    if load is not None and example > reg:
+    if load is not None and reg < example < vin:
         lower = f" (at {example:g} V in: {(example - reg) * load:.2f} W)"
-    return (f"Safer: a regulated {reg:g} V supply into the {reg:g} V rail pin, with VBUS cut on any USB "
-            f"cable that also feeds that rail (data only), so nothing back-feeds the Pi; or a lower input "
-            f"voltage into the regulator{lower}.")
+    return (f"Safer: a regulated {reg:g} V supply on USB, with nothing else on the {reg:g} V rail and VBUS cut "
+            f"on any data-only USB cable, so nothing back-feeds the Pi; or a lower input voltage into the "
+            f"regulator{lower}.")
+
+
+def _input_limits(device: ls.Device) -> List[str]:
+    e = device.elec
+    return [f"{device.title}: {what} ({name}), cited" for name, what, value in (
+        ("regulator_vin_max", "its regulator's absolute maximum input", e.regulator_vin_max),
+        ("regulator_vin_low", "its lowest recommended input", e.regulator_vin_low),
+        ("regulator_vin_high", "its highest recommended input", e.regulator_vin_high),
+        ("regulator_dropout_v", "its regulator's worst dropout", e.regulator_dropout_v)) if value is None]
+
+
+def _regulator_input(system: ls.System, device: ls.Device, subject: str, link: ls.Link,
+                     vin: Optional[float]) -> Result:
+    """The input voltage into the regulator: FAIL above the cited absolute maximum, WARN outside the
+    recommended range or within the dropout (G2, G4). Needs no load."""
+    e, reg = device.elec, device.elec.regulator_v
+    source = system.devices[link.src].title
+    if vin is None:
+        return Result(subject, "regulator input", CANNOT, f"Fed by {source} into the regulator: its voltage is not recorded.",
+                      [f"{describe(system, link)}: the supply's voltage (supply_v, or volts on the link)"])
+    if e.regulator_vin_max is not None and vin > e.regulator_vin_max:
+        return Result(subject, "regulator input", FAIL,
+                      f"{source} gives {vin:g} V into the regulator, above its {e.regulator_vin_max:g} V absolute "
+                      "maximum input: it can destroy the regulator and the board.")
+    warns = []
+    if vin <= reg:
+        warns.append(f"not above the regulator's {reg:g} V output, so it cannot regulate")
+    elif e.regulator_dropout_v is not None and vin < reg + e.regulator_dropout_v:
+        warns.append(f"below {reg:g} V plus its {e.regulator_dropout_v:g} V dropout, so the output sags below {reg:g} V")
+    if e.regulator_vin_low is not None and vin < e.regulator_vin_low:
+        warns.append(f"below the recommended {e.regulator_vin_low:g} V input")
+    if e.regulator_vin_high is not None and vin > e.regulator_vin_high:
+        warns.append(f"above the recommended {e.regulator_vin_high:g} V input, so the regulator runs hotter")
+    missing = _input_limits(device)
+    if warns:
+        return Result(subject, "regulator input", WARN, f"{source} gives {vin:g} V: " + "; ".join(warns) + ".",
+                      missing)
+    if missing:
+        return Result(subject, "regulator input", CANNOT,
+                      f"{source} gives {vin:g} V; the regulator's input limits are not all recorded.", missing)
+    return Result(subject, "regulator input", OK,
+                  f"{source} gives {vin:g} V: within the recommended {e.regulator_vin_low:g} to "
+                  f"{e.regulator_vin_high:g} V (absolute maximum {e.regulator_vin_max:g} V).")
+
+
+def _regulator_heat(system: ls.System, device: ls.Device, subject: str, link: ls.Link, vin: float) -> List[Result]:
+    """Heat (Vin - Vout) x load against regulator_w, WARN at most (R-08), and the load against regulator_a."""
+    e, reg = device.elec, device.elec.regulator_v
+    source = system.devices[link.src].title
+    load, lack = link_current(system, link)
+    if load is None:
+        return [Result(subject, "regulator heat", CANNOT, f"Fed by {source} into the regulator: needs the load it feeds.",
+                       list(lack))]
+    out: List[Result] = []
+    if e.regulator_a is None:
+        out.append(Result(subject, "regulator current", CANNOT, f"{_amps(load)} from the regulator; its rating is not recorded.",
+                          [f"{device.title}: its regulator's output current rating (regulator_a), cited"]))
+    elif load > e.regulator_a:
+        out.append(Result(subject, "regulator current", WARN,
+                          f"{_amps(load)} of {_amps(e.regulator_a)}: above its output rating; it current-limits and "
+                          "the board browns out."))
+    else:
+        out.append(Result(subject, "regulator current", OK, f"{_amps(load)} of {_amps(e.regulator_a)}."))
+    heat = (vin - reg) * load
+    text = f"({vin:g} V - {reg:g} V) x {_amps(load)} = {heat:.2f} W"
+    if e.regulator_w is None:
+        out.insert(0, Result(subject, "regulator heat", CANNOT,
+                             f"{text}; the regulator's safe dissipation is not recorded. {_rail_advice(device, load, vin)}",
+                             [f"{device.title}: its regulator's safe dissipation (regulator_w), cited"]))
+        return out
+    share, share_warn = heat / e.regulator_w, setting('regulator_warn_share')
+    text += f" of {e.regulator_w:g} W ({share * 100:.0f}%)"
+    if share <= share_warn:
+        row = Result(subject, "regulator heat", OK, text + ".")
+    elif share <= 1.0:
+        row = Result(subject, "regulator heat", WARN,
+                     f"{text}: above {share_warn * 100:.0f}% of its rating; it runs hot and may shut down and reset "
+                     f"the board. {_rail_advice(device, load, vin)}")
+    else:
+        row = Result(subject, "regulator heat", WARN,
+                     f"{text}: over its recorded rating; it may overheat and reset the board (WARN, not FAIL, until "
+                     f"the rating is a published or measured figure, R-08). {_rail_advice(device, load, vin)}")
+    return [row] + out
+
+
+def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Link) -> Result:
+    """A supply straight onto the regulated rail must be regulator_v within rail_v_tolerance_pct (G1)."""
+    reg, tol = device.elec.regulator_v, setting('rail_v_tolerance_pct')
+    source, way = system.devices[link.src].title, ("USB" if link.elec.into == "usb" else f"the {reg:g}V pin")
+    vin = supply_volts(system, link)
+    if vin is None:
+        return Result(subject, "rail voltage", CANNOT, f"{source} on {way}: its voltage is not recorded.",
+                      [f"{describe(system, link)}: the supply's voltage (supply_v, or volts on the link)"])
+    if abs(vin - reg) > reg * tol / 100:
+        return Result(subject, "rail voltage", FAIL,
+                      f"{source} puts {vin:g} V on {way}, outside {reg:g} V +/- {tol:g}%: the {reg:g} V rail feeds "
+                      "the board's chips directly and can destroy them.")
+    return Result(subject, "rail voltage", OK, f"{source} puts {vin:g} V on {way}, within {reg:g} V +/- {tol:g}%.")
 
 
 def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
-    """A board's own linear regulator turns (input volts - output volts) x load into heat. Too much and
-    it overheats and shuts down, which resets the board (a Mega mid-lap). WARN at most (R-08): the
-    rating recorded today is derived, not published or measured. Two supplies wired straight onto its
-    regulated rail back-feed each other; a supply into the regulator plus one on the rail does not warn,
-    because the board switches between them itself. A Raspberry Pi on the rail is cirkitt_erc's case."""
+    """A board's own linear regulator (regulator_v). Into the regulator: the input voltage against its
+    cited limits (FAIL above the absolute maximum), the heat (Vin - Vout) x load against its safe
+    dissipation (WARN at most, R-08) and the load against its rating. Onto the rail (USB or the 5V pin):
+    the voltage against regulator_v (FAIL outside rail_v_tolerance_pct). Back-feed: two supplies on the
+    rail, a 5V-pin supply beside a regulator feed, or two regulator feeds WARN; USB plus a regulator feed
+    is fine, because the board switches USB out. A Raspberry Pi on the rail is cirkitt_erc's case."""
+    feeds = _incoming_power(system, device.id)
+    subject = device.title + (" [placeholder]" if device.status == ls.PLACEHOLDER else "")
     reg = device.elec.regulator_v
     if reg is None:
-        return []
-    subject = device.title + (" [placeholder]" if device.status == ls.PLACEHOLDER else "")
+        marked = [l for l in feeds if l.elec.into]
+        return [Result(subject, "regulator input", CANNOT,
+                       f"into is recorded on {len(marked)} power link(s), but the board has no regulator recorded.",
+                       [f"{device.title}: its regulator's output voltage (regulator_v), or remove into"])] if marked else []
     results: List[Result] = []
-    rail: List[ls.Link] = []
-    unknown: List[ls.Link] = []
-    share_warn = setting('regulator_warn_share')
-    for link in _incoming_power(system, device.id):
-        source = system.devices[link.src].title
-        if link.elec.into == "rail":
-            rail.append(link)
-            continue
-        if link.elec.into != "regulator":
-            unknown.append(link)
-            results.append(Result(subject, "regulator heat", CANNOT,
-                                  f"Fed by {source}: which input it feeds is not recorded.",
-                                  [f"{describe(system, link)}: which input it feeds (into = \"regulator\" for "
-                                   f"VIN or the barrel jack, \"rail\" for the {reg:g} V pin or USB)"]))
-            continue
+    regs, usb, pin5, unknown = [], [], [], []
+    for link in feeds:
+        {"regulator": regs, "usb": usb, "5v": pin5}.get(link.elec.into, unknown).append(link)
+    for link in unknown:
+        results.append(Result(subject, "regulator input", CANNOT,
+                              f"Fed by {system.devices[link.src].title}: which input it feeds is not recorded.",
+                              [f"{describe(system, link)}: which input it feeds (into = \"regulator\" for VIN or "
+                               f"the barrel jack, \"usb\" for USB VBUS, \"5v\" for the {reg:g}V pin)"]))
+    for link in regs:
         vin = supply_volts(system, link)
-        load, lack = link_current(system, link)
-        missing = list(lack)
-        if vin is None:
-            missing.append(f"{describe(system, link)}: the supply's voltage (supply_v, or volts on the link)")
-        if vin is not None and vin <= reg:
-            results.append(Result(subject, "regulator heat", WARN,
-                                  f"{source} gives {vin:g} V, not above the regulator's {reg:g} V output: "
-                                  "it cannot regulate.", missing))
-            continue
-        if missing:
-            results.append(Result(subject, "regulator heat", CANNOT,
-                                  f"Fed by {source} into the regulator: needs the input voltage and the load.",
-                                  missing))
-            continue
-        heat = (vin - reg) * load
-        text = f"({vin:g} V - {reg:g} V) x {_amps(load)} = {heat:.2f} W"
-        if device.elec.regulator_w is None:
-            results.append(Result(subject, "regulator heat", CANNOT,
-                                  f"{text}; the regulator's safe dissipation is not recorded. "
-                                  f"{_rail_advice(device, load)}",
-                                  [f"{device.title}: its regulator's safe dissipation (regulator_w), cited"]))
-            continue
-        share = heat / device.elec.regulator_w
-        text += f" of {device.elec.regulator_w:g} W ({share * 100:.0f}%)"
-        if share <= share_warn:
-            results.append(Result(subject, "regulator heat", OK, text + "."))
-        elif share <= 1.0:
-            results.append(Result(subject, "regulator heat", WARN,
-                                  f"{text}: above {share_warn * 100:.0f}% of its rating; it runs hot and may shut "
-                                  f"down and reset the board. {_rail_advice(device, load)}"))
-        else:
-            results.append(Result(subject, "regulator heat", WARN,
-                                  f"{text}: over its recorded rating; it may overheat and reset the board "
-                                  "(WARN, not FAIL, until the rating is a published or measured figure, R-08). "
-                                  f"{_rail_advice(device, load)}"))
+        row = _regulator_input(system, device, subject, link, vin)
+        results.append(row)
+        if vin is not None and vin > reg and row.verdict != FAIL:
+            results += _regulator_heat(system, device, subject, link, vin)
+    for link in usb + pin5:
+        results.append(_rail_volts(system, device, subject, link))
+    title = lambda links: ", ".join(system.devices[l.src].title for l in links)
+    rail = usb + pin5
     others = [l for l in rail if not _is_pi(system.devices[l.src])]
-    names = ", ".join(system.devices[l.src].title for l in rail)
+    flagged = False
     if len(others) > 1:
         results.append(Result(subject, "regulated rail", WARN,
-                              f"Two supplies feed the {reg:g} V rail directly ({names}): they back-feed each "
-                              "other. Cut VBUS on a USB cable (data only) or feed the board one way."))
-    elif others and len(rail) > len(others):
+                              f"{len(others)} supplies feed the {reg:g} V rail directly ({title(others)}): they "
+                              "back-feed each other. Cut VBUS on a data-only USB cable or feed the board one way."))
+        flagged = True
+    if pin5 and regs:
+        results.append(Result(subject, "regulated rail", WARN,
+                              f"{title(pin5)} on the {reg:g}V pin is in parallel with the regulator output fed by "
+                              f"{title(regs)}: the board does not switch the {reg:g}V pin out, so they back-feed each "
+                              "other. Feed the board one way."))
+        flagged = True
+    if len(regs) > 1:
+        results.append(Result(subject, "regulated rail", WARN,
+                              f"{len(regs)} supplies feed the regulator input ({title(regs)}): they back-feed each "
+                              "other unless a diode isolates them. Feed the regulator from one supply."))
+        flagged = True
+    if len(rail) > len(others) and others:
         results.append(Result(subject, "regulated rail", SKIP,
-                              f"The {reg:g} V rail is fed by the Raspberry Pi and another supply ({names}): "
-                              "back-feed into the Pi is checked by cirkitt_erc (D-267, the Pi USB VBUS rule) "
-                              "on the wiring files, not here."))
-    elif unknown and len(rail) + len(unknown) > 1:
+                              "The Raspberry Pi feeds the rail over USB beside another rail supply: back-feed into "
+                              "the Pi is checked by cirkitt_erc (D-267, the Pi USB VBUS rule) on the wiring files, "
+                              "not here."))
+        flagged = True
+    if not flagged and unknown and len(feeds) > 1:
         results.append(Result(subject, "regulated rail", CANNOT,
-                              f"More than one supply feeds {device.title}, and not every input is recorded: "
-                              "two on its rail would back-feed each other.",
+                              f"More than one supply feeds {device.title}, and not every input is recorded: two on "
+                              "its rail would back-feed each other.",
                               [f"{describe(system, l)}: which input it feeds (into)" for l in unknown]))
-    elif rail:
+    elif not flagged and (rail or regs):
+        how = "; the board switches USB out when the regulator is fed" if usb and regs else ""
         results.append(Result(subject, "regulated rail", OK,
-                              f"One supply feeds the {reg:g} V rail directly ({names})."))
+                              f"No supplies back-feed each other on the {reg:g} V rail ({title(rail + regs)}){how}."))
     return results
-
 
 def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
     """A supply weaker than the booster's trip current sags before the booster sees a short, so the
