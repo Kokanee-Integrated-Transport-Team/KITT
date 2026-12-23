@@ -374,7 +374,8 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     nxt = more_restrictive(next_class(_value(inputs.next_set, now, max_age.next_signal, tol)),
                            next_class(_value(inputs.next_reported, now, max_age.next_signal, tol)))
     aspect = _TABLE[(inputs.speed, nxt)]
-    # 438 replaces only the Slow aspects 431 and 435 (special instructions SI-1 and SI-3, 3.6).
+    # 438 replaces the Slow aspects 431 and 435 (SI-1 and SI-3, 3.6); on a route into a beer zone it replaces
+    # any Slow aspect, 434 included, since that route shows only 439 or 438 (D-649).
     # 438 only where the route leaves the signal's own turnout by the diverging leg, as each beer siding
     # does (docs/cror-signals.md 3.6); the first turnout of a route is the signal's own.
     authorised = (inputs.turnouts[0].wanted == DIVERGING
@@ -475,9 +476,18 @@ def config_problems(config) -> Tuple[str, ...]:
         problems.append(f"signal kind {config.kind!r} not known")
     if config.si_438 is not True and config.si_438 is not False:
         problems.append("si_438 must be True or False")
-    if config.zone_position is not None and (type(config.zone_position) is not str
-                                             or config.zone_position not in (STRAIGHT, DIVERGING)):
-        problems.append(f"zone position {config.zone_position!r} not known")
+    if config.zone_position is not None:
+        # The controller's zone rule: only at a facing signal, only on its diverging leg (each beer siding leaves
+        # its turnout by the diverging leg, 3.6), and only where a route of the signal uses that position. It
+        # exists only where no other route of the signal shares that own-points position (3.10).
+        if type(config.zone_position) is not str or config.zone_position not in (STRAIGHT, DIVERGING):
+            problems.append(f"zone position {config.zone_position!r} not known")
+        elif config.zone_position != DIVERGING or config.kind != FACING:
+            problems.append("a zone position is only a facing signal's diverging leg")
+        elif type(config.positions) is tuple and not any(
+                type(pair) is tuple and len(pair) == 2 and pair[1] == config.zone_position
+                for pair in config.positions):
+            problems.append("no route of this signal uses the zone position")
     if type(config.positions) is not tuple or not config.positions:
         return tuple(problems) + ("no route pairs",)
     for pair in config.positions:

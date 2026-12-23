@@ -542,6 +542,18 @@ class NodeTests(unittest.TestCase):
         self.assertEqual(self.shows(entrance, "405", ca.STRAIGHT).aspect, "405")
         with self.assertRaises(ValueError):
             ca.node_config("F", [(ca.DIVERGING, ca.SLOW)], zone_position="sideways")
+        no_si = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.DIVERGING, ca.SLOW)], zone_position=ca.DIVERGING)
+        for rule in ("431", "434", "435"):
+            self.assertEqual(self.shows(no_si, rule, ca.DIVERGING).aspect, "439", rule)
+        for kind, pairs, zone in (("F", [(ca.STRAIGHT, ca.NORMAL), (ca.DIVERGING, ca.SLOW)], ca.STRAIGHT),
+                                  ("F", [(ca.STRAIGHT, ca.NORMAL)], ca.DIVERGING),
+                                  ("S", [(ca.DIVERGING, ca.SLOW)], ca.DIVERGING),
+                                  ("M", [(ca.STRAIGHT, ca.NORMAL)], ca.DIVERGING),
+                                  ("F", [(ca.DIVERGING, ca.SLOW)], "")):
+            with self.assertRaises(ValueError, msg=(kind, zone)):
+                ca.node_config(kind, pairs, zone_position=zone)
+        bad = ca.NodeConfig("S", (("slow", "diverging"),), False, ca.DIVERGING)
+        self.assertEqual(self.shows(bad, "431", ca.DIVERGING).aspect, "439")
 
     def test_bad_windows(self):
         for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True),
@@ -642,6 +654,22 @@ class MoreChooseTests(unittest.TestCase):
         blocks = (block("a"), block("b", district=fresh("dead")))
         d = ca.choose(good(blocks=blocks), NOW)
         self.assertTrue(any(r.startswith("b: district") for r in d.reasons), d.reasons)
+        # mirror cases: the first of two elements at fault, and a stale reading on the second
+        old = NOW - ca.MaxAge().turnout - 0.01
+        for ts, word in (((turnout("T7", ca.DIVERGING, foul=fresh(ca.FOULED)), turnout("T8", ca.DIVERGING)), "T7: IR"),
+                         ((turnout("T7", ca.DIVERGING, lined=fresh(ca.STRAIGHT)), turnout("T8", ca.DIVERGING)),
+                          "T7: not lined"),
+                         ((turnout("T7", ca.DIVERGING, lock=fresh("free")), turnout("T8", ca.DIVERGING)),
+                          "T7: route lock"),
+                         ((turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, foul=R(ca.CLEAR, old))), "T8: IR")):
+            d = ca.choose(good(ca.SLOW, turnouts=ts), NOW)
+            self.assertEqual(d.aspect, "439")
+            self.assertTrue(any(r.startswith(word) for r in d.reasons), (word, d.reasons))
+        stale = NOW - ca.MaxAge().district - 0.01
+        for blocks, word in (((block("a", district=fresh("dead")), block("b")), "a: district"),
+                             ((block("a"), block("b", district=R(ca.LIVE, stale))), "b: district")):
+            d = ca.choose(good(blocks=blocks), NOW)
+            self.assertTrue(any(r.startswith(word) for r in d.reasons), (word, d.reasons))
 
     def test_wanted_type_checked_itself(self):
         class S(str):
@@ -671,6 +699,12 @@ class MoreChooseTests(unittest.TestCase):
         self.assertEqual(ca.choose(good(zone_entrance=True, special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439")
         self.assertEqual(ca.choose(good(ca.SLOW, "439", zone_entrance="yes",
                                         special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439")
+        for value in (None, 1, "True"):
+            self.assertEqual(ca.choose(good(ca.SLOW, "439", zone_entrance=value,
+                                            special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439", value)
+        # on a zone route 438 replaces any Slow aspect, 434 included (D-649)
+        self.assertEqual(ca.choose(good(ca.SLOW, "434", zone_entrance=True,
+                                        special_438=fresh(ca.AUTHORISED)), NOW).aspect, "438")
 
     def test_438_only_off_the_own_diverging_leg(self):
         # a throat route: straight at the signal's own turnout, diverging at a second one
