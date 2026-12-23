@@ -1144,8 +1144,8 @@ class Round4Tests(unittest.TestCase):
 
     PARTS = dict(Round3Tests.PARTS,
                  coilonly=_pp("coilonly", [("COIL", "power_in", 5.0), ("COM", "passive", None)]),
-                 p132=_pp("p132", [("PIN", "power_in", 132.0), ("NEG", "passive", None)]),
-                 p131=_pp("p131", [("PIN", "power_in", 131.9), ("NEG", "passive", None)]),
+                 p132=_pp("p132", [("PIN", "power_in", ce.MAINS_RATED_V), ("NEG", "passive", None)]),
+                 p131=_pp("p131", [("PIN", "power_in", ce.MAINS_RATED_V - 0.1), ("NEG", "passive", None)]),
                  p35=_pp("p35", [("PIN", "power_in", 35.0), ("NEG", "passive", None)]),
                  dctrack=_pp("dctrack", [("R1", "passive", None), ("R2", "passive", None)],
                              loads=[{"plus": "R1", "minus": "R2", "kind": "dc"}]))
@@ -1181,10 +1181,10 @@ class Round4Tests(unittest.TestCase):
             (level, text), = self.findings([("W1", "mains:RAIL", "x:PIN")], places=[{"id": "x", "title": "X", "part": part, "ref": "U9"}])
             self.assertEqual(level, want, part)
             if part == "p132":
-                self.assertIn("rated 132 V in part file p132; whether it takes mains is not checked here", text)   # S6
+                self.assertIn(f"rated {ce.MAINS_RATED_V:g} V in part file p132; whether it takes mains is not checked here", text)   # S6
 
     def test_mains_pins_split(self) -> None:
-        self.assertEqual(ce.mains_pins(_pp("a", [("COIL", "power_in", 5.0), ("COM", "passive", 132.0)])), ["COM"])
+        self.assertEqual(ce.mains_pins(_pp("a", [("COIL", "power_in", 5.0), ("COM", "passive", ce.MAINS_RATED_V)])), ["COM"])
         self.assertEqual(ce.mains_pins(_pp("b", [("L", "passive", 250.0), ("N", "passive", None)])), ["L", "N"])
 
     def test_an_unstated_loads_kind_off_a_track_is_dc(self) -> None:
@@ -1210,8 +1210,8 @@ class Round5Tests(unittest.TestCase):
     """#261 round 5 (Ron XXI): R4-N1, V3-N1, V3-N2, VR4-N1, R3-N5, and the round 4 mutant survivors."""
 
     PARTS = dict(Round4Tests.PARTS,
-                 strip125=_pp("strip125", [("L", "passive", 125.0), ("N", "passive", 125.0)]),
-                 relay125=_pp("relay125", [("COIL", "power_in", 5.0), ("COM", "passive", 125.0)]),
+                 strip125=_pp("strip125", [("L", "passive", ce.MAINS_RATED_V), ("N", "passive", ce.MAINS_RATED_V)]),   # rated for mains (D-658)
+                 relay125=_pp("relay125", [("COIL", "power_in", 5.0), ("COM", "passive", ce.MAINS_RATED_V)]),
                  coilload=_pp("coilload", [("C1", "power_in", None), ("C2", "passive", None), ("COM", "passive", 250.0)],
                               loads=[{"plus": "C1", "minus": "C2"}]),
                  rail15=_pp("rail15", [("RAIL", "passive", 15.0)]),
@@ -1225,14 +1225,14 @@ class Round5Tests(unittest.TestCase):
 
     def test_r4n1_a_strip_rated_125_v_still_carries_mains(self) -> None:
         strip = [{"id": "strip", "part": "strip125", "ref": "X2"}]
-        (level, _t), = self.findings([("W1", "strip:L", "mega:VIN")], self.on_mains("strip"), strip)
-        self.assertEqual(level, ce.ERROR)
+        found = self.findings([("W1", "strip:L", "mega:VIN")], self.on_mains("strip"), strip)
+        self.assertIn(ce.ERROR, [lv for lv, _t in found])
         self.assertNotIn(ce.ERROR, [lv for lv, _t in self.findings([("W1", "mains:RAIL", "strip:L")], self.on_mains("strip"), strip)])
 
     def test_r4n1_a_relay_rated_125_v_carries_mains_on_its_contacts_only(self) -> None:
         relay, data = [{"id": "relay", "part": "relay125", "ref": "K1"}], self.on_mains("relay", "controller")
-        (level, _t), = self.findings([("W1", "relay:COM", "mega:VIN")], data, relay)
-        self.assertEqual(level, ce.ERROR)
+        found = self.findings([("W1", "relay:COM", "mega:VIN")], data, relay)
+        self.assertIn(ce.ERROR, [lv for lv, _t in found])
         self.assertNotIn(ce.ERROR, [lv for lv, _t in self.findings([("W1", "mega:OUT", "relay:COIL")], data, relay)])
 
     def test_v3n1_a_coil_in_loads_is_off_mains_with_no_pin_rated_low(self) -> None:
@@ -1301,3 +1301,112 @@ class Round5Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Round6Tests(unittest.TestCase):
+    """#261 round 6 (Ron XXII): R5-N1 to R5-N5, VR5-N1, V-V5-N1. Ratings are read from ce.MAINS_RATED_V (D-658)."""
+
+    R = ce.MAINS_RATED_V
+    PARTS = dict(Round5Tests.PARTS,
+                 relayLow=_pp("relayLow", [("COIL", "power_in", 5.0), ("COM", "passive", 30.0)]),
+                 relayG=_pp("relayG", [("IN", "input", None), ("GND", "passive", None), ("COM", "passive", R)]),
+                 relayDrv=_pp("relayDrv", [("COM", "passive", R), ("V5", "power_out", None), ("G", "passive", None)],
+                              drives=[{"plus": "V5", "minus": "G", "kind": "dc", "volts": 5.0}]),
+                 relayLC=_pp("relayLC", [("COM", "passive", 250.0), ("NO", "passive", 250.0)],
+                             loads=[{"plus": "COM", "minus": "NO"}]),
+                 stripIO=_pp("stripIO", [("L_IN", "input", None), ("L_OUT", "output", None)]),
+                 drvx=_pp("drvx", [("X", "passive", None), ("V", "power_out", None), ("G", "passive", None)],
+                          drives=[{"plus": "V", "minus": "G", "kind": "dc", "volts": 5.0}]),
+                 rail15b=_pp("rail15b", [("RAIL", "passive", 15.0)]),
+                 one=_pp("one", [("P", "passive", None)]),
+                 trackIn=_pp("trackIn", [("R1", "power_in", None), ("R2", "passive", None)],
+                             loads=[{"plus": "R1", "minus": "R2"}]))
+    bench = Round3Tests.bench
+    findings = Round3Tests.findings
+    on_mains = Round5Tests.on_mains
+
+    def relay(self, part, wires):
+        return self.findings(wires, self.on_mains("relay", "controller"), [{"id": "relay", "part": part, "ref": "K1"}])
+
+    def test_r5n1_a_30_v_contact_on_mains_is_an_error(self) -> None:
+        # R5-N1 and R9: 30 V is MAINS_MIN_V: the pin stays on mains, and it is rated below the mains line.
+        (level, text), = self.relay("relayLow", [("W1", "mains:RAIL", "relay:COM")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("carries mains", text)
+        self.assertIn(f"{ce.MAINS_RATED_V:g} V a pin on mains needs", text)
+
+    def test_r5n1_a_contact_at_the_mains_line_is_judged_not_skipped(self) -> None:
+        (level, text), = self.relay("relay125", [("W1", "mains:RAIL", "relay:COM")])
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn(f"rated {ce.MAINS_RATED_V:g} V", text)
+
+    def test_r5n2_an_unmarked_pin_of_a_mixed_part_is_unknown_not_mains(self) -> None:
+        (level, text), = self.relay("relayG", [("W1", "mains:RAIL", "relay:GND")])
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("whether pin GND is on mains", text)
+        self.assertNotIn(ce.ERROR, [lv for lv, _t in self.relay("relayG", [("W1", "mega:GND", "relay:GND")])])
+
+    def test_r5_logic_pins_are_off_mains(self) -> None:
+        # R5, R6, R7: input and output pins are marked low voltage.
+        (level, _t), = self.relay("relayG", [("W1", "mains:RAIL", "relay:IN")])
+        self.assertEqual(level, ce.ERROR)
+        strip = [{"id": "strip", "part": "stripIO", "ref": "X2"}]
+        for pin in ("L_IN", "L_OUT"):
+            found = self.findings([("W1", "mains:RAIL", f"strip:{pin}")], self.on_mains("strip"), strip)
+            self.assertIn(ce.ERROR, [lv for lv, _t in found], pin)
+
+    def test_r3_r4_a_dc_output_and_its_minus_are_off_mains(self) -> None:
+        for pin in ("V5", "G"):
+            found = self.relay("relayDrv", [("W1", "mains:RAIL", f"relay:{pin}")])
+            self.assertIn(ce.ERROR, [lv for lv, _t in found], pin)
+
+    def test_r5n3_a_mains_rating_beats_a_loads_mark(self) -> None:
+        found = self.relay("relayLC", [("W1", "relay:NO", "mega:VIN")])
+        self.assertIn(ce.ERROR, [lv for lv, _t in found])
+        self.assertIn(ce.WARN, [lv for lv, _t in found])                   # the part-file conflict
+
+    def test_r20_a_drives_mark_makes_an_unrated_pin_low(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "x:X")], places=[{"id": "x", "title": "X", "part": "drvx", "ref": "U9"}])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("pin X has no rating of its own", text)
+
+    def test_r5n4_the_highest_dcc_volts_in_either_order(self) -> None:
+        for first, second in ((14.0, 18.0), (18.0, 14.0)):
+            data = self.bench()
+            data["links"][2]["volts"] = first                                # csb1 -> track
+            data["links"].append({"from": "csb1", "to": "lamp", "kind": "power", "name": "d", "label": "d",
+                                  "status": "known", "net": "dcc", "volts": second})
+            found = self.findings([("W1", "r15:RAIL", "x:P", {"link": "csb1 -> track"}),
+                                   ("W2", "x:P", "y:P", {"link": "csb1 -> lamp"})], data,
+                                  [{"id": "r15", "title": "Rail", "part": "rail15b", "ref": "TR5"},
+                                   {"id": "x", "title": "X", "part": "one", "ref": "J1"},
+                                   {"id": "y", "title": "Y", "part": "one", "ref": "J2"}])
+            self.assertIn(ce.ERROR, [lv for lv, _t in found], (first, second))
+
+    def test_vv5n1_a_dc_minus_on_track_power_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "csb1:T1", "x:G")], places=[{"id": "x", "title": "X", "part": "drvx", "ref": "U9"}])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("A DC supply joined to track power", text)
+
+    def test_vr5n1_a_mains_rated_strip_further_down_an_unsure_chain_is_unknown(self) -> None:
+        data = self.bench([("stripx", "power"), ("strip2", "power")],
+                          [("mains", "stripx", {"net": "ac"}), ("stripx", "strip2", {"net": "dc"})])
+        found = self.findings([("W1", "strip2:L", "mega:VIN")], data, [{"id": "strip2", "part": "strip125", "ref": "X3"}])
+        self.assertTrue(found)
+        self.assertNotIn(ce.OK, [lv for lv, _t in found])
+
+    def test_s5_n14_texts(self) -> None:
+        (level, text), = self.findings([("W1", "csb1:T1", "x:P")], places=[{"id": "x", "title": "X", "part": "one", "ref": "J1"}])
+        self.assertTrue(text.endswith("(v_max on the pin)."), text)                       # N14: a one-pin part
+        (level, text), = self.findings([("W1", "psu:V_POS", "track:R1")], self.bench(),
+                                       [{"id": "track", "part": "trackIn", "ref": "TR1"}])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("kind not stated: taken as DCC on a track", text)                  # S5
+
+    def test_n18_a_link_unknown_names_the_supply(self) -> None:
+        data = self.bench([("strip", "power")], [("mains", "strip", {"net": "ac"}), ("strip", "lamp", {"net": "dc"})])
+        (level, text), = self.findings([("W1", "x:P", "y:P", {"link": "strip -> lamp"})], data,
+                                       [{"id": "x", "title": "X", "part": "one", "ref": "J1"},
+                                        {"id": "y", "title": "Y", "part": "one", "ref": "J2"}])
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("STRIP: its output voltage", text)
