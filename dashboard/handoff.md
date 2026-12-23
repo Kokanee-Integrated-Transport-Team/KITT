@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v105 LIVE** as `1797996756-c727` (published by Bassam II 03:32:36 UTC 2026-12-23 over v104 `1797996569-96cc`; live
+  sha256 checked identical). Next build goes on v105.
 - v105, sent to Bassam II 03:31 UTC 2026-12-23 at `scratchpad/dash/v105.html`, sha256 `20964295` (382,312 bytes), on
   v104: Bassam II's D-599 follow-ups (tooltip; queue line says 'must be updated first' or 'waits for another PR' when
   prBase is updating or after; approved resolved line uses queueLine). goButton/needsGo code left, unreachable.
