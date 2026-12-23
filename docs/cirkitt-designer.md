@@ -873,8 +873,8 @@ on a mismatch.
 
 *Decided (D-334, Q-097):* these thresholds are **adjustable settings with recommended ranges**, not
 fixed values. The values above are the defaults. The settings, their ranges and which end of each
-range is stricter are the `SETTINGS` table in `services/pi_services/cirkitt_checks.py`; the ranges
-were proposed in the S61 pull request for the owner's approval. Changed values go in a `[settings]`
+range is stricter are the `SETTINGS` table in `services/pi_services/cirkitt_checks.py`; the owner
+approved the ranges (D-557) and the loose-side hard limits (D-578). Changed values go in a `[settings]`
 table in `hardware/wiring/cirkitt-settings.toml` (or the file given with `--settings`). A value
 outside its recommended range on the strict side is used and flagged as a WARN on every report; on
 the loose side the end of the range is the hard limit, so a looser value is refused (D-578); a value outside its hard limits,

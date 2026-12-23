@@ -266,6 +266,7 @@ class SettingsInSimulateTests(unittest.TestCase):
         from services.pi_services import cirkitt_gui as gui
         from services.pi_services import cirkitt_inventory as cinv
         model, _ = self.model_with("[settings]\nwire_heat_fail_share = 0.8\n")
+        self.assertTrue(model.settings_error)                                     # R5-3: refused
         inventory = [(f.level, f.subject, f.rule, f.text) for f in cinv.run(model.wiring, model.inventory)]
         self.assertTrue(inventory)
         rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,

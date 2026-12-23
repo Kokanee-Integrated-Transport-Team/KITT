@@ -247,6 +247,19 @@ class SettingsTests(unittest.TestCase):
         self.assertTrue(all(len(text) <= 140 + len("WARN, setting out of range: ") for text, _ in lines))
         self.assertIn('xml:space="preserve"', svg)
 
+    def test_a_long_flag_wraps_onto_an_indented_line(self):
+        # R5-1: a WARN over 140 characters is split at 140, the second line indented four spaces.
+        source = "hardware/wiring/cirkitt-settings-for-the-test-table-layout-study-2026.toml"
+        with cc.settings_in_use({"dcc_drop_warn_v": 0.2}, source):
+            flag = cc.settings_results()[0].text
+            lines = tr._threshold_lines()
+        self.assertGreater(len(flag), 140)
+        warn = [text for text, colour in lines if colour == tr.WARN_COLOUR]
+        self.assertEqual(len(warn), 2)
+        self.assertTrue(warn[0].startswith("WARN, setting out of range: "))
+        self.assertTrue(warn[1].startswith("    ") and not warn[1].startswith("     "))
+        self.assertLessEqual(len(warn[0]) - len("WARN, setting out of range: "), 140)
+
     def test_bad_settings_file_exits_2(self):
         import contextlib, io
         with tempfile.TemporaryDirectory() as d:

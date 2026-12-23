@@ -28,7 +28,7 @@ Results use cirkitt_checks' verdicts (OK, WARN, FAIL, CANNOT CHECK), and INFO fo
 A wire on a link with net ``ac`` (mains) is outside the low-voltage table: its checks still run, its OK
 rows are dropped, its WARN, FAIL and CANNOT CHECK rows stay, and it gets one ``mains`` NOT CHECKED row.
 The thresholds are the cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5,
-adjustable within their recommended ranges. Advice only.
+adjustable up to the loose end of their recommended ranges (D-578) and stricter. Advice only.
 
 Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library only.
 """

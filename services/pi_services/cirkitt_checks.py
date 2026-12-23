@@ -92,9 +92,10 @@ VERDICTS = (FAIL, WARN, OK, CANNOT, SKIP)
 
 # -- settings (D-334) ---------------------------------------------------------------------------
 # The check thresholds are adjustable settings. Each has a default (docs/cirkitt-designer.md 9.5), a
-# recommended range proposed for the owner's approval, and hard limits. A value outside its recommended
-# range is used and flagged on every report (settings_results). A value outside its hard limits, a
-# name that is not a setting, or a fixed code limit is refused with SettingsError. Nothing is clamped.
+# recommended range (approved, D-557) and hard limits. On the loose side the hard limit is the range
+# end (D-578): a looser value is refused. A stricter value outside the range is used and flagged on
+# every report (settings_results). A value outside its hard limits, a name that is not a setting, or a
+# fixed code limit is refused with SettingsError. Nothing is clamped.
 #
 # Fixed, NOT settings (code limits): the NEC 240.4(D) ceilings (cirkitt_wire.NEC_FUSE_MAX), the NEC
 # adjustment factors (cirkitt_wire.NEC_ADJUST), the wire table (cirkitt_wire.AMPACITY) and the
@@ -113,7 +114,6 @@ class Setting:
     low: float           # recommended range, proposed for the owner's approval (D-334)
     high: float
     hard_low: float      # refused outside these; on the loose side the hard limit is the range end
-                         # (D-578), so only a stricter value can be set outside the range; on the loose side the hard limit is the range end
                          # (D-578), so only a stricter value can be set outside the range
     hard_high: float
     unit: str
@@ -1303,7 +1303,8 @@ def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[s
                settings_source: str = "") -> Report:
     """Every check over ``system``. ``settings`` (name: value), merged with the defaults, are used for
     this run only; without them the settings in use (use_settings, or the defaults) apply. A setting
-    outside its recommended range gets a WARN on the report (render_text lists FAILs above it)."""
+    stricter than its recommended range gets a WARN on the report (render_text lists FAILs above it);
+    a looser one is refused before the run (D-578)."""
     with settings_in_use(settings, settings_source):
         return _run_checks(system, source)
 

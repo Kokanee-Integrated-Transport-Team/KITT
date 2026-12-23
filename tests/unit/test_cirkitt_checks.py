@@ -1456,6 +1456,13 @@ class SettingsCommandLineTests(unittest.TestCase):
             cc.check_settings({"dc_drop_warn_pct": 6.0})
         self.assertIn("outside the limits it can take", str(caught.exception))
 
+    def test_some_settings_can_only_be_tightened(self) -> None:
+        # R5-4 (D-578): these defaults sit at the loose end, so the loose hard limit is the default.
+        for name in ("short_margin", "resistor_derate", "wire_heat_warn_share", "wire_heat_fail_share"):
+            s = cc.SETTING[name]
+            with self.subTest(setting=name):
+                self.assertEqual(s.hard_high if s.stricter == "lower" else s.hard_low, s.default)
+
     def test_a_value_just_past_the_loose_end_is_refused(self) -> None:
         # D-578: the loose end of each recommended range is the hard limit; the strict side keeps its own.
         for s in cc.SETTINGS:
