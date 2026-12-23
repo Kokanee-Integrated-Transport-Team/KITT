@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v107 LIVE** as `1798001563-ef8a` (published by Bassam II 04:52 UTC 2026-12-23 over v106 `1797999526-734d`; live
+  sha256 checked identical). v108 (Expenses) is being built on it.
 - v107, sent to Bassam II 04:51 UTC 2026-12-23 at `scratchpad/dash/v107.html`, sha256 `95cf634e` (385,956 bytes), on
   v106: owner 'can you make it snowing on the dashboard' ('Whole page, behind panels'). div#snow (fixed, z 0) with 48
   transform-animated flakes (24 on phones); .board/.board-end/.waitstrip at z 1; a Snow button (layout.snowOff);
