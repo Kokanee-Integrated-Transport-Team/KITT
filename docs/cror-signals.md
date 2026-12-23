@@ -446,12 +446,18 @@ count, place and gap behaviour are UNVERIFIED (installation, 5.3 item 13).
 when all of these hold:
 
 1. the turnout's IR goes FOULED in a fresh reading (a stale or missing IR is never a pass);
-2. the train has been in the approach block long enough, at its commanded step, to reach the beam (a bench
-   minimum, UNVERIFIED);
-3. the block past the points on the reserved route goes OCCUPIED within a bounded time (a bench value).
+2. the train can have reached the beam: counted from the moment it last started moving after a stop, or from its
+   entry to the approach block if it never stopped, as the largest distance its commanded steps could have given,
+   never as time spent in the block (a train that waited at the signal has covered nothing yet); the distance from
+   the approach block's entry, or from the train's stopping place, to the beam is a bench value, UNVERIFIED;
+3. the block past the points on the reserved route goes OCCUPIED within a bound: the beam-to-joint distance at the
+   creep speed plus the reaction time (a bench value).
 
-Until (3) is seen, the train is held to the lower of its step and Slow. If (1) comes without (2), or (3) does not
-follow in time, it is treated as a drop before the signal is passed: stop and alert (D-001). A foul that arrives
+Until (3) is seen, the train is held to the creep step (Restricted: able to stop short), not Slow. If (1) comes
+without (2), if (3) does not follow within its bound, or if the IR reads CLEAR again before the block past goes
+OCCUPIED (a loco head over the beam does not clear it before reaching the next block; beam-to-joint distance
+against loco length is a bench value), it is treated as a drop before the signal is passed: stop and alert
+(D-001). A foul that arrives
 after the train has truly reached the points looks the same as the train's own foul; the stop-point sensors of
 D-635 (a) close that gap. The controller reports the reason with each aspect in one frame (439 because of IR), so
 a "439 shown" report cannot arrive ahead of the IR reading of the same period; where that is not possible, the drop
@@ -473,20 +479,22 @@ stop and an alert; a loco lifted and set down again loses its proof and needs a 
 design point). Which blocks hold one train is itself tracked, not sensed: a BD20 cannot tell one train across a
 joint from two trains (UNVERIFIED, 5.3 item 13).
 
-**The speed rule (automatic moves and the hand cap alike).** The speed is the lowest of:
+**The speed rule (automatic moves and the hand cap alike).** The speed is the lowest of these three:
 
 - (i) the row below for the first signal ahead, in the proved running direction, not yet passed, taking the more
   restrictive of EX-RAIL's decision and the controller's report (a missing or stale decision or report counts as
   439); and
 - (ii) the Slow step kept from any signal passed under a Slow aspect, until the blocks over that signal's points
-  read clear.
+  read clear; and
+- (iii) the creep speed kept from a signal passed under 438: under SI-1 until the train stops at the spot, under
+  SI-3 until it has passed the next signal (Restricted to the next signal, 3.6).
 
 | First signal ahead not yet passed shows | Speed from entry to its approach block |
 |---|---|
 | 439, dark or stale | a low step, stopping at a sensed stop point with the margin where one exists; otherwise zero, stop on entry (below) |
 | a block end marker (3.3), under 411 or 435 | the Slow or normal step, stopping with the margin before the marker |
 | 431, 434 or 435 | the Slow step |
-| 438, under its special instruction | the creep speed until the train stops at the spot (below) |
+| 438, under its special instruction | the creep speed (then (iii) after it is passed) |
 | 405, 409 or 411 | the normal step |
 
 Worked example on the oval: a train leaving the north bypass past T1S under 431 is on T1's diverging points inside
@@ -495,6 +503,10 @@ west_curve reads clear, so the points are run at Slow. The rule is pinned for th
 PR. A train across a block joint takes the lowest speed over its blocks, each keyed to its own first signal not yet
 passed; a change of direction while across a joint, or while its own turnout's IR is fouled, gives zero and an
 alert. The speeds never exceed the drive limits (M-01, D-256, D-309).
+
+Worked example for SI-3 on the oval, with the north bypass as a beer siding: the beer train leaves past T2S under
+438 and runs through T2 into east_curve, T3F's approach block. Row (i) for T3F may be the normal step and T2S is not
+a Slow aspect for (ii), but (iii) keeps the creep speed until the train has passed T3F.
 
 **Stopping where a train has room.** Under a 439 ahead, stopping on entry to the approach block leaves the train's
 rear on the turnout it has just used: on the oval every route is one block long and the turnouts sit inside the
