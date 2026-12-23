@@ -306,15 +306,18 @@ def _fresh(stamp: Optional[float], base: float, now: float, started: float) -> b
     return stamp is not None and base <= stamp <= min(now, started + WATCH_TIMEOUT_S)
 
 
-MEGA_RECOVERY = "restart mega-feed after KITT LINK has started, wait for its READY, then press Start"
+MEGA_RECOVERY = ("restart mega-feed after KITT LINK has started, wait for its READY and the first OCC reports, "
+                 f"at least {lsens.MEGA_SILENCE_S:g} s after READY, then press Start")
 
 
 def mega_gap(state, started: float, now: Optional[float] = None) -> str:
     """Why the Mega's detector reports may have a gap since Start, or "" when the view was live the whole
     window (D-001: unknown is occupied). A gap: the Mega view not live now, the Mega link (re)opened after
     Start or less than MEGA_SILENCE_S before it (R7-M1) or its open time not known, a Mega READY line
-    (a restart) at or after Start, no stamped rfid line, or an rfid silence longer than MEGA_SILENCE_S
-    ending at or after Start or still running at ``now`` (R7-S1: a lost or garbled READY, a hung Mega).
+    (a restart) after Start or less than MEGA_SILENCE_S before it (F256-S1: the first report after it can
+    come after Start, so a state from before Start would read as a change) or with no stamp, no stamped
+    rfid line, or an rfid silence longer than MEGA_SILENCE_S ending at or after Start or still running at
+    ``now`` (R7-S1: a lost or garbled READY, a hung Mega).
     Detector changes inside a gap are never received, so neither the step's own detector nor a
     neighbour can be trusted for the window."""
     reason = state.blind_reason("rfid")
@@ -332,9 +335,14 @@ def mega_gap(state, started: float, now: Optional[float] = None) -> str:
             return (f"the Mega link opened {started - link.mono:.1f} s before Start, less than one report "
                     f"period ({lsens.MEGA_SILENCE_S:g} s), so the detectors' state at Start is not known")
     ready = state.sensors.reading("mega:ready")
-    if ready is not None and (ready.mono is None or ready.mono >= started):
-        return ("the Mega restarted (READY) after Start" if ready.mono is not None
-                else f"a Mega READY line has no stamp ({MEGA_RECOVERY})")
+    if ready is not None:
+        if ready.mono is None:
+            return f"a Mega READY line has no stamp ({MEGA_RECOVERY})"
+        if ready.mono >= started:
+            return "the Mega restarted (READY) after Start"
+        if ready.mono > started - lsens.MEGA_SILENCE_S:
+            return (f"the Mega restarted (READY) {started - ready.mono:.1f} s before Start, less than one report "
+                    f"period ({lsens.MEGA_SILENCE_S:g} s), so the detectors' state at Start is not known")
     heard = state.sensors.heard_mono("rfid")
     if heard is None:
         return "no stamped Mega line has been heard"

@@ -118,12 +118,13 @@ def mega_reports(times, extra=()):
     return sorted(out, key=lambda event: event[0])
 
 
-def book_state(events, power_mono=10.0):
-    """watch()'s state over a real SensorBook fed the rfid events."""
+def book_state(events, power_mono=10.0, mega_open=0.5):
+    """watch()'s state over a real SensorBook fed the rfid events. The link's open time is ``mega_open``, not
+    the newest "open" event, so a case meant for the link-open rule must give it (F256-M2)."""
     book = lsens.SensorBook()
     for mono, direction, line in events:
         book.update("rfid", direction, line, 1_766_000_000.0 + mono, mono=mono)
-    state = live(power_mono=power_mono)
+    state = live(power_mono=power_mono, mega_open=mega_open)
     state.sensors = book
     return state
 
@@ -520,6 +521,47 @@ class WatchTests(unittest.TestCase):
                 self.assertEqual(result, ct.FAIL, (why, step.id))
                 self.assertIn(text, evidence, why)
         self.assertEqual(ct.watch(clear_again, live(own, mega_open=18.4), 20.0, 22.0)[0], ct.PASS)
+
+    def restarted(self, step_id, opened, ready):
+        """(step, state) for a Mega with B1 only, read every second until mega-feed reopened its port at
+        ``opened``: READY at ``ready``, then a report each second from 1 s after it, to 22.0. Reports from 20.5
+        on read what the step wants, earlier ones the opposite (':clear': CLEAR in all of them)."""
+        want = "OCCUPIED" if step_id == ":occupied" else "CLEAR"
+        before = "OCCUPIED" if step_id == ":clear-again" else "CLEAR"
+        events = [(0.5, "open", "")] + [(float(t), "rx", f"OCC B1 {before}") for t in range(1, 18) if t < opened - 0.125]
+        events += [(opened - 0.125, "close", ""), (opened, "open", ""), (ready, "rx", "READY kitt_mega 2")]
+        reports = [ready + n for n in range(1, 24) if ready + n <= 22.0]
+        events += [(t, "rx", f"OCC B1 {want if t >= 20.5 else before}") for t in reports]
+        assert events == sorted(events, key=lambda event: event[0])        # as the tap delivers them
+        step = ct.Step("d" + step_id, "d", "watch", "", "", "", "occ:B1", want)
+        return step, book_state(events, mega_open=opened)
+
+    def test_ready_just_before_start_fails_every_detector_step(self) -> None:
+        # F256-S1 (V9-N1): READY at 19.875, Start at 20.0, first report at 20.875: what B1 read at Start is not
+        # known, so a loco there since before Start read as "changed to OCCUPIED 0.9 s after Start". The link
+        # opened 2.1 s before Start and the silence ended before Start, so only the READY rule can refuse.
+        # 18.5625 is the just inside the edge: 1.4375 s before Start.
+        for ready, ago in ((19.875, "0.1"), (19.0, "1.0"), (18.5625, "1.4")):
+            for step_id in (":clear", ":occupied", ":clear-again"):
+                step, state = self.restarted(step_id, min(17.875, ready - 1.0), ready)
+                self.assertLess(state.last.links["rfid"].mono, 20.0 - lsens.MEGA_SILENCE_S)
+                self.assertLess(state.sensors.rx_gap_end("rfid") or 0.0, 20.0)
+                for usb in (False, True):                       # the usbmon view has no link-open rule at all
+                    state.usb_watching = lambda link, usb=usb: usb
+                    result, evidence = ct.watch(step, state, 20.0, 22.5)
+                    with self.subTest(ready=ready, step=step_id, usb=usb):
+                        self.assertEqual(result, ct.FAIL, evidence)
+                        self.assertIn(f"the Mega restarted (READY) {ago} s before Start, less than one report "
+                                      "period (1.5 s), so the detectors' state at Start is not known", evidence)
+        self.assertIn("at least 1.5 s after READY", ct.MEGA_RECOVERY)      # the recovery text meets the rule
+
+    def test_ready_one_silence_limit_or_more_before_start_passes(self) -> None:
+        # F256-S1: READY exactly 1.5 s before Start is allowed, as for the link open (times exact in binary)
+        for opened, ready in ((16.5, 18.5), (8.0, 10.0)):
+            for step_id in (":clear", ":occupied", ":clear-again"):
+                step, state = self.restarted(step_id, opened, ready)
+                result, evidence = ct.watch(step, state, 20.0, 22.5)
+                self.assertEqual(result, ct.PASS, (ready, step_id, evidence))
 
     def test_exactly_one_silence_limit_counts_as_live(self) -> None:
         # N8-M5 (H8, H14, H18): 1.5 s exactly is live on all three boundaries; every time here is exact in binary
@@ -1024,6 +1066,22 @@ class WiringTests(unittest.TestCase):
             for step in mine:
                 self.assertIn(refusal, step.refusal)
                 self.assertEqual(bool(step.refusal), bool(duplicates))
+
+    def test_gui_reading_and_answer_need_their_own_step_kind(self) -> None:
+        # F9-M4: a typed reading sets only a typed step, a by-eye answer only a manual step
+        def results(kind, act):
+            panel = mock.MagicMock()
+            panel._selected.return_value = ct.Step("d:x", "d", kind, "", "", "", expected_ohm=0.1)
+            panel._refused.return_value = False
+            panel.reading.get_text.return_value, panel.note.get_text.return_value = "0.1", "seen"
+            act(panel)
+            return [call.args[1] for call in panel._set.call_args_list]
+
+        for kind in ("watch", "typed", "manual"):
+            self.assertEqual(results(kind, ctg.TestPanel._record), [ct.PASS] if kind == "typed" else [], kind)
+            for yes, result in ((True, ct.PASS), (False, ct.FAIL)):
+                self.assertEqual(results(kind, lambda panel: ctg.TestPanel._answer(panel, yes)),
+                                 [result] if kind == "manual" else [], (kind, yes))
 
     def test_gui_start_takes_kitt_links_monotonic_clock(self) -> None:
         # F9-M2 (F77): Start is live_source's stamp, the clock _tick compares it with

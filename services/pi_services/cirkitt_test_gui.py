@@ -216,7 +216,7 @@ class TestPanel:
 
     def _record(self, *_args) -> None:
         step = self._selected()
-        if step is None or self._refused(ct.ANSWER):
+        if step is None or step.kind != "typed" or self._refused(ct.ANSWER):     # F9-M4: a reading only
             return
         text = self.reading.get_text().strip().lower()
         try:
@@ -231,7 +231,7 @@ class TestPanel:
 
     def _answer(self, yes: bool) -> None:
         step = self._selected()
-        if step is None or self._refused(ct.ANSWER):
+        if step is None or step.kind != "manual" or self._refused(ct.ANSWER):    # F9-M4: a by-eye step only
             return
         if step.refusal:                               # V6-N1: a refused step takes no answer
             self._status(step.refusal, error=True)
