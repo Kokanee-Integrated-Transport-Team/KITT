@@ -536,7 +536,7 @@ CANNOT CHECK (with the missing fact named). Runs in milliseconds, re-runs on eve
 | Wire gauge vs current | Compare with a conservative ampacity table for the gauge and bundle size (table and source chosen in 9.5) |
 | Voltage drop | I × R, with R = copper Ω/m for the gauge × length × 2 (out and back). Warn and fail thresholds per net kind (9.5; adjustable settings, D-334) |
 | PSU budget | Sum of worst-case loads on each supply vs its rating (WARN above the psu_warn_share setting, 80% by default; FAIL above 100%) |
-| Board regulator heat and rail back-feed | On a device with `regulator_v` (its own linear regulator, such as the Mega's LD1117S50): heat = (input volts - output volts) x load for each power link recorded `into = "regulator"`, against the recorded safe dissipation `regulator_w`. WARN above the regulator_warn_share setting (50% by default) and WARN, never FAIL, over 100% (R-08). A link with no `into` reads CANNOT CHECK. Two supplies recorded `into = "rail"` WARN as back-feed; when one of them is the Raspberry Pi the row reads NOT CHECKED, since the ERC's D-267 Pi USB VBUS rule covers back-feed into the Pi |
+| Board regulator heat and rail back-feed | On a device with `regulator_v` (its own linear regulator, such as the Mega's LD1117S50), for each power link recorded `into = "regulator"`: the input voltage FAILs above the cited `regulator_vin_max` and WARNs outside `regulator_vin_low` to `regulator_vin_high` or below `regulator_v` plus `regulator_dropout_v`; heat = (input volts - output volts) x load against the recorded safe dissipation `regulator_w`, WARN above the regulator_warn_share setting (50% by default) and WARN, never FAIL, over 100% (R-08); the load WARNs above `regulator_a`. Each supply recorded `into = "usb"` or `"5v"` FAILs outside `regulator_v` +/- the rail_v_tolerance_pct setting. Back-feed WARNs: two or more supplies other than the Pi on the rail, a 5V-pin supply beside a regulator feed, two regulator feeds. USB beside a regulator feed is OK (the board switches USB out). With the Raspberry Pi on the rail beside another rail supply the row reads NOT CHECKED, since the ERC's D-267 Pi USB VBUS rule covers back-feed into the Pi. A missing fact or `into` reads CANNOT CHECK |
 | PSU vs booster trip | A CSB1 supply rated below the trip current (about 5 A) means a short may never trip it: warn unless the trip limit was lowered to about 90% of the supply (DCC-EX guidance) |
 | Fuse coordination | Each fuse below the smallest wire it protects can carry; above the normal load |
 | Short-circuit "quarter test", predicted | Loop resistance from booster to the farthest point of each block; predicted short current must be at least twice the CSB1's trip current, or a short at that spot may not trip it. Cross-checked against Gartner's measured feeder limits (2.9), because Ohm's law alone is optimistic |
@@ -884,6 +884,14 @@ value must not exceed its FAIL value, so tightening a FAIL value below its defau
 value set too. The per-wire limits are half the link limits. Fixed, not
 settings, because they are code limits: the NEC 240.4(D) ceilings, the NEC adjustment factors, the wire
 table and the wiring-fault rules. Cirkitt stays advice only.
+
+*Not yet approved (#257, regulator check):* three settings are UNVERIFIED (D-527) and for the owner's
+approval (D-334); D-557 and D-578 do not cover them yet. `regulator_warn_share` (default 0.5, range 0.25
+to 0.75, hard limits 0.05 to 0.75): a regulator dissipating more than this share of `regulator_w` WARNs.
+`regulator_example_v` (default 9 V, range 7 to 12 V, the Mega's recommended VIN; hard limits 6 to 15 V,
+15 V the LD1117's absolute maximum input): the lower input worked out in the advice, no verdict uses it.
+`rail_v_tolerance_pct` (default 5%, range 2 to 10%, hard limits 0.5 to 10%): a supply on a board's 5 V
+rail further than this from `regulator_v` FAILs.
 
 **9.6 Labels.**
 Which labels do you use (printer and label size), if any? *Recommendation:* start with a plain

@@ -17,7 +17,9 @@
 # it is known: the checks then say what is missing, never guess it. On devices: supply_v, supply_a
 # (a supply's output and rating), draw_a (worst-case draw). On links: net (dc, ac, dcc, logic),
 # volts, awg, colour, length_m (one way), bundle, current_a, fuse_a, trip_a, resistor_ohm,
-# resistor_w, led_vf, led_if_a, pin_limit_a. See hardware/wiring/README.md.
+# resistor_w, led_vf, led_if_a, pin_limit_a, into. On a board with its own linear regulator:
+# regulator_v, regulator_w, regulator_vin_max, regulator_vin_low, regulator_vin_high,
+# regulator_dropout_v, regulator_a. See hardware/wiring/README.md.
 
 schema_version = 1
 title = "KITT system (draft)"
@@ -131,6 +133,13 @@ id = "mega"
 title = "Arduino Mega 2560"
 spec = "sensor shield, kitt_mega"
 kind = "controller"
+regulator_v = 5.0                      # LD1117S50 5 V regulator (schematic MEGA2560_Rev3e; hardware/parts/arduino-mega-2560.toml:25)
+regulator_w = 0.77                     # DERIVED: (125 - 40 C) / 110 C/W, ST LD1117 Tables 1-2, 40 C ambient assumed (R-08); a lower bound
+regulator_vin_max = 15.0               # LD1117 absolute maximum input (ST LD1117 Table 1; part file :25)
+regulator_vin_low = 7.0                # recommended VIN (Arduino Mega 2560 datasheet 2.1, p.5; part file :54)
+regulator_vin_high = 12.0              # recommended VIN (Arduino Mega 2560 datasheet 2.1, p.5; part file :54)
+regulator_dropout_v = 1.3              # LD1117 dropout at 800 mA (ST LD1117 Table 13; part file :25)
+regulator_a = 0.8                      # LD1117 800 mA minimum output; Arduino rate the 5V pin at 0.8 A (part file :25)
 status = "known"
 live = "mega"
 x = 920
@@ -400,6 +409,7 @@ label = "5 V over the USB cable"
 status = "known"
 net = "dc"
 volts = 5.0
+into = "usb"                           # USB 5 V reaches +5V through fuse F1 and the switch-over, not the regulator (schematic Rev3e)
 via = [[895, 135]]
 
 [[links]]

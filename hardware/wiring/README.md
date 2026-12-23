@@ -58,7 +58,8 @@ A unit test fails if the SVGs are out of date with the TOML.
 ## Gauge and load checks (Cirkitt Designer, first step)
 
 `kitt-system.toml` can also carry electrical facts. Cirkitt Designer's checks use them to say
-whether a wire's gauge, a voltage drop, a fuse, a supply or a resistor-and-LED pair is suitable:
+whether a wire's gauge, a voltage drop, a fuse, a supply, a resistor-and-LED pair or a board's own
+5 V regulator (input voltage, heat, current, and back-feed onto its 5 V rail) is suitable:
 
 ```bash
 python3 -m services.pi_services.cirkitt_checks
@@ -82,6 +83,12 @@ metres (the report also shows feet and inches).
 |---|---|---|
 | device | `supply_v`, `supply_a` | a supply's output voltage and current rating |
 | device | `draw_a` | worst-case current the device draws; on a track, the trains on it |
+| device | `regulator_v` | output of the board's own linear regulator (an Arduino's 5 V) |
+| device | `regulator_w` | that regulator's safe dissipation in watts, cited (it depends on the board's copper) |
+| device | `regulator_vin_max` | the regulator's absolute maximum input voltage, cited |
+| device | `regulator_vin_low`, `regulator_vin_high` | the board's recommended input voltage range, cited |
+| device | `regulator_dropout_v` | the regulator's worst dropout voltage, cited |
+| device | `regulator_a` | the regulator's output current rating, cited |
 | device | `dcc_source` | `true` for a command station or booster output stage (makes DCC track power), `false` for a device that only passes or uses DCC (a detector, reverse-loop module or rectifier). Unset: a device that is not a track section with DCC links out and none in is taken as a booster; one with a DCC link in reads CANNOT CHECK on its DCC group until this is recorded. Recorded `false` with DCC links out and none in also reads CANNOT CHECK (the record contradicts itself). A booster's DCC signal input is recorded as a logic link |
 | link | `net` | `dc`, `ac` (mains: not checked), `dcc` (track power) or `logic` |
 | link | `volts` | voltage on the link, when there is no supply upstream with `supply_v` |
@@ -96,6 +103,7 @@ metres (the report also shows feet and inches).
 | link | `resistor_ohm`, `resistor_w` | a series resistor and its power rating |
 | link | `led_vf`, `led_if_a` | the LED's forward voltage and current rating |
 | link | `pin_limit_a` | the driving pin's recommended current limit |
+| link | `into` | on a power link into a board with `regulator_v`: `regulator` (VIN, barrel jack), `usb` (USB VBUS, which the board switches out) or `5v` (straight onto the 5V pin) |
 
 ## Pin-level wiring (Cirkitt Designer, second step)
 
