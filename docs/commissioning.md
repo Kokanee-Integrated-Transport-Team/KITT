@@ -52,19 +52,23 @@ Before you start:
 
 1. Open KITT LINK on the Monitor tab. A BD20 detector senses current in a rail feeder, so with no
    DCC on the rails no current flows and a detector step cannot show OCCUPIED. Every detector step
-   therefore needs DCC on the rails. Track power comes on only after the power ban (D-215 as amended by
-   D-451) is lifted and only with the yes of the owner or the person at the hardware for that
-   power-on. The ban: no power returns to the layout, the test oval or any
-   replacement command station until all of these are true: (1) the USB isolators are bought and
-   fitted in line, one between the EX-CSB1 and the Pi and one between the Pi and the Mega, and each
-   supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each thing that was
-   connected during the 2026-12-15 fault and is powered again has passed and is recorded (D-215,
-   D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in `decisions.md` that 1 to
-   3 are met. Before power returns to the full layout, GFCI protection also covers the layout's mains
-   supply and the outlet that mains tools use (D-327 item 1, D-331, D-451). None of this is met
-   today (see `CLAUDE.md`, "No power after the fault"). Until then, commissioning stops before the first
-   detector step. With power on and a step that does not need a loco to move, place locos or resistor
-   wheelsets by hand.
+   therefore needs DCC on the rails. Track power comes on only after the power ban (D-215 as amended
+   by D-451) is lifted and only with the yes of the owner or the person at the hardware for that
+   power-on. The ban: no power returns to the layout, the test oval or any replacement EX-CSB1
+   (command station or booster) until all of these are true: (1) the USB isolators are bought and
+   fitted in line, so that every USB link between an EX-CSB1 and the Pi, and the link between the Pi
+   and the Mega, goes through a fitted isolator, with no bare USB link from either EX-CSB1 to the
+   Pi, and each supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each
+   thing that was connected during the 2026-12-15 fault and is powered again has passed and is
+   recorded (D-215, D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in
+   `decisions.md` that 1 to 3 are met. Before power returns to the full layout, GFCI protection also
+   covers the layout's mains supply and the outlet that mains tools use (D-327 item 1, D-331,
+   D-451), and Ron records in `decisions.md` that it is fitted and tested. None of this is met today
+   (see `CLAUDE.md`, "No power after the fault"). The feeder rule also holds at all times: the track
+   feeders are unplugged at every EX-CSB1 before the track is cleaned or any mains tool touches it,
+   and everything is unplugged for vacuuming (D-208, D-436; `docs/SAFETY.md`, "Cleaning and
+   power-off procedure"). Until the ban is lifted, commissioning stops before the first detector step. With power
+   on and a step that does not need a loco to move, place locos or resistor wheelsets by hand.
 2. Clear the layout of every loco and car (check by eye). Every commissioned detector must read
    CLEAR. A detector that reads OCCUPIED on an empty layout fails at once.
 

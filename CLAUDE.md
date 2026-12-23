@@ -74,14 +74,15 @@ any hardware that is attached.
 
   Everywhere else D-001 holds and unknown counts as occupied. Nothing runs before the power ban is
   lifted (D-215 as amended by D-451; "No power after the fault", below). After that, these holds on
-  live runs still stand, with any others recorded in `decisions.md`: no live running with
+  live runs still stand, with any others recorded in `decisions.md`: no live lap testing with
   locomotives until the train side of the unloader's "train clear" interlock is developed (D-481);
-  before the first live run, the latching TRACK POWER STOP and the CSB1-side Pi-alive expiry
-  (D-441), and the booster bench checks and the handler that powers the booster's districts off
-  when RailSync is lost (D-440); before any automated run, a CSB1 lined latch that expires on its
-  own (D-400).
-  The lap's `--layout full` stays refused (D-316). No drive or lap goes through the oval's south
-  straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed (D-323).
+  before the first live run, the latching TRACK POWER STOP (D-441), and the booster bench checks and
+  the handler that powers the booster's districts off when RailSync is lost (D-440); before any
+  Pi-commanded or Pi-held run other than the supervised drive (D-317), the CSB1-side Pi-alive
+  expiry, whose absence is that drive's accepted gap until the expiry is built and proven on the
+  bench (D-441, D-670); before any automated run, a CSB1 lined latch that expires on its own
+  (D-400). The lap's `--layout full` stays refused (D-316). No drive or lap goes through the oval's
+  south straight (B5, B6, T3, T4) while the B5/B6 shorts are unfixed (D-323).
 - KITT LINK (`link_monitor`) is **not a safety device**. Never use it to decide power is off.
 
 ## Serial ports: one owner each
@@ -140,13 +141,15 @@ the Pi in the 120 V fault of 2026-12-15, and her rules no longer apply.
   flashing needs the owner and a saved backup of the current firmware first.
 - **No power after the fault.** The cause of the 2026-12-15 120 V fault is recorded in D-206. The
   power ban is D-215 as amended by D-451. No power returns to the layout, the test oval or any
-  replacement command station until all of these are true: (1) the USB isolators are bought and
-  fitted in line, one between the EX-CSB1 and the Pi and one between the Pi and the Mega, and each
-  supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each thing that was
-  connected during the 2026-12-15 fault and is powered again has passed and is recorded (D-215,
-  D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in `decisions.md` that 1 to
-  3 are met. Before power returns to the full layout, GFCI protection also covers the layout's mains
-  supply and the outlet that mains tools use (D-327 item 1, D-331, D-451).
+  replacement EX-CSB1 (command station or booster) until all of these are true: (1) the USB
+  isolators are bought and fitted in line, so that every USB link between an EX-CSB1 and the Pi, and
+  the link between the Pi and the Mega, goes through a fitted isolator, with no bare USB link from
+  either EX-CSB1 to the Pi, and each supply's 0 V is confirmed floating (D-451, D-327 item 2); (2)
+  the H6 check of each thing that was connected during the 2026-12-15 fault and is powered again has
+  passed and is recorded (D-215, D-451); (3) `main` has passed the audit of D-660; (4) Ron has
+  recorded in `decisions.md` that 1 to 3 are met. Before power returns to the full layout, GFCI
+  protection also covers the layout's mains supply and the outlet that mains tools use (D-327 item
+  1, D-331, D-451), and Ron records in `decisions.md` that it is fitted and tested.
 
   Today none of this is met. The isolators are not fitted, and no GFCI is fitted or confirmed
   (D-319). Some H6 checks need power (the BD20 DCC test, the loco decoder test); how those count as
