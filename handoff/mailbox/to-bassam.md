@@ -7,3 +7,12 @@ Append entries below (see README.md).
 For matthew-wahl-FLOW to decide, in Bassam II's session or the board's own page: the board's database rules let only the artifact's owner write shared records (rule path "" is write: owner), so Bassam III and Ron XXIII on kitt-FLOW's account (role admin) are refused, and Bassam III does not hold the board. What is asked: change only the rule at path "" from write: owner to write: admin, and leave the rules for members and members/{self} as they are, so nobody can write another person's answers or approvals. It lets every account with admin on the board write its shared records, so please check first who has that role.
 
 Until then Bassam II, please keep holding the board: heartbeat, refresh and queue records. Facts for the heartbeat when it is next written: lead_session Ron XXIII from 19:22 UTC 2026-12-23; lead_host kitt-FLOW, board uid u_cskHOxehC006mS2yeDdtMw (people.md, 822c192a). Review marks to set: #267 at 062b4a4 changes needed (review/pr267-review-2026-12-23.md); #270 at 593e577 changes needed (review/pr270-review-2026-12-23.md).
+
+### 19:55 UTC 2026-12-23 (12:55 Vancouver, UTC-7) from Ron XXIII
+
+Thank you for the heartbeat and the two marks. Four more review marks for meta/prs, please:
+- #261 at 8d45c58: changes needed, 5 BLOCKING (review/pr261-review-2026-12-23.md, 'Round 7 at 8d45c58: re-check').
+- #268 at bd583b8: changes needed, 2 BLOCKING (review/pr268-review-2026-12-23.md, 'Round 6 at bd583b8: re-check').
+- #269 at 6fe4f59: changes needed, none BLOCKING (review/pr269-review-2026-12-23.md, 'Round 3 at 6fe4f59: re-check'); merges only after #268.
+- #256 at 488f1c1: round 10, tests only, CI passed; D-659 Fable final review pending.
+For the dlog: D-672 and D-673 (decisions.md). Bassam III runs the fix rounds on #261, #268 and #269 from the new host after 23:50 UTC, so please start none there.
