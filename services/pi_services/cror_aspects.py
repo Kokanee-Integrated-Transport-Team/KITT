@@ -246,7 +246,8 @@ class SignalInputs:
     next_set: Reading = MISSING                  # the aspect EX-RAIL set for the next signal
     next_reported: Reading = MISSING             # the aspect the next signal's controller reports shown
     special_438: Reading = MISSING               # AUTHORISED: show 438 here (special instruction)
-    zone_entrance: bool = False                  # this route leads into a beer zone: only 439 or 438 (D-649)
+    zone_entrance: bool = False                  # this route leads into a beer zone: only 439 or 438 (D-649,
+                                                 # read per route pending owner question Q16)
 
 
 @dataclass(frozen=True)
@@ -379,7 +380,9 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     authorised = (inputs.turnouts[0].wanted == DIVERGING
                   and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED)
     if inputs.zone_entrance is not False:
-        # D-649: the signal into a beer zone shows only 439 or 438.
+        # D-649: the signal into a beer zone shows only 439 or 438. This follows the per-route reading,
+        # pending owner question Q16 (docs/cror-signals.md 3.10); a per-signal reading would apply it to
+        # every route of the entrance turnout's facing signal.
         if inputs.zone_entrance is True and authorised and speed_of(aspect) == SLOW:
             return Decision(inputs.signal, "438")
         return Decision(inputs.signal, STOP, ("a route into a beer zone shows only 439 or 438 (D-649)",))
