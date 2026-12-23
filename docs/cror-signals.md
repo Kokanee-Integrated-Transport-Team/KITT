@@ -175,10 +175,13 @@ These rules belong to whatever drives the lamps (the turnout controller, D-305, 
    were read for it); the chart's frames give about 0.45 Hz. Proposed: 1 s on, 1 s off, all flashing lamps on one
    node in step (owner question Q3).
 5. **Failed lamp:** a burnt-out LED cannot be sensed by the planned drivers (UNVERIFIED until item K is chosen).
-   Under CROR rule 27(b) a signal with some lamps out, and a green or yellow lamp still lit, lets a movement go at
-   Slow through turnouts, prepared to stop; with a steady yellow at the bottom it reads as Restricting. That is
-   never less restrictive than the aspect meant. KITT's trains run on EX-RAIL's authority, not on a person
-   reading the lamps (3.1), so rule 27(b) only affects what people read.
+   Under CROR rule 27(b), when a signal has some lamps out and a green or yellow lamp still shows, a movement
+   may, when practicable, pass it at Slow through turnouts, prepared to stop at the next signal. The exception:
+   when only a steady yellow shows in the bottom position and the other positions are dark, the signal is read as
+   Restricting, for a movement already approaching at Restricted speed or prepared to stop or to keep to
+   Restricted or Reduced speed. A person driving by hand applies rule 27 to what they see (D-626). KITT's
+   automatic moves do not read the lamps: EX-RAIL gates each move on its own decision and on the controller's
+   report (3.9), and a burnt-out lamp changes neither.
 
 ### 2.3 Locations per turnout
 
@@ -211,14 +214,21 @@ signal on the straight leg (3 lamps) and a one-lamp short-mast signal on the div
 aspects the logic uses (3.7), that shows everything except:
 
 - **434 Slow to Slow**, which has only a three-head form: the facing and siding-leg signals show 435 Slow to Stop;
-- **409 Clear to Slow**, which has no one-head form: the main-leg signal shows 411 Clear to Stop.
+- **409 Clear to Slow**, which has no one-head form: the main-leg signal shows 411 Clear to Stop;
+- **any Slow aspect at a main-leg signal**: 431, 434 and 435 have no one-head high-mast form, so where a main-leg
+  signal has a Slow route (its trunk joined straight to another turnout's diverging leg, a back-to-back pair, a
+  crossover throat), that route always shows 439 and can never be signalled. The test oval has no such route.
 
-Both fall back to a more restrictive aspect, so the D-396 count is safe; the cost is that a train is told to
-prepare to stop where the next signal will in fact show a Slow aspect. The short-mast signal shows 431 as one
+All three fall back to a more restrictive aspect, so the D-396 count is safe; the cost is that a train is told to
+prepare to stop where the next signal will in fact show a Slow aspect, and that Slow routes from a main leg cannot
+be used. The short-mast signal shows 431 as one
 green, 435 as one flashing yellow, 438 as one flashing red and 439 as one red (the CROR one-lamp forms).
 
-Either way, **every one-head signal needs an A plate**: without one, a one-head red reads 437 Stop and Proceed
-(permissive), and a one-lamp steady yellow reads 436 Restricting. KITT's three-head masts need none (2.1).
+Under the D-396 count, **the one-head main-leg signal needs an A plate**, as 439's one-head form has: without
+it, its red reads 437 Stop and Proceed (permissive). Its 405 and 411 forms are pictured without a plate, so
+showing them under a permanent A plate is KITT's reading, not a pictured form (UNVERIFIED as the CROR's intent).
+The short-mast siding-leg signal uses the plateless one-lamp forms (431 green, 435 flashing yellow, 438 flashing
+red, 439 red) and never shows a steady yellow, so it needs no plate. KITT's three-head masts need none (2.1).
 
 Lamp outputs and drivers (D-527, item J pin map; UNVERIFIED until item K):
 
@@ -233,7 +243,9 @@ Lamp outputs and drivers (D-527, item J pin map; UNVERIFIED until item K):
 Of the 18 free pins, D20 and D21 have on-board 10 kohm pull-ups to 5 V, which would turn a TBD62083 input on
 while the Mega is in reset (lamps lit, against D-397), and D13 is kept off lamps because the bootloader drives it
 (K-9, UNVERIFIED). So three heads everywhere use exactly the 15 usable pins (A3 to A7, A12 to A15, D22 to D24 and
-the reader-reset pins D11, D12, D29), with none spare; the optional reader resets and a DV lamp (3 more per
+the reader-reset pins D11, D12, D29), with none spare. D22 to D24 are free only if the RFID readers move to
+hardware serial (the J-15 proposal); with SPI readers they are chip selects, leaving 12 usable pins, 3 short
+(UNVERIFIED until J-15 is decided). In either case the optional reader resets and a DV lamp (3 more per
 turnout) do not fit without another driver. A Nano controller (D-408 is not final) would need a second PCA9685
 (UNVERIFIED). This is owner question Q1 and goes to the D-525 report with KQ-1.
 
@@ -246,23 +258,26 @@ Stale, missing, unknown, unrecognised or future-dated input counts as not met: u
 unknown IR is fouled (D-001), an unknown district is dead (D-412, D-589), an unknown point position is not lined
 (D-249, D-395). A signal never shows a proceed aspect on a guess.
 
-KITT's signals tell people what the interlocking has decided. Trains are moved by the same authority (EX-RAIL on
-the CSB1) from the same inputs; no move waits for a lamp to change. So a late or lost aspect packet can make a
-signal more restrictive than the interlocking, and the node's own checks (Part 4.3) make sure that a signal's own
-inputs never let it be less restrictive for longer than its freshness window.
+KITT's signals display what the interlocking has decided, and **trains and people driving by hand obey them**
+(owner, D-626). An EX-RAIL move never passes a signal that is not showing a proceed aspect for it, and a
+hand-driven train is capped to the speed its signals permit (3.9). A late or lost aspect packet can only make a
+signal more restrictive than the interlocking, and the controller's own checks (Part 4.3) make sure that a
+signal's own inputs never let it be less restrictive for longer than its freshness window.
 
 One case is not bounded by the node: when a controller lowers its own signal to 439 (IR, points, district, a stale
 aspect), the signal behind learns it only from that controller's CAN report, relayed by the Pi into EX-RAIL's
 input 9. Until the report arrives, or input 9 goes stale (2.5 s) and the next refresh goes out (1 s on the oval,
 2 s on the full layout), the signal behind can still show 405 or 409 while the next signal shows 439. CROR rule
-27(d) treats a signal out of normal progression with the one ahead as a stop and a report; KITT accepts this
-window only because no train runs on the lamps, and lists it in 5.3.
+27(d) treats a signal out of normal progression with the one ahead as a stop and a report. Under D-626 this
+matters for movement: a train never passes the next signal at 439, because each move waits on the report for the
+signal it is about to pass (3.9), but it may approach that signal at normal speed for up to this window. So the
+P5-34 stopping-distance check must cover a normal-speed approach to a Stop that appears within the window (5.3).
 
 Runs through turnouts stay supervised until a Pi-independent source of "lined" exists (D-587 PQ-103). During the
 two named test-oval exceptions (the supervised drive, D-317, and the supervised lap's main loop, D-315) lined
 confirmation or occupancy is replaced by the operator's typed checks, not by sensors, so by this logic every
-signal on the route shows 439 while the train moves lawfully past it. Whether the signals should show something
-else then is owner question Q7.
+signal on the route shows 439 while the train moves past it. Under D-626 that move would have to stop at every
+signal, so D-626 and the named exceptions conflict until signals can clear on sensor inputs: owner question Q7.
 
 ### 3.2 Inputs, for each signal and route
 
@@ -356,8 +371,9 @@ Rule 438's indication is set by special instructions at each place it is used. K
 - **SI-3, Leave Siding.** Then 438 replaces 431 or 435 on that signal for the beer train only, with needs 1 to 8
   met for the move back to the main. Indication: leave at Restricted speed to the next signal.
 
-Only the signals named in an SI may show 438: the controller refuses 438 anywhere else (Part 4.3). A facing
-signal shows 438 only with its points reverse, so each beer siding must leave its turnout by the diverging leg. The spots are named parameters (D-517 DR1). On the test oval they are not chosen; the south straight is barred
+Only the signals named in an SI may show 438: the controller refuses 438 anywhere else (Part 4.3). 438 counts
+as a Slow aspect, so a facing signal shows it only where the route into the siding is a Slow route at that
+location (4.3 item 4); as an installation choice, each beer siding leaves its turnout by the diverging leg. The spots are named parameters (D-517 DR1). On the test oval they are not chosen; the south straight is barred
 while its shorts are unfixed (D-323). On the full layout the sidings are on the room side of the east leg (D-549).
 
 ### 3.7 Rules covered and not used
@@ -372,7 +388,7 @@ table says how the logic uses it.
 | 439 | Used: the default | |
 | 401, 402, 403 | Met by the installation | masts on the right of the track they govern where practicable, heads facing their track, aspects by lamp colour, position and flashing (2.1, 5.1) |
 | 401.1 | Used | 3.3 (dead ends) and 3.8 (Slow until the tail clears) |
-| 401.2 | Does not apply | KITT has no CTC; every KITT signal has a signal behind it or a block end marker |
+| 401.2 | Does not apply | KITT has no CTC |
 | 404 | Used | KITT's special aspects are set in special instructions: the beer SIs (3.6), and a lit DV marker if Q2 picks it |
 | 406, 407, 412, 413, 416 to 419, 420 to 425, 426, 427, 432, 433 | Not used | Limited and Medium speeds need turnouts or routes faster than Slow and slower than normal; KITT has none |
 | 408, 414A, 419A, 425A, 428, 429, 430, 432A, 433A, 434A | Not used unless the owner picks the Diverging family for diverging routes (Q2) | the same lamps as 409, 414, 419, 425, 431, 435, 436, 432, 433 and 434, plus the DV plate; under Q2 only 408, 428, 429 and 434A would replace aspects KITT chooses, and 430 stays unused with its partner 436 |
@@ -396,6 +412,56 @@ D-256, D-309: step 24 on the test track):
 As rule 401.1 has it, a Slow move through a diverging turnout keeps Slow until the last of the train is past
 the turnout: KITT keeps the Slow step until the train's tail is known clear of the points (the blocks over
 them read clear), not when the head passes the next signal.
+
+### 3.9 Trains and hand drivers obey the signals (D-626)
+
+Owner decision D-626: trains and manual driving must follow the signals, with speed caps as needed while a manual
+drive is on.
+
+**Automatic moves (EX-RAIL).**
+
+- **The gate.** A move never passes a signal that is not showing a proceed aspect for it. The same EX-RAIL pass
+  that chooses a signal's aspect (3.3) also holds that signal's "proceed" state for the route it governs. The
+  generated sequence that runs a train toward the signal lets it past only while both hold: EX-RAIL's own proceed
+  state for that signal and route, and the controller's fresh report that the signal shows that aspect. Until
+  then the train is held short of the signal: it stops inside the approach block, at a stop point before the
+  signal.
+- **Stale or lost aspect.** If EX-RAIL's state or the controller's report goes stale, or the report says 439,
+  while the train approaches, EX-RAIL treats the signal as 439 and stops the train at the stop point. A signal
+  already passed that drops to 439 does not stop the train (it governs only up to the next signal, 401.1); the
+  next signal then governs, with the progression window of 3.1.
+- **Speed.** The move keeps to the aspect's speed: the normal step for the Clear family, the Slow step from the
+  signal until the tail clears its turnouts (3.8), the creep speed under 438; under a "to Stop" aspect (411, 435)
+  EX-RAIL plans to stop at the next signal's stop point.
+- **UNVERIFIED in DCC-EX and on the layout:** that the generated sequences can wait on a per-signal state (latches
+  and reservations share one 256-entry flag array in 5.6.6, 5.3 item 10); how the controller's report reaches
+  EX-RAIL and with what delay (through the Pi, D-587); and that a stop commanded on entry to the approach block
+  lands before the signal at the run's speed (P5-34). KITT stops by block detection, so each signal needs its stop
+  point inside its approach block; placing it is an installation item for each layout.
+
+**Hand-driven trains.** A person driving by hand obeys the signals: they do not pass a signal showing 439, and they
+keep to the speed its aspect permits. Under D-626 KITT also caps a hand-driven train's speed:
+
+- **The cap.** From the last signal passed: the normal step under the Clear family, the Slow step under a Slow
+  aspect until the tail clears the turnouts, the creep speed under 438. Approaching a signal at 439, or under a
+  "to Stop" aspect, the cap falls to the creep speed in the approach block and to zero at the signal's stop point.
+  The caps never exceed the existing drive limits (M-01, D-256, D-309).
+- **A setting above the cap** is clamped to the cap, not refused, and the Throttle shows the cap and which signal
+  sets it. A setting at or below the cap is sent as set. The stop sequence and the e-stop are unchanged.
+- **Stale or unknown.** A stale or missing aspect counts as 439. If the train's block is not known, the cap is the
+  creep speed until it is.
+- **Where the cap is applied** (owner question Q14, SAFETY):
+  - (a) the drive process on the Pi, which already owns the CSB1 port and keeps the speed caps for the Throttle
+    window (D-223): it clamps every speed it sends for the loco. It covers only hand driving through the Pi.
+  - (b) EX-RAIL on the CSB1: it watches the loco's block and, at a signal's stop point with 439, or above the cap,
+    sets the loco's speed or stops it. UNVERIFIED: whether EX-RAIL can limit a loco that a hand throttle is
+    driving; a throttle's next speed command replaces what EX-RAIL set, and no hook that clamps throttle commands
+    was found (not checked in the DCC-EX source). So (b) can stop a loco but may not be able to cap it.
+  - (c) both: (a) caps the Pi's Throttle, and (b) stops any loco that reaches a 439 signal's stop point. Advice:
+    (c), with hand driving allowed only from the Pi's Throttle while signals are in force (Q13).
+- **Hand throttles outside the Pi.** A hand move from the CSB1 console or any other hand throttle has no route
+  check today, so nothing makes it stop at a 439 signal or keep to its cap. How a Stop is enforced there is owner
+  question Q13 (SAFETY).
 
 ## Part 4. Where it runs
 
@@ -458,7 +524,9 @@ without the Pi, when any of these holds:
    proceed aspect a Slow one. So a normal aspect at a siding-leg signal, a Slow aspect at a main-leg signal with no
    Slow route, or points that fit no route at that speed all give 439. A facing signal whose Slow route is straight
    at its own points and diverging at a turnout joined straight to it is allowed exactly where the layout has one.
-   This replaces guessing the route from the aspect; it is a design point for the owner (Q12);
+   At such a throat the controller cannot tell a normal route from a Slow one while its own points are straight,
+   so a wrong Clear-family code passes it while the second turnout is diverging; Q11's "route set over me" option
+   would close this. This replaces guessing the route from the aspect; it is a design point for the owner (Q12);
 5. the code is not in the table, or is an aspect KITT never chooses (Part 3.7), 436 included;
 6. the code is 438 and no special instruction names this signal (3.6).
 
@@ -519,7 +587,8 @@ the firmware is not written (the controller board is not final, D-408, and the l
 - A turnout leg with nothing connected gets no route, so its signal never clears onto undescribed track;
   `cror_layout.incomplete` lists such legs, and a location left with no route is dropped.
 - Every dead-end leg and stub siding a route reaches gets a block end marker (3.3).
-- A route that comes back to a turnout already on it (a reversing loop) is refused by `cror_layout` until Q10.
+- Track that reverses a train's running direction (a balloon, a reversing loop, a wye) is refused by
+  `cror_layout.reversing` and `locations` until Q10.
 - Not yet covered, for the full layout: block signals between turnouts, the three-turnout wye, and the D-554
   wellness reversing section with its auto-reverser (signal direction and district proof across the polarity
   change). D-305 (SAFETY) puts "all block signals" on the turnout controllers, but with three heads everywhere a
@@ -551,6 +620,8 @@ the firmware is not written (the controller board is not final, D-408, and the l
 11. The progression window of 3.1: how long the signal behind can show 405 or 409 after the next signal drops to
     439 on its own controller's checks (CAN report, Pi relay, input 9 staleness, refresh); to measure on the bench.
 12. The turnouts another controller leads over (3.5): protected by EX-RAIL's reservation only (Q11).
+13. Movement gated on signals (3.9): EX-RAIL waiting on a per-signal state and on the controller's report; the stop
+    point of each signal inside its approach block; whether EX-RAIL can cap a loco driven by a hand throttle.
 
 ### 5.4 Waiting on the D-525 report or on hardware
 
@@ -567,11 +638,12 @@ the firmware is not written (the controller board is not final, D-408, and the l
 Each card also offers "Wait for stakeholder report" (D-526).
 
 1. **Q1 (MAJOR), lamps per location.** (a) Three heads of three lamps at every location: 27 lamps per turnout, so
-   every location can show every aspect, as D-245 is worded; 15 more lamp outputs per controller, all 15 usable
-   free Mega pins, 4 TBD62083APG per controller, no room for the optional reader resets or a DV lamp. (b) The
-   D-396 count: a two-head facing signal, a one-head main-leg signal and a one-lamp short-mast siding-leg signal,
-   12 lamps per turnout, every one-head signal with an A plate; every aspect the logic uses is shown except 434
-   (shown as 435) and 409 at the main-leg signal (shown as 411), both more restrictive; 18 pins spare. Advice: (a)
+   every location can show every colour-light lamp pattern of Part 1 (the plates are Q2); 15 more lamp outputs per
+   controller, all 15 usable free Mega pins (only with the J-15 serial readers), 4 TBD62083APG per controller, no
+   room for the optional reader resets or a DV lamp. (b) The D-396 count: a two-head facing signal, a one-head
+   main-leg signal with an A plate and a plateless one-lamp short-mast siding-leg signal, 12 lamps per turnout;
+   every aspect the logic uses is shown except 434 (shown as 435) and 409 at the main-leg signal (shown as 411),
+   both more restrictive, and a main-leg signal's Slow route (none on the oval) is never signalled; 18 pins spare. Advice: (a)
    if D-245's wording stands, (b) if "every aspect KITT uses" is enough. Goes to the D-525 report with KQ-1.
 2. **Q2 (MAJOR), Diverging family.** (a) Use the Slow aspects for diverging routes, with no DV plate or marker.
    (b) Fixed DV plates, on locations that only ever show the Diverging family (the standard CROR way). (c) A lit DV
@@ -586,9 +658,11 @@ Each card also offers "Wait for stakeholder report" (D-526).
    shows 439, and laps stay refused anyway (D-302, D-323). Confirm that the lamps may be fitted and show 439 before
    then, once D-215 is met, J-1's keep-alive relay is built and bench checks (a) 1 to 3 have passed, with the
    owner's yes in that session for the power-on.
-7. **Q7 (SAFETY), supervised moves.** During the supervised drive (D-317) and the supervised lap (D-315) every
-   signal on the route shows 439. Keep that, or show something else (for example dark) while a supervised move is
-   under way. No option may show a proceed aspect on typed checks.
+7. **Q7 (SAFETY), supervised moves under D-626.** During the supervised drive (D-317) and the supervised lap
+   (D-315) every signal on the route shows 439, and under D-626 the train would have to stop at each one. Choose:
+   (a) the named exceptions are suspended while D-626 is in force, until signals can clear on sensor inputs; or
+   (b) the owner amends D-626 or the exceptions for these moves. No option may show a proceed aspect on typed
+   checks.
 8. **Q8 (SAFETY), Pi offline.** Reservations held when the Pi goes offline stay held until a person releases them.
 9. **Q9 (SAFETY), D-581.** With signals on every turnout leg, D-581 (b) cannot be met on a layout with more than
    one district; on the oval all four facing signals lead into a booster district (5.2). Choose (a) a second
@@ -600,6 +674,14 @@ Each card also offers "Wait for stakeholder report" (D-526).
 11. **Q11 (SAFETY), turnouts another controller leads over.** For a route's overlap turnouts and the second turnout
     of a crossover or back-to-back pair (3.5): accept EX-RAIL's reservation alone, or also have that turnout's
     controller refuse throws while a signal leads over it and let the signal's controller lower the aspect on that
-    turnout's IR or points (it would need the aspect or a "route set over me" message).
+    turnout's IR or points (it would need the aspect or a "route set over me" message). That message would also
+    let a throat's controller tell a normal route from a Slow one (4.3 item 4).
 12. **Q12 (SAFETY), node check by location.** The controller refuses an aspect whose speed does not fit the
     location's routes, and 438 where no special instruction names the signal (4.3 items 4 and 6). Confirm.
+13. **Q13 (SAFETY), Stop for hand throttles outside the Pi.** A hand move from the CSB1 console or another hand
+    throttle has no route check, so nothing enforces a 439 signal or the speed caps (3.9). Choose: (a) hand driving
+    only from the Pi's Throttle while signals are in force, other throttles refused or disconnected; (b) EX-RAIL
+    stops any loco reaching a 439 signal's stop point (UNVERIFIED that it can, and it cannot cap speed); or (c) both.
+    Advice: (c).
+14. **Q14 (SAFETY), where the hand-drive speed cap is applied** (3.9): (a) the drive process on the Pi, (b) EX-RAIL
+    on the CSB1 (UNVERIFIED that it can cap a loco a hand throttle drives), or (c) both. Advice: (c).
