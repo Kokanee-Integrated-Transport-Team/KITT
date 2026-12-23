@@ -109,6 +109,10 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v112, sent to Bassam II 08:17 UTC 2026-12-23 at `scratchpad/dash/v112.html`, sha256 `4f32fcd7` (407,344 bytes), on
+  v111: owner 'remove the lights from the trees ... more like dr suess and vary ... in ways other than size'. No
+  bulbs; TREES settings per tree [x, h, phone, lean, tiers, hem flare|puff, top hook|ball, shade, width]; S-bent
+  trunk; caps by de Casteljau split. Review wf_3ecaf500-6b8: the flare hem end scallops are lowered (no bow-tie tips).
 - **v111 LIVE** as `1798013001-c4cc` (published by Bassam II 08:03 UTC 2026-12-23 over v110 `1798010399-b96c`; live
   sha256 checked identical). Next build goes on v111. Waiting on the owner's look at the trees.
 - v111, sent to Bassam II 08:01 UTC 2026-12-23 at `scratchpad/dash/v111.html`, sha256 `22b5989c` (404,815 bytes), on
