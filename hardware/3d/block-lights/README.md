@@ -10,10 +10,15 @@ Design and wiring: [docs/block-lights.md](../../../docs/block-lights.md).
 | LED | Light | Wired to |
 |---|---|---|
 | 1 (left, from the aisle) | current draw | the block's BD20, terminals 4 (+V, through R1) and 3 |
-| 2 (middle) | sensor | its Mega pin (or PCA9685 channel) through 470 Ω–1 kΩ |
-| 3 | logic | its Mega pin (or PCA9685 channel) through 470 Ω–1 kΩ |
-| 4 (red) | Pi lost | PCA9685 channel 12 or 13, through about 1 kΩ (sourced, like 2 and 3) |
-| 5 (red, right) | Mega lost | a self-flashing red LED: LED supply 5 V → resistor → LED → PCA9685 channel 14 (B1–B3) or 15 (B4–B6), sunk |
+| 2 (middle) | sensor | the turnout controller next to the block |
+| 3 | logic | the turnout controller next to the block |
+| 4 (red) | Pi lost | the turnout controller next to the block |
+| 5 (red, right) | controller lost | the turnout controller next to the block (a self-flashing red LED) |
+
+Lights 2 to 5 are driven by the turnout controller next to the block, not by the hut 0 Mega (D-320,
+D-421). The driver, pins and resistor values are set by the turnout node design (item J in
+`system-review.md` on the coordination branch), so this README names no board, channel or pin. Light 1 stays on its BD20
+(D-213, D-320).
 
 Size: head 53 × 10 × 13 mm, LED centres 28 mm above the table, base 55 × 18 mm with two screw holes and a
 6 mm wire hole under the post. The wires run down the hollow post into the table.
@@ -39,7 +44,6 @@ each other up through the walls.
 ## Fitting
 
 1. Push each LED in from the back until its rim sits in the counterbore, long leg (anode) up.
-2. LED 1: anode → R1 → BD20 terminal 4; cathode → BD20 terminal 3. LEDs 2 and 3: anode → 470 Ω–1 kΩ → Mega pin (or PCA9685 channel);
-   cathodes → GND. LED 4: anode → about 1 kΩ → its channel; cathode → GND. LED 5 (self-flashing): LED supply
-   5 V → resistor (from its datasheet) → anode; cathode → channel 14 (B1–B3) or 15 (B4–B6). Sleeve the joints.
+2. LED 1: anode → R1 → BD20 terminal 4; cathode → BD20 terminal 3. LEDs 2 to 5: wire them to the turnout
+   controller next to the block, as the turnout node design gives (D-320, D-421). Sleeve the joints.
 3. Run the wires down the post and through the table. Press the cover into the back of the head.
