@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kitt-dashboard-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-I", "-m", "http.server", "8781", "--bind", "127.0.0.1", "--directory", "C:/Users/matt/AppData/Local/Temp/claude/s/436094239409/scratchpad/dash"],
+      "port": 8781
+    }
+  ]
+}
