@@ -82,6 +82,8 @@ class DeviceElec:
     draw_a: Optional[float] = None       # what the device itself draws, worst case
     dcc_source: Optional[bool] = None    # true: makes DCC track power (command station, booster output
                                          # stage); false: only passes or uses it (detector, rectifier)
+    regulator_v: Optional[float] = None  # output of the board's own linear regulator (an Arduino's 5 V)
+    regulator_w: Optional[float] = None  # that regulator's safe dissipation, cited (W)
 
 
 @dataclass(frozen=True)
@@ -103,9 +105,12 @@ class LinkElec:
     led_if_a: Optional[float] = None
     pin_limit_a: Optional[float] = None  # the driving pin's recommended limit
     output: str = ""                     # a booster output link: which output terminal (e.g. "OUT_1")
+    into: str = ""                       # a power link into a board with regulator_v: the input it feeds,
+                                         # "regulator" (VIN or barrel jack) or "rail" (5V pin or USB)
 
 
 NETS = ("dc", "ac", "dcc", "logic")
+INPUTS = ("regulator", "rail")
 NO_DEVICE_ELEC, NO_LINK_ELEC = DeviceElec(), LinkElec()
 
 
@@ -196,7 +201,8 @@ def _device_elec(raw: dict, where: str) -> DeviceElec:
     if dcc_source is not None and not isinstance(dcc_source, bool):
         raise SystemError_(f"{where}: dcc_source must be true or false")
     return DeviceElec(_amount(raw, "supply_v", where), _amount(raw, "supply_a", where),
-                      _amount(raw, "draw_a", where), dcc_source)
+                      _amount(raw, "draw_a", where), dcc_source, _amount(raw, "regulator_v", where),
+                      _amount(raw, "regulator_w", where))
 
 
 def _link_elec(raw: dict, where: str) -> LinkElec:
@@ -209,12 +215,15 @@ def _link_elec(raw: dict, where: str) -> LinkElec:
     bundle = raw.get("bundle")
     if bundle is not None and (isinstance(bundle, bool) or not isinstance(bundle, int) or bundle < 1):
         raise SystemError_(f"{where}: bundle must be a whole number of wires, 1 or more")
+    into = _str(raw, "into", where, "")
+    if into and into not in INPUTS:
+        raise SystemError_(f"{where}: into must be one of {', '.join(INPUTS)}")
     return LinkElec(net, _amount(raw, "volts", where), awg, _str(raw, "colour", where, ""),
                     _amount(raw, "length_m", where), bundle, _amount(raw, "current_a", where),
                     _amount(raw, "fuse_a", where), _amount(raw, "trip_a", where),
                     _amount(raw, "resistor_ohm", where), _amount(raw, "resistor_w", where),
                     _amount(raw, "led_vf", where), _amount(raw, "led_if_a", where),
-                    _amount(raw, "pin_limit_a", where), _str(raw, "output", where, ""))
+                    _amount(raw, "pin_limit_a", where), _str(raw, "output", where, ""), into)
 
 
 def parse_system(data: dict) -> System:

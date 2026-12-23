@@ -49,6 +49,9 @@ checks every link that carries power, plus every resistor-and-LED link:
 - fuses against the wire they protect and the load they carry;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
+- a board's own linear regulator (an Arduino's 5 V, regulator_v on the device): heat (input volts -
+  output volts) x load against its recorded safe dissipation, WARN only (R-08); and two supplies wired
+  straight onto its regulated rail (back-feed), leaving a Raspberry Pi feed to cirkitt_erc's D-267 rule;
 
 Every result is OK, WARN, FAIL, CANNOT CHECK (naming the facts that are missing) or NOT CHECKED
 (outside these checks, such as mains wiring). A missing fact is never filled in with a guess. The
@@ -145,6 +148,15 @@ SETTINGS: Tuple[Setting, ...] = (
             "Wire current, or DCC trip current, above this share of the gauge's lower rating gives a WARN."),
     Setting("wire_heat_fail_share", 1.0, 0.5, 1.0, 0.1, 1.0, "of higher rating", "lower",
             "Wire current, or DCC trip current, above this share of the gauge's higher rating gives a FAIL."),
+    # From #120. The 0.5 default is #120's; the range and hard limits are proposed here, UNVERIFIED (D-527),
+    # for the owner's approval (D-334). Over 1.0 is a WARN too, never a FAIL (R-08).
+    Setting("regulator_warn_share", 0.5, 0.25, 0.75, 0.05, 0.75, "of regulator rating", "lower",
+            "A board's own linear regulator dissipating more than this share of its recorded safe "
+            "dissipation (regulator_w) gives a WARN."),
+    # The 7 to 12 V range is the Mega's recommended VIN (Arduino Mega 2560 datasheet 2.1, p.5, as in
+    # hardware/parts/arduino-mega-2560.toml); the hard limits are UNVERIFIED (D-527). Advice text only.
+    Setting("regulator_example_v", 9.0, 7.0, 12.0, 6.0, 15.0, "V", "none",
+            "Lower input voltage worked out as an example in the regulator advice; shown only, no verdict uses it."),
 )
 SETTING: Dict[str, Setting] = {s.name: s for s in SETTINGS}
 DEFAULTS: Dict[str, float] = {s.name: s.default for s in SETTINGS}
@@ -1275,6 +1287,107 @@ def check_supply(system: ls.System, device: ls.Device) -> Optional[Result]:
     return Result(subject, "supply load", FAIL, text + ": over the supply's rating.")
 
 
+def _is_pi(device: ls.Device) -> bool:
+    """The Raspberry Pi in kitt-system.toml (id "pi", or a title naming it). Back-feed into its USB port
+    is cirkitt_erc's D-267 VBUS rule on the wiring files, so the rail check here does not repeat it."""
+    return device.id == "pi" or "raspberry pi" in device.title.lower()
+
+
+def _rail_advice(device: ls.Device, load: Optional[float]) -> str:
+    """The safer ways to power a board whose regulator runs hot."""
+    reg, example = device.elec.regulator_v, setting('regulator_example_v')
+    lower = ""
+    if load is not None and example > reg:
+        lower = f" (at {example:g} V in: {(example - reg) * load:.2f} W)"
+    return (f"Safer: a regulated {reg:g} V supply into the {reg:g} V rail pin, with VBUS cut on any USB "
+            f"cable that also feeds that rail (data only), so nothing back-feeds the Pi; or a lower input "
+            f"voltage into the regulator{lower}.")
+
+
+def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
+    """A board's own linear regulator turns (input volts - output volts) x load into heat. Too much and
+    it overheats and shuts down, which resets the board (a Mega mid-lap). WARN at most (R-08): the
+    rating recorded today is derived, not published or measured. Two supplies wired straight onto its
+    regulated rail back-feed each other; a supply into the regulator plus one on the rail does not warn,
+    because the board switches between them itself. A Raspberry Pi on the rail is cirkitt_erc's case."""
+    reg = device.elec.regulator_v
+    if reg is None:
+        return []
+    subject = device.title + (" [placeholder]" if device.status == ls.PLACEHOLDER else "")
+    results: List[Result] = []
+    rail: List[ls.Link] = []
+    unknown: List[ls.Link] = []
+    share_warn = setting('regulator_warn_share')
+    for link in _incoming_power(system, device.id):
+        source = system.devices[link.src].title
+        if link.elec.into == "rail":
+            rail.append(link)
+            continue
+        if link.elec.into != "regulator":
+            unknown.append(link)
+            results.append(Result(subject, "regulator heat", CANNOT,
+                                  f"Fed by {source}: which input it feeds is not recorded.",
+                                  [f"{describe(system, link)}: which input it feeds (into = \"regulator\" for "
+                                   f"VIN or the barrel jack, \"rail\" for the {reg:g} V pin or USB)"]))
+            continue
+        vin = supply_volts(system, link)
+        load, lack = link_current(system, link)
+        missing = list(lack)
+        if vin is None:
+            missing.append(f"{describe(system, link)}: the supply's voltage (supply_v, or volts on the link)")
+        if vin is not None and vin <= reg:
+            results.append(Result(subject, "regulator heat", WARN,
+                                  f"{source} gives {vin:g} V, not above the regulator's {reg:g} V output: "
+                                  "it cannot regulate.", missing))
+            continue
+        if missing:
+            results.append(Result(subject, "regulator heat", CANNOT,
+                                  f"Fed by {source} into the regulator: needs the input voltage and the load.",
+                                  missing))
+            continue
+        heat = (vin - reg) * load
+        text = f"({vin:g} V - {reg:g} V) x {_amps(load)} = {heat:.2f} W"
+        if device.elec.regulator_w is None:
+            results.append(Result(subject, "regulator heat", CANNOT,
+                                  f"{text}; the regulator's safe dissipation is not recorded. "
+                                  f"{_rail_advice(device, load)}",
+                                  [f"{device.title}: its regulator's safe dissipation (regulator_w), cited"]))
+            continue
+        share = heat / device.elec.regulator_w
+        text += f" of {device.elec.regulator_w:g} W ({share * 100:.0f}%)"
+        if share <= share_warn:
+            results.append(Result(subject, "regulator heat", OK, text + "."))
+        elif share <= 1.0:
+            results.append(Result(subject, "regulator heat", WARN,
+                                  f"{text}: above {share_warn * 100:.0f}% of its rating; it runs hot and may shut "
+                                  f"down and reset the board. {_rail_advice(device, load)}"))
+        else:
+            results.append(Result(subject, "regulator heat", WARN,
+                                  f"{text}: over its recorded rating; it may overheat and reset the board "
+                                  "(WARN, not FAIL, until the rating is a published or measured figure, R-08). "
+                                  f"{_rail_advice(device, load)}"))
+    others = [l for l in rail if not _is_pi(system.devices[l.src])]
+    names = ", ".join(system.devices[l.src].title for l in rail)
+    if len(others) > 1:
+        results.append(Result(subject, "regulated rail", WARN,
+                              f"Two supplies feed the {reg:g} V rail directly ({names}): they back-feed each "
+                              "other. Cut VBUS on a USB cable (data only) or feed the board one way."))
+    elif others and len(rail) > len(others):
+        results.append(Result(subject, "regulated rail", SKIP,
+                              f"The {reg:g} V rail is fed by the Raspberry Pi and another supply ({names}): "
+                              "back-feed into the Pi is checked by cirkitt_erc (D-267, the Pi USB VBUS rule) "
+                              "on the wiring files, not here."))
+    elif unknown and len(rail) + len(unknown) > 1:
+        results.append(Result(subject, "regulated rail", CANNOT,
+                              f"More than one supply feeds {device.title}, and not every input is recorded: "
+                              "two on its rail would back-feed each other.",
+                              [f"{describe(system, l)}: which input it feeds (into)" for l in unknown]))
+    elif rail:
+        results.append(Result(subject, "regulated rail", OK,
+                              f"One supply feeds the {reg:g} V rail directly ({names})."))
+    return results
+
+
 def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
     """A supply weaker than the booster's trip current sags before the booster sees a short, so the
     short is never detected (DCC-EX guidance: lower the trip to about 90% of the supply)."""
@@ -1328,6 +1441,7 @@ def _run_checks(system: ls.System, source: str) -> Report:
         result = check_supply(system, device)
         if result is not None:
             results.append(result)
+        results += check_regulator(system, device)
     return Report(source, results, active_settings(), _active_source)
 
 

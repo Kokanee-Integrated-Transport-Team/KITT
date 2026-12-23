@@ -1258,6 +1258,111 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(any("loop" in fact for fact in current.missing))
 
 
+
+def regulator_bench(feeds, regulator_w=0.77) -> dict:
+    """A Mega with its own 5 V regulator, fed by the supplies in feeds: (id, volts, extra link facts)."""
+    mega = {"regulator_v": 5.0}
+    if regulator_w is not None:
+        mega["regulator_w"] = regulator_w
+    devices = [device("mega", y=400, **mega)]
+    links = []
+    for i, (ident, volts, extra) in enumerate(feeds):
+        kind = "controller" if ident == "pi" else "power"
+        devices.append(device(ident, kind, 60 + 60 * i, supply_v=volts, supply_a=2.0))
+        links.append(link(ident, "mega", net="dc", **extra))
+    return {"schema_version": 1, "title": "regulator", "width": 400, "height": 900,
+            "devices": devices, "links": links}
+
+
+class RegulatorTests(unittest.TestCase):
+    """#120's regulator heat and rail back-feed check, thresholds from S61 settings, WARN at most (R-08)."""
+
+    def rows(self, data, check, settings=None):
+        report = cc.run_checks(ls.parse_system(data), "regulator", settings=settings)
+        return [r for r in report.results if r.check == check]
+
+    def heat(self, amps, **kw):
+        rows = self.rows(regulator_bench([("psu12", 12.0, {"into": "regulator", "current_a": amps})]),
+                         "regulator heat", **kw)
+        self.assertEqual(len(rows), 1)
+        return rows[0]
+
+    def test_into_must_be_regulator_or_rail(self) -> None:
+        with self.assertRaises(ls.SystemError_):
+            ls.parse_system(regulator_bench([("psu12", 12.0, {"into": "vin"})]))
+
+    def test_heat_ok_below_the_warn_share(self) -> None:
+        row = self.heat(0.05)                  # 7 V x 0.05 A = 0.35 W, 45% of 0.77 W
+        self.assertEqual(row.verdict, cc.OK)
+        self.assertIn("0.35 W of 0.77 W (45%)", row.text)
+
+    def test_heat_warn_above_the_warn_share(self) -> None:
+        row = self.heat(0.08)                  # 0.56 W, 73%
+        self.assertEqual(row.verdict, cc.WARN)
+        self.assertIn("above 50%", row.text)
+        self.assertIn("at 9 V in: 0.32 W", row.text)
+
+    def test_heat_over_the_rating_is_warn_not_fail(self) -> None:
+        row = self.heat(0.2)                   # 1.4 W, 182%: would be FAIL, R-08 keeps it a WARN
+        self.assertEqual(row.verdict, cc.WARN)
+        self.assertIn("R-08", row.text)
+        verdicts = {r.verdict for r in self.rows(regulator_bench([("psu12", 12.0, {"into": "regulator",
+                                                                                      "current_a": 0.2})]),
+                                                 "regulator heat")}
+        self.assertNotIn(cc.FAIL, verdicts)
+
+    def test_heat_warn_when_the_input_cannot_regulate(self) -> None:
+        rows = self.rows(regulator_bench([("psu5", 5.0, {"into": "regulator", "current_a": 0.1})]), "regulator heat")
+        self.assertEqual([r.verdict for r in rows], [cc.WARN])
+        self.assertIn("cannot regulate", rows[0].text)
+
+    def test_settings_move_the_warn_line_and_refuse_a_looser_one(self) -> None:
+        self.assertEqual(self.heat(0.05, settings={"regulator_warn_share": 0.3}).verdict, cc.WARN)
+        with self.assertRaises(cc.SettingsError):
+            cc.check_settings({"regulator_warn_share": 0.9})
+        with self.assertRaises(cc.SettingsError):
+            cc.check_settings({"regulator_example_v": 20.0})
+        self.assertIn("at 7 V in: 0.16 W", self.heat(0.08, settings={"regulator_example_v": 7.0}).text)
+
+    def test_heat_cannot_check_names_the_missing_facts(self) -> None:
+        rows = self.rows(regulator_bench([("psu12", 12.0, {"current_a": 0.1})]), "regulator heat")
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
+        self.assertIn("into", rows[0].missing[0])
+        rows = self.rows(regulator_bench([("psu12", 12.0, {"into": "regulator", "current_a": 0.1})],
+                                         regulator_w=None), "regulator heat")
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
+        self.assertIn("regulator_w", rows[0].missing[0])
+        rows = self.rows(regulator_bench([("psu12", 12.0, {"into": "regulator"})]), "regulator heat")
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
+
+    def test_no_regulator_no_rows(self) -> None:
+        data = regulator_bench([("psu12", 12.0, {"into": "regulator", "current_a": 0.1})])
+        del data["devices"][0]["regulator_v"]
+        self.assertEqual(self.rows(data, "regulator heat") + self.rows(data, "regulated rail"), [])
+
+    def test_rail_ok_with_one_supply_and_a_regulator_feed(self) -> None:
+        rows = self.rows(regulator_bench([("usb5", 5.0, {"into": "rail"}),
+                                          ("psu12", 12.0, {"into": "regulator", "current_a": 0.05})]),
+                         "regulated rail")
+        self.assertEqual([r.verdict for r in rows], [cc.OK])
+
+    def test_rail_warn_with_two_supplies_on_it(self) -> None:
+        rows = self.rows(regulator_bench([("usb5", 5.0, {"into": "rail"}), ("psu5", 5.0, {"into": "rail"})]),
+                         "regulated rail")
+        self.assertEqual([r.verdict for r in rows], [cc.WARN])
+        self.assertIn("back-feed", rows[0].text)
+
+    def test_rail_with_the_pi_is_left_to_the_erc(self) -> None:
+        rows = self.rows(regulator_bench([("pi", 5.0, {"into": "rail"}), ("psu5", 5.0, {"into": "rail"})]),
+                         "regulated rail")
+        self.assertEqual([r.verdict for r in rows], [cc.SKIP])
+        self.assertIn("cirkitt_erc", rows[0].text)
+
+    def test_rail_cannot_check_when_an_input_is_not_recorded(self) -> None:
+        rows = self.rows(regulator_bench([("usb5", 5.0, {"into": "rail"}), ("psu5", 5.0, {})]), "regulated rail")
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
+        self.assertIn("into", rows[0].missing[0])
+
 class SettingsTests(unittest.TestCase):
     """S61, D-334: the check thresholds are adjustable settings with recommended ranges."""
 
@@ -1276,11 +1381,13 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(cc.DEFAULTS, {
             "dc_drop_warn_pct": 3.0, "dc_drop_fail_pct": 5.0, "dcc_drop_warn_v": 0.5, "dcc_drop_fail_v": 1.0,
             "short_margin": 2.0, "psu_warn_share": 0.8, "resistor_derate": 0.5, "led_vf_min_v": 1.8,
-            "led_vf_max_v": 3.2, "wire_heat_warn_share": 1.0, "wire_heat_fail_share": 1.0})
+            "led_vf_max_v": 3.2, "wire_heat_warn_share": 1.0, "wire_heat_fail_share": 1.0,
+            "regulator_warn_share": 0.5, "regulator_example_v": 9.0})
         for s in cc.SETTINGS:
             self.assertTrue(s.low <= s.default <= s.high, s.name)
             self.assertTrue(s.hard_low <= s.low and s.high <= s.hard_high, s.name)
-            self.assertIn(s.stricter, ("none",) if s.name == "led_vf_max_v" else ("lower", "higher"), s.name)
+            self.assertIn(s.stricter, ("none",) if s.name in ("led_vf_max_v", "regulator_example_v")
+                          else ("lower", "higher"), s.name)
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
     def test_defaults_give_todays_results(self) -> None:
