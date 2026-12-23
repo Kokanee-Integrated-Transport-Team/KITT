@@ -410,3 +410,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 01:11 UTC: owner page click relayed to Ron XX word for word: approve #247 at 91d4124. Waiting for Ron's queue call.
 - 2026-12-23 01:15 UTC: #247 queued 01:12 on Ron's call (owner's approval, D-609) and merged 01:14 as 2c4fc6d. meta/prs v232 (23 open), prmap v123.
 - 2026-12-23 01:26 UTC: dlog/D-612 written; plan after the reset in shared notes (bassam-ii-plan-2026-12-23.md), 11 jobs in waves of three from 01:40. tasks/T-cirkitt v4 done for flowylinds' part (owner: 'she's done her cirkitt work she had').
+- 2026-12-23 01:34 UTC: board page v101 published as 1797989639-66d7 (01:33:59 UTC) by a subagent after a full read and diff (+58/-28, the four expected display changes); page clicks now reach Bassam II.
