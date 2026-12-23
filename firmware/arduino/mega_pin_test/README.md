@@ -18,7 +18,7 @@ when the test is done. Until then the Pi gets no `READY`, `OCC` or lamp replies 
    arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/mega_pin_test
    arduino-cli upload -p COM5 --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/mega_pin_test
    ```
-   (use the Mega's own port in place of `COM5`, or `/dev/ttyACM0` on the Pi with `mega_feed` stopped).
+   (use the Mega's own port in place of `COM5`, or `"$KITT_MEGA_PORT"` on the Pi after `. ~/.config/kitt/mega-feed.env`, with `mega_feed` stopped).
 4. Open the Serial Monitor at 115200 baud. Type a command letter and press Enter.
 
 | Command | Wiring needed | What it does |

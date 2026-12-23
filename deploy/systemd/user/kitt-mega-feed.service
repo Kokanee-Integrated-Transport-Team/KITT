@@ -21,8 +21,10 @@
 #
 # The port: one setting, KITT_MEGA_PORT, in ~/.config/kitt/mega-feed.env (example: mega-feed.env.example
 # beside this file). It is the Mega's /dev/serial/by-id/... name, read on the Pi with ls -l /dev/serial/by-id/.
-# There is no default port. Without that file the unit does not start; with the setting missing or not a
-# by-id name, mega_feed exits with status 4 (EXIT_NO_PORT) and systemd does not restart it.
+# There is no default port. Without that file the unit does not start: systemd counts that as a failure and
+# tries again every 5 s until the start limit (5 in 2 minutes), then stops. With the setting missing, not a
+# by-id name or not the Mega's usb-Arduino name, mega_feed exits with status 4 (EXIT_NO_PORT) and systemd
+# does not restart it.
 
 [Unit]
 Description=KITT mega_feed: the Arduino Mega's port owner (sensors to KITT LINK, track-power lamp)

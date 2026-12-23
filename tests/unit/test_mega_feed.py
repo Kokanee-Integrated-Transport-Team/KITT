@@ -778,7 +778,7 @@ class MainTests(unittest.TestCase):
             original = mf.run
             mf.run = fake_run
             try:
-                with mock.patch.dict(os.environ, {mf.PORT_SETTING: "/dev/serial/by-id/usb-fake-if00"}):
+                with mock.patch.dict(os.environ, {mf.PORT_SETTING: "/dev/serial/by-id/usb-Arduino_fake-if00"}):
                     code = mf.main(["--socket", os.path.join(folder, "tap.sock"),
                                     "--lamp-socket", blocker, "--duration", "0.01"])
             finally:

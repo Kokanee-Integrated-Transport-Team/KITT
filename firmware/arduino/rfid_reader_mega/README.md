@@ -17,7 +17,7 @@ elsewhere in `firmware/` are MicroPython.
 
 ## One sketch per Mega
 
-The Mega on `/dev/ttyACM0` runs one sketch at a time. Flashing this one replaces whatever it runs
+The Mega (its `/dev/serial/by-id/...` name in `KITT_MEGA_PORT`) runs one sketch at a time. Flashing this one replaces whatever it runs
 now. For normal running flash `firmware/arduino/kitt_mega`, which prints the same `TAG` and `ERR` lines
 together with `OCC` and the lamp. This bench sketch listens on pin 19 (Serial1); the wiring file and
 `kitt_mega` have the reader on pin 17 (Serial2).
@@ -58,13 +58,15 @@ ERR checksum
 ## Build and flash
 
 `/dev/ttyUSB0` is the EX-CSB1. Do not upload to it. Check which port is the Mega with
-`ls /dev/ttyACM* /dev/ttyUSB*` before and after plugging it in; on the KITT Pi it is `/dev/ttyACM0`.
+`ls -l /dev/serial/by-id/` before and after plugging it in; on the KITT Pi it is the `usb-Arduino...` name
+set as `KITT_MEGA_PORT` in `~/.config/kitt/mega-feed.env`.
 Stop `mega_feed` first, because it holds the Mega's port.
 
 ```bash
+. ~/.config/kitt/mega-feed.env   # sets KITT_MEGA_PORT=/dev/serial/by-id/...
 arduino-cli core install arduino:avr
 arduino-cli compile --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/rfid_reader_mega
-arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/rfid_reader_mega
+arduino-cli upload -p "$KITT_MEGA_PORT" --fqbn arduino:avr:mega:cpu=atmega2560 firmware/arduino/rfid_reader_mega
 ```
 
 ## Test

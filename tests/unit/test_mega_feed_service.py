@@ -11,6 +11,7 @@ import pathlib
 import subprocess
 import signal
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -23,6 +24,7 @@ INSTALLER = USER_UNITS / "install-mega-feed.sh"
 ENV_EXAMPLE = USER_UNITS / "mega-feed.env.example"
 MEGA_FEED = REPO / "services" / "pi_services" / "mega_feed.py"
 BY_ID = "/dev/serial/by-id/usb-Arduino__www.arduino.cc__0042_95736323632351F0B0B1-if00"
+CH340 = "/dev/serial/by-id/usb-1a86_USB2.0-Serial-if00-port0"   # how a CH340 such as the EX-CSB1 appears
 
 
 def unit_settings(text: str) -> dict:
@@ -156,6 +158,9 @@ class AlreadyRunningTests(unittest.TestCase):
                 running.close()
 
 
+REAL_RUN = mf.run
+
+
 class PortSettingTests(unittest.TestCase):
     """R-12: the Mega's port is one /dev/serial/by-id/ setting. No serial device is opened here: run() and
     os.open are replaced, and a refusal returns before anything else starts."""
@@ -167,24 +172,33 @@ class PortSettingTests(unittest.TestCase):
         self.addCleanup(self.dir.cleanup)
         self.calls: list = []
         patches = [mock.patch.object(mf, "run", lambda path, baud, tap, stop, relay=None: self.calls.append(path)),
+                   mock.patch.object(mf, "LampServer", side_effect=AssertionError("the lamp server was started")),
                    mock.patch.object(mf.os, "open", side_effect=AssertionError("a port was opened")),
                    mock.patch.object(mf, "open_port", side_effect=AssertionError("a port was opened"))]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
 
-    def main(self, environ: dict, capture: bool = True) -> tuple:
+    def main(self, environ: dict, lamp: bool = False) -> tuple:
         env = {k: v for k, v in os.environ.items() if k != mf.PORT_SETTING}
         env.update(environ)
         with mock.patch.dict(os.environ, env, clear=True), \
                 mock.patch.object(mf.lt, "LinkTap") as link_tap, \
                 mock.patch("sys.stderr") as stderr:
-            status = mf.main(["--no-lamp", "--socket", os.path.join(self.dir.name, "tap.sock"), "--duration", "0.01"])
+            args = ["--socket", os.path.join(self.dir.name, "tap.sock"), "--duration", "0.01"]
+            status = mf.main(args if lamp else ["--no-lamp", *args])
         said = "".join(str(call.args[0]) for call in stderr.write.call_args_list if call.args)
         return status, said, link_tap
 
     def test_a_missing_setting_refuses_to_start_and_names_the_setting(self) -> None:
         for environ in ({}, {mf.PORT_SETTING: ""}, {mf.PORT_SETTING: "  "}):
+            for lamp in (False, True):   # with the lamp on, the patched LampServer fails if it is reached
+                with self.subTest(environ=environ, lamp=lamp):
+                    status, said, link_tap = self.main(environ, lamp=lamp)
+                    self.assertEqual(status, mf.EXIT_NO_PORT)
+                    self.assertIn("KITT_MEGA_PORT", said)
+                    link_tap.assert_not_called()
+        for environ in ({},):
             with self.subTest(environ=environ):
                 status, said, link_tap = self.main(environ)
                 self.assertEqual(status, mf.EXIT_NO_PORT)
@@ -197,9 +211,9 @@ class PortSettingTests(unittest.TestCase):
         for bad in ("/dev/ttyACM0", "/dev/ttyUSB0", "ttyACM0", "/dev/serial/by-id/", "/dev/serial/by-id",
                     "/dev/serial/by-path/platform-xhci-hcd.0-usb-0:1:1.0", "/dev/serial/by-id/../../ttyACM0",
                     "/dev/serial/by-id/sub/usb-Arduino-if00", BY_ID + " ", BY_ID + "\n--no-lamp",
-                    "/tmp/dev/serial/by-id/usb-Arduino-if00"):
+                    "/tmp/dev/serial/by-id/usb-Arduino-if00", CH340, "/dev/serial/by-id/usb-FTDI_FT232R-if00-port0"):
             with self.subTest(value=bad):
-                status, said, link_tap = self.main({mf.PORT_SETTING: bad})
+                status, said, link_tap = self.main({mf.PORT_SETTING: bad}, lamp=True)
                 self.assertEqual(status, mf.EXIT_NO_PORT)
                 self.assertIn("KITT_MEGA_PORT", said)
                 link_tap.assert_not_called()
@@ -218,10 +232,30 @@ class PortSettingTests(unittest.TestCase):
             mf.main(["--port", BY_ID])
         self.assertFalse(hasattr(mf, "DEFAULT_PORT"))
 
+    def test_the_ch340_name_is_refused_with_a_reason(self) -> None:
+        with self.assertRaisesRegex(mf.PortSettingError, "not the Mega"):
+            mf.mega_port({mf.PORT_SETTING: CH340})
+
+    def test_run_checks_the_name_and_the_link_target_before_opening(self) -> None:
+        events = []
+        tap = mock.Mock()
+        tap.emit.side_effect = lambda *a, **k: events.append(a)
+        stop = threading.Event()
+        with mock.patch.object(mf.lt, "safe_emit", side_effect=lambda t, *a: events.append(a)):
+            REAL_RUN(CH340, 115200, tap, stop)                       # refused name: nothing opened
+            with mock.patch.object(mf.os.path, "lexists", return_value=True), \
+                    mock.patch.object(mf.os.path, "realpath", return_value="/dev/ttyUSB0"):
+                REAL_RUN(BY_ID, 115200, tap, stop)                   # the link leads to a ttyUSB: not opened
+        self.assertEqual([e[0] for e in events], ["refused", "refused"])
+        self.assertIn("not the Mega", events[0][2])
+        self.assertIn("/dev/ttyUSB0", events[1][2])
+
     def test_the_feed_code_names_no_tty_port(self) -> None:
-        source = MEGA_FEED.read_text()
-        self.assertNotIn("ttyACM", source)
-        self.assertNotIn("/dev/tty", source)
+        source = MEGA_FEED.read_text().replace('MEGA_TTY_PREFIX = "/dev/ttyACM"', "")   # the family check
+        self.assertNotIn("ttyACM0", source)
+        self.assertNotIn("ttyUSB", source)
+        self.assertNotIn('"/dev/tty', source)   # no port name as a string, other than the family prefix
+        self.assertEqual(source.count("ttyACM"), source.count("ttyACM*"))   # only the family, in messages
 
 
 if __name__ == "__main__":

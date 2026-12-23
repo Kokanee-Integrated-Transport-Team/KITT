@@ -82,6 +82,8 @@ BAUDS = {9600: termios.B9600, 115200: termios.B115200}
 MAX_LINE_BYTES = 256  # without a newline for this long, the bytes are not a line: start again
 PORT_SETTING = "KITT_MEGA_PORT"   # the one setting that names the Mega's port
 BY_ID_DIR = "/dev/serial/by-id/"  # the only place that name may point into
+MEGA_NAME_PREFIX = "usb-Arduino"  # a genuine Mega (vendor 2341); a CH340 (EX-CSB1) is usb-1a86...
+MEGA_TTY_PREFIX = "/dev/ttyACM"   # the Mega's 16U2 is a CDC ACM device; a CH340 is a different tty family
 EXIT_NO_PORT = 4                  # the setting is missing or not a by-id name: systemd must not restart into it
 RETRY_S = 2.0
 
@@ -113,10 +115,16 @@ class PortSettingError(ValueError):
 def mega_port(environ: Optional[dict] = None) -> str:
     """The Mega's port from the one setting, ``KITT_MEGA_PORT``, as given. Raises PortSettingError.
 
-    The value must be a plain path under /dev/serial/by-id/ (no "..", no spaces or control characters). It is
-    not resolved: os.open follows the by-id link to whatever tty the Mega has today."""
+    The value must be a plain path under /dev/serial/by-id/ (no "..", no spaces or control characters) whose
+    name starts with ``usb-Arduino``, the Mega's own USB name. Any other by-id name, such as the EX-CSB1's
+    CH340 (``usb-1a86_...``), is refused: opening it every retry could reset the track-power authority. It is
+    not resolved here: os.open follows the by-id link to whatever tty the Mega has today."""
     env = os.environ if environ is None else environ
-    value = env.get(PORT_SETTING, "")
+    return check_port_name(env.get(PORT_SETTING, ""))
+
+
+def check_port_name(value: str) -> str:
+    """``value`` if it is an acceptable Mega by-id name (see mega_port), else PortSettingError."""
     if not value.strip():
         raise PortSettingError(f"{PORT_SETTING} is not set. Set it to the Mega's {BY_ID_DIR}... name "
                                f"(ls -l {BY_ID_DIR} on the Pi); mega_feed has no default port.")
@@ -125,7 +133,21 @@ def mega_port(environ: Optional[dict] = None) -> str:
             or any(ch.isspace() or not ch.isprintable() for ch in value)):
         raise PortSettingError(f"{PORT_SETTING}={value!r} is not a {BY_ID_DIR}... name. Set it to the Mega's "
                                f"by-id name (ls -l {BY_ID_DIR} on the Pi); mega_feed opens no other port.")
+    if not name.startswith(MEGA_NAME_PREFIX):
+        raise PortSettingError(f"{PORT_SETTING}={value!r} is not the Mega: its by-id name starts with "
+                               f"{MEGA_NAME_PREFIX} (another board, such as the EX-CSB1, must never be opened).")
     return value
+
+
+def check_port_target(path: str) -> None:
+    """Refuse a by-id link that exists but does not lead to a /dev/ttyACM* device. Raises PortSettingError.
+
+    A missing link is not refused here: the Mega may be unplugged, and run() retries."""
+    if os.path.lexists(path):
+        target = os.path.realpath(path)
+        if not target.startswith(MEGA_TTY_PREFIX):
+            raise PortSettingError(f"{PORT_SETTING}={path!r} leads to {target}, not a {MEGA_TTY_PREFIX}* "
+                                   "device, so it is not the Mega; not opened.")
 
 
 def pulse_dtr(fd: int) -> None:
@@ -645,16 +667,35 @@ def read_lines(fd: int, stop: threading.Event, on_line: Callable[[str], None],
             pending = b""
 
 
-def run(path: str, baud: int, tap, stop: threading.Event, open_fn: Callable[[str, int], int] = open_port,
+def run(path: str, baud: int, tap, stop: threading.Event, open_fn: Optional[Callable[[str, int], int]] = None,
         retry_s: float = RETRY_S, relay: Optional[LampRelay] = None) -> None:
     """Keep the port open and tapped until ``stop`` is set, reopening it after a failure. With a relay,
-    lamp letters are written on the same port."""
+    lamp letters are written on the same port.
+
+    With the real opener (open_fn None: open_port), ``path`` is checked first, as main() does: it must be the
+    Mega's by-id name, and before each open it must lead to a /dev/ttyACM* device. A failed check emits "refused" and
+    returns without opening anything."""
+    checked = open_fn is None
+    if open_fn is None:
+        open_fn = open_port
+    if checked:
+        try:
+            check_port_name(path)
+        except PortSettingError as exc:
+            lt.safe_emit(tap, "refused", path, str(exc))
+            return
 
     def on_line(line: str) -> None:
         if relay is None or relay.mega_line(line):
             lt.safe_emit(tap, "rx", line)
 
     while not stop.is_set():
+        if checked:
+            try:
+                check_port_target(path)
+            except PortSettingError as exc:
+                lt.safe_emit(tap, "refused", path, str(exc))
+                return
         try:
             fd = open_fn(path, baud)
         except OSError as exc:
