@@ -454,3 +454,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:42 UTC: #260 merged as 64e52b0. Owner approved #258 (SAFETY) at 19d3cf2 (page click); queued 02:42:21 UTC. Queue: #255, #262, #258.
 - 2026-12-23 02:43 UTC: owner approved #259 at be43759 (page click); queued 02:42:55 UTC. Queue: #255, #262, #258, #259.
 - 2026-12-23 02:44 UTC: #255 merged 7aec720, #262 merged 878ed8f; #258, #259 in queue. dlog D-618 to D-624 written. Ron XXI re-review: all of #256, #261, #268, #269 need another round; three workers started (#256 round 4; #261 round 3; #268 round 3 then #269 round 1 with base merge). Aprile asked to drop Go on queued PRs (owner's ok).
+- 2026-12-23 02:48 UTC: #256 round 4 at f987af2 (F1-F5; V-N1 by text), CI pass, sent to Ron XXI.
