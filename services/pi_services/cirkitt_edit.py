@@ -11,6 +11,10 @@ git), with the files' original contents remembered, so a change made to the repo
 meanwhile is noticed. Export writes a patch (unified diff) of the draft against the repository files,
 to apply in a worktree and send as a pull request. The repository files are never written here.
 
+D-267 (SAFETY): a change that adds a Raspberry Pi wiring violation (cirkitt_erc.pi_header_ends: a wire on a
+Pi header pin, or a Pi USB, power, fan, PCIe or RTC battery pin joined to a part not allowed there) is
+refused, and a draft holding one is not exported.
+
 The system level (``kitt-system.toml``: devices and links) and the parts library are not edited by
 the draft. The device inventory (stages, pin assignments) is not either: it is its own file.
 
@@ -32,6 +36,7 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_toml as ct
 from services.pi_services import link_system as ls
@@ -106,8 +111,13 @@ class Draft:
         """Run ``change`` on a copy; keep it only if the whole model still reads."""
         before = copy.deepcopy(self.data)
         try:
+            had = set(ce.pi_header_ends(self.wiring()))
             change(self.data)
-            self.wiring()
+            wiring = self.wiring()
+            new = [end for end in ce.pi_header_ends(wiring) if end not in had]
+            if new:
+                wire_id, ref, other = new[0]
+                raise EditError(f"{wire_id}: {ce.describe_pi_violation(wiring, ref, other)}")
         except (cm.ModelError, EditError, KeyError, TypeError, ValueError) as exc:
             self.data = before
             raise EditError(str(exc)) from exc
@@ -236,6 +246,12 @@ class Draft:
         """Write the patch. Refused (nothing written) for a path inside the repository, so an export can
         never land on a tracked file, and for a name that does not end in .patch or .diff."""
         target = check_patch_path(path)
+        wiring = self.wiring()
+        held = ce.pi_header_ends(wiring)
+        if held:
+            wire_id, ref, other = held[0]
+            raise EditError(f"the draft breaks D-267 at {wire_id}: {ce.describe_pi_violation(wiring, ref, other)} "
+                            "Nothing was exported.")
         _write(target, self.diff())
         return target
 

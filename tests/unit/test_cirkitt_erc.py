@@ -6,15 +6,16 @@ import io
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import link_system as ls
 
 
-def part(ident, pins, bridges=()):
+def part(ident, pins, bridges=(), drives=()):
     return cm.parse_part({"id": ident, "title": ident, "bridges": [list(b) for b in bridges],
-                          "pins": [{"name": n, "type": t} for n, t in pins]}, ident)
+                          "pins": [{"name": n, "type": t} for n, t in pins], "drives": [dict(d) for d in drives]}, ident)
 
 
 PARTS = {p.id: p for p in (
@@ -25,6 +26,10 @@ PARTS = {p.id: p for p in (
                       ("SENSE_OUT", "passive")], bridges=[("SENSE_IN", "SENSE_OUT")]),
     part("rail", [("RAIL", "passive")]),
     part("resistor", [("1", "passive"), ("2", "passive")]),
+    part("reg", [("VIN", "power_in"), ("5V", "power_out"), ("GND", "passive")],
+         drives=[{"plus": "5V", "minus": "GND", "kind": "dc", "volts": 5.0}]),
+    part("booster", [("T1", "power_out"), ("T2", "power_out"), ("GND", "passive")],
+         drives=[{"plus": "T1", "minus": "T2", "kind": "dcc"}]),
 )}
 
 
@@ -152,9 +157,79 @@ class ErcTests(unittest.TestCase):
     def test_open_collector_without_pull_up(self) -> None:
         findings = ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"})]))
         self.assertEqual(levels(findings, "pull-up"), [ce.WARN])
-        findings = ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
-                                      ("W2", "r1:1", "mega:D2", {"net": "OCC"})]))
-        self.assertEqual(levels(findings, "pull-up"), [ce.OK])
+
+    def pull_up(self, findings):
+        return [f for f in findings if f.rule == "pull-up"]
+
+    def test_resistor_with_a_free_end_is_no_pull_up(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
+                                                   ("W2", "r1:1", "mega:D2", {"net": "OCC"})])))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("no pull-up", findings[0].text)
+        self.assertIn("R1 Pull-up 1 has a free end", findings[0].text)
+
+    PULL_PLACES = [{"id": "psu", "part": "psu", "ref": "PS1"},
+                   {"id": "mega", "part": "board", "ref": "U1"},
+                   {"id": "det", "part": "detector", "ref": "U2"},
+                   {"id": "reg", "title": "5 V regulator", "part": "reg", "ref": "U3"},
+                   {"id": "boost", "title": "Booster", "part": "booster", "ref": "U4"},
+                   {"id": "r1", "title": "Pull-up", "part": "resistor", "ref": "R1"}]
+    OC = [("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}), ("W2", "r1:1", "mega:D2", {"net": "OCC"})]
+    REG_POWER = [("W4", "psu:V_POS", "reg:VIN", {"net": "12V"}), ("W5", "psu:V_NEG", "reg:GND", {"net": "GND"})]
+    DET_GROUND = [("W6", "det:GND", "reg:GND", {"net": "GND"})]
+
+    def test_resistor_to_a_5v_supply_is_a_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "reg:5V", {"net": "5V"})] + self.REG_POWER + self.DET_GROUND
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.OK])
+        self.assertIn("pulled up by R1 Pull-up 1", findings[0].text)
+
+    def test_resistor_to_a_dcc_output_is_no_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "boost:T1", {"net": "TRACK"}), ("W6", "det:GND", "boost:GND")]
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("U4 Booster T1, which is a dcc output, not a dc supply", findings[0].text)
+
+    def test_resistor_to_an_unpowered_supply_is_no_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "reg:5V", {"net": "5V"})] + self.DET_GROUND
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("U3 5 V regulator 5V, which is on a part that nothing powers", findings[0].text)
+
+    def test_resistor_to_a_supply_with_no_shared_ground_is_no_pull_up(self) -> None:
+        wires = self.OC + [("W3", "r1:2", "reg:5V", {"net": "5V"})] + self.REG_POWER
+        findings = self.pull_up(ce.run_erc(wiring(wires, self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("shares no ground with U2", findings[0].text)
+        findings = self.pull_up(ce.run_erc(wiring(self.OC + [("W3", "r1:2", "psu:V_POS", {"net": "12V"})],
+                                                  self.PULL_PLACES)))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("PS1", findings[0].text)
+        self.assertIn("shares no ground with U2", findings[0].text)
+
+    def test_series_resistor_and_both_ends_are_not_pull_downs(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring(self.OC + [("W3", "r1:2", "mega:IN", {"net": "X"})])))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("which no supply drives, so it is not a pull-up", findings[0].text)
+        self.assertNotIn("pull-down", findings[0].text)
+        findings = self.pull_up(ce.run_erc(wiring(self.OC + [("W3", "r1:2", "mega:D2", {"net": "OCC"})])))
+        self.assertIn("has both ends on this net", findings[0].text)
+        self.assertNotIn("free end", findings[0].text)
+
+    def test_resistor_to_ground_is_a_pull_down(self) -> None:
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"}),
+                                                   ("W2", "r1:1", "mega:D2", {"net": "OCC"}),
+                                                   ("W3", "r1:2", "mega:GND", {"net": "GND"})])))
+        self.assertEqual([f.level for f in findings], [ce.WARN])
+        self.assertIn("no pull-up", findings[0].text)
+        self.assertIn("R1 Pull-up 1 is a pull-down: its other end is on GND", findings[0].text)
+
+    def test_input_pullup_counts(self) -> None:
+        places = [{"id": "mega", "part": "board", "ref": "U1", "pullups": ["D2"]},
+                  {"id": "det", "part": "detector", "ref": "U2"}]
+        findings = self.pull_up(ce.run_erc(wiring([("W1", "det:LOGIC", "mega:D2", {"net": "OCC"})], places)))
+        self.assertEqual([f.level for f in findings], [ce.OK])
+        self.assertIn("D2", findings[0].text.split("pulled up by")[1])
 
     def test_fights_and_floating(self) -> None:
         findings = ce.run_erc(wiring([("W1", "psu:V_POS", "mega:OUT", {"net": "X"})]))
@@ -183,6 +258,646 @@ class ErcTests(unittest.TestCase):
         self.assertIn(ce.ERROR, levels(findings, "link detail"))
         findings = ce.run_erc(wiring([("W1", "track:RAIL", "det:SENSE_IN", {"link": "track -> det"})]))
         self.assertEqual(levels(findings, "link detail")[0], ce.OK)
+
+
+PI_PARTS = {p.id: p for p in (
+    part("raspberry-pi-5", [("GPIO2", "bidirectional"), ("USB_1", "passive"), ("USB_2", "passive"),
+                            ("PWR_IN", "power_in"), ("GND", "passive"), ("GND_H6", "passive"),
+                            ("FAN_5V", "power_out"), ("FAN_GND", "passive"), ("PCIE_5V_1", "power_out"),
+                            ("RTC_BAT", "passive"), ("UART_TX", "output"), ("FAN_TACH", "input"),
+                            ("PCIE_GND_3", "passive"), ("FAN_PWM", "output"), ("PCIE_5V_2", "power_out"),
+                            ("PCIE_RX_P", "passive"), ("PCIE_RX_N", "passive"), ("PCIE_PWR_EN", "output")],
+         bridges=[("GND", "GND_H6"), ("GND", "FAN_GND"), ("PCIE_5V_1", "PCIE_5V_2")]),
+    part("raspberry-pi-4", [("GPIO2", "bidirectional"), ("USB_1", "passive")]),
+    part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")],
+         drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}]),
+    part("multi-supply", [("V5", "power_out"), ("V12", "power_out"), ("GND", "passive"), ("AC_L", "passive")],
+         drives=[{"plus": "V5", "minus": "GND", "volts": 5.0}, {"plus": "V12", "minus": "GND", "volts": 12.0}]),
+    part("raspberry-pi-cooler", [("FAN_5V", "power_in"), ("FAN_GND", "passive"), ("FAN_PWM", "input"),
+                                 ("FAN_TACH", "open_collector")]),
+    part("raspberry-pi-nvme-base", [("PCIE_5V", "power_in"), ("PCIE_GND", "passive"), ("PCIE_RX_P", "passive"),
+                                    ("PCIE_RX_N", "passive"), ("PCIE_PWR_EN", "input"), ("PCIE_5V_1", "power_in"),
+                                    ("PCIE_5V_2", "power_in"), ("G2", "passive"), ("G3", "passive"), ("M2_GND", "passive")],
+         bridges=[("PCIE_5V_1", "PCIE_5V_2"), ("PCIE_GND", "G2"), ("G2", "G3"), ("G3", "M2_GND")]),
+    part("dual-rail", [("V5", "power_out"), ("COM", "passive"), ("VNEG", "power_out")],
+         drives=[{"plus": "V5", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VNEG", "volts": 5.0}]),
+    part("charger", [("USB", "passive"), ("GND", "passive")], drives=[{"plus": "USB", "minus": "GND", "volts": 5.0}]),
+    part("charger-po", [("USB", "power_out")]),
+    part("hub-like", [("USB_UP", "passive"), ("USB_DS_1", "passive")]),
+    part("buck-usb", [("USB_VBUS", "power_out")]),
+    part("rpi-cm5", [("GPIO2", "bidirectional")]),
+    part("rpi-pico", [("GP0", "bidirectional")]),
+    part("raspberry-pi-rtc-battery", [("BAT_POS", "passive"), ("BAT_NEG", "passive")]),
+    part("mega-like", [("5V", "power_out"), ("GND1", "passive"), ("D2", "bidirectional"), ("USB", "passive")]),
+    part("csb1-like", [("TRACK_A_1", "output"), ("TRACK_A_2", "output"), ("USB", "passive")]),
+)}
+
+
+class PullUpFeedTests(unittest.TestCase):
+    """C45 review round 3: grounds by pins and bridges, the feed chain, logic-rail inputs, USB feed."""
+
+    PLACES = [{"id": "mega", "part": "arduino-mega-2560", "ref": "U1", "title": "Mega"},
+              {"id": "bd", "part": "nce-bd20", "ref": "U7", "title": "BD20"},
+              {"id": "pi", "part": "raspberry-pi-5", "ref": "U2", "title": "Pi"},
+              {"id": "hub", "part": "usb-hub-genesys-0610", "ref": "U5", "title": "Hub"},
+              {"id": "csb1", "part": "ex-csb1", "ref": "U3", "title": "CSB1"},
+              {"id": "mae", "part": "pololu-mini-maestro-12", "ref": "U4", "title": "Maestro"},
+              {"id": "psu", "part": "psu-dc", "ref": "PS1", "title": "PSU"},
+              {"id": "psu2", "part": "psu-dc", "ref": "PS2", "title": "PSU2"},
+              {"id": "r9", "part": "resistor", "ref": "R9", "title": "Pull-up"},
+              {"id": "pisu", "part": "raspberry-pi-psu-27w", "ref": "PS9", "title": "Pi supply"}]
+    OC = [{"id": "W1", "from": "bd:LOGIC", "to": "mega:D2", "net": "OCC"},
+          {"id": "W2", "from": "r9:1", "to": "mega:D2", "net": "OCC"}]
+
+    def pull_up(self, wires):
+        real = cm.load_wiring()
+        data = {"schema_version": 1, "place": self.PLACES,
+                "wires": [dict(w, id=w.get("id") or f"X{i}") for i, w in enumerate(self.OC + wires)]}
+        # A Pi supply fixture (no part file exists yet): one dc 5 V port, PWR_IN from its plus, GND from its minus.
+        pisu = part("raspberry-pi-psu-27w", [("V5", "power_out"), ("GND", "passive")],
+                    drives=[{"plus": "V5", "minus": "GND", "kind": "dc", "volts": 5.1}])
+        parts = dict(cm.load_parts(), **{pisu.id: pisu})
+        w = cm.parse_wiring(real.system, parts, [("probe.toml", data)])
+        found = [f for f in ce.run_erc(w) if f.rule == "pull-up"]
+        self.assertEqual(len(found), 1, found)
+        return found[0]
+
+    @staticmethod
+    def wire(a, b, net=None):
+        return {"id": "", "from": a, "to": b, **({"net": net} if net else {})}
+
+    def test_two_nets_named_gnd_are_not_one_ground(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "psu:V_POS", "12V"), self.wire("bd:GND", "mae:GND", "GND"),
+                          self.wire("psu:V_NEG", "csb1:PWR_IN_NEG", "GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("shares no ground with U7 BD20 LOGIC", f.text)
+
+    def test_ground_through_a_chain_of_bridges(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "psu:V_POS"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_NEG", "mega:GND5")])
+        self.assertEqual(f.level, ce.OK, f.text)
+
+    def test_feed_chain_reaches_no_source(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("bd:GND", "mae:GND"), self.wire("mae:GND_PAD", "mega:GND1")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U4 Maestro 5V_OUT, which is on a part that nothing powers", f.text)
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:5V_2", "mega:VIN"),
+                          self.wire("bd:GND", "mega:GND1")])
+        self.assertIn("U1 Mega 5V, which is on a part that nothing powers", f.text)
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "csb1:TRACK_A_1"),
+                          self.wire("bd:GND", "mae:GND"), self.wire("psu:V_POS", "csb1:PWR_IN_POS"),
+                          self.wire("psu:V_NEG", "csb1:PWR_IN_NEG")])
+        self.assertIn("which is on a part that nothing powers", f.text)
+
+    def test_feed_chain_to_a_source(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2"),
+                          self.wire("bd:GND", "mae:GND"), self.wire("mae:GND_PAD", "mega:GND1")])
+        self.assertEqual(f.level, ce.OK, f.text)
+
+    def test_only_the_logic_input_feeds_the_maestro(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("psu:V_POS", "mae:VSRV_POS"),
+                          self.wire("psu:V_NEG", "mae:GND"), self.wire("bd:GND", "mae:GND_PAD")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("psu:V_POS", "mae:VIN"),
+                          self.wire("psu:V_NEG", "mae:GND"), self.wire("bd:GND", "mae:GND_PAD")])
+        self.assertEqual(f.level, ce.OK, f.text)
+
+    PI_POWER = [{"id": "", "from": "pisu:V5", "to": "pi:PWR_IN"}, {"id": "", "from": "pisu:GND", "to": "pi:GND"}]
+
+    def test_mega_on_pi_usb_is_powered(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "pi:USB_1"),
+                          self.wire("bd:GND", "mega:GND1")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.OK, f.text)
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "hub:USB_DS_2"),
+                          self.wire("hub:USB_UP", "pi:USB_2"), self.wire("bd:GND", "mega:GND1")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.OK, f.text)
+
+    def test_mega_on_usb_of_an_unpowered_pi(self) -> None:
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "pi:USB_1"),
+                          self.wire("bd:GND", "mega:GND1")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U1 Mega 5V, which is on a part that nothing powers", f.text)
+
+    def test_a_feed_needs_a_shared_return(self) -> None:
+        # H1: the supply's minus goes nowhere.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("psu:V_POS", "mae:VIN"),
+                          self.wire("bd:GND", "mae:GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        # H11: the Maestro's ground goes only to the BD20, not back to the Mega that feeds it.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("mega:USB", "pi:USB_1"), self.wire("bd:GND", "mae:GND")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        # H19: the same with the Maestro's ground on the Mega's.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("mega:USB", "pi:USB_1"), self.wire("mae:GND", "mega:GND2"),
+                          self.wire("bd:GND", "mega:GND1")] + self.PI_POWER)
+        self.assertEqual(f.level, ce.OK, f.text)
+        # A: the Mega on VIN from a supply whose minus is on the Mega's ground.
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2")])
+        self.assertEqual(f.level, ce.OK, f.text)
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("mega:USB", "hub:USB_DS_2"),
+                          self.wire("bd:GND", "mega:GND1")])
+        self.assertIn("nothing powers", f.text)
+
+    def test_a_rail_shorted_to_its_return_is_no_pull_up(self) -> None:
+        # S1: the Mega's VIN shorted to its own ground feeds nothing.
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2"),
+                          self.wire("mega:VIN", "mega:GND3")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("nothing powers", f.text)
+        # S2: the supply's plus also on the BD20 ground, where its minus is.
+        f = self.pull_up([self.wire("r9:2", "psu:V_POS"), self.wire("psu:V_NEG", "bd:GND"),
+                          self.wire("psu:V_POS", "bd:GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("PS1 PSU V_POS, which is shorted to its own return", f.text)
+        # S4: the Maestro's VIN on a Mega 5V that is tied to the Mega's ground.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("mae:VIN", "mega:5V"),
+                          self.wire("mae:GND", "mega:GND2"), self.wire("bd:GND", "mae:GND"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND3"),
+                          self.wire("mega:5V", "mega:GND4")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U4 Maestro 5V_OUT, which is on a part that nothing powers", f.text)
+        # Q12: the Maestro's 5V_OUT on its own VSRV_NEG.
+        f = self.pull_up([self.wire("r9:2", "mae:5V_OUT"), self.wire("psu:V_POS", "mae:VIN"),
+                          self.wire("psu:V_NEG", "mae:GND"), self.wire("bd:GND", "mae:GND"),
+                          self.wire("mae:5V_OUT", "mae:VSRV_NEG")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("U4 Maestro 5V_OUT, which is shorted to its own return", f.text)
+        # S5: the Mega's 5V tied to the BD20's ground.
+        f = self.pull_up([self.wire("r9:2", "mega:5V"), self.wire("bd:GND", "mega:GND1"),
+                          self.wire("psu:V_POS", "mega:VIN"), self.wire("psu:V_NEG", "mega:GND2"),
+                          self.wire("mega:5V", "bd:GND")])
+        self.assertEqual(f.level, ce.WARN)
+        self.assertIn("shorted", f.text)
+
+    def test_part_file_that_does_not_say_which_input_feeds(self) -> None:
+        dual = part("dual", [("VA", "power_in"), ("VB", "power_in"), ("5V", "power_out"), ("GND", "passive")])
+        parts = dict(PARTS, dual=dual)
+        data = {"schema_version": 1,
+                "place": [{"id": "mega", "part": "board", "ref": "U1"}, {"id": "det", "part": "detector", "ref": "U2"},
+                          {"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "d", "title": "Dual", "part": "dual", "ref": "U9"},
+                          {"id": "r1", "title": "Pull-up", "part": "resistor", "ref": "R1"}],
+                "wires": [{"id": "W1", "from": "det:LOGIC", "to": "mega:D2"}, {"id": "W2", "from": "r1:1", "to": "mega:D2"},
+                          {"id": "W3", "from": "r1:2", "to": "d:5V"}, {"id": "W4", "from": "psu:V_POS", "to": "d:VA"},
+                          {"id": "W5", "from": "d:GND", "to": "det:GND"}]}
+        w = cm.parse_wiring(system(), parts, [("t.toml", data)])
+        found = [f for f in ce.run_erc(w) if f.rule == "pull-up"]
+        self.assertEqual([f.level for f in found], [ce.WARN])
+        self.assertIn("does not say which of VA, VB feeds it", found[0].text)
+
+
+class PiHeaderTests(unittest.TestCase):
+    """S60, D-267: nothing is wired to the Raspberry Pi's header pins. USB-A only to USB pins of other parts;
+    USB-C power only from a Pi supply; FAN, J20 and RTC_BAT only to their own accessory parts."""
+
+    def d267(self, wires, extra=()):
+        return [f for f in ce.run_erc(self.wiring_of(wires, extra)) if f.rule == "D-267"]
+
+    def wiring_of(self, wires, extra=()):
+        parts = dict(PARTS, **PI_PARTS, **getattr(self, "more_parts", {}))
+        places = [{"id": "pi", "part": "raspberry-pi-5", "ref": "U1"}, {"id": "pi4", "part": "raspberry-pi-4", "ref": "U2"},
+                  {"id": "supply", "part": "raspberry-pi-psu-27w", "ref": "PS1"},
+                  {"id": "cooler", "part": "raspberry-pi-cooler", "ref": "M1"},
+                  {"id": "nvme", "part": "raspberry-pi-nvme-base", "ref": "U3"},
+                  {"id": "bat", "part": "raspberry-pi-rtc-battery", "ref": "BT1"},
+                  {"id": "mega", "part": "mega-like", "ref": "U4"}, {"id": "csb1", "part": "csb1-like", "ref": "U5"},
+                  {"id": "psu", "part": "psu", "ref": "PS2"}, {"id": "multi", "part": "multi-supply", "ref": "PS3"},
+                  {"id": "hub", "part": "hub-like", "ref": "U6"}, {"id": "buck", "part": "buck-usb", "ref": "U7"},
+                  {"id": "supply2", "part": "raspberry-pi-psu-27w", "ref": "PS4"},
+                  {"id": "charger", "part": "charger", "ref": "PS5"}, {"id": "charger2", "part": "charger-po", "ref": "PS6"}]
+        places = [dict(p, title=p["id"]) for p in places + list(extra)]      # "pi" is not a device in system(): it needs a title
+        data = {"schema_version": 1, "place": places,
+                "wires": [{"id": f"W{i:03}", "from": a, "to": b} for i, (a, b) in enumerate(wires, 1)]}
+        return cm.parse_wiring(system(), parts, [("bench.toml", data)])
+
+    def assertError(self, wires, *names, extra=()):
+        found = self.d267(wires, extra)
+        self.assertTrue(found, wires)
+        self.assertTrue(all(f.level == ce.ERROR for f in found))
+        for name in names:
+            self.assertTrue(any(name in f.text for f in found), (name, found))
+        self.assertIn(ce.PI_HEADER_RULE, found[0].text)
+        self.assertIn(ce.PI_RULE_DETAIL, found[0].text)
+
+    def test_a_header_or_debug_uart_pin_is_an_error(self) -> None:
+        for pin in ("GPIO2", "GND_H6", "UART_TX"):
+            self.assertError([(f"pi:{pin}", "psu:V_POS")])
+            self.assertEqual(self.d267([(f"pi:{pin}", "psu:V_POS")])[0].subject, "W001")
+
+    def test_mega_ground_or_5v_into_the_pi_power_input_is_an_error(self) -> None:
+        self.assertError([("mega:GND1", "pi:GND")], "mega")
+        self.assertError([("mega:5V", "pi:PWR_IN")], "mega")
+        self.assertError([("mega:D2", "pi:PWR_IN")], "mega")
+
+    def test_csb1_track_output_into_the_pi_is_an_error(self) -> None:
+        self.assertError([("csb1:TRACK_A_1", "pi:PWR_IN"), ("csb1:TRACK_A_2", "pi:GND")], "csb1")
+
+    def test_a_pi_supply_is_allowed_and_nothing_else_on_its_net(self) -> None:
+        self.assertFalse(self.d267([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "pi:GND")]))
+        # The Mega joined to the supply's ground is on the Pi's ground net: refused, naming the Mega.
+        self.assertError([("supply:GND", "pi:GND"), ("supply:GND", "mega:GND1")], "mega")
+        # A generic supply is not a Pi supply.
+        self.assertError([("psu:V_POS", "pi:PWR_IN")], "psu")
+
+    def test_fan_pins_only_to_a_cooler(self) -> None:
+        self.assertFalse(self.d267([("cooler:FAN_5V", "pi:FAN_5V"), ("cooler:FAN_GND", "pi:FAN_GND")]))
+        self.assertFalse(self.d267([("cooler:FAN_GND", "pi:FAN_GND"), ("supply:GND", "pi:GND")]))
+        self.assertError([("mega:D2", "pi:FAN_5V")], "mega")
+        self.assertError([("cooler:FAN_5V", "pi:GND")], "cooler")
+        self.assertError([("supply:V_OUT", "pi:FAN_5V")], "supply")
+
+    def test_pcie_pins_only_to_an_nvme_base(self) -> None:
+        self.assertFalse(self.d267([("nvme:PCIE_5V", "pi:PCIE_5V_1")]))
+        self.assertError([("mega:5V", "pi:PCIE_5V_1")], "mega")
+
+    def test_rtc_battery_pin_only_to_an_rtc_battery(self) -> None:
+        self.assertFalse(self.d267([("bat:BAT_POS", "pi:RTC_BAT")]))
+        self.assertError([("psu:V_POS", "pi:RTC_BAT")], "psu")
+
+    def test_usb_only_to_a_usb_pin_of_another_part(self) -> None:
+        self.assertFalse(self.d267([("pi:USB_1", "mega:USB"), ("pi:USB_2", "csb1:USB")]))
+        self.assertError([("pi:USB_1", "mega:D2")], "mega")
+        self.assertError([("pi:USB_1", "pi:USB_2")])
+        self.assertError([("pi:USB_1", "pi4:USB_1")], "pi4")
+
+    def test_a_second_pi_model_is_a_pi_and_an_accessory_is_not(self) -> None:
+        self.assertTrue(ce.is_pi_part("raspberry-pi-4"))
+        for ident in ("raspberry-pi-psu-27w", "raspberry-pi-cooler", "raspberry-pi-nvme-base",
+                      "raspberry-pi-rtc-battery", "rpi-cm5", "raspberry-pico", "raspberry-pi-fanless-case"):
+            self.assertFalse(ce.is_pi_part(ident), ident)
+        self.assertError([("pi4:GPIO2", "mega:D2")], "pi4")
+        self.assertFalse(self.d267([("pi4:USB_1", "mega:USB")]))
+
+    def test_the_connector_table_matches_the_part_file(self) -> None:
+        # D-527: the pins in PI_CONNECTORS are the part file's USB_A, USB_C, FAN and J20 connectors, and RTC_BAT.
+        import tomllib
+        data = tomllib.loads((cm.PARTS_DIR / "raspberry-pi-5.toml").read_text(encoding="utf-8"))
+        conns = {c["id"]: tuple(c["pins"]) for c in data["connectors"]}
+        for conn in ("USB_A", "USB_C", "FAN", "J20"):
+            self.assertEqual(conns[conn], ce.PI_CONNECTORS[conn], conn)
+        self.assertIn("RTC_BAT", conns["OTHER"])
+        self.assertEqual(set(conns["USB_A"] + conns["USB_C"]), set(ce.PI_USB_PINS))
+
+    def test_power_pins_match_the_supply_port_pin_by_pin(self) -> None:
+        # Round 2, P1: PWR_IN only from the plus pin of a dc drives port of about 5 V, GND only from its minus.
+        self.assertError([("supply:GND", "pi:PWR_IN"), ("supply:V_OUT", "pi:GND")], "supply")
+        self.assertError([("multi:V12", "pi:PWR_IN")], "multi")
+        self.assertError([("multi:AC_L", "pi:PWR_IN")], "multi")
+        self.assertError([("cooler:FAN_5V", "pi:FAN_GND"), ("cooler:FAN_GND", "pi:FAN_5V")], "cooler")
+        self.assertError([("nvme:PCIE_5V", "pi:PCIE_GND_3")], "nvme")
+        self.assertFalse(self.d267([("nvme:PCIE_GND", "pi:PCIE_GND_3")]))
+
+    def test_a_correct_wire_does_not_clear_a_cross_connector_net(self) -> None:
+        # Round 2, P2: a non-ground net touching two Pi connectors is ERROR, whatever else is right on it.
+        wires = [("cooler:FAN_TACH", "pi:FAN_TACH"), ("supply:V_OUT", "cooler:FAN_TACH")]
+        self.assertError(wires, "supply")
+        self.assertError(wires + [("supply:V_OUT", "pi:PWR_IN")], "supply")
+        self.assertError([("pi:PWR_IN", "pi:GND")])
+
+    def test_unknown_lookalike_ids_are_an_error_and_picos_are_not(self) -> None:
+        # Round 2, P3 (D-001): exact ids; a part that looks like a Pi but is in no table is a D-267 ERROR.
+        found = self.d267([("cm5:GPIO2", "mega:D2")], [{"id": "cm5", "part": "rpi-cm5", "ref": "U8"}])
+        self.assertEqual([(f.level, f.subject) for f in found], [(ce.ERROR, "cm5")])
+        self.assertIn("add it to the right table", found[0].text)
+        for ident in ("raspberry-pico", "rpi-pico", "raspberry-pi-pico-w", "rp2040-zero", "rpi-cm5"):
+            self.assertEqual(ce.is_pi_lookalike(ident), ident == "rpi-cm5", ident)
+
+    def test_a_second_violation_on_a_held_net_is_listed(self) -> None:
+        # Round 2, P4: the net is checked even when a direct end is already bad.
+        ends = lambda wires: ce.pi_header_ends(self.wiring_of(wires))
+        one = ends([("mega:5V", "pi:PWR_IN")])
+        two = ends([("mega:5V", "pi:PWR_IN"), ("csb1:TRACK_A_1", "mega:5V")])
+        self.assertTrue(set(one) < set(two))
+        self.assertTrue(any(other == ("csb1", "TRACK_A_1") for _, _, other in two))
+
+    def test_usb_host_to_host_and_power_pins_are_refused(self) -> None:
+        # Round 2, P5: a Pi USB-A port joins only a device port; hub downstream ports and VBUS pins are refused.
+        self.assertFalse(self.d267([("pi:USB_1", "hub:USB_UP")]))
+        self.assertError([("pi:USB_1", "hub:USB_DS_1")], "hub")
+        self.assertError([("pi:USB_1", "hub:USB_UP"), ("hub:USB_DS_1", "pi:USB_2")], "hub")
+        self.assertError([("pi:USB_1", "buck:USB_VBUS")], "buck")
+        self.assertError([("pi:USB_1", "csb1:USB"), ("pi:USB_2", "mega:USB"), ("csb1:USB", "mega:USB")])
+
+    def test_accessory_side_jumpers_are_refused(self) -> None:
+        # Round 3, Z1: the accessory wired correctly, plus a jumper on the accessory side: two Pi conductors on one net.
+        good = [("cooler:FAN_5V", "pi:FAN_5V"), ("cooler:FAN_PWM", "pi:FAN_PWM"), ("cooler:FAN_TACH", "pi:FAN_TACH"),
+                ("nvme:PCIE_5V", "pi:PCIE_5V_1"), ("nvme:PCIE_RX_P", "pi:PCIE_RX_P"), ("nvme:PCIE_RX_N", "pi:PCIE_RX_N"),
+                ("nvme:PCIE_PWR_EN", "pi:PCIE_PWR_EN")]
+        self.assertFalse(self.d267(good))
+        for jumper in (("cooler:FAN_5V", "cooler:FAN_TACH"), ("nvme:PCIE_5V", "nvme:PCIE_RX_P"),
+                       ("cooler:FAN_PWM", "cooler:FAN_TACH"), ("nvme:PCIE_RX_P", "nvme:PCIE_RX_N"),
+                       ("cooler:FAN_5V", "cooler:FAN_PWM"), ("nvme:PCIE_5V", "nvme:PCIE_PWR_EN")):
+            self.assertError(good + [jumper])
+
+    def test_bridged_pi_pins_are_one_conductor(self) -> None:
+        # Round 3, Z1: an NVMe base with pins named like the Pi's stays allowed on both bridged 5 V pins.
+        self.assertFalse(self.d267([("nvme:PCIE_5V_1", "pi:PCIE_5V_1"), ("nvme:PCIE_5V_2", "pi:PCIE_5V_2")]))
+
+    def test_power_and_ground_from_one_supply_port(self) -> None:
+        # Round 3, M1: PWR_IN and GND from the same part and the same drives port; one supply on PWR_IN.
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply2:GND", "pi:GND")], "supply2")
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply2:V_OUT", "pi:PWR_IN"), ("supply:GND", "pi:GND")])
+
+    def test_lookalike_pattern_is_wide_and_leaves_pico_boards_out(self) -> None:
+        # Round 3, M2.
+        for ident in ("raspberry-pi5", "raspberrypi-4b", "compute-module-5", "raspberry-pi-ups-pico"):
+            self.assertTrue(ce.is_pi_lookalike(ident), ident)
+        for ident in ("raspberry-pico", "rpi-pico", "raspberry-pi-pico-w", "raspberrypi-pico2", "rp2040-zero"):
+            self.assertFalse(ce.is_pi_lookalike(ident), ident)
+
+    def test_a_supply_pin_on_usb_is_refused(self) -> None:
+        # Round 3, M3: a power_out or drives-plus USB pin back-feeding a Pi USB-A port.
+        self.assertError([("pi:USB_1", "charger:USB")], "charger")
+        self.assertError([("pi:USB_1", "charger2:USB")], "charger2")
+
+    def test_supply_minus_only_on_the_pi_ground(self) -> None:
+        # Round 4, M1b: a supply's plus on PWR_IN needs its minus on the Pi's GND net and nowhere else.
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "csb1:TRACK_A_2"), ("pi:USB_1", "csb1:USB")],
+                         "supply")
+        self.assertError([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "mega:5V")], "supply")
+        self.assertError([("supply:GND", "pi:GND"), ("supply:V_OUT", "mega:5V")], "supply")
+        self.assertFalse(self.d267([("supply:V_OUT", "pi:PWR_IN")]))        # minus unwired: harmless
+
+    def test_a_pin_behind_a_bridge_chain_is_on_the_net(self) -> None:
+        # Round 4, Z2: the full bridge closure, whatever build_nets does.
+        self.assertFalse(self.d267([("nvme:PCIE_GND", "pi:PCIE_GND_3")]))
+        self.assertError([("nvme:PCIE_GND", "pi:PCIE_GND_3"), ("nvme:M2_GND", "mega:5V")], "mega")
+
+    def test_a_crossed_wire_on_one_conductor_is_allowed(self) -> None:
+        # Round 4, minor: the per-wire check uses the union of the conductor's pins.
+        self.assertFalse(self.d267([("nvme:PCIE_5V_2", "pi:PCIE_5V_1")]))
+
+    def test_lookalike_ids_are_matched_in_any_case_and_with_underscores(self) -> None:
+        for ident in ("Raspberry_Pi_5", "RPi-5", "raspi-5", "pi-5", "cm5", "rpi5"):
+            self.assertTrue(ce.is_pi_lookalike(ident), ident)
+        for ident in ("Raspberry_Pico", "RPi-Pico", "rp2040-zero"):
+            self.assertFalse(ce.is_pi_lookalike(ident), ident)
+
+    def round5(self, extra_parts, supplies=(), accessories=None):
+        """Synthetic Pi supply and accessory parts for round 5, listed in the tables for this test only."""
+        self.more_parts = {q.id: q for q in extra_parts}
+        self.addCleanup(lambda: setattr(self, "more_parts", {}))
+        for patcher in (mock.patch.object(ce, "PI_SUPPLY_IDS", ce.PI_SUPPLY_IDS | frozenset(supplies)),
+                        mock.patch.dict(ce.PI_ACCESSORY_PINS, accessories or {})):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def place(self, *places):
+        return [{"id": ident, "part": part_id, "ref": f"X{i}"} for i, (ident, part_id) in enumerate(places, 1)]
+
+    def test_a_real_shaped_usb_c_supply_is_allowed(self) -> None:
+        # Round 5, F1/F2: bridged VBUS pins and four bridged GND pins compare by conductor, not pin name.
+        self.round5([part("psu-usbc", [("VBUS_A", "power_out"), ("VBUS_B", "power_out"), ("GND1", "passive"),
+                                       ("GND2", "passive"), ("GND3", "passive"), ("GND4", "passive"), ("CC", "passive")],
+                          bridges=[("VBUS_A", "VBUS_B"), ("GND1", "GND2"), ("GND2", "GND3"), ("GND3", "GND4")],
+                          drives=[{"plus": "VBUS_A", "minus": "GND1", "volts": 5.1}])], supplies=["psu-usbc"])
+        uc = self.place(("uc", "psu-usbc"))
+        self.assertFalse(self.d267([("uc:VBUS_B", "pi:PWR_IN")], uc))
+        full = [("uc:VBUS_B", "pi:PWR_IN"), ("uc:GND3", "pi:GND"), ("cooler:FAN_5V", "pi:FAN_5V"),
+                ("cooler:FAN_GND", "pi:FAN_GND"), ("nvme:PCIE_5V", "pi:PCIE_5V_1"), ("bat:BAT_POS", "pi:RTC_BAT"),
+                ("pi:USB_1", "csb1:USB")]
+        self.assertFalse(self.d267(full, uc))
+        self.assertError([("uc:VBUS_B", "pi:PWR_IN"), ("uc:GND4", "csb1:TRACK_A_2"), ("pi:USB_1", "csb1:USB")], "uc", extra=uc)
+
+    def test_internal_sources_inside_listed_parts_count(self) -> None:
+        # Round 5, T1: a source pin bridged inside a listed cooler, RTC battery or supply is checked.
+        cooler = {pin: frozenset({pin}) for pin in ce.PI_CONNECTORS["FAN"]}
+        self.round5([part("cooler-12", [("FAN_5V", "power_in"), ("FAN_GND", "passive"), ("V12", "power_out")],
+                          bridges=[("FAN_5V", "V12")]),
+                     part("cooler-9", [("FAN_5V", "power_in"), ("FAN_GND", "passive"), ("V9", "passive"), ("N9", "passive")],
+                          bridges=[("FAN_GND", "V9")], drives=[{"plus": "V9", "minus": "N9", "volts": 9.0}]),
+                     part("rtc-9v", [("BAT_POS", "passive"), ("BAT_NEG", "passive"), ("V9", "power_out")],
+                          bridges=[("BAT_POS", "V9")], drives=[{"plus": "BAT_POS", "minus": "BAT_NEG", "volts": 3.0}]),
+                     part("rtc-cell", [("BAT_POS", "passive"), ("BAT_NEG", "passive")],
+                          drives=[{"plus": "BAT_POS", "minus": "BAT_NEG", "volts": 3.0}]),
+                     part("psu-12", [("V_OUT", "power_out"), ("GND", "passive"), ("V12", "passive"), ("G12", "passive")],
+                          bridges=[("V_OUT", "V12")], drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1},
+                                                              {"plus": "V12", "minus": "G12", "volts": 12.0}])],
+                    supplies=["psu-12"],
+                    accessories={"cooler-12": cooler, "cooler-9": cooler, "rtc-9v": {"RTC_BAT": frozenset({"BAT_POS"})},
+                                 "rtc-cell": {"RTC_BAT": frozenset({"BAT_POS"})}})
+        places = self.place(("c12", "cooler-12"), ("c9", "cooler-9"), ("r9", "rtc-9v"), ("rc", "rtc-cell"), ("p12", "psu-12"))
+        self.assertTrue(self.d267([("c12:FAN_5V", "pi:FAN_5V")], places))
+        self.assertTrue(self.d267([("c9:FAN_GND", "pi:FAN_GND"), ("c9:N9", "mega:5V")], places))
+        self.assertTrue(self.d267([("r9:BAT_POS", "pi:RTC_BAT")], places))
+        self.assertFalse(self.d267([("rc:BAT_POS", "pi:RTC_BAT")], places))
+        self.assertTrue(self.d267([("p12:V_OUT", "pi:PWR_IN"), ("p12:GND", "pi:GND"), ("p12:G12", "mega:5V")], places))
+
+    def test_every_port_of_a_supply_on_the_pi_is_checked(self) -> None:
+        # Round 5, V2: the minus of every port whose plus is on PWR_IN; V1: a split rail's COM on the Pi GND.
+        self.round5([part("psu-two", [("V_OUT", "power_out"), ("GND", "passive"), ("G2", "passive")],
+                          drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}, {"plus": "V_OUT", "minus": "G2", "volts": 9.0}]),
+                     part("psu-split", [("V5", "power_out"), ("COM", "passive"), ("VNEG", "passive")],
+                          drives=[{"plus": "V5", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VNEG", "volts": 5.0}])],
+                    supplies=["psu-two", "psu-split"])
+        two, split = self.place(("two", "psu-two")), self.place(("split", "psu-split"))
+        self.assertError([("two:V_OUT", "pi:PWR_IN"), ("two:GND", "pi:GND"), ("two:G2", "mega:5V")], "two", extra=two)
+        self.assertError([("split:V5", "pi:PWR_IN"), ("split:COM", "pi:GND"), ("split:VNEG", "mega:5V")], "split", extra=split)
+        self.assertFalse(self.d267([("split:V5", "pi:PWR_IN"), ("split:COM", "pi:GND")], split))
+
+    def test_one_port_pairs_pwr_in_and_gnd(self) -> None:
+        # Round 6, R1: PWR_IN and GND from the plus and minus of one 5 V port, by conductor.
+        self.round5([part("psu-dual", [("V5A", "power_out"), ("GNDA", "passive"), ("V5B", "power_out"), ("GNDB", "passive")],
+                          drives=[{"plus": "V5A", "minus": "GNDA", "volts": 5.1}, {"plus": "V5B", "minus": "GNDB", "volts": 5.1}]),
+                     part("psu-pm", [("VP", "power_out"), ("COM", "passive"), ("VN", "power_out")],
+                          drives=[{"plus": "VP", "minus": "COM", "volts": 5.0}, {"plus": "COM", "minus": "VN", "volts": 5.0}]),
+                     part("psu-stack", [("V10", "power_out"), ("MID", "passive"), ("GNDA", "passive")],
+                          drives=[{"plus": "V10", "minus": "MID", "volts": 5.0}, {"plus": "MID", "minus": "GNDA", "volts": 5.0}])],
+                    supplies=["psu-dual", "psu-pm", "psu-stack"])
+        places = self.place(("dual", "psu-dual"), ("pm", "psu-pm"), ("stack", "psu-stack"))
+        self.assertError([("dual:V5A", "pi:PWR_IN"), ("dual:GNDB", "pi:GND")], "dual", extra=places)
+        self.assertError([("pm:VP", "pi:PWR_IN"), ("pm:VN", "pi:GND")], "pm", extra=places)
+        self.assertError([("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "pi:GND")], "stack", extra=places)
+        self.assertFalse([f for f in self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDA", "pi:GND")], places)])
+
+    def test_every_wired_supply_conductor_is_on_the_pi_ground(self) -> None:
+        # Round 7: with a supply's plus on PWR_IN, every other wired conductor of it is the minus of a 5 V port
+        # whose plus is on PWR_IN, on the Pi's GND net. Ron XVII's cases G1, G2, G4, G5, H1, H2 and H3b.
+        cell = lambda plus, minus: {"plus": plus, "minus": minus, "volts": 5.0}
+        self.round5([part("psu-pm", [("VP", "power_out"), ("COM", "passive"), ("VN", "power_out")],
+                          drives=[cell("VP", "COM"), cell("COM", "VN")]),
+                     part("psu-stack", [("V10", "power_out"), ("MID", "passive"), ("GNDA", "passive")],
+                          drives=[cell("V10", "MID"), cell("MID", "GNDA")]),
+                     part("psu-bstack", [("V5A", "power_out"), ("GNDA", "passive"), ("V5B", "power_out"), ("GNDB", "passive")],
+                          bridges=[("GNDA", "V5B")], drives=[cell("V5A", "GNDA"), cell("V5B", "GNDB")]),
+                     part("psu-x125", [("V5", "power_out"), ("G5", "passive"), ("V12", "power_out"), ("G12", "passive")],
+                          bridges=[("G5", "V12")], drives=[cell("V5", "G5"), {"plus": "V12", "minus": "G12", "volts": 12.0}]),
+                     part("psu-tri", [(n, "passive") for n in ("A", "AN", "B", "BN", "C", "CN")],
+                          bridges=[("AN", "B"), ("BN", "C")], drives=[cell("A", "AN"), cell("B", "BN"), cell("C", "CN")])],
+                    supplies=["psu-pm", "psu-stack", "psu-bstack", "psu-x125", "psu-tri"])
+        places = self.place(("pm", "psu-pm"), ("stack", "psu-stack"), ("bstack", "psu-bstack"), ("x125", "psu-x125"),
+                            ("tri", "psu-tri"))
+        cases = {
+            "G1": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "mega:GND1"), ("pi:USB_1", "mega:USB")],
+            "G2": [("pm:VP", "pi:PWR_IN"), ("pm:VN", "mega:GND1")],
+            "G4": [("bstack:V5A", "pi:PWR_IN"), ("bstack:GNDB", "mega:GND1")],
+            "G5": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "csb1:TRACK_A_2")],
+            "H1": [("x125:V5", "pi:PWR_IN"), ("x125:G12", "mega:GND1")],
+            "H2": [("stack:V10", "pi:PWR_IN"), ("stack:GNDA", "hub:USB_UP"), ("mega:USB", "hub:USB_DS_1")],
+            "H3b": [("tri:A", "pi:PWR_IN"), ("tri:AN", "pi:GND"), ("tri:CN", "mega:GND1")],
+            # Round 8: a supply on the Pi ground alone is checked the same way.
+            "J1": [("tri:AN", "pi:GND"), ("tri:CN", "mega:GND1"), ("pi:USB_1", "mega:USB")],
+            "J1b": [("tri:AN", "pi:GND"), ("tri:CN", "csb1:TRACK_A_2"), ("pi:USB_1", "csb1:USB")],
+            "J1c": [("cooler:FAN_GND", "pi:FAN_GND"), ("tri:AN", "cooler:FAN_GND"), ("tri:CN", "mega:GND1")],
+            "J5": [("tri:BN", "pi:GND"), ("tri:A", "mega:GND1")],
+            "J7": [("bstack:GNDB", "pi:GND"), ("bstack:V5A", "mega:GND1")],
+            "J7b": [("bstack:GNDB", "pi:GND"), ("bstack:V5A", "mega:5V")],
+            "J8": [("pm:VN", "pi:GND"), ("pm:VP", "mega:GND1")],
+            "J8h": [("pm:VN", "pi:GND"), ("pm:VP", "mega:GND1"), ("pi:USB_1", "hub:USB_UP"), ("mega:USB", "hub:USB_DS_1")],
+        }
+        for name, wires in cases.items():
+            with self.subTest(name):
+                self.assertError(wires, extra=places)
+        self.assertFalse(self.d267([("tri:A", "pi:PWR_IN"), ("tri:AN", "pi:GND")], places))
+        self.assertFalse(self.d267([("tri:AN", "pi:GND")], places))         # a minus alone, its plus unwired
+        self.assertFalse(self.d267([("bstack:V5A", "pi:PWR_IN"), ("bstack:GNDA", "pi:GND")], places))
+
+    def test_an_rtc_battery_minus_wired_anywhere_is_refused(self) -> None:
+        # Round 6, R2: BAT_POS on RTC_BAT; BAT_NEG on the Mega's 5 V or the track output is refused.
+        self.assertFalse(self.d267([("bat:BAT_POS", "pi:RTC_BAT")]))
+        self.assertError([("bat:BAT_POS", "pi:RTC_BAT"), ("bat:BAT_NEG", "mega:5V")], "bat")
+        self.assertError([("bat:BAT_POS", "pi:RTC_BAT"), ("bat:BAT_NEG", "csb1:TRACK_A_2")], "bat")
+
+    def test_bridged_vbus_pins_side_by_side_are_one_supply(self) -> None:
+        # Round 6, optional: four bridged VBUS pins on PWR_IN are one conductor, one finding at most.
+        self.round5([part("psu-vbus4", [("VB1", "power_out"), ("VB2", "passive"), ("VB3", "passive"), ("VB4", "passive"),
+                                        ("GND", "passive")], bridges=[("VB1", "VB2"), ("VB2", "VB3"), ("VB3", "VB4")],
+                          drives=[{"plus": "VB1", "minus": "GND", "volts": 5.1}])], supplies=["psu-vbus4"])
+        places = self.place(("v4", "psu-vbus4"))
+        self.assertFalse(self.d267([(f"v4:VB{i}", "pi:PWR_IN") for i in range(1, 5)] + [("v4:GND", "pi:GND")], places))
+
+    def test_two_violations_never_share_a_key(self) -> None:
+        # Round 5, editor masking: each violation has its own key, so the editor sees a second one.
+        ends = ce.pi_header_ends(self.wiring_of([("supply:V_OUT", "pi:PWR_IN"), ("supply:GND", "csb1:TRACK_A_2"),
+                                                 ("mega:5V", "pi:FAN_5V")]))
+        self.assertEqual(len(ends), len(set(ends)))
+        self.assertTrue(any(other == ("supply", "GND") for _, _, other in ends))
+        self.assertTrue(any(other == ("mega", "5V") for _, _, other in ends))
+
+    def test_same_wording_as_the_inventory_rule(self) -> None:
+        from services.pi_services import kitt_inventory as ki
+        self.assertEqual(ce.PI_HEADER_RULE, ki.PI_HEADER_RULE)
+
+
+class PiUsbGroundTests(unittest.TestCase):
+    """D-267: a device on a Pi USB port shares the Pi's ground through the cable unless an isolator is between.
+    Real part files (Pi 5, Mega, CSB1, hub, DC supply); the isolator and the tri-cell supply are synthetic."""
+
+    def d267(self, wires, isolated=False):
+        parts = dict(cm.load_parts())
+        parts["adafruit-usb-isolator-2107"] = part("adafruit-usb-isolator-2107", [("USB_UP", "passive"), ("USB_DS", "passive")])
+        parts["tri"] = part("tri", [(n, "passive") for n in ("A", "AN", "B", "BN", "C", "CN")],
+                            bridges=[("AN", "B"), ("BN", "C")],
+                            drives=[{"plus": p, "minus": m, "volts": 5.0} for p, m in (("A", "AN"), ("B", "BN"), ("C", "CN"))])
+        parts["raspberry-pi-psu-27w"] = part("raspberry-pi-psu-27w", [("V_OUT", "power_out"), ("GND", "passive")],
+                                             drives=[{"plus": "V_OUT", "minus": "GND", "volts": 5.1}])
+        parts["charger"] = part("charger", [("USB", "power_out"), ("GND", "passive")])
+        parts["charger-b"] = part("charger-b", [("USB", "passive"), ("VOUT", "power_out"), ("GND", "passive")],
+                                  bridges=[("USB", "VOUT")])
+        parts["dual"] = part("dual", [("V5A", "power_out"), ("GNDA", "passive"), ("V5B", "power_out"), ("GNDB", "passive")],
+                             drives=[{"plus": "V5A", "minus": "GNDA", "volts": 5.1}, {"plus": "V5B", "minus": "GNDB", "volts": 5.1}])
+        names = {"chgb": "charger-b", "dual": "dual", "chg": "charger", "sup": "raspberry-pi-psu-27w", "pi": "raspberry-pi-5", "m": "arduino-mega-2560", "c": "ex-csb1", "hub": "usb-hub-genesys-0610",
+                 "dc": "psu-dc", "tri": "tri", "iso1": "adafruit-usb-isolator-2107", "iso2": "adafruit-usb-isolator-2107"}
+        places = [{"id": ident, "part": part_id, "ref": f"U{i}", "title": ident} for i, (ident, part_id) in enumerate(names.items(), 1)]
+        if isolated:
+            wires = [w for w in wires if w not in (("pi:USB_3", "m:USB"), ("pi:USB_1", "c:USB"))]
+            wires += [("pi:USB_3", "iso1:USB_UP"), ("iso1:USB_DS", "m:USB"), ("pi:USB_1", "iso2:USB_UP"), ("iso2:USB_DS", "c:USB")]
+        data = {"schema_version": 1, "place": places,
+                "wires": [{"id": f"W{i:03}", "from": a, "to": b} for i, (a, b) in enumerate(wires, 1)]}
+        return [f for f in ce.run_erc(cm.parse_wiring(system(), parts, [("bench.toml", data)])) if f.rule == "D-267"]
+
+    MU, CU = [("pi:USB_3", "m:USB")], [("pi:USB_1", "c:USB")]
+    CASES = {
+        "X1": [("dc:V_POS", "m:GND1"), ("dc:V_NEG", "c:PWR_IN_NEG")] + MU + CU,
+        "X1h": [("dc:V_POS", "m:GND1"), ("dc:V_NEG", "c:PWR_IN_NEG"), ("pi:USB_2", "hub:USB_UP"), ("hub:USB_DS_1", "m:USB")] + CU,
+        "X2": [("sup:V_OUT", "m:GND1"), ("sup:GND", "c:PWR_IN_NEG")] + MU + CU,
+        "X4": [("tri:AN", "m:GND1"), ("tri:CN", "c:PWR_IN_NEG")] + MU + CU,
+        "X5": [("dc:V_POS", "c:PWR_IN_POS"), ("dc:V_NEG", "c:PWR_IN_NEG"), ("c:TRACK_A_2", "m:GND1")] + MU + CU,
+    }
+
+    def test_a_short_through_the_usb_grounds_is_an_error(self) -> None:
+        for name, wires in self.CASES.items():
+            with self.subTest(name):
+                found = self.d267(wires)
+                self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
+                self.assertTrue(any("USB cable" in f.text for f in found), found)
+
+    def test_an_isolator_separates_the_grounds(self) -> None:
+        for name in ("X1", "X4", "X5"):
+            with self.subTest(name):
+                self.assertFalse(self.d267(self.CASES[name], isolated=True))
+
+    def test_a_supply_powering_a_usb_device_is_allowed(self) -> None:
+        self.assertFalse(self.d267([("dc:V_POS", "m:VIN"), ("dc:V_NEG", "m:GND1")] + self.MU))
+        self.assertFalse(self.d267([("dc:V_POS", "c:PWR_IN_POS"), ("dc:V_NEG", "c:PWR_IN_NEG")] + self.CU))
+
+    def test_a_power_source_on_a_hub_port_is_an_error(self) -> None:
+        # A charger on a hub's downstream port, the hub on a Pi port, can back-feed 5 V into the Pi.
+        hub = [("pi:USB_2", "hub:USB_UP")]
+        found = self.d267(hub + [("chg:USB", "hub:USB_DS_2")])
+        self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
+        self.assertFalse(self.d267(hub + [("m:USB", "hub:USB_DS_2")]))
+
+    def test_any_power_source_on_a_usb_net_of_the_path_is_an_error(self) -> None:
+        # #251 review, U1: every USB net the path visits, by conductor (Ron XVII's B1, B2, B4, B6, B9).
+        hub, hubm = [("pi:USB_2", "hub:USB_UP")], [("pi:USB_2", "hub:USB_UP"), ("hub:USB_DS_1", "m:USB")]
+        cases = {"B1": hub + [("sup:V_OUT", "hub:USB_DS_2")], "B2": hub + [("dc:V_POS", "hub:USB_DS_2")],
+                 "B4": hub + [("chgb:USB", "hub:USB_DS_2")], "B6": hubm + [("dc:V_POS", "m:USB")],
+                 "B9": hub + [("m:5V", "hub:USB_DS_2")]}
+        for name, wires in cases.items():
+            with self.subTest(name):
+                found = self.d267(wires)
+                self.assertTrue(found and all(f.level == ce.ERROR for f in found), found)
+                self.assertTrue(any("USB_2" in f.text and "back-feed" in f.text for f in found), found)
+
+    def test_two_conductors_count_only_when_the_ports_join_them(self) -> None:
+        # #251 review, U2: Ron XVII's R1 (ruled 0 in #243) and A2 read 0; X4 (stacked cells) stays ERROR.
+        with mock.patch.object(ce, "PI_SUPPLY_IDS", ce.PI_SUPPLY_IDS | {"dual"}):
+            self.assertFalse(self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDA", "pi:GND"), ("dual:GNDB", "pi:GND")]))
+        self.assertFalse(self.d267([("dual:V5A", "m:VIN"), ("dual:GNDA", "m:GND1"), ("dual:V5B", "c:PWR_IN_POS"),
+                                    ("dual:GNDB", "c:PWR_IN_NEG")] + self.MU + self.CU))
+        self.assertTrue(self.d267(self.CASES["X4"]))
+
+    def test_usb_findings_have_their_own_key(self) -> None:
+        # #251 review, U3: a #243 supply finding with no USB wired is not reworded as a USB ground finding.
+        with mock.patch.object(ce, "PI_SUPPLY_IDS", ce.PI_SUPPLY_IDS | {"dual"}):
+            found = self.d267([("dual:V5A", "pi:PWR_IN"), ("dual:GNDB", "pi:GND")])
+        self.assertTrue(found)
+        self.assertFalse([f for f in found if "USB cable" in f.text])
+
+    def test_usb_ground_findings_only_for_tied_places(self) -> None:
+        # #251 review round 2: N1, no USB wired, no USB finding; M1, the port comes from the tied hit.
+        usb = lambda found: [f for f in found if "USB cable" in f.text]
+        n1 = self.d267([("dc:V_POS", "pi:GND"), ("dc:V_NEG", "pi:GND_H6")])
+        self.assertTrue(n1)
+        self.assertFalse(usb(n1))
+        m1 = usb(self.d267([("dc:V_POS", "pi:GND"), ("dc:V_NEG", "c:OLED_GND"), ("pi:USB_3", "m:USB"), ("pi:USB_1", "c:USB")]))
+        self.assertEqual(len(m1), 1, m1)
+        self.assertIn("pi:USB_1", m1[0].text)
+
+    def test_one_back_feed_finding_per_conductor(self) -> None:
+        found = [f for f in self.d267([("pi:USB_2", "hub:USB_UP"), ("m:5V", "hub:USB_DS_2")]) if "back-feed" in f.text]
+        self.assertEqual(len(found), 1, found)
+
+    def test_the_usb_path_stops_at_an_isolator_and_passes_a_hub(self) -> None:
+        w = cm.parse_wiring(system(), dict(cm.load_parts(), **{
+            "adafruit-usb-isolator-2107": part("adafruit-usb-isolator-2107", [("USB_UP", "passive"), ("USB_DS", "passive")])}),
+            [("bench.toml", {"schema_version": 1, "place": [
+                {"id": "pi", "part": "raspberry-pi-5", "ref": "U1", "title": "pi"},
+                {"id": "hub", "part": "usb-hub-genesys-0610", "ref": "U2", "title": "hub"},
+                {"id": "m", "part": "arduino-mega-2560", "ref": "U3", "title": "m"},
+                {"id": "iso", "part": "adafruit-usb-isolator-2107", "ref": "U4", "title": "iso"},
+                {"id": "c", "part": "ex-csb1", "ref": "U5", "title": "c"}],
+                "wires": [{"id": "W1", "from": "pi:USB_1", "to": "hub:USB_UP"}, {"id": "W2", "from": "hub:USB_DS_1", "to": "m:USB"},
+                          {"id": "W3", "from": "pi:USB_2", "to": "iso:USB_UP"}, {"id": "W4", "from": "iso:USB_DS", "to": "c:USB"}]})])
+        self.assertEqual(sorted(ce.usb_tied_places(w, "pi")), ["hub", "m"])
 
 
 class RealFileTests(unittest.TestCase):
