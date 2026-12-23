@@ -857,17 +857,16 @@ def _domains(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], mains: Set[s
             for name in sorted(on_mains):
                 add((place.id, name), _Domain("mains", None, f"{cm.describe_pin(wiring, (place.id, name))}, "
                                                              "a mains-side device"))
-        elif root:
-            # V3-N2: every pin of the device where the doubt starts; devices further down are checked by
-            # what their part files say (R3-N1, R3-N2: the Mega behind an unrated supply).
+        elif root or (place.id in unsure and not _low_voltage_part(part)):
+            # Every pin of the device where the doubt starts, and of a device further down whose part file
+            # does not show it is low voltage (VR4-N1). A rated device further down (the Mega behind an
+            # unrated supply) is checked by its part file (R3-N1, R3-N2).
             fact = cc.mains_unsure_facts(system, place.id, (mains, unsure))[0]
             for pin in part.pins:
                 add((place.id, pin.name), _Domain("unknown", None, fact))
         device = system.devices.get(place.id) if place.system else None
         for port in part.drives:
             volts = port.volts if port.volts is not None else (device.elec.supply_v if device is not None else None)
-            if root and volts is None:
-                continue                                   # the same doubt, already on its pins
             for pin in ((port.plus, port.minus) if port.kind == "dcc" else (port.plus,)):
                 if pin not in on_mains:                    # V3-N2: the DC output of a mixed-rated part
                     add((place.id, pin), _Domain(port.kind, volts, cm.describe_pin(wiring, (place.id, pin))))
@@ -917,11 +916,6 @@ def _pin_against(wiring: cm.Wiring, ref: cm.PinRef, dom: _Domain) -> Optional[Tu
         return ERROR, (f"{where} takes {load.volts:g} V DC (part file {part.id}, [[loads]]) on {net}. "
                        "Two voltage domains on one conductor: check the wiring.")
     if pin.v_max is not None:
-        if dom.kind == "mains":
-            if pin.v_max < MAINS_RATED_V:
-                return ERROR, (f"{where} is rated up to {pin.v_max:g} V (part file {part.id}) on {net}. "
-                               "A mains conductor on a low-voltage pin: check the wiring.")
-            return CANNOT, f"{where} on {net}: mains on a pin rated {pin.v_max:g} V is not checked here."
         if dom.volts is None:
             fact = ("the track voltage (volts on its DCC link)" if dom.kind == "dcc"
                     else f"the voltage of {dom.origin} (supply_v or volts)")
@@ -938,14 +932,18 @@ def _pin_against(wiring: cm.Wiring, ref: cm.PinRef, dom: _Domain) -> Optional[Tu
                     f"({ask}).")                                               # R3-N5: a fact that clears it
 
 
+LOGIC_TYPES = ("input", "output", "bidirectional", "tri_state", "open_collector", "open_emitter")
+
+
 def _mains_pins(part: cm.Part) -> List[str]:
-    """The pins of a mains-side part that are on mains. When the part file rates any pin below MAINS_RATED_V
-    (a relay's coil), only the pins rated at or above it (its contacts), possibly none; else every pin (an
-    outlet or strip, whose file rates nothing): V3-N1, R3-N3, R3-N4."""
-    rated = [p for p in part.pins if p.v_max is not None]
-    if any(p.v_max < MAINS_RATED_V for p in rated):
-        return [p.name for p in rated if p.v_max >= MAINS_RATED_V]
-    return [p.name for p in part.pins]
+    """The pins of a mains-side part that carry mains: every pin except those its part file marks as low
+    voltage: a [[drives]] or [[loads]] pin (a DC output, a relay coil), a logic pin, or a pin rated below
+    cirkitt_checks.MAINS_MIN_V. A pin rating (125 V on a receptacle or relay contact) never takes a pin off
+    mains; it only decides ERROR or CANNOT CHECK for a pin that receives mains (#261 round 4 R4-N1, V3-N1)."""
+    low = {pin for port in part.drives + part.loads for pin in (port.plus, port.minus)}
+    return [p.name for p in part.pins
+            if p.name not in low and p.type not in LOGIC_TYPES
+            and not (p.v_max is not None and p.v_max < cc.MAINS_MIN_V)]
 
 
 mains_pins = _mains_pins
@@ -1004,8 +1002,11 @@ def check_domains(wiring: cm.Wiring) -> List[Finding]:
         unknown = sorted({d.origin for d in doms if d.kind == "unknown"})      # one fact per doubtful supply
         distinct: List[_Domain] = []
         for dom in (d for d in doms if d.kind != "unknown"):
-            if not any(_same(dom, d) is True for d in distinct):
+            same = next((i for i, d in enumerate(distinct) if _same(dom, d) is True), None)
+            if same is None:
                 distinct.append(dom)
+            elif distinct[same].volts is None and dom.volts is not None:
+                distinct[same] = dom                       # R3-N5: the DCC link's volts, not the drive's None
         pairs = [(a, b) for i, a in enumerate(distinct) for b in distinct[i + 1:]]
         clash = next(((a, b) for a, b in pairs if _same(a, b) is False), None)
         if clash is not None:
@@ -1023,8 +1024,9 @@ def check_domains(wiring: cm.Wiring) -> List[Finding]:
             continue
         before = len(found)
         if distinct and distinct[0].kind == "dc" and distinct[0].volts is None:
-            found.append(Finding(CANNOT, DOMAIN_RULE, subject, f"{distinct[0].name()} (from {distinct[0].origin}): "
-                                 "needs its voltage (supply_v on its supply, or volts on the link)."))       # M4
+            if not unknown:                                # else the unknown row below asks for the same fact
+                    found.append(Finding(CANNOT, DOMAIN_RULE, subject, f"{distinct[0].name()} (from {distinct[0].origin}): "
+                                     "needs its voltage (supply_v on its supply, or volts on the link)."))   # M4
         elif distinct:
             dom = distinct[0]
             for ref in pins:
