@@ -1707,5 +1707,16 @@ class Round3MainsTests(unittest.TestCase):
         self.assertTrue(all(m.startswith("PSU: its output voltage") for r in found for m in r.missing))
 
 
+class Round4MainsTests(unittest.TestCase):
+    def test_the_walk_up_follows_only_unsure_feeds(self) -> None:
+        data = bench()
+        del data["devices"][1]["supply_v"]                                  # psu: unsure
+        data["devices"].append(device("psu2", "power", 540, supply_v=12.0, supply_a=3.0))
+        data["links"] += [link("mains", "psu2", net="ac"), link("psu2", "csb1", net="dc")]
+        found = [r for r in cc.run_checks(ls.parse_system(data)).results if r.check == "mains side" and "TRACK" in r.subject]
+        self.assertTrue(found)
+        self.assertTrue(all(m.startswith("PSU: its output voltage") for r in found for m in r.missing))
+
+
 if __name__ == "__main__":
     unittest.main()

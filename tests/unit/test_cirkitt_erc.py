@@ -1134,5 +1134,73 @@ class Round3Tests(unittest.TestCase):
         self.assertEqual([lv for lv, _t in found], [ce.OK])
 
 
+def _pp(ident, pins, **extra):
+    return cm.parse_part({"id": ident, "title": ident, "pins": [dict(name=n, type=t, **({"v_max": v} if v else {}))
+                                                                 for n, t, v in pins], **extra}, ident)
+
+
+class Round4Tests(unittest.TestCase):
+    """#261 round 4 (Ron XXI): R3-N1, R3-N2, R3-N4, V3-N1, and the round 3 mutant survivors."""
+
+    PARTS = dict(Round3Tests.PARTS,
+                 coilonly=_pp("coilonly", [("COIL", "power_in", 5.0), ("COM", "passive", None)]),
+                 p132=_pp("p132", [("PIN", "power_in", 132.0), ("NEG", "passive", None)]),
+                 p131=_pp("p131", [("PIN", "power_in", 131.9), ("NEG", "passive", None)]),
+                 p35=_pp("p35", [("PIN", "power_in", 35.0), ("NEG", "passive", None)]),
+                 dctrack=_pp("dctrack", [("R1", "passive", None), ("R2", "passive", None)],
+                             loads=[{"plus": "R1", "minus": "R2", "kind": "dc"}]))
+    bench = Round3Tests.bench
+    findings = Round3Tests.findings
+
+    def unrated_psu(self):
+        data = self.bench()
+        del data["devices"][1]["supply_v"]               # psu: supply_a only, fed from mains: the doubt starts there
+        return data
+
+    def test_r3n1_mains_onto_a_device_behind_an_unrated_supply_is_still_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "mega:VIN")], self.unrated_psu())
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("rated up to 12 V", text)
+
+    def test_r3n2_the_unknown_row_names_the_supply_to_fix(self) -> None:
+        (level, text), = self.findings([("W1", "psu:V_POS", "mega:VIN")], self.unrated_psu())
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("PSU: its output voltage (supply_v)", text)
+        self.assertNotIn("volts on the link", text)
+
+    def test_v3n1_mains_onto_an_unrated_pin_of_a_mixed_mains_side_part_is_not_ok(self) -> None:
+        data = self.bench([("relay", "controller")], [("mains", "relay"), ("relay", "lamp")])
+        found = self.findings([("W1", "mains:RAIL", "relay:COM")], data, [{"id": "relay", "part": "coilonly", "ref": "K1"}])
+        self.assertTrue(found)
+        self.assertNotIn(ce.OK, [lv for lv, _t in found])
+
+    def test_r3n4_mains_rated_means_132_v(self) -> None:
+        for part, want in (("p132", ce.CANNOT), ("p131", ce.ERROR), ("p35", ce.ERROR)):
+            (level, _t), = self.findings([("W1", "mains:RAIL", "x:PIN")], places=[{"id": "x", "title": "X", "part": part, "ref": "U9"}])
+            self.assertEqual(level, want, part)
+
+    def test_mains_pins_split(self) -> None:
+        self.assertEqual(ce.mains_pins(_pp("a", [("COIL", "power_in", 5.0), ("COM", "passive", 132.0)])), ["COM"])
+        self.assertEqual(ce.mains_pins(_pp("b", [("L", "passive", 250.0), ("N", "passive", None)])), ["L", "N"])
+
+    def test_an_unstated_loads_kind_off_a_track_is_dc(self) -> None:
+        (level, text), = self.findings([("W1", "csb1:T1", "lamp:R1")], places=[{"id": "lamp", "part": "trackrail", "ref": "L1"}])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("kind not stated: taken as DC", text)
+
+    def test_a_stated_loads_kind_is_used_even_on_a_track(self) -> None:
+        self.assertTrue(self.PARTS["dctrack"].loads[0].kind_stated)
+        self.assertFalse(self.PARTS["trackrail"].loads[0].kind_stated)
+        (level, text), = self.findings([("W1", "csb1:T1", "track:R1")], places=[{"id": "track", "part": "dctrack", "ref": "TR1"}])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("is a DC input (part file dctrack, [[loads]])", text)
+
+    def test_a_logic_link_tagged_dc_into_a_mains_device_is_mains(self) -> None:
+        data = self.bench([("relay", "controller")], [("mains", "relay"), ("mega", "relay", {"kind": "logic", "net": "dc"})])
+        system = ls.parse_system(data)
+        link = next(l for l in system.links if l.src == "mega" and l.dst == "relay")
+        self.assertNotEqual(ce.cc.mains_reason(system, link), "")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -412,5 +412,35 @@ class Round3WireTests(unittest.TestCase):
         self.assertNotIn(cc.OK, [v for _c, v in rows])
 
 
+class Round4WireTests(unittest.TestCase):
+    def strip_wiring(self):
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("strip", "power", 540))
+        data["links"] += [load_bench.link("mains", "strip", net="ac"), load_bench.link("strip", "csb1", net="dc")]
+        return cm.parse_wiring(ls.parse_system(data), parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "strip", "part": "rail", "ref": "X2"}, {"id": "csb1", "part": "station", "ref": "U1"}],
+            "wires": [{"id": "W1", "from": "strip:RAIL_1", "to": "csb1:IN_POS", "awg": 18, "length_m": 1.0,
+                       "current_a": 1.0}]})])
+
+    def test_an_unsure_wire_names_the_device_by_title(self) -> None:
+        row = next(r for r in wc.run(self.strip_wiring()) if r.check == "mains side")
+        self.assertTrue(row.missing[0].startswith("STRIP: its output voltage"))
+
+    def test_r3n3_a_relay_coil_wire_is_not_mains(self) -> None:
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("relay", "controller", 540))
+        data["links"] += [load_bench.link("mains", "relay"), load_bench.link("relay", "lamp")]
+        relay = cm.parse_part({"id": "relay", "title": "relay", "pins": [{"name": "COIL", "type": "power_in", "v_max": 5.0},
+                                                                         {"name": "COM", "type": "passive", "v_max": 250.0}]}, "relay")
+        w = cm.parse_wiring(ls.parse_system(data), dict(parts(), relay=relay), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "relay", "part": "relay", "ref": "K1"}, {"id": "csb1", "part": "station", "ref": "U1"}],
+            "wires": [{"id": "W1", "from": "csb1:OUT_1", "to": "relay:COIL"}, {"id": "W2", "from": "relay:COM", "to": "csb1:JACK"}]})])
+        self.assertEqual(wc.mains_reason(w, w.wires[0]), "")
+        self.assertNotEqual(wc.mains_reason(w, w.wires[1]), "")
+        self.assertEqual(wc.mains_wires(w), ["W2"])
+
+
 if __name__ == "__main__":
     unittest.main()
