@@ -194,11 +194,11 @@ class WireCheckTests(unittest.TestCase):
     def test_out_of_range_setting_is_flagged_on_the_wire_report(self) -> None:
         # S61 review F2: D-334's WARN on the per-wire report too, never as a wire's colour.
         w = wiring(("W1", "psu:V_POS", "csb1:IN_POS", {"awg": 18, "length_m": 1.0, "link": "psu -> csb1"}))
-        results = wc.run(w, settings={"psu_warn_share": 0.95}, settings_source="a test")
+        results = wc.run(w, settings={"psu_warn_share": 0.4}, settings_source="a test")
         self.assertEqual((results[0].check, results[0].verdict), ("setting out of range", cc.WARN))
         self.assertIn("set in a test", results[0].text)
         self.assertNotIn("Cirkitt", wc.worst_by_wire(results))
-        self.assertFalse([r for r in wc.run(w, settings={"psu_warn_share": 0.95}, flag_settings=False)
+        self.assertFalse([r for r in wc.run(w, settings={"psu_warn_share": 0.4}, flag_settings=False)
                           if r.check == "setting out of range"])
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 

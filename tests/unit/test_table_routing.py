@@ -195,9 +195,9 @@ class SettingsTests(unittest.TestCase):
     def test_report_names_the_settings(self):
         routing = load_text(HEAD + run("d1", "dcc", "[[0, 0], [10, 0]]"))
         self.assertIn("Thresholds: the default settings", tr.render_text(routing))
-        with cc.settings_in_use({"dcc_drop_warn_v": 1.5, "dcc_drop_fail_v": 2.0}, "s.toml"):
+        with cc.settings_in_use({"dcc_drop_warn_v": 0.2}, "s.toml"):
             text = tr.render_text(routing)
-        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 1.5", text)
+        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 0.2", text)
         self.assertIn("setting out of range", text)
 
     def test_main_with_a_good_settings_file(self):
@@ -205,14 +205,14 @@ class SettingsTests(unittest.TestCase):
         import contextlib, io
         with tempfile.TemporaryDirectory() as d:
             good = Path(d) / "s.toml"
-            good.write_text("[settings]\ndcc_drop_warn_v = 1.5\ndcc_drop_fail_v = 2.0\n")
+            good.write_text("[settings]\ndcc_drop_warn_v = 0.2\n")
             routing = Path(d) / "r.toml"
             box = "[enclosure]\nx_in = 2.0\ny_in = 2.0\nw_in = 8.0\nh_in = 6.0\nstatus = \"placeholder\"\n"
             routing.write_text(HEAD + box + run("d1", "dcc", "[[0, 0], [10, 0]]"))
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertIn(tr.main(["--file", str(routing), "--settings", str(good), "--write"]), (0, 1))
             svgs = [p.read_text() for p in Path(d).glob("*.svg")]
-        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 1.5", out.getvalue())
+        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 0.2", out.getvalue())
         self.assertIn("setting out of range", out.getvalue())
         self.assertNotIn(str(good), out.getvalue())
         self.assertTrue(svgs)
@@ -223,8 +223,8 @@ class SettingsTests(unittest.TestCase):
             spans = [e for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}tspan")]
             texts = [e.text for e in spans]
             self.assertIn("Thresholds: settings from s.toml, changed:", texts)
-            self.assertIn("    dcc_drop_warn_v = 1.5 (default 0.5)", texts)
-            flags = [e for e in spans if e.text.startswith("WARN, setting out of range: dcc_drop_warn_v = 1.5")]
+            self.assertIn("    dcc_drop_warn_v = 0.2 (default 0.5)", texts)
+            flags = [e for e in spans if e.text.startswith("WARN, setting out of range: dcc_drop_warn_v = 0.2")]
             self.assertEqual(len(flags), 1)
             self.assertEqual(flags[0].get("fill"), tr.WARN_COLOUR)
             self.assertTrue(all(len(t) <= 180 for t in texts))

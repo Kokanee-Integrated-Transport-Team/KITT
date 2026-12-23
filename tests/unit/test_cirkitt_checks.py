@@ -1310,12 +1310,12 @@ class SettingsTests(unittest.TestCase):
 
     def test_out_of_range_is_flagged_on_every_report(self) -> None:
         system = ls.parse_system(bench())
-        report = cc.run_checks(system, "bench", settings={"psu_warn_share": 0.95})
+        report = cc.run_checks(system, "bench", settings={"psu_warn_share": 0.4})
         flags = self.find(report, "setting out of range")
         self.assertEqual([r.verdict for r in flags], [cc.WARN])
-        self.assertIn("psu_warn_share = 0.95", flags[0].text)
-        self.assertIn("less strict", flags[0].text)
-        self.assertIn("psu_warn_share = 0.95 (default 0.8)", cc.render_text(report))
+        self.assertIn("psu_warn_share = 0.4", flags[0].text)
+        self.assertIn("more strict", flags[0].text)
+        self.assertIn("psu_warn_share = 0.4 (default 0.8)", cc.render_text(report))
         cc.use_settings({"short_margin": 5.0}, "a test")
         for _ in range(2):
             flags = self.find(cc.run_checks(system), "setting out of range")
@@ -1386,15 +1386,15 @@ class SettingsCommandLineTests(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def test_settings_option_is_used_for_that_run_only(self) -> None:
-        path = self.write("s.toml", "[settings]\npsu_warn_share = 0.95\n")
+        path = self.write("s.toml", "[settings]\npsu_warn_share = 0.4\n")
         code, text, _ = self.main("--settings", path)
         self.assertEqual(code, 0)
-        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.95 (default 0.8).", text)
+        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.4 (default 0.8).", text)
         self.assertIn("setting out of range", text)
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
         code, text, _ = self.main("--settings", path, "--json")
         data = json.loads(text)
-        self.assertEqual((data["settings"]["psu_warn_share"], data["settings_source"]), (0.95, path))
+        self.assertEqual((data["settings"]["psu_warn_share"], data["settings_source"]), (0.4, path))
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
     def test_default_file_is_found(self) -> None:
@@ -1427,10 +1427,25 @@ class SettingsCommandLineTests(unittest.TestCase):
         with self.assertRaises(cc.SettingsError) as caught:
             cc.check_settings({"dc_drop_warn_pct": 4.0, "dc_drop_fail_pct": 3.0})
         self.assertNotIn("as well", str(caught.exception))
-        # S61 review round 3, R3-3: the mirror case, a WARN value loosened alone.
+        # R3-3's mirror case (a WARN loosened alone past its default FAIL) cannot be reached under
+        # D-578: every WARN's loose hard limit is at or below its default FAIL, so it is refused first.
         with self.assertRaises(cc.SettingsError) as caught:
             cc.check_settings({"dc_drop_warn_pct": 6.0})
-        self.assertIn("set dc_drop_fail_pct as well, to 6 or higher", str(caught.exception))
+        self.assertIn("outside the limits it can take", str(caught.exception))
+
+    def test_a_value_just_past_the_loose_end_is_refused(self) -> None:
+        # D-578: the loose end of each recommended range is the hard limit; the strict side keeps its own.
+        for s in cc.SETTINGS:
+            if s.stricter == "none":
+                continue
+            edge, past = (s.high, s.high * 1.001) if s.stricter == "lower" else (s.low, s.low * 0.999)
+            with self.subTest(setting=s.name):
+                self.assertEqual(s.hard_high if s.stricter == "lower" else s.hard_low, edge)
+                with self.assertRaises(cc.SettingsError):
+                    cc.check_settings({s.name: past})
+                self.assertEqual(cc.check_settings({s.name: edge})[s.name], edge)
+                strict_hard = s.hard_low if s.stricter == "lower" else s.hard_high
+                self.assertNotEqual(strict_hard, s.low if s.stricter == "lower" else s.high)
 
     def test_file_checks(self) -> None:
         bom = self.write("bom.toml", "[settings]\npsu_warn_share = 0.5\n", encoding="utf-8-sig")

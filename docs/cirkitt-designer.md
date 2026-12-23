@@ -875,8 +875,9 @@ on a mismatch.
 fixed values. The values above are the defaults. The settings, their ranges and which end of each
 range is stricter are the `SETTINGS` table in `services/pi_services/cirkitt_checks.py`; the ranges
 were proposed in the S61 pull request for the owner's approval. Changed values go in a `[settings]`
-table in `hardware/wiring/cirkitt-settings.toml` (or the file given with `--settings`). A value outside
-its recommended range is used and flagged as a WARN on every report; a value outside its hard limits,
+table in `hardware/wiring/cirkitt-settings.toml` (or the file given with `--settings`). A value
+outside its recommended range on the strict side is used and flagged as a WARN on every report; on
+the loose side the end of the range is the hard limit, so a looser value is refused (D-578); a value outside its hard limits,
 an unknown name or a code limit is refused. Values in the file merge with the defaults, and each WARN
 value must not exceed its FAIL value, so tightening a FAIL value below its default WARN needs the WARN
 value set too. The per-wire limits are half the link limits. Fixed, not

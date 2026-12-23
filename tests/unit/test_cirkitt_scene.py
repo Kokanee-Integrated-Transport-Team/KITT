@@ -137,7 +137,7 @@ class SettingsInSimulateTests(unittest.TestCase):
         from services.pi_services import cirkitt_gui as gui
         from services.pi_services import cirkitt_model as model
         from services.pi_services import link_system as links
-        rows = gui.simulate_rows(links.load_system(), model.load_wiring(), settings={"psu_warn_share": 0.95},
+        rows = gui.simulate_rows(links.load_system(), model.load_wiring(), settings={"psu_warn_share": 0.4},
                                  settings_source="s.toml")
         flags = [r for r in rows if r[2] == "setting out of range"]
         self.assertEqual(len(flags), 1)
@@ -163,12 +163,12 @@ class SettingsInSimulateTests(unittest.TestCase):
         from services.pi_services import cirkitt_checks as cc
         from services.pi_services import cirkitt_gui as gui
         from services.pi_services import cirkitt_wirechecks as wc
-        model, path = self.model_with("[settings]\npsu_warn_share = 0.95\nwire_heat_warn_share = 0.5\n")
+        model, path = self.model_with("[settings]\npsu_warn_share = 0.4\nwire_heat_warn_share = 0.5\n")
         self.assertEqual((model.settings_error, model.settings_source), ("", str(path)))
         self.assertEqual(model.settings["wire_heat_warn_share"], 0.5)
         self.assertTrue(model.wire_flags)
         self.assertEqual(model.wire_flags, wc.worst_by_wire(wc.run(model.wiring, model.settings)))
-        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.95", model.thresholds())
+        self.assertIn(f"Thresholds: settings from {path}, changed: psu_warn_share = 0.4", model.thresholds())
         rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
                                  model.settings_source, model.settings_error)
         self.assertEqual(len([r for r in rows if r[2] == "setting out of range"]), 1)

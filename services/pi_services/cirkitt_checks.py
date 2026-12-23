@@ -57,8 +57,8 @@ over led_vf_min_v to led_vf_max_v (1.8 to 3.2 V by default, the range of common 
 case.
 
 The thresholds are adjustable settings (D-334, see SETTINGS): the defaults are the values in
-docs/cirkitt-designer.md 9.5, each setting has a recommended range, and a value set outside its range
-is flagged on every report. Code limits (NEC 240.4(D), the NEC adjustment factors, the wire table and
+docs/cirkitt-designer.md 9.5, and each setting has a recommended range. A value looser than its range
+is refused (D-578); a stricter value outside the range is used and flagged on every report. Code limits (NEC 240.4(D), the NEC adjustment factors, the wire table and
 the wiring-fault rules) are fixed and are not settings. Advice only: nothing here arms, allows or
 switches anything.
 
@@ -112,7 +112,9 @@ class Setting:
     default: float
     low: float           # recommended range, proposed for the owner's approval (D-334)
     high: float
-    hard_low: float      # refused outside these
+    hard_low: float      # refused outside these; on the loose side the hard limit is the range end
+                         # (D-578), so only a stricter value can be set outside the range; on the loose side the hard limit is the range end
+                         # (D-578), so only a stricter value can be set outside the range
     hard_high: float
     unit: str
     stricter: str        # "lower" or "higher": the end of the range that makes the check stricter;
@@ -121,21 +123,21 @@ class Setting:
 
 
 SETTINGS: Tuple[Setting, ...] = (
-    Setting("dc_drop_warn_pct", 3.0, 1.0, 5.0, 0.1, 20.0, "% of supply", "lower",
+    Setting("dc_drop_warn_pct", 3.0, 1.0, 5.0, 0.1, 5.0, "% of supply", "lower",
             "DC voltage drop, out and back, that gives a WARN."),
-    Setting("dc_drop_fail_pct", 5.0, 2.0, 8.0, 0.1, 20.0, "% of supply", "lower",
+    Setting("dc_drop_fail_pct", 5.0, 2.0, 8.0, 0.1, 8.0, "% of supply", "lower",
             "DC voltage drop, out and back, that gives a FAIL."),
-    Setting("dcc_drop_warn_v", 0.5, 0.25, 1.0, 0.05, 5.0, "V", "lower",
+    Setting("dcc_drop_warn_v", 0.5, 0.25, 1.0, 0.05, 1.0, "V", "lower",
             "DCC drop at the booster's trip current that gives a WARN."),
-    Setting("dcc_drop_fail_v", 1.0, 0.5, 2.0, 0.05, 5.0, "V", "lower",
+    Setting("dcc_drop_fail_v", 1.0, 0.5, 2.0, 0.05, 2.0, "V", "lower",
             "DCC drop at the booster's trip current that gives a FAIL."),
-    Setting("short_margin", 2.0, 2.0, 4.0, 1.0, 10.0, "x trip current", "higher",
+    Setting("short_margin", 2.0, 2.0, 4.0, 2.0, 10.0, "x trip current", "higher",
             "Predicted short current at the far end must be at least this times the trip current."),
-    Setting("psu_warn_share", 0.8, 0.5, 0.9, 0.1, 1.0, "of supply rating", "lower",
+    Setting("psu_warn_share", 0.8, 0.5, 0.9, 0.1, 0.9, "of supply rating", "lower",
             "Continuous load on a supply above this share gives a WARN; over 1.0 is always a FAIL."),
-    Setting("resistor_derate", 0.5, 0.25, 0.5, 0.05, 1.0, "of resistor rating", "lower",
+    Setting("resistor_derate", 0.5, 0.25, 0.5, 0.05, 0.5, "of resistor rating", "lower",
             "A resistor dissipating more than this share of its rating gives a WARN."),
-    Setting("led_vf_min_v", 1.8, 1.5, 2.0, 0.5, 5.0, "V", "lower",
+    Setting("led_vf_min_v", 1.8, 1.5, 2.0, 0.5, 2.0, "V", "lower",
             "Lowest LED forward voltage assumed when Vf is not recorded; sets the worst-case current."),
     Setting("led_vf_max_v", 3.2, 3.0, 3.6, 0.5, 30.0, "V", "none",
             "Highest LED forward voltage assumed when Vf is not recorded; shown only, no verdict uses it."),
