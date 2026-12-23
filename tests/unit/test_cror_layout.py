@@ -252,11 +252,43 @@ class ReviewShapeTests(unittest.TestCase):
             cl.locations(t, ["A9", "T1"])
 
     def test_balloon_through_a_block_to_block_joint(self):
-        for loop in (["L1", "L2"], ["L1", "L2", "L3"]):
-            conn = [["main.B", "T1.trunk"], ["T1.straight", f"{loop[0]}.A"], [f"{loop[-1]}.B", "T1.diverging"]]
-            conn += [[f"{a}.B", f"{b}.A"] for a, b in zip(loop, loop[1:])]
-            t = track(conn, ["main"] + loop, ["T1"])
-            self.assertTrue(cl.reversing(t), loop)
+        # Turnout named to sort first, so the search starts at the turnout and the conflict lands on a
+        # block-to-block joint of the loop.
+        conn = [["main.B", "A1.trunk"], ["A1.straight", "L0.A"], ["L0.B", "L1.A"], ["L1.B", "A1.diverging"]]
+        problems = cl.reversing(track(conn, ["main", "L0", "L1"], ["A1"]))
+        self.assertIn("L1.A to L0.B: reverses the running direction", problems)
+
+    def test_reversing_shapes_found_under_every_naming(self):
+        # The result must not depend on where the search starts: rename every block and turnout at random
+        # (seeded) and check that each reversing shape is still found and each plain shape still passes.
+        import random
+        shapes = {
+            "balloon": (True, [["m.B", "T.trunk"], ["T.straight", "p.A"], ["p.B", "q.A"], ["q.B", "T.diverging"]],
+                        ["m", "p", "q"], ["T"]),
+            "balloon with a turnout inside": (
+                True, [["m.B", "T.trunk"], ["T.straight", "p.A"], ["p.B", "U.trunk"], ["U.straight", "q.A"],
+                       ["q.B", "T.diverging"], ["U.diverging", "r.A"]], ["m", "p", "q", "r"], ["T", "U"]),
+            "wye": (True, [["W1.straight", "a.A"], ["a.B", "W2.straight"], ["W2.diverging", "b.A"],
+                           ["b.B", "W3.diverging"], ["W3.straight", "c.A"], ["c.B", "W1.diverging"],
+                           ["W1.trunk", "x.A"], ["W2.trunk", "y.A"], ["W3.trunk", "z.A"]],
+                    ["a", "b", "c", "x", "y", "z"], ["W1", "W2", "W3"]),
+            "passing loop": (False, [["w.B", "Y.trunk"], ["Y.straight", "l.A"], ["l.B", "X.straight"],
+                                     ["X.diverging", "Y.diverging"], ["X.trunk", "z.A"]], ["w", "l", "z"], ["X", "Y"]),
+        }
+        rng = random.Random(626)
+        for name, (reverses, conn, blocks, turnouts) in shapes.items():
+            owners = blocks + turnouts
+            for _ in range(40):
+                new = rng.sample([f"N{i:02d}" for i in range(60)], len(owners))
+                ren = dict(zip(owners, new))
+
+                def port(text):
+                    owner, side = text.split(".")
+                    return f"{ren[owner]}.{side}"
+
+                t = track([[port(a), port(b)] for a, b in conn], [ren[b] for b in blocks],
+                          [ren[x] for x in turnouts])
+                self.assertEqual(bool(cl.reversing(t)), reverses, (name, ren))
 
     def test_wye_refused(self):
         conn = [["W1.straight", "a.A"], ["a.B", "W2.straight"], ["W2.diverging", "b.A"], ["b.B", "W3.diverging"],
