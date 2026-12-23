@@ -115,7 +115,7 @@ KITT LINK (view only) --writes--> services/data/occupancy_report.json (blocks, t
                                          |
                                   block_lights.py (reads it; data file kitt/layouts/oval-4x8/block_lights.toml)
                                          |
-mega_feed (the Mega's one port owner) --"L" + 12 digits--> /dev/ttyACM0 --> kitt_mega --I2C--> PCA9685 0x46 --> 12 LEDs
+mega_feed (the Mega's one port owner) --"L" + 12 digits--> KITT_MEGA_PORT (by-id) --> kitt_mega --I2C--> PCA9685 0x46 --> 12 LEDs
 ```
 
 - `services/pi_services/block_lights.py` turns the report into the 12 states. It never writes a file and

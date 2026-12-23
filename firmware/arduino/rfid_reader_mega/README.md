@@ -74,7 +74,7 @@ arduino-cli upload -p /dev/ttyACM0 --fqbn arduino:avr:mega:cpu=atmega2560 firmwa
 3. Start the feed from the repo root:
 
 ```bash
-python3 -m services.pi_services.mega_feed --port /dev/ttyACM0
+KITT_MEGA_PORT=/dev/serial/by-id/usb-Arduino...-if00 python3 -m services.pi_services.mega_feed
 ```
 
    Opening the port resets the Mega, so the RFID pane shows `READY rfid_reader_mega` once.

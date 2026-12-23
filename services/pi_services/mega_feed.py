@@ -35,8 +35,16 @@ the client's current letter is sent again.
 
 Run from the repo root:
 
-    python3 -m services.pi_services.mega_feed [--port /dev/ttyACM0] [--baud 115200] [--socket PATH]
-                                              [--lamp-socket PATH | --no-lamp]
+    KITT_MEGA_PORT=/dev/serial/by-id/usb-Arduino...-if00 \
+        python3 -m services.pi_services.mega_feed [--baud 115200] [--socket PATH] [--lamp-socket PATH | --no-lamp]
+
+The Mega's port comes from one setting, the environment variable ``KITT_MEGA_PORT``, and nowhere else. It must
+be the Mega's ``/dev/serial/by-id/...`` name (read it on the Pi with ``ls -l /dev/serial/by-id/``; it includes
+the board's serial number). mega_feed refuses to start, with exit status 4 (EXIT_NO_PORT), when the setting is
+missing or is not under /dev/serial/by-id/. There is no default port: a tty number can change after a
+reboot or when a second USB serial board is plugged in, and opening the wrong port can reset another board.
+The systemd unit reads the setting from ``~/.config/kitt/mega-feed.env`` (example:
+deploy/systemd/user/mega-feed.env.example).
 
 Opening the port can reset the Mega where HUPCL is on (it is off on KITT's Pi). An exclusive lock stops a second program from opening the same port;
 this program retries until the port is free. A second mega_feed also refuses to take over a lamp socket that
@@ -72,7 +80,9 @@ from services.pi_services import power_lamp as pl
 
 BAUDS = {9600: termios.B9600, 115200: termios.B115200}
 MAX_LINE_BYTES = 256  # without a newline for this long, the bytes are not a line: start again
-DEFAULT_PORT = "/dev/ttyACM0"
+PORT_SETTING = "KITT_MEGA_PORT"   # the one setting that names the Mega's port
+BY_ID_DIR = "/dev/serial/by-id/"  # the only place that name may point into
+EXIT_NO_PORT = 4                  # the setting is missing or not a by-id name: systemd must not restart into it
 RETRY_S = 2.0
 
 READY_RE = re.compile(r"^READY\s+(\S+)(?:\s+(\d+)\b)?")
@@ -94,6 +104,28 @@ STABLE_S = 10.0            # READY and this long of normal reporting clear the r
 HELLO_AFTER_RESET_S = 2.0  # a Mega talking again after a reset without a READY is asked "?" (after its bootloader)
 REPORTING_FIRMWARE = ("kitt_mega", "mega_io")   # sketches that print a line every second
 DTR_LOW_S = 0.2
+
+
+class PortSettingError(ValueError):
+    """The Mega's port setting is missing or is not a /dev/serial/by-id/ name."""
+
+
+def mega_port(environ: Optional[dict] = None) -> str:
+    """The Mega's port from the one setting, ``KITT_MEGA_PORT``, as given. Raises PortSettingError.
+
+    The value must be a plain path under /dev/serial/by-id/ (no "..", no spaces or control characters). It is
+    not resolved: os.open follows the by-id link to whatever tty the Mega has today."""
+    env = os.environ if environ is None else environ
+    value = env.get(PORT_SETTING, "")
+    if not value.strip():
+        raise PortSettingError(f"{PORT_SETTING} is not set. Set it to the Mega's {BY_ID_DIR}... name "
+                               f"(ls -l {BY_ID_DIR} on the Pi); mega_feed has no default port.")
+    name = value[len(BY_ID_DIR):] if value.startswith(BY_ID_DIR) else ""
+    if (not name or "/" in name or name in (".", "..")
+            or any(ch.isspace() or not ch.isprintable() for ch in value)):
+        raise PortSettingError(f"{PORT_SETTING}={value!r} is not a {BY_ID_DIR}... name. Set it to the Mega's "
+                               f"by-id name (ls -l {BY_ID_DIR} on the Pi); mega_feed opens no other port.")
+    return value
 
 
 def pulse_dtr(fd: int) -> None:
@@ -647,8 +679,9 @@ def run(path: str, baud: int, tap, stop: threading.Event, open_fn: Callable[[str
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m services.pi_services.mega_feed",
                                      description="Hold the Arduino Mega's port: send its lines to the KITT Link "
-                                                 "Monitor and relay the track-power lamp's letters to it.")
-    parser.add_argument("--port", default=DEFAULT_PORT, help=f"the Mega's serial device (default {DEFAULT_PORT})")
+                                                 "Monitor and relay the track-power lamp's letters to it. "
+                                                 f"The port is the Mega's {BY_ID_DIR}... name in the "
+                                                 f"environment variable {PORT_SETTING}; there is no default.")
     parser.add_argument("--baud", type=int, default=115200, choices=sorted(BAUDS))
     parser.add_argument("--socket", default=None, help="tap socket path (default: as link_tap.default_socket_path)")
     parser.add_argument("--lamp-socket", default=None,
@@ -658,6 +691,11 @@ def main(argv: Optional[list] = None) -> int:
                         help="send no Pi temperature bar letters (kitt_mega 2 then shows the bar as unknown)")
     parser.add_argument("--duration", type=float, help="exit after this many seconds")
     args = parser.parse_args(argv)
+    try:
+        port = mega_port()
+    except PortSettingError as exc:
+        print(f"mega_feed: not started, {exc}", file=sys.stderr)
+        return EXIT_NO_PORT
 
     tap = lt.LinkTap("rfid", path=args.socket, program="mega_feed")
     stop = threading.Event()
@@ -689,7 +727,7 @@ def main(argv: Optional[list] = None) -> int:
         timer.daemon = True
         timer.start()
     try:
-        run(args.port, args.baud, tap, stop, relay=relay)
+        run(port, args.baud, tap, stop, relay=relay)
     finally:
         if server is not None:
             server.close()

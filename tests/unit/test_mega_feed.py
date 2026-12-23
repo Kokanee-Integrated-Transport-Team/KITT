@@ -778,8 +778,9 @@ class MainTests(unittest.TestCase):
             original = mf.run
             mf.run = fake_run
             try:
-                code = mf.main(["--port", "/dev/fake", "--socket", os.path.join(folder, "tap.sock"),
-                                "--lamp-socket", blocker, "--duration", "0.01"])
+                with mock.patch.dict(os.environ, {mf.PORT_SETTING: "/dev/serial/by-id/usb-fake-if00"}):
+                    code = mf.main(["--socket", os.path.join(folder, "tap.sock"),
+                                    "--lamp-socket", blocker, "--duration", "0.01"])
             finally:
                 mf.run = original
         self.assertEqual(code, 0)

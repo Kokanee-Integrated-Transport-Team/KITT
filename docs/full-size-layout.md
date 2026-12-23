@@ -243,7 +243,7 @@ placeholders.
 
 ## 6. Pi to many boards
 
-**Test table:** one Mega over USB (`/dev/ttyACM0`), owned by `mega_feed`, which is the only program
+**Test table:** one Mega over USB (its `/dev/serial/by-id/...` name in `KITT_MEGA_PORT`), owned by `mega_feed`, which is the only program
 allowed to open it. A second Mega or CH340 clone can swap `/dev/tty*` names (EPICAC note), so boards
 are opened by `/dev/serial/by-id`.
 
