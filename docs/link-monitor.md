@@ -600,8 +600,9 @@ pre-restore backup, then restores. Below that are the newest admin changes from 
 
 A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
 The tab appears only in developer mode (`dev` in the Console; D-217, owner, 2026-12-19). KITT LINK
-builds its page the first time developer mode is on, so outside developer mode no Cirkitt code runs.
-When developer mode ends the tab is hidden; the page stays built, so an unsaved draft is kept. The
+builds its page the first time developer mode is on; the page is not built until then.
+Save draft, Export patch and Build Export need developer mode, are refused in a remote session
+(D-497, view only), and are checked again after their file dialog closes. When developer mode ends the tab is hidden; the page stays built, so an unsaved draft is kept. The
 `--cirkitt-preview` flag that gated the tab before is still accepted but ignored. The
 tab reads `hardware/wiring/kitt-system.toml`, the wiring files it includes, `hardware/parts/` and the
 device inventory. It never writes them: edits go to a draft on the Pi (Edit draft, below). Export

@@ -3623,19 +3623,22 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
     # -- Cirkitt Designer (developer mode; edits only as a draft, never the repository; cirkitt_gui.py) --
     # An empty holder keeps the notebook's page numbers in step with TABS. The page itself is built inside
-    # it only the first time developer mode is on (D-217, build_cirkitt below), so outside developer mode
-    # no Cirkitt code runs. When developer mode ends the tab is hidden with the other developer tabs; the
+    # it only the first time developer mode is on (D-217, build_cirkitt below); the page is not built
+    # until then. When developer mode ends the tab is hidden with the other developer tabs; the
     # page stays built, so an unsaved draft edit is not lost. It can never stop KITT LINK from starting:
     # if a wiring or part file is broken, the tab says so instead (cgui.safe_page).
     cirkitt_page = Gtk.Box()
     cirkitt: dict = {}
 
+    def cirkitt_guard(what: str) -> str:
+        # Save draft, Export patch and Build Export: developer mode, and never from a remote session (D-497).
+        return lad.cirkitt_output_refused(dev_view(), session.may_output, what)
+
     def build_cirkitt() -> None:
-        if cirkitt.get("built"):
-            return
         cirkitt["built"] = True
         page, helpers = cgui.safe_page(Gtk, Gdk, args.system, pathlib.Path(args.data_dir) / "cirkitt",
-                                       lambda: (state, mono_clock(), lm.fmt_age))   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
+                                       lambda: (state, mono_clock(), lm.fmt_age),   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
+                                       cirkitt_guard)
         cirkitt.update(helpers)
         cirkitt_page.pack_start(page, True, True, 0)
         page.show_all()
@@ -3679,7 +3682,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         on = admin_view()
         dev = dev_view()
         shown = lad.visible_tabs(on, lap_active(), dev)
-        if "cirkitt" in shown:
+        if lad.cirkitt_build_due(shown, bool(cirkitt.get("built"))):
             build_cirkitt()                   # first time in developer mode (D-217)
         if on:
             text = lad.banner_text(session.user, session.remaining_s(), snapshot_admin and not session.is_admin(),

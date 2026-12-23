@@ -22,7 +22,7 @@ import json
 import pathlib
 import re
 from collections import deque
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from services.pi_services import beer_orders as bo
 from services.pi_services import kitt_admin as ka
@@ -66,6 +66,21 @@ def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False
             return developer
         return True
     return tuple(t for t in TABS if shown(t))
+
+
+def cirkitt_build_due(shown: Sequence[str], built: bool) -> bool:
+    """True when KITT LINK must build the Cirkitt Designer page now: the tab is shown (developer mode,
+    D-217) and the page is not built yet. It is built once, the first time developer mode is on."""
+    return "cirkitt" in shown and not built
+
+
+def cirkitt_output_refused(developer: bool, may_output: Callable[[str], str], what: str) -> str:
+    """'' if the Cirkitt tab may write a file (``what``: Save draft, Export patch, Build Export), else
+    the refusal text. Needs developer mode (D-217), and a remote session is view only (D-497,
+    ``may_output``). Checked before and again after a Save or Export dialog."""
+    if not developer:
+        return f"Refused: {what}. Developer mode is off (D-217)."
+    return may_output(what)
 
 
 LAP_KEY_TO_LAP, LAP_KEY_STOP, LAP_KEY_DROP = "to lap", "stop", "drop"

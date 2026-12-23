@@ -27,6 +27,10 @@ STATUSES = (ls.PLACEHOLDER, ls.KNOWN)
 REF_PREFIX = {"resistor": "R", "led": "D", "track-section": "TR", "rail-section": "TR", "psu-dc": "PS"}
 
 
+SAVE_DRAFT = "save the Cirkitt draft"
+EXPORT_PATCH = "export the Cirkitt draft as a patch"
+
+
 def ref_prefix(part: str) -> str:
     return REF_PREFIX.get(part, "U")
 
@@ -85,10 +89,12 @@ def parse_current(text: str) -> Optional[float]:
 
 class EditorBar:
     def __init__(self, Gtk, model, changed: Callable[[bool], None], selection: Callable[[], Optional[Tuple[str, str]]],
-                 parent: Callable[[], object]) -> None:
+                 parent: Callable[[], object], guard: Optional[Callable[[str], str]] = None) -> None:
         """``changed(keep_view)``: refresh the tab after a change. ``selection()``: the picked
-        ("place"|"wire", id). ``parent()``: the window, for dialogs."""
+        ("place"|"wire", id). ``parent()``: the window, for dialogs. ``guard(what)``: "" if a file may
+        be written, else the refusal text (KITT LINK: developer mode and D-497); None allows it."""
         self.Gtk, self.model, self.changed, self.selection, self.parent = Gtk, model, changed, selection, parent
+        self.guard = guard
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
         self.toggle = Gtk.ToggleButton(label="Edit draft")
@@ -380,7 +386,16 @@ class EditorBar:
     def _redo(self, *_args) -> None:
         self._do(lambda: f"Redid: {self.model.draft.redo()}.")
 
+    def _refused(self, what: str) -> bool:
+        """True (and the refusal shown) if ``what`` may not write a file now (D-217, D-497)."""
+        why = self.guard(what) if self.guard is not None else ""
+        if why:
+            self.update(why, error=True)
+        return bool(why)
+
     def _save(self, *_args) -> None:
+        if self._refused(SAVE_DRAFT):
+            return
         if self.model.draft_dir is None:
             self.update("No folder to save drafts in.", error=True)
             return
@@ -392,6 +407,8 @@ class EditorBar:
         self.update(f"Draft saved in {folder}.")
 
     def _export(self, *_args) -> None:
+        if self._refused(EXPORT_PATCH):
+            return
         Gtk = self.Gtk
         try:
             diff = self.model.draft.diff()
@@ -417,6 +434,8 @@ class EditorBar:
             path = pathlib.Path(dialog.get_filename())
         finally:
             dialog.destroy()
+        if self._refused(EXPORT_PATCH):           # rechecked: the dialog may close after developer mode ends
+            return
         try:
             self.model.draft.export_patch(path)
         except ed.EditError as exc:

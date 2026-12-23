@@ -70,6 +70,65 @@ class TabTests(unittest.TestCase):
         self.assertIn("type dev", lad.check_tab_arg("cirkitt", True, False))
         self.assertEqual(lad.check_tab_arg("cirkitt", True, True), "")
 
+    def test_cirkitt_page_built_once_on_first_developer_view(self) -> None:
+        """C49 review: the page is not built in normal mode, admin mode or while a lap runs, and is built
+        exactly once, on the first developer-mode view (the gate run_gui uses, without a display)."""
+        built = {"n": 0}
+
+        def view(admin: bool, lap: bool, developer: bool) -> None:     # as apply_admin_view does
+            if lad.cirkitt_build_due(lad.visible_tabs(admin, lap, developer), built["n"] > 0):
+                built["n"] += 1
+
+        for admin, lap in ((False, False), (True, False), (False, True), (True, True)):
+            view(admin, lap, False)
+        self.assertEqual(built["n"], 0)
+        view(True, False, True)
+        self.assertEqual(built["n"], 1)
+        for state in ((True, False, True), (True, False, False), (False, False, False), (True, True, True)):
+            view(*state)
+        self.assertEqual(built["n"], 1)                                  # never a second time
+
+    def test_cirkitt_writes_refused_in_a_remote_session(self) -> None:
+        """D-497: Save draft, Export patch and Build Export are refused in a remote (view only) session,
+        and without developer mode (D-217)."""
+        from services.pi_services import cirkitt_editor_gui as ceg
+        from services.pi_services import cirkitt_gui as cgui
+
+        remote = lambda what: f"Refused: {what}. This session is remote (ssh), so it is view only (D-497)."
+        local = lambda what: ""
+        for what in (ceg.SAVE_DRAFT, ceg.EXPORT_PATCH, cgui.BUILD_EXPORT):
+            self.assertIn("D-497", lad.cirkitt_output_refused(True, remote, what))
+            self.assertIn("Developer mode is off", lad.cirkitt_output_refused(False, local, what))
+            self.assertEqual(lad.cirkitt_output_refused(True, local, what), "")
+        guard = lambda what: lad.cirkitt_output_refused(True, remote, what)
+
+        class Fake:                    # an EditorBar without GTK: the refusal comes before any widget
+            _refused = ceg.EditorBar._refused
+
+            def __init__(self) -> None:
+                self.guard, self.said, self.Gtk = guard, [], None
+                self.model = None      # Save and Export must not reach the draft
+
+            def update(self, text: str, error: bool = False) -> None:
+                self.said.append((text, error))
+
+        save = Fake()
+        ceg.EditorBar._save(save)
+        self.assertEqual(len(save.said), 1)
+        self.assertIn("save the Cirkitt draft", save.said[0][0])
+        self.assertIn("D-497", save.said[0][0])
+        self.assertTrue(save.said[0][1])
+        patch = Fake()
+        ceg.EditorBar._export(patch)
+        self.assertIn("export the Cirkitt draft as a patch", patch.said[0][0])
+        self.assertIn("D-497", patch.said[0][0])
+        model = cgui.Model(cgui.ls.DEFAULT_SYSTEM)
+        self.assertEqual(cgui.build_export_check(model), (True, ""))
+        allowed, why = cgui.build_export_check(model, guard)
+        self.assertFalse(allowed)
+        self.assertIn("export the Cirkitt build files", why)
+        self.assertIn("D-497", why)
+
     def test_cirkitt_preview_flag_is_ignored(self) -> None:
         """The flag is still accepted, so old command lines start, but it shows nothing."""
         from services.pi_services import link_monitor_gui as gui
