@@ -109,6 +109,11 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v109, sent to Bassam II 05:06 UTC 2026-12-23 at `scratchpad/dash/v109.html`, sha256 `ed31595e` (399,312 bytes), on
+  v108: the Waiting on you strip's approved chips are in CAD (shared helper cadText).
+- **v108 LIVE** as `1798002324-497c` (published by Bassam II over v107 `1798001563-ef8a`; live sha256 checked identical).
+  Bassam II added a category to the 10 fin rows; Ron XXI drafts meta/expenses after 06:30 UTC; 'Spent' waits on the
+  owner's answer about what the panel may show.
 - v108, sent to Bassam II 05:03 UTC 2026-12-23 at `scratchpad/dash/v108.html`, sha256 `ce920ecc` (399,113 bytes), on
   v107: owner 'PARTS AND COSTS' (rename to Expenses, all CAD, projected range plus realized by category as a chart).
   A meter list per category: spent, approved not bought, projected band, overrun tick; tiles; a table view; items in
