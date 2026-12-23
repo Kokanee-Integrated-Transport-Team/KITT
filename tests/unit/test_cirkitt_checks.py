@@ -1589,5 +1589,41 @@ class CirkittLaunchSafetyTests(unittest.TestCase):
                 self.assertEqual(found, set(), f"{name} imports {found}")
 
 
+class MainsLinkTests(unittest.TestCase):
+    """D-612: the link level marks mains by net, place or volts, for any kind (F6, N2, N5)."""
+
+    def mains_rows(self, data, title):
+        report = cc.run_checks(ls.parse_system(data), "bench")
+        return [(r.check, r.verdict) for r in report.results if title in r.subject]
+
+    def test_mains_devices_by_place(self) -> None:
+        data = bench()
+        data["devices"].append(device("strip", "power", 540))
+        data["links"] += [link("mains", "strip", net="ac"), link("strip", "lamp", net="ac")]
+        self.assertEqual(cc.mains_devices(ls.parse_system(data)), {"mains", "strip"})   # the 12 V supply is not
+
+    def test_n5_a_mains_link_tagged_dc_reads_not_checked(self) -> None:
+        data = bench()
+        data["links"][0].update(net="dc", volts=120.0)
+        rows = self.mains_rows(data, "MAINS")
+        self.assertIn(("mains", cc.SKIP), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+    def test_f6_a_logic_link_with_net_ac_is_mains(self) -> None:
+        data = bench()
+        data["links"][3].update(net="ac")                                       # mega -> lamp, logic
+        rows = self.mains_rows(data, "LAMP")
+        self.assertIn(("mains", cc.SKIP), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+    def test_a_link_above_30_v_is_mains_and_keeps_its_fail(self) -> None:
+        data = bench()
+        data["links"][1].update(volts=48.0, awg=30, length_m=5.0, current_a=3.0)      # psu -> csb1
+        rows = self.mains_rows(data, "PSU")
+        self.assertIn(("mains", cc.SKIP), rows)
+        self.assertIn(cc.FAIL, [v for _c, v in rows])
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+
 if __name__ == "__main__":
     unittest.main()

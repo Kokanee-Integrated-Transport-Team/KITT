@@ -271,5 +271,19 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
 
+class MainsGroupTests(unittest.TestCase):
+    """D-612 F7: group nets are validated, and a group above 30 V is mains whatever its net."""
+
+    def test_an_unknown_group_net_is_refused(self) -> None:
+        with self.assertRaises(tr.RoutingError):
+            load_text(HEAD + '[[groups]]\nid = "m"\ntitle = "M"\ndraw = "#000000"\nnet = "AC"\n')
+
+    def test_a_group_above_30_v_is_not_checked(self) -> None:
+        text = (HEAD + '[[groups]]\nid = "hv"\ntitle = "HV"\ndraw = "#000000"\nnet = "lvdc"\nvolts = 120.0\n'
+                + run("H", "hv", "[[0, 0], [10, 0]]"))
+        r = load_text(text)
+        self.assertEqual([c.verdict for c in tr.check_run(r, r.run("H"))], [cc.SKIP])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -323,5 +323,63 @@ class WireCheckTests(unittest.TestCase):
                            "ratings": {"wire_awg": [16]}}, "x")
 
 
+class MainsByPlaceOrVoltsTests(unittest.TestCase):
+    """D-612: a wire is mains by its link's net, its place or its volts, never only by an ac tag."""
+
+    def bench_wiring(self, data, wire, mains_place=False):
+        system = ls.parse_system(data)
+        place = [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"}]
+        if mains_place:
+            place.append({"id": "mains", "part": "rail", "ref": "X1"})
+        return cm.parse_wiring(system, parts(), [("bench.toml", {"schema_version": 1, "place": place, "wires": [wire]})])
+
+    def rows(self, w):
+        return [(r.check, r.verdict) for r in wc.run(w) if r.subject.startswith("W1 ")]
+
+    def test_f1_a_wire_with_no_link_on_the_mains_side_is_not_checked(self) -> None:
+        # Before: wire current OK from the low-voltage table.
+        w = self.bench_wiring(load_bench.bench(), {"id": "W1", "from": "mains:RAIL_1", "to": "psu:V_POS", "awg": 18,
+                                                   "length_m": 1.0, "current_a": 1.0}, mains_place=True)
+        self.assertEqual(self.rows(w), [("mains", cc.SKIP)])
+        self.assertIn("on the mains side", wc.mains_reason(w, w.wires[0]))
+        self.assertEqual(wc.mains_wires(w), ["W1"])
+
+    def test_n2_a_non_power_link_from_the_mains_device_is_mains(self) -> None:
+        data = load_bench.bench()
+        data["links"].append(load_bench.link("mains", "csb1", "logic"))             # no net, not power
+        w = self.bench_wiring(data, {"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18,
+                                     "length_m": 1.0, "current_a": 1.0, "link": "mains -> csb1"})
+        self.assertEqual(self.rows(w), [("mains", cc.SKIP)])
+
+    def test_n5_a_mains_conductor_tagged_dc_is_never_ok(self) -> None:
+        data = load_bench.bench()
+        data["links"][0].update(net="dc", volts=120.0)
+        w = self.bench_wiring(data, {"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18,
+                                     "length_m": 1.0, "current_a": 1.0, "link": "mains -> psu"})
+        self.assertEqual(self.rows(w), [("mains", cc.SKIP)])
+        self.assertEqual(wc.worst_by_wire(wc.run(w))["W1"], cc.SKIP)
+
+    def test_a_link_above_30_v_is_mains_by_volts(self) -> None:
+        data = load_bench.bench()
+        data["links"][1].update(volts=48.0)                                          # psu -> csb1, net dc
+        w = self.bench_wiring(data, {"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18,
+                                     "length_m": 1.0, "current_a": 1.0, "link": "psu -> csb1"})
+        self.assertEqual(self.rows(w), [("mains", cc.SKIP)])
+        self.assertIn("48 V", wc.mains_reason(w, w.wires[0]))
+
+    def test_a_12_v_wire_is_still_checked(self) -> None:
+        w = self.bench_wiring(load_bench.bench(), {"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18,
+                                                   "length_m": 1.0, "current_a": 1.0, "link": "psu -> csb1"})
+        self.assertEqual(self.rows(w), [("wire current", cc.OK), ("wire voltage drop", cc.OK)])
+        self.assertEqual(wc.mains_wires(w), [])
+
+    def test_m2_a_mains_wire_does_not_ask_for_the_link_voltage_or_current(self) -> None:
+        # Before: two CANNOT CHECK rows asking for the running current, for checks that are out of scope.
+        data = load_bench.bench()
+        w = self.bench_wiring(data, {"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18,
+                                     "length_m": 1.0, "link": "mains -> psu"})
+        self.assertEqual(self.rows(w), [("mains", cc.SKIP)])
+
+
 if __name__ == "__main__":
     unittest.main()
