@@ -1061,7 +1061,7 @@ class MainsEveryPinTests(unittest.TestCase):
         (level, text), = self.findings([("W1", "csb1:T1", "r1:1")])
         self.assertEqual(level, ce.CANNOT)                       # a passive terminal with no rating
         self.assertIn("pin 1", text)
-        self.assertEqual([lv for lv, _t in self.findings([("W1", "csb1:T1", "det:SENSE_IN")])], [ce.OK])   # pass-through
+        self.assertEqual([lv for lv, _t in self.findings([("W1", "csb1:T1", "det:SENSE_IN")])], [ce.CANNOT, ce.CANNOT])   # R6-N1: an unrated sense loop is judged
 
 
 class Round3Tests(unittest.TestCase):
@@ -1223,13 +1223,13 @@ class Round5Tests(unittest.TestCase):
     def on_mains(self, ident, kind="power"):
         return self.bench([(ident, kind)], [("mains", ident, {"net": "ac"}), (ident, "lamp", {"net": "ac"})])
 
-    def test_r4n1_a_strip_rated_125_v_still_carries_mains(self) -> None:
+    def test_r4n1_a_strip_rated_125_v_still_takes_mains(self) -> None:
         strip = [{"id": "strip", "part": "strip125", "ref": "X2"}]
         found = self.findings([("W1", "strip:L", "mega:VIN")], self.on_mains("strip"), strip)
         self.assertIn(ce.ERROR, [lv for lv, _t in found])
         self.assertNotIn(ce.ERROR, [lv for lv, _t in self.findings([("W1", "mains:RAIL", "strip:L")], self.on_mains("strip"), strip)])
 
-    def test_r4n1_a_relay_rated_125_v_carries_mains_on_its_contacts_only(self) -> None:
+    def test_r4n1_a_relay_rated_125_v_has_mains_on_its_contacts_only(self) -> None:
         relay, data = [{"id": "relay", "part": "relay125", "ref": "K1"}], self.on_mains("relay", "controller")
         found = self.findings([("W1", "relay:COM", "mega:VIN")], data, relay)
         self.assertIn(ce.ERROR, [lv for lv, _t in found])
@@ -1410,3 +1410,87 @@ class Round6Tests(unittest.TestCase):
                                         {"id": "y", "title": "Y", "part": "one", "ref": "J2"}])
         self.assertEqual(level, ce.CANNOT)
         self.assertIn("STRIP: its output voltage", text)
+
+
+_REAL = {k: v for k, v in cm.load_parts().items()
+         if k in ("adafruit-pca9685-815", "pololu-mini-maestro-12", "arduino-mega-2560")}
+
+
+class Round7Tests(unittest.TestCase):
+    """#261 round 7 (Ron XXII review at 2eb0cb9): R6-N1 to R6-N3, R6-N6 and the open choice. Figures are literal."""
+
+    PARTS = {**Round6Tests.PARTS, **_REAL,
+             "c1249": _pp("c1249", [("COIL", "power_in", 5.0), ("COM", "passive", 124.9)]),
+             "c1250": _pp("c1250", [("COIL", "power_in", 5.0), ("COM", "passive", 125.0)]),
+             "ssr32": _pp("ssr32", [("CTRL_POS", "power_in", 32.0), ("CTRL_NEG", "passive", 32.0),
+                                    ("L1", "passive", 250.0), ("T1", "passive", 250.0)],
+                          loads=[{"plus": "CTRL_POS", "minus": "CTRL_NEG"}]),
+             "strip0": _pp("strip0", [("L_IN", "passive", None), ("L_OUT", "passive", None)]),
+             "rec": _pp("rec", [("L", "passive", 250.0), ("N", "passive", 250.0), ("PE", "passive", None)])}
+    bench = Round3Tests.bench
+    findings = Round3Tests.findings
+    on_mains = Round5Tests.on_mains
+    relay = Round6Tests.relay
+    ONE = [{"id": "x", "title": "X", "part": "one", "ref": "J1"}]
+
+    def dcc(self, part, pin):
+        data = self.bench()
+        data["links"][2]["volts"] = 18.0                                        # csb1 -> track, net dcc
+        return [lv for lv, _t in self.findings([("W1", "csb1:T1", f"u:{pin}", {"link": "csb1 -> track"})], data,
+                                               [{"id": "u", "title": "U", "part": part, "ref": "U9"}])]
+
+    def test_r6n1_dcc_on_a_rated_bridged_pin_is_an_error(self) -> None:
+        for part, pin in (("adafruit-pca9685-815", "SDA_L"), ("adafruit-pca9685-815", "VCC_L"),
+                          ("pololu-mini-maestro-12", "VIN")):
+            found = self.dcc(part, pin)
+            self.assertIn(ce.ERROR, found, (part, pin))
+            self.assertNotIn(ce.OK, found, (part, pin))
+
+    def test_r6n1_dcc_on_an_unrated_bridged_pin_is_not_ok(self) -> None:
+        for part, pin in (("pololu-mini-maestro-12", "GND"), ("arduino-mega-2560", "GND1")):
+            found = self.dcc(part, pin)
+            self.assertTrue(found, (part, pin))
+            self.assertLessEqual(set(found), {ce.ERROR, ce.CANNOT}, (part, pin))
+
+    def test_r6n2_a_32_v_ssr_control_input_is_low_voltage(self) -> None:
+        found = [lv for lv, _t in self.relay("ssr32", [("W1", "mega:OUT", "relay:CTRL_POS")])]
+        self.assertNotIn(ce.ERROR, found)
+        self.assertNotIn(ce.WARN, found)
+        self.assertIn(ce.ERROR, [lv for lv, _t in self.relay("ssr32", [("W1", "mains:RAIL", "relay:CTRL_POS")])])
+
+    def test_r6n3_the_mains_line_is_125_v(self) -> None:
+        self.assertEqual(ce.MAINS_RATED_V, 125.0)                              # D-658
+        (level, _t), = self.relay("c1249", [("W1", "mains:RAIL", "relay:COM")])
+        self.assertEqual(level, ce.ERROR)
+        (level, _t), = self.relay("c1250", [("W1", "mains:RAIL", "relay:COM")])
+        self.assertEqual(level, ce.CANNOT)
+
+    def test_r6n3_m22_an_unknown_pin_of_a_mains_side_part_onto_a_low_pin_is_cannot(self) -> None:
+        (level, text), = self.findings([("W1", "relay:GND", "x:P")], self.on_mains("relay", "controller"),
+                                       [{"id": "relay", "part": "relayG", "ref": "K1"}] + self.ONE)
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("whether pin GND is on mains", text)
+
+    def test_r6n3_m23_the_real_mega_further_down_gets_no_unknown_rows(self) -> None:
+        parts = dict(self.PARTS, rated=self.PARTS["arduino-mega-2560"])
+        with mock.patch.object(Round7Tests, "PARTS", parts):
+            found = self.findings([("W1", "mega:GND1", "x:P")], Round4Tests.unrated_psu(self), self.ONE)
+        self.assertFalse([t for lv, t in found if lv in (ce.ERROR, ce.CANNOT)], found)
+
+    def test_open_choice_an_unrated_strip_fed_from_mains_is_cannot_once(self) -> None:
+        strip = [{"id": "strip", "part": "strip0", "ref": "X2"}]
+        found = self.findings([("W1", "mains:RAIL", "strip:L_IN"), ("W2", "strip:L_OUT", "x:P")],
+                              self.on_mains("strip"), strip + self.ONE)
+        asks = [t for lv, t in found if lv == ce.CANNOT and "does not rate pins L_IN, L_OUT for mains" in t]
+        self.assertEqual(len(asks), 1, found)
+        self.assertNotIn(ce.OK, [lv for lv, _t in found])
+
+    def test_open_choice_the_source_stays_quiet(self) -> None:
+        (level, _t), = self.relay("c1250", [("W1", "mains:RAIL", "relay:COM")])
+        self.assertEqual(level, ce.CANNOT)                                    # the relay's row; none for the outlet
+
+    def test_r6n6_an_unrated_pe_on_a_rated_receptacle_is_cannot(self) -> None:
+        rec = [{"id": "rec", "part": "rec", "ref": "J2"}]
+        (level, text), = self.findings([("W1", "mains:RAIL", "rec:PE")], self.on_mains("rec"), rec)
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("does not rate pins PE for mains", text)

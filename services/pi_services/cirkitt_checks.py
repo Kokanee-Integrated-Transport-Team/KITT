@@ -1,7 +1,7 @@
 """Cirkitt Designer, first step: gauge, load and voltage-drop checks over KITT's wiring file.
 
 Reads hardware/wiring/kitt-system.toml (the one wiring model, see docs/cirkitt-designer.md) and
-checks every link that carries power, plus every resistor-and-LED link:
+checks every link with power on it, plus every resistor-and-LED link:
 
 - wire current against the gauge's two ratings (cirkitt_wire.RATING_BASIS says what they are), derated
   by cirkitt_wire.factor: a link's bundle counts every wire with load current run together, its own
@@ -46,7 +46,7 @@ checks every link that carries power, plus every resistor-and-LED link:
   power net), or with an
   untagged power link in or out, makes its DCC links CANNOT CHECK too. A DCC wire whose known trip
   already exceeds its gauge stays FAIL, with the missing facts listed;
-- fuses against the wire they protect and the load they carry;
+- fuses against the wire they protect and the load current they pass;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
 - each supply's load against its rating, and a booster's trip current against its supply.
 
@@ -372,11 +372,11 @@ def link_current(system: ls.System, link: ls.Link, _seen: Optional[Set[int]] = N
     seen.add(id(link))
     dst = system.devices[link.dst]
     if link.elec.net == "dcc" and dst.kind != "track":
-        # A feeder (through a detector's sense loop, say) carries its block's share of the track
+        # A feeder (through a detector's sense loop, say) has its block's share of the track
         # current; the detector draws nothing from it.
         return None, [f"{describe(system, link)}: running current through this feeder (current_a)"]
     if dst.kind == "track":
-        # A track's feeders carry parts of the same current, so they are not added up.
+        # A track's feeders each pass part of the same current, so they are not added up.
         if dst.elec.draw_a is not None:
             return dst.elec.draw_a, []
         return None, [f"{dst.title}: worst-case draw of the trains on it (draw_a), or current_a on the link"]

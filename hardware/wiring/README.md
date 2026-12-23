@@ -71,24 +71,15 @@ wiring).
 true`, a supply with `supply_v` above 30 V, or a device with no power feed that an `ac` link leaves (the
 outlet) is on the mains side, and so is every device fed from it, except a supply whose `supply_v` is 30
 V or less (a PSU). A link is mains when it is tagged `ac`, touches a mains-side device, or is above 30 V;
-a wire is mains when its link is, or when its pins join a mains-side device. Mains rows are NOT CHECKED:
+Mains rows are NOT CHECKED:
 OK rows are dropped, WARN and FAIL rows stay. A device downstream of mains whose voltage cannot be told
 (a supply with no `supply_v`, or one whose links out are tagged `dc` or `dcc`, even with `volts` on them)
 gives its links, and wires joined to it, a `mains side` CANNOT CHECK row asking for `supply_v` on the
 device where the doubt starts; no row of theirs reads OK. A logic link counts as mains by place only when
 it leaves a mains-side device. The ERC's voltage-domain rule reports a conductor that joins two domains
-(mains, DCC, DC of different voltages) as ERROR. On mains, every pin of a part rated for low voltage is
-ERROR, a power supply's output pins included; a pin rated 125 V or more (a PSU's AC input) and a pin whose part file says nothing are CANNOT CHECK. The mains line is 125 V (D-658,
-`MAINS_RATED_V` in cirkitt_erc.py). On a mains-side part, a pin rated 30 V or more is on mains whatever
-its port or type, and is judged against the line: below it, ERROR; at or above it, CANNOT CHECK. A
-part-file mark that contradicts such a rating gets a WARN. A pin the part file marks as low voltage (a
-`[[drives]]` or `[[loads]]` pin, a logic pin, or a pin rated below 30 V) is off mains, and mains onto it
-is ERROR. An unmarked, unrated pin is on mains on a part with no low-voltage marks (an outlet or strip,
-not reported), and CANNOT CHECK on a part that has them (a relay module's coil GND). A wire is mains by
-its link, or by a pin of a mains-side device that is on mains (the same pin classes). On a part that is
-not mains-side, a pin reached by mains is ERROR when the part file rates it below the line or marks it or
-the part low voltage, and CANNOT CHECK when it does not say. A `[[loads]]` port takes the kind its part
-file states; with no kind it takes DCC on a system device of kind `track` and DC elsewhere. 30 V is the
+(mains, DCC, DC of different voltages) as ERROR. On mains, every pin of a part rated for low voltage is ERROR, a power supply's output pins included; a pin rated 125 V or more (a PSU's AC input) is CANNOT CHECK, and an unrated pin is judged by the rest of its part file (below). The mains line is 125 V (D-658,
+`MAINS_RATED_V` in cirkitt_erc.py). On a mains-side part, a pin rated 125 V or more is on mains whatever its port or type, and a part-file mark on it gets a WARN. A pin the part file marks as low voltage (a
+`[[drives]]` or `[[loads]]` pin, a logic pin, or a pin rated below 30 V) is off mains, and mains onto it is ERROR; this includes a marked pin rated 30 V to 124.9 V (an SSR control input rated 32 V). An unmarked pin rated 30 V or more is on mains. A pin on mains is judged against the line: below it, ERROR; at or above it, CANNOT CHECK. An unmarked, unrated pin is CANNOT CHECK on a part that has low-voltage marks (a relay module's coil GND). On a part with no low-voltage marks it is on mains: the source (a mains-side device that no mains-side device feeds, the outlet) is not reported, and a part fed from the mains side (a strip, terminal block or receptacle) gets one CANNOT CHECK row per part asking for `v_max`, so a part file that leaves the rating out never reads cleaner than one that gives it. A wire is mains by its link, or by a pin of a mains-side device that is on mains (the same pin classes). On a part that is not mains-side, a pin reached by mains is ERROR when the part file rates it below the line or marks it or the part low voltage, and CANNOT CHECK when it does not say. On DCC, every pin reached is judged, pins joined by a bridge included: a rated pin below the track voltage is ERROR and an unrated one CANNOT CHECK, so a sense loop reads OK only when its part file rates the pins. A `[[loads]]` port takes the kind its part file states; with no kind it takes DCC on a system device of kind `track` and DC elsewhere. 30 V is the
 CSA C22.1 extra-low-voltage limit as remembered (UNVERIFIED); it may only ever be lowered (D-578).
 Limits: line, neutral and earth are one mains domain; an outlet whose links are all tagged another net,
 with no `supply_v`, `mains = true` or `volts` above 30 V, is not found; an unrated supply with only a
