@@ -94,6 +94,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 from services.pi_services import admin_token as at
 from services.pi_services import beer_orders as bo
 from services.pi_services import cirkitt_gui as cgui
+from services.pi_services import cirkitt_test as ctest
 from services.pi_services import kitt_admin as ka
 from services.pi_services import kitt_backup as kb
 from services.pi_services import kitt_mute as km
@@ -3638,7 +3639,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         cirkitt["built"] = True
         page, helpers = cgui.safe_page(Gtk, Gdk, args.system, pathlib.Path(args.data_dir) / "cirkitt",
                                        lambda: (state, mono_clock(), lm.fmt_age),   # LIVE: in-memory reads; reports age on the monotonic clock (D-358)
-                                       cirkitt_guard)
+                                       cirkitt_guard,
+                                       # Test panel: the same guard, a strict line in the admin audit, the session's user
+                                       ctest.Recorder(cirkitt_guard, session.audit, lambda: session.user))
         cirkitt.update(helpers)
         cirkitt_page.pack_start(page, True, True, 0)
         page.show_all()

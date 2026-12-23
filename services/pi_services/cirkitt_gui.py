@@ -1,7 +1,7 @@
 """KITT LINK's Cirkitt Designer tab (docs/cirkitt-designer.md).
 
 Five panels, as designed: Design (with the draft editor and Devices & pins), Simulate and Build work;
-Test and LIVE say which step brings them.
+Test (passive commissioning, cirkitt_test_gui.py) and LIVE are read only towards the layout.
 
 - Design: the pin-level wiring (cirkitt_model.py) drawn with Cairo. Wires in their insulation
   colour, wider for heavier gauges, dashed while a placeholder. Mouse wheel zooms, drag pans,
@@ -36,13 +36,13 @@ from services.pi_services import kitt_inventory as ki
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_scene as cs
 from services.pi_services import cirkitt_scope as cscope
+from services.pi_services import cirkitt_test as ctest
+from services.pi_services import cirkitt_test_gui as ctg
 from services.pi_services import cirkitt_wirechecks as wc
 from services.pi_services import link_admin as lad
 from services.pi_services import link_system as ls
 
 PANELS = ("Design", "Simulate", "Build", "Test", "LIVE")
-LATER = {"Test": "Test (passive commissioning steps) comes in step 9 of docs/cirkitt-designer.md.",
-}
 VERDICT_COLOURS = {cc.FAIL: "#C62828", ce.ERROR: "#C62828", cc.WARN: "#B45309", cc.OK: "#1A7F37",
                    cc.CANNOT: "#5F5F5F", cc.SKIP: "#8A8A8A", ce.INFO: "#8A8A8A"}
 VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.WARN, cc.CANNOT, cc.OK, ce.INFO, cc.SKIP))}
@@ -611,11 +611,12 @@ class Canvas:
 
 
 def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
-              live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None):
+              live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None,
+              recorder: Optional[ctest.Recorder] = None):
     """build_page, but anything that goes wrong gives a page saying why instead of an exception, so the
     Cirkitt tab can never stop KITT LINK (Monitor, HALT banner, STOP LAP) from starting."""
     try:
-        return build_page(Gtk, Gdk, system_path, draft_dir, live_source, guard)
+        return build_page(Gtk, Gdk, system_path, draft_dir, live_source, guard, recorder)
     except Exception as exc:
         note = Gtk.Label(xalign=0, yalign=0)
         note.set_line_wrap(True)
@@ -630,11 +631,13 @@ def unavailable_text(exc: BaseException) -> str:
 
 
 def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
-               live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None):
+               live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None,
+               recorder: Optional[ctest.Recorder] = None):
     """The tab's page. Returns (page widget, helpers dict) where helpers has "reload" and "pick"
     (for tests and snapshots). ``live_source()``: (KITT LINK's MonitorState, now, fmt_age), read in
     memory by the LIVE panel. ``guard(what)``: "" if Save draft, Export patch or Build Export may write
-    now, else the refusal text (KITT LINK passes developer mode and D-497)."""
+    now, else the refusal text (KITT LINK passes developer mode and D-497). ``recorder``: the Test
+    panel's guard, strict admin audit and session user (None: the Test panel refuses every record)."""
     model = Model(pathlib.Path(system_path), pathlib.Path(draft_dir) if draft_dir else None)
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     page.set_border_width(6)
@@ -1089,10 +1092,10 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
 
     export_button.connect("clicked", export)
 
-    for name in ("Test",):
-        later = Gtk.Label(label=LATER[name])
-        later.set_line_wrap(True)
-        panels.append_page(later, Gtk.Label(label=name))
+    # -- Test: passive commissioning (cirkitt_test.py, cirkitt_test_gui.py). Nothing sent to any board. --
+    test_panel = ctg.TestPanel(Gtk, model, live_source, pathlib.Path(draft_dir) if draft_dir else None,
+                               lambda: page.get_toplevel(), recorder)
+    panels.append_page(test_panel.box, Gtk.Label(label="Test"))
 
     # -- LIVE: the wiring coloured by what KITT LINK already hears. READ ONLY (cirkitt_live.py). --
     live_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -1170,6 +1173,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         if markup is not None:
             status.set_markup(markup)
         fill_build()
+        test_panel.refresh()                                      # the wiring changed: steps again
         scope_fill_channels()                                     # the wiring changed: new channel lists
         scope_state["result"], scope_state["message"] = None, ""
         scope_draw()
