@@ -431,3 +431,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:07 UTC: backlog 8 open as #268 (turnout driver abstraction) at 7765476, CI pass, sent to Ron XX. Job 11 (B5/B6 ERC rule, backlog 9) started with the same worker. Usage 5-hour 36 %, weekly 64 %. Running: #256 round, #257 round, job 11.
 - 2026-12-23 02:07 UTC: #256 round 0c9e400 (T1 to T6, minors), CI pass, sent to Ron XX. Running: #257 round, job 11.
 - 2026-12-23 02:09 UTC: #257 round f6d72fb (G1-G7, minors), CI pass, sent to Ron XX. #258 SAFETY, changes (P1 CH340 name, P2 READMEs), round started. Running: #258 round, job 11 B5/B6.
+- 2026-12-23 02:12 UTC: dlog D-613, D-614 written. #260 changes (D1-D3, minors), round started. #269 (SAFETY B5/B6 rule) opened by the job 11 worker. meta/prs v240 (35 open).
