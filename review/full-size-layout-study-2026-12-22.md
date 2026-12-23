@@ -177,7 +177,7 @@ margin).
 9. Pendant luminaire heights.
 10. Final desk positions after the BP set (question 16).
 11. Height of a car with a can above the rail. The 45 x 80 mm car clearance outline used by the unloader
-    design (#173, D-511) is assumed, not measured, and no record gives the can height.
+    design (#173, D-511) is assumed, not measured, and no record gives the can height. (Ron XXII, D-664: Riley's car figures give about 80 mm with the can on its side; see section 7; review/riley-notes-2026-12-23.md D-527 flag 1.)
 12. Haunch depth of the grid 8 beam at hatch 1 (W1 is under that beam).
 13. N17 breaker size.
 14. Phone pod position and roof height (under the C1 lounge leg).
@@ -718,7 +718,7 @@ cut-out at the unloading siding is not decided (D-511 covers the unloader's own 
 - Rail at about 2300 mm (L12 as amended by D-523). Shelf underside about 2200 mm. ID0.00 gives 2030 mm at doors
   and exits; the access-to-exit headroom is to be confirmed by the coordinating registered professional.
 - Under beams and enclosures: about 316 mm to the soffit; a can on a flat car at about 2437 mm clears by about
-  179 mm (estimate, not from the records: 122 mm can and about 15 mm deck). Pendent heads below the soffit
+  179 mm (estimate, not from the records: 122 mm can and about 15 mm deck). **Correction (Ron XXII, 08:54 UTC 2026-12-23, D-664):** riley316's measured car (#173) has its deck about 13 mm above the rail and seats the can on its side 1 mm above the deck, so with a nominal 66 mm can diameter the loaded height is about 80 mm, not about 137 mm (upright can); about 57 mm apart. Both figures are UNVERIFIED until the owner's D-644 measurements (can orientation, diameter and height on the car, loaded width, car mass). Riley's 45 x 80 mm outline is narrower than a 66 mm can on its side; it must be widened. Use the larger figure for clearances until then. Pendent heads below the soffit
   reduce this, and a train must not pass within the sprinkler designer's clearance of a head (L14). The wall lift
   travel in #173 (2.40 m to 1.05 m) shortens by about 100 mm; #173 is to be checked (D-523).
 - In a coffer: about 750 mm from the rail to the 10 ft 0 in ceiling tagged on ID1.01 (about 900 mm if the
