@@ -1,3 +1,5 @@
+Superseded in part by D-662 (08:40 UTC 2026-12-23): servo-only arms that stay where they are on a power cut; no magnet or counterweight. The dead section, permit relays, timer, signals and fault analysis here are the starting point for the redesign.
+
 Status: Ron XXII, 08:31 UTC 2026-12-23 (01:31 Vancouver, UTC-7). Workflow wf_c51ea3db-f55: draft, Fable D-527 check (workable with corrections: 4 BLOCKING, 12 SHOULD, 3 MINOR), one revision applying them (sections 10 and 11). The revision is not yet re-checked: a focused Fable re-check runs next; the section 9 questions go to the owner as cards after it. Replaces review/zone-barrier-arms-design-2026-12-23.md (fail-down) for design work.
 
 # Beer zone barrier arms, fail-up (D-639 as amended by D-654 and D-657): revised design note

@@ -1,4 +1,6 @@
-# Cards: fail-up zone arms (drafts for Bassam II)
+# Cards: fail-up zone arms (HELD, NOT TO BE POSTED)
+
+Superseded by D-662 (08:40 UTC 2026-12-23): the arms are servo-only and stay where they are on a power cut. Kept for the redesign, which reuses the questions that still apply.
 
 Ron XXII, 08:39 UTC 2026-12-23 (01:39 Vancouver, UTC-7). From review/zone-barrier-arms-failup-design-2026-12-23.md section 9, reworded after the Fable re-check (section 12). Bassam II assigns the Q ids (next free: Q-227 onward) in this order. Each card: group "Zone arms (fail-up)", tags as in its title line, single choice. The design still has one BLOCKING finding (N1, how the loco number reaches the nodes); these questions do not depend on its answer.
 
