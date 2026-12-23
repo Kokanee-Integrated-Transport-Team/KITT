@@ -1064,5 +1064,75 @@ class MainsEveryPinTests(unittest.TestCase):
         self.assertEqual([lv for lv, _t in self.findings([("W1", "csb1:T1", "det:SENSE_IN")])], [ce.OK])   # pass-through
 
 
+class Round3Tests(unittest.TestCase):
+    """#261 round 3 (Ron XXI): F1, F2, F3, F4, F6, F7, V-N1."""
+
+    def pp(ident, pins, **extra):
+        return cm.parse_part({"id": ident, "title": ident, "pins": [dict(name=n, type=t, **({"v_max": v} if v else {}))
+                                                                     for n, t, v in pins], **extra}, ident)
+    PARTS = dict(MainsEveryPinTests.PARTS,
+                 psuac=pp("psuac", [("AC_L", "power_in", 264.0), ("V_POS", "power_out", None), ("V_NEG", "passive", None)],
+                          drives=[{"plus": "V_POS", "minus": "V_NEG", "kind": "dc", "volts": 12.0}]),
+                 relay=pp("relay", [("COIL", "power_in", 5.0), ("COM", "passive", 250.0), ("NO", "passive", 250.0)]),
+                 boost18=pp("boost18", [("T1", "power_out", None), ("T2", "power_out", None)],
+                            drives=[{"plus": "T1", "minus": "T2", "kind": "dcc", "volts": 18.0}]),
+                 dcload=pp("dcload", [("PIN", "power_in", 25.0), ("NEG", "passive", None)],
+                           loads=[{"plus": "PIN", "minus": "NEG"}]),
+                 trackrail=pp("trackrail", [("R1", "passive", None), ("R2", "passive", None)],
+                              loads=[{"plus": "R1", "minus": "R2"}]))
+    del pp
+
+    def bench(self, extra_devices=(), extra_links=()):
+        from tests.unit import test_cirkitt_checks as load_bench
+        data = load_bench.bench()
+        data["devices"] += [load_bench.device(i, k, 540 + 80 * n) for n, (i, k) in enumerate(extra_devices)]
+        data["links"] += [load_bench.link(*l[:2], **(l[2] if len(l) > 2 else {})) for l in extra_links]
+        return data
+
+    def findings(self, wires, data=None, places=()):
+        system = ls.parse_system(data if data is not None else self.bench())
+        base = [{"id": "mains", "part": "rail", "ref": "X1"}, {"id": "psu", "part": "psu", "ref": "PS1"},
+                {"id": "mega", "part": "rated", "ref": "U2"}, {"id": "csb1", "part": "booster", "ref": "U1"}]
+        doc = {"schema_version": 1, "place": base + list(places),
+               "wires": [dict(zip(("id", "from", "to"), w[:3]), **(w[3] if len(w) > 3 else {})) for w in wires]}
+        return [(f.level, f.text) for f in ce.check_domains(cm.parse_wiring(system, self.PARTS, [("bench.toml", doc)]))]
+
+    def test_f1_mains_on_a_psu_minus_pin_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "psu:V_NEG")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("low-voltage source", text)
+
+    def test_f2_mains_on_a_mains_rated_ac_input_is_not_an_error(self) -> None:
+        (level, _text), = self.findings([("W1", "mains:RAIL", "p2:AC_L")], places=[{"id": "p2", "title": "PSU2", "part": "psuac", "ref": "PS2"}])
+        self.assertEqual(level, ce.CANNOT)
+
+    def test_f3_a_relay_coil_is_not_on_mains(self) -> None:
+        data = self.bench([("relay", "controller")], [("mains", "relay"), ("relay", "lamp"), ("mega", "relay", {"kind": "logic"})])
+        relay = [{"id": "relay", "part": "relay", "ref": "K1"}]
+        levels_ = [lv for lv, _t in self.findings([("W1", "mega:OUT", "relay:COIL"), ("W2", "mains:RAIL", "relay:COM")],
+                                                  data, relay)]
+        self.assertNotIn(ce.ERROR, levels_)
+        system = ls.parse_system(data)
+        self.assertEqual(ce.cc.mains_reason(system, next(l for l in system.links if l.src == "mega" and l.dst == "relay")), "")
+        (level, _t), = self.findings([("W1", "mains:RAIL", "relay:COIL")], data, relay)         # mains onto the coil
+        self.assertEqual(level, ce.ERROR)
+
+    def test_f4_a_pin_of_an_unsure_device_has_a_domain(self) -> None:
+        data = self.bench([("strip", "power")], [("mains", "strip", {"net": "ac"}), ("strip", "lamp", {"net": "dc"})])
+        (level, text), = self.findings([("W1", "strip:RAIL", "mega:VIN")], data, [{"id": "strip", "part": "rail", "ref": "X2"}])
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("downstream of mains", text)
+
+    def test_vn1_f7_dcc_onto_a_dc_loads_input_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "b2:T1", "dl:PIN")], places=[{"id": "b2", "title": "Booster2", "part": "boost18", "ref": "U8"},
+                                                                          {"id": "dl", "title": "DC load", "part": "dcload", "ref": "U9"}])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("DC input", text)
+
+    def test_f6_dcc_onto_a_track_rail_passes(self) -> None:
+        found = self.findings([("W1", "csb1:T1", "track:R1")], places=[{"id": "track", "part": "trackrail", "ref": "TR1"}])
+        self.assertEqual([lv for lv, _t in found], [ce.OK])
+
+
 if __name__ == "__main__":
     unittest.main()

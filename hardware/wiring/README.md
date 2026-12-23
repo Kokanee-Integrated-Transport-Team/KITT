@@ -67,16 +67,21 @@ python3 -m services.pi_services.cirkitt_checks
 Each result is OK, WARN, FAIL, CANNOT CHECK (with the facts it still needs) or NOT CHECKED (mains
 wiring).
 
-Mains is found whatever the tags (D-612, #261): a device with `mains = true`, a supply with `supply_v`
+**Mains and voltage domains.** Mains is found whatever the tags (D-612, #261): a device with `mains = true`, a supply with `supply_v`
 above 30 V, or a device with no power feed that an `ac` link leaves (the outlet) is on the mains side, and
 so is every device fed from it, except a supply whose `supply_v` is 30 V or less (a PSU). A link is mains
 when it is tagged `ac`, touches a mains-side device, or is above 30 V; a wire is mains when its link is, or
 when its pins join a mains-side device. Mains rows are NOT CHECKED: OK rows are dropped, WARN and FAIL
 rows stay. A device downstream of mains whose voltage cannot be told (a supply with no `supply_v`, or one
-whose links out are tagged `dc` or `dcc`) gives its links and wires a `mains side` CANNOT CHECK row
-asking for `supply_v`; no row of theirs reads OK. The ERC's voltage-domain rule reports a conductor that
-joins two domains (mains, DCC, DC of different voltages) as ERROR; on mains, every pin of a part rated for
-low voltage is ERROR, and a pin whose part file says nothing is CANNOT CHECK. 30 V is the CSA C22.1
+whose links out are tagged `dc` or `dcc`, even with `volts` on them) gives its links, and wires joined to
+it, a `mains side` CANNOT CHECK row asking for `supply_v` on the device where the doubt starts; no row of
+theirs reads OK. A logic link counts as mains by place only when it leaves a mains-side device. The ERC's
+voltage-domain rule reports a conductor that joins two domains (mains, DCC, DC of different voltages) as
+ERROR. On mains, every pin of a part rated for low voltage is ERROR, a power supply's output pins
+included; a pin rated 30 V or more (a PSU's AC input) and a pin whose part file says nothing are CANNOT
+CHECK. On a mains-side part whose file rates some pins below 30 V and some above (a relay), only the
+pins rated 30 V or more are on mains. A `[[loads]]` port takes the kind its part file states; with no
+kind it takes DCC on a system device of kind `track` and DC elsewhere. 30 V is the CSA C22.1
 extra-low-voltage limit as remembered (UNVERIFIED); it may only ever be lowered (D-578). Limits: line,
 neutral and earth are one mains domain; an outlet whose links are all tagged another net, with no
 `supply_v`, `mains = true` or `volts` above 30 V, is not found; an unrated supply with only a logic link

@@ -1687,5 +1687,25 @@ class MainsSideReviewTests(unittest.TestCase):
         self.assertIn(cc.OK, [v for _c, v in rows])
 
 
+class Round3MainsTests(unittest.TestCase):
+    """#261 round 3 F5, F8."""
+
+    def test_f5_volts_on_a_strip_out_link_do_not_clear_it(self) -> None:
+        data = bench()
+        data["devices"].append(device("strip", "power", 540))
+        data["links"] += [link("mains", "strip", net="ac"),
+                          link("strip", "lamp", net="dc", volts=12.0, awg=18, length_m=1.0, current_a=1.0)]
+        rows = [(r.check, r.verdict) for r in cc.run_checks(ls.parse_system(data)).results if "STRIP -> LAMP" in r.subject]
+        self.assertIn(("mains side", cc.CANNOT), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+    def test_f8_the_fact_asked_for_is_where_the_doubt_starts(self) -> None:
+        data = bench()
+        del data["devices"][1]["supply_v"]                                  # psu: supply_a only, fed from mains
+        found = [r for r in cc.run_checks(ls.parse_system(data)).results if r.check == "mains side" and "TRACK" in r.subject]
+        self.assertTrue(found)
+        self.assertTrue(all(m.startswith("PSU: its output voltage") for r in found for m in r.missing))
+
+
 if __name__ == "__main__":
     unittest.main()
