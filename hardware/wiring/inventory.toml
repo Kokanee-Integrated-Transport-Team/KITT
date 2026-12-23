@@ -2004,9 +2004,10 @@ pins = [{ board = "pca9685", pin = "CH11", role = "pwm-channel", driver = "pi_te
 on_hold = "spare position, not fitted (owner's design: 12 positions, 10 LEDs)"
 
 # ---- block occupancy lights (docs/block-lights.md) ------------------------------------------------
-# Only light 1 (current draw, driven by the block's BD20) is listed. Lights 2 to 5 are no longer on the hut 0
-# Mega (D-421): lights next to a turnout go on that turnout's controller (D-320), which has no items here yet,
-# so no board, pins or addresses are held for them.
+# Light 1 (current draw) is driven by the block's BD20. Lights 2 to 5 are no longer on the hut 0 Mega (D-421):
+# lights next to a turnout go on that turnout's controller (D-320), which is not decided. They stay listed as
+# planned rows on board "?", on hold, with no pins or addresses held. They have a count and no `needs`, so the
+# hut 0 capacity answer does not count them.
 
 [[items]]
 id = "block_light_b1_1"
@@ -2016,7 +2017,10 @@ board = "none"
 stage = "planned"
 notes = [
     "Wired to B1's NCE BD20, not to a board pin: psu_mega + -> BD20 terminal 4 -> R1 -> anode, cathode -> BD20 terminal 3 (relay driver, 150 mA max), psu_mega - -> terminal 1 (BD20 manual rev 07/01/02).",
-    "R1 from the Mega supply's voltage (about 4 mA for a white LED): 9 V 1.5 kohm, 12 V 2.2 kohm.",
+    "This holds only while the hut 0 Mega reads B1's BD20 (D24). Terminal 1 is the 0 V of both LOGIC and the lamp, so the lamp supply always comes from the board that reads that BD20, never from another board's supply (it would join two 0 V rails, D-327). Which board reads each BD20 is open (D-541 (6)).",
+    "Terminal 4 takes 5 to 12 V DC and no more (hardware/parts/nce-bd20.toml). Whatever feeds it must be regulated and measure 12.0 V or less with its real load. The Mega supply's input and voltage are not decided; Ron's audit (PA-43, not an owner decision) proposes the barrel jack at 7.5 to 9 V. docs/om/installation.md draws terminal 4 on the shield's V (5 V) instead: settle that with the supply.",
+    "UNVERIFIED: whether powering terminal 4 changes LOGIC (the manual does not say, docs/block-lights.md). D24 is a 5 V pin. Before LOGIC is joined to D24 with terminal 4 powered, measure terminal 2 to terminal 1 in both states with D24 disconnected: it must never exceed 5 V. A powered test: the power ban applies (docs/SAFETY.md).",
+    "R1 from the voltage at terminal 4 (about 4 mA for a white LED at about 3.2 V): 5 V 470 ohm, 7.5 V 1 kohm, 9 V 1.5 kohm, 12 V 2.2 kohm.",
 ]
 confirm = ["What voltage is the Mega's own supply (psu_mega)? It sets R1 for the BD20 lights."]
 
@@ -2028,10 +2032,64 @@ board = "none"
 qty = 5
 stage = "planned"
 notes = [
-    "Each needs a BD20 on its block; B2-B6 have none on the test track. Wired like block_light_b1_1 once one is fitted.",
-    "D-213 decided one NCE BD20 per block; buying needs the owner's yes.",
+    "Each needs a BD20 on its block; B2-B6 have none on the test track. Same BD20 terminals as block_light_b1_1 (4, 3 and 1), but the lamp supply comes from the board that reads that BD20, never from another board's supply. Which board reads each BD20 is open (D-541 (6)).",
+    "R1 follows the voltage at that BD20's terminal 4 (5 to 12 V DC), as in block_light_b1_1; the same LOGIC measurement applies.",
+    "D-213 decided one NCE BD20 per block. The further BD20s are bought only after the bench check passes (D-378), with the owner's yes.",
 ]
 on_hold = "no BD20 on B2-B6 yet"
+
+[[items]]
+id = "block_lights_2_b1_b6"
+title = "Block lights 2 (sensor) for B1-B6 (white)"
+kind = "light"
+board = "?"
+qty = 6
+stage = "planned"
+notes = [
+    "Controller not decided: not the hut 0 Mega (D-421). A light next to a turnout goes on that turnout's controller (D-320); its board and lamp driver are the working assumption of D-408 (plain pins through a TBD62083APG, no PCA9685), so no pins or addresses are held.",
+    "One per block fixture on the test oval (docs/block-lights.md, owner 2026-12-12). D-396 counts 4 per turnout (lights 2 to 5) for the full layout: recount when the controller design exists.",
+]
+on_hold = "controller not decided: off the hut 0 Mega (D-421); next to a turnout, on that turnout's controller (D-320), whose board is a working assumption (D-408). Full-size data path open (PQ-408, D-582)"
+
+[[items]]
+id = "block_lights_3_b1_b6"
+title = "Block lights 3 (logic) for B1-B6 (white)"
+kind = "light"
+board = "?"
+qty = 6
+stage = "planned"
+notes = [
+    "Controller not decided: not the hut 0 Mega (D-421). A light next to a turnout goes on that turnout's controller (D-320); its board and lamp driver are the working assumption of D-408 (plain pins through a TBD62083APG, no PCA9685), so no pins or addresses are held.",
+    "One per block fixture on the test oval (docs/block-lights.md, owner 2026-12-12). D-396 counts 4 per turnout (lights 2 to 5) for the full layout: recount when the controller design exists.",
+]
+on_hold = "controller not decided: off the hut 0 Mega (D-421); next to a turnout, on that turnout's controller (D-320), whose board is a working assumption (D-408). Full-size data path open (PQ-408, D-582)"
+
+[[items]]
+id = "block_lights_4_b1_b6"
+title = "Block lights 4 (Pi lost) for B1-B6 (red)"
+kind = "light"
+board = "?"
+qty = 6
+stage = "planned"
+notes = [
+    "Controller not decided: not the hut 0 Mega (D-421). A light next to a turnout goes on that turnout's controller (D-320); its board and lamp driver are the working assumption of D-408 (plain pins through a TBD62083APG, no PCA9685), so no pins or addresses are held.",
+    "One per block fixture on the test oval (docs/block-lights.md, owner 2026-12-12). D-396 counts 4 per turnout (lights 2 to 5) for the full layout: recount when the controller design exists.",
+]
+on_hold = "controller not decided: off the hut 0 Mega (D-421); next to a turnout, on that turnout's controller (D-320), whose board is a working assumption (D-408). Full-size data path open (PQ-408, D-582)"
+
+[[items]]
+id = "block_lights_5_b1_b6"
+title = "Block lights 5 (controller lost) for B1-B6 (red, self-flashing)"
+kind = "light"
+board = "?"
+qty = 6
+stage = "planned"
+notes = [
+    "Controller not decided: not the hut 0 Mega (D-421). A light next to a turnout goes on that turnout's controller (D-320); its board and lamp driver are the working assumption of D-408 (plain pins through a TBD62083APG, no PCA9685), so no pins or addresses are held.",
+    "One per block fixture on the test oval (docs/block-lights.md, owner 2026-12-12). D-396 counts 4 per turnout (lights 2 to 5) for the full layout: recount when the controller design exists.",
+    "Self-flashing LEDs: not in the owner's kit as far as is recorded, model not chosen. The approved meaning is 'Mega lost' (docs/block-lights.md); D-320 has light 5 reworded for the turnout controller.",
+]
+on_hold = "controller not decided: off the hut 0 Mega (D-421); next to a turnout, on that turnout's controller (D-320), whose board is a working assumption (D-408)"
 
 [[items]]
 id = "block_lights_white_leds"
@@ -2041,7 +2099,7 @@ board = "none"
 qty = "?"
 stage = "acquired"
 stage_date = "2026-12-11"
-notes = ["The owner's LED kit, Amazon B073QMYKDM (owner 2026-12-11: \"these are the lights we have\"). Light 1 is listed per block above."]
+notes = ["The owner's LED kit, Amazon B073QMYKDM (owner 2026-12-11: \"these are the lights we have\"). The block lights it is for are listed above."]
 confirm = [
     "LED kit B073QMYKDM: what diameter (the fixture assumes 5 mm), forward voltage and rated current, and does it have white and red?",
 ]
@@ -2109,6 +2167,8 @@ notes = [
     "Every PCA9685 also answers the all-call address 0x70 at power-up (MODE1 ALLCALL). Nothing else may use 0x70 (a TCA9548A mux defaults there) unless the sketch clears ALLCALL.",
     "? Owner choice pending (docs/epicac.md 3.1). If the owner picks another driver, remove this item.",
     "Tag prefix PWM-L- (D-210); a PCA9685 never drives both lights and servos (D-448).",
+    "I2C pull-ups: an Adafruit-style breakout adds 10 kohm on SDA and SCL, in parallel with the Mega's own 10 kohm. Keep the total at 1.7 kohm or more (3 mA at 5 V): four such boards on hut 0's bus give 2 kohm, five give 1.67 kohm. With more than four, remove the pull-ups from the extra boards; recount when the driver and breakout are chosen.",
+    "OE is not assigned. On an Adafruit-style breakout OE left open keeps the outputs on, so the lights hold their last pattern if the Mega stops. If the owner picks this option, decide whether EPICAC goes dark on a lost Mega: that needs one more Mega pin for OE, with a pull-up at the board (see pca9685_led1's OE note).",
 ]
 part_choice = "PCA9685 16-channel PWM board"
 confirm = [
@@ -2127,7 +2187,9 @@ pins = [
 notes = [
     "Only needed if the blue row dims as one (kitt/epicac.toml whole_row = true) with the MAX7219 option; on a PCA9685 it uses spare channels.",
     "D44 is a PWM pin. EPICAC takes no second PWM pin.",
-    "Logic-level N-MOSFET (e.g. 2N7000, up to ~200 mA) switching the row's low side; each LED has its own resistor from 5 V.",
+    "D44's PWM is Timer5, shared with D45 and D46 (Arduino core, mega pins_arduino.h). The Arduino Servo library takes Timer5 first on a Mega 2560 (ServoTimers.h), so no Servo library on this Mega while the row is on D44, or move the row to a Timer3 or Timer4 PWM pin. UNVERIFIED: whether ServoEasing uses Timer5 when it drives only a PCA9685.",
+    "Logic-level N-MOSFET rated for the whole row's current at VGS = 4.5 V, switching the row's low side; each LED has its own resistor from 5 V. A 2N7000 is guaranteed only 75 mA at VGS = 4.5 V (onsemi 2N7000/D, on-state drain current); 200 mA is its continuous rating, not what a 5 V gate guarantees. With one, keep the 8 LEDs at 9 mA or less each (docs/epicac.md 7.2 plans about 5 mA).",
+    "100 kohm from gate to GND, so the row is dark at reset and while the bootloader runs (docs/inventory.md, rules for every node), and about 220 ohm in series with the gate.",
     "? Owner choice pending (docs/epicac.md 7.2).",
 ]
 confirm = [
@@ -2149,11 +2211,12 @@ stage = "acquired"
 stage_date = "2026-12-12"
 evidence = "before the fault: Pi lsusb 2026-12-12: 05e3:0610 enumerated on usb3 port 2, with the Logitech receiver working behind it"
 notes = [
-    "Plugged into the Pi. PID 0610 is the Genesys GL852G family's default; the chip is not proven.",
+    "Was plugged into the old Pi. PID 0610 is the Genesys GL852G family's default; the chip is not proven.",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "Probably too few ports for the planned USB devices, and its supply is unknown (Ron's audit, PA-15). A self-powered hub of 7 or more ports is proposed, not decided.",
 ]
 confirm = [
-    "What brand and model is the USB hub on the Pi, and does it have its own power supply? (photo of the label)",
+    "What brand and model is the USB hub that was on the old Pi, and does it have its own power supply? (photo of the label)",
 ]
 
 [[items]]
@@ -2164,9 +2227,12 @@ board = "none"
 stage = "acquired"
 stage_date = "2026-12-12"
 evidence = "the owner's hardware list (Mom-reported, unproven; 2026-12-12) names two USB hubs"
-notes = ["? The Pi sees only one hub (lsusb 2026-12-12): this one is not plugged into the Pi, or is power-only."]
+notes = [
+    "? The old Pi saw only one hub (lsusb 2026-12-12): this one was not plugged into it, or is power-only.",
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+]
 confirm = [
-    "Where is the second USB hub plugged in, what is it (brand, model), and is it powered?",
+    "Where was the second USB hub plugged in, what is it (brand, model), and is it powered?",
 ]
 
 [[items]]
@@ -2180,6 +2246,7 @@ stage_date = "2026-12-12"
 evidence = "before the fault: Pi lsusb 2026-12-12: 046d:c52b on hub port 3-2.1; its keyboard and mouse report in /sys/class/power_supply"
 notes = [
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "Reuse on the layout also waits for PQ-118 (wired keyboard and mouse), which waits for the stakeholder report (D-544 (4)).",
 ]
 confirm = [
     "What model is the Logitech receiver? (label on the dongle; Logitech's MK540 page gives C-U0007)",
@@ -2196,6 +2263,7 @@ evidence = "before the fault: Pi 2026-12-12: paired on the Unifying receiver as 
 notes = [
     "Wireless: no wired pins, so no part file.",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "Reuse on the layout also waits for PQ-118 (wired keyboard and mouse), which waits for the stakeholder report (D-544 (4)).",
 ]
 confirm = [
     "Is the keyboard a K540 or a K545? (label underneath)",
@@ -2212,6 +2280,7 @@ evidence = "before the fault: Pi 2026-12-12: paired on the Unifying receiver as 
 notes = [
     "Wireless: no wired pins, so no part file.",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "Reuse on the layout also waits for PQ-118 (wired keyboard and mouse), which waits for the stakeholder report (D-544 (4)).",
 ]
 confirm = [
     "What model is the mouse? (label underneath)",
@@ -2227,10 +2296,11 @@ stage_date = "2026-12-12"
 evidence = "before the fault: Pi /sys/class/drm 2026-12-12: HDMI-A-1 connected, EDID maker AVC, name VTF-6510, 2017"
 notes = [
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
-    "It was connected during the fault (Q-041, H6).",
+    "It was connected during the fault (Q-041, H6): with its HDMI cable, the likely return path to earth.",
 ]
 confirm = [
     "What make and model is the display, and how is it powered? (label on the back)",
+    "Is the display's power cord 3-prong (earthed)?",
 ]
 
 [[items]]
@@ -2242,12 +2312,12 @@ stage = "acquired"
 stage_date = "2026-12-12"
 evidence = "before the fault: Pi lspci and lsblk 2026-12-12: KingSpec NX series NVMe on PCIe 0001:01:00.0; the old Pi ran from it (root on nvme0n1p2)"
 notes = [
-    "On the Pi's PCIe FFC connector (raspberry-pi-5 J20) through an adapter that is not identified.",
+    "Was on the old Pi's PCIe FFC connector (raspberry-pi-5 J20) through an adapter that is not identified.",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
     "One drive under two names. Recovery: H1. Reused on the replacement Pi only after it passes H6 (D-401).",
 ]
 confirm = [
-    "Which M.2 adapter holds the NVMe drive (Raspberry Pi M.2 HAT+ or another)? (photo)",
+    "Which M.2 adapter held the NVMe drive (Raspberry Pi M.2 HAT+ or another)? (photo)",
 ]
 
 [[items]]
@@ -2259,12 +2329,12 @@ stage = "acquired"
 stage_date = "2026-12-12"
 evidence = "before the fault: Pi /sys/class/hwmon 2026-12-12: pwmfan reports about 7000 rpm"
 notes = [
-    "On the Pi's FAN header (raspberry-pi-5 FAN_*); shares the USB current limit.",
+    "Was on the old Pi's FAN header (raspberry-pi-5 FAN_*); there it shares the USB current limit.",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
-    "It was on the old Pi. If it is the Active Cooler, it is reused only after it passes H6 (D-401).",
+    "D-401 names the old Active Cooler and Turbine case; each is reused only after it passes H6.",
 ]
 confirm = [
-    "Is the fan the Raspberry Pi Active Cooler, a case fan, or another? Which case is the Pi in? (photo)",
+    "Which fan was on the old Pi's FAN header: the Active Cooler or a fan in the Turbine case? (photo)",
 ]
 
 [[items]]
@@ -2294,9 +2364,11 @@ notes = [
     "The CSB1 end is USB-C (ex-csb1 J114). The Pi end is one of the Pi's four USB host ports.",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
     "Its far end was the CSB1 destroyed in the fault (D-206).",
+    "It carried the fault path (H6): inspect it, and replace it if in doubt.",
+    "This link goes through a USB isolator fitted in line (D-327 item 2, D-451). Never join the Pi straight to an EX-CSB1 with it. The isolator model and the extra cable it needs are TO CONFIRM.",
 ]
 confirm = [
-    "How long is the Pi-to-CSB1 USB cable, and which Pi socket is it in?",
+    "How long is the Pi-to-CSB1 USB cable, and which socket of the old Pi was it in?",
 ]
 
 [[items]]
@@ -2308,11 +2380,13 @@ stage = "acquired"
 stage_date = "2026-12-12"
 evidence = "before the fault: Pi lsusb 2026-12-12: the Mega (2341:0042) enumerated on usb3 port 1"
 notes = [
-    "The Mega end is USB-B (arduino-mega-2560 USB). It also powers the Mega.",
+    "The Mega end is USB-B (arduino-mega-2560 USB). Before the fault it also powered the Mega. From now on it is never powered from the Pi: it gets its own supply (psu_mega, not fitted yet) and USB is for data only (D-242).",
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "It carried the fault path (H6): inspect it, and replace it if in doubt.",
+    "This link goes through a USB isolator fitted in line (D-327 item 2, D-451). Never join the Pi straight to the Mega with it. The isolator model and the extra cable it needs are TO CONFIRM.",
 ]
 confirm = [
-    "How long is the Pi-to-Mega USB cable, and which Pi socket is it in?",
+    "How long is the Pi-to-Mega USB cable, and which socket of the old Pi was it in?",
 ]
 
 [[items]]
@@ -2327,5 +2401,21 @@ notes = [
     "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
 ]
 confirm = [
-    "What cable joins the hub to the Pi (fixed lead or separate cable, length), and which Pi socket is it in?",
+    "What cable joined the hub to the old Pi (fixed lead or separate cable, length), and which socket was it in?",
+]
+
+[[items]]
+id = "cable_hdmi"
+title = "HDMI cable, Pi to display"
+kind = "cable"
+board = "none"
+stage = "acquired"
+stage_date = "2026-12-12"
+evidence = "before the fault: Pi /sys/class/drm 2026-12-12: HDMI-A-1 connected (the display answered over it)"
+notes = [
+    "Condition after the 2026-12-15 fault (D-206) unknown; check in H6 before reuse.",
+    "It was connected during the fault; with the display, the likely return path to earth (H6): inspect it for damage.",
+]
+confirm = [
+    "How long is the HDMI cable, and what plug does its Pi end have (micro-HDMI, or an adapter)?",
 ]
