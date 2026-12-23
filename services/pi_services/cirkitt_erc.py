@@ -804,14 +804,15 @@ MAX_GROUP = 4      # turnouts sharing blocks; 2 ** n position combinations each 
 
 
 def _groups(turnouts: Sequence[cm.Turnout], records: Sequence[cm.Short]) -> List[List[str]]:
-    """Turnouts joined by a shared block, or named together in one [[short]] or [[no_short]]."""
+    """Turnouts joined by a shared block, or named together in one [[short]] or [[no_short]]. A record that
+    names a turnout with blocks also joins the turnouts it names that have none (G-blockless)."""
     links = [{t.id} for t in turnouts]
     for a in turnouts:
         for b in turnouts:
             if set(a.blocks) & set(b.blocks):
                 links.append({a.id, b.id})
     known = {t.id for t in turnouts}
-    links += [{t for t, _ in r.turnouts} & known for r in records]
+    links += [{t for t, _ in r.turnouts} for r in records if {t for t, _ in r.turnouts} & known]
     groups: List[Set[str]] = []
     for link in links:
         joined = [g for g in groups if g & link]
@@ -831,7 +832,8 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
     found: List[Finding] = []
     status = {t.id: t.status for t in wiring.turnouts}
     for short in wiring.shorts:
-        subject = _mark(f"{', '.join(short.blocks)} with {_positions(short)}", short.status == ls.PLACEHOLDER)
+        subject = _mark(f"{', '.join(short.blocks)} with {_positions(short)}", short.status == ls.PLACEHOLDER
+                        or any(status.get(t) == ls.PLACEHOLDER for t, _ in short.turnouts))
         if short.fixed:
             found.append(Finding(OK, SHORT_RULE, subject, f"short recorded ({short.source}); fix recorded: "
                                  f"{short.fixed}. supervised_drive.py keeps its own D-323 guard until the owner "
@@ -851,7 +853,9 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
     for test in wiring.no_shorts:
         clash = [s for s in wiring.shorts if s.turnouts == test.turnouts]
         if clash:
-            found.append(Finding(CANNOT, SHORT_RULE, f"records for {_positions(test)}",
+            placeholder = (any(r.status == ls.PLACEHOLDER for r in [test] + clash)
+                           or any(status.get(t) == ls.PLACEHOLDER for t, _ in test.turnouts))
+            found.append(Finding(CANNOT, SHORT_RULE, _mark(f"records for {_positions(test)}", placeholder),
                                  f"a [[no_short]] ({test.source}) and a [[short]] ({clash[0].source}) record the same "
                                  "positions; which one holds is not known (D-001)."))
     records = wiring.shorts + wiring.no_shorts
@@ -875,20 +879,29 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
             found.append(Finding(ERROR, SHORT_RULE, subject, "an unfixed short is recorded on these turnouts ("
                                  + "; ".join(_positions(s) for s in unfixed) + "); D-323 applies."))
             continue
+        # NB-noshort-blocks: a [[no_short]] that lists blocks covers its positions only if it lists every
+        # block the group's turnouts join (no blocks: all of them)
+        joined = {b for t in with_blocks if t.id in group for b in t.blocks}
+        tests = {id(r) for r in wiring.no_shorts}
+        covering = [r for r in mine if id(r) not in tests or not r.blocks or set(r.blocks) >= joined]
+        partial = len(covering) < len(mine)
         uncovered = []
         for combo in itertools.product(cm.TURNOUT_POSITIONS, repeat=len(group)):
             chosen = dict(zip(group, combo))
             # a record covers a combination only if it names every turnout of the group (B-subset)
-            if not any(dict(r.turnouts) == chosen for r in mine):
+            if not any(dict(r.turnouts) == chosen for r in covering):
                 uncovered.append(", ".join(f"{t} {p}" for t, p in chosen.items()))
         if uncovered:
             found.append(Finding(CANNOT, SHORT_RULE, subject,
                                  "no [[short]] or [[no_short]] record naming all of these turnouts for: "
                                  + "; ".join(uncovered) + " (D-001: unknown is not clear; a test of one turnout "
-                                 "alone cannot rule out a short two make together)."))
+                                 "alone cannot rule out a short two make together)."
+                                 + (f" A [[no_short]] that lists blocks covers nothing here unless it lists every "
+                                    f"block these turnouts join ({', '.join(sorted(joined))})." if partial else "")))
         else:
             found.append(Finding(OK, SHORT_RULE, subject, "every combination of positions has a fixed [[short]] or a "
-                                 "[[no_short]] record naming all of these turnouts."))
+                                 "[[no_short]] record naming all of these turnouts. supervised_drive.py keeps its "
+                                 "own D-323 guard until the owner records the fix there."))
     return found
 
 

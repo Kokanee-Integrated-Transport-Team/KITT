@@ -581,7 +581,7 @@ is CANNOT CHECK. Turnouts that share a block, or are named together in one recor
 every combination of their positions needs a fixed `[[short]]` or a `[[no_short]]` that names every
 turnout of the group, since a test of one turnout alone cannot rule out a short that two make
 together; a combination with no such record is CANNOT CHECK (D-001). While any short on the group is
-unfixed, the group row reads ERROR. A `[[no_short]]` and a `[[short]]` on the same positions read
+unfixed, the group row reads ERROR. A `[[no_short]]` that lists `blocks` covers its positions only when it lists every block the group's turnouts join; one with no `blocks` covers them all. A record that names a turnout with no blocks joins it to the group, so the group row cannot read OK while that turnout's blocks are unknown. A `[[no_short]]` and a `[[short]]` on the same positions read
 CANNOT CHECK. An M-15 short matches only a `[[short]]` with the same positions and block. Records take
 `status` like turnouts, and placeholder turnouts and records are marked `[placeholder]` in the rows. Blank text counts as missing,
 and a short's blocks must be blocks its turnouts join. The real wiring files record no turnout yet,

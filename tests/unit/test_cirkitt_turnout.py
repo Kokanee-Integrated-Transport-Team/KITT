@@ -709,5 +709,104 @@ class RoundSixTests(unittest.TestCase):
                 self.assertIn("control input", r.text)
 
 
+
+# review round 3 of #269 (Ron XXII): NB-noshort-blocks, T-m15-noshort, T-placeholder, V-T-unfixed-subset, MINORs
+def layout(turnouts, shorts=(), no_shorts=()):
+    from services.pi_services import cirkitt_erc as ce
+    data = {"schema_version": 1, "place": PLACES, "turnout": list(turnouts)}
+    if shorts:
+        data["short"] = list(shorts)
+    if no_shorts:
+        data["no_short"] = list(no_shorts)
+    w = cm.parse_wiring(te.system(), PARTS, [("layout.toml", data)])
+    return [f for f in ce.run_erc(w) if f.rule == ce.SHORT_RULE]
+
+
+KNOWN = {"status": "known"}
+PAIR = [{"id": "T1", "blocks": ["B1", "B2"], "status": "known"}, {"id": "T2", "blocks": ["B1", "B2"], "status": "known"}]
+
+
+def pair_tests(blocks):
+    import itertools
+    return [{"turnouts": {"T1": a, "T2": b}, "source": "bench", "status": "known", "blocks": list(blocks)}
+            for a, b in itertools.product(cm.TURNOUT_POSITIONS, repeat=2)]
+
+
+class ShortRoundThreeTests(unittest.TestCase):
+    def test_nb_noshort_blocks_covers_only_the_blocks_it_names(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        _, found = oval(no_shorts=[dict(r, blocks=["B5"]) for r in ALL_FOUR])                     # N8
+        self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
+        group = [f for f in found if f.subject.startswith("turnouts")][0]
+        self.assertIn("lists every block", group.text)
+        self.assertEqual(by(layout(PAIR, no_shorts=pair_tests(["B1"])))["turnouts T1, T2"], ce.CANNOT)   # N8b, J6
+        self.assertEqual(by(layout(PAIR, no_shorts=pair_tests(["B1", "B2"])))["turnouts T1, T2"], ce.OK)
+        fixed = [dict(M15_B5, fixed=FIX, **KNOWN), dict(M15_B6, fixed=FIX, **KNOWN)]
+        _, found = oval(fixed, t3=KNOWN, t4=KNOWN, no_shorts=[dict(r, blocks=["B5"], **KNOWN) for r in MIXED])   # J4
+        self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
+        _, found = oval(fixed, t3=KNOWN, t4=KNOWN, no_shorts=[dict(r, **KNOWN) for r in MIXED])
+        self.assertEqual(set(by(found).values()), {ce.OK})
+
+    def test_t_m15_noshort_a_bench_test_does_not_match_m15(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        tests = MIXED + [dict(M15_B5, source="bench B5"), dict(M15_B6, source="bench B6")]
+        _, found = oval(no_shorts=tests)
+        self.assertEqual((by(found)["M-15 B5"], by(found)["M-15 B6"]), (ce.CANNOT, ce.CANNOT))
+
+    def test_t_placeholder_each_branch_marks_the_rows(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        fixed = [dict(M15_B5, fixed=FIX, **KNOWN), dict(M15_B6, fixed=FIX, **KNOWN)]
+        known_tests = [dict(r, **KNOWN) for r in MIXED]
+        _, found = oval(fixed, no_shorts=known_tests)                     # c07 and P6: turnouts placeholder only
+        self.assertTrue(all(f.subject.endswith("[placeholder]") for f in found), found)
+        _, found = oval(fixed, t3=KNOWN, t4=KNOWN, no_shorts=known_tests[:1] + MIXED[1:])    # c08: one record
+        group = [f for f in found if f.subject.startswith("turnouts")][0]
+        self.assertEqual(group.subject, "turnouts T3, T4 [placeholder]")
+        _, found = oval(fixed, t3=KNOWN, t4=KNOWN, no_shorts=known_tests)
+        self.assertFalse(any("[placeholder]" in f.subject for f in found), found)
+        clash = known_tests + [{"turnouts": {"T3": "closed", "T4": "closed"}, "source": "retest"}]
+        _, found = oval(fixed, t3=KNOWN, t4=KNOWN, no_shorts=clash)
+        self.assertIn("records for T3 closed, T4 closed [placeholder]", [f.subject for f in found])
+        self.assertEqual(by(found)["records for T3 closed, T4 closed"], ce.CANNOT)
+        with self.assertRaises(cm.ModelError):                            # c30
+            oval(no_shorts=[dict(MIXED[0], status="maybe")])
+
+    def test_v_t_unfixed_subset_short_on_part_of_a_group_is_error(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        one = {"blocks": ["B5"], "turnouts": {"T3": "closed"}, "source": "bench"}
+        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX), one], no_shorts=MIXED)    # U5
+        self.assertEqual(by(found)["turnouts T3, T4"], ce.ERROR)
+
+    def test_g_blockless_and_unfixed_blockless(self) -> None:
+        from services.pi_services import cirkitt_erc as ce
+        turnouts = [{"id": "T1", "blocks": ["B1"]}, {"id": "T8"}]
+        singles = [{"turnouts": {"T1": "closed"}, "source": "a"}, {"turnouts": {"T1": "thrown"}, "source": "b"}]
+        found = by(layout(turnouts, no_shorts=singles + [{"turnouts": {"T1": "closed", "T8": "closed"}, "source": "c"}]))
+        self.assertEqual(found["turnouts T1, T8"], ce.CANNOT)                                  # G-blockless N2
+        self.assertNotIn("turnouts T1", found)
+        short = {"blocks": ["B1"], "turnouts": {"T1": "closed", "T8": "thrown"}, "source": "d"}
+        found = by(layout(turnouts, shorts=[short], no_shorts=singles))                        # c20
+        self.assertEqual(found["turnouts T1, T8"], ce.ERROR)
+        self.assertEqual(found["turnout T8"], ce.CANNOT)
+
+    def test_misc_survivors(self) -> None:
+        import itertools
+        from services.pi_services import cirkitt_erc as ce
+        found = layout([{"id": "T8"}])                                                        # mutant 11
+        self.assertIn("turnout T8 [placeholder]", [f.subject for f in found])
+        for bad in ({"no_short": dict(MIXED[0], fixed=FIX)}, {"short": dict(M15_B5, fxed=FIX)}):   # 32, 33
+            with self.subTest(bad=bad), self.assertRaises(cm.ModelError):
+                if "no_short" in bad:
+                    oval(no_shorts=[bad["no_short"]])
+                else:
+                    oval([bad["short"]])
+        four = [{"id": f"T{i}", "blocks": ["B5"]} for i in (1, 2, 5, 6)]                     # mutant 24: exactly 4
+        tests = [{"turnouts": dict(zip(["T1", "T2", "T5", "T6"], combo)), "source": "bench"}
+                 for combo in itertools.product(cm.TURNOUT_POSITIONS, repeat=4)]
+        self.assertEqual(by(layout(four, no_shorts=tests))["turnouts T1, T2, T5, T6"], ce.OK)
+        fixed = [dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)]                             # D323-text
+        group = [f for f in oval(fixed, no_shorts=MIXED)[1] if f.subject.startswith("turnouts")][0]
+        self.assertIn("D-323 guard", group.text)
+
 if __name__ == "__main__":
     unittest.main()
