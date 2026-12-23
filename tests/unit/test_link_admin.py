@@ -163,7 +163,7 @@ class TabTests(unittest.TestCase):
         once it is answered."""
         import ast
 
-        source = (lm.REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text()
+        source = (lm.REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")
         functions = {node.name: node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.FunctionDef)}
 
         def calls(fn: ast.FunctionDef, name: str):
@@ -416,7 +416,7 @@ class ConsoleLookTests(unittest.TestCase):
     def test_console_uses_link_colours(self) -> None:
         """The Console matches the rest of KITT LINK (owner, 2026-12-11); only the lap terminal stays dark."""
         import pathlib
-        gui = pathlib.Path(lad.__file__).with_name("link_monitor_gui.py").read_text()
+        gui = pathlib.Path(lad.__file__).with_name("link_monitor_gui.py").read_text(encoding="utf-8")
         link = {"#0B6E99", "#1A7F37", "#C62828", "#8A8A8A", "#6A1B9A"}   # KITT LINK's blue, green, red, dim, admin
         self.assertTrue(link <= set(lad.LINK_CONSOLE.values()))
         self.assertEqual(lad.LAP_TERMINAL, {"bg": "#2B2B2B", "fg": "#A9B7C6"})
