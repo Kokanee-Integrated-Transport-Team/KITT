@@ -206,7 +206,8 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
 
 def power_on(state) -> Tuple[Optional[float], str]:
     """(monotonic stamp of the newest power report, "") when the CSB1 last reported EVERY track it named
-    ON (no track OFF), with a monotonic stamp, else (None, why). KITT LINK does not map a block to its
+    ON (no track OFF), with a monotonic stamp, no track reported only by name (D-440), no CSB1 track alert and the CSB1 view
+    live (LIVE's rule, cirkitt_live.current_status), else (None, why). KITT LINK does not map a block to its
     track yet, so a track OFF anywhere refuses: a BD20 on an unpowered track reads CLEAR. Any later
     power line moves the stamp forward, which only fails or delays a step (fails safe). The same facts
     LIVE's freshness rule uses (cirkitt_live.current_status)."""
@@ -214,6 +215,15 @@ def power_on(state) -> Tuple[Optional[float], str]:
     tracks = getattr(state.last, "power_tracks", {}) or {}
     if power is None:
         return None, "track power not seen"
+    names = [t for t in tracks if not (t == "" or (len(t) == 1 and "A" <= t <= "H"))]
+    if names:          # as LIVE: which output a track name means is open (D-440)
+        return None, f"power was reported by track name ({', '.join(names)}), not by track letter (D-440)"
+    alerts = state.sensors.faults("csb1")
+    if alerts:
+        return None, f"the CSB1 reports {alerts[0]}"
+    view, reason = state.board_view("csb1", power)
+    if view != "live":
+        return None, f"the CSB1 view is not live ({reason or view})"
     if not tracks or any(value != "ON" for value in tracks.values()):
         off = ", ".join(f"{t or 'all'} {v}" for t, v in tracks.items()) or power.value
         return None, f"not every track is reported ON ({off})"
@@ -413,6 +423,11 @@ class TestDraft:
             evidence = f"{evidence} (confirmed by {owner.strip()})"
         else:
             raise TestError("the Test panel moves an item to tested or confirmed only")
+        channel = detector_channel(current)
+        derived = f"mega:{channel}" if channel and to == "confirmed" else ""
+        if sensor and sensor != derived:
+            raise TestError(f"{item} commissions {derived or 'no detector'}, not {sensor}")
+        sensor = derived                                   # always from the item itself
         when = when or utc_now()
         date = when.astimezone(datetime.timezone.utc).date().isoformat()     # UTC date (D-358)
         new_inventory = set_stage(self.inventory_text, item, to, date, evidence)

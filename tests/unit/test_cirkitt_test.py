@@ -64,14 +64,15 @@ def reading(value, mono, since_mono=None, ts=1_766_000_000.0):
     return lsens.Reading(value, ts, ts, "", mono, since_mono)
 
 
-def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None):
+def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, alerts=(), view="live"):
     """KITT LINK's in-memory state, as watch() reads it, built from the real Reading and Fact classes."""
     readings = readings or {}
     fact = None if power is None else ld.Fact("<p1>" if power == "ON" else "<p0>", 0.0, power_mono)
     if tracks is None:
         tracks = {} if power is None else {"": power}
     last = SimpleNamespace(power=fact, power_tracks=tracks, tag=tag)
-    return SimpleNamespace(sensors=SimpleNamespace(reading=readings.get, readings=readings), last=last)
+    sensors = SimpleNamespace(reading=readings.get, readings=readings, faults=lambda link, track=None: list(alerts))
+    return SimpleNamespace(sensors=sensors, last=last, board_view=lambda link, fact: (view, "" if view == "live" else "restarted"))
 
 
 class StepTests(unittest.TestCase):
@@ -154,10 +155,21 @@ class WatchTests(unittest.TestCase):
     def test_own_track_off_refuses_even_with_another_on(self) -> None:
         # T2: MAIN OFF, PROG ON: a BD20 on an unpowered track reads CLEAR; that is no evidence.
         clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
-        state = live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"MAIN": "OFF", "PROG": "ON"})
+        state = live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"A": "OFF", "B": "ON"})
         self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.WAITING)
         self.assertEqual(ct.watch(clear_again, live({"occ:B1": reading("CLEAR", 21.0)},
-                                                   tracks={"MAIN": "ON", "PROG": "ON"}), 20.0, 22.0)[0], ct.PASS)
+                                                   tracks={"A": "ON", "B": "ON"}), 20.0, 22.0)[0], ct.PASS)
+
+    def test_power_follows_lives_rule(self) -> None:
+        # R1: name-only tracks (D-440), a CSB1 track alert, or a CSB1 view that is not live all refuse.
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        b1 = {"occ:B1": reading("CLEAR", 21.0)}
+        for state, why in ((live(b1, tracks={"MAIN": "ON", "PROG": "ON"}), "track name"),
+                           (live(b1, alerts=["track A FAULT"]), "track A FAULT"),
+                           (live(b1, view="waiting"), "not live")):
+            self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.WAITING, why)
+            self.assertIn(why, ct.power_on(state)[1])
+        self.assertEqual(ct.watch(clear_again, live(b1), 20.0, 22.0)[0], ct.PASS)
 
     def test_clear_again_needs_a_change_not_a_periodic_report(self) -> None:
         # T6: a fresh periodic CLEAR (mono after Start) with no change since before Start is no lift-off.
@@ -253,6 +265,21 @@ class StageTests(unittest.TestCase):
         self.assertEqual((d.diff(), self.session.lines), ("", []))
         self.confirm(d)
         self.assertIn("commissioned = true", d.occupancy_text)
+
+    def test_sensor_comes_from_the_item(self) -> None:
+        # R2: a non-detector item cannot commission B1 through the API; B1's own sensor is derived.
+        d = self.draft()
+        other = next(i for i in d.inventory().items if not ct.looks_like_detector(i)
+                     and not ct.looks_like_reader(i) and i.stage in ("installed", "tested", "acquired", "planned"))
+        d.inventory_text = ct.set_stage(d.inventory_text, other.id, "tested", "2026-12-20", "x")
+        with self.assertRaisesRegex(ct.TestError, "not mega:B1"):
+            d.change_stage(other.id, "confirmed", "seen", self.session.recorder(), owner="Owner", sensor="mega:B1")
+        self.assertEqual(self.session.lines, [])
+        steps, results = self.passed(d)
+        d.change_stage("bd20_b1", "confirmed", "seen", self.session.recorder(), owner="Owner", steps=steps,
+                       step_results=results, power_mono=10.0)                     # no sensor given
+        self.assertIn("commissioned = true", d.occupancy_text)
+        self.assertEqual(self.session.lines[-1]["commissioned"], "mega:B1")
 
     def test_unmodelled_detector_refused_at_confirm(self) -> None:
         # T5 (R5)
@@ -426,6 +453,10 @@ class WiringTests(unittest.TestCase):
         self.assertIn("change_stage", calls)
         self.assertEqual(source.count("self._refused(ct.ANSWER)"), 2)      # readings and by-eye answers guarded
         self.assertIn("self.running[2] != token", source)                  # a second Start ends the first timer
+        # R3: Mark tested and Confirm both pass the results, the steps and the power-on running now.
+        self.assertEqual(source.count("step_results=self.results, steps=self.steps"), 2)
+        self.assertEqual(source.count("power_mono=self._current_power()"), 2)
+        self.assertIn("self._set(step, result, evidence, ct.power_on(state)[0])", source)
 
 
 if __name__ == "__main__":
