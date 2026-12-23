@@ -109,6 +109,10 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v105, sent to Bassam II 03:31 UTC 2026-12-23 at `scratchpad/dash/v105.html`, sha256 `20964295` (382,312 bytes), on
+  v104: Bassam II's D-599 follow-ups (tooltip; queue line says 'must be updated first' or 'waits for another PR' when
+  prBase is updating or after; approved resolved line uses queueLine). goButton/needsGo code left, unreachable.
+- **v104 LIVE** as `1797996569-96cc` (published by Bassam II over v102 `1797992400-4c26`; live sha256 checked identical).
 - v104, sent to Bassam II 03:27 UTC 2026-12-23 at `scratchpad/dash/v104.html`, sha256 `09778cae` (382,112 bytes),
   on v102 through v103 (`baf11844`, not sent separately):
   - v103, owner 'still lags' (jerky scrolling): the ticker is a Web Animations animation (fixed translate3d keyframes,
