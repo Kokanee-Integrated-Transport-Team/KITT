@@ -1,0 +1,392 @@
+"""Tests for the CROR aspect table and aspect choice (services/pi_services/cror_aspects.py).
+
+SAFETY: every test that removes, ages or corrupts one input checks that the signal falls to 439 Stop.
+Text only, no hardware.
+"""
+
+import itertools
+import math
+import unittest
+from dataclasses import replace
+
+from services.pi_services import cror_aspects as ca
+
+NOW = 1000.0
+R = ca.Reading
+
+
+def fresh(value):
+    return R(value, NOW - 0.1)
+
+
+def turnout(name="T1", wanted=ca.STRAIGHT, **changes):
+    base = ca.TurnoutInput(name, wanted, lined=fresh(wanted), foul=fresh(ca.CLEAR), lock=fresh(ca.LOCKED))
+    return replace(base, **changes)
+
+
+def block(name="north_main", **changes):
+    base = ca.BlockInput(name, occupancy=fresh(ca.CLEAR), district=fresh(ca.LIVE))
+    return replace(base, **changes)
+
+
+def good(speed=ca.NORMAL, next_aspect="405", wanted=None, **changes):
+    wanted = wanted or (ca.DIVERGING if speed == ca.SLOW else ca.STRAIGHT)
+    base = ca.SignalInputs(
+        signal="T1F",
+        route_requested=True,
+        speed=speed,
+        turnouts=(turnout("T1", wanted),),
+        blocks=(block("north_main"),),
+        reservation=fresh(ca.RESERVED),
+        conflicts=fresh(ca.NONE),
+        next_set=fresh(next_aspect),
+        next_reported=fresh(next_aspect),
+    )
+    return replace(base, **changes)
+
+
+class TableTests(unittest.TestCase):
+    def test_every_rule_once(self):
+        expected = [str(n) for n in range(405, 440) if n != 437] + ["414A", "419A", "425A", "432A", "433A", "434A"]
+        self.assertEqual(sorted(ca.ASPECTS), sorted(expected))
+
+    def test_three_heads_one_lamp_each(self):
+        for aspect in ca.ASPECTS.values():
+            self.assertEqual(len(aspect.heads), 3, aspect.rule)
+            for lamp in aspect.heads:
+                self.assertIn(lamp.colour, ca.COLOURS, aspect.rule)
+
+    def test_each_head_uses_all_three_colours(self):
+        # Part 2: nine lamps (R, Y, G in each of three heads) are needed and enough.
+        for head in range(3):
+            colours = {a.heads[head].colour for a in ca.ASPECTS.values()}
+            self.assertEqual(colours, set(ca.COLOURS), f"head {head}")
+
+    def test_lamps_without_dv_are_unique(self):
+        # Without the DV plate, no two aspects may light the same lamps, or a driver could not tell them apart.
+        seen = {}
+        for aspect in ca.ASPECTS.values():
+            key = (aspect.lamps, aspect.dv)
+            self.assertNotIn(key, seen, f"{aspect.rule} looks like {seen.get(key)}")
+            seen[key] = aspect.rule
+
+    def test_dv_family_pairs(self):
+        pairs = {"408": "409", "414A": "414", "419A": "419", "425A": "425", "428": "431", "429": "435",
+                 "430": "436", "432A": "432", "433A": "433", "434A": "434"}
+        for dv, plain in pairs.items():
+            self.assertTrue(ca.ASPECTS[dv].dv)
+            self.assertFalse(ca.ASPECTS[plain].dv)
+            self.assertEqual(ca.ASPECTS[dv].lamps, ca.ASPECTS[plain].lamps, dv)
+
+    def test_used_set(self):
+        used = sorted(r for r, a in ca.ASPECTS.items() if a.used)
+        self.assertEqual(used, ["405", "409", "411", "431", "434", "435", "438", "439"])
+
+    def test_stop_lamps(self):
+        self.assertEqual(ca.ASPECTS["439"].lamps, "R/R/R")
+        self.assertEqual(ca.lamps("999"), ca.ASPECTS["439"].heads)
+        self.assertEqual(ca.lamps(None), ca.ASPECTS["439"].heads)
+
+    def test_bad_spec_refused(self):
+        with self.assertRaises(ValueError):
+            ca._heads("R/R")
+        with self.assertRaises(ValueError):
+            ca._heads("R/B/R")
+
+
+class NextClassTests(unittest.TestCase):
+    def test_classes(self):
+        for rule in ("405", "409", "411"):
+            self.assertEqual(ca.next_class(rule), ca.NEXT_CLEAR)
+        for rule in ("431", "434", "435"):
+            self.assertEqual(ca.next_class(rule), ca.NEXT_SLOW)
+        for rule in ("439", "436", "437", "438", "406", "428", "", None, "dark", "unknown"):
+            self.assertEqual(ca.next_class(rule), ca.NEXT_STOP, rule)
+
+    def test_more_restrictive(self):
+        self.assertEqual(ca.more_restrictive(ca.NEXT_CLEAR, ca.NEXT_SLOW), ca.NEXT_SLOW)
+        self.assertEqual(ca.more_restrictive(ca.NEXT_SLOW, ca.NEXT_STOP), ca.NEXT_STOP)
+        self.assertEqual(ca.more_restrictive(ca.NEXT_CLEAR), ca.NEXT_CLEAR)
+        self.assertEqual(ca.more_restrictive(ca.NEXT_CLEAR, "garbage"), ca.NEXT_STOP)
+        self.assertEqual(ca.more_restrictive(), ca.NEXT_STOP)
+        self.assertEqual(ca.more_restrictive(ca.NEXT_CLEAR, ["x"]), ca.NEXT_STOP)
+        self.assertEqual(ca.next_class(["405"]), ca.NEXT_STOP)
+
+
+class ChooseTests(unittest.TestCase):
+    def test_table(self):
+        cases = {
+            (ca.NORMAL, "405"): "405", (ca.NORMAL, "411"): "405", (ca.NORMAL, "409"): "405",
+            (ca.NORMAL, "431"): "409", (ca.NORMAL, "434"): "409", (ca.NORMAL, "435"): "409",
+            (ca.NORMAL, "439"): "411", (ca.NORMAL, "438"): "411", (ca.NORMAL, "436"): "411",
+            (ca.SLOW, "405"): "431", (ca.SLOW, "411"): "431",
+            (ca.SLOW, "431"): "434", (ca.SLOW, "435"): "434",
+            (ca.SLOW, "439"): "435", (ca.SLOW, "438"): "435",
+        }
+        for (speed, nxt), want in cases.items():
+            d = ca.choose(good(speed, nxt), NOW)
+            self.assertEqual(d.aspect, want, (speed, nxt, d.reasons))
+            self.assertEqual(d.reasons, ())
+            self.assertTrue(ca.ASPECTS[d.aspect].used)
+
+    def test_unknown_or_stale_next_is_stop_class(self):
+        for reading in (ca.MISSING, R("405", NOW - 10), R("405", None), R(None, NOW), R("405", NOW + 5)):
+            for field_name in ("next_set", "next_reported"):
+                self.assertEqual(ca.choose(replace(good(), **{field_name: reading}), NOW).aspect, "411", reading)
+                slow = replace(good(ca.SLOW), **{field_name: reading})
+                self.assertEqual(ca.choose(slow, NOW).aspect, "435", reading)
+
+    def test_next_takes_the_more_restrictive(self):
+        mixed = replace(good(), next_set=fresh("405"), next_reported=fresh("435"))
+        self.assertEqual(ca.choose(mixed, NOW).aspect, "409")
+        mixed = replace(good(), next_set=fresh("431"), next_reported=fresh("439"))
+        self.assertEqual(ca.choose(mixed, NOW).aspect, "411")
+        odd = replace(good(), next_reported=R(["405"], NOW))
+        self.assertEqual(ca.choose(odd, NOW).aspect, "411")
+
+    def test_default_is_stop(self):
+        d = ca.choose(ca.SignalInputs("T1F"), NOW)
+        self.assertEqual(d.aspect, "439")
+        self.assertFalse(d.proceed)
+        self.assertTrue(d.reasons)
+
+    def test_never_chooses_unused(self):
+        for speed, nxt in itertools.product((ca.NORMAL, ca.SLOW), list(ca.ASPECTS) + [None]):
+            self.assertTrue(ca.ASPECTS[ca.choose(good(speed, nxt), NOW).aspect].used)
+
+    def test_never_436_or_437(self):
+        for speed, nxt in itertools.product((ca.NORMAL, ca.SLOW), list(ca.ASPECTS) + ["437", None]):
+            self.assertNotIn(ca.choose(good(speed, nxt), NOW).aspect, ("436", "437"))
+
+
+class StopOnEveryFailedNeedTests(unittest.TestCase):
+    """Remove, age, corrupt or contradict one input at a time: the answer must be 439."""
+
+    BAD_READINGS = {
+        "missing": ca.MISSING,
+        "no time": R("x", None),
+        "stale": R("x", NOW - 100),
+        "future": R("x", NOW + 60),
+        "nan time": R("x", float("nan")),
+        "inf time": R("x", float("inf")),
+    }
+
+    def assertStop(self, inputs, why):
+        d = ca.choose(inputs, NOW)
+        self.assertEqual(d.aspect, "439", why)
+        self.assertTrue(d.reasons, why)
+
+    def bad(self, value):
+        """Every bad version of a reading that would otherwise say ``value``."""
+        out = {name: (R(value, r.at) if r.value is not None else r) for name, r in self.BAD_READINGS.items()}
+        out["unknown"] = fresh(ca.UNKNOWN)
+        out["wrong"] = fresh("something else")
+        return out
+
+    def test_no_route(self):
+        self.assertStop(good(route_requested=False), "no route")
+
+    def test_bad_speed(self):
+        self.assertStop(good(speed="fast"), "bad speed")
+
+    def test_empty_route(self):
+        self.assertStop(good(turnouts=(), blocks=()), "empty route")
+        self.assertStop(good(blocks=()), "turnouts but no blocks")
+
+    def test_route_requested_must_be_true(self):
+        for value in ("False", "no", 1, [0], None):
+            self.assertStop(good(route_requested=value), f"route_requested {value!r}")
+
+    def test_slow_speed_on_a_straight_route(self):
+        self.assertStop(good(speed=ca.SLOW, wanted=ca.STRAIGHT), "slow over straight")
+
+    def test_turnout_listed_twice(self):
+        ts = (turnout("T1", ca.STRAIGHT), turnout("T1", ca.DIVERGING))
+        self.assertStop(good(ca.SLOW, turnouts=ts), "T1 both ways")
+
+    def test_bool_times_and_bad_limits(self):
+        self.assertStop(good(reservation=R(ca.RESERVED, True)), "bool time")
+        self.assertEqual(ca.choose(good(), True).aspect, "439")
+        for limits in (ca.MaxAge(block=float("inf")), ca.MaxAge(block=-1.0), ca.MaxAge(future_tolerance=float("inf")),
+                       ca.MaxAge(turnout=float("nan")), ca.MaxAge(special="0.5")):
+            self.assertEqual(ca.choose(good(), NOW, limits).aspect, "439", limits)
+
+    def test_value_must_be_a_plain_str(self):
+        class Sneaky(str):
+            def __eq__(self, other):
+                return True
+            __hash__ = str.__hash__
+        self.assertStop(good(blocks=(block(occupancy=R(Sneaky("occupied"), NOW)),)), "str subclass")
+        self.assertStop(good(blocks=(block(occupancy=R(1, NOW)),)), "int value")
+
+    def test_turnout_inputs(self):
+        for field_name, value in (("lined", ca.STRAIGHT), ("foul", ca.CLEAR), ("lock", ca.LOCKED)):
+            for name, reading in self.bad(value).items():
+                self.assertStop(good(turnouts=(turnout(**{field_name: reading}),)), f"{field_name} {name}")
+
+    def test_turnout_lined_other_way(self):
+        self.assertStop(good(turnouts=(turnout(lined=fresh(ca.DIVERGING)),)), "lined the other way")
+        self.assertStop(good(turnouts=(turnout(foul=fresh(ca.FOULED)),)), "fouled")
+
+    def test_turnout_bad_wanted(self):
+        self.assertStop(good(turnouts=(turnout(wanted="sideways", lined=fresh("sideways")),)), "bad wanted")
+
+    def test_normal_speed_on_diverging_route(self):
+        self.assertStop(good(speed=ca.NORMAL, wanted=ca.DIVERGING), "normal over diverging")
+
+    def test_block_inputs(self):
+        for field_name, value in (("occupancy", ca.CLEAR), ("district", ca.LIVE)):
+            for name, reading in self.bad(value).items():
+                self.assertStop(good(blocks=(block(**{field_name: reading}),)), f"{field_name} {name}")
+        self.assertStop(good(blocks=(block(occupancy=fresh(ca.OCCUPIED)),)), "occupied")
+
+    def test_one_bad_block_of_many(self):
+        blocks = (block("a"), block("b", occupancy=fresh(ca.UNKNOWN)), block("c"))
+        self.assertStop(good(blocks=blocks), "one unknown block")
+
+    def test_one_bad_turnout_of_many(self):
+        ts = (turnout("T1"), turnout("T2", lock=R(ca.LOCKED, NOW - 50)))
+        self.assertStop(good(turnouts=ts), "one stale lock")
+
+    def test_reservation_and_conflicts(self):
+        for name, reading in self.bad(ca.RESERVED).items():
+            self.assertStop(good(reservation=reading), f"reservation {name}")
+        for name, reading in self.bad(ca.NONE).items():
+            self.assertStop(good(conflicts=reading), f"conflicts {name}")
+
+    def test_bad_clock(self):
+        for now in (float("nan"), float("inf")):
+            self.assertEqual(ca.choose(good(), now).aspect, "439")
+
+    def test_438_needs_every_proceed_need(self):
+        ok = good(ca.SLOW, "439", special_438=fresh(ca.AUTHORISED))
+        self.assertEqual(ca.choose(ok, NOW).aspect, "438")
+        self.assertStop(replace(ok, blocks=(block(occupancy=fresh(ca.OCCUPIED)),)), "438 into occupied")
+        self.assertStop(replace(ok, turnouts=(turnout(wanted=ca.DIVERGING, foul=fresh(ca.UNKNOWN)),)), "438 IR unknown")
+
+    def test_438_replaces_only_slow_aspects(self):
+        for nxt in ("405", "431", "439"):
+            self.assertNotEqual(ca.choose(good(ca.NORMAL, nxt, special_438=fresh(ca.AUTHORISED)), NOW).aspect, "438")
+        self.assertEqual(ca.choose(good(ca.SLOW, "405", special_438=fresh(ca.AUTHORISED)), NOW).aspect, "438")
+        self.assertEqual(ca.choose(good(ca.SLOW, "431", special_438=fresh(ca.AUTHORISED)), NOW).aspect, "434")
+
+    def test_438_only_when_fresh_and_authorised(self):
+        for reading in (ca.MISSING, R(ca.AUTHORISED, NOW - 100), fresh("maybe"), R(ca.AUTHORISED, NOW + 60)):
+            self.assertEqual(ca.choose(good(ca.SLOW, "439", special_438=reading), NOW).aspect, "435")
+
+    def test_age_limits_are_inclusive_and_exact(self):
+        limits = ca.MaxAge()
+        at_limit = good(blocks=(block(occupancy=R(ca.CLEAR, NOW - limits.block)),))
+        self.assertEqual(ca.choose(at_limit, NOW).aspect, "405")
+        past_limit = good(blocks=(block(occupancy=R(ca.CLEAR, NOW - limits.block - 0.01)),))
+        self.assertEqual(ca.choose(past_limit, NOW).aspect, "439")
+
+    def test_choose_all(self):
+        out = ca.choose_all({"T1F": good(), "T2M": replace(good(), signal="T2M", route_requested=False)}, NOW)
+        self.assertEqual(out["T1F"].aspect, "405")
+        self.assertEqual(out["T2M"].aspect, "439")
+
+
+class CodeTests(unittest.TestCase):
+    def test_codes_fit_dcc_ex(self):
+        self.assertEqual(ca.CODES[0], "439")
+        self.assertTrue(all(0 <= c <= ca.MAX_CODE for c in ca.CODES))
+        self.assertEqual(len(ca.CODES), 30)
+
+    def test_every_non_dv_aspect_has_one_code(self):
+        for rule, aspect in ca.ASPECTS.items():
+            if aspect.dv:
+                self.assertEqual(ca.code_of(rule), 0, rule)
+            else:
+                self.assertEqual(ca.rule_of(ca.code_of(rule)), rule)
+        self.assertEqual(len(set(ca.CODES.values())), len(ca.CODES))
+
+    def test_codes_in_rule_order(self):
+        self.assertEqual(ca.CODES[1], "405")
+        self.assertEqual(ca.CODES[29], "438")
+
+    def test_unknown_codes_are_stop(self):
+        for code in (30, 31, 32, 255, -1, None, "405", 1.0, True, False):
+            self.assertEqual(ca.rule_of(code), "439", code)
+        self.assertEqual(ca.code_of("999"), 0)
+
+
+class NodeTests(unittest.TestCase):
+    """The controller only ever lowers an aspect to 439 (docs/cror-signals.md 4.3)."""
+
+    def shows(self, kind="F", rule="405", **changes):
+        args = dict(code=fresh(ca.code_of(rule)), district=fresh(ca.LIVE), ir=fresh(ca.CLEAR),
+                    points=fresh(ca.needed_position(kind, rule)))
+        args.update(changes)
+        return ca.node_shows(kind, now=NOW, **args)
+
+    def test_passes_a_good_aspect(self):
+        for kind, rule in (("F", "405"), ("F", "411"), ("F", "409"), ("F", "435"), ("F", "431"), ("F", "438"),
+                           ("M", "405"), ("M", "411"), ("S", "431"), ("S", "435"), ("S", "438")):
+            self.assertEqual(self.shows(kind, rule).aspect, rule, (kind, rule))
+
+    def test_stop_code_is_stop(self):
+        self.assertEqual(self.shows(rule="439").aspect, "439")
+
+    def test_facing_position_must_match(self):
+        self.assertEqual(self.shows("F", "405", points=fresh(ca.DIVERGING)).aspect, "439")
+        self.assertEqual(self.shows("F", "435", points=fresh(ca.STRAIGHT)).aspect, "439")
+        self.assertEqual(self.shows("M", "405", points=fresh(ca.DIVERGING)).aspect, "439")
+        self.assertEqual(self.shows("S", "431", points=fresh(ca.STRAIGHT)).aspect, "439")
+
+    def test_every_bad_input_is_stop(self):
+        bad = (ca.MISSING, R("x", NOW - 100), R("x", NOW + 60), R("x", None), R("x", float("nan")))
+        for field_name, value in (("district", ca.LIVE), ("ir", ca.CLEAR), ("points", ca.STRAIGHT)):
+            for reading in bad + (fresh(ca.UNKNOWN), fresh(ca.FOULED), fresh(ca.MOVING), fresh(ca.FAULT)):
+                if reading.value == "x":
+                    reading = R(value, reading.at)
+                d = self.shows("F", "405", **{field_name: reading})
+                self.assertEqual(d.aspect, "439", (field_name, reading))
+                self.assertTrue(d.reasons)
+        for reading in (ca.MISSING, R(1, NOW - 100), R(1, NOW + 60), fresh(30), fresh(31), fresh("1"), fresh(None)):
+            self.assertEqual(self.shows("F", "405", code=reading).aspect, "439", reading)
+
+    def test_never_shows_an_unused_aspect(self):
+        for rule, aspect in ca.ASPECTS.items():
+            if aspect.used or aspect.dv:
+                continue
+            for kind in ("F", "M", "S"):
+                d = self.shows(kind, rule)
+                self.assertEqual(d.aspect, "439", (kind, rule))
+
+    def test_bad_windows(self):
+        for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True)):
+            d = ca.node_shows("F", fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW, w)
+            self.assertEqual(d.aspect, "439", w)
+
+    def test_unknown_kind_is_stop(self):
+        self.assertEqual(self.shows("X", "405", points=fresh(ca.STRAIGHT)).aspect, "439")
+
+    def test_bad_clock(self):
+        self.assertEqual(self.shows(rule="405").aspect, "405")
+        d = ca.node_shows("F", fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), float("nan"))
+        self.assertEqual(d.aspect, "439")
+
+    def test_window_edges(self):
+        w = ca.NodeWindow()
+        self.assertEqual(self.shows(code=R(1, NOW - w.aspect)).aspect, "405")
+        self.assertEqual(self.shows(code=R(1, NOW - w.aspect - 0.01)).aspect, "439")
+        self.assertEqual(self.shows(code=R(1, NOW + 0.01)).aspect, "439")
+
+
+class PurityTests(unittest.TestCase):
+    def test_no_io_imports(self):
+        import ast
+        import pathlib
+        src = pathlib.Path(ca.__file__).read_text(encoding="utf-8")
+        names = set()
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, ast.Import):
+                names.update(a.name.split(".")[0] for a in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                names.add((node.module or "").split(".")[0])
+        self.assertFalse(names & {"serial", "termios", "fcntl", "socket", "subprocess", "os", "time"}, names)
+
+
+if __name__ == "__main__":
+    unittest.main()

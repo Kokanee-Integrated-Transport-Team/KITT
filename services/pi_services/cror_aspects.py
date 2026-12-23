@@ -1,0 +1,451 @@
+"""CROR signal aspects for KITT: the lamp table and the aspect choice (docs/cror-signals.md).
+
+SAFETY. This module is the reference model of when a signal may show anything other than 439 Stop
+(docs/cror-signals.md Parts 3 and 4). It is not the live source of aspects: on the layout EX-RAIL on the
+CSB1 chooses every aspect and sends it as a DCC signal packet, and the turnout controller shows it after
+its own checks (D-001, D-228, D-320). The tests here prove the rules; a later PR generates the EX-RAIL
+code from them. Nothing here sends a command, opens a port or drives a lamp: it takes readings and
+returns an aspect.
+
+The rules, in short:
+
+- 439 Stop unless every proceed need is known, fresh and met: the route is requested and reserved for
+  this move, every turnout on it is lined (sensed, D-249) in the wanted position, IR clear and route
+  locked, every block up to the next signal is known clear, every district on the route is known live
+  (D-412), and no conflicting signal is off.
+- Stale, missing, unknown, unrecognised or future-dated input counts as not met. Unknown counts as
+  occupied (D-001), fouled (IR rule) and dead (D-412).
+- With every need met, the aspect comes from the route's speed (normal or Slow) and from what the next
+  signal shows (table ``_TABLE``): 405, 409, 411, 431, 434 or 435.
+- 438 Take or Leave Siding replaces 431 or 435 only, with a fresh special-instruction authorisation for
+  this signal and every proceed need met.
+- The next signal's aspect is the more restrictive of what EX-RAIL set and what its controller reports
+  shown; either one missing or stale counts as Stop.
+- 436 Restricting and 437 Stop and Proceed are never chosen: nothing automatic enters an occupied block
+  (D-001), and the developer exception X13 is not built.
+
+Pure functions: no I/O, no clock (the caller passes ``now``), no device. Python 3.11. Standard library
+only.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Dict, Mapping, Optional, Tuple
+
+# -- lamps and the aspect table ------------------------------------------------------------------
+
+RED, YELLOW, GREEN = "R", "Y", "G"
+COLOURS = (RED, YELLOW, GREEN)
+HEADS = 3   # every KITT signal location: three heads, each with a red, a yellow and a green lamp
+
+
+@dataclass(frozen=True)
+class Lamp:
+    """The one lit lamp of a head."""
+
+    colour: str
+    flashing: bool = False
+
+    def __str__(self) -> str:
+        return ("f" if self.flashing else "") + self.colour
+
+
+@dataclass(frozen=True)
+class Aspect:
+    """A CROR aspect in its three-head form, as read from the chart (docs/cror-signals.md 1.3)."""
+
+    rule: str
+    name: str
+    heads: Tuple[Lamp, Lamp, Lamp]
+    dv: bool          # needs the DV plate or the lit DV marker
+    used: bool        # chosen by KITT's logic (Part 3); False: covered in Part 1, never chosen
+
+    @property
+    def lamps(self) -> str:
+        return "/".join(str(h) for h in self.heads)
+
+
+def _heads(spec: str) -> Tuple[Lamp, Lamp, Lamp]:
+    parts = spec.split("/")
+    if len(parts) != HEADS:
+        raise ValueError(f"{spec!r}: a KITT signal has {HEADS} heads")
+    lamps = []
+    for part in parts:
+        flashing = part.startswith("f")
+        colour = part[1:] if flashing else part
+        if colour not in COLOURS:
+            raise ValueError(f"{spec!r}: unknown lamp {part!r}")
+        lamps.append(Lamp(colour, flashing))
+    return (lamps[0], lamps[1], lamps[2])
+
+
+# rule, name, three-head lamps, DV plate, used by KITT. UNVERIFIED against the Transport Canada text:
+# read from the CC BY 4.0 chart by Signalfanjack (Wikimedia Commons). 437 and 440 have no three-head
+# colour-light form and are not in this table (docs/cror-signals.md 2.1).
+_TABLE_ROWS = (
+    ("405", "Clear", "G/R/R", False, True),
+    ("406", "Clear to Limited", "Y/fG/R", False, False),
+    ("407", "Clear to Medium", "Y/G/R", False, False),
+    ("408", "Clear to Diverging", "Y/Y/R", True, False),
+    ("409", "Clear to Slow", "Y/Y/R", False, True),
+    ("410", "Clear to Restricting", "Y/R/fR", False, False),
+    ("411", "Clear to Stop", "Y/R/R", False, True),
+    ("412", "Advance Clear to Limited", "fY/fG/R", False, False),
+    ("413", "Advance Clear to Medium", "fY/G/R", False, False),
+    ("414", "Advance Clear to Slow", "fY/Y/R", False, False),
+    ("414A", "Advance Clear to Diverging", "fY/Y/R", True, False),
+    ("415", "Advance Clear to Stop", "fY/R/R", False, False),
+    ("416", "Limited to Clear", "R/fG/R", False, False),
+    ("417", "Limited to Limited", "R/fG/fG", False, False),
+    ("418", "Limited to Medium", "R/fG/G", False, False),
+    ("419", "Limited to Slow", "R/fG/fY", False, False),
+    ("419A", "Limited to Diverging", "R/fG/fY", True, False),
+    ("420", "Limited to Restricting", "R/fY/fR", False, False),
+    ("421", "Limited to Stop", "R/fY/R", False, False),
+    ("422", "Medium to Clear", "R/G/R", False, False),
+    ("423", "Medium to Limited", "R/G/fG", False, False),
+    ("424", "Medium to Medium", "R/G/G", False, False),
+    ("425", "Medium to Slow", "R/G/fY", False, False),
+    ("425A", "Medium to Diverging", "R/G/fY", True, False),
+    ("426", "Medium to Restricting", "R/Y/fR", False, False),
+    ("427", "Medium to Stop", "R/Y/R", False, False),
+    ("428", "Diverging to Clear", "R/R/G", True, False),
+    ("429", "Diverging to Stop", "R/R/fY", True, False),
+    ("430", "Diverging", "R/R/Y", True, False),
+    ("431", "Slow to Clear", "R/R/G", False, True),
+    ("432", "Slow to Limited", "R/fY/fG", False, False),
+    ("432A", "Diverging to Limited", "R/fY/fG", True, False),
+    ("433", "Slow to Medium", "R/fY/G", False, False),
+    ("433A", "Diverging to Medium", "R/fY/G", True, False),
+    ("434", "Slow to Slow", "R/fY/fY", False, True),
+    ("434A", "Diverging to Diverging", "R/fY/fY", True, False),
+    ("435", "Slow to Stop", "R/R/fY", False, True),
+    ("436", "Restricting", "R/R/Y", False, False),
+    ("438", "Take or Leave Siding or Other Track", "R/fR/R", False, True),
+    ("439", "Stop", "R/R/R", False, True),
+)
+
+ASPECTS: Dict[str, Aspect] = {
+    rule: Aspect(rule, name, _heads(spec), dv, used) for rule, name, spec, dv, used in _TABLE_ROWS
+}
+
+STOP = "439"
+
+
+def lamps(rule: str) -> Tuple[Lamp, Lamp, Lamp]:
+    """The three lit lamps of ``rule``; an unknown rule gives Stop's lamps (dark or unknown is Stop)."""
+    aspect = ASPECTS.get(rule)
+    return (aspect or ASPECTS[STOP]).heads
+
+
+# -- the next signal -----------------------------------------------------------------------------
+
+NEXT_CLEAR = "next_clear"   # the next signal is passed at the route's normal speed
+NEXT_SLOW = "next_slow"     # the next signal is passed at Slow speed
+NEXT_STOP = "next_stop"     # the next signal must be approached prepared to stop
+
+_NEXT_CLASS = {
+    "405": NEXT_CLEAR, "409": NEXT_CLEAR, "411": NEXT_CLEAR,
+    "431": NEXT_SLOW, "434": NEXT_SLOW, "435": NEXT_SLOW,
+}
+_RESTRICTIVENESS = {NEXT_CLEAR: 0, NEXT_SLOW: 1, NEXT_STOP: 2}
+
+
+def next_class(rule: Optional[str]) -> str:
+    """How a train must approach a signal showing ``rule``. Anything not listed, including 436, 438,
+    439, a dark or unknown signal and an aspect KITT never chooses, counts as Stop."""
+    if type(rule) is not str:
+        return NEXT_STOP
+    return _NEXT_CLASS.get(rule, NEXT_STOP)
+
+
+def more_restrictive(*classes: str) -> str:
+    """The most restrictive of several next-signal classes. No class, or an unknown one, is Stop."""
+    if not classes:
+        return NEXT_STOP
+    best = NEXT_CLEAR
+    for cls in classes:
+        if type(cls) is not str or cls not in _RESTRICTIVENESS:
+            return NEXT_STOP
+        if _RESTRICTIVENESS[cls] > _RESTRICTIVENESS[best]:
+            best = cls
+    return best
+
+
+# -- inputs --------------------------------------------------------------------------------------
+
+NORMAL, SLOW = "normal", "slow"                 # route speed through the turnouts this signal governs
+STRAIGHT, DIVERGING = "straight", "diverging"   # turnout positions
+CLEAR, OCCUPIED, FOULED, UNKNOWN = "clear", "occupied", "fouled", "unknown"
+LOCKED, LIVE, RESERVED, NONE, AUTHORISED = "locked", "live", "reserved", "none", "authorised"
+
+
+@dataclass(frozen=True)
+class Reading:
+    """One input: its value and when it was measured (seconds on the caller's monotonic clock).
+
+    ``at`` is the time of the measurement at its source (the detector, the point contacts, the IR
+    beam), not the time a report about it was written."""
+
+    value: Optional[str]
+    at: Optional[float]
+
+
+MISSING = Reading(None, None)
+
+
+@dataclass(frozen=True)
+class MaxAge:
+    """Oldest acceptable age of each kind of input, in seconds (docs/cror-signals.md 3.4)."""
+
+    turnout: float = 2.5     # lined position, IR foul state, route lock
+    block: float = 2.0       # occupancy, from the detector's reading
+    district: float = 1.0    # DCC presence on the district (D-412)
+    reservation: float = 2.5
+    next_signal: float = 2.5
+    special: float = 2.5     # a 438 special-instruction authorisation
+    future_tolerance: float = 0.5   # a reading this far in the future is a clock fault: not fresh
+
+
+@dataclass(frozen=True)
+class TurnoutInput:
+    turnout: str
+    wanted: str                 # STRAIGHT or DIVERGING
+    lined: Reading = MISSING    # sensed position: STRAIGHT, DIVERGING or UNKNOWN (D-249: sensed, positive)
+    foul: Reading = MISSING     # IR foul check: CLEAR, FOULED or UNKNOWN
+    lock: Reading = MISSING     # route lock for this route: LOCKED, or anything else
+
+
+@dataclass(frozen=True)
+class BlockInput:
+    block: str
+    occupancy: Reading = MISSING    # CLEAR, OCCUPIED or UNKNOWN
+    district: Reading = MISSING     # LIVE when the block's district has fresh DCC presence (D-412)
+
+
+@dataclass(frozen=True)
+class SignalInputs:
+    """Everything the choice for one signal needs (docs/cror-signals.md 3.2)."""
+
+    signal: str
+    route_requested: bool = False
+    speed: str = NORMAL                          # NORMAL or SLOW
+    turnouts: Tuple[TurnoutInput, ...] = ()      # every turnout from this signal to the next
+    blocks: Tuple[BlockInput, ...] = ()          # every block to the next signal, and its overlap
+    reservation: Reading = MISSING               # RESERVED: route and blocks reserved for this move
+    conflicts: Reading = MISSING                 # NONE: no conflicting or opposing signal is off Stop
+    next_set: Reading = MISSING                  # the aspect EX-RAIL set for the next signal
+    next_reported: Reading = MISSING             # the aspect the next signal's controller reports shown
+    special_438: Reading = MISSING               # AUTHORISED: show 438 here (special instruction)
+
+
+@dataclass(frozen=True)
+class Decision:
+    signal: str
+    aspect: str
+    reasons: Tuple[str, ...] = field(default=())   # why 439, empty when a proceed aspect is chosen
+
+    @property
+    def proceed(self) -> bool:
+        return self.aspect != STOP
+
+
+# -- the choice ----------------------------------------------------------------------------------
+
+_TABLE = {
+    (NORMAL, NEXT_CLEAR): "405",
+    (NORMAL, NEXT_SLOW): "409",
+    (NORMAL, NEXT_STOP): "411",
+    (SLOW, NEXT_CLEAR): "431",
+    (SLOW, NEXT_SLOW): "434",
+    (SLOW, NEXT_STOP): "435",
+}
+
+
+def _number(x) -> bool:
+    """A finite int or float; bool is refused (True is an int in Python)."""
+    return type(x) in (int, float) and math.isfinite(x)
+
+
+def _limit(x) -> bool:
+    return _number(x) and x >= 0
+
+
+def _fresh(reading: Reading, now: float, max_age: float, tolerance: float) -> bool:
+    if not isinstance(reading, Reading) or type(reading.value) is not str or not _number(reading.at):
+        return False
+    if not (_number(now) and _limit(max_age) and _limit(tolerance)):
+        return False
+    age = now - reading.at
+    return -tolerance <= age <= max_age
+
+
+def _value(reading: Reading, now: float, max_age: float, tolerance: float) -> Optional[str]:
+    """The reading's value (an exact str) if fresh, else None (stale or missing counts as unknown)."""
+    return reading.value if _fresh(reading, now, max_age, tolerance) else None
+
+
+def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Decision:
+    """Choose the aspect for one signal. Returns 439 with reasons unless every proceed need is met."""
+    if not _number(now):
+        return Decision(inputs.signal, STOP, ("clock not valid",))
+    if not all(_limit(getattr(max_age, f)) for f in
+               ("turnout", "block", "district", "reservation", "next_signal", "special", "future_tolerance")):
+        return Decision(inputs.signal, STOP, ("age limits not valid",))
+    tol = max_age.future_tolerance
+    reasons = []
+
+    if inputs.route_requested is not True:
+        reasons.append("no route requested")
+    if type(inputs.speed) is not str or inputs.speed not in (NORMAL, SLOW):
+        reasons.append(f"route speed {inputs.speed!r} not known")
+    if not inputs.blocks:
+        reasons.append("route has no blocks")
+    names = [t.turnout for t in inputs.turnouts]
+    if len(set(names)) != len(names):
+        reasons.append("a turnout is listed twice on the route")
+
+    for t in inputs.turnouts:
+        if type(t.wanted) is not str or t.wanted not in (STRAIGHT, DIVERGING):
+            reasons.append(f"{t.turnout}: wanted position {t.wanted!r} not known")
+            continue
+        lined = _value(t.lined, now, max_age.turnout, tol)
+        if lined != t.wanted:
+            reasons.append(f"{t.turnout}: not lined {t.wanted} ({lined or 'unknown or stale'})")
+        foul = _value(t.foul, now, max_age.turnout, tol)
+        if foul != CLEAR:
+            reasons.append(f"{t.turnout}: IR {foul or 'unknown or stale'}")
+        lock = _value(t.lock, now, max_age.turnout, tol)
+        if lock != LOCKED:
+            reasons.append(f"{t.turnout}: route lock {lock or 'unknown or stale'}")
+    derived = SLOW if any(t.wanted == DIVERGING for t in inputs.turnouts) else NORMAL
+    if inputs.speed != derived:
+        reasons.append(f"route speed {inputs.speed!r} does not match its turnouts ({derived})")
+
+    for b in inputs.blocks:
+        occupancy = _value(b.occupancy, now, max_age.block, tol)
+        if occupancy != CLEAR:
+            reasons.append(f"{b.block}: {occupancy or 'unknown or stale'}")
+        district = _value(b.district, now, max_age.district, tol)
+        if district != LIVE:
+            reasons.append(f"{b.block}: district {district or 'unknown or stale'}")
+
+    if _value(inputs.reservation, now, max_age.reservation, tol) != RESERVED:
+        reasons.append("route not reserved for this move")
+    if _value(inputs.conflicts, now, max_age.reservation, tol) != NONE:
+        reasons.append("a conflicting signal may be off")
+
+    if reasons:
+        return Decision(inputs.signal, STOP, tuple(reasons))
+
+    nxt = more_restrictive(next_class(_value(inputs.next_set, now, max_age.next_signal, tol)),
+                           next_class(_value(inputs.next_reported, now, max_age.next_signal, tol)))
+    aspect = _TABLE[(inputs.speed, nxt)]
+    # 438 replaces only the Slow aspects 431 and 435 (special instructions SI-1 and SI-3, 3.6).
+    if aspect in ("431", "435") and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED:
+        aspect = "438"
+    return Decision(inputs.signal, aspect)
+
+
+def choose_all(inputs: Mapping[str, SignalInputs], now: float,
+               max_age: MaxAge = MaxAge()) -> Dict[str, Decision]:
+    """Choose every signal. Each input set already holds its next signal's aspects."""
+    return {name: choose(inp, now, max_age) for name, inp in inputs.items()}
+
+
+# -- the DCC code table (docs/cror-signals.md 4.2) -----------------------------------------------
+#
+# One extended accessory address per signal location; the packet's aspect value is the code below.
+# DCC-EX sends values 0 to 31 only (5 bits), and NMRA S-9.2.1 makes 0 the absolute stop aspect. The
+# Diverging family is not coded: it shows the same lamps as its Slow partner plus the DV marker, which
+# has its own address (owner question Q2).
+
+MAX_CODE = 31
+CODES: Dict[int, str] = {0: STOP}
+for _rule in (r for r, a in ASPECTS.items() if not a.dv and r != STOP):
+    CODES[len(CODES)] = _rule
+del _rule
+RULE_CODES: Dict[str, int] = {rule: code for code, rule in CODES.items()}
+
+
+def code_of(rule: str) -> int:
+    """The DCC code for ``rule``; any rule without a code (a DV aspect, an unknown rule) sends 0, Stop."""
+    return RULE_CODES.get(rule, 0)
+
+
+def rule_of(code) -> str:
+    """The aspect a controller shows for a received ``code``; anything unknown is Stop."""
+    if isinstance(code, bool) or not isinstance(code, int):
+        return STOP
+    return CODES.get(code, STOP)
+
+
+# -- the turnout controller's own checks (docs/cror-signals.md 4.3) ------------------------------
+#
+# Reference for the controller firmware, which is not written yet (the board is not final, D-408, and
+# the lamp driver waits for KQ-1). The controller only ever lowers an aspect to 439, never raises one.
+
+FACING, MAIN_LEG, SIDING_LEG = "F", "M", "S"
+MOVING, FAULT = "moving", "fault"
+# Aspects whose route is the straight one at a facing signal: the Clear family, 405 to 415.
+_STRAIGHT_RULES = frozenset(r for r in ASPECTS if r[:3].isdigit() and 405 <= int(r[:3]) <= 415)
+
+
+@dataclass(frozen=True)
+class NodeWindow:
+    """How long the controller trusts what it last received or measured, in seconds (4.4)."""
+
+    aspect: float = 2.5      # 2.5 refresh periods of 1 s (test oval)
+    district: float = 1.0    # valid decoded DCC packets on its own district (D-412, D-589)
+    sensors: float = 0.5     # its own point contacts and IR beams
+
+
+def needed_position(kind: str, rule: str) -> Optional[str]:
+    """The point position a proceed aspect needs at a signal of ``kind`` (F, M or S)."""
+    if kind == MAIN_LEG:
+        return STRAIGHT
+    if kind == SIDING_LEG:
+        return DIVERGING
+    if kind == FACING:
+        return STRAIGHT if rule in _STRAIGHT_RULES else DIVERGING
+    return None
+
+
+def node_shows(kind: str, code: Reading, district: Reading, ir: Reading, points: Reading, now: float,
+               window: NodeWindow = NodeWindow()) -> Decision:
+    """What a turnout controller shows on one signal of its turnout.
+
+    ``code`` is the last DCC code received for the signal's address and when; ``district`` is LIVE with
+    the time of the last valid decoded packet; ``ir`` is the turnout's IR state; ``points`` is the proven
+    point position (STRAIGHT, DIVERGING, MOVING, UNKNOWN or FAULT)."""
+    name = f"node {kind}"
+    if not _number(now):
+        return Decision(name, STOP, ("clock not valid",))
+    if not all(_limit(getattr(window, f)) for f in ("aspect", "district", "sensors")):
+        return Decision(name, STOP, ("windows not valid",))
+    tol = 0.0
+    reasons = []
+    received = code.value if (isinstance(code, Reading) and type(code.value) is int and
+                              _fresh(Reading("", code.at), now, window.aspect, tol)) else None
+    rule = rule_of(received)
+    if received is None:
+        reasons.append("no fresh aspect")
+    elif rule == STOP and received != 0:
+        reasons.append(f"code {received!r} not in the table")
+    elif not ASPECTS[rule].used:
+        reasons.append(f"aspect {rule} is never chosen by KITT")
+    if _value(district, now, window.district, tol) != LIVE:
+        reasons.append("district not proven live")
+    if _value(ir, now, window.sensors, tol) != CLEAR:
+        reasons.append("IR not clear")
+    position = _value(points, now, window.sensors, tol)
+    wanted = needed_position(kind, rule)
+    if wanted is None:
+        reasons.append(f"signal kind {kind!r} not known")
+    elif rule != STOP and position != wanted:
+        reasons.append(f"points {position or 'unknown or stale'}, aspect needs {wanted}")
+    if reasons:
+        return Decision(name, STOP, tuple(reasons))
+    return Decision(name, rule)
