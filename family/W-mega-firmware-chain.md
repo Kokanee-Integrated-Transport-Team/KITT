@@ -18,7 +18,7 @@ The owner reminded Ron that this task belongs to Ron's side (00:44 UTC). Section
   1. **#118 (block light fixture CAD, `feature/block-lights-cad`, head 97b0ac6, CLEAN).**
      - The README rows for lights 2 to 4 (`README.md:13-15`) and fitting step 2 (`:42-44`) were to name PCA9685 0x46 channels on the hut 0 Mega. That is now wrong. Instead, say that lights 2 to 5 are driven by the turnout controller next to the block (D-320, D-421), with the driver and pins set by the turnout node design (item J in `system-review.md`; D-408 TBD62083APG drivers on plain pins, no PCA9685; D-585 PQ-121). Name no board, channel or pin.
      - Light 1 stays on BD20 terminals 4 and 3 (D-213, D-320).
-     - `preview.png`: OpenSCAD is not installed on this host. Either the owner agrees to install it and the render is committed, or the image line (`README.md:8`) and the PR body's 'plus a preview render' are removed.
+     - `preview.png`: OpenSCAD 2021.01 installed on this host on the owner's 'install' (00:47 UTC 2026-12-23), at `C:/Program Files/OpenSCAD/openscad.com`. Render from `block_lights.scad` (`part="body"`, `label="B1"`), commit it, and keep the image line.
      - CI green on the new head; the owner approves at that head; Bassam II queues it (D-599).
   2. **Mega port by id (R-12, step 4 of section 1; the owner said 'don't forget', 2026-12-20).** It is still not on main: `mega_feed.py:75` has `DEFAULT_PORT = "/dev/ttyACM0"` and `deploy/systemd/user/kitt-mega-feed.service:32` passes `--port /dev/ttyACM0`. Make one PR from main on `member/<login>/mega-by-id`:
      - the unit and the feed take the Mega's `/dev/serial/by-id/...` path from one setting;
