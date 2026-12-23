@@ -109,6 +109,10 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v110, sent to Bassam II 07:18 UTC 2026-12-23 at `scratchpad/dash/v110.html`, sha256 `84cfb408` (400,954 bytes), on
+  v109: owner 'show it collecting on the ground'. A snowbank (.bank, inline SVG with two drifts) at the bottom of
+  #snow rises over 240 s; the flakes fall behind it; the Snow button hides it. The unused 'const cur' is dropped.
+  Review wf_5aaf87fd-184: no findings.
 - **v109 LIVE** as `1798007926-ad27` (published by Bassam II after the 06:30 UTC reset, over v108 `1798002324-497c`; live
   sha256 checked identical). Next build goes on v109; drop the unused `const cur` in renderFin's item loop then.
 - v109, sent to Bassam II 05:06 UTC 2026-12-23 at `scratchpad/dash/v109.html`, sha256 `ed31595e` (399,312 bytes), on
