@@ -407,3 +407,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 01:01 UTC: W-inventory-132 take recorded (tasks v2: working, prs 133/108/114, model Sonnet per Ron's D-359 ruling, assignee the unconfirmed uid shown as Lindsay); answers/claim-W-inventory-132 written. Login link and D-398 notice wait for the login confirmation.
 - 2026-12-23 01:04 UTC: flowylinds = uid u_h35TmAbtMxh3J6_ZN16BBQ (owner, recorded by Ron XX): meta/people v5 uid set; tasks/W-inventory-132 v3 assignee flowylinds; answer updated. D-398 notice drafted (new issue; #133 is the owner's PR), shown to the owner before posting.
 - 2026-12-23 01:06 UTC: owner OK ('Yes, post both'): D-398 notices posted as issues #253 (R-wall-hatch, joe-braun-FLOW) and #254 (W-inventory-132, flowylinds).
+- 2026-12-23 01:11 UTC: owner page click relayed to Ron XX word for word: approve #247 at 91d4124. Waiting for Ron's queue call.
