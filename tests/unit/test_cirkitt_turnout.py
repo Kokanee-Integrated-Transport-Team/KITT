@@ -1,0 +1,189 @@
+"""Tests for the turnout driver abstraction in Cirkitt's wiring model (cirkitt_model.parse_turnout) and
+its checks (cirkitt_turnout.py). Text only, no hardware."""
+
+import contextlib
+import io
+import unittest
+
+from services.pi_services import cirkitt_checks as cc
+from services.pi_services import cirkitt_model as cm
+from services.pi_services import cirkitt_turnout as ct
+from tests.unit import test_cirkitt_erc as te
+
+REAL_PARTS = cm.load_parts()
+PARTS = dict(te.PARTS)
+PARTS.update({k: REAL_PARTS[k] for k in ("servo-hobby", "ir-foul-sensor", "microswitch-spdt")})
+PARTS["switch"] = te.part("switch", [("IN", "power_in"), ("OUT", "power_out"), ("EN", "input")])
+
+PLACES = [
+    {"id": "mega", "part": "board", "ref": "U1"},
+    {"id": "psu", "part": "psu", "ref": "PS1"},
+    {"id": "sv1", "title": "T1 servo", "part": "servo-hobby", "ref": "M1"},
+    {"id": "sw1", "title": "T1 servo supply switch", "part": "switch", "ref": "Q1"},
+    {"id": "ms1n", "title": "T1 normal contact", "part": "microswitch-spdt", "ref": "S1"},
+    {"id": "ms1r", "title": "T1 reverse contact", "part": "microswitch-spdt", "ref": "S2"},
+    {"id": "ir1", "title": "T1 foul sensor", "part": "ir-foul-sensor", "ref": "IR1"},
+]
+
+GOOD = {"id": "T1", "title": "East crossover", "driver_type": "servo", "driver": "mega:OUT", "actuator": "sv1",
+        "power": "sv1:V+", "power_switched": True, "switch": "sw1", "spring": "peco_over_centre",
+        "feedback": ["ms1n:COM", "ms1r:COM"], "feedback_type": "microswitch", "feedback_side": "tie_bar",
+        "foul_sensors": ["ir1"]}
+
+
+def wiring(**changes):
+    raw = dict(GOOD)
+    for key, value in changes.items():
+        if value is None:
+            raw.pop(key, None)
+        else:
+            raw[key] = value
+    data = {"schema_version": 1, "place": PLACES, "turnout": [raw]}
+    return cm.parse_wiring(te.system(), PARTS, [("bench.toml", data)])
+
+
+def rows(**changes):
+    return {r.check: r for r in ct.check_turnouts(wiring(**changes))}
+
+
+class ModelTests(unittest.TestCase):
+    def test_a_turnout_is_read(self) -> None:
+        (t,) = wiring().turnouts
+        self.assertEqual(t.driver_type, "servo")
+        self.assertEqual(t.driver, (("mega", "OUT"),))
+        self.assertEqual(t.power, ("sv1", "V+"))
+        self.assertTrue(t.power_switched)
+        self.assertEqual(t.feedback, (("ms1n", "COM"), ("ms1r", "COM")))
+        self.assertEqual(t.foul_sensors, ("ir1",))
+        self.assertEqual(t.source, "bench.toml")
+        self.assertEqual(t.status, "placeholder")
+
+    def test_only_id_is_required(self) -> None:
+        data = {"schema_version": 1, "place": PLACES, "turnout": [{"id": "T9"}]}
+        (t,) = cm.parse_wiring(te.system(), PARTS, [("b.toml", data)]).turnouts
+        self.assertEqual((t.title, t.driver_type, t.driver, t.power_switched), ("T9", None, (), None))
+
+    def test_no_turnouts_is_empty(self) -> None:
+        data = {"schema_version": 1, "place": PLACES}
+        self.assertEqual(cm.parse_wiring(te.system(), PARTS, [("b.toml", data)]).turnouts, ())
+
+    def test_bad_turnouts_are_refused(self) -> None:
+        for change in ({"driver_type": "magic"}, {"driver": "nowhere:OUT"}, {"driver": "mega:NOPE"},
+                       {"actuator": "ghost"}, {"power": "sv1"}, {"power_switched": "yes"}, {"switch": "ghost"},
+                       {"spring": "rubber"}, {"feedback": ["ms1n:XX"]}, {"feedback_type": "optical"},
+                       {"feedback_side": "under"}, {"foul_sensors": ["ghost"]}, {"status": "maybe"},
+                       {"driver": 5}):
+            with self.subTest(change=change), self.assertRaises(cm.ModelError):
+                wiring(**change)
+
+    def test_a_turnout_listed_twice_is_refused(self) -> None:
+        data = {"schema_version": 1, "place": PLACES, "turnout": [{"id": "T1"}, {"id": "T1"}]}
+        with self.assertRaises(cm.ModelError):
+            cm.parse_wiring(te.system(), PARTS, [("b.toml", data)])
+
+    def test_the_real_wiring_still_loads(self) -> None:
+        self.assertIsInstance(cm.load_wiring().turnouts, tuple)
+
+    def test_new_parts_mark_every_rating_unverified(self) -> None:
+        for ident in ("servo-hobby", "ir-foul-sensor", "microswitch-spdt"):
+            part = REAL_PARTS[ident]
+            with self.subTest(part=ident):
+                self.assertTrue(any("UNVERIFIED" in n for n in part.notes))
+                for pin in part.pins:
+                    self.assertEqual((pin.i_max_a, pin.v_min, pin.v_max), (None, None, None))
+
+
+class CheckTests(unittest.TestCase):
+    def test_a_complete_servo_turnout_reads_ok(self) -> None:
+        found = rows()
+        self.assertEqual(list(found), ["driver", "point feedback", "actuator power", "foul sensor"])
+        self.assertTrue(all(r.verdict == cc.OK for r in found.values()), found)
+        self.assertIn("D-527", found["actuator power"].text)
+
+    def test_every_row_has_a_known_verdict(self) -> None:
+        for r in ct.check_turnouts(wiring(driver=None, feedback=None, power=None, foul_sensors=None)):
+            self.assertIn(r.verdict, cc.VERDICTS)
+            if r.verdict == cc.CANNOT:
+                self.assertTrue(r.missing, r)
+
+    # driver
+    def test_driver_missing_is_cannot(self) -> None:
+        r = rows(driver=None, driver_type=None)["driver"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertEqual(len(r.missing), 2)
+
+    def test_driver_pin_count(self) -> None:
+        self.assertEqual(rows(driver=["mega:OUT", "mega:D2"])["driver"].verdict, cc.FAIL)
+        self.assertEqual(rows(driver_type="stall_motor")["driver"].verdict, cc.FAIL)
+        self.assertEqual(rows(driver_type="solenoid_pair", driver=["mega:OUT", "mega:D2"])["driver"].verdict, cc.OK)
+
+    def test_driver_pin_that_cannot_drive_fails(self) -> None:
+        for pin in ("mega:IN", "mega:VIN", "mega:NC"):
+            with self.subTest(pin=pin):
+                self.assertEqual(rows(driver=pin)["driver"].verdict, cc.FAIL)
+
+    def test_passive_driver_pin_warns(self) -> None:
+        self.assertEqual(rows(driver="mega:GND")["driver"].verdict, cc.WARN)
+
+    def test_other_type_is_allowed(self) -> None:
+        r = rows(driver_type="other", driver=["mega:OUT", "mega:D2", "mega:D2"])["driver"]
+        self.assertEqual(r.verdict, cc.OK)
+        self.assertIn("only its pins", r.text)
+
+    # point feedback
+    def test_feedback_missing_is_cannot(self) -> None:
+        r = rows(feedback=None, feedback_type=None, feedback_side=None)["point feedback"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertEqual(len(r.missing), 3)
+
+    def test_reeds_fail(self) -> None:
+        self.assertEqual(rows(feedback_type="reed")["point feedback"].verdict, cc.FAIL)
+
+    def test_wrong_side_fails(self) -> None:
+        self.assertEqual(rows(feedback_side="other")["point feedback"].verdict, cc.FAIL)
+
+    def test_one_contact_fails(self) -> None:
+        r = rows(feedback="ms1n:COM")["point feedback"]
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("D-001", r.text)
+
+    # actuator power
+    def test_servo_always_on_fails(self) -> None:
+        self.assertEqual(rows(power_switched=False)["actuator power"].verdict, cc.FAIL)
+
+    def test_servo_without_spring_fails(self) -> None:
+        self.assertEqual(rows(spring="none")["actuator power"].verdict, cc.FAIL)
+
+    def test_servo_switched_without_switch_is_cannot(self) -> None:
+        r = rows(switch=None)["actuator power"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertTrue(any("switch" in m for m in r.missing))
+
+    def test_servo_power_unknown_is_cannot(self) -> None:
+        r = rows(power=None, power_switched=None, spring=None)["actuator power"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertEqual(len(r.missing), 3)
+
+    def test_power_needs_a_driver_type(self) -> None:
+        self.assertEqual(rows(driver_type=None)["actuator power"].verdict, cc.CANNOT)
+
+    def test_other_types_are_not_checked_but_said(self) -> None:
+        found = rows(driver_type="stall_motor", driver=["mega:OUT", "mega:D2"], power="psu:V_POS")
+        self.assertEqual(found["actuator power"].verdict, cc.SKIP)
+        self.assertEqual(rows(driver_type="stall_motor", power=None)["actuator power"].verdict, cc.CANNOT)
+
+    # foul sensor
+    def test_no_foul_sensor_is_cannot(self) -> None:
+        r = rows(foul_sensors=None)["foul sensor"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertIn("D-001", r.text)
+
+    def test_main_prints_advice_only(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ct.main(), 0)
+        self.assertIn("nothing is sent to hardware", out.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
