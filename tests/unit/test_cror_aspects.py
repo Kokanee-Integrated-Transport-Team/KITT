@@ -533,6 +533,16 @@ class NodeTests(unittest.TestCase):
         d = ca.node_shows(ORDINARY["F"], (1, NOW), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW)
         self.assertEqual(d.aspect, "439")
 
+    def test_zone_position_at_the_node(self):
+        entrance = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.DIVERGING, ca.SLOW)], si_438=True,
+                                  zone_position=ca.DIVERGING)
+        for rule in ("431", "434", "435"):
+            self.assertEqual(self.shows(entrance, rule, ca.DIVERGING).aspect, "439", rule)
+        self.assertEqual(self.shows(entrance, "438", ca.DIVERGING).aspect, "438")
+        self.assertEqual(self.shows(entrance, "405", ca.STRAIGHT).aspect, "405")
+        with self.assertRaises(ValueError):
+            ca.node_config("F", [(ca.DIVERGING, ca.SLOW)], zone_position="sideways")
+
     def test_bad_windows(self):
         for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True),
                   ca.NodeWindow(aspect=1e9), ca.NodeWindow(sensors=ca.MAX_LIMIT + 0.1)):
@@ -601,6 +611,66 @@ class MoreChooseTests(unittest.TestCase):
 
         self.assertEqual(ca.choose(good(speed=S(ca.NORMAL)), NOW).aspect, "439")
         self.assertEqual(ca.choose(good(turnouts=(turnout(wanted=S(ca.STRAIGHT)),)), NOW).aspect, "439")
+
+    def test_field_ages_at_their_own_limits(self):
+        limits = ca.MaxAge()
+        cases = (("lined", ca.STRAIGHT, limits.turnout), ("foul", ca.CLEAR, limits.turnout),
+                 ("lock", ca.LOCKED, limits.turnout))
+        for field_name, value, limit in cases:
+            at = ca.choose(good(turnouts=(turnout(**{field_name: R(value, NOW - limit)}),)), NOW)
+            past = ca.choose(good(turnouts=(turnout(**{field_name: R(value, NOW - limit - 0.01)}),)), NOW)
+            self.assertEqual((at.aspect, past.aspect), ("405", "439"), field_name)
+        for field_name, value, limit in (("reservation", ca.RESERVED, limits.reservation),
+                                         ("conflicts", ca.NONE, limits.reservation),
+                                         ("next_set", "405", limits.next_signal),
+                                         ("next_reported", "405", limits.next_signal)):
+            at = ca.choose(good(**{field_name: R(value, NOW - limit)}), NOW)
+            past = ca.choose(good(**{field_name: R(value, NOW - limit - 0.01)}), NOW)
+            self.assertNotEqual(at.aspect, "439", field_name)
+            self.assertNotEqual(past.aspect, at.aspect, field_name)
+        auth = lambda age: good(ca.SLOW, "439", special_438=R(ca.AUTHORISED, NOW - age))
+        self.assertEqual(ca.choose(auth(limits.special), NOW).aspect, "438")
+        self.assertEqual(ca.choose(auth(limits.special + 0.01), NOW).aspect, "435")
+
+    def test_later_elements_checked(self):
+        fouled = (turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, foul=fresh(ca.FOULED)))
+        unlined = (turnout("T7", ca.DIVERGING), turnout("T8", ca.DIVERGING, lined=fresh(ca.STRAIGHT)))
+        for ts, word in ((fouled, "T8: IR"), (unlined, "T8: not lined")):
+            d = ca.choose(good(ca.SLOW, turnouts=ts), NOW)
+            self.assertEqual(d.aspect, "439")
+            self.assertTrue(any(r.startswith(word) for r in d.reasons), d.reasons)
+        blocks = (block("a"), block("b", district=fresh("dead")))
+        d = ca.choose(good(blocks=blocks), NOW)
+        self.assertTrue(any(r.startswith("b: district") for r in d.reasons), d.reasons)
+
+    def test_wanted_type_checked_itself(self):
+        class S(str):
+            pass
+
+        d = ca.choose(good(turnouts=(turnout(wanted=S(ca.STRAIGHT), lined=fresh(ca.STRAIGHT)),)), NOW)
+        self.assertEqual(d.aspect, "439")
+        self.assertTrue(any("wanted position" in r for r in d.reasons), d.reasons)
+
+    def test_438_own_turnout_first(self):
+        # own diverging, a later one straight: 438 still offered; names that do not sort in route order
+        ts = (turnout("T9", ca.DIVERGING), turnout("T2", ca.STRAIGHT))
+        self.assertEqual(ca.choose(good(ca.SLOW, "439", turnouts=ts, special_438=fresh(ca.AUTHORISED)), NOW).aspect,
+                         "438")
+        ts = (turnout("T9", ca.STRAIGHT), turnout("T2", ca.DIVERGING))
+        self.assertEqual(ca.choose(good(ca.SLOW, "439", turnouts=ts, special_438=fresh(ca.AUTHORISED)), NOW).aspect,
+                         "435")
+
+    def test_zone_entrance_only_439_or_438(self):
+        for nxt in ("405", "431", "435", "439"):
+            with_auth = good(ca.SLOW, nxt, zone_entrance=True, special_438=fresh(ca.AUTHORISED))
+            self.assertEqual(ca.choose(with_auth, NOW).aspect, "438", nxt)
+            without = good(ca.SLOW, nxt, zone_entrance=True)
+            d = ca.choose(without, NOW)
+            self.assertEqual(d.aspect, "439", nxt)
+            self.assertTrue(d.reasons)
+        self.assertEqual(ca.choose(good(zone_entrance=True, special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439")
+        self.assertEqual(ca.choose(good(ca.SLOW, "439", zone_entrance="yes",
+                                        special_438=fresh(ca.AUTHORISED)), NOW).aspect, "439")
 
     def test_438_only_off_the_own_diverging_leg(self):
         # a throat route: straight at the signal's own turnout, diverging at a second one

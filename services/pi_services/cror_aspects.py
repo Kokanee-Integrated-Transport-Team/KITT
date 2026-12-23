@@ -237,7 +237,8 @@ class SignalInputs:
     signal: str
     route_requested: bool = False
     speed: str = NORMAL                          # NORMAL or SLOW
-    turnouts: Tuple[TurnoutInput, ...] = ()      # every turnout from this signal to the next
+    turnouts: Tuple[TurnoutInput, ...] = ()      # every turnout from this signal to the next, in the
+                                                 # order a train meets them: the first is the signal's own
     blocks: Tuple[BlockInput, ...] = ()          # every block to the next signal (the overlap past
                                                  # it is held by EX-RAIL's RESERVE: ``reservation``)
     reservation: Reading = MISSING               # RESERVED: route and blocks reserved for this move
@@ -245,6 +246,7 @@ class SignalInputs:
     next_set: Reading = MISSING                  # the aspect EX-RAIL set for the next signal
     next_reported: Reading = MISSING             # the aspect the next signal's controller reports shown
     special_438: Reading = MISSING               # AUTHORISED: show 438 here (special instruction)
+    zone_entrance: bool = False                  # this route leads into a beer zone: only 439 or 438 (D-649)
 
 
 @dataclass(frozen=True)
@@ -374,8 +376,14 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     # 438 replaces only the Slow aspects 431 and 435 (special instructions SI-1 and SI-3, 3.6).
     # 438 only where the route leaves the signal's own turnout by the diverging leg, as each beer siding
     # does (docs/cror-signals.md 3.6); the first turnout of a route is the signal's own.
-    if (aspect in ("431", "435") and inputs.turnouts[0].wanted == DIVERGING
-            and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED):
+    authorised = (inputs.turnouts[0].wanted == DIVERGING
+                  and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED)
+    if inputs.zone_entrance is not False:
+        # D-649: the signal into a beer zone shows only 439 or 438.
+        if inputs.zone_entrance is True and authorised and speed_of(aspect) == SLOW:
+            return Decision(inputs.signal, "438")
+        return Decision(inputs.signal, STOP, ("a route into a beer zone shows only 439 or 438 (D-649)",))
+    if aspect in ("431", "435") and authorised:
         aspect = "438"
     return Decision(inputs.signal, aspect)
 
@@ -449,6 +457,8 @@ class NodeConfig:
     kind: str                                   # F, M or S
     positions: Tuple[Tuple[str, str], ...]      # (speed, own-turnout position) pairs its routes use
     si_438: bool = False                        # a beer special instruction applies here (3.6)
+    zone_position: Optional[str] = None         # own-points position that leads into a beer zone: there
+                                                # only 439 or 438 may show (D-649)
 
 
 def config_problems(config) -> Tuple[str, ...]:
@@ -462,6 +472,9 @@ def config_problems(config) -> Tuple[str, ...]:
         problems.append(f"signal kind {config.kind!r} not known")
     if config.si_438 is not True and config.si_438 is not False:
         problems.append("si_438 must be True or False")
+    if config.zone_position is not None and (type(config.zone_position) is not str
+                                             or config.zone_position not in (STRAIGHT, DIVERGING)):
+        problems.append(f"zone position {config.zone_position!r} not known")
     if type(config.positions) is not tuple or not config.positions:
         return tuple(problems) + ("no route pairs",)
     for pair in config.positions:
@@ -480,14 +493,14 @@ def config_problems(config) -> Tuple[str, ...]:
     return tuple(problems)
 
 
-def node_config(kind: str, routes, si_438: bool = False) -> NodeConfig:
+def node_config(kind: str, routes, si_438: bool = False, zone_position: Optional[str] = None) -> NodeConfig:
     """Build a NodeConfig from ``routes``: (own-turnout position, route speed) pairs, one per route, as
     cror_layout gives them (the first turnout of a route is the signal's own). Raises ValueError on any
     problem ``config_problems`` finds, so a wrong configuration is found before it reaches a controller."""
     pairs = set()
     for position, speed in routes:
         pairs.add((speed, position))
-    config = NodeConfig(kind, tuple(sorted(pairs, key=repr)), si_438)
+    config = NodeConfig(kind, tuple(sorted(pairs, key=repr)), si_438, zone_position)
     problems = config_problems(config)
     if problems:
         raise ValueError("; ".join(problems))
@@ -533,6 +546,9 @@ def node_shows(config: NodeConfig, code: Reading, district: Reading, ir: Reading
         reasons.append(f"aspect {rule} is never chosen by KITT")
     elif rule == "438" and config.si_438 is not True:
         reasons.append("438 has no special instruction at this signal")
+    elif (rule not in (STOP, "438") and config.zone_position is not None
+          and _value(points, now, window.sensors, tol) == config.zone_position):
+        reasons.append("points lead into a beer zone: only 439 or 438 (D-649)")
     elif rule == "438" and kind == FACING and _value(points, now, window.sensors, tol) != DIVERGING:
         # a beer siding leaves its turnout by the diverging leg (docs/cror-signals.md 3.6)
         reasons.append("438 at a facing signal needs its points diverging")
