@@ -334,6 +334,14 @@ class CheckTests(unittest.TestCase):
         no_supply = [w for w in WIRES if w["id"] != "W2"]
         self.assertEqual(rows(wires=no_supply)["actuator power"].verdict, cc.CANNOT)   # switch fed by nothing
 
+    def test_switch_checks_each_decide_alone(self) -> None:
+        # each probe is caught by one switch check only (Ron's mutants 04 to 07 and 26)
+        self.assertEqual(rows(actuator="sw1", power="sw1:IN", switch="sw1")["actuator power"].verdict, cc.FAIL)
+        self.assertEqual(rows(switch="mega", wires=[])["actuator power"].verdict, cc.FAIL)
+        self.assertEqual(rows(switch="ir1", wires=[])["actuator power"].verdict, cc.FAIL)
+        fed = [{"id": "W2", "from": "psu:V_POS", "to": "sw1:IN"}, {"id": "W8", "from": "sw1:OUT", "to": "sw2:IN"}]
+        self.assertEqual(rows(actuator="sw2", power="sw2:IN", wires=fed)["actuator power"].verdict, cc.CANNOT)
+
     def test_s6_no_driver_is_not_ok(self) -> None:
         r = rows(driver=None)["actuator power"]
         self.assertEqual(r.verdict, cc.CANNOT)
