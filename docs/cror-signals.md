@@ -13,14 +13,21 @@ Parts:
 4. Where it runs (done means 4).
 5. Installation on the test oval and the full layout; what is UNVERIFIED; owner questions.
 
+The reference code is in two companion PRs: #264 (`services/pi_services/cror_aspects.py`, SAFETY) and #265
+(`services/pi_services/cror_layout.py`). The file references in this document resolve once all three are merged.
+
 ## Sources and copyright
 
-- **Authority:** Transport Canada, Canadian Rail Operating Rules, version of January 28, 2025 (Government of
-  Canada catalogue T33-51/2025E-PDF), as the owner chose in D-614, which amends D-245.
-  https://tc.canada.ca/en/rail-transportation/rules/2024-2025/canadian-rail-operating-rules. Part 1 was
-  checked rule by rule against notes Ron XX wrote in KITT's own words from that PDF's text and page images
-  (2026-12-23): rules 401 to 440, every pictured form, and the speed definitions. Two points stay open: the
-  state of the yellow lamps in 425A, and the meaning of the base bar drawn under some forms (5.3).
+- **Authority:** Transport Canada, Canadian Rail Operating Rules, version of January 28, 2025, the copy on
+  publications.gc.ca (Government of Canada catalogue T33-51/2025E-PDF), as the owner chose in D-614, which amends
+  D-245. Part 1 was checked rule by rule against notes Ron XX wrote in KITT's own words from that PDF's text and
+  page images (2026-12-23), and reviewed against the text by Ron XXI (review/cror-263-265-review-2026-12-23.md on
+  the coordination branch): rules 401 to 440, every pictured form, rule 27 and the speed definitions. One point
+  stays open: the state of the yellow lamps in 425A (5.3).
+- **Base bar:** some pictured forms have a heavy bar at the foot of the mast, and every 438 form stands on a black
+  block. Rule 403 makes an aspect from lamp colour, position and flashing only, and lets only an arrow or a plate
+  qualify it, so the bar and the block change no indication. KITT does not model them; what they depict is not
+  known.
 - **Visual aid:** "CROR (Canadian Rail Operating Rules).gif" by Signalfanjack, Wikimedia Commons,
   licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). The first reading of the light patterns
   came from it (both frames decoded; a lamp that differs between the frames is a flashing lamp); where it
@@ -36,7 +43,7 @@ Parts:
 | Rule | Subject | In KITT's words |
 |---|---|---|
 | 401 | Location | Where practicable a fixed signal (other than a switch) stands above or to the right of the track it governs; any other placing is announced by general bulletin order or special instructions. A block or interlocking signal may stand on the left without notice, as long as that does not put it to the right of another signalled track. |
-| 401.1 | Limits | A block or interlocking indication applies up to the next signal or block end sign. A signal leading off the main track applies until the block end sign, or until the head end is through the controlled location onto the other track. A turnout speed holds until the last of the movement is past the turnout. |
+| 401.1 | Limits | A block or interlocking indication applies up to the next signal or block end sign. A signal leading off main track onto non-main track applies until the block end sign, or until the head end is through the controlled location onto the non-main track; special instructions may vary this. A speed that protects a turnout holds until the whole movement has cleared the turnout. |
 | 401.2 | No advance signal | Where a signal governing entry into CTC has no advance signal, or a movement returns to CTC from a siding, the movement approaches prepared to stop until it sees that signal showing better than Stop. |
 | 402 | Positioning | Heads are placed, where conditions allow, so each relates to the track it controls; bridges, cantilevers, dummy masts and similar structures are shown in company instructions. |
 | 403 | Appearance | An aspect is made from lamp colour, position, flashing or a mix of these; arrows and plates can qualify it; lamps may be on either side of the mast, and number plates may mark the location. No flash rate is given. |
@@ -69,7 +76,7 @@ Transport Canada pictures (Sources).
 | 407 | Clear to Medium | Proceed; approach the next signal at Medium speed. | Y/G/R | three heads G/R/G; two heads Y/G; dwarf Y/G |
 | 408 | Clear to Diverging | Proceed; approach the next signal at Diverging speed. | Y/Y/R, DV | three heads G/R/fY, DV; two heads Y/Y or staggered Y/fY, DV; dwarf Y/Y, DV |
 | 409 | Clear to Slow | Proceed; approach the next signal at Slow speed. | Y/Y/R | three heads G/R/fY; two heads Y/Y or staggered Y/fY; dwarf Y/Y |
-| 410 | Clear to Restricting | Proceed; the next signal shows Restricting. | Y/R/fR | two heads Y/fR |
+| 410 | Clear to Restricting | Proceed; the next signal shows Restricting. | Y/R/fR | two heads Y/fR, staggered |
 | 411 | Clear to Stop | Proceed, prepared to stop at the next signal. | Y/R/R | one head Y; two heads Y/R |
 | 412 | Advance Clear to Limited | Proceed; approach the second signal ahead at Limited speed. | fY/fG/R | two heads fY/fG |
 | 413 | Advance Clear to Medium | Proceed; approach the second signal ahead at Medium speed. | fY/G/R | two heads fY/G |
@@ -81,14 +88,14 @@ Transport Canada pictures (Sources).
 | 418 | Limited to Medium | Limited speed through; approach the next signal at Medium speed. | R/fG/G | |
 | 419 | Limited to Slow | Limited speed through; approach the next signal at Slow speed. | R/fG/fY | dwarf fG/fY |
 | 419A | Limited to Diverging | Limited speed through; approach the next signal at Diverging speed. | R/fG/fY, DV | dwarf fG/fY, DV |
-| 420 | Limited to Restricting | Limited speed through; the next signal shows Restricting. | R/fY/fR | two heads fG/fR; dwarf fY/fR; triangle-plate forms R/Y/fR and dwarf Y/fR |
+| 420 | Limited to Restricting | Limited speed through; the next signal shows Restricting. | R/fY/fR | two heads fG/fR, staggered; dwarf fY/fR; triangle-plate forms R/Y/fR and dwarf Y/fR |
 | 421 | Limited to Stop | Limited speed through, prepared to stop at the next signal. | R/fY/R | dwarf fY/R; triangle-plate forms R/Y/R and dwarf Y/R |
 | 422 | Medium to Clear | Medium speed through. | R/G/R | dwarf G/R |
 | 423 | Medium to Limited | Medium speed through; approach the next signal at Limited speed. | R/G/fG | dwarf G/fG |
 | 424 | Medium to Medium | Medium speed through; approach the next signal at Medium speed. | R/G/G | |
 | 425 | Medium to Slow | Medium speed through; approach the next signal at Slow speed. | R/G/fY | dwarf G/fY |
 | 425A | Medium to Diverging | Medium speed through; approach the next signal at Diverging speed. | R/G/fY, DV (yellow flashing UNCLEAR in the Transport Canada picture; flashing on the chart and in 425) | dwarf G/fY, DV |
-| 426 | Medium to Restricting | Medium speed through; the next signal shows Restricting. | R/Y/fR | two heads G/fR; dwarf Y/fR |
+| 426 | Medium to Restricting | Medium speed through; the next signal shows Restricting. | R/Y/fR | two heads G/fR, staggered; dwarf Y/fR |
 | 427 | Medium to Stop | Medium speed through, prepared to stop at the next signal. | R/Y/R | dwarf Y/R |
 | 428 | Diverging to Clear | Diverging speed through. | R/R/G, DV | two heads R/G (in line or staggered), DV; dwarf R/G, DV; one-lamp dwarf G, DV |
 | 429 | Diverging to Stop | Diverging speed through, prepared to stop at the next signal. | R/R/fY, DV | two heads R/fY, DV; dwarf R/fY, DV; one-lamp dwarfs fY with DV, and Y with A and DV |
@@ -105,7 +112,7 @@ Transport Canada pictures (Sources).
 | 437 | Stop and Proceed | Stop, then proceed at Restricted speed. | (none) | one head R without an A plate; two heads R/R, staggered |
 | 438 | Take or Leave Siding or Other Track | The indication is set by special instructions for each place it is used. | R/R/fR | two heads R/fR; dwarf R/fR; one-lamp dwarf fR |
 | 439 | Stop | Stop. An optional clause, which a railway may adopt, has a movement without other authority stop at least 300 ft short of the signal, with exceptions. | R/R/R | one head R with an A plate; two heads R/R, in line; dwarf R/R; one-lamp dwarf R |
-| 440 | Direction Indicator | A flashing arrow, fitted with block signals: the next controlled location's route has a permissive signal and is lined and secured toward the side the arrow points. | (a lit arrow of dots, not a colour-light aspect) | |
+| 440 | Direction Indicator | An arrow fitted with block signals; when lit and flashing, the signal at the next controlled location shows a proceed indication and its route is lined and secured toward the side the arrow points ("permissive" here means a proceed indication, as rule 576 uses the word). | (a lit arrow of dots, not a colour-light aspect) | |
 
 Two readings that matter for the design:
 
@@ -127,7 +134,7 @@ Every KITT signal location gets the same mast:
 | Heads | three colour-light heads, one above the other on one high mast | 3 |
 | Lamps | a red, a yellow and a green lamp in every head; each lamp can be dark, steady or flashing | 9 |
 | Arrangement | heads in line on one side of the mast, so all-red reads 439 (absolute), never 437 (section 3.7); no A plate is needed on a multi-head signal | |
-| DV lamp | optional: a lit "DV" marker, dark unless a Diverging aspect is shown (owner question Q2) | 0 or 1 |
+| DV lamp | optional, not advised: a lit "DV" marker, dark unless a Diverging aspect is shown (owner question Q2). It is not the CROR DV plate (a fixed plate, rule 403(b)) but a KITT aspect that rule 404 would require in special instructions, and it needs node rules first (4.2) | 0 or 1 |
 
 **LED count per location: 9** (10 with the DV lamp). No dwarf signals and no one-head or two-head masts: one
 mast type keeps the printed parts, the wiring and the node firmware the same everywhere.
@@ -137,15 +144,16 @@ across all of them each head uses all three colours (top head: R, Y, G; middle: 
 flashing on any lamp. So the nine lamps can show every colour-light aspect from 405 to 439. What they cannot
 show is set by plates, not lamps:
 
-- the **Diverging** family needs the DV marker (the optional tenth lamp, or a fixed DV plate on a location that
-  only ever shows that family);
+- the **Diverging** family needs a DV plate. The standard way is a fixed plate on a location that only ever shows
+  that family; a lit DV marker would be a KITT special-instruction aspect under rule 404 (Q2);
 - **437 Stop and Proceed** needs a permissive signal (no A plate, or staggered heads); KITT's heads are in line,
   because it has no permissive signals (section 3.7);
-- **440** is an arrow indicator, not a colour light; KITT does not use it (section 3.7).
+- **440** is an arrow indicator fitted with block signals, not a colour light; it waits for the block signals of
+  Q10 (section 3.7).
 
-With the optional DV lamp the configuration shows every colour-light aspect of Part 1 at every location, which is
-D-245's wording. Without it, it shows every aspect except the Diverging family, and every aspect the logic in
-Part 3 uses (the task packet's done-means 2). Which reading applies is owner question Q2.
+Without a DV plate the configuration shows every colour-light aspect except the Diverging family, and every aspect
+the logic in Part 3 uses (the task packet's done-means 2). Whether that meets D-245's wording, or the Diverging
+family must be shown too, is owner question Q2.
 
 ### 2.2 Lamp rules for the node
 
@@ -154,16 +162,23 @@ These rules belong to whatever drives the lamps (the turnout controller, D-305, 
 
 1. **One lamp per head.** Each aspect lights exactly one lamp in each of the three heads. Two lamps in one head
    are never lit together.
-2. **Dark is Stop.** The lamp wiring must be dark when undriven (D-397 addition 2: driver off = dark, lamp rail
-   cut by the keep-alive). A dark head is read as Stop. This holds only once the TBD62083 input pull-downs are
-   confirmed from the datasheet (D-585 PQ-121) and a keep-alive switch able to switch the lamp rail is chosen (the 2N7000 on the
-   order list cannot, physical audit PA-3): both open (5.3).
+2. **A dark signal is Stop.** CROR rule 27(a): a signal wholly dark is taken as its most restrictive indication,
+   439 on KITT's absolute signals. So the lamp wiring must be dark when undriven (D-397 addition 2: driver off =
+   dark, lamp rail cut by the keep-alive). Item J settles the parts on paper: J-44 confirms the TBD62083 internal
+   input pull-down from the datasheet (D-585 PQ-121; the value is not given), and J-1 replaces the 2N7000, which
+   cannot switch the lamp rail (PA-3), with a G2R-2 DC5 relay on its own accessory buck, driven through a CMOS
+   timer. Still open (5.3): the pull-down value against the Mega pin's leakage, J-1's timer part, the relay on the
+   BOM and order list, the bench checks (a) 1 to 3, and the residual risk that a welded relay contact leaves a hung
+   controller lit.
 3. **Power-up:** every lamp dark, then 439 (R/R/R) on every head until a fresh aspect arrives (D-320).
 4. **Flashing:** a flashing lamp is on and off in equal halves. The CROR states no flash rate (rules 401 to 440
    were read for it); the chart's frames give about 0.45 Hz. Proposed: 1 s on, 1 s off, all flashing lamps on one
    node in step (owner question Q3).
 5. **Failed lamp:** a burnt-out LED cannot be sensed by the planned drivers (UNVERIFIED until item K is chosen).
-   A head that should be lit but is dark reads as Stop to a person; the design does not rely on sensing it.
+   Under CROR rule 27(b) a signal with some lamps out, and a green or yellow lamp still lit, lets a movement go at
+   Slow through turnouts, prepared to stop; with a steady yellow at the bottom it reads as Restricting. That is
+   never less restrictive than the aspect meant. KITT's trains run on EX-RAIL's authority, not on a person
+   reading the lamps (3.1), so rule 27(b) only affects what people read.
 
 ### 2.3 Locations per turnout
 
@@ -190,12 +205,37 @@ people and are not signals (owner, M-14, D-244).
 The full-layout count is an upper bound: where two turnouts of an interlocked pair face each other with no room
 for a train between them, the signals between them are not needed (section 5.2).
 
-**This is more than the owner's sizing figure** (D-396: 4 three-lamp heads, 12 lamps, per turnout). The
-difference comes from D-245, which asks that each location can show every aspect: the D-396 heads (a two-head
-facing signal and one head on each trailing leg) cannot show, of the aspects the logic uses: 434 on the facing
-signal, 409 on the main-leg signal, and any proceed aspect at all on the siding-leg signal (431, 434, 435 and
-438 all need two heads), so no move off a siding could ever be signalled. The choice, and its effect on item K's
-channel count, is owner question Q1 and goes to the D-525 report.
+**This is more than the owner's sizing figure** (D-396: 4 three-lamp heads, 12 lamps, per turnout). The D-396
+count can be laid out with CROR forms as: a two-head high signal facing the points (6 lamps), a one-head high
+signal on the straight leg (3 lamps) and a one-lamp short-mast signal on the diverging leg (3 lamps). Of the
+aspects the logic uses (3.7), that shows everything except:
+
+- **434 Slow to Slow**, which has only a three-head form: the facing and siding-leg signals show 435 Slow to Stop;
+- **409 Clear to Slow**, which has no one-head form: the main-leg signal shows 411 Clear to Stop.
+
+Both fall back to a more restrictive aspect, so the D-396 count is safe; the cost is that a train is told to
+prepare to stop where the next signal will in fact show a Slow aspect. The short-mast signal shows 431 as one
+green, 435 as one flashing yellow, 438 as one flashing red and 439 as one red (the CROR one-lamp forms).
+
+Either way, **every one-head signal needs an A plate**: without one, a one-head red reads 437 Stop and Proceed
+(permissive), and a one-lamp steady yellow reads 436 Restricting. KITT's three-head masts need none (2.1).
+
+Lamp outputs and drivers (D-527, item J pin map; UNVERIFIED until item K):
+
+| | D-396 count | Three heads everywhere |
+|---|---|---|
+| Signal lamps per turnout | 12 | 27 |
+| With block lights 2 to 5 (D-320) | 16 | 31 |
+| Free Mega pins after D-579's servo gate (D6) | 18 | 18, 15 of them used |
+| Spare after the lamps | 18 | 0 |
+| TBD62083APG drivers per controller | 2 | 4 |
+
+Of the 18 free pins, D20 and D21 have on-board 10 kohm pull-ups to 5 V, which would turn a TBD62083 input on
+while the Mega is in reset (lamps lit, against D-397), and D13 is kept off lamps because the bootloader drives it
+(K-9, UNVERIFIED). So three heads everywhere use exactly the 15 usable pins (A3 to A7, A12 to A15, D22 to D24 and
+the reader-reset pins D11, D12, D29), with none spare; the optional reader resets and a DV lamp (3 more per
+turnout) do not fit without another driver. A Nano controller (D-408 is not final) would need a second PCA9685
+(UNVERIFIED). This is owner question Q1 and goes to the D-525 report with KQ-1.
 
 ## Part 3. The aspect logic
 
@@ -208,8 +248,15 @@ unknown IR is fouled (D-001), an unknown district is dead (D-412, D-589), an unk
 
 KITT's signals tell people what the interlocking has decided. Trains are moved by the same authority (EX-RAIL on
 the CSB1) from the same inputs; no move waits for a lamp to change. So a late or lost aspect packet can make a
-signal more restrictive than the interlocking, and the node's own checks (Part 4.3) make sure it is never less
-restrictive for longer than the freshness window.
+signal more restrictive than the interlocking, and the node's own checks (Part 4.3) make sure that a signal's own
+inputs never let it be less restrictive for longer than its freshness window.
+
+One case is not bounded by the node: when a controller lowers its own signal to 439 (IR, points, district, a stale
+aspect), the signal behind learns it only from that controller's CAN report, relayed by the Pi into EX-RAIL's
+input 9. Until the report arrives, or input 9 goes stale (2.5 s) and the next refresh goes out (1 s on the oval,
+2 s on the full layout), the signal behind can still show 405 or 409 while the next signal shows 439. CROR rule
+27(d) treats a signal out of normal progression with the one ahead as a stop and a report; KITT accepts this
+window only because no train runs on the lamps, and lists it in 5.3.
 
 Runs through turnouts stay supervised until a Pi-independent source of "lined" exists (D-587 PQ-103). During the
 two named test-oval exceptions (the supervised drive, D-317, and the supervised lap's main loop, D-315) lined
@@ -227,13 +274,14 @@ else then is owner question Q7.
 | 4 | Route locked | no turnout on the route can be thrown while the route is set (3.5) | EX-RAIL reservation; node refuses throws (Part 4.3) |
 | 5 | Blocks clear | every block from this signal to the next is known clear by a fresh, commissioned detector; a block with a turnout that is not lined, a dead frog or a silent node counts occupied (D-567 JQ-5) | BD20 on the node, CAN, expiring "block clear" latch set by the Pi (D-587 PQ-115) |
 | 6 | Districts live | every district the route runs through has valid decoded DCC packets, fresh (D-412, D-589 PQ-116) | node |
-| 7 | Reserved | the route's blocks, and the overlap past the next signal (the next turnout's points and foul zone), are reserved for this move and direction | EX-RAIL `RESERVE` |
+| 7 | Reserved | the route's blocks, and the overlap past the next signal (the next signal's turnout and any turnout joined straight to it, `cror_layout.Route.overlap`), are reserved for this move and direction; the overlap is checked only through this reservation | EX-RAIL `RESERVE` |
 | 8 | No conflict | no conflicting or opposing signal into the same blocks is off Stop | EX-RAIL |
 | 9 | Next signal | the aspect the next signal shows: the more restrictive of what EX-RAIL set for it and what its node last reported shown | EX-RAIL, node report on CAN |
 | 10 | Special instruction | for 438 only: the beer special instruction for this signal is met (3.6) | beer run logic |
 
 Route speed comes with the route: **normal** when every turnout on it is straight, **Slow** when any is diverging.
-A normal-speed request over a diverging turnout is refused (439).
+A normal-speed request over a diverging turnout is refused (439), and so is a route with no turnout or no block:
+every KITT signal stands at a turnout until block signals are designed (Q10).
 
 ### 3.3 Choosing the aspect
 
@@ -249,6 +297,10 @@ With needs 1 to 8 met, the aspect comes from the route speed and the next signal
   shown (input 9); either one missing or stale counts as Stop.
 - 438 replaces only 431 or 435 from the table, and only when need 10 is met as well (3.6).
 - The table never produces 436, 437 or any aspect KITT does not use.
+- **Dead ends.** Rule 401.1 ends an indication at the next signal or a block end sign. Where a route has no next
+  signal (a dead-end leg, a stub beer siding), KITT puts a block end marker at the end of the usable track (at a
+  beer siding, the spot marker, D-517 DR1), and 411 or 435 governs to it. A dead end without a marker gets no
+  proceed aspect except 438 under a special instruction (installation rule, 5.2).
 
 The reference implementation is `services/pi_services/cror_aspects.py` (`choose`), with tests for every row and for
 every missing, stale, unknown, contradictory and future-dated input.
@@ -264,6 +316,7 @@ every missing, stale, unknown, contradictory and future-dated input.
 | A reading time in the future | more than 0.5 s ahead is a clock fault | |
 
 These are proposals, to be set against the P5-34 stopping-distance check and the bench measurements in Part 4.4.
+No limit may exceed 10 s (the reference model refuses a configuration above that).
 
 ### 3.5 Route locking and approach locking
 
@@ -280,6 +333,14 @@ This replaces PR #129 section 4 and PR #121 section 6, which put the lock in the
   any proceed aspect over its points drops to 439: throws stay refused until it ends. Unknown never releases a lock.
 - **Pi offline:** the lined and block-clear latches expire (D-400, D-587), so every signal goes to 439 and nothing
   runs. Proposed: reservations already held stay held until a person releases them (owner question Q8).
+- **Stated gap: turnouts another controller leads over.** The node lock covers only its own turnout's signals. Two
+  kinds of turnout on a route are protected by EX-RAIL's reservation alone: the overlap turnouts past the next
+  signal, and the second turnout of a crossover or back-to-back pair, which the first turnout's signal leads over.
+  In DCC-EX a reservation is a flag that EX-RAIL sequences test; a turnout command does not check it, so a hand
+  throw at the Pi's screen (D-548) or any `<T>` command reaches that turnout's node, which does not know the
+  signal is off Stop and allows it if its own checks pass. The node showing the signal also does not see that
+  second turnout's IR or points. Example on the oval: T1F clears toward T2M with T2M at 439; T2's node allows a
+  hand throw of T2, inside T1F's overlap. Owner question Q11 (SAFETY).
 
 ### 3.6 Beer special instructions (rule 438)
 
@@ -295,8 +356,8 @@ Rule 438's indication is set by special instructions at each place it is used. K
 - **SI-3, Leave Siding.** Then 438 replaces 431 or 435 on that signal for the beer train only, with needs 1 to 8
   met for the move back to the main. Indication: leave at Restricted speed to the next signal.
 
-A facing signal shows 438 only when its points are reverse (Part 4.3), so each beer siding must leave its
-turnout by the diverging leg. The spots are named parameters (D-517 DR1). On the test oval they are not chosen; the south straight is barred
+Only the signals named in an SI may show 438: the controller refuses 438 anywhere else (Part 4.3). A facing
+signal shows 438 only with its points reverse, so each beer siding must leave its turnout by the diverging leg. The spots are named parameters (D-517 DR1). On the test oval they are not chosen; the south straight is barred
 while its shorts are unfixed (D-323). On the full layout the sidings are on the room side of the east leg (D-549).
 
 ### 3.7 Rules covered and not used
@@ -309,13 +370,17 @@ table says how the logic uses it.
 | 405, 409, 411, 431, 434, 435 | Used: chosen by the table in 3.3 | KITT has two running speeds through a turnout: normal (straight) and Slow (diverging) |
 | 438 | Used: beer special instructions (3.6) | M-14, D-244 |
 | 439 | Used: the default | |
-| 406, 407, 412, 413, 416 to 427, 432, 433 | Not used | Limited and Medium speeds need turnouts or routes faster than Slow and slower than normal; KITT has none |
-| 408, 414A, 419A, 425A, 428, 429, 430, 432A, 433A, 434A | Not used unless the owner picks the Diverging family for diverging routes (Q2) | the same lamps as the Slow aspects plus the DV marker |
+| 401, 402, 403 | Met by the installation | masts on the right of the track they govern where practicable, heads facing their track, aspects by lamp colour, position and flashing (2.1, 5.1) |
+| 401.1 | Used | 3.3 (dead ends) and 3.8 (Slow until the tail clears) |
+| 401.2 | Does not apply | KITT has no CTC; every KITT signal has a signal behind it or a block end marker |
+| 404 | Used | KITT's special aspects are set in special instructions: the beer SIs (3.6), and a lit DV marker if Q2 picks it |
+| 406, 407, 412, 413, 416 to 419, 420 to 425, 426, 427, 432, 433 | Not used | Limited and Medium speeds need turnouts or routes faster than Slow and slower than normal; KITT has none |
+| 408, 414A, 419A, 425A, 428, 429, 430, 432A, 433A, 434A | Not used unless the owner picks the Diverging family for diverging routes (Q2) | the same lamps as 409, 414, 419, 425, 431, 435, 436, 432, 433 and 434, plus the DV plate; under Q2 only 408, 428, 429 and 434A would replace aspects KITT chooses, and 430 stays unused with its partner 436 |
 | 410 | Not used | it warns of 436 ahead; KITT never shows 436 automatically, so 411 is shown instead (more restrictive) |
 | 414, 415 | Not used | "Advance" aspects warn two signals ahead where signals are closer than the stopping distance; KITT's stopping distances are short (to confirm in the P5-34 check) |
 | 436 | Not used automatically | nothing automatic enters an occupied block (D-001); the developer exception X13 is not built. When X13 is built, its design decides whether a signal shows 436 for that hand-driven move |
 | 437 | Not used | KITT has no permissive signals: every signal is absolute (heads in line), because a train may never pass a red without the interlocking's proceed (D-001) |
-| 440 | Not used | 440 needs a permissive signal on the route at the next controlled location; KITT has none |
+| 440 | Not used yet | 440 is fitted to block signals in advance of a controlled location; KITT has no block signals between turnouts yet, so 440 is decided with Q10 |
 
 ### 3.8 Speeds in KITT
 
@@ -325,7 +390,7 @@ D-256, D-309: step 24 on the test track):
 | CROR speed | KITT meaning | Step |
 |---|---|---|
 | Normal (the aspect says Clear or proceed) | the run's normal step | the run's bench value |
-| Slow | through a diverging turnout and to the next signal | a lower bench value (owner question Q4) |
+| Slow | from the signal until the tail is clear of the turnouts it governs (401.1); to the next signal only where 409 or 434 says to approach it at Slow | a lower bench value (owner question Q4) |
 | Restricted | creep, able to stop short of anything seen | the creep speed of D-517 DR6 |
 
 As rule 401.1 has it, a Slow move through a diverging turnout keeps Slow until the last of the train is past
@@ -364,8 +429,13 @@ makes 0 the absolute stop aspect. Sending one address per head would take three 
 | 30, 31 | not assigned: the node shows 439 |
 
 - Any code the node does not know is shown as 439.
-- The DV marker, if fitted (Q2), is a second address at the same location: 0 dark, 1 lit; dark unless the location's
-  aspect is in the Diverging family.
+- The DV marker, if Q2 picks it, needs a second address: the 29 coded aspects and the 10 Diverging aspects make
+  39, more than the 32 values DCC-EX sends. Two packets are not atomic, and a stale or stuck lit marker turns a
+  Slow aspect into its Diverging pair (409 into 408, 431 into 428, 435 into 429, 434 into 434A), up to 25 mph
+  where 15 mph is meant. So before the marker can be fitted the node needs these rules: the marker is lit only
+  while a fresh "lit" packet and a fresh main code whose aspect has a Diverging pair are both held; any change of
+  main code darkens it until a new "lit" packet arrives; it is dark at 439; and EX-RAIL sends "dark" before a new
+  main code. None of this is in the reference model yet.
 - **Address plan:** one table for turnouts and signals together, with the signal range apart from the turnout range,
   because DCC-EX's basic address N and extended address N reach the same decoder address (N + 3). Avoid 2041 to 2044.
   The plan itself is P5-128, open.
@@ -382,14 +452,21 @@ without the Pi, when any of these holds:
 1. no fresh aspect for that signal within the window (4.4), and at power-up until the first one;
 2. the district has no valid decoded DCC packets within its window (D-412, D-589);
 3. the turnout's IR reads fouled or unknown (every signal at a turnout leads over its points);
-4. the point position is not proven (moving, unknown, fault, D-413), or does not match the aspect: an F signal's
-   normal aspects (405, 409, 411) need straight, its Slow aspects and 438 need diverging; an M signal needs straight;
-   an S signal needs diverging;
-5. the code is not in the table, or is an aspect KITT never chooses (Part 3.7), 436 included.
+4. the point position is not proven (moving, unknown, fault, D-413), or the aspect's speed does not fit this
+   location: each controller holds, for each of its signals, the speeds its routes use and the position of its own
+   points for each (from `cror_layout`). A Clear-family aspect (405 to 415) is a normal-speed route, every other
+   proceed aspect a Slow one. So a normal aspect at a siding-leg signal, a Slow aspect at a main-leg signal with no
+   Slow route, or points that fit no route at that speed all give 439. A facing signal whose Slow route is straight
+   at its own points and diverging at a turnout joined straight to it is allowed exactly where the layout has one.
+   This replaces guessing the route from the aspect; it is a design point for the owner (Q12);
+5. the code is not in the table, or is an aspect KITT never chooses (Part 3.7), 436 included;
+6. the code is 438 and no special instruction names this signal (3.6).
+
+Code 0 (Stop sent) also shows 439, with that as its reason.
 
 The keep-alive is to cut the lamp rail in hardware when the controller stops, so that a hung controller is dark,
-and dark is Stop (D-397, D-585 PQ-121). That is conditional: the pull-down check and the keep-alive switch part
-are open (2.2 rule 2, 5.3). The node's rules are written as a reference in `cror_aspects.node_shows` with tests;
+and dark is Stop (rule 27(a), D-397, D-585 PQ-121). That is conditional on J-1's relay being built and the open
+items of 2.2 rule 2 (5.3 item 8). The node's rules are written as a reference in `cror_aspects.node_shows` with tests;
 the firmware is not written (the controller board is not final, D-408, and the lamp driver waits for KQ-1).
 
 ### 4.4 Refresh, window and track time (UNVERIFIED, bench check)
@@ -426,34 +503,54 @@ the firmware is not written (the controller board is not final, D-408, and the l
   signalled in one direction by the first turnout's controller and in the other by the second's, so both
   controllers, and that track, must be in one district; across the layout that means one district. Any split
   into two or more districts leaves at least one signal whose route enters a district its controller cannot prove
-  live (tested on the oval: every two-district split lists signals). Each such signal needs D-581's fallback (a): a
-  second DCC-presence input on its controller, which D-581 says comes back as a new card, or the owner decides
-  otherwise. This is the same on the test oval with the D-440 districts. `cror_layout.district_errors` lists the
-  signals for a given block-to-district map. This affects the D-525 report's expansion notes (D-569) and goes to
-  Ron as a finding (question Q9).
-- A turnout leg with nothing connected gets no route, so its signal never clears onto undescribed track.
-- Not yet covered, for the full layout: block signals between turnouts (D-305 puts "all block signals" on the
-  turnout controllers; this design has signals only at turnouts), the three-turnout wye, and the D-554 wellness
-  reversing section with its auto-reverser (signal direction and district proof across the polarity change). Owner
-  question Q10.
+  live (tested on the oval: every two-district split lists signals). On the oval with the D-440 districts and D-567
+  JQ-8 (a) (the curve blocks holding T1 to T4 on the command station's main district, the north and south
+  straights on booster districts A1 and A2), all four facing signals (T1F to T4F, 8 routes) lead into a booster
+  district, so without a fix no facing move on the oval can be signalled. Each controller needs one more district
+  proven. Options (Q9, SAFETY):
+  - (a) D-581's fallback: a second DCC-presence input on each such controller. UNVERIFIED (D-527): a second 6N137
+    tapped on the other district's bus under the D-412 tap rules, an interrupt pin (D20 or D21, INT0/INT1, are
+    free; D18 and D19 are taken by the readers' serial ports), and a second valid-packet decoder (D-589 PQ-116);
+    whether NmraDcc runs as two instances is not checked. A new card under D-581.
+  - (b) EX-RAIL proves the far district from D-440's CSB1-side district presence detectors (P5-32), and the node
+    checks only its own district.
+  `cror_layout.district_errors` lists the signals for a given block-to-district map. This affects the D-525
+  report's expansion notes (D-569).
+- A turnout leg with nothing connected gets no route, so its signal never clears onto undescribed track;
+  `cror_layout.incomplete` lists such legs, and a location left with no route is dropped.
+- Every dead-end leg and stub siding a route reaches gets a block end marker (3.3).
+- A route that comes back to a turnout already on it (a reversing loop) is refused by `cror_layout` until Q10.
+- Not yet covered, for the full layout: block signals between turnouts, the three-turnout wye, and the D-554
+  wellness reversing section with its auto-reverser (signal direction and district proof across the polarity
+  change). D-305 (SAFETY) puts "all block signals" on the turnout controllers, but with three heads everywhere a
+  turnout Mega has no lamp pin left (2.4), and at full size many blocks are metres from any turnout (PA-39: about
+  7.6 m with no turnout). So block signals need another driver (a shift register or a KQ-1 option) or block nodes
+  on CAN, which conflicts with D-305 as worded. Owner question Q10 (MAJOR).
 - The beer sidings get SI-1 to SI-3 at their signals.
 
 ### 5.3 What is UNVERIFIED
 
-1. Part 1 was checked against notes in KITT's own words from the Transport Canada PDF, not by this session
-   reading the PDF itself (its site's browser check blocked this session). Open in those notes: whether the yellow
-   lamps of 425A flash (the code assumes they do; KITT never uses 425A), and what the base bar drawn under some
-   forms means.
+1. Part 1 was checked against notes in KITT's own words from the Transport Canada PDF, and reviewed against the
+   text, not by this session reading the PDF itself (its site's browser check blocked this session). Open: whether
+   the yellow lamps of 425A flash (the code assumes they do; KITT never uses 425A).
 2. (closed: the triangle plate is the "L" plate for Limited.)
 3. (closed: the CROR gives no flash rate; Q3 sets KITT's.)
 4. The DCC-EX burst count, packet track time and queue delay (4.4); measured on the bench only, after D-215.
 5. That the replacement CSB1 runs DCC-EX 5.2.35 or later (H3).
 6. That NmraDcc on the controller decodes the extended packets at the addresses chosen (read from source, not
    tested).
-7. The lamp driver can switch 27 lamps per turnout within the controller's free pins (item K, D-525).
-8. The TBD62083 input pull-downs (D-585 PQ-121, datasheet not yet read) and a keep-alive switch able to cut the
-   lamp rail (the 2N7000 cannot, PA-3): until both are settled, "a hung controller is dark" is not established.
+7. Lamp pins: 27 lamps per turnout fit on plain Mega pins with none spare, and only off D13, D20 and D21 (2.4);
+   the reader resets and a DV lamp do not fit without another driver (item K, D-525).
+8. Fail-dark (2.2 rule 2): the TBD62083 pull-down value against the Mega pin's leakage, J-1's timer part, the
+   G2R-2 relay on the BOM and order list in place of the 2N7000, the bench checks (a) 1 to 3, and the residual risk
+   of a welded relay contact leaving a hung controller lit.
 9. (closed: the Transport Canada pictures show 437's two-head form staggered and 439's in line.)
+10. EX-RAIL capacity: in DCC-EX 5.6.6 latches and reservations share one 256-entry flag array, and a next-signal
+    aspect per signal is not a latch. How input 9 is held per signal, and the flag count for the full layout, are
+    open until the generator PR.
+11. The progression window of 3.1: how long the signal behind can show 405 or 409 after the next signal drops to
+    439 on its own controller's checks (CAN report, Pi relay, input 9 staleness, refresh); to measure on the bench.
+12. The turnouts another controller leads over (3.5): protected by EX-RAIL's reservation only (Q11).
 
 ### 5.4 Waiting on the D-525 report or on hardware
 
@@ -467,26 +564,42 @@ the firmware is not written (the controller board is not final, D-408, and the l
 
 ### 5.5 Questions for the owner
 
-1. **Q1, lamps per location.** Three heads of three lamps at every location (27 per turnout, this design, so each
-   location can show every aspect as D-245 asks), or the D-396 count (a two-head facing signal and one head on each
-   trailing leg, 12 per turnout, which cannot show 434 on the facing signal, 409 on the main-leg signal, or any
-   proceed aspect on the siding-leg signal). Advice: three heads everywhere. Effect: about 15 more lamp outputs per controller, which uses most of the 15 to 19 free pins;
-   goes to the D-525 report with item K.
-2. **Q2, Diverging family.** Use the Slow aspects for diverging routes (no DV marker, 9 lamps per location), or the
-   Diverging aspects with a lit DV marker (10 lamps). Advice: Slow, no DV marker. This departs from D-245's
-   wording ("can show every aspect"): without the marker the 10 Diverging aspects cannot be shown, and 437 cannot
-   be shown on any KITT signal. Please confirm the reading "every aspect KITT uses", or choose the DV marker.
-3. **Q3, flash rate.** 1 s on, 1 s off, all lamps on one controller in step, until the CROR rate is read.
+Each card also offers "Wait for stakeholder report" (D-526).
+
+1. **Q1 (MAJOR), lamps per location.** (a) Three heads of three lamps at every location: 27 lamps per turnout, so
+   every location can show every aspect, as D-245 is worded; 15 more lamp outputs per controller, all 15 usable
+   free Mega pins, 4 TBD62083APG per controller, no room for the optional reader resets or a DV lamp. (b) The
+   D-396 count: a two-head facing signal, a one-head main-leg signal and a one-lamp short-mast siding-leg signal,
+   12 lamps per turnout, every one-head signal with an A plate; every aspect the logic uses is shown except 434
+   (shown as 435) and 409 at the main-leg signal (shown as 411), both more restrictive; 18 pins spare. Advice: (a)
+   if D-245's wording stands, (b) if "every aspect KITT uses" is enough. Goes to the D-525 report with KQ-1.
+2. **Q2 (MAJOR), Diverging family.** (a) Use the Slow aspects for diverging routes, with no DV plate or marker.
+   (b) Fixed DV plates, on locations that only ever show the Diverging family (the standard CROR way). (c) A lit DV
+   marker, a KITT special-instruction aspect under rule 404, not the CROR plate; it needs the node rules of 4.2
+   first and a second address per location. Advice: (a). Under (a) the Diverging family and 437 are never shown on
+   KITT's signals, which departs from D-245's wording; please confirm the reading "every aspect KITT uses".
+3. **Q3, flash rate.** The CROR sets no flash rate; KITT's is 1 s on, 1 s off, all lamps on one controller in step.
 4. **Q4, Slow step.** The speed step for Slow, set on the bench below the normal step.
-5. **Q5, approach time.** 30 s after a cleared signal drops, before its route may be released by time alone.
-6. **Q6, until commissioned.** Every input is unknown until the sensors are commissioned, so every signal shows 439.
-   Laps stay refused anyway (D-302, D-323). Confirm that the lamps may be fitted and show 439 before then, once
-   D-215 is met and with the owner's yes in that session for the power-on.
-7. **Q7, supervised moves.** During the supervised drive (D-317) and the supervised lap (D-315) every signal on the
-   route shows 439. Keep that, or show something else (for example dark) while a supervised move is under way.
-8. **Q8, Pi offline.** Reservations held when the Pi goes offline stay held until a person releases them.
-9. **Q9, D-581.** With signals on every turnout leg, D-581 (b) cannot be met on a layout with more than one
-   district (5.2). Accept fallback (a) (a second DCC-presence input on the controllers that need it, a new card),
-   or another answer.
-10. **Q10, full-layout signals.** Block signals between turnouts, the wye and the reversing section: design them
-    with the full-layout track plan.
+5. **Q5 (SAFETY), approach time.** 30 s after a cleared signal drops, before its route may be released by time
+   alone (3.5).
+6. **Q6 (SAFETY), until commissioned.** Every input is unknown until the sensors are commissioned, so every signal
+   shows 439, and laps stay refused anyway (D-302, D-323). Confirm that the lamps may be fitted and show 439 before
+   then, once D-215 is met, J-1's keep-alive relay is built and bench checks (a) 1 to 3 have passed, with the
+   owner's yes in that session for the power-on.
+7. **Q7 (SAFETY), supervised moves.** During the supervised drive (D-317) and the supervised lap (D-315) every
+   signal on the route shows 439. Keep that, or show something else (for example dark) while a supervised move is
+   under way. No option may show a proceed aspect on typed checks.
+8. **Q8 (SAFETY), Pi offline.** Reservations held when the Pi goes offline stay held until a person releases them.
+9. **Q9 (SAFETY), D-581.** With signals on every turnout leg, D-581 (b) cannot be met on a layout with more than
+   one district; on the oval all four facing signals lead into a booster district (5.2). Choose (a) a second
+   DCC-presence input on each controller that needs it (UNVERIFIED; a new card), or (b) EX-RAIL proves the far
+   district from D-440's CSB1-side district detectors, or another answer.
+10. **Q10 (MAJOR), full-layout signals.** Block signals between turnouts, the wye, the reversing section and rule
+    440: design them with the full-layout track plan. Block signals cannot go on the turnout Megas' plain pins
+    (5.2), which conflicts with D-305 as worded.
+11. **Q11 (SAFETY), turnouts another controller leads over.** For a route's overlap turnouts and the second turnout
+    of a crossover or back-to-back pair (3.5): accept EX-RAIL's reservation alone, or also have that turnout's
+    controller refuse throws while a signal leads over it and let the signal's controller lower the aspect on that
+    turnout's IR or points (it would need the aspect or a "route set over me" message).
+12. **Q12 (SAFETY), node check by location.** The controller refuses an aspect whose speed does not fit the
+    location's routes, and 438 where no special instruction names the signal (4.3 items 4 and 6). Confirm.
