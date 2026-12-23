@@ -413,3 +413,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 01:34 UTC: board page v101 published as 1797989639-66d7 (01:33:59 UTC) by a subagent after a full read and diff (+58/-28, the four expected display changes); page clicks now reach Bassam II.
 - 2026-12-23 01:40 UTC: usage 5-hour 8 %, weekly 59 %. D-612 wave 1 started: job 1 C48 rebuild (member/ron/fix-c48b), job 2 #94 Test panel rework (member/ron/cirkitt-test-panel), job 3 #118 README and preview.png. Caps 40, 40, 30.
 - 2026-12-23 01:43 UTC: #118 at 8451b4e (README wiring per D-320/D-421, preview.png rendered), CI pass, sent to Ron XX. Job 4 R-12 started (member/ron/mega-port-by-id). Usage 5-hour 12 %, weekly 60 %.
+- 2026-12-23 01:44 UTC: C48 rebuilt as #255 at 2f4b23b (replaces #249), CI pass, sent to Ron XX; #249 closing note drafted (owner first). Job 5 #120 salvage started (member/ron/cirkitt-regulator-check). Usage 5-hour 12 %, weekly 60 %.
