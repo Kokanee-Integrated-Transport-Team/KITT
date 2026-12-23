@@ -109,6 +109,11 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v111, sent to Bassam II 08:01 UTC 2026-12-23 at `scratchpad/dash/v111.html`, sha256 `22b5989c` (404,815 bytes), on
+  v110: owner 'add little pine trees the collect snow on them ... same theme/style as the snow and the lights'. The
+  bank is a back drift, .trees (8 SVG pines, 4 on phones) and a front drift, rising together; tier then cap; bulbs
+  (.tbulb) in the banner colours with blink, dark theme only. Review wf_a6268bb7-764: two fixes (cap order, the
+  trees rising with the drifts).
 - **v110 LIVE** as `1798010399-b96c` (published by Bassam II over v109 `1798007926-ad27`; live sha256 checked
   identical). Next build goes on v110.
 - v110, sent to Bassam II 07:18 UTC 2026-12-23 at `scratchpad/dash/v110.html`, sha256 `84cfb408` (400,954 bytes), on
