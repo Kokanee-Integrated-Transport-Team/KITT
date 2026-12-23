@@ -78,15 +78,14 @@ gives its links, and wires joined to it, a `mains side` CANNOT CHECK row asking 
 device where the doubt starts; no row of theirs reads OK. A logic link counts as mains by place only when
 it leaves a mains-side device. The ERC's voltage-domain rule reports a conductor that joins two domains
 (mains, DCC, DC of different voltages) as ERROR. On mains, every pin of a part rated for low voltage is
-ERROR, a power supply's output pins included; a pin rated 132 V or more (a PSU's AC input; 120 V plus 10
-%, UNVERIFIED) and a pin whose part file says nothing are CANNOT CHECK. The mains line is 125 V (D-658,
+ERROR, a power supply's output pins included; a pin rated 125 V or more (a PSU's AC input) and a pin whose part file says nothing are CANNOT CHECK. The mains line is 125 V (D-658,
 `MAINS_RATED_V` in cirkitt_erc.py). On a mains-side part, a pin rated 30 V or more is on mains whatever
 its port or type, and is judged against the line: below it, ERROR; at or above it, CANNOT CHECK. A
 part-file mark that contradicts such a rating gets a WARN. A pin the part file marks as low voltage (a
 `[[drives]]` or `[[loads]]` pin, a logic pin, or a pin rated below 30 V) is off mains, and mains onto it
 is ERROR. An unmarked, unrated pin is on mains on a part with no low-voltage marks (an outlet or strip,
 not reported), and CANNOT CHECK on a part that has them (a relay module's coil GND). A wire is mains by
-its link, or by a pin of a mains-side device that carries mains (the same pin classes). On a part that is
+its link, or by a pin of a mains-side device that is on mains (the same pin classes). On a part that is
 not mains-side, a pin reached by mains is ERROR when the part file rates it below the line or marks it or
 the part low voltage, and CANNOT CHECK when it does not say. A `[[loads]]` port takes the kind its part
 file states; with no kind it takes DCC on a system device of kind `track` and DC elsewhere. 30 V is the

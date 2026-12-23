@@ -1332,7 +1332,7 @@ class Round6Tests(unittest.TestCase):
         # R5-N1 and R9: 30 V is MAINS_MIN_V: the pin stays on mains, and it is rated below the mains line.
         (level, text), = self.relay("relayLow", [("W1", "mains:RAIL", "relay:COM")])
         self.assertEqual(level, ce.ERROR)
-        self.assertIn("carries mains", text)
+        self.assertIn("is on mains (from", text)
         self.assertIn(f"{ce.MAINS_RATED_V:g} V a pin on mains needs", text)
 
     def test_r5n1_a_contact_at_the_mains_line_is_judged_not_skipped(self) -> None:

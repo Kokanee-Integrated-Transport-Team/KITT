@@ -868,7 +868,7 @@ def _domains(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], mains: Set[s
             # not mark as low voltage (VR4-N1, VR5-N1: the same marks as a mains-side part).
             fact = cc.mains_unsure_facts(system, place.id, (mains, unsure))[0]
             for pin in part.pins:
-                if root or _pin_class(part, pin) != "low":
+                if root or _pin_class(part, pin) == "mains":       # not the Mega behind psu_mega (R3-N2)
                     add((place.id, pin.name), _Domain("unknown", None, fact))
         device = system.devices.get(place.id) if place.system else None
         for port in part.drives:
@@ -970,7 +970,7 @@ def _pin_class(part: cm.Part, pin: cm.Pin) -> str:
 
 
 def _mains_pins(part: cm.Part) -> List[str]:
-    """The pins of a mains-side part that carry mains (_pin_class)."""
+    """The pins of a mains-side part that are on mains (_pin_class)."""
     return [p.name for p in part.pins if _pin_class(part, p) == "mains"]
 
 
@@ -1089,9 +1089,9 @@ def check_domains(wiring: cm.Wiring) -> List[Finding]:
                         if cls == "mains":
                             if pin.v_max is None:
                                 continue                   # an outlet or strip whose file rates nothing: the source
-                            verdict = (CANNOT, f"{cm.describe_pin(wiring, ref)} carries mains (from {dom.origin}): rated "
+                            verdict = (CANNOT, f"{cm.describe_pin(wiring, ref)} is on mains (from {dom.origin}): rated "
                                                f"{pin.v_max:g} V in part file {part.id}; whether it takes mains is not "
-                                               "checked here.") if pin.v_max >= MAINS_RATED_V else (ERROR, f"{cm.describe_pin(wiring, ref)} carries mains (from {dom.origin}), but "
+                                               "checked here.") if pin.v_max >= MAINS_RATED_V else (ERROR, f"{cm.describe_pin(wiring, ref)} is on mains (from {dom.origin}), but "
                                               f"part file {part.id} rates it up to {pin.v_max:g} V, below the "
                                               f"{MAINS_RATED_V:g} V a pin on mains needs. Check the part or the wiring.")  # R5-N1
                         elif cls == "unknown":
