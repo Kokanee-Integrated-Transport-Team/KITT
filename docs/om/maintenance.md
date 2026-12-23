@@ -3,14 +3,29 @@
 TO CONFIRM: intervals. Until they are set, do these checks before each operating session and after
 any change listed below.
 
-**Power ban (D-215, as amended by D-451).** No power returns to the test oval or a replacement command
-station until the USB isolators are procured (D-451; Ron's reading, to confirm with the
-owner: fitted in line before power, and the H6 checks still apply to any equipment from the 2026-12-15
-fault that is powered again). After that, each power-on needs a yes from the owner or the person at the
-hardware in that session. Every check below that needs track power waits for this.
+**Power ban (D-215 as amended by D-451).** No power returns to the layout, the test oval or any
+replacement command station until all of these are true: (1) the USB isolators are bought and
+fitted in line, one between the EX-CSB1 and the Pi and one between the Pi and the Mega, and each
+supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each thing that was
+connected during the 2026-12-15 fault and is powered again has passed and is recorded (D-215,
+D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in `decisions.md` that 1 to
+3 are met. Before power returns to the full layout, GFCI protection also covers the layout's mains
+supply and the outlet that mains tools use (D-327 item 1, D-331, D-451). None of this is met today.
+After Ron's record, each power-on still needs a yes from the owner or the person at the hardware in
+that session. Every check below that needs track power waits for this, and for the checks before
+track power in [commissioning.md](commissioning.md#before-track-power-first-power-on-checks).
 
-**Before cleaning or any mains tool on the track:** unplug the track feeders at the command station
-(D-327 item 3, D-436), and unplug everything when vacuuming (D-208).
+**Before cleaning or any mains tool on the track** (soldering iron, rotary tool, heat gun, vacuum):
+unplug the track feeders at every EX-CSB1 that feeds the track (D-208, D-327 item 3, D-436). The
+test oval has two (D-440): the command station, which feeds the main district (B2) and the
+programming track (B1), and the booster, which feeds districts A1 and A2. Unplug all four outputs'
+feeders, at both units. For vacuuming, unplug everything (D-208). The test oval has no GFCI, so
+this rule is the protection against a repeat of the 2026-12-15 fault (D-451).
+
+- A step to label the feeder plugs and to check by eye that none is left in before the tool is
+  plugged in is needed and not decided.
+- The turnout controllers' DCC taps and the frog feeds stay connected to the rails when the feeders
+  are unplugged at the EX-CSB1. Whether they are unplugged too is needed and not decided.
 
 ## Routine checks
 

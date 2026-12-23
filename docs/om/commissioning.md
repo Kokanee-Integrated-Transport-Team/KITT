@@ -8,11 +8,18 @@ with the emergency stop in reach of one of them (see [`docs/SAFETY.md`](../SAFET
 
 Steps 1, 2 and 5 replace `kitt_mega` on the Mega or need the bench. Step 8 puts it back.
 
-**Power ban (D-215, as amended by D-451).** No power returns to the test oval or a replacement
-command station until the USB isolators are procured (D-451; Ron's reading, to confirm with
-the owner: fitted in line before power, and the H6 checks still apply to any equipment from the
-2026-12-15 fault that is powered again). After that, each power-on needs a yes from the owner or the
-person at the hardware in that session. Steps 6 and 7 need track power and wait for this.
+**Power ban (D-215 as amended by D-451).** No power returns to the layout, the test oval or any
+replacement command station until all of these are true: (1) the USB isolators are bought and
+fitted in line, one between the EX-CSB1 and the Pi and one between the Pi and the Mega, and each
+supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each thing that was
+connected during the 2026-12-15 fault and is powered again has passed and is recorded (D-215,
+D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in `decisions.md` that 1 to
+3 are met. Before power returns to the full layout, GFCI protection also covers the layout's mains
+supply and the outlet that mains tools use (D-327 item 1, D-331, D-451). The owner confirmed this
+reading of D-451 (row Q-141, 2026-12-22). None of this is met today: the isolators are not fitted.
+After Ron's record, each power-on still needs a yes from the owner or the person at the hardware in
+that session. Steps 6 and 7 need track power and wait for all of this, and for the
+[checks before track power](#before-track-power-first-power-on-checks).
 
 ## 1. Mega pin test
 
@@ -74,6 +81,9 @@ Power off, feeders disconnected from the bus. Meter on continuity.
 Power off, feeders connected to the bus.
 
 - Meter on resistance across the bus red and black: open circuit with no loco on the track.
+- Repeat with every turnout thrown the other way, and with T3 and T4 both closed and both thrown.
+  The known shorts on the south straight show only in some turnout positions (B5 with T3 and T4
+  closed, B6 with both thrown; D-323). They are not fixed. A short in any position fails this step.
 - At every gap, both sides match: red on the inner rail, black on the outer rail.
 
 ## 5. One turnout proved end to end on the bench
@@ -92,21 +102,79 @@ the bench (design D-395, D-397; a Mega version first, D-447):
 - Stopping the controller's keep-alive leaves the frog dead.
 - Nothing moves at power-up.
 
+## Before track power: first power-on checks
+
+Steps 1 to 5 are done without track power. Steps 6 and 7 are the first steps that put power on the
+rails. Before them, each item below is checked and recorded: the date, the person, and the reading
+or what was seen. This list is not a first power-on procedure. A written procedure (the order in
+which the Pi, each command station and the track are powered) is needed and not decided. An item
+whose method is not decided cannot be recorded as passed, so steps 6 and 7 wait for the owner's
+decision on it.
+
+- **Ron's record.** Ron has recorded in `decisions.md` that the power ban's conditions are met (see
+  the power ban above).
+- **Isolators in line.** A USB isolator is in the cable between the command station and the Pi, and
+  another in the cable between the Pi and the hut 0 Mega (D-327 item 2, D-451). Check by eye that
+  neither is bypassed by a second cable. The isolator model, its speed setting and the cable to the
+  command station are TO CONFIRM.
+- **Supplies floating.** The DC 0 V of the command station supplies and of the Mega supply is
+  confirmed floating (not earthed) (D-327 item 2, D-451). How this is measured, and what reading
+  passes, is needed and not decided.
+- **Mega on its own supply.** The hut 0 Mega is powered by its own supply, not from the Pi's USB
+  (D-242; see [installation.md](installation.md#power)).
+- **H6.** The H6 check of each thing that was connected during the 2026-12-15 fault and is powered
+  again has passed and is recorded (D-215, D-451). Some H6 checks need power (the BD20 DCC test,
+  the loco decoder test); how those count as passed is needed and not decided.
+- **Feeder connectors.** A plug-in feeder connector is fitted at every EX-CSB1 output that feeds
+  the track, so the feeders can be unplugged (D-327 item 3, D-436). Not fitted yet.
+- **Radios off.** The radios are off on both EX-CSB1 (D-553 (1), checked at commissioning). The
+  KITT configuration is not flashed before the first power-on (D-553 (2)), so a command station's
+  own Wi-Fi access point may come up. Ron's note in D-553: that power-on is done with no rail
+  connected, or with the access point confirmed off by a scan.
+- **No loco on the rails** until the coin test has passed in every district.
+- **South straight.** The B5/B6 shorts are not fixed (D-323). Step 4 must pass in every turnout
+  position before power reaches those blocks.
+- **Stops and booster.** Before the first live run, a latching TRACK POWER STOP is fitted and proven
+  on the bench (D-441), and the booster bench checks and the handler that powers the booster's
+  districts off when RailSync is lost are done (D-440). None of these is fitted or built. Steps 6
+  and 7 put DCC on the rails. Whether they count as a live run is not decided, so they wait for
+  these.
+- **How track power is switched on.** No way of switching track power on for steps 6 and 7 is
+  approved. It is needed and not decided. Do not improvise one, for example by typing commands at
+  the command station's serial port.
+
 ## 6. Coin test
 
-Track power on, under the power ban above. Lay a coin across both rails at the farthest point from the
-command station, in each power district (D-440). The command station's short protection must trip, and
-the district latches off until a person restores it (D-441). If it does not trip, do not run trains
-until the cause is found and fixed.
+Track power on, under the power ban and the checks above. Lay a coin across both rails at the
+farthest point from the command station, in each power district (D-440): the command station's main
+district and the booster's districts A1 and A2, one at a time.
+
+- Pass: the short protection trips, and the district stays off until a person restores it (D-441).
+- A district that powers up again by itself is a fail, not a pass. A CSB1 without the KITT
+  configuration keeps re-powering a short by itself ([`docs/lap-test.md`](../lap-test.md),
+  "Shorts"), and D-553 (2) leaves that configuration unflashed at the first power-on. The latching
+  behaviour of D-441 is not built, so this step cannot pass until it is built and flashed.
+- On A1 and A2 the booster trips, not the command station; the command station sees trips on its
+  own district only (D-440). Each district is tested on the unit that feeds it.
+- If a district does not trip, or does not stay off, do not run trains until the cause is found and
+  fixed.
 
 ## 7. Detector check per block
 
-Track power on, under the power ban above. Follow [`docs/commissioning.md`](../commissioning.md) for
-each BD20:
+Track power on, under the power ban and the checks above. Follow
+[`docs/commissioning.md`](../commissioning.md) for each BD20:
 
 - A loco or resistor wheelset on the block: that block, and no other, reads OCCUPIED.
 - Lifted off: CLEAR.
-- Only then mark the detector commissioned in the layout's `occupancy.toml`.
+- Lead unplugged at the detector: the block must read UNKNOWN, never CLEAR (D-001). Today it reads
+  CLEAR, because the only thing on the input is the Mega's pull-up. The remedy is a presence wire in
+  each detector plug (Ron's design requirement, `docs/full-size-layout.md`). It is not built and its
+  pin is not assigned.
+- Only when all three pass, mark the detector commissioned in the layout's `occupancy.toml`. No
+  detector is marked commissioned until the unplugged-lead check is built and passes: a commissioned
+  detector's CLEAR is believed.
+- Detectors on the booster's districts A1 and A2 are not commissioned until the Pi has proof of
+  those districts (D-630).
 
 ## Full layout
 
