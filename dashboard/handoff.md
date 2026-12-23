@@ -109,6 +109,13 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v108, sent to Bassam II 05:03 UTC 2026-12-23 at `scratchpad/dash/v108.html`, sha256 `ce920ecc` (399,113 bytes), on
+  v107: owner 'PARTS AND COSTS' (rename to Expenses, all CAD, projected range plus realized by category as a chart).
+  A meter list per category: spent, approved not bought, projected band, overrun tick; tiles; a table view; items in
+  CAD. Counting rules are in expState. Reads meta/expenses {fx, categories [{key, low, high, basis}], total_low/high,
+  options, status, updated} and fin.category / fin.for / fin.amount_cad. Those records are Bassam II's or Ron's to
+  write; the format was sent with the build. Reviewed by workflow wf_d3ee931d-cd4 (16 fixes). Palette #0000DD/#6268ec/
+  #989ef3 light, #b0b7ff/#757ee6/#4a53ad dark, checked in-browser with the dataviz validator (`dash/pal.html`).
 - **v107 LIVE** as `1798001563-ef8a` (published by Bassam II 04:52 UTC 2026-12-23 over v106 `1797999526-734d`; live
   sha256 checked identical). v108 (Expenses) is being built on it.
 - v107, sent to Bassam II 04:51 UTC 2026-12-23 at `scratchpad/dash/v107.html`, sha256 `95cf634e` (385,956 bytes), on
