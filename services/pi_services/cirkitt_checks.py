@@ -458,11 +458,22 @@ def upstream_supplies(system: ls.System, ident: str) -> List[ls.Device]:
 
 # -- wording ----------------------------------------------------------------------------------
 
+_NUMBERS_CACHE: Dict[int, Tuple[ls.System, tuple, Dict[int, str]]] = {}
+
+
 def _numbers(system: ls.System) -> Dict[int, str]:
+    """Wire number of every link, by id(link). The last answer for a system is reused while its links
+    (identity, order and kind, the only inputs of wire_numbers) are unchanged."""
+    stamp = tuple((id(link), link.kind) for link in system.links)
+    held = _NUMBERS_CACHE.get(id(system))
+    if held is not None and held[0] is system and held[1] == stamp:
+        return held[2]
     numbers: Dict[int, str] = {}
     for mode in ls.LINK_KINDS:
         for number, link in ls.wire_numbers(system, mode):
             numbers[id(link)] = number
+    _NUMBERS_CACHE.clear()
+    _NUMBERS_CACHE[id(system)] = (system, stamp, numbers)
     return numbers
 
 

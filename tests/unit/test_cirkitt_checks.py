@@ -117,6 +117,22 @@ class ElectricalFactsTests(unittest.TestCase):
                              ls.render_svg(ls.parse_system(plain), mode))
 
 
+class DescribeNumbersTests(unittest.TestCase):
+    def test_cached_numbers_match_a_fresh_count_for_each_system(self) -> None:
+        def fresh(system: ls.System, link: ls.Link) -> str:
+            return {id(l): n for mode in ls.LINK_KINDS for n, l in ls.wire_numbers(system, mode)}.get(id(link), "")
+
+        first = ls.parse_system(bench())
+        data = bench()
+        data["links"] = data["links"][1:]
+        second = ls.parse_system(data)
+        for system in (first, second, first, second):
+            for link in system.links:
+                self.assertTrue(cc.describe(system, link).startswith(fresh(system, link)))
+        self.assertNotEqual(cc.describe(first, first.links[1]).split(" ")[0],
+                            cc.describe(second, second.links[0]).split(" ")[0])
+
+
 class CheckTests(unittest.TestCase):
     def test_bench(self) -> None:
         got, report = results(bench())

@@ -32,7 +32,6 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from services.pi_services import cirkitt_edit as ced
 from services.pi_services import cirkitt_model as cm
-from services.pi_services import cirkitt_wire as cw
 from services.pi_services import link_system as ls
 
 DEFAULT_OUT = ls.REPO / "build" / "cirkitt"

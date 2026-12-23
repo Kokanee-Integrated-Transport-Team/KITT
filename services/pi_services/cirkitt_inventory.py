@@ -129,7 +129,7 @@ def check_items(wiring: cm.Wiring, inv: ki.Inventory) -> List[ce.Finding]:
             continue
         part = wiring.part_of(item.place)
         for use in item.pins:
-            if use.item_pin and part.pin(use.item_pin) is None:
+            if part.pin(use.item_pin) is None:
                 found.append(ce.Finding(ce.ERROR, "inventory pin", subject,
                                         f"pin {use.item_pin!r} is not a pin of {part.id} ({item.place})."))
                 continue
