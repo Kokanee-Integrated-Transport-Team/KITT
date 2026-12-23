@@ -102,6 +102,24 @@ class TabPartsTests(unittest.TestCase):
         self.assertTrue(any("Needs:" in r[3] for r in rows if r[0] == cc.CANNOT))
         self.assertEqual(cgui.simulate_rows(None, None), [])
 
+    def test_simulate_list_with_an_unreadable_inventory(self) -> None:
+        rows = cgui.simulate_rows(ls.load_system(), cm.load_wiring(), None,
+                                  inventory_error="bad TOML at line 3")
+        cannot = [r for r in rows if r[2] == "inventory"]
+        self.assertEqual(len(cannot), 1)
+        self.assertEqual(cannot[0][0], ce.CANNOT)
+        self.assertIn("bad TOML at line 3", cannot[0][3])
+        self.assertIn("commissioned", cannot[0][3])
+
+    def test_simulate_list_with_bad_settings_and_an_unreadable_inventory(self) -> None:
+        rows = cgui.simulate_rows(ls.load_system(), cm.load_wiring(), None, {}, "the defaults", "s.toml: bad",
+                                  inventory_error="bad TOML at line 3")
+        self.assertEqual(rows[0][:3], (ce.ERROR, "Cirkitt settings", "settings file"))
+        self.assertEqual([r[2] for r in rows if r[2] == "threshold checks"], ["threshold checks"])
+        inventory = [r for r in rows if r[2] == "inventory"]
+        self.assertEqual(len(inventory), 1)
+        self.assertEqual(inventory[0][0], ce.CANNOT)
+
     def test_model_reports_a_bad_file(self) -> None:
         model = cgui.Model(ls.REPO / "no-such-file.toml")
         self.assertIsNone(model.scene)
