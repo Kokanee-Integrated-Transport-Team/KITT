@@ -361,7 +361,42 @@ class CheckTests(unittest.TestCase):
                  {"id": "W6", "from": "ms2n:COM", "to": "mega:IN"}, {"id": "W7", "from": "ms2r:COM", "to": "mega:IN"}]
         found = [r for r in pair(dict(GOOD), T2, wires) if r.check == "wiring"]
         self.assertEqual([r.verdict for r in found], [cc.FAIL, cc.FAIL])
-        self.assertIn("not wired to the actuator", found[0].text)
+        self.assertIn("not wired to the signal pin of the actuator", found[0].text)
+
+    # round 5 (Ron XXI): V-wiring-r, S6-r, R2b
+    def test_mut39_driver_only_on_the_servo_power_pin_fails(self) -> None:
+        wires = [w for w in WIRES if w["id"] != "W1"] + [{"id": "W9", "from": "mega:OUT", "to": "sv1:V+"}]
+        self.assertEqual(rows(wires=wires)["wiring"].verdict, cc.FAIL)
+
+    def test_mut40_driver_unwired_is_cannot(self) -> None:
+        self.assertEqual(rows(wires=[w for w in WIRES if w["id"] != "W1"])["wiring"].verdict, cc.CANNOT)
+
+    def test_mut42_one_contact_unwired_is_cannot(self) -> None:
+        self.assertEqual(rows(wires=[w for w in WIRES if w["id"] != "W5"])["wiring"].verdict, cc.CANNOT)
+
+    def test_driver_net_joining_another_servo_or_a_supply_fails(self) -> None:
+        for extra in ({"id": "W9", "from": "mega:OUT", "to": "sv2:SIG"}, {"id": "W9", "from": "mega:OUT", "to": "psu:V_POS"}):
+            with self.subTest(extra=extra):
+                self.assertEqual(rows(wires=WIRES + [extra])["wiring"].verdict, cc.FAIL)
+
+    def test_contact_on_a_controller_pin_that_is_not_an_input_fails(self) -> None:
+        wires = [w for w in WIRES if w["id"] != "W4"] + [{"id": "W9", "from": "ms1n:COM", "to": "mega:VIN"}]
+        r = rows(wires=wires)["wiring"]
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("input pin", r.text)
+
+    def test_s6r_switch_pins(self) -> None:
+        bypass = WIRES + [{"id": "W9", "from": "psu:V_POS", "to": "sv1:V+"}]
+        self.assertEqual(rows(wires=bypass)["actuator power"].verdict, cc.FAIL)
+        reversed_ = [w for w in WIRES if w["id"] not in ("W2", "W3")] + [
+            {"id": "W8", "from": "psu:V_POS", "to": "sw1:OUT"}, {"id": "W9", "from": "sw1:IN", "to": "sv1:V+"}]
+        self.assertEqual(rows(wires=reversed_)["actuator power"].verdict, cc.FAIL)
+        enable_fed = [w for w in WIRES if w["id"] != "W2"] + [{"id": "W8", "from": "psu:V_POS", "to": "sw1:EN"}]
+        self.assertEqual(rows(wires=enable_fed)["actuator power"].verdict, cc.CANNOT)
+
+    def test_r2b_driver_on_another_turnouts_contact_fails_both(self) -> None:
+        found = [r.verdict for r in pair(dict(GOOD, driver="ms2n:NO", driver_type="other"), T2) if r.check == "double use"]
+        self.assertEqual(found, [cc.FAIL, cc.FAIL])
 
     def test_s5_power_up_is_not_checked_and_says_so(self) -> None:
         r = rows()["power-up"]
