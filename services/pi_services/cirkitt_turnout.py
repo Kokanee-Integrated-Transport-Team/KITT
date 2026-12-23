@@ -26,13 +26,15 @@ sensors. These checks read those facts and give each turnout one row per check:
   pair, a TSSP4038 receiver and a TSAL6200 emitter (D-416): OK needs a confirmed receiver and a
   confirmed emitter; a place whose part is neither reads CANNOT CHECK. Cirkitt models the sensors and
   their wiring; the check itself runs outside Cirkitt (scope section 6).
-- ``wiring``: where wires are recorded, each driver pin must reach the actuator's signal side and
-  each contact the controller (the driver's place), else FAIL; a missing wire is CANNOT CHECK.
+- ``wiring``: where wires are recorded, each driver pin must reach the actuator's signal pin and no
+  other actuator or supply, and each contact must reach an input pin of the controller (the driver's
+  place), else FAIL; a missing wire is CANNOT CHECK.
 - ``double use``: a driver pin, actuator, switch, contact or foul sensor used twice, within one
   turnout or across turnouts, FAILs. A multi-channel switching part placed once and serving two
   turnouts FAILs too (fail-safe: place one per turnout, or confirm it another way).
 - The servo supply switch must be a confirmed switching part (SWITCH_PARTS, empty until one passes its
-  datasheet check) wired between a supply output and the actuator's power pin.
+  datasheet check): its output (power_out) on the actuator's power pin, its input (power_in) fed by a
+  supply output. A supply output wired straight to the power pin is an always-on bypass: FAIL.
 - ``power-up``: D-204 asks that nothing moves at power-up. Not checked here: NOT CHECKED, said in the
   row. ``frog relay``: D-328 asks that the frog relay switches with the points; no frog is modelled yet,
   so NOT CHECKED, said in the row.
@@ -69,6 +71,8 @@ TURNOUT_PARTS = SERVO_PARTS | CONTACT_PARTS | FOUL_RECEIVER_PARTS | FOUL_EMITTER
 # Switching parts for a servo supply (D-579). None is confirmed yet: the switching part and its pin need
 # their datasheet check first (D-527), so a servo's power row cannot read OK until one is added here.
 SWITCH_PARTS: frozenset = frozenset()
+SIGNAL_IN = ("input", "bidirectional", "passive")         # an actuator's signal pin (not its supply)
+CONTROLLER_IN = ("input", "bidirectional")                # a controller pin that can read a contact
 
 
 def _nets(wiring: cm.Wiring) -> Dict[cm.PinRef, cm.Net]:
@@ -227,14 +231,21 @@ def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
             net = nets.get(turnout.power)
             if net is None:
                 missing.append(_need(turnout, f"a wire from the switch to {cm.describe_pin(wiring, turnout.power)}"))
-            elif not any(place == turnout.switch for place, _ in net.pins):
+            elif not any(p == turnout.switch and wiring.pin((p, n)).type == "power_out" for p, n in net.pins):
                 return cc.Result(subject, check, cc.FAIL,
-                                 f"{cm.describe_pin(wiring, turnout.power)} is wired, but not to the switch "
+                                 f"{cm.describe_pin(wiring, turnout.power)} is not wired to an output of the switch "
                                  f"{_name(wiring, turnout.switch)}, so the servo supply is not switched (D-579).")
-            elif not any(other is not net and any(p == turnout.switch for p, _ in other.pins)
-                         and any(r[0] != turnout.switch and wiring.pin(r).type == "power_out" for r in other.pins)
-                         for other in wiring.nets()):
-                missing.append(_need(turnout, f"a wire from a supply output to the switch {_name(wiring, turnout.switch)}"))
+            elif any(p != turnout.switch and wiring.pin((p, n)).type == "power_out" for p, n in net.pins):
+                return cc.Result(subject, check, cc.FAIL,
+                                 f"A supply output is wired straight to {cm.describe_pin(wiring, turnout.power)}, "
+                                 "bypassing the switch, so the servo is always powered (D-579).")
+            else:
+                inputs = [(turnout.switch, pin.name) for pin in wiring.part_of(turnout.switch).pins
+                          if pin.type == "power_in"]
+                if not any(nets.get(ref) is not None and any(r[0] != turnout.switch and wiring.pin(r).type == "power_out"
+                                                            for r in nets[ref].pins) for ref in inputs):
+                    missing.append(_need(turnout, f"a wire from a supply output to an input of the switch "
+                                                  f"{_name(wiring, turnout.switch)}"))
     if not turnout.driver:
         missing.append(_need(turnout, "driver (to check that the switch is not the controller)"))
     if turnout.actuator is not None and not _servo_actuator(wiring, turnout):
@@ -295,8 +306,13 @@ def check_double_use(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     for other in wiring.turnouts:
         for thing, role in _uses(other):
             users.setdefault(thing, []).append(f"{other.id} {role}")
+        for place in dict.fromkeys(p for p, _ in other.driver):
+            users.setdefault(f"place {place}", []).append(f"{other.id} driver place")
     twice = [f"{thing} ({', '.join(users[thing])})" for thing in dict.fromkeys(t for t, _ in _uses(turnout))
-             if len(users[thing]) > 1]
+             if len(users[thing]) > 1 and any(not u.endswith("driver place") for u in users[thing])]
+    for place in dict.fromkeys(p for p, _ in turnout.driver):
+        if any(not u.endswith("driver place") for u in users[f"place {place}"]):
+            twice.append(f"driver place {place} ({', '.join(users[f'place {place}'])})")
     roles: Dict[str, List[str]] = {}
     for place, _ in turnout.driver:
         roles.setdefault(place, []).append("driver")
@@ -333,19 +349,28 @@ def check_wiring(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                          [_need(turnout, "driver, actuator and feedback")])
     nets = _nets(wiring)
     missing, wrong = [], []
+    controllers = {place for place, _ in turnout.driver}
+    actuators = {t.actuator for t in wiring.turnouts if t.actuator is not None}
     for ref in turnout.driver:
         net = nets.get(ref)
         if net is None:
             missing.append(_need(turnout, f"a wire from {cm.describe_pin(wiring, ref)} to the actuator"))
-        elif not any(p == turnout.actuator and wiring.pin((p, n)).type != "power_in" for p, n in net.pins):
-            wrong.append(f"{cm.describe_pin(wiring, ref)} is not wired to the actuator {_name(wiring, turnout.actuator)}")
-    controllers = {place for place, _ in turnout.driver}
+        elif not any(p == turnout.actuator and wiring.pin((p, n)).type in SIGNAL_IN for p, n in net.pins):
+            wrong.append(f"{cm.describe_pin(wiring, ref)} is not wired to the signal pin of the actuator "
+                         f"{_name(wiring, turnout.actuator)}")
+        else:
+            others = [f"{wiring.places[p].ref} {n}" for p, n in net.pins if p not in controllers and p != turnout.actuator
+                      and (_part(wiring, p) in SERVO_PARTS or p in actuators or wiring.pin((p, n)).type == "power_out")]
+            if others:
+                wrong.append(f"{cm.describe_pin(wiring, ref)} also joins another actuator or a supply: "
+                             + ", ".join(others))
     for place in dict.fromkeys(p for p, _ in turnout.feedback):
         contact_nets = [nets[r] for r in turnout.feedback if r[0] == place and r in nets]
         if not contact_nets:
             missing.append(_need(turnout, f"a wire from the contact {_name(wiring, place)} to the controller"))
-        elif not any(p in controllers for net in contact_nets for p, _ in net.pins):
-            wrong.append(f"the contact {_name(wiring, place)} is not wired to the controller")
+        elif not any(p in controllers and wiring.pin((p, n)).type in CONTROLLER_IN
+                     for net in contact_nets for p, n in net.pins):
+            wrong.append(f"the contact {_name(wiring, place)} is not wired to an input pin of the controller")
     if wrong:
         return cc.Result(subject, check, cc.FAIL, "; ".join(wrong) + ".")
     if missing:

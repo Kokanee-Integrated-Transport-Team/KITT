@@ -526,8 +526,10 @@ CHECKED:
 4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
    place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
    itself runs outside Cirkitt.
-5. Wiring: where wires are recorded, each driver pin must reach the actuator's signal side and each
-   contact the controller (the driver's place), else FAIL; a missing wire is CANNOT CHECK, never OK.
+5. Wiring: where wires are recorded, each driver pin must reach the actuator's signal pin and no other
+   actuator or supply, and each contact an input pin of the controller (the driver's place), else
+   FAIL; a missing wire is CANNOT CHECK, never OK. A driver pin on a place another turnout uses (one
+   of its contacts, say) FAILs double use on both.
    Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
    or across turnouts, FAILs. A multi-channel switching part placed once and serving two turnouts
    FAILs too (fail-safe).
@@ -537,8 +539,9 @@ CHECKED:
 
 Point feedback counts only places whose part is a confirmed contact part, so a controller pin or a
 servo pin is not a second switch; the two must be two physical switches, which the model cannot see.
-The servo supply switch must be a confirmed switching part (none is confirmed yet, D-527) wired
-between a supply output and the servo's power pin. A place in two roles in one turnout FAILs the double use row. A
+The servo supply switch must be a confirmed switching part (none is confirmed yet, D-527): its
+output on the servo's power pin and its input fed by a supply output. A supply wired straight to the
+power pin bypasses the switch: FAIL (D-579). A place in two roles in one turnout FAILs the double use row. A
 placeholder turnout is marked `[placeholder]` in every row.
 
 Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
