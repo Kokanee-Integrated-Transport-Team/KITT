@@ -9,8 +9,10 @@ sensors. These checks read those facts and give each turnout one row per check:
   power pin, no_connect) FAILs, a passive pin WARNs (it drives only through the part behind it).
   ``other`` is allowed (D-204) and is checked for its pins only.
 - ``point feedback``: D-204 asks for a point position sensor on every turnout and D-567 JQ-4 makes it
-  microswitch contacts on the tie-bar side of the linkage (not reeds). Fewer than two contacts cannot
-  tell the far position from mid-travel, which D-001 treats as ambiguous (STOP): FAIL.
+  microswitch contacts on the tie-bar side of the linkage (not reeds). Fewer than two separate
+  switches (counted by place: the NO and NC pins of one SPDT are one switch) cannot tell the far
+  position from mid-travel, which D-001 treats as ambiguous (STOP): FAIL. A contact recorded twice
+  also FAILs.
 - ``actuator power``: a servo is powered only during a move and the Peco over-centre spring holds the
   blades between moves (D-579). A servo on a supply that is always on, or with no spring, FAILs; a
   switched supply with no switching place recorded is CANNOT CHECK. The switching part and its pin
@@ -80,10 +82,15 @@ def check_feedback(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     if turnout.feedback_side not in (None, "tie_bar"):
         return cc.Result(subject, check, cc.FAIL,
                          "Point contacts are not on the tie-bar side of the linkage (D-567 JQ-4).")
-    if turnout.feedback and len(turnout.feedback) < 2:
+    switches = list(dict.fromkeys(place for place, _ in turnout.feedback))
+    if len(set(turnout.feedback)) < len(turnout.feedback):
         return cc.Result(subject, check, cc.FAIL,
-                         "One point contact cannot tell the other position from mid-travel; D-001 treats an "
-                         "ambiguous sensor state as STOP. Record a contact for each position.")
+                         "A point contact is recorded twice; each position needs its own microswitch.")
+    if turnout.feedback and len(switches) < 2:
+        return cc.Result(subject, check, cc.FAIL,
+                         "The point contacts are on one switch, so they cannot tell the other position from "
+                         "mid-travel; D-001 treats an ambiguous sensor state as STOP. Record a separate "
+                         "microswitch for each position (two pins of one switch count as one).")
     missing = []
     if not turnout.feedback:
         missing.append(_need(turnout, "feedback (the point contacts' pins, one per position)"))

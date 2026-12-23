@@ -512,8 +512,10 @@ CHECKED:
 
 1. Driver: the pin count suits the type; a pin that cannot drive (input, power, no_connect) FAILs, a
    passive pin WARNs; type `other` is checked for its pins only.
-2. Point feedback: microswitches on the tie-bar side (D-567 JQ-4), else FAIL; one contact FAILs, as
-   it cannot tell the far position from mid-travel (D-001: ambiguous is STOP).
+2. Point feedback: microswitches on the tie-bar side (D-567 JQ-4), else FAIL; fewer than two
+   separate switches FAILs, as one switch cannot tell the far position from mid-travel (D-001:
+   ambiguous is STOP). Switches are counted by place, so the NO and NC pins of one SPDT are one
+   switch; a contact recorded twice also FAILs.
 3. Actuator power: a servo on a supply that is always on, or with no spring, FAILs (D-579); a
    switched supply with no switching place is CANNOT CHECK; an OK row says the switching part and its
    pin still need their datasheet check (D-527). Supply rules for the other types are NOT CHECKED.

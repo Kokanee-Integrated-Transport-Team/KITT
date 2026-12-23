@@ -147,6 +147,20 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(r.verdict, cc.FAIL)
         self.assertIn("D-001", r.text)
 
+    def test_one_spdt_no_and_nc_fails(self) -> None:
+        r = rows(feedback=["ms1n:NO", "ms1n:NC"])["point feedback"]
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("one switch", r.text)
+
+    def test_the_same_contact_twice_fails(self) -> None:
+        r = rows(feedback=["ms1n:COM", "ms1n:COM"])["point feedback"]
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("twice", r.text)
+
+    def test_two_distinct_switches_pass(self) -> None:
+        self.assertEqual(rows(feedback=["ms1n:NO", "ms1r:NO"])["point feedback"].verdict, cc.OK)
+        self.assertEqual(rows(feedback=["ms1n:COM", "ms1r:NC", "ms1r:NO"])["point feedback"].verdict, cc.OK)
+
     # actuator power
     def test_servo_always_on_fails(self) -> None:
         self.assertEqual(rows(power_switched=False)["actuator power"].verdict, cc.FAIL)
