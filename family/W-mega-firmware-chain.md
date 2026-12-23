@@ -2,10 +2,32 @@
 
 - Task id: `W-mega-firmware-chain`
 - Title: Rebase PR #109 after #74 (keep the READY gate), rebuild PR #139 after #109 and #117, fix PR #118
-- State: open, not started
+- State: open; see 'Status 2026-12-23' (#109 done as #200, #139 superseded; #118 and R-12 remain)
 - Proposed assignee: up for grabs
 - Items covered: PR #109, PR #139, PR #118. PR #143 is not in this task: Q-014 is answered (D-216, watchdog on after the `wdt_bench` bench test passes on this board), and the bench test is a hardware action for the owner's session. H4 flashes nothing until the owner says.
 - Last checkpoint: 2026-12-19 (Ron)
+
+## Status 2026-12-23 (Ron XX, 00:44 UTC (17:44 Vancouver 2026-12-22, UTC-7)): read this first
+
+The owner reminded Ron that this task belongs to Ron's side (00:44 UTC). Sections 1 to 10 below are the 2026-12-19 packet. Later decisions overtook most of it:
+
+- **#109: done.** It was replaced by #200 ('kitt_mega 2: Pi temperature bar on the hut 0 Mega'), merged 2026-12-21 06:26 UTC (D-429). #109 is closed.
+- **#139: superseded.** Block occupancy lights are no longer on the hut 0 Mega (D-421, D-320): lights 2 to 5 near a turnout go on that turnout's controller, and light 1 stays on its BD20. #139 was closed on 2026-12-21. Its branch is kept.
+- **#143: unchanged, out of scope.** It waits for the D-216 watchdog bench test, which needs power (D-215 power ban).
+- **Still to do (the task now):**
+  1. **#118 (block light fixture CAD, `feature/block-lights-cad`, head 97b0ac6, CLEAN).**
+     - The README rows for lights 2 to 4 (`README.md:13-15`) and fitting step 2 (`:42-44`) were to name PCA9685 0x46 channels on the hut 0 Mega. That is now wrong. Instead, say that lights 2 to 5 are driven by the turnout controller next to the block (D-320, D-421), with the driver and pins set by the turnout node design (item J in `system-review.md`; D-408 TBD62083APG drivers on plain pins, no PCA9685; D-585 PQ-121). Name no board, channel or pin.
+     - Light 1 stays on BD20 terminals 4 and 3 (D-213, D-320).
+     - `preview.png`: OpenSCAD is not installed on this host. Either the owner agrees to install it and the render is committed, or the image line (`README.md:8`) and the PR body's 'plus a preview render' are removed.
+     - CI green on the new head; the owner approves at that head; Bassam II queues it (D-599).
+  2. **Mega port by id (R-12, step 4 of section 1; the owner said 'don't forget', 2026-12-20).** It is still not on main: `mega_feed.py:75` has `DEFAULT_PORT = "/dev/ttyACM0"` and `deploy/systemd/user/kitt-mega-feed.service:32` passes `--port /dev/ttyACM0`. Make one PR from main on `member/<login>/mega-by-id`:
+     - the unit and the feed take the Mega's `/dev/serial/by-id/...` path from one setting;
+     - both refuse to start when the setting is missing, and never fall back to `ttyACM0`;
+     - update `deploy/README-deploy.md`, the install script and the kitt_mega README;
+     - add tests.
+
+     The hut 0 Mega stays on USB to the Pi (D-408) behind its isolator (D-327). This must be on main before `kitt-mega-feed` is enabled on the new Pi. Enabling it stays a hardware action with the owner's yes in that Pi's session (R-12).
+- **Who:** Bassam II briefs the PR workers (D-490), Ron reviews each head, the owner approves, Bassam II queues (D-599). Model Opus, effort high. Nothing is flashed, no port is opened, nothing is powered (D-215).
 
 Sources: `review/phase1-integration-plan.md` sections 2, 4 and 5; `review/phase1-2026-12-19.md`,
 records PR#74, PR#109, PR#117, PR#118, PR#139, PR#143 (lines 191 to 300). All SHAs below were checked
