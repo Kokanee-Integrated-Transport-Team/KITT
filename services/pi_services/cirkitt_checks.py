@@ -478,6 +478,55 @@ def _untagged(link: ls.Link) -> bool:
     return link.kind == "power" and not link.elec.net
 
 
+# -- mains: by net, by place or by volts (D-612) ---------------------------------------------------
+
+MAINS_MIN_V = 30.0       # a link above this many volts is treated as mains: outside the low-voltage table
+                         # (KITT's DC supplies are 5 V and 12 V, and DCC track power is below it)
+MAINS_TEXT = "Mains wiring follows the electrical code; it is outside these checks."
+
+
+def mains_devices(system: ls.System) -> Set[str]:
+    """Devices on the mains side, by place: a power device that an ac link leaves and that has no power
+    feed of its own (the outlet), and a power device that is not a supply, is fed only from those and
+    sends out only ac links (a power strip)."""
+    found: Set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for ident, device in system.devices.items():
+            if ident in found or device.kind != "power" or _is_supply(device):
+                continue
+            feeds = [l for l in system.links if l.dst == ident and l.kind == "power"]
+            outs = [l for l in system.links if l.src == ident and l.kind == "power"]
+            if feeds:
+                mains = all(l.src in found for l in feeds) and all(l.elec.net == "ac" for l in outs)
+            else:
+                mains = any(l.elec.net == "ac" for l in system.links if l.src == ident)
+            if mains:
+                found.add(ident)
+                changed = True
+    return found
+
+
+def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] = None) -> str:
+    """Why ``link`` is mains, "" when it is not: its net (ac), its place (it leaves or enters a mains-side
+    device, whatever its net or kind) or its volts (above MAINS_MIN_V)."""
+    if link.elec.net == "ac":
+        return "net ac"
+    devices = mains_devices(system) if devices is None else devices
+    for end in (link.src, link.dst):
+        if end in devices:
+            return f"on the mains side, at {system.devices[end].title}"
+    volts = supply_volts(system, link)
+    if volts is not None and volts > MAINS_MIN_V:
+        return f"{volts:g} V, above {MAINS_MIN_V:g} V"
+    return ""
+
+
+def mains_text(reason: str) -> str:
+    return MAINS_TEXT if reason == "net ac" else f"Mains ({reason}). {MAINS_TEXT}"
+
+
 NO_NET_TEXT = ("A power link with no net: DC and DCC are checked differently, so its own checks and the DCC "
                "paths through it are not done.")
 
@@ -1311,16 +1360,25 @@ def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[s
 
 def _run_checks(system: ls.System, source: str) -> Report:
     results: List[Result] = settings_results()
+    mains = mains_devices(system)
+    checks = (check_net, check_wire_current, check_voltage_drop, check_short, check_trip_vs_wire,
+              check_fuse, check_led, check_trip_vs_supply)
     for link in system.links:
         mixed = check_mixed_net(system, link)
         if mixed is not None:
             results.append(mixed)
-        if link.kind == "power" and link.elec.net == "ac":
-            results.append(Result(describe(system, link), "mains", SKIP,
-                                  "Mains wiring follows the electrical code; it is outside these checks."))
+        reason = mains_reason(system, link, mains)
+        if reason:
+            # Mains by net, place or volts, any kind (D-612 F6): no row reads OK. A link that is mains by
+            # place or volts, or a non-power ac link, still runs its checks and keeps its WARN and FAIL rows.
+            if not (link.kind == "power" and link.elec.net == "ac"):
+                for check in checks:
+                    result = check(system, link)
+                    if result is not None and result.verdict in (FAIL, WARN):
+                        results.append(result)
+            results.append(Result(describe(system, link), "mains", SKIP, mains_text(reason)))
             continue
-        for check in (check_net, check_wire_current, check_voltage_drop, check_short, check_trip_vs_wire,
-                      check_fuse, check_led, check_trip_vs_supply):
+        for check in checks:
             result = check(system, link)
             if result is not None:
                 results.append(result)

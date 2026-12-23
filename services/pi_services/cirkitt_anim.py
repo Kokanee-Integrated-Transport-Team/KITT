@@ -112,9 +112,11 @@ def current_rgb(amps: Optional[float], awg: Optional[int]) -> RGB:
     return RED
 
 
-def wire_colours(mode: str, wires, wire_amps: Dict[str, float], pin_volts: Dict[Tuple[str, str], float]
-                 ) -> Dict[str, RGB]:
-    """Wire id -> colour for ``mode`` ("as built" gives {}: the drawing keeps insulation colours)."""
+def wire_colours(mode: str, wires, wire_amps: Dict[str, float], pin_volts: Dict[Tuple[str, str], float],
+                 mains=()) -> Dict[str, RGB]:
+    """Wire id -> colour for ``mode`` ("as built" gives {}: the drawing keeps insulation colours). The
+    wires in ``mains`` (cirkitt_wirechecks.mains_wires) stay grey in the current colours: the shading is
+    against the low-voltage rating, which does not apply to them (D-612 N4)."""
     if mode == "voltage":
         known = [abs(v) for v in pin_volts.values()]
         full = max(known, default=0.0)
@@ -125,5 +127,5 @@ def wire_colours(mode: str, wires, wire_amps: Dict[str, float], pin_volts: Dict[
             out[wire.id] = voltage_rgb(sum(ends) / len(ends) if ends else None, full)
         return out
     if mode == "current":
-        return {wire.id: current_rgb(wire_amps.get(wire.id), wire.awg) for wire in wires}
+        return {wire.id: GREY if wire.id in mains else current_rgb(wire_amps.get(wire.id), wire.awg) for wire in wires}
     return {}

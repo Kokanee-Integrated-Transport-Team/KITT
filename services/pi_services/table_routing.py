@@ -51,6 +51,7 @@ TRACK_PLAN = ROOT / "kitt" / "layouts" / "oval-4x8" / "track-plan.svg"
 INFO = "INFO"
 IN_PER_M = 1 / 0.0254
 LOW_VOLTAGE = ("logic", "servo", "local", "hutlink", "bus", "lvdc", "usb")
+GROUP_NETS = ("ac", "dc", "dcc") + LOW_VOLTAGE     # every group net table_routing knows
 
 Point = Tuple[float, float]
 
@@ -147,6 +148,11 @@ def load(path: Path, stage: str = "now") -> Routing:
                 bus=bus if _in(bus, stage) else {}, enclosure=enclosure)
     groups = {g["id"]: Group(g["id"], g["title"], g["draw"], g["net"], g.get("volts"), g.get("clip", ""))
               for g in data.get("groups", [])}
+    for g in groups.values():           # D-612 F7: a misspelt mains net would be checked as low voltage
+        if g.net not in GROUP_NETS:
+            raise RoutingError(f"group {g.id}: net {g.net!r} is not one of {', '.join(GROUP_NETS)}")
+        if g.volts is not None and (isinstance(g.volts, bool) or not isinstance(g.volts, (int, float))):
+            raise RoutingError(f"group {g.id}: volts must be a number")
     runs: List[Run] = []
     for r in data.get("runs", []):
         if r["group"] not in groups:
@@ -293,7 +299,7 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     if group.net == "bus":
         return [Check(name, "signal", INFO, f"Signal only, no load check: {cw.metres_text(run_length_in(routing, run) / IN_PER_M)}"
                                             " (a differential bus, RS-485 or CAN, runs much farther than this at low speed).")]
-    if group.net == "ac":
+    if group.net == "ac" or (group.volts is not None and group.volts > cc.MAINS_MIN_V):
         return [Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (Cirkitt never checks mains).")]
     length_m = run_length_in(routing, run) / IN_PER_M
     if run.awg is None:

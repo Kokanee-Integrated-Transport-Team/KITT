@@ -25,8 +25,11 @@ Per wire:
   (D-334). An accessory wire is a DC power wire fed from the accessory supply (_is_accessory).
 
 Results use cirkitt_checks' verdicts (OK, WARN, FAIL, CANNOT CHECK), and INFO for the colour note.
-A wire on a link with net ``ac`` (mains) is outside the low-voltage table: its checks still run, its OK
-rows are dropped, its WARN, FAIL and CANNOT CHECK rows stay, and it gets one ``mains`` NOT CHECKED row.
+A mains wire is outside the low-voltage table: one on a mains link (net ``ac``, a link that leaves or enters
+a mains-side device whatever its net, or a link above cirkitt_checks.MAINS_MIN_V), or one joined by its
+pins to a mains-side device (D-612). Its checks still run, its OK rows are dropped, its WARN and FAIL rows
+stay, a CANNOT CHECK row stays only for the wire's own gauge or length (the link's voltage, current and trip
+are not asked for: those checks are out of scope), and it gets one ``mains`` NOT CHECKED row.
 The thresholds are the cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5,
 adjustable up to the loose end of their recommended ranges (D-578) and stricter. Advice only.
 
@@ -90,16 +93,55 @@ def wire_current(wiring: cm.Wiring, wire: cm.Wire) -> Tuple[Optional[float], Lis
     return amps, []
 
 
+def mains_reason(wiring: cm.Wiring, wire: cm.Wire) -> str:
+    """Why ``wire`` is mains, "" when it is not: its link is mains (cirkitt_checks.mains_reason: net,
+    place or volts), or its net joins a pin of a mains-side device (a wire with no link, D-612 F1)."""
+    link = _link(wiring, wire)
+    if link is not None:
+        reason = cc.mains_reason(wiring.system, link)
+        if reason:
+            return reason
+    devices = cc.mains_devices(wiring.system)
+    if not devices:
+        return ""
+    for net in wiring.nets():
+        if wire.id in net.wires:
+            for place, _pin in net.pins:
+                if place in devices:
+                    return f"on the mains side, joined to {wiring.places[place].title}"
+    return ""
+
+
+def mains_wires(wiring: Optional[cm.Wiring]) -> List[str]:
+    """The ids of the mains wires (mains_reason), for the animation's current colours (D-612 N4)."""
+    if wiring is None:
+        return []
+    return [wire.id for wire in wiring.wires if mains_reason(wiring, wire)]
+
+
+# Checks a mains wire is outside of: a CANNOT CHECK row for them keeps only the wire's own facts (M2).
+MAINS_OUT_OF_SCOPE = ("wire current", "wire voltage drop", "wire at trip current")
+
+
 def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
     rows = _wire_rows(wiring, wire)
-    link = _link(wiring, wire)
-    # Mains (AC): outside Cirkitt's low-voltage AWG table, as the link check already says
+    # Mains: outside Cirkitt's low-voltage AWG table, as the link check already says
     # (cirkitt_checks.run_checks); no current or drop row may read OK for it (S59, Q-012). The checks
-    # still run, so a low-voltage wire tagged with an ac link keeps its WARN and FAIL rows.
-    if link is not None and link.elec.net == "ac":
-        rows = [r for r in rows if r.verdict in (cc.FAIL, cc.WARN, cc.CANNOT)]
-        rows.append(cc.Result(subject(wiring, wire), "mains", cc.SKIP,
-                              "Mains wiring follows the electrical code; it is outside these checks."))
+    # still run, so a low-voltage wire tagged as mains keeps its WARN and FAIL rows.
+    reason = mains_reason(wiring, wire)
+    if reason:
+        own = (f"{wire.id}: wire gauge", f"{wire.id}: one-way length")
+        kept: List[cc.Result] = []
+        for r in rows:
+            if r.verdict in (cc.FAIL, cc.WARN):
+                kept.append(r)
+            elif r.verdict == cc.CANNOT and r.check not in MAINS_OUT_OF_SCOPE:
+                kept.append(r)
+            elif r.verdict == cc.CANNOT:
+                facts = [m for m in r.missing if m.startswith(own)]
+                if facts:
+                    kept.append(cc.Result(r.subject, r.check, r.verdict, "Needs the wire's own facts.", facts))
+        rows = kept + [cc.Result(subject(wiring, wire), "mains", cc.SKIP, cc.mains_text(reason))]
     return rows
 
 
