@@ -127,6 +127,19 @@ def mains_wires(wiring: Optional[cm.Wiring]) -> List[str]:
 _MAINS_CACHE: Optional[Tuple[cm.Wiring, tuple, Tuple[str, ...]]] = None
 
 
+def _unsure_joined(wiring: cm.Wiring, wire: cm.Wire) -> List[str]:
+    """A wire whose net joins a pin of a device downstream of mains with no recorded voltage: what to record."""
+    sides = cc.mains_sides(wiring.system)
+    if not sides[1]:
+        return []
+    for net in wiring.nets():
+        if wire.id in net.wires:
+            for place, _pin in net.pins:
+                if place in sides[1]:
+                    return cc.mains_unsure_facts(wiring.system, place, sides)
+    return []
+
+
 # Checks a mains wire is outside of: a CANNOT CHECK row for them keeps only the wire's own facts (M2).
 MAINS_OUT_OF_SCOPE = ("wire current", "wire voltage drop", "wire at trip current")
 
@@ -153,6 +166,8 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
         return rows
     link = _link(wiring, wire)
     need = cc.mains_unsure(wiring.system, link) if link is not None else []
+    if not need:
+        need = _unsure_joined(wiring, wire)                                  # #261 round 3 F4
     if need:
         # It may be mains (D-612 review M2): no row reads OK, and it asks for the voltage.
         rows = [r for r in rows if r.verdict != cc.OK]

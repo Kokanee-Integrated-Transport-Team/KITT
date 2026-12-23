@@ -534,18 +534,37 @@ def mains_devices(system: ls.System) -> Set[str]:
     return mains_sides(system)[0]
 
 
-def mains_unsure(system: ls.System, link: ls.Link, unsure: Optional[Set[str]] = None) -> List[str]:
+def mains_unsure_facts(system: ls.System, ident: str, sides: Tuple[Set[str], Set[str]]) -> List[str]:
+    """What to record about unsure device ``ident``: the voltage of the device where the doubt starts (the
+    first unsure device fed from the mains side), or mains = true (#261 round 3 F8)."""
+    mains, unsure = sides
+    stack, seen = [ident], set()
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        feeds = [l.src for l in system.links if l.dst == current and (l.kind == "power" or l.elec.net == "ac")]
+        if any(src in mains for src in feeds):
+            ident = current
+            break
+        stack += [src for src in feeds if src in unsure]
+    device = system.devices[ident]
+    return [f"{device.title}: its output voltage (supply_v), or mains = true if it passes mains on"]
+
+
+def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str], Set[str]]] = None) -> List[str]:
     """The facts to record when ``link`` may be mains and its voltage cannot be told: a power link (or one
-    tagged with a power net) out of an unsure device with no volts of its own. [] otherwise."""
+    tagged with a power net) out of an unsure device. Volts on the link do not clear it: the link's tags are
+    what is in doubt (#261 round 3 F5). [] otherwise."""
     if link.kind != "power" and link.elec.net not in ("ac", "dc", "dcc"):
         return []
-    if mains_reason(system, link) or link.elec.volts is not None:
+    if mains_reason(system, link):
         return []
-    unsure = mains_sides(system)[1] if unsure is None else unsure
-    if link.src not in unsure:
+    sides = mains_sides(system) if sides is None else sides
+    if link.src not in sides[1]:
         return []
-    src = system.devices[link.src]
-    return [f"{src.title}: its output voltage (supply_v), or mains = true if it passes mains on"]
+    return mains_unsure_facts(system, link.src, sides)
 
 
 def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] = None) -> str:
@@ -554,7 +573,8 @@ def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] =
     if link.elec.net == "ac":
         return "net ac"
     devices = mains_devices(system) if devices is None else devices
-    for end in (link.src, link.dst):
+    power = link.kind == "power" or link.elec.net in ("ac", "dc", "dcc")
+    for end in ((link.src, link.dst) if power else (link.src,)):      # a logic link into a relay is not mains
         if end in devices:
             return f"on the mains side, at {system.devices[end].title}"
     volts = supply_volts(system, link)
@@ -1418,7 +1438,7 @@ def _run_checks(system: ls.System, source: str) -> Report:
                         results.append(result)
             results.append(Result(describe(system, link), "mains", SKIP, mains_text(reason)))
             continue
-        need = mains_unsure(system, link, unsure)
+        need = mains_unsure(system, link, (mains, unsure))
         if need:
             # It may be mains (D-612 review M2): its checks run, no row reads OK, and it asks for its voltage.
             for check in checks:

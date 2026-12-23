@@ -101,6 +101,7 @@ class Port:
     minus: str
     kind: str = "dc"
     volts: Optional[float] = None
+    kind_stated: bool = False          # kind written in the part file (else the default, dc)
 
 
 @dataclass(frozen=True)
@@ -246,7 +247,7 @@ def parse_part(data: dict, where: str) -> Part:
             kind = _text(raw, "kind", at, "dc")
             if kind not in ("dc", "dcc"):
                 raise ModelError(f"{at}: kind must be dc or dcc")
-            found.append(Port(plus, minus, kind, _number(raw, "volts", at)))
+            found.append(Port(plus, minus, kind, _number(raw, "volts", at), "kind" in raw))
         ports[key] = tuple(found)
     return Part(ident, _text(data, "title", where), tuple(pins), tuple(bridges),
                 _text(data, "datasheet", where, ""), _texts(data, "notes", where), wire_awg, terminal_pins,
