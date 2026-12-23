@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v101 LIVE** as `1797989639-66d7` (published by Bassam II 01:33:59 UTC 2026-12-23, over v97 `1797984305-4091`;
+  live sha256 checked identical by read_file; includes v98, v99, v100). Next build goes on v101.
 - v101, sent to Bassam II 01:06 UTC 2026-12-23 at `scratchpad/dash/v101.html`, sha256 `f9888fed` (379,321 bytes), on
   v100: owner, 'work as ron doesn't collapse'. While Ron was away the page forced Work as Ron open and Fold did nothing;
   now folding it then is remembered against that heartbeat (layout.asronAway) and it reopens only on a new absence.
