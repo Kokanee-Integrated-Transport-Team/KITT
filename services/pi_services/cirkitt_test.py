@@ -238,10 +238,9 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
                                     f"About {ohm:.3f} ohm ({wire.awg} AWG x {wire.length_m:g} m); open or more than "
                                     f"{ohm * CONTINUITY_FACTOR + CONTACT_OHM:.2f} ohm fails.", expected_ohm=ohm))
         if not channel and looks_like_detector(item):
-            own.append(Step(f"{item.id}:by-eye", item.id, "manual", f"{item.title} works",
-                            f"{POWER_NOTE} This detector is not modelled yet (R5): check it by eye.",
-                            "Answer yes or no, and say what you saw in the note. It cannot be confirmed "
-                            "working from this panel until R5 is settled."))
+            why = (f"Refused (D-630, R5): {item.title} is a detector the panel does not model (no Mega detectors "
+                   "channel), so its district cannot be checked; no step can pass for it here.")
+            own.append(Step(f"{item.id}:by-eye", item.id, "manual", f"{item.title} works", why, why, refusal=why))
         if not own:
             own.append(Step(f"{item.id}:by-eye", item.id, "manual", f"{item.title} works",
                             f"Check {item.title} against its wiring and that it does its job.",
@@ -306,6 +305,29 @@ def _fresh(stamp: Optional[float], base: float, now: float, started: float) -> b
     return stamp is not None and base <= stamp <= min(now, started + WATCH_TIMEOUT_S)
 
 
+def mega_gap(state, started: float) -> str:
+    """Why the Mega's detector reports may have a gap since Start, or "" when the view was live the whole
+    window (D-001: unknown is occupied). A gap: the Mega view not live now, the Mega link (re)opened after
+    Start or its open time not known, or a Mega READY line (a restart) at or after Start. Detector
+    changes inside a gap are never received, so neither the step's own detector nor a neighbour can be
+    trusted for the window."""
+    reason = state.blind_reason("rfid")
+    if reason:
+        return f"the Mega view is not live ({reason})"
+    if not state.usb_watching("rfid"):
+        link = (getattr(state.last, "links", None) or {}).get("rfid")
+        if link is None or link.value != "open":
+            return "the Mega link is not open in a tapped program"
+        if link.mono is None:
+            return "when the Mega link opened is not known (no monotonic stamp)"
+        if link.mono >= started:
+            return f"the Mega link opened {link.mono - started:.1f} s after Start"
+    ready = state.sensors.reading("mega:ready")
+    if ready is not None and (ready.mono is None or ready.mono >= started):
+        return "the Mega restarted (READY) after Start" if ready.mono is not None else "a Mega READY line has no stamp"
+    return ""
+
+
 def other_changed(state, step: Step, started: float, now: float) -> str:
     """Why the step fails because another detector changed state after Start, or "". Any change counts,
     whatever it reads now; a change time not known (no since_mono) or stamped after now fails too."""
@@ -335,6 +357,9 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
     elif base is not None:
         reading = state.sensors.reading(step.channel)
         if step.channel != "tag":
+            gap = mega_gap(state, started)
+            if gap:
+                return FAIL, f"{gap}: detector changes in the window may be missing, so the step cannot pass"
             why = other_changed(state, step, started, now)
             if why:
                 return FAIL, why
@@ -613,7 +638,7 @@ def detector_districts(files: Sequence[pathlib.Path] = DISTRICT_FILES) -> Distri
                     or not all(isinstance(x, str) for x in sensors):
                 return DistrictMap({}, f"{pathlib.Path(path).name}: a districts entry does not match the schema")
             for sensor in sensors:
-                by_sensor.setdefault(sensor.strip(), []).append((name.strip(), station.strip()))
+                by_sensor.setdefault(sensor.strip(), []).append((name.strip(), station))   # station: exact
     return DistrictMap({k: tuple(v) for k, v in by_sensor.items()})
 
 

@@ -66,7 +66,8 @@ def reading(value, mono, since_mono=None, ts=1_766_000_000.0):
     return lsens.Reading(value, ts, ts, "", mono, since_mono)
 
 
-def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, alerts=(), view="live", previous=None):
+def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, alerts=(), view="live", previous=None,
+         mega_open=0.5, mega_blind=""):
     """KITT LINK's in-memory state, as watch() reads it, built from the real Reading and Fact classes."""
     readings = readings or {}
     fact = None if power is None else ld.Fact("<p1>" if power == "ON" else "<p0>", 0.0, power_mono)
@@ -75,7 +76,10 @@ def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, aler
     last = SimpleNamespace(power=fact, power_tracks=tracks, tag=tag)
     sensors = SimpleNamespace(reading=readings.get, readings=readings, faults=lambda link, track=None: list(alerts),
                               previous=dict(previous or {}))
-    return SimpleNamespace(sensors=sensors, last=last, board_view=lambda link, fact: (view, "" if view == "live" else "restarted"))
+    last.links = {"rfid": ld.Fact("open", 0.0, mega_open)} if mega_open is not None else {}
+    return SimpleNamespace(sensors=sensors, last=last, board_view=lambda link, fact: (view, "" if view == "live" else "restarted"),
+                           blind_reason=lambda link: mega_blind if link == "rfid" else "",
+                           usb_watching=lambda link: False)
 
 
 class StepTests(unittest.TestCase):
@@ -118,6 +122,8 @@ class StepTests(unittest.TestCase):
             "renamed booster district": self.dmap(("North loop", "booster", ["mega:B1"])),
             "typo in the station": self.dmap(("B", "comand", ["mega:B1"])),
             "capitalised station": self.dmap(("B", "Command", ["mega:B1"])),
+            "substring": self.dmap(("B", "commandx", ["mega:B1"])),
+            "outer space": self.dmap(("B", "command ", ["mega:B1"])),
             "PROG": self.dmap(("PROG", "prog", ["mega:B1"])),
             "not recorded": self.dmap(("B", "command", ["mega:B2"])),
             "listed twice": self.dmap(("B", "command", ["mega:B1"]), ("C", "command", ["mega:B1"])),
@@ -158,6 +164,34 @@ class StepTests(unittest.TestCase):
         bad = folder / "bad.toml"
         bad.write_text('districts = ["A1"]\n', encoding="utf-8")
         self.assertIn("not a table", ct.detector_districts([bad]).problem)          # M5: no exception
+        # R6-M3: a malformed entry beside a good one (A8), an unreadable file (A11), a non-list (A10):
+        # the whole map is unusable, so a command entry cannot outvote a broken booster record
+        command = folder / "command.toml"
+        command.write_text('[[districts]]\nname = "Main"\nstation = "command"\ndetectors = ["mega:B1"]\n',
+                           encoding="utf-8")
+        mixed = folder / "mixed.toml"
+        mixed.write_text('[[districts]]\nname = "Main"\nstation = "command"\ndetectors = ["mega:B1"]\n'
+                         '[[districts]]\nname = "A1"\nstation = 5\ndetectors = ["mega:B1"]\n', encoding="utf-8")
+        self.assertIn("does not match the schema", ct.detector_districts([mixed]).problem)
+        missing = folder / "missing.toml"
+        self.assertIn("cannot be read", ct.detector_districts([command, missing]).problem)
+        notlist = folder / "notlist.toml"
+        notlist.write_text('districts = 5\n', encoding="utf-8")
+        self.assertIn("not a list", ct.detector_districts([command, notlist]).problem)
+        for district_map in (ct.detector_districts([mixed]), ct.detector_districts([command, missing])):
+            self.assertIn("cannot be used", ct.district_refusal("B1", district_map))
+        # both files are read (A19): a booster record in the second file joins the first's command record
+        booster = folder / "booster.toml"
+        booster.write_text('[[districts]]\nname = "A1"\nstation = "booster"\ndetectors = ["mega:B1"]\n',
+                           encoding="utf-8")
+        self.assertIn("more than one district", ct.district_refusal("B1", ct.detector_districts([command, booster])))
+        self.assertEqual(ct.district_refusal("B1", ct.detector_districts([command])), "")
+        self.assertEqual(list(ct.DISTRICT_FILES), [ki.DEFAULT_INVENTORY.parent / "kitt-system.toml",
+                                                   ki.DEFAULT_INVENTORY])
+        spaced = folder / "spaced.toml"
+        spaced.write_text('[[districts]]\nname = "Main"\nstation = "command\\t"\ndetectors = ["mega:B1"]\n',
+                          encoding="utf-8")
+        self.assertIn("only a command station", ct.district_refusal("B1", ct.detector_districts([spaced])))   # R6-M1
         occupancy = folder / occ.CONFIG_FILE
         occupancy.write_text('detectors = ["x"]\n', encoding="utf-8")
         self.assertEqual((ct.detector_blocks(folder), ct.duplicate_detectors(folder)), ({}, []))
@@ -174,7 +208,8 @@ class StepTests(unittest.TestCase):
         inv = ki.parse(tomllib.loads(ct.set_stage(fixture_inventory_text(), "det_b2", "installed", "2026-12-20", "x")))
         mine = [s for s in ct.steps_for(inv, None, {}) if s.item == "det_b2"]
         self.assertTrue(mine)
-        self.assertTrue(any(s.kind == "manual" and "power ban" in s.do and "R5" in s.do for s in mine))
+        self.assertTrue(all(s.kind == "manual" and "D-630" in s.refusal and "R5" in s.do for s in mine))   # V6-N1
+        self.assertTrue(ct._not_passed(mine, {s.id: ct.Outcome(ct.PASS, "now", "yes", None) for s in mine}, None))
 
     def test_only_installed_or_tested_items(self) -> None:
         stages = {i.id: i.stage for i in self.inv.items}
@@ -332,6 +367,32 @@ class WatchTests(unittest.TestCase):
         unstamped = live({"occ:B1": lsens.Reading("OCCUPIED", 9e9, 9e9, "", 21.0, None)})
         self.assertEqual(ct.watch(self.clear, unstamped, 20.0, 21.9)[0], ct.FAIL)
 
+    def test_mega_view_gap_fails_detector_steps(self) -> None:
+        # R6-S1: a Mega outage or restart after Start: the own detector and the neighbours cannot be trusted.
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR", ("occ:B2",))
+        own = {"occ:B1": reading("CLEAR", 21.0)}
+        cases = {
+            "not live": live(own, mega_blind="DecoderPro has the port, not tapped"),
+            "reopened": live(own, mega_open=20.5),
+            "not open": live(own, mega_open=None),
+            "restarted": live(dict(own, **{"mega:ready": reading("READY kitt_mega", 20.7)})),
+        }
+        for why, state in cases.items():
+            for step in (self.clear, self.occupied, clear_again):
+                result, evidence = ct.watch(step, state, 20.0, 22.0)
+                self.assertEqual(result, ct.FAIL, (why, step.id))
+                self.assertIn("Mega", evidence, why)
+        # other_changed: a neighbour quiet on record during a gap is not taken as quiet
+        neighbour = live({"occ:B1": reading("OCCUPIED", 21.0), "occ:B2": reading("CLEAR", 5.0)}, mega_open=20.5)
+        self.assertEqual(ct.watch(self.occupied, neighbour, 20.0, 22.0)[0], ct.FAIL)
+        before = live(dict(own, **{"mega:ready": reading("READY kitt_mega", 5.0)}))      # READY before Start: fine
+        self.assertEqual(ct.watch(clear_again, before, 20.0, 22.0)[0], ct.PASS)
+
+    def test_occupied_before_start_emptied_after_fails_clear(self) -> None:
+        # N5 mutant: OCCUPIED before Start, CLEAR after: the first CLEAR step fails
+        state = live({"occ:B1": reading("CLEAR", 21.0)}, previous={"occ:B1": reading("OCCUPIED", 15.0)})
+        self.assertEqual(ct.watch(self.clear, state, 20.0, 22.0)[0], ct.FAIL)
+
     def test_clear_fails_if_its_own_detector_goes_occupied(self) -> None:
         # N7
         result, evidence = ct.watch(self.clear, live({"occ:B1": reading("OCCUPIED", 21.0)}), 20.0, 22.0)
@@ -394,7 +455,7 @@ class WatchTests(unittest.TestCase):
         self.assertEqual(ct.watch(self.occupied, stray, 20.0, 22.5)[0], ct.FAIL)
 
     def test_timeout(self) -> None:
-        result, evidence = ct.watch(self.occupied, live(), 0.0, ct.WATCH_TIMEOUT_S + 1)
+        result, evidence = ct.watch(self.occupied, live(mega_open=-1.0), 0.0, ct.WATCH_TIMEOUT_S + 1)
         self.assertEqual(result, ct.FAIL)
         self.assertIn("nothing reported", evidence)
 

@@ -689,7 +689,13 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   an unrecorded district, a detector listed twice or a sensor on two blocks is refused, naming why,
   as KITT LINK does not see a booster's power or trips (D-440, D-441, D-589). The map is read from
   `[[districts]]` tables (`name`, `station`, `detectors`) in `kitt-system.toml` or `inventory.toml`;
-  that shape is provisional until the D-440 data lands, and until then every detector step is refused. A
+  that shape is provisional until the D-440 data lands, and until then every detector step is refused.
+  The table must sit in exactly one of the two files (a district in both lists its detectors twice,
+  which refuses them), `station` must be exactly `command` (no other spelling, case or spacing), and
+  `station` is not yet checked against the CSB1 device that feeds the district. A detector the panel
+  does not model (no Mega detectors channel) is refused too. A watch step fails, naming the gap, if
+  the Mega view was not live for the whole window (not live now, the link opened after Start, or a
+  READY line after Start). A
   reading from before Start never passes. A reload clears every result. Times are shown
   in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
   name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the

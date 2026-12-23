@@ -233,6 +233,9 @@ class TestPanel:
         step = self._selected()
         if step is None or self._refused(ct.ANSWER):
             return
+        if step.refusal:                               # V6-N1: a refused step takes no answer
+            self._status(step.refusal, error=True)
+            return
         note = self.note.get_text().strip()
         if not note:
             self._status("say what you saw in the note first", error=True)
