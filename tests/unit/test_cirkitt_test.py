@@ -87,7 +87,37 @@ class StepTests(unittest.TestCase):
         self.assertTrue(all(s.kind == "watch" and s.channel == "occ:B1" for s in mine))
         self.assertIn("west_curve", mine[1].do)
         self.assertTrue(all("power ban" in s.do and "DCC on the rails" in s.do for s in mine))
-        self.assertTrue(all("A1 and A2" in s.do and "booster" in s.do for s in mine))     # V-N1: not seen, said
+        self.assertTrue(all("D-630" in s.do and s.refusal for s in mine))   # no district recorded today: refused
+
+    def test_booster_districts_refused_d630(self) -> None:
+        live_ok = live({"occ:B1": reading("OCCUPIED", 22.0)})
+        for districts, want in (({"B1": "A1"}, "booster district A1"), ({"B1": "A2"}, "booster district A2"),
+                                ({}, "no district is recorded"), ({"B1": " "}, "no district is recorded")):
+            mine = [s for s in ct.steps_for(self.inv, None, {"B1": "west_curve"}, districts) if s.item == "bd20_b1"]
+            self.assertEqual(len(mine), 3)
+            for step in mine:
+                self.assertIn(want, step.refusal, districts)
+                result, evidence = ct.watch(step, live_ok, 20.0, 22.6)
+                self.assertEqual(result, ct.FAIL)
+                self.assertIn("D-630", evidence)
+        self.assertIn("district' on its [[detectors]] entry", ct.district_refusal("B1", {}))   # names the fact
+        # a command station district is allowed
+        mine = [s for s in ct.steps_for(self.inv, None, {"B1": "west_curve"}, {"B1": "B"}) if s.item == "bd20_b1"]
+        self.assertTrue(all(s.refusal == "" for s in mine))
+        occupied = next(s for s in mine if s.id.endswith(":occupied"))
+        self.assertEqual(ct.watch(occupied, live_ok, 20.0, 22.6)[0], ct.PASS)
+
+    def test_detector_districts_read_from_occupancy(self) -> None:
+        self.assertIsInstance(ct.detector_districts(), dict)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        folder = pathlib.Path(tmp.name)
+        (folder / occ.CONFIG_FILE).write_text('[[detectors]]\nblock = "x"\nsensor = "mega:B1"\ndistrict = "A2"\n',
+                                              encoding="utf-8")
+        self.assertEqual(ct.detector_districts(folder), {"B1": "A2"})
+
+    def test_detector_steps_watch_the_others(self) -> None:
+        mine = [s for s in self.steps if s.item == "bd20_b1"]
         self.assertTrue(all("occ:B2" in s.others for s in mine))   # every detector step watches the others
 
     def test_unmodelled_detector_gets_the_power_note(self) -> None:
@@ -179,6 +209,35 @@ class WatchTests(unittest.TestCase):
         state.ingest(lm.Event(ts=1_766_000_021.0, link="csb1", dir="rx", line="<p1 MAIN>", mono=21.0))
         self.assertEqual(ct.power_on(state)[1], "")        # names beside the bare entry are fine
 
+    def monitor(self, *lines):
+        state = lm.MonitorState()
+        state.layout = lay.LayoutState(lay.load_layout(lay.DEFAULT_LAYOUT))
+        for mono, line, direction in ((0.5, "", "open"),) + lines:
+            state.ingest(lm.Event(ts=1_766_000_000.0 + mono, link="csb1", dir=direction, line=line, mono=mono))
+        return state
+
+    def test_power_line_clears_only_its_own_tracks_alert(self) -> None:
+        # V2: '<p1 A>' does not clear a fault on B; a fault on B keeps power_on refused.
+        state = self.monitor((1.0, "<p1>", "rx"), (2.0, "<* TRACK B ALERT OVERLOAD *>", "rx"), (3.0, "<p1 A>", "rx"))
+        self.assertTrue(state.sensors.faults("csb1", "B"))
+        self.assertIsNone(ct.power_on(state)[0])
+        state.ingest(lm.Event(ts=1_766_000_004.0, link="csb1", dir="rx", line="<p1 MAIN>", mono=4.0))
+        self.assertTrue(state.sensors.faults("csb1", "B"))                 # a name ends no alert (D-440)
+        state.ingest(lm.Event(ts=1_766_000_005.0, link="csb1", dir="rx", line="<p1 B>", mono=5.0))
+        self.assertEqual(state.sensors.faults("csb1"), [])
+
+    def test_letter_off_before_the_bare_entry_refused(self) -> None:
+        # V1: '<p1 A> <p0 B> <p1>' leaves B unproven; a later '<p1 B>' proves it; a restart forgets it.
+        state = self.monitor((1.0, "<p1 A>", "rx"), (1.1, "<p0 B>", "rx"), (1.2, "<p1>", "rx"))
+        stamp, why = ct.power_on(state)
+        self.assertIsNone(stamp)
+        self.assertIn("B OFF", why)
+        state.ingest(lm.Event(ts=1_766_000_002.0, link="csb1", dir="rx", line="<p1 B>", mono=2.0))
+        self.assertEqual(ct.power_on(state)[1], "")
+        off_on = self.monitor((1.0, "<p0 A>", "rx"), (1.1, "<p0 B>", "rx"), (1.2, "<p0>", "rx"),
+                              (5.0, "<p1 A>", "rx"), (5.1, "<p1 B>", "rx"), (5.2, "<p1>", "rx"))
+        self.assertEqual(ct.power_on(off_on)[1], "")                       # a normal off and on cycle
+
     def test_fault_inside_the_window_moves_the_base(self) -> None:
         # F2: an alert that began and ended (NORMAL at 23.0) after Start: a CLEAR from 21.5 never passes.
         clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
@@ -189,6 +248,32 @@ class WatchTests(unittest.TestCase):
                                                      "alert:A": reading("NORMAL", 23.0)}), 20.0, 24.5)[0], ct.PASS)
         unstamped = live({"occ:B1": reading("CLEAR", 21.5), "alert:A": lsens.Reading("NORMAL", 1.0, 1.0, "", None, None)})
         self.assertIsNone(ct.power_on(unstamped)[0])
+
+    def test_settle_on_the_clear_branch(self) -> None:
+        # N2
+        self.assertEqual(ct.watch(self.clear, live({"occ:B1": reading("CLEAR", 21.8, 12.0)}), 20.0, 22.0)[0],
+                         ct.WAITING)
+        self.assertEqual(ct.watch(self.clear, live({"occ:B1": reading("CLEAR", 21.8, 12.0)}), 20.0, 22.3)[0],
+                         ct.PASS)
+
+    def test_letters_without_a_bare_entry_refused(self) -> None:
+        # N3
+        state = live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"A": "ON", "B": "ON"})
+        self.assertIsNone(ct.power_on(state)[0])
+
+    def test_late_report_says_seen_not_settled(self) -> None:
+        # N4
+        late = 20.0 + ct.WATCH_TIMEOUT_S - 0.2
+        result, evidence = ct.watch(self.occupied, live({"occ:B1": reading("OCCUPIED", late)}), 20.0,
+                                    20.0 + ct.WATCH_TIMEOUT_S + 0.1)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("seen, not settled", evidence)
+
+    def test_clear_fails_if_its_own_detector_goes_occupied(self) -> None:
+        # N7
+        result, evidence = ct.watch(self.clear, live({"occ:B1": reading("OCCUPIED", 21.0)}), 20.0, 22.0)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("went OCCUPIED after Start", evidence)
 
     def test_settle_time(self) -> None:
         # F5: a report passes only after SETTLE_S, so a neighbour changing just after it is caught.

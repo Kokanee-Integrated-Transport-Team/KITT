@@ -682,8 +682,10 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   power-on, with the command station CSB1's power proven ON for every output (a bare ON for all tracks,
   every other entry ON, never names or one letter alone, D-440), no CSB1 track alert, the CSB1 view
   live, a report standing 0.5 s, and a base moved past any CSB1 fault that ended after Start. It
-  fails if any other detector changed after Start. The booster's districts A1 and A2 are not seen
-  (D-440, D-441, D-589): the steps say to check them by eye. A
+  fails if any other detector changed after Start. A detector on the booster's districts A1 or A2 is
+  refused, as KITT LINK does not see the booster's power or trips (D-440, D-441, D-589), and so is a
+  detector whose district is not recorded (a `district` on its `[[detectors]]` entry in
+  `occupancy.toml`); command station districts are allowed (D-630). A
   reading from before Start never passes. A reload clears every result. Times are shown
   in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
   name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the

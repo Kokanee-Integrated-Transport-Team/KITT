@@ -135,11 +135,15 @@ class SensorBook:
             if alert:
                 self.record(f"alert:{alert.group(1)}", alert.group(2).strip(), ts, line)
                 return
-            # A restart, or any power change after the alert, ends it: the CSB1 sends no NORMAL line
-            # when a faulted track is simply switched off or the board restarts.
+            # A restart, or a power change for the faulted output, ends an alert: the CSB1 sends no NORMAL
+            # line when a faulted track is simply switched off or the board restarts. A power line for one
+            # track letter ends only that track's alert ('<p1 A>' never clears a fault on B); a power line
+            # for a track name (MAIN, PROG: which output is open, D-440) ends none.
             if line.startswith("<iDCC-EX") or ld.parse_power(line) or _POWER_RE.match(line):
+                named = re.match(r"^<p[012] ([A-Z]+)>$", line)
                 for key in [k for k, r in self.readings.items() if k.startswith("alert:") and r.value != "NORMAL"]:
-                    self.record(key, "NORMAL", ts, line)
+                    if named is None or key == f"alert:{named.group(1)}":
+                        self.record(key, "NORMAL", ts, line)
             return
         if link == "rfid":
             occ = _OCC_RE.match(line)

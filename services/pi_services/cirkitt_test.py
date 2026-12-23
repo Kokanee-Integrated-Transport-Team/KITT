@@ -74,9 +74,22 @@ ANSWER = "Test: record a reading or a by-eye answer"
 SETTLE_S = 0.5                  # a detector report must stand this long (one poll) before it passes a step
 POWER_NOTE = ("Needs DCC on the rails (docs/commissioning.md): only when track power is allowed, never "
               "while the power ban stands.")
-BOOSTER_NOTE = ("KITT LINK does not see the booster CSB1's districts A1 and A2 (D-440) or a booster trip "
-                "(D-441, D-589): if the block is on a booster district, check by eye that the district is on and "
-                "not tripped before Start.")
+BOOSTER_DISTRICTS = ("A1", "A2")   # the booster CSB1's districts (D-440): KITT LINK cannot see them (D-441, D-589)
+
+
+def district_refusal(channel: str, districts: Dict[str, str]) -> str:
+    """Why a detector's watch steps are refused (D-630), or "" for a command station district. A detector on
+    booster district A1 or A2 is refused: KITT LINK does not see the booster's power or trips. A detector
+    whose district is not recorded is refused too, naming the missing fact."""
+    district = (districts.get(channel) or "").strip()
+    if not district:
+        return (f"Refused (D-630): no district is recorded for detector channel {channel} (the D-440 district "
+                "map: a 'district' on its [[detectors]] entry in occupancy.toml), so KITT LINK cannot tell "
+                "whether its track power is seen.")
+    if district.upper() in BOOSTER_DISTRICTS:
+        return (f"Refused (D-630): detector channel {channel} is on booster district {district} (D-440); KITT LINK "
+                "does not see the booster's power or trips (D-441, D-589).")
+    return ""
 
 
 class TestError(ValueError):
@@ -112,6 +125,7 @@ class Step:
     want: str = ""              # watch steps: "CLEAR", "OCCUPIED", "TAG"
     others: Tuple[str, ...] = ()   # other detector channels that must not change meanwhile
     expected_ohm: Optional[float] = None
+    refusal: str = ""           # watch steps: why the step can never pass here (D-630), or ""
 
 
 @dataclass
@@ -150,8 +164,10 @@ def looks_like_detector(item: ki.Item) -> bool:
     return detector_channel(item) is not None or "detector" in text or "bd20" in text or item.id.startswith("det_")
 
 
-def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[str, str]) -> List[Step]:
-    """``detectors``: Mega channel -> block name (from occupancy.toml)."""
+def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[str, str],
+              districts: Optional[Dict[str, str]] = None) -> List[Step]:
+    """``detectors``: Mega channel -> block name (from occupancy.toml). ``districts``: Mega channel ->
+    district (D-440, from occupancy.toml); a booster or unrecorded district refuses the watch steps (D-630)."""
     out: List[Step] = []
     # every detector channel the inventory or occupancy.toml knows; watch() also checks every occ: key heard
     channels = sorted({ch for item in inv.items if (ch := detector_channel(item))} | set(detectors))
@@ -164,19 +180,21 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
             block = detectors.get(channel, f"the block on channel {channel}")
             others = tuple(f"occ:{c}" for c in channels if c != channel)
             key = f"occ:{channel}"
+            refusal = district_refusal(channel, districts or {})
+            note = refusal or f"District {(districts or {}).get(channel)} (command station CSB1)."
             own += [
                 Step(f"{item.id}:clear", item.id, "watch", f"{block} reads CLEAR",
-                     f"{POWER_NOTE} {BOOSTER_NOTE} Make sure nothing is on {block} (check by eye), then press Start.",
-                     f"{key} reports CLEAR after Start, with CSB1 power proven ON for every output, and no other detector "
-                     "changes.", key, "CLEAR", others),
+                     f"{POWER_NOTE} {note} Make sure nothing is on {block} (check by eye), then press Start.",
+                     f"{key} reports CLEAR after Start, with the command station CSB1 reporting power ON, and no other detector "
+                     "changes.", key, "CLEAR", others, refusal=refusal),
                 Step(f"{item.id}:occupied", item.id, "watch", f"{block} reads OCCUPIED",
-                     f"{POWER_NOTE} {BOOSTER_NOTE} Press Start, then put one loco or a resistor wheelset on {block} only.",
-                     f"{key} changes to OCCUPIED with CSB1 power proven ON for every output, and no other detector changes.",
-                     key, "OCCUPIED", others),
+                     f"{POWER_NOTE} {note} Press Start, then put one loco or a resistor wheelset on {block} only.",
+                     f"{key} changes to OCCUPIED with the command station CSB1 reporting power ON, and no other detector changes.",
+                     key, "OCCUPIED", others, refusal=refusal),
                 Step(f"{item.id}:clear-again", item.id, "watch", f"{block} back to CLEAR",
-                     f"{POWER_NOTE} {BOOSTER_NOTE} Press Start, then lift it off {block}.",
-                     f"{key} changes back to CLEAR with CSB1 power proven ON for every output, and no other detector changes.",
-                     key, "CLEAR", others),
+                     f"{POWER_NOTE} {note} Press Start, then lift it off {block}.",
+                     f"{key} changes back to CLEAR with the command station CSB1 reporting power ON, and no other detector changes.",
+                     key, "CLEAR", others, refusal=refusal),
             ]
         elif is_reader(item):
             own.append(Step(f"{item.id}:tag", item.id, "watch", "a tag is read",
@@ -235,6 +253,10 @@ def power_on(state) -> Tuple[Optional[float], str]:
     if any(value != "ON" for value in tracks.values()):
         off = ", ".join(f"{t or 'all'} {v}" for t, v in tracks.items())
         return None, f"not every track is reported ON ({off})"
+    before = getattr(state.last, "power_before_bare", {}) or {}
+    stale = [f"{t} {v}" for t, v in before.items() if v != "ON" and tracks.get(t) != "ON"]
+    if stale:        # '<p1 A> <p0 B> <p1>': B was OFF just before the bare entry and not reported ON since
+        return None, f"a track was reported OFF just before the bare entry and not ON since ({', '.join(stale)})"
     alerts = state.sensors.faults("csb1")
     if alerts:
         return None, f"the CSB1 reports {alerts[0]}"
@@ -276,6 +298,8 @@ def other_changed(state, step: Step, started: float, now: float) -> str:
 def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
     """(PASS / FAIL / WAITING, evidence) for a watch step. ``started`` and ``now`` are MONOTONIC (KITT
     LINK's live_source gives mono_clock()). Reads KITT LINK's in-memory state only."""
+    if step.refusal:
+        return FAIL, step.refusal
     base_on, why_not = power_on(state)
     base = None if base_on is None else max(started, base_on)
     if base is not None and step.channel == "tag":
@@ -288,9 +312,12 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
             why = other_changed(state, step, started, now)
             if why:
                 return FAIL, why
+        if step.id.endswith(":clear") and reading is not None and reading.value == "OCCUPIED" \
+                and (reading.since_mono is None or reading.since_mono >= started):
+            return FAIL, f"{step.channel} went OCCUPIED after Start: the block must stay empty"
         if reading is not None and reading.value == step.want:
-            # settle: a detector step passes only SETTLE_S after the report, so a neighbour changing just
-            # after it is still caught by other_changed
+            # settle: a detector step passes only SETTLE_S after the report, so a neighbour changing within
+            # SETTLE_S of it is caught by other_changed. A change after the PASS (before the next Start) is not.
             if step.want == "CLEAR" and step.id.endswith(":clear") and _fresh(reading.mono, base, now, started) \
                     and now - reading.mono >= SETTLE_S:
                 return PASS, (f"{step.channel} CLEAR reported {reading.mono - started:.1f} s after Start "
@@ -302,6 +329,11 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
         heard = state.sensors.reading(step.channel) if step.channel != "tag" else state.last.tag
         last = f"last report: {heard.value}" if heard is not None else "nothing reported"
         power = f"; {why_not}" if why_not else ""
+        if step.channel != "tag" and heard is not None and heard.value == step.want and base is not None:
+            stamp = heard.mono if step.id.endswith(":clear") else heard.since_mono
+            if stamp is not None and started + WATCH_TIMEOUT_S - SETTLE_S <= stamp <= started + WATCH_TIMEOUT_S:
+                return FAIL, (f"seen, not settled: {step.channel} {step.want} came "
+                              f"{stamp - started:.1f} s after Start, in the window's last {SETTLE_S:g} s")
         return FAIL, f"not seen within {WATCH_TIMEOUT_S:.0f} s ({last}{power})"
     return WAITING, ""
 
@@ -521,6 +553,21 @@ def start_draft(inventory_path: pathlib.Path = ki.DEFAULT_INVENTORY,
     inv_text = pathlib.Path(inventory_path).read_text(encoding="utf-8")
     occ_text = occupancy_path.read_text(encoding="utf-8")
     return TestDraft(pathlib.Path(inventory_path), occupancy_path, inv_text, occ_text, inv_text, occ_text)
+
+
+def detector_districts(layout: pathlib.Path = lay.DEFAULT_LAYOUT) -> Dict[str, str]:
+    """Mega channel -> district (D-440), from a 'district' on each [[detectors]] entry in occupancy.toml.
+    {} when none is recorded or the file cannot be read: every detector step is then refused (D-630)."""
+    try:
+        data = tomllib.loads((pathlib.Path(layout) / occ.CONFIG_FILE).read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+    out = {}
+    for entry in data.get("detectors", []) if isinstance(data.get("detectors"), list) else []:
+        sensor, district = str(entry.get("sensor", "")), entry.get("district")
+        if sensor.startswith("mega:") and isinstance(district, str) and district.strip():
+            out[sensor.split(":", 1)[1]] = district.strip()
+    return out
 
 
 def detector_blocks(layout: pathlib.Path = lay.DEFAULT_LAYOUT) -> Dict[str, str]:
