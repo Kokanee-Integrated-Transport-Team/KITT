@@ -67,8 +67,12 @@ Before you start:
    (see `CLAUDE.md`, "No power after the fault"). The feeder rule also holds at all times: the track
    feeders are unplugged at every EX-CSB1 before the track is cleaned or any mains tool touches it,
    and everything is unplugged for vacuuming (D-208, D-436; `docs/SAFETY.md`, "Cleaning and
-   power-off procedure"). Until the ban is lifted, commissioning stops before the first detector step. With power
-   on and a step that does not need a loco to move, place locos or resistor wheelsets by hand.
+   power-off procedure"). Until the ban is lifted, commissioning stops before the first detector
+   step. Lifting the ban allows power, not a live run: a step that moves a train also waits for the
+   holds on live runs in `CLAUDE.md` ("Named test-oval exceptions"; D-441, D-440, D-481, D-400,
+   D-670), starting with a latching TRACK POWER STOP fitted and proven on the bench. None of them is
+   met today. With power on and a step that does not need a loco to move, place locos or resistor
+   wheelsets by hand.
 2. Clear the layout of every loco and car (check by eye). Every commissioned detector must read
    CLEAR. A detector that reads OCCUPIED on an empty layout fails at once.
 

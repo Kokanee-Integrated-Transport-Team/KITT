@@ -19,8 +19,11 @@ are unplugged at every EX-CSB1 before the track is cleaned or any mains tool tou
 everything is unplugged for vacuuming (D-208, D-436; `docs/SAFETY.md`, "Cleaning and power-off
 procedure"). Each power-on also needs the yes of the owner or the person at the hardware in that
 session. Every smoke test below that connects the CSB1, throws a turnout or moves a train is a live
-step and waits for both. Until then, commission the Pi only with the layout, the test oval and the
-CSB1 unpowered and disconnected.
+step and waits for both. Lifting the ban allows power, not a live run: a step that moves a train
+also waits for the holds on live runs in `CLAUDE.md` ("Named test-oval exceptions"; D-441, D-440,
+D-481, D-400, D-670), starting with a latching TRACK POWER STOP fitted and proven on the bench. None
+of them is met today. Until the ban is lifted, commission the Pi only with the layout, the test oval
+and the CSB1 unpowered and disconnected.
 
 ---
 
