@@ -79,24 +79,27 @@ device where the doubt starts; no row of theirs reads OK. A logic link counts as
 it leaves a mains-side device. The ERC's voltage-domain rule reports a conductor that joins two domains
 (mains, DCC, DC of different voltages) as ERROR. On mains, every pin of a part rated for low voltage is
 ERROR, a power supply's output pins included; a pin rated 132 V or more (a PSU's AC input; 120 V plus 10
-%, UNVERIFIED) and a pin whose part file says nothing are CANNOT CHECK. On a mains-side part whose file
-rates any pin below 132 V (a relay's coil), only the pins rated 132 V or more are on mains. A `[[loads]]`
-port takes the kind its part file states; with no kind it takes DCC on a system device of kind `track`
-and DC elsewhere. 30 V is the CSA C22.1 extra-low-voltage limit as remembered (UNVERIFIED); it may only
-ever be lowered (D-578). Limits: line, neutral and earth are one mains domain; an outlet whose links are
-all tagged another net, with no `supply_v`, `mains = true` or `volts` above 30 V, is not found; an
-unrated supply with only a logic link out is not flagged. A fact that is not in the file is reported as
-missing; it is never guessed. The thresholds are adjustable settings (D-334): the defaults are the values
-in `docs/cirkitt-designer.md` 9.5, and `hardware/wiring/cirkitt-settings.toml`, when it exists, changes
-them for the command line, the routing report and the Cirkitt GUI. A value outside its recommended range
-on the strict side is flagged on every report; a value looser than its range is refused (D-578). Values
-in the file merge with the defaults, and each WARN value must not exceed its FAIL value: to tighten a
-FAIL value below its default WARN, set the WARN value too. A file that cannot be used stops the command
-line and the routing report (exit 2), and the GUI then gives no threshold verdicts. The checks are advice
-only and touch no hardware. A device downstream of an unrated supply is still checked against what its
-part file says: mains onto a Mega pin is ERROR whatever the supply; the unknown voltage only turns a pass
-into CANNOT CHECK, and that row names the supply to record. Not covered yet: a mains part placed only in
-a wiring file (not a system device) gives no mains domain.
+%, UNVERIFIED) and a pin whose part file says nothing are CANNOT CHECK. On a mains-side part, every pin
+is on mains except those its part file marks as low voltage: a `[[drives]]` or `[[loads]]` pin (a DC
+output, a relay coil), a logic pin, or a pin rated below 30 V. A pin's rating (125 V on a receptacle or
+relay contact) never takes it off mains; it only decides whether a pin that receives mains reads ERROR
+(rated below 132 V) or CANNOT CHECK (132 V or more). A `[[loads]]` port takes the kind its part file
+states; with no kind it takes DCC on a system device of kind `track` and DC elsewhere. 30 V is the CSA
+C22.1 extra-low-voltage limit as remembered (UNVERIFIED); it may only ever be lowered (D-578). Limits:
+line, neutral and earth are one mains domain; an outlet whose links are all tagged another net, with no
+`supply_v`, `mains = true` or `volts` above 30 V, is not found; an unrated supply with only a logic link
+out is not flagged. A fact that is not in the file is reported as missing; it is never guessed. The
+thresholds are adjustable settings (D-334): the defaults are the values in `docs/cirkitt-designer.md`
+9.5, and `hardware/wiring/cirkitt-settings.toml`, when it exists, changes them for the command line, the
+routing report and the Cirkitt GUI. A value outside its recommended range on the strict side is flagged
+on every report; a value looser than its range is refused (D-578). Values in the file merge with the
+defaults, and each WARN value must not exceed its FAIL value: to tighten a FAIL value below its default
+WARN, set the WARN value too. A file that cannot be used stops the command line and the routing report
+(exit 2), and the GUI then gives no threshold verdicts. The checks are advice only and touch no hardware.
+A device downstream of an unrated supply is still checked against what its part file says: mains onto a
+Mega pin is ERROR whatever the supply; the unknown voltage only turns a pass into CANNOT CHECK, and that
+row names the supply to record. Protective earth onto a PSU's DC minus reads ERROR, like line or neutral.
+Not covered yet: a mains part placed only in a wiring file (not a system device) gives no mains domain.
 
 Fill in a fact once it is known. All are optional; numbers must be above 0. Lengths are one way, in
 metres (the report also shows feet and inches).
