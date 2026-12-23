@@ -474,3 +474,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 07:20 UTC: meta/expenses written (Ron XXI's file; F-9 amount_cad 139). Cards Q-207 to Q-225 written; dlog D-637 to D-657 (D-639, D-650, D-655 amended by D-657). Page v109 then v110 (snow bank) published. #256 round 7 and #261 round 6 held for Ron XXII's briefs.
 - 2026-12-23 07:50 UTC: Ron XXII holds the lead (local_095deee4-b220-4e39-ba87-a37dacd07fa7); heartbeat v338 and meta/phases v24 updated; handover state sent to Ron XXII. #261 round 6 and #256 round 7 wait for its briefs.
 - 2026-12-23 08:01 UTC: dlog D-658 to D-660 (D-659, D-660 confirmed by Q-226), cards Q-225, Q-226 closed. #256 round 7 at 69fa4d8 and #261 round 6 at 2eb0cb9 (MAINS_RATED_V 125, D-658), CI pass, sent to Ron XXII. No workers running.
+- 2026-12-23 08:03 UTC: dlog D-661 (worker effort: Opus high for SAFETY/MAJOR code workers; new workers from now on). Page v111 published as 1798013001-c4cc (pine trees in the snow).
