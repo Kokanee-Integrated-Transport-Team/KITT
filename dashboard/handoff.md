@@ -109,6 +109,13 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v102, sent to Bassam II 02:18 UTC 2026-12-23 at `scratchpad/dash/v102.html`, sha256 `9d1520fc` (381,356 bytes), on
+  v101: owner, 'the date time appears glitchy'. The 'Ron checked N min ago' text change restarted the ticker; now a
+  rebuild keeps its place (--tdel from the effect's computed progress, not currentTime, which leaves out the delay),
+  and a 30 s clock refreshes the status line (renderStamp) and the away state (syncAsron). Reviewed by workflow
+  wf_4ff04a99-31b (one real bug found and fixed). Test tip: the browser pane is often hidden, which pauses animation
+  frames and CSS animations; `scratchpad/dash/rafshim.py` makes a test copy run frames on a timer, and seeking
+  `getAnimations()[0].currentTime` tests positions while animations are frozen.
 - **v101 LIVE** as `1797989639-66d7` (published by Bassam II 01:33:59 UTC 2026-12-23, over v97 `1797984305-4091`;
   live sha256 checked identical by read_file; includes v98, v99, v100). Next build goes on v101.
 - v101, sent to Bassam II 01:06 UTC 2026-12-23 at `scratchpad/dash/v101.html`, sha256 `f9888fed` (379,321 bytes), on
