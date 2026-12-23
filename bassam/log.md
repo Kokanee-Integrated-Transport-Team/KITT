@@ -430,3 +430,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:05 UTC: #262 and #266 READY (Ron XX), set in meta/prs v238 (33 open; new #267 joe's wall-hatch docs). Waiting on the owner's approval: #118, #255, #259, #262, #266.
 - 2026-12-23 02:07 UTC: backlog 8 open as #268 (turnout driver abstraction) at 7765476, CI pass, sent to Ron XX. Job 11 (B5/B6 ERC rule, backlog 9) started with the same worker. Usage 5-hour 36 %, weekly 64 %. Running: #256 round, #257 round, job 11.
 - 2026-12-23 02:07 UTC: #256 round 0c9e400 (T1 to T6, minors), CI pass, sent to Ron XX. Running: #257 round, job 11.
+- 2026-12-23 02:09 UTC: #257 round f6d72fb (G1-G7, minors), CI pass, sent to Ron XX. #258 SAFETY, changes (P1 CH340 name, P2 READMEs), round started. Running: #258 round, job 11 B5/B6.
