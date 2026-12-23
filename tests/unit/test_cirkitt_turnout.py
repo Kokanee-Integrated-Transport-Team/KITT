@@ -4,6 +4,7 @@ its checks (cirkitt_turnout.py). Text only, no hardware."""
 import contextlib
 import io
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_model as cm
@@ -27,7 +28,26 @@ PLACES = [
     {"id": "sv2", "title": "T2 servo", "part": "servo-hobby", "ref": "M2"},
     {"id": "ms2n", "title": "T2 normal contact", "part": "microswitch-spdt", "ref": "S3"},
     {"id": "ms2r", "title": "T2 reverse contact", "part": "microswitch-spdt", "ref": "S4"},
+    {"id": "sw2", "title": "T2 servo supply switch", "part": "switch", "ref": "Q2"},
+    {"id": "ir2", "title": "T2 foul sensor", "part": "ir-foul-sensor", "ref": "IR3"},
+    {"id": "ire2", "title": "T2 foul emitter", "part": "ir-foul-emitter", "ref": "IR4"},
 ]
+
+WIRES = [{"id": "W1", "from": "mega:OUT", "to": "sv1:SIG"}, {"id": "W2", "from": "psu:V_POS", "to": "sw1:IN"},
+         {"id": "W3", "from": "sw1:OUT", "to": "sv1:V+"}, {"id": "W4", "from": "ms1n:COM", "to": "mega:IN"},
+         {"id": "W5", "from": "ms1r:COM", "to": "mega:D2"}]
+_SWITCH_PATCH = None
+
+
+def setUpModule():
+    # The test part "switch" stands for a confirmed switching part; the library has none yet (D-527).
+    global _SWITCH_PATCH
+    _SWITCH_PATCH = mock.patch.object(ct, "SWITCH_PARTS", frozenset({"switch"}))
+    _SWITCH_PATCH.start()
+
+
+def tearDownModule():
+    _SWITCH_PATCH.stop()
 
 GOOD = {"id": "T1", "title": "East crossover", "driver_type": "servo", "driver": "mega:OUT", "actuator": "sv1",
         "power": "sv1:V+", "power_switched": True, "switch": "sw1", "spring": "peco_over_centre",
@@ -35,19 +55,29 @@ GOOD = {"id": "T1", "title": "East crossover", "driver_type": "servo", "driver":
         "foul_sensors": ["ir1", "ire1"]}
 
 
-def wiring(**changes):
+def wiring(wires=None, **changes):
     raw = dict(GOOD)
     for key, value in changes.items():
         if value is None:
             raw.pop(key, None)
         else:
             raw[key] = value
-    data = {"schema_version": 1, "place": PLACES, "turnout": [raw]}
+    data = {"schema_version": 1, "place": PLACES, "turnout": [raw], "wires": WIRES if wires is None else wires}
     return cm.parse_wiring(te.system(), PARTS, [("bench.toml", data)])
 
 
 def rows(**changes):
     return {r.check: r for r in ct.check_turnouts(wiring(**changes))}
+
+
+T2 = dict(GOOD, id="T2", driver="mega:D2", actuator="sv2", power="sv2:V+", switch="sw2",
+          feedback=["ms2n:COM", "ms2r:COM"], foul_sensors=["ir2", "ire2"])
+
+
+def pair(t1, t2, wires=()):
+    data = {"schema_version": 1, "place": PLACES, "turnout": [t1, t2], "wires": list(wires)}
+    w = cm.parse_wiring(te.system(), PARTS, [("bench.toml", data)])
+    return ct.check_turnouts(w)
 
 
 class ModelTests(unittest.TestCase):
@@ -100,8 +130,8 @@ class ModelTests(unittest.TestCase):
 class CheckTests(unittest.TestCase):
     def test_a_complete_servo_turnout_reads_ok(self) -> None:
         found = rows()
-        self.assertEqual(list(found), ["driver", "point feedback", "actuator power", "foul sensor", "double use",
-                                       "power-up", "frog relay"])
+        self.assertEqual(list(found), ["driver", "point feedback", "actuator power", "foul sensor", "wiring",
+                                       "double use", "power-up", "frog relay"])
         self.assertTrue(all(r.verdict == cc.OK for c, r in found.items() if c not in ("power-up", "frog relay")),
                         found)
         self.assertEqual(found["power-up"].verdict, cc.SKIP)
@@ -271,6 +301,59 @@ class CheckTests(unittest.TestCase):
         r = rows()["frog relay"]
         self.assertEqual(r.verdict, cc.SKIP)
         self.assertIn("D-328", r.text)
+
+    # round 4 (Ron XXI): T2-new, S6-new, V-wiring
+    def test_mut01_power_on_another_servo_fails(self) -> None:
+        self.assertEqual(rows(actuator="sv2", power="sv1:V+")["actuator power"].verdict, cc.FAIL)
+
+    def test_mut11_an_extra_unconfirmed_foul_place_is_cannot(self) -> None:
+        self.assertEqual(rows(foul_sensors=["ir1", "ire1", "psu"])["foul sensor"].verdict, cc.CANNOT)
+
+    def test_mut17_19_20_sole_shared_item_fails_double_use(self) -> None:
+        for name, t1, t2 in (("contacts", dict(GOOD, feedback=["ms1n:NO", "ms1r:NO"]),
+                              dict(T2, feedback=["ms1n:NC", "ms1r:NC"])),
+                             ("actuator", dict(GOOD), dict(T2, actuator="sv1", power="sv1:V+")),
+                             ("switch", dict(GOOD), dict(T2, switch="sw1"))):
+            with self.subTest(shared=name):
+                double = [r.verdict for r in pair(t1, t2) if r.check == "double use"]
+                self.assertEqual(double, [cc.FAIL, cc.FAIL])
+        self.assertEqual([r.verdict for r in pair(dict(GOOD), T2) if r.check == "double use"], [cc.OK, cc.OK])
+
+    def test_s6_switch_must_be_a_confirmed_switching_part(self) -> None:
+        self.assertEqual(rows(switch="psu")["actuator power"].verdict, cc.FAIL)   # sv1:V+ is wired to sw1, not psu
+        r = rows(switch="psu", wires=[])["actuator power"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertTrue(any("switching part" in m for m in r.missing))
+        with mock.patch.object(ct, "SWITCH_PARTS", frozenset()):
+            self.assertEqual(rows()["actuator power"].verdict, cc.CANNOT)    # the library has none yet
+
+    def test_s6_switch_wiring(self) -> None:
+        self.assertEqual(rows(wires=[])["actuator power"].verdict, cc.CANNOT)          # a switch with no wires
+        direct = [w for w in WIRES if w["id"] not in ("W2", "W3")] + [{"id": "W9", "from": "psu:V_POS", "to": "sv1:V+"}]
+        self.assertEqual(rows(wires=direct)["actuator power"].verdict, cc.FAIL)        # supply not through the switch
+        no_supply = [w for w in WIRES if w["id"] != "W2"]
+        self.assertEqual(rows(wires=no_supply)["actuator power"].verdict, cc.CANNOT)   # switch fed by nothing
+
+    def test_s6_no_driver_is_not_ok(self) -> None:
+        r = rows(driver=None)["actuator power"]
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertTrue(any("driver" in m for m in r.missing))
+
+    def test_wiring_good_missing_and_wrong(self) -> None:
+        self.assertEqual(rows()["wiring"].verdict, cc.OK)
+        self.assertEqual(rows(wires=[])["wiring"].verdict, cc.CANNOT)
+        to_psu = [w for w in WIRES if w["id"] != "W4"] + [{"id": "W9", "from": "ms1n:COM", "to": "psu:V_NEG"}]
+        self.assertEqual(rows(wires=to_psu)["wiring"].verdict, cc.FAIL)
+        to_power = [w for w in WIRES if w["id"] != "W1"] + [{"id": "W9", "from": "mega:OUT", "to": "sv2:V+"}]
+        self.assertEqual(rows(wires=to_power)["wiring"].verdict, cc.FAIL)
+
+    def test_wiring_crossed_drivers_fail(self) -> None:
+        wires = [{"id": "W1", "from": "mega:OUT", "to": "sv2:SIG"}, {"id": "W2", "from": "mega:D2", "to": "sv1:SIG"},
+                 {"id": "W4", "from": "ms1n:COM", "to": "mega:IN"}, {"id": "W5", "from": "ms1r:COM", "to": "mega:IN"},
+                 {"id": "W6", "from": "ms2n:COM", "to": "mega:IN"}, {"id": "W7", "from": "ms2r:COM", "to": "mega:IN"}]
+        found = [r for r in pair(dict(GOOD), T2, wires) if r.check == "wiring"]
+        self.assertEqual([r.verdict for r in found], [cc.FAIL, cc.FAIL])
+        self.assertIn("not wired to the actuator", found[0].text)
 
     def test_s5_power_up_is_not_checked_and_says_so(self) -> None:
         r = rows()["power-up"]
