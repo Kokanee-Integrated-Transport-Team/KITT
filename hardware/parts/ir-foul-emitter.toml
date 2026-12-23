@@ -1,0 +1,21 @@
+id = "ir-foul-emitter"
+title = "IR foul beam emitter, Vishay TSAL6200 (D-416)"
+generic = true
+notes = [
+    "D-416 (SAFETY): the emitter of the 38 kHz foul beam pair; the receiver is ir-foul-sensor (TSSP4038). On the turnout Mega (D-408) the 38 kHz carrier comes from a spare hardware timer (D-416).",
+    "No datasheet was read for this file: forward voltage, current ratings and pin numbers are not recorded (UNVERIFIED, D-527). The series resistor and drive current are recorded where it is placed.",
+    "Marked generic only because no sources are cited yet; replace with a sourced part file when the TSAL6200 datasheet is read.",
+]
+
+[[pins]]
+name = "A"
+type = "passive"
+notes = ["Anode. UNVERIFIED pin number."]
+
+[[pins]]
+name = "K"
+type = "passive"
+notes = ["Cathode. UNVERIFIED pin number."]
+
+[footprint]
+kicad = ""

@@ -1,29 +1,27 @@
 id = "ir-foul-sensor"
-title = "IR foul sensor module, three-wire (generic, model not chosen)"
+title = "IR foul beam receiver, Vishay TSSP4038 (38 kHz, D-416)"
 generic = true
 notes = [
-    "Generic: the IR foul sensor model is not chosen. No rating here is from a datasheet.",
-    "UNVERIFIED: supply 3.3 to 5 V, the range commonly printed for IR obstacle modules. Not used by any check; record the chosen model's datasheet value.",
-    "UNVERIFIED: output type and its active level (many modules pull OUT low on a detection). The pin is typed passive until the model is chosen, so no ERC rule trusts it.",
-    "D-001: an unknown foul sensor reading counts as fouled. The foul check runs outside Cirkitt; Cirkitt models the sensor and its wiring (scope section 6).",
+    "D-416 (SAFETY): the turnout foul beams are a 38 kHz modulated pair, a Vishay TSSP4038 receiver (this part) with a TSAL6200 emitter (ir-foul-emitter), so room light cannot read CLEAR and a broken wire or dead emitter reads FOULED (D-001).",
+    "No datasheet was read for this file: pin numbers, supply range, output type and active level are not recorded (UNVERIFIED, D-527). OUT is typed passive so no ERC rule trusts it.",
+    "Marked generic only because no sources are cited yet; replace with a sourced part file when the TSSP4038 datasheet is read.",
+    "The foul check runs outside Cirkitt; Cirkitt models the beam and its wiring (scope section 6).",
 ]
 
 [[pins]]
-name = "VCC"
-number = "1"
-type = "power_in"
-notes = ["Module supply. UNVERIFIED range, see the part notes."]
+name = "OUT"
+type = "passive"
+notes = ["Detection output. UNVERIFIED type, active level and pin number."]
 
 [[pins]]
 name = "GND"
-number = "2"
 type = "power_in"
+notes = ["UNVERIFIED pin number."]
 
 [[pins]]
-name = "OUT"
-number = "3"
-type = "passive"
-notes = ["Detection output. UNVERIFIED type and active level."]
+name = "VS"
+type = "power_in"
+notes = ["Supply. UNVERIFIED range and pin number."]
 
 [footprint]
 kicad = ""

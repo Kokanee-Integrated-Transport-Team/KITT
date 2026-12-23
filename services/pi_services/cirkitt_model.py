@@ -140,6 +140,8 @@ DRIVER_PINS = {"servo": 1, "stall_motor": 2, "solenoid_pair": 2}     # driver ou
 FEEDBACK_TYPES = ("microswitch", "reed", "other")
 FEEDBACK_SIDES = ("tie_bar", "other")
 SPRINGS = ("peco_over_centre", "none", "other")
+TURNOUT_KEYS = ("id", "title", "driver_type", "driver", "actuator", "power", "power_switched", "switch", "spring",
+                "feedback", "feedback_type", "feedback_side", "foul_sensors", "status", "notes")
 
 
 @dataclass(frozen=True)
@@ -341,6 +343,9 @@ def parse_turnout(raw: dict, where: str, source: str, places: Dict[str, Place],
                   parts: Dict[str, Part]) -> Turnout:
     """One [[turnout]] table. Names it uses must exist; facts it leaves out stay None."""
     ident = _text(raw, "id", where)
+    unknown = sorted(set(raw) - set(TURNOUT_KEYS))
+    if unknown:
+        raise ModelError(f"{where}: unknown key(s) {', '.join(unknown)}; a turnout takes {', '.join(TURNOUT_KEYS)}")
 
     def pins(key: str) -> Tuple[PinRef, ...]:
         value = raw.get(key, [])

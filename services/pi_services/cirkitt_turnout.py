@@ -5,24 +5,36 @@ A turnout in a wiring file (``[[turnout]]``, read by cirkitt_model.parse_turnout
 sensors. These checks read those facts and give each turnout one row per check:
 
 - ``driver``: the driver type and the controller's output pins. The pin count must suit the type (a
-  servo one signal pin, a stall motor or a solenoid pair two); a pin that cannot drive (an input, a
-  power pin, no_connect) FAILs, a passive pin WARNs (it drives only through the part behind it).
-  ``other`` is allowed (D-204) and is checked for its pins only.
+  servo one signal pin, a stall motor or a solenoid pair two); a pin recorded twice, or a pin that
+  cannot drive (an input, a power pin, no_connect), FAILs; a passive pin WARNs (it drives only through
+  the part behind it). ``other`` is allowed (D-204) and is checked for its pins only. A servo part as
+  the actuator of a turnout whose driver_type is not servo WARNs, and its power is checked as a servo's.
 - ``point feedback``: D-204 asks for a point position sensor on every turnout and D-567 JQ-4 makes it
   microswitch contacts on the tie-bar side of the linkage (not reeds). Fewer than two separate
   switches (counted by place: the NO and NC pins of one SPDT are one switch) cannot tell the far
   position from mid-travel, which D-001 treats as ambiguous (STOP): FAIL. A contact recorded twice
-  also FAILs.
-- ``actuator power``: a servo is powered only during a move and the Peco over-centre spring holds the
-  blades between moves (D-579). A servo on a supply that is always on, or with no spring, FAILs; a
-  switched supply with no switching place recorded is CANNOT CHECK. The switching part and its pin
-  still need their datasheet check before the build (D-579, D-527), so an OK row says so. Supply rules
-  for the other types are NOT CHECKED (outside these checks, said in the row).
-- ``foul sensor``: the IR foul check comes before any throw (D-001, D-204). Cirkitt models the
-  sensors and their wiring; the check itself runs outside Cirkitt (scope section 6).
+  also FAILs. A contact whose part is not a confirmed contact part reads CANNOT CHECK.
+- ``actuator power``: the actuator is required, and its power is a supply input (power_in, not a
+  ground) on the actuator place, else FAIL. A servo (driver_type servo, or a servo part as the
+  actuator) is powered only during a move and the Peco over-centre spring holds the blades between
+  moves (D-579). A servo on a supply that is always on, or with no spring, FAILs; a switch that is the
+  actuator, the controller, or a servo, contact or foul sensor part FAILs; a switched supply with no
+  switching place recorded is CANNOT CHECK. The switching part and its pin still need their datasheet
+  check before the build (D-579, D-527), so an OK row says so. Supply rules for the other types are
+  NOT CHECKED (outside these checks, said in the row).
+- ``foul sensor``: the IR foul check comes before any throw (D-001, D-204). The beams are a 38 kHz
+  pair, a TSSP4038 receiver and a TSAL6200 emitter (D-416): OK needs a confirmed receiver and a
+  confirmed emitter; a place whose part is neither reads CANNOT CHECK. Cirkitt models the sensors and
+  their wiring; the check itself runs outside Cirkitt (scope section 6).
+- ``double use``: a driver pin, actuator, switch, contact or foul sensor used twice, within one
+  turnout or across turnouts, FAILs.
+- ``power-up``: D-204 asks that nothing moves at power-up. Not checked here: NOT CHECKED, said in the
+  row.
 
-Every row reads OK, WARN, FAIL, CANNOT CHECK (naming the missing fact) or NOT CHECKED, never a
-silent pass. Cirkitt is advice only: nothing here is sent to hardware (D-229).
+A part is confirmed for a role only when it is listed in the sets below; a chosen model's part file
+is added to the right set before it can read OK. Every row reads OK, WARN, FAIL, CANNOT CHECK (naming
+the missing fact) or NOT CHECKED, never a silent pass. Cirkitt is advice only: nothing here is sent
+to hardware (D-229).
 
 Text only. Python 3.11 compatible. Standard library only.
 """
@@ -30,13 +42,20 @@ Text only. Python 3.11 compatible. Standard library only.
 from __future__ import annotations
 
 import sys
-from typing import List
+from typing import Dict, List, Tuple
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_model as cm
 
 DRIVING_PINS = ("output", "bidirectional", "tri_state", "open_collector", "open_emitter")
 NOT_DRIVING = ("input", "power_in", "power_out", "no_connect")
+
+# Parts confirmed for each role. A part not listed is not confirmed, so its row is not OK.
+SERVO_PARTS = frozenset({"servo-hobby"})
+CONTACT_PARTS = frozenset({"microswitch-spdt"})
+FOUL_RECEIVER_PARTS = frozenset({"ir-foul-sensor"})       # D-416: TSSP4038 receiver
+FOUL_EMITTER_PARTS = frozenset({"ir-foul-emitter"})       # D-416: TSAL6200 emitter
+TURNOUT_PARTS = SERVO_PARTS | CONTACT_PARTS | FOUL_RECEIVER_PARTS | FOUL_EMITTER_PARTS
 
 
 def _subject(turnout: cm.Turnout) -> str:
@@ -45,6 +64,27 @@ def _subject(turnout: cm.Turnout) -> str:
 
 def _need(turnout: cm.Turnout, fact: str) -> str:
     return f"{turnout.id}: {fact}"
+
+
+def _part(wiring: cm.Wiring, place: str) -> str:
+    return wiring.places[place].part
+
+
+def _name(wiring: cm.Wiring, place: str) -> str:
+    return f"{wiring.places[place].ref} {wiring.places[place].title} ({_part(wiring, place)})"
+
+
+def _servo_actuator(wiring: cm.Wiring, turnout: cm.Turnout) -> bool:
+    return turnout.actuator is not None and _part(wiring, turnout.actuator) in SERVO_PARTS
+
+
+def _is_servo(wiring: cm.Wiring, turnout: cm.Turnout) -> bool:
+    return turnout.driver_type == "servo" or _servo_actuator(wiring, turnout)
+
+
+def _is_ground(pin: str) -> bool:
+    name = pin.upper()
+    return name.startswith("GND") or name in ("VSS", "0V", "V-", "NEG")
 
 
 def check_driver(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
@@ -56,6 +96,8 @@ def check_driver(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
         missing.append(_need(turnout, "driver (the controller's output pins, place:PIN)"))
     if missing:
         return cc.Result(subject, check, cc.CANNOT, "The driver is not recorded (D-204: any controller type).", missing)
+    if len(set(turnout.driver)) < len(turnout.driver):
+        return cc.Result(subject, check, cc.FAIL, "A driver pin is recorded twice; each output needs its own pin.")
     pins = [(ref, wiring.pin(ref)) for ref in turnout.driver]
     wanted = cm.DRIVER_PINS.get(turnout.driver_type)
     if wanted is not None and len(pins) != wanted:
@@ -64,6 +106,10 @@ def check_driver(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     bad = [cm.describe_pin(wiring, ref) + f" ({pin.type})" for ref, pin in pins if pin.type in NOT_DRIVING]
     if bad:
         return cc.Result(subject, check, cc.FAIL, "These driver pins cannot drive: " + "; ".join(bad) + ".")
+    if turnout.driver_type != "servo" and _servo_actuator(wiring, turnout):
+        return cc.Result(subject, check, cc.WARN,
+                         f"The actuator {_name(wiring, turnout.actuator)} is a servo part but driver_type is "
+                         f"{turnout.driver_type}; its power is checked as a servo's (D-579).")
     passive = [cm.describe_pin(wiring, ref) for ref, pin in pins if pin.type not in DRIVING_PINS]
     if passive:
         return cc.Result(subject, check, cc.WARN,
@@ -98,22 +144,41 @@ def check_feedback(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
         missing.append(_need(turnout, "feedback_type (microswitch, D-567 JQ-4)"))
     if turnout.feedback_side is None:
         missing.append(_need(turnout, "feedback_side (tie_bar, D-567 JQ-4)"))
+    unconfirmed = [_name(wiring, p) for p in switches if _part(wiring, p) not in CONTACT_PARTS]
+    if unconfirmed:
+        missing.append(_need(turnout, "feedback on confirmed microswitch parts, not " + "; ".join(unconfirmed)))
     if missing:
         return cc.Result(subject, check, cc.CANNOT,
-                         "D-204 asks for a point position sensor on every turnout; it is not fully recorded.", missing)
+                         "D-204 asks for a point position sensor on every turnout; it is not fully recorded "
+                         "or its parts are not confirmed as contacts.", missing)
     names = "; ".join(cm.describe_pin(wiring, ref) for ref in turnout.feedback)
     return cc.Result(subject, check, cc.OK, f"Microswitch contacts on the tie-bar side: {names}.")
 
 
 def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     subject, check = _subject(turnout), "actuator power"
-    if turnout.driver_type is None:
+    servo = _is_servo(wiring, turnout)
+    if turnout.driver_type is None and not servo:
         return cc.Result(subject, check, cc.CANNOT, "The supply rules depend on the driver type.",
                          [_need(turnout, "driver_type")])
-    if turnout.driver_type != "servo":
-        if turnout.power is None:
-            return cc.Result(subject, check, cc.CANNOT, "The actuator's supply is not recorded.",
-                             [_need(turnout, "power (the actuator's supply pin, place:PIN)")])
+    missing = []
+    if turnout.actuator is None:
+        missing.append(_need(turnout, "actuator (the servo, motor or solenoid place)"))
+    if turnout.power is None:
+        missing.append(_need(turnout, "power (the actuator's supply pin, place:PIN)"))
+    if turnout.actuator is not None and turnout.power is not None:
+        if turnout.power[0] != turnout.actuator:
+            return cc.Result(subject, check, cc.FAIL,
+                             f"The power pin {cm.describe_pin(wiring, turnout.power)} is not on the actuator "
+                             f"{_name(wiring, turnout.actuator)}.")
+        pin = wiring.pin(turnout.power)
+        if pin.type != "power_in" or _is_ground(pin.name):
+            return cc.Result(subject, check, cc.FAIL,
+                             f"{cm.describe_pin(wiring, turnout.power)} ({pin.type}) is not the actuator's "
+                             "supply input.")
+    if not servo:
+        if missing:
+            return cc.Result(subject, check, cc.CANNOT, "The actuator or its supply is not recorded.", missing)
         return cc.Result(subject, check, cc.SKIP,
                          f"Supply rules for a {turnout.driver_type} are outside these checks; supply "
                          f"{cm.describe_pin(wiring, turnout.power)} is recorded.")
@@ -124,9 +189,18 @@ def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
         return cc.Result(subject, check, cc.FAIL,
                          "With the servo unpowered between moves, the Peco over-centre spring holds the blades "
                          f"(D-579); spring is recorded as {turnout.spring}.")
-    missing = []
-    if turnout.power is None:
-        missing.append(_need(turnout, "power (the servo's supply pin, place:PIN)"))
+    if turnout.switch is not None:
+        controllers = {place for place, _ in turnout.driver}
+        if turnout.switch == turnout.actuator or turnout.switch in controllers:
+            return cc.Result(subject, check, cc.FAIL,
+                             f"The switch {_name(wiring, turnout.switch)} is the actuator or the controller "
+                             "itself, not a separate switching part (D-579).")
+        if _part(wiring, turnout.switch) in TURNOUT_PARTS:
+            return cc.Result(subject, check, cc.FAIL,
+                             f"The switch {_name(wiring, turnout.switch)} is a servo, contact or foul sensor "
+                             "part, not a switching part (D-579).")
+    if turnout.actuator is not None and not _servo_actuator(wiring, turnout):
+        missing.append(_need(turnout, f"actuator on a confirmed servo part, not {_name(wiring, turnout.actuator)}"))
     if turnout.power_switched is None:
         missing.append(_need(turnout, "power_switched (true: on only during a move, D-579)"))
     elif turnout.switch is None:
@@ -147,13 +221,58 @@ def check_foul(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     if not turnout.foul_sensors:
         return cc.Result(subject, check, cc.CANNOT,
                          "No IR foul sensor is recorded; the foul check comes before any throw (D-001, D-204).",
-                         [_need(turnout, "foul_sensors (the IR foul sensors' places)")])
+                         [_need(turnout, "foul_sensors (the IR foul beam's receiver and emitter places, D-416)")])
+    missing = []
+    unconfirmed = [_name(wiring, p) for p in turnout.foul_sensors
+                   if _part(wiring, p) not in FOUL_RECEIVER_PARTS | FOUL_EMITTER_PARTS]
+    if unconfirmed:
+        missing.append(_need(turnout, "foul_sensors on confirmed IR foul beam parts, not " + "; ".join(unconfirmed)))
+    if not any(_part(wiring, p) in FOUL_RECEIVER_PARTS for p in turnout.foul_sensors):
+        missing.append(_need(turnout, "the foul beam's receiver (TSSP4038, D-416)"))
+    if not any(_part(wiring, p) in FOUL_EMITTER_PARTS for p in turnout.foul_sensors):
+        missing.append(_need(turnout, "the foul beam's emitter (TSAL6200, D-416)"))
+    if missing:
+        return cc.Result(subject, check, cc.CANNOT,
+                         "The IR foul beam is not fully recorded or its parts are not confirmed (D-416).", missing)
     names = "; ".join(f"{wiring.places[p].ref} {wiring.places[p].title}" for p in turnout.foul_sensors)
     return cc.Result(subject, check, cc.OK,
-                     f"Foul sensors modelled: {names}. The foul check itself runs outside Cirkitt.")
+                     f"Foul beam modelled: {names}. The foul check itself runs outside Cirkitt.")
 
 
-CHECKS = (check_driver, check_feedback, check_power, check_foul)
+def _uses(turnout: cm.Turnout) -> List[Tuple[str, str]]:
+    """What a turnout uses, one entry per use: (thing, role). A thing listed twice is a double use."""
+    uses = [(f"pin {p}:{n}", "driver pin") for p, n in turnout.driver]
+    uses += [(f"place {p}", "contact") for p in dict.fromkeys(place for place, _ in turnout.feedback)]
+    uses += [(f"place {p}", "foul sensor") for p in turnout.foul_sensors]
+    if turnout.actuator is not None:
+        uses.append((f"place {turnout.actuator}", "actuator"))
+    if turnout.switch is not None:
+        uses.append((f"place {turnout.switch}", "switch"))
+    return uses
+
+
+def check_double_use(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
+    subject, check = _subject(turnout), "double use"
+    users: Dict[str, List[str]] = {}
+    for other in wiring.turnouts:
+        for thing, role in _uses(other):
+            users.setdefault(thing, []).append(f"{other.id} {role}")
+    twice = [f"{thing} ({', '.join(users[thing])})" for thing in dict.fromkeys(t for t, _ in _uses(turnout))
+             if len(users[thing]) > 1]
+    if twice:
+        return cc.Result(subject, check, cc.FAIL, "Used twice, within this turnout or by another: "
+                         + "; ".join(twice) + ". Each turnout needs its own (D-527).")
+    return cc.Result(subject, check, cc.OK,
+                     "No driver pin, actuator, switch, contact or foul sensor of this turnout is used twice.")
+
+
+def check_power_up(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
+    return cc.Result(_subject(turnout), "power-up", cc.SKIP,
+                     "D-204: nothing moves at power-up. Not checked here (for example an output-enable pull-up "
+                     "on the driver); check it on the build.")
+
+
+CHECKS = (check_driver, check_feedback, check_power, check_foul, check_double_use, check_power_up)
 
 
 def check_turnouts(wiring: cm.Wiring) -> List[cc.Result]:

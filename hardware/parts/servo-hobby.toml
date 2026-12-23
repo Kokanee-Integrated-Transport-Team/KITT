@@ -2,10 +2,8 @@ id = "servo-hobby"
 title = "Hobby servo, three-wire (generic, model not chosen)"
 generic = true
 notes = [
-    "Generic: the turnout servo model is not chosen (D-204, Q-033). No rating here is from a datasheet.",
-    "UNVERIFIED: supply 4.8 to 6.0 V, the range commonly printed for small hobby servos. Not used by any check; record the chosen model's datasheet value.",
-    "UNVERIFIED: stall current, the figure that sizes the 5 V servo supply (inventory.toml). Not recorded until a model is chosen.",
-    "UNVERIFIED: signal is a 50 Hz pulse, about 1 to 2 ms wide, at logic level. Check against the chosen model.",
+    "Generic: the turnout servo model is not chosen (D-204, Q-033). No datasheet was read for this file, so no rating is recorded: supply voltage, stall current and pulse timing come from the chosen model's datasheet (D-527).",
+    "UNVERIFIED: SIG typed input is an assumption (a servo's control line is an input on the servo side); check it on the chosen model.",
     "Wire colours differ by maker; the pin names, not the colours, are what wires use.",
     "D-579: powered only during a move; the Peco over-centre spring holds the blades between moves.",
 ]
@@ -14,13 +12,13 @@ notes = [
 name = "SIG"
 number = "1"
 type = "input"
-notes = ["Control pulse in."]
+notes = ["Control pulse in. UNVERIFIED type, see the part notes."]
 
 [[pins]]
 name = "V+"
 number = "2"
 type = "power_in"
-notes = ["Servo supply. UNVERIFIED range, see the part notes."]
+notes = ["Servo supply. No rating recorded."]
 
 [[pins]]
 name = "GND"
