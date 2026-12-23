@@ -54,18 +54,16 @@ part = "arduino-mega-2560"
 ref = "U1"
 status = "known"
 pullups = ["D24"]
-notes = [
-    "kitt_mega sets INPUT_PULLUP on D24 (the BD20 output). From PR 96.",
-    "kitt_mega also sets one on D17 for the Grove reader; that reader is removed under D-341, so D17 is not listed here.",
-]
+notes = ["kitt_mega sets INPUT_PULLUP on D24 (the BD20 output). From PR 96.", "kitt_mega also sets one on D17 for the Grove reader; that reader is removed under D-341, so D17 is not listed here."]
 
 [[place]]
 id = "lamp_r_green"
 part = "resistor"
 ref = "R1"
 title = "Track-power lamp green resistor, 220 ohm"
-ohms = 220.0                           # inventory lamp_green (owner, 2026-12-11)
+ohms = 220.0
 status = "placeholder"
+notes = ["220 ohm from inventory lamp_green (owner, 2026-12-11)."]
 
 [[place]]
 id = "lamp_led_green"
@@ -79,8 +77,9 @@ id = "lamp_r_red"
 part = "resistor"
 ref = "R2"
 title = "Track-power lamp red resistor, 220 ohm"
-ohms = 220.0                           # inventory lamp_red (owner, 2026-12-11)
+ohms = 220.0
 status = "placeholder"
+notes = ["220 ohm from inventory lamp_red (owner, 2026-12-11)."]
 
 [[place]]
 id = "lamp_led_red"
@@ -94,8 +93,9 @@ id = "lamp_r_yellow"
 part = "resistor"
 ref = "R3"
 title = "Track-power lamp yellow resistor, 220 ohm"
-ohms = 220.0                           # inventory lamp_yellow (owner, 2026-12-11)
+ohms = 220.0
 status = "placeholder"
+notes = ["220 ohm from inventory lamp_yellow (owner, 2026-12-11)."]
 
 [[place]]
 id = "lamp_led_yellow"
@@ -103,9 +103,7 @@ part = "led"
 ref = "D3"
 title = "Track-power lamp yellow LED"
 status = "placeholder"
-notes = [
-    "The lamp was confirmed by the owner by eye on 2026-12-11 with kitt_mega 1, before the 2026-12-15 fault. The post-fault pin test (PR 146) covers the Mega's pins, not the LEDs, so these places stay placeholder.",
-]
+notes = ["The lamp was confirmed by the owner by eye on 2026-12-11 with kitt_mega 1, before the 2026-12-15 fault. The post-fault pin test (PR 146) covers the Mega's pins, not the LEDs, so these places stay placeholder."]
 
 # -- wires ----------------------------------------------------------------------------------------
 
@@ -172,11 +170,11 @@ notes = ["From PR 96. kitt_mega reads detector B1 on D24 (firmware/arduino/kitt_
 [[wires]]
 id = "W008"
 from = "bd20:GND"
-to = "mega:GND1"                       # UNVERIFIED: which Mega GND pin is not recorded (all GND pins are bridged in the part)
+to = "mega:GND1"
 net = "GND"
 link = "mega -> bd20"
 status = "placeholder"
-notes = ["From PR 96."]
+notes = ["From PR 96. UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
 
 [[wires]]
 id = "W009"
@@ -196,9 +194,10 @@ status = "placeholder"
 [[wires]]
 id = "W011"
 from = "lamp_led_green:K"
-to = "mega:GND3"                       # UNVERIFIED: which Mega GND pin is not recorded (all GND pins are bridged in the part)
+to = "mega:GND3"
 net = "GND"
 status = "placeholder"
+notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
 
 [[wires]]
 id = "W012"
@@ -218,9 +217,10 @@ status = "placeholder"
 [[wires]]
 id = "W014"
 from = "lamp_led_red:K"
-to = "mega:GND3"                       # UNVERIFIED: which Mega GND pin is not recorded (all GND pins are bridged in the part)
+to = "mega:GND3"
 net = "GND"
 status = "placeholder"
+notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
 
 [[wires]]
 id = "W015"
@@ -240,6 +240,7 @@ status = "placeholder"
 [[wires]]
 id = "W017"
 from = "lamp_led_yellow:K"
-to = "mega:GND3"                       # UNVERIFIED: which Mega GND pin is not recorded (all GND pins are bridged in the part)
+to = "mega:GND3"
 net = "GND"
 status = "placeholder"
+notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
