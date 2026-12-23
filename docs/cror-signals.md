@@ -573,7 +573,8 @@ note.
 
 - **Signals:** the facing signal of a siding's entrance turnout shows only 439 or 438 on the route into the siding
   (D-649 (a)); the reference model applies this per route (`zone_entrance`) and the controller refuses anything else
-  with its points set into the zone (`zone_position`). Read per route, the same signal keeps its normal aspects on
+  with its points set into the zone (`zone_position`). This per-route reading is provisional, pending Q16, and is
+  kept in one place in the code so it is easy to change. Read per route, the same signal keeps its normal aspects on
   the main; read per signal, the oval's T1F and T2F could never clear the main once the north bypass is a beer zone
   (D-642). Owner question Q16.
 - **Arm signals:** each zone arm gets its own signal at the arm (D-649 (b)), at both ends of each siding (D-651).
