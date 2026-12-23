@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v112 LIVE** as `1798013926-6071` (published by Bassam II over v111 `1798013001-c4cc`; live sha256 checked
+  identical). Next build goes on v112. Waiting on the owner's look at the new trees.
 - v112, sent to Bassam II 08:17 UTC 2026-12-23 at `scratchpad/dash/v112.html`, sha256 `4f32fcd7` (407,344 bytes), on
   v111: owner 'remove the lights from the trees ... more like dr suess and vary ... in ways other than size'. No
   bulbs; TREES settings per tree [x, h, phone, lean, tiers, hem flare|puff, top hook|ball, shade, width]; S-bent
