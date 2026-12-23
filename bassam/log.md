@@ -420,3 +420,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 01:52 UTC: R-12 open as #258 (7f195dc), CI pass, sent to Ron XX. #255 changes (R1-R3), round started. meta/prs v233 (25 open). Running: mains ERC, wiring data, #255 round.
 - 2026-12-23 01:53 UTC: owner OK: #120 closed with the note shown (branch feature/cirkitt-regulator-check kept at ee54e2a). The note says #98 is closed; #98 closes after job 7.
 - 2026-12-23 01:57 UTC: Q-198 SAFETY card created (riley316's unloader bench test before USB isolators). joe-braun-FLOW's R-wall-hatch start report already on the board. #255 round d2164e3 sent to Ron; job 8 (link_admin UTF-8) started on Sonnet.
+- 2026-12-23 01:58 UTC: job 8 open as #259 (link_admin UTF-8), CI pass, sent to Ron XX. Job 9 (backlog 2 docs, 3 fixes; Sonnet) started. Usage 5-hour 30 %, weekly 63 %.
