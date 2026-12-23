@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v102 LIVE** as `1797992400-4c26` (published by Bassam II, over v101 `1797989639-66d7`; live sha256 checked
+  identical by read_file). Next build goes on v102.
 - v102, sent to Bassam II 02:18 UTC 2026-12-23 at `scratchpad/dash/v102.html`, sha256 `9d1520fc` (381,356 bytes), on
   v101: owner, 'the date time appears glitchy'. The 'Ron checked N min ago' text change restarted the ticker; now a
   rebuild keeps its place (--tdel from the effect's computed progress, not currentTime, which leaves out the delay),
