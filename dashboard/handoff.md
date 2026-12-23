@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v111 LIVE** as `1798013001-c4cc` (published by Bassam II 08:03 UTC 2026-12-23 over v110 `1798010399-b96c`; live
+  sha256 checked identical). Next build goes on v111. Waiting on the owner's look at the trees.
 - v111, sent to Bassam II 08:01 UTC 2026-12-23 at `scratchpad/dash/v111.html`, sha256 `22b5989c` (404,815 bytes), on
   v110: owner 'add little pine trees the collect snow on them ... same theme/style as the snow and the lights'. The
   bank is a back drift, .trees (8 SVG pines, 4 on phones) and a front drift, rising together; tier then cap; bulbs
