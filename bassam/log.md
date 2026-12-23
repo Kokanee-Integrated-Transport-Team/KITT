@@ -388,3 +388,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 00:29 UTC: #250 round 11539b3 and #252 round 14f26bd (D-497 guard on Save, Export, Build Export; page-build gate test), CI pass on both; sent to Ron XX. No workers running.
 - 2026-12-23 00:31 UTC: dlog/D-600 written (site measurements later; refines D-550). #250 set ready at 11539b3 (meta/prs v227) on Ron XX's word.
 - 2026-12-23 00:33 UTC: #252 set ready at 14f26bd (meta/prs v228) on Ron XX's word. #250 and #252 wait on the owner's approval. Later item: test_link_admin reads GUI source without encoding='utf-8' (two tests fail on Windows, also on main), a one-line PR when there is a slot.
+- 2026-12-23 00:33 UTC: Ron XX queue call for #250 at 11539b3 (D-601; owner's row verified on the board). dlog/D-601 written. Not queued: waiting for the owner's own yes on D-599 in this session.
