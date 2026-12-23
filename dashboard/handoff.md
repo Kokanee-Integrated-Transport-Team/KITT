@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v113 LIVE** as `1798016828-1b7a` (published by Bassam II over v112 `1798013926-6071`; live sha256 checked
+  identical). Next build goes on v113; drop the stale '// a leaning, wobbly stack' comment after cxAt then.
 - v113, sent to Bassam II 09:05 UTC 2026-12-23 at `scratchpad/dash/v113.html`, sha256 `4967c3f1` (407,175 bytes), on
   v112: owner (circled odd tier tips) 'please revise', 'make the tree more continous', 'remove the balls from the top
   of the trees'. Straight lean, apex under the tier above, hT 1.9 step, puff taper and k [0.6, 0.55], simpler flare
