@@ -11,10 +11,25 @@ signal, the next signal, and the route's speed (Slow when any turnout on it is d
 join each other directly, with no block between (a crossover), are part of one route and get no signal
 between them. A dead end ahead gives no next signal, which the aspect logic treats as Stop (411 or 435
 at most). A turnout leg with nothing connected gives no route: no signal ever clears onto undescribed
-track, and a location left with no route is dropped (``incomplete`` lists both). A turnout met twice on
-one path is refused, and so is any track that reverses a train's direction (a balloon, a reversing loop, a
-wye: ``reversing`` finds them by giving every block and turnout one running direction), with
-CrorLayoutError, until reversing sections are designed (docs/cror-signals.md Q10).
+track, and a location left with no route is dropped. ``incomplete`` lists such legs and turnouts.
+
+Refused with CrorLayoutError, by ``locations`` and so by ``load``:
+
+- a route whose next signal is not itself a location in the result (its turnout has no connected way on, or
+  is not in the turnouts given): the signal before it would clear toward a stopping point that does not
+  exist. ``incomplete`` lists each such route instead of refusing it;
+- a turnout on the track that is not in the turnouts given: its legs would have no signals. ``incomplete``
+  lists it instead of refusing it;
+- a turnout met twice on one path;
+- any track that reverses a train's direction (a balloon, a reversing loop, a wye: ``reversing`` finds them by
+  giving every block and turnout one running direction), until reversing sections are designed
+  (docs/cror-signals.md Q10).
+
+A layout that is not refused can still have open legs: a caller must treat a non-empty ``incomplete`` as not
+usable for running.
+
+Not produced here: arm signals (D-649, docs/cror-signals.md 3.10) and block signals, which wait for Q10. The
+zone-entrance limit (D-649, D-669) is applied in cror_aspects (zone_entrance, zone_position), not here.
 
 The track description is the ``connections`` list of the layout folder's block_signals.toml, validated
 by ``link_signals.parse_signals``. Pure functions: no I/O apart from ``load``, no device, no command.
@@ -158,9 +173,9 @@ def _walk(track: ls.Track, signal: str, turnout: str, leg_in: str) -> List[Route
     return routes
 
 
-def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
-    """Every signal location, keyed by name (``T1F``, ``T1M``, ``T1S``), in turnout order. Raises
-    CrorLayoutError on track that reverses a train (``reversing``) until Q10."""
+def _locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
+    """``locations`` without the check that every next signal is a location. Not for signals: only
+    ``locations`` and ``incomplete`` use it."""
     turned = reversing(track)
     if turned:
         raise CrorLayoutError("reversing track, not supported until reversing sections are designed (Q10): "
@@ -178,22 +193,54 @@ def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
     return out
 
 
+def _missing_next(locs: Mapping[str, Location]) -> List[str]:
+    """One line per route whose next signal is not a location in ``locs``."""
+    return [f"{loc.name}: route over {', '.join(f'{t} {p}' for t, p in route.turnouts)} leads to "
+            f"{route.next_signal}, which is not a signal location"
+            for loc in locs.values() for route in loc.routes
+            if route.next_signal is not None and route.next_signal not in locs]
+
+
+def _not_given(track: ls.Track, turnouts: Sequence[str]) -> List[str]:
+    """One line per turnout that is on the track but not in ``turnouts``."""
+    return [f"{owner}: on the track but not in the turnouts given"
+            for owner in sorted({p.owner for p in track.peers})
+            if owner not in track.blocks and owner not in turnouts]
+
+
+def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
+    """Every signal location, keyed by name (``T1F``, ``T1M``, ``T1S``), in turnout order. Every route's next
+    signal is None or a key of the result. ``turnouts`` must name every turnout on the track. Raises
+    CrorLayoutError when it does not, when a route's next signal is not a location, when a route meets a
+    turnout twice, and on track that reverses a train (``reversing``) until Q10."""
+    out = _locations(track, turnouts)
+    missing = _not_given(track, turnouts) + _missing_next(out)
+    if missing:
+        raise CrorLayoutError("incomplete track: " + "; ".join(missing))
+    return out
+
+
 def incomplete(track: ls.Track, turnouts: Sequence[str]) -> List[str]:
-    """One line per turnout leg with nothing connected, and per turnout with no signal location at all.
-    Such legs get no route and such turnouts no signals (docs/cror-signals.md 5.2)."""
+    """One line per turnout leg with nothing connected, per turnout with no signal location at all, per
+    turnout on the track that ``turnouts`` leaves out, and per route whose next signal is not a location.
+    Such legs get no route and such turnouts no signals (docs/cror-signals.md 5.2); ``locations`` refuses
+    the last two. A layout with any line here must not be used for running. Raises CrorLayoutError only where ``locations`` does for another
+    reason (reversing track, a turnout met twice)."""
     problems: List[str] = []
-    locs = locations(track, turnouts)
+    locs = _locations(track, turnouts)
     for tn in turnouts:
         for leg in (TRUNK, STRAIGHT, DIVERGING):
             if track.peers.get(ls.Port(tn, leg)) is None:
                 problems.append(f"{tn}.{leg}: nothing connected")
         if not any(loc.turnout == tn for loc in locs.values()):
             problems.append(f"{tn}: no signal location")
-    return problems
+    return problems + _not_given(track, turnouts) + _missing_next(locs)
 
 
 def load(folder: pathlib.Path, blocks: Sequence[str], turnouts: Sequence[str]) -> Dict[str, Location]:
-    """Read ``folder``/block_signals.toml and work out the signal locations."""
+    """Read ``folder``/block_signals.toml and work out the signal locations. Refuses (CrorLayoutError) what
+    ``locations`` refuses, a route to a missing next signal included. It does not refuse every open leg: a
+    caller must also call ``incomplete`` and treat a non-empty list as not usable for running."""
     with open(folder / "block_signals.toml", "rb") as fh:
         data = tomllib.load(fh)
     track = ls.parse_signals({"connections": data.get("connections")}, blocks, turnouts)
@@ -202,16 +249,14 @@ def load(folder: pathlib.Path, blocks: Sequence[str], turnouts: Sequence[str]) -
 
 def chain(locs: Mapping[str, Location], start: str, positions: Mapping[str, str], limit: int = 50) -> List[str]:
     """The signals a train meets from ``start`` with the turnouts set as ``positions``: for a facing
-    signal, the route whose turnouts match ``positions``. Stops at a dead end, an unset turnout or a
-    signal already met."""
+    signal, the route whose turnouts all match ``positions``. Stops at a dead end, an unset turnout, a
+    signal already met or a name that is not in ``locs``, which is not listed: every name returned is a
+    location, and a ``start`` that is not one gives an empty list."""
     seen: List[str] = []
     name: Optional[str] = start
-    while name and name not in seen and len(seen) < limit:
+    while name in locs and name not in seen and len(seen) < limit:
         seen.append(name)
-        loc = locs.get(name)
-        if loc is None:
-            break
-        match = [r for r in loc.routes if all(positions.get(t) == p for t, p in r.turnouts)]
+        match = [r for r in locs[name].routes if all(positions.get(t) == p for t, p in r.turnouts)]
         if len(match) != 1:
             break
         name = match[0].next_signal
