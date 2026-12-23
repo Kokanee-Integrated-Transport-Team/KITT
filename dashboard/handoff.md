@@ -109,6 +109,15 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v104, sent to Bassam II 03:27 UTC 2026-12-23 at `scratchpad/dash/v104.html`, sha256 `09778cae` (382,112 bytes),
+  on v102 through v103 (`baf11844`, not sent separately):
+  - v103, owner 'still lags' (jerky scrolling): the ticker is a Web Animations animation (fixed translate3d keyframes,
+    will-change: transform). Its place is kept through the Animation object (startTime); the loop length is
+    fractional; a resize rebuilds only on a start or stop. Reviewed by workflow wf_31e3aa6d-7eb (three minor
+    stutters fixed).
+  - v104, owner via Bassam II (D-599, 'Approve is enough'): no Go button. An approved PR shows its meta/prs queue line,
+    or 'Approved: Bassam II queues it.' when Ron's review says ready, else 'Approved, not queued: ...'. The pill
+    'Approved: Ron merges it' is now 'Approved'.
 - **v102 LIVE** as `1797992400-4c26` (published by Bassam II, over v101 `1797989639-66d7`; live sha256 checked
   identical by read_file). Next build goes on v102.
 - v102, sent to Bassam II 02:18 UTC 2026-12-23 at `scratchpad/dash/v102.html`, sha256 `9d1520fc` (381,356 bytes), on
