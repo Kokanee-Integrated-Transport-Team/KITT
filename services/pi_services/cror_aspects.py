@@ -1,10 +1,12 @@
 """CROR signal aspects for KITT: the lamp table and the aspect choice (docs/cror-signals.md).
 
 SAFETY. This module is the reference model of when a signal may show anything other than 439 Stop
-(docs/cror-signals.md Parts 3 and 4). It is not the live source of aspects: on the layout EX-RAIL on the
-CSB1 chooses every aspect and sends it as a DCC signal packet, and the turnout controller shows it after
-its own checks (D-001, D-228, D-320). The tests here prove the rules; a later PR generates the EX-RAIL
-code from them. Nothing here sends a command, opens a port or drives a lamp: it takes readings and
+(docs/cror-signals.md Parts 3 and 4). Trains and people driving by hand must obey the signals (D-626), so
+the aspect chosen here also gates movement: no move passes a signal that is not showing a proceed aspect
+for it, and a hand-driven train is capped to the speed its signals permit. It is not the live source of
+aspects: on the layout EX-RAIL on the CSB1 chooses every aspect and sends it as a DCC signal packet, and the
+turnout controller shows it after its own checks (D-001, D-228, D-320). The tests here prove the rules; a
+later PR generates the EX-RAIL code from them. Nothing here sends a command, opens a port or drives a lamp: it takes readings and
 returns an aspect.
 
 The rules, in short:
@@ -208,6 +210,7 @@ class MaxAge:
     next_signal: float = 2.5
     special: float = 2.5     # a 438 special-instruction authorisation
     future_tolerance: float = 0.5   # a reading this far in the future is a clock fault: not fresh
+                                    # (capped at MAX_FUTURE)
 
 
 @dataclass(frozen=True)
@@ -272,6 +275,7 @@ def _number(x) -> bool:
 
 
 MAX_LIMIT = 10.0   # no age limit or window may exceed this (KITT LINK's own report limit)
+MAX_FUTURE = 1.0   # the future tolerance may not exceed this
 
 
 def _limit(x) -> bool:
@@ -304,6 +308,8 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     if not all(_limit(getattr(max_age, f)) for f in
                ("turnout", "block", "district", "reservation", "next_signal", "special", "future_tolerance")):
         return Decision(inputs.signal, STOP, ("age limits not valid",))
+    if max_age.future_tolerance > MAX_FUTURE:
+        return Decision(inputs.signal, STOP, ("future tolerance above its cap",))
     tol = max_age.future_tolerance
     reasons = []
 
@@ -372,7 +378,10 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
 
 def choose_all(inputs: Mapping[str, SignalInputs], now: float,
                max_age: MaxAge = MaxAge()) -> Dict[str, Decision]:
-    """Choose every signal. Each input set already holds its next signal's aspects."""
+    """Choose every signal. Each input set already holds its next signal's aspects. Raises TypeError if
+    ``inputs`` is not a mapping (a caller with no inputs shows nothing, and a dark signal is Stop)."""
+    if not isinstance(inputs, Mapping):
+        raise TypeError("choose_all takes a mapping of signal name to SignalInputs")
     return {name: choose(inp, now, max_age) for name, inp in inputs.items()}
 
 
@@ -438,20 +447,47 @@ class NodeConfig:
     si_438: bool = False                        # a beer special instruction applies here (3.6)
 
 
+def config_problems(config) -> Tuple[str, ...]:
+    """Why ``config`` cannot be used, or () if it can. A pair that no KITT route can have is a problem:
+    a normal-speed route over diverging own points (3.2: a route through a diverging turnout is Slow), a
+    straight own position at a siding-leg signal, a diverging one at a main-leg signal."""
+    if not isinstance(config, NodeConfig):
+        return ("not a NodeConfig",)
+    problems = []
+    if type(config.kind) is not str or config.kind not in KINDS:
+        problems.append(f"signal kind {config.kind!r} not known")
+    if config.si_438 is not True and config.si_438 is not False:
+        problems.append("si_438 must be True or False")
+    if not isinstance(config.positions, tuple) or not config.positions:
+        return tuple(problems) + ("no route pairs",)
+    for pair in config.positions:
+        if not (isinstance(pair, tuple) and len(pair) == 2 and all(type(v) is str for v in pair)):
+            problems.append(f"pair {pair!r} not valid")
+            continue
+        speed, position = pair
+        if speed not in (NORMAL, SLOW) or position not in (STRAIGHT, DIVERGING):
+            problems.append(f"pair {pair!r} not known")
+        elif speed == NORMAL and position == DIVERGING:
+            problems.append("a normal-speed route over diverging own points")
+        elif config.kind == SIDING_LEG and position == STRAIGHT:
+            problems.append("a siding-leg signal with straight own points")
+        elif config.kind == MAIN_LEG and position == DIVERGING:
+            problems.append("a main-leg signal with diverging own points")
+    return tuple(problems)
+
+
 def node_config(kind: str, routes, si_438: bool = False) -> NodeConfig:
     """Build a NodeConfig from ``routes``: (own-turnout position, route speed) pairs, one per route, as
-    cror_layout gives them (the first turnout of a route is the signal's own). Raises ValueError on a
-    value it does not know, so a wrong configuration is found before it reaches a controller."""
-    if kind not in KINDS:
-        raise ValueError(f"signal kind {kind!r} not known")
+    cror_layout gives them (the first turnout of a route is the signal's own). Raises ValueError on any
+    problem ``config_problems`` finds, so a wrong configuration is found before it reaches a controller."""
     pairs = set()
     for position, speed in routes:
-        if position not in (STRAIGHT, DIVERGING) or speed not in (NORMAL, SLOW):
-            raise ValueError(f"route ({position!r}, {speed!r}) not known")
         pairs.add((speed, position))
-    if si_438 is not True and si_438 is not False:
-        raise ValueError("si_438 must be True or False")
-    return NodeConfig(kind, tuple(sorted(pairs)), si_438)
+    config = NodeConfig(kind, tuple(sorted(pairs, key=repr)), si_438)
+    problems = config_problems(config)
+    if problems:
+        raise ValueError("; ".join(problems))
+    return config
 
 
 @dataclass(frozen=True)
@@ -472,8 +508,8 @@ def node_shows(config: NodeConfig, code: Reading, district: Reading, ir: Reading
     point position (STRAIGHT, DIVERGING, MOVING, UNKNOWN or FAULT)."""
     kind = config.kind if isinstance(config, NodeConfig) else None
     name = f"node {kind}"
-    if kind not in KINDS or not isinstance(config.positions, tuple):
-        return Decision(name, STOP, ("signal configuration not valid",))
+    if config_problems(config):
+        return Decision(name, STOP, ("signal configuration not valid",) + config_problems(config))
     if not _number(now):
         return Decision(name, STOP, ("clock not valid",))
     if not all(_limit(getattr(window, f, None)) for f in ("aspect", "district", "sensors")):
@@ -499,6 +535,10 @@ def node_shows(config: NodeConfig, code: Reading, district: Reading, ir: Reading
         reasons.append("IR not clear")
     position = _value(points, now, window.sensors, tol)
     speed = speed_of(rule)
+    if rule != STOP and speed is None:
+        reasons.append(f"aspect {rule} has no speed")
+    if speed == NORMAL and position == DIVERGING:
+        reasons.append("a normal-speed aspect over diverging points")
     if speed is not None and (speed, position) not in config.positions:
         reasons.append(f"points {position or 'unknown or stale'} do not fit a {speed} route at this signal")
     if reasons:

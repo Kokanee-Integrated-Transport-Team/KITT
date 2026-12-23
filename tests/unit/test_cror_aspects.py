@@ -341,9 +341,27 @@ class GoldenTableTests(unittest.TestCase):
              17: "422", 18: "423", 19: "424", 20: "425", 21: "426", 22: "427", 23: "431", 24: "432",
              25: "433", 26: "434", 27: "435", 28: "436", 29: "438"}
 
+    NAMES = {
+        "405": "Clear", "406": "Clear to Limited", "407": "Clear to Medium", "408": "Clear to Diverging",
+        "409": "Clear to Slow", "410": "Clear to Restricting", "411": "Clear to Stop",
+        "412": "Advance Clear to Limited", "413": "Advance Clear to Medium", "414": "Advance Clear to Slow",
+        "414A": "Advance Clear to Diverging", "415": "Advance Clear to Stop", "416": "Limited to Clear",
+        "417": "Limited to Limited", "418": "Limited to Medium", "419": "Limited to Slow",
+        "419A": "Limited to Diverging", "420": "Limited to Restricting", "421": "Limited to Stop",
+        "422": "Medium to Clear", "423": "Medium to Limited", "424": "Medium to Medium", "425": "Medium to Slow",
+        "425A": "Medium to Diverging", "426": "Medium to Restricting", "427": "Medium to Stop",
+        "428": "Diverging to Clear", "429": "Diverging to Stop", "430": "Diverging", "431": "Slow to Clear",
+        "432": "Slow to Limited", "432A": "Diverging to Limited", "433": "Slow to Medium",
+        "433A": "Diverging to Medium", "434": "Slow to Slow", "434A": "Diverging to Diverging",
+        "435": "Slow to Stop", "436": "Restricting", "438": "Take or Leave Siding or Other Track", "439": "Stop",
+    }
+
     def test_lamp_table(self):
         got = {r: (a.lamps, a.dv, a.used) for r, a in ca.ASPECTS.items()}
         self.assertEqual(got, self.LAMPS)
+
+    def test_names(self):
+        self.assertEqual({r: a.name for r, a in ca.ASPECTS.items()}, self.NAMES)
 
     def test_438_lamps(self):
         self.assertEqual(ca.ASPECTS["438"].lamps, "R/R/fR")
@@ -407,6 +425,13 @@ class NodeTests(unittest.TestCase):
         self.assertEqual(self.shows(throat, "435", ca.STRAIGHT).aspect, "435")
         self.assertEqual(self.shows(ORDINARY["F"], "435", ca.STRAIGHT).aspect, "439")
 
+    def test_438_needs_proven_fitting_points(self):
+        for points in (fresh(ca.MOVING), fresh(ca.UNKNOWN), fresh(ca.FAULT), fresh(ca.STRAIGHT),
+                       R(ca.DIVERGING, NOW - 100), ca.MISSING):
+            d = self.shows(BEER_S, "438", points=points)
+            self.assertEqual(d.aspect, "439", points)
+        self.assertEqual(self.shows(BEER_F, "438", ca.STRAIGHT).aspect, "439")
+
     def test_438_only_with_a_special_instruction(self):
         for config in ORDINARY.values():
             position = ca.STRAIGHT if config.kind == "M" else ca.DIVERGING
@@ -428,7 +453,7 @@ class NodeTests(unittest.TestCase):
 
     def test_never_shows_an_unused_aspect(self):
         every = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.STRAIGHT, ca.SLOW),
-                                     (ca.DIVERGING, ca.NORMAL), (ca.DIVERGING, ca.SLOW)], si_438=True)
+                                     (ca.DIVERGING, ca.SLOW)], si_438=True)
         for rule, aspect in ca.ASPECTS.items():
             if aspect.used or aspect.dv:
                 continue
@@ -436,9 +461,23 @@ class NodeTests(unittest.TestCase):
                 self.assertEqual(self.shows(every, rule, position).aspect, "439", (rule, position))
 
     def test_bad_configuration(self):
-        for config in (None, "F", ca.NodeConfig("X", ()), ca.NodeConfig("F", [("normal", "straight")])):
-            d = ca.node_shows(config, fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW)
-            self.assertEqual(d.aspect, "439", config)
+        for config in (None, "F", ca.NodeConfig("X", ()), ca.NodeConfig("F", [("normal", "straight")]),
+                       ca.NodeConfig("X", (("normal", "straight"),)),
+                       ca.NodeConfig("F", (("normal", "moving"),)), ca.NodeConfig("F", (("normal", "fault"),)),
+                       ca.NodeConfig("F", (("normal", "unknown"),)), ca.NodeConfig("F", (("normal", None),)),
+                       ca.NodeConfig("F", (("normal", "diverging"),)),
+                       ca.NodeConfig("S", (("slow", "straight"),)), ca.NodeConfig("M", (("slow", "diverging"),)),
+                       ca.NodeConfig("F", (("normal", "straight"),), si_438="yes"),
+                       ca.NodeConfig("F", ("normal",))):
+            for points in (ca.STRAIGHT, ca.DIVERGING, ca.MOVING, ca.FAULT, ca.UNKNOWN):
+                d = ca.node_shows(config, fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(points), NOW)
+                self.assertEqual(d.aspect, "439", (config, points))
+                self.assertTrue(d.reasons)
+        for kind, pairs in (("F", [(ca.DIVERGING, ca.NORMAL)]), ("S", [(ca.STRAIGHT, ca.NORMAL)]),
+                            ("S", [(ca.DIVERGING, ca.NORMAL)]), ("M", [(ca.DIVERGING, ca.SLOW)]),
+                            ("S", [(ca.STRAIGHT, ca.SLOW)])):
+            with self.assertRaises(ValueError, msg=(kind, pairs)):
+                ca.node_config(kind, pairs)
         with self.assertRaises(ValueError):
             ca.node_config("X", [])
         with self.assertRaises(ValueError):
@@ -484,17 +523,41 @@ class MoreChooseTests(unittest.TestCase):
         self.assertIn("route has no turnouts", d.reasons)
 
     def test_limit_ceiling(self):
-        for limits in (ca.MaxAge(block=1e9), ca.MaxAge(turnout=ca.MAX_LIMIT + 0.1)):
+        self.assertEqual(ca.MAX_LIMIT, 10.0)
+        self.assertEqual(ca.MAX_FUTURE, 1.0)
+        for limits in (ca.MaxAge(block=1e9), ca.MaxAge(turnout=ca.MAX_LIMIT + 0.001),
+                       ca.MaxAge(future_tolerance=ca.MAX_FUTURE + 0.001), ca.MaxAge(future_tolerance=10.0)):
             self.assertEqual(ca.choose(good(), NOW, limits).aspect, "439", limits)
+        self.assertEqual(ca.choose(good(), NOW, ca.MaxAge(turnout=10.0, block=10.0)).aspect, "405")
+        self.assertEqual(ca.choose(good(), NOW, ca.MaxAge(future_tolerance=1.0)).aspect, "405")
+        w = ca.NodeWindow(aspect=10.0)
+        d = ca.node_shows(ORDINARY["F"], R(1, NOW - 10.0), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW, w)
+        self.assertEqual(d.aspect, "405")
+        w = ca.NodeWindow(aspect=10.001)
+        d = ca.node_shows(ORDINARY["F"], fresh(1), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW, w)
+        self.assertEqual(d.aspect, "439")
 
     def test_malformed_input_gives_stop_not_an_exception(self):
+        class FakeTurnout:
+            turnout = "T1"
+            wanted = ca.STRAIGHT
+
+        class FakeBlock:
+            block = "north_main"
+
         for inputs in (None, "T1F", replace(good(), blocks="ab"), replace(good(), turnouts=(None,)),
                        replace(good(), turnouts=(ca.TurnoutInput(["T1"], ca.STRAIGHT),)),
-                       replace(good(), blocks=[block()])):
-            self.assertEqual(ca.choose(inputs, NOW).aspect, "439", inputs)
+                       replace(good(), blocks=[block()]), replace(good(), turnouts=(FakeTurnout(),)),
+                       replace(good(), blocks=(FakeBlock(),))):
+            d = ca.choose(inputs, NOW)
+            self.assertEqual(d.aspect, "439", inputs)
+            self.assertTrue(d.reasons, inputs)
         self.assertEqual(ca.choose(good(), NOW, max_age=None).aspect, "439")
         self.assertEqual(ca.lamps([]), ca.ASPECTS["439"].heads)
         self.assertEqual(ca.code_of([]), 0)
+        for bad in (None, 1, "x", []):
+            with self.assertRaises(TypeError):
+                ca.choose_all(bad, NOW)
 
 
 class PurityTests(unittest.TestCase):
@@ -502,7 +565,8 @@ class PurityTests(unittest.TestCase):
 
     ALLOWED = {"__future__", "math", "dataclasses", "typing"}
     BANNED = {"open", "__import__", "exec", "eval", "compile", "importlib", "SerialTransport", "send_command",
-              "print", "input"}
+              "print", "input", "sys", "modules", "__builtins__", "builtins", "__globals__", "globals", "vars",
+              "breakpoint"}
 
     def test_imports_and_names(self):
         import ast
