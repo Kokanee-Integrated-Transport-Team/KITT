@@ -396,3 +396,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 00:48 UTC: owner took T-cror-signals (row verified): tasks v2, answers written. W-mega-firmware-chain is ours: task card v2; #118 (OpenSCAD now installed by the owner's word) and a new R-12 PR start at 01:41 UTC.
 - 2026-12-23 00:50 UTC: Ron XX: #246 READY at 2cc21b8; set ready in meta/prs v229 on his word. Needs the owner's approval; #249 after #246 merges.
 - 2026-12-23 00:51 UTC: #250 QUEUED by Bassam II at 00:50:40 UTC (position 1), enqueuePullRequest expectedHeadOid 11539b3, on the owner's own queue-go row go-250-11539b3 (00:49:40) and approval pr-250-11539b3; GitHub head checked. First enqueue by Bassam (D-599).
+- 2026-12-23 00:52 UTC: #252 QUEUED at 00:52:02 UTC (position 2), expectedHeadOid 14f26bd, on the owner's go row go-252-14f26bd and approval pr-252-14f26bd; GitHub head checked.
