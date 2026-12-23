@@ -516,6 +516,23 @@ class NodeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ca.node_config("F", [], si_438="yes")
 
+    def test_more_config_gaps(self):
+        class MyConfig(ca.NodeConfig):
+            pass
+
+        bad = (MyConfig("S", (("slow", "diverging"),)),
+               ca.NodeConfig("S", (("slow", "straight"), ("slow", "diverging"))),     # bad pair first
+               ca.NodeConfig("S", (("slow",), ("slow", "diverging"))),                # short pair
+               ca.NodeConfig("S", (("slow", "diverging", "x"),)))                     # long pair
+        for config in bad:
+            d = self.shows(config, "431", ca.DIVERGING)
+            self.assertEqual(d.aspect, "439", config)
+            self.assertTrue(d.reasons)
+        with self.assertRaises(ValueError):
+            ca.node_config("S", [(ca.DIVERGING, ca.SLOW)], si_438=1)
+        d = ca.node_shows(ORDINARY["F"], (1, NOW), fresh(ca.LIVE), fresh(ca.CLEAR), fresh(ca.STRAIGHT), NOW)
+        self.assertEqual(d.aspect, "439")
+
     def test_bad_windows(self):
         for w in (ca.NodeWindow(sensors=float("inf")), ca.NodeWindow(aspect=-1.0), ca.NodeWindow(district=True),
                   ca.NodeWindow(aspect=1e9), ca.NodeWindow(sensors=ca.MAX_LIMIT + 0.1)):
@@ -547,6 +564,49 @@ class MoreChooseTests(unittest.TestCase):
         self.assertEqual(ca.choose(good(blocks=(block(district=R(ca.LIVE, NOW - limit)),)), NOW).aspect, "405")
         self.assertEqual(ca.choose(good(blocks=(block(district=R(ca.LIVE, NOW - limit - 0.01)),)), NOW).aspect,
                          "439")
+
+    def test_default_windows_pinned(self):
+        # docs/cror-signals.md 3.4 and 4.4: a change here is a change to the doc, made on purpose.
+        self.assertEqual(ca.MaxAge(), ca.MaxAge(turnout=2.5, block=2.0, district=1.0, reservation=2.5,
+                                                next_signal=2.5, special=2.5, future_tolerance=0.5))
+        self.assertEqual(ca.NodeWindow(), ca.NodeWindow(aspect=2.5, district=1.0, sensors=0.5))
+
+    def test_subclassed_inputs_refused(self):
+        class Hollow(tuple):
+            def __iter__(self):
+                return iter(())
+
+            def __len__(self):
+                return 1
+
+        bad_t = Hollow((turnout(lined=fresh(ca.DIVERGING), foul=fresh(ca.FOULED), lock=fresh("free")),))
+        bad_b = Hollow((block(occupancy=fresh(ca.OCCUPIED), district=fresh("dead")),))
+        for inputs in (replace(good(), turnouts=bad_t), replace(good(), blocks=bad_b)):
+            d = ca.choose(inputs, NOW)
+            self.assertEqual(d.aspect, "439")
+            self.assertTrue(d.reasons)
+
+        class MySignalInputs(ca.SignalInputs):
+            pass
+
+        class MyMaxAge(ca.MaxAge):
+            pass
+
+        self.assertEqual(ca.choose(MySignalInputs(**good().__dict__), NOW).aspect, "439")
+        self.assertEqual(ca.choose(good(), NOW, MyMaxAge()).aspect, "439")
+        self.assertEqual(ca.choose(good(), NOW, ca.MaxAge(future_tolerance="0.5")).aspect, "439")
+
+        class S(str):
+            pass
+
+        self.assertEqual(ca.choose(good(speed=S(ca.NORMAL)), NOW).aspect, "439")
+        self.assertEqual(ca.choose(good(turnouts=(turnout(wanted=S(ca.STRAIGHT)),)), NOW).aspect, "439")
+
+    def test_438_only_off_the_own_diverging_leg(self):
+        # a throat route: straight at the signal's own turnout, diverging at a second one
+        ts = (turnout("T7", ca.STRAIGHT), turnout("T8", ca.DIVERGING))
+        throat = good(ca.SLOW, "439", turnouts=ts, special_438=fresh(ca.AUTHORISED))
+        self.assertEqual(ca.choose(throat, NOW).aspect, "435")
 
     def test_route_with_no_turnouts(self):
         d = ca.choose(good(turnouts=()), NOW)

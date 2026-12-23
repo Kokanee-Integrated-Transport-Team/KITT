@@ -300,9 +300,9 @@ def _value(reading: Reading, now: float, max_age: float, tolerance: float) -> Op
 def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Decision:
     """Choose the aspect for one signal. Returns 439 with reasons unless every proceed need is met.
     Malformed input gives 439 with a reason, not an exception."""
-    if not isinstance(inputs, SignalInputs):
+    if type(inputs) is not SignalInputs:
         return Decision(str(getattr(inputs, "signal", "?")), STOP, ("inputs not valid",))
-    if not isinstance(max_age, MaxAge):
+    if type(max_age) is not MaxAge:
         return Decision(inputs.signal, STOP, ("age limits not valid",))
     if not _number(now):
         return Decision(inputs.signal, STOP, ("clock not valid",))
@@ -314,10 +314,10 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
     tol = max_age.future_tolerance
     reasons = []
 
-    if not (isinstance(inputs.turnouts, tuple) and all(
+    if not (type(inputs.turnouts) is tuple and all(
             isinstance(t, TurnoutInput) and type(t.turnout) is str for t in inputs.turnouts)):
         return Decision(inputs.signal, STOP, ("turnout inputs not valid",))
-    if not (isinstance(inputs.blocks, tuple) and all(
+    if not (type(inputs.blocks) is tuple and all(
             isinstance(b, BlockInput) and type(b.block) is str for b in inputs.blocks)):
         return Decision(inputs.signal, STOP, ("block inputs not valid",))
 
@@ -372,7 +372,10 @@ def choose(inputs: SignalInputs, now: float, max_age: MaxAge = MaxAge()) -> Deci
                            next_class(_value(inputs.next_reported, now, max_age.next_signal, tol)))
     aspect = _TABLE[(inputs.speed, nxt)]
     # 438 replaces only the Slow aspects 431 and 435 (special instructions SI-1 and SI-3, 3.6).
-    if aspect in ("431", "435") and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED:
+    # 438 only where the route leaves the signal's own turnout by the diverging leg, as each beer siding
+    # does (docs/cror-signals.md 3.6); the first turnout of a route is the signal's own.
+    if (aspect in ("431", "435") and inputs.turnouts[0].wanted == DIVERGING
+            and _value(inputs.special_438, now, max_age.special, tol) == AUTHORISED):
         aspect = "438"
     return Decision(inputs.signal, aspect)
 
