@@ -679,10 +679,12 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   ban to lift. An RFID reader on a serial pin gets a tag step; a wire with its gauge and length gets
   a continuity step you type from a meter; anything else is a by-eye yes or no with a note.
   A watch step passes only on a report stamped on the monotonic clock at or after both Start and this
-  power-on, with track power reported ON: a reading from before Start never passes. Times are shown
+  power-on, with every track reported ON, and fails if any other detector changed after Start: a
+  reading from before Start never passes. A reload clears every result. Times are shown
   in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
   name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the
-  same change; RFID readers are refused, as `[[rfid_readers]]` is not written yet). Mark tested,
+  same change, only after its three watch steps passed under this power-on; RFID readers and
+  detectors not modelled yet (R5) are refused, as `[[rfid_readers]]` is not written yet). Mark tested,
   Confirm, Save and Export need developer mode and are refused in a remote view-only session (D-497);
   each stage change writes a strict line to the admin audit (`cirkitt_stage_change`, under the
   session's user) first, or nothing changes. Stage changes stay in a test draft and are exported as a

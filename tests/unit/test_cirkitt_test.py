@@ -11,10 +11,12 @@ import tempfile
 import tomllib
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 from services.pi_services import cirkitt_edit as ed
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_test as ct
+from services.pi_services import cirkitt_test_gui as ctg
 from services.pi_services import kitt_inventory as ki
 from services.pi_services import link_admin as lad
 from services.pi_services import link_decode as ld
@@ -62,12 +64,14 @@ def reading(value, mono, since_mono=None, ts=1_766_000_000.0):
     return lsens.Reading(value, ts, ts, "", mono, since_mono)
 
 
-def live(readings=None, power="ON", power_mono=10.0, tag=None):
+def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None):
     """KITT LINK's in-memory state, as watch() reads it, built from the real Reading and Fact classes."""
     readings = readings or {}
     fact = None if power is None else ld.Fact("<p1>" if power == "ON" else "<p0>", 0.0, power_mono)
-    last = SimpleNamespace(power=fact, power_tracks={} if power is None else {"": power}, tag=tag)
-    return SimpleNamespace(sensors=SimpleNamespace(reading=readings.get), last=last)
+    if tracks is None:
+        tracks = {} if power is None else {"": power}
+    last = SimpleNamespace(power=fact, power_tracks=tracks, tag=tag)
+    return SimpleNamespace(sensors=SimpleNamespace(reading=readings.get, readings=readings), last=last)
 
 
 class StepTests(unittest.TestCase):
@@ -81,6 +85,14 @@ class StepTests(unittest.TestCase):
         self.assertTrue(all(s.kind == "watch" and s.channel == "occ:B1" for s in mine))
         self.assertIn("west_curve", mine[1].do)
         self.assertTrue(all("power ban" in s.do and "DCC on the rails" in s.do for s in mine))
+        self.assertTrue(all("occ:B2" in s.others for s in mine))   # every detector step watches the others
+
+    def test_unmodelled_detector_gets_the_power_note(self) -> None:
+        # T5 (R5): det_b2 has no mega detectors channel; at "installed" it gets a by-eye step naming the ban.
+        inv = ki.parse(tomllib.loads(ct.set_stage(fixture_inventory_text(), "det_b2", "installed", "2026-12-20", "x")))
+        mine = [s for s in ct.steps_for(inv, None, {}) if s.item == "det_b2"]
+        self.assertTrue(mine)
+        self.assertTrue(any(s.kind == "manual" and "power ban" in s.do and "R5" in s.do for s in mine))
 
     def test_only_installed_or_tested_items(self) -> None:
         stages = {i.id: i.stage for i in self.inv.items}
@@ -135,9 +147,27 @@ class WatchTests(unittest.TestCase):
             self.assertEqual(ct.watch(self.occupied, state, 20.0, 23.0)[0], ct.WAITING)
             result, evidence = ct.watch(self.occupied, state, 20.0, 20.0 + ct.WATCH_TIMEOUT_S + 1)
             self.assertEqual(result, ct.FAIL)
-            self.assertIn("track power", evidence)
+            self.assertRegex(evidence, "track power not seen|not every track is reported ON")
         unstamped_power = live({"occ:B1": reading("OCCUPIED", 21.0)}, power_mono=None)
         self.assertEqual(ct.watch(self.occupied, unstamped_power, 20.0, 23.0)[0], ct.WAITING)
+
+    def test_own_track_off_refuses_even_with_another_on(self) -> None:
+        # T2: MAIN OFF, PROG ON: a BD20 on an unpowered track reads CLEAR; that is no evidence.
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        state = live({"occ:B1": reading("CLEAR", 21.0)}, tracks={"MAIN": "OFF", "PROG": "ON"})
+        self.assertEqual(ct.watch(clear_again, state, 20.0, 22.0)[0], ct.WAITING)
+        self.assertEqual(ct.watch(clear_again, live({"occ:B1": reading("CLEAR", 21.0)},
+                                                   tracks={"MAIN": "ON", "PROG": "ON"}), 20.0, 22.0)[0], ct.PASS)
+
+    def test_clear_again_needs_a_change_not_a_periodic_report(self) -> None:
+        # T6: a fresh periodic CLEAR (mono after Start) with no change since before Start is no lift-off.
+        clear_again = ct.Step("d:clear-again", "d", "watch", "", "", "", "occ:B1", "CLEAR")
+        periodic = live({"occ:B1": reading("CLEAR", 21.0, since_mono=12.0)})
+        self.assertEqual(ct.watch(clear_again, periodic, 20.0, 22.0)[0], ct.WAITING)
+
+    def test_late_tick_cannot_pass_after_the_window(self) -> None:
+        late = live({"occ:B1": reading("OCCUPIED", 20.0 + ct.WATCH_TIMEOUT_S + 2)})
+        self.assertEqual(ct.watch(self.occupied, late, 20.0, 20.0 + ct.WATCH_TIMEOUT_S + 3)[0], ct.FAIL)
 
     def test_stamp_after_now_never_passes(self) -> None:
         state = live({"occ:B1": reading("OCCUPIED", 50.0)})
@@ -148,6 +178,23 @@ class WatchTests(unittest.TestCase):
                          ct.FAIL)
         before = live({"occ:B2": reading("OCCUPIED", 25.0, since_mono=15.0)})       # changed before Start
         self.assertEqual(ct.watch(self.occupied, before, 20.0, 25.5)[0], ct.WAITING)
+
+    def test_any_other_detector_change_after_start_fails(self) -> None:
+        # T1: B2 went OCCUPIED and back to CLEAR within one poll; B1 OCCUPIED since 22.0.
+        b1 = reading("OCCUPIED", 22.0)
+        blip = live({"occ:B1": b1, "occ:B2": reading("CLEAR", 21.5)})
+        result, evidence = ct.watch(self.occupied, blip, 20.0, 22.5)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("occ:B2", evidence)
+        # T1: B2 OCCUPIED before Start and CLEAR after it.
+        before_after = live({"occ:B1": b1, "occ:B2": reading("CLEAR", 20.4)})
+        self.assertEqual(ct.watch(self.occupied, before_after, 20.0, 22.5)[0], ct.FAIL)
+        # A change time not known fails too.
+        unknown = live({"occ:B1": b1, "occ:B2": lsens.Reading("CLEAR", 9e9, 9e9, "", 21.0, None)})
+        self.assertEqual(ct.watch(self.occupied, unknown, 20.0, 22.5)[0], ct.FAIL)
+        # A detector heard by KITT LINK but in neither file (not in step.others) counts too.
+        stray = live({"occ:B1": b1, "occ:B9": reading("CLEAR", 21.0)})
+        self.assertEqual(ct.watch(self.occupied, stray, 20.0, 22.5)[0], ct.FAIL)
 
     def test_timeout(self) -> None:
         result, evidence = ct.watch(self.occupied, live(), 0.0, ct.WATCH_TIMEOUT_S + 1)
@@ -184,9 +231,47 @@ class StageTests(unittest.TestCase):
     def draft(self):
         return ct.start_draft(self.inventory, self.layout)
 
+    def passed(self, d, power_mono=10.0):
+        steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"})
+        return steps, {s.id: ct.Outcome(ct.PASS, "now", "seen", power_mono) for s in steps if s.item == "bd20_b1"}
+
     def confirm(self, d, **kw):
+        steps, results = self.passed(d)
         return d.change_stage("bd20_b1", "confirmed", "loco on and off at the track", self.session.recorder(),
-                              owner="Owner", sensor="mega:B1", **kw)
+                              owner="Owner", sensor="mega:B1", steps=steps, step_results=results,
+                              power_mono=10.0, **kw)
+
+    def test_confirm_needs_this_power_ons_watch_steps(self) -> None:
+        # T3: a "tested" stage alone (earlier session, hand edit) does not commission a detector.
+        d = self.draft()
+        steps, results = self.passed(d)
+        for kw in ({}, {"steps": steps}, {"steps": steps, "step_results": results},
+                   {"steps": steps, "step_results": results, "power_mono": 99.0}):
+            with self.assertRaisesRegex(ct.TestError, "power-on|watch steps", msg=kw):
+                d.change_stage("bd20_b1", "confirmed", "seen", self.session.recorder(), owner="Owner",
+                               sensor="mega:B1", **kw)
+        self.assertEqual((d.diff(), self.session.lines), ("", []))
+        self.confirm(d)
+        self.assertIn("commissioned = true", d.occupancy_text)
+
+    def test_unmodelled_detector_refused_at_confirm(self) -> None:
+        # T5 (R5)
+        d = self.draft()
+        d.inventory_text = ct.set_stage(d.inventory_text, "det_b2", "tested", "2026-12-20", "x")
+        with self.assertRaisesRegex(ct.TestError, "R5"):
+            d.change_stage("det_b2", "confirmed", "seen", self.session.recorder(), owner="Owner")
+        self.assertEqual(self.session.lines, [])
+
+    def test_reload_clears_results(self) -> None:
+        # T4: a wiring or inventory reload clears every result and any running watch.
+        panel = mock.MagicMock()
+        panel.results = {"bd20_b1:wire:W003": ct.Outcome(ct.PASS, "now", "measured")}
+        panel.running = ("step", 1.0, 1)
+        ctg.TestPanel.refresh(panel)
+        self.assertEqual((panel.results, panel.running), ({}, None))
+        panel.results = {"x": ct.Outcome(ct.PASS, "now", "kept")}
+        ctg.TestPanel.refresh(panel, reset=False)                  # after a stage change in the panel
+        self.assertIn("x", panel.results)
 
     def test_developer_mode_off_refuses_everything(self) -> None:
         self.session.developer = False
@@ -274,11 +359,18 @@ class StageTests(unittest.TestCase):
         d = self.draft()
         steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"})
         results = {s.id: ct.Outcome(ct.PASS, "now", "seen") for s in steps if s.item == "bd20_b1"}
-        results["bd20_b1:occupied"] = ct.Outcome(ct.FAIL, "now", "not seen")
+        results = {k: ct.Outcome(v.result, v.when, v.evidence, 10.0) for k, v in results.items()}
+        results["bd20_b1:occupied"] = ct.Outcome(ct.FAIL, "now", "not seen", 10.0)
         with self.assertRaises(ct.TestError):
-            d.change_stage("bd20_b1", "tested", "", self.session.recorder(), step_results=results, steps=steps)
-        results["bd20_b1:occupied"] = ct.Outcome(ct.PASS, "now", "OCCUPIED 0.8 s after Start")
-        d.change_stage("bd20_b1", "tested", "", self.session.recorder(), step_results=results, steps=steps)
+            d.change_stage("bd20_b1", "tested", "", self.session.recorder(), step_results=results, steps=steps,
+                           power_mono=10.0)
+        results["bd20_b1:occupied"] = ct.Outcome(ct.PASS, "now", "OCCUPIED 0.8 s after Start", 9.0)
+        with self.assertRaisesRegex(ct.TestError, "not under this power-on"):     # another power-on's PASS
+            d.change_stage("bd20_b1", "tested", "", self.session.recorder(), step_results=results, steps=steps,
+                           power_mono=10.0)
+        results["bd20_b1:occupied"] = ct.Outcome(ct.PASS, "now", "OCCUPIED 0.8 s after Start", 10.0)
+        d.change_stage("bd20_b1", "tested", "", self.session.recorder(), step_results=results, steps=steps,
+                       power_mono=10.0)
         self.assertEqual(d.inventory().item("bd20_b1").stage, "tested")
         self.assertIn("OCCUPIED 0.8 s after Start", d.inventory().item("bd20_b1").evidence)
 
@@ -292,6 +384,8 @@ class StageTests(unittest.TestCase):
     def test_rfid_reader_is_refused_at_confirm(self) -> None:
         reader = SimpleNamespace(id="pn532_t1", title="PN532 RFID reader", pins=[], stage="tested")
         self.assertTrue(ct.looks_like_reader(reader))
+        by_device = SimpleNamespace(id="t1_in", title="turnout 1 input", kind="sensor", device="pn532", pins=[])
+        self.assertTrue(ct.looks_like_reader(by_device))                    # not by name only
         d = self.draft()
         d.inventory = lambda: SimpleNamespace(item=lambda _i: reader)
         with self.assertRaisesRegex(ct.TestError, "rfid_readers"):
@@ -330,6 +424,8 @@ class WiringTests(unittest.TestCase):
         calls = {n.func.attr for n in ast.walk(ast.parse(source))
                  if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}
         self.assertIn("change_stage", calls)
+        self.assertEqual(source.count("self._refused(ct.ANSWER)"), 2)      # readings and by-eye answers guarded
+        self.assertIn("self.running[2] != token", source)                  # a second Start ends the first timer
 
 
 if __name__ == "__main__":

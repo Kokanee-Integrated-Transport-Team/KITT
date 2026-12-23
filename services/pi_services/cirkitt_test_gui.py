@@ -39,7 +39,8 @@ class TestPanel:
         self.draft: Optional[ct.TestDraft] = None
         self.steps: List[ct.Step] = []
         self.results: Dict[str, ct.Outcome] = {}
-        self.running: Optional[Tuple[ct.Step, float]] = None
+        self.running: Optional[Tuple[ct.Step, float, int]] = None     # step, Start (monotonic), timer token
+        self.token = 0
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         head = Gtk.Label(xalign=0)
         head.set_line_wrap(True)
@@ -105,8 +106,14 @@ class TestPanel:
 
     # -- state -----------------------------------------------------------------------------------
 
-    def refresh(self) -> None:
-        """Steps again from the inventory (the test draft's, once a stage has changed) and the wiring."""
+    def refresh(self, reset: bool = True) -> None:
+        """Steps again from the inventory (the test draft's, once a stage has changed) and the wiring.
+        ``reset`` (a wiring or inventory reload): every step result and any running watch are cleared,
+        so a result taken against the old gauge, length or stage never feeds Mark tested or Confirm.
+        After a stage change in this panel the results are kept (reset=False)."""
+        if reset:
+            self.results.clear()
+            self.running = None
         try:
             if self.draft is None:
                 self.draft = ct.start_draft()
@@ -164,8 +171,8 @@ class TestPanel:
             self.yes_button.set_sensitive(True)
             self.no_button.set_sensitive(True)
 
-    def _set(self, step: ct.Step, result: str, evidence: str) -> None:
-        self.results[step.id] = ct.Outcome(result, ct.utc_text(), evidence)
+    def _set(self, step: ct.Step, result: str, evidence: str, power_mono: Optional[float] = None) -> None:
+        self.results[step.id] = ct.Outcome(result, ct.utc_text(), evidence, power_mono)
         for row in self.store:
             if row[0] == step.id:
                 row[4], row[5] = result, evidence
@@ -178,14 +185,15 @@ class TestPanel:
         if step is None or self.live_source is None:
             return
         _state, now, _fmt = self.live_source()         # now: KITT LINK's monotonic clock
-        self.running = (step, now)
+        self.token += 1                                 # a running watch's timer stops at its next tick
+        self.running = (step, now, self.token)
         self._set(step, ct.WAITING, f"watching since {ct.utc_clock(time.time())}")
-        self.GLib.timeout_add(500, self._tick)
+        self.GLib.timeout_add(500, self._tick, self.token)
 
-    def _tick(self) -> bool:
-        if self.running is None:
-            return False
-        step, started = self.running
+    def _tick(self, token: int = 0) -> bool:
+        if self.running is None or self.running[2] != token:
+            return False                                 # discarded, or another step was started
+        step, started, _token = self.running
         try:
             state, now, _fmt = self.live_source()
             result, evidence = ct.watch(step, state, started, now)
@@ -196,12 +204,18 @@ class TestPanel:
         if result == ct.WAITING:
             return True
         self.running = None
-        self._set(step, result, evidence)
+        self._set(step, result, evidence, ct.power_on(state)[0])   # the power-on it was taken under
         return False
+
+    def _current_power(self) -> Optional[float]:
+        try:
+            return ct.power_on(self.live_source()[0])[0] if self.live_source else None
+        except Exception:
+            return None
 
     def _record(self, *_args) -> None:
         step = self._selected()
-        if step is None:
+        if step is None or self._refused(ct.ANSWER):
             return
         text = self.reading.get_text().strip().lower()
         try:
@@ -216,7 +230,7 @@ class TestPanel:
 
     def _answer(self, yes: bool) -> None:
         step = self._selected()
-        if step is None:
+        if step is None or self._refused(ct.ANSWER):
             return
         note = self.note.get_text().strip()
         if not note:
@@ -239,11 +253,12 @@ class TestPanel:
         if step is None or self._refused(ct.MARK_TESTED):
             return
         try:
-            self.draft.change_stage(step.item, "tested", "", self.recorder, step_results=self.results, steps=self.steps)
+            self.draft.change_stage(step.item, "tested", "", self.recorder, step_results=self.results, steps=self.steps,
+                                    power_mono=self._current_power())
         except ct.TestError as exc:
             self._status(str(exc), error=True)
             return
-        self.refresh()
+        self.refresh(reset=False)
         self._status(f"{step.item} marked tested in the test draft (admin audit line written).")
 
     def _confirm(self, *_args) -> None:
@@ -279,11 +294,12 @@ class TestPanel:
             sensor = f"mega:{channel}"
         try:
             # change_stage asks the guard again: developer mode may have ended during the dialog
-            self.draft.change_stage(step.item, "confirmed", evidence_text, self.recorder, owner=owner_text, sensor=sensor)
+            self.draft.change_stage(step.item, "confirmed", evidence_text, self.recorder, owner=owner_text, sensor=sensor,
+                                    step_results=self.results, steps=self.steps, power_mono=self._current_power())
         except ct.TestError as exc:
             self._status(str(exc), error=True)
             return
-        self.refresh()
+        self.refresh(reset=False)
         self._status(f"{step.item} confirmed working in the test draft" + (f", and {sensor} commissioned" if sensor else "")
                      + " (admin audit line written).")
 

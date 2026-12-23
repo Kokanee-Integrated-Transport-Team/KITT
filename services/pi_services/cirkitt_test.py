@@ -16,9 +16,15 @@ files and the layout's ``occupancy.toml``:
 
 Readings (review/cirkitt-status-2026-12-22.md 1.6.2; D-001: unproven is unsafe). A watch step passes
 only on a report whose MONOTONIC stamp (``mono``, ``since_mono``, ``tag.mono``) is at or after both the
-Start press and this power-on's stamp, with track power reported ON, and not after now. A report with
-no monotonic stamp, or from before Start or before this power-on, never passes, so a reading taken
-before Start cannot become commissioning evidence. Wall-clock times are for display only, in UTC
+Start press and the newest power report's stamp, with EVERY track KITT LINK has a power state for
+reported ON (KITT LINK does not map a block to its track yet, so no track may be OFF), not after now
+and not after the watch window. Any later power report moves that base forward, which can only fail
+or delay a step (it fails safe). A report with no monotonic stamp, or from before Start or before
+this power-on, never passes, so a reading taken before Start cannot become commissioning evidence.
+A detector step fails if ANY other detector changed state after Start, whatever it reads now (a
+change and back within one poll, or OCCUPIED before Start and CLEAR after, both fail it). Watch
+results keep the power-on they were taken under, and Mark tested and Confirm accept them only from
+the power-on that is running now. Wall-clock times are for display only, in UTC
 (D-358).
 
 Stage changes follow the owner's rules: ``installed`` -> ``tested`` once every step of the item has
@@ -32,7 +38,8 @@ are never written into the repository: they go into a test draft (copies of inve
 occupancy.toml, edited as text so every comment stays) and are exported as a patch outside every git
 working tree, like the editor's. A detector confirmed working is also marked commissioned in the
 draft occupancy.toml. An RFID reader is refused at confirm: readers are commissioned through
-``[[rfid_readers]]``, which this panel does not write yet.
+``[[rfid_readers]]``, which this panel does not write yet. A detector the panel does not model (not a
+``mega:`` detectors channel, R5 open) gets a by-eye step with the power note and is refused at confirm.
 
 Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library only.
 """
@@ -63,6 +70,7 @@ TESTABLE = ("installed", "tested")
 AUDIT_EVENT = "cirkitt_stage_change"
 MARK_TESTED, CONFIRM, SAVE, EXPORT = ("Test: mark item tested", "Test: owner confirms working",
                                       "Test: save test draft", "Test: export patch")
+ANSWER = "Test: record a reading or a by-eye answer"
 POWER_NOTE = ("Needs DCC on the rails (docs/commissioning.md): only when track power is allowed, never "
               "while the power ban stands.")
 
@@ -107,6 +115,7 @@ class Outcome:
     result: str                 # PASS / FAIL
     when: str                   # UTC
     evidence: str
+    power_mono: Optional[float] = None   # watch steps: the power-on stamp the result was taken under
 
 
 # -- steps ------------------------------------------------------------------------------------
@@ -126,15 +135,22 @@ def is_reader(item: ki.Item) -> bool:
 
 
 def looks_like_reader(item: ki.Item) -> bool:
-    """Any RFID reader, serial or not (the D-409 readers are on SPI)."""
-    text = (item.id + " " + item.title).lower()
+    """Any RFID reader, serial or not (the D-409 readers are on SPI): by pin role, kind, device or name."""
+    text = " ".join((item.id, item.title, getattr(item, "kind", ""), getattr(item, "device", ""))).lower()
     return is_reader(item) or "rfid" in text or "pn532" in text
+
+
+def looks_like_detector(item: ki.Item) -> bool:
+    """Any block detector, modelled or not: a mega detectors channel, or the kind, device or name says so."""
+    text = " ".join((item.id, item.title, getattr(item, "kind", ""), getattr(item, "device", ""))).lower()
+    return detector_channel(item) is not None or "detector" in text or "bd20" in text or item.id.startswith("det_")
 
 
 def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[str, str]) -> List[Step]:
     """``detectors``: Mega channel -> block name (from occupancy.toml)."""
     out: List[Step] = []
-    channels = sorted({ch for item in inv.items if (ch := detector_channel(item))})
+    # every detector channel the inventory or occupancy.toml knows; watch() also checks every occ: key heard
+    channels = sorted({ch for item in inv.items if (ch := detector_channel(item))} | set(detectors))
     for item in sorted(inv.items, key=lambda i: i.id):
         if item.stage not in TESTABLE:
             continue
@@ -147,13 +163,16 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
             own += [
                 Step(f"{item.id}:clear", item.id, "watch", f"{block} reads CLEAR",
                      f"{POWER_NOTE} Make sure nothing is on {block} (check by eye), then press Start.",
-                     f"{key} reports CLEAR after Start, with track power ON.", key, "CLEAR"),
+                     f"{key} reports CLEAR after Start, with every track reported ON, and no other detector "
+                     "changes.", key, "CLEAR", others),
                 Step(f"{item.id}:occupied", item.id, "watch", f"{block} reads OCCUPIED",
                      f"{POWER_NOTE} Press Start, then put one loco or a resistor wheelset on {block} only.",
-                     f"{key} changes to OCCUPIED, and no other detector changes.", key, "OCCUPIED", others),
+                     f"{key} changes to OCCUPIED with every track reported ON, and no other detector changes.",
+                     key, "OCCUPIED", others),
                 Step(f"{item.id}:clear-again", item.id, "watch", f"{block} back to CLEAR",
-                     f"{POWER_NOTE} Press Start, then lift it off {block}.", f"{key} changes back to CLEAR.",
-                     key, "CLEAR"),
+                     f"{POWER_NOTE} Press Start, then lift it off {block}.",
+                     f"{key} changes back to CLEAR with every track reported ON, and no other detector changes.",
+                     key, "CLEAR", others),
             ]
         elif is_reader(item):
             own.append(Step(f"{item.id}:tag", item.id, "watch", "a tag is read",
@@ -170,6 +189,11 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
                                     f"{cm.describe_pin(wiring, wire.b)}) and type the reading in ohms.",
                                     f"About {ohm:.3f} ohm ({wire.awg} AWG x {wire.length_m:g} m); open or more than "
                                     f"{ohm * CONTINUITY_FACTOR + CONTACT_OHM:.2f} ohm fails.", expected_ohm=ohm))
+        if not channel and looks_like_detector(item):
+            own.append(Step(f"{item.id}:by-eye", item.id, "manual", f"{item.title} works",
+                            f"{POWER_NOTE} This detector is not modelled yet (R5): check it by eye.",
+                            "Answer yes or no, and say what you saw in the note. It cannot be confirmed "
+                            "working from this panel until R5 is settled."))
         if not own:
             own.append(Step(f"{item.id}:by-eye", item.id, "manual", f"{item.title} works",
                             f"Check {item.title} against its wiring and that it does its job.",
@@ -181,23 +205,42 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
 # -- watching: monotonic stamps from this power-on only ---------------------------------------
 
 def power_on(state) -> Tuple[Optional[float], str]:
-    """(monotonic stamp of this power-on, "") when the CSB1 last reported track power ON with a
-    monotonic stamp, else (None, why). The same facts LIVE's freshness rule uses
-    (cirkitt_live.current_status)."""
+    """(monotonic stamp of the newest power report, "") when the CSB1 last reported EVERY track it named
+    ON (no track OFF), with a monotonic stamp, else (None, why). KITT LINK does not map a block to its
+    track yet, so a track OFF anywhere refuses: a BD20 on an unpowered track reads CLEAR. Any later
+    power line moves the stamp forward, which only fails or delays a step (fails safe). The same facts
+    LIVE's freshness rule uses (cirkitt_live.current_status)."""
     power = state.last.power
     tracks = getattr(state.last, "power_tracks", {}) or {}
     if power is None:
         return None, "track power not seen"
-    if "ON" not in tracks.values():
-        return None, f"track power is {power.value}"
+    if not tracks or any(value != "ON" for value in tracks.values()):
+        off = ", ".join(f"{t or 'all'} {v}" for t, v in tracks.items()) or power.value
+        return None, f"not every track is reported ON ({off})"
     if power.mono is None:
         return None, "the power report has no monotonic stamp"
     return power.mono, ""
 
 
-def _fresh(stamp: Optional[float], base: float, now: float) -> bool:
-    """A monotonic stamp at or after ``base`` (Start, and this power-on) and not after now."""
-    return stamp is not None and base <= stamp <= now
+def _fresh(stamp: Optional[float], base: float, now: float, started: float) -> bool:
+    """A monotonic stamp at or after ``base`` (Start, and this power-on), not after now, and inside the
+    watch window (a late tick cannot pass a step on a report that came after the window closed)."""
+    return stamp is not None and base <= stamp <= min(now, started + WATCH_TIMEOUT_S)
+
+
+def other_changed(state, step: Step, started: float, now: float) -> str:
+    """Why the step fails because another detector changed state after Start, or "". Any change counts,
+    whatever it reads now; a change time not known (no since_mono) or stamped after now fails too."""
+    heard = {k for k in (getattr(state.sensors, "readings", None) or {}) if str(k).startswith("occ:")}
+    for other in sorted(set(step.others) | heard - {step.channel}):
+        seen = state.sensors.reading(other)
+        if seen is None:
+            continue
+        if seen.since_mono is None:
+            return f"{other} reads {seen.value}, and when it changed is not known (no monotonic stamp)"
+        if seen.since_mono >= started or seen.since_mono > now:
+            return f"{other} changed to {seen.value} {seen.since_mono - started:.1f} s after Start"
+    return ""
 
 
 def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
@@ -207,19 +250,19 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
     base = None if base_on is None else max(started, base_on)
     if base is not None and step.channel == "tag":
         tag = state.last.tag
-        if tag is not None and _fresh(tag.mono, base, now):
+        if tag is not None and _fresh(tag.mono, base, now, started):
             return PASS, f"TAG {tag.value} read {tag.mono - started:.1f} s after Start ({utc_clock(tag.ts)})"
     elif base is not None:
         reading = state.sensors.reading(step.channel)
-        for other in step.others:
-            seen = state.sensors.reading(other)
-            if seen is not None and seen.value == "OCCUPIED" and _fresh(seen.since_mono, base, now):
-                return FAIL, f"{other} changed to OCCUPIED as well ({seen.since_mono - started:.1f} s after Start)"
+        if step.channel != "tag":
+            why = other_changed(state, step, started, now)
+            if why:
+                return FAIL, why
         if reading is not None and reading.value == step.want:
-            if step.want == "CLEAR" and step.id.endswith(":clear") and _fresh(reading.mono, base, now):
+            if step.want == "CLEAR" and step.id.endswith(":clear") and _fresh(reading.mono, base, now, started):
                 return PASS, (f"{step.channel} CLEAR reported {reading.mono - started:.1f} s after Start "
                               f"({utc_clock(reading.ts)})")
-            if _fresh(reading.since_mono, base, now):
+            if _fresh(reading.since_mono, base, now, started):
                 return PASS, (f"{step.channel} changed to {step.want} {reading.since_mono - started:.1f} s after "
                               f"Start ({utc_clock(reading.since)})")
     if now - started > WATCH_TIMEOUT_S:
@@ -327,10 +370,11 @@ class TestDraft:
     def change_stage(self, item: str, to: str, evidence: str, recorder: Optional[Recorder],
                      owner: str = "", step_results: Optional[Dict[str, Outcome]] = None,
                      steps: Sequence[Step] = (), sensor: str = "",
-                     when: Optional[datetime.datetime] = None) -> Dict[str, str]:
+                     when: Optional[datetime.datetime] = None, power_mono: Optional[float] = None) -> Dict[str, str]:
         """installed -> tested (every step passed), or tested -> confirmed (the owner's name and evidence).
         The guard is asked first (developer mode, D-497); then the strict audit line is written; if
-        either refuses, nothing changes. ``when``: the UTC time (tests)."""
+        either refuses, nothing changes. ``when``: the UTC time (tests). ``power_mono``: the power-on
+        running now (power_on); a watch result taken under another power-on does not count."""
         why = refused(recorder, CONFIRM if to == "confirmed" else MARK_TESTED)
         if why:
             raise TestError(why)
@@ -344,10 +388,10 @@ class TestDraft:
             mine = [s for s in steps if s.item == item]
             if not mine:
                 raise TestError(f"{item} has no steps")
-            missing = [s.title for s in mine if (step_results or {}).get(s.id) is None
-                       or step_results[s.id].result != PASS]
+            missing = _not_passed(mine, step_results, power_mono)
             if missing:
-                raise TestError("every step must pass first; not yet: " + ", ".join(missing))
+                raise TestError("every step must pass first (watch steps under this power-on); not yet: "
+                                + ", ".join(missing))
             evidence = evidence or "; ".join(f"{s.title}: {step_results[s.id].evidence}" for s in mine)
         elif to == "confirmed":
             if current.stage != "tested":
@@ -355,6 +399,15 @@ class TestDraft:
             if looks_like_reader(current):
                 raise TestError(f"{item} is an RFID reader: readers are commissioned through [[rfid_readers]] in "
                                 "occupancy.toml, which the Test panel does not write yet")
+            if looks_like_detector(current) and detector_channel(current) is None:
+                raise TestError(f"{item} is a detector the Test panel does not model yet (R5): it cannot be "
+                                "confirmed working here")
+            if detector_channel(current) is not None:
+                watch_steps = [s for s in steps if s.item == item and s.kind == "watch"]
+                missing = _not_passed(watch_steps, step_results, power_mono) if watch_steps else ["its watch steps"]
+                if missing:
+                    raise TestError("a detector is confirmed only after its CLEAR, OCCUPIED and CLEAR steps "
+                                    "passed under this power-on; not yet: " + ", ".join(missing))
             if not owner.strip() or not evidence:
                 raise TestError("confirmed working needs the owner's name and the owner's own evidence")
             evidence = f"{evidence} (confirmed by {owner.strip()})"
@@ -409,6 +462,19 @@ class TestDraft:
                   "occupancy_base": ed._digest(self.occupancy_base)}
         ed._write(folder / "test.json", json.dumps(record, indent=2) + "\n")
         return folder
+
+
+def _not_passed(steps: Sequence[Step], results: Optional[Dict[str, Outcome]],
+                power_mono: Optional[float]) -> List[str]:
+    """Titles of the steps without a PASS; a watch step's PASS counts only under the power-on running now."""
+    out = []
+    for s in steps:
+        got = (results or {}).get(s.id)
+        if got is None or got.result != PASS:
+            out.append(s.title)
+        elif s.kind == "watch" and (power_mono is None or got.power_mono != power_mono):
+            out.append(f"{s.title} (not under this power-on)")
+    return out
 
 
 def start_draft(inventory_path: pathlib.Path = ki.DEFAULT_INVENTORY,
