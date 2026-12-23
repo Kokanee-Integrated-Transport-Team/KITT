@@ -10,39 +10,61 @@ Per wire:
   derated as for links (cirkitt_wire.factor, from the bundle its link records).
 - **gauge vs trip current** (DCC wires): the booster trip is the only overcurrent protection on track
   power, so the wire must be rated for the trip of its link (cirkitt_checks.dcc_trip): WARN above the
-  lower rating, FAIL above the higher rating, CANNOT CHECK without the gauge.
+  lower rating, FAIL above the higher rating (by default; cirkitt_checks.heat_verdict), CANNOT CHECK
+  without the gauge.
 - **voltage drop on this conductor**: I x R(gauge) x length, one way, with copper's resistance at
   20 degC (as for links). A conductor running hot, at 60 degC, has about 16% more resistance than at
   20 degC, so a drop close to a threshold deserves a margin. A circuit has two conductors
-  (out and back), so each gets half of the link's allowance: WARN above 1.5% and FAIL above 2.5% of
-  the voltage on DC; on DCC at the booster's trip current, WARN above 0.25 V, FAIL above 0.5 V.
+  (out and back), so each gets half of the link's allowance (wire_drop_pct, wire_dcc_v): by default
+  WARN above 1.5% and FAIL above 2.5% of the voltage on DC; on DCC at the booster's trip current, WARN
+  above 0.25 V, FAIL above 0.5 V.
 - **terminal gauge**: a part whose terminals take only some gauges (the EX-CSB1's track terminals: 16
   to 28 AWG, ``ratings.terminal_pins``) gets a WARN for a wire outside that range on those pins.
-- **colour convention**: hardware/wiring/README.md says red/black for track power; a DCC wire in
-  another colour is noted (INFO), never refused (decision 9.5).
+- **colour convention**: hardware/wiring/README.md says red/black for track power and yellow/black
+  for accessories; a track (DCC) or accessory wire in another colour gets a WARN, never a refusal
+  (D-334). An accessory wire is a DC power wire fed from the accessory supply (_is_accessory).
 
 Results use cirkitt_checks' verdicts (OK, WARN, FAIL, CANNOT CHECK), and INFO for the colour note.
 A wire on a link with net ``ac`` (mains) is outside the low-voltage table: its checks still run, its OK
 rows are dropped, its WARN, FAIL and CANNOT CHECK rows stay, and it gets one ``mains`` NOT CHECKED row.
-Thresholds as recommended in docs/cirkitt-designer.md 9.5, not yet decided by the owner. Advice only.
+The thresholds are the cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5,
+adjustable up to the loose end of their recommended ranges (D-578) and stricter. Advice only.
 
 Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library only.
 """
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Mapping, Optional, Tuple
 
 from services.pi_services import cirkitt_checks as cc
-from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_wire as cw
 from services.pi_services import link_system as ls
 
-# One conductor of a pair: half of each link-level allowance.
-WIRE_DROP_WARN_PCT, WIRE_DROP_FAIL_PCT = cc.DROP_WARN_PCT / 2, cc.DROP_FAIL_PCT / 2
-WIRE_DCC_WARN_V, WIRE_DCC_FAIL_V = cc.DCC_DROP_WARN_V / 2, cc.DCC_DROP_FAIL_V / 2
 TRACK_COLOURS = ("red", "black")
+ACCESSORY_COLOURS = ("yellow", "black")
+
+
+def wire_drop_pct() -> Tuple[float, float]:
+    """One conductor of a pair, on DC: half of each link-level drop setting (WARN, FAIL), in percent."""
+    return cc.setting("dc_drop_warn_pct") / 2, cc.setting("dc_drop_fail_pct") / 2
+
+
+def wire_dcc_v() -> Tuple[float, float]:
+    """One conductor of a pair, on DCC at the trip current: half of each link-level setting (WARN, FAIL), in volts."""
+    return cc.setting("dcc_drop_warn_v") / 2, cc.setting("dcc_drop_fail_v") / 2
+
+
+def _is_accessory(system: ls.System, link: ls.Link) -> bool:
+    """DC power from the accessory supply (signals, turnouts, lights): the link's source, or a supply
+    above it, is named for accessories."""
+    if link.kind != "power" or link.elec.net != "dc":
+        return False
+    devices = [system.devices[link.src]] + cc.upstream_supplies(system, link.src)
+    return any("accessor" in d.title.lower() or "acc" in d.id.lower().split("_") for d in devices)
+
+
 ORDER = {cc.FAIL: 0, cc.WARN: 1, cc.CANNOT: 2, cc.OK: 3, cc.SKIP: 4}
 
 
@@ -121,26 +143,30 @@ def _wire_rows(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
         bundle = cc.circuit_bundle(link) if link is not None else None
         low, high = cw.ampacity(wire.awg, bundle)
         text = f"{cc._amps(amps)} on {wire.awg} AWG, {cw.rating_text(wire.awg, low, high)}" + cc._derated(wire.awg, bundle)
-        if amps <= low:
+        verdict = cc.heat_verdict(amps, low, high)
+        if verdict == cc.OK:
             out.append(cc.Result(name, "wire current", cc.OK, text))
-        elif amps <= high:
-            out.append(cc.Result(name, "wire current", cc.WARN,
-                                 text + f": above {cw.lower_rating(wire.awg)}. Use a heavier gauge."))
         else:
-            out.append(cc.Result(name, "wire current", cc.FAIL,
-                                 text + f": above {cw.higher_rating(wire.awg)}. Use a heavier gauge."))
+            out.append(cc.Result(name, "wire current", verdict,
+                                 text + f": above {cc.heat_limit(wire.awg, verdict)}. Use a heavier gauge."))
     # Gauge against the booster trip: the only overcurrent protection on track power.
     if net_kind == "dcc":
         out.append(_trip(wiring, wire, link, name))
     # Voltage drop on this conductor.
     out.append(_drop(wiring, wire, link, net_kind, name))
-    # Colour convention for track power.
-    if net_kind == "dcc" and wire.colour:
+    # Colour convention for track and accessory power: a warning, never a refusal (D-334).
+    if net_kind == "dcc":
+        what, colours = "track power", TRACK_COLOURS
+    elif link is not None and _is_accessory(wiring.system, link):
+        what, colours = "accessory power", ACCESSORY_COLOURS
+    else:
+        what, colours = "", ()
+    if colours and wire.colour:
         first = wire.colour.replace(",", "/").split("/")[0].strip().lower()
-        if first not in TRACK_COLOURS:
-            out.append(cc.Result(name, "colour convention", ce.INFO,
-                                 f"{wire.colour} on track power; hardware/wiring/README.md uses red/black for track "
-                                 "power (a note, not a rule)."))
+        if first not in colours:
+            out.append(cc.Result(name, "colour convention", cc.WARN,
+                                 f"{wire.colour} on {what}; hardware/wiring/README.md uses {'/'.join(colours)} "
+                                 f"for {what}. Check the wire, or record its colour."))
     return out
 
 
@@ -160,14 +186,15 @@ def _trip(wiring: cm.Wiring, wire: cm.Wire, link: ls.Link, name: str) -> cc.Resu
     low, high = cw.ampacity(wire.awg, bundle)
     text = (f"the booster trips at {cc._amps(trip)}, the only overcurrent protection on track power; "
             f"{wire.awg} AWG is {cw.rating_text(wire.awg, low, high)}" + cc._derated(wire.awg, bundle))
-    if trip <= low:
+    verdict = cc.heat_verdict(trip, low, high)
+    if verdict == cc.OK:
         return cc.Result(name, "wire at trip current", cc.OK, text)
-    if trip <= high:
+    if verdict == cc.WARN:
         return cc.Result(name, "wire at trip current", cc.WARN,
-                         text + f": an overload under the trip runs it above {cw.lower_rating(wire.awg)}. "
+                         text + f": an overload under the trip runs it above {cc.heat_limit(wire.awg, cc.WARN)}. "
                          "Use a heavier gauge.")
     return cc.Result(name, "wire at trip current", cc.FAIL,
-                     text + f": an overload under the trip, above {cw.higher_rating(wire.awg)}, can overheat it "
+                     text + f": an overload under the trip, above {cc.heat_limit(wire.awg, cc.FAIL)}, can overheat it "
                      "without tripping. Use a heavier gauge.")
 
 
@@ -191,9 +218,10 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
         drop = trip * cw.ohm_per_m(wire.awg) * wire.length_m
         text = (f"{drop:.2f} V on this conductor at {cc._amps(trip)} (trip) over "
                 f"{cw.metres_text(wire.length_m)} of {wire.awg} AWG")
-        verdict = cc.OK if drop <= WIRE_DCC_WARN_V else cc.WARN if drop <= WIRE_DCC_FAIL_V else cc.FAIL
+        warn_v, fail_v = wire_dcc_v()
+        verdict = cc.OK if drop <= warn_v else cc.WARN if drop <= fail_v else cc.FAIL
         if verdict != cc.OK:
-            text += (f" (one conductor's share: {WIRE_DCC_WARN_V:g} V, fail above {WIRE_DCC_FAIL_V:g} V). "
+            text += (f" (one conductor's share: {warn_v:g} V, fail above {fail_v:g} V). "
                      "Shorter run or heavier gauge.")
         return cc.Result(name, "wire voltage drop", verdict, text)
     amps, lack = wire_current(wiring, wire)
@@ -204,19 +232,27 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
     pct = drop / volts * 100
     text = (f"{drop:.3f} V ({pct:.2f}% of {volts:g} V) on this conductor at {cc._amps(amps)} over "
             f"{cw.metres_text(wire.length_m)} of {wire.awg} AWG")
-    verdict = cc.OK if pct <= WIRE_DROP_WARN_PCT else cc.WARN if pct <= WIRE_DROP_FAIL_PCT else cc.FAIL
+    warn_pct, fail_pct = wire_drop_pct()
+    verdict = cc.OK if pct <= warn_pct else cc.WARN if pct <= fail_pct else cc.FAIL
     if verdict != cc.OK:
-        text += (f" (one conductor's share: {WIRE_DROP_WARN_PCT:g}%, fail above {WIRE_DROP_FAIL_PCT:g}%). "
+        text += (f" (one conductor's share: {warn_pct:g}%, fail above {fail_pct:g}%). "
                  "Shorter run or heavier gauge.")
     return cc.Result(name, "wire voltage drop", verdict, text)
 
 
-def run(wiring: Optional[cm.Wiring]) -> List[cc.Result]:
+def run(wiring: Optional[cm.Wiring], settings: Optional[Mapping[str, object]] = None,
+        settings_source: str = "", flag_settings: bool = True) -> List[cc.Result]:
+    """Every wire's checks. ``settings`` are used for this run only (cirkitt_checks.settings_in_use).
+    A setting outside its recommended range gets a WARN first (D-334), unless ``flag_settings`` is False
+    because the link report beside it already has it."""
     if wiring is None:
         return []
     out: List[cc.Result] = []
-    for wire in wiring.wires:
-        out += check_wire(wiring, wire)
+    with cc.settings_in_use(settings, settings_source):
+        if flag_settings:
+            out += cc.settings_results()
+        for wire in wiring.wires:
+            out += check_wire(wiring, wire)
     return out
 
 
@@ -226,8 +262,8 @@ def worst_by_wire(results: List[cc.Result]) -> Dict[str, str]:
     worst: Dict[str, str] = {}
     for r in results:
         wire = r.subject.split(" ", 1)[0]
-        if r.verdict not in ORDER:          # notes (INFO) do not colour a wire
-            continue
+        if r.verdict not in ORDER or r.check == "setting out of range":   # notes and settings flags
+            continue                                                       # do not colour a wire
         if wire not in worst or ORDER[r.verdict] < ORDER[worst[wire]]:
             worst[wire] = r.verdict
     return worst

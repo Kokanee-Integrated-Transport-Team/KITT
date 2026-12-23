@@ -6,10 +6,11 @@ logic, servo, power, USB) and:
 - works out each run's one-way length from its path plus a service loop at each end (runs that branch
   off another run add the parent's length up to the branch point);
 - checks each run with Cirkitt Designer's own tables and thresholds (cirkitt_wire, cirkitt_wirechecks):
-  DCC conductors at the CSB1's trip current (WARN above 0.25 V, FAIL above 0.5 V per conductor), DC
-  conductors against 1.5% / 2.5% of the voltage, gauge against the current when the current is known,
+  DCC conductors at the CSB1's trip current (by default WARN above 0.25 V, FAIL above 0.5 V per
+  conductor), DC conductors against 1.5% / 2.5% of the voltage by default, gauge against the current
+  when the current is known,
   and a DCC run's gauge against the trip current even when a running current is recorded (S58).
-  When the current is not known it says how much the run could carry instead (never guessed);
+  When the current is not known it says how much current the run could take instead (never guessed);
 - checks separation: a DCC run and a logic, servo or USB run must stay ``keep_apart_in`` apart when they
   run alongside, and cross at right angles when they cross;
 - draws the proposal as an SVG with the wire list (``--write``).
@@ -17,7 +18,10 @@ logic, servo, power, USB) and:
 The lengths come from the PLAN, not the real table, so every result is a proposal. Advice only: no
 hardware, no ports. Python 3.11, standard library only.
 
-    python3 -m services.pi_services.table_routing [--write] --file F
+The thresholds are the Cirkitt settings (D-334), read as cirkitt_checks reads them: --settings F, else
+hardware/wiring/cirkitt-settings.toml when it exists, else the defaults. The report names them.
+
+    python3 -m services.pi_services.table_routing [--write] [--settings F] --file F
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ import argparse
 import math
 import re
 import sys
+import textwrap
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -306,10 +311,11 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
             out.append(Check(name, "drop at trip current", cc.CANNOT, "Needs the CSB1 trip current (rules.dcc_trip_a)."))
         else:
             drop = trip * ohm
-            verdict = cc.OK if drop <= cwc.WIRE_DCC_WARN_V else cc.WARN if drop <= cwc.WIRE_DCC_FAIL_V else cc.FAIL
+            warn_v, fail_v = cwc.wire_dcc_v()
+            verdict = cc.OK if drop <= warn_v else cc.WARN if drop <= fail_v else cc.FAIL
             out.append(Check(name, "drop at trip current", verdict,
                              f"{drop:.2f} V per conductor at {trip:g} A over {where} "
-                             f"(WARN above {cwc.WIRE_DCC_WARN_V:g} V, FAIL above {cwc.WIRE_DCC_FAIL_V:g} V)"))
+                             f"(WARN above {warn_v:g} V, FAIL above {fail_v:g} V)"))
         if not any(c in run.colour.lower() for c in cwc.TRACK_COLOURS):
             out.append(Check(name, "colour", INFO, "Track power is red/black by convention (hardware/wiring/README.md)."))
     volts = group.volts
@@ -319,19 +325,20 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     elif group.net == "dcc" and trip:
         # The trip is the only overcurrent protection on track power, so it is checked even when a running
         # current is recorded: an overload under the trip is never cut (S58).
-        verdict = cc.OK if trip <= low else cc.WARN if trip <= high else cc.FAIL
+        verdict = cc.heat_verdict(trip, low, high)
         out.append(Check(name, "gauge at trip current", verdict,
                          f"{trip:g} A (worst case, the CSB1 trips there) on {run.awg} AWG, {together}; "
                          f"{cw.rating_text(run.awg, low, high)}"))
     if run.current_a is not None:
         amps = run.current_a
-        verdict = cc.OK if amps <= low else cc.WARN if amps <= high else cc.FAIL
+        verdict = cc.heat_verdict(amps, low, high)
         out.append(Check(name, "gauge vs current", verdict,
                          f"{amps:g} A on {run.awg} AWG, {together}; {cw.rating_text(run.awg, low, high)}"))
         if group.net != "dcc":
             if volts:
                 pct = amps * ohm / volts * 100
-                verdict = cc.OK if pct <= cwc.WIRE_DROP_WARN_PCT else cc.WARN if pct <= cwc.WIRE_DROP_FAIL_PCT else cc.FAIL
+                warn_pct, fail_pct = cwc.wire_drop_pct()
+                verdict = cc.OK if pct <= warn_pct else cc.WARN if pct <= fail_pct else cc.FAIL
                 out.append(Check(name, "voltage drop", verdict, f"{pct:.2f}% of {volts:g} V per conductor over {where}"))
             else:
                 out.append(Check(name, "voltage drop", cc.CANNOT, "Needs the supply voltage of this group."))
@@ -340,8 +347,9 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
                 f"({together})")
         if group.net != "dcc":
             if volts:
-                text += f", and up to {_max_amps_for_drop(volts * cwc.WIRE_DROP_WARN_PCT / 100, run.awg, length_m):.2f} A " \
-                        f"for a {cwc.WIRE_DROP_WARN_PCT:g}% drop on {volts:g} V"
+                warn_pct = cwc.wire_drop_pct()[0]
+                text += f", and up to {_max_amps_for_drop(volts * warn_pct / 100, run.awg, length_m):.2f} A " \
+                        f"for a {warn_pct:g}% drop on {volts:g} V"
             else:
                 text += "; the drop needs the supply voltage"
         out.append(Check(name, "gauge vs current", cc.CANNOT, text + "."))
@@ -402,7 +410,9 @@ def render_text(routing: Routing) -> str:
                      f"({length / IN_PER_M:4.2f} m)  {run.title}")
     for item in routing.inside:
         lines.append(f"{item['id']:8} {item['group']:6} {item['status']:11}  inside the enclosure  {item['title']}")
-    lines += ["", "Checks (Cirkitt thresholds, docs/cirkitt-designer.md 9.5):"]
+    lines += ["", cc.describe_settings(cc.active_settings(), cc.active_source()), "Checks:"]
+    for r in cc.settings_results():
+        lines.append(f"  {r.verdict:12} {r.subject}: {r.check}: {r.text}")
     for c in check_all(routing):
         lines.append(f"  {c.verdict:12} {c.subject}: {c.check}: {c.text}")
     return "\n".join(lines)
@@ -412,6 +422,7 @@ def render_text(routing: Routing) -> str:
 
 S = 6.0                      # px per inch, as the track plan
 LEGEND_NOTE_LINES = 6        # the notes under the legend (render_svg asserts the count)
+WARN_COLOUR = "#B45309"      # the GUI's WARN colour
 OX, OY = 40.0, 70.0          # table's north-west corner on the canvas
 PLAN_OX, PLAN_OY = 52.0, 60.0   # the same corner in track-plan.svg
 
@@ -434,6 +445,24 @@ def _track_paths() -> List[str]:
     return out
 
 
+def _threshold_lines() -> List[Tuple[str, str]]:
+    """(text, colour) lines for the SVG header: the thresholds in use, then each setting outside its
+    recommended range in the WARN colour. Wrapped to fit the 1000 px canvas."""
+    values, source = cc.active_settings(), cc.active_source()
+    changed = [f"{s.name} = {values[s.name]:g} (default {s.default:g})" for s in cc.SETTINGS
+               if values[s.name] != s.default]
+    lines: List[Tuple[str, str]] = []
+    if changed:
+        lines.append((f"Thresholds: settings from {source}, changed:", "#555"))
+        lines += [("    " + c, "#555") for c in changed]
+    else:
+        lines.append((cc.describe_settings(values, source), "#555"))
+    for r in cc.settings_results():
+        for i, part in enumerate(textwrap.wrap(r.text, 140)):
+            lines.append((("WARN, setting out of range: " if i == 0 else "    ") + part, WARN_COLOUR))
+    return lines
+
+
 def render_svg(routing: Routing) -> str:
     w_in = float(routing.table.get("width_in", 96))
     d_in = float(routing.table.get("depth_in", 48))
@@ -444,7 +473,11 @@ def render_svg(routing: Routing) -> str:
     legend = [g for g in routing.groups.values() if g.id in used]
     legend_bottom = OY + 6 + 18 + len(legend) * 34 + 6 + LEGEND_NOTE_LINES * 14
     list_top = max(table_h, legend_bottom) + 20
-    height = int(list_top + 34 + rows * 17 + 20)
+    header = _threshold_lines()
+    shift = 14 * len(header)                 # the header grows; everything below moves down
+    height = int(list_top + 34 + rows * 17 + 20 + shift)
+    tspans = "".join(f'<tspan x="40" dy="{0 if i == 0 else 14}" fill="{colour}">{escape(text)}</tspan>'
+                     for i, (text, colour) in enumerate(header))
     o: List[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         'font-family="sans-serif" font-size="11">',
@@ -455,6 +488,8 @@ def render_svg(routing: Routing) -> str:
         'Drawn on the 4\' x 8\' plan; dashed = placeholder.</text>',
         '  <text x="40" y="58" fill="#555">Generated from the routing TOML by '
         'services/pi_services/table_routing.py --write</text>',
+        f'  <text x="40" y="72" xml:space="preserve">{tspans}</text>',
+        f'  <g transform="translate(0,{shift})">',
         f'  <rect x="{OX}" y="{OY}" width="{w_in * S}" height="{d_in * S}" rx="4" fill="#F1EFE8" stroke="#888780"/>',
         f'  <g transform="translate({OX - PLAN_OX},{OY - PLAN_OY})">',
     ]
@@ -555,6 +590,7 @@ def render_svg(routing: Routing) -> str:
         for c, t in zip(cols, cells):
             o.append(f'  <text x="{c}" y="{y}" font-size="10" fill="#555">{escape(t)}</text>')
         y += 17
+    o.append("  </g>")
     o.append("</svg>")
     return "\n".join(o) + "\n"
 
@@ -564,7 +600,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--file", type=Path, required=True, help="routing TOML (none ships in the repo yet)")
     ap.add_argument("--stage", choices=STAGES, help="one stage only (default: every stage)")
     ap.add_argument("--write", action="store_true", help="regenerate each stage's SVG next to the TOML")
+    ap.add_argument("--settings", default=None, help="a Cirkitt settings file (default: "
+                    "hardware/wiring/cirkitt-settings.toml when it exists)")
     args = ap.parse_args(argv)
+    try:
+        values, source = cc.settings_for_run(args.settings)
+    except cc.SettingsError as exc:
+        print(f"table_routing: {exc}", file=sys.stderr)
+        return 2
+    with cc.settings_in_use(values, source):          # source is repo-relative (settings_for_run)
+        return _main(args)
+
+
+def _main(args: argparse.Namespace) -> int:
     failed = False
     for stage in ([args.stage] if args.stage else STAGES):
         routing = load(args.file, stage)

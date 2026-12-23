@@ -189,5 +189,87 @@ class CheckTests(unittest.TestCase):
             load_text(HEAD + run("L", "logic", "[[0, 0], [1, 0]]", 22).replace("placeholder", "maybe"))
 
 
+class SettingsTests(unittest.TestCase):
+    """S61 review F1, F2: the routing report names its thresholds and flags an out-of-range one."""
+
+    def test_report_names_the_settings(self):
+        routing = load_text(HEAD + run("d1", "dcc", "[[0, 0], [10, 0]]"))
+        self.assertIn("Thresholds: the default settings", tr.render_text(routing))
+        with cc.settings_in_use({"dcc_drop_warn_v": 0.2}, "s.toml"):
+            text = tr.render_text(routing)
+        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 0.2", text)
+        self.assertIn("setting out of range", text)
+
+    def test_main_with_a_good_settings_file(self):
+        # S61 review round 2, N-B and N-E: the report and the --write SVG name the thresholds and flag.
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            good = Path(d) / "s.toml"
+            good.write_text("[settings]\ndcc_drop_warn_v = 0.2\n")
+            routing = Path(d) / "r.toml"
+            box = "[enclosure]\nx_in = 2.0\ny_in = 2.0\nw_in = 8.0\nh_in = 6.0\nstatus = \"placeholder\"\n"
+            routing.write_text(HEAD + box + run("d1", "dcc", "[[0, 0], [10, 0]]"))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertIn(tr.main(["--file", str(routing), "--settings", str(good), "--write"]), (0, 1))
+            svgs = [p.read_text() for p in Path(d).glob("*.svg")]
+        self.assertIn("Thresholds: settings from s.toml, changed: dcc_drop_warn_v = 0.2", out.getvalue())
+        self.assertIn("setting out of range", out.getvalue())
+        self.assertNotIn(str(good), out.getvalue())
+        self.assertTrue(svgs)
+        for svg in svgs:
+            # S61 review round 3, R3-2: one line per threshold and per flag, no absolute local path.
+            self.assertNotIn(str(Path(d)), svg)
+            self.assertNotIn(Path(d).as_posix(), svg)
+            spans = [e for e in ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}tspan")]
+            texts = [e.text for e in spans]
+            self.assertIn("Thresholds: settings from s.toml, changed:", texts)
+            self.assertIn("    dcc_drop_warn_v = 0.2 (default 0.5)", texts)
+            flags = [e for e in spans if e.text.startswith("WARN, setting out of range: dcc_drop_warn_v = 0.2")]
+            self.assertEqual(len(flags), 1)
+            self.assertEqual(flags[0].get("fill"), tr.WARN_COLOUR)
+            self.assertTrue(all(len(t) <= 180 for t in texts))
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_header_lines_grow_the_drawing(self):
+        # F2, F6: one line per header entry, the body moved down by 14 px per line, wrapped lines.
+        routing = load_text(HEAD + "[enclosure]\nx_in = 2.0\ny_in = 2.0\nw_in = 8.0\nh_in = 6.0\n"
+                            + run("d1", "dcc", "[[0, 0], [10, 0]]"))
+        def height(svg):
+            return int(ET.fromstring(svg).get("height"))
+        plain = tr.render_svg(routing)
+        self.assertIn('translate(0,14)', plain)
+        with cc.settings_in_use({"dcc_drop_warn_v": 0.2}, "s.toml"):
+            lines = tr._threshold_lines()
+            svg = tr.render_svg(routing)
+        self.assertEqual([c for _, c in lines], ["#555", "#555", tr.WARN_COLOUR])
+        self.assertIn(f'translate(0,{14 * len(lines)})', svg)
+        self.assertEqual(height(svg) - height(plain), 14 * (len(lines) - 1))
+        self.assertTrue(all(len(text) <= 140 + len("WARN, setting out of range: ") for text, _ in lines))
+        self.assertIn('xml:space="preserve"', svg)
+
+    def test_a_long_flag_wraps_onto_an_indented_line(self):
+        # R5-1: a WARN over 140 characters is split at 140, the second line indented four spaces.
+        source = "hardware/wiring/cirkitt-settings-for-the-test-table-layout-study-2026.toml"
+        with cc.settings_in_use({"dcc_drop_warn_v": 0.2}, source):
+            flag = cc.settings_results()[0].text
+            lines = tr._threshold_lines()
+        self.assertGreater(len(flag), 140)
+        warn = [text for text, colour in lines if colour == tr.WARN_COLOUR]
+        self.assertEqual(len(warn), 2)
+        self.assertTrue(warn[0].startswith("WARN, setting out of range: "))
+        self.assertTrue(warn[1].startswith("    ") and not warn[1].startswith("     "))
+        self.assertLessEqual(len(warn[0]) - len("WARN, setting out of range: "), 140)
+
+    def test_bad_settings_file_exits_2(self):
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            bad = Path(d) / "s.toml"
+            bad.write_text("[settings]\nshort_margin = 0.5\n")
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(tr.main(["--file", str(Path(d) / "r.toml"), "--settings", str(bad)]), 2)
+        self.assertIn("short_margin", err.getvalue())
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+
 if __name__ == "__main__":
     unittest.main()
