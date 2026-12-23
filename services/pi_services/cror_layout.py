@@ -11,7 +11,9 @@ signal, the next signal, and the route's speed (Slow when any turnout on it is d
 join each other directly, with no block between (a crossover), are part of one route and get no signal
 between them. A dead end ahead gives no next signal, which the aspect logic treats as Stop (411 or 435
 at most). A turnout leg with nothing connected gives no route: no signal ever clears onto undescribed
-track. A turnout met twice on one path is a description error.
+track, and a location left with no route is dropped (``incomplete`` lists both). A turnout met twice on
+one path, and a route that comes back to a turnout already on it (a reversing loop), are refused with
+CrorLayoutError until reversing sections are designed (docs/cror-signals.md Q10).
 
 The track description is the ``connections`` list of the layout folder's block_signals.toml, validated
 by ``link_signals.parse_signals``. Pure functions: no I/O apart from ``load``, no device, no command.
@@ -30,7 +32,6 @@ from services.pi_services import link_signals as ls
 STRAIGHT, DIVERGING, TRUNK = ls.STRAIGHT, ls.DIVERGING, "trunk"
 NORMAL, SLOW = "normal", "slow"    # the same words as cror_aspects
 SUFFIX = {TRUNK: "F", STRAIGHT: "M", DIVERGING: "S"}
-MAX_STEPS = 200                    # a route longer than this is a description error (a loop with no block)
 
 
 class CrorLayoutError(ValueError):
@@ -43,8 +44,9 @@ class Route:
     turnouts: Tuple[Tuple[str, str], ...]   # (turnout, wanted position), in the order a train meets them
     blocks: Tuple[str, ...]                 # blocks entered, in order, up to the next signal
     next_signal: Optional[str]              # None: a dead end ahead
-    overlap: Optional[str] = None           # the next signal's turnout: its points and foul zone are
-                                            # reserved with the route (docs/cror-signals.md 3.2 input 7)
+    overlap: Tuple[str, ...] = ()           # the next signal's turnout and every turnout joined straight
+                                            # to it: their points and foul zones are reserved with the route
+                                            # (docs/cror-signals.md 3.2 input 7)
 
     @property
     def speed(self) -> str:
@@ -64,44 +66,57 @@ def _signal_name(turnout: str, leg: str) -> str:
     return f"{turnout}{SUFFIX[leg]}"
 
 
+def _joined(track: ls.Track, turnout: str) -> Tuple[str, ...]:
+    """``turnout`` and every turnout joined to it through turnout-to-turnout joints (no block between)."""
+    found = [turnout]
+    i = 0
+    while i < len(found):
+        for leg in (TRUNK, STRAIGHT, DIVERGING):
+            peer = track.peers.get(ls.Port(found[i], leg))
+            if peer is not None and peer.owner not in track.blocks and peer.owner not in found:
+                found.append(peer.owner)
+        i += 1
+    return tuple(found)
+
+
 def _walk(track: ls.Track, signal: str, turnout: str, leg_in: str) -> List[Route]:
-    """Every route from the signal on ``turnout``'s ``leg_in`` leg, entering the points from that leg."""
+    """Every route from the signal on ``turnout``'s ``leg_in`` leg, entering the points from that leg.
+
+    No step limit is needed: each port has one peer (link_signals), so a run of blocks always ends at a
+    turnout leg or a dead end, and a turnout met twice is refused."""
     routes: List[Route] = []
-    # stack of (turnout, leg entered, turnouts so far, blocks so far, steps)
-    stack = [(turnout, leg_in, (), (), 0)]
+    # stack of (turnout, leg entered, turnouts so far)
+    stack = [(turnout, leg_in, ())]
     while stack:
-        tn, entered, ts, bs, steps = stack.pop()
-        if steps > MAX_STEPS:
-            raise CrorLayoutError(f"{signal}: route does not reach a block end or signal (a loop?)")
+        tn, entered, ts = stack.pop()
+        if any(t == tn for t, _ in ts):
+            raise CrorLayoutError(f"{signal}: route meets {tn} twice (a loop of turnouts with no block)")
         exits = (STRAIGHT, DIVERGING) if entered == TRUNK else (TRUNK,)
         for leg_out in exits:
-            n = steps
-            here = ts
-            if any(t == tn for t, _ in ts):
-                raise CrorLayoutError(f"{signal}: route meets {tn} twice (a loop of turnouts with no block)")
             if leg_out != TRUNK:
                 here = ts + ((tn, leg_out),)
-            elif entered in (STRAIGHT, DIVERGING):
+            else:
                 here = ts + ((tn, entered),)
             peer = track.peers.get(ls.Port(tn, leg_out))
-            blocks = bs
+            blocks: Tuple[str, ...] = ()
             # follow blocks (block to block joints continue) until a turnout leg or a dead end
             while peer is not None and peer.owner in track.blocks:
                 blocks = blocks + (peer.owner,)
                 peer = track.peers.get(ls.Port(peer.owner, ls._opposite(peer.side)))
-                n += 1
-                if n > MAX_STEPS:
-                    raise CrorLayoutError(f"{signal}: route runs around a loop with no turnout")
             if not blocks and peer is None:
                 continue   # a leg with nothing connected: no route over it
             if peer is None:
                 routes.append(Route(signal, here, blocks, None))
             elif blocks:
                 # arrived at a turnout leg from a block: that leg has a signal location
-                routes.append(Route(signal, here, blocks, _signal_name(peer.owner, peer.side), peer.owner))
+                overlap = _joined(track, peer.owner)
+                if any(t in overlap for t, _ in here):
+                    raise CrorLayoutError(f"{signal}: route comes back to {peer.owner} (a reversing loop); "
+                                          f"not supported until reversing sections are designed (Q10)")
+                routes.append(Route(signal, here, blocks, _signal_name(peer.owner, peer.side), overlap))
             else:
                 # turnout joined straight to turnout: no signal between them, keep going
-                stack.append((peer.owner, peer.side, here, blocks, n + 1))
+                stack.append((peer.owner, peer.side, here))
     return routes
 
 
@@ -115,8 +130,23 @@ def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
                 continue
             name = _signal_name(tn, leg)
             routes = tuple(sorted(_walk(track, name, tn, leg), key=lambda r: r.turnouts))
-            out[name] = Location(name, tn, leg, peer.owner, routes)
+            if routes:
+                out[name] = Location(name, tn, leg, peer.owner, routes)
     return out
+
+
+def incomplete(track: ls.Track, turnouts: Sequence[str]) -> List[str]:
+    """One line per turnout leg with nothing connected, and per turnout with no signal location at all.
+    Such legs get no route and such turnouts no signals (docs/cror-signals.md 5.2)."""
+    problems: List[str] = []
+    locs = locations(track, turnouts)
+    for tn in turnouts:
+        for leg in (TRUNK, STRAIGHT, DIVERGING):
+            if track.peers.get(ls.Port(tn, leg)) is None:
+                problems.append(f"{tn}.{leg}: nothing connected")
+        if not any(loc.turnout == tn for loc in locs.values()):
+            problems.append(f"{tn}: no signal location")
+    return problems
 
 
 def load(folder: pathlib.Path, blocks: Sequence[str], turnouts: Sequence[str]) -> Dict[str, Location]:
@@ -162,7 +192,8 @@ def district_errors(locs: Mapping[str, Location], block_district: Mapping[str, s
             problems.append(f"{name}: district of {loc.turnout} not known")
             continue
         for route in loc.routes:
-            for tn, _ in route.turnouts:
+            # The overlap turnouts are checked too: the route reserves them (3.2 input 7).
+            for tn in [t for t, _ in route.turnouts] + list(route.overlap):
                 d = turnout_district.get(tn)
                 if d != own:
                     problems.append(f"{name}: turnout {tn} is in {d or 'an unknown district'}, not {own}")
