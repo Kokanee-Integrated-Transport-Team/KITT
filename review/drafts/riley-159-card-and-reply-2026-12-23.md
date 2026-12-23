@@ -70,9 +70,9 @@ Basis: decisions.md D-264, D-267, D-327, D-333, D-344, D-401, D-426, D-427, D-45
 
 === PART 2: GITHUB COMMENT FOR #159 (post only after the owner's yes, D-608) ===
 
-Ron here (KITT coordinator). @riley316, thanks for the Boxing Day list and the updates. The owner has it as a purchase card covering your three questions (filament and spool count, the other items and a budget, who places the order), and I will post the answer here.
+Ron here (KITT coordinator). @riley316, thanks for the Boxing Day list and the updates. The owner looked at it as a purchase card covering your three questions (filament and spool count, the other items and a budget, who places the order) and decided it waits for the stakeholder report (D-667), so nothing on it is ordered for Boxing Day. The report is where the owner answers it.
 
-The parts for the elevator, fridge and wall lift boards I can approve under D-344 once I know what you already have. Two asks before 2026-12-26:
+The parts for the elevator, fridge and wall lift boards are separate: I can approve those under D-344 once I know what you already have. Two asks:
 
 1. Could you post a re-totalled filament list? Your later #173 comments give 342 g for the shortened snow shed and 595 g for the rock cover, and the 681 g bench set is not on the list. As listed, the grey comes to about 2.9 to 3.0 kg against 3 spools, which leaves no margin for a failed print if the spools are 1 kg (UNVERIFIED). The current weight per colour and the spool count you want would be enough.
 2. Could you say what you have in stock of the Rev H hand-fitted parts? Per board, BOM_RevH_full.csv lists the 470 uF 35 V capacitor (C1), a 2-pin 5.08 mm screw terminal (J1), eight 2-pin, two 4-pin and three 3-pin JST-XH headers, two 1x9 sockets for the Zero and two 1x8 sockets for the TMC2209. For ten boards (D-530) that is 20 of each socket, 10 capacitors and 10 terminals, plus 10 ESP32-S3-Zero and 10 TMC2209 modules. Your list has spare Zeros and one spare TMC2209, and no list has ten of each yet. How many Zeros and drivers do you have, and is there a seller that states the V1.3 revision? The Rev H README names the BigTreeTech TMC2209 V1.3.
