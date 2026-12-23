@@ -399,3 +399,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 00:52 UTC: #252 QUEUED at 00:52:02 UTC (position 2), expectedHeadOid 14f26bd, on the owner's go row go-252-14f26bd and approval pr-252-14f26bd; GitHub head checked.
 - 2026-12-23 00:52 UTC: #250 merged 00:52 UTC as d1eee08.
 - 2026-12-23 00:53 UTC: owner, in this session, word for word: "Yes, queue them" (D-599 confirmed). Bassam II queues on Ron's message naming PR and head after checking the approval row and GitHub's head. Sent to Ron XX; dlog/D-603 written.
+- 2026-12-23 00:54 UTC: #252 merged 00:53 UTC as c9b945f. meta/prs v231 (25 open), prmap v122 (S58-S61 step and C49 step done).
