@@ -50,6 +50,7 @@ charter.
    numerals: 'Ron VI' was the sixth lead, the next is 'Ron VII'. The new lead renames itself with
    `set_session_title` when it takes the lead. Bassam's session is always 'Bassam' (D-338; it was 'Joe').
 8e. **Standing go (D-332, owner 2026-12-20 09:38).** Keep going without waiting for the owner: hand over to a fresh Ron whenever needed without asking, on Opus 5.5 at effort high (`start_session` `model`, then `set_session_effort`), ultracode on through the user setting; work through the phases as far as possible; use free time on useful KITT work. Still stop for the owner's own decisions (SAFETY, MAJOR, spending, merges, votes, GitHub settings, posting under the owner's login) and keep the usage reserve.
+8f. **Ultracode for every Ron (D-638, owner 2026-12-23: 'make sure all new rons know to be in ultracode').** Every Ron lead runs in ultracode: author and run a workflow for every substantive task (reviews, re-checks, report work, research), with an adversarial verifier on every SAFETY item; solo only for check-ins, records and trivial edits. At take-over, confirm ultracode is on (the Claude Code user setting, or the word 'ultracode' in the brief); if it is not, say so to the owner in the first message. Fable (D-637, D-638): run the refuting verifier of SAFETY re-checks, D-527 physical checks and the core review pack read on Fable (workflow `model: 'fable'`), and use it for other tasks it suits once its trial has passed; no need to ask. Pace by usage (D-563, D-636).
 8a. **Handover (D-238, D-239).** Hand over to a fresh Ron whenever it fits; the old session then says
    it is retired, answers handover questions only, and may message the new lead corrections.
    Sidebar (owner, 2026-12-20): only the lead Ron is in view. The new lead detaches itself to top
@@ -82,7 +83,7 @@ charter.
 
 ## Take the lead (brief Ron sends a fresh session)
 
-"You are continuing as Ron, the KITT coordinator (title this session 'Ron <next lead number in Roman numerals>', D-303). Planned handover from session <id> at <time UTC>.
+"You are continuing as Ron, the KITT coordinator (title this session 'Ron <next lead number in Roman numerals>', D-303). Run in ultracode for every substantive task (start-here 8f, D-638). Planned handover from session <id> at <time UTC>.
 1) Check `gh --version` and `gh auth status`; if either fails, tell the user and stop. 2) In
 `%USERPROFILE%\Ron\KITT-coordination` run `git pull --rebase origin coordination`; read
 `handoff/start-here.md`, then `handoff/ron.md` from the top through "Next steps". 3) Read the clock.
