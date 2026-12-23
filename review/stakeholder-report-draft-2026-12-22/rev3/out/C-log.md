@@ -1,0 +1,75 @@
+# Part C, draft 3: change log
+
+Input rev3/parts/C.md (21,666 words, wc -w); output rev3/out/C.md (21,667 words). States moved to D-612. Sources read: rev3/decisions-D574-D612.md, completeness-2.md, questions.md (card status column), finances.md, handoff/ron.md:128, system-review.md (HW-6 at :3756, :3855-3856, :3956, :4054; PQ-303 at :2933-2942), E.md (E.1 entries used as pointer targets), D.md (D.2 headings), origin/main CLAUDE.md and docs/SAFETY.md (lines cited). No git command that changes anything was run.
+
+## Changes
+
+1. Status block (top): states as at D-612; D-569 line no longer says "to confirm with a dashboard row" (G7 goes once to E); D-600 marking rule stated; costs as recorded, purchases tracked in finances.md (D-596). G7, G1, D-600, D-596.
+2. "How facts are cited": main now cited at 2c4fc6d (D-610); cited lines compared with 01e24ed: ex-csb1.toml:25 is now :26, inventory.toml:298 is now :300 (#245, D-575); both citations updated in C.2.2 and C.3.7. D-575, D-610.
+3. C.1.2: replacement CSB1 and Pi shown as approved, order not recorded (finances.md F-1, F-2). D-596. Expansion line shortened. G5.
+4. C.1.4, C.1.6: Expansion lines shortened; repeated D-451 note and repeated Q-136 battery-tool advice in C.1.6 merged into one statement. G5, G10.
+5. C.1.5: column "Status at D-612"; M4, M6 cite finances.md C-4 (needs the owner's yes); M10 orders not recorded. D-596. Expansion tightened. G5.
+6. C.2.1: "district live" only on valid decoded DCC packets. D-589 (PQ-116 (a)).
+7. C.2.2: GST40A12 row points to Q-187 JQ-1 (C.3.2); psu_mega row: hut 0 Mega must stay up when the master is pressed, for the status contacts (UNVERIFIED). D-579, D-574.
+8. C.2.3: BD20 join rule notes D-587 PQ-115 (a) (block detection on turnout Megas over CAN); Q-178 part 6 still waiting (E.1.2). D-587. Expansion tightened.
+9. C.2.4: receptacle and enclosure positions marked as waiting on site measurements; Expansion shortened, Phase II receptacles pointed to C.3.3. D-600, G1, G10.
+10. C.2.5: feeder row: Cirkitt check on main (#242, D-591); node fuse row: JQ-1 open; Expansion tightened, full-size run lengths marked. D-591, D-579, D-600.
+11. C.2.6: item 4 e-stop positions marked (D-600); item 5 points to C.4.1 for D-580; new item 6, the D-574 PQ-501 (a) indication design (status contacts on master and track power stop into hut 0 Mega, HW-6, UNVERIFIED points); "second person" bullet points to C.4.1; node supplies "waits for this report" (D-577); Expansion: master relay bullet is now the one statement of contact sizing (C.3.1 points here), status contacts noted, station relays report over J5. D-574, D-577, D-580, D-600, G10.
+12. C.2.7: PA-3 row adds D-579 (servo supply switched per move, part and pin UNVERIFIED) and D-585 (PQ-121 (a), lamp rail, datasheet check open). Expansion tightened.
+13. C.2.8: intro tightened; step 1 cites finances.md C-4; step 11a cites PQ-104 (b) decided (D-589); step 16 adds the D-574 PQ-503 (a) KITT LINK work before the first live run; Expansion shortened. D-574, D-589, D-596, G5.
+14. C.3 intro: answered items keep their option table as the record; E.1 points here. G11.
+15. C.3.1 (Q-181, open): status contact noted as indication only; PQ-401 waiting (D-577); Expansion points to C.2.6 for relay sizing. D-574, D-577, G10.
+16. C.3.2 (Q-187): card status JQ-2 answered (a), JQ-1 and JQ-3 open; JQ-2 decision with UNVERIFIED switching part; JQ-3 kept open with its three options and Ron's advice (full tables in E.1.3); Expansion tightened. D-579.
+17. C.3.3 (Q-195 PQ-406): Wait for stakeholder report (D-582), option (c) marked chosen; run lengths, receptacles and enclosure position marked (D-600); Q-190 linked paragraph reduced to a pointer to E.1.5 (partial lean kept there); Expansion conditions kept, wording tightened. D-582, D-600, G10.
+18. C.3.4 (Q-195 PQ-402): Wait (D-582), option (d) marked chosen; PQ-407 (b) decided against Ron's advice with Ron's bench-test notes; P5-110 restore method decided (D-589) but not built; D-567 confirmed by PQ-123 (a); new bullet: expansion effect of PQ-407 (b) (no spare CSB1 during phase 1; this report's reading on swaps), as D-582 asks; Expansion wording tightened. D-582, D-589.
+19. C.3.5: Expansion tightened. G5.
+20. C.3.6 (Q-194 PQ-404): Wait for stakeholder report, all parts (D-577), with D-577's "no full-size wiring ... fixed" note; JQ-2 (a) shown as decided; Expansion tightened. D-577, D-579.
+21. C.3.7 (Q-164): heading now "decided: D-589"; PQ-104 (b) decided with Ron's bench-check condition; PQ-116 (a), PQ-117 (b), PQ-123 (a) decided; PQ-111 waits (D-589, D-539). PQ-111 short table replaced by a pointer summary to D.2.3 (options, Ron's advice, cost and the B2 short consequence kept; pros, cons and D-527 detail in D.2.3). D-587 note: route c not used, block occupancy uses no CSB1 input, route c may be studied again. PQ-117 table kept, decision stated. D-589, D-587, D-582, G10.
+22. C.3.8: "State of the check" rewritten: #242 merged (D-588, D-591), #244 merged (D-594, D-597), Q-192 (a) decided (D-578) with the WARN band kept, #250 merged (D-601, D-603); stale PR order list removed; Cirkitt mains identification and ERC voltage-domain follow-ups under D-612, D-605 approval rule. D-578, D-588, D-591, D-594, D-597, D-601, D-603, D-605, D-612.
+23. C.3.9, C.3.10: Expansion lines shortened. G5.
+24. C.3.11: table now status and option only, with a pointer to the item holding the advice and D-569 conditions; rows added for JQ-2 (decided) and JQ-3 (open); PQ-104 and PQ-117 decided; PQ-402, PQ-406, PQ-404, PQ-111 shown as waiting with their D-ids; feeder row: check on main. G10, D-577, D-579, D-582, D-589, D-591, D-597, D-603.
+25. C.4.1: principle 1 adds D-587 block clear expiry; principle 3 adds D-574 indication only; principle 5 is the one statement of D-580 (owner's words, Ron's reading to confirm, the open scope on supervised delivery runs, Ron's notes, wording PR not written, D-605, CLAUDE.md:56-58 stands until it merges); Expansion shortened. D-580, D-587, D-574, D-605.
+26. C.4.2: layer 4 adds D-587; layer 5 adds D-579, D-585 and KQ-1 waiting; layer 6 PQ-301 waiting (D-583); layer 9 points to C.4.1; Expansion shortened. D-579, D-583, D-585, D-587.
+27. C.4.3: district latch row (D-589), Pi-alive and lined row (D-587 PQ-103 (A)), new row for the expiring block clear latch (D-587 PQ-115 (a)), keep-alive row (D-579); KITT LINK rules: PQ-501 decided, PQ-503 pointer to C.2.8 step 16; Expansion shortened. D-574, D-579, D-587, D-589.
+28. C.4.4: I-7, I-8 (D-587), I-12 (PQ-305 waiting, D-583), I-14 and new I-27 (PQ-303 (a), catch and hardwired car or cart check, UNVERIFIED, BC-301 to BC-310), I-15 (PQ-304 (a)), I-23 (D-580 pointer), I-24 (PQ-301 waiting); note under the table covers I-27; Expansion tightened. D-583, D-587, D-580.
+29. C.4.5: H-2 (D-583 PQ-304 (a)), H-5 (PQ-301 waiting), F-1, F-2, F-4, F-5 (D-583 PQ-303 (a) catches and checks, UNVERIFIED), F-1 rail height check and F-6 step and reach heights marked (D-600), F-6 staffing points to C.4.1; Expansion shortened. D-583, D-600, D-580.
+30. C.4.6: supervising people row points to C.4.1; Expansion tightened. D-580.
+31. C.4.7: staffing row (D-580 pointer); unloading row adds D-574 PQ-306 (a) keyboard within sight of the pickup, against Ron's advice, USB run UNVERIFIED and marked (D-600); PQ-301 waiting (D-583); restore row adds the booster reset (D-589). Expansion shortened.
+32. C.4.8: table updated to the states at D-612: Q-193 (D-583 partly answered), Q-194 (D-577), Q-187 (D-579), Q-164 (D-589, PQ-111 open), Q-196 (D-580, scope open, pointer to C.4.1), new row Q-165 KQ-1 (D-585) with the CROR signal task (D-611); Q-197 and Q-192 moved to an "Answered since draft 2" line with Q-163 (D-574, D-578, D-587); Q-190, Q-183 and JQ-6 rows reduced to pointers (E.1.5, D.2.3, E.1.3); the ten Expansion bullets replaced by one pointer paragraph (each card's result stated once at its entry; PQ-405's D-569 note kept in E.1.5 under D-577). G10, G11.
+33. Writing scan of the output: ASCII only, no em-dash or en-dash, no form of the banned word or the banned phrase patterns, every UTC time has its Vancouver time, every table has a consistent column count, every C.x.y reference resolves to a heading.
+
+## Not done
+
+1. **Length (G5).** Net change +1 word (21,666 to 21,667). The Expansion lines, C.3.11, C.4.8 and the PQ-111 block were shortened by about 1,500 words, and about the same was added to work in D-574, D-577, D-579, D-580, D-582, D-583, D-585, D-587, D-589, D-600 and the PR merges. A real cut needs a structural change (for example moving the C.3.3 and C.3.4 headroom tables, or the C.2.8 step table, to an appendix); not made here.
+2. **Headings.** C.3.7's heading changed (now "decided: D-589"), so its anchor changes; the Contents in the front matter needs regenerating. C.3.2's heading still names only JQ-1 although the subsection now also states JQ-2 (decided) and JQ-3 (open); left unchanged to keep its anchor. Ron to choose.
+3. **Q-178 part 6 and D-587.** D-587 (PQ-115 (a)) puts block detection on the turnout Megas over CAN; whether that also settles Q-178 part 6 (which board reads each BD20) is not recorded. C.2.3 shows both; E.1.2 decides.
+4. **D-580 scope.** Still open (supervised delivery runs that are not tests); stated once in C.4.1 principle 5. Not settled.
+5. **Free CSB1 pins after D-587.** With route c not used, the "about 5 pins after route c and three detectors" count (P5-301, U-301) was not recomputed; marked in C.3.7 and C.4.4.
+6. **PQ-407 (b) reading.** "No board in hand to swap during phase 1" is this report's reading of D-582; the D-582 note asks for the expansion effect beside the boosters question, which C.3.4 now gives.
+7. **G4, G7.** Not repeated in C; the D-569 status line no longer asks for a confirming row. The "Owner to confirm" line belongs in E.
+8. **G13.** No strap or node id count appears in part C; nothing to align.
+9. **Figures.** Figure C2 (power domains) and C3 (fail-safe layers) were not redrawn for D-574 status contacts, D-579, D-583 and D-587; they show the draft 2 state.
+10. **D-578 hard limits.** C.3.8 now gives short_margin 2.0 and points to D-578 for the full list; B.5.5 or E.1.7 should hold the list once in the report.
+11. **handoff/ron.md:128** is cited at the current file (coordination branch at cd1548e); the line-number basis question from the appendices critic (item 1) is unchanged.
+
+## Verification
+
+Adversarial check of out/C.md against parts/C.md (full diff read), rev3/decisions-D574-D612.md, completeness-2.md, finances.md, handoff/ron.md, system-review.md (HW-6 :3756, :3855-3856, :3956, :4054; PQ-303 :2933-2942; PQ-407 :3541-3550), out/D.md (D.2.3, D.2.5), out/E.md (E.1.3 to E.1.6) and main at 2c4fc6d. Only out/C.md and this file were edited.
+
+Checked and found correct: every D-574 to D-612 row that bears on C is worked in at its entry with the right state (D-574, D-575, D-577 to D-580, D-582, D-583, D-585, D-587 to D-589, D-591, D-594, D-596, D-597, D-600, D-601, D-603, D-605, D-611, D-612); UTC times and Vancouver times of the rows cited; merge commits and heads (#242 d8878c8, #244 7ee8490, #250 11539b3 and d1eee08); finances.md ids F-1, F-2 and C-4 and their wording ("order not recorded", "needs the owner's yes"); the moved line citations (ex-csb1.toml:26 SW101, inventory.toml:300) and myAutomation.ino:206-208 at 2c4fc6d; CLAUDE.md:56-58 and docs/SAFETY.md:61-63 on main; handoff/ron.md:128 item 9 (a) and (c); the C.4.8 pointers (E.1.1, E.1.3, E.1.4, E.1.5, E.1.6, B.9, D.2.3, D.2.8); PQ-407 (b) and the $164.00 to $173.11 CAD figure (SR:3548). Content cut in shortening was checked against its new home: the PQ-111 table (pros, cons, effect, D-527, U-301, L-23, L-26 to L-28, "Not audited separately") is in D.2.3; the C.4.8 Expansion bullets for Q-180, Q-190, Q-196 (PA-16, about 30 m), Q-194 PQ-401 and PQ-403, JQ-6 and Q-183 are in E.1.1, E.1.3 to E.1.6 and D.2.3; the Phase II receptacles moved from C.2.4 are in C.3.3. No strap or node id count appears in C (G13 not applicable). No non-ASCII character, dash, banned word or banned phrase pattern.
+
+Findings and fixes:
+
+1. **D-584 not worked in (G11).** C.2.3 barrier table names the R1SX-0505 isolated CAN supply with no status; Q-189 JQ-16 (the isolated CAN supply) waits for this report (D-584). Fix: the rating cell now says so and points to D.2.5.
+2. **UNVERIFIED list short (C.2.6 item 6).** SR:3856 also lists the contact current and states that no e-stop part is chosen; both were missing. Fix: added to the D-574 UNVERIFIED list.
+3. **Full-size cable run not marked (D-600, G1).** The e-stop loop length (about 112 m, C.2.6) is a full-size run and was not marked. Fix: "Waits on joe-braun-FLOW's site measurements (D-600): the loop length on site." added.
+4. **Expansion dropped a limit (C.4.3).** Draft 2's line covered every added station's indication; the new line covered only Rev H stations, so an added BOS unit (D-501) appeared covered. SR:3856: a station not on a Rev H has no reporting path (UNVERIFIED). Fix: added to the C.4.3 Expansion line.
+5. **D-580 note weakened (C.4.1 principle 5).** "the one person stays within reach" for D-580's "must be within reach". Fix: "must stay within reach"; the scope options are pointed to E.1.6.
+6. **Overstated mitigation (C.4.5 F-5).** The PQ-303 (a) catch was listed as covering F-5, whose hazard includes a hand in the gondola; a catch addresses a falling can only (SR:2938). Fix: "For a can only: ... Nothing for a hand".
+7. **Requirement stated as fact (C.4.5 H-2).** "so the D-540 hold does not keep a trapped hand trapped" for a mechanism not yet designed. Fix: "required so that the D-540 hold cannot keep a trapped hand trapped".
+8. **Wrong description and missing decision (C.4.8 Q-165 row).** KQ-1 was described as "dark on a controller fault", which is a pro of option (a), not the question; PQ-110 (a), decided by D-585, was not listed. Fix: KQ-1 described with Ron's advice (a) (keep the TBD62083APG and PCA9685, no MAX7219; questions.md Q-165); PQ-110 (a) added with its pointer to D.2.6.
+9. **PR state not given (C.4.8 answered line).** PQ-504 (a) was listed with no result; #252 (C49) merged (D-604). Fix: "the Cirkitt tab in developer mode (#252 merged, D-604)".
+10. **Ambiguous status (C.3.4 PQ-407 bullet).** "PQ-402 (a) is unchanged" read as if PQ-402 were decided; it waits (D-582). Fix: "Ron's advice on PQ-402, (a), is unchanged".
+11. **Stale cell (C.3.4 option (a) table).** "booster restore not designed (P5-110, Q-164)" with Q-164 PQ-104 now decided. Fix: "(P5-110; method decided, Q-164 PQ-104 (b), D-589)".
+
+Not changed (for Ron): the C.3.7 heading change and the Contents (Not done item 2); Figures C2 and C3 at the draft 2 state (item 9); the critic's figure caption style note for C1 to C3 (completeness-2.md, appendices critic item 3); "on main" in C.2.8 step 16 and C.4.3 is this report's reading of D-574 PQ-503 (a), which names the work but not the branch. Part C is 21,767 words after these fixes (G5 not met in this part; Not done item 1).
