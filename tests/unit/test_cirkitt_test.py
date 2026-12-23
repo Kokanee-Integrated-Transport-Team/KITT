@@ -27,6 +27,7 @@ from services.pi_services import occupancy as occ
 
 PI = pathlib.Path(ct.__file__).parent
 UTC = datetime.timezone.utc
+COMMAND = ct.DistrictMap({"mega:B1": (("Main", "command"),)})   # B1 on a command station district (D-630)
 
 
 def fixture_inventory_text() -> str:
@@ -65,14 +66,15 @@ def reading(value, mono, since_mono=None, ts=1_766_000_000.0):
     return lsens.Reading(value, ts, ts, "", mono, since_mono)
 
 
-def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, alerts=(), view="live"):
+def live(readings=None, power="ON", power_mono=10.0, tag=None, tracks=None, alerts=(), view="live", previous=None):
     """KITT LINK's in-memory state, as watch() reads it, built from the real Reading and Fact classes."""
     readings = readings or {}
     fact = None if power is None else ld.Fact("<p1>" if power == "ON" else "<p0>", 0.0, power_mono)
     if tracks is None:
         tracks = {} if power is None else {"": power}
     last = SimpleNamespace(power=fact, power_tracks=tracks, tag=tag)
-    sensors = SimpleNamespace(reading=readings.get, readings=readings, faults=lambda link, track=None: list(alerts))
+    sensors = SimpleNamespace(reading=readings.get, readings=readings, faults=lambda link, track=None: list(alerts),
+                              previous=dict(previous or {}))
     return SimpleNamespace(sensors=sensors, last=last, board_view=lambda link, fact: (view, "" if view == "live" else "restarted"))
 
 
@@ -85,36 +87,83 @@ class StepTests(unittest.TestCase):
         mine = [s for s in self.steps if s.item == "bd20_b1"]
         self.assertEqual([s.id for s in mine], ["bd20_b1:clear", "bd20_b1:occupied", "bd20_b1:clear-again"])
         self.assertTrue(all(s.kind == "watch" and s.channel == "occ:B1" for s in mine))
-        self.assertIn("west_curve", mine[1].do)
-        self.assertTrue(all("power ban" in s.do and "DCC on the rails" in s.do for s in mine))
         self.assertTrue(all("D-630" in s.do and s.refusal for s in mine))   # no district recorded today: refused
+        self.assertTrue(all("by eye" not in s.do for s in mine))                # M4
+        allowed = [s for s in ct.steps_for(self.inv, None, {"B1": "west_curve", "B2": "east_curve"}, COMMAND)
+                   if s.item == "bd20_b1"]
+        self.assertIn("west_curve", allowed[1].do)
+        self.assertTrue(all("power ban" in s.do and "DCC on the rails" in s.do for s in allowed))
 
-    def test_booster_districts_refused_d630(self) -> None:
+    def dmap(self, *districts):
+        return ct.DistrictMap({k: tuple(v) for k, v in self._by_sensor(districts).items()})
+
+    @staticmethod
+    def _by_sensor(districts):
+        out = {}
+        for name, station, sensors in districts:
+            for sensor in sensors:
+                out.setdefault(sensor, []).append((name, station))
+        return out
+
+    def mine(self, districts, duplicates=()):
+        return [s for s in ct.steps_for(self.inv, None, {"B1": "west_curve"}, districts, duplicates)
+                if s.item == "bd20_b1"]
+
+    def test_d630_is_an_allow_list(self) -> None:
         live_ok = live({"occ:B1": reading("OCCUPIED", 22.0)})
-        for districts, want in (({"B1": "A1"}, "booster district A1"), ({"B1": "A2"}, "booster district A2"),
-                                ({}, "no district is recorded"), ({"B1": " "}, "no district is recorded")):
-            mine = [s for s in ct.steps_for(self.inv, None, {"B1": "west_curve"}, districts) if s.item == "bd20_b1"]
-            self.assertEqual(len(mine), 3)
+        refused = {
+            "booster A1": self.dmap(("A1", "booster", ["mega:B1"])),
+            "booster A2": self.dmap(("A2", "booster", ["mega:B1"])),
+            "lower-case booster": self.dmap(("a1", "booster", ["mega:B1"])),
+            "renamed booster district": self.dmap(("North loop", "booster", ["mega:B1"])),
+            "typo in the station": self.dmap(("B", "comand", ["mega:B1"])),
+            "capitalised station": self.dmap(("B", "Command", ["mega:B1"])),
+            "PROG": self.dmap(("PROG", "prog", ["mega:B1"])),
+            "not recorded": self.dmap(("B", "command", ["mega:B2"])),
+            "listed twice": self.dmap(("B", "command", ["mega:B1"]), ("C", "command", ["mega:B1"])),
+            "unusable data": ct.DistrictMap({}, "x.toml: a districts entry is not a table"),
+            "no data": None,
+        }
+        for why, districts in refused.items():
+            mine = self.mine(districts)
+            self.assertEqual(len(mine), 3, why)
             for step in mine:
-                self.assertIn(want, step.refusal, districts)
-                result, evidence = ct.watch(step, live_ok, 20.0, 22.6)
-                self.assertEqual(result, ct.FAIL)
-                self.assertIn("D-630", evidence)
-        self.assertIn("district' on its [[detectors]] entry", ct.district_refusal("B1", {}))   # names the fact
-        # a command station district is allowed
-        mine = [s for s in ct.steps_for(self.inv, None, {"B1": "west_curve"}, {"B1": "B"}) if s.item == "bd20_b1"]
+                self.assertIn("D-630", step.refusal, why)
+                self.assertEqual(step.do, step.refusal, why)            # M4: no instructions on a refused step
+                self.assertEqual(ct.watch(step, live_ok, 20.0, 22.6)[0], ct.FAIL, why)
+        self.assertIn("[[districts]]", self.mine(refused["not recorded"])[0].refusal)   # names the missing fact
+        # M1: one sensor on two blocks
+        dup = self.mine(self.dmap(("B", "command", ["mega:B1"])), duplicates=["B1"])
+        self.assertTrue(all("more than one block" in s.refusal for s in dup))
+        # a command station district, whatever its name after D-589, is allowed
+        mine = self.mine(self.dmap(("Main renamed", "command", ["mega:B1"])))
         self.assertTrue(all(s.refusal == "" for s in mine))
         occupied = next(s for s in mine if s.id.endswith(":occupied"))
         self.assertEqual(ct.watch(occupied, live_ok, 20.0, 22.6)[0], ct.PASS)
 
-    def test_detector_districts_read_from_occupancy(self) -> None:
-        self.assertIsInstance(ct.detector_districts(), dict)
+    def test_refused_step_never_counts_as_passed(self) -> None:
+        # M2
+        step = self.mine(None)[0]
+        missing = ct._not_passed([step], {step.id: ct.Outcome(ct.PASS, "now", "seen", 10.0)}, 10.0)
+        self.assertTrue(missing and "refused" in missing[0])
+
+    def test_detector_districts_reader(self) -> None:
+        self.assertEqual(ct.detector_districts().by_sensor, {})                  # no D-440 data yet: all refused
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         folder = pathlib.Path(tmp.name)
-        (folder / occ.CONFIG_FILE).write_text('[[detectors]]\nblock = "x"\nsensor = "mega:B1"\ndistrict = "A2"\n',
-                                              encoding="utf-8")
-        self.assertEqual(ct.detector_districts(folder), {"B1": "A2"})
+        good = folder / "good.toml"
+        good.write_text('[[districts]]\nname = "A2"\nstation = "booster"\ndetectors = ["mega:B1"]\n', encoding="utf-8")
+        self.assertEqual(ct.detector_districts([good]).by_sensor, {"mega:B1": (("A2", "booster"),)})
+        bad = folder / "bad.toml"
+        bad.write_text('districts = ["A1"]\n', encoding="utf-8")
+        self.assertIn("not a table", ct.detector_districts([bad]).problem)          # M5: no exception
+        occupancy = folder / occ.CONFIG_FILE
+        occupancy.write_text('detectors = ["x"]\n', encoding="utf-8")
+        self.assertEqual((ct.detector_blocks(folder), ct.duplicate_detectors(folder)), ({}, []))
+        occupancy.write_text('[[detectors]]\nblock = "a"\nsensor = "mega:B1"\n[[detectors]]\nblock = "b"\n'
+                             'sensor = "mega:B1"\n', encoding="utf-8")
+        self.assertEqual(ct.duplicate_detectors(folder), ["B1"])
 
     def test_detector_steps_watch_the_others(self) -> None:
         mine = [s for s in self.steps if s.item == "bd20_b1"]
@@ -234,6 +283,8 @@ class WatchTests(unittest.TestCase):
         self.assertIn("B OFF", why)
         state.ingest(lm.Event(ts=1_766_000_002.0, link="csb1", dir="rx", line="<p1 B>", mono=2.0))
         self.assertEqual(ct.power_on(state)[1], "")
+        twice = self.monitor((1.0, "<p1 A>", "rx"), (1.1, "<p0 B>", "rx"), (1.2, "<p1>", "rx"), (3.0, "<p1>", "rx"))
+        self.assertIn("B OFF", ct.power_on(twice)[1])                      # M3: kept across a second bare entry
         off_on = self.monitor((1.0, "<p0 A>", "rx"), (1.1, "<p0 B>", "rx"), (1.2, "<p0>", "rx"),
                               (5.0, "<p1 A>", "rx"), (5.1, "<p1 B>", "rx"), (5.2, "<p1>", "rx"))
         self.assertEqual(ct.power_on(off_on)[1], "")                       # a normal off and on cycle
@@ -268,6 +319,18 @@ class WatchTests(unittest.TestCase):
                                     20.0 + ct.WATCH_TIMEOUT_S + 0.1)
         self.assertEqual(result, ct.FAIL)
         self.assertIn("seen, not settled", evidence)
+
+    def test_clear_fails_on_an_occupied_blip_between_ticks(self) -> None:
+        # R5-N7: CLEAR at 21.0, OCCUPIED at 21.2, CLEAR at 21.3, ticks at 21.1 and 21.9
+        blip = live({"occ:B1": reading("CLEAR", 21.3)}, previous={"occ:B1": reading("OCCUPIED", 21.2)})
+        result, evidence = ct.watch(self.clear, blip, 20.0, 21.9)
+        self.assertEqual(result, ct.FAIL)
+        self.assertIn("was OCCUPIED after Start", evidence)
+        first = live({"occ:B1": reading("CLEAR", 21.3)})                  # the first report after KITT LINK starts
+        self.assertEqual(ct.watch(self.clear, first, 20.0, 21.9)[0], ct.PASS)
+        # M6: an unstamped own OCCUPIED fails
+        unstamped = live({"occ:B1": lsens.Reading("OCCUPIED", 9e9, 9e9, "", 21.0, None)})
+        self.assertEqual(ct.watch(self.clear, unstamped, 20.0, 21.9)[0], ct.FAIL)
 
     def test_clear_fails_if_its_own_detector_goes_occupied(self) -> None:
         # N7
@@ -366,7 +429,7 @@ class StageTests(unittest.TestCase):
         return ct.start_draft(self.inventory, self.layout)
 
     def passed(self, d, power_mono=10.0):
-        steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"})
+        steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"}, COMMAND)
         return steps, {s.id: ct.Outcome(ct.PASS, "now", "seen", power_mono) for s in steps if s.item == "bd20_b1"}
 
     def confirm(self, d, **kw):
@@ -506,7 +569,7 @@ class StageTests(unittest.TestCase):
         self.inventory.write_text(ct.set_stage(self.fixture, "bd20_b1", "installed", "2026-12-12", "rewired"),
                                   encoding="utf-8")
         d = self.draft()
-        steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"})
+        steps = ct.steps_for(d.inventory(), None, {"B1": "west_curve"}, COMMAND)
         results = {s.id: ct.Outcome(ct.PASS, "now", "seen") for s in steps if s.item == "bd20_b1"}
         results = {k: ct.Outcome(v.result, v.when, v.evidence, 10.0) for k, v in results.items()}
         results["bd20_b1:occupied"] = ct.Outcome(ct.FAIL, "now", "not seen", 10.0)

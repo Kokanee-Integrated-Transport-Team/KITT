@@ -52,7 +52,7 @@ import json
 import pathlib
 import re
 import tomllib
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from services.pi_services import cirkitt_edit as ed
@@ -71,24 +71,48 @@ AUDIT_EVENT = "cirkitt_stage_change"
 MARK_TESTED, CONFIRM, SAVE, EXPORT = ("Test: mark item tested", "Test: owner confirms working",
                                       "Test: save test draft", "Test: export patch")
 ANSWER = "Test: record a reading or a by-eye answer"
-SETTLE_S = 0.5                  # a detector report must stand this long (one poll) before it passes a step
+SETTLE_S = 0.5                  # a detector report must stand this long (one poll) before it passes a step;
+                                # a neighbour changing within it fails the step (other_changed); a change after
+                                # the PASS is not watched (the next Start begins a new watch)
 POWER_NOTE = ("Needs DCC on the rails (docs/commissioning.md): only when track power is allowed, never "
               "while the power ban stands.")
-BOOSTER_DISTRICTS = ("A1", "A2")   # the booster CSB1's districts (D-440): KITT LINK cannot see them (D-441, D-589)
+COMMAND_STATION = "command"     # the only station value allowed (D-630 as an allow-list, D-001)
+DISTRICT_FILES = (ki.DEFAULT_INVENTORY.parent / "kitt-system.toml", ki.DEFAULT_INVENTORY)
+DISTRICT_SCHEMA = ("a [[districts]] table in hardware/wiring/kitt-system.toml or inventory.toml with name, "
+                   "station = \"command\" or \"booster\", and detectors = [\"mega:B1\", ...] (D-440 data)")
 
 
-def district_refusal(channel: str, districts: Dict[str, str]) -> str:
-    """Why a detector's watch steps are refused (D-630), or "" for a command station district. A detector on
-    booster district A1 or A2 is refused: KITT LINK does not see the booster's power or trips. A detector
-    whose district is not recorded is refused too, naming the missing fact."""
-    district = (districts.get(channel) or "").strip()
-    if not district:
-        return (f"Refused (D-630): no district is recorded for detector channel {channel} (the D-440 district "
-                "map: a 'district' on its [[detectors]] entry in occupancy.toml), so KITT LINK cannot tell "
-                "whether its track power is seen.")
-    if district.upper() in BOOSTER_DISTRICTS:
-        return (f"Refused (D-630): detector channel {channel} is on booster district {district} (D-440); KITT LINK "
-                "does not see the booster's power or trips (D-441, D-589).")
+@dataclass(frozen=True)
+class DistrictMap:
+    """Which district lists each detector sensor (D-440 data; names as renamed under D-589 PQ-123).
+    ``by_sensor``: "mega:B1" -> ((district name, station), ...). ``problem``: why the data cannot be
+    trusted at all (then every detector step is refused)."""
+    by_sensor: Dict[str, Tuple[Tuple[str, str], ...]] = field(default_factory=dict)
+    problem: str = ""
+
+
+def district_refusal(channel: str, districts: Optional[DistrictMap], duplicates: Sequence[str] = ()) -> str:
+    """Why a detector's watch steps are refused (D-630), or "". An ALLOW-LIST: only a detector listed by
+    exactly one district whose station is exactly "command" (the command station CSB1) is allowed. A
+    booster district (D-440 A1, A2, whatever their names after D-589), PROG, a typo, an unrecorded
+    district, a detector listed twice, or a sensor on two blocks (``duplicates``) is refused, naming why."""
+    sensor = f"mega:{channel}"
+    if channel in duplicates:
+        return f"Refused (D-630): {sensor} is listed on more than one block in occupancy.toml."
+    if districts is None or districts.problem:
+        why = districts.problem if districts is not None else "no district data was read"
+        return f"Refused (D-630): the district data cannot be used ({why})."
+    found = districts.by_sensor.get(sensor, ())
+    if not found:
+        return (f"Refused (D-630): no district is recorded for {sensor}: the missing fact is {DISTRICT_SCHEMA}, "
+                "so KITT LINK cannot tell whether its track power is seen.")
+    if len(found) > 1:
+        return f"Refused (D-630): {sensor} is listed by more than one district ({', '.join(n for n, _ in found)})."
+    name, station = found[0]
+    if station != COMMAND_STATION:
+        return (f"Refused (D-630): {sensor} is on district {name}, station {station!r}; only a command station "
+                "district (station = \"command\") is allowed. KITT LINK does not see a booster's power or trips "
+                "(D-440, D-441, D-589).")
     return ""
 
 
@@ -165,7 +189,7 @@ def looks_like_detector(item: ki.Item) -> bool:
 
 
 def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[str, str],
-              districts: Optional[Dict[str, str]] = None) -> List[Step]:
+              districts: Optional[DistrictMap] = None, duplicates: Sequence[str] = ()) -> List[Step]:
     """``detectors``: Mega channel -> block name (from occupancy.toml). ``districts``: Mega channel ->
     district (D-440, from occupancy.toml); a booster or unrecorded district refuses the watch steps (D-630)."""
     out: List[Step] = []
@@ -180,8 +204,8 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
             block = detectors.get(channel, f"the block on channel {channel}")
             others = tuple(f"occ:{c}" for c in channels if c != channel)
             key = f"occ:{channel}"
-            refusal = district_refusal(channel, districts or {})
-            note = refusal or f"District {(districts or {}).get(channel)} (command station CSB1)."
+            refusal = district_refusal(channel, districts, duplicates)
+            note = "" if refusal else f"District {districts.by_sensor[f'mega:{channel}'][0][0]} (command station CSB1)."
             own += [
                 Step(f"{item.id}:clear", item.id, "watch", f"{block} reads CLEAR",
                      f"{POWER_NOTE} {note} Make sure nothing is on {block} (check by eye), then press Start.",
@@ -196,6 +220,8 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
                      f"{key} changes back to CLEAR with the command station CSB1 reporting power ON, and no other detector changes.",
                      key, "CLEAR", others, refusal=refusal),
             ]
+            if refusal:                       # a refused step says only why: no instructions to follow
+                own = [replace(s, do=refusal) for s in own]
         elif is_reader(item):
             own.append(Step(f"{item.id}:tag", item.id, "watch", "a tag is read",
                             f"{POWER_NOTE} Press Start, then pass a tagged loco slowly over {item.title}.",
@@ -236,8 +262,8 @@ def power_on(state) -> Tuple[Optional[float], str]:
     track reads CLEAR. The base is the LATEST of the power stamp and the time any CSB1 alert:* reading
     last changed (a fault that began and ended inside the window moves the base past it), so a CLEAR
     reported during a fault never passes. Any later power line or alert moves the base forward, which
-    only fails or delays a step (fails safe). NOT SEEN: the booster CSB1's districts A1 and A2 (D-440);
-    KITT LINK has no input for a booster trip (D-441, D-589), so the steps say to check the booster by eye."""
+    only fails or delays a step (fails safe). The booster CSB1's districts are not seen here (D-440,
+    D-441, D-589): detectors on them are refused before this is asked (district_refusal, D-630)."""
     power = state.last.power
     tracks = getattr(state.last, "power_tracks", {}) or {}
     if power is None:
@@ -312,9 +338,17 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
             why = other_changed(state, step, started, now)
             if why:
                 return FAIL, why
-        if step.id.endswith(":clear") and reading is not None and reading.value == "OCCUPIED" \
-                and (reading.since_mono is None or reading.since_mono >= started):
-            return FAIL, f"{step.channel} went OCCUPIED after Start: the block must stay empty"
+        if step.id.endswith(":clear") and reading is not None:
+            # the block must stay empty from Start: OCCUPIED now (or unstamped), or a CLEAR that began after
+            # Start with an earlier value (an OCCUPIED blip between ticks), fails the step
+            previous = (getattr(state.sensors, "previous", None) or {}).get(step.channel)
+            if reading.since_mono is None:
+                return FAIL, f"{step.channel} reads {reading.value}, and when it changed is not known"
+            if reading.value == "OCCUPIED" and reading.since_mono >= started:
+                return FAIL, f"{step.channel} went OCCUPIED after Start: the block must stay empty"
+            if reading.since_mono >= started and previous is not None:
+                return FAIL, (f"{step.channel} was {previous.value} after Start (changed back at "
+                              f"{reading.since_mono - started:.1f} s): the block must stay empty")
         if reading is not None and reading.value == step.want:
             # settle: a detector step passes only SETTLE_S after the report, so a neighbour changing within
             # SETTLE_S of it is caught by other_changed. A change after the PASS (before the next Start) is not.
@@ -540,7 +574,9 @@ def _not_passed(steps: Sequence[Step], results: Optional[Dict[str, Outcome]],
     out = []
     for s in steps:
         got = (results or {}).get(s.id)
-        if got is None or got.result != PASS:
+        if s.refusal:
+            out.append(f"{s.title} (refused: {s.refusal})")
+        elif got is None or got.result != PASS:
             out.append(s.title)
         elif s.kind == "watch" and (power_mono is None or got.power_mono != power_mono):
             out.append(f"{s.title} (not under this power-on)")
@@ -555,25 +591,57 @@ def start_draft(inventory_path: pathlib.Path = ki.DEFAULT_INVENTORY,
     return TestDraft(pathlib.Path(inventory_path), occupancy_path, inv_text, occ_text, inv_text, occ_text)
 
 
-def detector_districts(layout: pathlib.Path = lay.DEFAULT_LAYOUT) -> Dict[str, str]:
-    """Mega channel -> district (D-440), from a 'district' on each [[detectors]] entry in occupancy.toml.
-    {} when none is recorded or the file cannot be read: every detector step is then refused (D-630)."""
+def detector_districts(files: Sequence[pathlib.Path] = DISTRICT_FILES) -> DistrictMap:
+    """The D-440 district map, read against the stated schema (DISTRICT_SCHEMA): every [[districts]] table in
+    ``files``. The D-440 data PR has not fixed the shape yet; until it lands nothing is listed, so every
+    detector step is refused (fails safe). A file that cannot be read, or an entry that is not a table or
+    has the wrong types, makes the whole map unusable, with the reason. Never raises."""
+    by_sensor: Dict[str, List[Tuple[str, str]]] = {}
+    for path in files:
+        try:
+            data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+            return DistrictMap({}, f"{pathlib.Path(path).name} cannot be read: {type(exc).__name__}")
+        entries = data.get("districts", [])
+        if not isinstance(entries, list):
+            return DistrictMap({}, f"{pathlib.Path(path).name}: districts is not a list of tables")
+        for entry in entries:
+            if not isinstance(entry, dict):
+                return DistrictMap({}, f"{pathlib.Path(path).name}: a districts entry is not a table")
+            name, station, sensors = entry.get("name"), entry.get("station"), entry.get("detectors", [])
+            if not isinstance(name, str) or not isinstance(station, str) or not isinstance(sensors, list) \
+                    or not all(isinstance(x, str) for x in sensors):
+                return DistrictMap({}, f"{pathlib.Path(path).name}: a districts entry does not match the schema")
+            for sensor in sensors:
+                by_sensor.setdefault(sensor.strip(), []).append((name.strip(), station.strip()))
+    return DistrictMap({k: tuple(v) for k, v in by_sensor.items()})
+
+
+def _detector_entries(layout: pathlib.Path) -> List[dict]:
     try:
         data = tomllib.loads((pathlib.Path(layout) / occ.CONFIG_FILE).read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError):
-        return {}
-    out = {}
-    for entry in data.get("detectors", []) if isinstance(data.get("detectors"), list) else []:
-        sensor, district = str(entry.get("sensor", "")), entry.get("district")
-        if sensor.startswith("mega:") and isinstance(district, str) and district.strip():
-            out[sensor.split(":", 1)[1]] = district.strip()
-    return out
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        return []
+    entries = data.get("detectors", [])
+    return [e for e in entries if isinstance(e, dict)] if isinstance(entries, list) else []
+
+
+def duplicate_detectors(layout: pathlib.Path = lay.DEFAULT_LAYOUT) -> List[str]:
+    """Mega channels listed on more than one [[detectors]] entry (one sensor on two blocks): refused. Never raises."""
+    seen: Dict[str, int] = {}
+    for entry in _detector_entries(layout):
+        sensor = str(entry.get("sensor", ""))
+        if sensor.startswith("mega:"):
+            seen[sensor.split(":", 1)[1]] = seen.get(sensor.split(":", 1)[1], 0) + 1
+    return sorted(c for c, n in seen.items() if n > 1)
 
 
 def detector_blocks(layout: pathlib.Path = lay.DEFAULT_LAYOUT) -> Dict[str, str]:
-    """Mega channel -> block name, from the layout's occupancy.toml ({} if it cannot be read)."""
+    """Mega channel -> block name, from the layout's occupancy.toml ({} if it cannot be read or does not
+    parse: the steps then name the channel only). Never raises."""
     try:
         config = occ.load_config(pathlib.Path(layout) / occ.CONFIG_FILE)
-    except (occ.OccupancyConfigError, OSError):
+        return {d.sensor.split(":", 1)[1]: block for block, d in config.detectors.items()
+                if d.sensor.startswith("mega:")}
+    except Exception:                      # a malformed entry must not stop the panel; steps are refused anyway
         return {}
-    return {d.sensor.split(":", 1)[1]: block for block, d in config.detectors.items() if d.sensor.startswith("mega:")}

@@ -387,7 +387,10 @@ class LastSeen:
                 if not track:
                     # the letters reported just before a bare entry, kept so a reader can refuse a letter that
                     # was OFF and has not been reported ON since ('<p1 A> <p0 B> <p1>')
-                    self.power_before_bare = {t: v for t, v in self.power_tracks.items() if t}
+                    # a letter that was not ON stays until it is reported ON, even across a second bare entry
+                    kept = {t: v for t, v in self.power_before_bare.items()
+                            if v != "ON" and self.power_tracks.get(t) != "ON"}
+                    self.power_before_bare = {**kept, **{t: v for t, v in self.power_tracks.items() if t}}
                     self.power_tracks = {}
                 self.power_tracks[track] = state
                 self.power = Fact(self._power_text(), ts, mono)

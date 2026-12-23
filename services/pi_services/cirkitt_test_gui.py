@@ -122,7 +122,8 @@ class TestPanel:
             self.store.clear()
             self.status.set_text(f"Test cannot start: {type(exc).__name__}: {exc}")
             return
-        self.steps = ct.steps_for(inv, self.model.wiring, ct.detector_blocks(), ct.detector_districts())
+        self.steps = ct.steps_for(inv, self.model.wiring, ct.detector_blocks(), ct.detector_districts(),
+                                  ct.duplicate_detectors())
         self.store.clear()
         for step in self.steps:
             outcome = self.results.get(step.id)
