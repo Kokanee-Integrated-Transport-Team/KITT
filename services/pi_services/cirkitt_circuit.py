@@ -5,7 +5,8 @@ From the wiring files (cirkitt_model.py) and kitt-system.toml:
 
 - every wire is a resistor: its gauge's copper resistance times its length (cirkitt_wire). A wire with
   no gauge or length is taken as ideal (1 milliohm) and listed, so its drop is not shown as known;
-- a part's bridges (a BD20's sense hole) join its pins into one node;
+- a part's bridges (a BD20's sense hole) join its pins into one node; chained bridges (a-b, b-c,
+  c-d) make one node of all their pins;
 - a part's ``[[drives]]`` (a supply's output, a booster's track outputs) are voltage sources: the
   port's own volts, else the device's supply_v, else the voltage upstream of the device
   (cirkitt_checks.supply_volts). A DCC output is shown at one polarity, its peak voltage; the
@@ -110,11 +111,18 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
             used.update(((place.id, port.plus), (place.id, port.minus)))
         if part.id in ("resistor", "led"):
             used.update((place.id, pin.name) for pin in part.pins)
-    for ref in list(used):
+    # Follow bridges from every pin reached so far, including pins reached through another bridge, so
+    # chained bridges (a-b, b-c, c-d) are one node.
+    stack = list(used)
+    while stack:
+        ref = stack.pop()
         for x, y in wiring.part_of(ref[0]).bridges:
             if ref[1] in (x, y):
                 joins.join((ref[0], x), (ref[0], y))
-                used.update(((ref[0], x), (ref[0], y)))
+                other = (ref[0], y if ref[1] == x else x)
+                if other not in used:
+                    used.add(other)
+                    stack.append(other)
 
     # Drives, with their volts: known before anything is named, so the first one's minus can be ground.
     notes: List[str] = []

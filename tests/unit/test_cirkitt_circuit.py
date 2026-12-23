@@ -26,6 +26,8 @@ PARTS = {p.id: p for p in (
     part("sensor", [("IN", "passive"), ("OUT", "passive")], bridges=[["IN", "OUT"]]),
     part("resistor", [("1", "passive"), ("2", "passive")]),
     part("led", [("A", "passive"), ("K", "passive")]),
+    part("probe", [("A", "passive"), ("B", "passive"), ("C", "passive"), ("D", "passive")],
+         bridges=[["A", "B"], ["B", "C"], ["C", "D"]]),
 )}
 
 
@@ -91,6 +93,16 @@ class CircuitTests(unittest.TestCase):
     def test_bridges_carry_current(self) -> None:
         w = wiring([("W1", "csb1:OUT_1", "det:IN"), ("W2", "det:OUT", "track:RAIL_1"), ("W3", "csb1:OUT_2", "track:RAIL_2")],
                    [{"id": "det", "title": "Detector", "part": "sensor", "ref": "U9"}])
+        flows = ccir.solve_dc(w)
+        self.assertAlmostEqual(flows.wire_amps["W1"], 1.5, places=6)
+        self.assertAlmostEqual(flows.wire_amps["W2"], 1.5, places=6)
+
+    def test_chained_bridges_conduct_current(self) -> None:
+        w = wiring([("W1", "csb1:OUT_1", "probe:A"), ("W2", "probe:D", "track:RAIL_1"),
+                    ("W3", "csb1:OUT_2", "track:RAIL_2")],
+                   [{"id": "probe", "title": "Probe", "part": "probe", "ref": "U9"}])
+        built = ccir.build(w)
+        self.assertEqual(len({built.node_of[("probe", p)] for p in "ABCD"}), 1)
         flows = ccir.solve_dc(w)
         self.assertAlmostEqual(flows.wire_amps["W1"], 1.5, places=6)
         self.assertAlmostEqual(flows.wire_amps["W2"], 1.5, places=6)

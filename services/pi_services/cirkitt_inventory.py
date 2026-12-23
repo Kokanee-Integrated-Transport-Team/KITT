@@ -65,12 +65,21 @@ def _graph(wiring: cm.Wiring) -> Dict[cm.PinRef, Set[cm.PinRef]]:
 
     for wire in wiring.wires:
         join(wire.a, wire.b)
-    for ref in list(adjacency):
+    # Follow bridges from every pin reached so far, including pins reached through another bridge, so
+    # chained bridges (a-b, b-c, c-d) are one path.
+    stack = list(adjacency)
+    seen = set(stack)
+    while stack:
+        ref = stack.pop()
         part = wiring.part_of(ref[0])
         pairs = list(part.bridges) + ([(part.pins[0].name, part.pins[1].name)] if part.id == "resistor" else [])
         for x, y in pairs:
             if ref[1] in (x, y):
                 join((ref[0], x), (ref[0], y))
+                other = (ref[0], y if ref[1] == x else x)
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
     return adjacency
 
 

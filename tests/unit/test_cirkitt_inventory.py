@@ -40,6 +40,12 @@ class ItemCheckTests(unittest.TestCase):
         w = bench.wiring([("W1", "det:LOGIC", "r1:1"), ("W2", "r1:2", "mega:D2")])
         self.assertEqual(levels(cinv.check_items(w, inventory(detector())), "wired as assigned"), [ce.OK])
 
+    def test_through_chained_bridges(self) -> None:
+        places = [{"id": "mega", "part": "board", "ref": "U1"}, {"id": "det", "part": "detector", "ref": "U2"},
+                  {"id": "hub", "title": "Hub", "part": "chain", "ref": "U3"}]
+        w = bench.wiring([("W1", "det:LOGIC", "hub:A"), ("W2", "hub:D", "mega:D2")], places)
+        self.assertEqual(levels(cinv.check_items(w, inventory(detector())), "wired as assigned"), [ce.OK])
+
     def test_wired_to_another_pin(self) -> None:
         w = bench.wiring([("W1", "det:LOGIC", "mega:IN")])
         found = cinv.check_items(w, inventory(detector()))
