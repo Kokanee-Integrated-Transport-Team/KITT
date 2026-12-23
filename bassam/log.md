@@ -440,3 +440,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:20 UTC: board page v102 published as 1797992400-4c26 (ticker keeps its place; 30 s status refresh) after a full read and diff (+34/-4).
 - 2026-12-23 02:21 UTC: Ron XX: #256 round 3 (R1-R3) and #268 changes (B1 BLOCKING; now SAFETY) set on the board (meta/prs v245); both rounds started. #261 re-check goes to Ron XXI. Ron XXI start waits on the owner.
 - 2026-12-23 02:24 UTC: #268 B1 fixed at fb466e4, CI pass, sent to Ron XX. #269 still on #268's old head; update on Ron's word.
+- 2026-12-23 02:24 UTC: #256 round 3 at 9a33d57 (R1-R3), CI pass, sent to Ron XX for the checkpoint. No workers running.
