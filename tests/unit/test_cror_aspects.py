@@ -431,6 +431,37 @@ class NodeTests(unittest.TestCase):
             d = self.shows(BEER_S, "438", points=points)
             self.assertEqual(d.aspect, "439", points)
         self.assertEqual(self.shows(BEER_F, "438", ca.STRAIGHT).aspect, "439")
+        throat = ca.node_config("F", [(ca.STRAIGHT, ca.NORMAL), (ca.STRAIGHT, ca.SLOW), (ca.DIVERGING, ca.SLOW)],
+                                si_438=True)
+        self.assertEqual(self.shows(throat, "438", ca.STRAIGHT).aspect, "439")
+        self.assertEqual(self.shows(throat, "438", ca.DIVERGING).aspect, "438")
+
+    def test_subclasses_and_later_pairs_refused(self):
+        class Tup(tuple):
+            def __contains__(self, item):
+                return True
+
+        class Pair(tuple):
+            def __eq__(self, other):
+                return True
+            __hash__ = tuple.__hash__
+
+        class S(str):
+            pass
+
+        bad = (ca.NodeConfig("S", Tup((("slow", "diverging"),))),
+               ca.NodeConfig("S", (Pair(("slow", "diverging")),)),
+               ca.NodeConfig("S", ((S("slow"), "diverging"),)),
+               ca.NodeConfig("S", (("slow", "diverging"), ("slow", "straight"))),
+               ca.NodeConfig("M", (("normal", "straight"), ("slow", "diverging"))))
+        for config in bad:
+            self.assertTrue(ca.config_problems(config), config)
+            for rule, points in (("405", ca.STRAIGHT), ("431", ca.STRAIGHT), ("431", ca.DIVERGING)):
+                self.assertEqual(self.shows(config, rule, points).aspect, "439", (config, rule))
+        for kind, pairs in (("S", [(ca.DIVERGING, ca.SLOW), (ca.STRAIGHT, ca.SLOW)]),
+                            ("M", [(ca.STRAIGHT, ca.NORMAL), (ca.DIVERGING, ca.SLOW)])):
+            with self.assertRaises(ValueError):
+                ca.node_config(kind, pairs)
 
     def test_438_only_with_a_special_instruction(self):
         for config in ORDINARY.values():
@@ -553,6 +584,7 @@ class MoreChooseTests(unittest.TestCase):
             self.assertEqual(d.aspect, "439", inputs)
             self.assertTrue(d.reasons, inputs)
         self.assertEqual(ca.choose(good(), NOW, max_age=None).aspect, "439")
+        self.assertEqual(ca.choose(good(), NOW, max_age=object()).aspect, "439")
         self.assertEqual(ca.lamps([]), ca.ASPECTS["439"].heads)
         self.assertEqual(ca.code_of([]), 0)
         for bad in (None, 1, "x", []):

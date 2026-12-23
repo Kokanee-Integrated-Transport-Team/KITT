@@ -2,8 +2,9 @@
 
 SAFETY. This module is the reference model of when a signal may show anything other than 439 Stop
 (docs/cror-signals.md Parts 3 and 4). Trains and people driving by hand must obey the signals (D-626), so
-the aspect chosen here also gates movement: no move passes a signal that is not showing a proceed aspect
-for it, and a hand-driven train is capped to the speed its signals permit. It is not the live source of
+the aspect chosen here is meant to gate movement too. That gate and the hand-drive speed cap are designed in
+docs/cror-signals.md 3.9 (D-635: hand driving only from the Pi's Throttle, which refuses a speed above the
+cap) and are not built here: this module only chooses aspects. It is not the live source of
 aspects: on the layout EX-RAIL on the CSB1 chooses every aspect and sends it as a DCC signal packet, and the
 turnout controller shows it after its own checks (D-001, D-228, D-320). The tests here prove the rules; a
 later PR generates the EX-RAIL code from them. Nothing here sends a command, opens a port or drives a lamp: it takes readings and
@@ -451,17 +452,17 @@ def config_problems(config) -> Tuple[str, ...]:
     """Why ``config`` cannot be used, or () if it can. A pair that no KITT route can have is a problem:
     a normal-speed route over diverging own points (3.2: a route through a diverging turnout is Slow), a
     straight own position at a siding-leg signal, a diverging one at a main-leg signal."""
-    if not isinstance(config, NodeConfig):
+    if type(config) is not NodeConfig:
         return ("not a NodeConfig",)
     problems = []
     if type(config.kind) is not str or config.kind not in KINDS:
         problems.append(f"signal kind {config.kind!r} not known")
     if config.si_438 is not True and config.si_438 is not False:
         problems.append("si_438 must be True or False")
-    if not isinstance(config.positions, tuple) or not config.positions:
+    if type(config.positions) is not tuple or not config.positions:
         return tuple(problems) + ("no route pairs",)
     for pair in config.positions:
-        if not (isinstance(pair, tuple) and len(pair) == 2 and all(type(v) is str for v in pair)):
+        if not (type(pair) is tuple and len(pair) == 2 and all(type(v) is str for v in pair)):
             problems.append(f"pair {pair!r} not valid")
             continue
         speed, position = pair
@@ -529,6 +530,9 @@ def node_shows(config: NodeConfig, code: Reading, district: Reading, ir: Reading
         reasons.append(f"aspect {rule} is never chosen by KITT")
     elif rule == "438" and config.si_438 is not True:
         reasons.append("438 has no special instruction at this signal")
+    elif rule == "438" and kind == FACING and _value(points, now, window.sensors, tol) != DIVERGING:
+        # a beer siding leaves its turnout by the diverging leg (docs/cror-signals.md 3.6)
+        reasons.append("438 at a facing signal needs its points diverging")
     if _value(district, now, window.district, tol) != LIVE:
         reasons.append("district not proven live")
     if _value(ir, now, window.sensors, tol) != CLEAR:
