@@ -438,3 +438,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 02:17 UTC: #257 READY at 23880a7 (SAFETY; covers three new settings), meta/prs v244.
 - 2026-12-23 02:19 UTC: dlog/D-616, Q-198 closed (yes, not connected to the Pi). #261 round cd4a8fa (M1-M5), CI pass, sent to Ron XX. No workers running except the v102 publish.
 - 2026-12-23 02:20 UTC: board page v102 published as 1797992400-4c26 (ticker keeps its place; 30 s status refresh) after a full read and diff (+34/-4).
+- 2026-12-23 02:21 UTC: Ron XX: #256 round 3 (R1-R3) and #268 changes (B1 BLOCKING; now SAFETY) set on the board (meta/prs v245); both rounds started. #261 re-check goes to Ron XXI. Ron XXI start waits on the owner.
