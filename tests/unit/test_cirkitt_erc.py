@@ -23,10 +23,10 @@ PARTS = {p.id: p for p in (
                    ("OUT", "output"), ("NC", "no_connect")]),
     part("detector", [("GND", "passive"), ("LOGIC", "open_collector"), ("SENSE_IN", "passive"),
                       ("SENSE_OUT", "passive")], bridges=[("SENSE_IN", "SENSE_OUT")]),
-    part("rail", [("RAIL", "passive")]),
-    part("resistor", [("1", "passive"), ("2", "passive")]),
     part("chain", [("A", "passive"), ("B", "passive"), ("C", "passive"), ("D", "passive")],
          bridges=[("A", "B"), ("B", "C"), ("C", "D")]),
+    part("rail", [("RAIL", "passive")]),
+    part("resistor", [("1", "passive"), ("2", "passive")]),
 )}
 
 
@@ -149,6 +149,14 @@ class WiringFileTests(unittest.TestCase):
 
 
 class ErcTests(unittest.TestCase):
+    def test_a_link_through_chained_bridges_is_joined(self) -> None:
+        places = [{"id": "track", "part": "rail", "ref": "TR1"}, {"id": "det", "part": "detector", "ref": "U2"},
+                  {"id": "hub", "title": "Hub", "part": "chain", "ref": "U3"}]
+        findings = ce.run_erc(wiring([("W1", "track:RAIL", "hub:A", {"link": "track -> det"}),
+                                      ("W2", "hub:D", "det:SENSE_IN", {"link": "track -> det"})], places))
+        self.assertNotIn(ce.ERROR, levels(findings, "link detail"))
+        self.assertEqual(levels(findings, "link detail")[0], ce.OK)
+
     def test_a_clean_bench(self) -> None:
         w = wiring([("W1", "psu:V_POS", "mega:VIN", {"net": "12V", "link": "psu -> mega"}),
                     ("W2", "psu:V_NEG", "mega:GND", {"net": "GND", "link": "psu -> mega"}),
@@ -195,14 +203,6 @@ class ErcTests(unittest.TestCase):
         findings = ce.run_erc(wiring([("W1", "track:RAIL", "blk:RAIL", {"link": "track -> det"})]))
         self.assertIn(ce.ERROR, levels(findings, "link detail"))
         findings = ce.run_erc(wiring([("W1", "track:RAIL", "det:SENSE_IN", {"link": "track -> det"})]))
-        self.assertEqual(levels(findings, "link detail")[0], ce.OK)
-
-    def test_a_link_through_chained_bridges_is_joined(self) -> None:
-        places = [{"id": "track", "part": "rail", "ref": "TR1"}, {"id": "det", "part": "detector", "ref": "U2"},
-                  {"id": "hub", "title": "Hub", "part": "chain", "ref": "U3"}]
-        findings = ce.run_erc(wiring([("W1", "track:RAIL", "hub:A", {"link": "track -> det"}),
-                                      ("W2", "hub:D", "det:SENSE_IN", {"link": "track -> det"})], places))
-        self.assertNotIn(ce.ERROR, levels(findings, "link detail"))
         self.assertEqual(levels(findings, "link detail")[0], ce.OK)
 
 
