@@ -222,9 +222,10 @@ def cannot_read(problem: str) -> ce.Finding:
 
 
 def run(wiring: Optional[cm.Wiring], inv: Optional[ki.Inventory], layout: pathlib.Path = DEFAULT_LAYOUT,
-        problem: str = "") -> List[ce.Finding]:
-    """``problem``: why the inventory could not be read, when ``inv`` is None; it gives a CANNOT CHECK row."""
+        problem: Optional[str] = None) -> List[ce.Finding]:
+    """``problem``: why the inventory could not be read, when ``inv`` is None; it gives a CANNOT CHECK row,
+    with 'no reason given' when it is empty. None: no inventory was asked for, so no row."""
     if inv is None:
-        return [cannot_read(problem)] if problem else []
+        return [] if problem is None else [cannot_read(problem or "no reason given")]
     found = check_items(wiring, inv) if wiring is not None else []
     return found + check_detectors(inv, layout)

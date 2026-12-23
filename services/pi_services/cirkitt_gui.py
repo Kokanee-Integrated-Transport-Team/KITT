@@ -55,11 +55,12 @@ HEADER = ("CIRKITT DESIGNER · DEVELOPER MODE",
 
 def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None,
                   settings: Optional[Dict[str, float]] = None, settings_source: str = "",
-                  settings_error: str = "", inventory_error: str = "") -> List[Tuple[str, str, str, str]]:
+                  settings_error: str = "", inventory_error: Optional[str] = None) -> List[Tuple[str, str, str, str]]:
     """(verdict, item, check, detail) from the load checks, the ERC and the inventory cross-checks,
     worst first. With ``settings_error`` (a settings file that cannot be used) no threshold check is
     run: an ERROR row naming the file comes first and one CANNOT CHECK row stands for the checks.
-    ``inventory_error``: why the inventory could not be read; it gives a CANNOT CHECK row."""
+    ``inventory_error``: why the inventory could not be read (None: not asked for); it gives a CANNOT
+    CHECK row."""
     rows: List[Tuple[str, str, str, str]] = []
     first: List[Tuple[str, str, str, str]] = []
     if settings_error:
@@ -202,6 +203,14 @@ class Model:
             self.wiring, self.scene, self.error = None, None, f"{type(exc).__name__}: {exc}"
 
 
+def fit_badge(word: str, room: float, measure) -> str:
+    """The badge text that fits in ``room`` (``measure(text)``: its width with padding). A reason that does
+    not fit is dropped and the badge shows its first word alone (RETIRED); place_details keeps the reason."""
+    if measure(word) <= room:
+        return word
+    return word.split(":", 1)[0]
+
+
 def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float, offset: Tuple[float, float],
                picked: Optional[Tuple[str, str]] = None, family: str = "Sans", error: str = "",
                flags: Optional[Dict[str, str]] = None, colours: Optional[Dict[str, Tuple[float, float, float]]] = None,
@@ -297,9 +306,12 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
             text(box.x + 6, box.y + 4, f"{box.ref}  {box.title}", 11, edge, bold=True)
             if box.stage:
                 fill, ink = cinv.STAGE_RGB.get(box.stage, ((0.9, 0.9, 0.9), (0.3, 0.3, 0.3)))
-                word = box.badge or box.stage.upper()
-                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
                 cr.set_font_size(9)
+                part_width = cr.text_extents(box.part + ("  PLACEHOLDER" if box.placeholder else "")).x_advance
+                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                word = fit_badge(box.badge or box.stage.upper(), box.w - part_width - 18,
+                                 lambda t: cr.text_extents(t).x_advance + 8)
                 width = cr.text_extents(word).x_advance + 8
                 cr.rectangle(box.x + box.w - width - 4, box.y + 18, width, 13)
                 cr.set_source_rgb(*fill)

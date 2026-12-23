@@ -135,6 +135,12 @@ class DetectorStageTests(unittest.TestCase):
         self.assertIn("commissioned", found[0].text)
         self.assertEqual(cinv.run(None, None), [])
 
+    def test_unreadable_inventory_with_no_reason_still_gives_the_row(self) -> None:
+        rows = cinv.run(None, None, problem="")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].level, ce.CANNOT)
+        self.assertIn("no reason given", rows[0].text)
+
     def test_unreadable_layout(self) -> None:
         found = cinv.check_detectors(inventory(), self.layout / "no-such-folder")
         self.assertEqual(found[0].level, ce.CANNOT)

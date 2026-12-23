@@ -120,6 +120,20 @@ class TabPartsTests(unittest.TestCase):
         self.assertEqual(len(inventory), 1)
         self.assertEqual(inventory[0][0], ce.CANNOT)
 
+    def test_model_on_the_real_files_shows_csb1_retired(self) -> None:
+        model = cgui.Model(ls.DEFAULT_SYSTEM)
+        box = model.scene.boxes["csb1"]
+        self.assertEqual(box.stage, "retired")
+        self.assertTrue(box.badge.startswith("RETIRED"))
+
+    def test_a_badge_too_wide_for_its_box_shows_retired_alone(self) -> None:
+        word = "RETIRED: burn damage in the 120 V fault (D-206)"
+        measure = lambda t: len(t) * 4.9 + 8          # about 9 px bold: 47 characters is about 230 px
+        self.assertEqual(cgui.fit_badge(word, 190 - 18, measure), "RETIRED")
+        self.assertEqual(cgui.fit_badge(word, 400, measure), word)
+        self.assertEqual(cgui.fit_badge("PROTOTYPE", 60, measure), "PROTOTYPE")
+        self.assertLessEqual(measure(cgui.fit_badge(word, 190 - 18, measure)), 190 - 18)
+
     def test_model_reports_a_bad_file(self) -> None:
         model = cgui.Model(ls.REPO / "no-such-file.toml")
         self.assertIsNone(model.scene)
