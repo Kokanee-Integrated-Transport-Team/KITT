@@ -520,6 +520,25 @@ CHECKED:
 4. Foul sensor: none recorded is CANNOT CHECK (D-001, D-204). The foul check itself runs outside
    Cirkitt.
 
+Shorts through turnout positions (backlog item 9, SAFETY). A turnout also records `blocks` (the
+blocks its routes join) and `short_tested` (the record of a test of each position with no short).
+A short found on the layout is a `[[short]]` table in a wiring file:
+
+```toml
+[[short]]
+blocks = ["B5"]
+turnouts = { T3 = "closed", T4 = "closed" }
+source = "M-15"
+# fixed = "..."                        # the record of the fix, once there is one (D-323)
+```
+
+The ERC's `turnout short` rule reads each `[[short]]` as ERROR until `fixed` is recorded, then OK
+naming the fix. These are the M-15 shorts (B5 with T3 and T4 both closed, B6 with both thrown) that
+`supervised_drive.py` keeps every drive away from (D-323). A turnout in no `[[short]]` reads OK only
+with `blocks` and `short_tested`; without them, or with no turnout recorded at all, the rule reads
+CANNOT CHECK naming the missing fact (D-001). The real wiring files record no turnout yet, so today
+the rule reads one CANNOT CHECK.
+
 The generic parts `servo-hobby`, `ir-foul-sensor` and `microswitch-spdt` stand in until models are
 chosen. They have no ratings on their pins; the typical values in their notes are marked UNVERIFIED.
 Cirkitt only describes the turnout and adds no turnout command path: nothing is sent to hardware
