@@ -109,6 +109,11 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- v106, sent to Bassam II 04:17 UTC 2026-12-23 at `scratchpad/dash/v106.html`, sha256 `d35b48c6` (383,043 bytes), on
+  v105: owner 'better but flickers now' ('Shimmers while moving'). The ticker moves in whole device-pixel steps
+  (steps(n)) at 30 device px/s; the loop is padded to whole device px; stampAlign starts 5/8 of a step in; it rebuilds
+  on a devicePixelRatio change. Reviewed by workflow wf_c5e13009-521 (four issues fixed). Test tips:
+  `dash/dprshim.py` stubs devicePixelRatio from ?dpr=, and seeking getAnimations()[0].currentTime checks positions.
 - **v105 LIVE** as `1797996756-c727` (published by Bassam II 03:32:36 UTC 2026-12-23 over v104 `1797996569-96cc`; live
   sha256 checked identical). Next build goes on v105.
 - v105, sent to Bassam II 03:31 UTC 2026-12-23 at `scratchpad/dash/v105.html`, sha256 `20964295` (382,312 bytes), on
