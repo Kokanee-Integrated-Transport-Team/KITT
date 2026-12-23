@@ -417,3 +417,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 01:45 UTC: owner OK ('Yes, post and close'): #249 closed with the note shown; branch member/ron/fix-c48 kept at 9b52df0.
 - 2026-12-23 01:50 UTC: #94 rework open as #256 at 1aef861, CI pass, sent to Ron XX; #94 closing note drafted (owner first). Job 6 mains and voltage-domain ERC started (member/ron/cirkitt-mains-domains). Usage 5-hour 19 %, weekly 61 %.
 - 2026-12-23 01:51 UTC: owner OK: #94 closed with the note (branch feature/cirkitt-test kept at becd0bb). #120 salvage open as #257 (SAFETY, regulator heat and rail back-feed, WARN only per R-08) at 3647600, CI pass, sent to Ron XX; #120 closing note drafted. Job 7 #96/#98 wiring data salvage started. Usage 5-hour 21 %, weekly 61 %.
+- 2026-12-23 01:52 UTC: R-12 open as #258 (7f195dc), CI pass, sent to Ron XX. #255 changes (R1-R3), round started. meta/prs v233 (25 open). Running: mains ERC, wiring data, #255 round.
