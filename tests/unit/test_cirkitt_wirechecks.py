@@ -381,5 +381,21 @@ class MainsByPlaceOrVoltsTests(unittest.TestCase):
         self.assertEqual(self.rows(w), [("mains", cc.SKIP)])
 
 
+class MainsSideWireTests(unittest.TestCase):
+    def test_l10_a_wire_on_a_strip_link_tagged_dc_never_reads_ok(self) -> None:
+        # #261 review M2, probe L10: before, 'wire current' read OK on a 120 V conductor.
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("strip", "power", 540))
+        data["links"] += [load_bench.link("mains", "strip", net="ac"), load_bench.link("strip", "csb1", net="dc")]
+        w = cm.parse_wiring(ls.parse_system(data), parts(), [("bench.toml", {
+            "schema_version": 1,
+            "place": [{"id": "psu", "part": "psu", "ref": "PS1"}, {"id": "csb1", "part": "station", "ref": "U1"}],
+            "wires": [{"id": "W1", "from": "psu:V_POS", "to": "csb1:IN_POS", "awg": 18, "length_m": 1.0,
+                       "current_a": 1.0, "link": "strip -> csb1"}]})])
+        rows = [(r.check, r.verdict) for r in wc.run(w) if r.subject.startswith("W1 ")]
+        self.assertIn(("mains side", cc.CANNOT), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+
 if __name__ == "__main__":
     unittest.main()

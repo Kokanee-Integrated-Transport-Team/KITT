@@ -480,32 +480,72 @@ def _untagged(link: ls.Link) -> bool:
 
 # -- mains: by net, by place or by volts (D-612) ---------------------------------------------------
 
-MAINS_MIN_V = 30.0       # a link above this many volts is treated as mains: outside the low-voltage table
-                         # (KITT's DC supplies are 5 V and 12 V, and DCC track power is below it)
+MAINS_MIN_V = 30.0       # a link or supply above this many volts is treated as mains: outside the low-voltage
+                         # table. 30 V is the CSA C22.1 extra-low-voltage limit as remembered (UNVERIFIED); the
+                         # IEC ELV limit is higher, so 30 V errs safe. If it is ever made a setting it may only
+                         # be lowered, never raised (D-578).
 MAINS_TEXT = "Mains wiring follows the electrical code; it is outside these checks."
+MAINS_UNSURE_TEXT = ("Downstream of mains with no recorded voltage: it may be mains, so no row reads OK "
+                     "until its voltage is recorded.")
 
 
-def mains_devices(system: ls.System) -> Set[str]:
-    """Devices on the mains side, by place: a power device that an ac link leaves and that has no power
-    feed of its own (the outlet), and a power device that is not a supply, is fed only from those and
-    sends out only ac links (a power strip)."""
-    found: Set[str] = set()
+def _low_supply(device: ls.Device) -> bool:
+    """A supply whose recorded output is extra-low voltage (a PSU): mains stops at it."""
+    return (not device.elec.mains and device.elec.supply_v is not None
+            and device.elec.supply_v <= MAINS_MIN_V)
+
+
+def mains_sides(system: ls.System) -> Tuple[Set[str], Set[str]]:
+    """(mains-side devices, devices downstream of mains whose voltage is not recorded). Whatever the tags:
+    a device marked ``mains = true``, a supply above MAINS_MIN_V, or a device with no power feed that an ac
+    link leaves (the outlet, supply_a or not) is mains-side. A device fed (by a power or ac link) from the
+    mains side is mains-side too, unless it is a supply recording supply_v at or below MAINS_MIN_V; when it
+    is a supply with no supply_v, or one of its power links out claims low voltage (net dc or dcc, or volts
+    at or below MAINS_MIN_V), its voltage cannot be told and it is unsure. Unsure passes downstream the same way."""
+    mains: Set[str] = set()
+    unsure: Set[str] = set()
+    for ident, device in system.devices.items():
+        fed = any(l.dst == ident and (l.kind == "power" or l.elec.net == "ac") for l in system.links)
+        if (device.elec.mains or (device.elec.supply_v is not None and device.elec.supply_v > MAINS_MIN_V)
+                or (not fed and any(l.src == ident and l.elec.net == "ac" for l in system.links))):
+            mains.add(ident)
     changed = True
     while changed:
         changed = False
         for ident, device in system.devices.items():
-            if ident in found or device.kind != "power" or _is_supply(device):
+            if ident in mains or ident in unsure or _low_supply(device):
                 continue
-            feeds = [l for l in system.links if l.dst == ident and l.kind == "power"]
+            feeds = [l.src for l in system.links if l.dst == ident and (l.kind == "power" or l.elec.net == "ac")]
+            if not any(src in mains or src in unsure for src in feeds):
+                continue
             outs = [l for l in system.links if l.src == ident and l.kind == "power"]
-            if feeds:
-                mains = all(l.src in found for l in feeds) and all(l.elec.net == "ac" for l in outs)
+            claims_low = any(l.elec.net in ("dc", "dcc") or (l.elec.volts is not None and l.elec.volts <= MAINS_MIN_V)
+                             for l in outs)
+            if any(src in mains for src in feeds) and not claims_low and not _is_supply(device):
+                mains.add(ident)
             else:
-                mains = any(l.elec.net == "ac" for l in system.links if l.src == ident)
-            if mains:
-                found.add(ident)
-                changed = True
-    return found
+                unsure.add(ident)
+            changed = True
+    return mains, unsure
+
+
+def mains_devices(system: ls.System) -> Set[str]:
+    """The mains-side devices (mains_sides)."""
+    return mains_sides(system)[0]
+
+
+def mains_unsure(system: ls.System, link: ls.Link, unsure: Optional[Set[str]] = None) -> List[str]:
+    """The facts to record when ``link`` may be mains and its voltage cannot be told: a power link (or one
+    tagged with a power net) out of an unsure device with no volts of its own. [] otherwise."""
+    if link.kind != "power" and link.elec.net not in ("ac", "dc", "dcc"):
+        return []
+    if mains_reason(system, link) or link.elec.volts is not None:
+        return []
+    unsure = mains_sides(system)[1] if unsure is None else unsure
+    if link.src not in unsure:
+        return []
+    src = system.devices[link.src]
+    return [f"{src.title}: its output voltage (supply_v), or mains = true if it passes mains on"]
 
 
 def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] = None) -> str:
@@ -1360,7 +1400,7 @@ def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[s
 
 def _run_checks(system: ls.System, source: str) -> Report:
     results: List[Result] = settings_results()
-    mains = mains_devices(system)
+    mains, unsure = mains_sides(system)
     checks = (check_net, check_wire_current, check_voltage_drop, check_short, check_trip_vs_wire,
               check_fuse, check_led, check_trip_vs_supply)
     for link in system.links:
@@ -1377,6 +1417,15 @@ def _run_checks(system: ls.System, source: str) -> Report:
                     if result is not None and result.verdict in (FAIL, WARN):
                         results.append(result)
             results.append(Result(describe(system, link), "mains", SKIP, mains_text(reason)))
+            continue
+        need = mains_unsure(system, link, unsure)
+        if need:
+            # It may be mains (D-612 review M2): its checks run, no row reads OK, and it asks for its voltage.
+            for check in checks:
+                result = check(system, link)
+                if result is not None and result.verdict != OK:
+                    results.append(result)
+            results.append(Result(describe(system, link), "mains side", CANNOT, MAINS_UNSURE_TEXT, need))
             continue
         for check in checks:
             result = check(system, link)

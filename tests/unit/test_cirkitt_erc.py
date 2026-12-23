@@ -1006,5 +1006,63 @@ class VoltageDomainTests(unittest.TestCase):
         self.assertIn(ce.ERROR, levels(ce.run_erc(w), ce.DOMAIN_RULE))
 
 
+class MainsEveryPinTests(unittest.TestCase):
+    """#261 review M1, M4, M5."""
+
+    PARTS = dict(VoltageDomainTests.PARTS,
+                 rated=cm.parse_part({"id": "rated", "title": "rated", "pins": [
+                     {"name": "VIN", "type": "power_in", "v_max": 12.0}, {"name": "GND", "type": "passive"},
+                     {"name": "OUT", "type": "output"}]}, "rated"),
+                 loadrail=cm.parse_part({"id": "loadrail", "title": "loadrail", "pins": [
+                     {"name": "R1", "type": "passive"}, {"name": "R2", "type": "passive"}],
+                     "loads": [{"plus": "R1", "minus": "R2", "kind": "dcc"}]}, "loadrail"))
+
+    def findings(self, wires, data=None):
+        from tests.unit import test_cirkitt_checks as load_bench
+        system = ls.parse_system(data if data is not None else load_bench.bench())
+        places = [{"id": "mains", "part": "rail", "ref": "X1"}, {"id": "csb1", "part": "booster", "ref": "U1"},
+                  {"id": "mega", "part": "rated", "ref": "U2"}, {"id": "bare", "title": "Bare", "part": "board", "ref": "U3"},
+                  {"id": "r1", "title": "Resistor", "part": "resistor", "ref": "R1"},
+                  {"id": "det", "title": "Detector", "part": "detector", "ref": "U5"},
+                  {"id": "lr", "title": "Rail", "part": "loadrail", "ref": "TR1"}]
+        data = {"schema_version": 1, "place": places,
+                "wires": [dict(zip(("id", "from", "to"), w[:3]), **(w[3] if len(w) > 3 else {})) for w in wires]}
+        return [(f.level, f.text) for f in ce.check_domains(cm.parse_wiring(system, self.PARTS, [("bench.toml", data)]))]
+
+    def test_m1_mains_on_a_return_pin_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "mega:GND")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("rated up to 12 V", text)
+
+    def test_m1_mains_on_an_output_pin_is_an_error(self) -> None:
+        (level, _text), = self.findings([("W1", "mains:RAIL", "mega:OUT")])
+        self.assertEqual(level, ce.ERROR)
+
+    def test_m1_mains_on_a_low_voltage_rail_is_an_error(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "lr:R1")])
+        self.assertEqual(level, ce.ERROR)
+        self.assertIn("low-voltage load", text)
+
+    def test_m1_mains_on_an_unrated_terminal_cannot_be_checked(self) -> None:
+        (level, text), = self.findings([("W1", "mains:RAIL", "r1:1")])
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("does not say", text)
+
+    def test_m4_a_dc_link_with_no_voltage_cannot_be_checked(self) -> None:
+        from tests.unit import test_cirkitt_checks as load_bench
+        data = load_bench.bench()
+        del data["devices"][1]["supply_v"]                       # psu: no supply_v
+        data["links"] = data["links"][1:]                        # and not on mains
+        (level, text), = self.findings([("W1", "r1:1", "bare:VIN", {"link": "psu -> csb1"})], data)
+        self.assertEqual(level, ce.CANNOT)
+        self.assertIn("needs its voltage", text)
+
+    def test_m5_dcc_is_checked_against_every_pin_it_reaches(self) -> None:
+        (level, text), = self.findings([("W1", "csb1:T1", "r1:1")])
+        self.assertEqual(level, ce.CANNOT)                       # a passive terminal with no rating
+        self.assertIn("pin 1", text)
+        self.assertEqual([lv for lv, _t in self.findings([("W1", "csb1:T1", "det:SENSE_IN")])], [ce.OK])   # pass-through
+
+
 if __name__ == "__main__":
     unittest.main()

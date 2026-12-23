@@ -116,7 +116,15 @@ def mains_wires(wiring: Optional[cm.Wiring]) -> List[str]:
     """The ids of the mains wires (mains_reason), for the animation's current colours (D-612 N4)."""
     if wiring is None:
         return []
-    return [wire.id for wire in wiring.wires if mains_reason(wiring, wire)]
+    global _MAINS_CACHE
+    if _MAINS_CACHE is not None and _MAINS_CACHE[0] is wiring and _MAINS_CACHE[1] is wiring.wires:
+        return list(_MAINS_CACHE[2])
+    found = [wire.id for wire in wiring.wires if mains_reason(wiring, wire)]
+    _MAINS_CACHE = (wiring, wiring.wires, tuple(found))         # the overlay asks on every render
+    return found
+
+
+_MAINS_CACHE: Optional[Tuple[cm.Wiring, tuple, Tuple[str, ...]]] = None
 
 
 # Checks a mains wire is outside of: a CANNOT CHECK row for them keeps only the wire's own facts (M2).
@@ -142,6 +150,13 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
                 if facts:
                     kept.append(cc.Result(r.subject, r.check, r.verdict, "Needs the wire's own facts.", facts))
         rows = kept + [cc.Result(subject(wiring, wire), "mains", cc.SKIP, cc.mains_text(reason))]
+        return rows
+    link = _link(wiring, wire)
+    need = cc.mains_unsure(wiring.system, link) if link is not None else []
+    if need:
+        # It may be mains (D-612 review M2): no row reads OK, and it asks for the voltage.
+        rows = [r for r in rows if r.verdict != cc.OK]
+        rows.append(cc.Result(subject(wiring, wire), "mains side", cc.CANNOT, cc.MAINS_UNSURE_TEXT, need))
     return rows
 
 

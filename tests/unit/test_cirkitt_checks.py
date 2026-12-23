@@ -1600,7 +1600,7 @@ class MainsLinkTests(unittest.TestCase):
         data = bench()
         data["devices"].append(device("strip", "power", 540))
         data["links"] += [link("mains", "strip", net="ac"), link("strip", "lamp", net="ac")]
-        self.assertEqual(cc.mains_devices(ls.parse_system(data)), {"mains", "strip"})   # the 12 V supply is not
+        self.assertEqual(cc.mains_devices(ls.parse_system(data)), {"mains", "strip", "lamp"})   # the 12 V supply is not
 
     def test_n5_a_mains_link_tagged_dc_reads_not_checked(self) -> None:
         data = bench()
@@ -1623,6 +1623,68 @@ class MainsLinkTests(unittest.TestCase):
         self.assertIn(("mains", cc.SKIP), rows)
         self.assertIn(cc.FAIL, [v for _c, v in rows])
         self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+
+class MainsSideReviewTests(unittest.TestCase):
+    """#261 review M2: the mains side does not depend on the tags it should catch, nor on supply facts."""
+
+    def rows(self, data, title):
+        report = cc.run_checks(ls.parse_system(data), "bench")
+        return [(r.check, r.verdict) for r in report.results if title in r.subject]
+
+    def with_strip(self, out_net, **strip):
+        data = bench()
+        data["devices"].append(device("strip", "power", 540, **strip))
+        data["links"] += [link("mains", "strip", net="ac"),
+                          link("strip", "lamp", net=out_net, awg=18, length_m=1.0, current_a=1.0)]
+        return data
+
+    def test_l10_a_strip_out_link_tagged_dc_never_reads_ok(self) -> None:
+        rows = self.rows(self.with_strip("dc"), "STRIP")
+        self.assertIn(("mains side", cc.CANNOT), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+    def test_l2_an_outlet_with_supply_a_is_still_mains(self) -> None:
+        data = self.with_strip("ac")
+        data["devices"][0]["supply_a"] = 15.0
+        self.assertEqual(cc.mains_devices(ls.parse_system(data)), {"mains", "strip", "lamp"})
+
+    def test_l2b_an_outlet_with_supply_v_120_is_mains_whatever_its_tags(self) -> None:
+        data = bench()
+        data["devices"][0]["supply_v"] = 120.0
+        data["links"][0]["net"] = "dc"
+        self.assertEqual(cc.mains_devices(ls.parse_system(data)), {"mains"})         # the 12 V PSU stops it
+        rows = self.rows(data, "MAINS")
+        self.assertIn(("mains", cc.SKIP), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+    def test_l3_a_controller_kind_relay_on_mains_is_mains(self) -> None:
+        data = bench()
+        data["devices"].append(device("relay", "controller", 540))
+        data["links"] += [link("mains", "relay"), link("relay", "lamp", awg=18, length_m=1.0, current_a=1.0)]
+        rows = self.rows(data, "RELAY")
+        self.assertIn(("mains", cc.SKIP), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+
+    def test_the_mains_marker(self) -> None:
+        data = bench()
+        data["devices"].append(device("box", "output", 540, mains=True))
+        data["links"].append(link("box", "lamp", net="dc", awg=18, length_m=1.0, current_a=1.0))
+        self.assertIn("box", cc.mains_devices(ls.parse_system(data)))
+        self.assertIn(("mains", cc.SKIP), self.rows(data, "BOX"))
+        data["devices"][-1]["mains"] = "yes"
+        with self.assertRaises(ls.SystemError_):
+            ls.parse_system(data)
+
+    def test_a_supply_on_mains_with_no_supply_v_is_cannot_never_ok(self) -> None:
+        data = self.with_strip("dc", supply_a=2.0)
+        rows = self.rows(data, "STRIP -> LAMP")
+        self.assertIn(("mains side", cc.CANNOT), rows)
+        self.assertNotIn(cc.OK, [v for _c, v in rows])
+        data["devices"][-1]["supply_v"] = 12.0                                           # recorded: checked again
+        rows = self.rows(data, "STRIP -> LAMP")
+        self.assertNotIn(("mains side", cc.CANNOT), rows)
+        self.assertIn(cc.OK, [v for _c, v in rows])
 
 
 if __name__ == "__main__":
