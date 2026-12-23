@@ -565,11 +565,12 @@ stopped at the signal and passing it is known without the foul beam. Before the 
 sensor type and how it sees a train (IR beam, RFID, current), free inputs on the controller (none spare with 27
 lamps, 2.4), wiring and power to the node, and its place for each signal and direction. All UNVERIFIED.
 
-### 3.10 Beer zone barrier arms (D-639, D-648, D-649, D-651 to D-657)
+### 3.10 Beer zone barrier arms (D-639, D-648, D-649, D-651 to D-656, D-662)
 
-Owner decisions since this design was drafted, with what they change here. The zone arm design note is being
-redrawn for fail-up (D-657); this section follows the decisions as recorded, and the full design follows with that
-note.
+Owner decisions since this design was drafted, with what they change here. The arms are servo-only and stay where
+they are on a power cut or any other loss; they do not fail up or down (D-662, which replaces D-657's fail-up). The
+dead section in front of each arm stays the barrier, fed only for the right train. The zone arm design note is being
+redrawn for D-662; this section follows the decisions as recorded, and the full design follows with that note.
 
 - **Signals:** the facing signal of a siding's entrance turnout shows only 439 or 438 on the route into the siding
   (D-649 (a)); the reference model applies this per route (`zone_entrance`) and the controller refuses anything else
@@ -582,8 +583,9 @@ note.
   (`choose` refuses a route with no turnout) and the layout module (a location needs a turnout and a leg) need an
   arm location kind, in a later round with the arm design note.
 - **Proof:** the proceed condition at an arm is the dead section in front of it fed and proven for the right train
-  (D-653), on a zone node per siding (D-652). An arm reading up is never proof: up is its failed state (D-657), and
-  an arm left up after an e-stop (D-655) is not a proceed condition.
+  (D-653), on a zone node per siding (D-652). An arm's position is never proof: it stays wherever it was on a power cut
+  or any loss (D-662), so an arm reading up can be a stale position, and an arm left up after an e-stop (D-655) is
+  not a proceed condition.
 - **Sensing:** a train standing on a dead section draws no current, so its BD20 reads CLEAR. While the section is
   dead its occupancy is unknown and counts as occupied (D-001), and the stop margin of 3.9 must end before the dead
   section. Whether a dead section counts as a dead district under D-589 PQ-117 (e-stop every loco) is to settle with
