@@ -15,16 +15,17 @@ Parts:
 
 ## Sources and copyright
 
-- **Authority:** Transport Canada, Canadian Rail Operating Rules, 2022-2023 edition (D-245),
-  https://tc.canada.ca/en/rail-transportation/rules/2022-2023/canadian-rail-operating-rules. The rule names
-  and short meanings in Part 1 come from the owner's screenshots of that page (2026-12-19, recorded in the
-  task packet). The site's browser check blocked this session on 2026-12-23 at 01:33 UTC, so the light
-  patterns and speed definitions below have **not** been checked against the Transport Canada text:
-  every one is marked UNVERIFIED until they are.
+- **Authority:** Transport Canada, Canadian Rail Operating Rules, version of January 28, 2025 (Government of
+  Canada catalogue T33-51/2025E-PDF), as the owner chose in D-614, which amends D-245.
+  https://tc.canada.ca/en/rail-transportation/rules/2024-2025/canadian-rail-operating-rules. Part 1 was
+  checked rule by rule against notes Ron XX wrote in KITT's own words from that PDF's text and page images
+  (2026-12-23): rules 401 to 440, every pictured form, and the speed definitions. Two points stay open: the
+  state of the yellow lamps in 425A, and the meaning of the base bar drawn under some forms (5.3).
 - **Visual aid:** "CROR (Canadian Rail Operating Rules).gif" by Signalfanjack, Wikimedia Commons,
-  licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). The light patterns in Part 1 are read
-  from it: both frames were decoded, and a lamp that differs between the frames is a flashing lamp. The chart
-  itself is not copied into the repository.
+  licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). The first reading of the light patterns
+  came from it (both frames decoded; a lamp that differs between the frames is a flashing lamp); where it
+  differs from the Transport Canada pictures (438, the green-top 408, the short-mast 412 and 413), Part 1
+  follows Transport Canada. The chart itself is not copied into the repository.
 - Nothing in this document copies Transport Canada text or a third-party chart; it gives rule numbers, names
   and its own descriptions.
 
@@ -34,47 +35,48 @@ Parts:
 
 | Rule | Subject | In KITT's words |
 |---|---|---|
-| 401 | Location | A signal stands above or to the right of the track it governs, unless a bulletin or special instruction says otherwise. |
-| 401.1 | Limits | The aspect a signal shows applies up to the next signal, or to the end of the block. |
-| 401.2 | No advance signal | Where there is no advance signal, a movement approaches the signal prepared to stop at it. |
-| 402 | Positioning | Dummy masts and cantilevers are placed as the company's instructions say. |
-| 403 | Appearance | An aspect is read from colour, position and flashing of the lights, and from any arrows and plates (letter plates such as A, DV and R, and number plates). |
-| 404 | Standard indications | Rules 405 to 440 are the standard aspects and what each one means. |
+| 401 | Location | Where practicable a fixed signal (other than a switch) stands above or to the right of the track it governs; any other placing is announced by general bulletin order or special instructions. A block or interlocking signal may stand on the left without notice, as long as that does not put it to the right of another signalled track. |
+| 401.1 | Limits | A block or interlocking indication applies up to the next signal or block end sign. A signal leading off the main track applies until the block end sign, or until the head end is through the controlled location onto the other track. A turnout speed holds until the last of the movement is past the turnout. |
+| 401.2 | No advance signal | Where a signal governing entry into CTC has no advance signal, or a movement returns to CTC from a siding, the movement approaches prepared to stop until it sees that signal showing better than Stop. |
+| 402 | Positioning | Heads are placed, where conditions allow, so each relates to the track it controls; bridges, cantilevers, dummy masts and similar structures are shown in company instructions. |
+| 403 | Appearance | An aspect is made from lamp colour, position, flashing or a mix of these; arrows and plates can qualify it; lamps may be on either side of the mast, and number plates may mark the location. No flash rate is given. |
+| 404 | Standard indications | The pictures for rules 405 to 440 are the standard aspects; any other aspect a railway needs is set in special instructions. |
 
 ### 1.2 Speeds the aspects use
 
-The aspects name five speeds. Their values are in the rules' glossary, which this session could not read.
-Values recorded earlier from the lost chart: Limited 45 mph, Medium 30 mph, Diverging 25 mph, Slow 15 mph;
-Restricted speed is a speed that allows stopping within half the range of vision short of equipment, a
-mislined switch or a broken rail, and not above Slow. **UNVERIFIED** against the CROR glossary. KITT does
-not use mph: it maps each speed to its own speed step (section 3.6).
+The CROR definitions give: Limited up to 45 mph, Medium up to 30 mph, Diverging up to 25 mph, Slow up to
+15 mph. Restricted has no figure: slow enough to stop within half the range of vision of equipment ahead and
+short of a switch not properly lined, and never above Slow; the crew also watches for broken rails and stops at
+one. Reduced speed (used by 430) is slow enough to stop within half the range of vision of equipment, with no
+Slow cap. Turnout speed is up to 15 mph unless a signal or special instructions allow more. KITT does not use
+mph: it maps each speed to its own speed step (section 3.8).
 
 ### 1.3 Aspects (405 to 440)
 
 Notation: lamps are listed by head, top to bottom, with "/" between heads. R red, Y yellow, G green; "f"
 before a colour means that lamp flashes. "DV" means the signal has a DV plate. Every aspect below is
-the chart's main three-head form (heads in line on one mast). The last column gives a selection of the chart's
-other forms: one-head, two-head (some with the lower head offset to one side, "staggered"), dwarf, and a few
-forms with a small yellow triangular plate in place of a flashing lamp. **Every light pattern is UNVERIFIED
-against the Transport Canada text.**
+the main three-head form (heads in line on one mast). The last column gives the other pictured forms: one-head,
+two-head (in line, or "staggered" with the lower head offset to the other side of the mast), short-mast (dwarf),
+and forms with a triangular "L" plate in place of a flashing green or yellow lamp (Limited). Checked against the
+Transport Canada pictures (Sources).
 
 "Through" in the meaning column means: past the signal and through the turnouts it governs.
 
-| Rule | Name | Meaning | Three-head lights | Other forms on the chart |
+| Rule | Name | Meaning | Three-head lights | Other forms pictured |
 |---|---|---|---|---|
 | 405 | Clear | Proceed. | G/R/R | one head G; two heads G/R; dwarf G/G |
 | 406 | Clear to Limited | Proceed; approach the next signal at Limited speed. | Y/fG/R | three heads G/R/fG; two heads Y/fG; dwarf Y/fG; forms with a triangle plate and steady lamps |
 | 407 | Clear to Medium | Proceed; approach the next signal at Medium speed. | Y/G/R | three heads G/R/G; two heads Y/G; dwarf Y/G |
-| 408 | Clear to Diverging | Proceed; approach the next signal at Diverging speed. | Y/Y/R, DV | three heads G/R/Y, DV; two heads Y/Y or staggered Y/fY, DV; dwarf Y/Y, DV |
+| 408 | Clear to Diverging | Proceed; approach the next signal at Diverging speed. | Y/Y/R, DV | three heads G/R/fY, DV; two heads Y/Y or staggered Y/fY, DV; dwarf Y/Y, DV |
 | 409 | Clear to Slow | Proceed; approach the next signal at Slow speed. | Y/Y/R | three heads G/R/fY; two heads Y/Y or staggered Y/fY; dwarf Y/Y |
 | 410 | Clear to Restricting | Proceed; the next signal shows Restricting. | Y/R/fR | two heads Y/fR |
 | 411 | Clear to Stop | Proceed, prepared to stop at the next signal. | Y/R/R | one head Y; two heads Y/R |
-| 412 | Advance Clear to Limited | Proceed; approach the second signal ahead at Limited speed. | fY/fG/R | two heads fY/fG; dwarf fY/fG |
-| 413 | Advance Clear to Medium | Proceed; approach the second signal ahead at Medium speed. | fY/G/R | two heads fY/G; dwarf Y/G |
+| 412 | Advance Clear to Limited | Proceed; approach the second signal ahead at Limited speed. | fY/fG/R | two heads fY/fG |
+| 413 | Advance Clear to Medium | Proceed; approach the second signal ahead at Medium speed. | fY/G/R | two heads fY/G |
 | 414 | Advance Clear to Slow | Proceed; approach the second signal ahead at Slow speed. | fY/Y/R | two heads fY/Y |
 | 414A | Advance Clear to Diverging | Proceed; approach the second signal ahead at Diverging speed. | fY/Y/R, DV | two heads fY/Y, DV |
 | 415 | Advance Clear to Stop | Proceed, prepared to stop at the second signal ahead. | fY/R/R | one head fY; two heads fY/R |
-| 416 | Limited to Clear | Limited speed through. | R/fG/R | a triangle-plate form with steady lamps |
+| 416 | Limited to Clear | Limited speed through. | R/fG/R | "L"-plate form R/G/R; dwarf fG/R; "L"-plate dwarf G/R |
 | 417 | Limited to Limited | Limited speed through; approach the next signal at Limited speed. | R/fG/fG | |
 | 418 | Limited to Medium | Limited speed through; approach the next signal at Medium speed. | R/fG/G | |
 | 419 | Limited to Slow | Limited speed through; approach the next signal at Slow speed. | R/fG/fY | dwarf fG/fY |
@@ -85,13 +87,13 @@ against the Transport Canada text.**
 | 423 | Medium to Limited | Medium speed through; approach the next signal at Limited speed. | R/G/fG | dwarf G/fG |
 | 424 | Medium to Medium | Medium speed through; approach the next signal at Medium speed. | R/G/G | |
 | 425 | Medium to Slow | Medium speed through; approach the next signal at Slow speed. | R/G/fY | dwarf G/fY |
-| 425A | Medium to Diverging | Medium speed through; approach the next signal at Diverging speed. | R/G/fY, DV | dwarf G/fY, DV |
+| 425A | Medium to Diverging | Medium speed through; approach the next signal at Diverging speed. | R/G/fY, DV (yellow flashing UNCLEAR in the Transport Canada picture; flashing on the chart and in 425) | dwarf G/fY, DV |
 | 426 | Medium to Restricting | Medium speed through; the next signal shows Restricting. | R/Y/fR | two heads G/fR; dwarf Y/fR |
 | 427 | Medium to Stop | Medium speed through, prepared to stop at the next signal. | R/Y/R | dwarf Y/R |
-| 428 | Diverging to Clear | Diverging speed through. | R/R/G, DV | two heads R/G, DV; dwarf R/G, DV |
+| 428 | Diverging to Clear | Diverging speed through. | R/R/G, DV | two heads R/G (in line or staggered), DV; dwarf R/G, DV; one-lamp dwarf G, DV |
 | 429 | Diverging to Stop | Diverging speed through, prepared to stop at the next signal. | R/R/fY, DV | two heads R/fY, DV; dwarf R/fY, DV; one-lamp dwarfs fY with DV, and Y with A and DV |
-| 430 | Diverging | Proceed at reduced speed, not above Diverging speed, through. | R/R/Y, DV | two heads R/Y, DV; dwarf R/Y, DV |
-| 431 | Slow to Clear | Slow speed through. | R/R/G | two heads R/G; dwarf R/G |
+| 430 | Diverging | Proceed at Reduced speed, not above Diverging speed, through. | R/R/Y, DV | two heads R/Y, DV; dwarf R/Y, DV; one-lamp dwarf Y, DV |
+| 431 | Slow to Clear | Slow speed through. | R/R/G | two heads R/G (in line or staggered); dwarf R/G; one-lamp dwarf G |
 | 432 | Slow to Limited | Slow speed through; approach the next signal at Limited speed. | R/fY/fG | |
 | 432A | Diverging to Limited | Diverging speed through; approach the next signal at Limited speed. | R/fY/fG, DV | |
 | 433 | Slow to Medium | Slow speed through; approach the next signal at Medium speed. | R/fY/G | |
@@ -99,21 +101,20 @@ against the Transport Canada text.**
 | 434 | Slow to Slow | Slow speed through; approach the next signal at Slow speed. | R/fY/fY | |
 | 434A | Diverging to Diverging | Diverging speed through; approach the next signal at Diverging speed. | R/fY/fY, DV | |
 | 435 | Slow to Stop | Slow speed through, prepared to stop at the next signal. | R/R/fY | two heads R/fY; dwarf R/fY; one-lamp dwarfs fY, and steady Y with an A plate |
-| 436 | Restricting | Proceed at Restricted speed. | R/R/Y | one head R with an R plate; two heads R/Y, or R/R with an R plate; dwarf R/Y |
+| 436 | Restricting | Proceed at Restricted speed. | R/R/Y | one head R with an R plate; two heads R/Y, or staggered R/R with an R plate; dwarf R/Y; one-lamp dwarf Y |
 | 437 | Stop and Proceed | Stop, then proceed at Restricted speed. | (none) | one head R without an A plate; two heads R/R, staggered |
-| 438 | Take or Leave Siding or Other Track | The indication is set by special instructions for each place it is used. | R/fR/R | two heads R/fR; dwarf R/fR; one-lamp dwarf fR |
-| 439 | Stop | Stop. | R/R/R | one head R with an A plate; two heads R/R, in line; dwarf R/R; one-lamp dwarf R |
-| 440 | Direction Indicator | A flashing arrow, shown with a block signal: the route at the next controlled location is lined and secured in the arrow's direction. | (not a colour-light aspect; not on the chart) | |
+| 438 | Take or Leave Siding or Other Track | The indication is set by special instructions for each place it is used. | R/R/fR | two heads R/fR; dwarf R/fR; one-lamp dwarf fR |
+| 439 | Stop | Stop. An optional clause, which a railway may adopt, has a movement without other authority stop at least 300 ft short of the signal, with exceptions. | R/R/R | one head R with an A plate; two heads R/R, in line; dwarf R/R; one-lamp dwarf R |
+| 440 | Direction Indicator | A flashing arrow, fitted with block signals: the next controlled location's route has a permissive signal and is lined and secured toward the side the arrow points. | (a lit arrow of dots, not a colour-light aspect) | |
 
-Two readings from the chart that matter for the design, both UNVERIFIED against the Transport Canada text:
+Two readings that matter for the design:
 
-- The **Diverging** family (408, 414A, 419A, 425A, 428, 429, 430, 432A, 433A, 434A), in its main three-head
-  form, uses the same lamps as a non-DV aspect (409, 414, 419, 425, 431, 435, 436, 432, 433, 434) and differs
-  only by the DV plate. One other form breaks this: the green-top three-head 408 is G/R/Y with DV, while the
-  green-top 409 is G/R/fY. KITT uses only the main forms, so the pairing holds for KITT's signals.
-- **437 Stop and Proceed** shows only red lamps, like 439 Stop. On a one-head signal the difference is the A
-  plate (439 has it). On a two-head signal the chart tells them apart by the heads: in line for 439, staggered
-  for 437. KITT's signals have their heads in line and an A plate, so all-red on them is always 439.
+- The **Diverging** family (408, 414A, 419A, 425A, 428, 429, 430, 432A, 433A, 434A) uses the same lamps as a
+  non-DV aspect (409, 414, 419, 425, 431, 435, 436, 432, 433, 434) and differs only by the DV plate (408 and 409
+  match form for form). A signal shows one family or the other, by whether it has the plate.
+- **437 Stop and Proceed** shows only red lamps, like 439 Stop. The pictures tell them apart by plate and head
+  arrangement: 439's one-head form has an A plate and its multi-head forms are in line; 437 has no plate and its
+  two-head form is staggered. KITT's signals have their three heads in line, so all-red on them is always 439.
 
 ## Part 2. The light configuration at every signal location
 
@@ -125,7 +126,7 @@ Every KITT signal location gets the same mast:
 |---|---|---|
 | Heads | three colour-light heads, one above the other on one high mast | 3 |
 | Lamps | a red, a yellow and a green lamp in every head; each lamp can be dark, steady or flashing | 9 |
-| A plate | a fixed printed "A" plate: every KITT signal is an absolute signal (section 3.7) | 1 (not lit) |
+| Arrangement | heads in line on one side of the mast, so all-red reads 439 (absolute), never 437 (section 3.7); no A plate is needed on a multi-head signal | |
 | DV lamp | optional: a lit "DV" marker, dark unless a Diverging aspect is shown (owner question Q2) | 0 or 1 |
 
 **LED count per location: 9** (10 with the DV lamp). No dwarf signals and no one-head or two-head masts: one
@@ -138,8 +139,8 @@ show is set by plates, not lamps:
 
 - the **Diverging** family needs the DV marker (the optional tenth lamp, or a fixed DV plate on a location that
   only ever shows that family);
-- **437 Stop and Proceed** needs a permissive signal (no A plate, or staggered heads); KITT's heads are in line
-  with an A plate, because it has no permissive signals (section 3.7);
+- **437 Stop and Proceed** needs a permissive signal (no A plate, or staggered heads); KITT's heads are in line,
+  because it has no permissive signals (section 3.7);
 - **440** is an arrow indicator, not a colour light; KITT does not use it (section 3.7).
 
 With the optional DV lamp the configuration shows every colour-light aspect of Part 1 at every location, which is
@@ -158,9 +159,9 @@ These rules belong to whatever drives the lamps (the turnout controller, D-305, 
    confirmed from the datasheet (D-585 PQ-121) and a keep-alive switch able to switch the lamp rail is chosen (the 2N7000 on the
    order list cannot, physical audit PA-3): both open (5.3).
 3. **Power-up:** every lamp dark, then 439 (R/R/R) on every head until a fresh aspect arrives (D-320).
-4. **Flashing:** a flashing lamp is on and off in equal halves. The chart's two frames last 1.1 s each, so its
-   lamps flash at about 0.45 Hz; the real CROR flash rate is not in the sources read (UNVERIFIED). Proposed:
-   1 s on, 1 s off, all flashing lamps on one node in step (owner question Q3).
+4. **Flashing:** a flashing lamp is on and off in equal halves. The CROR states no flash rate (rules 401 to 440
+   were read for it); the chart's frames give about 0.45 Hz. Proposed: 1 s on, 1 s off, all flashing lamps on one
+   node in step (owner question Q3).
 5. **Failed lamp:** a burnt-out LED cannot be sensed by the planned drivers (UNVERIFIED until item K is chosen).
    A head that should be lit but is dark reads as Stop to a person; the design does not rely on sensing it.
 
@@ -313,8 +314,8 @@ table says how the logic uses it.
 | 410 | Not used | it warns of 436 ahead; KITT never shows 436 automatically, so 411 is shown instead (more restrictive) |
 | 414, 415 | Not used | "Advance" aspects warn two signals ahead where signals are closer than the stopping distance; KITT's stopping distances are short (to confirm in the P5-34 check) |
 | 436 | Not used automatically | nothing automatic enters an occupied block (D-001); the developer exception X13 is not built. When X13 is built, its design decides whether a signal shows 436 for that hand-driven move |
-| 437 | Not used | KITT has no permissive signals: every signal is absolute (A plate), because a train may never pass a red without the interlocking's proceed (D-001) |
-| 440 | Not used | KITT's signals are at controlled locations, and the next controlled location's lamps are its own signals |
+| 437 | Not used | KITT has no permissive signals: every signal is absolute (heads in line), because a train may never pass a red without the interlocking's proceed (D-001) |
+| 440 | Not used | 440 needs a permissive signal on the route at the next controlled location; KITT has none |
 
 ### 3.8 Speeds in KITT
 
@@ -326,6 +327,10 @@ D-256, D-309: step 24 on the test track):
 | Normal (the aspect says Clear or proceed) | the run's normal step | the run's bench value |
 | Slow | through a diverging turnout and to the next signal | a lower bench value (owner question Q4) |
 | Restricted | creep, able to stop short of anything seen | the creep speed of D-517 DR6 |
+
+As rule 401.1 has it, a Slow move through a diverging turnout keeps Slow until the last of the train is past
+the turnout: KITT keeps the Slow step until the train's tail is known clear of the points (the blocks over
+them read clear), not when the head passes the next signal.
 
 ## Part 4. Where it runs
 
@@ -435,10 +440,12 @@ the firmware is not written (the controller board is not final, D-408, and the l
 
 ### 5.3 What is UNVERIFIED
 
-1. Every light pattern in Part 1 and the speed values in 1.2, against the Transport Canada text (the site's browser
-   check blocked this session).
-2. The meaning of the chart's yellow triangle plate.
-3. The CROR flash rate.
+1. Part 1 was checked against notes in KITT's own words from the Transport Canada PDF, not by this session
+   reading the PDF itself (its site's browser check blocked this session). Open in those notes: whether the yellow
+   lamps of 425A flash (the code assumes they do; KITT never uses 425A), and what the base bar drawn under some
+   forms means.
+2. (closed: the triangle plate is the "L" plate for Limited.)
+3. (closed: the CROR gives no flash rate; Q3 sets KITT's.)
 4. The DCC-EX burst count, packet track time and queue delay (4.4); measured on the bench only, after D-215.
 5. That the replacement CSB1 runs DCC-EX 5.2.35 or later (H3).
 6. That NmraDcc on the controller decodes the extended packets at the addresses chosen (read from source, not
@@ -446,7 +453,7 @@ the firmware is not written (the controller board is not final, D-408, and the l
 7. The lamp driver can switch 27 lamps per turnout within the controller's free pins (item K, D-525).
 8. The TBD62083 input pull-downs (D-585 PQ-121, datasheet not yet read) and a keep-alive switch able to cut the
    lamp rail (the 2N7000 cannot, PA-3): until both are settled, "a hung controller is dark" is not established.
-9. The meaning of staggered heads (437 against 439) on multi-head signals.
+9. (closed: the Transport Canada pictures show 437's two-head form staggered and 439's in line.)
 
 ### 5.4 Waiting on the D-525 report or on hardware
 
