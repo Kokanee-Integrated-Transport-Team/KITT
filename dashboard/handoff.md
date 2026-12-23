@@ -109,6 +109,8 @@ Tools in `dashboard/tools/` (no data in the repo: the snapshot holds member rows
 
 ## Open requests
 
+- **v106 LIVE** as `1797999526-734d` (published by Bassam II over v105 `1797996756-c727`; live sha256 checked
+  identical). Next build goes on v106. Waiting on the owner's look at the ticker.
 - v106, sent to Bassam II 04:17 UTC 2026-12-23 at `scratchpad/dash/v106.html`, sha256 `d35b48c6` (383,043 bytes), on
   v105: owner 'better but flickers now' ('Shimmers while moving'). The ticker moves in whole device-pixel steps
   (steps(n)) at 30 device px/s; the loop is padded to whole device px; stampAlign starts 5/8 of a step in; it rebuilds
