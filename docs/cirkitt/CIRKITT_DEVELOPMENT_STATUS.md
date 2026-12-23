@@ -1,16 +1,17 @@
 # CIRKITT development status
 
-Updated 2026-12-17 (UTC) by the CIRKITT contributor session. Read this first when resuming.
+Updated 2026-12-23 (UTC) by Bassam II (PR number in section 4, item 3). Sections 1 to 4, 6 and 7 were refreshed against `main`; the audit text and sections 5 and 8 are from 2026-12-17.
+Read this first when resuming.
 
 ## 1. Where things stand
 
 | Item | Value |
 |---|---|
-| Development branch | `feature/cirkitt-audit` (from `origin/main` `e35e4b9`) |
+| Development branch | none open here; work goes on `member/ron/cirkitt-*` branches from `origin/main` (D-612) |
 | Last completed audit | full, `e35e4b9929c48ff66a96ee32c7ad3d9667f877ae`, 2026-12-17T18:32Z ([checkpoint](CIRKITT_AUDIT_STATE.json)) |
 | Last CIRKITT development commit | `61ab7c0a2c5ecbc75c1bb5f17c332abd8eef1ccc` (audit docs and launch-safety test) |
-| Push state | pushed to `origin/feature/cirkitt-audit` at `6cdddf5`; CI run 50135738641 passed (ubuntu, Python 3.11) |
-| Open PR for this branch | none yet |
+| Push state | the audit branch `feature/cirkitt-audit` was pushed at `6cdddf5` (CI run 50135738641 passed on 2026-12-17); this refresh is a separate PR from `origin/main` |
+| Open PRs | Docs refresh (this file and `docs/cirkitt-designer.md`) and "Cirkitt: three small code fixes (backlog 3)" |
 | Usage at checkpoint | 5-hour window 80 % used (resets 2026-12-17T21:30Z); weekly 21 % used (resets 2026-12-20T20:00Z) |
 
 Claude configuration actually in use: model Claude Opus 5.5 (verified in session metadata); effort
@@ -33,21 +34,36 @@ the audit), not a standing session setting.
 
 ## 3. In progress
 
-Nothing half done. The branch has the audit documents and the one test change.
+Under D-612, Bassam II is working backlog items 2 and 3 (two PRs) and items 8 and 9 (see section 4).
+
+Merged on `main` since the audit (UTC dates from the PRs):
+
+| PR | What | Merged |
+|---|---|---|
+| #95 | symlink-safe atomic writes for the editor and Build | 2026-12-20 |
+| #89, #90, #91 | circuit view and DC current on every wire; animated current; virtual oscilloscope | 2026-12-22 |
+| #92, #93 | DCC packets on the scope; the read-only LIVE panel | 2026-12-22 |
+| #242, #243, #244 | S58 DCC checks over the feeder path; S60 Pi header rules (D-267); S59 per-wire checks, mains wires not checked | 2026-12-22 |
+| #248, #251 | C45 pull-up must return to a supply; Pi USB ground shared unless isolated | 2026-12-22 |
+| #246, #247 | C46 chained bridges make one net; C52 `transient()` checks its start argument | 2026-12-23 |
+| #250 | S61 check thresholds as settings (D-334) | 2026-12-23 |
+| #252 | C49 Cirkitt tab only in developer mode (D-217) | 2026-12-23 |
+
+Not merged: #94 (Test panel) is closed; #96 is open; #98 is open; #120 is closed.
 
 ## 4. Backlog (CIRKITT only, prioritized)
 
-| # | Task | Files | Blocked by | Size |
-|---|---|---|---|---|
+| # | Task | Files | Blocked by | Size | Note |
+|---|---|---|---|---|---|
 | 1 | Confirm CI passes for this branch, open a PR to main | this branch | owner review | S |
-| 2 | Bring `docs/cirkitt-designer.md` up to date: status line 3, lines 289-292 (lamp pins, `mega_io`), line 767 (`kitt_modes.py` → `kitt_admin.py`), and the stale "developer mode not built" text in `cirkitt_gui.py:14-15` | owned | none | S |
-| 3 | Small code fixes: unused import `cirkitt_build.py:34`; dead branch `cirkitt_inventory.py:101`; cache `_numbers()` in `cirkitt_checks.describe()` (`:173-186`); per-conductor current for parallel wires in `cirkitt_wirechecks.py:54-63` | owned | none for the first three; #4 needs a rule for splitting current | S |
-| 4 | Land PR 95 (symlink-safe writes) | owned module, PR by an earlier session | Q2 | S |
-| 5 | Land stack A (PRs 89 to 94): circuit, animate, scope, DCC, LIVE, Test | owned | Q2 | L (review) |
+| 2 | **Done** (the docs-refresh PR). Brought `docs/cirkitt-designer.md` up to date: status line 3, lines 289-292 (lamp pins, `mega_io`), line 767 (`kitt_modes.py` → `kitt_admin.py`), and the stale "developer mode not built" text in `cirkitt_gui.py:14-15` | owned | none | S |
+| 3 | **Done, PR number below.** Small code fixes: unused import `cirkitt_build.py:34`; dead branch `cirkitt_inventory.py:101`; cache `_numbers()` in `cirkitt_checks.describe()` (`:173-186`); per-conductor current for parallel wires in `cirkitt_wirechecks.py:54-63` | owned | the first three are in the code-fixes PR ("Cirkitt: three small code fixes (backlog 3)", #262); the fourth, per-conductor current for parallel wires, is still open and needs a rule for splitting current | S |
+| 4 | Land PR 95 (symlink-safe writes) | **Done**, merged 2026-12-20 | | S |
+| 5 | Land stack A (PRs 89 to 94): circuit, animate, scope, DCC, LIVE, Test | **Done except Test**: #89 to #93 merged, #94 (Test panel) closed unmerged | Q2 | L (review) |
 | 6 | Rebase stack B (96, 98, 120) after the temperature bar is reconciled with `docs/pi-temp-bar.md` (PCA9685 0x43) and turnout notes are marked planned | owned + shared wiring files | Q2, Q5, Q3 | M |
 | 7 | Gate the tab on developer mode instead of `--cirkitt-preview` (done, C49) | `link_admin.py`, `link_monitor_gui.py`, `test_link_admin.py` (shared) | Q4 | S |
-| 8 | Turnout driver abstraction in the wiring model (scope section 6); servo and IR foul sensor parts | owned parts and wiring | Q3 for the part choice; abstraction can start | M |
-| 9 | ERC rule for the B5/B6 short with T3/T4 (`supervised_drive.py:126-128`) | owned checks | turnout wiring in the model (#8) | M |
+| 8 | Turnout driver abstraction in the wiring model (scope section 6); servo and IR foul sensor parts | owned parts and wiring | Q3 for the part choice; abstraction can start | M | In progress, Bassam II, D-612 |
+| 9 | ERC rule for the B5/B6 short with T3/T4 (`supervised_drive.py:126-128`) | owned checks | turnout wiring in the model (#8) | M | In progress, Bassam II, D-612 |
 | 10 | Define the CIRKITT audit-line schema for `admin_audit.jsonl` | shared with `kitt_admin.py` | Q6 | S |
 | 11 | KiCad netlist export (PR 97 design) | owned | stack A (`ohms` field) | M |
 
@@ -72,16 +88,16 @@ commanded steps). No hardware test has been run by this contributor.
 
 ## 6. Known defects and risks
 
-1. Main still writes through a fixed `<path>.tmp` (`cirkitt_edit.py:313`, `cirkitt_build.py:197`); fixed only in unmerged PR 95.
+1. Fixed: the fixed `<path>.tmp` writes (`cirkitt_edit.py`, `cirkitt_build.py`) were replaced by symlink-safe writes in PR 95, merged 2026-12-20.
 2. Fixed by C49: the tab is shown only in developer mode (D-217); `--cirkitt-preview` is ignored.
-3. Stack A and stack B conflict with each other in `cirkitt_model.py` and `cirkitt_edit.py`.
+3. Stack A is merged except #94; the open stack B PRs (#96, #98) will need a rebase onto the merged code in `cirkitt_model.py` and `cirkitt_edit.py` (#120 is closed).
 4. The local Windows workstation cannot run the full suite; results here are simulated until CI runs.
 
 ## 7. Next three actions
 
-1. Open the PR from `feature/cirkitt-audit` to main (CI passed) and ask the owner Q1, Q2 and Q3.
-2. Backlog task 2 (design doc and docstring refresh) on a new `docs/cirkitt-*` branch.
-3. Backlog task 3 (first three small code fixes) on a `fix/cirkitt-*` branch, with tests.
+1. Review and merge the two PRs that close backlog items 2 and 3.
+2. Backlog items 8 and 9 (turnout driver abstraction, the B5/B6 ERC rule), in progress under D-612.
+3. Ask the owner Q3 (turnout servo controller) and Q7 (signal PCA9685 on the Pi or the Mega) before part files for item 8 are recorded.
 
 ## 8. How to resume (new session)
 

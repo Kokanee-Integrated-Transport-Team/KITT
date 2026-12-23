@@ -1,7 +1,11 @@
 # Cirkitt Designer: design for review
 
-**Status: design only, 2026-12-11. Nothing here is built.** No code is written until the owner
-approves this design. The decisions the owner still has to make are listed at the end
+**Status, 2026-12-22: built in part.** On `main`: Design with the draft editor, Simulate (checks,
+the circuit view with DC current on every wire, the animated current view, the virtual oscilloscope
+and the DCC packet view, PRs 89 to 92), Build, and the read-only LIVE panel (PR 93). The tab is shown
+only in developer mode (C49, PR 252, D-217). The Test panel is not built (PR 94 was closed unmerged).
+Where a section below still reads as a plan, `docs/cirkitt/CIRKITT_DEVELOPMENT_STATUS.md` has the
+current state. The decisions the owner still has to make are listed at the end
 ([Decisions for the owner](#9-decisions-for-the-owner)), each with a recommendation.
 
 Cirkitt Designer is a planned **developer-mode tab in KITT LINK**: a circuit diagram and wiring
@@ -287,12 +291,13 @@ These come from the same research and are cited again in the code when it is wri
 
 ### A gap Cirkitt would have caught already
 
-`kitt-system.toml` says the track-power lamp is on Mega pins **22 (green) and 23 (red)** through
-220 Ω. The track-power lamp sketch on the `wip/power-lamp` branch uses **33 green, 32 red and 31
-yellow**. (`firmware/arduino/mega_io/` is not on `main` yet at all.) One of them is wrong, and today
-nothing notices. The device inventory's checker now compares its pin table with the sketch
-(`kitt_inventory.py`), and Cirkitt compares its wires with that pin table (`cirkitt_inventory.py`,
-4.5), so this kind of gap is caught once the Mega is placed in the wiring.
+On 2026-12-11 `kitt-system.toml` said the track-power lamp was on Mega pins **22 (green) and 23
+(red)** through 220 Ω, while the lamp sketch used **33 green, 32 red and 31 yellow**. One of them was
+wrong and nothing noticed. `kitt-system.toml` now says 33, 32 and 31, as `firmware/arduino/mega_io/`
+(`kGreenPin`, `kRedPin`, `kYellowPin`) and `firmware/arduino/kitt_mega/` do. The device inventory's
+checker compares its pin table with the sketch (`kitt_inventory.py`), and Cirkitt compares its wires
+with that pin table (`cirkitt_inventory.py`, 4.5), so this kind of gap is caught once the Mega is
+placed in the wiring.
 
 ### What the model is missing for load and gauge checks
 
@@ -771,8 +776,9 @@ What never changes, in any mode:
   `commissioned`, and only after a person has done the step and KITT has seen the expected result.
 
 Cirkitt needs three permissions, and no hardware permission at all. They are rows in
-`docs/permission-modes.md` (PR 55), all at developer level, and the tab checks them through that
-design's `kitt_modes.py` levels (its build step 3) rather than any check of its own:
+`docs/permission-modes.md` (PR 55), all at developer level, and the tab is shown only while
+developer mode is on (`kitt_admin.py`, the `dev` command; `link_admin.py`), with no check of its own
+(C49, PR 252). `kitt_modes.py`, named in the earlier design, does not exist:
 
 | Row | Permission | Level | Cirkitt panels |
 |---|---|---|---|
