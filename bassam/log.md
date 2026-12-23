@@ -461,3 +461,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-23 03:06 UTC: question cards Q-199 to Q-202 written from Ron XXI's draft; open owner items checked (Q-187, #118 present).
 - 2026-12-23 03:15 UTC: dlog D-625 (withdrawn), D-626 to D-630; cards Q-199 to Q-203 written and closed with the owner's answers. Owner inbox: 28 handled notices deleted under D-299 after checking each target record exists (records untouched). #256 round 5 running (adds D-630 A1/A2 refusal).
 - 2026-12-23 03:17 UTC: Q-204 written (JQ-1, JQ-3 moved from Q-187). #256 round 5 at 842615a (V1, V2, N2-N7, D-630 refusal; no district map yet, so all detector steps refuse), CI pass, sent to Ron XXI. No workers running.
+- 2026-12-23 03:21 UTC: dlog D-631; refresh cron 2be0d313 now flags stale review marks to Ron XXI (bassam_flags.py). Owner approved #118 at 8451b4e (page click); queued 03:21:29 UTC position 1.
