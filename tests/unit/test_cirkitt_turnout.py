@@ -14,6 +14,8 @@ from tests.unit import test_cirkitt_erc as te
 REAL_PARTS = cm.load_parts()
 PARTS = dict(te.PARTS)
 PARTS.update({k: REAL_PARTS[k] for k in ("servo-hobby", "ir-foul-sensor", "ir-foul-emitter", "microswitch-spdt")})
+PARTS["board"] = te.part("board", [(p.name, p.type) for p in te.PARTS["board"].pins] + [("D3", "output")])
+PARTS["arduino-mega-2560"] = REAL_PARTS["arduino-mega-2560"]
 PARTS["switch"] = te.part("switch", [("IN", "power_in"), ("OUT", "power_out"), ("EN", "input")])
 
 PLACES = [
@@ -35,7 +37,7 @@ PLACES = [
 
 WIRES = [{"id": "W1", "from": "mega:OUT", "to": "sv1:SIG"}, {"id": "W2", "from": "psu:V_POS", "to": "sw1:IN"},
          {"id": "W3", "from": "sw1:OUT", "to": "sv1:V+"}, {"id": "W4", "from": "ms1n:COM", "to": "mega:IN"},
-         {"id": "W5", "from": "ms1r:COM", "to": "mega:D2"}]
+         {"id": "W5", "from": "ms1r:COM", "to": "mega:D2"}, {"id": "W6", "from": "mega:D3", "to": "sw1:EN"}]
 _SWITCH_PATCH = None
 
 
@@ -395,7 +397,7 @@ class CheckTests(unittest.TestCase):
             {"id": "W8", "from": "psu:V_POS", "to": "sw1:OUT"}, {"id": "W9", "from": "sw1:IN", "to": "sv1:V+"}]
         self.assertEqual(rows(wires=reversed_)["actuator power"].verdict, cc.FAIL)
         enable_fed = [w for w in WIRES if w["id"] != "W2"] + [{"id": "W8", "from": "psu:V_POS", "to": "sw1:EN"}]
-        self.assertEqual(rows(wires=enable_fed)["actuator power"].verdict, cc.CANNOT)
+        self.assertEqual(rows(wires=enable_fed)["actuator power"].verdict, cc.FAIL)    # control input tied on
 
     def test_r2b_driver_on_another_turnouts_contact_fails_both(self) -> None:
         found = [r.verdict for r in pair(dict(GOOD, driver="ms2n:NO", driver_type="other"), T2) if r.check == "double use"]
@@ -411,6 +413,114 @@ class CheckTests(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(ct.main(), 0)
         self.assertIn("nothing is sent to hardware", out.getvalue())
+
+
+# round 6 (Ron XXII): NEW-1 to NEW-6, V-1, V-2 and the surviving mutants 39, a08, a09, b07, b09, b10, b12
+EXTRA = [{"id": "mega2", "title": "second board", "part": "board", "ref": "U2"}, {"id": "mo", "title": "T2 motor", "part": "chain", "ref": "MO1"},
+         {"id": "am", "title": "real Mega", "part": "arduino-mega-2560", "ref": "U5"}]
+_WIRE_IDS = iter(range(100, 10000))
+
+
+def w(*pairs):
+    return [{"id": f"W{next(_WIRE_IDS)}", "from": a, "to": b} for a, b in pairs]
+
+
+def run(turnouts, wires):
+    data = {"schema_version": 1, "place": PLACES + EXTRA, "turnout": list(turnouts), "wires": list(wires)}
+    return ct.check_turnouts(cm.parse_wiring(te.system(), PARTS, [("bench.toml", data)]))
+
+
+def row(results, check, turnout="T1"):
+    return next(r for r in results if r.check == check and r.subject.split()[1] == turnout)
+
+
+def without(wires, *ids):
+    return [x for x in wires if x["id"] not in ids]
+
+
+AM = dict(GOOD, driver="am:D9")
+AM_WIRES = w(("am:D9", "sv1:SIG"), ("psu:V_POS", "sw1:IN"), ("sw1:OUT", "sv1:V+"), ("am:D12", "sw1:EN"))
+AM_N, AM_R = w(("ms1n:COM", "am:D10"), ("ms1r:COM", "am:D11"))
+
+
+class RoundSixTests(unittest.TestCase):
+    def test_new1_real_mega_each_contact_on_its_own_pin(self) -> None:
+        self.assertEqual(row(run([AM], AM_WIRES + [AM_N, AM_R]), "wiring").verdict, cc.OK)
+        for name, wires in (("N2 contact on the servo pin", AM_WIRES + [AM_R] + w(("ms1n:COM", "am:D9"))),
+                            ("N3 both contacts on one pin", AM_WIRES + [AM_N] + w(("ms1r:COM", "am:D10"))),
+                            ("N5 contact net on the 5V supply", AM_WIRES + [AM_N, AM_R] + w(("am:5V", "ms1n:COM")))):
+            with self.subTest(name):
+                r = row(run([AM], wires), "wiring")
+                self.assertEqual(r.verdict, cc.FAIL)
+                self.assertIn("own input pin", r.text)
+
+    def test_new2_driver_net_flags_other_outputs_and_supplies(self) -> None:
+        for name, wires in (("N24 the Mega's own 5V", AM_WIRES + [AM_N, AM_R] + w(("am:5V", "sv1:SIG"))),
+                            ("N9 an unrecorded output", AM_WIRES + [AM_N, AM_R] + w(("am:D13", "sv1:SIG")))):
+            with self.subTest(name):
+                self.assertEqual(row(run([AM], wires), "wiring").verdict, cc.FAIL)
+        for name, extra in (("N8 another board's output", ("mega2:OUT", "sv1:SIG")),
+                            ("V-2 another switch's output", ("sw2:OUT", "sv1:SIG"))):
+            with self.subTest(name):
+                r = row(run([GOOD], WIRES + w(extra)), "wiring")
+                self.assertEqual(r.verdict, cc.FAIL)
+                self.assertIn("also joins", r.text)
+
+    def test_mut_b07_b09_another_turnouts_motor_on_the_driver_net(self) -> None:
+        t2 = {"id": "T2", "driver_type": "other", "driver": "mega2:OUT", "actuator": "mo"}
+        r = row(run([GOOD, t2], WIRES + w(("mo:A", "sv1:SIG"))), "wiring")
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("MO1 A", r.text)
+
+    def test_mut39_decided_by_the_signal_pin_check_alone(self) -> None:
+        for name, wires in (("V+ with no switch output", without(WIRES, "W1", "W3") + w(("mega:OUT", "sv1:V+"))),
+                            ("GND", without(WIRES, "W1") + w(("mega:OUT", "sv1:GND")))):
+            with self.subTest(name):
+                r = row(run([GOOD], wires), "wiring")
+                self.assertEqual(r.verdict, cc.FAIL)
+                self.assertIn("not wired to the signal pin", r.text)
+
+    def test_mut_b10_b12_contact_on_another_board_or_a_passive_pin(self) -> None:
+        for name, pin in (("b10 another board's input", "mega2:IN"), ("b12 a passive ground pin", "mega:GND")):
+            with self.subTest(name):
+                r = row(run([GOOD], without(WIRES, "W4") + w(("ms1n:COM", pin))), "wiring")
+                self.assertEqual(r.verdict, cc.FAIL)
+                self.assertIn("input pin", r.text)
+
+    def test_mut_a08_a09_switch_fed_by_itself_or_a_passive_pin(self) -> None:
+        for name, extra in (("a08 IN looped to OUT", ("sw1:OUT", "sw1:IN")),
+                            ("a09 fed from V_NEG", ("psu:V_NEG", "sw1:IN"))):
+            with self.subTest(name):
+                r = row(run([GOOD], without(WIRES, "W2") + w(extra)), "actuator power")
+                self.assertEqual(r.verdict, cc.CANNOT)
+
+    def test_new5_v2_bypass_by_another_switch_names_it(self) -> None:
+        t2_wires = w(("psu:V_POS", "sw2:IN"), ("sw2:OUT", "sv2:V+"), ("sw1:OUT", "sv2:V+"))
+        found = run([GOOD, T2], WIRES + t2_wires)
+        r1, r2 = row(found, "actuator power"), row(found, "actuator power", "T2")
+        self.assertEqual((r1.verdict, r2.verdict), (cc.FAIL, cc.FAIL))
+        self.assertIn("Q2 OUT", r1.text)
+        self.assertIn("Q1 OUT", r2.text)
+
+    def test_v1_switch_output_on_a_second_servo_or_fed_by_a_switch(self) -> None:
+        r = row(run([GOOD], WIRES + w(("sw1:OUT", "sv2:V+"))), "actuator power")
+        self.assertEqual(r.verdict, cc.FAIL)
+        self.assertIn("also feeds", r.text)
+        r = row(run([GOOD], without(WIRES, "W2") + w(("sw2:OUT", "sw1:IN"))), "actuator power")
+        self.assertEqual(r.verdict, cc.CANNOT)
+        self.assertTrue(any("another switch" in m for m in r.missing), r.missing)
+
+    def test_new4_switch_control_input(self) -> None:
+        good = row(run([GOOD], WIRES), "actuator power")
+        self.assertEqual(good.verdict, cc.OK)
+        self.assertIn("diode or resistor", good.text)
+        self.assertEqual(row(run([GOOD], without(WIRES, "W6")), "actuator power").verdict, cc.CANNOT)
+        for name, extra in (("E1 tied to the supply", ("psu:V_POS", "sw1:EN")),
+                            ("tied to its own IN", ("sw1:IN", "sw1:EN"))):
+            with self.subTest(name):
+                r = row(run([GOOD], WIRES + w(extra)), "actuator power")
+                self.assertEqual(r.verdict, cc.FAIL)
+                self.assertIn("control input", r.text)
 
 
 if __name__ == "__main__":
