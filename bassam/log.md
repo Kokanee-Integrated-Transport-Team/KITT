@@ -380,3 +380,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-22 23:56 UTC: #251 merged 23:43 (e0513c0), #244 merged 23:43 (7ee8490). meta/prs v224 (26 open), prmap v120. Nothing waits on the owner; #250 round and C49 at 01:30 UTC.
 - 2026-12-23 23:56 UTC: Ron XX leads from 23:55 UTC 2026-12-22 (local_5e443774-854b-4e09-b267-127654c6dc43), confirmed on the heartbeat; Ron XIX retired (D-597 records the merges). State sent.
 - 2026-12-23 00:07 UTC: D-598: Bassam II holds the board (publishes, heartbeat, dlog, cards, answers, elaborations, meta/phases, issues, people, task requests, inbox, meta/prs, prmap, order); Ron XX keeps decisions and queuing. Heartbeat v319 updated. Page republish at 01:31 UTC after the usage reset (5-hour 75 %).
+- 2026-12-23 00:12 UTC: D-599 (no owner queue go; Bassam II enqueues on Ron's message naming PR and head, expectedHeadOid): dlog/D-599 written. Asking the owner to confirm in this session before the first enqueue.
