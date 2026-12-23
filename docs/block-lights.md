@@ -5,8 +5,11 @@ lights for people (not CROR signals: "Keep them as status lights"), and the hut-
 hut-0 map"), which puts lights 2–5 on a PCA9685 at 0x46 with OE on D4. Nothing is wired, bought, printed or
 flashed yet.** The Mega line is agreed with the Mega Firmware session. Since then D-421 (2026-12-21) took
 lights 2–5 off the hut 0 Mega (lights next to a turnout go on that turnout's controller, D-320), so the 0x46 map
-below is out of date; the inventory lists light 1 and the LED kit only. Still with the owner: the breakout, the
-resistors, the self-flashing LED model, the Mega supply's voltage and the LED kit's specs.
+below is out of date, and 0x46 and D4 are released on hut 0. The inventory lists light 1, the LED kit, and lights
+2–5 as planned rows with the controller not decided. Still with the owner for light 1: the Mega supply's voltage and
+the LED kit's specs. The driver for lights 2–5 follows the turnout controller design (D-408 is the working
+assumption, not final: plain pins through TBD62083APG drivers, no PCA9685); the breakout, resistor and
+self-flashing LED questions below belong to the superseded 0x46 design.
 
 The owner asked for this on 2026-12-12:
 
@@ -166,13 +169,19 @@ supply −  ───── BD20 terminal 1 (GND) ── Mega GND (already joine
   data only). It goes to the Mega's barrel jack (7–12 V) and, from the same supply, to BD20 terminals 4 (+) and
   1 (−), so light 1 keeps working with the Pi off. The Mega takes its power from the barrel jack whenever that is
   above about 6.6 V, even with USB plugged in. **Model and voltage: to be confirmed by the owner**; it must be
-  7–12 V DC to suit both the Mega and the BD20. Never use track power (DCC), and keep the BD20's lamp off the
+  7–12 V DC to suit both the Mega and the BD20, regulated, and measure 12.0 V or less with its real load, because
+  12 V is the most terminal 4 takes. Light 1's supply is always the supply of the board that reads that BD20: terminal
+  1 is the 0 V of both, and another board's supply would join two 0 V rails (D-327). Which board reads each BD20 is
+  open (D-541 (6)). Never use track power (DCC), and keep the BD20's lamp off the
   separate 5 V supply for the LED driver boards and servos. The CSB1 has its own supply; this is a second one.
 - **R1 is not in the manual.** It is worked out from the supply so that all three white LEDs are about equally
   bright (about 4 mA, like lights 2 and 3 at 470 Ω), taking a white LED at about 3.2 V (to be checked against
   the kit's data): 5 V → 470 Ω, 7.5 V → 1 kΩ, 9 V → 1.5 kΩ, 12 V → 2.2 kΩ. If lights 2 and 3 use 1 kΩ, double
   these. Any of them is far under terminal 3's 150 mA.
-- The manual does not say whether powering terminal 4 changes the LOGIC output. After wiring, redo B1's loco
+- The manual does not say whether powering terminal 4 changes the LOGIC output (UNVERIFIED), and D24 is a 5 V pin.
+  Before LOGIC is joined to D24 with terminal 4 powered, measure terminal 2 to terminal 1 in both states with D24
+  disconnected: it must never exceed 5 V. That is a powered test, so the power ban applies (`docs/SAFETY.md`). After
+  wiring, redo B1's loco
   on/off test (docs/commissioning.md) before B1 is commissioned again.
 - Light 1 shows exactly what the BD20 senses. On 2026-12-09/10, B1's BD20 read OCCUPIED with no loco on
   B1, even with fewer coil wraps; the cause was never found (the B5/B6 shorts and whether B1's inside rail has
@@ -180,6 +189,9 @@ supply −  ───── BD20 terminal 1 (GND) ── Mega GND (already joine
 - B2–B6 have no BD20 on the test track. Their light 1 stays unwired until a detector is fitted.
 
 ### Lights 2–5: a PCA9685 board
+
+**Superseded for hut 0 by D-421: do not build this.** Lights next to a turnout go on that turnout's controller
+(D-320), whose design is open. Kept as the record of the 0x46 design.
 
 The owner, 2026-12-12 (Block Controller Hut session, relayed by Mom): the Mini Maestro is dropped; servos and
 lights run from the Mega through PCA9685 boards; "Lift the PCA9685 "not for now" hold for servo and light
@@ -261,6 +273,9 @@ The `kitt_mega` start-up order and `READY` line then name ch 14 and ch 15 for li
 
 ### A full-size hut (one block per board)
 
+**Superseded with the 0x46 design (D-320, D-421): do not build this.** Lights next to a turnout go on that turnout's
+controller, and the full-size data path for lights 2–4 is open (PQ-408, D-582).
+
 The test table is hut 0: one board for six blocks. A full-size hut drives only its own block, on its own 0x46,
 so its channel map is different (agreed with the Block Controller Hut session, docs/hut-street-lamps.md):
 
@@ -285,10 +300,11 @@ on top. The LED diameter
 
 ## Not done yet
 
-- Which PCA9685 breakout to buy (its series resistors and any OE pull-down; a breakout that pulls OE low
+- For the superseded 0x46 design only: which PCA9685 breakout to buy (its series resistors and any OE pull-down; a breakout that pulls OE low
   needs about a 1 kΩ pull-up, or its pull-down removed). Then the wiring in Cirkitt (`test-track.toml`, after
   Cirkitt PR 96 places the Mega and the BD20).
-- `kitt_mega` support and the `mega_feed` hook: written by the Mega Firmware session in PR 139 (0x46, OE D4,
+- Superseded by D-421, not the way forward: `kitt_mega` support and the `mega_feed` hook, written by the Mega
+  Firmware session in PR 139 (its branch `feature/kitt-mega-block-lights` is kept) (0x46, OE D4,
   `READY ... lights 0x46:0,...,0x46:11 pilost 0x46:12,0x46:13 megalost 0x46:14,0x46:15 lights_oe 4`;
   `FAULT lights i2c 0x46 <reason>` / `OK lights i2c 0x46`). Not flashed: flashing needs the owner's yes in
   the flashing session.
@@ -296,5 +312,6 @@ on top. The LED diameter
 - LED kit details (Amazon B073QMYKDM): diameter, forward voltage, rated current; whether it has red LEDs.
 - Six red self-flashing LEDs for light 5 (to buy unless the kit has them), with their datasheet: their current
   decides between three per channel and a transistor on ch 14 / ch 15.
-- Inventory rows: done in PR 133 (stacked on Pin Map's PR 132): `block_lights_pca` at 0x46 with OE on D4, and
-  one item per LED on CH0–CH15 (`shared = true` on CH12–15, item_pin K on the sunk CH14–15).
+- Inventory rows: light 1 (B1, and B2–B6 on hold), lights 2–5 (planned, on hold, controller not decided) and the
+  LED kit are in `hardware/wiring/inventory.toml` (PR 270, replacing PR 133). Lights 2–5 get pins when the turnout
+  controller design exists (D-320, D-421).

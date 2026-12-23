@@ -174,7 +174,7 @@ parallel on one bus. The lift's own Mega is `board = "lift"`; a small enclosure 
 Hut 0 only: the track-power lamp (D31-D33, `kitt_mega`) and the Pi temperature bar (PCA9685 0x43, OE D5; U-03 and
 Q-035, on `main` in `docs/pi-temp-bar.md`). Also held on hut 0: EPICAC (D44, D50-D53, 0x58-0x5B; the driver is an open owner question).
 Proposed elsewhere and not in this file: turnout stop lights (0x48-0x4B, OE A13). Block occupancy lights 2
-to 5 are no longer on hut 0 (D-421). Hut 0 stays on USB to the Pi for now and moves to
+to 5 are no longer on hut 0 (D-421): they are planned rows on hold, with their controller not decided. Hut 0 stays on USB to the Pi for now and moves to
 RS-485 later (D-101); its RS-485 pins are kept free. The planned huts H1-H6
 use `board = "hut1"` ... `"hut6"`.
 
