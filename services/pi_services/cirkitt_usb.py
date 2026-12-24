@@ -29,7 +29,7 @@ from services.pi_services import link_system as ls
 RULE = "USB isolator"
 DECISIONS = "D-327, D-451, D-267"
 BOARD = re.compile(r"csb[\s_-]?1|(?<![a-z])mega|2560|arduino|command station", re.IGNORECASE)
-PI = re.compile(r"raspberry\s*pi|(?<![a-z])rpi|^pi[\s_-]?\d*$", re.IGNORECASE)
+PI = re.compile(r"raspberry\s*pi|(?<![a-z])rpi|^pi([\s_-]?\d.*)?$", re.IGNORECASE)
 ISOLATOR = re.compile(r"^(usb[\s_-]?)?isolator\b", re.IGNORECASE)
 FACT = ("the USB isolator in it: record the isolator as its own device, titled \"USB isolator ...\", with one link "
         "from the Pi to it and one from it to the board")
@@ -58,9 +58,9 @@ def _is_usb(link: ls.Link) -> bool:
 
 
 def bare_links(system: ls.System, parts: Optional[Mapping[str, cm.Part]] = None) -> List[Tuple[ls.Link, str, str]]:
-    """(link, Pi, board) for every link that reaches a board from a Pi with no isolator recorded on the way. From
-    the Pi itself every link counts, whatever its name (the Pi reaches other boards only by USB, D-267); beyond
-    another device, every link of a hub and every link that says USB. ``parts``: the placed parts, if known."""
+    """(link, Pi, board) for every link that reaches a board from a Pi with no isolator recorded on the way: a
+    board is one that is_board knows. From the Pi itself every link is followed, whatever its name (the Pi reaches
+    other boards only by USB, D-267); beyond another device, every link of a hub and every link that says USB. ``parts``: the placed parts, if known."""
     parts = parts or {}
     out: List[Tuple[ls.Link, str, str]] = []
     for pi in (d.id for d in system.devices.values() if is_pi(d)):
@@ -77,7 +77,7 @@ def bare_links(system: ls.System, parts: Optional[Mapping[str, cm.Part]] = None)
                 if is_board(system, link, other, parts):
                     if all(link is not l for l, _, _ in out):
                         out.append((link, pi, other))
-                elif other not in seen and device.kind != "power" and not (
+                elif other not in seen and (device.kind != "power" or link.kind == "logic") and not (
                         ISOLATOR.search(device.title)
                         or (other in parts and parts[other].id in ce.USB_ISOLATOR_IDS)):
                     seen.add(other)

@@ -1421,7 +1421,7 @@ def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Lin
                       f"{source} puts {vin:g} V on {way}, outside {reg:g} V +/- {tol:g}%: the {reg:g} V rail feeds "
                       "the board's chips directly and can destroy them.")
     from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
-    if any(link is bare for bare, _, _ in cirkitt_usb.bare_links(system)):
+    if cirkitt_usb.is_pi(system.devices[link.src]) or any(link is bare for bare, _, _ in cirkitt_usb.bare_links(system)):
         return Result(subject, "rail voltage", CANNOT,
                       f"{source} puts {vin:g} V on {way}, with no USB isolator recorded in the link (D-327, D-451). "
                       "Behind one, the rail gets the isolator's own supply, not the Pi's.", [cirkitt_usb.fact(system, link)])
@@ -1524,9 +1524,10 @@ def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
 
 def booster_outputs(system: ls.System, ident: str) -> List[ls.Link]:
     """The links that are track outputs of ``ident``: every DCC link out of it, every other power link out of
-    it with a trip current recorded (its net is missing or wrong), and, at a device recorded dcc_source = true,
-    every DCC link into it (recorded the wrong way round)."""
-    outs = [l for l in _outgoing_power(system, ident) if l.elec.net == "dcc" or l.elec.trip_a is not None]
+    it with a trip current recorded (its net is missing or wrong) or with no net into a track section, and, at a
+    device recorded dcc_source = true, every DCC link into it (recorded the wrong way round)."""
+    outs = [l for l in _outgoing_power(system, ident) if l.elec.net == "dcc" or l.elec.trip_a is not None
+            or (_untagged(l) and system.devices[l.dst].kind == "track")]
     if system.devices[ident].elec.dcc_source:
         outs += [l for l in _incoming_power(system, ident) if l.elec.net == "dcc"]
     return outs
@@ -1535,8 +1536,8 @@ def booster_outputs(system: ls.System, ident: str) -> List[ls.Link]:
 def supply_demand(system: ls.System, supply: ls.Device) -> Tuple[float, int, bool, List[str]]:
     """What ``supply`` must give with every booster output it feeds at its trip current and every other load at
     its running current: (known amps, booster outputs, True when two output links of one booster record no
-    output terminal and so count apart, facts that are missing). Every device is counted once, however many
-    links feed it. A booster behind an e-stop or fuse block counts, also one that is itself recorded as a supply;
+    output terminal and so count apart, facts that are missing). A device's own draw is counted once, however
+    many links feed it; a load's feed that records its running current is added as recorded. A booster behind an e-stop or fuse block counts, also one that is itself recorded as a supply;
     a running current on the way to a booster does not replace its trips. Behind another supply (a buck, say) the
     trips cannot be converted to this one, so a booster there is a missing fact."""
     def makes_track_power(ident: str) -> bool:
@@ -1565,9 +1566,13 @@ def supply_demand(system: ls.System, supply: ls.Device) -> Tuple[float, int, boo
         for out in outputs:
             trips.setdefault(output_identity(out), out)
             if out.elec.net != "dcc":
-                missing += _net_fact(system, out)
+                missing += _net_fact(system, out) if _untagged(out) else _need(system, out, [
+                    f"net: a trip current (trip_a) is recorded on a {out.elec.net} link; correct the net to dcc, or "
+                    "remove trip_a"])
             if not out.elec.output:
                 apart[device.id] = apart.get(device.id, 0) + 1
+        if _booster_source(system, device.id) and not outputs:
+            missing.append(f"{device.title}: its track outputs (dcc links out of it, each with trip_a)")
         for out in outs:
             if any(out is l for l in outputs):
                 continue

@@ -201,6 +201,24 @@ class SharedSupplyTests(unittest.TestCase):
                              link("boost", "a1", net="dcc", trip_a=2.0)])
         self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
 
+    def test_facts_that_leave_the_sum_unknown(self) -> None:
+        good = [device("boost", dcc_source=True, draw_a=0.1)]
+        links = [link("psu", "boost", net="dc"), link("boost", "a1", net="dcc", trip_a=2.0)]
+        cases = (([device("b2", draw_a=0.1)], [link("psu", "b2", net="dc", current_a=0.3), link("b2", "a2")], "net (dc or dcc)"),
+                 ([device("b2", dcc_source=True, draw_a=0.1)], [link("psu", "b2", net="dc")], "its track outputs"),
+                 ([device("lamps", "output", draw_a=0.1)], [link("psu", "lamps", net="dc", trip_a=1.0)], "remove trip_a"))
+        for devices, extra, fact in cases:
+            rows = [r for r in self.rows_of(good + devices, links + extra) if "BOOST" in r.subject]
+            self.assertEqual([r.verdict for r in rows], [cc.CANNOT], fact)
+            self.assertTrue(any(fact in f for f in rows[0].missing), rows[0].missing)
+
+    def test_a_link_with_no_net_out_of_a_booster_is_not_a_plain_load(self) -> None:
+        for facts in ({}, {"current_a": 0.3}):
+            rows = self.rows_of([device("boost", dcc_source=True, draw_a=0.1), device("box", "output", draw_a=0.1)],
+                                [link("psu", "boost", net="dc"), link("boost", "a1", net="dcc", trip_a=2.0),
+                                 link("boost", "box", **facts)])
+            self.assertEqual([r.verdict for r in rows], [cc.CANNOT], facts)
+
     def test_a_running_current_on_a_plain_load_is_used(self) -> None:
         lamp = [device("boost", dcc_source=True, draw_a=0.1), device("lamp", "output")]
         links = [link("psu", "boost", net="dc"), link("boost", "a1", net="dcc", trip_a=2.0)]
@@ -287,6 +305,18 @@ class SystemIsolatorTests(unittest.TestCase):
         raw[0]["volts"] = 12.0                                       # a wrong voltage still FAILs
         row, = [r for r in cc.run_checks(system([device("pi"), mega], raw)).results if r.check == "rail voltage"]
         self.assertEqual(row.verdict, cc.FAIL)
+
+    def test_the_pis_usb_power_into_an_unknown_board_is_not_an_ok_rail(self) -> None:
+        sysm = system([device("pi"), device("node1", title="Sensor node", regulator_v=5.0)],
+                      [link("pi", "node1", net="dc", volts=5.0, into="usb")])
+        self.assertEqual([r.verdict for r in cc.run_checks(sysm).results if r.check == "rail voltage"], [cc.CANNOT])
+
+    def test_a_powered_hub_and_a_longer_pi_title(self) -> None:
+        sysm = system([device("main", title="Pi 5 16GB"), device("h", "power", title="Powered USB hub"), device("mega")],
+                      [link("main", "h", "logic", name="USB"), link("h", "mega", "logic")])
+        self.assertEqual(len(usb_rows(sysm)), 1)
+        bar = system([device("bar", title="Pi temperature bar"), device("mega")], [link("mega", "bar", "logic")])
+        self.assertEqual(usb_rows(bar), [])
 
     def test_the_real_file_has_no_ok_on_a_pi_link(self) -> None:
         report = cc.run_checks(ls.load_system())
