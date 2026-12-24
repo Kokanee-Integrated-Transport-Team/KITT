@@ -23,8 +23,9 @@ holds:
   hardware (D-229).
 - ``[[short]]``: a short found on the layout with some turnout positions (M-15: B5 with T3 and T4
   both closed): ``blocks``, ``turnouts`` (a table of turnout id = "closed" or "thrown"), ``source``
-  (the record) and, once the fix is recorded, ``fixed`` (D-323). The ERC reads each one as ERROR
-  until ``fixed`` is recorded.
+  (the record), ``fixed`` (what was done) and ``retested`` (the date a retest found no short,
+  "YYYY-MM-DD", never in the future) (D-323). The ERC reads each one as ERROR until both ``fixed`` and
+  ``retested`` are recorded.
 - ``[[no_short]]``: a test that found no short with these turnout positions: ``turnouts`` and
   ``source`` (the test record). Every combination of positions of turnouts that share a block needs a
   ``[[short]]`` or a ``[[no_short]]`` (a test of one turnout alone cannot rule out a short that two
@@ -189,13 +190,19 @@ SYSTEM_TABLES = ("schema_version", "title", "width", "height", "include", "devic
 
 @dataclass(frozen=True)
 class Short:
-    """A short found on the layout with these turnout positions (M-15). ``fixed`` empty: not fixed."""
+    """A short found on the layout with these turnout positions (M-15). It counts as fixed only with both
+    ``fixed`` (what was done) and ``retested`` (the date) recorded: text alone cannot prove a retest (W269-1)."""
     blocks: Tuple[str, ...]
     turnouts: Tuple[Tuple[str, str], ...]    # (turnout id, closed or thrown)
     source: str
     fixed: str = ""
     file: str = ""
     status: str = ls.PLACEHOLDER             # known once the record is checked; placeholder rows are marked
+    retested: str = ""
+
+    @property
+    def is_fixed(self) -> bool:
+        return bool(self.fixed and self.retested)
 
 
 @dataclass
@@ -423,7 +430,7 @@ def _fact(raw: dict, key: str, where: str, required: bool) -> str:
 
 
 # Text that says there is no fix, or no test, yet (R269-A4). A list of words cannot prove a fix: it only
-# keeps the plain ways of saying "not yet" from reading as one. A fix also needs a date (V269-1).
+# keeps the plain ways of saying "not yet" out of ``fixed``. What makes a short fixed is ``retested`` (W269-1).
 _PENDING_START = frozenset("tbd tba tbc todo to pending unknown unsure unclear untested unfixed unrepaired planned "
                            "will should must needs awaiting waiting later maybe soon n/a".split())
 _NEGATIVE_START = frozenset("no not none nope never nothing false null nil n na cannot can't isn't hasn't partly "
@@ -446,15 +453,21 @@ def _says_not_done(text: str, first_word: bool) -> bool:
 _DATE = re.compile(r"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])")
 
 
-def _has_date(text: str) -> bool:
-    """True when ``text`` holds a real calendar date written YYYY-MM-DD."""
-    for found in _DATE.findall(text):
-        try:
-            datetime.date.fromisoformat(found)
-            return True
-        except ValueError:
-            continue
-    return False
+def _past_date(raw: dict, key: str, where: str, today: datetime.date) -> str:
+    """A real calendar date written "YYYY-MM-DD" and not after ``today``, or "" when the key is missing or blank."""
+    text = _fact(raw, key, where, False)
+    if not text:
+        return ""
+    try:
+        date = datetime.date.fromisoformat(text) if _DATE.fullmatch(text) else None
+    except ValueError:
+        date = None
+    if date is None:
+        raise ModelError(f"{where}: {key} {text!r} must be one real date written \"YYYY-MM-DD\"")
+    if date > today:
+        raise ModelError(f"{where}: {key} {text} is in the future (today is {today.isoformat()} UTC); record it only "
+                         "once the retest is done")
+    return text
 
 
 def _same_name(name: str) -> str:
@@ -479,7 +492,8 @@ def _known_names(data: dict, allowed: Sequence[str], where: str) -> None:
                          f"{', '.join(allowed)}")
 
 
-def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], tested: bool = False) -> Short:
+def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], today: datetime.date,
+                tested: bool = False) -> Short:
     """One [[short]] (or, ``tested``, [[no_short]]) table: the turnouts it names must be recorded, each
     closed or thrown; a [[short]]'s blocks must be blocks those turnouts join, where they record them."""
     blocks = _names(raw, "blocks", where)
@@ -497,24 +511,31 @@ def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], t
     joined = {b for t in turnouts if t.id in positions for b in t.blocks}
     if joined and not set(blocks) <= joined:
         raise ModelError(f"{where}: blocks {', '.join(sorted(set(blocks) - joined))} are not blocks its turnouts join")
-    unknown = sorted(set(raw) - {"blocks", "turnouts", "source", "fixed", "status", "notes"} - ({"fixed"} if tested else set()))
-    if unknown or (tested and "fixed" in raw):
-        raise ModelError(f"{where}: unknown key(s) {', '.join(unknown or ['fixed'])}")
+    keys = {"blocks", "turnouts", "source", "status", "notes"} | (set() if tested else {"fixed", "retested"})
+    unknown = sorted(set(raw) - keys)
+    if unknown:
+        raise ModelError(f"{where}: unknown key(s) {', '.join(unknown)}")
     status = _text(raw, "status", where, ls.PLACEHOLDER)
     if status not in STATUSES:
         raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
     source, fixed = _fact(raw, "source", where, True), "" if tested else _fact(raw, "fixed", where, False)
-    if fixed and (_says_not_done(_DATE.sub(" ", fixed), True) or not _has_date(fixed)):    # words apart from the date
-        raise ModelError(f"{where}: fixed {fixed!r} does not name a fix with its date; leave fixed out until there is "
-                         "one, then say what was done, the date it was retested (YYYY-MM-DD) and where it is recorded")
+    retested = "" if tested else _past_date(raw, "retested", where, today)
+    # Without a retest date the short stays an ERROR whatever fixed says, so "gaps cut, retest to do" may be
+    # recorded; with one, text that says there is no fix contradicts it and is refused (words apart from a date).
+    if fixed and retested and _says_not_done(_DATE.sub(" ", fixed), True):
+        raise ModelError(f"{where}: fixed {fixed!r} does not name a fix, but retested is recorded; say what was done "
+                         "and where it is recorded, or leave retested out until the retest is done")
     if tested and _says_not_done(source, False):
         raise ModelError(f"{where}: source {source!r} does not name a test; record a [[no_short]] only once the "
                          "test is done")
-    return Short(blocks, tuple(sorted(positions.items())), source, fixed, file, status)
+    return Short(blocks, tuple(sorted(positions.items())), source, fixed, file, status, retested)
 
 
-def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]]) -> Wiring:
-    """Build the wiring from (file name, parsed TOML) pairs, checking every name it uses."""
+def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]],
+                 today: Optional[datetime.date] = None) -> Wiring:
+    """Build the wiring from (file name, parsed TOML) pairs, checking every name it uses. ``today`` (the UTC
+    date when not given) is the last date a [[short]]'s ``retested`` may name."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
     places: Dict[str, Place] = {}
     refs: Dict[str, str] = {}
     wires: List[Wire] = []
@@ -589,8 +610,8 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
         if any(t.id == turnout.id for t in turnouts):
             raise ModelError(f"{name} turnout[{i}]: turnout {turnout.id} is listed twice")
         turnouts.append(turnout)
-    shorts = tuple(parse_short(raw, f"{name} short[{i}]", name, turnouts) for name, i, raw in raw_shorts)
-    no_shorts = tuple(parse_short(raw, f"{name} no_short[{i}]", name, turnouts, tested=True)
+    shorts = tuple(parse_short(raw, f"{name} short[{i}]", name, turnouts, today) for name, i, raw in raw_shorts)
+    no_shorts = tuple(parse_short(raw, f"{name} no_short[{i}]", name, turnouts, today, tested=True)
                       for name, i, raw in raw_no_shorts)
     _check_block_names([(f"turnout {t.id}", t.blocks) for t in turnouts]
                        + [(f"{s.file} [[short]] ({s.source})", s.blocks) for s in shorts]
@@ -621,11 +642,12 @@ def load_system(system_path: pathlib.Path = ls.DEFAULT_SYSTEM) -> ls.System:
         raise ModelError(str(exc)) from exc
 
 
-def load_wiring(system_path: pathlib.Path = ls.DEFAULT_SYSTEM, parts_dir: pathlib.Path = PARTS_DIR) -> Wiring:
-    """kitt-system.toml, the wiring files it includes, and the parts library."""
+def load_wiring(system_path: pathlib.Path = ls.DEFAULT_SYSTEM, parts_dir: pathlib.Path = PARTS_DIR,
+                today: Optional[datetime.date] = None) -> Wiring:
+    """kitt-system.toml, the wiring files it includes, and the parts library (``today``: parse_wiring)."""
     system = load_system(system_path)
     files = [(path.name, _read_toml(path)) for path in included_files(system_path)]
-    return parse_wiring(system, load_parts(parts_dir), files)
+    return parse_wiring(system, load_parts(parts_dir), files, today)
 
 
 # -- nets -------------------------------------------------------------------------------------

@@ -23,8 +23,8 @@ pin's electrical type from the parts library:
   and a net other than ground must not join two Pi connectors.
 - turnout shorts (SAFETY, D-323, D-001): a short recorded on the layout with some turnout positions
   (``[[short]]``, such as M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown, the shorts
-  supervised_drive.py keeps every drive away from) is an ERROR until its fix is recorded (``fixed``),
-  then OK naming the fix. Each M-15 short with no matching ``[[short]]`` is CANNOT CHECK. A turnout
+  supervised_drive.py keeps every drive away from) is an ERROR until its fix (``fixed``) and the date of
+  its retest (``retested``) are both recorded, then OK naming them. Each M-15 short with no matching ``[[short]]`` is CANNOT CHECK. A turnout
   whose ``blocks`` are missing or incomplete is CANNOT CHECK, and so is its group; turnouts that share a
   block need, for every combination of their positions, every block they join in a fixed ``[[short]]``
   or a ``[[no_short]]`` test record, else CANNOT CHECK naming the combinations. Unknown is never clear.
@@ -851,15 +851,19 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
     for short in wiring.shorts:
         subject = _mark(f"{', '.join(short.blocks)} with {_positions(short)}", short.status == ls.PLACEHOLDER
                         or any(status.get(t) == ls.PLACEHOLDER for t, _ in short.turnouts))
-        if short.fixed:
+        if short.is_fixed:
             found.append(Finding(OK, SHORT_RULE, subject, f"short recorded ({short.source}); fix recorded: "
-                                 f"{short.fixed}. supervised_drive.py keeps its own D-323 guard until the owner "
-                                 "records the fix there."))
+                                 f"{short.fixed}; retested {short.retested}. supervised_drive.py keeps its own "
+                                 "D-323 guard until the owner records the fix there."))
         else:
             found.append(Finding(ERROR, SHORT_RULE, subject,
                                  f"{', '.join(short.blocks)} shorts with {_positions(short)} ({short.source}). "
-                                 "D-323: no train through these blocks and turnouts until the fix is recorded "
-                                 "(fixed on this [[short]])."))
+                                 "D-323: no train through these blocks and turnouts until the fix and its retest "
+                                 "are recorded (fixed and retested on this [[short]])."
+                                 + (f" Recorded so far: fixed: {short.fixed}; no retested date, so it is not known "
+                                    "to be fixed." if short.fixed else "")
+                                 + (f" Recorded so far: retested {short.retested}; no fixed text says what was done."
+                                    if short.retested else "")))
     for positions, block in M15:
         if not any(short.turnouts == positions and block in short.blocks for short in wiring.shorts):
             text = ", ".join(f"{t} {p}" for t, p in positions)
@@ -894,7 +898,7 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
             found.append(Finding(CANNOT, SHORT_RULE, subject, f"more than {MAX_GROUP} turnouts share blocks; "
                                  "their position combinations are not checked here."))
             continue
-        unfixed = [s for s in wiring.shorts if not s.fixed and {t for t, _ in s.turnouts} & set(group)]
+        unfixed = [s for s in wiring.shorts if not s.is_fixed and {t for t, _ in s.turnouts} & set(group)]
         if unfixed:
             found.append(Finding(ERROR, SHORT_RULE, subject, "an unfixed short is recorded on these turnouts ("
                                  + "; ".join(_positions(s) for s in unfixed) + "); D-323 applies."))

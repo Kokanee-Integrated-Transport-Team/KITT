@@ -2,18 +2,21 @@
 its checks (cirkitt_turnout.py). Text only, no hardware."""
 
 import contextlib
+import datetime
 import io
 import itertools
 import pathlib
 import re
 import shutil
 import tempfile
+import tomllib
 import unittest
 from unittest import mock
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
+from services.pi_services import cirkitt_toml as ctoml
 from services.pi_services import cirkitt_turnout as ct
 from tests.unit import test_cirkitt_erc as te
 
@@ -443,7 +446,7 @@ class CheckTests(unittest.TestCase):
 SOUTH = {"T3": frozenset({"B5", "B6"}), "T4": frozenset({"B5", "B6"})}
 
 
-def oval(shorts=(), t3=None, t4=None, turnouts=True, no_shorts=()):
+def oval(shorts=(), t3=None, t4=None, turnouts=True, no_shorts=(), today=None):
     """The south straight taken alone: T3 and T4 join B5 (main) and B6 (bypass), with M-15's shorts."""
     data = {"schema_version": 1, "place": PLACES}
     if turnouts:
@@ -454,7 +457,7 @@ def oval(shorts=(), t3=None, t4=None, turnouts=True, no_shorts=()):
     if no_shorts:
         data["no_short"] = list(no_shorts)
     with mock.patch.object(cm, "OVAL_BLOCKS", SOUTH):
-        w = cm.parse_wiring(te.system(), PARTS, [("oval.toml", data)])
+        w = cm.parse_wiring(te.system(), PARTS, [("oval.toml", data)], today)
         return w, [f for f in ce.run_erc(w) if f.rule == ce.SHORT_RULE]
 
 
@@ -467,7 +470,8 @@ OTHER_BLOCKS = [{"turnouts": {"T3": "closed", "T4": "closed"}, "source": "test 5
                 {"turnouts": {"T3": "thrown", "T4": "thrown"}, "source": "test 6", "blocks": ["B5"]}]
 ALL_FOUR = MIXED + [{"turnouts": {"T3": "closed", "T4": "closed"}, "source": "test 3"},
                     {"turnouts": {"T3": "thrown", "T4": "thrown"}, "source": "test 4"}]
-FIX = "frogs isolated and closure rails bonded 2027-01-05, D-567 JQ-7, test record X"
+FIX = "frogs isolated and closure rails bonded, D-567 JQ-7, test record X"
+DONE = {"fixed": FIX, "retested": "2026-12-20"}      # a past date on any clock these tests run on
 
 
 def by(findings):
@@ -487,12 +491,12 @@ class TurnoutShortRuleTests(unittest.TestCase):
         self.assertEqual(by(found)["turnouts T3, T4"], ce.ERROR)       # unfixed shorts on the group
 
     def test_both_fixed_and_mixed_tested_reads_ok(self) -> None:
-        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)], no_shorts=MIXED + OTHER_BLOCKS)
+        _, found = oval([dict(M15_B5, **DONE), dict(M15_B6, **DONE)], no_shorts=MIXED + OTHER_BLOCKS)
         self.assertEqual(set(by(found).values()), {ce.OK})
         self.assertIn("supervised_drive.py keeps its own D-323 guard", found[0].text)
 
     def test_b1_one_fixed_short_does_not_hide_the_other(self) -> None:
-        _, found = oval([dict(M15_B5, fixed=FIX)])
+        _, found = oval([dict(M15_B5, **DONE)])
         self.assertEqual(by(found)["M-15 B6"], ce.CANNOT)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
         self.assertFalse(any(f.level == ce.OK for f in found if f.subject.startswith("turnout")))
@@ -569,8 +573,8 @@ class TurnoutShortRuleTests(unittest.TestCase):
         self.assertEqual(self.two(both), {"turnouts X1, X2": ce.OK})
 
     def test_b_subset_a_fixed_one_turnout_short_does_not_cover_a_pair(self) -> None:
-        short = dict(M15_B6, turnouts={"T3": "thrown"}, fixed=FIX)
-        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX), short], no_shorts=MIXED + OTHER_BLOCKS)
+        short = dict(M15_B6, turnouts={"T3": "thrown"}, **DONE)
+        _, found = oval([dict(M15_B5, **DONE), dict(M15_B6, **DONE), short], no_shorts=MIXED + OTHER_BLOCKS)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.OK)       # every pair has a record naming both
         _, found = oval([short], no_shorts=MIXED[:1])
         self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
@@ -578,25 +582,25 @@ class TurnoutShortRuleTests(unittest.TestCase):
     def test_u_group_is_not_ok_while_a_short_is_unfixed(self) -> None:
         _, found = oval([M15_B5, M15_B6], no_shorts=MIXED)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.ERROR)
-        _, found = oval([dict(M15_B5, fixed=FIX), M15_B6], no_shorts=MIXED)
+        _, found = oval([dict(M15_B5, **DONE), M15_B6], no_shorts=MIXED)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.ERROR)
 
     def test_placeholder_is_marked_in_short_rows(self) -> None:
-        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)], no_shorts=MIXED)
+        _, found = oval([dict(M15_B5, **DONE), dict(M15_B6, **DONE)], no_shorts=MIXED)
         self.assertTrue(all("[placeholder]" in f.subject for f in found))
         known = {"status": "known"}
-        _, found = oval([dict(M15_B5, fixed=FIX, **known), dict(M15_B6, fixed=FIX, **known)], t3=known, t4=known,
+        _, found = oval([dict(M15_B5, **DONE, **known), dict(M15_B6, **DONE, **known)], t3=known, t4=known,
                         no_shorts=[dict(r, **known) for r in MIXED])
         self.assertFalse(any("[placeholder]" in f.subject for f in found))
 
     def test_contradicting_records_are_a_finding(self) -> None:
         clash = {"turnouts": {"T3": "closed", "T4": "closed"}, "source": "bench"}
-        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)], no_shorts=MIXED + [clash])
+        _, found = oval([dict(M15_B5, **DONE), dict(M15_B6, **DONE)], no_shorts=MIXED + [clash])
         self.assertEqual(by(found)["records for T3 closed, T4 closed"], ce.CANNOT)
 
     def test_g_blocks_turnouts_named_together_are_one_group(self) -> None:
         single = [{"turnouts": {t: p}, "source": "x"} for t in ("T3", "T4") for p in ("closed", "thrown")]
-        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)], t3={"blocks": ["B5"]},
+        _, found = oval([dict(M15_B5, **DONE), dict(M15_B6, **DONE)], t3={"blocks": ["B5"]},
                         t4={"blocks": ["B6"]}, no_shorts=single)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
 
@@ -755,7 +759,7 @@ class ShortRoundThreeTests(unittest.TestCase):
         self.assertIn("lists every block", group.text)
         self.assertEqual(by(layout(PAIR, no_shorts=pair_tests(["Y1"])))["turnouts X1, X2"], ce.CANNOT)   # N8b, J6
         self.assertEqual(by(layout(PAIR, no_shorts=pair_tests(["Y1", "Y2"])))["turnouts X1, X2"], ce.OK)
-        fixed = [dict(M15_B5, fixed=FIX, **KNOWN), dict(M15_B6, fixed=FIX, **KNOWN)]
+        fixed = [dict(M15_B5, **DONE, **KNOWN), dict(M15_B6, **DONE, **KNOWN)]
         limited = [dict(r, **KNOWN) for r in OTHER_BLOCKS + [dict(r, blocks=["B5"]) for r in MIXED]]            # J4
         _, found = oval(fixed, t3=KNOWN, t4=KNOWN, no_shorts=limited)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
@@ -768,7 +772,7 @@ class ShortRoundThreeTests(unittest.TestCase):
         self.assertEqual((by(found)["M-15 B5"], by(found)["M-15 B6"]), (ce.CANNOT, ce.CANNOT))
 
     def test_t_placeholder_each_branch_marks_the_rows(self) -> None:
-        fixed = [dict(M15_B5, fixed=FIX, **KNOWN), dict(M15_B6, fixed=FIX, **KNOWN)]
+        fixed = [dict(M15_B5, **DONE, **KNOWN), dict(M15_B6, **DONE, **KNOWN)]
         known_tests = [dict(r, **KNOWN) for r in MIXED]
         _, found = oval(fixed, no_shorts=known_tests)                     # c07 and P6: turnouts placeholder only
         self.assertTrue(all(f.subject.endswith("[placeholder]") for f in found), found)
@@ -786,7 +790,7 @@ class ShortRoundThreeTests(unittest.TestCase):
 
     def test_v_t_unfixed_subset_short_on_part_of_a_group_is_error(self) -> None:
         one = {"blocks": ["B5"], "turnouts": {"T3": "closed"}, "source": "bench"}
-        _, found = oval([dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX), one], no_shorts=MIXED)    # U5
+        _, found = oval([dict(M15_B5, **DONE), dict(M15_B6, **DONE), one], no_shorts=MIXED)    # U5
         self.assertEqual(by(found)["turnouts T3, T4"], ce.ERROR)
 
     def test_g_blockless_and_unfixed_blockless(self) -> None:
@@ -803,7 +807,7 @@ class ShortRoundThreeTests(unittest.TestCase):
     def test_misc_survivors(self) -> None:
         found = layout([{"id": "T8"}])                                                        # mutant 11
         self.assertIn("turnout T8 [placeholder]", [f.subject for f in found])
-        for bad in ({"no_short": dict(MIXED[0], fixed=FIX)}, {"short": dict(M15_B5, fxed=FIX)}):   # 32, 33
+        for bad in ({"no_short": dict(MIXED[0], **DONE)}, {"short": dict(M15_B5, fxed=FIX)}):   # 32, 33
             with self.subTest(bad=bad), self.assertRaises(cm.ModelError):
                 if "no_short" in bad:
                     oval(no_shorts=[bad["no_short"]])
@@ -813,13 +817,13 @@ class ShortRoundThreeTests(unittest.TestCase):
         tests = [{"turnouts": dict(zip(["X1", "X2", "X5", "X6"], combo)), "source": "bench"}
                  for combo in itertools.product(cm.TURNOUT_POSITIONS, repeat=4)]
         self.assertEqual(by(layout(four, no_shorts=tests))["turnouts X1, X2, X5, X6"], ce.OK)
-        fixed = [dict(M15_B5, fixed=FIX), dict(M15_B6, fixed=FIX)]                             # D323-text
+        fixed = [dict(M15_B5, **DONE), dict(M15_B6, **DONE)]                             # D323-text
         group = [f for f in oval(fixed, no_shorts=MIXED + OTHER_BLOCKS)[1] if f.subject.startswith("turnouts")][0]
         self.assertIn("D-323 guard", group.text)
 
 # review round 4 of #269 (Ron XXIII): R269-A1 to A9
 README_BLOCKS = {t: sorted(blocks) for t, blocks in cm.OVAL_BLOCKS.items()}
-FIXED = [dict(M15_B5, fixed=FIX, **KNOWN), dict(M15_B6, fixed=FIX, **KNOWN)]
+FIXED = [dict(M15_B5, **DONE, **KNOWN), dict(M15_B6, **DONE, **KNOWN)]
 TESTED = [dict(r, **KNOWN) for r in MIXED + OTHER_BLOCKS]
 
 
@@ -860,10 +864,10 @@ class ShortRoundFourTests(unittest.TestCase):
         self.assertIn("T3 closed, T4 closed (only B5 fixed)", text)
         self.assertIn("T3 thrown, T4 thrown (only B6 fixed)", text)
         self.assertNotIn("T3 closed, T4 thrown", text)
-        on_b5 = [dict(r, blocks=["B5"], fixed=FIX) for r in spots("T3", "T4")]                           # H19
+        on_b5 = [dict(r, blocks=["B5"], **DONE) for r in spots("T3", "T4")]                           # H19
         _, found = oval(on_b5 + FIXED[1:], t3=KNOWN, t4=KNOWN)
         self.assertEqual(by(found)["turnouts T3, T4"], ce.CANNOT)
-        both = [dict(r, blocks=["B6", "B5"], fixed=FIX) for r in spots("T3", "T4")]
+        both = [dict(r, blocks=["B6", "B5"], **DONE) for r in spots("T3", "T4")]
         _, found = oval(both, t3=KNOWN, t4=KNOWN)
         self.assertEqual(set(by(found).values()), {ce.OK})
 
@@ -875,7 +879,7 @@ class ShortRoundFourTests(unittest.TestCase):
         self.assertEqual(by(found)["records for T3 closed, T4 closed"], ce.CANNOT)       # both record B5: a clash
         pair = turnouts(X1=["Y1", "Y2"], X2=["Y2", "Y3"])
         spot = {"turnouts": {"X1": "closed", "X2": "closed"}, "source": "bench"}
-        short = dict(spot, blocks=["Y1"], fixed=FIX)
+        short = dict(spot, blocks=["Y1"], **DONE)
         rest = spots("X1", "X2")[1:]
         for blocks, level in (([["Y2"]], ce.CANNOT), ([["Y3"]], ce.CANNOT), ([["Y3", "Y2"]], ce.OK),
                               ([["Y2"], ["Y3"]], ce.CANNOT)):      # one test must list all the rest (NB-noshort-blocks)
@@ -931,30 +935,69 @@ class ShortRoundFourTests(unittest.TestCase):
                      "will isolate the frogs", "isn\u2019t fixed", "hasn't been fixed", "frogs ordered, not fixed yet",
                      "frogs isolated, to be tested", "half-fixed", "open", "gaps cut, bonding pending"):
             for dated in (text, text + " 2027-01-05", "2027-01-05 " + text):         # a date does not excuse the words
-                with self.subTest(text=dated), self.assertRaisesRegex(cm.ModelError, "does not name a fix"):
-                    oval([dict(M15_B5, fixed=dated)])
+                with self.subTest(text=dated):
+                    with self.assertRaisesRegex(cm.ModelError, "does not name a fix"):
+                        oval([dict(M15_B5, fixed=dated, retested="2026-12-20")])
+                    self.assertEqual(by(oval([dict(M15_B5, fixed=dated)])[1])["B5 with T3 closed, T4 closed"], ce.ERROR)
         for text in (FIX, "Gaps cut at both frogs 2027-01-05, does not short any more, record 12",
-                     "notched the closure rail 2028-02-29, bench record 3", "2027-01-05: tomorrow's gap kit fitted"):
+                     "notched the closure rail, bench record 3", "tomorrow's gap kit fitted, record 9"):
             with self.subTest(text=text):
-                self.assertEqual(by(oval([dict(M15_B5, fixed=text)])[1])["B5 with T3 closed, T4 closed"], ce.OK)
+                self.assertEqual(by(oval([dict(M15_B5, fixed=text, retested="2026-12-20")])[1])["B5 with T3 closed, T4 closed"], ce.OK)
 
-    def test_v269_1_a_fix_needs_a_real_date(self) -> None:
-        for text in ("yes", "ok", "x", "wip", "next week", "in January", "parts ordered", "won't fix", "fix failed",
-                     "still shorts", "tried, did not work", "gaps cut, not retested", "gaps cut, record 7",
-                     "gaps cut 2027-13-45", "gaps cut 2027-02-29", "gaps cut 2027-1-5", "gaps cut 05/01/2027",
-                     "gaps cut 20270105", "record 12027-01-05", "record 2027-01-051", "2027-01-05",
-                     "not fixed yet 2027-01-05", "fix pending 2027-01-05"):
-            with self.subTest(text=text), self.assertRaisesRegex(cm.ModelError, "does not name a fix with its date"):
-                oval([dict(M15_B5, fixed=text)])
-        for text in ("gaps cut 2027-01-05, bench record 7", "order 2027-99-99, gaps cut and retested 2027-01-05"):
+    def test_w269_1_a_short_is_fixed_only_with_a_retest_date(self) -> None:
+        b5, group, today = "B5 with T3 closed, T4 closed", "turnouts T3, T4", datetime.date(2027, 1, 10)
+        marked, rest, tests = b5 + " [placeholder]", [dict(M15_B6, **DONE)], MIXED + OTHER_BLOCKS
+        _, found = oval([dict(M15_B5, fixed=FIX, retested="2027-01-05")] + rest, no_shorts=tests, today=today)
+        self.assertEqual((by(found)[b5], by(found)[group]), (ce.OK, ce.OK))
+        self.assertIn("retested 2027-01-05", text_of(found, marked))
+        # what was done, honestly written, and no retest: the file loads and the short stays an ERROR
+        for text in (FIX, "gaps cut, retest to do", "gaps cut 2027-01-05, not retested", "yes",
+                     "still shorts 2027-01-05", "gaps cut and retested 2027-01-05"):
+            for extra in ({}, {"retested": ""}, {"retested": "  "}):
+                with self.subTest(text=text, extra=extra):
+                    _, found = oval([dict(M15_B5, fixed=text, **extra)] + rest, no_shorts=tests, today=today)
+                    self.assertEqual((by(found)[b5], by(found)[group]), (ce.ERROR, ce.ERROR))
+                    self.assertIn("no retested date", text_of(found, marked))
+        _, found = oval([dict(M15_B5, retested="2027-01-05")] + rest, no_shorts=tests, today=today)
+        self.assertEqual((by(found)[b5], by(found)[group]), (ce.ERROR, ce.ERROR))
+        self.assertIn("no fixed text", text_of(found, marked))
+
+    def test_w269_2_a_retest_date_is_one_real_past_date(self) -> None:
+        today = datetime.date(2027, 1, 10)
+        for text in ("2027-01-10", " 2027-01-09 ", "2024-02-29"):
             with self.subTest(text=text):
-                self.assertEqual(by(oval([dict(M15_B5, fixed=text)])[1])["B5 with T3 closed, T4 closed"], ce.OK)
+                w, _ = oval([dict(M15_B5, fixed=FIX, retested=text)], today=today)
+                self.assertEqual((w.shorts[0].is_fixed, w.shorts[0].retested), (True, text.strip()))
+        for text in ("2027-01-11", "2028-01-01", "9999-12-31"):
+            with self.subTest(text=text), self.assertRaisesRegex(cm.ModelError, "retested .* is in the future"):
+                oval([dict(M15_B5, fixed=FIX, retested=text)], today=today)
+        for text in ("yes", "no", "TBD", "2027-13-45", "2025-02-29", "0000-01-01", "2027-1-5", "05/01/2027", "20270105",
+                     "2027-W01-2", "2027-01-05T14:30Z", "2027-01-05 bench", "2027-01-05 2027-01-06", "12027-01-05"):
+            with self.subTest(text=text), self.assertRaisesRegex(cm.ModelError, "must be one real date"):
+                oval([dict(M15_B5, fixed=FIX, retested=text)], today=today)
+        for value in (True, 20270105, ["2027-01-05"], datetime.date(2027, 1, 5)):     # a date without quotes too
+            with self.subTest(value=value), self.assertRaisesRegex(cm.ModelError, "retested"):
+                oval([dict(M15_B5, fixed=FIX, retested=value)], today=today)
+        with self.assertRaisesRegex(cm.ModelError, "unknown key.*retested"):
+            oval(no_shorts=[dict(MIXED[0], retested="2027-01-05")], today=today)
+
+    def test_w269_today_is_the_utc_date_when_not_given(self) -> None:
+        now = datetime.datetime.now(datetime.timezone.utc).date()
+        oval([dict(M15_B5, fixed=FIX, retested=now.isoformat())])
+        with self.assertRaisesRegex(cm.ModelError, "in the future"):
+            oval([dict(M15_B5, fixed=FIX, retested=(now + datetime.timedelta(days=2)).isoformat())])
+
+    def test_w269_the_editors_writer_keeps_a_short_record(self) -> None:
+        data = {"schema_version": 1, "turnout": [{"id": "T3", "blocks": ["B2", "B5", "B6"]},
+                                                 {"id": "T4", "blocks": ["B1", "B5", "B6"]}],
+                "short": [dict(M15_B5, **DONE), dict(M15_B6, fixed="gaps cut, retest to do")], "no_short": MIXED}
+        self.assertEqual(tomllib.loads(ctoml.dumps(data)), data)
 
     def test_v269_2_what_the_oval_needs_to_read_ok(self) -> None:
         # docs/cirkitt-designer.md 4.6: four turnouts, the two fixed M-15 shorts, 16 tests that name all four
         four = turnouts(T1=["B1", "B3", "B4"], T2=["B2", "B3", "B4"], T3=["B2", "B5", "B6"], T4=["B1", "B5", "B6"])
         shorts = [M15_B5, M15_B6]
-        fixed = [dict(s, fixed=FIX) for s in shorts]
+        fixed = [dict(s, **DONE) for s in shorts]
         tests = spots("T1", "T2", "T3", "T4")
         self.assertEqual(by(layout(four, fixed, tests)),
                          {"B5 with T3 closed, T4 closed": ce.OK, "B6 with T3 thrown, T4 thrown": ce.OK,
@@ -970,7 +1013,7 @@ class ShortRoundFourTests(unittest.TestCase):
 
     def test_v269_4_a_fixed_short_on_part_of_a_group_covers_nothing(self) -> None:
         both = turnouts(X1=["Y1", "Y2"], X2=["Y1", "Y2"])
-        short = {"blocks": ["Y1", "Y2"], "turnouts": {"X1": "closed"}, "source": "s", "fixed": FIX, "status": "known"}
+        short = {"blocks": ["Y1", "Y2"], "turnouts": {"X1": "closed"}, "source": "s", "status": "known", **DONE}
         tests = [r for r in spots("X1", "X2") if r["turnouts"]["X1"] == "thrown"]
         found = layout(both, [short], tests)
         self.assertEqual(by(found)["turnouts X1, X2"], ce.CANNOT)
@@ -1002,7 +1045,7 @@ class ShortRoundFourTests(unittest.TestCase):
             found = by(layout(order, [short], spots("X1")))                                              # H4
             self.assertEqual(found["turnouts X1, X8"], ce.ERROR)
             self.assertNotIn("turnouts X1", found)
-            found = by(layout(order, [dict(short, fixed=FIX)], spots("X1")))
+            found = by(layout(order, [dict(short, **DONE)], spots("X1")))
             self.assertEqual(found["turnouts X1, X8"], ce.CANNOT)
             found = by(layout(order, no_shorts=spots("X1") + [short]))
             self.assertEqual(found["turnouts X1, X8"], ce.CANNOT)
