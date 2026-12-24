@@ -17,6 +17,13 @@ device and never sends anything to a board.
   a program it does not tap, or not open), every ``csb1:<n>`` detector's reading is void (UNKNOWN). Once
   the link is visible again, each detector counts again from its next report (a first report never
   halts). Only for a live tap (``watch_csb1``): a demo or a replay has no link to lose.
+- The proofs a detector's CLEAR needs (occupancy.py: ``Inputs.power``, ``Inputs.live``; D-001, D-395,
+  D-630). Track power: ``track_power`` says ON only when the command station CSB1 reported power ON for
+  every output and that view is live, OFF only when it reported every track OFF, else not known. District
+  live: KITT LINK has NO source for it today (nothing on the Pi proves a district has DCC on its rails,
+  and the booster's districts are not seen at all), so ``feed`` passes none unless its caller gives
+  some, and no caller does. Until a real proof exists every detector's CLEAR reads UNKNOWN, in a demo
+  too. Do not add a default, a flag or a demo switch that supplies one.
 
 Files (both in KITT LINK's data folder, services/data, which git ignores):
 - ``occupancy_halt.json``: the HALT latch, so a restart of KITT LINK does not forget a halt nobody
@@ -145,6 +152,32 @@ def read_report(data_dir: Optional[pathlib.Path], now: float) -> Tuple[Optional[
     return report, ""
 
 
+def track_power(mstate) -> oc.TrackPower:
+    """What KITT LINK can prove about track power from what the command station CSB1 said, for the
+    engine (occupancy.Inputs.power). Never raises; anything it cannot decide is "not known" (D-001).
+
+    ON: the Cirkitt Test panel's rule for a detector step, ``cirkitt_test.power_on`` (a bare ``<p1>`` with
+    every reported output ON, no CSB1 track alert, the CSB1 view live, a monotonic stamp). ``since`` is
+    its base stamp, so a reading reported before this power-on, or before a fault ended, does not count.
+    OFF: the CSB1 reported every track OFF (a bare ``<p0>`` and nothing ON since) and that view is live.
+    The engine uses OFF only to explain a CLEAR under a standing train without a halt; it never makes
+    anything CLEAR. KITT LINK is not a safety device: nobody may take this as "the rails are dead".
+    The booster CSB1's districts are not seen here at all (D-440): that is the district proof's job."""
+    try:
+        from services.pi_services import cirkitt_test     # here, not at the top: block_lights and mega_feed
+        base, why = cirkitt_test.power_on(mstate)         # import this module and need none of Cirkitt
+        if base is not None:
+            return oc.TrackPower(oc.POWER_ON, float(base))
+        last = mstate.last
+        tracks = getattr(last, "power_tracks", None) or {}
+        if (last.power is not None and tracks.get("") == "OFF" and all(v == "OFF" for v in tracks.values())
+                and mstate.board_view("csb1", last.power)[0] == "live"):
+            return oc.TrackPower(oc.POWER_OFF, None, "the CSB1 reported every track OFF")
+        return oc.TrackPower(oc.UNKNOWN, None, str(why))
+    except Exception as exc:                 # a state it cannot read proves nothing, and must not stop KITT LINK
+        return oc.TrackPower(oc.UNKNOWN, None, f"it cannot be checked: {type(exc).__name__}")
+
+
 def blind(report: oc.Report, why: str) -> oc.Report:
     """``report`` with every block UNKNOWN (``why``), the trains' locations unknown, and its HALT kept."""
     blocks = {b: oc.BlockReport(b, oc.UNKNOWN, oc.UNKNOWN, why) for b in report.blocks}
@@ -217,6 +250,8 @@ class Tracker:
         self._saved_ts = -1e18
         self._halt_saved = json.dumps(oc.halt_to_dict(self.state.halt), sort_keys=True)
         self._turnouts_now: Dict[str, Optional[str]] = {}    # as last fed, for a report after an admin change
+        self._power = oc.TrackPower()                        # track power as proven at this feed (not known)
+        self._live: Dict[str, float] = {}                    # district proofs given with this feed (none)
         self.approaching: Tuple[str, ...] = ()               # next block ahead of a train, as last fed
         self._csb1: Dict[int, str] = {}
         self._mega: Dict[str, str] = {}
@@ -345,15 +380,21 @@ class Tracker:
                 for name, seen in layout.turnouts.items()}
 
     def feed(self, mstate, now: float, approaching: Sequence[str] = (),
-             wall: Optional[float] = None) -> Optional[oc.Report]:
+             wall: Optional[float] = None, live: Optional[Mapping[str, float]] = None) -> Optional[oc.Report]:
         """Apply what arrived since the last call; returns the new report. Never raises for bad data:
         a problem is kept in ``error`` and the last report stays. ``approaching``: the blocks KITT LINK
         shows as the next block ahead of a train; only saved with the report, never fed to the engine.
         ``now``: the monotonic clock (``time.monotonic()``), which the engine times its windows on.
         ``wall``: the wall clock (``time.time()``) at the same moment, for the report's ``ts`` only;
-        ``now`` when not given. Which locos are active is judged on ``now`` (audit S5)."""
+        ``now`` when not given. Which locos are active is judged on ``now`` (audit S5).
+        ``live``: detector block -> the monotonic time since which that detector's own district is PROVEN
+        live (occupancy.Inputs.live). None, the default, is no proof for any block, and it is what KITT
+        LINK passes: it has no source for one today, so no detector's CLEAR is trusted (D-395, D-630).
+        Track power is proven from ``mstate`` on every call (``track_power``)."""
         try:
             self._clocks(now, wall)
+            self._power = track_power(mstate)
+            self._live = dict(live) if isinstance(live, Mapping) else {}
             self.approaching = tuple(sorted({str(b) for b in approaching if b}))
             events, lost = self._new_events(mstate)
             first = not self.started
@@ -410,7 +451,7 @@ class Tracker:
         return self.report
 
     def _apply(self, detectors, reads, resets, turnouts, trains, now: float) -> None:
-        inputs = oc.Inputs(tuple(detectors), tuple(reads), turnouts, trains, tuple(resets))
+        inputs = oc.Inputs(tuple(detectors), tuple(reads), turnouts, trains, tuple(resets), self._power, self._live)
         self.state, report = oc.update(self.topo, self.state, inputs, now)
         self.report = self._with_blind(self._stamp(report))
 

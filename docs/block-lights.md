@@ -53,7 +53,7 @@ seen from the aisle, with the numbers engraved under them:
 |---|---|
 | steady | occupied |
 | fast blink (0.25 s on, 0.25 s off) | a train is about to enter (the block KITT LINK's track map draws mid blue, "next block ahead") |
-| wink (0.1 s on every 2 s) | **unknown**: no detector, a detector not commissioned, a stale reading, sensor and logic disagree, KITT LINK's report missing or older than 10 s, or the Pi silent for 5 s (also the power-up state) |
+| wink (0.1 s on every 2 s) | **unknown**: no detector, a detector not commissioned, a stale reading, a CLEAR with track power off or not known or with no proof that the detector's district is live, any Mega detector's CLEAR (until its lead can be proven), sensor and logic disagree, KITT LINK's report missing or older than 10 s, or the Pi silent for 5 s (also the power-up state) |
 | dark | known clear, and nothing about to enter |
 
 When two apply, **occupied beats about-to-enter, which beats unknown**. Dark is shown only for a block that
@@ -62,7 +62,10 @@ is known to be clear: occupancy is never guessed (CLAUDE.md, owner 2026-12-11).
 How the states come from KITT's occupancy engine (`occupancy.py`), block by block:
 
 - **Light 2 (sensor):** steady when the block reads OCCUPIED from a detector (source SENSOR or SENSOR+LOGIC);
-  dark only when a fresh, commissioned detector reads CLEAR and logic agrees; otherwise unknown.
+  dark only when a detector's CLEAR is believed and logic agrees; otherwise unknown. Believed means
+  commissioned, fresh, track power and the detector's own district proven live, and not a Mega detector
+  until a presence proof for its lead is built (docs/commissioning.md, "Commissioned is needed, and it is
+  not enough"). No detector meets that today, so light 2 never goes dark.
 - **Light 3 (logic):** steady when the engine's logic says a train may be in the block (its span or tail,
   including an unidentified train it tracks); dark only when no train may be there and the block is CLEAR;
   otherwise unknown.

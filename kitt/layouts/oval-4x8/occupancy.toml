@@ -4,7 +4,9 @@
 # What this file says:
 #   * which blocks have a train detector, and whether that detector is commissioned (proved to sit at
 #     the block it is assigned to, docs/commissioning.md). An uncommissioned detector's reading is
-#     shown, and trusted when it says OCCUPIED, but never trusted to say a block is CLEAR;
+#     shown, and trusted when it says OCCUPIED, but never trusted to say a block is CLEAR. A
+#     commissioned detector's CLEAR is trusted only while track power and its district are proven live,
+#     and no "mega:" detector's CLEAR is trusted yet (see B1 below);
 #   * where the RFID readers are, and which two readers in a row form a direction pair;
 #   * which blocks are reversing sections (none on the oval; supported for reversing loops and wyes);
 #   * the IR sensors: turnout foul sensors and the sensors in the bypass sidings (placeholders);
@@ -37,20 +39,25 @@ clear_holdoff_s = 1.0  # a detector's CLEAR after OCCUPIED counts only once it h
 # sensor: "mega:<channel>" for a BD20 read by the Arduino Mega ("OCC B1 OCCUPIED"), or "csb1:<n>" for a
 # CSB1 sensor input (<Q n> / <q n>). repeats: true when the board sends the reading again every second
 # (the Mega does), so a missing report means the reading is stale. The CSB1 reports only on change.
+# A "mega:" detector always counts as repeating, whatever this file says or leaves out.
 # The other five blocks have no detector yet: their occupancy is UNKNOWN unless logic proves it.
 
 # B1 UNCOMMISSIONED 2026-12-12 (owner: "Yes, uncommission B1"): the BD20 is not wired right now. With it
 # unplugged, kitt_mega's pin-24 pull-up reports "OCC B1 CLEAR", which is not a real reading. Uncommissioned,
-# B1's CLEAR is never trusted (the block stays UNKNOWN); its OCCUPIED still is. Set commissioned = true again
-# only after the BD20 is rewired and the loco on/off test passes (loco on B1 reads OCCUPIED, lifted off reads
-# CLEAR), with the owner at the track (docs/commissioning.md).
+# B1's CLEAR is never trusted (the block stays UNKNOWN); its OCCUPIED still is. The loco on/off test (loco on
+# B1 reads OCCUPIED, lifted off reads CLEAR) cannot catch a broken, unplugged or unpowered lead: that reads
+# CLEAR too. So do NOT set commissioned = true again after that test alone. It is set only after the BD20 is
+# rewired, the on/off test passes with the owner at the track, AND the unplugged-lead check exists and passes
+# (docs/om/commissioning.md step 7; the presence proof is not built and has no pin). Until that proof exists
+# the occupancy engine does not trust the CLEAR of any "mega:" detector, whatever this flag says, and shows a
+# warning for one that is marked commissioned (services/pi_services/occupancy.py, MEGA_LEAD_DOUBT).
 [[detectors]]
 block = "west_curve"
 sensor = "mega:B1"
 repeats = true
 commissioned = false
 date = "2026-12-12"
-notes = "Uncommissioned 2026-12-12 (owner): BD20 unwired, so its CLEAR is not a reading. Recommission only after the loco on/off test passes. Was accepted by owner 2026-12-11: the BD20 on the west curve's feed, read by the Mega on pin 24 (test track)."
+notes = "Uncommissioned 2026-12-12 (owner): BD20 unwired, so its CLEAR is not a reading. Recommission only after the loco on/off test and the unplugged-lead check both pass. Was accepted by owner 2026-12-11: the BD20 on the west curve's feed, read by the Mega on pin 24 (test track)."
 
 # -- RFID readers -------------------------------------------------------------------------------
 # PLACEHOLDERS: no reader is mounted on the oval yet. A read identifies the train in the reader's block.
