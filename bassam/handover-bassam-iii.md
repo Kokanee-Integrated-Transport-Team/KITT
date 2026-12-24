@@ -10,7 +10,7 @@
 
 | PR | Head | State | Next |
 |---|---|---|---|
-| #261 mains and voltage domains | 1ad687c | Final review not passed, no BLOCKING: Z261-1 to Z261-3 (last section of review/pr261-review-2026-12-23.md) | Round 10 running (commit 17b7b93 and later edits are local in KITT-bassam-261), one Fable high worker (commits, does not push); told to fit it to main be6ce10, where #269's rule conflicts in cirkitt_erc.py |
+| #261 mains and voltage domains | 879b373 | Round 10 pushed, CI pass, merges cleanly with be6ce10 | Ron's final review; PR text for rounds 8 to 10 drafted (out-2026-12-23/pr261-text-rounds-8-10.md), posted only on Ron's word |
 
 Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, f44dc78, re-check is Bassam's next), #278 (Cirkitt supply and isolator, f89d76b, one fix left before merge), #280 (turnout confirmation, eddaa0e, first review is Bassam's after #267). Merged since the first note: #256, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
 
