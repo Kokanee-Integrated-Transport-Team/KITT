@@ -43,6 +43,7 @@ Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library o
 
 from __future__ import annotations
 
+import datetime
 import math
 import pathlib
 import re
@@ -422,7 +423,7 @@ def _fact(raw: dict, key: str, where: str, required: bool) -> str:
 
 
 # Text that says there is no fix, or no test, yet (R269-A4). A list of words cannot prove a fix: it only
-# keeps the plain ways of saying "not yet" from reading as one.
+# keeps the plain ways of saying "not yet" from reading as one. A fix also needs a date (V269-1).
 _PENDING_START = frozenset("tbd tba tbc todo to pending unknown unsure unclear untested unfixed unrepaired planned "
                            "will should must needs awaiting waiting later maybe soon n/a".split())
 _NEGATIVE_START = frozenset("no not none nope never nothing false null nil n na cannot can't isn't hasn't partly "
@@ -440,6 +441,20 @@ def _says_not_done(text: str, first_word: bool) -> bool:
     words = re.findall(r"n/a|[^\W_]+(?:'[^\W_]+)*", text)
     return (not any(c.isalpha() for c in text) or words[0] in _PENDING_START or bool(_PENDING.search(text))
             or (words[0] in _NEGATIVE_START and (first_word or len(words) == 1)))
+
+
+_DATE = re.compile(r"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])")
+
+
+def _has_date(text: str) -> bool:
+    """True when ``text`` holds a real calendar date written YYYY-MM-DD."""
+    for found in _DATE.findall(text):
+        try:
+            datetime.date.fromisoformat(found)
+            return True
+        except ValueError:
+            continue
+    return False
 
 
 def _same_name(name: str) -> str:
@@ -489,9 +504,9 @@ def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], t
     if status not in STATUSES:
         raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
     source, fixed = _fact(raw, "source", where, True), "" if tested else _fact(raw, "fixed", where, False)
-    if fixed and _says_not_done(fixed, True):
-        raise ModelError(f"{where}: fixed {fixed!r} does not name a fix; leave fixed out until there is one, then "
-                         "say what was done and where it is recorded")
+    if fixed and (_says_not_done(_DATE.sub(" ", fixed), True) or not _has_date(fixed)):    # words apart from the date
+        raise ModelError(f"{where}: fixed {fixed!r} does not name a fix with its date; leave fixed out until there is "
+                         "one, then say what was done, the date it was retested (YYYY-MM-DD) and where it is recorded")
     if tested and _says_not_done(source, False):
         raise ModelError(f"{where}: source {source!r} does not name a test; record a [[no_short]] only once the "
                          "test is done")

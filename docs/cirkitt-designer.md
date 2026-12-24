@@ -577,8 +577,8 @@ beam part only when `cirkitt_turnout.py` lists it; a chosen model's part is adde
 
 Shorts through turnout positions (backlog item 9, SAFETY). A turnout also records `blocks` (the
 blocks its routes join). A short found on the layout is a `[[short]]` table in a wiring file, and a
-test that found no short is a `[[no_short]]` table. Add `fixed` (the record of the fix) to a
-`[[short]]` only once there is one (D-323):
+test that found no short is a `[[no_short]]` table. Add `fixed` (the record of the fix, with the date it
+was retested) to a `[[short]]` only once there is one (D-323):
 
 ```toml
 [[short]]
@@ -587,20 +587,30 @@ turnouts = { T3 = "closed", T4 = "closed" }
 source = "M-15"
 
 [[no_short]]
-turnouts = { T3 = "closed", T4 = "thrown" }
+turnouts = { T1 = "closed", T2 = "closed", T3 = "closed", T4 = "thrown" }
 source = "the test record"
 ```
 
-After a fix, put the fix and its retest in `fixed` on the `[[short]]`, not in a `[[no_short]]` for the
-same blocks: the two would contradict each other. A fixed `[[short]]` speaks only for the blocks it
-lists. Record the test of the other blocks at the same positions as a `[[no_short]]` that lists them.
-`fixed` text that says there is no fix yet ("no", "not fixed yet", "TBD", "pending"), and a
-`[[no_short]]` whose `source` says the test is not done, are refused. That check knows only the usual
-words; it does not prove a fix, so write what was done and where it is recorded.
+After a fix, put the fix and its retest in `fixed` on the `[[short]]`, not in a `[[no_short]]` that
+names the same turnouts and blocks: the two would contradict each other. A fixed `[[short]]` speaks only
+for the blocks it lists, and covers nothing in a group that has more turnouts than it names. `fixed`
+needs a real date, written YYYY-MM-DD. Text with no date, or text that says there is no fix yet ("no",
+"not fixed yet", "TBD", "pending"), is refused, and so is a `[[no_short]]` whose `source` says the test
+is not done. These checks do not prove a fix or a test ("still shorts 2027-01-05" is accepted), so write
+what was done and where it is recorded.
 
 `blocks` on a `[[turnout]]` lists every block it joins, the block it sits in included. On the oval
 (`kitt/layouts/oval-4x8/README.md`): T1 is B1, B3, B4; T2 is B2, B3, B4; T3 is B2, B5, B6; T4 is B1,
-B5, B6. All four then form one group of 16 combinations. A wiring file or `kitt-system.toml` with an
+B5, B6. All four then form one group of 16 combinations. Before the rule can read OK, the oval needs:
+
+- four `[[turnout]]` records, T1 to T4, each with at least its three blocks above;
+- two `[[short]]` records that name T3 and T4 only, B5 with both closed and B6 with both thrown, each
+  with `fixed`;
+- 16 `[[no_short]]` records, one for each combination of the four turnouts, each naming all four and
+  listing no `blocks` (or all six). The combinations with T3 and T4 both closed or both thrown are
+  tested after the fix, and B5 and B6 are not left out of them.
+
+With any one missing it reads CANNOT CHECK, and with a short unfixed, ERROR. A wiring file or `kitt-system.toml` with an
 unknown table name (`[[shorts]]`) is refused, so a misspelled short is not dropped, and so are two
 spellings of one block that differ only by case or spaces.
 
