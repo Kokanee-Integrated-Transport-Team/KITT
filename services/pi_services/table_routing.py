@@ -291,16 +291,28 @@ def _max_amps_for_drop(limit_v: float, awg: int, length_m: float) -> float:
 
 def check_run(routing: Routing, run: Run) -> List[Check]:
     group = routing.groups[run.group]
-    out: List[Check] = []
     name = f"{run.id} {run.title}"
     if is_route(run):
         return [Check(name, "route", INFO, f"A route: {_cables_on(routing, run)} current-carrying conductors "
                                             "of the cables on it run together at its start (checked on each cable).")]
+    mains = Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (Cirkitt never checks mains).")
+    if group.net == "ac":
+        return [mains]
+    if group.volts is not None and group.volts > cc.MAINS_MIN_V:
+        # Mains by volts, whatever the net (D-612 F7): the checks run, only WARN and FAIL rows stay, as in
+        # cirkitt_checks._run_checks, so an overloaded run is still reported (#261 R261-B6).
+        return [c for c in _run_rows(routing, run) if c.verdict in (cc.FAIL, cc.WARN)] + [mains]
+    return _run_rows(routing, run)
+
+
+def _run_rows(routing: Routing, run: Run) -> List[Check]:
+    """The checks of one run that is not a route, whatever its group's voltage (check_run)."""
+    group = routing.groups[run.group]
+    out: List[Check] = []
+    name = f"{run.id} {run.title}"
     if group.net == "bus":
         return [Check(name, "signal", INFO, f"Signal only, no load check: {cw.metres_text(run_length_in(routing, run) / IN_PER_M)}"
                                             " (a differential bus, RS-485 or CAN, runs much farther than this at low speed).")]
-    if group.net == "ac" or (group.volts is not None and group.volts > cc.MAINS_MIN_V):
-        return [Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (Cirkitt never checks mains).")]
     length_m = run_length_in(routing, run) / IN_PER_M
     if run.awg is None:
         return [Check(name, "electrical", cc.CANNOT, "Needs a gauge (awg).")]
