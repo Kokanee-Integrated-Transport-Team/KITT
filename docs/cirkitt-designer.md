@@ -511,7 +511,8 @@ each turnout, one row per check, each OK, WARN, FAIL, CANNOT CHECK (naming the m
 CHECKED:
 
 1. Driver: the pin count suits the type; a pin that cannot drive (input, power, no_connect) FAILs, a
-   passive pin WARNs; type `other` is checked for its pins only.
+   passive pin WARNs; a serial, I2C or status pin of a board whose outputs are listed (`DRIVE_PINS`)
+   FAILs; type `other` is checked for its pins only.
 2. Point feedback: microswitches on the tie-bar side (D-567 JQ-4), else FAIL; fewer than two
    separate switches FAILs, as one switch cannot tell the far position from mid-travel (D-001:
    ambiguous is STOP). Switches are counted by place, so the NO and NC pins of one SPDT are one
@@ -525,17 +526,30 @@ CHECKED:
    NOT CHECKED.
 4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
    place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
-   itself runs outside Cirkitt.
-5. Wiring: where wires are recorded, each driver pin must reach the actuator's signal pin, and its
-   net may hold nothing else that drives or supplies: no output, bidirectional or open-collector pin,
-   supply or ground pin, actuator supply pin, other servo, driver pin of another turnout or place a
-   turnout uses (only the turnout's own driver pins are left out). Each point contact must sit on its
-   own input or bidirectional pin of the controller (the driver's own place): a contact net that also
-   holds a driver pin of any turnout, another contact or turnout place, a supply or ground, or another
-   board's driving pin FAILs. Contacts read by a board other than the driver's (a PCA9685 drives the
-   servo, the Mega reads the contacts) are not modelled yet and FAIL (fail-safe). A missing wire is
-   CANNOT CHECK, never OK. A driver pin on a place another turnout uses (one
-   of its contacts, say) FAILs double use on both.
+   itself runs outside Cirkitt; the beam's wires are checked in the wiring row.
+5. Wiring: each driver pin must reach its own signal pin of the actuator (two driver pins on one net
+   FAIL). Each recorded contact pin must sit on its own input of the controller (the driver's own place),
+   and the contact's other leg on that controller's ground; two pins of one switch on one net FAIL, as
+   the reading can never change. The foul beam's receiver output sits on its own input in the same way,
+   its supply on a dc supply output that is not switched with the servo, its ground on the controller's,
+   and the emitter's pins are wired.
+
+   These nets are checked against what may be on them, not against a list of bad pin types. Besides the
+   pins above and plain terminals (a part whose passive pins its own bridges join), a supply, ground or
+   return pin, an output, another turnout's pin or place, or any passive pin of a board or supply FAILs:
+   a servo rail such as the PCA9685's `CH0_V` is typed passive and its part file does not join it to the
+   terminal block that feeds it. A pin that is not followed (a resistor, a diode, an unjoined connector,
+   another board's plain input), a net named as a supply, or a net that shares its name with a supply's
+   net is CANNOT CHECK. So an external pull-up or series resistor on a contact reads CANNOT CHECK today.
+
+   The controller's inputs are the ones `READ_PINS` lists for its part: the Mega's D2 to D53 and A0 to
+   A15 (D0 and D1 serve its USB link), the Maestro's channels, none on a PCA9685. Another pin of a listed
+   part FAILs; a part not listed is CANNOT CHECK. Contacts read by a board other than the driver's (a
+   PCA9685 drives the servo, the Mega reads the contacts) are not modelled yet and FAIL (fail-safe). A
+   missing wire is CANNOT CHECK, never OK. Pull-ups, the emitter's drive and the receiver's active level
+   are not checked, and the OK row says so. A driver pin on a place another turnout uses (one of its
+   contacts, say) FAILs double use on both.
+
    Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
    or across turnouts, FAILs. A multi-channel switching part placed once and serving two turnouts
    FAILs too (fail-safe).

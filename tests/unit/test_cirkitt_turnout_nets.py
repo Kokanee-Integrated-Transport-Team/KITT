@@ -208,5 +208,41 @@ class WiringNetTests(NetCase):
         self.reads("wiring", cc.FAIL, "S3 COM (T2 contact)", add=[("am:D9", "ms2n:COM")], **two)
 
 
+class BeamTests(NetCase):
+    def test_a4_a_beam_wire_missing_is_cannot(self) -> None:
+        for key, said in (("ir_out", "IR1 ir1 (ir-foul-sensor) OUT"), ("ir_vs", "(ir-foul-sensor) VS"),
+                          ("ir_gnd", "(ir-foul-sensor) GND"), ("ire_a", "(ir-foul-emitter) A"),
+                          ("ire_k", "(ir-foul-emitter) K")):
+            self.reads("wiring", cc.CANNOT, said, drop=(key,))
+        self.reads("wiring", cc.CANNOT, "foul_sensors", foul_sensors=None)
+        self.reads("wiring", cc.CANNOT, "not a confirmed part", foul_sensors=["ir1", "ire1", "r1"])
+        self.reads("foul sensor", cc.OK, "the wiring row's")
+
+    def test_a4_a_held_receiver_output_fails(self) -> None:
+        for ref in RETURNS + RAILS + OTHERS + ("ms1n:COM", "sw1:EN"):
+            drop = ("ir_vs", "ir_gnd", "neg")
+            self.reads("wiring", cc.FAIL, "the beam receiver IR1 ir1 (ir-foul-sensor) OUT must sit",
+                       self.label(ref), drop=drop, add=[("ir1:OUT", ref)])
+        self.reads("wiring", cc.FAIL, "OUT is joined to VS", drop=("ir_out",), add=[("ir1:OUT", "am:5V")])
+        self.reads("wiring", cc.FAIL, "OUT is on U5 AREF", drop=("ir_out",), add=[("ir1:OUT", "am:AREF")])
+        self.reads("wiring", cc.CANNOT, "R1 1 (passive)", add=[("ir1:OUT", "r1:1"), ("r1:2", "am:5V")])
+        for turnout in ("T1", "T2"):
+            self.reads("wiring", cc.FAIL, "OUT must sit", turnouts=[T1, T2], turnout=turnout,
+                       add=SECOND + [("am:D27", "sw2:EN"), ("ir2:OUT", "am:D7")])
+
+    def test_a4_a_receiver_or_emitter_with_no_supply_is_not_ok(self) -> None:
+        self.reads("wiring", cc.FAIL, "two pins on one net", add=[("ire1:A", "ire1:K")])
+        self.reads("wiring", cc.FAIL, "(its supply) is on a ground", drop=("ir_vs",), add=[("ir1:VS", "am:GND1")])
+        self.reads("wiring", cc.FAIL, "GND is on a supply output", drop=("ir_gnd", "ir_vs"), add=[("ir1:GND", "am:5V")])
+        self.reads("wiring", cc.CANNOT, "GND on the controller's ground", drop=("ir_gnd", "neg"),
+                   add=[("ir1:GND", "psu:V_NEG")])
+        for ref in ("sw1:OUT", "pca:CH0_V", "bst:T1"):             # off between moves; not shown to be fed; DCC
+            self.reads("wiring", cc.CANNOT, "a dc supply output, not switched", drop=("ir_vs",),
+                       add=[("ir1:VS", ref), ("bst:GND", "am:GND1"), ("sw1:GND", "am:GND1")])
+        own = dict(drop=("ir_vs", "neg"), add=[("ir1:VS", "psu:V_POS")])
+        self.reads("wiring", cc.CANNOT, "with its return on the receiver's ground", **own)
+        self.reads("wiring", cc.OK, drop=("ir_vs",), add=own["add"])
+
+
 if __name__ == "__main__":
     unittest.main()

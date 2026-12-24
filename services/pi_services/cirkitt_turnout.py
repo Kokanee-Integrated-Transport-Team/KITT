@@ -33,6 +33,8 @@ sensors. These checks read those facts and give each turnout one row per check:
   rail (often typed passive), an output or another turnout's place FAILs, and a pin that is not followed
   (a resistor, a diode, another board's plain input) or a net named as a supply is CANNOT CHECK. A plain
   terminal, whose pins its part file joins, is a wire. A missing wire is CANNOT CHECK.
+  The foul beam: each receiver's output sits on its own controller input by the same rule, its supply on
+  a steady dc supply output, its ground on the controller's, and the emitter's pins are wired.
 - ``double use``: a driver pin, actuator, switch, contact or foul sensor used twice, within one
   turnout or across turnouts, FAILs. A multi-channel switching part placed once and serving two
   turnouts FAILs too (fail-safe: place one per turnout, or confirm it another way).
@@ -97,6 +99,8 @@ DRIVE_PINS: Mapping[str, AbstractSet[str]] = {
 # R268-A3: the pins a contact closes to, by contact part.
 CONTACT_LEGS: Mapping[str, Mapping[str, Tuple[str, ...]]] = {
     "microswitch-spdt": {"COM": ("NO", "NC"), "NO": ("COM",), "NC": ("COM",)}}
+# R268-A4: the beam receiver's output pin, by receiver part.
+FOUL_OUT: Mapping[str, str] = {"ir-foul-sensor": "OUT"}
 # A net name that says supply or ground, for a net that shows no such pin.
 _SUPPLY_NAME = re.compile(r"(^|[^A-Z0-9])(GND|GROUND|RETURN|VCC|VDD|VSS|VEE|VIN|VBUS|VSRV|TRACK|V_POS|V_NEG|V[+-]"
                           r"|\d+(\.\d+)? ?V\d*)($|[^A-Z0-9])")
@@ -446,7 +450,8 @@ def check_foul(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                          "The IR foul beam is not fully recorded or its parts are not confirmed (D-416).", missing)
     names = "; ".join(f"{wiring.places[p].ref} {wiring.places[p].title}" for p in turnout.foul_sensors)
     return cc.Result(subject, check, cc.OK,
-                     f"Foul beam modelled: {names}. The foul check itself runs outside Cirkitt.")
+                     f"Foul beam modelled: {names}. Its wires are the wiring row's; the foul check itself runs "
+                     "outside Cirkitt.")
 
 
 def _uses(turnout: cm.Turnout) -> List[Tuple[str, str]]:
@@ -563,6 +568,69 @@ def _on_ground(wiring: cm.Wiring, turnout: cm.Turnout, net: cm.Net) -> bool:
             and not any(wiring.pin(r).type == "power_out" for r in net.pins))
 
 
+def _steady_supply(wiring: cm.Wiring, net: cm.Net, ground: cm.Net) -> bool:
+    """A dc supply output on ``net`` whose own return is on ``ground``. A DCC track output, or the output of a
+    switching part (off between moves, D-579), is not a steady supply."""
+    switches = {t.switch for t in wiring.turnouts}
+    for ref in net.pins:
+        part = wiring.part_of(ref[0])
+        if not _is_dc_output(wiring, ref) or ref[0] in switches or part.id in SWITCH_PARTS:
+            continue
+        returns = [port.minus for port in part.drives if port.plus == ref[1]] or \
+                  [pin.name for pin in part.pins if _is_return(wiring, (ref[0], pin.name))]
+        if any((ref[0], name) in ground.pins for name in returns):
+            return True
+    return False
+
+
+def _is_dc_output(wiring: cm.Wiring, ref: cm.PinRef) -> bool:
+    return wiring.pin(ref).type == "power_out" and not any(
+        ref[1] in (port.plus, port.minus) and port.kind != "dc" for port in wiring.part_of(ref[0]).drives)
+
+
+def _check_beam(wiring: cm.Wiring, turnout: cm.Turnout) -> Tuple[List[str], List[str]]:
+    """The IR foul beam's wires (R268-A4): each receiver's output on its own controller input, its supply and
+    ground wired, and each emitter's pins wired. A receiver held at one level could read CLEAR for good (D-001);
+    its active level is UNVERIFIED in the part file. Returns (wrong, missing)."""
+    nets = _nets(wiring)
+    wrong, missing = [], []
+    if not turnout.foul_sensors:
+        missing.append(_need(turnout, "foul_sensors, to check the foul beam's wires"))
+    for place in dict.fromkeys(turnout.foul_sensors):
+        part, name = wiring.part_of(place), _name(wiring, place)
+        if part.id in FOUL_EMITTER_PARTS:
+            wired = [nets[(place, pin.name)].pins for pin in part.pins if (place, pin.name) in nets]
+            missing += [_need(turnout, f"a wire to the beam emitter {name} {pin.name}") for pin in part.pins
+                        if (place, pin.name) not in nets]
+            if len(set(wired)) < len(wired):
+                wrong.append(f"the beam emitter {name} has two pins on one net, so it cannot light")
+            continue
+        if part.id not in FOUL_RECEIVER_PARTS or part.id not in FOUL_OUT:
+            missing.append(_need(turnout, f"which pin of {name} is a beam receiver's output (not a confirmed part)"))
+            continue
+        out = FOUL_OUT[part.id]
+        w, m = _check_reading(wiring, turnout, (place, out), f"the beam receiver {name} {out}")
+        wrong += w
+        missing += m
+        feeds = [(place, pin.name) for pin in part.pins if pin.type == "power_in"]
+        grounds = [r for r in feeds if _is_return(wiring, r)]
+        for ref in feeds:
+            net = nets.get(ref)
+            if net is None:
+                missing.append(_need(turnout, f"a wire to the beam receiver {name} {ref[1]}"))
+            elif ref in grounds:
+                if any(wiring.pin(r).type == "power_out" for r in net.pins):
+                    wrong.append(f"the beam receiver {name} {ref[1]} is on a supply output")
+                elif not _on_ground(wiring, turnout, net):
+                    missing.append(_need(turnout, f"the beam receiver {name} {ref[1]} on the controller's ground"))
+            elif any(r not in feeds and _is_return(wiring, r) or r in grounds for r in net.pins):
+                wrong.append(f"the beam receiver {name} {ref[1]} (its supply) is on a ground or return")
+            elif not any(nets.get(g) is not None and _steady_supply(wiring, net, nets[g]) for g in grounds):
+                missing.append(_need(turnout, f"a dc supply output, not switched with the servo, on the beam receiver "
+                                              f"{name} {ref[1]}, with its return on the receiver's ground"))
+    return wrong, missing
+
+
 def _check_contact(wiring: cm.Wiring, turnout: cm.Turnout, place: str) -> Tuple[List[str], List[str]]:
     """Every recorded pin of one contact, and the leg each closes to (R268-A3). Returns (wrong, missing)."""
     nets = _nets(wiring)
@@ -635,7 +703,8 @@ def _check_drivers(wiring: cm.Wiring, turnout: cm.Turnout) -> Tuple[List[str], L
 def check_wiring(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     """Where wires are recorded: each driver pin reaches its own signal pin of the actuator, and each recorded
     contact pin sits on its own confirmed input of the controller (the driver's place), its other leg on the
-    controller's ground. Only those pins, and plain terminals, may be on these nets: a pin that can supply,
+    controller's ground. The foul beam's receiver sits on its own input too, with its supply, ground and
+    emitter wired. Only those pins, and plain terminals, may be on these nets: a pin that can supply,
     hold or drive the net FAILs, and any other pin, or a missing wire, is CANNOT CHECK, never OK."""
     subject, check = _subject(turnout), "wiring"
     if not turnout.driver or turnout.actuator is None or not turnout.feedback:
@@ -643,6 +712,7 @@ def check_wiring(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                          [_need(turnout, "driver, actuator and feedback")])
     found = [_check_drivers(wiring, turnout)]
     found += [_check_contact(wiring, turnout, place) for place in dict.fromkeys(p for p, _ in turnout.feedback)]
+    found.append(_check_beam(wiring, turnout))
     wrong = [text for w, _ in found for text in w]
     missing = [text for _, m in found for text in m]
     if wrong:
@@ -652,7 +722,9 @@ def check_wiring(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                          "Wires are not recorded, or reach a pin these checks do not follow.", missing)
     return cc.Result(subject, check, cc.OK,
                      "The driver pins reach the actuator and each contact reaches the controller, its other "
-                     "leg on the controller's ground. Pull-ups are not checked.")
+                     "leg on the controller's ground; the foul beam's receiver reaches its own input, "
+                     "and it and its emitter are wired. Pull-ups, the emitter's drive and series resistor, and the "
+                     "receiver's active level are not checked.")
 
 
 CHECKS = (check_driver, check_feedback, check_power, check_foul, check_wiring, check_double_use, check_power_up,
