@@ -67,6 +67,8 @@ Not merged: #94 (Test panel) is closed; #96 is open; #98 is open; #120 is closed
 | 10 | Define the CIRKITT audit-line schema for `admin_audit.jsonl` | shared with `kitt_admin.py` | Q6 | S |
 | 11 | KiCad netlist export (PR 97 design) | owned | stack A (`ohms` field) | M |
 
+Item 9 is in review as PR #269.
+
 Testing plan: unit tests for every pure module (text only, temp copies of real files); GUI start
 tests skipped without GTK; simulated integration through KITT LINK `--demo` feeds and recorded tap
 lines for LIVE and Test; hardware acceptance on the Pi with the owner (LIVE and Test read only, no

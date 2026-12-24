@@ -17,9 +17,19 @@ holds:
   controller's output pins, ``place:PIN``), ``actuator`` (the servo, motor or solenoid place),
   ``power`` (the actuator's supply pin), ``power_switched`` and ``switch`` (D-579), ``spring``,
   ``feedback`` with ``feedback_type`` and ``feedback_side`` (point contacts, D-567 JQ-4) and
-  ``foul_sensors`` (the IR foul sensors' places). Every field is optional so a turnout can be drawn
-  before its driver is chosen; the checks in cirkitt_turnout.py name what is missing. Cirkitt only
-  describes the turnout: nothing is sent to hardware (D-229).
+  ``foul_sensors`` (the IR foul sensors' places), and ``blocks`` (the blocks its routes join). Every field is optional so
+  a turnout can be drawn before its driver is chosen; the checks in cirkitt_turnout.py and the ERC's
+  turnout short rule name what is missing. Cirkitt only describes the turnout: nothing is sent to
+  hardware (D-229).
+- ``[[short]]``: a short found on the layout with some turnout positions (M-15: B5 with T3 and T4
+  both closed): ``blocks``, ``turnouts`` (a table of turnout id = "closed" or "thrown"), ``source``
+  (the record), ``fixed`` (what was done) and ``retested`` (the date a retest found no short,
+  "YYYY-MM-DD", never in the future) (D-323). The ERC reads each one as ERROR until both ``fixed`` and
+  ``retested`` are recorded.
+- ``[[no_short]]``: a test that found no short with these turnout positions: ``turnouts`` and
+  ``source`` (the test record). Every combination of positions of turnouts that share a block needs a
+  ``[[short]]`` or a ``[[no_short]]`` (a test of one turnout alone cannot rule out a short that two
+  make together). Blank text counts as missing.
 
 Which board pin each device uses, the sketch constant behind it, and how far each device has got
 (planned ... confirmed working) are the device inventory's (``hardware/wiring/inventory.toml``,
@@ -34,8 +44,10 @@ Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library o
 
 from __future__ import annotations
 
+import datetime
 import math
 import pathlib
+import re
 import tomllib
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -141,7 +153,7 @@ FEEDBACK_TYPES = ("microswitch", "reed", "other")
 FEEDBACK_SIDES = ("tie_bar", "other")
 SPRINGS = ("peco_over_centre", "none", "other")
 TURNOUT_KEYS = ("id", "title", "driver_type", "driver", "actuator", "power", "power_switched", "switch", "spring",
-                "feedback", "feedback_type", "feedback_side", "foul_sensors", "status", "notes")
+                "feedback", "feedback_type", "feedback_side", "foul_sensors", "status", "notes", "blocks")
 
 
 @dataclass(frozen=True)
@@ -163,6 +175,34 @@ class Turnout:
     status: str = ls.PLACEHOLDER
     source: str = ""
     notes: Tuple[str, ...] = ()
+    blocks: Tuple[str, ...] = ()             # the blocks its routes join (B5, B6)
+
+
+TURNOUT_POSITIONS = ("closed", "thrown")
+# The oval's turnouts and the blocks each one joins: the curve block it sits in, and the main and bypass its
+# legs lead to (kitt/layouts/oval-4x8/README.md, "Blocks").
+OVAL_BLOCKS = {"T1": frozenset({"B1", "B3", "B4"}), "T2": frozenset({"B2", "B3", "B4"}),
+               "T3": frozenset({"B2", "B5", "B6"}), "T4": frozenset({"B1", "B5", "B6"})}
+# The top-level names a wiring file and kitt-system.toml may use; any other is refused (R269-A8).
+WIRING_TABLES = ("schema_version", "place", "wires", "turnout", "short", "no_short")
+SYSTEM_TABLES = ("schema_version", "title", "width", "height", "include", "devices", "links")
+
+
+@dataclass(frozen=True)
+class Short:
+    """A short found on the layout with these turnout positions (M-15). It counts as fixed only with both
+    ``fixed`` (what was done) and ``retested`` (the date) recorded: text alone cannot prove a retest (W269-1)."""
+    blocks: Tuple[str, ...]
+    turnouts: Tuple[Tuple[str, str], ...]    # (turnout id, closed or thrown)
+    source: str
+    fixed: str = ""
+    file: str = ""
+    status: str = ls.PLACEHOLDER             # known once the record is checked; placeholder rows are marked
+    retested: str = ""
+
+    @property
+    def is_fixed(self) -> bool:
+        return bool(self.fixed and self.retested)
 
 
 @dataclass
@@ -173,6 +213,8 @@ class Wiring:
     wires: Tuple[Wire, ...]
     files: Tuple[str, ...] = ()
     turnouts: Tuple[Turnout, ...] = ()
+    shorts: Tuple[Short, ...] = ()
+    no_shorts: Tuple[Short, ...] = ()        # [[no_short]]: positions tested with no short
 
     def part_of(self, place: str) -> Part:
         return self.parts[self.places[place].part]
@@ -369,20 +411,143 @@ def parse_turnout(raw: dict, where: str, source: str, places: Dict[str, Place],
         _choice(raw, "spring", where, SPRINGS), pins("feedback"),
         _choice(raw, "feedback_type", where, FEEDBACK_TYPES), _choice(raw, "feedback_side", where, FEEDBACK_SIDES),
         tuple(_place_name(v, where, "foul_sensors", places) for v in _texts(raw, "foul_sensors", where)),
-        status, source, _texts(raw, "notes", where))
+        status, source, _texts(raw, "notes", where), _names(raw, "blocks", where))
 
 
-def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]]) -> Wiring:
-    """Build the wiring from (file name, parsed TOML) pairs, checking every name it uses."""
+def _names(raw: dict, key: str, where: str) -> Tuple[str, ...]:
+    """A list of names, none blank (whitespace is not a fact)."""
+    values = _texts(raw, key, where)
+    if any(not v.strip() for v in values):
+        raise ModelError(f"{where}: {key} must not hold a blank name")
+    return tuple(v.strip() for v in values)
+
+
+def _fact(raw: dict, key: str, where: str, required: bool) -> str:
+    value = _text(raw, key, where, "")
+    if required and not value.strip():
+        raise ModelError(f"{where}: {key} must be text, not blank")
+    return value.strip()
+
+
+# Text that says there is no fix, or no test, yet (R269-A4). A list of words cannot prove a fix: it only
+# keeps the plain ways of saying "not yet" out of ``fixed``. What makes a short fixed is ``retested`` (W269-1).
+_PENDING_START = frozenset("tbd tba tbc todo to pending unknown unsure unclear untested unfixed unrepaired planned "
+                           "will should must needs awaiting waiting later maybe soon n/a".split())
+_NEGATIVE_START = frozenset("no not none nope never nothing false null nil n na cannot can't isn't hasn't partly "
+                            "partially half".split())
+_DONE = "(?:fixed|repaired|done|finished|completed?|started|tested|checked|measured|recorded|confirmed|known)"
+_PENDING = re.compile(r"\b(?:tbd|todo|to do|pending|unfixed|untested|in progress|not yet|no fix|no test"
+                      rf"|to be {_DONE}|(?:not|never)(?: been| yet| fully)* {_DONE})\b"
+                      rf"|n't(?: been| yet| fully)* {_DONE}\b|\byet\W*$|^open\W*$")
+
+
+def _says_not_done(text: str, first_word: bool) -> bool:
+    """True when ``text`` says the thing is not done, or says nothing. ``first_word``: a leading "no" or "not"
+    is enough (a fix); else only when it is the whole text ("no short found" is a test result)."""
+    text = " ".join(text.replace("\u2019", "'").casefold().split())
+    words = re.findall(r"n/a|[^\W_]+(?:'[^\W_]+)*", text)
+    return (not any(c.isalpha() for c in text) or words[0] in _PENDING_START or bool(_PENDING.search(text))
+            or (words[0] in _NEGATIVE_START and (first_word or len(words) == 1)))
+
+
+_DATE = re.compile(r"(?<![0-9])[0-9]{4}-[0-9]{2}-[0-9]{2}(?![0-9])")
+
+
+def _past_date(raw: dict, key: str, where: str, today: datetime.date) -> str:
+    """A real calendar date written "YYYY-MM-DD" and not after ``today``, or "" when the key is missing or blank."""
+    text = _fact(raw, key, where, False)
+    if not text:
+        return ""
+    try:
+        date = datetime.date.fromisoformat(text) if _DATE.fullmatch(text) else None
+    except ValueError:
+        date = None
+    if date is None:
+        raise ModelError(f"{where}: {key} {text!r} must be one real date written \"YYYY-MM-DD\"")
+    if date > today:
+        raise ModelError(f"{where}: {key} {text} is in the future (today is {today.isoformat()} UTC); record it only "
+                         "once the retest is done")
+    return text
+
+
+def _same_name(name: str) -> str:
+    return "".join(name.split()).casefold()
+
+
+def _check_block_names(records: Iterable[Tuple[str, Sequence[str]]]) -> None:
+    """Refuse two spellings of one block (B1 and b1): they would split its turnouts into two groups (R269-A7)."""
+    seen = {_same_name(b): b for blocks in OVAL_BLOCKS.values() for b in blocks}
+    for where, blocks in records:
+        for block in blocks:
+            first = seen.setdefault(_same_name(block), block)
+            if first != block:
+                raise ModelError(f"{where}: block {block!r} differs from {first!r} only by case or spaces; "
+                                 "write one name for one block")
+
+
+def _known_names(data: dict, allowed: Sequence[str], where: str) -> None:
+    unknown = sorted(set(data) - set(allowed))
+    if unknown:
+        raise ModelError(f"{where}: unknown table(s) or key(s) {', '.join(unknown)}; this file takes "
+                         f"{', '.join(allowed)}")
+
+
+def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], today: datetime.date,
+                tested: bool = False) -> Short:
+    """One [[short]] (or, ``tested``, [[no_short]]) table: the turnouts it names must be recorded, each
+    closed or thrown; a [[short]]'s blocks must be blocks those turnouts join, where they record them."""
+    blocks = _names(raw, "blocks", where)
+    if not blocks and not tested:
+        raise ModelError(f"{where}: blocks must name the block(s) that short")
+    positions = raw.get("turnouts")
+    if not isinstance(positions, dict) or not positions:
+        raise ModelError(f"{where}: turnouts must be a table of turnout id = closed or thrown")
+    known = {t.id for t in turnouts}
+    for ident, position in positions.items():
+        if ident not in known:
+            raise ModelError(f"{where}: turnout {ident!r} is not recorded in any [[turnout]]")
+        if position not in TURNOUT_POSITIONS:
+            raise ModelError(f"{where}: {ident} must be closed or thrown")
+    joined = {b for t in turnouts if t.id in positions for b in t.blocks}
+    if joined and not set(blocks) <= joined:
+        raise ModelError(f"{where}: blocks {', '.join(sorted(set(blocks) - joined))} are not blocks its turnouts join")
+    keys = {"blocks", "turnouts", "source", "status", "notes"} | (set() if tested else {"fixed", "retested"})
+    unknown = sorted(set(raw) - keys)
+    if unknown:
+        raise ModelError(f"{where}: unknown key(s) {', '.join(unknown)}")
+    status = _text(raw, "status", where, ls.PLACEHOLDER)
+    if status not in STATUSES:
+        raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
+    source, fixed = _fact(raw, "source", where, True), "" if tested else _fact(raw, "fixed", where, False)
+    retested = "" if tested else _past_date(raw, "retested", where, today)
+    # Without a retest date the short stays an ERROR whatever fixed says, so "gaps cut, retest to do" may be
+    # recorded; with one, text that says there is no fix contradicts it and is refused (words apart from a date).
+    if fixed and retested and _says_not_done(_DATE.sub(" ", fixed), True):
+        raise ModelError(f"{where}: fixed {fixed!r} does not name a fix, but retested is recorded; say what was done "
+                         "and where it is recorded, or leave retested out until the retest is done")
+    if tested and _says_not_done(source, False):
+        raise ModelError(f"{where}: source {source!r} does not name a test; record a [[no_short]] only once the "
+                         "test is done")
+    return Short(blocks, tuple(sorted(positions.items())), source, fixed, file, status, retested)
+
+
+def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]],
+                 today: Optional[datetime.date] = None) -> Wiring:
+    """Build the wiring from (file name, parsed TOML) pairs, checking every name it uses. ``today`` (the UTC
+    date when not given) is the last date a [[short]]'s ``retested`` may name."""
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
     places: Dict[str, Place] = {}
     refs: Dict[str, str] = {}
     wires: List[Wire] = []
     wire_ids = set()
     raw_wires: List[Tuple[str, int, dict]] = []
     raw_turnouts: List[Tuple[str, int, dict]] = []
+    raw_shorts: List[Tuple[str, int, dict]] = []
+    raw_no_shorts: List[Tuple[str, int, dict]] = []
     for name, data in files:
         if data.get("schema_version") != 1:
             raise ModelError(f"{name}: schema_version must be 1")
+        _known_names(data, WIRING_TABLES, name)
         for i, raw in enumerate(_tables(data, "place", name)):
             where = f"{name} place[{i}]"
             ident = _text(raw, "id", where)
@@ -413,6 +578,8 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
                                   _number(raw, "if_a", where))
         raw_wires += [(name, i, raw) for i, raw in enumerate(_tables(data, "wires", name))]
         raw_turnouts += [(name, i, raw) for i, raw in enumerate(_tables(data, "turnout", name))]
+        raw_shorts += [(name, i, raw) for i, raw in enumerate(_tables(data, "short", name))]
+        raw_no_shorts += [(name, i, raw) for i, raw in enumerate(_tables(data, "no_short", name))]
     for name, i, raw in raw_wires:
         where = f"{name} wires[{i}]"
         ident = _text(raw, "id", where)
@@ -443,13 +610,22 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
         if any(t.id == turnout.id for t in turnouts):
             raise ModelError(f"{name} turnout[{i}]: turnout {turnout.id} is listed twice")
         turnouts.append(turnout)
-    return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files), tuple(turnouts))
+    shorts = tuple(parse_short(raw, f"{name} short[{i}]", name, turnouts, today) for name, i, raw in raw_shorts)
+    no_shorts = tuple(parse_short(raw, f"{name} no_short[{i}]", name, turnouts, today, tested=True)
+                      for name, i, raw in raw_no_shorts)
+    _check_block_names([(f"turnout {t.id}", t.blocks) for t in turnouts]
+                       + [(f"{s.file} [[short]] ({s.source})", s.blocks) for s in shorts]
+                       + [(f"{s.file} [[no_short]] ({s.source})", s.blocks) for s in no_shorts])
+    return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files), tuple(turnouts), shorts,
+                  no_shorts)
 
 
 def included_files(system_path: pathlib.Path = ls.DEFAULT_SYSTEM) -> List[pathlib.Path]:
     """The wiring files kitt-system.toml includes, in order."""
     system_path = pathlib.Path(system_path)
-    includes = _texts(_read_toml(system_path), "include", system_path.name)
+    data = _read_toml(system_path)
+    _known_names(data, SYSTEM_TABLES, system_path.name)      # a [[short]] written here would be dropped
+    includes = _texts(data, "include", system_path.name)
     paths = []
     for name in includes:
         path = system_path.parent / name
@@ -466,11 +642,12 @@ def load_system(system_path: pathlib.Path = ls.DEFAULT_SYSTEM) -> ls.System:
         raise ModelError(str(exc)) from exc
 
 
-def load_wiring(system_path: pathlib.Path = ls.DEFAULT_SYSTEM, parts_dir: pathlib.Path = PARTS_DIR) -> Wiring:
-    """kitt-system.toml, the wiring files it includes, and the parts library."""
+def load_wiring(system_path: pathlib.Path = ls.DEFAULT_SYSTEM, parts_dir: pathlib.Path = PARTS_DIR,
+                today: Optional[datetime.date] = None) -> Wiring:
+    """kitt-system.toml, the wiring files it includes, and the parts library (``today``: parse_wiring)."""
     system = load_system(system_path)
     files = [(path.name, _read_toml(path)) for path in included_files(system_path)]
-    return parse_wiring(system, load_parts(parts_dir), files)
+    return parse_wiring(system, load_parts(parts_dir), files, today)
 
 
 # -- nets -------------------------------------------------------------------------------------

@@ -580,6 +580,72 @@ placeholder turnout is marked `[placeholder]` in every row.
 Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
 beam part only when `cirkitt_turnout.py` lists it; a chosen model's part is added there first.
 
+Shorts through turnout positions (backlog item 9, SAFETY). A turnout also records `blocks` (the
+blocks its routes join). A short found on the layout is a `[[short]]` table in a wiring file, and a
+test that found no short is a `[[no_short]]` table. After a fix, add `fixed` (what was done and where it
+is recorded) and `retested` (the date a retest of those positions found no short) to the `[[short]]`; it
+stays an ERROR until both are there (D-323). An example of the format, not a record of a real fix:
+
+```toml
+[[short]]
+blocks = ["B5"]
+turnouts = { T3 = "closed", T4 = "closed" }
+source = "M-15"
+fixed = "what was done, and the record of it"
+retested = "YYYY-MM-DD"
+
+[[no_short]]
+turnouts = { T1 = "closed", T2 = "closed", T3 = "closed", T4 = "thrown" }
+source = "the test record"
+```
+
+Put the retest of a fixed short in `retested` on the `[[short]]`, not in a `[[no_short]]` that names the
+same turnouts and blocks: the two would contradict each other. A fixed `[[short]]` speaks only
+for the blocks it lists, and covers nothing in a group that has more turnouts than it names.
+`retested` is one real date in quotes, written YYYY-MM-DD and not later than today (UTC); anything else
+is refused. While it is missing the short is not fixed, whatever `fixed` says, so work that is only half
+done can be written down honestly ("gaps cut, retest to do"). With a `retested` date, `fixed` text that
+says there is no fix ("no", "not fixed yet", "TBD", "pending") is refused, and so is a `[[no_short]]`
+whose `source` says the test is not done. These checks do not prove a retest or a test: write a date only
+for a retest that was done.
+
+`blocks` on a `[[turnout]]` lists every block it joins, the block it sits in included. On the oval
+(`kitt/layouts/oval-4x8/README.md`): T1 is B1, B3, B4; T2 is B2, B3, B4; T3 is B2, B5, B6; T4 is B1,
+B5, B6. All four then form one group of 16 combinations. Before the rule can read OK, the oval needs:
+
+- four `[[turnout]]` records, T1 to T4, each with at least its three blocks above;
+- two `[[short]]` records that name T3 and T4 only, B5 with both closed and B6 with both thrown, each
+  with `fixed` and `retested`;
+- 16 `[[no_short]]` records, one for each combination of the four turnouts, each naming all four and
+  listing no `blocks` (or all six). The combinations with T3 and T4 both closed or both thrown are
+  tested after the fix, and B5 and B6 are not left out of them.
+
+With a `[[short]]` or a test missing it reads CANNOT CHECK; with a short not fixed or not retested, ERROR;
+a record that names a turnout with no `[[turnout]]` is refused. A wiring file or `kitt-system.toml` with an
+unknown table name (`[[shorts]]`) is refused, so a misspelled short is not dropped, and so are two
+spellings of one block that differ only by case or spaces.
+
+The ERC's `turnout short` rule reads each `[[short]]` as ERROR until `fixed` and `retested` are recorded,
+then OK naming both. An OK does not lift D-323: `supervised_drive.py` keeps its own guard until the owner
+records the fix there. These are the M-15 shorts (B5 with T3 and T4 both closed, B6 with both
+thrown); each reads CANNOT CHECK until a matching `[[short]]` is recorded. A turnout with no
+`blocks`, with one block only, or with a block of the oval's map left out is CANNOT CHECK. Turnouts
+that share a block, or are named together in one record, form a group; a record that names only a
+turnout with no blocks joins it to the turnouts on the blocks the record lists. For every combination
+of a group's positions, every block its turnouts join needs a fixed `[[short]]` that lists it or a
+`[[no_short]]`, each naming every turnout of the group, since a test of one turnout alone cannot rule
+out a short that two make together; a combination with a block left over is CANNOT CHECK (D-001). While
+any short on the group is unfixed, the group row reads ERROR. A `[[no_short]]` that lists `blocks`
+covers its positions only when it lists every block the group's turnouts join, less those a fixed
+`[[short]]` at the same positions lists; one with no `blocks` covers them all. The group row cannot
+read OK while the blocks of one of its turnouts are not fully recorded, or while a turnout that the
+oval's map puts on one of its blocks is not recorded. A `[[no_short]]` and a `[[short]]` on the same
+positions with a block in common read
+CANNOT CHECK. An M-15 short matches only a `[[short]]` with the same positions and block. Records take
+`status` like turnouts, and placeholder turnouts and records are marked `[placeholder]` in the rows. Blank text counts as missing,
+and a short's blocks must be blocks its turnouts join. The real wiring files record no turnout yet,
+so today the rule reads two CANNOT CHECK (the M-15 shorts).
+
 The generic parts `servo-hobby` and `microswitch-spdt` stand in until models are chosen;
 `ir-foul-sensor` (TSSP4038) and `ir-foul-emitter` (TSAL6200) are the D-416 pair, generic until their
 datasheets are read. None has a rating recorded; anything not from a datasheet is marked UNVERIFIED.
