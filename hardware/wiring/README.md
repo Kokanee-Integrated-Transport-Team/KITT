@@ -77,11 +77,11 @@ or is above 30 V. One link into a mains-side device is not mains by its place: a
 straight from a supply recording `supply_v` of 30 V or less (an inverter's battery side, a relay module's
 coil supply). Only that link is checked: with any device between the supply and the mains-side device, the
 link that enters the mains-side device never reads OK, because a device with no recorded voltage of its own
-does not vouch for what leaves it (#261 N261-1). What it reads depends on the device between (round 10, the
-owner's ruling). A device that the system file shows only passing current on (a fuse holder, a switch, an
-e-stop) is one of kind `power` with no `supply_v`, `supply_a` or `draw_a`, no `dcc_source = true` and no
-logic link into it, whose every feed is a `dc` power link of 30 V or less from a supply recording `supply_v`
-of 30 V or less, or from another such device. A `dc` power link of 30 V or less from such a device into a
+does not vouch for what leaves it (#261 N261-1). What it reads depends on the device between (round 10,
+ruling 3 of the round 9 review). A device that the system file shows only passing current on (a fuse holder,
+a switch, an e-stop) is one of kind `power`, not on the mains side, with no `supply_v`, `supply_a` or
+`draw_a`, no `dcc_source = true` and no logic link into it, whose every feed is a `dc` power link of 30 V or
+less from a supply recording `supply_v` of 30 V or less, or from another such device. A `dc` power link of 30 V or less from such a device into a
 mains-side device reads `mains side` CANNOT CHECK, and so do its wires: not NOT CHECKED, because the files
 do not show it on mains, and not OK, because no fact in the file says what the device passes on. The row asks
 for the feed to be drawn as a `dc` link straight from the supply, with the fuse kept in the wiring file; that
@@ -100,8 +100,8 @@ OK rows are dropped, WARN and FAIL rows stay. A device downstream of mains whose
 (a supply with no `supply_v`, or one whose links out are tagged `dc` or `dcc`, even with `volts` on them)
 gives its power links (and links tagged `ac`, `dc` or `dcc`), out of it and into it, and wires joined to it,
 a `mains side` CANNOT CHECK row asking for `supply_v` on the device where the doubt starts; no row of theirs
-reads OK (a link into it: #261 Z261-2). In the ERC a wire of a link into it is still judged as the DC or DCC
-that the link states, as it comes from a device that is not in doubt: a pin that does not take it is an ERROR,
+reads OK (a link into it: #261 Z261-2). In the ERC a wire of a link into it from a device that is not in
+doubt itself is still judged as the DC or DCC that the link states: a pin that does not take it is an ERROR,
 and a net with no ERROR reads CANNOT CHECK. A wire of a link out of it has no voltage that can be judged. One link into it is still checked, the same one as for a mains-side
 device: a `dc` power link straight from a supply recording `supply_v` of 30 V or less. A row about a device
 rests on its links: a board's `regulator input`, `regulator heat`, `regulator current` and `rail voltage`
@@ -122,8 +122,9 @@ logic link out is not flagged; a logic link that leaves or enters a device in do
 voltage not recorded) keeps its OK rows, though the same link out of a mains-side device is NOT CHECKED; a
 relay or inverter recorded like a fuse (kind `power`, none of the facts above, and not placed or placed as a
 part with passive pins only) whose mains output is tagged `dc` into a mains-side device reads CANNOT CHECK
-at the link, its wires and the ERC, where a relay recorded with its `draw_a` or its control link reads
-NOT CHECKED and ERROR: neither reads OK; a controller between a low supply and a mains-side device (a
+at the link and on its wires, and the ERC judges those wires as the DC the link states, not as mains (a pin
+that takes that DC reads CANNOT CHECK, not ERROR), where a relay recorded with its `draw_a` or its control
+link reads NOT CHECKED and ERROR: neither reads OK; a controller between a low supply and a mains-side device (a
 Mega's 5 V pin feeding a relay module) still reads NOT CHECKED and ERROR; a wire with no link of its own
 keeps its OK rows when another wire on its net details a link that is mains or in doubt (the ERC reports
 the net); an unrated
