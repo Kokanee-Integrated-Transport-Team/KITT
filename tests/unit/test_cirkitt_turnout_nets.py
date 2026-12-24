@@ -160,7 +160,7 @@ class WiringNetTests(NetCase):
             self.reads("wiring", cc.FAIL, f"is on U7 {pin}",
                        **dict(MAESTRO, add=MAESTRO["add"] + [("ms1n:COM", f"mae:{pin}")]))
         self.reads("wiring", cc.CANNOT, "U5 D10, U5 D30", add=[("am:D10", "am:D30")])
-        self.reads("wiring", cc.CANNOT, "no confirmed list", driver="other:OUT", drop=("drive", "n", "r", "ir_out"),
+        self.reads("wiring", cc.CANNOT, "U2 other (board) can read a contact", driver="other:OUT", drop=("drive", "n", "r", "ir_out"),
                    add=[("other:OUT", "sv1:SIG"), ("ms1n:COM", "other:IN"), ("ms1r:COM", "other:D2")])
 
     def test_a2_a_driver_pin_with_another_job_fails(self) -> None:
