@@ -1090,8 +1090,8 @@ manager replies (`<= B PROG>`). The monitor itself never sends anything.
 
 #### Reading it automatically: prog_reader
 
-Nobody has to type `R`: `services/pi_services/prog_reader.py` asks the CSB1 (`<R>`) by itself, but
-only when that is possible and useful:
+Nobody has to type `R` into another program: `services/pi_services/prog_reader.py` asks the CSB1
+(`<R>`), after a person at its terminal says YES, and only when that is possible and useful:
 
 - once each time the CSB1 port becomes free (no program has it open: not DecoderPro, not a KITT lap, not anything else),
   including at start-up;
@@ -1099,21 +1099,62 @@ only when that is possible and useful:
   power-on (seen over usbmon while, say, DecoderPro had the port): something may be new on it.
 
 It never reads on a timer: a decoder answers a read by pulsing its motor, so the loco would jolt
-every time. A read holds the port for about a second, in exclusive mode, so another program that
-opens the port in that second gets "port busy" (try again) instead of silently losing its replies. It
+every time. A read holds the port for about a second when a decoder answers and up to 10 s when none
+does, in exclusive mode, so another program that
+opens the port in that time gets "port busy" (try again) instead of silently losing its replies. It
 never reads while `lap_scheduler`, `supervised_lap`, the dispatcher or the orchestrator runs, and
 after finding the port busy it waits 30 s. `<R>` is the only command it sends; it was added to
 `ALLOWED_PATTERNS` on 2026-12-09 at the owner's request (exactly `<R>`; `<R cv ...>` stays refused).
 
 ```bash
-python3 -m services.pi_services.prog_reader                       # dry run: opens nothing
-python3 -m services.pi_services.prog_reader --arm-live --once     # one read now, if the port is free
-mkdir -p ~/.config/autostart && cp deploy/link-monitor/kitt-prog-reader.desktop ~/.config/autostart/
+python3 -m services.pi_services.prog_reader --port /dev/kitt/csb1-serial                     # dry run: opens nothing
+python3 -m services.pi_services.prog_reader --arm-live --once --port /dev/kitt/csb1-serial   # one read, after YES
+python3 -m services.pi_services.prog_reader --arm-live --port /dev/kitt/csb1-serial          # watches, asks before each read
 ```
 
-The autostart entry runs it in the background at login (`--arm-live`), logging to
-`services/data/prog_reader.log`. Its reads appear in the CSB1 pane like any tapped command
-(`prog_reader`), and the plan shows the loco number on the programming track.
+Its reads appear in the CSB1 pane like any tapped command (`prog_reader`), and the plan shows the loco
+number on the programming track.
+
+It is never started armed with nobody there (audit of D-660):
+
+- **No power, no read.** Each read opens the CSB1 port, which can reset the board, and makes the CSB1
+  power the programming track. While the power ban stands (D-215 as amended by D-451) do not run it
+  with `--arm-live`. After the ban, each power-on still needs the yes of the owner or the person at
+  the hardware.
+- **No autostart.** The login autostart entry `kitt-prog-reader.desktop` is gone from `deploy/`. If an
+  earlier install left a copy, delete it: `rm ~/.config/autostart/kitt-prog-reader.desktop`. A copy
+  that is still there can no longer arm the reader, and the reader names it each time it starts.
+- **A person at its terminal.** `--arm-live` refuses, and opens nothing, unless its input and output
+  are a terminal and the session is not remote (SSH, tmux, screen sharing; D-497). So it does not run
+  from a login entry, a timer, a service, or with a redirected log.
+- **YES for every read.** When a read is due it says why and waits for `YES` typed at that terminal
+  (the dispatcher's rule, D-324). Anything else skips that read; it does not ask again until the port
+  is next released or new current is seen. Do not answer YES just after a lap or drive that ended
+  without power off confirmed. After the answer it checks the port again before it opens it.
+  Keys typed before the question are thrown away just before it is asked, so a YES typed ahead (for
+  example during the 10 s of a read with no answer) never answers a later question; if they cannot be
+  thrown away, nothing is asked and nothing is read. After YES it says `reading now` and how long the
+  read can take: do not type until it reports the result.
+- **The terminal is checked for every read.** The terminal and remote-session checks made at start are
+  made again before each question and after each answer. If screen sharing or another remote session
+  has started since, it says why and does not read.
+- **Stopping it.** Ctrl-C (or SIGTERM, or closing the terminal) at an open question ends the question
+  as a no and the program stops. During a read, the read finishes (at most 10 s) and then it stops.
+- **A named, checked port.** There is no default and a kernel name such as `/dev/ttyUSB0` is refused
+  (D-545). `--port` must be a name under `/dev/kitt/` or `/dev/serial/by-id/`. Before every open that
+  name must be a link to a `ttyUSB` device whose USB id is the CSB1's (CH340, `1a86:7523`). Both
+  EX-CSB1 have that id and no serial number, so with two attached a by-id name is refused and only
+  the `/dev/kitt` name is taken.
+- **Unknown counts as held.** If any process cannot be inspected (one of root or of another account),
+  or `/proc` cannot be read, the reader cannot tell who holds the port and does not read. On a stock
+  Pi a normal user cannot inspect root's processes, so today an armed read refuses there; how the
+  reader is to tell is an open decision.
+
+Not done yet, because it needs the hardware: the udev rule that makes `/dev/kitt/csb1-serial` for the
+command station's own USB socket (`deploy/udev/99-kitt-devices.rules` is still all comments), a check
+that tells the command station from the booster, and a check of the board's own banner before `<R>`.
+Until that rule exists on the Pi no `/dev/kitt` name exists, and with both EX-CSB1 attached the reader
+refuses.
 
 ### Turnouts: assumed closed until the servos are fitted
 

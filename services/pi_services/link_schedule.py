@@ -6,7 +6,8 @@ Read from what is on disk and in /proc, never from a board:
 - the timed lap test (lap_scheduler serve): its run times and live/dry mode from the running
   process's command line, the last slot it ran from its state file;
 - the supervised lap (run by hand): its log, services/data/supervised_laps.log;
-- the programming-track reader (prog_reader): whether it runs, and its last read from its log;
+- the programming-track reader (prog_reader): whether it runs. It keeps no log: armed, it refuses a
+  redirected output, so an old services/data/prog_reader.log is not shown as its last read;
 - the routes and automations in the sketch flashed to the CSB1 (kitt/ex-csb1/myAutomation.ino);
 - the beer delivery, a PLACEHOLDER until the orchestrator is built.
 
@@ -36,7 +37,6 @@ SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 DEFAULT_TIMES = ("15:00", "19:00", "00:00")
 STATE_FILE = "lap_scheduler_state.json"
 SUPERVISED_LOG = "supervised_laps.log"
-PROG_LOG = "prog_reader.log"
 
 RUNNING, STOPPED, ON_DEMAND, ON_CSB1, PLACEHOLDER, PROBLEM = (
     "running", "not running", "on demand", "on the CSB1", "placeholder", "problem")
@@ -285,14 +285,15 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
 
     # PROG track reader
     reader = find_process("services.pi_services.prog_reader", proc_root)
-    line = read_last_line(data_dir / PROG_LOG)
     out.append(Job("prog_reader", "PROG track reader", "watcher", "whatever is on the PROG track",
-                   "when the CSB1 port is free, and after power-on current", "on its own",
-                   line or "nothing logged", RUNNING if reader is not None else STOPPED,
+                   "when the CSB1 port is free, and after power-on current", "after YES at its terminal",
+                   "not recorded", RUNNING if reader is not None else STOPPED,
                    ["Sends <R> to read the loco on the programming track; nothing else.",
-                    "Mode: " + ("live (--arm-live)" if reader is not None and "--arm-live" in reader
+                    "Never started at login. Armed, it asks for YES at its own terminal before each read.",
+                    "Mode: " + ("armed (--arm-live): asks for YES before each read"
+                                if reader is not None and "--arm-live" in reader
                                 else "dry run" if reader is not None else "not running"),
-                    f"Last log line: {line or 'none'}"]))
+                    "Its reads are not logged to a file; they show in the CSB1 pane while KITT LINK runs."]))
 
     # Beer delivery
     out.append(Job("delivery", "Beer delivery", "on order", "not assigned", "when an order comes in", "—", "never",

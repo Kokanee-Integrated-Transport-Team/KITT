@@ -89,7 +89,7 @@ any hardware that is attached.
 
 | Device | Port | Normal owner |
 |---|---|---|
-| EX-CSB1 command station | `/dev/ttyUSB0` | whichever program has it open: a KITT lap, the dispatcher, JMRI or the WebThrottle. `prog_reader` borrows it for about a second only when it is free |
+| EX-CSB1 command station | `/dev/ttyUSB0` | whichever program has it open: a KITT lap, the dispatcher, JMRI or the WebThrottle. `prog_reader` borrows it for one read (about a second, up to 10 s with no answer) only when it is free and a person at its terminal types YES for that read; it is never started at login |
 | Arduino Mega (sensors, RFID, BD20 detectors) | `/dev/ttyACM0` | `mega_feed` |
 
 - **Opening a port can reset the board.** Never open either one casually: not for a quick test,
