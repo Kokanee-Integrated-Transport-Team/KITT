@@ -36,8 +36,11 @@ The meeting is before the new CSB1s arrive, so nothing in it can be proven on th
 | Wed 2026-12-23, from 21:50 | Tasks 1 and 2 start: define the test oval and full-size phase 1 as complete systems, then check each one whole |
 | Thu 2026-12-24 | Tasks 2 to 5: whole-system checks repeated until they pass; the designs they depend on settled |
 | Fri 2026-12-25 | Tasks 6, 7 and 9: diagrams, the updated report and the first full condensed draft for the host to read |
-| Sat 2026-12-26 | Task 10: final Fable read, the host's comments, print-ready PDF by the evening |
-| Mon 2026-12-28 | First ordinary business day for a print shop after the holiday weekend (hours to be checked) |
+| Sat 2026-12-26 | The host's comments worked in; site measurements worked in if they have come; whole-system checks repeated on what changed |
+| Sun 2026-12-27 | Task 10: final Fable read of both versions; print-ready PDF by the evening |
+| Mon 2026-12-28 | PDF to the print shop (hours to be checked); a proof copy looked at page by page |
+| Tue 2026-12-29 | Spare day for a reprint |
+| Wed 2026-12-30, 12:00 | **Latest deadline** (host at 00:32 UTC 2026-12-24 (17:32 Vancouver 2026-12-23, UTC-7): 'at the latest dec 30 before noon vancouver'). Ron reads this as: the printed, bound copies are in hand by then |
 
 If time runs short: the test oval and full-size phase 1 are checked in full and proposed; the complete full-size layout is shown as a direction, marked provisional until it passes its own check and has site measurements.
 
