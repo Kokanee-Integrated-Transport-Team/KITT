@@ -560,12 +560,14 @@ CHECKED:
 Point feedback counts only places whose part is a confirmed contact part, so a controller pin or a
 servo pin is not a second switch; the two must be two physical switches, which the model cannot see.
 The servo supply switch must be a confirmed switching part (none is confirmed yet, D-527): its
-output on the servo's power pin, its input fed by a supply output (a switch fed only by another
-switch's output is CANNOT CHECK; that path is not followed) and its control input on a controller
-output. Another output wired straight to the power pin bypasses the switch: FAIL (D-579), and the row
-names that output. A control input tied to a supply, or a switch output that also feeds a second
-servo, FAILs. A bypass through a non-bridged part (a series diode or resistor) is not seen; the OK
-row says so. A place in two roles in one turnout FAILs the double use row. A
+output on the servo's power pin, its input fed by a dc supply output (a switch fed only by another
+switch's output is CANNOT CHECK; that path is not followed) and its control input on one controller
+output that is no turnout's driver pin. Nothing else may be on the power pin's net or the control
+input's net: another output, a board's supply rail or a return pin on either, a second servo on the
+switch's output, or a second switch on the control input FAILs (D-579), and the row names the pin. A
+resistor, diode or other part that is not followed there is CANNOT CHECK, a pull-down on the control
+input included, as the control input's active level is not recorded. A switching part with more than one
+supply input, output or control input is CANNOT CHECK until the model records its channels. A place in two roles in one turnout FAILs the double use row. A
 placeholder turnout is marked `[placeholder]` in every row.
 
 Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul

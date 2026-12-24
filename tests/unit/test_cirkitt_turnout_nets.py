@@ -244,5 +244,50 @@ class BeamTests(NetCase):
         self.reads("wiring", cc.OK, drop=("ir_vs",), add=own["add"])
 
 
+class SwitchedSupplyTests(NetCase):
+    def test_good_designs_read_ok(self) -> None:
+        self.reads("actuator power", cc.OK, "diode or resistor")
+        for turnout in ("T1", "T2"):
+            self.reads("actuator power", cc.OK, turnouts=[T1, T2], turnout=turnout, add=SECOND + T2_OWN)
+        self.reads("actuator power", cc.OK, drop=("out",), add=[("sw1:OUT", "t:1"), ("t:2", "sv1:V+")])
+        self.reads("actuator power", cc.OK, nets={"sv1:V+": "SERVO_5V", "sw1:EN": "T1_EN"})
+
+    def test_v2_a6_the_servo_power_net_holds_only_the_switch(self) -> None:
+        for ref in RAILS + OTHERS + ("sw1:IN", "am:D13", "sv1:SIG"):
+            self.reads("actuator power", cc.FAIL, "bypassing", self.label(ref), add=[("sv1:V+", ref)])
+        for ref in RETURNS + ("sv1:GND",):
+            self.reads("actuator power", cc.FAIL, "shorted", self.label(ref), drop=("neg",), add=[("sv1:V+", ref)])
+        self.reads("actuator power", cc.FAIL, "U6 CH0_V", add=[("sv1:V+", "t:1"), ("t:2", "pca:CH0_V")])
+        self.reads("actuator power", cc.CANNOT, "D1 K (passive)", add=[("sv1:V+", "d1:K"), ("d1:A", "psu:V_POS")])
+        self.reads("actuator power", cc.CANNOT, "the same name, X", nets={"sv1:V+": "X", "pca:TB_V_POS": "X"})
+        self.reads("actuator power", cc.FAIL, "U6 CH0_V", turnouts=[T2, T1],
+                   add=SECOND + T2_OWN + [("pca:CH0_V", "sv1:V+")])
+
+    def test_v2_a6_the_control_input_is_on_one_controller_output(self) -> None:
+        for ref in RAILS + RETURNS + OTHERS + ("am:D13", "sw3:EN", "sw1:OUT", "am:D9"):
+            drop = ("neg",) if ref in RETURNS else ()
+            self.reads("actuator power", cc.FAIL, "control input" if ref != "sw1:OUT" else "Q1 EN", drop=drop,
+                       add=[("sw1:EN", ref)])
+        self.reads("actuator power", cc.CANNOT, "R1 1 (passive)", add=[("sw1:EN", "r1:1"), ("r1:2", "am:GND1")])
+        self.reads("actuator power", cc.CANNOT, "named VCC", nets={"sw1:EN": "VCC"})
+        self.reads("actuator power", cc.CANNOT, "U2 OUT (output) is another board", drop=("en",),
+                   add=[("sw1:EN", "other:OUT")])
+        self.reads("actuator power", cc.FAIL, "U5 D1 (bidirectional)", drop=("en",), add=[("sw1:EN", "am:D1")])
+        self.reads("actuator power", cc.FAIL, "U5 D9 (T1 driver pin)", drop=("en", "drive"), add=[("sw1:EN", "am:D9")])
+        self.reads("actuator power", cc.CANNOT, "a wire from a controller output", drop=("en",),
+                   add=[("sw1:EN", "am:RESET")])
+        self.reads("actuator power", cc.CANNOT, "a wire from a controller output", drop=("en",))
+        for turnout, other in (("T1", "Q2 EN (T2 switch)"), ("T2", "Q1 EN (T1 switch)")):       # A6a
+            self.reads("actuator power", cc.FAIL, other, turnouts=[T1, T2], turnout=turnout,
+                       add=SECOND + [("am:D12", "sw2:EN")])
+
+    def test_a6_the_switch_input_and_its_channel(self) -> None:
+        self.reads("actuator power", cc.CANNOT, "a wire from a dc supply output", drop=("in",),
+                   add=[("bst:T1", "sw1:IN")])
+        self.reads("actuator power", cc.FAIL, "its supply is shorted", add=[("sw1:IN", "psu:V_NEG")])
+        self.reads("actuator power", cc.CANNOT, "one channel", switch="dual", drop=("in", "out", "en"),
+                   add=[("psu:V_POS", "dual:IN2"), ("am:D12", "dual:EN2"), ("dual:OUT1", "sv1:V+")])
+
+
 if __name__ == "__main__":
     unittest.main()

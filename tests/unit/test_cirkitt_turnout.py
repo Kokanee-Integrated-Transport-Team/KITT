@@ -502,11 +502,12 @@ class RoundSixTests(unittest.TestCase):
                 self.assertIn("input pin", r.text)
 
     def test_mut_a08_a09_switch_fed_by_itself_or_a_passive_pin(self) -> None:
-        for name, extra in (("a08 IN looped to OUT", ("sw1:OUT", "sw1:IN")),
-                            ("a09 fed from V_NEG", ("psu:V_NEG", "sw1:IN"))):
+        # an IN looped to OUT is a path round the switch (R268-V2), so a08 FAILs since round 7
+        for name, extra, verdict in (("a08 IN looped to OUT", ("sw1:OUT", "sw1:IN"), cc.FAIL),
+                                     ("a09 fed from V_NEG", ("psu:V_NEG", "sw1:IN"), cc.CANNOT)):
             with self.subTest(name):
                 r = row(run([GOOD], without(WIRES, "W2") + w(extra)), "actuator power")
-                self.assertEqual(r.verdict, cc.CANNOT)
+                self.assertEqual(r.verdict, verdict)
 
     def test_new5_v2_bypass_by_another_switch_names_it(self) -> None:
         t2_wires = w(("psu:V_POS", "sw2:IN"), ("sw2:OUT", "sv2:V+"), ("sw1:OUT", "sv2:V+"))

@@ -40,7 +40,10 @@ sensors. These checks read those facts and give each turnout one row per check:
   turnouts FAILs too (fail-safe: place one per turnout, or confirm it another way).
 - The servo supply switch must be a confirmed switching part (SWITCH_PARTS, empty until one passes its
   datasheet check): its output (power_out) on the actuator's power pin, its input (power_in) fed by a
-  supply output. A supply output wired straight to the power pin is an always-on bypass: FAIL.
+  dc supply output, its control input on one controller output. Anything else on the power pin's net or
+  the control input's net FAILs, as it can power the servo round the switch or hold the switch on, or is
+  CANNOT CHECK when it is not followed. A part with more than one channel is CANNOT CHECK: the model
+  records no channels.
 - ``power-up``: D-204 asks that nothing moves at power-up. Not checked here: NOT CHECKED, said in the
   row. ``frog relay``: D-328 asks that the frog relay switches with the points; no frog is modelled yet,
   so NOT CHECKED, said in the row.
@@ -227,11 +230,12 @@ def _texts(extras: Extras) -> str:
     return ", ".join(dict.fromkeys(text for _, text in extras))
 
 
-def _named_supply(wiring: cm.Wiring, net: cm.Net) -> str:
+def _named_supply(wiring: cm.Wiring, net: cm.Net, supply: bool = False) -> str:
     """Why this net's name points at a supply its wires do not show, else empty. Nets are joined by wires only,
-    never by name, so a name used for a supply elsewhere may be a wire that is not drawn."""
+    never by name, so a name used for a supply elsewhere may be a wire that is not drawn. ``supply`` is for the
+    servo's power net, where a supply name of its own is right."""
     for name in net.names:
-        if _SUPPLY_NAME.search(name.upper()):
+        if not supply and _SUPPLY_NAME.search(name.upper()):
             return f"its net is named {name}, a supply or ground name"
         for other in wiring.nets():
             if name in other.names and set(other.pins) != set(net.pins) and any(
@@ -316,6 +320,86 @@ def check_feedback(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                      "two physical switches: the model cannot see one switch placed twice.")
 
 
+def _check_switching(wiring: cm.Wiring, turnout: cm.Turnout, net: cm.Net) -> Tuple[str, List[str]]:
+    """The servo supply's path (D-579): ``net``, the servo's power net, holds only the switch's output and the
+    power pin; the switch's input has a dc supply output; its control input is on one controller output and
+    nothing else. Returns (the first fault or empty, the missing facts)."""
+    nets = _nets(wiring)
+    switch, power = _name(wiring, turnout.switch), cm.describe_pin(wiring, turnout.power)
+    controllers = {place for place, _ in turnout.driver}
+    pins = [(turnout.switch, pin.name) for pin in wiring.part_of(turnout.switch).pins]
+    inputs = [r for r in pins if wiring.pin(r).type == "power_in" and not _is_return(wiring, r)]
+    outputs = [r for r in pins if wiring.pin(r).type == "power_out"]
+    controls = [r for r in pins if wiring.pin(r).type == "input"]
+    missing: List[str] = []
+
+    # The servo's power net (NEW-5, R268-V2, A6b, A6c).
+    wrong, unknown = _extras(wiring, net, set(_same_conductor(wiring, turnout.power)) | set(outputs))
+    returns = [e for e in wrong if _is_return(wiring, e[0])]
+    if returns:
+        return f"{power} is on a ground or return pin ({_texts(returns)}), so the servo supply is shorted.", []
+    servos = [e for e in wrong if e[0][0] != turnout.actuator and _part(wiring, e[0][0]) in SERVO_PARTS]
+    bypass = [e for e in wrong if e not in servos]
+    if bypass:
+        return (f"Another output, supply or driven pin ({_texts(bypass)}) is wired straight to {power}, bypassing "
+                "the switch, so the servo may always be powered (D-579)."), []
+    if servos:
+        shared = ", ".join(dict.fromkeys(_name(wiring, r[0]) for r, _ in servos))
+        return (f"The switch {switch} also feeds {shared}; each turnout needs its own switch (D-579, D-527)."), []
+    if unknown:
+        missing.append(_need(turnout, f"what else is on the net of {power}: {_texts(unknown)} is not followed"))
+    named = _named_supply(wiring, net, supply=True)
+    if named:
+        missing.append(_need(turnout, f"what the net of {power} joins: {named}"))
+
+    # One channel only: which input and control belong to which output is not recorded (R268-A6e).
+    if any(len({tuple(_same_conductor(wiring, r)) for r in group}) > 1 for group in (inputs, outputs, controls)):
+        missing.append(_need(turnout, f"which input, output and control pin of the switch {switch} are one channel (the "
+                                      "model records no channels)"))
+
+    # The switch's supply input.
+    fed = [nets[r] for r in inputs if r in nets]
+    feeds = [r for n in fed for r in n.pins if r[0] != turnout.switch and _is_dc_output(wiring, r)]
+    if not feeds:
+        missing.append(_need(turnout, f"a wire from a dc supply output to an input of the switch {switch}"))
+    elif all(_part(wiring, r[0]) in SWITCH_PARTS for r in feeds):
+        missing.append(_need(turnout, f"a supply output feeding the switch {switch} (it is fed only by another "
+                                      "switch's output, which is not followed)"))
+    shorted = [r for n in fed for r in n.pins if _is_return(wiring, r) and any(r in (w.a, w.b) for w in wiring.wires)]
+    if feeds and shorted:
+        return (f"The supply input of the switch {switch} is on a ground or return pin "
+                f"({', '.join(_pin_name(wiring, *r) for r in shorted)}), so its supply is shorted."), []
+
+    # The control input (NEW-4, R268-V2, A6a, A6d): one controller output, never a turnout's driver pin.
+    drivers = {r for t in wiring.turnouts for d in t.driver for r in _same_conductor(wiring, d)}
+    driven = False
+    for ref in controls:
+        control = nets.get(ref)
+        if control is None:
+            continue
+        own = [r for r in control.pins if r[0] in controllers and r not in drivers and wiring.pin(r).type in DRIVING_PINS
+               and r[1] in DRIVE_PINS.get(_part(wiring, r[0]), (r[1],))]
+        allowed = set(_same_conductor(wiring, ref)) | {r for o in own[:1] for r in _same_conductor(wiring, o)}
+        wrong, unknown = _extras(wiring, control, allowed)
+        if wrong and not own and all(r[0] not in controllers and wiring.pin(r).type in DRIVING_PINS
+                                     and r not in drivers for r, _ in wrong) and len(wrong) == 1:
+            missing.append(_need(turnout, f"the control input of the switch {switch} on the turnout's own controller; "
+                                          f"{_texts(wrong)} is another board, which is not modelled yet"))
+        elif wrong:
+            return (f"The control input of the switch {switch} is also on {_texts(wrong)}, so the servo may be powered "
+                    "when this turnout is not moving (D-579)."), []
+        if unknown:
+            missing.append(_need(turnout, f"what else is on the control input of the switch {switch}: {_texts(unknown)} "
+                                          "is not followed"))
+        named = _named_supply(wiring, control)
+        if named:
+            missing.append(_need(turnout, f"what the control input of the switch {switch} joins: {named}"))
+        driven = driven or bool(own)
+    if not driven:
+        missing.append(_need(turnout, f"a wire from a controller output to the control input of the switch {switch}"))
+    return "", missing
+
+
 def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     subject, check = _subject(turnout), "actuator power"
     servo = _is_servo(wiring, turnout)
@@ -333,7 +417,7 @@ def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                              f"The power pin {cm.describe_pin(wiring, turnout.power)} is not on the actuator "
                              f"{_name(wiring, turnout.actuator)}.")
         pin = wiring.pin(turnout.power)
-        if pin.type != "power_in" or _is_ground(pin.name):
+        if pin.type != "power_in" or _is_return(wiring, turnout.power):
             return cc.Result(subject, check, cc.FAIL,
                              f"{cm.describe_pin(wiring, turnout.power)} ({pin.type}) is not the actuator's "
                              "supply input.")
@@ -372,44 +456,10 @@ def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
                                  f"{cm.describe_pin(wiring, turnout.power)} is not wired to an output of the switch "
                                  f"{_name(wiring, turnout.switch)}, so the servo supply is not switched (D-579).")
             else:
-                bypass = [_pin_name(wiring, p, n) for p, n in net.pins
-                          if p != turnout.switch and wiring.pin((p, n)).type == "power_out"]
-                if bypass:
-                    return cc.Result(subject, check, cc.FAIL,
-                                     f"Another output ({', '.join(bypass)}) is wired straight to "
-                                     f"{cm.describe_pin(wiring, turnout.power)}, bypassing the switch, so the servo "
-                                     "is always powered (D-579).")
-                shared = [_name(wiring, p) for p in dict.fromkeys(p for p, _ in net.pins)
-                          if p not in (turnout.actuator, turnout.switch, turnout.power[0]) and _part(wiring, p) in SERVO_PARTS]
-                if shared:
-                    return cc.Result(subject, check, cc.FAIL,
-                                     f"The switch {_name(wiring, turnout.switch)} also feeds {', '.join(shared)}; "
-                                     "each turnout needs its own switch (D-579, D-527).")
-                inputs = [(turnout.switch, pin.name) for pin in wiring.part_of(turnout.switch).pins
-                          if pin.type == "power_in"]
-                feeds = [r for ref in inputs if nets.get(ref) is not None for r in nets[ref].pins
-                         if r[0] != turnout.switch and wiring.pin(r).type == "power_out"]
-                if not feeds:
-                    missing.append(_need(turnout, f"a wire from a supply output to an input of the switch "
-                                                  f"{_name(wiring, turnout.switch)}"))
-                elif all(_part(wiring, r[0]) in SWITCH_PARTS for r in feeds):
-                    missing.append(_need(turnout, f"a supply output feeding the switch {_name(wiring, turnout.switch)} "
-                                                  "(it is fed only by another switch's output, which is not followed)"))
-                # NEW-4: the control input must reach a controller output and must not be tied on.
-                controls = [(turnout.switch, pin.name) for pin in wiring.part_of(turnout.switch).pins
-                            if pin.type == "input"]
-                tied = [_pin_name(wiring, p, n) for ref in controls if nets.get(ref) is not None
-                        for p, n in nets[ref].pins
-                        if wiring.pin((p, n)).type == "power_out" or (p, n) in inputs]
-                if tied:
-                    return cc.Result(subject, check, cc.FAIL,
-                                     f"The control input of the switch {_name(wiring, turnout.switch)} is tied to "
-                                     f"{', '.join(tied)}, so the switch is always on and the servo always powered "
-                                     "(D-579).")
-                if not any(nets.get(ref) is not None and any(p in controllers and wiring.pin((p, n)).type in DRIVING_PINS
-                                                             for p, n in nets[ref].pins) for ref in controls):
-                    missing.append(_need(turnout, f"a wire from a controller output to the control input of the "
-                                                  f"switch {_name(wiring, turnout.switch)}"))
+                fault, facts = _check_switching(wiring, turnout, net)
+                if fault:
+                    return cc.Result(subject, check, cc.FAIL, fault)
+                missing += facts
     if not turnout.driver:
         missing.append(_need(turnout, "driver (to check that the switch is not the controller)"))
     if turnout.actuator is not None and not _servo_actuator(wiring, turnout):
@@ -425,8 +475,8 @@ def check_power(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     switch = wiring.places[turnout.switch]
     return cc.Result(subject, check, cc.OK,
                      f"Servo supply {cm.describe_pin(wiring, turnout.power)} switched by {switch.ref} {switch.title} "
-                     "per move, its control input on a controller output; spring held. A path through a "
-                     "non-bridged part (a series diode or resistor) is not seen. The switching part and its pin "
+                     "per move, its control input on a controller output; spring held. Nothing else is on either net "
+                     "(a series diode or resistor there would read CANNOT CHECK). The switching part and its pin "
                      "still need a datasheet check before the build (D-579, D-527).")
 
 
