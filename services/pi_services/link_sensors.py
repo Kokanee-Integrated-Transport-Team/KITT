@@ -250,8 +250,8 @@ def sensor_rows(state, now: float, fmt_age, system: Optional[ls.System] = None,
                               {"LOCO": f"{layout.prog_text()} ({seen.how})", "empty": f"empty ({seen.how})"}.get(
                                   prog, "unknown"),
                               Reading(layout.prog_text(), seen.ts, seen.ts, mono=seen.mono, since_mono=seen.mono) if seen.ts is not None else None,
-                              None, ["Read by prog_reader when the CSB1 port is free, and after power-on",
-                                     "current on the programming track."]))
+                              None, ["Read by prog_reader, after YES typed at its terminal, when the CSB1",
+                                     "port is free and after power-on current on the programming track."]))
 
     if layout is not None:
         channels = layout.diagram.mega_channels

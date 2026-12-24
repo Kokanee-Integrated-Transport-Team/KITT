@@ -98,10 +98,15 @@ class ScheduleTests(unittest.TestCase):
 
     def test_prog_reader_and_placeholder_delivery(self) -> None:
         self.f.process(77, "python3", "-m", "services.pi_services.prog_reader", "--arm-live")
-        (self.f.data / lsc.PROG_LOG).write_text("05:56:37 read: loco 6313 is on the programming track\n")
+        # A log left by the login autostart of earlier installs: nothing writes it now, so it is not a last read.
+        (self.f.data / "prog_reader.log").write_text("05:56:37 read: loco 6313 is on the programming track\n")
         jobs = self.jobs()
-        self.assertEqual(jobs["prog_reader"].status, lsc.RUNNING)
-        self.assertIn("6313", jobs["prog_reader"].last)
+        job = jobs["prog_reader"]
+        self.assertEqual(job.status, lsc.RUNNING)
+        self.assertNotIn("6313", " ".join([job.last, job.next, *job.details]))
+        self.assertEqual(job.next, "after YES at its terminal")      # not "on its own" (PR #275)
+        self.assertTrue(any("asks for YES before each read" in d for d in job.details))
+        self.assertFalse(any("on its own" in text for text in (job.when, job.next, job.last, *job.details)))
         self.assertEqual(jobs["delivery"].status, lsc.PLACEHOLDER)
 
     def test_flashed_sketch_routes_and_automations(self) -> None:
