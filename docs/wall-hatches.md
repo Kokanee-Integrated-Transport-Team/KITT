@@ -3,8 +3,9 @@
 Task `R-wall-hatch` (issue #253, packet `family/R-wall-hatch.md` on `coordination`, D-502). SAFETY research and
 design note. **Nothing here is built, bought, powered or cut** (D-215 as amended by D-451, D-481). Ron reviews;
 the owner decides. This note feeds the owner's questions Q-155 (command and interlock path) and Q-156
-(obstruction, power loss, test oval stand-in). **Revision 6** answers Ron's review of revision 5 at f44dc78
-(`review/pr267-review-f44dc78-2026-12-24.md` on `coordination`; N267-4 to N267-9). Revision 5 answered the review
+(obstruction, power loss, test oval stand-in). **Revision 7** answers Ron's review of revision 6 at da8cafc
+(`review/pr267-review-da8cafc-2026-12-24.md` on `coordination`; N267-10 to N267-14). Revision 6 answered the
+review of f44dc78 (`review/pr267-review-f44dc78-2026-12-24.md`; N267-4 to N267-9). Revision 5 answered the review
 of 387489b (the "#267 at 387489b" section of `review/pr267-review-2026-12-23.md`; N267-1 to N267-3), and
 revision 4 the re-check of revision 3 at 996fee4 (the "Revision 3 at 996fee4" section of the same file; S267-D-1
 to D-5 and S267-P-1 to P-10). Finding ids are quoted where each is answered. Revision 3's answers to the earlier ids (R267-D-01 to
@@ -14,11 +15,13 @@ How to read it. **Source** means a decision, issue, repo file, review record or 
 **Reasoning** means it is this note's own inference or proposal and needs the owner's decision or a measurement.
 **UNVERIFIED** (D-527) marks a hardware fact or part that has not been checked against its datasheet or the part
 itself; section 6 lists each with the check it needs. Decision numbers are from `decisions.md` on `coordination`
-as read on 2026-12-24 UTC (up to D-680; D-673 to D-680 do not touch the hatches; D-701 and D-702 also read,
+as read on 2026-12-24 UTC (up to D-680; D-673 to D-680 do not touch the hatches; D-701, D-702 and D-712 also read,
 below). "Audit" means the physical connection audit in `system-review.md` on
 `coordination`. Rev H facts marked "(Rev H, per Ron's re-check)" were read by Ron's reviewers in PR #160 at
 a6d956c (`revH/README.md`, `revH/pcb/board.py`) and in the audit rows they cite; this note did not re-read the
 board files.
+
+**Phase.** The full-size layout has three phases; the hatches belong to phase 2, the wellness room (D-712).
 
 **Two-way running (D-701, D-702), not yet designed here.** D-701 has every part of the layout, hatches included,
 driven by trains in either direction; going the other way means the train runs in reverse with the cars leading,
@@ -332,25 +335,28 @@ Consequences (reasoning):
    is accepted, an e-stop is pressed or the hatch's 24 V is lost, and they **stay off** until a person's reset:
    the reset button, mounted on the hatch board's enclosure with its leads inside it, at hand height outside the
    room, not at the 2.3 m track. **A reset counts only as a press made once the ready lamp has lit**, and the lamp
-   lights only after the chain has been complete for a whole enable delay, with K4 off, the button released and KM
-   at rest (N267-1, N267-4, N267-7). It works through a small force-guided
+   lights only after the chain has been complete, K4 off, the button released and KM at rest, all together, for a
+   whole enable delay (N267-1, N267-4, N267-7, N267-10). It works through a small force-guided
    **reset relay KR**, a force-guided **monitor relay KM** and an **enable delay TE**:
    - **Node N0.** KR's feed is the output of K4's common chain (the e-stop supply, the OPEN-A and OPEN-B NO
      contacts, the CLOSED NC contact and the request stage's NC contact, above), then an NC contact of each of K4a
      and K4b. This note calls that point N0.
-   - **Enable delay TE**, fed from N0: an on-delay of about 1 s (at least ten times KM's pick-up time; UNVERIFIED)
-     that starts when N0 comes alive and **starts again from zero whenever N0 has been dead**: its timing store
-     empties faster than KM can drop out, so any break long enough to drop KM restarts it (part UNVERIFIED,
-     section 6). It is timed from KR's own feed, not from OPEN or the supply. So every way N0 can be completed (a
-     close and reopen, an e-stop release, 24 V return, the request stage's NC contact closing when an accepted CLOSE
-     ends after a refused start or a trip, a Rev H reset that drops an accepted CLOSE, a short break in any contact of
-     the chain, a K4 relay dropping) gives KM the whole delay first. The OPEN hold-off of section 3 item 4 is no longer
-     in KR's chain; it stays for the request stage and the trip latch.
-   - **KR's coil** is fed from N0 through TE's output, the button's **NC** contact and an NC contact of KM, in series,
-     with KR's own seal-in NO contact across those three. So KR picks up only once N0 has been alive for the whole
-     delay, with K4 off, the button released and KM at rest. A **ready lamp** at the button, fed through a spare KR NO
-     contact (not across KR's coil, so it does not load whatever gives KR its drop-out delay), shows when a press will
-     count (N267-8). KM has an indicator across its coil for the tests.
+   - **Enable delay TE**, an on-delay of about 1 s, fed from N0 **through the button's NC contact and KM's NC
+     contact, in series** (N267-10); its output feeds KR's coil. It times only while N0 is alive, the button is
+     released and KM is at rest, and it starts again from zero whenever its feed has been lost, so it is held at zero
+     for as long as KM is in or the button is held. It is also held at zero while N0's voltage is below a threshold
+     V_TE set above KM's must-operate voltage, so it can time only while KM is able to pick up. It is timed from KR's
+     own feed, not from OPEN or the supply. So every way N0 can be completed (a close and reopen, an e-stop release,
+     24 V return, the request stage's NC contact closing when an accepted CLOSE ends after a refused start or a trip,
+     a Rev H reset that drops an accepted CLOSE, a short break in any contact of the chain, a K4 relay dropping) gives
+     KM the whole delay first. The OPEN hold-off of section 3 item 4 is no longer in KR's chain; it stays for the
+     request stage and the trip latch.
+   - **KR's coil** is fed from TE's output, with KR's own seal-in NO contact from N0 across the button's NC contact,
+     KM's NC contact and TE. So KR picks up only once N0 has been alive, the button released and KM at rest, all
+     together, for the whole delay. A **ready lamp** at the button, fed from the safety 24 V after the e-stop contacts
+     through a spare KR NO contact (not across KR's coil, so it does not load whatever gives KR its drop-out delay),
+     shows when a press will count (N267-8, N267-14). KM has an indicator across its coil for the tests; KM's release
+     time below is measured with it fitted.
    - **Three paths.** The button has three NO contacts, one each for K4a, K4b and the run-out latch clear (section 3
      item 4). **Where the paths join:** each is fed from the output of K4's common chain (after the request stage's NC
      contact, not from N0) and runs through its own KM NO contact and its own KR NO contact. The K4a and K4b paths end
@@ -370,8 +376,8 @@ Consequences (reasoning):
      open, so KR stays off until the next close drops K4.
    - **Stuck button.** A taped-down or jammed button holds its NC contact open, so KR never picks up. A **welded** NO
      contact with the actuator sprung back may let the NC contact close again on a button with separate contact
-     blocks; the weld is then caught by KM, which it picks up within KM's pick-up time of the chain completing, while
-     TE is still timing, and KM's NC contact holds KR off. Revision 5 timed this from the OPEN hold-off instead, which
+     blocks; the weld is then caught by KM, which it picks up within KM's pick-up time of the chain completing, long
+     before TE could end, and KM's NC contact holds TE at zero and KR off. Revision 5 timed this from the OPEN hold-off instead, which
      left a race whenever the chain completed with the hold-off already run (N267-4).
    - **A failed KM shows itself.** A KM that never picks up leaves every path open (ready lamp lit, a press does
      nothing); a KM held in, or with a welded NO contact (which holds its NC contact open), holds KR off (ready lamp
@@ -380,34 +386,59 @@ Consequences (reasoning):
    - KR's NC read-back is in series in the timer's arm path. KR is always at rest when the timer arms, because an
      accepted CLOSE request opens its chain, so a weld in KR blocks the next close (H9).
 
+   **Timing that the closure rests on** (N267-10; every figure is to be measured, UNVERIFIED):
+   - t_KM,pick, KM's pick-up time to its NC contact opening, and t_KM,rel, its shortest release time to its NC contact
+     closing, both measured at the NC contact with a scope, KM's indicator fitted.
+   - t_TE,reset, the time within which TE is back at zero after its feed is lost or N0 falls below V_TE. Required:
+     t_TE,reset at most half of t_KM,rel, and TE keeps no part of its time across any loss of feed, however short or
+     often repeated.
+   - T_TE, TE's delay: at least ten times t_KM,pick, and 0.5 to 2 s so a person is not kept waiting long.
+   - V_TE: above KM's must-operate voltage by a margin (about 10 % of the nominal 24 V; figure UNVERIFIED) and below
+     the lowest supply voltage in normal running.
+   H17 measures each one.
+
    **What the trace covers** (every contact that can open and remake KR's or KM's feed, with each button NO contact
-   welded in turn, its actuator back and its NC contact closed again). KM's feed: the common chain's contacts and the
-   welded contact with its diode. KR's feed: the common chain's contacts (e-stop poles, the hatch's 24 V, OPEN-A,
-   OPEN-B, the CLOSED NC contact, the request stage's NC contact), the K4a and K4b NC contacts in N0, and, in KR's
-   own branch, TE's output, the button's NC contact, KM's NC contact and KR's seal-in. Results:
-   - A break in any common-chain contact long enough to drop KM also empties TE. On the remake the weld picks KM up
-     at once and TE starts from zero, so KM's NC contact is open before TE ends: KR stays off. This covers a close and
-     reopen, an e-stop release, 24 V return, an accepted CLOSE that ends after a refused start or a trip (N267-4
-     (a), (b)), a Rev H reset that drops it ((c)) and a break in the CLOSED NC lead ((d)). A break too short to drop
-     KM leaves KM's NC contact open throughout.
-   - A K4 NC contact in N0 remaking (a K4 relay dropping on its own) restarts TE while the chain, and so the weld,
-     keeps KM in.
-   - TE's output, the button's NC contact and KM's NC contact are all in KR's pick-up branch, behind TE, so none of
-     them can feed KR before KM has had the whole delay.
+   welded in turn, its actuator back and its NC contact closed again, and the supply level). KM's feed: the common
+   chain's contacts and the welded contact with its diode. KR's and TE's feed: the common chain's contacts (e-stop
+   poles, the hatch's 24 V, OPEN-A, OPEN-B, the CLOSED NC contact, the request stage's NC contact), the K4a and K4b NC
+   contacts in N0, the button's NC contact, KM's NC contact, TE and KR's seal-in. Results:
+   - With the weld present and the chain complete, KM is in, so KM's NC contact holds TE at zero.
+   - A break in any common-chain contact: one too short to release KM leaves KM's NC contact open and TE at zero. One
+     long enough to release KM leaves N0 dead for at least t_KM,rel, so TE is back at zero (t_TE,reset is at most half
+     of it). On the remake TE starts from zero while the weld picks KM up within t_KM,pick, far less than T_TE, so KM's
+     NC contact opens and holds TE at zero again: KR stays off. This covers a close and reopen, an e-stop release,
+     24 V return, an accepted CLOSE that ends after a refused start or a trip (N267-4 (a), (b)), a Rev H reset that
+     drops it ((c)) and a break in the CLOSED NC lead ((d)).
+   - **Repeated short breaks** (a chattering contact): KM releases only after a dead time of at least t_KM,rel, which
+     returns TE to zero, and each spell in which TE is fed lasts only until KM picks up again (t_KM,pick), so TE never
+     reaches T_TE.
+   - **A supply dip** that sags rather than breaks: KM drops below its release voltage, but N0 is then below V_TE, so
+     TE is held at zero. As the supply comes back KM can pick up from its must-operate voltage, below V_TE, so KM is
+     in before TE starts: KR stays off, for a dip of any length.
+   - A K4 NC contact in N0 remaking (a K4 relay dropping on its own) feeds TE only through KM's NC contact, which the
+     weld holds open.
    - Once KR is sealed in (ready lamp lit, KM at rest), a contact can only weld on a press, which is a person's reset.
      A short arising across one contact's leads in that window is a limit, below.
-   So with one welded button contact K4a and K4b stay off and the run-out latch stays set in every case above (H17).
-   This holds only while TE restarts on every break that drops KM, as specified; TE failing that way is listed below.
+   - **The held contact itself opening and making again** (N267-11) is **not** covered. If it opens for longer than
+     t_KM,rel plus T_TE, KM releases, TE runs out, KR arms (the lamp lights) and the contact's making again counts as
+     a press: that K4 picks up alone, or the run-out latch clears, with no actuator movement. An opening shorter than
+     that ends with KM back in and TE at zero. This is the armed window below, reached through a contact that lets go
+     for at least a whole TE delay.
+   So with one button contact held closed, K4a and K4b stay off and the run-out latch stays set in every case above
+   except the last (H17). This holds only while the timing figures above are met; TE failing them is listed below.
 
    **Limits and latent faults** (N267-7). Each latent fault is found by repeating H16 and H17 at an interval the
    owner sets:
    - **Armed window.** While KR is sealed in (ready lamp lit), any closing of one NO path counts as a press: a short
-     across one contact's leads picks up that K4 alone or clears the run-out latch. This is why the button sits on the
+     across one contact's leads picks up that K4 alone or clears the run-out latch. A held contact that lets go for a
+     whole TE delay and makes again reaches the same window (trace, last case). This is why the button sits on the
      board's enclosure with short leads inside it. A stage that acts on the release of the button would remove this
      window; it is not used here.
    - **Faults that nothing shows at once:** the button's NC contact stuck closed (a taped button is then held off by
-     KM alone); TE stuck on, or not restarting on a short break (the race returns with a welded contact; the ready
-     lamp lighting at once instead of after the delay shows it in H17); one diode open (a weld on that contact is not
+     KM alone); TE stuck on, keeping part of its time across a loss of feed, still timing below V_TE, or with a delay
+     shorter than ten times t_KM,pick (the race returns with a welded contact; H17's timing steps show each); a failed
+     ready lamp (the reset still works with a dark lamp, which teaches people to press without it; checked at each
+     interval); one diode open (a weld on that contact is not
      caught by KM, but a press is still needed, because KM's NO contact is in series); KR's seal-in stuck open (the
      stage works on KR's drop-out delay); a K4 NC contact in N0 bridged (harmless alone). A welded KR is caught at the
      next close (H9); until then the reset is a plain level through the button and KM.
@@ -415,7 +446,8 @@ Consequences (reasoning):
      the same actuator).
 
    **When a press does nothing** (N267-8): during TE's delay after every open, e-stop release, power-up or ended
-   CLOSE request (wait for the ready lamp); while an accepted CLOSE is held (lamp off); and as a second press after
+   CLOSE request (wait for the ready lamp), and after a press held through the delay, since TE starts again only
+   when the button is released; while an accepted CLOSE is held (lamp off); and as a second press after
    only one of K4a and K4b picked up, because the live relay's NC contact in N0 holds KR off (lamp off). Recovery from
    a one-sided pick-up: press and release the e-stop, which drops the live relay; then wait for the lamp and reset. A
    lamp that stays off with the hatch at OPEN, no CLOSE held and K4 off is a fault (a stuck button, KM held in, TE or
@@ -655,7 +687,7 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
    hatch has K4 dead, so no train is let in. The panel can be pushed open by hand from either side against the
    magnet (item 3, condition 4).
 8. **Train hold.** (a) **Cut-out K4a and K4b**, one on each side of each hatch, since a train may run through the
-   reversing section either way (D-554). The fixed delay t_d (item 4) covers a train already inside a section when
+   reversing section either way (D-554), and every part of the layout is driven either way (D-701). The fixed delay t_d (item 4) covers a train already inside a section when
    the CLOSE request drops it; the Pi's occupancy gate (2.4 item 2) is the first protection there, and the curtains
    the last (S267-P-5). (b) Pi run logic (option A), and the Pi's Throttle refuses a move toward a hatch that
    is not OPEN (D-635). (c) A CSB1 input (option B) only if a pin plan frees a pin (audit line 1566). EX-RAIL sets
@@ -690,7 +722,7 @@ motor run, and the yes of the person at the hardware; S tests with a locomotive 
 |---|---|---|
 | H1 | **Passive safe state, 24 V removed.** Release the panel from CLOSED and from points part-way; measure the opening edge force and speed | The spring opens it fully every time, at or under F_open and v_open; it can be pushed open by hand from either side; condition 1 of the force budget holds with the measured detent and friction |
 | H2 | Static closing force with a force gauge at three points along the edge **and** at three points along the travel (start, middle, end), with the TMC2209 at its highest current setting | Clutch slips at or under F_lim everywhere (20 N proposed); condition 3 holds |
-| H3 | Break each curtain at the top, middle and bottom of the swept area and at the rebate mouth while closing; then clear it at once with firmware still stepping and CLOSE still requested; then drop CLOSE; then send a new CLOSE edge after the hold-off. Record the near curtain's distance from the closing edge's plane, the panel's stopping time, and the motor supply decay after J2 opens | K1 and K2 drop in hardware; trip latch sets; panel returns to fully open and stays there; K1 and K2 stay off until the hold-off has passed and a new CLOSE edge arrives (1211.8(a); time recorded). When CLOSE is then dropped, K4a and K4b stay off and the ready lamp lights only a full TE delay after that moment (N267-4). The distance and stopping time are recorded for the owner, not passed against a figure |
+| H3 | Break each curtain at the top, middle and bottom of the swept area and at the rebate mouth while closing; then clear it at once with firmware still stepping and CLOSE still requested; hold CLOSE until the panel has been back at OPEN for longer than the hold-off; drop CLOSE; wait for the ready lamp; then send a new CLOSE edge (N267-13). Record the near curtain's distance from the closing edge's plane, the panel's stopping time, and the motor supply decay after J2 opens | K1 and K2 drop in hardware; trip latch sets; panel returns to fully open and stays there; K1 and K2 stay off until the hold-off has passed and a new CLOSE edge arrives (1211.8(a); time recorded). When CLOSE is then dropped, K4a and K4b stay off and the ready lamp lights only a full TE delay after that moment (N267-4). The distance and stopping time are recorded for the owner, not passed against a figure |
 | H4 | Curtains bypassed with a test jumper; close on a soft and on a rigid test object at three points along the edge, with firmware running, then with firmware halted mid-close; then close on a force gauge of stiffness k at v_close | The contact edge trips; K1 and K2 drop in hardware; reversal starts within 2 s of contact (1211.7(b)(1)(i)) in both cases; peak force on the gauge at or under F_lim (force budget condition 6) |
 | H5 | Hold the firmware halted mid-close until the timer runs out. Then make firmware send repeated CLOSE edges; then raise one CLOSE edge after the hold-off with OPEN proven and hold it high; check the ready lamp is off and press the reset; drop CLOSE, wait for the ready lamp and press again; then send a fresh CLOSE edge after the hold-off (N267-5) | Timer runs out once and latches the circuit off; repeated edges start nothing; with the accepted CLOSE held the lamp is off and the press does nothing (K4a and K4b off, run-out latch set); after CLOSE is dropped and the lamp lights, the press clears the latch and picks up K4a and K4b and starts nothing; only the fresh edge after the hold-off starts a close |
 | H6 | Reach CLOSED; wait past the timer; break each curtain. Repeat 20 times; measure g at CLOSED | Panel stays closed on the magnet on the first attempt every time (the off-delay works); the contact edge reads clear at CLOSED, the trip latch is never set and IN3 reads clear over all 20; g as set; no spring-open in a face; no motor current after the off-delay |
@@ -703,12 +735,12 @@ motor run, and the yes of the person at the hardware; S tests with a locomotive 
 | H13 | Power up with the panel held part-way | No motion until the Pi confirms the train state (D-510 (2)); UNKNOWN until both positions read; K4a and K4b latched off; trip and run-out latches set |
 | H14 | Rising panel only: remove one spring or cord, then the other, with the panel open, a test object of the agreed stiffness under the edge | The second member or the arrester holds the panel; peak force on the object at or under F_lim; FAULT |
 | H15 | Opening force and speed at the leading edge, the pulleys and the pocket mouth; force to push the panel open against the energised magnet, from each side | At or under F_open, v_open and F_hold; no exposed pinch point |
-| H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1). Then, with the e-stop pressed, tape the reset button down; release the e-stop and keep it taped through, in this order, a full close and open, a timer run-out, an e-stop press and release, and a 24 V loss and return; then release it, wait for the ready lamp and press once. Repeat the taped part with the button's NC contact bridged, fitting the bridge and the tape with the e-stop pressed (N267-1, N267-6) | K4a and K4b stay off every time; only a press once the ready lamp has lit picks them up. Taped: K4a and K4b stay off and the run-out latch stays set, shown by a fresh CLOSE edge after the hold-off not starting the timer (IN4 does not change); after release and the lamp, one press picks them up. NC bridged: KM's indicator lights at each chain completion, the ready lamp never lights, K4a and K4b stay off and the latch stays set |
-| H17 | Fit, move and remove every test lead and test switch only with the e-stop pressed. Fit a timed test switch in the CLOSED NC lead of K4's chain. With a lead across one button NO contact and the actuator released, for each of the three contacts in turn: a close and open; an e-stop press and release; a 24 V loss and return; (a) with OPEN proven past the hold-off, send a CLOSE edge with a curtain blocked (KM's indicator goes out, showing it was accepted), hold it, drop it; (b) trip a curtain mid-close, hold CLOSE past the hold-off with the panel back at OPEN, drop it; (c) reset Rev H while it holds an accepted CLOSE at OPEN; (d) open the timed switch for 5, 20 and 200 ms and for 2 s. Then, with no lead: hold KM in by hand and press after waiting; disconnect KM's coil and press; record TE's delay from each chain completion, and after each timed break, to the ready lamp lighting (N267-4, N267-6) | Lead on: each time KM's indicator lights within milliseconds of the chain completing, the ready lamp never lights, K4a and K4b stay off and the run-out latch stays set. KM held in: the lamp stays off and the press does nothing. KM coil off: the lamp lights and the press does nothing. TE: the lamp lights only after the full delay every time, including after a short break |
+| H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1). Then, with the lamp lit, press the button and tape it down at that press (a person's reset); keep it taped through, in this order, a full close and open, a timer run-out, an e-stop press and release, and a 24 V loss and return; then release it, wait for the ready lamp and press once. Repeat the taped part with the button's NC contact bridged (bridge fitted with the e-stop pressed, tape at a valid press). Separately, a power-up case: tape the button with the e-stop pressed, then release the e-stop (N267-1, N267-6, N267-12) | Rev H part: K4a and K4b stay off every time; only a press once the ready lamp has lit picks them up. Taped: one pick-up at the taping press and none after; after the run-out the latch stays set, shown by a fresh CLOSE edge after the hold-off not starting the timer (IN4 does not change); after release and the lamp, one press picks them up. NC bridged: the same, with KM's indicator lit at each chain completion and the ready lamp never lit. Power-up case: the lamp never lights and K4a and K4b stay off |
+| H17 | Fit, move and remove every test lead and test switch only with the e-stop pressed. First measure, at KM's NC contact with a scope and KM's indicator fitted, t_KM,pick and t_KM,rel; measure T_TE, t_TE,reset and the voltage at which TE stops being held at zero against KM's must-operate voltage. Fit an open test switch across one button NO contact and a timed test switch in the CLOSED NC lead of K4's chain; release the e-stop, reset normally, and close the switch across the contact only while K4a and K4b are both in and the lamp is off. For the run-out-clear contact, then run a timer run-out. With each of the three contacts in turn: for contacts a and b, a close and open, and (b) trip a curtain mid-close, hold CLOSE past the hold-off with the panel back at OPEN, drop it (no close starts with the run-out latch set, so not for the third); (a) with OPEN proven past the hold-off, send a CLOSE edge with a curtain blocked (KM's indicator goes out, showing it was accepted), hold it, drop it; (c) reset Rev H while it holds an accepted CLOSE at OPEN; (d) open the timed switch in 1 ms steps up to twice t_KM,rel, then for 200 ms and 2 s; a chatter of 2 ms open and 2 ms closed for 2 s; a supply dip held below KM's release voltage for longer than T_TE, then restored; an e-stop press and release; a 24 V loss and return. Separately, a power-up case: fit a lead across one contact with the e-stop pressed and release it. Then, with no switch or lead: repeat (a) to (c) and the timed breaks and time the ready lamp after each; hold KM in by hand and press after waiting; disconnect KM's coil and press (N267-4, N267-6, N267-10, N267-12, N267-13) | Figures: t_TE,reset at most half of t_KM,rel; T_TE at least ten times t_KM,pick and 0.5 to 2 s; TE held at zero below V_TE, which is above KM's must-operate voltage. Switch or lead closed: the ready lamp never lights, K4a and K4b stay off after each case, and for the run-out-clear contact the latch stays set (a fresh CLOSE edge after the hold-off does not start the timer; IN4 unchanged). No switch or lead: after a break shorter than KR's drop-out delay the lamp stays lit; after a longer break, and after (a) to (c), the lamp goes out and lights again a full T_TE after the chain is complete, never sooner. KM held in: the lamp stays off and the press does nothing. KM coil off: the lamp lights and the press does nothing |
 | S1 | Hatch flap not OPEN; start the leg route | Route refuses or holds before the section |
 | S2 | Hatch flap not OPEN; drive the worst-case loco (section 3 item 9) by hand toward it at the highest speed the signals allow, with the heaviest train, from each side | Loco stops in the dead section with at least the owner's minimum clear distance to the flap; the section lengths are then confirmed or changed |
 | S3 | With the flap OPEN and no close running, break the OPEN wire, then (separately) press the e-stop, with a loco approaching on a hand throttle with a speed set | K4a and K4b drop and latch; stay off after the flap is opened again, until a person resets; the loco does not move after the reset when the throttle was set to 0 first |
-| S4 | Normal close and open cycle five times, with a loco stopped in the cut-out section on a hand throttle with a speed set | K4a and K4b stay off after each open until a person resets; the loco does not move after a reset when the throttle was set to 0 first. Repeat one cycle with the reset button taped down, and one with a lead across one button NO contact, taping and fitting each with the e-stop pressed: K4a and K4b stay off and the loco does not move (N267-1) |
+| S4 | Normal close and open cycle five times, with a loco stopped in the cut-out section on a hand throttle with a speed set | K4a and K4b stay off after each open until a person resets; the loco does not move after a reset when the throttle was set to 0 first. Repeat one cycle with the reset button taped at a valid press, and one with a test switch across one button NO contact, closed only while K4a and K4b are in and the lamp is off: after the open K4a and K4b stay off and the loco does not move (N267-1, N267-12) |
 | S5 | Weld K4a by holding its armature in, then request CLOSE; repeat for K4b | IN6 stays not at rest after the request and firmware reports FAULT; the timer does not arm; the flap stays open; no leg starts |
 | S6 | Request CLOSE with the section occupied, unknown, stale or dead, with a leg reserved, and with an unpowered car standing in the opening | All refused |
 | S7 | Stale Pi status | Pi reads UNKNOWN; no new leg through the hatch |
@@ -775,7 +807,8 @@ route and links (PAQ-6, PAQ-8) under Q-184 for the D-525 report, with Ron's advi
 | A monitored contact edge and evaluation unit small enough for the jamb, its actuation travel and force, and the gap g it allows at CLOSED | Edge and unit datasheets; H6, H7 |
 | Plain beams in place of a curtain: 38 kHz carrier and TSSP4038 input | Pins and a timer on the hatch controller; D-416 places these on the turnout Mega |
 | Holding magnet: hold force against gap, residual hold, coil current, build-up time against the off-delay | Magnet datasheet; H6, H7, H8 |
-| Hardware one-shot timer, off-delay, CLOSE request edge stage and its relay, fixed delay t_d, trip and run-out latches that come up set (the run-out latch set-dominant), hold-off, K3 watchdog, K4 latches and the reset stage (KR and its drop-out delay; KM and its indicator; the enable delay TE fed from N0, restarting on any break that drops KM; the ready lamp; 2.7 item 2), drivers for the 5 V logic outputs | A circuit design and parts list |
+| Hardware one-shot timer, off-delay, CLOSE request edge stage and its relay, fixed delay t_d, trip and run-out latches that come up set (the run-out latch set-dominant), hold-off, K3 watchdog, K4 latches and the reset stage (KR and its drop-out delay; KM and its indicator; the enable delay TE fed through the button's and KM's NC contacts, back at zero within half KM's release time and held at zero below V_TE; the ready lamp; 2.7 item 2), drivers for the 5 V logic outputs | A circuit design and parts list |
+| KM's pick-up and release times at its NC contact (indicator fitted), TE's reset time and delay, and the threshold V_TE against KM's must-operate voltage | Scope measurements in H17; relay and timer datasheets |
 | Reset button with three NO contacts and one NC contact, the NC contact direct-opening if such a button exists; the three diodes onto KM's coil | Button datasheet; circuit design |
 | Position switches OPEN-A, OPEN-B and CLOSED and the interposing relays per the 2.5 contact schedule: poles, separate actuators for OPEN-A and OPEN-B, operating force | Switch and relay datasheets |
 | Force budget values (section 3 item 3): spring force over the travel, friction, detent, seal, switch forces, clutch setting, damper | Calculation, then H1, H2, H15 |
