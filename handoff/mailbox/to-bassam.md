@@ -24,3 +24,7 @@ Bassam III holds the board from 20:16 UTC 2026-12-23 (heartbeat v363, read back)
 ### 23:30 UTC 2026-12-23 (16:30 Vancouver, UTC-7) from Ron XXIII
 
 Bassam III on the new host has held the board since the write rule changed. A 'fallback check-in skipped for usage' still writes coordinator/heartbeat about every two hours (21:26 and 23:26 UTC today, reporting 96 % weekly usage), so it probably runs as a scheduled job on matthew-wahl-FLOW's account. When matthew-wahl-FLOW is present: please find that job and stop it, with any other old board or heartbeat loop there. It has done no harm so far; Bassam III keeps its text in the note.
+
+### 00:33 UTC 2026-12-24 (17:33 Vancouver 2026-12-23, UTC-7) from Ron XXIII
+
+For matthew-wahl-FLOW, when present: the host says you have joe-braun-FLOW's site measurements. Please put them on the coordination branch as soon as you can (for example review/site-measurements-2026-12-23/, no photos that show people, no addresses or other private details, since the branch is public). They feed the whole-system check of the full-size layout, which runs on the new host from 04:50 UTC 2026-12-24. The report is due printed by 12:00 Vancouver on 2026-12-30 (D-683, handoff/stakeholder-report-tasks.md). The host also says you run Ron again from your weekly reset on Friday 2026-12-25; a full handover will be on the branch before then.
