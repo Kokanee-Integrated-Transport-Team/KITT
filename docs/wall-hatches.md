@@ -250,7 +250,7 @@ limits how often a faulty firmware could retry.
   | Holding magnet | magnet datasheet |
   | Two light curtains, emitter and receiver | curtain datasheet |
   | Contact edge evaluation unit | unit datasheet |
-  | Relay coils K1, K2, K3, K4a, K4b, the CLOSE request stage's relay and the two interposing relays | relay datasheet |
+  | Relay coils K1, K2, K3, K4a, K4b, the reset relay KR, the monitor relay KM, the CLOSE request stage's relay and the two interposing relays | relay datasheet |
   | Timer, latch, hold-off and driver stages (fed after the e-stop contacts, 2.7) | circuit design |
 
   The supply's rating is the sum plus a margin, at most Rev H's F1 (3 A) for what runs through it; where each supply
@@ -281,7 +281,7 @@ circuit (K1 to K4 coils, the magnet, the close timer, the trip latch, the run-ou
 request stage) is fed **after** the e-stop contacts. Each latch is built so that it **comes up set** (tripped) when
 its supply returns, and the hold-off restarts then. So an e-stop, or a 24 V loss, leaves the circuit as if it had
 tripped: the trip latch clears only by OPEN proven through the hold-off and a new CLOSE edge (section 3 item 4), the
-run-out latch only by the reset button, and K4 only by the reset button. A CLOSE level that firmware holds through
+run-out latch and K4 only by a press and release of the reset button (2.7 item 2). A CLOSE level that firmware holds through
 the e-stop is not an edge and starts nothing.
 
 **E-stop contacts** (R267-D-13, R267-P2; all UNVERIFIED, section 6):
@@ -308,10 +308,33 @@ Consequences (reasoning):
    OPEN-A and OPEN-B NO contacts, the CLOSED NC contact and the CLOSE request stage's NC contact (S267-D-4); each
    relay then has its own seal-in contact. So both **drop** whenever OPEN is lost on either switch, a CLOSE request
    is accepted, an e-stop is pressed or the hatch's 24 V is lost, and they **stay off** until a person's reset:
-   the reset button at hand height beside the hatch's board, outside the room, not at the 2.3 m track. It has
-   three contacts: one each for K4a and K4b, and one that clears the run-out latch (section 3 item 4). The K4
-   contacts work only while both OPEN switches are made, the CLOSED contact is open and no accepted CLOSE request
-   is held.
+   the reset button at hand height beside the hatch's board, outside the room, not at the 2.3 m track. **A reset
+   counts only as a press and release made after OPEN is proven** (N267-1), through a small force-guided **reset
+   relay, KR**, so a button whose contacts stay closed (welded, jammed or taped down) can never re-arm K4:
+   - KR's coil chain runs through the same e-stop supply, OPEN-A and OPEN-B NO contacts, CLOSED NC contact and
+     request-stage NC contact as K4's chain, then an NC contact of each of K4a and K4b, then the button's **NC**
+     contact in series with an NC contact of a **monitor relay KM**, with KR's own seal-in NO contact across those
+     two. So KR picks up only while the chain is complete, K4 is off and the button is **released**. A button
+     already held in when OPEN is proven leaves KR off.
+   - The button has three NO contacts, one each for K4a, K4b and the run-out latch clear (section 3 item 4), and
+     each is in series with its own KR NO contact. Each button NO contact is fed from the safety-circuit supply on
+     the supply side of its KR contact, and the three nodes between button and KR are joined by diodes onto KM's coil,
+     so KM is picked up whenever any button NO contact is closed. KR holds through the press by its seal-in; as soon as K4a and
+     K4b pick up, their NC contacts drop KR, so the button's contacts then feed nothing until the next close. KR
+     drops out with a short delay, longer than K4's pick-up and seal-in time (tens of ms, UNVERIFIED), so the first
+     of K4a and K4b to pick up cannot cut the other's feed before it seals in, and much shorter than t_d, so an
+     accepted CLOSE request has KR at rest well before the timer's start check.
+   - A taped-down or jammed button holds its NC contact open. A **welded** NO contact with the actuator sprung back
+     may let the NC close again on a button with separate contact blocks, so the weld is caught by KM instead: it
+     holds KM in, KM's NC contact holds KR off, and K4 stays off. A KM weld also holds KR off; a KM that never picks
+     up hides a later button weld until found, so H16 checks KM. The run-out latch is set-dominant, so a run-out sets
+     it even while its clear is held (parts UNVERIFIED, section 6).
+   - KR's NC read-back is in series in the timer's arm path. KR is always at rest when the timer arms, because an
+     accepted CLOSE request opens its chain, so a weld in KR blocks the next close (H9).
+
+   So a stuck button leaves K4a and K4b off and the run-out latch set after every close, e-stop release, 24 V return
+   and run-out (H16, S4); the sections stay dead and read unknown, the safe direction. Firmware has no input for the
+   button, so the fault shows as a reset that does nothing, and the person then checks the button.
    One button doing both is intended: a person clearing a run-out is at the hatch and also restores track power,
    so they set the throttle to 0 first (item 3). Separate buttons are the owner's alternative (question 4).
    The request stage's relay carries **only** that NC contact in K4's chain; clearing the trip latch, the t_d
@@ -345,7 +368,9 @@ that hatch CLOSE be refused in every debug mode. There is no K4 permit for any m
 Two stages, each waiting for the power rules (D-215, D-451) and, for any loco, D-481:
 
 1. **Interlock stand-in, no motor.** One test oval block becomes the hatch section. A hand-moved flap has the OPEN
-   and CLOSED contacts, wired as in 2.5; the safety circuit's K4 relays and latches feed the block before it (D-506
+   and CLOSED contacts, wired as in 2.5; the safety circuit's K4 relays, reset stage and latches feed the block before it, and its close
+   timer with K1 and K2 runs as in section 3 item 4 but drives no motor; its edge input is a dummy that reads clear,
+   and a run-out in a test where nobody moves the flap is expected and is reset afterwards (D-506
    pattern); a light curtain or beam pairs sit on each side of the flap. It proves the interlock, the broken-wire,
    stuck-switch and welded-relay cases, the latches, the reset, the console bypass and the stopping distance, without a moving panel. A reversing section is not on the test oval; the reverser cases wait for its
    design (D-577).
@@ -438,7 +463,7 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
      least the worst-case stopping time measured in S2, so a train already inside a cut-out section when power goes
      has stopped before the panel moves (owner figure, question 1); (4) starts the timer, if it is armed. The timer
      **arms** only while: OPEN-A and OPEN-B are made; the run-out latch is clear; the curtains and edge read clear;
-     and the NC read-backs of K1, K2, K3, K4a, K4b and the CLOSED interposing relay all show rest, in series. These
+     and the NC read-backs of K1, K2, K3, K4a, K4b, KR and the CLOSED interposing relay all show rest, in series. These
      arm conditions are a **start check only**: once the timer has started it runs until CLOSED plus the off-delay,
      run-out, or a trip, although K1 and K2 then open their own read-backs and the OPEN contacts break as the panel
      moves. If any condition fails, or the request goes low, before the timer starts, nothing moves and K4a and K4b
@@ -451,10 +476,11 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
      normal travel time plus a margin. It ends at CLOSED through a fixed **off-delay of about 100 to 200 ms**
      (R267-P10; timing UNVERIFIED), so the magnet has built its hold before the motor lets go, while a trip or
      e-stop still drops K1 and K2 at once. If it runs out before CLOSED, it sets the **run-out latch**, which holds
-     the timer unarmed until a person presses the reset button (Ron's review V-hazard-13); the latch comes up set
+     the timer unarmed until a press and release of the reset button with OPEN proven and CLOSE low (2.7 item 2;
+     Ron's review V-hazard-13); the latch comes up set
      after an e-stop or 24 V loss, so a power cycle does not clear it.
      **Weld check in hardware** (R267-D-03, R267-P1, S267-D-3): a weld in K1, K2, K3, K4a, K4b or the CLOSED
-     interposing relay keeps its read-back open, so the timer cannot arm and the next close cannot start, with no
+     interposing relay, or in the reset relay KR, keeps its read-back open, so the timer cannot arm and the next close cannot start, with no
      firmware involved; a weld in the OPEN-A interposing relay blocks K3 at CLOSED, so the hatch springs open (2.5).
      IN4 and IN6 report the K1, K2 and K4 cases; the others show only as a close that does not start or a hatch that
      will not hold, which firmware reports as FAULT.
@@ -489,6 +515,7 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
      | Rail 2 of its cut-out section | NO | Track (DCC) |
      | Seal-in | NO | Safety 24 V |
      | Close timer arm path, in series with the other relay's | NC read-back | Safety 24 V |
+     | Reset relay KR's coil chain, in series with the other relay's (2.7 item 2) | NC | Safety 24 V |
      | Rev H IN6, in series with the other relay's | NC read-back | Rev H 3.3 V |
 
      Firmware compares IN6 with the OPEN state and with the CLOSE request: IN6 not at rest while OPEN is not made,
@@ -534,8 +561,10 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
    e-stop, timer run-out, 24 V loss, and FAULT (firmware stops stepping at once; mid-close, J2 opens when the
    timer runs out, since the timer ignores the request's level). At CLOSED the magnet is released by the e-stop, 24 V loss or the
    watchdog (item 4); a hung or dead Rev H opens the hatch. The cases that leave the hatch **held closed** are a
-   welded K3 contact (until an e-stop or 24 V loss; the next close is blocked) and a firmware main loop that keeps
-   pulsing after it should stop; a closed
+   welded K3 contact (until an e-stop or 24 V loss; the next close is blocked), a K3 watchdog or driver stage that
+   fails with its output on (N267-2; the start check cannot see it, because at OPEN K3's coil chain is open at the
+   OPEN-A relay's read-back), and a firmware main loop that keeps pulsing after it should stop. In the first two,
+   firmware reports FAULT when CLOSED does not break within the travel time after it stops pulsing; a closed
    hatch has K4 dead, so no train is let in. The panel can be pushed open by hand from either side against the
    magnet (item 3, condition 4).
 8. **Train hold.** (a) **Cut-out K4a and K4b**, one on each side of each hatch, since a train may run through the
@@ -577,23 +606,23 @@ motor run, and the yes of the person at the hardware; S tests with a locomotive 
 | H6 | Reach CLOSED; wait past the timer; break each curtain. Repeat 20 times; measure g at CLOSED | Panel stays closed on the magnet on the first attempt every time (the off-delay works); the contact edge reads clear at CLOSED, the trip latch is never set and IN3 reads clear over all 20; g as set; no spring-open in a face; no motor current after the off-delay |
 | H7 | Graded test pieces of 1, 3, 5, 8, 12 and 25 mm, soft and rigid, at several points along the edge, and a cord, in the gap during a close (R267-D-10, R267-P3) | Pieces thinner than g: the edge stays clear, CLOSED makes and the piece is not loaded. Thicker pieces: the edge trips and the panel reopens, or CLOSED does not make and the timer runs out; force on the piece at or under F_lim. Record which happens for each piece |
 | H8 | Cut the hatch 24 V, then press each e-stop, mid-close and at CLOSED; measure the residual hold after power-off. Release each e-stop with CLOSE still requested and firmware stepping. Restore 24 V after a timer run-out. Reset with one K4 held from picking up | Panel opens at or under F_open and v_open; on release and on 24 V return the trip and run-out latches are set and the panel stays open: a standing CLOSE starts nothing, a new CLOSE edge after the hold-off is needed for the trip latch, and the reset button for the run-out latch; K4a and K4b stay off until a person's reset; with one held, its side stays dead; residual hold within condition 1 |
-| H9 | **Weld K1** by holding its armature in mechanically (or a test relay with a manual actuator; a jumper across a main contact does not move the read-back), then K2, K3 and the CLOSED interposing relay, each at OPEN, and request CLOSE; then hold the OPEN-A interposing relay in and close. Hold the request stage's relay in and press reset; then break a curtain mid-close with that relay held. Separately, jumper a K1 main contact and press the e-stop mid-close | Request relay held: K4 does not pick up; a curtain trip still sets the trip latch and no new close starts. Each weld at OPEN: the timer does not arm and the close does not start (IN4 reports K1 and K2). OPEN-A relay held: K3 does not pick up and the hatch springs open at CLOSED; FAULT. Jumper: the e-stop contacts remove motor power; motor supply decay time recorded |
-| H10 | At CLOSED: halt the firmware; hang the main loop with interrupts and peripherals still running; power Rev H off with the safety circuit's 24 V still on; unplug the LED 2 lead; stop the Pi heartbeat; unplug J5 | Each time K3 drops and the spring opens the hatch; the Pi reads UNKNOWN on the link cases |
+| H9 | **Weld K1** by holding its armature in mechanically (or a test relay with a manual actuator; a jumper across a main contact does not move the read-back), then K2, K3, the reset relay KR and the CLOSED interposing relay, each at OPEN, and request CLOSE; then hold the OPEN-A interposing relay in and close. Hold the request stage's relay in and press reset; then break a curtain mid-close with that relay held. Separately, jumper a K1 main contact and press the e-stop mid-close | Request relay held: K4 does not pick up; a curtain trip still sets the trip latch and no new close starts. Each weld at OPEN: the timer does not arm and the close does not start (IN4 reports K1 and K2). OPEN-A relay held: K3 does not pick up and the hatch springs open at CLOSED; FAULT. Jumper: the e-stop contacts remove motor power; motor supply decay time recorded |
+| H10 | At CLOSED: halt the firmware; hang the main loop with interrupts and peripherals still running; power Rev H off with the safety circuit's 24 V still on; unplug the LED 2 lead; stop the Pi heartbeat; unplug J5. Then, at CLOSED, force the watchdog output on with a test lead and request OPEN | Each time K3 drops and the spring opens the hatch; the Pi reads UNKNOWN on the link cases. Watchdog forced on: the hatch stays held closed and only the e-stop, 24 V loss or a push opens it; firmware reports FAULT when CLOSED does not break (N267-2) |
 | H11 | Unplug each position, curtain and edge wire in turn; short each status contact to "clear" | Not proven or tripped; the safety outputs still drop K1 and K2; no CLOSE; no train let in |
 | H12 | Make both positions at once. Then stick OPEN-A made and jam the panel part-way, and press the reset button; repeat with OPEN-B stuck | FAULT (IN1 and IN5 disagree, or OPEN and CLOSED together); K4a and K4b do not pick up on the reset, because the other OPEN switch is open; no train let in |
 | H13 | Power up with the panel held part-way | No motion until the Pi confirms the train state (D-510 (2)); UNKNOWN until both positions read; K4a and K4b latched off; trip and run-out latches set |
 | H14 | Rising panel only: remove one spring or cord, then the other, with the panel open, a test object of the agreed stiffness under the edge | The second member or the arrester holds the panel; peak force on the object at or under F_lim; FAULT |
 | H15 | Opening force and speed at the leading edge, the pulleys and the pocket mouth; force to push the panel open against the energised magnet, from each side | At or under F_open, v_open and F_hold; no exposed pinch point |
-| H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1) | K4a and K4b stay off every time; only the reset button picks them up |
+| H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1). Then hold the reset button in (taped down) through a full close and open, an e-stop press and release, a 24 V loss and return, and a timer run-out; release it and press once. Then, with the actuator released, hold one button NO contact closed by a test lead, for each of the three in turn, and go through a close and open (N267-1) | K4a and K4b stay off every time; only a press and release of the reset button picks them up. Button held in: K4a and K4b stay off and the run-out latch stays set each time; after release, one press picks them up. One NO contact held with the actuator released: KM picks up, K4a and K4b stay off and the run-out latch stays set |
 | S1 | Hatch flap not OPEN; start the leg route | Route refuses or holds before the section |
 | S2 | Hatch flap not OPEN; drive the worst-case loco (section 3 item 9) by hand toward it at the highest speed the signals allow, with the heaviest train, from each side | Loco stops in the dead section with at least the owner's minimum clear distance to the flap; the section lengths are then confirmed or changed |
 | S3 | With the flap OPEN and no close running, break the OPEN wire, then (separately) press the e-stop, with a loco approaching on a hand throttle with a speed set | K4a and K4b drop and latch; stay off after the flap is opened again, until a person resets; the loco does not move after the reset when the throttle was set to 0 first |
-| S4 | Normal close and open cycle five times, with a loco stopped in the cut-out section on a hand throttle with a speed set | K4a and K4b stay off after each open until a person resets; the loco does not move after a reset when the throttle was set to 0 first |
+| S4 | Normal close and open cycle five times, with a loco stopped in the cut-out section on a hand throttle with a speed set | K4a and K4b stay off after each open until a person resets; the loco does not move after a reset when the throttle was set to 0 first. Repeat one cycle with the reset button taped down: K4a and K4b stay off and the loco does not move (N267-1) |
 | S5 | Weld K4a by holding its armature in, then request CLOSE; repeat for K4b | IN6 stays not at rest after the request and firmware reports FAULT; the timer does not arm; the flap stays open; no leg starts |
 | S6 | Request CLOSE with the section occupied, unknown, stale or dead, with a leg reserved, and with an unpowered car standing in the opening | All refused |
 | S7 | Stale Pi status | Pi reads UNKNOWN; no new leg through the hatch |
 | S8 | With the flap OPEN, remove and restore the hatch 24 V with a loco standing in the cut-out section with a speed set on a hand throttle | The section stays dead until a person's reset |
-| S9 | The worst-case loco moving inside a cut-out section toward the flap when CLOSE is requested, with the Pi's occupancy gate bypassed by the test set-up and the bypass logged (S267-P-5) | The loco stops before the flap moves (t_d); record where it stops against the flap and whether a curtain trips first |
+| S9 | The worst-case loco moving inside a cut-out section toward the flap when CLOSE is requested, with the Pi's occupancy gate bypassed by the test set-up and the bypass logged (S267-P-5) | The loco has stopped before the close timer starts (K1 and K2 pick up, IN4 changes; N267-3); record the time from K4 at rest to that moment against t_d, where the loco stops against the flap, and whether a curtain trips first |
 
 ## 5. Owner questions that remain
 
@@ -647,14 +676,15 @@ route and links (PAQ-6, PAQ-8) under Q-184 for the D-525 report, with Ron's advi
 | Rev H firmware pulsing LED output 2 from its main control loop as a watchdog, holding LED output 1 as the CLOSE level, and whether a hung loop can leave a peripheral pulsing | Firmware task; ESP32 documentation |
 | TMC2209: back-drive into an unpowered driver, behaviour with VM removed and VIO present, whether StallGuard can be read back over PDN_UART, cooling at the chosen current | TMC2209 datasheet; BTT module notes |
 | NEMA 17 model, rated current and detent torque | riley316's choice; datasheet |
-| Force-guided relays K1, K2 (1 NO and 2 NC each), K3 (1 NO, 1 NC), K4a and K4b (3 NO and 2 NC each, per the table in section 3 item 4) and the interposing relays: coil voltage and current, contact ratings, the J2 make onto C1 470 uF, K4's rating against the district or reverser trip current | Relay datasheets; the booster and reverser trip currents (D-577) |
+| Force-guided relays K1, K2 (1 NO and 2 NC each), K3 (1 NO, 1 NC), K4a and K4b (3 NO and 3 NC each, per the table in section 3 item 4), the reset relay KR (4 NO, 1 NC) and the interposing relays: coil voltage and current, contact ratings, the J2 make onto C1 470 uF, K4's rating against the district or reverser trip current | Relay datasheets; the booster and reverser trip currents (D-577) |
 | Inrush limiter or pre-charge for C1 if the relays are not rated for the make | Circuit design (audit L-62) |
 | E-stop contact blocks: poles per button (2.7), direct-opening, 24 V DC-13 rating, isolation between the two hatch supplies in ES5 | E-stop datasheet |
 | A light curtain small enough for the opening, with self-checking safety outputs (for example to IEC 61496; that standard was not read): resolution, protective height, housing length, output type and test pulses, interface or cascade, output rating | Curtain and safety relay datasheets |
 | A monitored contact edge and evaluation unit small enough for the jamb, its actuation travel and force, and the gap g it allows at CLOSED | Edge and unit datasheets; H6, H7 |
 | Plain beams in place of a curtain: 38 kHz carrier and TSSP4038 input | Pins and a timer on the hatch controller; D-416 places these on the turnout Mega |
 | Holding magnet: hold force against gap, residual hold, coil current, build-up time against the off-delay | Magnet datasheet; H6, H7, H8 |
-| Hardware one-shot timer, off-delay, CLOSE request edge stage and its relay, fixed delay t_d, trip and run-out latches that come up set, hold-off, K3 watchdog, K4 latches and reset, drivers for the 5 V logic outputs | A circuit design and parts list |
+| Hardware one-shot timer, off-delay, CLOSE request edge stage and its relay, fixed delay t_d, trip and run-out latches that come up set (the run-out latch set-dominant), hold-off, K3 watchdog, K4 latches and the press-and-release reset stage with KR and its drop-out delay (2.7 item 2), drivers for the 5 V logic outputs | A circuit design and parts list |
+| Reset button with three NO contacts and one NC contact; monitor relay KM (1 NC) and its three diodes | Button and relay datasheets |
 | Position switches OPEN-A, OPEN-B and CLOSED and the interposing relays per the 2.5 contact schedule: poles, separate actuators for OPEN-A and OPEN-B, operating force | Switch and relay datasheets |
 | Force budget values (section 3 item 3): spring force over the travel, friction, detent, seal, switch forces, clutch setting, damper | Calculation, then H1, H2, H15 |
 | Constant-force spring, rotary damper, slip clutch | Datasheets |
