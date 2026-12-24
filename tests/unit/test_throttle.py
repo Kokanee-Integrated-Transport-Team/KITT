@@ -862,19 +862,33 @@ class SessionTests(unittest.TestCase):
         self.assertIn("HALT", self.session.stop_latch)
         self.assertEqual(self.session.tick(), "")                         # latched: not sent again
         self.assertEqual(len(self.session.sent), before + 1)
-        # The text never says track power is off: this stop sent <!> only.
-        self.assertIn("Track power is still ON", note)
+        # AUD-B3-01: dry run, so the note says first that nothing was sent and to cut track power by hand. It
+        # never says a loco stopped or that track power is off: this stop asks for <!> only.
+        self.assertTrue(note.startswith("DRY RUN, NOTHING WAS SENT"), note)
+        self.assertIn(tg.HAND_CUT, note)
+        self.assertIn("does not turn track power off", note)
+        self.assertNotIn("Every loco stopped", note)
+        self.assertNotIn("stopped", self.session.sent[-1][2])            # the list and the audit name the command
         ok, text = self.session.set_speed(6313, 20, True)
         self.assertFalse(ok)
-        self.assertIn("every loco stopped (<!>); track power is still ON", text)
+        self.assertIn("NOTHING WAS SENT: a stop for every loco (<!>)", text)
+        self.assertIn("does not turn track power off", text)
+        self.assertNotIn("every loco stopped", text)
         self.assertNotIn("stays off", text)
-        self.assertIn("track power is still ON", self.session.clear_stop("no")[1])
-        self.assertIn("track power is still ON", self.session._stop_state())
+        self.assertIn("does not turn track power off", self.session.clear_stop("no")[1])
+        self.assertIn("A stop is latched in this window (HALT", self.session._stop_state())
         records = [json.loads(line) for line in self.audit.read_text().splitlines()]
-        self.assertTrue(any(r["action"] == "stop latched" and "HALT" in r["why"] and r["power_off"] is False
-                            for r in records))
-        self.session.estop()                                              # the e-stop then turns power off
-        self.assertIn("track power stays off", self.session.set_speed(6313, 20, True)[1])
+        latched = [r for r in records if r["action"] == "stop latched"]
+        self.assertEqual(len(latched), 1)
+        self.assertIn("HALT", latched[0]["why"])
+        self.assertIs(latched[0]["power_off_commanded"], False)
+        self.assertIs(latched[0]["confirmed"], False)                     # nothing here reads the CSB1's answer
+        self.assertIs(latched[0]["dry_run"], True)
+        self.assertNotIn("power_off", latched[0])                         # no field that reads as "power is off"
+        self.session.estop()                                              # the e-stop then asks for power off too
+        text = self.session.set_speed(6313, 20, True)[1]
+        self.assertIn("NOTHING WAS SENT: all track power off (<0>) not sent", text)
+        self.assertNotIn("stays off", text)
         self.assertTrue(self.session.clear_stop("ON")[0])
         self.assertFalse(self.session.stop_power_off)
 
