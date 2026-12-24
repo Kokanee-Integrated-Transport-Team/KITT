@@ -10,7 +10,7 @@
 
 | PR | Head | State | Next |
 |---|---|---|---|
-| #261 mains and voltage domains | 879b373 | Round 10 pushed, CI pass, clean on main be6ce10; PR text posted; rulings (a) to (e) given | Ron's D-659 final review at 879b373: do not push. Conflicts with #278 (f89d76b) in link_system.py and cirkitt_checks.py: see the log, 19:50 UTC. After the merge: a follow-up PR folds the three wrappers (check_supply, check_regulator, run_erc) |
+| #261 mains and voltage domains | 879b373 | Final review: no BLOCKING, S1 and S2 (review/pr261-review-879b373-2026-12-24.md). S2 fixed in local commit 4272803 (KITT-bassam-261, not pushed). S1, the fit to #278, tried on a simulated merge with #278 at 21cc47d: clean, 954 tests; patch in out-2026-12-23/pr261-fit-to-278-at-21cc47d.patch | When Ron says #278 is in main: fit to that main, run both PRs' tests, push once, CI, head to Ron. After the merge: a follow-up PR folds the three wrappers |
 
 Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, f44dc78, re-check is Bassam's next), #278 (Cirkitt supply and isolator, f89d76b, one fix left before merge), #280 (turnout confirmation, eddaa0e, first review is Bassam's after #267). Merged since the first note: #256, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
 
