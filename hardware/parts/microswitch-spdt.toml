@@ -1,0 +1,28 @@
+id = "microswitch-spdt"
+title = "Microswitch, SPDT (generic, model not chosen)"
+generic = true
+notes = [
+    "Generic: a point position contact on the tie-bar side of the turnout linkage (D-567 JQ-4). The model is not chosen.",
+    "UNVERIFIED: contact rating. A logic-level input draws far less than any common microswitch rating, but no figure is recorded until a model is chosen.",
+    "Which contact (NO or NC) closes at which point position is recorded on the wiring, not here.",
+]
+
+[[pins]]
+name = "COM"
+number = "1"
+type = "passive"
+
+[[pins]]
+name = "NO"
+number = "2"
+type = "passive"
+notes = ["Normally open contact."]
+
+[[pins]]
+name = "NC"
+number = "3"
+type = "passive"
+notes = ["Normally closed contact."]
+
+[footprint]
+kicad = ""

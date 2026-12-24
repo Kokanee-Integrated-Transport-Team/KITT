@@ -486,6 +486,106 @@ build" in Build; Test is where `installed` becomes `tested` and `confirmed`; LIV
 and later). A "Devices & pins" view in the Cirkitt tab shows the inventory and the free pins of each
 board, to answer "do we need another Arduino?".
 
+### 4.6 Turnouts and their drivers (backlog item 8)
+
+A turnout is modelled by a `[[turnout]]` table in a wiring file, read by `cirkitt_model.py`. The
+controller that moves it is not decided, so the driver is an abstraction (scope section 6, D-204):
+the turnout names a driver of any type, and the controller's own part file holds the pin facts.
+When the owner picks a controller, only that part, its place and the wires change.
+
+```toml
+[[turnout]]
+id = "T1"
+title = "East crossover"
+driver_type = "servo"                  # servo, stall_motor, solenoid_pair or other (D-204)
+driver = "hut1_pwm:CH0"                # the controller's output pin(s): one for a servo, two for the others
+actuator = "t1_servo"                  # the servo, motor or solenoid place
+power = "t1_servo:V+"                  # the actuator's supply pin
+power_switched = true                  # D-579: the servo is powered only during a move
+switch = "t1_servo_sw"                 # the place that switches that supply
+spring = "peco_over_centre"            # D-579: the spring holds the blades between moves
+feedback = ["t1_ms_n:COM", "t1_ms_r:COM"]   # point contacts, one per position
+feedback_type = "microswitch"          # D-567 JQ-4
+feedback_side = "tie_bar"              # D-567 JQ-4
+foul_sensors = ["t1_ir", "t1_ir_tx"]   # the IR foul beam's receiver and emitter places (D-416)
+```
+
+Every field except `id` is optional, so a turnout can be drawn before its driver is chosen. A name
+that is not placed, a pin its part does not have, or a key the table does not take is a model error. `cirkitt_turnout.py` checks
+each turnout, one row per check, each OK, WARN, FAIL, CANNOT CHECK (naming the missing fact) or NOT
+CHECKED:
+
+1. Driver: the pin count suits the type; a pin that cannot drive (input, power, no_connect) FAILs, a
+   passive pin WARNs; a serial, I2C or status pin of a board whose outputs are listed (`DRIVE_PINS`)
+   FAILs; type `other` is checked for its pins only. A board whose outputs are not listed is CANNOT
+   CHECK, never OK, here, in the wiring row and as the source of the servo supply switch's control
+   input; only a pin that is wrong on its face (cannot drive, a supply or a ground) FAILs.
+2. Point feedback: microswitches on the tie-bar side (D-567 JQ-4), else FAIL; fewer than two
+   separate switches FAILs, as one switch cannot tell the far position from mid-travel (D-001:
+   ambiguous is STOP). Switches are counted by place, so the NO and NC pins of one SPDT are one
+   switch; a contact recorded twice also FAILs.
+3. Actuator power: the actuator is required and its power must be a supply input (power_in, not a
+   ground) on the actuator place, else FAIL. A servo (driver_type servo, or a servo part as the
+   actuator, which also WARNs on the driver row) on a supply that is always on, or with no spring,
+   FAILs (D-579); a switch that is the actuator, the controller, or a servo, contact or foul sensor
+   part FAILs; a switched supply with no switching place is CANNOT CHECK; an OK row says the switching
+   part and its pin still need their datasheet check (D-527). Supply rules for the other types are
+   NOT CHECKED.
+4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
+   place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
+   itself runs outside Cirkitt; the beam's wires are checked in the wiring row.
+5. Wiring: each driver pin must reach its own signal pin of the actuator (two driver pins on one net
+   FAIL). Each recorded contact pin must sit on its own input of the controller (the driver's own place),
+   and the contact's other leg on that controller's ground; two pins of one switch on one net FAIL, as
+   the reading can never change. The foul beam's receiver output sits on its own input in the same way,
+   its supply on a dc supply output that is not switched with the servo, its ground on the controller's,
+   and the emitter's pins are wired; a beam with no receiver or no emitter recorded is CANNOT CHECK.
+
+   These nets are checked against what may be on them, not against a list of bad pin types. Besides the
+   pins above and plain terminals (a part whose passive pins its own bridges join), a supply, ground or
+   return pin, an output, another turnout's pin or place, or any passive pin of a board or supply FAILs:
+   a servo rail such as the PCA9685's `CH0_V` is typed passive and its part file does not join it to the
+   terminal block that feeds it. A pin that is not followed (a resistor, a diode, an unjoined connector,
+   another board's plain input), a net named as a supply, or a net that shares its name with a supply's
+   net is CANNOT CHECK. So an external pull-up or series resistor on a contact reads CANNOT CHECK today.
+
+   The controller's inputs are the ones `READ_PINS` lists for its part: the Mega's D2 to D53 and A0 to
+   A15 (D0 and D1 serve its USB link), the Maestro's channels, none on a PCA9685. Another pin of a listed
+   part FAILs; a part not listed is CANNOT CHECK. Contacts read by a board other than the driver's (a
+   PCA9685 drives the servo, the Mega reads the contacts) are not modelled yet and FAIL (fail-safe). A
+   missing wire is CANNOT CHECK, never OK. Pull-ups, the emitter's drive and the receiver's active level
+   are not checked, and the OK row says so. A driver pin on a place another turnout uses (one of its
+   contacts, say) FAILs double use on both.
+
+   Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
+   or across turnouts, FAILs. A multi-channel switching part placed once and serving two turnouts
+   FAILs too (fail-safe).
+6. Power-up: D-204 asks that nothing moves at power-up; NOT CHECKED, said in the row.
+7. Frog relay: D-328 asks that the frog relay switches with the points; no frog is modelled yet, so
+   NOT CHECKED, said in the row.
+
+Point feedback counts only places whose part is a confirmed contact part, so a controller pin or a
+servo pin is not a second switch; the two must be two physical switches, which the model cannot see.
+The servo supply switch must be a confirmed switching part (none is confirmed yet, D-527): its
+output on the servo's power pin, its input fed by a dc supply output (a switch fed only by another
+switch's output is CANNOT CHECK; that path is not followed) and its control input on one controller
+output that is no turnout's driver pin. Nothing else may be on the power pin's net or the control
+input's net: another output, a board's supply rail or a return pin on either, a second servo on the
+switch's output, or a second switch on the control input FAILs (D-579), and the row names the pin. A
+resistor, diode or other part that is not followed there is CANNOT CHECK, a pull-down on the control
+input included, as the control input's active level is not recorded. A switching part with more than one
+supply input, output or control input is CANNOT CHECK until the model records its channels. A place in two roles in one turnout FAILs the double use row. A
+placeholder turnout is marked `[placeholder]` in every row.
+
+Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
+beam part only when `cirkitt_turnout.py` lists it; a chosen model's part is added there first.
+
+The generic parts `servo-hobby` and `microswitch-spdt` stand in until models are chosen;
+`ir-foul-sensor` (TSSP4038) and `ir-foul-emitter` (TSAL6200) are the D-416 pair, generic until their
+datasheets are read. None has a rating recorded; anything not from a datasheet is marked UNVERIFIED.
+Cirkitt only describes the turnout and adds no turnout command path: nothing is sent to hardware
+(D-229).
+
 ---
 
 ## 5. The five panels
@@ -677,6 +777,7 @@ none of them can import a serial module or a command path, or open a device.
 | `cirkitt_checks.py` | Link-level checks: gauge, voltage drop, short trip, fuses, LEDs, supplies | No |
 | `cirkitt_model.py` | Parts library and wiring files: places, wires, nets (read only) | No |
 | `cirkitt_erc.py` | Electrical rules check over the nets; wires against the links they detail | No |
+| `cirkitt_turnout.py` | Turnout driver checks: driver, point feedback, actuator power, foul sensor, wiring, double use, power-up, frog relay (4.6) | No |
 | `cirkitt_inventory.py` | Cross-checks with the device inventory (`kitt_inventory.py`) and `occupancy.toml` | No |
 | `cirkitt_wirechecks.py` | Per-wire gauge, voltage drop, terminal gauges, colour note | No |
 | `cirkitt_scene.py` | Where the Design drawing puts boxes, pins and wires; hit-testing | No |

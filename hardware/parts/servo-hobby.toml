@@ -1,0 +1,30 @@
+id = "servo-hobby"
+title = "Hobby servo, three-wire (generic, model not chosen)"
+generic = true
+notes = [
+    "Generic: the turnout servo model is not chosen (D-204, Q-033). No datasheet was read for this file, so no rating is recorded: supply voltage, stall current and pulse timing come from the chosen model's datasheet (D-527).",
+    "UNVERIFIED: SIG typed input is an assumption (a servo's control line is an input on the servo side); check it on the chosen model.",
+    "Wire colours differ by maker; the pin names, not the colours, are what wires use.",
+    "D-579: powered only during a move; the Peco over-centre spring holds the blades between moves.",
+]
+
+[[pins]]
+name = "SIG"
+number = "1"
+type = "input"
+notes = ["Control pulse in. UNVERIFIED type, see the part notes."]
+
+[[pins]]
+name = "V+"
+number = "2"
+type = "power_in"
+notes = ["Servo supply. No rating recorded."]
+
+[[pins]]
+name = "GND"
+number = "3"
+type = "power_in"
+notes = ["Supply and signal return."]
+
+[footprint]
+kicad = ""

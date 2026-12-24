@@ -1,0 +1,27 @@
+id = "ir-foul-sensor"
+title = "IR foul beam receiver, Vishay TSSP4038 (38 kHz, D-416)"
+generic = true
+notes = [
+    "D-416 (SAFETY): the turnout foul beams are a 38 kHz modulated pair, a Vishay TSSP4038 receiver (this part) with a TSAL6200 emitter (ir-foul-emitter), so room light cannot read CLEAR and a broken wire or dead emitter reads FOULED (D-001).",
+    "No datasheet was read for this file: pin numbers, supply range, output type and active level are not recorded (UNVERIFIED, D-527). OUT is typed passive so no ERC rule trusts it.",
+    "Marked generic only because no sources are cited yet; replace with a sourced part file when the TSSP4038 datasheet is read.",
+    "The foul check runs outside Cirkitt; Cirkitt models the beam and its wiring (scope section 6).",
+]
+
+[[pins]]
+name = "OUT"
+type = "passive"
+notes = ["Detection output. UNVERIFIED type, active level and pin number."]
+
+[[pins]]
+name = "GND"
+type = "power_in"
+notes = ["UNVERIFIED pin number."]
+
+[[pins]]
+name = "VS"
+type = "power_in"
+notes = ["Supply. UNVERIFIED range and pin number."]
+
+[footprint]
+kicad = ""

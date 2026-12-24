@@ -1741,7 +1741,7 @@ class RealFileTests(unittest.TestCase):
 class CirkittStaticSafetyTests(tlm.StaticSafetyTests):
     """Cirkitt's modules obey the same rules as KITT LINK's viewer: no serial, no command path,
     no device opened."""
-    MODULES = ("cirkitt_wire.py", "cirkitt_checks.py", "cirkitt_model.py", "cirkitt_erc.py", "cirkitt_scene.py",
+    MODULES = ("cirkitt_turnout.py", "cirkitt_wire.py", "cirkitt_checks.py", "cirkitt_model.py", "cirkitt_erc.py", "cirkitt_scene.py",
                "cirkitt_build.py", "cirkitt_inventory.py", "kitt_inventory.py", "cirkitt_edit.py", "cirkitt_toml.py",
                "cirkitt_editor_gui.py", "cirkitt_wirechecks.py", "cirkitt_mna.py", "cirkitt_circuit.py", "cirkitt_anim.py", "cirkitt_scope.py", "cirkitt_dcc.py", "cirkitt_live.py", "cirkitt_test.py", "cirkitt_test_gui.py",
                "cirkitt_gui.py")
