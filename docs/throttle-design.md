@@ -122,7 +122,7 @@ three modes. This page says how, and what stays protected in every mode.
 - **Switching the turnout interlock off (full control) asks for the password again.**
 - **Debug's raw commands come in three tiers** (below): allowed, allowed after a second typed
   confirmation, and blocked even in debug. **Changed 2026-12-11:** anything not on the first two lists
-  is blocked, and a stop latches track power off until the person types ON.
+  is blocked, and a stop latches in the window until the person types ON.
 - **Testing goes bench first, then the oval** (the oval is the test track: one person), mode by
   mode, then the full layout with two people and the e-stop (below).
 
@@ -168,7 +168,7 @@ KITT LINK (view only)  --click a loco-->  starts the Throttle window (its own pr
 | E-stop button, deadman, stop on fault | **always** | **always** | **always** |
 
 **Always on, in every mode:**
-- **E-stop button:** sends `<!>`, then turns track power off. Power then stays off until the person types `ON` (Clear stop).
+- **E-stop button:** sends `<!>`, then `<0>` (all track power off), and latches a stop in the window until the person types `ON` (Clear stop). The window does not read the CSB1's answer, so its texts never say a loco stopped or that power is off (see "What a stop result says").
 - **Deadman:** if the Throttle window closes, hangs or stops sending its heartbeat for 2 s, the
   service stops that loco.
 - **Stop on fault:** any CSB1 track fault or overload stops driving and needs a fresh start.
@@ -269,8 +269,9 @@ is in admin mode, without any password being passed (`services/pi_services/admin
   names this user, has not expired, the KITT LINK process that wrote it still runs, and the hash
   matches. A tampered, missing or old token is refused.
 - **When admin mode ends** while the window is in throttle debug: it logs speed 0 for every loco
-  driven there (a would-be command in dry run), and says why: "Throttle debug ended: admin mode is
-  not on in KITT LINK. Every loco driven here was stopped (speed 0); ...". It drops to full control
+  driven there (a would-be command in dry run), and says why: "DRY RUN, NOTHING WAS SENT: speed 0
+  for every loco driven here not sent. ... Throttle debug ended: admin mode is not on in KITT
+  LINK; ...". It drops to full control
   only if the Pi login password unlocked full control in this window (and it has not been handed
   back or timed out since); otherwise to no mode, "the controls are locked. Full control needs the
   Pi login password." (Debug itself asks no password, so leaving it must not hand anyone full
@@ -358,8 +359,19 @@ to type CONFIRM):
 | `<t …>`, `<T id x>`, `</ START …>`, CV writes in a form the throttle cannot parse | Cannot be checked |
 | anything else | Not on the throttle's list of commands it can check |
 
-**A stop latches the power off.** The EMERGENCY STOP button, or a raw `<!>` or `<! P>`, stops every
-loco and turns track power off (`<0>` follows, as from the button), and latches a stop in the window:
+**What a stop result says (AUD-B3-01, AUD-B3-06, AUD-B3-V4).** No text, latch note, list line or
+audit record of this window says that a loco stopped or that track power is off: the window does not
+read the CSB1's answer. In dry run every stop result, the latch note and the refusals begin
+"DRY RUN, NOTHING WAS SENT" and tell the person to cut track power by hand. Once armed they begin
+"NOT CONFIRMED", with the same instruction, until a confirmation read from the CSB1 by the port's owner
+is built and reviewed. A raw power off of one output (`<0 PROG>`, `<0 A>`, `<0 MAIN>`) latches the stop
+too, and the note names that output and says the others may be ON. If the CSB1's newest power report
+on KITT LINK's tap says ON, the note adds it in red; an OFF report from the tap is never shown as
+proof (KITT LINK is not a safety device). The "stop latched" audit record carries
+`power_off_commanded`, `confirmed` (false) and `dry_run`.
+
+**A stop latches in the window.** The EMERGENCY STOP button, or a raw `<!>` or `<! P>`, asks for a stop
+of every loco and for all track power off (`<0>` follows, as from the button), and latches a stop in the window:
 no speed above 0 (slider or raw) and no raw power-on is sent until the person types `ON` under
 EMERGENCY STOP and presses **Clear stop** (a fresh start). Stopping always works. After a `<! P>` the
 window also asks for no speed while the CSB1's e-stop lock may be on (the lock keeps any speed asked
