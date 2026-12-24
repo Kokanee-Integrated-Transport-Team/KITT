@@ -176,8 +176,43 @@ class ShapeTests(LayoutCase):
                          ["T1M: route over T1 straight leads to T4F", "T1S: route over T1 diverging leads to T4F",
                           "T3F: route over T3 diverging leads to T4S", "T3F: route over T3 straight leads to T4M",
                           "T4: on the track but not in the turnouts given"])
-        for line in listed:
-            self.assertIn(line, str(caught.exception))
+        self.assertEqual(listed[0], "T4: on the track but not in the turnouts given")
+        self.assertEqual(str(caught.exception), "incomplete track: " + "; ".join(listed))
+
+    def test_every_turnout_left_out_is_listed_in_name_order(self):
+        conn = [["a.B", "T9.trunk"], ["T9.straight", "b.A"], ["c.B", "T10.trunk"], ["T10.straight", "d.A"],
+                ["e.B", "T2.trunk"], ["T2.straight", "f.A"]]
+        t = track(conn, ["a", "b", "c", "d", "e", "f"], ["T2", "T9", "T10"])
+        want = [f"{tn}: on the track but not in the turnouts given" for tn in ("T10", "T2", "T9")]
+        self.assertEqual(cl.incomplete(t, []), want)
+        with self.assertRaises(cl.CrorLayoutError) as caught:
+            cl.locations(t, [])
+        self.assertEqual(str(caught.exception), "incomplete track: " + "; ".join(want))
+
+    def test_turnouts_given_as_a_string_are_refused(self):
+        # "T1" in "T1T2T3T4" is true, so a string would pass every check and give no signals.
+        with open(OVAL / "block_signals.toml", "rb") as fh:
+            t = track(tomllib.load(fh)["connections"], BLOCKS, TURNOUTS)
+        for call in (lambda: cl.locations(t, "T1T2T3T4"), lambda: cl.incomplete(t, "T1T2T3T4"),
+                     lambda: cl.load(OVAL, BLOCKS, "T1T2T3T4")):
+            with self.assertRaisesRegex(cl.CrorLayoutError, "not a string"):
+                call()
+
+    def test_turnout_inside_a_ladder_is_not_incomplete(self):
+        # T1 joins only other turnouts, so it has no signal of its own; T0F's routes run over it.
+        conn = [["m.B", "T0.trunk"], ["T0.straight", "T1.trunk"], ["T0.diverging", "a.A"],
+                ["T1.straight", "T2.trunk"], ["T1.diverging", "T3.trunk"], ["T2.straight", "b.A"],
+                ["T2.diverging", "c.A"], ["T3.straight", "d.A"], ["T3.diverging", "e.A"]]
+        tns = ["T0", "T1", "T2", "T3"]
+        t = track(conn, ["m", "a", "b", "c", "d", "e"], tns)
+        self.assertNotIn("T1", {loc.turnout for loc in self.locate(t, tns).values()})
+        self.assertEqual(cl.incomplete(t, tns), [])
+
+    def test_turnouts_with_no_block_and_no_route_are_listed(self):
+        # Every leg is joined, but no block meets them, so no signal ever leads over them.
+        conn = [["T5.trunk", "T6.trunk"], ["T5.straight", "T6.straight"], ["T5.diverging", "T6.diverging"]]
+        t = track(conn, [], ["T5", "T6"])
+        self.assertEqual(cl.incomplete(t, ["T5", "T6"]), ["T5: no signal location", "T6: no signal location"])
 
     def test_turnout_left_out_with_no_route_to_it_is_refused(self):
         # A crossover with only T5 given: no route names a signal of T6, but T6's legs would have none.
@@ -472,6 +507,8 @@ class ReviewShapeTests(LayoutCase):
         self.assertEqual(cl.chain(locs, "nope", {}), [])
         without = {name: loc for name, loc in locs.items() if name != "T2M"}
         self.assertEqual(cl.chain(without, "T1F", mains), ["T1F"])
+        self.assertEqual(cl.chain(locs, "T1F", mains, 2), ["T1F", "T2M"])
+        self.assertEqual(cl.chain(locs, "T1F", mains, 0), [])
 
     def test_incomplete_turnouts_are_listed(self):
         conn = [["main.B", "T1.trunk"], ["T1.straight", "a.A"]]

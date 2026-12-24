@@ -176,6 +176,8 @@ def _walk(track: ls.Track, signal: str, turnout: str, leg_in: str) -> List[Route
 def _locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
     """``locations`` without the check that every next signal is a location. Not for signals: only
     ``locations`` and ``incomplete`` use it."""
+    if isinstance(turnouts, str):   # "T1" in "T1T2" is a substring test: a string would hide turnouts
+        raise CrorLayoutError("turnouts must be a list of turnout names, not a string")
     turned = reversing(track)
     if turned:
         raise CrorLayoutError("reversing track, not supported until reversing sections are designed (Q10): "
@@ -211,7 +213,7 @@ def _not_given(track: ls.Track, turnouts: Sequence[str]) -> List[str]:
 def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
     """Every signal location, keyed by name (``T1F``, ``T1M``, ``T1S``), in turnout order. Every route's next
     signal is None or a key of the result. ``turnouts`` must name every turnout on the track. Raises
-    CrorLayoutError when it does not, when a route's next signal is not a location, when a route meets a
+    CrorLayoutError when it does not or is a string, when a route's next signal is not a location, when a route meets a
     turnout twice, and on track that reverses a train (``reversing``) until Q10."""
     out = _locations(track, turnouts)
     missing = _not_given(track, turnouts) + _missing_next(out)
@@ -221,18 +223,22 @@ def locations(track: ls.Track, turnouts: Sequence[str]) -> Dict[str, Location]:
 
 
 def incomplete(track: ls.Track, turnouts: Sequence[str]) -> List[str]:
-    """One line per turnout leg with nothing connected, per turnout with no signal location at all, per
-    turnout on the track that ``turnouts`` leaves out, and per route whose next signal is not a location.
-    Such legs get no route and such turnouts no signals (docs/cror-signals.md 5.2); ``locations`` refuses
-    the last two. A layout with any line here must not be used for running. Raises CrorLayoutError only where ``locations`` does for another
-    reason (reversing track, a turnout met twice)."""
+    """One line per turnout leg with nothing connected, per turnout with no signal location and no route over
+    it, per turnout on the track that ``turnouts`` leaves out, and per route whose next signal is not a
+    location. Such legs get no route and such turnouts no signals (docs/cror-signals.md 5.2); ``locations``
+    refuses the last two. A turnout whose legs all join other turnouts (inside a ladder) has no location of
+    its own and is not listed when a route runs over it. A layout with any line here must not be used for
+    running. Raises CrorLayoutError only where ``locations`` does for another reason (reversing track, a
+    turnout met twice, a string for ``turnouts``)."""
     problems: List[str] = []
     locs = _locations(track, turnouts)
+    # a location's own turnout is always on its routes, and a location has at least one route
+    covered = {tn for loc in locs.values() for route in loc.routes for tn, _ in route.turnouts}
     for tn in turnouts:
         for leg in (TRUNK, STRAIGHT, DIVERGING):
             if track.peers.get(ls.Port(tn, leg)) is None:
                 problems.append(f"{tn}.{leg}: nothing connected")
-        if not any(loc.turnout == tn for loc in locs.values()):
+        if tn not in covered:
             problems.append(f"{tn}: no signal location")
     return problems + _not_given(track, turnouts) + _missing_next(locs)
 
@@ -251,7 +257,7 @@ def chain(locs: Mapping[str, Location], start: str, positions: Mapping[str, str]
     """The signals a train meets from ``start`` with the turnouts set as ``positions``: for a facing
     signal, the route whose turnouts all match ``positions``. Stops at a dead end, an unset turnout, a
     signal already met or a name that is not in ``locs``, which is not listed: every name returned is a
-    location, and a ``start`` that is not one gives an empty list."""
+    location, and a ``start`` that is not one gives an empty list. Also stops after ``limit`` signals."""
     seen: List[str] = []
     name: Optional[str] = start
     while name in locs and name not in seen and len(seen) < limit:
