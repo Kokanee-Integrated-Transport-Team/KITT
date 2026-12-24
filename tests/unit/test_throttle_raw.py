@@ -377,14 +377,18 @@ class RawSessionTests(unittest.TestCase):
         self.assertFalse(self.session.raw("</ START 101>")[0])             # sets turnouts 1 and 2, sends 6313 out
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # AUD-B3-01, AUD-B3-06, AUD-B3-V4: a stop result never says a loco stopped or that track power is off. This
 # window does not read the CSB1's answer, so no text, latch note, list line or audit record may claim either.
 CLAIMS = ("stays off", "every loco stopped", "was stopped (speed 0)", "and track power off", "power is off",
-          "power off confirmed", "confirms power off")
+          "power off confirmed", "confirms power off",
+          # N276-1: the raw <! P> path. The lock, a held loco and a stored speed are states nothing reported.
+          "no loco moves", "was set to stop", "lock (<! p>) is on", "lock is on", "is still on", "every loco stops",
+          "power drops", "resumes none")
+
+# N276-2: every raw command that only stops, with the word it needs. <! P> needs CONFIRM; the rest are allowed.
+RAW_STOPS = (("<!>", ""), ("<! P>", "CONFIRM"), ("<!P>", "CONFIRM"), ("<0>", ""), ("<0 PROG>", ""), ("<0 MAIN>", ""),
+             ("<0 A>", ""), ("<t 6313 0 1>", ""), ("<t 6313 0 0>", ""), ("<t 6313 -1 1>", ""), ("<t 1 6313 0 1>", ""),
+             ("<t  6313  0  1 >", ""), ("<t 645 0 1>", ""))
 
 
 class StopTextTests(unittest.TestCase):
@@ -442,9 +446,19 @@ class StopTextTests(unittest.TestCase):
         def end_debug() -> str:
             self.admin_on = False
             return self.session.check_admin(force=True)
-        return {"EMERGENCY STOP": lambda: self.session.estop()[1],
-                "STOP": lambda: self.session.stop(6313)[1],
-                "debug ended": end_debug}
+
+        def extra_slider() -> str:
+            self.assertTrue(self.session.add_loco(645)[0])
+            return self.session.set_speed(645, 0)[1]
+        stops = {"EMERGENCY STOP": lambda: self.session.estop()[1],
+                 "STOP": lambda: self.session.stop(6313)[1],
+                 "slider to 0": lambda: self.session.set_speed(6313, 0, True)[1],
+                 "slider to 0, direction kept": lambda: self.session.set_speed(6313, 0)[1],
+                 "extra loco's slider to 0": extra_slider}
+        for command, confirm in RAW_STOPS:                                 # N276-2: every raw stop
+            stops[f"raw {command}"] = lambda c=command, w=confirm: self.session.raw(c, w)[1]
+        stops["debug ended"] = end_debug                                   # last: it leaves debug
+        return stops
 
     def test_dry_run_stops_say_first_that_nothing_was_sent(self) -> None:
         self.assertTrue(tg.DRY_RUN)
@@ -535,11 +549,209 @@ class StopTextTests(unittest.TestCase):
         self.assertNotIn("reported", self.session._stop_state())
         self.assert_no_claim(self.shown())
         self.feed("<p1 MAIN>")
-        self.assertEqual(self.session.power_reported_on(), "OFF, MAIN ON")
-        self.assertIn("The CSB1 last reported track power OFF, MAIN ON", self.session._stop_state())
+        self.assertEqual(self.session.power_reported_on(), "ON for: MAIN")
+        self.assertIn("The CSB1 last reported track power ON for: MAIN", self.session._stop_state())
         self.assertIn("The CSB1 last reported track power", self.session.set_speed(6313, 20, True)[1])
         self.feed("<p1>")
-        self.assertEqual(self.session.power_reported_on(), "ON")
+        self.assertEqual(self.session.power_reported_on(), "ON for: all outputs")
         self.feed("<p0>")
         self.assertEqual(self.session.power_reported_on(), "")
         self.assertTrue(self.session.stop_latch)                           # a report never clears the latch
+
+    # N276-1, N276-2: the stop paths the first round left out, and the colour each result is shown in.
+    def fresh(self, dry: bool) -> None:
+        """A new session, in dry run or as an armed build would be."""
+        self.setUp()
+        if not dry:
+            self.armed()
+
+    def test_every_stop_result_is_never_green(self) -> None:
+        for dry in (True, False):
+            self.fresh(dry)
+            for name, stop in self.stops().items():
+                with self.subTest(name, dry_run=dry):
+                    text = stop()
+                    self.assertTrue(tg.is_stop_report(text), text)
+                    self.assertEqual(tg.result_colour(True, text), tg.RED, text)
+        self.assertEqual(tg.result_colour(True, "Would send <F 6313 2 1>  (6313 F2 on)"), tg.GREEN)
+        self.assertEqual(tg.result_colour(False, "Would send <F 6313 2 1>  (6313 F2 on)"), tg.RED)
+        self.assertEqual(tg.result_colour(False, tg.stop_report("speed 0 for 6313")), tg.RED)
+        self.assertEqual(tg.result_colour(True, "Sent <s>. " + tg.stop_report("speed 0 for 6313")), tg.RED)
+
+    def test_the_window_colours_every_result_through_result_colour(self) -> None:
+        # No GTK here, so read from source: act() is the one place a result gets its colour, and every stop
+        # control (the sliders, the direction buttons, raw, Hand back, Clear stop) shows its result through it.
+        source = pathlib.Path(tg.__file__).read_text(encoding="utf-8")
+        self.assertIn("colour = result_colour(ok, text)", source)
+        self.assertIn("message.set_markup(_span(text, colour, colour != GREEN))", source)
+        self.assertNotIn("GREEN if ok else RED", source)
+        self.assertIn('raw_verdict.set_markup(_span(f"{tier}: {why}", verdict_colour(tier, raw.get_text())))', source)
+
+    def test_the_tier_line_of_a_raw_stop_is_never_green(self) -> None:
+        for command, _ in RAW_STOPS:
+            with self.subTest(command):
+                self.assertNotEqual(tg.verdict_colour(tm.classify_raw(command)[0], command), tg.GREEN)
+        self.assertEqual(tg.verdict_colour(A, "<!>"), tg.DIM)
+        self.assertEqual(tg.verdict_colour(A, "<t 6313 0 1>"), tg.DIM)
+        self.assertEqual(tg.verdict_colour(C, "<! P>"), tg.AMBER)
+        self.assertEqual(tg.verdict_colour(A, "<t 6313 20 1>"), tg.GREEN)
+        self.assertEqual(tg.verdict_colour(A, "<s>"), tg.GREEN)
+        self.assertEqual(tg.verdict_colour(C, "<1 MAIN>"), tg.AMBER)
+        self.assertEqual(tg.verdict_colour(B, "<! R>"), tg.RED)
+        self.assertEqual(tg.verdict_colour(B, "<t 6313 fast 0>"), tg.RED)
+
+    def test_a_result_that_is_not_a_stop_keeps_its_plain_text(self) -> None:
+        for dry in (True, False):
+            self.fresh(dry)
+            for call in (lambda: self.session.raw("<s>"), lambda: self.session.raw("<! Q>"),
+                         lambda: self.session.raw("<t 6313>"), lambda: self.session.function(6313, 2, True),
+                         lambda: self.session.raw("<F 6313 2 1>"), lambda: self.session.add_loco(645)):
+                ok, text = call()
+                self.assertTrue(ok, text)
+                self.assertFalse(tg.is_stop_report(text), text)
+                self.assertEqual(tg.result_colour(ok, text), tg.GREEN)
+            self.assertFalse(self.session.stop_latch)
+
+    def test_a_raw_stop_names_what_was_asked_for(self) -> None:
+        for dry in (True, False):
+            self.fresh(dry)
+            verb = "not sent" if dry else "sent"
+            echo = "Would send" if dry else "Sent"
+            self.assertTrue(self.session.add_loco(645)[0])
+            for command, confirm, what in (
+                    ("<t 6313 0 1>", "", "speed 0 for 6313 (raw <t 6313 0 1>)"),
+                    ("<t 645 -1 1>", "", "an emergency stop for 645 (raw <t 645 -1 1>)"),
+                    ("<0 PROG>", "", "power off for output PROG only (raw <0 PROG>; every other output is left as "
+                                     "it was and may be ON)"),
+                    ("<0>", "", "all track power off (raw <0>)"),
+                    ("<!>", "", "a stop for every loco (raw <!>), then all track power off (<0>)"),
+                    ("<! P>", "CONFIRM", "the CSB1's e-stop lock (raw <! P>), then a stop for every loco (<!>) and "
+                                         "all track power off (<0>)")):
+                with self.subTest(command, dry_run=dry):
+                    ok, text = self.session.raw(command, confirm)
+                    self.assertTrue(ok)                                    # a stop is always accepted
+                    (self.assert_dry_run_first if dry else self.assert_not_confirmed_first)(text)
+                    self.assertIn(f": {what} {verb}", text)
+                    self.assertIn(f"{echo} {command}  (raw (", text)       # the command echo follows the report
+                    self.assert_no_claim([text])
+            self.assertIn("latched in this window until you type ON", self.session.raw("<!>")[1])
+            self.assertIn("latched in this window until you type ON", self.session.raw("<0 A>")[1])
+            self.assertNotIn("latched", self.session.raw("<t 6313 0 1>")[1])   # a speed 0 latches nothing
+
+    def test_a_slider_stop_says_first_that_nothing_was_sent(self) -> None:
+        text = self.session.set_speed(6313, 0, True)[1]
+        self.assert_dry_run_first(text)
+        self.assertIn("speed 0 for 6313 not sent", text)
+        self.assertIn("Would send <t 6313 0 1>", text)
+        self.armed()
+        text = self.session.set_speed(6313, 0, True)[1]
+        self.assert_not_confirmed_first(text)
+        self.assertIn("speed 0 for 6313 sent", text)
+        self.assertIn("Sent <t 6313 0 1>", text)
+        self.assertEqual([c for _, c, _ in self.session.sent][-2:], ["<t 6313 0 1>", "<t 6313 0 1>"])
+
+    def test_the_estop_lock_is_never_called_on(self) -> None:
+        # N276-1: after a raw <! P> and a typed ON, the clear text and the later refusals say what was asked
+        # for, never that the lock is on, that no loco moves or that a stored speed was set to stop.
+        for dry in (True, False):
+            self.fresh(dry)
+            first = self.assert_dry_run_first if dry else self.assert_not_confirmed_first
+            with self.subTest(dry_run=dry):
+                ok, text = self.session.raw("<! P>", "CONFIRM")
+                self.assertTrue(ok)
+                first(text)
+                self.assertEqual([c for _, c, _ in self.session.sent][-3:], ["<! P>", "<!>", "<0>"])
+                self.assert_no_claim(self.shown())
+                ok, text = self.session.clear_stop("ON")
+                self.assertTrue(ok)
+                first(text)
+                self.assertIn("Stop cleared in this window", text)
+                self.assertIn("<! R>", text)
+                self.assertEqual(tg.result_colour(ok, text), tg.RED)
+                self.assertEqual("nothing was sent" in text.lower(), dry)
+                self.assert_no_claim([text])
+                for refused in (self.session.set_speed(6313, 5, True), self.session.raw("<t 6313 5 1>")):
+                    self.assertFalse(refused[0])
+                    self.assertIn("DRY RUN, NOTHING WAS SENT" if dry else "NOT CONFIRMED", refused[1])
+                    self.assertIn(tg.HAND_CUT, refused[1])
+                    self.assertIn("e-stop lock", refused[1])
+                    self.assertEqual("nothing was sent" in refused[1].lower(), dry)
+                    self.assert_no_claim([refused[1]])
+                first(self.session._stop_refusal())
+                self.assert_no_claim([what for _, _, what in self.session.sent])
+                self.assert_no_claim(self.audit.read_text(encoding="utf-8").splitlines())
+                self.assertEqual([c for _, c, _ in self.session.sent][-3:], ["<! P>", "<!>", "<0>"])
+
+    def test_a_cleared_stop_without_the_lock_claims_nothing(self) -> None:
+        self.session.estop()
+        ok, text = self.session.clear_stop("ON")
+        self.assertTrue(ok)
+        self.assertIn("Stop cleared in this window", text)
+        self.assertIn("sent nothing", text)
+        self.assertNotIn("again", text)                    # "on again" would say power went off
+        self.assertNotIn("e-stop lock", text)
+        self.assertFalse(tg.is_stop_report(text))
+        self.assert_no_claim([text])
+
+    def test_leaving_debug_with_an_extra_loco_reports_its_stop_first(self) -> None:
+        # Hand back, a mode change and the idle timeout send speed 0 to the extra locos: the same stop report.
+        def timeout() -> str:
+            self.clock.t += tm.IDLE_TIMEOUT_S[tm.DEBUG] + 1
+            return self.session.tick()
+        ways = {"Hand back": lambda: self.session.leave(),
+                "mode change": lambda: self.session.choose(tm.FULL, GOOD)[1],
+                "timed out": timeout}
+        for dry in (True, False):
+            for name, way in ways.items():
+                with self.subTest(name, dry_run=dry):
+                    self.fresh(dry)
+                    self.assertTrue(self.session.add_loco(645)[0])
+                    self.assertTrue(self.session.add_loco(688)[0])
+                    text = way()
+                    (self.assert_dry_run_first if dry else self.assert_not_confirmed_first)(text)
+                    self.assertIn("speed 0 for 645, 688 " + ("not sent" if dry else "sent"), text)
+                    self.assertEqual(tg.result_colour(True, text), tg.RED)
+                    self.assert_no_claim([text])
+                    self.assertEqual([c for _, c, _ in self.session.sent][-2:], ["<t 645 0 1>", "<t 688 0 1>"])
+                    self.fresh(dry)                                        # no extra loco: no stop, no report
+                    before = len(self.session.sent)
+                    text = way()
+                    self.assertFalse(tg.is_stop_report(text), text)
+                    self.assertEqual(len(self.session.sent), before)
+
+    def test_no_raw_command_description_states_a_stop_as_fact(self) -> None:
+        # The tier text is shown beside the raw box, in the CONFIRM prompt, in the list and in the audit file.
+        for cases in FIRMWARE_5_6_6.values():
+            for command in cases:
+                self.assert_no_claim([tm.classify_raw(command)[1]])
+        self.assert_no_claim([tm.classify_raw("<C RESET>")[1], tm.classify_raw("<! P>")[1]])
+        self.assertIn("<! R>", tm.classify_raw("<! P>")[1])
+
+    def test_the_power_note_never_prints_off(self) -> None:
+        # N276-3: outputs that differ are reported as "OFF, MAIN ON"; only the ON part is ever shown.
+        self.session.estop()
+        self.feed("<p0>")
+        self.feed("<p1 MAIN>")
+        self.assertEqual(self.session.power_reported_on(), "ON for: MAIN")
+        text = self.session._stop_state()
+        self.assertIn("The CSB1 last reported track power ON for: MAIN", text)
+        self.assertNotIn("OFF", text.split("The CSB1 last reported")[1])
+        self.feed("<p1 A>")
+        self.assertEqual(self.session.power_reported_on(), "ON for: MAIN, A")
+        self.feed("<p1>")
+        self.feed("<p0 PROG>")
+        self.assertEqual(self.session.power_reported_on(), "ON for: all outputs")
+        self.assertNotIn("OFF", self.session._stop_state().split("The CSB1 last reported")[1])
+        self.feed("<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-x>")
+        self.assertEqual(self.session.power_reported_on(), "")             # restarted: unknown, nothing shown
+
+    def test_this_file_runs_whole_when_run_directly(self) -> None:
+        # N276-4: the __main__ guard is the last thing in the file, so no test class is defined after it.
+        source = pathlib.Path(__file__).read_text(encoding="utf-8")
+        guard = 'if __name__ == "__main__":'
+        self.assertEqual(source.count("\n" + guard), 1)
+        self.assertTrue(source.rstrip().endswith(guard + "\n    unittest.main()"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -238,7 +238,7 @@ def cmd_turnout(ident: int, thrown: bool) -> str:
     return f"<T {ident} {1 if thrown else 0}>"
 
 
-ESTOP = ("<!>", "<0>")       # every loco stopped, then all track power off
+ESTOP = ("<!>", "<0>")       # asks for a stop of every loco, then for all track power off; neither is confirmed
 
 
 # -- debug raw commands ---------------------------------------------------------------------
@@ -315,10 +315,12 @@ _CONFIRM_WHY = (
      "turns track power on (never while a stop is latched in this window; speed 0 goes to every roster loco "
      "first, M-09)"),
     (re.compile(r"^<! P>$", re.I),
-     "locks the CSB1's e-stop: every loco stops, but the CSB1 keeps each loco's speed and resumes it when the lock "
-     "is released, which only <! R> from a laptop does. The window also sends <!> so every stored speed becomes "
-     "stop"),
-    (re.compile(r"^<C RESET>$", re.I), "reboots the CSB1: power drops, every sequence stops"),
+     "asks the CSB1 to lock its e-stop. The lock holds every loco but keeps each loco's speed, and the CSB1 resumes "
+     "it when the lock is released, which only <! R> from a laptop does. The window also sends <!>, which asks for "
+     "every stored speed to become stop. Nothing here confirms either"),
+    (re.compile(r"^<C RESET>$", re.I),
+     "asks the CSB1 to reboot: its sequences end and track power may drop. Never a stop: nothing here confirms "
+     "either"),
     (re.compile(r"^<= [A-H] (MAIN|PROG|OFF|NONE)>$", re.I), "changes what a track output is"),
 )
 _NOT_ON_LIST = "not on the throttle's list of commands it can check"
