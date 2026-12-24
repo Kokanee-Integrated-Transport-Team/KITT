@@ -1408,7 +1408,7 @@ def _regulator_heat(system: ls.System, device: ls.Device, subject: str, link: ls
     return [row] + out
 
 
-def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Link) -> Result:
+def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Link, bare: Optional[Sequence[tuple]]) -> Result:
     """A supply straight onto the regulated rail must be regulator_v within rail_v_tolerance_pct (G1)."""
     reg, tol = device.elec.regulator_v, setting('rail_v_tolerance_pct')
     source, way = system.devices[link.src].title, ("USB" if link.elec.into == "usb" else f"the {reg:g}V pin")
@@ -1421,20 +1421,21 @@ def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Lin
                       f"{source} puts {vin:g} V on {way}, outside {reg:g} V +/- {tol:g}%: the {reg:g} V rail feeds "
                       "the board's chips directly and can destroy them.")
     from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
-    if cirkitt_usb.is_pi(system.devices[link.src]) or any(link is bare for bare, _, _ in cirkitt_usb.bare_links(system)):
+    if cirkitt_usb.unisolated(link, cirkitt_usb.bare_links(system) if bare is None else bare):
         return Result(subject, "rail voltage", CANNOT,
-                      f"{source} puts {vin:g} V on {way}, with no USB isolator recorded in the link (D-327, D-451). "
-                      "Behind one, the rail gets the isolator's own supply, not the Pi's.", [cirkitt_usb.fact(system, link)])
+                      f"{source} puts {vin:g} V on {way}, with no USB isolator recorded in the link (an EX-CSB1 or a "
+                      "Mega on a Pi's USB needs one: D-327, D-451). Behind one, the rail gets the isolator's own supply, not the Pi's.", [cirkitt_usb.fact(system, link)])
     return Result(subject, "rail voltage", OK, f"{source} puts {vin:g} V on {way}, within {reg:g} V +/- {tol:g}%.")
 
 
-def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
+def check_regulator(system: ls.System, device: ls.Device, bare: Optional[Sequence[tuple]] = None) -> List[Result]:
     """A board's own linear regulator (regulator_v). Into the regulator: the input voltage against its
     cited limits (FAIL above the absolute maximum), the heat (Vin - Vout) x load against its safe
     dissipation (WARN at most, R-08) and the load against its rating. Onto the rail (USB or the 5V pin):
     the voltage against regulator_v (FAIL outside rail_v_tolerance_pct). Back-feed: two supplies on the
     rail, a 5V-pin supply beside a regulator feed, or two regulator feeds WARN; USB plus a regulator feed
-    is fine, because the board switches USB out. A Raspberry Pi on the rail is cirkitt_erc's case."""
+    is fine, because the board switches USB out. A Raspberry Pi on the rail is cirkitt_erc's case.
+    ``bare``: cirkitt_usb.bare_links(system), read once for a whole run."""
     feeds = _incoming_power(system, device.id)
     subject = device.title + (" [placeholder]" if device.status == ls.PLACEHOLDER else "")
     reg = device.elec.regulator_v
@@ -1464,7 +1465,7 @@ def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
                         if r.check == "regulator heat" else r for r in heat]
             results += heat
     for link in usb + pin5:
-        results.append(_rail_volts(system, device, subject, link))
+        results.append(_rail_volts(system, device, subject, link, bare))
     title = lambda links: ", ".join(system.devices[l.src].title for l in links)
     rail = usb + pin5
     others = [l for l in rail if not _is_pi(system.devices[l.src])]
@@ -1598,10 +1599,52 @@ def supply_demand(system: ls.System, supply: ls.Device) -> Tuple[float, int, boo
     return total, len(trips), any(n > 1 for n in apart.values()), list(dict.fromkeys(missing))
 
 
+def _rated_mains_side(system: ls.System, ident: str) -> List[ls.Device]:
+    """The rated sources (a transformer, say) behind the ac links into ``ident``. Unrated mains is not one."""
+    found: List[ls.Device] = []
+    todo, seen = [l.src for l in _power_in(system, ident) if l.elec.net == "ac"], {ident}
+    while todo:
+        node = todo.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        if _is_supply(system.devices[node]):
+            found.append(system.devices[node])
+        else:
+            todo += [l.src for l in _power_in(system, node)]
+    return found
+
+
+def supplies_above(system: ls.System, supplies: Sequence[ls.Device]) -> List[str]:
+    """One missing fact for every supply that feeds another one, at any depth above ``supplies``: what the lower
+    supply takes with the boosters behind it at their trips is not worked out here (its efficiency is not
+    recorded), so the upper supply is never known to be enough (D-001)."""
+    facts: List[str] = []
+    todo, seen = list(supplies), {s.id for s in supplies}
+    while todo:
+        lower = todo.pop(0)
+        for up in _incoming_power(system, lower.id):
+            if _untagged(up):
+                facts += _need(system, up, ["net (dc, or ac if it is mains)"])
+        rated = _rated_mains_side(system, lower.id)
+        above = upstream_supplies(system, lower.id) + rated
+        if not above and _incoming_power(system, lower.id):
+            facts.append(f"{lower.title}: the supply that feeds it (the power links into it form a loop)")
+        for upper in above:
+            facts.append(f"{upper.title}: the current {lower.title} takes from it with every booster behind it at its "
+                         "trip current (not worked out through another supply: compare it with the rating by hand"
+                         + (f"; if {upper.title} is the mains, record no supply_v or supply_a on it)" if upper in rated else ")"))
+            if upper.id not in seen:
+                seen.add(upper.id)
+                todo.append(upper)
+    return facts
+
+
 def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
     """A supply weaker than the booster's trip current sags before the booster sees a short, so the
     short is never detected (DCC-EX guidance: lower the trip to about 90% of the supply). The trip is taken
-    with everything else on that supply (supply_demand): two outputs that each fit may not fit together."""
+    with everything else on that supply (supply_demand): two outputs that each fit may not fit together. A supply
+    that is fed by another supply never reads OK here (supplies_above)."""
     if link.elec.trip_a is None:
         return None
     subject = describe(system, link)
@@ -1610,6 +1653,11 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
         return Result(subject, "supply vs trip current", CANNOT, "No supply found upstream of this output.",
                       [f"{system.devices[link.src].title}: the power link from its supply"])
     for supply in supplies:
+        if supply.kind == "track":
+            return Result(subject, "supply vs trip current", CANNOT,
+                          f"{supply.title} is a track section, yet it is recorded as feeding this output: a DCC link is "
+                          "probably recorded the wrong way round.",
+                          [f"{supply.title}: the direction of its DCC link, and dcc_source on the booster"])
         if supply.elec.supply_a is None:
             return Result(subject, "supply vs trip current", CANNOT,
                           f"{_amps(link.elec.trip_a)} trip: needs the rating of {supply.title}.",
@@ -1630,6 +1678,7 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
                           f"current, with its other recorded loads, that is {_amps(total)}, and no output trips for "
                           f"it. Lower the trips or fit a bigger supply.{note}")
         unknown += missing
+    unknown += supplies_above(system, supplies)
     if unknown:
         return Result(subject, "supply vs trip current", CANNOT,
                       f"{_amps(link.elec.trip_a)} trip alone is within the supply's rating; everything else on the "
@@ -1645,13 +1694,14 @@ def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[s
     stricter than its recommended range gets a WARN on the report (render_text lists FAILs above it);
     a looser one is refused before the run (D-578)."""
     with settings_in_use(settings, settings_source):
-        report = _run_checks(system, source)
-    from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
-    report.results.extend(cirkitt_usb.system_rows(system))
+        from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
+        bare = cirkitt_usb.bare_links(system)
+        report = _run_checks(system, source, bare)
+    report.results.extend(cirkitt_usb.system_rows(system, bare))
     return report
 
 
-def _run_checks(system: ls.System, source: str) -> Report:
+def _run_checks(system: ls.System, source: str, bare: Sequence[tuple]) -> Report:
     results: List[Result] = settings_results()
     for link in system.links:
         mixed = check_mixed_net(system, link)
@@ -1670,7 +1720,7 @@ def _run_checks(system: ls.System, source: str) -> Report:
         result = check_supply(system, device)
         if result is not None:
             results.append(result)
-        results += check_regulator(system, device)
+        results += check_regulator(system, device, bare)
     return Report(source, results, active_settings(), _active_source)
 
 

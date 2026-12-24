@@ -8,10 +8,12 @@
 Text only, no hardware. Every rating, gauge and length here is made up for the test."""
 
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
+from services.pi_services import cirkitt_usb as cu
 from services.pi_services import link_system as ls
 
 TRIP = "supply vs trip current"
@@ -179,6 +181,75 @@ class SharedSupplyTests(unittest.TestCase):
                              link("boost", "a2", net="dcc", trip_a=5.0)])
         self.assertEqual(next(r for r in rows if "CS -> A1" in r.subject).verdict, cc.CANNOT)
 
+    def bucks(self, feeds, more=(), **psu):
+        """Two 12 V supplies, each with a 4 A booster, behind ``feeds``."""
+        devices = [device(k, "power", supply_v=12.0, supply_a=6.0) for k in ("k1", "k2")]
+        devices += [device(b, dcc_source=True, draw_a=0.2) for b in ("b1", "b2")]
+        links = [link("k1", "b1", net="dc"), link("k2", "b2", net="dc"), link("b1", "a1", net="dcc", trip_a=4.0),
+                 link("b2", "a2", net="dcc", trip_a=4.0)]
+        return self.rows_of([*devices, *more], links + feeds, **psu)
+
+    def test_a_supply_that_feeds_only_other_supplies_is_named(self) -> None:
+        # B1 of the final review: one 5 A supply behind two 4 A trips read OK in every row.
+        one = [link("psu", "k1", net="dc", current_a=0.5), link("k1", "k2", net="dc", current_a=0.5)]
+        for feeds in ([link("psu", k, net="dc", current_a=0.5) for k in ("k1", "k2")],
+                      [link("psu", k, net="dc") for k in ("k1", "k2")], [link("psu", k) for k in ("k1", "k2")], one):
+            rows = self.bucks(feeds)
+            self.assertEqual([r.verdict for r in rows], [cc.CANNOT] * 2, feeds)
+            for row in rows:
+                self.assertTrue(any(f.startswith("PSU: ") and "another supply" in f for f in row.missing), row.missing)
+
+    def test_a_supply_at_any_depth_is_named_and_a_loop_ends(self) -> None:
+        chain = [device("top", "power", supply_v=48.0, supply_a=2.0), device("fuse", "power")]
+        feeds = [link("top", "fuse", net="dc"), link("fuse", "psu", net="dc", current_a=0.1),
+                 link("psu", "k1", net="dc", current_a=0.1), link("psu", "k2", net="dc", current_a=0.1)]
+        for row in self.bucks(feeds, chain):
+            self.assertEqual(row.verdict, cc.CANNOT)
+            for name in ("TOP: ", "PSU: "):
+                self.assertTrue(any(f.startswith(name) for f in row.missing), (name, row.missing))
+        loop = [link("k1", "k2", net="dc", current_a=0.1), link("k2", "k1", net="dc", current_a=0.1)]
+        self.assertEqual([r.verdict for r in self.bucks(loop)], [cc.CANNOT] * 2)
+        ring = [link("x", "y", net="dc"), link("y", "x", net="dc"), link("y", "k1", net="dc"), link("y", "k2", net="dc")]
+        rows = self.bucks(ring, [device("x", "power"), device("y", "power")])
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT] * 2)        # fed by a ring with no supply in it
+
+    def test_a_supply_on_mains_alone_has_nothing_above_it(self) -> None:
+        feeds = [link("mains", k, net="ac") for k in ("k1", "k2")]
+        self.assertEqual([r.verdict for r in self.bucks(feeds, [device("mains", "power")])], [cc.OK] * 2)
+
+    def test_a_rated_source_on_an_ac_link_is_a_supply_above(self) -> None:
+        strip = [device("strip", "power")]
+        for feeds, more in (([link("psu", k, net="ac") for k in ("k1", "k2")], []),
+                            ([link("psu", "strip", net="ac")] + [link("strip", k, net="ac") for k in ("k1", "k2")], strip)):
+            for row in self.bucks(feeds, more):
+                self.assertEqual(row.verdict, cc.CANNOT)
+                self.assertTrue(any(f.startswith("PSU: ") and "if PSU is the mains" in f for f in row.missing), row.missing)
+
+    def test_an_upper_feed_with_no_net_says_what_clears_it(self) -> None:
+        for row in self.bucks([link("mains", k) for k in ("k1", "k2")], [device("mains", "power")]):
+            self.assertEqual(row.verdict, cc.CANNOT)
+            self.assertTrue(any("ac if it is mains" in f for f in row.missing), row.missing)
+
+    def test_an_upper_supply_does_not_hide_a_known_overload(self) -> None:
+        rows = self.rows_of([device("k1", "power", supply_v=12.0, supply_a=6.0), device("b1", dcc_source=True, draw_a=0.2)],
+                            [link("psu", "k1", net="dc", current_a=0.5), link("k1", "b1", net="dc"),
+                             link("b1", "a1", net="dcc", trip_a=4.0, output="A"), link("b1", "a2", net="dcc", trip_a=4.0, output="B")])
+        self.assertEqual([r.verdict for r in rows], [cc.WARN] * 2)
+
+    def test_an_output_recorded_backwards_says_so(self) -> None:
+        rows = self.rows_of([device("boost", draw_a=0.2)],
+                            [link("psu", "boost", net="dc"), link("a2", "boost", net="dcc", trip_a=2.0),
+                             link("boost", "a1", net="dcc", trip_a=2.0)])
+        row = next(r for r in rows if "BOOST -> A1" in r.subject)
+        self.assertEqual(row.verdict, cc.CANNOT)
+        self.assertIn("the wrong way round", row.text)
+        self.assertFalse([f for f in row.missing if "supply_a" in f], row.missing)
+
+    def test_a_rating_without_end_is_refused(self) -> None:
+        for value in (float("inf"), float("nan")):
+            with self.assertRaises(ls.SystemError_):
+                system([device("psu", "power", supply_a=value)], [])
+
     def test_a_load_fed_twice_counts_once_and_known_loads_count(self) -> None:
         boost = [device("stop", "power"), device("boost", dcc_source=True, draw_a=0.1)]
         feeds = [link("psu", "stop", net="dc"), link("stop", "boost", net="dc"), link("boost", "a1", net="dcc", trip_a=2.5)]
@@ -240,6 +311,21 @@ def usb_rows(sysm):
     return [r for r in cc.run_checks(sysm).results if r.check == "USB isolator"]
 
 
+def usb_verdicts(devices, links):
+    return [r.verdict for r in usb_rows(system(devices, links))]
+
+
+def rail_verdicts(devices, links):
+    return [r.verdict for r in cc.run_checks(system(devices, links)).results if r.check == "rail voltage"]
+
+
+def isolator(ident="iso", **extra):
+    return device(ident, **{"title": "USB isolator", "part": ISO, **extra})
+
+
+VBUS = {"net": "dc", "volts": 5.0, "into": "usb"}
+
+
 class SystemIsolatorTests(unittest.TestCase):
     """The link-level report: a direct link from the Pi to a CSB1 or a Mega has no isolator recorded in it."""
 
@@ -262,19 +348,169 @@ class SystemIsolatorTests(unittest.TestCase):
         for board in (device("x", title="Command station"), device("x", title="EX-CSB 1"), device("x", title="Arduino 2560"),
                       device("mega", "sensor"), device("mega", "output"), device("csb1", "power")):
             self.assertEqual(len(usb_rows(system([device("pi"), board], [link("pi", board["id"], "logic")]))), 1, board)
-        for pi in (device("rpi"), device("pi5"), device("PI"), device("x", title="RaspberryPi 5"), device("x", title="RPi 5")):
+        for pi in (device("rpi"), device("pi5"), device("PI"), device("x", title="RaspberryPi 5"), device("x", title="RPi 5"),
+                   device("pi_new", title="Replacement Pi"), device("sbc", title="KITT Pi"), device("sbc", live="pi"),
+                   device("sbc", title="Raspberry-Pi 5"), device("kitt-pi")):
             self.assertEqual(len(usb_rows(system([pi, device("mega")], [link(pi["id"], "mega", "logic")]))), 1, pi)
 
-    def test_an_isolator_titled_as_one_clears_the_link(self) -> None:
-        for title in ("USB isolator (Mega)", "USB isolator, CSB1 side", "Isolator for the Mega"):
-            sysm = system([device("pi"), device("iso_mega", title=title), device("mega")],
-                          [link("pi", "iso_mega", "logic", name="USB"), link("iso_mega", "mega", "logic", name="USB")])
-            self.assertEqual(usb_rows(sysm), [], title)
-        for title in ("Mega (no isolator yet)", "Omega box"):              # not an isolator by its title
-            sysm = system([device("pi"), device("mega", title=title)], [link("pi", "mega", "logic")])
-            self.assertEqual(len(usb_rows(sysm)), 1, title)
-        self.assertEqual(usb_rows(system([device("pi"), device("relay", title="Omega relay board")],
-                                         [link("pi", "relay", "logic")])), [])
+    def test_an_isolator_is_known_by_its_recorded_part(self) -> None:
+        usb = [link("pi", "iso", "logic", name="USB"), link("iso", "mega", "logic", name="USB")]
+        for title in ("USB isolator (Mega)", "Data box"):                  # the part counts, not the title
+            rows = usb_rows(system([device("pi"), isolator(title=title), device("mega")], usb))
+            self.assertEqual([r.verdict for r in rows], [cc.SKIP], title)  # said out loud, never an OK
+            self.assertIn("whether it is fitted", rows[0].text)
+        for facts in ({"part": ""}, {"part": "", "title": "Isolator relay board"}, {"part": "relay-board"},
+                      {"status": "placeholder"}, {"title": "Isolator (NOT FITTED, to buy)"}, {"spec": "planned"},
+                      {"title": "USB isolator, not yet bought"}, {"title": "USB isolator (bypassed)"}, {"spec": "NOT-FITTED"},
+                      {"title": "USB isolator, on order"}, {"title": "USB isolator (removed)"}, {"spec": "unfitted"},
+                      {"spec": "not yet been fitted"}, {"spec": "isn't fitted"}):
+            got = usb_verdicts([device("pi"), isolator(**facts), device("mega")], usb)
+            self.assertIn(cc.CANNOT, got, facts)
+            self.assertNotIn(cc.SKIP, got, facts)
+
+    def test_a_board_named_after_its_isolator_is_still_a_board(self) -> None:
+        for title in ("USB isolator and Mega", "Isolator", "Mega (no isolator yet)", "Mega with the Pi temperature bar"):
+            self.assertEqual(usb_verdicts([device("pi"), device("mega", title=title)], [link("pi", "mega", "logic")]),
+                             [cc.CANNOT], title)
+        self.assertEqual(usb_verdicts([device("pi"), device("relay", title="Omega relay board")],
+                                      [link("pi", "relay", "logic")]), [])
+
+    def test_plain_words_do_not_refuse_an_isolator_and_a_refusal_says_why(self) -> None:
+        usb = [link("pi", "iso", "logic", name="USB"), link("iso", "mega", "logic", name="USB")]
+        for facts in ({"title": "USB isolator No. 2"}, {"title": "USB isolator (uncased)"}, {"spec": "not for high speed (12 Mbit/s)"},
+                      {"spec": "5 kV, no external supply needed"}, {"spec": "cut to fit under the shelf"}):
+            self.assertEqual(usb_verdicts([device("pi"), isolator(**facts), device("mega")], usb), [cc.SKIP], facts)
+        late = [usb[0], {**usb[1], "status": "placeholder"}]
+        for facts, links, why in (({"title": "USB isolator (bypassed)"}, usb, '"bypassed"'), ({"status": "placeholder"}, usb, "its status"),
+                                  ({}, late, "one of its links is a placeholder")):
+            row, = usb_rows(system([device("pi"), isolator(**facts), device("mega")], links))
+            self.assertEqual(row.verdict, cc.CANNOT)
+            self.assertTrue(any(why in f for f in row.missing), (why, row.missing))
+
+    def test_an_isolator_with_three_usb_ends_clears_nothing(self) -> None:
+        # Which device is on which side is not recorded: the third one may be a second Pi beside the board.
+        devices = [device("pi"), isolator(), device("csb1"), device("sbc", title="KITT brain"), device("mega", regulator_v=5.0)]
+        links = [link("pi", "iso", "logic", name="USB"), link("iso", "csb1", "logic", name="USB"),
+                 link("sbc", "iso", "logic", name="USB"), link("sbc", "mega", **VBUS)]
+        self.assertEqual(rail_verdicts(devices, links), [cc.CANNOT])
+        self.assertEqual(set(usb_verdicts(devices, links)), {cc.CANNOT})
+        fed = [device("pi"), isolator(), device("csb1"), device("aux", "power", supply_v=5.0)]
+        self.assertEqual(usb_verdicts(fed, links[:2] + [link("aux", "iso", net="dc", name="USB-C")]), [cc.SKIP])
+
+    def test_an_unnamed_end_is_found_from_either_end_and_beside_a_pi(self) -> None:
+        sbc, mega = device("sbc", title="KITT brain"), device("mega")
+        row, = usb_rows(system([sbc, mega], [link("mega", "sbc", "logic", name="USB")]))
+        self.assertIn("may be the Pi", row.text)
+        row, = usb_rows(system([device("pi"), mega], [link("pi", "mega", "logic", name="USB")]))
+        self.assertIn("is reached from PI", row.text)
+        # It feeds the Pi, so it shares the Pi's 0 V, whatever isolator the Pi has on another link.
+        devices = [device("pi"), isolator(), device("csb1"), sbc, mega]
+        links = [link("sbc", "pi", net="dc"), link("pi", "iso", "logic", name="USB"), link("iso", "csb1", "logic", name="USB"),
+                 link("sbc", "mega", "logic", name="USB")]
+        self.assertIn(cc.CANNOT, usb_verdicts(devices, links))
+
+    def test_an_unnamed_end_of_kind_power_does_not_clear_itself(self) -> None:
+        # Only a feed into the isolator is a supply's; a data link, or a feed that is all it has there, clears nothing else.
+        devices = [device("pi"), isolator(), device("csb1"), device("sbc", "power", title="Main computer"), device("mega", regulator_v=5.0)]
+        base = [link("pi", "iso", "logic", name="USB"), link("iso", "csb1", "logic", name="USB"),
+                link("sbc", "mega", "logic", name="USB"), link("sbc", "mega", **VBUS)]
+        for feed in (link("sbc", "iso", "logic", name="USB"), link("sbc", "iso", net="dc", volts=5.0),
+                     link("sbc", "iso", net="dc", volts=5.0, name="USB-C"), link("iso", "sbc", net="dc", volts=5.0)):
+            self.assertEqual(rail_verdicts(devices, base + [feed]), [cc.CANNOT], feed)
+            rows = [r for r in usb_rows(system(devices, base + [feed])) if "Main computer -> MEGA (USB)" in r.subject]
+            self.assertEqual({r.verdict for r in rows}, {cc.CANNOT}, feed)
+
+    def test_a_live_key_makes_a_pi_of_any_kind_known(self) -> None:
+        devices = [device("x", "power", title="Raspberry Pi 5", live="pi"), isolator(), device("mega")]
+        self.assertEqual(usb_verdicts(devices, [link("x", "iso", "logic", name="USB"), link("iso", "mega", "logic", name="USB")]), [cc.SKIP])
+
+    def test_an_isolator_with_a_placeholder_link_clears_nothing(self) -> None:
+        links = [link("pi", "iso", "logic", name="USB"), {**link("iso", "mega", "logic", name="USB"), "status": "placeholder"}]
+        self.assertEqual(usb_verdicts([device("pi"), isolator(), device("mega")], links), [cc.CANNOT])
+
+    def test_an_isolator_beside_an_unnamed_pi_clears_only_its_own_side(self) -> None:
+        # The Pi is not known by its name; the isolator to the CSB1 says nothing of the bare link to the Mega.
+        csb1, mega = device("csb1"), device("mega", regulator_v=5.0)
+        bare = [link("sbc", "mega", "logic", name="USB"), link("sbc", "mega", **VBUS)]
+        for sbc in (device("sbc", title="KITT brain"), device("sbc", "output", title="Main computer")):
+            devices = [sbc, isolator(), csb1, mega]
+            links = [link("sbc", "iso", "logic", name="USB"), link("iso", "csb1", "logic", name="USB"), *bare]
+            rows = usb_rows(system(devices, links))
+            self.assertEqual({r.verdict for r in rows}, {cc.CANNOT}, sbc)
+            self.assertEqual(sum("-> MEGA" in r.subject for r in rows), 2)
+            self.assertTrue(any('live = "pi"' in f for r in rows for f in r.missing))
+            self.assertEqual(rail_verdicts(devices, links), [cc.CANNOT], sbc)
+        hub = [link("sbc", "hub", "logic", name="USB"), link("hub", "iso", "logic", name="USB"), link("iso", "csb1", "logic"),
+               link("hub", "mega", **VBUS)]
+        self.assertEqual(rail_verdicts([device("sbc"), device("hub"), isolator(), csb1, mega], hub), [cc.CANNOT])
+
+    def test_an_isolator_with_no_pi_recorded_cannot_be_checked(self) -> None:
+        links = [link("sbc", "iso", "logic", name="data"), link("iso", "csb1", "logic"), link("sbc", "mega", "logic", name="serial")]
+        rows = usb_rows(system([device("sbc"), isolator(), device("csb1"), device("mega")], links))
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT])
+        links = [link("pi", "iso", "logic"), link("iso", "iso2", "logic"), link("iso2", "mega", "logic")]
+        self.assertEqual(usb_verdicts([device("pi"), isolator(), isolator("iso2"), device("mega")], links), [cc.SKIP])
+        links = [link("pi", "iso", net="dc", volts=5.0), link("iso", "mega", "logic")]
+        self.assertEqual(usb_verdicts([device("pi"), isolator(), device("mega")], links), [cc.SKIP])
+
+    def test_a_pi_supply_on_the_isolator_is_not_the_pi_behind_it(self) -> None:
+        devices = [device("sbc", title="KITT brain"), device("psu_pi", "power", title="Pi power supply"), isolator(), device("csb1"),
+                   device("mega", regulator_v=5.0)]
+        links = [link("psu_pi", "iso", net="dc"), link("sbc", "iso", "logic", name="USB"), link("iso", "csb1", "logic", name="USB"),
+                 link("sbc", "mega", **VBUS)]
+        self.assertEqual(rail_verdicts(devices, links), [cc.CANNOT])
+        self.assertEqual(usb_verdicts(devices, links), [cc.CANNOT] * 2)
+
+    def test_what_is_not_a_path_from_a_pi_gets_no_row(self) -> None:
+        pi, mega, csb1 = device("pi"), device("mega"), device("csb1")
+        for devices, links in (
+                ([device("m", title="Mega with the Pi temperature bar"), csb1], [link("m", "csb1", "logic")]),
+                ([device("pi", title="Raspberry Pi 5, Mega host"), device("p2", title="Raspberry Pi 4")], [link("pi", "p2", "logic", name="USB")]),
+                ([pi, device("bar", "power"), mega], [link("pi", "bar", "logic"), link("bar", "mega", net="ac")]),
+                ([pi, device("s", "power", supply_v=5.0), mega], [link("s", "pi", net="dc"), link("s", "mega", net="dc")]),
+                ([device("m", title="Raspberry Pi with Mega shield"), device("hub")], [link("m", "hub", "logic")]),
+                ([pi, isolator()], [link("pi", "iso", "logic", name="USB")])):
+            self.assertEqual(usb_verdicts(devices, links), [], [d["title"] for d in devices])
+
+    def test_the_isolator_row_names_only_the_boards_behind_it(self) -> None:
+        rows = usb_rows(system([device("pi"), device("hub"), isolator(), device("csb1"), device("mega")],
+                               [link("pi", "hub", "logic", name="USB"), link("hub", "iso", "logic", name="USB"),
+                                link("iso", "csb1", "logic", name="USB"), link("hub", "mega", "logic", name="USB")]))
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT, cc.SKIP])
+        self.assertIn("in front of CSB1.", rows[1].text)
+
+    def test_a_pi_named_with_a_board_word_is_not_silent(self) -> None:
+        for title in ("KITT Pi (Mega host)", "Pi 5 (DCC-EX command station host)", "Pi running Arduino IDE"):
+            for ends in (("sbc", "mega"), ("mega", "sbc")):
+                self.assertEqual(usb_verdicts([device("sbc", title=title), device("mega")], [link(*ends, "logic", name="USB")]),
+                                 [cc.CANNOT], (title, ends))
+
+    def test_a_link_that_is_not_usb_says_how_to_read_it(self) -> None:
+        row, = usb_rows(system([device("pi"), device("csb1")], [link("pi", "csb1", "logic", name="WiFi")]))
+        self.assertIn("no copper", row.text)
+        row, = usb_rows(system([device("pi"), device("csb1")], [link("pi", "csb1", "logic", name="USB")]))
+        self.assertNotIn("no copper", row.text)
+
+    def test_a_rail_beside_a_bare_link_of_the_same_pair_is_not_ok(self) -> None:
+        devices = [device("sbc", "power", title="Main computer"), device("mega", regulator_v=5.0)]
+        self.assertEqual(rail_verdicts(devices, [link("sbc", "mega", "logic", name="USB"), link("sbc", "mega", **VBUS)]), [cc.CANNOT])
+
+    def test_the_boards_are_read_once_for_a_run(self) -> None:
+        # Every rail row used to read the whole drawing again.
+        devices, links = [device("pi")], []
+        for k in range(12):
+            devices += [device(f"h{k}"), device(f"n{k}", regulator_v=5.0)]
+            links += [link(devices[-4]["id"] if k else "pi", f"h{k}", "logic", name="USB"), link(f"h{k}", f"n{k}", **VBUS)]
+        with mock.patch.object(cu, "bare_links", wraps=cu.bare_links) as read:
+            rows = cc.run_checks(system(devices, links)).results
+        self.assertEqual([r.verdict for r in rows if r.check == "rail voltage"], [cc.CANNOT] * 12)
+        self.assertLessEqual(read.call_count, 2)
+
+    def test_an_isolator_not_in_the_path_clears_nothing(self) -> None:
+        base = [device("pi"), isolator(), device("mega")]
+        for links in ([link("pi", "iso", "logic"), link("pi", "mega", "logic")],
+                      [link("pi", "iso", "logic"), link("iso", "mega", "logic"), link("pi", "mega", net="dc", volts=5.0)]):
+            self.assertIn(cc.CANNOT, usb_verdicts(base, links))
 
     def test_a_hub_or_an_unnamed_box_is_no_isolator(self) -> None:
         for title, name in (("USB hub", "x"), ("Box", "USB")):
@@ -285,10 +521,41 @@ class SystemIsolatorTests(unittest.TestCase):
             rail = [r.verdict for r in cc.run_checks(sysm).results if r.check == "rail voltage"]
             self.assertEqual(rail, [cc.CANNOT], title)
 
-    def test_a_can_gateway_does_not_make_the_nodes_usb(self) -> None:
-        sysm = system([device("pi"), device("gw", title="CAN gateway"), device("node", title="Arduino Mega 2560")],
-                      [link("pi", "gw", "logic", name="USB"), link("gw", "node", "logic", name="CAN")])
-        self.assertEqual(usb_rows(sysm), [])
+    def test_any_middle_device_leaves_the_path_open(self) -> None:
+        # S2 of the final review: these gave no row at all, or an OK rail.
+        pi, mega = device("pi"), device("mega", regulator_v=5.0)
+        usb = link("pi", "x", "logic", name="USB")
+        five = {"net": "dc", "volts": 5.0, "into": "5v"}
+        for middle, links in (
+                (device("x", title="FTDI adapter"), [usb, link("x", "mega", "logic", name="serial")]),
+                (device("x", title="Extension lead"), [link("pi", "x", "logic"), link("x", "mega", "logic")]),
+                (device("x", title="Extension lead"), [link("x", "pi", "logic"), link("mega", "x", "logic")]),
+                (device("x", title="Box"), [usb, link("x", "mega", **five)]),
+                (device("x", "power", title="Powered USB hub"), [link("pi", "x", net="dc", volts=5.0), link("x", "mega", **VBUS)]),
+                (device("x", "power", title="Box"), [link("x", "pi", **{**VBUS, "volts": 5.0}), link("x", "mega", **VBUS)]),
+                (device("x", title="Level shifter"), [usb, link("mega", "x", net="dc", volts=5.0)]),
+                (device("x", title="CAN gateway"), [usb, link("x", "mega", "logic", name="CAN")])):
+            got = usb_verdicts([pi, middle, mega], links)
+            self.assertIn(cc.CANNOT, got, (middle["title"], links))
+            self.assertNotIn(cc.OK, rail_verdicts([pi, middle, mega], links), middle["title"])
+
+    def test_two_middle_devices_leave_it_open_and_a_loop_ends(self) -> None:
+        devices = [device("pi"), device("x"), device("y"), device("mega")]
+        links = [link("pi", "x", "logic"), link("x", "y", "logic"), link("y", "x", "logic"), link("y", "mega", "logic")]
+        self.assertEqual(usb_verdicts(devices, links), [cc.CANNOT])
+
+    def test_a_gateway_behind_an_isolator_is_clear(self) -> None:
+        devices = [device("pi"), isolator(), device("gw", title="CAN gateway"), device("mega"), device("mega_2")]
+        links = [link("pi", "iso", "logic", name="USB"), link("iso", "gw", "logic", name="USB"),
+                 link("gw", "mega", "logic", name="CAN"), link("gw", "mega_2", "logic", name="CAN")]
+        self.assertEqual(usb_verdicts(devices, links), [cc.SKIP])
+
+    def test_a_shared_supply_is_not_a_usb_path(self) -> None:
+        devices = [device("pi"), device("mains", "power"), device("bar", "power"), device("s1", "power", supply_v=5.0),
+                   device("s2", "power", supply_v=9.0), device("mega")]
+        links = [link("mains", "s1", net="ac"), link("mains", "s2", net="ac"), link("s1", "pi", net="dc", name="USB-C"),
+                 link("s2", "bar", net="dc"), link("bar", "mega", net="dc")]
+        self.assertEqual(usb_verdicts(devices, links), [])
 
     def test_other_devices_get_no_row(self) -> None:
         sysm = system([device("pi"), device("screen", "output"), device("csb1"), device("mega"),
@@ -311,11 +578,40 @@ class SystemIsolatorTests(unittest.TestCase):
                       [link("pi", "node1", net="dc", volts=5.0, into="usb")])
         self.assertEqual([r.verdict for r in cc.run_checks(sysm).results if r.check == "rail voltage"], [cc.CANNOT])
 
+    def test_a_pi_under_any_name_gives_no_ok_rail(self) -> None:
+        # S1 of the final review: a Pi recorded under a new id or title read OK on the Mega's USB.
+        mega = device("mega", regulator_v=5.0)
+        for pi in (device("pi_new", title="Replacement Pi"), device("sbc", title="KITT Pi"), device("sbc", title="Main computer"),
+                   device("x", "power", title="Raspberry Pi 5"), device("x", "power", title="Raspberry Pi 5", supply_v=5.0),
+                   device("x", "power", title="KITT Pi")):
+            links = [link(pi["id"], "mega", "logic", name="USB"), link(pi["id"], "mega", **VBUS)]
+            self.assertEqual(rail_verdicts([pi, mega], links), [cc.CANNOT], pi)
+            self.assertEqual(usb_verdicts([pi, mega], links), [cc.CANNOT] * 2, pi)
+
+    def test_a_usb_supply_or_an_isolator_onto_the_rail_is_still_ok(self) -> None:
+        mega = device("mega", regulator_v=5.0)
+        self.assertEqual(rail_verdicts([device("psu", "power", supply_v=5.0), mega], [link("psu", "mega", net="dc", into="usb")]), [cc.OK])
+        self.assertEqual(rail_verdicts([device("pi"), isolator(), mega], [link("pi", "iso", "logic", name="USB"),
+                                                                          link("iso", "mega", **VBUS)]), [cc.OK])
+
+    def test_a_usb_end_with_no_known_host_is_not_silent(self) -> None:
+        mega = device("mega")
+        self.assertEqual(usb_verdicts([device("hub"), device("laptop"), mega],
+                                      [link("laptop", "hub", "logic", name="USB"), link("hub", "mega", "logic", name="USB")]), [cc.CANNOT])
+        behind = [device("pi"), isolator(), device("hub"), mega]
+        self.assertEqual(usb_verdicts(behind, [link("pi", "iso", "logic", name="USB"), link("iso", "hub", "logic", name="USB"),
+                                               link("hub", "mega", "logic", name="USB")]), [cc.SKIP])
+
+    def test_a_board_known_by_a_recorded_fact(self) -> None:
+        for board in (device("node", title="Sensor node", regulator_v=5.0), device("node", live="mega"), device("node", part="arduino-mega-2560"),
+                      device("node", title="EX-CommandStation"), device("x", "power", title="EX-CSB1")):
+            self.assertEqual(usb_verdicts([device("pi"), board], [link("pi", board["id"], net="dc", volts=5.0)]), [cc.CANNOT], board)
+
     def test_a_powered_hub_and_a_longer_pi_title(self) -> None:
         sysm = system([device("main", title="Pi 5 16GB"), device("h", "power", title="Powered USB hub"), device("mega")],
                       [link("main", "h", "logic", name="USB"), link("h", "mega", "logic")])
         self.assertEqual(len(usb_rows(sysm)), 1)
-        bar = system([device("bar", title="Pi temperature bar"), device("mega")], [link("mega", "bar", "logic")])
+        bar = system([device("bar", "output", title="Pi temperature bar"), device("mega")], [link("mega", "bar", "logic")])
         self.assertEqual(usb_rows(bar), [])
 
     def test_the_real_file_has_no_ok_on_a_pi_link(self) -> None:
@@ -407,6 +703,24 @@ class WiringIsolatorTests(unittest.TestCase):
         sysm = system([device("pi"), device("csb1")], [link("pi", "csb1", "logic")])
         self.assertEqual(self.levels([("pi:USB_1", "csb1:USB")], sysm=sysm), [ce.ERROR])
 
+    def test_one_isolator_for_two_boards_is_not_ok(self) -> None:
+        found = erc([("pi:USB_1", "iso:USB_UP"), ("iso:USB_DS", "hub:USB_UP"), ("hub:USB_DS_1", "csb1:USB"),
+                     ("hub:USB_DS_2", "mega:USB")])
+        self.assertEqual([f.level for f in found], [ce.WARN] * 2)
+        self.assertIn("csb1, mega", found[0].text)
+
+    def test_the_placed_part_and_the_record_must_agree_on_an_isolator(self) -> None:
+        links = [link("pi", "iso", "logic", name="USB"), link("iso", "mega", "logic", name="USB")]
+        for facts, want in (({}, []), ({"part": ""}, []), ({"status": "placeholder"}, [ce.CANNOT]), ({"part": "relay"}, [ce.CANNOT])):
+            sysm = system([device("pi"), isolator(title="Box", **facts), device("mega")], links)
+            self.assertEqual([f.level for f in erc([], places=["iso"], sysm=sysm)], want, facts)
+        PLACES["box"] = "usb-hub-genesys-0610"                       # recorded as an isolator, placed as a hub
+        sysm = system([device("pi"), isolator("box"), device("mega")],
+                      [link("pi", "box", "logic", name="USB"), link("box", "mega", "logic", name="USB")])
+        found = erc([], places=["box"], sysm=sysm)
+        self.assertEqual([f.level for f in found], [ce.CANNOT])
+        self.assertIn("another part id", found[0].text)
+
     def test_other_usb_devices_are_not_named(self) -> None:
         self.assertEqual(self.levels([("pi:USB_1", "rx:USB")]), [])
 
@@ -421,6 +735,11 @@ class WiringIsolatorTests(unittest.TestCase):
         PLACES["node1"] = "arduino-mega-2560"
         sysm = system([device("pi"), device("node1", title="Sensor node")], [link("pi", "node1", "logic")])
         self.assertEqual([f.level for f in erc([], places=["node1"], sysm=sysm)], [ce.CANNOT])
+
+    def test_the_pi_is_named_and_not_its_supply(self) -> None:
+        sysm = system([device("psu_pi", "power"), device("pi"), device("csb1")],
+                      [link("psu_pi", "pi", net="dc"), link("pi", "csb1", "logic", name="USB")])
+        self.assertEqual([f.subject for f in erc([], places=["csb1"], sysm=sysm)], ["link pi - csb1"])
 
     def test_the_ok_names_what_it_does_not_check(self) -> None:
         text = erc([("pi:USB_1", "iso:USB_UP"), ("iso:USB_DS", "csb1:USB")])[0].text
