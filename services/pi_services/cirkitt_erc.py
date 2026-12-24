@@ -848,9 +848,16 @@ def _unsure_root(system: ls.System, ident: str, mains: Set[str]) -> bool:
 def _mains_doubt(part: cm.Part, pin: cm.Pin) -> str:
     """For a pin that _pin_class does not put on mains: the fact that would settle whether it may be, "" when
     the part file settles it. A pin marked low voltage but rated MAINS_MIN_V or more is in doubt (R261-A1): the
-    mark fits an SSR's 32 V control input and a 120 V relay contact alike."""
+    mark fits an SSR's 32 V control input and a 120 V relay contact alike. So is a pin marked low voltage only
+    by a [[loads]] port or by its type, with no rating at all (#261 N261-3): a mains lamp's L in a [[loads]]
+    port and a strip's outlet typed output have the same marks as an SSR's control input, so a part file that
+    says less never reads cleaner than one that says more. Settled: a pin rated below MAINS_MIN_V, and a pin of
+    a [[drives]] port (the part states it makes that DC or DCC output itself; its domain is that output)."""
     if _pin_class(part, pin) == "unknown":
         return f"part file {part.id}: whether pin {pin.name} is on mains or low voltage (v_max on the pin)"
+    if pin.v_max is None and not any(pin.name in (port.plus, port.minus) for port in part.drives):
+        return (f"part file {part.id}: whether pin {pin.name}, marked low voltage ({_marked_low(part, pin)}) and "
+                "not rated, is a low-voltage pin or a mains contact (v_max on the pin)")
     if pin.v_max is not None and cc.MAINS_MIN_V <= pin.v_max < MAINS_RATED_V:
         return (f"part file {part.id}: whether pin {pin.name}, rated {pin.v_max:g} V and marked low voltage "
                 f"({_marked_low(part, pin)}), is a low-voltage pin or a mains contact (a rating from "
@@ -1084,8 +1091,9 @@ def _pin_class(part: cm.Part, pin: cm.Pin) -> str:
     """For a pin of a mains-side part: "mains", "low" or "unknown" (#261 round 5 R5-N2, R5-N3; round 6 R6-N2).
     A pin rated MAINS_RATED_V or more stays on mains whatever its port or type (a part-file mark never turns the
     check off; check_domains reports the conflict). Below that, a pin the part file marks low voltage is low (an
-    SSR control input rated 32 V): mains onto it is an ERROR, and when it is rated MAINS_MIN_V or more nothing it
-    is wired to reads OK either (_mains_doubt). An an unmarked pin rated MAINS_MIN_V or more is on mains. An unmarked,
+    SSR control input rated 32 V): mains onto it is an ERROR, and when it is rated MAINS_MIN_V or more, or is
+    not rated and not a [[drives]] pin, nothing it is wired to reads OK either (_mains_doubt). An unmarked pin
+    rated MAINS_MIN_V or more is on mains. An unmarked,
     unrated pin is on mains on a part with no low-voltage marks (an outlet, a strip), and unknown on a part
     that has them (a relay module's coil GND)."""
     if pin.v_max is not None and pin.v_max >= MAINS_RATED_V:

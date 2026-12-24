@@ -499,5 +499,36 @@ class Round8WireTests(unittest.TestCase):
                 self.assertEqual({(r.check, r.verdict) for r in self.two(*links)}, want, links)
 
 
+class Round9WireTests(unittest.TestCase):
+    """#261 round 9: N261-1 and N261-3 as the wire checks read them."""
+
+    FULL = Round8WireTests.FULL
+    part, wire, relay_bench = Round8WireTests.part, Round8WireTests.wire, Round8WireTests.relay_bench
+
+    def test_n1_a_wire_on_a_dc_tagged_link_into_a_mains_marked_load_is_not_checked(self) -> None:
+        relay = self.part("relay250", [("COIL", "power_in", 5.0), ("COM", "passive", 250.0), ("NO", "passive", 250.0)])
+        data = load_bench.bench()
+        data["devices"] += [load_bench.device("relay", "output", 540), load_bench.device("load", "output", 620, mains=True)]
+        data["links"] += [load_bench.link("psu", "relay", net="dc"), load_bench.link("relay", "load", net="dc")]
+        w, rows = self.wire(data, relay, "relay:NO", "csb1:IN_POS", link="relay -> load")
+        self.assertEqual([(r.check, r.verdict) for r in rows], [("mains", cc.SKIP)])
+        self.assertIn("on the mains side, at LOAD", rows[0].text)
+        self.assertEqual(wc.mains_wires(w), ["W1"])
+        _w, rows = self.wire(data, relay, "relay:COIL", "csb1:OUT_1", link="psu -> relay")       # the coil side: checked
+        self.assertEqual([(r.check, r.verdict) for r in rows], [("wire current", cc.OK), ("wire voltage drop", cc.OK)])
+
+    def test_n3_a_wire_on_an_unrated_marked_pin_of_a_mains_side_part_never_reads_ok(self) -> None:
+        for part, pin in ((self.part("lampL", [("L", "passive", None), ("N", "passive", None)], loads=[{"plus": "L", "minus": "N"}]), "L"),
+                          (self.part("stripO", [("L_IN", "passive", None), ("L_OUT", "output", None)]), "L_OUT")):
+            _w, rows = self.wire(self.relay_bench(), part, f"relay:{pin}", "csb1:IN_POS")
+            self.assertNotIn(cc.OK, [r.verdict for r in rows], part.id)
+            self.assertIn(f"whether pin {pin}, marked low voltage (", next(r for r in rows if r.check == "mains side").missing[0])
+        rated = self.part("ssr5", [("IN_P", "power_in", 5.0), ("IN_N", "passive", 5.0), ("T1", "passive", 250.0)],
+                          loads=[{"plus": "IN_P", "minus": "IN_N"}])
+        _w, rows = self.wire(self.relay_bench(), rated, "relay:IN_P", "csb1:IN_POS")             # rated 5 V: settled
+        self.assertIn(("wire current", cc.OK), [(r.check, r.verdict) for r in rows])
+        self.assertNotIn("mains side", [r.check for r in rows])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -517,21 +517,13 @@ def passes_mains(system: ls.System, link: ls.Link, mains: Set[str]) -> bool:
     return link.src in mains and not _low_output(system, link)
 
 
-def _low_fed(system: ls.System, ident: str, mains: Set[str], _seen: Tuple[str, ...] = ()) -> bool:
-    """Every feed of ``ident`` comes from a supply that records a low supply_v, over links that are not ac."""
-    device = system.devices[ident]
-    if _low_supply(device):
-        return True
-    feeds = power_feeds(system, ident)
-    if ident in mains or ident in _seen or _is_supply(device) or not feeds:
-        return False
-    return all(l.elec.net != "ac" and _low_fed(system, l.src, mains, _seen + (ident,)) for l in feeds)
-
-
-def _low_feed(system: ls.System, link: ls.Link, mains: Set[str]) -> bool:
-    """A dc power link from a recorded low supply into a mains-side device (an inverter's battery side, a
-    relay module's coil supply): it is not mains by its place (#261 R261-B2)."""
-    return link.kind == "power" and link.elec.net == "dc" and _low_fed(system, link.src, mains)
+def _low_feed(system: ls.System, link: ls.Link) -> bool:
+    """A dc power link straight from a supply that itself records a low supply_v, into a mains-side device (an
+    inverter's battery side, a relay module's coil supply): it is not mains by its place (#261 R261-B2). Only
+    that one link: with anything between the supply and the mains-side device (an e-stop, a fuse holder, a
+    relay), the link that enters the mains-side device is mains by its place again (#261 N261-1), because a
+    device that records no voltage of its own cannot vouch for what leaves it."""
+    return link.kind == "power" and link.elec.net == "dc" and _low_supply(system.devices[link.src])
 
 
 def mains_sides(system: ls.System) -> Tuple[Set[str], Set[str]]:
@@ -623,15 +615,16 @@ def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str
 def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] = None) -> str:
     """Why ``link`` is mains, "" when it is not: its net (ac), its place (it leaves or enters a mains-side
     device, whatever its net or kind) or its volts (above MAINS_MIN_V). By place, not mains: the dc or dcc
-    output of a low supply on the mains side, and a dc link from a recorded low supply into a mains-side device;
-    an untagged link out of such a supply cannot be told (mains_unsure)."""
+    output of a low supply on the mains side, and a dc link straight from a supply that records a low supply_v
+    into a mains-side device (_low_feed; a link from any other device into a mains-side one is mains); an
+    untagged link out of such a supply cannot be told (mains_unsure)."""
     if link.elec.net == "ac":
         return "net ac"
     devices = mains_devices(system) if devices is None else devices
     power = link.kind == "power" or link.elec.net in ("ac", "dc", "dcc")
-    # A logic link into a relay is not mains; a low supply's own output, and its dc feed into an inverter, neither.
+    # A logic link into a relay is not mains; a low supply's own output, and its own dc link into an inverter, neither.
     ends = [link.src] if not (_low_output(system, link) or _net_not_told(system, link, devices)) else []
-    ends += [link.dst] if power and not _low_feed(system, link, devices) else []
+    ends += [link.dst] if power and not _low_feed(system, link) else []
     for end in ends:
         if end in devices:
             return f"on the mains side, at {system.devices[end].title}"
