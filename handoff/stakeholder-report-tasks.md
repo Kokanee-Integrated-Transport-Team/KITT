@@ -60,7 +60,7 @@ If time runs short: the test oval and full-size phase 1 are checked in full and 
 |---|---|---|
 | 8 x Adeept AD002 servo | in hand; the host has checked them on the Peco points | Read the maker's figures for voltage, stall current and size; 4 for the turnouts, the rest for zone arms or spares |
 | 16 x microswitch, 5 A 250 V | in hand | 8 needed for the turnouts (2 each). Power-rated contacts can be unreliable at logic current: size the input pull-up for enough contact current and prove it on the bench |
-| 10 x PN532 V3 reader | ordered, due 2027-01-05 | D-409 calls for 12 (2 per block, 6 blocks) plus a spare: **3 short**, or fewer reader positions |
+| 15 x PN532 V3 reader | ordered; 10 due 2027-01-05, 5 more ordered after | D-409 calls for 12 (2 per block, 6 blocks): 3 spare |
 | 50 x 25 mm S50 1K tag | ordered, due 2026-12-29 | Matches the MIFARE Classic 1K plan |
-| USB isolators, Micro USB cables, 1 clock | ordered from adafruit.com; count to confirm | At least 2 isolators before power returns (D-451) |
-| 2 x CSB1, one 'booster' and one 'standard' | ordered; date and exact product names to confirm | The check must use the exact boards bought, including which one has the EX-MotorShield8874 (D-440) |
+| 4 x USB isolator (Adafruit 2107), 4 x Micro USB cable, 1 clock | ordered from adafruit.com | CSB1, Mega, BOS-1, and the CAN gateway or a spare; at least 2 before power returns (D-451) |
+| 2 x CSB1, one 'booster' and one 'standard' | ordered: https://dccsc.ca/products/item-csb1-cp, standard and the drop-down's booster version; delivery date to confirm | **Read that page first in task 1:** what each version contains (board, motor shield, supply, connectors, firmware as shipped, RailSync wiring), and check it against D-440 and the physical audit |
