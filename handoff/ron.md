@@ -132,6 +132,17 @@ Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEM
 
 **Next after that:** the stakeholder report and its print version under 50 pages (printed by 2026-12-30 before noon Vancouver), owner decisions in plain words, audit fixes AUD-X-2 and AUD-A1-01, split of #189, handover to matthew-wahl-FLOW's host by 12:00 UTC 2026-12-25. Standing rule from the host: never look for sellers or prices without a yes first.
 
+## For draft 2 of the multi-train logic
+
+Written by Bassam III at Ron XXIII's request, from the first review of #280 (review/pr280-review-eddaa0e-2026-12-24.md, section 4).
+
+- **The oval draft contradicts itself on the confirmation of lined.** `multi-train-logic.md` 3.3 R1 says it is confirmed once; its step table and 14.1 row 1 say "confirmed twice". Choose one. The reviewer's reading: twice, with the oval's own ages (record limit 250 ms, report 100 ms), is the safest.
+- **Three gaps that neither the oval logic nor #280 closes:**
+  1. Flank and overlap protection past the stopping point (oval O2).
+  2. An object or a foreign train that fouls the points after the gate has passed (oval 14.1 row 8). With the rule of B4 (lined from the contacts only) nothing catches it.
+  3. Every sensor reaches EX-RAIL through the Pi (oval O3, #280 section 8).
+- **Taken over from #280 by Ron's rulings:** the expiry per turnout, and THROWN as a backstop. One id table for both texts: today both use 200 to 255 with different meanings (S5).
+
 ## State at 18:54 UTC 2026-12-24 (11:54 Vancouver 2026-12-24, UTC-7)
 
 The host said stop at about 18:53 UTC and go again just before this note. Order of work: the multi-train logic (out-2026-12-24/multi-train-logic.md), attack rounds, #278 and #261 fixes, #267 and #280 reviews, the full-size layout as one system, the report and its print version, the handover. Merged today: #269, #275, #276, #277, #279 (main be6ce10). Unpushed work on this computer: KITT-cirkitt-supply-isolator (#278) and KITT-bassam-261 (#261).
