@@ -53,3 +53,8 @@ If time runs short: the test oval and full-size phase 1 are checked in full and 
 1. **Test oval first:** its complete system is perfected before anything else, and gets the first whole-system check.
 2. **Full-size layout:** fully planned in wiring, hardware and logic. Designs must hold for a range of lengths and heights, and the report says which limits (cable length, voltage drop, node count) would break first if the real sizes are larger.
 3. **Later, not for the stakeholder report:** site measurements, then the full-size construction plan, with the full track support list (material type, dimensions, quantities).
+
+## Parts facts for task 1 (host, 01:24 UTC 2026-12-24 (18:24 Vancouver 2026-12-23, UTC-7))
+
+- **Servos are in hand** (host: 'we already have the servos'): drop them from every order list. Model and count not given yet; task 2 needs the model to check force against the kept Peco spring (D-579) and the current per move.
+- Approved: 4 USB isolators, Adafruit 2107 (D-686). Suggested, not approved: 4 Micro USB data cables (Adafruit 592), 1 x 9 V 1 A supply for the hut 0 Mega (Adafruit 63), 2 microswitch samples (Adafruit 819).
