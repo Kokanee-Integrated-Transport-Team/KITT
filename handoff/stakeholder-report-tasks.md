@@ -56,5 +56,5 @@ If time runs short: the test oval and full-size phase 1 are checked in full and 
 
 ## Parts facts for task 1 (host, 01:24 UTC 2026-12-24 (18:24 Vancouver 2026-12-23, UTC-7))
 
-- **Servos are in hand** (host: 'we already have the servos'): drop them from every order list. Model and count not given yet; task 2 needs the model to check force against the kept Peco spring (D-579) and the current per move.
+- **Servos are in hand** (host: 'we already have the servos'): drop them from every order list. Strength against the Peco points: the host says 'we've checked they are fine', so task 2 takes it as passed by the host's own check (how it was tested is not recorded). Model and count still wanted, for the supply sizing only (current per move and at stall).
 - Approved: 4 USB isolators, Adafruit 2107 (D-686). Suggested, not approved: 4 Micro USB data cables (Adafruit 592), 1 x 9 V 1 A supply for the hut 0 Mega (Adafruit 63), 2 microswitch samples (Adafruit 819).
