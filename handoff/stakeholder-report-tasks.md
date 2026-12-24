@@ -21,10 +21,26 @@
 
 ## Needed from people
 
-- The meeting date and the print deadline (host).
+- The exact meeting day and how it is printed (host). Given so far: between Boxing Day and New Year's Eve, Vancouver.
 - Site measurements (joe-braun-FLOW).
 - Answers riley316 owes on Rev H and the machines (#153, #159, #172, #173).
 
 ## What the report must say honestly
 
 The meeting is before the new CSB1s arrive, so nothing in it can be proven on the bench first. The report says 'checked on paper from datasheets' and lists each bench test that proves the rest, with what happens to the design if a test fails.
+
+## Dates (00:31 UTC 2026-12-24 (17:31 Vancouver 2026-12-23, UTC-7); targets, not promises)
+
+| Vancouver date | Target |
+|---|---|
+| Wed 2026-12-23, from 21:50 | Tasks 1 and 2 start: define the test oval and full-size phase 1 as complete systems, then check each one whole |
+| Thu 2026-12-24 | Tasks 2 to 5: whole-system checks repeated until they pass; the designs they depend on settled |
+| Fri 2026-12-25 | Tasks 6, 7 and 9: diagrams, the updated report and the first full condensed draft for the host to read |
+| Sat 2026-12-26 | Task 10: final Fable read, the host's comments, print-ready PDF by the evening |
+| Mon 2026-12-28 | First ordinary business day for a print shop after the holiday weekend (hours to be checked) |
+
+If time runs short: the test oval and full-size phase 1 are checked in full and proposed; the complete full-size layout is shown as a direction, marked provisional until it passes its own check and has site measurements.
+
+**Usage risk.** The weekly limit that starts at 00:00 on 2026-12-24 does not reset again before 2026-12-31. D-680 allows all of it in one day; spending it all on the 24th would leave nothing on this account to finish or correct the report. Ron advises keeping about a third until the PDF is printed; the host is asked.
+
+**Host change.** The planned hand-back to matthew-wahl-FLOW's computer (after 05:00 on 2026-12-25) would fall in the middle of this work. Ron advises keeping the lead here until the PDF is printed.
