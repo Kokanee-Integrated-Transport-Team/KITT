@@ -22,6 +22,7 @@ Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library o
 
 from __future__ import annotations
 
+import difflib
 import re
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
@@ -35,6 +36,7 @@ DECISIONS = "D-327, D-451, D-267"
 BOARD = re.compile(r"csb[\s_-]?1|(?<![a-z])mega|2560|arduino|command[\s_-]?station", re.IGNORECASE)
 PI = re.compile(r"raspberry[\s_-]*pi|raspi|(?<![a-z])rpi", re.IGNORECASE)
 PI_WORD = re.compile(r"(?<![a-z])pi(?![a-z])", re.IGNORECASE)
+ISOLATOR_WORD = re.compile(r"(?<![a-z])iso(lator|lation)?(?![a-z])", re.IGNORECASE)
 NOT_FITTED = re.compile(r"(\bnot|n't)[\s-]+(\w+\s+){0,2}(fitted|bought|ordered|installed|connected|arrived|in\s+line)\b|\b(unfitted|removed|"
                         r"bypassed|missing|absent|planned|on\s+order|to\s+(buy|order|be\s+\w+))\b", re.IGNORECASE)
 FACT = ("the USB isolator in it: record the isolator as its own device in this path, with part = \""
@@ -65,15 +67,40 @@ def _feeds(device: ls.Device, link: ls.Link) -> bool:
     return device.kind == "power" and link.kind == "power" and link.src == device.id
 
 
+def _other_thing(system: ls.System, ident: str, parts: Parts) -> str:
+    """Why ``ident`` cannot be an isolator whatever its part id says, "" when nothing does: a board, a Pi or track
+    by any recorded fact, or by an id or title that does not say it is an isolator."""
+    device, elec = system.devices[ident], system.devices[ident].elec
+    if device.live:
+        return f"it has the live key \"{device.live}\""
+    if device.kind == "track":
+        return "it is a track section"
+    if (_recorded_board(system, ident, parts) or elec.dcc_source is not None or cc.booster_outputs(system, ident)
+            or cc._dcc_touched(system, ident)
+            or any(getattr(elec, name) is not None for name in elec.__dataclass_fields__ if name.startswith("regulator_"))
+            or any(link.dst == ident and link.elec.into in ("regulator", "5v") for link in system.links)):
+        return "it is recorded as a board (a regulator or its input, track power, or a board's part)"
+    for name in (device.id, device.title):
+        if (BOARD.search(name) or PI.search(name) or PI_WORD.search(name)) and not ISOLATOR_WORD.search(name):
+            return f"\"{name}\" names a board or a Pi"
+    return ""
+
+
 def _refused(system: ls.System, ident: str, parts: Parts) -> Optional[str]:
     """Why ``ident`` does not count as a fitted USB isolator: "" when it does, None when no part id says it is one.
     Every part id recorded for it (``part`` on the device, the placed part) must be one of USB_ISOLATOR_IDS, it and
     its links known, and it joins at most two devices (which side a third one is on is not recorded; its supply
-    aside). Words in the title or spec can only take it away ("not fitted"), never give it."""
+    aside). A board or a Pi never counts (_other_thing). A part id that looks like a mistyped one is named. Words in the title or spec can only take it away ("not fitted"), never give it."""
     device = system.devices[ident]
     ids = {part for part in (device.part, parts[ident].id if ident in parts else "") if part}
     if not ids & ce.USB_ISOLATOR_IDS:
+        known = sorted(ce.USB_ISOLATOR_IDS)
+        if "isolat" in device.part.lower() or difflib.get_close_matches(device.part.lower(), known):
+            return f"\"{device.part}\" is not a part id of an isolator known here ({', '.join(known)})"
         return None
+    other = _other_thing(system, ident, parts)
+    if other:
+        return other
     links = system.links_of(ident)
     joined = {end for link in links for end in (link.src, link.dst) if not _feeds(system.devices[end], link)} - {ident}
     word = NOT_FITTED.search(f"{device.title} {device.spec}")
@@ -129,7 +156,7 @@ class _View:
             for ident in dict.fromkeys((link.src, link.dst)):
                 self.at[ident].append(link)
         self.isolators = {ident for ident in system.devices if _refused(system, ident, parts) == ""}
-        self.pis = {ident for ident, device in system.devices.items() if is_pi(device)}
+        self.pis = {ident for ident, device in system.devices.items() if is_pi(device) and ident not in self.isolators}
         self.recorded = {ident for ident in system.devices if _recorded_board(system, ident, parts)}
 
     def board(self, link: ls.Link, ident: str) -> bool:
@@ -277,6 +304,7 @@ def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
     found: List[ce.Finding] = []
     bare: Set[Tuple[str, str]] = set()
     nets = ce._pi_nets(wiring)
+    placed = {place.id: wiring.part_of(place.id) for place in wiring.places.values()}
     for pi in wiring.places.values():
         if not ce.is_pi_part(pi.part):
             continue
@@ -298,6 +326,12 @@ def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
                                         f"({DECISIONS})."))
             elif place.id in behind:
                 iso = wiring.places[behind[place.id]]
+                refused = _refused(wiring.system, iso.id, placed) if iso.id in wiring.system.devices else ""
+                if refused:
+                    found.append(ce.Finding(ce.CANNOT, RULE, place.id,
+                                            f"{name} is drawn behind {iso.ref} {iso.title}, which kitt-system.toml does not "
+                                            f"show as a fitted USB isolator ({DECISIONS}), because {refused}."))
+                    continue
                 if len(shares[iso.id]) > 1:
                     found.append(ce.Finding(ce.WARN, RULE, place.id,
                                             f"USB isolator {iso.ref} {iso.title} is shared by {', '.join(shares[iso.id])}: "
@@ -308,9 +342,8 @@ def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
                                         f"{name} is drawn behind USB isolator {iso.ref} {iso.title}. Its rating, its "
                                         "speed switch, whether it is fitted and a 0 V wire around it are not checked "
                                         "here."))
-    parts = {place.id: wiring.part_of(place.id) for place in wiring.places.values()}
-    pairs = dict.fromkeys((pi, board) for _, pi, board in bare_links(wiring.system, parts))
-    why = "".join(f" {reason}." for reason in refusals(wiring.system, parts))
+    pairs = dict.fromkeys((pi, board) for _, pi, board in bare_links(wiring.system, placed))
+    why = "".join(f" {reason}." for reason in refusals(wiring.system, placed))
     for pi, board in pairs:
         if (pi, board) not in bare:
             found.append(ce.Finding(ce.CANNOT, RULE, f"link {pi} - {board}",

@@ -409,6 +409,58 @@ class SystemIsolatorTests(unittest.TestCase):
                  link("sbc", "mega", "logic", name="USB")]
         self.assertIn(cc.CANNOT, usb_verdicts(devices, links))
 
+    def test_a_board_or_a_pi_is_never_its_own_isolator(self) -> None:
+        # Second final review: the isolator's part id typed on the Mega made its rail OK and removed every row.
+        around = [device("psu_mega", "power", supply_v=9.0), device("ir", "sensor")]
+        links = [link("pi", "mega", "logic", name="USB"), link("pi", "mega", **VBUS), link("psu_mega", "mega", net="dc", into="regulator"),
+                 link("mega", "ir", "logic", name="pin 5")]
+        mega = device("mega", title="Arduino Mega 2560", regulator_v=5.0, part=ISO)
+        self.assertEqual(rail_verdicts([device("pi"), mega, *around], links), [cc.CANNOT])
+        rows = usb_rows(system([device("pi"), mega, *around], links))
+        self.assertEqual([r.verdict for r in rows], [cc.CANNOT] * 2)
+        for row in rows:
+            self.assertTrue(any("recorded as a board" in f for f in row.missing), row.missing)
+        usb = [link("pi", "x", "logic", name="USB"), link("x", "csb1", "logic", name="USB")]
+        for facts, why in (({"regulator_v": 5.0}, "recorded as a board"), ({"regulator_a": 0.8}, "recorded as a board"),
+                           ({"dcc_source": True}, "recorded as a board"), ({"dcc_source": False}, "recorded as a board"),
+                           ({"live": "mega"}, "live key"), ({"live": "rfid"}, "live key"), ({"live": "pi"}, "live key"),
+                           ({"title": "Arduino Mega 2560"}, "names a board"), ({"title": "EX-CSB1"}, "names a board"),
+                           ({"title": "Raspberry Pi 4"}, "names a board or a Pi"), ({"title": "KITT Pi"}, "names a board or a Pi"),
+                           ({"kind": "track"}, "track")):
+            rows = usb_rows(system([device("pi"), device("x", **{"title": "Box", "part": ISO, **facts}), device("csb1")], usb))
+            self.assertIn(cc.CANNOT, [r.verdict for r in rows], facts)
+            self.assertNotIn(cc.SKIP, [r.verdict for r in rows], facts)
+            self.assertTrue(any(why in f for r in rows for f in r.missing), (facts, [r.missing for r in rows]))
+        for more in (link("s", "x", net="dc", into="regulator"), link("s", "x", net="dc", into="5v"), link("x", "t", net="dcc"), link("t", "x", net="dcc"),
+                     link("x", "t", net="dc", trip_a=1.0)):
+            rows = usb_rows(system([device("pi"), device("x", title="Box", part=ISO), device("csb1"), device("s", "power"), device("t", "track")],
+                                   usb + [more]))
+            self.assertNotIn(cc.SKIP, [r.verdict for r in rows], more)
+            self.assertTrue(any("recorded as a board" in f for r in rows for f in r.missing), (more, [r.missing for r in rows]))
+        for ident, title in (("mega", "Box"), ("x", "RaspberryPi 4"), ("rpi", "Box")):
+            links = [link("pi", ident, "logic", name="USB"), link(ident, "csb1", "logic", name="USB")]
+            rows = usb_rows(system([device("pi"), device(ident, title=title, part=ISO), device("csb1")], links))
+            self.assertTrue(any("names a board or a Pi" in f for r in rows for f in r.missing), (ident, title))
+
+    def test_an_isolator_named_after_what_it_joins_still_counts(self) -> None:
+        for ident, title in (("iso_mega", "USB isolator (Mega)"), ("iso", "Raspberry Pi USB isolator"), ("pi_iso", "Pi isolator"),
+                             ("iso-csb1", "USB isolator, Pi to EX-CSB1")):
+            links = [link("pi", ident, "logic", name="USB"), link(ident, "mega", "logic", name="USB"), link(ident, "mega", **VBUS)]
+            devices = [device("pi"), device(ident, title=title, part=ISO), device("mega", regulator_v=5.0)]
+            self.assertEqual(usb_verdicts(devices, links), [cc.SKIP], title)
+            self.assertEqual(rail_verdicts(devices, links), [cc.OK], title)
+        links[2]["into"] = "5v"                       # what it feeds has that input, not the isolator
+        self.assertEqual(usb_verdicts(devices, links), [cc.SKIP])
+
+    def test_a_mistyped_part_id_is_named(self) -> None:
+        links = [link("pi", "iso", "logic", name="USB"), link("iso", "mega", "logic", name="USB")]
+        for part in ("adafruit-usb-isolator-2017", "Adafruit-USB-Isolator-2107", "adafruit-2107", "acme-isolator-xl-9"):
+            row, = usb_rows(system([device("pi"), isolator(part=part), device("mega")], links))
+            self.assertEqual(row.verdict, cc.CANNOT)
+            self.assertTrue(any(f'"{part}"' in f and ISO in f and "part id" in f for f in row.missing), row.missing)
+        row, = usb_rows(system([device("pi"), isolator(part="relay-board"), device("mega")], links))
+        self.assertFalse(any("relay-board" in f for f in row.missing), row.missing)
+
     def test_an_unnamed_end_of_kind_power_does_not_clear_itself(self) -> None:
         # Only a feed into the isolator is a supply's; a data link, or a feed that is all it has there, clears nothing else.
         devices = [device("pi"), isolator(), device("csb1"), device("sbc", "power", title="Main computer"), device("mega", regulator_v=5.0)]
@@ -720,6 +772,15 @@ class WiringIsolatorTests(unittest.TestCase):
         found = erc([], places=["box"], sysm=sysm)
         self.assertEqual([f.level for f in found], [ce.CANNOT])
         self.assertIn("another part id", found[0].text)
+
+    def test_wires_through_a_refused_isolator_are_not_ok(self) -> None:
+        wires = [("pi:USB_1", "iso:USB_UP"), ("iso:USB_DS", "csb1:USB")]
+        for facts, why in (({"regulator_v": 5.0}, "recorded as a board"), ({"status": "placeholder"}, "placeholder"),
+                           ({"title": "USB isolator (removed)"}, "removed")):
+            found = erc(wires, sysm=system([isolator(**facts)], []))
+            self.assertEqual([f.level for f in found], [ce.CANNOT], facts)
+            self.assertIn(why, found[0].text)
+        self.assertEqual([f.level for f in erc(wires, sysm=system([isolator()], []))], [ce.OK])
 
     def test_other_usb_devices_are_not_named(self) -> None:
         self.assertEqual(self.levels([("pi:USB_1", "rx:USB")]), [])
