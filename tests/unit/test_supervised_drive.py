@@ -1848,7 +1848,7 @@ class StopTriggerTests(DriveCase):
         self.assert_stop_ran(t, d)
 
     def test_sigquit_is_handled_like_ctrl_c(self) -> None:
-        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
+        self.assertEqual(sl.RUN_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))   # the lap adds its own
         self.assertEqual(sd.SupervisedDrive.HANDLED_SIGNALS,
                          (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT))
         before = signal.getsignal(signal.SIGQUIT)

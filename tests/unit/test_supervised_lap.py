@@ -1505,8 +1505,10 @@ class SharedStartTests(unittest.TestCase):
 
     def test_lap_handles_the_same_signals(self) -> None:
         self.assertEqual(sl.RUN_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
-        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS, sl.RUN_SIGNALS)
-        self.assertNotIn(signal.SIGQUIT, sl.SupervisedLap.HANDLED_SIGNALS)
+        # AUD-B2-03, AUD-B6-V1: the lap adds SIGQUIT (Ctrl-\) and the kill signals that would end it with no stop
+        # sequence. This test used to hold that SIGQUIT was not handled. See test_lap_stop_first.SignalTests.
+        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS,
+                         sl.RUN_SIGNALS + (signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM))
 
     def test_exclusive_defaults_to_false(self) -> None:
         import inspect

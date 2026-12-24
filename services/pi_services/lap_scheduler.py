@@ -42,6 +42,7 @@ Python 3.11 compatible. Standard library only.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import getpass
 import json
@@ -697,6 +698,45 @@ def live_run_refusal(args) -> Optional[str]:
             f"built) and {_SOUTH_STRAIGHT}. Nothing was opened or sent")
 
 
+class _SayHandler(logging.Handler):
+    """A log record becomes one say() line (LapOutput.say), which never waits for the terminal."""
+
+    def __init__(self, say: Callable[[str], None]) -> None:
+        super().__init__()
+        self._say = say
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            self._say(self.format(record))
+        except Exception:
+            pass
+
+
+@contextlib.contextmanager
+def _logging_through(say: Callable[[str], None]):
+    """While a lap has the port open, log records that would be written straight to the terminal (the root
+    logger's stream handlers, set up in main) go through ``say`` instead: a log line written by the stop
+    sequence, the transport or anything else can then never wait for a stopped terminal (AUD-B2-01)."""
+    root = logging.getLogger()
+    before = list(root.handlers)
+    direct = [h for h in before if isinstance(h, logging.StreamHandler) and not isinstance(h, logging.FileHandler)]
+    through = _SayHandler(say)
+    if direct and direct[0].formatter is not None:
+        through.setFormatter(direct[0].formatter)
+    root.handlers[:] = [h for h in before if h not in direct] + ([through] if direct else [])
+    try:
+        yield
+    finally:
+        root.handlers[:] = before
+
+
+def _exit_now(code: int) -> None:
+    """End the program at once with ``code``, flushing nothing. Only for a lap whose terminal has stopped taking
+    output: an ordinary exit flushes what is still waiting for that terminal and can wait for ever, so the exit
+    code would never arrive. The run log is written and the port is closed before this is called."""
+    os._exit(code)
+
+
 def cmd_supervised(args) -> int:
     """One live lap with a person at the terminal confirming each step (supervised_lap.py)."""
     if not sys.stdin.isatty():
@@ -785,39 +825,84 @@ def cmd_supervised(args) -> int:
                       "The lap runs without it. mega_feed is started by kitt-mega-feed.service: "
                       "systemctl --user status kitt-mega-feed")
         belief = pl.PowerBelief()   # what the CSB1 last said about main-track power, and whether a train runs
+        # From here to the end of the run nothing is written to the terminal directly (AUD-B2-01, AUD-B6-01,
+        # AUD-X-4). Every line goes through LapOutput, whose say() never waits: a stopped, full, hung or closed
+        # terminal (Ctrl-S, KITT LINK's window not reading, a closed pipe) costs lines, never a stop command.
+        try:
+            sys.stdout.flush()              # what was printed so far comes first; the port is not open yet
+        except (OSError, ValueError):
+            pass
+        out = sl.LapOutput(sl.terminal_writer(sys.stdout))
+        out.start()
+
+        def ask(prompt: str, default: str = "") -> str:
+            # The lines before a question are shown first. A terminal that is not taking them cannot show the
+            # question either, so it is not asked and the answer is no (the stop sequence then runs).
+            if not out.wait_written(sl.OUTPUT_PROMPT_WAIT_S):
+                raise sl.Aborted("the terminal is not showing the lap's output, so the question was not asked")
+            return ask_with_default(prompt, default)
+
         transport = dcc.SupervisedSerialTransport(port, baud, dmap.site.command_timeout_s,
                                                   allowed_commands=plan.commands, arm_live=True,
                                                   tap=pl.LampTap(lt.LinkTap("csb1", program="lap_scheduler supervised"),
                                                                  lamp, belief))
-        runner = sl.SupervisedLap(transport, lap_ms, ask=ask_with_default, say=print, mute=mute, control=control,
+        runner = sl.SupervisedLap(transport, lap_ms, ask=ask, say=out.say, mute=mute, control=control,
                                   plan=plan, on_running=pl.running_reporter(belief, lamp))
         result, code = "error", 2
+        last = ""
+        terminal = sl.LapTerminal(sys.stdin)     # no Ctrl-S freeze for the run; the old mode is put back at the end
+        failed = terminal.enter()
+        if failed:
+            out.say(f"Note: Ctrl-S could not be turned off for this terminal ({failed}). If the output freezes, "
+                    "the lap and its stop still run.")
         try:
-            result = runner.run()
+            with _logging_through(out.say):
+                result = runner.run()
             code = 0 if result.startswith("completed") else 2
         except sl.Aborted as exc:
             result, code = f"cancelled: {exc}", 1
-            print(f"Lap cancelled: {exc}.")
+            last = f"Lap cancelled: {exc}."
         except (KeyboardInterrupt, EOFError, sl.Hangup) as exc:
             result, code = f"stopped by operator ({type(exc).__name__})", 1
-            print("\nStopped by the operator.")
+            last = "\nStopped by the operator."
         except (dcc.TransportError, OSError) as exc:
             result, code = f"error: {exc}", 2
-            print(f"Serial error: {exc}.")
+            last = f"Serial error: {exc}."
         finally:
+            terminal.restore()
+            # The run log first, then the terminal: a terminal that has stopped taking output must not cost the
+            # record of how the lap ended, nor its exit code. The last lines go through the queue as well.
             if runner.opened:
                 if runner.stop_ok and runner.power_off_confirmed:
-                    print("The CSB1 confirmed track power is off.")
+                    final = "The CSB1 confirmed track power is off."
                 else:
                     result += "; stop not confirmed"
                     code = max(code, 2)
-                    print("TRACK POWER OFF WAS NOT CONFIRMED: pull track power by hand and check the train.")
+                    final = "TRACK POWER OFF WAS NOT CONFIRMED: pull track power by hand and check the train."
             else:
-                print("The port was not opened; nothing was sent.")
+                final = "The port was not opened; nothing was sent."
             lamp.close()
-            sl.append_log(args.log, layout, names, result, runner.restarted_on_open if runner.opened else None,
-                          checklist="flag" if args.checked else "typed", mute=runner.mute, loco=plan.loco,
-                          clear=cleared[-1] if cleared else None)
+            try:
+                sl.append_log(args.log, layout, names, result, runner.restarted_on_open if runner.opened else None,
+                              checklist="flag" if args.checked else "typed", mute=runner.mute, loco=plan.loco,
+                              clear=cleared[-1] if cleared else None)
+            except OSError as exc:
+                out.say(f"Could not write the lap log {args.log}: {exc}.")
+                code = max(code, 2)
+            if last:
+                out.say(last)
+            out.say(final)
+            if out.dropped or out.failed:
+                out.say(f"Note: {out.dropped + out.failed} output line(s) were not shown because the terminal "
+                        "was not taking them.")
+            stuck = not out.wait_written(sl.OUTPUT_CLOSE_WAIT_S)
+            out.close(0.0)
+        if stuck:
+            # The terminal still is not taking output. The stop sequence has run, the port is closed and the run
+            # log is written: leave with the right code now, rather than hang in the flushes of a normal exit.
+            if control is not None:
+                control.close()
+            _exit_now(code)
         return code
 
     finally:
