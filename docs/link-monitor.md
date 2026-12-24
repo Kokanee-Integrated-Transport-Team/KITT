@@ -1126,6 +1126,15 @@ It is never started armed with nobody there (audit of D-660):
   (the dispatcher's rule, D-324). Anything else skips that read; it does not ask again until the port
   is next released or new current is seen. Do not answer YES just after a lap or drive that ended
   without power off confirmed. After the answer it checks the port again before it opens it.
+  Keys typed before the question are thrown away just before it is asked, so a YES typed ahead (for
+  example during the 10 s of a read with no answer) never answers a later question; if they cannot be
+  thrown away, nothing is asked and nothing is read. After YES it says `reading now` and how long the
+  read can take: do not type until it reports the result.
+- **The terminal is checked for every read.** The terminal and remote-session checks made at start are
+  made again before each question and after each answer. If screen sharing or another remote session
+  has started since, it says why and does not read.
+- **Stopping it.** Ctrl-C (or SIGTERM, or closing the terminal) at an open question ends the question
+  as a no and the program stops. During a read, the read finishes (at most 10 s) and then it stops.
 - **A named, checked port.** There is no default and a kernel name such as `/dev/ttyUSB0` is refused
   (D-545). `--port` must be a name under `/dev/kitt/` or `/dev/serial/by-id/`. Before every open that
   name must be a link to a `ttyUSB` device whose USB id is the CSB1's (CH340, `1a86:7523`). Both

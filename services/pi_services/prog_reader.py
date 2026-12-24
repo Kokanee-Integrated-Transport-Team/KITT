@@ -22,7 +22,9 @@ It never runs armed by itself (audit of D-660, AUD-D2-V1). With --arm-live:
 - it needs a terminal with a person at it, in a session at the layout; started at login, by a timer, with
   its input or output redirected, or from a remote session it refuses and opens nothing (D-324, D-497);
 - every read needs YES typed at that terminal at that time, because each read opens the port (which can
-  reset the board) and powers the programming track;
+  reset the board) and powers the programming track. Keys typed before the question are thrown away first
+  (discard_typed_ahead), so a YES typed ahead never answers a later question; if they cannot be thrown away
+  the answer is no. The terminal and the remote check are looked at again for every read (ReadConsole);
 - the port has no default (D-545). --port must be a /dev/serial/by-id/ or /dev/kitt/ name, and before each
   open that name must lead to a ttyUSB device with the CSB1's USB id (csb1_refusal);
 - when it cannot tell who holds the port (a process it may not inspect, or no /proc), the port counts as
@@ -47,6 +49,7 @@ import pathlib
 import re
 import signal
 import sys
+import termios
 import time
 from dataclasses import dataclass
 from typing import Callable, List, Optional, Tuple
@@ -202,15 +205,88 @@ def console_refusal(stdin, stdout, remote: Callable[[], Optional[str]] = rs.remo
     return None
 
 
-def ask_yes(why: str, port: str, ask: Optional[Callable[[str], str]] = None, say: Callable[[str], None] = print) -> bool:
-    """One typed YES for one read, at this console, now (D-324). Anything else, or no answer, is no."""
-    say(f"A read is due ({why}). It opens {port}, which can reset the board, and sends <R>, which powers the "
-        "programming track; a decoder there pulses its motor. Answer YES only if you are at the layout, power is "
-        "allowed today (D-215, D-451) and no lap or drive has just ended without power off confirmed.")
+def discard_typed_ahead(stdin=None, termios_mod=None) -> Optional[str]:
+    """Throws away what was typed at the terminal and not read yet (tcflush TCIFLUSH): whole lines and a line
+    not ended with Enter. Returns None when that was done, or why it could not be done. A terminal keeps a
+    line typed ahead until the program next reads, so without this a YES typed during one read would answer
+    the question for a later one, with nobody there (D-324: the YES is typed at that time)."""
     try:
+        t = termios if termios_mod is None else termios_mod
+        stream = sys.stdin if stdin is None else stdin
+        t.tcflush(stream.fileno(), t.TCIFLUSH)
+    except Exception as exc:  # noqa: BLE001 - any failure means the keys may still be there: the answer is no
+        return f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+    return None
+
+
+def ask_yes(why: str, port: str, ask: Optional[Callable[[str], str]] = None, say: Callable[[str], None] = print,
+            flush: Optional[Callable[[], Optional[str]]] = None) -> bool:
+    """One typed YES for one read, at this console, now (D-324). Anything else, or no answer, is no.
+    Keys typed before the question are thrown away first; if that fails, nothing is asked and the answer is no."""
+    try:
+        say(f"A read is due ({why}). It opens {port}, which can reset the board, and sends <R>, which powers the "
+            "programming track; a decoder there pulses its motor. Answer YES only if you are at the layout, power "
+            "is allowed today (D-215, D-451) and no lap or drive has just ended without power off confirmed.")
+        failed = (flush or discard_typed_ahead)()       # immediately before the question, after its text
+        if failed:
+            say(f"could not throw away keys typed before this question ({failed}): not asked, so the answer is no")
+            return False
         return (ask or input)("Type YES to read now, anything else to skip: ").strip() == "YES"
     except (EOFError, KeyboardInterrupt, OSError):
         return False
+
+
+class ReadConsole:
+    """The armed reader's console: the yes for each read, and the stop signals.
+
+    The checks made once at start (a terminal, not a remote session) are made again for every read, before the
+    question and after the answer: the watcher can sit for days, and a screen-sharing server started after it
+    armed would let someone who is not at the layout type the YES (D-496, D-497).
+
+    on_signal() is the handler for Ctrl-C, SIGTERM and SIGHUP. It sets ``stop``; while a question is open it
+    also raises KeyboardInterrupt, which ends the question as a no. Without that, Python goes back to waiting
+    for the line after the handler returns, and the program stays at a live question that looks stopped."""
+
+    def __init__(self, port: str, say: Callable[[str], None], refusal: Callable[[], Optional[str]],
+                 ask: Optional[Callable[[str], str]] = None,
+                 flush: Optional[Callable[[], Optional[str]]] = None) -> None:
+        self._port = port
+        self._say = say
+        self._refusal = refusal       # why this session may not arm now, or None (console_refusal)
+        self._ask = ask
+        self._flush = flush
+        self._asking = False
+        self.stop = False
+
+    def on_signal(self, *_) -> None:
+        self.stop = True
+        if self._asking:
+            raise KeyboardInterrupt
+
+    def confirm(self, why: str) -> bool:
+        """A person's yes for this one read. No when the session may not arm any more, when the answer is not
+        YES, or when a stop was asked for at any time up to the end of the answer."""
+        try:
+            self._asking = True
+            try:
+                refusal = self._refusal()
+                if refusal:
+                    self._say(f"not asking: {refusal}")
+                    return False
+                if not ask_yes(why, self._port, ask=self._ask, say=self._say, flush=self._flush):
+                    return False
+                refusal = self._refusal()        # the answer took time: look again
+                if refusal:
+                    self._say(f"that YES does not count: {refusal}")
+                    return False
+            finally:
+                self._asking = False
+        except KeyboardInterrupt:
+            return False
+        if self.stop:
+            self._say("stopping: that YES is not used")
+            return False
+        return True
 
 
 def leftover_autostart(environ=os.environ) -> Optional[str]:
@@ -369,6 +445,9 @@ class ProgReader:
             self.was_free = False
             self._retry_after = self._clock() + BUSY_RETRY_S
             return None
+        # Said before the port is opened: with no line after YES, a person types YES again (N275-1).
+        self._say(f"reading now ({why}): this takes up to {READ_TIMEOUT_S:.0f} s. Do not type; anything typed "
+                  "before the next question is thrown away.")
         transport = self._open_transport()
         try:
             transport.open()
@@ -474,19 +553,20 @@ def main(argv=None) -> int:
         return dcc.SerialTransport(args.port, 115200, command_timeout_s=2.0, arm_live=True, exclusive=True,
                                    tap=lt.LinkTap("csb1", program="prog_reader"))
 
+    console = ReadConsole(args.port, say, lambda: console_refusal(sys.stdin, sys.stdout))
     reader = ProgReader(diagram.prog, open_transport, lambda: port_holders(args.port), kitt_driver_running,
-                        usb=None if args.once else um.UsbmonCapture(), say=say,
-                        confirm=lambda why: ask_yes(why, args.port, say=say),
+                        usb=None if args.once else um.UsbmonCapture(), say=say, confirm=console.confirm,
                         identity=lambda: csb1_refusal(args.port), unknown=lambda: cannot_tell(args.port))
     if args.once:
         reader.tick()
         return 0
-    stop = {"now": False}
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        signal.signal(sig, lambda *_: stop.update(now=True))
+        signal.signal(sig, console.on_signal)
     say(f"watching {args.port}: asks for YES when the port is free, and after power-on current on the PROG track")
-    while not stop["now"]:
+    while not console.stop:
         reader.tick()
+        if console.stop:
+            break
         time.sleep(TICK_S)
     return 0
 
