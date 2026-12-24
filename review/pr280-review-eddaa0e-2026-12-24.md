@@ -5,7 +5,7 @@
 - **B1 accepted.** Every throw takes the turnout's reservation; `<T>` and `<a>` are refused at the port owner.
 - **B2 accepted.** A block-clear check in the gate, and after any restart nothing moves until a person has located and registered each train.
 - **B3 accepted.** A sticky PI_LOST that only a person clears.
-- **B4: one rule for both texts, the oval's.** Lined is proven by the point contacts, fresh. The beams must be clear before and during a throw and before a signal clears, but a train that holds the route does not cancel its own proof by standing in the beam. No PASS. This answers the author's OQ-3; it is Ron's advice until the host has decided it.
+- **B4: one rule for both texts, the oval's.** Lined is proven by the point contacts, fresh. The beams must be clear before and during a throw and before a signal clears, but a train that holds the route does not cancel its own proof by standing in the beam. No PASS. This answers the author's OQ-3. **Decided by the host: D-709.**
 - **Kept from the note:** the expiry per turnout, and THROWN as a backstop.
 - The note must be rewritten for several trains in both directions (D-692, D-693, D-701, D-702). Draft 2 of the oval logic will be the base, so the author should wait for it before a large rewrite.
 
