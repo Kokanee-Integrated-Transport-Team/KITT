@@ -48,7 +48,10 @@ checks every link with power on it, plus every resistor-and-LED link:
   already exceeds its gauge stays FAIL, with the missing facts listed;
 - fuses against the wire they protect and the load current they pass;
 - resistor-and-LED current against the driving pin's limit, and the resistor's power;
-- each supply's load against its rating, and a booster's trip current against its supply.
+- each supply's load against its rating, and the trip currents of every booster output on a supply, added
+  together with its other loads, against that supply;
+- a link from the Raspberry Pi straight to an EX-CSB1 or a Mega: CANNOT CHECK, no USB isolator is recorded
+  in it (cirkitt_usb; D-327, D-451);
 - a board's own linear regulator (an Arduino's 5 V, regulator_v on the device): its input voltage
   against the cited absolute maximum (FAIL), recommended range and dropout (WARN); heat (input volts -
   output volts) x load against its recorded safe dissipation, WARN only (R-08); its load against its
@@ -1630,7 +1633,7 @@ def _regulator_heat(system: ls.System, device: ls.Device, subject: str, link: ls
     return [row] + out
 
 
-def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Link) -> Result:
+def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Link, bare: Optional[Sequence[tuple]]) -> Result:
     """A supply straight onto the regulated rail must be regulator_v within rail_v_tolerance_pct (G1)."""
     reg, tol = device.elec.regulator_v, setting('rail_v_tolerance_pct')
     source, way = system.devices[link.src].title, ("USB" if link.elec.into == "usb" else f"the {reg:g}V pin")
@@ -1642,16 +1645,22 @@ def _rail_volts(system: ls.System, device: ls.Device, subject: str, link: ls.Lin
         return Result(subject, "rail voltage", FAIL,
                       f"{source} puts {vin:g} V on {way}, outside {reg:g} V +/- {tol:g}%: the {reg:g} V rail feeds "
                       "the board's chips directly and can destroy them.")
+    from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
+    if cirkitt_usb.unisolated(link, cirkitt_usb.bare_links(system) if bare is None else bare):
+        return Result(subject, "rail voltage", CANNOT,
+                      f"{source} puts {vin:g} V on {way}, with no USB isolator recorded in the link (an EX-CSB1 or a "
+                      "Mega on a Pi's USB needs one: D-327, D-451). Behind one, the rail gets the isolator's own supply, not the Pi's.", [cirkitt_usb.fact(system, link)])
     return Result(subject, "rail voltage", OK, f"{source} puts {vin:g} V on {way}, within {reg:g} V +/- {tol:g}%.")
 
 
-def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
+def check_regulator(system: ls.System, device: ls.Device, bare: Optional[Sequence[tuple]] = None) -> List[Result]:
     """A board's own linear regulator (regulator_v). Into the regulator: the input voltage against its
     cited limits (FAIL above the absolute maximum), the heat (Vin - Vout) x load against its safe
     dissipation (WARN at most, R-08) and the load against its rating. Onto the rail (USB or the 5V pin):
     the voltage against regulator_v (FAIL outside rail_v_tolerance_pct). Back-feed: two supplies on the
     rail, a 5V-pin supply beside a regulator feed, or two regulator feeds WARN; USB plus a regulator feed
-    is fine, because the board switches USB out. A Raspberry Pi on the rail is cirkitt_erc's case."""
+    is fine, because the board switches USB out. A Raspberry Pi on the rail is cirkitt_erc's case.
+    ``bare``: cirkitt_usb.bare_links(system), read once for a whole run."""
     feeds = _incoming_power(system, device.id)
     subject = device.title + (" [placeholder]" if device.status == ls.PLACEHOLDER else "")
     reg = device.elec.regulator_v
@@ -1681,7 +1690,7 @@ def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
                         if r.check == "regulator heat" else r for r in heat]
             results += heat
     for link in usb + pin5:
-        results.append(_rail_volts(system, device, subject, link))
+        results.append(_rail_volts(system, device, subject, link, bare))
     title = lambda links: ", ".join(system.devices[l.src].title for l in links)
     rail = usb + pin5
     others = [l for l in rail if not _is_pi(system.devices[l.src])]
@@ -1739,9 +1748,128 @@ def check_regulator(system: ls.System, device: ls.Device) -> List[Result]:
                               f"No supplies back-feed each other on the {reg:g} V rail ({title(rail + regs)}){how}."))
     return results
 
+def booster_outputs(system: ls.System, ident: str) -> List[ls.Link]:
+    """The links that are track outputs of ``ident``: every DCC link out of it, every other power link out of
+    it with a trip current recorded (its net is missing or wrong) or with no net into a track section, and, at a
+    device recorded dcc_source = true, every DCC link into it (recorded the wrong way round)."""
+    outs = [l for l in _outgoing_power(system, ident) if l.elec.net == "dcc" or l.elec.trip_a is not None
+            or (_untagged(l) and system.devices[l.dst].kind == "track")]
+    if system.devices[ident].elec.dcc_source:
+        outs += [l for l in _incoming_power(system, ident) if l.elec.net == "dcc"]
+    return outs
+
+
+def supply_demand(system: ls.System, supply: ls.Device) -> Tuple[float, int, bool, List[str]]:
+    """What ``supply`` must give with every booster output it feeds at its trip current and every other load at
+    its running current: (known amps, booster outputs, True when two output links of one booster record no
+    output terminal and so count apart, facts that are missing). A device's own draw is counted once, however
+    many links feed it; a load's feed that records its running current is added as recorded. A booster behind an e-stop or fuse block counts, also one that is itself recorded as a supply;
+    a running current on the way to a booster does not replace its trips. Behind another supply (a buck, say) the
+    trips cannot be converted to this one, so a booster there is a missing fact."""
+    def makes_track_power(ident: str) -> bool:
+        return _booster_source(system, ident) or bool(booster_outputs(system, ident))
+
+    def reaches_booster(ident: str, tried: Set[str]) -> bool:
+        if ident in tried:
+            return False
+        tried.add(ident)
+        return makes_track_power(ident) or any(reaches_booster(l.dst, tried) for l in _outgoing_power(system, ident))
+
+    total, trips, missing = 0.0, {}, []
+    apart: Dict[str, int] = {}
+    todo, seen = [supply.id], set()
+    while todo:
+        device = system.devices[todo.pop()]
+        if device.id in seen:
+            continue
+        seen.add(device.id)
+        outputs, outs = booster_outputs(system, device.id), _outgoing_power(system, device.id)
+        if device.id != supply.id:
+            if device.elec.draw_a is not None:
+                total += device.elec.draw_a
+            elif device.kind != "power" or not outs or makes_track_power(device.id):
+                missing.append(f"{device.title}: its own worst-case draw (draw_a)")
+        for out in outputs:
+            trips.setdefault(output_identity(out), out)
+            if out.elec.net != "dcc":
+                missing += _net_fact(system, out) if _untagged(out) else _need(system, out, [
+                    f"net: a trip current (trip_a) is recorded on a {out.elec.net} link; correct the net to dcc, or "
+                    "remove trip_a"])
+            if not out.elec.output:
+                apart[device.id] = apart.get(device.id, 0) + 1
+        if _booster_source(system, device.id) and not outputs:
+            missing.append(f"{device.title}: its track outputs (dcc links out of it, each with trip_a)")
+        for out in outs:
+            if any(out is l for l in outputs):
+                continue
+            behind = reaches_booster(out.dst, set())
+            if _untagged(out) and makes_track_power(device.id):
+                missing += _net_fact(system, out)
+            elif _is_supply(system.devices[out.dst]) and not makes_track_power(out.dst):
+                amps, lack = link_current(system, out)
+                total += amps or 0.0
+                missing += lack
+                if behind:
+                    missing.append(f"{describe(system, out)}: the current {system.devices[out.dst].title} takes with "
+                                   "the booster behind it at its trip current (not worked out through another supply)")
+            elif out.elec.current_a is not None and not behind:
+                total += out.elec.current_a
+            else:
+                todo.append(out.dst)
+    for out in trips.values():
+        if out.elec.trip_a is None:
+            missing += _need(system, out, ["the output's trip current (trip_a)"])
+        else:
+            total += out.elec.trip_a
+    return total, len(trips), any(n > 1 for n in apart.values()), list(dict.fromkeys(missing))
+
+
+def _rated_mains_side(system: ls.System, ident: str) -> List[ls.Device]:
+    """The rated sources (a transformer, say) behind the ac links into ``ident``. Unrated mains is not one."""
+    found: List[ls.Device] = []
+    todo, seen = [l.src for l in _power_in(system, ident) if l.elec.net == "ac"], {ident}
+    while todo:
+        node = todo.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        if _is_supply(system.devices[node]):
+            found.append(system.devices[node])
+        else:
+            todo += [l.src for l in _power_in(system, node)]
+    return found
+
+
+def supplies_above(system: ls.System, supplies: Sequence[ls.Device]) -> List[str]:
+    """One missing fact for every supply that feeds another one, at any depth above ``supplies``: what the lower
+    supply takes with the boosters behind it at their trips is not worked out here (its efficiency is not
+    recorded), so the upper supply is never known to be enough (D-001)."""
+    facts: List[str] = []
+    todo, seen = list(supplies), {s.id for s in supplies}
+    while todo:
+        lower = todo.pop(0)
+        for up in _incoming_power(system, lower.id):
+            if _untagged(up):
+                facts += _need(system, up, ["net (dc, or ac if it is mains)"])
+        rated = _rated_mains_side(system, lower.id)
+        above = upstream_supplies(system, lower.id) + rated
+        if not above and _incoming_power(system, lower.id):
+            facts.append(f"{lower.title}: the supply that feeds it (the power links into it form a loop)")
+        for upper in above:
+            facts.append(f"{upper.title}: the current {lower.title} takes from it with every booster behind it at its "
+                         "trip current (not worked out through another supply: compare it with the rating by hand"
+                         + (f"; if {upper.title} is the mains, record no supply_v or supply_a on it)" if upper in rated else ")"))
+            if upper.id not in seen:
+                seen.add(upper.id)
+                todo.append(upper)
+    return facts
+
+
 def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
     """A supply weaker than the booster's trip current sags before the booster sees a short, so the
-    short is never detected (DCC-EX guidance: lower the trip to about 90% of the supply)."""
+    short is never detected (DCC-EX guidance: lower the trip to about 90% of the supply). The trip is taken
+    with everything else on that supply (supply_demand): two outputs that each fit may not fit together. A supply
+    that is fed by another supply never reads OK here (supplies_above)."""
     if link.elec.trip_a is None:
         return None
     subject = describe(system, link)
@@ -1750,6 +1878,11 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
         return Result(subject, "supply vs trip current", CANNOT, "No supply found upstream of this output.",
                       [f"{system.devices[link.src].title}: the power link from its supply"])
     for supply in supplies:
+        if supply.kind == "track":
+            return Result(subject, "supply vs trip current", CANNOT,
+                          f"{supply.title} is a track section, yet it is recorded as feeding this output: a DCC link is "
+                          "probably recorded the wrong way round.",
+                          [f"{supply.title}: the direction of its DCC link, and dcc_source on the booster"])
         if supply.elec.supply_a is None:
             return Result(subject, "supply vs trip current", CANNOT,
                           f"{_amps(link.elec.trip_a)} trip: needs the rating of {supply.title}.",
@@ -1759,80 +1892,24 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
                           f"{supply.title} is rated {_amps(supply.elec.supply_a)}, under the {_amps(link.elec.trip_a)} "
                           f"trip: a short may sag the supply instead of tripping. Lower the trip to about "
                           f"{_amps(0.9 * supply.elec.supply_a)} (90% of the supply) or fit a bigger supply.")
+    unknown: List[str] = []
+    for supply in supplies:
+        total, outputs, apart, missing = supply_demand(system, supply)
+        if total > supply.elec.supply_a + 1e-9:
+            count = "1 booster output" if outputs == 1 else f"{outputs} booster outputs"
+            note = " Output links with no output terminal recorded (output) count as separate outputs." if apart else ""
+            return Result(subject, "supply vs trip current", WARN,
+                          f"{supply.title} is rated {_amps(supply.elec.supply_a)}, but it feeds {count}: at the trip "
+                          f"current, with its other recorded loads, that is {_amps(total)}, and no output trips for "
+                          f"it. Lower the trips or fit a bigger supply.{note}")
+        unknown += missing
+    unknown += supplies_above(system, supplies)
+    if unknown:
+        return Result(subject, "supply vs trip current", CANNOT,
+                      f"{_amps(link.elec.trip_a)} trip alone is within the supply's rating; everything else on the "
+                      "supply must be added.", list(dict.fromkeys(unknown)))
     return Result(subject, "supply vs trip current", OK,
-                  f"{_amps(link.elec.trip_a)} trip is within the supply's rating.")
-
-
-# -- rows about a device rest on its links (#261 Z261-1) ----------------------------------------
-# This section sits here, below the checks it wraps, and gives check_supply and check_regulator their final
-# meaning by taking over their names, so that the functions above keep the text main has: main added
-# check_regulator after this branch left it, and a change inside its lines would not merge.
-
-Sides = Tuple[Set[str], Set[str]]
-
-
-def link_held(system: ls.System, link: ls.Link, sides: Sides) -> List[str]:
-    """Why no row that rests on ``link`` may read OK, as facts for a CANNOT CHECK row: the link is mains
-    (mains_reason: its own rows are NOT CHECKED) or may be (mains_doubt: its own rows are CANNOT CHECK, and
-    these are the same facts). [] when the link is neither."""
-    reason = mains_reason(system, link, sides[0])
-    if reason:
-        return [f"{describe(system, link)}: this link is mains ({reason}), which is outside these checks"]
-    return mains_doubt(system, link, sides)[1]
-
-
-def held_back(row: Result, facts: Sequence[str], what: str) -> Result:
-    """``row`` when it does not read OK or no link it rests on is held (``facts`` empty); else the same row as
-    CANNOT CHECK naming those facts. FAIL, WARN and CANNOT CHECK rows are never changed."""
-    if row.verdict != OK or not facts:
-        return row
-    return Result(row.subject, row.check, CANNOT,
-                  f"{row.text.rstrip('.')}. Not read as OK: {what} mains or may be mains (see that link's own rows).",
-                  list(row.missing) + [f for f in dict.fromkeys(facts) if f not in row.missing])
-
-
-_supply_row, _regulator_rows = check_supply, check_regulator
-
-
-def check_supply(system: ls.System, device: ls.Device, sides: Optional[Sides] = None) -> Optional[Result]:   # noqa: F811
-    """The loads on a supply against its rating (the check_supply above). Its OK row is held back (held_back)
-    when a power link out of the supply is mains or may be, links tagged ac included: the total then rests on a
-    link these checks do not vouch for, or leaves a mains load out."""
-    row = _supply_row(system, device)
-    if row is None or row.verdict != OK:
-        return row
-    sides = mains_sides(system) if sides is None else sides
-    facts = [f for l in _power_out(system, device.id) for f in link_held(system, l, sides)]
-    return held_back(row, facts, "a power link out of this supply is")
-
-
-def check_regulator(system: ls.System, device: ls.Device, sides: Optional[Sides] = None) -> List[Result]:   # noqa: F811
-    """A board's regulator rows (the check_regulator above), with every OK row that rests on a held link held
-    back (held_back): a power link into the board, links tagged ac included, that is mains by its place or
-    volts or may be mains (link_held). A row rests on the held links when the same check on the system without
-    them does not give the same row: the regulator input, heat, current and rail voltage rows of a held feed.
-    The regulated rail row rests on every power link into the board. FAIL, WARN and CANNOT CHECK rows stay as
-    they are, and so do the rows of a feed that is not held (a dc link straight from a supply recording a low
-    supply_v, whose own rows are checked too)."""
-    rows = _regulator_rows(system, device)
-    if not any(row.verdict == OK for row in rows):
-        return rows
-    sides = mains_sides(system) if sides is None else sides
-    held = [(l, link_held(system, l, sides)) for l in power_feeds(system, device.id)]
-    facts = [f for _l, why in held for f in why]
-    if not facts:
-        return rows
-    gone = {id(l) for l, why in held if why}
-    without = replace(system, links=tuple(l for l in system.links if id(l) not in gone))
-    same = [(r.check, r.text) for r in _regulator_rows(without, device) if r.verdict == OK and r.check != "regulated rail"]
-    out: List[Result] = []
-    for row in rows:
-        if row.verdict == OK and (row.check, row.text) in same:
-            same.remove((row.check, row.text))             # it reads the same without the held links
-            out.append(row)
-        else:
-            out.append(held_back(row, facts, "a power link into the board is"))
-    return out
+                  f"{_amps(link.elec.trip_a)} trip, with everything else recorded on the supply, is within its rating.")
 
 
 def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[str, object]] = None,
@@ -1842,10 +1919,14 @@ def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[s
     stricter than its recommended range gets a WARN on the report (render_text lists FAILs above it);
     a looser one is refused before the run (D-578)."""
     with settings_in_use(settings, settings_source):
-        return _run_checks(system, source)
+        from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
+        bare = cirkitt_usb.bare_links(system)
+        report = _run_checks(system, source, bare)
+    report.results.extend(cirkitt_usb.system_rows(system, bare))
+    return report
 
 
-def _run_checks(system: ls.System, source: str) -> Report:
+def _run_checks(system: ls.System, source: str, bare: Sequence[tuple]) -> Report:
     results: List[Result] = settings_results()
     mains, unsure = mains_sides(system)
     checks = (check_net, check_wire_current, check_voltage_drop, check_short, check_trip_vs_wire,
@@ -1882,8 +1963,114 @@ def _run_checks(system: ls.System, source: str) -> Report:
         result = check_supply(system, device)
         if result is not None:
             results.append(result)
-        results += check_regulator(system, device)
+        results += check_regulator(system, device, bare)
     return Report(source, results, active_settings(), _active_source)
+
+
+# -- rows about a device rest on its links (#261 Z261-1) ----------------------------------------
+# This section sits here, below the checks it wraps and the run that calls them, and gives check_supply,
+# check_regulator and check_trip_vs_supply their final meaning by taking over their names, so that the
+# functions above keep the text main has: main changed them after this branch left it, and a change inside
+# their lines would not merge.
+
+Sides = Tuple[Set[str], Set[str]]
+
+
+def link_held(system: ls.System, link: ls.Link, sides: Sides) -> List[str]:
+    """Why no row that rests on ``link`` may read OK, as facts for a CANNOT CHECK row: the link is mains
+    (mains_reason: its own rows are NOT CHECKED) or may be (mains_doubt: its own rows are CANNOT CHECK, and
+    these are the same facts). [] when the link is neither."""
+    reason = mains_reason(system, link, sides[0])
+    if reason:
+        return [f"{describe(system, link)}: this link is mains ({reason}), which is outside these checks"]
+    return mains_doubt(system, link, sides)[1]
+
+
+def held_back(row: Result, facts: Sequence[str], what: str) -> Result:
+    """``row`` when it does not read OK or no link it rests on is held (``facts`` empty); else the same row as
+    CANNOT CHECK naming those facts. FAIL, WARN and CANNOT CHECK rows are never changed."""
+    if row.verdict != OK or not facts:
+        return row
+    return Result(row.subject, row.check, CANNOT,
+                  f"{row.text.rstrip('.')}. Not read as OK: {what} mains or may be mains (see that link's own rows).",
+                  list(row.missing) + [f for f in dict.fromkeys(facts) if f not in row.missing])
+
+
+_supply_row, _regulator_rows, _trip_row = check_supply, check_regulator, check_trip_vs_supply
+
+
+def check_supply(system: ls.System, device: ls.Device, *, sides: Optional[Sides] = None) -> Optional[Result]:   # noqa: F811
+    """The loads on a supply against its rating (the check_supply above). Its OK row is held back (held_back)
+    when a power link out of the supply is mains or may be, links tagged ac included: the total then rests on a
+    link these checks do not vouch for, or leaves a mains load out."""
+    row = _supply_row(system, device)
+    if row is None or row.verdict != OK:
+        return row
+    sides = mains_sides(system) if sides is None else sides
+    facts = [f for l in _power_out(system, device.id) for f in link_held(system, l, sides)]
+    return held_back(row, facts, "a power link out of this supply is")
+
+
+def check_regulator(system: ls.System, device: ls.Device, bare: Optional[Sequence[tuple]] = None, *,           # noqa: F811
+                    sides: Optional[Sides] = None) -> List[Result]:
+    """A board's regulator rows (the check_regulator above), with every OK row that rests on a held link held
+    back (held_back): a power link into the board, links tagged ac included, that is mains by its place or
+    volts or may be mains (link_held). A row rests on the held links when the same check on the system without
+    them does not give the same row: the regulator input, heat, current and rail voltage rows of a held feed.
+    The regulated rail row rests on every power link into the board. FAIL, WARN and CANNOT CHECK rows stay as
+    they are, and so do the rows of a feed that is not held (a dc link straight from a supply recording a low
+    supply_v, whose own rows are checked too).
+    ``bare`` (the USB links with no isolator, read once for a whole run) belongs to the check above and is passed on to
+    it by name; ``sides`` (the mains sets) is keyword-only, so that neither list can be taken for the other (#261 S1)."""
+    rows = _regulator_rows(system, device, bare=bare)
+    if not any(row.verdict == OK for row in rows):
+        return rows
+    sides = mains_sides(system) if sides is None else sides
+    held = [(l, link_held(system, l, sides)) for l in power_feeds(system, device.id)]
+    facts = [f for _l, why in held for f in why]
+    if not facts:
+        return rows
+    gone = {id(l) for l, why in held if why}
+    without = replace(system, links=tuple(l for l in system.links if id(l) not in gone))
+    same = [(r.check, r.text) for r in _regulator_rows(without, device, bare=bare) if r.verdict == OK and r.check != "regulated rail"]
+    out: List[Result] = []
+    for row in rows:
+        if row.verdict == OK and (row.check, row.text) in same:
+            same.remove((row.check, row.text))             # it reads the same without the held links
+            out.append(row)
+        else:
+            out.append(held_back(row, facts, "a power link into the board is"))
+    return out
+
+
+def _links_on_supply(system: ls.System, ident: str) -> List[ls.Link]:
+    """Every power link that takes its current from supply ``ident``, links tagged ac included: out of it and out of
+    every device behind it, down to the next supply (whose own outputs are not this one's load)."""
+    found: List[ls.Link] = []
+    todo, seen = [ident], set()
+    while todo:
+        node = todo.pop()
+        if node in seen or (node != ident and _is_supply(system.devices[node])):
+            continue
+        seen.add(node)
+        outs = _power_out(system, node)
+        found += outs
+        todo += [l.dst for l in outs]
+    return found
+
+
+def check_trip_vs_supply(system: ls.System, link: ls.Link, *, sides: Optional[Sides] = None) -> Optional[Result]:   # noqa: F811
+    """A booster's trip against its supply (the check_trip_vs_supply above, #278), with its OK row held back
+    (held_back) when any power link that takes its current from that supply is mains or may be, links tagged ac
+    included: the row says that everything else on the supply is counted, and such a load is left out of the sum or
+    rests on a link these checks do not vouch for. FAIL, WARN and CANNOT CHECK rows stay as they are."""
+    row = _trip_row(system, link)
+    if row is None or row.verdict != OK:
+        return row
+    sides = mains_sides(system) if sides is None else sides
+    facts = [f for supply in upstream_supplies(system, link.src) for l in _links_on_supply(system, supply.id)
+             for f in link_held(system, l, sides)]
+    return held_back(row, facts, "a power link on this supply is")
 
 
 # -- output -----------------------------------------------------------------------------------

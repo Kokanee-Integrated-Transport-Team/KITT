@@ -137,6 +137,7 @@ class Device:
     sensor: bool = False
     notes: Tuple[str, ...] = ()
     elec: DeviceElec = NO_DEVICE_ELEC
+    part: str = ""                       # the exact part id (hardware/parts), when recorded
 
     def contains(self, px: float, py: float) -> bool:
         return self.x <= px <= self.x + self.w and self.y <= py <= self.y + self.h
@@ -199,7 +200,7 @@ def _amount(raw: dict, key: str, where: str) -> Optional[float]:
     if key not in raw:
         return None
     value = raw[key]
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not value > 0:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 < value < float("inf"):
         raise SystemError_(f"{where}: {key} must be a number above 0")
     return float(value)
 
@@ -264,10 +265,11 @@ def parse_system(data: dict) -> System:
         device = Device(ident, _str(raw, "title", where), _str(raw, "spec", where, ""), kind, status,
                         _int(raw, "x", where), _int(raw, "y", where), _int(raw, "w", where, 190),
                         _int(raw, "h", where, 60), _live_ok(_str(raw, "live", where, ""), where),
-                        bool(raw.get("sensor", False)), tuple(notes), _with_mains(_device_elec(raw, where), raw, where))
+                        bool(raw.get("sensor", False)), tuple(notes), _device_elec(raw, where),
+                        _str(raw, "part", where, ""))
         if device.x + device.w > width or device.y < BANNER_H or device.y + device.h > height:
             raise SystemError_(f"{where}: {ident} is outside the drawing")
-        devices[ident] = device
+        devices[ident] = replace(device, elec=_with_mains(device.elec, raw, where))    # #261, off main's lines
     links = []
     for i, raw in enumerate(data.get("links", ())):
         where = f"links[{i}]"

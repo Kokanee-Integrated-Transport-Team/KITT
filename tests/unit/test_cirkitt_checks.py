@@ -9,6 +9,7 @@ import io
 import json
 import tomllib
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_wire as cw
@@ -1755,6 +1756,11 @@ class CirkittStaticSafetyTests(tlm.StaticSafetyTests):
             yield name, source, ast.parse(source)
 
 
+# cirkitt_usb.py (#278) came to this branch without a merge of main; main names it in MODULES itself, so it is added
+# here, off main's lines, and only once.
+CirkittStaticSafetyTests.MODULES = tuple(dict.fromkeys(CirkittStaticSafetyTests.MODULES + ("cirkitt_usb.py",)))
+
+
 class CirkittLaunchSafetyTests(unittest.TestCase):
     """KITT LINK imports cirkitt_gui, so Cirkitt runs inside the viewer process. The viewer's launch check
     (test_link_debug.LaunchSafetyTests) covers only VIEWER_MODULES; this applies the same rules, with the
@@ -2166,6 +2172,72 @@ class Round10Tests(unittest.TestCase):
         self.assertEqual(rows["regulated rail"].verdict, cc.CANNOT)
         self.assertIn("MAINS -> BRD", rows["regulated rail"].missing[-1])
         self.assertIn("this link is mains (net ac)", rows["regulated rail"].missing[-1])
+
+    def test_s1_the_usb_isolator_list_and_the_mains_sets_never_take_each_others_place(self) -> None:
+        """#278 hands check_regulator the USB links with no isolator (bare), this PR the mains sets (sides): each row
+        needs its own list. With exactly two bare links, bare could pass for the two mains sets."""
+        from services.pi_services import cirkitt_usb as cu
+        self.assertRaises(TypeError, cc.check_regulator, None, None, None, (set(), set()))       # sides by name only
+        self.assertRaises(TypeError, cc.check_supply, None, None, (set(), set()))
+        pi = [("pi", "controller", {"supply_v": 5.0}), ("pi2", "controller", {"supply_v": 5.0})]
+        usb = {**self.DC, "current_a": 0.5, "into": "usb"}
+        doubt = ("mains", "box", {"net": "ac"})
+        for pis in (1, 2):
+            rows = self.board([("box", "power", {"supply_a": 2.0})] + pi[:pis],
+                              [doubt, ("box", "brd", self.FEED)] + [(d[0], "brd", usb) for d in pi[:pis]], part="arduino-mega-2560")
+            bare = cu.bare_links(self.system)
+            self.assertEqual(len(bare), pis)
+            # The mains sets: the feed from the box in doubt. The bare links: the rail fed by the Pi's USB.
+            fact = "BOX: its output voltage (supply_v), or mains = true if it passes mains on"
+            self.assertEqual((rows["regulator input"].verdict, rows["rail voltage"].verdict), (cc.CANNOT, cc.CANNOT), pis)
+            self.assertIn(fact, rows["regulator input"].missing, pis)
+            self.assertIn("no USB isolator recorded", rows["rail voltage"].text, pis)
+            self.assertNotIn(fact, rows["rail voltage"].missing, pis)
+            # The run's own list is the one used, by name or in its place, and the answer is the same without it.
+            brd = self.system.devices["brd"]
+            sides = cc.mains_sides(self.system)
+            texts = lambda found: [(r.check, r.verdict, r.text) for r in found]
+            self.assertEqual(texts(cc.check_regulator(self.system, brd, bare, sides=sides)), texts(cc.check_regulator(self.system, brd)))
+            with mock.patch.object(cu, "bare_links", side_effect=AssertionError("read again")):
+                cc.check_regulator(self.system, brd, bare, sides=sides)
+            rail = [r for r in cc.check_regulator(self.system, brd, [], sides=sides) if r.check == "rail voltage"]
+            self.assertEqual({r.verdict for r in rail}, {cc.OK})                               # what bare decides
+            regs = [r for r in cc.check_regulator(self.system, brd, bare, sides=(set(), set())) if r.check == "regulator input"]
+            self.assertEqual([r.verdict for r in regs], [cc.OK])                                 # what sides decides
+
+    def test_s1_a_boosters_trip_row_never_reads_ok_beside_a_load_that_is_mains_or_in_doubt(self) -> None:
+        """#278's row says that everything else on the supply is counted: not while a load is on a link tagged ac
+        (left out of the sum) or on a link that is mains or in doubt."""
+        def trip(devices=(), links=(), draw=0.2, volts=15.0):
+            self.system = ls.parse_system({"schema_version": 1, "title": "t", "width": 900, "height": 900, "devices": [
+                device("psu", "power", 60, supply_v=volts, supply_a=5.0), device("boost", y=120, dcc_source=True, draw_a=draw),
+                device("trk", "track", 180), device("fan", "output", 240, draw_a=0.1),
+                *[device(i, k, 300 + 60 * n, **f) for n, (i, k, f) in enumerate(devices)]],
+                "links": [link("psu", "boost", net="dc"), link("boost", "trk", net="dcc", trip_a=3.0, output="A")]
+                + [link(a, b, **f) for a, b, f in links]})
+            rows = [r for r in cc.run_checks(self.system).results if r.check == "supply vs trip current"]
+            self.assertEqual(len(rows), 1)
+            return rows[0]
+        fuse = ("fuse", "power", {})
+        self.assertEqual(trip().verdict, cc.OK)
+        self.assertEqual(trip(links=[("psu", "fan", {"net": "dc", "current_a": 0.1})]).verdict, cc.OK)
+        self.assertEqual(trip([fuse], [("psu", "fuse", {"net": "dc"}), ("fuse", "fan", {"net": "dc", "current_a": 0.1})]).verdict, cc.OK)
+        # A mains load elsewhere, behind a supply of its own, says nothing about this one.
+        self.assertEqual(trip([("mains", "power", {})], [("mains", "psu", {"net": "ac"})]).verdict, cc.OK)
+        for devices, links, fact in (
+                ([], [("psu", "fan", {"net": "ac", "current_a": 3.0})], "PSU -> FAN"),                    # left out of the sum
+                ([fuse, ("lamp", "output", {})], [("psu", "fuse", {"net": "dc"}), ("fuse", "fan", {"net": "dc", "current_a": 0.1}),
+                                                   ("fuse", "lamp", {"net": "ac", "current_a": 3.0})], "FUSE -> LAMP"),   # and behind a fuse
+                ([], [("psu", "fan", {"net": "dc", "volts": 48.0, "current_a": 0.1})], "48 V, above 30 V"),
+                ([("mains", "power", {}), ("strip", "power", {}), fuse, ("ld", "output", {"draw_a": 0.1})],
+                 [("mains", "strip", {"net": "ac"}), ("strip", "ld", {"net": "dc", "current_a": 0.1}), ("psu", "fuse", {"net": "dc"}),
+                  ("fuse", "ld", {"net": "dc", "current_a": 0.1})], "STRIP: its output voltage (supply_v)")):      # in doubt
+            row = trip(devices, links)
+            self.assertEqual(row.verdict, cc.CANNOT, (fact, row))
+            self.assertIn("Not read as OK: a power link on this supply is mains or may be mains", row.text, fact)
+            self.assertTrue(any(fact in m for m in row.missing), (fact, row.missing))
+        row = trip(links=[("psu", "fan", {"net": "ac", "current_a": 3.0})], draw=2.5)                      # 5.5 A of 5 A
+        self.assertEqual((row.verdict, "Not read as OK" in row.text), (cc.WARN, False))
 
     # A supply's load row, beside Z261-1
     def test_e_a_supply_load_row_never_reads_ok_on_a_link_that_is_mains_or_in_doubt(self) -> None:

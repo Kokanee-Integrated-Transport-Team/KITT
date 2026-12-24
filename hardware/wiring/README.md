@@ -107,7 +107,8 @@ device: a `dc` power link straight from a supply recording `supply_v` of 30 V or
 rests on its links: a board's `regulator input`, `regulator heat`, `regulator current` and `rail voltage`
 rows do not read OK when their feed link is mains or held in doubt, its `regulated rail` row when any power
 link into the board is (links tagged `ac` included), and a supply's `supply load` row when any power link out
-of it is. Their FAIL and WARN rows stay; an OK row becomes CANNOT CHECK naming that link's fact (#261
+of it is. A booster output's `supply vs trip current` row does not read OK
+when any power link that takes its current from the same supply is, behind a fuse too. Their FAIL and WARN rows stay; an OK row becomes CANNOT CHECK naming that link's fact (#261
 Z261-1). In the animation's current colours a wire that is mains or may be stays grey. A logic link
 counts as mains by place only when it leaves a mains-side device; a logic link that leaves or enters a device
 in doubt is not held back (see Limits). The ERC's voltage-domain rule reports a conductor that joins two domains
