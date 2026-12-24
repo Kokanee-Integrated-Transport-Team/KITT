@@ -312,23 +312,35 @@ Consequences (reasoning):
    counts only as a press and release made after OPEN is proven** (N267-1), through a small force-guided **reset
    relay, KR**, so a button whose contacts stay closed (welded, jammed or taped down) can never re-arm K4:
    - KR's coil chain runs through the same e-stop supply, OPEN-A and OPEN-B NO contacts, CLOSED NC contact and
-     request-stage NC contact as K4's chain, then an NC contact of each of K4a and K4b, then the button's **NC**
-     contact in series with an NC contact of a **monitor relay KM**, with KR's own seal-in NO contact across those
-     two. So KR picks up only while the chain is complete, K4 is off and the button is **released**. A button
-     already held in when OPEN is proven leaves KR off.
+     request-stage NC contact as K4's chain, then an NC contact of each of K4a and K4b, then the **hold-off's
+     output** (OPEN proven continuously for the hold-off, which restarts when the supply returns; section 3 item 4),
+     the button's **NC** contact and an NC contact of a **monitor relay KM**, in series, with KR's own seal-in NO
+     contact across those three. So KR picks up only once the chain has been complete for the whole hold-off, with
+     K4 off, the button **released** and KM at rest. A button already held in when OPEN is proven leaves KR off.
    - The button has three NO contacts, one each for K4a, K4b and the run-out latch clear (section 3 item 4), and
-     each is in series with its own KR NO contact. Each button NO contact is fed from the safety-circuit supply on
-     the supply side of its KR contact, and the three nodes between button and KR are joined by diodes onto KM's coil,
-     so KM is picked up whenever any button NO contact is closed. KR holds through the press by its seal-in; as soon as K4a and
-     K4b pick up, their NC contacts drop KR, so the button's contacts then feed nothing until the next close. KR
+     each is in series with its own KM NO contact and its own KR NO contact. **Where the paths join:** each button
+     NO contact is fed from the output of K4's common chain (after the request stage's NC contact), and the K4a and
+     K4b paths end on their relay's coil, in parallel with that relay's seal-in contact. So OPEN-A, OPEN-B, CLOSED,
+     the CLOSE request and the e-stop supply gate a reset directly, as well as through KR. The run-out path ends on
+     the run-out latch's clear input. The three nodes between each button contact and its KM contact are joined by
+     diodes onto KM's coil, so KM picks up whenever any button NO contact is closed and the chain is complete, and a
+     path feeds its load only once KM has picked up. A press therefore opens the button's NC contact first (KR holds
+     by its seal-in), closes the NO contacts, picks up KM, and only then feeds K4a, K4b and the run-out clear through
+     KM and KR. As soon as K4a and K4b pick up, their NC contacts drop KR, so the button's contacts then feed nothing until the next close. KR
      drops out with a short delay, longer than K4's pick-up and seal-in time (tens of ms, UNVERIFIED), so the first
      of K4a and K4b to pick up cannot cut the other's feed before it seals in, and much shorter than t_d, so an
      accepted CLOSE request has KR at rest well before the timer's start check.
+   - On release, the NO contacts open and KM drops; the NC contact closes, but K4a's and K4b's NC contacts are now
+     open, so KR stays off until the next close drops K4. A press released before KM picks up does nothing.
    - A taped-down or jammed button holds its NC contact open. A **welded** NO contact with the actuator sprung back
-     may let the NC close again on a button with separate contact blocks, so the weld is caught by KM instead: it
-     holds KM in, KM's NC contact holds KR off, and K4 stays off. A KM weld also holds KR off; a KM that never picks
-     up hides a later button weld until found, so H16 checks KM. The run-out latch is set-dominant, so a run-out sets
-     it even while its clear is held (parts UNVERIFIED, section 6).
+     may let the NC close again on a button with separate contact blocks, so the weld is caught by KM instead: as
+     soon as the chain is complete it holds KM in, and KM's NC contact holds KR off. Because KR also waits for the
+     hold-off, KM has long picked up before KR could, including when the supply returns after an e-stop or a 24 V
+     loss, when the chain, KR and KM all get power at once (a race in revision 5, which had no hold-off in KR's chain).
+   - **A failed KM shows itself.** KM is force-guided. A KM that never picks up leaves every path open, so a press
+     does nothing; a KM held in, or with a welded NO contact (which holds its NC open), holds KR off, so a press
+     does nothing either. Either way the person finds the fault at the next reset, not only in H16. The run-out
+     latch is set-dominant, so a run-out sets it even while its clear is held (parts UNVERIFIED, section 6).
    - KR's NC read-back is in series in the timer's arm path. KR is always at rest when the timer arms, because an
      accepted CLOSE request opens its chain, so a weld in KR blocks the next close (H9).
 
@@ -613,7 +625,7 @@ motor run, and the yes of the person at the hardware; S tests with a locomotive 
 | H13 | Power up with the panel held part-way | No motion until the Pi confirms the train state (D-510 (2)); UNKNOWN until both positions read; K4a and K4b latched off; trip and run-out latches set |
 | H14 | Rising panel only: remove one spring or cord, then the other, with the panel open, a test object of the agreed stiffness under the edge | The second member or the arrester holds the panel; peak force on the object at or under F_lim; FAULT |
 | H15 | Opening force and speed at the leading edge, the pulleys and the pocket mouth; force to push the panel open against the energised magnet, from each side | At or under F_open, v_open and F_hold; no exposed pinch point |
-| H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1). Then hold the reset button in (taped down) through a full close and open, an e-stop press and release, a 24 V loss and return, and a timer run-out; release it and press once. Then, with the actuator released, hold one button NO contact closed by a test lead, for each of the three in turn, and go through a close and open (N267-1) | K4a and K4b stay off every time; only a press and release of the reset button picks them up. Button held in: K4a and K4b stay off and the run-out latch stays set each time; after release, one press picks them up. One NO contact held with the actuator released: KM picks up, K4a and K4b stay off and the run-out latch stays set |
+| H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1). Then hold the reset button in (taped down) through a full close and open, an e-stop press and release, a 24 V loss and return, and a timer run-out; release it and press once. Then, with the actuator released, hold one button NO contact closed by a test lead, for each of the three in turn, through a close and open, an e-stop press and release, and a 24 V loss and return. Then disconnect KM's coil and press the reset (N267-1) | K4a and K4b stay off every time; only a press and release of the reset button picks them up. Button held in: K4a and K4b stay off and the run-out latch stays set each time; after release, one press picks them up. One NO contact held with the actuator released: KM picks up before the hold-off ends every time, K4a and K4b stay off and the run-out latch stays set. KM coil disconnected: the press does nothing |
 | S1 | Hatch flap not OPEN; start the leg route | Route refuses or holds before the section |
 | S2 | Hatch flap not OPEN; drive the worst-case loco (section 3 item 9) by hand toward it at the highest speed the signals allow, with the heaviest train, from each side | Loco stops in the dead section with at least the owner's minimum clear distance to the flap; the section lengths are then confirmed or changed |
 | S3 | With the flap OPEN and no close running, break the OPEN wire, then (separately) press the e-stop, with a loco approaching on a hand throttle with a speed set | K4a and K4b drop and latch; stay off after the flap is opened again, until a person resets; the loco does not move after the reset when the throttle was set to 0 first |
@@ -676,7 +688,7 @@ route and links (PAQ-6, PAQ-8) under Q-184 for the D-525 report, with Ron's advi
 | Rev H firmware pulsing LED output 2 from its main control loop as a watchdog, holding LED output 1 as the CLOSE level, and whether a hung loop can leave a peripheral pulsing | Firmware task; ESP32 documentation |
 | TMC2209: back-drive into an unpowered driver, behaviour with VM removed and VIO present, whether StallGuard can be read back over PDN_UART, cooling at the chosen current | TMC2209 datasheet; BTT module notes |
 | NEMA 17 model, rated current and detent torque | riley316's choice; datasheet |
-| Force-guided relays K1, K2 (1 NO and 2 NC each), K3 (1 NO, 1 NC), K4a and K4b (3 NO and 3 NC each, per the table in section 3 item 4), the reset relay KR (4 NO, 1 NC) and the interposing relays: coil voltage and current, contact ratings, the J2 make onto C1 470 uF, K4's rating against the district or reverser trip current | Relay datasheets; the booster and reverser trip currents (D-577) |
+| Force-guided relays K1, K2 (1 NO and 2 NC each), K3 (1 NO, 1 NC), K4a and K4b (3 NO and 3 NC each, per the table in section 3 item 4), the reset relay KR (4 NO, 1 NC), the monitor relay KM (3 NO, 1 NC) and the interposing relays: coil voltage and current, contact ratings, the J2 make onto C1 470 uF, K4's rating against the district or reverser trip current | Relay datasheets; the booster and reverser trip currents (D-577) |
 | Inrush limiter or pre-charge for C1 if the relays are not rated for the make | Circuit design (audit L-62) |
 | E-stop contact blocks: poles per button (2.7), direct-opening, 24 V DC-13 rating, isolation between the two hatch supplies in ES5 | E-stop datasheet |
 | A light curtain small enough for the opening, with self-checking safety outputs (for example to IEC 61496; that standard was not read): resolution, protective height, housing length, output type and test pulses, interface or cascade, output rating | Curtain and safety relay datasheets |
@@ -684,7 +696,7 @@ route and links (PAQ-6, PAQ-8) under Q-184 for the D-525 report, with Ron's advi
 | Plain beams in place of a curtain: 38 kHz carrier and TSSP4038 input | Pins and a timer on the hatch controller; D-416 places these on the turnout Mega |
 | Holding magnet: hold force against gap, residual hold, coil current, build-up time against the off-delay | Magnet datasheet; H6, H7, H8 |
 | Hardware one-shot timer, off-delay, CLOSE request edge stage and its relay, fixed delay t_d, trip and run-out latches that come up set (the run-out latch set-dominant), hold-off, K3 watchdog, K4 latches and the press-and-release reset stage with KR and its drop-out delay (2.7 item 2), drivers for the 5 V logic outputs | A circuit design and parts list |
-| Reset button with three NO contacts and one NC contact; monitor relay KM (1 NC) and its three diodes | Button and relay datasheets |
+| Reset button with three NO contacts and one NC contact; the three diodes onto KM's coil | Button datasheet; circuit design |
 | Position switches OPEN-A, OPEN-B and CLOSED and the interposing relays per the 2.5 contact schedule: poles, separate actuators for OPEN-A and OPEN-B, operating force | Switch and relay datasheets |
 | Force budget values (section 3 item 3): spring force over the travel, friction, detent, seal, switch forces, clutch setting, damper | Calculation, then H1, H2, H15 |
 | Constant-force spring, rotary damper, slip clutch | Datasheets |
