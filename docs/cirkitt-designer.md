@@ -511,7 +511,10 @@ each turnout, one row per check, each OK, WARN, FAIL, CANNOT CHECK (naming the m
 CHECKED:
 
 1. Driver: the pin count suits the type; a pin that cannot drive (input, power, no_connect) FAILs, a
-   passive pin WARNs; type `other` is checked for its pins only.
+   passive pin WARNs; a serial, I2C or status pin of a board whose outputs are listed (`DRIVE_PINS`)
+   FAILs; type `other` is checked for its pins only. A board whose outputs are not listed is CANNOT
+   CHECK, never OK, here, in the wiring row and as the source of the servo supply switch's control
+   input; only a pin that is wrong on its face (cannot drive, a supply or a ground) FAILs.
 2. Point feedback: microswitches on the tie-bar side (D-567 JQ-4), else FAIL; fewer than two
    separate switches FAILs, as one switch cannot tell the far position from mid-travel (D-001:
    ambiguous is STOP). Switches are counted by place, so the NO and NC pins of one SPDT are one
@@ -525,17 +528,30 @@ CHECKED:
    NOT CHECKED.
 4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
    place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
-   itself runs outside Cirkitt.
-5. Wiring: where wires are recorded, each driver pin must reach the actuator's signal pin, and its
-   net may hold nothing else that drives or supplies: no output, bidirectional or open-collector pin,
-   supply or ground pin, actuator supply pin, other servo, driver pin of another turnout or place a
-   turnout uses (only the turnout's own driver pins are left out). Each point contact must sit on its
-   own input or bidirectional pin of the controller (the driver's own place): a contact net that also
-   holds a driver pin of any turnout, another contact or turnout place, a supply or ground, or another
-   board's driving pin FAILs. Contacts read by a board other than the driver's (a PCA9685 drives the
-   servo, the Mega reads the contacts) are not modelled yet and FAIL (fail-safe). A missing wire is
-   CANNOT CHECK, never OK. A driver pin on a place another turnout uses (one
-   of its contacts, say) FAILs double use on both.
+   itself runs outside Cirkitt; the beam's wires are checked in the wiring row.
+5. Wiring: each driver pin must reach its own signal pin of the actuator (two driver pins on one net
+   FAIL). Each recorded contact pin must sit on its own input of the controller (the driver's own place),
+   and the contact's other leg on that controller's ground; two pins of one switch on one net FAIL, as
+   the reading can never change. The foul beam's receiver output sits on its own input in the same way,
+   its supply on a dc supply output that is not switched with the servo, its ground on the controller's,
+   and the emitter's pins are wired; a beam with no receiver or no emitter recorded is CANNOT CHECK.
+
+   These nets are checked against what may be on them, not against a list of bad pin types. Besides the
+   pins above and plain terminals (a part whose passive pins its own bridges join), a supply, ground or
+   return pin, an output, another turnout's pin or place, or any passive pin of a board or supply FAILs:
+   a servo rail such as the PCA9685's `CH0_V` is typed passive and its part file does not join it to the
+   terminal block that feeds it. A pin that is not followed (a resistor, a diode, an unjoined connector,
+   another board's plain input), a net named as a supply, or a net that shares its name with a supply's
+   net is CANNOT CHECK. So an external pull-up or series resistor on a contact reads CANNOT CHECK today.
+
+   The controller's inputs are the ones `READ_PINS` lists for its part: the Mega's D2 to D53 and A0 to
+   A15 (D0 and D1 serve its USB link), the Maestro's channels, none on a PCA9685. Another pin of a listed
+   part FAILs; a part not listed is CANNOT CHECK. Contacts read by a board other than the driver's (a
+   PCA9685 drives the servo, the Mega reads the contacts) are not modelled yet and FAIL (fail-safe). A
+   missing wire is CANNOT CHECK, never OK. Pull-ups, the emitter's drive and the receiver's active level
+   are not checked, and the OK row says so. A driver pin on a place another turnout uses (one of its
+   contacts, say) FAILs double use on both.
+
    Double use: a driver pin, actuator, switch, contact or foul sensor used twice, within one turnout
    or across turnouts, FAILs. A multi-channel switching part placed once and serving two turnouts
    FAILs too (fail-safe).
@@ -546,12 +562,14 @@ CHECKED:
 Point feedback counts only places whose part is a confirmed contact part, so a controller pin or a
 servo pin is not a second switch; the two must be two physical switches, which the model cannot see.
 The servo supply switch must be a confirmed switching part (none is confirmed yet, D-527): its
-output on the servo's power pin, its input fed by a supply output (a switch fed only by another
-switch's output is CANNOT CHECK; that path is not followed) and its control input on a controller
-output. Another output wired straight to the power pin bypasses the switch: FAIL (D-579), and the row
-names that output. A control input tied to a supply, or a switch output that also feeds a second
-servo, FAILs. A bypass through a non-bridged part (a series diode or resistor) is not seen; the OK
-row says so. A place in two roles in one turnout FAILs the double use row. A
+output on the servo's power pin, its input fed by a dc supply output (a switch fed only by another
+switch's output is CANNOT CHECK; that path is not followed) and its control input on one controller
+output that is no turnout's driver pin. Nothing else may be on the power pin's net or the control
+input's net: another output, a board's supply rail or a return pin on either, a second servo on the
+switch's output, or a second switch on the control input FAILs (D-579), and the row names the pin. A
+resistor, diode or other part that is not followed there is CANNOT CHECK, a pull-down on the control
+input included, as the control input's active level is not recorded. A switching part with more than one
+supply input, output or control input is CANNOT CHECK until the model records its channels. A place in two roles in one turnout FAILs the double use row. A
 placeholder turnout is marked `[placeholder]` in every row.
 
 Feedback contacts must also be on a confirmed contact part. A part counts as a servo, contact or foul
