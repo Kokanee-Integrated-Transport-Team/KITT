@@ -591,15 +591,35 @@ turnouts = { T3 = "closed", T4 = "thrown" }
 source = "the test record"
 ```
 
+After a fix, put the fix and its retest in `fixed` on the `[[short]]`, not in a `[[no_short]]` for the
+same blocks: the two would contradict each other. A fixed `[[short]]` speaks only for the blocks it
+lists. Record the test of the other blocks at the same positions as a `[[no_short]]` that lists them.
+`fixed` text that says there is no fix yet ("no", "not fixed yet", "TBD", "pending"), and a
+`[[no_short]]` whose `source` says the test is not done, are refused. That check knows only the usual
+words; it does not prove a fix, so write what was done and where it is recorded.
+
+`blocks` on a `[[turnout]]` lists every block it joins, the block it sits in included. On the oval
+(`kitt/layouts/oval-4x8/README.md`): T1 is B1, B3, B4; T2 is B2, B3, B4; T3 is B2, B5, B6; T4 is B1,
+B5, B6. All four then form one group of 16 combinations. A wiring file or `kitt-system.toml` with an
+unknown table name (`[[shorts]]`) is refused, so a misspelled short is not dropped, and so are two
+spellings of one block that differ only by case or spaces.
+
 The ERC's `turnout short` rule reads each `[[short]]` as ERROR until `fixed` is recorded, then OK
 naming the fix. An OK does not lift D-323: `supervised_drive.py` keeps its own guard until the owner
 records the fix there. These are the M-15 shorts (B5 with T3 and T4 both closed, B6 with both
-thrown); each reads CANNOT CHECK until a matching `[[short]]` is recorded. A turnout with no `blocks`
-is CANNOT CHECK. Turnouts that share a block, or are named together in one record, form a group;
-every combination of their positions needs a fixed `[[short]]` or a `[[no_short]]` that names every
-turnout of the group, since a test of one turnout alone cannot rule out a short that two make
-together; a combination with no such record is CANNOT CHECK (D-001). While any short on the group is
-unfixed, the group row reads ERROR. A `[[no_short]]` that lists `blocks` covers its positions only when it lists every block the group's turnouts join; one with no `blocks` covers them all. A record that names a turnout with no blocks joins it to the group, so the group row cannot read OK while that turnout's blocks are unknown. A `[[no_short]]` and a `[[short]]` on the same positions read
+thrown); each reads CANNOT CHECK until a matching `[[short]]` is recorded. A turnout with no
+`blocks`, with one block only, or with a block of the oval's map left out is CANNOT CHECK. Turnouts
+that share a block, or are named together in one record, form a group; a record that names only a
+turnout with no blocks joins it to the turnouts on the blocks the record lists. For every combination
+of a group's positions, every block its turnouts join needs a fixed `[[short]]` that lists it or a
+`[[no_short]]`, each naming every turnout of the group, since a test of one turnout alone cannot rule
+out a short that two make together; a combination with a block left over is CANNOT CHECK (D-001). While
+any short on the group is unfixed, the group row reads ERROR. A `[[no_short]]` that lists `blocks`
+covers its positions only when it lists every block the group's turnouts join, less those a fixed
+`[[short]]` at the same positions lists; one with no `blocks` covers them all. The group row cannot
+read OK while the blocks of one of its turnouts are not fully recorded, or while a turnout that the
+oval's map puts on one of its blocks is not recorded. A `[[no_short]]` and a `[[short]]` on the same
+positions with a block in common read
 CANNOT CHECK. An M-15 short matches only a `[[short]]` with the same positions and block. Records take
 `status` like turnouts, and placeholder turnouts and records are marked `[placeholder]` in the rows. Blank text counts as missing,
 and a short's blocks must be blocks its turnouts join. The real wiring files record no turnout yet,

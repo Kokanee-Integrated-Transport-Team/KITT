@@ -25,9 +25,9 @@ pin's electrical type from the parts library:
   (``[[short]]``, such as M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown, the shorts
   supervised_drive.py keeps every drive away from) is an ERROR until its fix is recorded (``fixed``),
   then OK naming the fix. Each M-15 short with no matching ``[[short]]`` is CANNOT CHECK. A turnout
-  with no ``blocks`` is CANNOT CHECK; turnouts that share a block need a ``[[short]]`` or a
-  ``[[no_short]]`` test record for every combination of their positions, else CANNOT CHECK naming
-  the combinations. Unknown is never clear.
+  whose ``blocks`` are missing or incomplete is CANNOT CHECK, and so is its group; turnouts that share a
+  block need, for every combination of their positions, every block they join in a fixed ``[[short]]``
+  or a ``[[no_short]]`` test record, else CANNOT CHECK naming the combinations. Unknown is never clear.
 
 Pin assignments and the firmware cross-check (a sketch's pin constants) belong to the device
 inventory (``hardware/wiring/inventory.toml`` and kitt_inventory.py, added by the device inventory work,
@@ -805,14 +805,18 @@ MAX_GROUP = 4      # turnouts sharing blocks; 2 ** n position combinations each 
 
 def _groups(turnouts: Sequence[cm.Turnout], records: Sequence[cm.Short]) -> List[List[str]]:
     """Turnouts joined by a shared block, or named together in one [[short]] or [[no_short]]. A record that
-    names a turnout with blocks also joins the turnouts it names that have none (G-blockless)."""
+    names a turnout with blocks also joins the turnouts it names that have none (G-blockless), and one that
+    lists a block joins the turnouts it names to every turnout on that block (R269-A6)."""
     links = [{t.id} for t in turnouts]
     for a in turnouts:
         for b in turnouts:
             if set(a.blocks) & set(b.blocks):
                 links.append({a.id, b.id})
     known = {t.id for t in turnouts}
-    links += [{t for t, _ in r.turnouts} for r in records if {t for t, _ in r.turnouts} & known]
+    for r in records:
+        link = {t for t, _ in r.turnouts} | {t.id for t in turnouts if set(t.blocks) & set(r.blocks)}
+        if link & known:
+            links.append(link)
     groups: List[Set[str]] = []
     for link in links:
         joined = [g for g in groups if g & link]
@@ -821,6 +825,19 @@ def _groups(turnouts: Sequence[cm.Turnout], records: Sequence[cm.Short]) -> List
             link = link | g
         groups.append(set(link))
     return [sorted(g) for g in groups if g]
+
+
+def _blocks_gap(turnout: cm.Turnout) -> str:
+    """Why a turnout's blocks are not fully recorded, or "" (R269-A1, A3)."""
+    if not turnout.blocks:
+        return "record blocks (the blocks its routes join)"
+    missing = cm.OVAL_BLOCKS.get(turnout.id, frozenset()) - set(turnout.blocks)
+    if missing:
+        return (f"blocks leaves out {', '.join(sorted(missing))}, which the layout map joins at {turnout.id} "
+                "(kitt/layouts/oval-4x8/README.md)")
+    if len(set(turnout.blocks)) < 2:
+        return "blocks names one block only, and a turnout's routes join at least two; record the others"
+    return ""
 
 
 def _mark(subject: str, placeholder: bool) -> str:
@@ -851,18 +868,21 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
                                  "positions, block " + block + ") is recorded. Record T3, T4 and this [[short]] "
                                  "(D-001, D-323)."))
     for test in wiring.no_shorts:
-        clash = [s for s in wiring.shorts if s.turnouts == test.turnouts]
+        # a test of other blocks than the short's does not contradict it (R269-A2)
+        clash = [s for s in wiring.shorts if s.turnouts == test.turnouts
+                 and (not test.blocks or set(test.blocks) & set(s.blocks))]
         if clash:
             placeholder = (any(r.status == ls.PLACEHOLDER for r in [test] + clash)
                            or any(status.get(t) == ls.PLACEHOLDER for t, _ in test.turnouts))
             found.append(Finding(CANNOT, SHORT_RULE, _mark(f"records for {_positions(test)}", placeholder),
                                  f"a [[no_short]] ({test.source}) and a [[short]] ({clash[0].source}) record the same "
-                                 "positions; which one holds is not known (D-001)."))
+                                 "positions for the same block(s); which one holds is not known (D-001)."))
     records = wiring.shorts + wiring.no_shorts
+    gaps = {t.id: _blocks_gap(t) for t in wiring.turnouts}
     for turnout in wiring.turnouts:
-        if not turnout.blocks:
+        if gaps[turnout.id]:
             found.append(Finding(CANNOT, SHORT_RULE, _mark(f"turnout {turnout.id}", turnout.status == ls.PLACEHOLDER),
-                                 "not known to be free of shorts; record blocks (the blocks its routes join) "
+                                 f"not known to be free of shorts; {gaps[turnout.id]} "
                                  "(D-001: unknown is not clear)."))
     with_blocks = [t for t in wiring.turnouts if t.blocks]
     for group in _groups(with_blocks, records):
@@ -879,29 +899,44 @@ def check_turnout_shorts(wiring: cm.Wiring) -> List[Finding]:
             found.append(Finding(ERROR, SHORT_RULE, subject, "an unfixed short is recorded on these turnouts ("
                                  + "; ".join(_positions(s) for s in unfixed) + "); D-323 applies."))
             continue
-        # NB-noshort-blocks: a [[no_short]] that lists blocks covers its positions only if it lists every
-        # block the group's turnouts join (no blocks: all of them)
+        # A fixed [[short]] covers only the blocks it lists (R269-A2). A [[no_short]] covers its positions
+        # only if it lists every other block the group's turnouts join (NB-noshort-blocks; no blocks: all).
         joined = {b for t in with_blocks if t.id in group for b in t.blocks}
-        tests = {id(r) for r in wiring.no_shorts}
-        covering = [r for r in mine if id(r) not in tests or not r.blocks or set(r.blocks) >= joined]
-        partial = len(covering) < len(mine)
+        partial = False
         uncovered = []
         for combo in itertools.product(cm.TURNOUT_POSITIONS, repeat=len(group)):
             chosen = dict(zip(group, combo))
             # a record covers a combination only if it names every turnout of the group (B-subset)
-            if not any(dict(r.turnouts) == chosen for r in covering):
-                uncovered.append(", ".join(f"{t} {p}" for t, p in chosen.items()))
+            fixed = {b for s in wiring.shorts if dict(s.turnouts) == chosen for b in s.blocks}
+            tests = [r for r in wiring.no_shorts if dict(r.turnouts) == chosen]
+            if fixed >= joined or any(not r.blocks or set(r.blocks) | fixed >= joined for r in tests):
+                continue
+            partial = partial or bool(tests)
+            uncovered.append(", ".join(f"{t} {p}" for t, p in chosen.items())
+                             + (f" (only {', '.join(sorted(fixed))} fixed)" if fixed else ""))
+        why = []
         if uncovered:
-            found.append(Finding(CANNOT, SHORT_RULE, subject,
-                                 "no [[short]] or [[no_short]] record naming all of these turnouts for: "
-                                 + "; ".join(uncovered) + " (D-001: unknown is not clear; a test of one turnout "
-                                 "alone cannot rule out a short two make together)."
-                                 + (f" A [[no_short]] that lists blocks covers nothing here unless it lists every "
-                                    f"block these turnouts join ({', '.join(sorted(joined))})." if partial else "")))
+            why.append("no [[short]] or [[no_short]] record naming all of these turnouts, for every block they join ("
+                       + ", ".join(sorted(joined)) + "), for: " + "; ".join(uncovered) + " (D-001: unknown is not "
+                       "clear; a test of one turnout alone cannot rule out a short two make together).")
+        if partial:
+            why.append("A [[no_short]] that lists blocks covers nothing here unless it lists every block these "
+                       "turnouts join, less those a fixed [[short]] at the same positions lists.")
+        unknown = [t for t in group if gaps[t]]
+        if unknown:
+            why.append(f"The blocks of {', '.join(unknown)} are not fully recorded, so no record can cover this group.")
+        # An oval turnout on one of these blocks that is not recorded is a turnout whose position nobody set.
+        absent = sorted(t for t, blocks in cm.OVAL_BLOCKS.items() if t not in gaps and blocks & joined)
+        if absent:
+            why.append(f"The layout map (kitt/layouts/oval-4x8/README.md) also puts {', '.join(absent)} on these "
+                       "blocks, with no [[turnout]] recorded.")
+        if why:
+            found.append(Finding(CANNOT, SHORT_RULE, subject, " ".join(why)))
         else:
             found.append(Finding(OK, SHORT_RULE, subject, "every combination of positions has a fixed [[short]] or a "
-                                 "[[no_short]] record naming all of these turnouts. supervised_drive.py keeps its "
-                                 "own D-323 guard until the owner records the fix there."))
+                                 "[[no_short]] record naming all of these turnouts, for every block they join. "
+                                 "supervised_drive.py keeps its own D-323 guard until the owner records the fix "
+                                 "there."))
     return found
 
 

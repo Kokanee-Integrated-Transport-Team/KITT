@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import math
 import pathlib
+import re
 import tomllib
 from dataclasses import dataclass
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
@@ -176,6 +177,13 @@ class Turnout:
 
 
 TURNOUT_POSITIONS = ("closed", "thrown")
+# The oval's turnouts and the blocks each one joins: the curve block it sits in, and the main and bypass its
+# legs lead to (kitt/layouts/oval-4x8/README.md, "Blocks").
+OVAL_BLOCKS = {"T1": frozenset({"B1", "B3", "B4"}), "T2": frozenset({"B2", "B3", "B4"}),
+               "T3": frozenset({"B2", "B5", "B6"}), "T4": frozenset({"B1", "B5", "B6"})}
+# The top-level names a wiring file and kitt-system.toml may use; any other is refused (R269-A8).
+WIRING_TABLES = ("schema_version", "place", "wires", "turnout", "short", "no_short")
+SYSTEM_TABLES = ("schema_version", "title", "width", "height", "include", "devices", "links")
 
 
 @dataclass(frozen=True)
@@ -413,6 +421,49 @@ def _fact(raw: dict, key: str, where: str, required: bool) -> str:
     return value.strip()
 
 
+# Text that says there is no fix, or no test, yet (R269-A4). A list of words cannot prove a fix: it only
+# keeps the plain ways of saying "not yet" from reading as one.
+_PENDING_START = frozenset("tbd tba tbc todo to pending unknown unsure unclear untested unfixed unrepaired planned "
+                           "will should must needs awaiting waiting later maybe soon n/a".split())
+_NEGATIVE_START = frozenset("no not none nope never nothing false null nil n na cannot can't isn't hasn't partly "
+                            "partially half".split())
+_DONE = "(?:fixed|repaired|done|finished|completed?|started|tested|checked|measured|recorded|confirmed|known)"
+_PENDING = re.compile(r"\b(?:tbd|todo|to do|pending|unfixed|untested|in progress|not yet|no fix|no test"
+                      rf"|to be {_DONE}|(?:not|never)(?: been| yet| fully)* {_DONE})\b"
+                      rf"|n't(?: been| yet| fully)* {_DONE}\b|\byet\W*$|^open\W*$")
+
+
+def _says_not_done(text: str, first_word: bool) -> bool:
+    """True when ``text`` says the thing is not done, or says nothing. ``first_word``: a leading "no" or "not"
+    is enough (a fix); else only when it is the whole text ("no short found" is a test result)."""
+    text = " ".join(text.replace("\u2019", "'").casefold().split())
+    words = re.findall(r"n/a|[^\W_]+(?:'[^\W_]+)*", text)
+    return (not any(c.isalpha() for c in text) or words[0] in _PENDING_START or bool(_PENDING.search(text))
+            or (words[0] in _NEGATIVE_START and (first_word or len(words) == 1)))
+
+
+def _same_name(name: str) -> str:
+    return "".join(name.split()).casefold()
+
+
+def _check_block_names(records: Iterable[Tuple[str, Sequence[str]]]) -> None:
+    """Refuse two spellings of one block (B1 and b1): they would split its turnouts into two groups (R269-A7)."""
+    seen = {_same_name(b): b for blocks in OVAL_BLOCKS.values() for b in blocks}
+    for where, blocks in records:
+        for block in blocks:
+            first = seen.setdefault(_same_name(block), block)
+            if first != block:
+                raise ModelError(f"{where}: block {block!r} differs from {first!r} only by case or spaces; "
+                                 "write one name for one block")
+
+
+def _known_names(data: dict, allowed: Sequence[str], where: str) -> None:
+    unknown = sorted(set(data) - set(allowed))
+    if unknown:
+        raise ModelError(f"{where}: unknown table(s) or key(s) {', '.join(unknown)}; this file takes "
+                         f"{', '.join(allowed)}")
+
+
 def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], tested: bool = False) -> Short:
     """One [[short]] (or, ``tested``, [[no_short]]) table: the turnouts it names must be recorded, each
     closed or thrown; a [[short]]'s blocks must be blocks those turnouts join, where they record them."""
@@ -437,8 +488,14 @@ def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], t
     status = _text(raw, "status", where, ls.PLACEHOLDER)
     if status not in STATUSES:
         raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
-    return Short(blocks, tuple(sorted(positions.items())), _fact(raw, "source", where, True),
-                 "" if tested else _fact(raw, "fixed", where, False), file, status)
+    source, fixed = _fact(raw, "source", where, True), "" if tested else _fact(raw, "fixed", where, False)
+    if fixed and _says_not_done(fixed, True):
+        raise ModelError(f"{where}: fixed {fixed!r} does not name a fix; leave fixed out until there is one, then "
+                         "say what was done and where it is recorded")
+    if tested and _says_not_done(source, False):
+        raise ModelError(f"{where}: source {source!r} does not name a test; record a [[no_short]] only once the "
+                         "test is done")
+    return Short(blocks, tuple(sorted(positions.items())), source, fixed, file, status)
 
 
 def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tuple[str, dict]]) -> Wiring:
@@ -454,6 +511,7 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
     for name, data in files:
         if data.get("schema_version") != 1:
             raise ModelError(f"{name}: schema_version must be 1")
+        _known_names(data, WIRING_TABLES, name)
         for i, raw in enumerate(_tables(data, "place", name)):
             where = f"{name} place[{i}]"
             ident = _text(raw, "id", where)
@@ -519,6 +577,9 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
     shorts = tuple(parse_short(raw, f"{name} short[{i}]", name, turnouts) for name, i, raw in raw_shorts)
     no_shorts = tuple(parse_short(raw, f"{name} no_short[{i}]", name, turnouts, tested=True)
                       for name, i, raw in raw_no_shorts)
+    _check_block_names([(f"turnout {t.id}", t.blocks) for t in turnouts]
+                       + [(f"{s.file} [[short]] ({s.source})", s.blocks) for s in shorts]
+                       + [(f"{s.file} [[no_short]] ({s.source})", s.blocks) for s in no_shorts])
     return Wiring(system, parts, places, tuple(wires), tuple(name for name, _ in files), tuple(turnouts), shorts,
                   no_shorts)
 
@@ -526,7 +587,9 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
 def included_files(system_path: pathlib.Path = ls.DEFAULT_SYSTEM) -> List[pathlib.Path]:
     """The wiring files kitt-system.toml includes, in order."""
     system_path = pathlib.Path(system_path)
-    includes = _texts(_read_toml(system_path), "include", system_path.name)
+    data = _read_toml(system_path)
+    _known_names(data, SYSTEM_TABLES, system_path.name)      # a [[short]] written here would be dropped
+    includes = _texts(data, "include", system_path.name)
     paths = []
     for name in includes:
         path = system_path.parent / name
