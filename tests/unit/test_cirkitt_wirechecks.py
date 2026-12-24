@@ -1,7 +1,9 @@
 """Tests for Cirkitt's per-wire checks (cirkitt_wirechecks.py): gauge, voltage drop on each conductor,
 terminal gauges and the track and accessory colour warning. Text only, no hardware."""
 
+import dataclasses
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_model as cm
@@ -545,7 +547,7 @@ class Round10WireTests(unittest.TestCase):
         data["links"] += [load_bench.link(*l[:2], **(l[2] if len(l) > 2 else {})) for l in links]
         library = dict(parts(), **{p.id: p for _ident, p in places})
         doc = {"schema_version": 1, "place": [{"id": "csb1", "part": "station", "ref": "U1"}]
-               + [{"id": ident, "part": p.id, "ref": f"K{n}"} for n, (ident, p) in enumerate(places)],
+               + [{"id": ident, "title": ident.upper(), "part": p.id, "ref": f"K{n}"} for n, (ident, p) in enumerate(places)],
                "wires": [{"id": f"W{n + 1}", "from": w[0], "to": w[1], **self.FULL, **(w[2] if len(w) > 2 else {})}
                          for n, w in enumerate(wires)]}
         self.w = cm.parse_wiring(ls.parse_system(data), library, [("bench.toml", doc)])
@@ -619,6 +621,26 @@ class Round10WireTests(unittest.TestCase):
             self.assertIn("whether pin AC_L is the supply's mains input or low voltage",
                           next(r for r in rows if r.subject.startswith("W1 ") and r.check == "mains side").missing[0])
             self.assertIn(("wire current", cc.OK), by["W2"], unfed)                                          # its output: checked
+
+    def test_the_nets_are_worked_out_once_for_a_wiring_and_again_for_the_next(self) -> None:
+        devices = [("strip", "power"), ("ld", "output")]
+        links = [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC)]
+        wires = [("strip:A", "csb1:IN_POS", {"link": "strip -> ld"}), ("strip:B", "csb1:JACK")]
+        passive = self.part("two", [("A", "passive", None), ("B", "passive", None)])
+        with mock.patch.object(cm, "build_nets", wraps=cm.build_nets) as build:
+            by, _rows = self.run_wires(devices, links, [("strip", passive)], wires)
+            self.assertEqual(build.call_count, 1)                               # not once per wire and question
+            self.assertEqual(wc.mains_wires(self.w), ["W1", "W2"])
+            self.assertEqual(build.call_count, 1)
+        self.assertIn(("mains side", cc.CANNOT), by["W2"])                      # joined to the strip, which is in doubt
+        # Another wiring, with the second wire on another part: its own nets, not the first wiring's.
+        by, _rows = self.run_wires(devices, links, [("strip", passive), ("x", passive)], [wires[0], ("x:B", "csb1:JACK")])
+        self.assertEqual(by["W2"], [("wire current", cc.OK), ("wire voltage drop", cc.CANNOT)])
+        self.assertEqual(wc.mains_wires(self.w), ["W1"])
+        # The same wiring with its wires replaced (an edit): the nets are worked out again.
+        self.w.wires = (self.w.wires[0], dataclasses.replace(self.w.wires[1], a=("strip", "B")))
+        self.assertIn(("mains side", cc.CANNOT), [(r.check, r.verdict) for r in wc.run(self.w) if r.subject.startswith("W2 ")])
+        self.assertEqual(wc.mains_wires(self.w), ["W1", "W2"])
 
     def test_sides_worked_out_once_per_run_give_the_same_rows(self) -> None:
         devices = [("strip", "power"), ("rly", "output"), ("ld", "output")]

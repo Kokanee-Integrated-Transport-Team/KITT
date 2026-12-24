@@ -142,13 +142,23 @@ def _sided_pins(wiring: cm.Wiring, wire: cm.Wire, sides) -> List[Tuple[str, str,
     be: the ERC's own split (cirkitt_erc.pin_sides), so the two never disagree (R3-N3, R261-A1, R261-V1)."""
     from services.pi_services import cirkitt_erc as ce     # here: it imports this package's checks first
     out: List[Tuple[str, str, str, str]] = []
-    for net in wiring.nets():
-        if wire.id in net.wires:
-            for place, pin in net.pins:
-                side = ce.pin_sides(wiring.system, place, wiring.part_of(place), sides).get(pin)
-                if side is not None:
-                    out.append((place, pin) + side)
+    for place, pin in _net_pins(wiring, wire):
+        side = ce.pin_sides(wiring.system, place, wiring.part_of(place), sides).get(pin)
+        if side is not None:
+            out.append((place, pin) + side)
     return out
+
+
+def _net_pins(wiring: cm.Wiring, wire: cm.Wire) -> Tuple[cm.PinRef, ...]:
+    """The pins on the wire's net. The nets are worked out once for a wiring and its wires, as mains_wires keeps its
+    answer: they were worked out again for every wire and every question."""
+    global _NETS_CACHE
+    if _NETS_CACHE is None or _NETS_CACHE[0] is not wiring or _NETS_CACHE[1] is not wiring.wires:
+        _NETS_CACHE = (wiring, wiring.wires, {wid: tuple(net.pins) for net in wiring.nets() for wid in net.wires})
+    return _NETS_CACHE[2].get(wire.id, ())
+
+
+_NETS_CACHE: Optional[Tuple[cm.Wiring, tuple, Dict[str, Tuple[cm.PinRef, ...]]]] = None
 
 
 def mains_wires(wiring: Optional[cm.Wiring]) -> List[str]:
@@ -173,11 +183,9 @@ def _unsure_joined(wiring: cm.Wiring, wire: cm.Wire, sides: Sides) -> List[str]:
     """A wire whose net joins a pin of a device downstream of mains with no recorded voltage: what to record."""
     if not sides[1]:
         return []
-    for net in wiring.nets():
-        if wire.id in net.wires:
-            for place, _pin in net.pins:
-                if place in sides[1]:
-                    return cc.mains_unsure_facts(wiring.system, place, sides)
+    for place, _pin in _net_pins(wiring, wire):
+        if place in sides[1]:
+            return cc.mains_unsure_facts(wiring.system, place, sides)
     return []
 
 
