@@ -495,19 +495,60 @@ def _low_supply(device: ls.Device) -> bool:
             and device.elec.supply_v <= MAINS_MIN_V)
 
 
+def power_feeds(system: ls.System, ident: str) -> List[ls.Link]:
+    """The links that bring power into a device: power links, and links of any kind tagged ac."""
+    return [l for l in system.links if l.dst == ident and (l.kind == "power" or l.elec.net == "ac")]
+
+
+def _low_output(system: ls.System, link: ls.Link) -> bool:
+    """A dc or dcc power link out of a low supply: at its supply_v, though the supply may be on the mains side
+    itself (a strip with a USB port, a PSU whose ac return is drawn back to the outlet)."""
+    return (link.kind == "power" and link.elec.net in ("dc", "dcc") and _low_supply(system.devices[link.src])
+            and (link.elec.volts is None or link.elec.volts <= MAINS_MIN_V))
+
+
+def _net_not_told(system: ls.System, link: ls.Link, mains: Set[str]) -> bool:
+    """An untagged power link out of a low supply that is on the mains side: its low output, or its mains one."""
+    return _untagged(link) and link.src in mains and _low_supply(system.devices[link.src])
+
+
+def passes_mains(system: ls.System, link: ls.Link, mains: Set[str]) -> bool:
+    """``link`` leaves the mains side and is not the low output of a low supply there."""
+    return link.src in mains and not _low_output(system, link)
+
+
+def _low_fed(system: ls.System, ident: str, mains: Set[str], _seen: Tuple[str, ...] = ()) -> bool:
+    """Every feed of ``ident`` comes from a supply that records a low supply_v, over links that are not ac."""
+    device = system.devices[ident]
+    if _low_supply(device):
+        return True
+    feeds = power_feeds(system, ident)
+    if ident in mains or ident in _seen or _is_supply(device) or not feeds:
+        return False
+    return all(l.elec.net != "ac" and _low_fed(system, l.src, mains, _seen + (ident,)) for l in feeds)
+
+
+def _low_feed(system: ls.System, link: ls.Link, mains: Set[str]) -> bool:
+    """A dc power link from a recorded low supply into a mains-side device (an inverter's battery side, a
+    relay module's coil supply): it is not mains by its place (#261 R261-B2)."""
+    return link.kind == "power" and link.elec.net == "dc" and _low_fed(system, link.src, mains)
+
+
 def mains_sides(system: ls.System) -> Tuple[Set[str], Set[str]]:
     """(mains-side devices, devices downstream of mains whose voltage is not recorded). Whatever the tags:
-    a device marked ``mains = true``, a supply above MAINS_MIN_V, or a device with no power feed that an ac
-    link leaves (the outlet, supply_a or not) is mains-side. A device fed (by a power or ac link) from the
-    mains side is mains-side too, unless it is a supply recording supply_v at or below MAINS_MIN_V; when it
-    is a supply with no supply_v, or one of its power links out claims low voltage (net dc or dcc, or volts
-    at or below MAINS_MIN_V), its voltage cannot be told and it is unsure. Unsure passes downstream the same way."""
+    a device marked ``mains = true``, a supply above MAINS_MIN_V, or a device that an ac link leaves (the
+    outlet, an inverter, a relay; supply_a or not, and whatever feeds it, #261 R261-B2) is mains-side. A device
+    fed (by a power or ac link) from the mains side is mains-side too, unless it is a supply recording supply_v
+    at or below MAINS_MIN_V; when it is a supply with no supply_v, or one of its power links out claims low
+    voltage (net dc or dcc, or volts at or below MAINS_MIN_V), its voltage cannot be told and it is unsure. A
+    low supply that an ac link leaves (a strip with a USB port) is mains-side, but its dc and dcc links are its
+    low output and pass no mains on; an untagged power link out of it leaves the device it feeds unsure. Unsure
+    passes downstream the same way."""
     mains: Set[str] = set()
     unsure: Set[str] = set()
     for ident, device in system.devices.items():
-        fed = any(l.dst == ident and (l.kind == "power" or l.elec.net == "ac") for l in system.links)
         if (device.elec.mains or (device.elec.supply_v is not None and device.elec.supply_v > MAINS_MIN_V)
-                or (not fed and any(l.src == ident and l.elec.net == "ac" for l in system.links))):
+                or any(l.src == ident and l.elec.net == "ac" for l in system.links)):
             mains.add(ident)
     changed = True
     while changed:
@@ -515,13 +556,15 @@ def mains_sides(system: ls.System) -> Tuple[Set[str], Set[str]]:
         for ident, device in system.devices.items():
             if ident in mains or ident in unsure or _low_supply(device):
                 continue
-            feeds = [l.src for l in system.links if l.dst == ident and (l.kind == "power" or l.elec.net == "ac")]
-            if not any(src in mains or src in unsure for src in feeds):
+            feeds = power_feeds(system, ident)
+            passing = [l for l in feeds if passes_mains(system, l, mains)]
+            if not passing and not any(l.src in unsure for l in feeds):
                 continue
             outs = [l for l in system.links if l.src == ident and l.kind == "power"]
             claims_low = any(l.elec.net in ("dc", "dcc") or (l.elec.volts is not None and l.elec.volts <= MAINS_MIN_V)
                              for l in outs)
-            if any(src in mains for src in feeds) and not claims_low and not _is_supply(device):
+            sure = any(not _net_not_told(system, l, mains) for l in passing)
+            if sure and not claims_low and not _is_supply(device):
                 mains.add(ident)
             else:
                 unsure.add(ident)
@@ -544,13 +587,21 @@ def mains_unsure_facts(system: ls.System, ident: str, sides: Tuple[Set[str], Set
         if current in seen:
             continue
         seen.add(current)
-        feeds = [l.src for l in system.links if l.dst == current and (l.kind == "power" or l.elec.net == "ac")]
-        if any(src in mains for src in feeds):
+        feeds = power_feeds(system, current)
+        passing = [l for l in feeds if passes_mains(system, l, mains)]
+        if passing:
             ident = current
+            if all(_net_not_told(system, l, mains) for l in passing):
+                return [_net_told(system, l) for l in passing]
             break
-        stack += [src for src in feeds if src in unsure]
+        stack += [l.src for l in feeds if l.src in unsure]
     device = system.devices[ident]
     return [f"{device.title}: its output voltage (supply_v), or mains = true if it passes mains on"]
+
+
+def _net_told(system: ls.System, link: ls.Link) -> str:
+    return (f"{describe(system, link)}: net (dc for its {system.devices[link.src].elec.supply_v:g} V output, or ac "
+            "for its mains one)")
 
 
 def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str], Set[str]]] = None) -> List[str]:
@@ -559,9 +610,11 @@ def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str
     what is in doubt (#261 round 3 F5). [] otherwise."""
     if link.kind != "power" and link.elec.net not in ("ac", "dc", "dcc"):
         return []
-    if mains_reason(system, link):
-        return []
     sides = mains_sides(system) if sides is None else sides
+    if mains_reason(system, link, sides[0]):
+        return []
+    if _net_not_told(system, link, sides[0]):
+        return [_net_told(system, link)]
     if link.src not in sides[1]:
         return []
     return mains_unsure_facts(system, link.src, sides)
@@ -569,12 +622,17 @@ def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str
 
 def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] = None) -> str:
     """Why ``link`` is mains, "" when it is not: its net (ac), its place (it leaves or enters a mains-side
-    device, whatever its net or kind) or its volts (above MAINS_MIN_V)."""
+    device, whatever its net or kind) or its volts (above MAINS_MIN_V). By place, not mains: the dc or dcc
+    output of a low supply on the mains side, and a dc link from a recorded low supply into a mains-side device;
+    an untagged link out of such a supply cannot be told (mains_unsure)."""
     if link.elec.net == "ac":
         return "net ac"
     devices = mains_devices(system) if devices is None else devices
     power = link.kind == "power" or link.elec.net in ("ac", "dc", "dcc")
-    for end in ((link.src, link.dst) if power else (link.src,)):      # a logic link into a relay is not mains
+    # A logic link into a relay is not mains; a low supply's own output, and its dc feed into an inverter, neither.
+    ends = [link.src] if not (_low_output(system, link) or _net_not_told(system, link, devices)) else []
+    ends += [link.dst] if power and not _low_feed(system, link, devices) else []
+    for end in ends:
         if end in devices:
             return f"on the mains side, at {system.devices[end].title}"
     volts = supply_volts(system, link)

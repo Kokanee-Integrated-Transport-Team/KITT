@@ -1718,5 +1718,69 @@ class Round4MainsTests(unittest.TestCase):
         self.assertTrue(all(m.startswith("PSU: its output voltage") for r in found for m in r.missing))
 
 
+class Round8MainsTests(unittest.TestCase):
+    """#261 round 8 R261-B2: a device that an ac link leaves is mains-side whatever feeds it, and a recorded low
+    supply passes no mains on over its own dc output."""
+
+    def sides(self, devices, links):
+        data = bench()
+        data["devices"] += [device(i, k, 540 + 80 * n, **o) for n, (i, k, o) in enumerate(devices)]
+        data["links"] += [link(a, b, **o) for a, b, o in links]
+        self.system = ls.parse_system(data)
+        self.data = data
+        return cc.mains_sides(self.system)
+
+    def reason(self, src, dst):
+        return cc.mains_reason(self.system, next(l for l in self.system.links if (l.src, l.dst) == (src, dst)))
+
+    def rows(self, title):
+        return [(r.check, r.verdict) for r in cc.run_checks(self.system).results if title in r.subject]
+
+    def test_b2_a_fed_outlet_is_still_mains(self) -> None:
+        for devices, extra in (([("panel", "power", {})], ("panel", "mains", {})), ([("panel", "power", {})], ("panel", "mains", {"net": "dc"})),
+                               ([], ("psu", "mains", {"net": "ac"})), ([], ("psu", "mains", {}))):
+            strip = [("strip", "power", {}), ("fan", "output", {})]
+            mains, unsure = self.sides(devices + strip, [extra, ("mains", "strip", {"net": "ac"}),
+                                                         ("strip", "fan", {"net": "dc", "volts": 5.0, "awg": 18, "length_m": 1.0, "current_a": 1.0})])
+            self.assertIn("mains", mains, extra)
+            self.assertIn("strip", unsure, extra)
+            self.assertNotIn(cc.OK, [v for _c, v in self.rows("STRIP -> FAN")], extra)
+            self.assertIn(("mains side", cc.CANNOT), self.rows("STRIP -> FAN"), extra)
+
+    def test_b2_a_psu_with_its_ac_return_drawn_still_checks_its_dc_output(self) -> None:
+        mains, unsure = self.sides([], [("psu", "mains", {"net": "ac"})])
+        self.assertNotIn("csb1", mains | unsure)
+        self.assertEqual(self.reason("psu", "csb1"), "")
+
+    def test_b2_an_inverter_is_mains_and_its_battery_side_is_not(self) -> None:
+        mains, _unsure = self.sides([("stop", "power", {}), ("inv", "power", {}), ("fan", "output", {})],
+                                    [("psu", "stop", {"net": "dc"}), ("stop", "inv", {"net": "dc"}), ("inv", "fan", {"net": "ac"})])
+        self.assertLessEqual({"inv", "fan"}, mains)
+        self.assertEqual(self.reason("stop", "inv"), "")
+        self.assertEqual(self.reason("inv", "fan"), "net ac")
+
+    def test_b2_only_a_recorded_low_supply_clears_a_dc_feed(self) -> None:
+        for devices, links in (([("box", "power", {})], []),                                       # nothing feeds it
+                               ([("box", "power", {"supply_a": 2.0})], [("mains", "box", {"net": "ac"})]),  # not recorded
+                               ([("box", "power", {})], [("psu", "box", {"net": "dc"}), ("mains", "box", {})])):
+            self.sides(devices + [("relay", "controller", {}), ("fan", "output", {})],
+                       links + [("box", "relay", {"net": "dc"}), ("relay", "fan", {"net": "ac"})])
+            self.assertIn("on the mains side", self.reason("box", "relay"), links)
+        self.sides([("relay", "controller", {}), ("fan", "output", {})],
+                   [("psu", "relay", {"net": "dc", "volts": 120.0}), ("relay", "fan", {"net": "ac"})])
+        self.assertIn("120 V", self.reason("psu", "relay"))
+
+    def test_b2_a_strip_with_a_usb_supply(self) -> None:
+        mains, unsure = self.sides([("strip", "power", {"supply_v": 5.0}), ("fan", "output", {}), ("hub", "controller", {}),
+                                    ("box", "output", {})],
+                                   [("mains", "strip", {"net": "ac"}), ("strip", "fan", {"net": "ac"}), ("strip", "hub", {"net": "dc"}),
+                                    ("strip", "box", {})])
+        self.assertLessEqual({"strip", "fan"}, mains)
+        self.assertNotIn("hub", mains | unsure)
+        self.assertIn("box", unsure)                                                # an untagged link: USB or mains?
+        self.assertIn(("mains side", cc.CANNOT), self.rows("STRIP -> BOX"))
+        self.assertIn("net (dc for its 5 V output, or ac for its mains one)", cc.mains_unsure_facts(self.system, "box", (mains, unsure))[0])
+
+
 if __name__ == "__main__":
     unittest.main()
