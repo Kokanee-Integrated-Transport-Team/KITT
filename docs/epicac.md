@@ -5,8 +5,8 @@ communication is happening between any of the pi / csb1, Arduino, minim maestro,
 elevator, etc. what is the maximum amount of lights we could have if running off the arduino? what if
 we got a second Arduino dedicated just to this?"
 
-Status: the Pi side (activity source, terminal preview) is built. The board, driver chip, number of
-lights and colours are **the owner's choice and not decided**. Nothing is wired or flashed.
+Status: the Pi side (activity source, terminal preview) is built. The board is the one hut 0 Mega
+for now (D-203, D-408). The driver chip, number of lights and colours are **the owner's choice and not decided**. Nothing is wired or flashed.
 
 ## 1. Where the activity comes from
 
@@ -89,13 +89,12 @@ Pins (from `kitt_inventory --pins` on main, plus open PRs):
 | | free pins |
 |---|---|
 | free today (as `kitt_inventory --pins` counts it: the inventory has no D4 or D5 row, so both count as free) | 34 |
-| block lights: their PCA9685 at 0x46 has its OE on D4 (`docs/block-lights.md:5`) | 33 |
-| Pi temperature bar: its own PCA9685 at 0x43 on I2C, so only its OE pin D5 (`docs/pi-temp-bar.md:88-90`, Q-035) | 32 |
-| lift, elevator, fridge actuators still to place (6 digital + 1 PWM) | 25 |
-| 1 analog sensor still to place | 24 |
+| Pi temperature bar: its own PCA9685 at 0x43 on I2C, so only its OE pin D5 (`docs/pi-temp-bar.md:88-90`, Q-035) | 33 |
+| lift, elevator, fridge actuators still to place (6 digital + 1 PWM) | 26 |
+| 1 analog sensor still to place | 25 |
 | full-size layout detectors | not counted yet |
 
-(Mom's first figure took the bar's 12 pins off D2-D13. On `main` the bar is on the PCA9685 at 0x43, so it uses one pin, D5. The free-today figure of 34 is from `kitt_inventory --pins` and was not re-run for this update; the D4 row is subtracted by hand.)
+(Mom's first figure took the bar's 12 pins off D2-D13. On `main` the bar is on the PCA9685 at 0x43, so it uses one pin, D5. The free-today figure of 34 is from `kitt_inventory --pins` and was not re-run for this table. The block lights no longer take D4 or 0x46 on hut 0, D-421. With EPICAC's own pins held and other rows added since, `kitt_inventory` counts 20 free on 2026-12-23.)
 
 Current: the ATmega2560 allows about 200 mA in total through its VCC/GND pins. The bar (~56 mA) and
 the lamp (~13 mA) use about 70 mA.
@@ -103,7 +102,7 @@ the lamp (~13 mA) use about 70 mA.
 | Method | Mega pins | Lights | Notes |
 |---|---|---|---|
 | Direct, one pin per light | up to 14 | ~14 | Uses every spare pin; nothing left for the full layout. Not advised. |
-| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: 0x42 is the turnout servo board, 0x43 is the Pi temperature bar's PCA9685 (`docs/pi-temp-bar.md:88`), and SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45 (0x46 is planned for the block lights, `docs/block-lights.md`); 0x40/0x41 are the signal boards; 0x48-0x4B are reserved for turnout stop lights (`docs/block-lights.md:192-193`; the held PRs #121 and #129 may still change the plan); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
+| **PCA9685** boards on the I2C bus already planned for signals (D20/D21) | **0 new** | 16 per board; 4 boards = 64 | Smooth fades (a soft bulb-like glow). LED power from a separate 5 V. Addresses 0x58-0x5B (up to 4 boards; the blue row uses spare channels). Not 0x42-0x47: 0x42 is the turnout servo board, 0x43 is the Pi temperature bar's PCA9685 (`docs/pi-temp-bar.md:88`), and SHT3x/SHT4x temperature sensors (a fridge option) sit at 0x44/0x45 (0x46 was planned for the block lights and is released, D-421); 0x40/0x41 are the signal boards; 0x48-0x4B are reserved for turnout stop lights (`docs/block-lights.md`, "Lights 2–5"; the held PRs #121 and #129 may still change the plan); 0x4C-0x4F, 0x50-0x57, 0x5C and 0x60+ are common sensor, EEPROM and DAC addresses. |
 | **MAX7219** on the SPI pins D51/D52/D53 | 3 | 64 per chip; 8 chips = 512 | Hard on/off blink. LED power from a separate 5 V. |
 | 74HC595 shift registers | 3 | 8 per chip, chain as long as wanted | Cheapest chips, most soldering (one resistor per light). |
 | WS2812B addressable LEDs | 1 | — | **Not on the shared Mega**: sending to them switches interrupts off, which loses RFID bytes and letters from the Pi. |
@@ -177,7 +176,7 @@ Mega Firmware session to agree.
 
 ## 6. Decisions for the owner
 
-1. Board: shared Mega (rule kept for now, D-007), a dedicated Nano Every or Mega (separate microcontrollers are approved, D-203; the original Mega becomes EPICAC's central command and control eventually), or Pi GPIO.
+1. Board: settled for now, the shared hut 0 Mega (D-203, D-408). Later choices: a dedicated Nano Every or Mega (separate microcontrollers are approved, D-203; the original Mega becomes EPICAC's central command and control eventually), or Pi GPIO.
 2. Driver: MAX7219 (hard blink, cheapest per light), PCA9685 (soft glow), 74HC595, direct, WS2812B.
 3. How many lights per group, and whether to keep two spare groups for later links (8 x 8 = 64 fits
    one MAX7219 exactly).
@@ -220,7 +219,7 @@ The preview shows the row: `python3 -m services.pi_services.epicac --preview --d
 
 | Way | Lights | Pins | Notes |
 |---|---|---|---|
-| Whole row on one PWM pin + a logic-level MOSFET (e.g. 2N7000 up to ~200 mA) or one ULN2003 channel | any number, all together | 1 PWM | Cheapest. A new order shows as 3 pulses, not a sweep. `whole_row = true`. |
+| Whole row on one PWM pin + a logic-level MOSFET rated for the row's current at a 4.5 V gate (a 2N7000 is guaranteed only 75 mA there, onsemi 2N7000/D), with 100 kΩ from gate to GND so the row is dark at reset, or one ULN2003 channel | any number, all together | 1 PWM | Cheapest. A new order shows as 3 pulses, not a sweep. `whole_row = true`. |
 | PCA9685 (12-bit PWM per light) | 16 per board | 0 new (I2C) | Smoothest breath, and the sweep works. One board covers 8 blue lights plus spares. |
 | MAX7219 | — | — | Can't breathe single lights (only the whole chip's brightness, in 16 steps). If MAX7219 drives the activity lights, the blue row needs one of the two ways above. |
 

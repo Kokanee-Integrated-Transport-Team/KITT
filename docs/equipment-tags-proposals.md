@@ -209,7 +209,7 @@ board to another address does not rename it (section 5, rule 3).
 | 0x41 | signal LED driver led2 | `PWM-L-02` | same | planned |
 | 0x42 | turnout servo board (test table; later one per hut, each on its own bus) | `PWM-S-01` (the next hut board `PWM-S-02`, ...) | `inventory.toml` (hut H1, H2 entries); PR #121 | planned |
 | 0x43 | Pi temperature bar | `PWM-L-03` | `pi-temp-bar.md:82-90` | planned |
-| 0x46 | block occupancy lights | `PWM-L-04` | `block-lights.md`; PR #133 and #139 (open) | planned |
+| 0x46 | block occupancy lights | `PWM-L-04` | `block-lights.md`; PR #133 and #139 | **dropped for hut 0** (D-421): 0x46 is released |
 | 0x48 to 0x4B | turnout stop and CROR signal lamps | `PWM-L-05` to `PWM-L-08` | PR #121, #129 (open) | **held**: D-408 puts the test-oval turnout lamps on plain pins through TBD62083APG, no PCA9685, so these four may not be built |
 | 0x58 to 0x5B | EPICAC light boards | `PWM-L-09` to `PWM-L-12` | `epicac.md:106`; D-203 may give EPICAC its own Mega | not decided |
 

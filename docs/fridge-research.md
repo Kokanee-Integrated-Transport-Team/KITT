@@ -47,12 +47,12 @@ Typical figures from the makers' datasheets; check the current datasheet before 
 | **DS18B20** (probe) | T only | Dallas 1-Wire, 1 pin, many on one wire | 3.0–5.5 V | ±0.5 °C (−10 to +85 °C) | Waterproof probes. Good for a second point: a can, or the Peltier hot side. Longer cables are fine. |
 
 Observations:
-- **I2C addresses on the Mega bus** (D20/D21, planned). Main's `docs/block-lights.md` (lines 192-193)
+- **I2C addresses on the Mega bus** (D20/D21, planned). Main's `docs/block-lights.md` ("Lights 2–5")
   already reserves: 0x40/0x41 lights (the PCA9685s the inventory lists; earlier text called them signal
   boards; tagged `PWM-L-01` and `PWM-L-02` under the tag standard, `docs/equipment-tags.md`, D-210;
   the inventory names the prefix but has no tag field yet), 0x42
   turnout servos, 0x43 Pi temperature bar (also `docs/pi-temp-bar.md`), 0x44/0x45 held for the fridge
-  sensor, 0x46 block lights, 0x48 to 0x4B turnout stop lights, 0x50 to 0x57 EEPROMs, 0x58 to 0x5B
+  sensor, 0x46 block lights (released, D-421), 0x48 to 0x4B turnout stop lights, 0x50 to 0x57 EEPROMs, 0x58 to 0x5B
   EPICAC (PR 102), 0x70 all-call. So SHT3x/SHT4x at 0x44/0x45 is free, and so is BME280 at 0x76/0x77.
   PRs #121 and #129 (held for the owner) also plan turnout signal boards at 0x48 to 0x4B, so the
   turnout address plan can still change (the test track's turnout controllers, D-408, use no PCA9685, and the

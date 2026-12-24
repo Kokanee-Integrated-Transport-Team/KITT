@@ -5,6 +5,7 @@ planned placeholders. Made-up lines and items; no window, no device."""
 import types
 import unittest
 
+from services.pi_services import kitt_inventory as ki
 from services.pi_services import link_layout as lay
 from services.pi_services import link_lights as ll
 from services.pi_services import link_monitor as lm
@@ -146,6 +147,19 @@ class OtherLightsTests(unittest.TestCase):
         keys = {r.key for r in ll.light_rows(0.0, lm.fmt_age, ll._NoReadings(), listed, blocks)}
         self.assertFalse(any(k.startswith("light:occ:") for k in keys))
         self.assertNotIn("light:pi_temp_bar", keys)
+
+    def test_the_real_inventory_still_shows_block_lights_1_to_5(self) -> None:
+        """Listing light 1 drops the per-block placeholders, so lights 2 to 5 need rows of their own: planned, with
+        the controller not decided and no pins on the hut 0 Mega (D-320, D-421)."""
+        items = [i for i in ki.load().items if i.kind == "light"]
+        rows = {r.key: r for r in ll.light_rows(0.0, lm.fmt_age, ll._NoReadings(), items, [("west_curve", "B1")])}
+        self.assertNotIn("light:occ:west_curve", rows)
+        self.assertIn("light:block_light_b1_1", rows)
+        for n in (2, 3, 4, 5):
+            row = rows[f"light:block_lights_{n}_b1_b6"]
+            self.assertEqual((row.health, row.where), (ll.NOT_BUILT, "board not chosen"))
+            self.assertIn("Controller not decided", " ".join(row.details))
+            self.assertEqual(next(i for i in items if row.key == f"light:{i.id}").pins, ())
 
 
 class SensorsTabTests(unittest.TestCase):
