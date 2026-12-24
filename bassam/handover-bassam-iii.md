@@ -12,9 +12,9 @@
 |---|---|---|---|
 | Follow-up to #261 (merged 52f7dcc, D-711) | no branch yet | N1, N2 and M1 to M4 of review/pr261-final-review-78f5bb6-2026-12-24.md, and folding the four wrappers (check_supply, check_regulator, check_trip_vs_supply, run_erc) | Ron says when; not before 23:30 UTC 2026-12-24 |
 
-Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, da8cafc, revision 6 answers N267-4 to 9, needs a re-check), #280 (turnout confirmation, eddaa0e, changes needed, 4 BLOCKING, posted; B4 decided by D-709; the author waits for draft 2 of the oval logic). Merged since the first note: #256, #261, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #278, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
+Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, da8cafc, revision 6, re-checked: 0 BLOCKING, 2 SHOULD, 3 MINOR; verdict with Ron), #280 (turnout confirmation, eddaa0e, changes needed, 4 BLOCKING, posted; B4 decided by D-709; the author waits for draft 2 of the oval logic). Merged since the first note: #256, #261, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #278, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
 
-**Order given by Ron (20:18 UTC 2026-12-24).** Start no agent before the reset at 23:30 UTC. Start nothing at 90 % of the 5-hour window, stop agents at 95 %, stop on any paid credit above 0.23 CAD. AUD-A1-01 (Cirkitt grades a DC wire against its protection) can start: #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
+**Order given by Ron (20:18 UTC 2026-12-24).** Start no agent before the reset at 23:30 UTC. Work to 98 % of the 5-hour window (D-713), stop on any paid credit above 0.23 CAD. AUD-A1-01 (Cirkitt grades a DC wire against its protection) can start: #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
 
 **Rulings still open.** None on #277 or #279: Ron accepted the choices of both. #277 holds a gate (A277-2): no program may pass the engine a district proof until a kept train that drives away widens its span; a test enforces it.
 
@@ -30,13 +30,13 @@ Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall ha
 
 **How a round runs.** Worktree `%USERPROFILE%\Ron\KITT-bassam-<n>`; one worker with `bassam/tools/worker-brief.md` and the review section; the worker commits and does not push. Bassam reads the whole diff, reruns tests, probes and mutants, pushes, waits for CI with `bassam/tools/ci.sh <sha>`, logs one line in bassam/log.md and reports the head to Ron. Ron reviews.
 
-**Worktrees on this host** (all clean): KITT-bassam-board (coordination), ; -256, -261, -268, -269, -detectors and -lapstop belong to merged PRs and can go. Never work in KITT or KITT-coordination.
+**Worktrees on this host** (all clean): KITT-bassam-board (coordination); -256, -261, -268, -269, -detectors and -lapstop belong to merged PRs and can go. Never work in KITT or KITT-coordination.
 
 **Tools on this branch** (`bassam/tools`): `flags.py`, `head_baseline.json`, `run_stubbed.py`; `run_stubbed_posix.py` (the same with stand-ins for POSIX signals, for the lap and drive modules); `worker-brief.md`; `ci.sh`; `fuzz-links/` (the #261 link fuzz: set TREE to a code tree, `fuzz_links.py out.json`, then `newok.py new.json old.json 0`; round 10 compares with 1ad687c and 8d45c58). Paths in them read %USERPROFILE% or `<scratchpad>` and need the host's own. The mutant scripts of each round are only in Bassam III's scratchpad on this host and are lost with it: r9-261, r7-269, r8-268, aud-A, aud-B. The review records and the tests name what each mutant did.
 
 **Windows facts.** Python 3.11.9 in the user profile; put the User PATH before the Machine PATH. Known local failures: the symlink test in test_cirkitt_edit, the socket and signal tests in link_monitor, lap and drive. Only CI runs the pty, signal and mega_feed tests.
 
-**The two loops** (session crons; they die with the session). Heartbeat at :07: clock, `coordinator/heartbeat` with ifVersion, new requests of both uids. Refresh at :33: section 5, dlog rows (last written D-711), `fin` rows from finances.md (F-1 to F-14 mirrored), approval rows of both uids, `meta/prmap`. The app runs each some minutes late. Both were restarted at 18:55 UTC 2026-12-24. Another session's fallback heartbeat on matthew-wahl-FLOW's account appends to the note every two hours; Ron has asked for it to stop.
+**The two loops** (session crons; they die with the session). Heartbeat at :07: clock, `coordinator/heartbeat` with ifVersion, new requests of both uids. Refresh at :33: section 5, dlog rows (last written D-713), `fin` rows from finances.md (F-1 to F-14 mirrored), approval rows of both uids, `meta/prmap`. The app runs each some minutes late. Both were restarted at 18:55 UTC 2026-12-24. Another session's fallback heartbeat on matthew-wahl-FLOW's account appends to the note every two hours; Ron has asked for it to stop.
 
 **Board leftovers.** 29 answered notices (Q-204 to Q-232) in matthew-wahl-FLOW's inbox that only that account can delete; Q-058 still says needs-vote (votes ended, D-516); heartbeat `model` and `phase` are old text; the page says Bassam II queues PRs; `meta/prmap` leaves out #160, #189 and #193 or shows them in old steps.
 
