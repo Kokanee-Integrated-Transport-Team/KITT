@@ -333,8 +333,8 @@ to type CONFIRM):
 | Command | What it does |
 |---|---|
 | `<1>`, `<1 MAIN>`, `<1 PROG>`, `<1 A-H>` | Track power on. **Refused while a stop is latched** (below) |
-| `<! P>` | Locks the CSB1's e-stop: every loco stops, but the CSB1 keeps each loco's speed and resumes it when the lock is released, which only `<! R>` from a laptop does. So the window sends `<!>` right after it, which sets every stored speed to stop |
-| `<C RESET>` | Reboots the CSB1: power drops, every sequence stops |
+| `<! P>` | Asks the CSB1 to lock its e-stop. The lock holds every loco but keeps each loco's speed, and the CSB1 resumes it when the lock is released, which only `<! R>` from a laptop does. So the window sends `<!>` right after it, which asks for every stored speed to become stop. The window confirms neither |
+| `<C RESET>` | Asks the CSB1 to reboot: its sequences end and track power may drop. Never a stop: the window confirms neither |
 | `<= X MAIN>`, `<= X PROG>`, `<= X OFF>`, `<= X NONE>` | Changes what a track output is |
 | `<w cab cv val>`, `<b cab cv bit val>`, `<W cv val>`, `<B cv bit val>` | Writes a decoder CV, **except** the protected CVs below. On the main (`w`, `b`) only for a loco driven in this window (cab 1-10239: the CSB1 does no check, so cab 0 would write every loco and a negative or wrapped cab another decoder's CV). CV 1-1024, value 0-255 (0 or 1 for a bit), bit 0-7; anything else is blocked, because the CSB1 takes a CV above 1023 modulo 1024 (CV 1025 would write CV1) and a number can equal a keyword's hash (`<W -25345 3>` is `<W CONSIST 3>`) |
 
@@ -361,14 +361,28 @@ to type CONFIRM):
 
 **What a stop result says (AUD-B3-01, AUD-B3-06, AUD-B3-V4).** No text, latch note, list line or
 audit record of this window says that a loco stopped or that track power is off: the window does not
-read the CSB1's answer. In dry run every stop result, the latch note and the refusals begin
-"DRY RUN, NOTHING WAS SENT" and tell the person to cut track power by hand. Once armed they begin
+read the CSB1's answer. In dry run every stop result and the latch note begin
+"DRY RUN, NOTHING WAS SENT" and tell the person to cut track power by hand, and the refusals carry the
+same words after "Refused:". Once armed they read
 "NOT CONFIRMED", with the same instruction, until a confirmation read from the CSB1 by the port's owner
-is built and reviewed. A raw power off of one output (`<0 PROG>`, `<0 A>`, `<0 MAIN>`) latches the stop
+is built and reviewed. That holds for every path that sends a stop (PR 276 final review, N276-1 and
+N276-2): the EMERGENCY STOP and STOP buttons; a slider moved to 0, the only stop control an extra loco
+has (and a direction button pressed at speed 0, which sends the same command); a raw `<!>`, `<! P>`,
+`<0>`, `<0 PROG>`, `<0 A>` or `<0 MAIN>`, and a raw speed 0 or -1 (`<t cab 0 dir>`, `<t cab -1 dir>`);
+the stop on a HALT or an occupied block ahead; view only; the end of debug; and Hand back, a mode
+change or the idle timeout when an extra loco is driven. The window shows a result that carries those
+words in red, never green, whichever control asked for it, and the tier line beside the raw box is grey,
+not green, after a raw stop. After a raw `<! P>` the text shown when the
+stop is cleared, and the later refusals, say what was asked for in the same way: never that the CSB1's
+e-stop lock is on, that no loco moves or that a stored speed became stop. Clearing a stop says only that
+the window no longer refuses a raw power on, and that clearing sent nothing. A raw power off of one
+output (`<0 PROG>`, `<0 A>`, `<0 MAIN>`) latches the stop
 too, and the note names that output and says the others may be ON. If the CSB1's newest power report
-on KITT LINK's tap says ON, the note adds it in red; an OFF report from the tap is never shown as
-proof (KITT LINK is not a safety device). The "stop latched" audit record carries
-`power_off_commanded`, `confirmed` (false) and `dry_run`.
+on KITT LINK's tap says an output is ON, the note names the outputs reported ON, in red ("The CSB1 last
+reported track power ON for: MAIN"); an OFF report from the tap is never shown, not even beside an ON
+one (KITT LINK is not a safety device). The "stop latched" audit record carries
+`power_off_commanded`, `confirmed` (false) and `dry_run`. Not covered: `</ PAUSE>`, `</ KILL>` and
+`<C RESET>` are not stops and keep their plain result.
 
 **A stop latches in the window.** The EMERGENCY STOP button, or a raw `<!>` or `<! P>`, asks for a stop
 of every loco and for all track power off (`<0>` follows, as from the button), and latches a stop in the window:
