@@ -1934,6 +1934,25 @@ class Round10Tests(unittest.TestCase):
         self.check(ce.ERROR, "D2 is rated up to 5.5 V (part file arduino-mega-2560) on 12 V DC", [("j:A", "mega:D2", {"link": "psu -> ld"})],
                    data, self.place("j", "term", "J1"))
         self.clean([("j:A", "mega:VIN", {"link": "psu -> ld"})], data, self.place("j", "term", "J1"))
+        # A link held in doubt because of the device it enters still states its DC: 12 V on a 5.5 V pin stays an
+        # ERROR (it is one whether the far end is 12 V or mains), and the doubt is named when no ERROR is.
+        data = self.bench([("strip", "power"), ("rly", "output"), ("ld", "output")],
+                          [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC), ("psu", "rly", self.DC), ("rly", "ld", self.DC)])
+        self.check(ce.ERROR, "D2 is rated up to 5.5 V (part file arduino-mega-2560) on 12 V DC (from wire W0 on link rly -> ld)",
+                   [("j:A", "mega:D2", {"link": "rly -> ld"})], data, self.place("j", "term", "J1"))
+        self.assertEqual([lv for lv, _t in self.rows([("j:A", "mega:D2", {"link": "rly -> ld"})], data, self.place("j", "term", "J1"))],
+                         [ce.ERROR])                                                       # the ERROR stands alone
+        # A link OUT of the device in doubt states nothing that can be judged (its tags are what is in doubt): the
+        # same wire on strip -> ld, tagged dc with 12 V on it, reads the doubt and no ERROR, as before round 10.
+        data["links"][5]["volts"] = 12.0
+        self.assertEqual((data["links"][5]["from"], data["links"][5]["to"]), ("strip", "ld"))
+        found = self.rows([("j:A", "mega:D2", {"link": "strip -> ld"})], data, self.place("j", "term", "J1"))
+        self.assertEqual([lv for lv, _t in found], [ce.CANNOT], found)
+        self.assertIn("downstream of mains with no recorded voltage: needs STRIP: its output voltage (supply_v)", found[0][1])
+        found = self.rows([("j:A", "w:OUT", {"link": "rly -> ld"})], data, self.place("j", "term", "J1") + self.place("w", "dcout", "W"))
+        self.assertEqual([lv for lv, _t in found], [ce.CANNOT, ce.CANNOT], found)                # the unrated pin's own row, and the doubt
+        self.assertIn("W w OUT on 12 V DC (from wire W0 on link rly -> ld): part file dcout does not say", found[0][1])
+        self.assertIn("the voltage on it cannot be told: needs STRIP: its output voltage (supply_v)", found[1][1])
 
     # Ruling 3
     def test_r3_a_correctly_wired_fuse_before_a_relay_module_is_cannot_check_not_error(self) -> None:
@@ -1976,10 +1995,17 @@ class Round10Tests(unittest.TestCase):
                      self.fused(fuse_kind="controller"), self.fused(fuse_kind="output")):
             self.check(ce.ERROR, on_mains, self.COIL, data, places)
         # A contact on mains: the link's wire reaches the relay's NO, or the outlet, and a Mega pin.
-        self.check(ce.ERROR, "U2 MEGA D2 on mains (from K1 rly NO, a mains-side device)",
+        # The net joins the mains pin to the 12 V that the link states: an ERROR whatever the link reads.
+        self.check(ce.ERROR, "joins mains (from K1 rly NO, a mains-side device) to 12 V DC (from wire W0 on link fuse -> rly)",
                    [("fuse:B", "rly:NO", {"link": "fuse -> rly"}), ("rly:NO", "mega:D2")], self.fused(), places)
-        self.check(ce.ERROR, "U2 MEGA D2 on mains (from X1 MAINS RAIL, a mains-side device)",
+        self.check(ce.ERROR, "joins mains (from X1 MAINS RAIL, a mains-side device) to 12 V DC (from wire W0 on link fuse -> rly)",
                    [("fuse:B", "mains:RAIL", {"link": "fuse -> rly"}), ("mains:RAIL", "mega:D2")], self.fused(), places)
+        # What the link states is still judged (as 12 V DC from the supply behind the fuse): a 5.5 V pin on its wire
+        # is an ERROR, as it was when the link was called mains, and a 5 V coil too.
+        self.check(ce.ERROR, "U2 MEGA D2 is rated up to 5.5 V (part file arduino-mega-2560) on 12 V DC (from wire W0 on link fuse -> rly)",
+                   [("fuse:B", "mega:D2", {"link": "fuse -> rly"})], self.fused(), places)
+        self.check(ce.ERROR, "COIL is rated up to 5 V (part file relay250) on 12 V DC (from wire W0 on link fuse -> rly)",
+                   [("fuse:B", "rly:COIL", {"link": "fuse -> rly"})], self.fused(), self.place("fuse", "fuse", "F1") + self.place("rly", "relay250", "K1"))
 
     def test_r3_a_part_that_is_more_than_a_way_through_keeps_the_link_on_mains(self) -> None:
         # A device of kind power with no draw recorded, between the 12 V supply and a load marked mains = true: by
@@ -2053,6 +2079,17 @@ class Round10Tests(unittest.TestCase):
             self.check(ce.CANNOT, "part file psuU0: whether pin AC_L is the supply's mains input or low voltage (v_max on the pin)",
                        [("psu:AC_L", "mega:D2")], data, self.place("psu", "psuU0", "PS1"))
         self.clean([("psu:V_POS", "mega:VIN")], unfed, self.place("psu", "psuU0", "PS1"))                 # its output: settled
+
+    def test_the_d267_rows_stay_first_and_the_domain_rows_follow_them(self) -> None:
+        pi = [ce.Finding(ce.ERROR, "D-267", "W1", "a"), ce.Finding(ce.ERROR, "D-267", "W2", "b")]
+        domain = [ce.Finding(ce.CANNOT, ce.DOMAIN_RULE, "net", "c")]
+        w = wiring([])
+        with mock.patch.object(ce, "check_domains", return_value=domain):
+            with mock.patch.object(ce, "check_pi_header", return_value=pi):
+                found = ce.run_erc(w)
+                self.assertEqual(found[:3], pi + domain)
+                self.assertEqual(found[3:], ce.check_nets(w) + ce.check_links(w))
+            self.assertEqual(ce.run_erc(w)[0], domain[0])                       # no D-267 row: the domain rows lead
 
 
 def one_domain_ok(nets: int) -> str:

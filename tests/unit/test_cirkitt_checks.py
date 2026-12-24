@@ -2282,6 +2282,9 @@ class Round10ThroughTests(unittest.TestCase):
         self.assertEqual(row.missing, ["P5 FUSE -> RLY (fuse-rly): what FUSE passes on (FUSE records no voltage of its own): draw "
                                        "this feed as a dc link straight from its supply (PSU), and keep FUSE in the wiring file"])
         self.assertEqual(self.rows("PSU -> FUSE"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
+        # A fuse before an ordinary low-voltage device is checked as before: only the mains side holds a link back.
+        self.sides([("fuse", "power", {}), ("fan", "output", {"draw_a": 0.5})], [("psu", "fuse", self.DC), ("fuse", "fan", self.DC)])
+        self.assertEqual(self.rows("FUSE -> FAN"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
         # The same into an inverter, a device marked mains = true, the outlet and a 48 V supply; 30 V on the link is low.
         for devices, links, dst in (([("fuse", "power", {}), ("inv", "power", {}), ("fan", "output", {})],
                                      [("psu", "fuse", self.DC), ("fuse", "inv", self.DC), ("inv", "fan", {"net": "ac"})], "inv"),
@@ -2329,6 +2332,9 @@ class Round10ThroughTests(unittest.TestCase):
         self.sides(self.RELAY + [("batt", "power", {})], self.LINKS + [("batt", "fuse", self.DC)])           # one feed not vouched for
         self.mains()
         self.sides(self.RELAY, self.LINKS[1:])                                                               # nothing feeds it
+        self.mains()
+        # Two such devices that feed each other vouch for nothing.
+        self.sides(self.RELAY + [("stop", "power", {})], self.LINKS + [("fuse", "stop", self.DC), ("stop", "fuse", self.DC)])
         self.mains()
 
     def test_r3_only_a_device_that_just_passes_current_on_is_held(self) -> None:

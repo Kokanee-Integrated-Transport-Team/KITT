@@ -841,6 +841,7 @@ class _Domain:
     volts: Optional[float]
     origin: str                   # the pin or wire that brings it
     doubt: bool = False           # unknown because of the pin or the wire itself, not of the supply behind it
+    held: bool = False            # unknown because of the device the wire's link enters: its fact is always named
 
     def name(self) -> str:
         if self.kind == "mains":
@@ -985,23 +986,28 @@ def link_mains(wiring: cm.Wiring, link: ls.Link, mains: Set[str]) -> str:
 
 
 def _link_domain(wiring: cm.Wiring, link: ls.Link, wire: cm.Wire, sides: Tuple[Set[str], Set[str]]
-                 ) -> Optional[_Domain]:
-    """The domain ``link`` gives a wire that details it, or None (a logic link, or the return of a DC link)."""
+                 ) -> Tuple[Optional[_Domain], Optional[_Domain]]:
+    """(the doubt, the domain) that ``link`` gives a wire that details it; each may be None (no domain: a logic
+    link, or the return of a DC link). A link held in doubt because of the device it ENTERS (a device in doubt,
+    Z261-2; a mains-side device behind a fuse, ruling 3) leaves a device that is not in doubt, so the DC or DCC
+    it states is given beside the doubt: a pin that does not take that voltage stays an ERROR whatever the far
+    end adds, and the doubt only turns a pass into CANNOT CHECK. A link out of a device in doubt states nothing
+    that can be judged: the doubt alone."""
     system = wiring.system
     origin = f"wire {wire.id} on link {link.src} -> {link.dst}"
     reason = link_mains(wiring, link, sides[0])
     if reason:
-        return _Domain("mains", None, f"{origin} ({reason})")
+        return None, _Domain("mains", None, f"{origin} ({reason})")
+    stated: Optional[_Domain] = None
+    if link.elec.net == "dcc":
+        stated = _Domain("dcc", link.elec.volts, origin)                       # R3-N5: the link's volts count
+    elif link.elec.net == "dc" and not any(_is_return(wiring, r) for r in (wire.a, wire.b)):
+        stated = _Domain("dc", cc.supply_volts(system, link), origin)          # None: CANNOT CHECK (M4)
     why, need = cc.mains_doubt(system, link, sides)
     if need:
-        # Out of a device in doubt: downstream of mains. Into one, or through a fuse into a mains-side device
-        # (Z261-2, ruling 3): the doubt is the wire's own link.
-        return _Domain("unknown", None, need[0], doubt=why != cc.MAINS_UNSURE_TEXT)
-    if link.elec.net == "dcc":
-        return _Domain("dcc", link.elec.volts, origin)                         # R3-N5: the link's volts count
-    if link.elec.net == "dc" and not any(_is_return(wiring, r) for r in (wire.a, wire.b)):
-        return _Domain("dc", cc.supply_volts(system, link), origin)            # None: CANNOT CHECK (M4)
-    return None
+        enters = why != cc.MAINS_UNSURE_TEXT               # the doubt is at the far end of the wire's own link
+        return _Domain("unknown", None, need[0], doubt=enters, held=enters), stated if enters else None
+    return None, stated
 
 
 def _merged(doms: Sequence[_Domain]) -> List[_Domain]:
@@ -1045,12 +1051,14 @@ def _domains(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], mains: Set[s
             continue
         # Two devices may be joined by more than one link (a 5 V supply and a logic link): every one of them is
         # read, never the first in the file (R261-B9). A logic link says nothing about a voltage.
-        doms = [d for d in (_link_domain(wiring, l, wire, (mains, unsure)) for l in system.links
-                            if (l.src, l.dst) == wire.link) if d is not None]
-        distinct = _merged([d for d in doms if d.kind != "unknown"])
-        unknown_ = next((d for d in doms if d.kind == "unknown"), None)
+        both = [_link_domain(wiring, l, wire, (mains, unsure)) for l in system.links if (l.src, l.dst) == wire.link]
+        distinct = _merged([d for doubt, d in both if d is not None and doubt is None])
+        unknown_ = next((doubt for doubt, _d in both if doubt is not None), None)
         if unknown_ is not None:
             add(wire.a, unknown_)
+            beside = _merged([d for doubt, d in both if d is not None and doubt is not None])
+            if len(beside) == 1 and not distinct:          # what the one held link states is still judged
+                add(wire.a, beside[0])
         elif len(distinct) == 1:
             add(wire.a, distinct[0])
         elif distinct and not any(_same(d, e) for d in distinct for e in found.get(groups[wire.a], [])):
@@ -1488,10 +1496,14 @@ def check_domains(wiring: cm.Wiring) -> List[Finding]:
             if dom.kind != "mains":                        # mains: the part it enters by has its own row already
                 more += _behind(wiring, groups, members, domains, group, dom)
             found += [Finding(level, DOMAIN_RULE, subject, text) for level, text in more]
+        held = sorted({d.origin for d in doms if d.held})   # Z261-2, ruling 3: named beside another CANNOT CHECK too
         if unknown and not any(f.level in (ERROR, CANNOT) for f in found[before:]):
             why = ("the voltage on it cannot be told" if all(d.doubt for d in doms if d.kind == "unknown")
                    else "downstream of mains with no recorded voltage")
             found.append(Finding(CANNOT, DOMAIN_RULE, subject, f"{why}: needs " + "; ".join(unknown) + "."))
+        elif held and not any(f.level == ERROR for f in found[before:]):
+            found.append(Finding(CANNOT, DOMAIN_RULE, subject, "the voltage on it cannot be told: needs "
+                                                               + "; ".join(held) + "."))
         checked += 1
     if checked and not any(f.level in (ERROR, CANNOT) for f in found):
         found.append(Finding(OK, DOMAIN_RULE, "wiring", f"{checked} nets with a voltage domain: one domain each, "

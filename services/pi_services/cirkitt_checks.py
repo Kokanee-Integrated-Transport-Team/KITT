@@ -576,13 +576,12 @@ def passes_low(system: ls.System, ident: str, mains: Set[str], _seen: Tuple[str,
     another sort (an ac link, an untagged or dcc link, more than MAINS_MIN_V, a source nothing vouches for, a
     loop) and the device vouches for nothing, as in #261 N261-1."""
     device = system.devices[ident]
-    feeds = power_feeds(system, ident)
-    if (device.kind != "power" or _is_supply(device) or ident in mains or ident in _seen or not feeds
+    if (device.kind != "power" or _is_supply(device) or ident in mains or ident in _seen
             or device.elec.draw_a is not None or device.elec.dcc_source
             or any(l.dst == ident and l.kind == "logic" for l in system.links)):
         return []
-    found: List[ls.Device] = []
-    for feed in feeds:
+    found: List[ls.Device] = []                            # stays empty for a device that nothing feeds
+    for feed in power_feeds(system, ident):
         source = system.devices[feed.src]
         behind = [source] if _low_supply(source) else passes_low(system, feed.src, mains, _seen + (ident,))
         if not _low_dc(feed) or not behind:

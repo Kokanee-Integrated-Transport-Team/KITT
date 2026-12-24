@@ -82,10 +82,13 @@ owner's ruling). A device that the system file shows only passing current on (a 
 e-stop) is one of kind `power` with no `supply_v`, `supply_a` or `draw_a`, no `dcc_source = true` and no
 logic link into it, whose every feed is a `dc` power link of 30 V or less from a supply recording `supply_v`
 of 30 V or less, or from another such device. A `dc` power link of 30 V or less from such a device into a
-mains-side device reads `mains side` CANNOT CHECK, and so do its wires and, in the ERC, their nets: not
-NOT CHECKED and not ERROR, because the files do not show it on mains, and not OK, because no fact in the file
-says what the device passes on. The row asks for the feed to be drawn as a `dc` link straight from the
-supply, with the fuse kept in the wiring file; that is the only way to clear it. With any other device
+mains-side device reads `mains side` CANNOT CHECK, and so do its wires: not NOT CHECKED, because the files
+do not show it on mains, and not OK, because no fact in the file says what the device passes on. The row asks
+for the feed to be drawn as a `dc` link straight from the supply, with the fuse kept in the wiring file; that
+is the only way to clear it. In the ERC a wire of such a link is no longer judged as mains. It is judged as
+the DC that the link states (the voltage of the supply behind the fuse), so a pin that does not take that
+voltage is an ERROR as on any DC link, and a net with no ERROR reads CANNOT CHECK naming the same fact,
+never OK. With any other device
 between (a CSB1, a relay module with `draw_a` or a logic link into it, a device that the outlet or a device
 in doubt also feeds), or any other tag or kind on the link, the link is mains by its place whatever its tag:
 its rows and its wires' rows read NOT CHECKED, and the ERC judges a wire that details it as mains, so a
@@ -97,7 +100,9 @@ OK rows are dropped, WARN and FAIL rows stay. A device downstream of mains whose
 (a supply with no `supply_v`, or one whose links out are tagged `dc` or `dcc`, even with `volts` on them)
 gives its power links (and links tagged `ac`, `dc` or `dcc`), out of it and into it, and wires joined to it,
 a `mains side` CANNOT CHECK row asking for `supply_v` on the device where the doubt starts; no row of theirs
-reads OK (a link into it: #261 Z261-2). One link into it is still checked, the same one as for a mains-side
+reads OK (a link into it: #261 Z261-2). In the ERC a wire of a link into it is still judged as the DC or DCC
+that the link states, as it comes from a device that is not in doubt: a pin that does not take it is an ERROR,
+and a net with no ERROR reads CANNOT CHECK. A wire of a link out of it has no voltage that can be judged. One link into it is still checked, the same one as for a mains-side
 device: a `dc` power link straight from a supply recording `supply_v` of 30 V or less. A row about a device
 rests on its links: a board's `regulator input`, `regulator heat`, `regulator current` and `rail voltage`
 rows do not read OK when their feed link is mains or held in doubt, its `regulated rail` row when any power
