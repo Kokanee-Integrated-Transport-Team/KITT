@@ -10,7 +10,7 @@
 
 | PR | Head | State | Next |
 |---|---|---|---|
-| Follow-up to #261 (merged 52f7dcc, D-711) | no branch yet | N1, N2 and M1 to M4 of review/pr261-final-review-78f5bb6-2026-12-24.md, and folding the four wrappers (check_supply, check_regulator, check_trip_vs_supply, run_erc) | Ron says when; not before 23:30 UTC 2026-12-24 |
+| Follow-up to #261 (merged 52f7dcc, D-711) | no branch yet | N1, N2 and M1 to M4 of review/pr261-final-review-78f5bb6-2026-12-24.md, and folding the four wrappers (check_supply, check_regulator, check_trip_vs_supply, run_erc) | First after 23:30 UTC 2026-12-24, one Fable worker. N1's rule (Ron): the search for loads stops at a relay module's mains side, and the supply load row follows the same rule. AUD-A1-01 comes after it, on top of it (same files) |
 
 Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, da8cafc, revision 6, changes needed, one small revision, N267-10 first, with joe-braun-FLOW), #280 (turnout confirmation, eddaa0e, changes needed, 4 BLOCKING, posted; B4 decided by D-709; the author waits for draft 2 of the oval logic). Merged since the first note: #256, #261, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #278, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
 
