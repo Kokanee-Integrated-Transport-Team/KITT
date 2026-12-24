@@ -69,6 +69,8 @@ class Part:
     terminal_pins: Tuple[str, ...] = ()           # [ratings] terminal_pins: the pins wire_awg applies to; () = all
     drives: Tuple[Port, ...] = ()                 # [[drives]]: pin pairs it drives (a supply, a booster output)
     loads: Tuple[Port, ...] = ()                  # [[loads]]: pin pairs its own draw_a is taken from
+    track_through: Tuple[str, ...] = ()           # track_through: pins that are the user's own insulated track feeder
+                                                  # passing through the part (a BD20's sense hole), no contact of its own
 
     def pin(self, name: str) -> Optional[Pin]:
         for pin in self.pins:
@@ -223,6 +225,10 @@ def parse_part(data: dict, where: str) -> Part:
         if (not isinstance(pair, list) or len(pair) != 2 or not all(isinstance(p, str) and p in seen for p in pair)):
             raise ModelError(f"{where}: each bridge must be two of the part's pin names")
         bridges.append((pair[0], pair[1]))
+    track_through = _texts(data, "track_through", where)
+    unknown = [p for p in track_through if p not in seen]
+    if unknown:
+        raise ModelError(f"{where}: track_through names pins the part does not have: {', '.join(unknown)}")
     ratings = data.get("ratings", {})
     if not isinstance(ratings, dict):
         raise ModelError(f"{where}: ratings must be a table")
@@ -251,7 +257,7 @@ def parse_part(data: dict, where: str) -> Part:
         ports[key] = tuple(found)
     return Part(ident, _text(data, "title", where), tuple(pins), tuple(bridges),
                 _text(data, "datasheet", where, ""), _texts(data, "notes", where), wire_awg, terminal_pins,
-                ports["drives"], ports["loads"])
+                ports["drives"], ports["loads"], track_through)
 
 
 def load_parts(folder: pathlib.Path = PARTS_DIR) -> Dict[str, Part]:

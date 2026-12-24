@@ -419,6 +419,8 @@ title = "DCC-EX EX-CSB1 command station"
 datasheet = "https://dcc-ex.com/…"
 # bridges = [["SENSE_IN", "SENSE_OUT"]]  # top level, before any [table]: pins that are one conductor
 #                                        # inside the part (see hardware/parts/nce-bd20.toml)
+# track_through = ["SENSE_IN", "SENSE_OUT"]  # top level: pins that are the user's own insulated track feeder,
+#                                        # with no rating of the part's own (hardware/parts/README.md)
 [ratings]
 v_in = [10.0, 25.0]                # allowed input range, from dcc-ex.com (cited)
 wire_awg = [16, 28]                # what the track terminals accept

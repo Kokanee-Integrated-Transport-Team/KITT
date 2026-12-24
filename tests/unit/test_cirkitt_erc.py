@@ -1494,3 +1494,284 @@ class Round7Tests(unittest.TestCase):
         (level, text), = self.findings([("W1", "mains:RAIL", "rec:PE")], self.on_mains("rec"), rec)
         self.assertEqual(level, ce.CANNOT)
         self.assertIn("does not rate pins PE for mains", text)
+
+
+_R8 = {k: v for k, v in cm.load_parts().items() if k in ("nce-bd20", "track-section", "rail-section", "ex-csb1", "led",
+                                                         "optocoupler-6n137", "optocoupler-h11l1")}
+
+
+class Round8Tests(unittest.TestCase):
+    """#261 round 8 (Ron XXIII review at 8d45c58): R261-A1 to A5, B1 to B5, B7 to B10, V1. ``mega`` is the real Mega.
+    A case is asserted on the voltage-domain rows of the full run_erc, and on their text."""
+
+    PARTS = {**Round7Tests.PARTS, **_R8, "rated": _REAL["arduino-mega-2560"],
+             "rel120": _pp("rel120", [("COIL", "power_in", 5.0), ("COM", "passive", 120.0), ("NO", "passive", 120.0)],
+                           loads=[{"plus": "NO", "minus": "COM"}]),
+             "rel125": _pp("rel125", [("COIL", "power_in", 5.0), ("COM", "passive", 125.0), ("NO", "passive", 125.0)],
+                           loads=[{"plus": "NO", "minus": "COM"}]),
+             "ssr120o": _pp("ssr120o", [("IN_P", "power_in", 32.0), ("IN_N", "passive", 32.0), ("L1", "passive", 120.0),
+                                        ("T1", "output", 120.0)], loads=[{"plus": "IN_P", "minus": "IN_N"}]),
+             "bi120": _pp("bi120", [("L", "bidirectional", 120.0), ("N", "input", 30.0)]),
+             "lamp120": _pp("lamp120", [("L", "power_in", 120.0), ("N", "passive", 120.0)], loads=[{"plus": "L", "minus": "N"}]),
+             "lamp250": _pp("lamp250", [("L", "passive", 250.0), ("N", "passive", 250.0)]),
+             "inverter": _pp("inverter", [("DC_POS", "power_in", 15.0), ("DC_NEG", "passive", None), ("AC_L", "passive", 250.0),
+                                          ("AC_N", "passive", 250.0)]),
+             "usbstrip": _pp("usbstrip", [("L_IN", "passive", 250.0), ("L_OUT", "passive", 250.0), ("USB5", "power_out", None),
+                                          ("USBG", "passive", None)], drives=[{"plus": "USB5", "minus": "USBG"}]),
+             "stripusb": _pp("stripusb", [("L_IN", "passive", None), ("L_OUT", "passive", None), ("USB5", "power_out", None),
+                                          ("USBG", "passive", None)], drives=[{"plus": "USB5", "minus": "USBG", "volts": 5.0}]),
+             "rail15l": _pp("rail15l", [("R1", "passive", 15.0), ("R2", "passive", 15.0)], loads=[{"plus": "R1", "minus": "R2"}]),
+             "dec15v": _pp("dec15v", [("R1", "passive", None), ("R2", "passive", None)],
+                           loads=[{"plus": "R1", "minus": "R2", "kind": "dcc", "volts": 15.0}]),
+             "load12v5": _pp("load12v5", [("P", "power_in", 5.0), ("N", "passive", None)],
+                             loads=[{"plus": "P", "minus": "N", "volts": 12.0}]),
+             "pas5": _pp("pas5", [("P", "passive", 5.0), ("OC", "open_collector", 5.0), ("OUT", "output", 5.0)]),
+             "fuse": _pp("fuse", [("A", "passive", 250.0), ("B", "passive", 250.0)]),
+             "term": _pp("term", [("A", "passive", None), ("B", "passive", None)], bridges=[["A", "B"]]),
+             "psuU": _pp("psuU", [("AC_L", "power_in", None), ("AC_N", "passive", None), ("V_POS", "power_out", None),
+                                  ("V_NEG", "passive", None)], drives=[{"plus": "V_POS", "minus": "V_NEG"}],
+                         loads=[{"plus": "AC_L", "minus": "AC_N"}]),
+             "relay250": _pp("relay250", [("COIL", "power_in", 5.0), ("COM", "passive", 250.0), ("NO", "passive", 250.0)]),
+             "v5rated": _pp("v5rated", [("COM", "passive", 250.0), ("V5", "power_out", 125.0), ("G", "passive", None)],
+                            drives=[{"plus": "V5", "minus": "G", "volts": 5.0}])}
+    bench = Round3Tests.bench
+    on_mains = Round5Tests.on_mains
+    ONE = Round7Tests.ONE
+
+    def rows(self, wires, data=None, places=(), full=False):
+        system = ls.parse_system(data if data is not None else self.bench())
+        base = [{"id": "mains", "part": "rail", "ref": "X1"}, {"id": "psu", "part": "psu", "ref": "PS1"},
+                {"id": "mega", "part": "rated", "ref": "U2"}, {"id": "csb1", "part": "ex-csb1", "ref": "U1"},
+                {"id": "track", "part": "track-section", "ref": "TR1"}]
+        own = {p["id"] for p in places}
+        doc = {"schema_version": 1, "place": [p for p in base if p["id"] not in own] + list(places),
+               "wires": [dict({"id": f"W{n}", "from": w[0], "to": w[1]}, **(w[2] if len(w) > 2 else {})) for n, w in enumerate(wires)]}
+        wiring = cm.parse_wiring(system, self.PARTS, [("bench.toml", doc)])
+        return [(f.level, f.text) for f in ce.run_erc(wiring) if f.rule == ce.DOMAIN_RULE]
+
+    def check(self, level, text, wires, data=None, places=(), msg=None):
+        """At least one row of ``level`` holding ``text``, and no OK row."""
+        found = self.rows(wires, data, places)
+        self.assertTrue([t for lv, t in found if lv == level and text in t], (msg, wires, found))
+        self.assertNotIn(ce.OK, [lv for lv, _t in found], (msg, wires))
+
+    def clean(self, wires, data=None, places=()):
+        """Only the OK row: the wiring is right and the part files say so."""
+        self.assertEqual([lv for lv, _t in self.rows(wires, data, places)], [ce.OK], wires)
+
+    @staticmethod
+    def place(ident, part, ref="U9"):
+        return [{"id": ident, "title": ident, "part": part, "ref": ref}]
+
+    def dcc(self, volts=18.0, link=2):
+        data = self.bench()
+        if volts:
+            data["links"][link]["volts"] = volts                                # csb1 -> track
+        return data
+    DCC = {"link": "csb1 -> track"}
+
+    # A1, B1: a marked pin rated 30 to 124.9 V on a mains-side part
+    def test_a1_b1_a_marked_contact_rated_below_the_mains_line_is_cannot(self) -> None:
+        for part, pin in (("rel120", "NO"), ("rel120", "COM"), ("ssr120o", "T1"), ("bi120", "L"), ("bi120", "N"),
+                          ("lamp120", "L"), ("lamp120", "N")):
+            for target in ("mega:D2", "mega:VIN", "mega:GND1", "csb1:PWR_IN_POS"):
+                self.check(ce.CANNOT, f"whether pin {pin}, rated", [(f"relay:{pin}", target)], self.on_mains("relay", "controller"),
+                           self.place("relay", part))
+            found = self.rows([(f"relay:{pin}", "psu:V_POS")], self.on_mains("relay", "controller"), self.place("relay", part))
+            self.assertLessEqual({lv for lv, _t in found}, {ce.CANNOT, ce.ERROR}, (part, pin))
+            self.assertTrue(found, (part, pin))
+            self.check(ce.ERROR, "below the 125 V a pin on mains needs", [("mains:RAIL", f"relay:{pin}")],
+                       self.on_mains("relay", "controller"), self.place("relay", part))
+
+    def test_a1_the_same_contact_further_down_an_unsure_chain_is_cannot(self) -> None:
+        data = self.bench([("ups", "power"), ("k2", "controller")], [("mains", "ups", {"net": "ac"}), ("ups", "k2", {"net": "dc"})])
+        self.check(ce.CANNOT, "UPS: its output voltage", [("k2:NO", "mega:D2")], data, self.place("k2", "rel120"))
+
+    def test_a1_correct_ssr_control_wiring_is_no_error(self) -> None:
+        found = self.rows([("mega:D2", "relay:IN_P"), ("mega:GND1", "relay:IN_N")], self.on_mains("relay", "controller"),
+                          self.place("relay", "ssr120o"))
+        self.assertEqual({lv for lv, _t in found}, {ce.CANNOT})
+
+    # A2: the BD20's sense hole
+    def test_a2_the_real_bd20_loop_is_quiet_and_other_unrated_pins_are_not(self) -> None:
+        loop = [("csb1:TRACK_A_1", "det:SENSE_IN", self.DCC), ("det:SENSE_OUT", "track:RAIL_1", self.DCC)]
+        self.clean(loop, self.dcc(), self.place("det", "nce-bd20"))
+        self.check(ce.CANNOT, "pin GND1 takes", loop + [("track:RAIL_1", "mega:GND1")], self.dcc(), self.place("det", "nce-bd20"))
+        self.check(ce.CANNOT, "pin SENSE_IN takes", [("psu:V_POS", "det:SENSE_IN")], None, self.place("det", "nce-bd20"))
+        with self.assertRaises(cm.ModelError):
+            _pp("x", [("A", "passive", None)], track_through=["B"])
+
+    # A3: a mixed part with unrated mains pins behind an unsure supply
+    def test_a3_an_unrated_strip_with_a_usb_port_further_down_is_cannot(self) -> None:
+        data = self.bench([("stripx", "power"), ("strip2", "power")],
+                          [("mains", "stripx", {"net": "ac"}), ("stripx", "strip2", {"net": "dc"})])
+        for pin in ("L_IN", "L_OUT"):
+            for target in ("mega:D2", "mega:GND1", "mega:VIN"):
+                self.check(ce.CANNOT, "STRIPX: its output voltage", [(f"strip2:{pin}", target)], data, self.place("strip2", "stripusb"))
+            self.check(ce.CANNOT, f"pin {pin} takes", [(f"strip2:{pin}", "psu:V_POS")], data, self.place("strip2", "stripusb"))
+        for pin in ("GND1", "IOREF", "USB"):
+            self.assertEqual(self.rows([(f"strip2:{pin}", "x:P")], data, self.place("strip2", "rated") + self.ONE), [], pin)
+
+    # A4: the mutants that survived round 7
+    def test_a4_p1_w1_a_marked_contact_rated_exactly_125_v_stays_on_mains(self) -> None:
+        data, relay = self.on_mains("relay", "controller"), self.place("relay", "rel125")
+        self.check(ce.ERROR, "to mains", [("relay:NO", "psu:V_POS")], data, relay)
+        self.check(ce.WARN, "pin NO is rated 125 V but marked low voltage", [("relay:NO", "psu:V_POS")], data, relay)
+
+    def test_a4_f5_f6_two_unrated_strips_of_one_part_file_are_both_asked(self) -> None:
+        data = self.bench([("s1", "power"), ("s2", "power")], [("mains", "s1", {"net": "ac"}), ("s1", "s2", {"net": "ac"})])
+        found = self.rows([("s1:L_OUT", "s2:L_IN")], data, self.place("s1", "strip0", "X2") + self.place("s2", "strip0", "X3"))
+        asked = [t.split()[1] for lv, t in found if lv == ce.CANNOT and "does not rate pins L_IN, L_OUT" in t]
+        self.assertEqual(sorted(asked), ["s1", "s2"], found)
+
+    def test_a4_m17_mains_onto_the_minus_of_a_loads_port_is_an_error(self) -> None:
+        self.check(ce.ERROR, "marks pin C2 as low voltage", [("mains:RAIL", "relay:C2")], self.on_mains("relay", "controller"),
+                   self.place("relay", "coilload"))
+
+    def test_a4_m31_mains_onto_an_unmarked_pin_of_a_mains_rated_part_is_cannot(self) -> None:
+        self.check(ce.CANNOT, "has a mains-rated side but does not say whether pin PE", [("mains:RAIL", "x:PE")], None,
+                   self.place("x", "rec"))
+
+    def test_a4_r23_a_drive_pin_rated_for_mains_brings_no_dc_domain(self) -> None:
+        found = self.rows([("relay:V5", "mains:RAIL")], self.on_mains("relay", "controller"), self.place("relay", "v5rated"))
+        self.assertFalse([t for lv, t in found if lv == ce.ERROR], found)          # 5 V DC beside mains would clash
+        self.assertIn(ce.WARN, [lv for lv, _t in found])
+
+    # A5, B10: which unrated part is the source
+    def test_a5_b10_a_marked_strip_is_asked_whatever_feeds_it(self) -> None:
+        for devices, links in (([("strip", "power")], []),
+                               ([("ups", "power"), ("strip", "power")], [("mains", "ups", {"net": "ac"}), ("ups", "strip", {"net": "dc"}),
+                                                                      ("strip", "lamp", {"net": "ac"})])):
+            data = self.bench(devices, links)
+            next(d for d in data["devices"] if d["id"] == "strip")["mains"] = True
+            self.check(ce.CANNOT, "does not rate pins L_IN, L_OUT for mains", [("mains:RAIL", "strip:L_IN")], data,
+                       self.place("strip", "strip0"))
+
+    def test_b2_an_unrated_dc_fed_relay_is_asked_for_its_mains_rating(self) -> None:
+        data = self.bench([("relay", "controller")], [("psu", "relay", {"net": "dc"}), ("relay", "lamp", {"net": "ac"})])
+        self.check(ce.CANNOT, "does not rate pins L_IN, L_OUT for mains", [("mains:RAIL", "relay:L_IN")], data,
+                   self.place("relay", "strip0"))
+
+    # B2: an outlet, inverter or relay that something feeds
+    def test_b2_a_feed_into_the_outlet_does_not_hide_mains(self) -> None:
+        for devices, links in (([("panel", "power")], [("panel", "mains")]), ([("panel", "power")], [("panel", "mains", {"net": "dc"})]),
+                               ([], [("psu", "mains", {"net": "ac"})]),
+                               ([("strip", "power")], [("mains", "strip", {"net": "ac"}), ("strip", "mains", {"net": "ac"})])):
+            self.check(ce.ERROR, "U2 MEGA D2 on mains", [("mains:RAIL", "mega:D2")], self.bench(devices, links), msg=links)
+
+    def test_b2_an_inverter_and_a_dc_fed_relay_are_on_mains(self) -> None:
+        for ident, part, pin, plus in (("inv", "inverter", "AC_L", "DC_POS"), ("relay", "relay250", "NO", None)):
+            data = self.bench([(ident, "power"), ("fan", "output")], [("psu", ident, {"net": "dc"}), (ident, "fan", {"net": "ac"})])
+            places = self.place(ident, part, "K1") + self.place("fan", "lamp250", "L1")
+            self.check(ce.ERROR, "U2 MEGA D2 on mains", [(f"{ident}:{pin}", "mega:D2")], data, places)
+            self.check(ce.ERROR, "U2 MEGA D2 on mains", [("fan:L", "mega:D2")], data, places)
+            if plus:                                       # its correct 12 V feed, tagged with its link, is no fault
+                self.clean([("psu:V_POS", f"{ident}:{plus}", {"link": f"psu -> {ident}"})], data, places)
+
+    def test_b2_a_strip_with_a_usb_supply_keeps_its_outlets_on_mains(self) -> None:
+        data = self.bench([("strip", "power"), ("fan", "output"), ("mega2", "controller")],
+                          [("mains", "strip", {"net": "ac"}), ("strip", "fan", {"net": "ac"}), ("strip", "mega2", {"net": "dc"})])
+        next(d for d in data["devices"] if d["id"] == "strip")["supply_v"] = 5.0
+        places = self.place("strip", "usbstrip", "X2") + self.place("fan", "lamp250", "L1") + self.place("mega2", "rated", "U3")
+        self.check(ce.ERROR, "U2 MEGA D2 on mains", [("strip:L_OUT", "mega:D2")], data, places)
+        self.check(ce.ERROR, "U2 MEGA D2 on mains", [("fan:L", "mega:D2")], data, places)
+        self.clean([("strip:USB5", "mega2:VIN", {"link": "strip -> mega2"})], data, places)
+
+    # B3: a rated DCC load
+    def test_b3_track_volts_above_a_loads_rating_are_an_error(self) -> None:
+        for part, ident in (("rail15l", "track"), ("dec15v", "dec")):
+            for pin in ("R1", "R2"):
+                place = self.place(ident, part)
+                wire = [("csb1:TRACK_A_1", f"{ident}:{pin}", self.DCC)]
+                self.check(ce.ERROR, f"{pin} is rated up to 15 V", wire, self.dcc(18.0), place)
+                self.check(ce.CANNOT, "needs the track voltage", wire, self.dcc(None), place)
+                self.clean(wire, self.dcc(15.0), place)
+
+    # B4: DC onto track rails
+    def test_b4_dc_onto_a_dcc_load_or_rail_is_never_ok(self) -> None:
+        for pin in ("RAIL_1", "RAIL_2"):                                        # the real part, both rails
+            self.check(ce.ERROR, f"{pin} is a DCC input (part file track-section", [("psu:V_POS", f"track:{pin}")])
+            self.check(ce.ERROR, f"{pin} is a DCC input", [("x:P", f"track:{pin}", {"link": "psu -> csb1"})], None, self.ONE)
+        self.check(ce.ERROR, "R1 is a DCC input", [("psu:V_POS", "dec:R1")], None, self.place("dec", "dec15v"))
+        self.check(ce.CANNOT, "pin RAIL takes", [("psu:V_POS", "x:RAIL")], None, self.place("x", "rail-section"))
+        self.clean([("csb1:TRACK_A_1", "track:RAIL_1", self.DCC), ("csb1:TRACK_A_2", "track:RAIL_2", self.DCC)], self.dcc())
+
+    # B5: a rated pin of any type on DC
+    def test_b5_dc_above_a_rated_output_or_passive_pin_is_an_error(self) -> None:
+        data = self.bench([("p24", "power")])
+        data["devices"][-1]["supply_v"] = 24.0
+        p24 = [{"id": "p24", "part": "psu", "ref": "PS2"}]
+        for part, pin, volts in (("nce-bd20", "LOGIC", 12), ("optocoupler-6n137", "VO", 7), ("optocoupler-h11l1", "VO", 16),
+                                 ("pas5", "P", 5), ("pas5", "OC", 5), ("pas5", "OUT", 5)):
+            self.check(ce.ERROR, f"{pin} is rated up to {volts} V", [("p24:V_POS", f"x:{pin}")], data, p24 + self.place("x", part))
+        self.check(ce.ERROR, "P is rated up to 5 V", [("psu:V_POS", "x:P")], None, self.place("x", "load12v5"))
+        self.clean([("psu:V_POS", "x:LOGIC")], None, self.place("x", "nce-bd20"))
+        self.check(ce.CANNOT, "arduino-mega-2560 does not say what voltage pin 5V takes", [("psu:V_POS", "mega:IOREF")])   # one rail
+        self.check(ce.CANNOT, "pin RELAY takes", [("psu:V_POS", "x:RELAY")], None, self.place("x", "nce-bd20"))
+        # A rated pin on the net answers for its own conductor only, not for another pin wired to the same net.
+        self.check(ce.CANNOT, "pin 5V takes", [("psu:V_POS", "mega:VIN"), ("psu:V_POS", "mega:IOREF")])
+
+    # B7: shorts and reversed polarity
+    def test_b7_a_plus_on_a_return_is_an_error(self) -> None:
+        self.check(ce.ERROR, "a shorted supply", [("psu:V_POS", "psu:V_NEG")])
+        self.check(ce.ERROR, "a shorted supply", [("psu:V_POS", "t:A"), ("t:B", "psu:V_NEG")], None, self.place("t", "term"))
+        self.check(ce.ERROR, "GND1 is a ground or return pin", [("psu:V_POS", "mega:GND1")])
+        self.check(ce.ERROR, "PWR_IN_NEG is a ground or return pin", [("psu:V_POS", "csb1:PWR_IN_NEG"), ("psu:V_NEG", "csb1:PWR_IN_POS")])
+        self.clean([("psu:V_POS", "csb1:PWR_IN_POS", {"link": "psu -> csb1"}), ("psu:V_NEG", "csb1:PWR_IN_NEG", {"link": "psu -> csb1"}),
+                    ("psu:V_NEG", "mega:GND1")])
+
+    def test_b7_supplies_in_series_and_an_undrawn_supply_are_cannot(self) -> None:
+        data = self.bench([("q", "power")])
+        data["devices"][-1]["supply_v"] = 12.0
+        self.check(ce.CANNOT, "two supplies in series", [("psu:V_POS", "q:V_NEG")], data, self.place("q", "psu"))
+        places = self.place("t", "term", "J1") + self.place("u", "term", "J2")
+        middle = [("t:B", "u:A", {"link": "psu -> csb1"}), ("u:B", "csb1:PWR_IN_NEG", {"link": "psu -> csb1"})]
+        self.check(ce.CANNOT, "cannot tell whether that wire is the link's plus or its return", middle, None, places)
+        self.clean([("psu:V_NEG", "t:A", {"link": "psu -> csb1"})] + middle, None, places)
+
+    # B8: through a part that no bridge closes
+    def test_b8_a_domain_is_followed_through_a_fuse(self) -> None:
+        fuse = self.place("f", "fuse", "F1")
+        for a, b in (("A", "B"), ("B", "A")):
+            self.check(ce.CANNOT, "behind it: U2 MEGA D2 is rated up to 5.5 V",
+                       [("csb1:TRACK_A_1", f"f:{a}", self.DCC), (f"f:{b}", "mega:D2")], self.dcc(), fuse)
+            self.check(ce.CANNOT, "behind it: U2 MEGA D2 is rated up to 5.5 V", [("psu:V_POS", f"f:{a}"), (f"f:{b}", "mega:D2")], None, fuse)
+            self.clean([("psu:V_POS", f"f:{a}"), (f"f:{b}", "csb1:PWR_IN_POS")], None, fuse)
+        self.check(ce.CANNOT, "pin 5V takes", [("psu:V_POS", "f:A"), ("f:B", "mega:5V")], None, fuse)
+        self.check(ce.CANNOT, "is on 5 V DC", [("psu:V_POS", "f:A"), ("f:B", "r:5V")], None, fuse + self.place("r", "reg"))
+        self.check(ce.CANNOT, "D2 is rated up to 5.5 V", [("psu:V_POS", "f:A"), ("f:B", "g:A"), ("g:B", "mega:D2")], None,
+                   fuse + self.place("g", "fuse", "F2"))
+        self.check(ce.CANNOT, "D2 is rated up to 5.5 V", [("psu:V_POS", "k:COM"), ("k:NO", "mega:D2")], None, self.place("k", "relay250"))
+
+    def test_b8_a_resistor_and_led_to_ground_is_right_and_a_fuse_to_ground_is_not(self) -> None:
+        led = self.place("r", "resistor", "R1") + self.place("l", "led", "D1")
+        self.clean([("psu:V_POS", "r:1"), ("r:2", "l:A"), ("l:K", "psu:V_NEG")], None, led)
+        self.clean([("psu:V_POS", "l:A"), ("l:K", "r:1"), ("r:2", "psu:V_NEG")], None, led)
+        self.check(ce.CANNOT, "no resistor in the path", [("psu:V_POS", "f:A"), ("f:B", "mega:GND1")], None, self.place("f", "fuse"))
+
+    # B9: several links between the same two devices
+    def test_b9_the_order_of_two_links_does_not_matter(self) -> None:
+        logic, dc24, dc5, ac = {"kind": "logic"}, {"net": "dc", "volts": 24.0}, {"net": "dc", "volts": 5.0}, {"net": "ac"}
+        for links, level, text in (((logic, dc24), ce.ERROR, "D2 is rated up to 5.5 V"), ((logic, ac), ce.ERROR, "D2 on mains"),
+                                   ((dc5, dc24), ce.CANNOT, "which of the 2 power links x -> f")):
+            for pair in (links, links[::-1]):
+                data = self.bench([("x", "controller"), ("f", "controller")], [("x", "f", o) for o in pair])
+                self.check(level, text, [("j:P", "mega:D2", {"link": "x -> f"})], data, self.place("j", "one"), pair)
+
+    # V1: a PSU's own mains input, the outlet's wire not drawn
+    def test_v1_a_psu_mains_input_is_on_mains_with_no_outlet_wire(self) -> None:
+        psu = [{"id": "psu", "part": "psuac", "ref": "PS1"}]
+        right = ("psu:V_POS", "csb1:PWR_IN_POS", {"link": "psu -> csb1"})
+        for target in ("mega:D2", "mega:VIN", "mega:GND1"):
+            self.check(ce.ERROR, "the mains input of a low-voltage supply", [("psu:AC_L", target), right], None, psu)
+        self.clean([right, ("psu:V_NEG", "csb1:PWR_IN_NEG")], None, psu)
+        for pin in ("AC_L", "AC_N"):                                            # unrated, and in a [[loads]] port
+            self.check(ce.CANNOT, f"whether pin {pin} is the supply's mains input", [(f"psu:{pin}", "mega:D2"), right], None,
+                       [{"id": "psu", "part": "psuU", "ref": "PS1"}])
+
+    def test_v1_behind_an_unsure_ups_or_with_no_feed_it_is_cannot(self) -> None:
+        psu = [{"id": "psu", "part": "psuac", "ref": "PS1"}]
+        data = self.bench([("ups", "power")], [("ups", "psu", {"net": "dc"})])
+        data["links"][0]["to"] = "ups"                                          # mains -> ups -> psu
+        for bench in (data, dict(self.bench(), links=self.bench()["links"][1:])):
+            self.check(ce.CANNOT, "what feeds PSU", [("psu:AC_L", "mega:D2")], bench, psu)

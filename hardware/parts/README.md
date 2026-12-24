@@ -14,6 +14,9 @@ each fact. Read by `services/pi_services/cirkitt_model.py`; design in `docs/cirk
   barrel jack, a track section's rails (its trains).
 - `bridges`: pairs of pins that are the same conductor inside the part (a wire passed through a
   BD20's sense hole goes in at `SENSE_IN` and out at `SENSE_OUT`).
+- `track_through`: pins that are the user's own insulated track feeder passing through the part, with no
+  electrical contact (the BD20's `SENSE_IN` and `SENSE_OUT`), so there is no rating to record: the ERC takes
+  track power on them at any voltage. DC on them reads CANNOT CHECK and mains is judged as on any other pin.
 - `sources`: where the facts come from, one string per document: a short key, the URL, then title, revision or date and the
   pages or tables used (`"DS: https://... : Arduino Mega 2560 Rev3 user manual, Rev 5 dated 10/12/2026; 2.1 p.5"`).
   Notes cite the key (`(DS 2.1 p.5)`). `licence` says whether the documents may be copied (usually: link only).

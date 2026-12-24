@@ -442,5 +442,62 @@ class Round4WireTests(unittest.TestCase):
         self.assertEqual(wc.mains_wires(w), ["W2"])
 
 
+class Round8WireTests(unittest.TestCase):
+    """#261 round 8: the wire checks read the ERC's own split of a part's pins, and every link a wire may detail."""
+
+    FULL = {"awg": 18, "length_m": 1.0, "current_a": 1.0}
+
+    def part(self, ident, pins, **extra):
+        return cm.parse_part({"id": ident, "title": ident, "pins": [dict(name=n, type=t, **({"v_max": v} if v else {}))
+                                                                     for n, t, v in pins], **extra}, ident)
+
+    def wire(self, data, part, a, b, **extra):
+        doc = {"schema_version": 1, "place": [{"id": a.split(":")[0], "part": part.id, "ref": "K1"},
+                                              {"id": "csb1", "part": "station", "ref": "U1"}],
+               "wires": [dict({"id": "W1", "from": a, "to": b}, **self.FULL, **extra)]}
+        w = cm.parse_wiring(ls.parse_system(data), dict(parts(), **{part.id: part}), [("bench.toml", doc)])
+        return w, [r for r in wc.run(w) if r.subject.startswith("W1 ")]
+
+    def relay_bench(self):
+        data = load_bench.bench()
+        data["devices"].append(load_bench.device("relay", "controller", 540))
+        data["links"] += [load_bench.link("mains", "relay"), load_bench.link("relay", "lamp")]
+        return data
+
+    def test_a1_a_120_v_contact_in_a_loads_port_never_reads_ok(self) -> None:
+        relay = self.part("rel120", [("COIL", "power_in", 5.0), ("COM", "passive", 120.0), ("NO", "passive", 120.0)],
+                          loads=[{"plus": "NO", "minus": "COM"}])
+        _w, rows = self.wire(self.relay_bench(), relay, "relay:NO", "csb1:IN_POS")
+        self.assertNotIn(cc.OK, [r.verdict for r in rows])
+        self.assertIn("whether pin NO, rated 120 V", next(r for r in rows if r.check == "mains side").missing[0])
+
+    def test_v1_a_psu_mains_input_is_a_mains_wire_and_its_output_is_not(self) -> None:
+        psu = self.part("psuac", [("AC_L", "power_in", 264.0), ("PE", "passive", None), ("V_POS", "power_out", None), ("V_NEG", "passive", None)],
+                        drives=[{"plus": "V_POS", "minus": "V_NEG"}])
+        w, rows = self.wire(load_bench.bench(), psu, "psu:AC_L", "csb1:IN_POS")
+        self.assertEqual([(r.check, r.verdict) for r in rows], [("mains", cc.SKIP)])
+        self.assertEqual(wc.mains_wires(w), ["W1"])
+        _w, rows = self.wire(load_bench.bench(), psu, "psu:PE", "csb1:IN_POS")
+        self.assertIn(("mains side", cc.CANNOT), [(r.check, r.verdict) for r in rows])
+        self.assertNotIn(cc.OK, [r.verdict for r in rows])
+        w, rows = self.wire(load_bench.bench(), psu, "psu:V_POS", "csb1:IN_POS", link="psu -> csb1")
+        self.assertEqual([(r.check, r.verdict) for r in rows], [("wire current", cc.OK), ("wire voltage drop", cc.OK)])
+
+    def two(self, *links):
+        data = load_bench.bench()
+        data["devices"] += [load_bench.device("x", "controller", 540), load_bench.device("f", "controller", 620)]
+        data["links"] += [load_bench.link("x", "f", o.get("kind", "power"), **{k: v for k, v in o.items() if k != "kind"}) for o in links]
+        j = self.part("one", [("P", "passive", None)])
+        return self.wire(data, j, "x:P", "csb1:OUT_1", link="x -> f")[1]
+
+    def test_b9_two_links_in_either_order_read_the_same(self) -> None:
+        logic, dc, thin, ac = ({"kind": "logic"}, {"net": "dc", "volts": 12.0}, {"net": "dc", "volts": 0.5}, {"net": "ac"})
+        for pair, want in (((logic, dc), {("wire current", cc.OK), ("wire voltage drop", cc.OK)}),
+                           ((logic, ac), {("mains", cc.SKIP)}),
+                           ((dc, thin), {("wire voltage drop", cc.FAIL), ("link", cc.CANNOT)})):
+            for links in (pair, pair[::-1]):
+                self.assertEqual({(r.check, r.verdict) for r in self.two(*links)}, want, links)
+
+
 if __name__ == "__main__":
     unittest.main()
