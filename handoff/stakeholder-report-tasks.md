@@ -54,7 +54,13 @@ If time runs short: the test oval and full-size phase 1 are checked in full and 
 2. **Full-size layout:** fully planned in wiring, hardware and logic. Designs must hold for a range of lengths and heights, and the report says which limits (cable length, voltage drop, node count) would break first if the real sizes are larger.
 3. **Later, not for the stakeholder report:** site measurements, then the full-size construction plan, with the full track support list (material type, dimensions, quantities).
 
-## Parts facts for task 1 (host, 01:24 UTC 2026-12-24 (18:24 Vancouver 2026-12-23, UTC-7))
+## Parts facts for task 1 (host, D-687, 01:38 UTC 2026-12-24 (18:38 Vancouver 2026-12-23, UTC-7))
 
-- **Servos are in hand** (host: 'we already have the servos'): drop them from every order list. Strength against the Peco points: the host says 'we've checked they are fine', so task 2 takes it as passed by the host's own check (how it was tested is not recorded). Model and count still wanted, for the supply sizing only (current per move and at stall).
-- Approved: 4 USB isolators, Adafruit 2107 (D-686). Suggested, not approved: 4 Micro USB data cables (Adafruit 592), 1 x 9 V 1 A supply for the hut 0 Mega (Adafruit 63), 2 microswitch samples (Adafruit 819).
+| Part | State | Use in the check |
+|---|---|---|
+| 8 x Adeept AD002 servo | in hand; the host has checked them on the Peco points | Read the maker's figures for voltage, stall current and size; 4 for the turnouts, the rest for zone arms or spares |
+| 16 x microswitch, 5 A 250 V | in hand | 8 needed for the turnouts (2 each). Power-rated contacts can be unreliable at logic current: size the input pull-up for enough contact current and prove it on the bench |
+| 10 x PN532 V3 reader | ordered, due 2027-01-05 | D-409 calls for 12 (2 per block, 6 blocks) plus a spare: **3 short**, or fewer reader positions |
+| 50 x 25 mm S50 1K tag | ordered, due 2026-12-29 | Matches the MIFARE Classic 1K plan |
+| USB isolators, Micro USB cables, 1 clock | ordered from adafruit.com; count to confirm | At least 2 isolators before power returns (D-451) |
+| 2 x CSB1, one 'booster' and one 'standard' | ordered; date and exact product names to confirm | The check must use the exact boards bought, including which one has the EX-MotorShield8874 (D-440) |

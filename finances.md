@@ -21,7 +21,9 @@ Last checked: 23:43 UTC 2026-12-22 (16:43 Vancouver, UTC-7), from decisions.md u
 | F-9 | Rev H elevator boards, 10 assembled (PCBWay, PR #160) | Quote for 5 assembled: $97.19 USD before shipping; price for 10 not quoted | D-530 (earlier D-287, D-322) | riley316 | Approved; order not recorded |
 | F-10 | One USB isolator for BOS-1's link to the Pi | About $51 CAD (repo figure, unverified) | D-503, D-520 | Owner | Approved; not ordered; Ron confirms the part and its CAD price first (dashboard `fin/usb-isolator-bos1`); now bought as part of F-12 (D-686) |
 | F-11 | Second MEAN WELL GST40A12-P1J 12 V 40 W supply for the turnout nodes (two nodes each, D-633), plus a barrel-to-screw adapter rated at least 3.34 A and a C13 mains cord if not included | About $27 CAD for the supply (order list, currency UNVERIFIED); adapter and cord not yet named or priced | D-634 (Q-205) | Owner, with the next order | Approved; not ordered; Ron names and prices the adapter and cord first |
-| F-12 | Four USB isolators, Adafruit 2107 (CSB1, Mega, BOS-1, spare or CAN gateway; includes F-10's one) | $210.44 CAD at DigiKey.ca (1528-1784-ND, 4 at $52.61 CAD), before tax and any shipping; was $139.80 USD at adafruit.com | D-686 | Host (`kitt-FLOW`) | Approved 2026-12-23; not ordered yet; record the order number and total when placed |
+| F-12 | Four USB isolators, Adafruit 2107 (CSB1, Mega, BOS-1, spare or CAN gateway; includes F-10's one) | $210.44 CAD at DigiKey.ca (1528-1784-ND, 4 at $52.61 CAD), before tax and any shipping; was $139.80 USD at adafruit.com | D-686 | Host (`kitt-FLOW`) | Approved 2026-12-23; **ordered 2026-12-23 from adafruit.com** with Micro USB cables and one clock (D-687); count and total not given yet |
+| F-13 | RFID tags, 25 mm MIFARE Classic 1K class, pack of 50 | $28.22 CAD (order total; currency taken as CAD) | D-410, D-687 | Host | Ordered 2026-12-23, due 2026-12-29 |
+| F-14 | PN532 V3 RFID readers, two 5-packs (10) | $88.12 CAD (order total; currency taken as CAD) | D-410, D-687 | Host | Ordered 2026-12-23, due 2027-01-05; the design calls for 12 plus a spare |
 
 ## 2. Costs approved on a condition (not yet to be bought)
 
