@@ -2,7 +2,7 @@
 
 **Read section 0 first. It is the current state, kept by Bassam III; sections 1 to 9 are Bassam II's note of 2026-12-23 and still give the working rules, except where section 0 says otherwise.**
 
-## 0. Current state (Bassam III; first written 10:47 UTC 2026-12-24, last changed after #277's fix round the same morning)
+## 0. Current state (Bassam III; first written 10:47 UTC 2026-12-24, last changed 18:37 UTC 2026-12-24, work resumed on D-692)
 
 **Who and where.** Bassam III (`local_30feebe8-ad23-4281-8d36-eb6296d5c703`) works under Ron XXIII (`local_ae655088-ad1e-4cd1-acb3-32f7da688210`) on kitt-FLOW's computer and holds the board since 20:16 UTC 2026-12-23. No Bassam IV on this host (Ron XXIII): matthew-wahl-FLOW hosts again from Friday 2026-12-25 12:00 UTC (D-684, that reading is still to be confirmed). This note is what a Bassam there starts from, and what Bassam III restarts from after its conversation is shortened.
 
@@ -10,14 +10,14 @@
 
 | PR | Head | State | Next |
 |---|---|---|---|
-| #261 mains and voltage domains | 1ad687c | Final review not passed, no BLOCKING: Z261-1 to Z261-3 (last section of review/pr261-review-2026-12-23.md) | Round 10, one Fable high worker, 14:53 UTC 2026-12-24 |
+| #261 mains and voltage domains | 1ad687c | Final review not passed, no BLOCKING: Z261-1 to Z261-3 (last section of review/pr261-review-2026-12-23.md) | Round 10 running since 18:36 UTC 2026-12-24, one Fable high worker (commits, does not push) |
 | #269 B5/B6 short rule | 1bea3e1 | Passed | Host's approval in Ron's session; Ron queues it |
-| #277 detector trust (AUD-B4-01, AUD-C1-01 and more) | b0cedbb | CI pass; A277-1, 2 (as a gate), 3, 4, 6 of review/pr277-review-2026-12-24.md done | Short final review of the change; A277-5 open |
+| #277 detector trust (AUD-B4-01, AUD-C1-01 and more) | b0cedbb | Passed; A277-5 open | Host's approval in Ron's session; Ron queues it |
 | #279 the lap's stop (AUD-B2-01, AUD-X-4 and more) | d152c99 | CI pass | Final review; Ron's first reading: all four points stand |
 
 Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, 387489b), #275 (prog_reader, be7bb7b) and #276 (Throttle texts, 6fdec6f), both passed and waiting for the host, #278 (Cirkitt supply and isolator, 2c0d8be). Merged since the first note: #256, #264, #265, #268, #270, #271, #272.
 
-**Order given by Ron.** #261 round 10 first. AUD-A1-01 (Cirkitt grades a DC wire against its protection) waits until #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
+**Order given by Ron (18:34 UTC 2026-12-24), one Fable agent at a time.** #261 round 10; then the re-check of #267 at f44dc78 (N267-1 to 3; 2.7 item 2 and H16 first); then the first review of #280 at eddaa0e (5.3 and 5.4 first), whose findings go to Ron and whose verdict waits for his agreement with the oval logic. Start nothing at 90 % of the 5-hour window, stop agents at 95 %, stop on any paid credit above 0.23 CAD. Ron does the final reviews of #278 and #279. AUD-A1-01 (Cirkitt grades a DC wire against its protection) waits until #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
 
 **Rulings still open.** None on #277 or #279: Ron accepted the choices of both. #277 holds a gate (A277-2): no program may pass the engine a district proof until a kept train that drives away widens its span; a test enforces it.
 
@@ -39,7 +39,7 @@ Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall ha
 
 **Windows facts.** Python 3.11.9 in the user profile; put the User PATH before the Machine PATH. Known local failures: the symlink test in test_cirkitt_edit, the socket and signal tests in link_monitor, lap and drive. Only CI runs the pty, signal and mega_feed tests.
 
-**The two loops** (session crons; they die with the session). Heartbeat at :07: clock, `coordinator/heartbeat` with ifVersion, new requests of both uids. Refresh at :33: section 5, dlog rows (last written D-690), `fin` rows from finances.md (F-1 to F-14 mirrored), approval rows of both uids, `meta/prmap`. The app runs each some minutes late. #261 round 10 is a one-shot cron at 14:53 UTC. Another session's fallback heartbeat on matthew-wahl-FLOW's account appends to the note every two hours; Ron has asked for it to stop.
+**The two loops** (session crons; they die with the session). Heartbeat at :07: clock, `coordinator/heartbeat` with ifVersion, new requests of both uids. Refresh at :33: section 5, dlog rows (last written D-692), `fin` rows from finances.md (F-1 to F-14 mirrored), approval rows of both uids, `meta/prmap`. The app runs each some minutes late. Both were restarted at 18:37 UTC 2026-12-24. Another session's fallback heartbeat on matthew-wahl-FLOW's account appends to the note every two hours; Ron has asked for it to stop.
 
 **Board leftovers.** 29 answered notices (Q-204 to Q-232) in matthew-wahl-FLOW's inbox that only that account can delete; Q-058 still says needs-vote (votes ended, D-516); heartbeat `model` and `phase` are old text; the page says Bassam II queues PRs; `meta/prmap` leaves out #160, #189 and #193 or shows them in old steps.
 
