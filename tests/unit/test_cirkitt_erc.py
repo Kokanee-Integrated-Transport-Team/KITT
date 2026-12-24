@@ -1954,6 +1954,33 @@ class Round10Tests(unittest.TestCase):
         self.assertIn("W w OUT on 12 V DC (from wire W0 on link rly -> ld): part file dcout does not say", found[0][1])
         self.assertIn("the voltage on it cannot be told: needs STRIP: its output voltage (supply_v)", found[1][1])
 
+    def test_s2_a_link_in_doubt_never_hides_what_the_pairs_other_links_state(self) -> None:
+        term = self.place("j", "term", "J1")
+        # Ruling 3's fuse link and a second link of the pair stated at 120 V: mains, as the wire checks read it.
+        data = self.fused(("fuse", "rly", {"net": "dc", "volts": 120.0}))
+        places = self.place("fuse", "fuse", "F1") + self.place("rly", "relay12", "K1")
+        # Z261-2: ld is in doubt; the straight dc link from the 12 V supply is judged, whatever a second link lacks.
+        strip = [("strip", "power"), ("ld", "output")]
+        doubt = [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC), ("psu", "ld", self.DC)]
+        pair = self.bench(strip, doubt + [("psu", "ld", {})])
+        for order in (1, -1):                                                              # in either file order
+            for d in (data, pair):
+                d["links"] = d["links"][::order]
+            for pin in ("D2", "VIN"):
+                self.check(ce.ERROR, f"U2 MEGA {pin} on mains (from wire W0 on link fuse -> rly (", [("fuse:B", f"mega:{pin}", {"link": "fuse -> rly"})],
+                           data, places)
+            self.check(ce.ERROR, "D2 is rated up to 5.5 V (part file arduino-mega-2560) on 12 V DC (from wire W0 on link psu -> ld)",
+                       [("j:A", "mega:D2", {"link": "psu -> ld"})], pair, term)
+            found = self.rows([("j:A", "mega:VIN", {"link": "psu -> ld"})], pair, term)    # takes 12 V: the doubt is left
+            self.assertEqual([lv for lv, _t in found], [ce.CANNOT], found)
+            self.assertIn("needs STRIP: its output voltage (supply_v)", found[0][1])
+        # Two different voltages beside the doubt: which one the wire has is not known, so neither makes an ERROR.
+        both = self.bench(strip, doubt + [("psu", "ld", {"net": "dc", "volts": 5.0}), ("psu", "ld", {})])
+        found = self.rows([("j:A", "mega:D2", {"link": "psu -> ld"})], both, term)
+        self.assertEqual([lv for lv, _t in found], [ce.CANNOT], found)
+        self.assertIn("which of the 2 power links psu -> ld it details", found[0][1])
+        self.assertIn("STRIP: its output voltage (supply_v)", found[0][1])
+
     # Ruling 3
     def test_r3_a_correctly_wired_fuse_before_a_relay_module_is_cannot_check_not_error(self) -> None:
         for fuse_part in ("fuse", "estop"):

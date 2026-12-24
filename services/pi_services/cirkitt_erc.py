@@ -1052,14 +1052,14 @@ def _domains(wiring: cm.Wiring, groups: Dict[cm.PinRef, cm.PinRef], mains: Set[s
         # Two devices may be joined by more than one link (a 5 V supply and a logic link): every one of them is
         # read, never the first in the file (R261-B9). A logic link says nothing about a voltage.
         both = [_link_domain(wiring, l, wire, (mains, unsure)) for l in system.links if (l.src, l.dst) == wire.link]
-        distinct = _merged([d for doubt, d in both if d is not None and doubt is None])
+        distinct = _merged([d for _doubt, d in both if d is not None])
         unknown_ = next((doubt for doubt, _d in both if doubt is not None), None)
         if unknown_ is not None:
+            # A link held in doubt hides nothing that the pair's links state (#261 S2): it is judged below as
+            # without the doubt, and beside a doubt a link stated as mains comes first, as the wire checks read it.
             add(wire.a, unknown_)
-            beside = _merged([d for doubt, d in both if d is not None and doubt is not None])
-            if len(beside) == 1 and not distinct:          # what the one held link states is still judged
-                add(wire.a, beside[0])
-        elif len(distinct) == 1:
+            distinct = [d for d in distinct if d.kind == "mains"] or distinct
+        if len(distinct) == 1:
             add(wire.a, distinct[0])
         elif distinct and not any(_same(d, e) for d in distinct for e in found.get(groups[wire.a], [])):
             # Not settled by a source on the net either: which link it is changes the voltage.
