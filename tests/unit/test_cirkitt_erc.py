@@ -2088,7 +2088,9 @@ class Round10Tests(unittest.TestCase):
             with mock.patch.object(ce, "check_pi_header", return_value=pi):
                 found = ce.run_erc(w)
                 self.assertEqual(found[:3], pi + domain)
-                self.assertEqual(found[3:], ce.check_nets(w) + ce.check_links(w))
+                rest = ce.check_nets(w) + ce.check_links(w)                    # main puts its own rules before these
+                self.assertEqual(found[len(found) - len(rest):], rest)
+                self.assertFalse([f for f in found[3:] if f.rule in ("D-267", ce.DOMAIN_RULE)])
             self.assertEqual(ce.run_erc(w)[0], domain[0])                       # no D-267 row: the domain rows lead
 
 
