@@ -523,3 +523,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-24 21:03 UTC: #267 re-checked at da8cafc (Fable, no verdict): N267-4 closed on a stated condition, 2 SHOULD (N267-10, N267-11), 3 MINOR; findings with Ron XXIII, nothing posted. D-712 and D-713 on dlog.
 - 2026-12-24 21:04 UTC: #267 review at da8cafc filed with Ron XXIII's rulings and posted on the PR as kitt-FLOW: changes needed, one small revision (N267-10 before approval); card marked.
 - 2026-12-24 21:06 UTC: Ron XXIII's order for after 23:30 UTC: the #261 follow-up PR, then AUD-A1-01 on top of it; one-shot timer set in this session.
+- 2026-12-24 21:26 UTC: hold on the host's word (Ron XXIII): all timers and loops cancelled, no agents; nothing resumes before the host's go.

@@ -14,6 +14,8 @@
 
 Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, da8cafc, revision 6, changes needed, one small revision, N267-10 first, with joe-braun-FLOW), #280 (turnout confirmation, eddaa0e, changes needed, 4 BLOCKING, posted; B4 decided by D-709; the author waits for draft 2 of the oval logic). Merged since the first note: #256, #261, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #278, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
 
+**HOLD (host's word through Ron XXIII, 21:26 UTC 2026-12-24): nothing resumes, also not after the reset at 23:30 UTC, until the host's go. The order of work below waits for it; every timer and both board loops are cancelled.**
+
 **Order given by Ron (20:18 UTC 2026-12-24).** Start no agent before the reset at 23:30 UTC. Work to 98 % of the 5-hour window (D-713), stop on any paid credit above 0.23 CAD. AUD-A1-01 (Cirkitt grades a DC wire against its protection) can start: #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
 
 **Rulings still open.** None on #277 or #279: Ron accepted the choices of both. #277 holds a gate (A277-2): no program may pass the engine a district proof until a kept train that drives away widens its span; a test enforces it.
