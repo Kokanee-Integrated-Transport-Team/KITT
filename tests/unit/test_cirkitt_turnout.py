@@ -14,7 +14,8 @@ from tests.unit import test_cirkitt_erc as te
 REAL_PARTS = cm.load_parts()
 PARTS = dict(te.PARTS)
 PARTS.update({k: REAL_PARTS[k] for k in ("servo-hobby", "ir-foul-sensor", "ir-foul-emitter", "microswitch-spdt")})
-PARTS["board"] = te.part("board", [(p.name, p.type) for p in te.PARTS["board"].pins] + [("D3", "output")])
+PARTS["board"] = te.part("board", [(p.name, p.type) for p in te.PARTS["board"].pins]
+                         + [("D3", "output"), ("D4", "bidirectional"), ("D5", "bidirectional")])
 PARTS["arduino-mega-2560"] = REAL_PARTS["arduino-mega-2560"]
 PARTS["switch"] = te.part("switch", [("IN", "power_in"), ("OUT", "power_out"), ("EN", "input")])
 
@@ -37,19 +38,28 @@ PLACES = [
 
 WIRES = [{"id": "W1", "from": "mega:OUT", "to": "sv1:SIG"}, {"id": "W2", "from": "psu:V_POS", "to": "sw1:IN"},
          {"id": "W3", "from": "sw1:OUT", "to": "sv1:V+"}, {"id": "W4", "from": "ms1n:COM", "to": "mega:IN"},
-         {"id": "W5", "from": "ms1r:COM", "to": "mega:D2"}, {"id": "W6", "from": "mega:D3", "to": "sw1:EN"}]
+         {"id": "W5", "from": "ms1r:COM", "to": "mega:D2"}, {"id": "W6", "from": "mega:D3", "to": "sw1:EN"},
+         {"id": "G1", "from": "ms1n:NO", "to": "mega:GND"}, {"id": "G2", "from": "ms1r:NO", "to": "mega:GND"},
+         {"id": "G3", "from": "psu:V_NEG", "to": "mega:GND"}, {"id": "I1", "from": "ir1:VS", "to": "psu:V_POS"},
+         {"id": "I2", "from": "ir1:GND", "to": "mega:GND"}, {"id": "I3", "from": "ir1:OUT", "to": "mega:D4"},
+         {"id": "I4", "from": "ire1:A", "to": "mega:D5"}, {"id": "I5", "from": "ire1:K", "to": "mega:GND"}]
 _SWITCH_PATCH = None
+_READ_PATCH = None
 
 
 def setUpModule():
     # The test part "switch" stands for a confirmed switching part; the library has none yet (D-527).
-    global _SWITCH_PATCH
+    # The test part "board" stands for a controller whose input pins are confirmed (READ_PINS).
+    global _SWITCH_PATCH, _READ_PATCH
     _SWITCH_PATCH = mock.patch.object(ct, "SWITCH_PARTS", frozenset({"switch"}))
     _SWITCH_PATCH.start()
+    _READ_PATCH = mock.patch.object(ct, "READ_PINS", dict(ct.READ_PINS, board=frozenset({"IN", "D2", "D4"})))
+    _READ_PATCH.start()
 
 
 def tearDownModule():
     _SWITCH_PATCH.stop()
+    _READ_PATCH.stop()
 
 GOOD = {"id": "T1", "title": "East crossover", "driver_type": "servo", "driver": "mega:OUT", "actuator": "sv1",
         "power": "sv1:V+", "power_switched": True, "switch": "sw1", "spring": "peco_over_centre",
@@ -243,7 +253,9 @@ class CheckTests(unittest.TestCase):
                                 ({"actuator": None}, cc.CANNOT), ({"power": "sv1:GND"}, cc.FAIL),
                                 ({"power": "sv1:SIG"}, cc.FAIL)):
             with self.subTest(change=change):
-                self.assertEqual(rows(**change)["actuator power"].verdict, verdict)
+                # without ir1's supply wire, which would decide the ir1 case on its own
+                found = rows(wires=[x for x in WIRES if x["id"] != "I1"], **change)
+                self.assertEqual(found["actuator power"].verdict, verdict)
 
     def test_s2_other_type_on_a_servo_part_keeps_d579(self) -> None:
         found = rows(driver_type="other", power_switched=False)
@@ -439,7 +451,9 @@ def without(wires, *ids):
 
 
 AM = dict(GOOD, driver="am:D9")
-AM_WIRES = w(("am:D9", "sv1:SIG"), ("psu:V_POS", "sw1:IN"), ("sw1:OUT", "sv1:V+"), ("am:D12", "sw1:EN"))
+AM_WIRES = w(("am:D9", "sv1:SIG"), ("psu:V_POS", "sw1:IN"), ("sw1:OUT", "sv1:V+"), ("am:D12", "sw1:EN"),
+             ("ms1n:NO", "am:GND1"), ("ms1r:NO", "am:GND1"), ("ir1:VS", "am:5V"), ("ir1:GND", "am:GND2"),
+             ("ir1:OUT", "am:D7"), ("ire1:A", "am:D6"), ("ire1:K", "am:GND3"))
 AM_N, AM_R = w(("ms1n:COM", "am:D10"), ("ms1r:COM", "am:D11"))
 
 
@@ -483,7 +497,7 @@ class RoundSixTests(unittest.TestCase):
     def test_mut_b10_b12_contact_on_another_board_or_a_passive_pin(self) -> None:
         for name, pin in (("b10 another board's input", "mega2:IN"), ("b12 a passive ground pin", "mega:GND")):
             with self.subTest(name):
-                r = row(run([GOOD], without(WIRES, "W4") + w(("ms1n:COM", pin))), "wiring")
+                r = row(run([GOOD], without(WIRES, "W4", "G1") + w(("ms1n:COM", pin))), "wiring")
                 self.assertEqual(r.verdict, cc.FAIL)
                 self.assertIn("input pin", r.text)
 
