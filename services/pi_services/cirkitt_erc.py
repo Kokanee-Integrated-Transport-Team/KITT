@@ -368,7 +368,8 @@ def check_links(wiring: cm.Wiring) -> List[Finding]:
         found.append(Finding(INFO, "link detail", "kitt-system.toml",
                              f"{len(undetailed)} of {len(wiring.system.links)} links have no wires yet "
                              "(drawn as today, not detailed)."))
-    return found
+    from services.pi_services import cirkitt_usb     # here, not at the top: it imports this module
+    return found + cirkitt_usb.check(wiring)
 
 
 def is_pi_accessory(part_id: str) -> bool:
