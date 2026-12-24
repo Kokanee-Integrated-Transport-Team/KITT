@@ -90,6 +90,7 @@ metres (the report also shows feet and inches).
 | device | `regulator_dropout_v` | the regulator's worst dropout voltage, cited |
 | device | `regulator_a` | the regulator's output current rating, cited |
 | device | `dcc_source` | `true` for a command station or booster output stage (makes DCC track power), `false` for a device that only passes or uses DCC (a detector, reverse-loop module or rectifier). Unset: a device that is not a track section with DCC links out and none in is taken as a booster; one with a DCC link in reads CANNOT CHECK on its DCC group until this is recorded. Recorded `false` with DCC links out and none in also reads CANNOT CHECK (the record contradicts itself). A booster's DCC signal input is recorded as a logic link |
+| device | `part` | the exact part id. Today it is read only to know a USB isolator (`adafruit-usb-isolator-2107`) or a board: a title never makes a device an isolator, and it counts only with status `known`, once it is fitted |
 | link | `net` | `dc`, `ac` (mains: not checked), `dcc` (track power) or `logic` |
 | link | `volts` | voltage on the link, when there is no supply upstream with `supply_v` |
 | link | `awg` | wire gauge, 10 to 30 |
