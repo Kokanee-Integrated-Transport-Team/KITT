@@ -530,5 +530,106 @@ class Round9WireTests(unittest.TestCase):
         self.assertNotIn("mains side", [r.check for r in rows])
 
 
+class Round10WireTests(unittest.TestCase):
+    """#261 round 10: Z261-2, ruling 3, the Z261-3 to Z261-5 inputs and the grey wires, as the wire checks read them."""
+
+    FULL = Round8WireTests.FULL
+    part = Round8WireTests.part
+    DC = {"net": "dc"}
+
+    def run_wires(self, devices, links, places, wires, unfed=False):
+        data = load_bench.bench()
+        if unfed:
+            data["links"] = data["links"][1:]                                   # no mains -> psu link
+        data["devices"] += [load_bench.device(d[0], d[1], 540 + 80 * n, **(d[2] if len(d) > 2 else {})) for n, d in enumerate(devices)]
+        data["links"] += [load_bench.link(*l[:2], **(l[2] if len(l) > 2 else {})) for l in links]
+        library = dict(parts(), **{p.id: p for _ident, p in places})
+        doc = {"schema_version": 1, "place": [{"id": "csb1", "part": "station", "ref": "U1"}]
+               + [{"id": ident, "part": p.id, "ref": f"K{n}"} for n, (ident, p) in enumerate(places)],
+               "wires": [{"id": f"W{n + 1}", "from": w[0], "to": w[1], **self.FULL, **(w[2] if len(w) > 2 else {})}
+                         for n, w in enumerate(wires)]}
+        self.w = cm.parse_wiring(ls.parse_system(data), library, [("bench.toml", doc)])
+        rows = wc.run(self.w)
+        return {wire.id: [(r.check, r.verdict) for r in rows if r.subject.startswith(wire.id + " ")] for wire in self.w.wires}, rows
+
+    def relay(self):
+        return self.part("relay12", [("A1", "power_in", 12.0), ("A2", "passive", 12.0), ("COM", "passive", 250.0), ("NO", "passive", 250.0)],
+                         loads=[{"plus": "A1", "minus": "A2", "volts": 12.0}])
+
+    def test_z2_a_wire_on_a_power_link_into_a_device_in_doubt_never_reads_ok(self) -> None:
+        devices = [("strip", "power"), ("rly", "output"), ("ld", "output")]
+        links = [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC), ("psu", "rly", self.DC), ("rly", "ld", self.DC),
+                 ("psu", "ld", self.DC)]
+        by, rows = self.run_wires(devices, links, [("rly", self.relay())],
+                                  [("rly:NO", "csb1:IN_POS", {"link": "rly -> ld"}), ("rly:A1", "csb1:JACK", {"link": "psu -> rly"}),
+                                   ("rly:COM", "csb1:OUT_2", {"link": "psu -> ld"})])
+        self.assertEqual(by["W1"], [("mains side", cc.CANNOT)])
+        row = next(r for r in rows if r.subject.startswith("W1 "))
+        self.assertEqual((row.text, row.missing), (cc.MAINS_INTO_TEXT, ["STRIP: its output voltage (supply_v), or mains = true if it passes mains on"]))
+        self.assertEqual(by["W2"], [("wire current", cc.OK), ("wire voltage drop", cc.OK)])       # the relay's own feed
+        self.assertEqual(by["W3"], [("wire current", cc.OK), ("wire voltage drop", cc.OK)])       # straight from the 12 V supply
+        self.assertEqual(wc.mains_wires(self.w), ["W1"])                                           # grey, not shaded by current
+
+    def test_r3_a_wire_on_the_link_from_a_fuse_into_a_mains_side_device(self) -> None:
+        devices = [("fuse", "power"), ("rly", "controller"), ("fan", "output")]
+        links = [("psu", "fuse", self.DC), ("fuse", "rly", self.DC), ("rly", "fan", {"net": "ac"})]
+        fuse = self.part("fuse", [("A", "passive", 250.0), ("B", "passive", 250.0)])
+        wires = [("fuse:A", "csb1:IN_POS", {"link": "psu -> fuse"}), ("fuse:B", "rly:A1", {"link": "fuse -> rly"})]
+        by, rows = self.run_wires(devices, links, [("fuse", fuse), ("rly", self.relay())], wires)
+        self.assertEqual(by, {"W1": [("wire current", cc.OK), ("wire voltage drop", cc.OK)], "W2": [("mains side", cc.CANNOT)]})
+        row = next(r for r in rows if r.subject.startswith("W2 "))
+        self.assertEqual(row.text, cc.MAINS_THROUGH_TEXT)
+        self.assertIn("what FUSE passes on", row.missing[0])
+        self.assertEqual(wc.mains_wires(self.w), ["W2"])
+        # Its FAIL row stays: 20 A on 18 AWG.
+        by, _rows = self.run_wires(devices, links, [("fuse", fuse), ("rly", self.relay())], [wires[1][:2] + ({"link": "fuse -> rly", "current_a": 20.0},)])
+        self.assertEqual(by["W1"][0], ("wire current", cc.FAIL))
+        self.assertNotIn(cc.OK, [v for _c, v in by["W1"]])
+        # What the files show on mains stays NOT CHECKED: the outlet feeds the fuse too; the wire lands on the relay's
+        # contact; the device between is placed as a relay part.
+        by, _rows = self.run_wires(devices, links + [("mains", "fuse", {"net": "ac"})], [("fuse", fuse), ("rly", self.relay())], wires)
+        self.assertEqual(by["W2"], [("mains", cc.SKIP)])
+        by, _rows = self.run_wires(devices, links, [("fuse", fuse), ("rly", self.relay())], [("fuse:B", "rly:NO", {"link": "fuse -> rly"})])
+        self.assertEqual(by["W1"], [("mains", cc.SKIP)])
+        by, rows = self.run_wires([("k", "power"), ("ld", "output", {"mains": True})], [("psu", "k", self.DC), ("k", "ld", self.DC)],
+                                  [("k", self.relay())], [("k:NO", "csb1:IN_POS", {"link": "k -> ld"})])
+        self.assertEqual(by["W1"], [("mains", cc.SKIP)])
+        self.assertIn("part file relay12 does not show that K only passes its supply on", rows[-1].text)
+
+    def test_z3_z4_z5_the_mutant_inputs_as_wires(self) -> None:
+        usbmix = self.part("usbmix", [("L_IN", "passive", 250.0), ("L_OUT", "output", None), ("SW", "passive", None), ("U5", "power_out", None),
+                                      ("UG", "passive", None)], drives=[{"plus": "U5", "minus": "UG", "kind": "dc", "volts": 5.0}],
+                           loads=[{"plus": "SW", "minus": "UG"}])
+        by, rows = self.run_wires([("k", "output", {"mains": True})], [], [("k", usbmix)],                 # Z-N3-class
+                                  [("k:L_OUT", "csb1:IN_POS"), ("k:SW", "csb1:JACK")])
+        for wire, pin in (("W1", "L_OUT"), ("W2", "SW")):
+            self.assertNotIn(cc.OK, [v for _c, v in by[wire]], pin)
+            self.assertIn(("mains side", cc.CANNOT), by[wire], pin)
+        drives = [{"plus": "V_POS", "minus": "V_NEG"}]
+        for psu in (self.part("psuearth", [("AC_L", "power_in", 264.0), ("GND", "passive", 264.0), ("VOUT", "power_out", None)]),       # X-S-out-rated
+                    self.part("psu125", [("AC_L", "power_in", 125.0), ("GND", "passive", 125.0), ("V_POS", "power_out", None),
+                                         ("V_NEG", "passive", None)], drives=drives)):                                            # X-S-line-edge
+            by, _rows = self.run_wires([], [], [("psu", psu)], [("psu:GND", "csb1:IN_POS")])
+            self.assertEqual(by["W1"], [("mains", cc.SKIP)], psu.id)
+        unrated = self.part("psuU0", [("AC_L", "power_in", None), ("AC_N", "passive", None), ("V_POS", "power_out", None),
+                                      ("V_NEG", "passive", None)], drives=drives)
+        for unfed in (True, False):                                                                         # Z261-5
+            by, rows = self.run_wires([], [], [("psu", unrated)], [("psu:AC_L", "csb1:IN_POS"), ("psu:V_POS", "csb1:JACK")], unfed=unfed)
+            self.assertNotIn(cc.OK, [v for _c, v in by["W1"]], unfed)
+            self.assertIn("whether pin AC_L is the supply's mains input or low voltage",
+                          next(r for r in rows if r.subject.startswith("W1 ") and r.check == "mains side").missing[0])
+            self.assertIn(("wire current", cc.OK), by["W2"], unfed)                                          # its output: checked
+
+    def test_sides_worked_out_once_per_run_give_the_same_rows(self) -> None:
+        devices = [("strip", "power"), ("rly", "output"), ("ld", "output")]
+        links = [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC), ("psu", "rly", self.DC), ("rly", "ld", self.DC)]
+        self.run_wires(devices, links, [("rly", self.relay())],
+                       [("rly:NO", "csb1:IN_POS", {"link": "rly -> ld"}), ("rly:A1", "csb1:JACK", {"link": "psu -> rly"})])
+        sides = cc.mains_sides(self.w.system)
+        for wire in self.w.wires:
+            self.assertEqual(wc.check_wire(self.w, wire), wc.check_wire(self.w, wire, sides))
+            self.assertEqual(wc.mains_reason(self.w, wire), wc.mains_reason(self.w, wire, sides))
+
+
 if __name__ == "__main__":
     unittest.main()

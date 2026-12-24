@@ -28,8 +28,9 @@ pin's electrical type from the parts library:
   the check reads CANNOT CHECK naming the missing fact, never a silent pass (D-001). On mains every pin of a
   part that is not mains-side is compared, return pins, outputs and terminals included: ERROR when the part
   file rates the part for low voltage, CANNOT CHECK when it says nothing. DCC is compared with every pin it
-  reaches, bridged pins included. A DC voltage not recorded, or a link downstream of mains whose
-  voltage cannot be told, reads CANNOT CHECK. Line, neutral and earth are one mains domain here;
+  reaches, bridged pins included. A DC voltage not recorded, or a link whose voltage cannot be told
+  (cirkitt_checks.mains_doubt: out of or into a device downstream of mains, or from a fuse or switch into a
+  mains-side device), reads CANNOT CHECK. Line, neutral and earth are one mains domain here;
 - D-267 (SAFETY), checked first: nothing is wired to a Raspberry Pi's header pins. A wire may end only on
   the Pi's USB-A host ports (to a USB device port of another part), its USB-C power input (PWR_IN from the
   5 V plus pin of a Pi supply part, GND from its minus) or its fan, PCIe (J20) and RTC battery connectors
@@ -916,7 +917,7 @@ def _supply_input_sides(system: ls.System, ident: str, part: cm.Part, sides: Tup
         elif pin.v_max is not None and pin.v_max >= cc.MAINS_MIN_V:
             out[pin.name] = ("unknown", f"part file {part.id}: whether pin {pin.name}, rated {pin.v_max:g} V, is the "
                                         "supply's mains input or low voltage (check its datasheet)")
-        elif (feeds and pin.v_max is None and pin.type not in LOGIC_TYPES
+        elif (pin.v_max is None and pin.type not in LOGIC_TYPES              # fed or not (#261 Z261-5)
               and (pin.name in bare or not _marked_low(part, pin))):
             out[pin.name] = ("unknown", f"part file {part.id}: whether pin {pin.name} is the supply's mains input or "
                                         "low voltage (v_max on the pin)")
@@ -954,17 +955,48 @@ def pin_sides(system: ls.System, ident: str, part: cm.Part, sides: Tuple[Set[str
     return out
 
 
+def _passing(system: ls.System, ident: str) -> List[str]:
+    """``ident`` and every device behind it, down to the low supplies, when cc.passes_low holds for it."""
+    out = [ident]
+    for feed in cc.power_feeds(system, ident):
+        if not cc._low_supply(system.devices[feed.src]):
+            out += [i for i in _passing(system, feed.src) if i not in out]
+    return out
+
+
+def link_mains(wiring: cm.Wiring, link: ls.Link, mains: Set[str]) -> str:
+    """cirkitt_checks.mains_reason for a wire that details ``link``, read with the wiring files (Ron's ruling 3
+    on #261). The link checks hold a dc link into a mains-side device in doubt when the device it leaves only
+    passes a low supply's dc on by the system file (cc.through_low): a fuse holder, a switch, an e-stop. Here
+    the part placed for that device is known. When it, or a device behind it, is placed as a part that is more
+    than a way through (_only_passes: typed pins, a port), the files show a relay, an inverter or a board, and
+    what leaves it into a mains-side device is mains by its place, as before (#261 N261-1): an ERROR on that
+    wire stays an ERROR. The wire checks read this too, so the two never disagree."""
+    system = wiring.system
+    reason = cc.mains_reason(system, link, mains)
+    if reason or not cc.through_low(system, link, mains):
+        return reason
+    for ident in _passing(system, link.src):
+        place = wiring.places.get(ident)
+        if place is not None and place.system and not _only_passes(wiring.parts[place.part]):
+            return (f"on the mains side, at {system.devices[link.dst].title}: part file {place.part} does not show "
+                    f"that {system.devices[ident].title} only passes its supply on")
+    return ""
+
+
 def _link_domain(wiring: cm.Wiring, link: ls.Link, wire: cm.Wire, sides: Tuple[Set[str], Set[str]]
                  ) -> Optional[_Domain]:
     """The domain ``link`` gives a wire that details it, or None (a logic link, or the return of a DC link)."""
     system = wiring.system
     origin = f"wire {wire.id} on link {link.src} -> {link.dst}"
-    reason = cc.mains_reason(system, link, sides[0])
+    reason = link_mains(wiring, link, sides[0])
     if reason:
         return _Domain("mains", None, f"{origin} ({reason})")
-    need = cc.mains_unsure(system, link, sides)
+    why, need = cc.mains_doubt(system, link, sides)
     if need:
-        return _Domain("unknown", None, need[0])
+        # Out of a device in doubt: downstream of mains. Into one, or through a fuse into a mains-side device
+        # (Z261-2, ruling 3): the doubt is the wire's own link.
+        return _Domain("unknown", None, need[0], doubt=why != cc.MAINS_UNSURE_TEXT)
     if link.elec.net == "dcc":
         return _Domain("dcc", link.elec.volts, origin)                         # R3-N5: the link's volts count
     if link.elec.net == "dc" and not any(_is_return(wiring, r) for r in (wire.a, wire.b)):
@@ -1471,11 +1503,13 @@ _rules_above = run_erc
 
 
 def run_erc(wiring: cm.Wiring) -> List[Finding]:       # noqa: F811
-    """Every rule: the voltage-domain rule (D-612, SAFETY) first, then the rules that the function of this name
-    above lists. The rule is added here, and its section sits here, so that the lines above this section stay
-    as main has them: main and #261 both add a rule to this file, and placed like this they merge with no
-    conflict and no rule lost."""
-    return check_domains(wiring) + _rules_above(wiring)
+    """Every rule: the rules that the function of this name above lists, with the voltage-domain rule (D-612,
+    SAFETY) put in after the D-267 rows, which stay first. The rule is added here, and its section sits here,
+    so that the lines above this section stay as main has them: main and #261 both add a rule to this file,
+    and placed like this they merge with no conflict and no rule lost."""
+    first, rules = check_pi_header(wiring), _rules_above(wiring)
+    at = len(first) if rules[:len(first)] == first else 0
+    return rules[:at] + check_domains(wiring) + rules[at:]
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

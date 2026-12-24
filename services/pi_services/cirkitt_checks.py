@@ -86,7 +86,7 @@ import math
 import pathlib
 import sys
 import tomllib
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
 from services.pi_services import cirkitt_wire as cw
@@ -517,6 +517,10 @@ MAINS_MIN_V = 30.0       # a link or supply above this many volts is treated as 
 MAINS_TEXT = "Mains wiring follows the electrical code; it is outside these checks."
 MAINS_UNSURE_TEXT = ("Downstream of mains with no recorded voltage: it may be mains, so no row reads OK "
                      "until its voltage is recorded.")
+MAINS_INTO_TEXT = ("It enters a device that is downstream of mains with no recorded voltage: that device may be on "
+                   "mains, so no row of this link reads OK until its voltage is recorded.")
+MAINS_THROUGH_TEXT = ("It enters a mains-side device from a device that records no voltage of its own: it may be the "
+                      "low-voltage feed it looks like, or mains, so no row reads OK.")
 
 
 def _low_supply(device: ls.Device) -> bool:
@@ -554,6 +558,46 @@ def _low_feed(system: ls.System, link: ls.Link) -> bool:
     relay), the link that enters the mains-side device is mains by its place again (#261 N261-1), because a
     device that records no voltage of its own cannot vouch for what leaves it."""
     return link.kind == "power" and link.elec.net == "dc" and _low_supply(system.devices[link.src])
+
+
+def _low_dc(link: ls.Link) -> bool:
+    """A dc power link that records no volts above MAINS_MIN_V."""
+    return (link.kind == "power" and link.elec.net == "dc"
+            and (link.elec.volts is None or link.elec.volts <= MAINS_MIN_V))
+
+
+def passes_low(system: ls.System, ident: str, mains: Set[str], _seen: Tuple[str, ...] = ()) -> List[ls.Device]:
+    """The low supplies behind device ``ident`` when the file shows it only passes their dc on (a fuse holder, a
+    switch or an e-stop drawn as a system device, Ron's ruling 3 on #261): a device of kind power with no supply
+    facts of its own, not on the mains side, that draws nothing itself (no draw_a: a relay coil or an inverter
+    draws), that no logic link controls (no logic link into it: a relay module has one) and that makes no DCC,
+    whose every feed (power_feeds) is a dc power link, at MAINS_MIN_V or less when it records volts, from a
+    supply that records a low supply_v or from another such device. [] when any of that fails: one feed of
+    another sort (an ac link, an untagged or dcc link, more than MAINS_MIN_V, a source nothing vouches for, a
+    loop) and the device vouches for nothing, as in #261 N261-1."""
+    device = system.devices[ident]
+    feeds = power_feeds(system, ident)
+    if (device.kind != "power" or _is_supply(device) or ident in mains or ident in _seen or not feeds
+            or device.elec.draw_a is not None or device.elec.dcc_source
+            or any(l.dst == ident and l.kind == "logic" for l in system.links)):
+        return []
+    found: List[ls.Device] = []
+    for feed in feeds:
+        source = system.devices[feed.src]
+        behind = [source] if _low_supply(source) else passes_low(system, feed.src, mains, _seen + (ident,))
+        if not _low_dc(feed) or not behind:
+            return []
+        found += [d for d in behind if d not in found]
+    return found
+
+
+def through_low(system: ls.System, link: ls.Link, mains: Set[str]) -> List[ls.Device]:
+    """The low supplies behind ``link`` when it is a dc power link into a mains-side device from a device that
+    only passes a low supply's dc on (passes_low): [] otherwise. Such a link is not mains by its place and never
+    reads OK: it is held in doubt (mains_doubt), because the device between records no voltage of its own."""
+    if not _low_dc(link) or link.dst not in mains:
+        return []
+    return passes_low(system, link.src, mains)
 
 
 def mains_sides(system: ls.System) -> Tuple[Set[str], Set[str]]:
@@ -626,35 +670,57 @@ def _net_told(system: ls.System, link: ls.Link) -> str:
             "for its mains one)")
 
 
-def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str], Set[str]]] = None) -> List[str]:
-    """The facts to record when ``link`` may be mains and its voltage cannot be told: a power link (or one
-    tagged with a power net) out of an unsure device. Volts on the link do not clear it: the link's tags are
-    what is in doubt (#261 round 3 F5). [] otherwise."""
+def mains_doubt(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str], Set[str]]] = None
+                ) -> Tuple[str, List[str]]:
+    """(why, the facts to record) when ``link`` may be mains and its voltage cannot be told; ("", []) otherwise.
+    A power link, or one tagged with a power net:
+    - out of an unsure device (MAINS_UNSURE_TEXT). Volts on the link do not clear it: the link's tags are what
+      is in doubt (#261 round 3 F5);
+    - into an unsure device (MAINS_INTO_TEXT, #261 Z261-2), unless it is a dc power link straight from a supply
+      that itself records a low supply_v (_low_feed, the one exemption a link into a mains-side device has);
+    - into a mains-side device from a device that only passes a low supply's dc on (MAINS_THROUGH_TEXT,
+      through_low; Ron's ruling 3 on #261): no fact in the file says what that device passes on, so the row
+      asks for the feed to be drawn straight from the supply."""
     if link.kind != "power" and link.elec.net not in ("ac", "dc", "dcc"):
-        return []
+        return "", []
     sides = mains_sides(system) if sides is None else sides
     if mains_reason(system, link, sides[0]):
-        return []
+        return "", []
     if _net_not_told(system, link, sides[0]):
-        return [_net_told(system, link)]
-    if link.src not in sides[1]:
-        return []
-    return mains_unsure_facts(system, link.src, sides)
+        return MAINS_UNSURE_TEXT, [_net_told(system, link)]
+    if link.src in sides[1]:
+        return MAINS_UNSURE_TEXT, mains_unsure_facts(system, link.src, sides)
+    if link.dst in sides[1] and not _low_feed(system, link):
+        return MAINS_INTO_TEXT, mains_unsure_facts(system, link.dst, sides)
+    behind = through_low(system, link, sides[0])
+    if behind:
+        between, names = system.devices[link.src].title, ", ".join(d.title for d in behind)
+        return MAINS_THROUGH_TEXT, [f"{describe(system, link)}: what {between} passes on ({between} records no voltage "
+                                    f"of its own): draw this feed as a dc link straight from its supply ({names}), "
+                                    f"and keep {between} in the wiring file"]
+    return "", []
+
+
+def mains_unsure(system: ls.System, link: ls.Link, sides: Optional[Tuple[Set[str], Set[str]]] = None) -> List[str]:
+    """The facts to record when ``link`` may be mains and its voltage cannot be told (mains_doubt). [] otherwise."""
+    return mains_doubt(system, link, sides)[1]
 
 
 def mains_reason(system: ls.System, link: ls.Link, devices: Optional[Set[str]] = None) -> str:
     """Why ``link`` is mains, "" when it is not: its net (ac), its place (it leaves or enters a mains-side
     device, whatever its net or kind) or its volts (above MAINS_MIN_V). By place, not mains: the dc or dcc
     output of a low supply on the mains side, and a dc link straight from a supply that records a low supply_v
-    into a mains-side device (_low_feed; a link from any other device into a mains-side one is mains); an
-    untagged link out of such a supply cannot be told (mains_unsure)."""
+    into a mains-side device (_low_feed). A dc link into a mains-side device from a device that only passes such
+    a supply's dc on (through_low) is not mains by its place either, but it is held in doubt (mains_doubt); a
+    link from any other device into a mains-side one is mains. An untagged link out of a low supply on the mains
+    side cannot be told (mains_doubt)."""
     if link.elec.net == "ac":
         return "net ac"
     devices = mains_devices(system) if devices is None else devices
     power = link.kind == "power" or link.elec.net in ("ac", "dc", "dcc")
     # A logic link into a relay is not mains; a low supply's own output, and its own dc link into an inverter, neither.
     ends = [link.src] if not (_low_output(system, link) or _net_not_told(system, link, devices)) else []
-    ends += [link.dst] if power and not _low_feed(system, link) else []
+    ends += [link.dst] if power and not _low_feed(system, link) and not through_low(system, link, devices) else []
     for end in ends:
         if end in devices:
             return f"on the mains side, at {system.devices[end].title}"
@@ -1698,6 +1764,78 @@ def check_trip_vs_supply(system: ls.System, link: ls.Link) -> Optional[Result]:
                   f"{_amps(link.elec.trip_a)} trip is within the supply's rating.")
 
 
+# -- rows about a device rest on its links (#261 Z261-1) ----------------------------------------
+# This section sits here, below the checks it wraps, and gives check_supply and check_regulator their final
+# meaning by taking over their names, so that the functions above keep the text main has: main added
+# check_regulator after this branch left it, and a change inside its lines would not merge.
+
+Sides = Tuple[Set[str], Set[str]]
+
+
+def link_held(system: ls.System, link: ls.Link, sides: Sides) -> List[str]:
+    """Why no row that rests on ``link`` may read OK, as facts for a CANNOT CHECK row: the link is mains
+    (mains_reason: its own rows are NOT CHECKED) or may be (mains_doubt: its own rows are CANNOT CHECK, and
+    these are the same facts). [] when the link is neither."""
+    reason = mains_reason(system, link, sides[0])
+    if reason:
+        return [f"{describe(system, link)}: this link is mains ({reason}), which is outside these checks"]
+    return mains_doubt(system, link, sides)[1]
+
+
+def held_back(row: Result, facts: Sequence[str], what: str) -> Result:
+    """``row`` when it does not read OK or no link it rests on is held (``facts`` empty); else the same row as
+    CANNOT CHECK naming those facts. FAIL, WARN and CANNOT CHECK rows are never changed."""
+    if row.verdict != OK or not facts:
+        return row
+    return Result(row.subject, row.check, CANNOT,
+                  f"{row.text.rstrip('.')}. Not read as OK: {what} mains or may be mains (see that link's own rows).",
+                  list(row.missing) + [f for f in dict.fromkeys(facts) if f not in row.missing])
+
+
+_supply_row, _regulator_rows = check_supply, check_regulator
+
+
+def check_supply(system: ls.System, device: ls.Device, sides: Optional[Sides] = None) -> Optional[Result]:   # noqa: F811
+    """The loads on a supply against its rating (the check_supply above). Its OK row is held back (held_back)
+    when a power link out of the supply is mains or may be, links tagged ac included: the total then rests on a
+    link these checks do not vouch for, or leaves a mains load out."""
+    row = _supply_row(system, device)
+    if row is None or row.verdict != OK:
+        return row
+    sides = mains_sides(system) if sides is None else sides
+    facts = [f for l in _power_out(system, device.id) for f in link_held(system, l, sides)]
+    return held_back(row, facts, "a power link out of this supply is")
+
+
+def check_regulator(system: ls.System, device: ls.Device, sides: Optional[Sides] = None) -> List[Result]:   # noqa: F811
+    """A board's regulator rows (the check_regulator above), with every OK row that rests on a held link held
+    back (held_back): a power link into the board, links tagged ac included, that is mains by its place or
+    volts or may be mains (link_held). A row rests on the held links when the same check on the system without
+    them does not give the same row: the regulator input, heat, current and rail voltage rows of a held feed.
+    The regulated rail row rests on every power link into the board. FAIL, WARN and CANNOT CHECK rows stay as
+    they are, and so do the rows of a feed that is not held (a dc link straight from a supply recording a low
+    supply_v, whose own rows are checked too)."""
+    rows = _regulator_rows(system, device)
+    if not any(row.verdict == OK for row in rows):
+        return rows
+    sides = mains_sides(system) if sides is None else sides
+    held = [(l, link_held(system, l, sides)) for l in power_feeds(system, device.id)]
+    facts = [f for _l, why in held for f in why]
+    if not facts:
+        return rows
+    gone = {id(l) for l, why in held if why}
+    without = replace(system, links=tuple(l for l in system.links if id(l) not in gone))
+    same = [(r.check, r.text) for r in _regulator_rows(without, device) if r.verdict == OK and r.check != "regulated rail"]
+    out: List[Result] = []
+    for row in rows:
+        if row.verdict == OK and (row.check, row.text) in same:
+            same.remove((row.check, row.text))             # it reads the same without the held links
+            out.append(row)
+        else:
+            out.append(held_back(row, facts, "a power link into the board is"))
+    return out
+
+
 def run_checks(system: ls.System, source: str = "", settings: Optional[Mapping[str, object]] = None,
                settings_source: str = "") -> Report:
     """Every check over ``system``. ``settings`` (name: value), merged with the defaults, are used for
@@ -1728,14 +1866,14 @@ def _run_checks(system: ls.System, source: str) -> Report:
                         results.append(result)
             results.append(Result(describe(system, link), "mains", SKIP, mains_text(reason)))
             continue
-        need = mains_unsure(system, link, (mains, unsure))
+        why, need = mains_doubt(system, link, (mains, unsure))
         if need:
             # It may be mains (D-612 review M2): its checks run, no row reads OK, and it asks for its voltage.
             for check in checks:
                 result = check(system, link)
                 if result is not None and result.verdict != OK:
                     results.append(result)
-            results.append(Result(describe(system, link), "mains side", CANNOT, MAINS_UNSURE_TEXT, need))
+            results.append(Result(describe(system, link), "mains side", CANNOT, why, need))
             continue
         for check in checks:
             result = check(system, link)

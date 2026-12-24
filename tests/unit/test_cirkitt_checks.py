@@ -2012,18 +2012,23 @@ class Round9MainsTests(unittest.TestCase):
     def test_n1_a_relay_or_inverter_output_tagged_dc_is_mains_by_its_place(self) -> None:
         # The 12 V supply feeds the relay; the relay's own output goes on to a device marked mains = true. No
         # mains feed of the relay is recorded and the output is mis-tagged dc: the tag is what the place catches.
-        for ident, kind in (("relay", "output"), ("inv", "power")):
-            self.sides([(ident, kind, {}), ("load", "output", {"mains": True})],
+        # Round 10 (ruling 3): a device of kind power that draws nothing may be a fuse or an e-stop, so the inverter
+        # here records its draw, as a relay or an inverter does; without it the link is held in doubt, never OK
+        # (Round10ThroughTests).
+        for ident, kind, facts in (("relay", "output", {}), ("inv", "power", {"draw_a": 2.0})):
+            self.sides([(ident, kind, facts), ("load", "output", {"mains": True})],
                        [("psu", ident, self.DC), (ident, "load", self.DC)])
             self.mains_never_ok(ident, "load", "LOAD", ident)
             self.assertEqual(self.reason("psu", ident), "", ident)                 # the coil or battery side
             self.assertEqual(self.rows(f"PSU -> {ident.upper()}"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
 
     def test_n1_anything_between_the_supply_and_the_mains_side_device_ends_the_exemption(self) -> None:
-        # psu -> stop -> inv: the e-stop records no voltage of its own, so what leaves it is mains by its place.
+        # psu -> stop -> inv: the e-stop records no voltage of its own, so what leaves it never reads OK. Round 10
+        # (ruling 3): it is held in doubt, CANNOT CHECK, not called mains (Round10ThroughTests has the edges).
         self.sides([("stop", "power", {}), ("inv", "power", {}), ("fan", "output", {})],
                    [("psu", "stop", self.DC), ("stop", "inv", self.DC), ("inv", "fan", {"net": "ac"})])
-        self.mains_never_ok("stop", "inv", "INV")
+        self.assertEqual(self.reason("stop", "inv"), "")
+        self.assertEqual(self.rows("STOP -> INV"), [("mains side", cc.CANNOT)])
         self.assertEqual(self.reason("psu", "stop"), "")
         # The CSB1 behind the 12 V supply, into a 48 V supply (mains-side by its voltage).
         self.sides([("d2", "power", {"supply_v": 48.0})], [("csb1", "d2", self.DC)])
@@ -2060,6 +2065,284 @@ class Round9MainsTests(unittest.TestCase):
         strip[0][2]["mains"] = True                          # marked mains = true: its supply_v does not make it low
         mains, unsure = self.sides(strip, base + [("strip", "hub", {"net": "dc"})])
         self.assertEqual(self.reason("strip", "hub"), "on the mains side, at STRIP")
+
+
+REG_FACTS = {"regulator_v": 5.0, "regulator_w": 4.0, "regulator_vin_max": 15.0, "regulator_vin_low": 7.0,
+             "regulator_vin_high": 12.0, "regulator_dropout_v": 1.3, "regulator_a": 0.8}
+
+
+class Round10Tests(unittest.TestCase):
+    """#261 round 10 (Ron XXIII final review at 1ad687c, on main's regulator rows). Z261-1: a board's regulator
+    rows do not read OK on a feed link that is mains or may be. Z261-2: a power link into a device in doubt reads
+    CANNOT CHECK. The same for a supply's load row, found beside them."""
+
+    sides = Round8MainsTests.sides
+    reason = Round8MainsTests.reason
+    rows = Round8MainsTests.rows
+    DC = {"net": "dc", **FULL_LINK}
+    FEED = {"net": "dc", "volts": 9.0, "into": "regulator", "awg": 22, "length_m": 1.0, "current_a": 0.5}
+    NO_VOLTS = {k: v for k, v in FEED.items() if k != "volts"}
+
+    def board(self, devices, links, **facts):
+        self.sides(devices + [("brd", "controller", {**REG_FACTS, **facts})], links)
+        return {r.check: r for r in cc.run_checks(self.system).results if r.subject == "BRD"}
+
+    # Z261-1
+    def test_z1_a_regulator_fed_over_a_mains_link_never_reads_ok(self) -> None:
+        rows = self.board([("rly", "output", {"mains": True})], [("rly", "brd", self.FEED)])
+        self.assertEqual(self.reason("rly", "brd"), "on the mains side, at RLY")
+        for check in ("regulator input", "regulator current", "regulator heat", "regulated rail"):
+            self.assertEqual(rows[check].verdict, cc.CANNOT, check)
+            self.assertIn("this link is mains (on the mains side, at RLY)", rows[check].missing[-1], check)
+            self.assertTrue(rows[check].missing[-1].startswith("P4 RLY -> BRD"), rows[check].missing)
+        self.assertIn("RLY gives 9 V: within the recommended 7 to 12 V", rows["regulator input"].text)   # the same fact
+        self.assertIn("Not read as OK", rows["regulator input"].text)
+        # Mains by its volts: 48 V into a regulator that takes 60 V.
+        rows = self.board([("box", "power", {})], [("box", "brd", {**self.FEED, "volts": 48.0})],
+                          regulator_vin_max=60.0, regulator_vin_high=50.0, regulator_w=80.0)
+        self.assertEqual(self.reason("box", "brd"), "48 V, above 30 V")
+        self.assertEqual({c: r.verdict for c, r in rows.items()},
+                         {"regulator input": cc.CANNOT, "regulator heat": cc.CANNOT, "regulator current": cc.CANNOT,
+                          "regulated rail": cc.CANNOT})
+        self.assertIn("this link is mains (48 V, above 30 V)", rows["regulator input"].missing[-1])
+
+    def test_z1_a_regulator_fed_from_a_device_in_doubt_never_reads_ok(self) -> None:
+        rows = self.board([("box", "power", {"supply_a": 2.0})], [("mains", "box", {"net": "ac"}), ("box", "brd", self.FEED)])
+        self.assertIn(("mains side", cc.CANNOT), self.rows("BOX -> BRD"))
+        fact = "BOX: its output voltage (supply_v), or mains = true if it passes mains on"
+        for check in ("regulator input", "regulator current", "regulator heat", "regulated rail"):
+            self.assertEqual(rows[check].verdict, cc.CANNOT, check)
+            self.assertIn(fact, rows[check].missing, check)
+        # The rail rows of a supply on USB or the 5V pin, the same.
+        for into in ("usb", "5v"):
+            rows = self.board([("box", "power", {"supply_a": 2.0})],
+                              [("mains", "box", {"net": "ac"}), ("box", "brd", {**self.FEED, "volts": 5.0, "into": into})])
+            self.assertEqual((rows["rail voltage"].verdict, rows["regulated rail"].verdict), (cc.CANNOT, cc.CANNOT), into)
+            self.assertIn(fact, rows["rail voltage"].missing, into)
+            self.assertIn("BOX puts 5 V on", rows["rail voltage"].text, into)
+
+    def test_z1_fail_and_warn_rows_of_a_held_feed_stay(self) -> None:
+        doubt = [("mains", "box", {"net": "ac"})]
+        rows = self.board([("box", "power", {"supply_a": 2.0})], doubt + [("box", "brd", {**self.FEED, "volts": 24.0})])
+        self.assertEqual(rows["regulator input"].verdict, cc.FAIL)                           # above the 15 V maximum
+        rows = self.board([("box", "power", {"supply_a": 2.0})], doubt + [("box", "brd", {**self.FEED, "volts": 13.0})],
+                          regulator_w=1.0, regulator_a=0.3)
+        self.assertEqual({c: r.verdict for c, r in rows.items()},
+                         {"regulator input": cc.WARN, "regulator heat": cc.WARN, "regulator current": cc.WARN,
+                          "regulated rail": cc.CANNOT})
+        self.assertNotIn("Not read as OK", rows["regulator heat"].text)                      # a WARN row is not reworded
+        rows = self.board([("box", "power", {"supply_a": 2.0})], doubt + [("box", "brd", {**self.FEED, "volts": 12.0, "into": "5v"})])
+        self.assertEqual(rows["rail voltage"].verdict, cc.FAIL)
+        rows = self.board([("box", "power", {"supply_a": 2.0}), ("p5", "power", {"supply_v": 5.0})],
+                          doubt + [("box", "brd", {**self.FEED, "volts": 5.0, "into": "5v"}), ("p5", "brd", {**self.DC, "into": "usb"})])
+        self.assertEqual(rows["regulated rail"].verdict, cc.WARN)                            # two supplies on the rail
+        rail = [(r.text.split(" ")[0], r.verdict) for r in cc.run_checks(self.system).results if r.check == "rail voltage"]
+        self.assertEqual(rail, [("P5", cc.OK), ("BOX", cc.CANNOT)])                          # each by its own feed
+
+    def test_z1_a_clean_feed_still_reads_ok(self) -> None:
+        ok = {"regulator input": cc.OK, "regulator heat": cc.OK, "regulator current": cc.OK, "regulated rail": cc.OK}
+        rows = self.board([], [("psu", "brd", self.FEED)])
+        self.assertEqual({c: r.verdict for c, r in rows.items()}, ok)
+        self.assertNotIn("Not read as OK", rows["regulator input"].text)
+        # The doubt cleared by the fact the row asked for: supply_v on the box.
+        rows = self.board([("box", "power", {"supply_v": 9.0, "supply_a": 2.0})],
+                          [("mains", "box", {"net": "ac"}), ("box", "brd", self.NO_VOLTS)])
+        self.assertEqual({c: r.verdict for c, r in rows.items()}, ok)
+        rows = self.board([("usb5", "power", {"supply_v": 5.0})], [("usb5", "brd", {**self.DC, "current_a": 0.5, "into": "usb"})])
+        self.assertEqual({c: r.verdict for c, r in rows.items()}, {"rail voltage": cc.OK, "regulated rail": cc.OK})
+        # The one exemption a link into a mains-side device has (N261-1): a dc link straight from a recorded low
+        # supply is checked, and so are the regulator rows it feeds, though the board has an ac link out.
+        rows = self.board([("fan", "output", {})], [("psu", "brd", self.NO_VOLTS), ("brd", "fan", {"net": "ac"})],
+                          regulator_w=8.0)
+        self.assertIn("brd", cc.mains_devices(self.system))
+        self.assertEqual({c: r.verdict for c, r in rows.items()}, ok)
+
+    def test_z1_the_rail_row_rests_on_every_power_link_into_the_board(self) -> None:
+        # A clean 5 V supply on USB and an ac link into the same board: the USB row is the supply's own, the rail
+        # row would say "no supplies back-feed each other" with a mains link left out of it.
+        rows = self.board([("usb5", "power", {"supply_v": 5.0})],
+                          [("usb5", "brd", {**self.DC, "current_a": 0.5, "into": "usb"}), ("mains", "brd", {"net": "ac"})])
+        self.assertEqual(rows["rail voltage"].verdict, cc.OK)
+        self.assertEqual(rows["regulated rail"].verdict, cc.CANNOT)
+        self.assertIn("MAINS -> BRD", rows["regulated rail"].missing[-1])
+        self.assertIn("this link is mains (net ac)", rows["regulated rail"].missing[-1])
+
+    # A supply's load row, beside Z261-1
+    def test_e_a_supply_load_row_never_reads_ok_on_a_link_that_is_mains_or_in_doubt(self) -> None:
+        load = lambda title: {r.check: r for r in cc.run_checks(self.system).results if r.subject == title}["supply load"]
+        self.sides([("ups", "power", {"supply_a": 5.0}), ("fan", "output", {})],
+                   [("mains", "ups", {"net": "ac"}), ("ups", "fan", self.DC)])
+        self.assertEqual(load("UPS").verdict, cc.CANNOT)                                     # 3 A of 5 A, in doubt
+        self.assertIn("3.00 A of 5.00 A (60%). Not read as OK", load("UPS").text)
+        self.assertIn("UPS: its output voltage (supply_v), or mains = true if it passes mains on", load("UPS").missing)
+        self.assertEqual(load("PSU").verdict, cc.OK)                                         # the bench's own 12 V supply
+        self.sides([("ups", "power", {"supply_a": 2.0}), ("fan", "output", {})],
+                   [("mains", "ups", {"net": "ac"}), ("ups", "fan", self.DC)])
+        self.assertEqual(load("UPS").verdict, cc.FAIL)                                       # 3 A of 2 A stays FAIL
+        self.sides([("s48", "power", {"supply_v": 48.0, "supply_a": 5.0}), ("fan", "output", {})], [("s48", "fan", self.DC)])
+        self.assertEqual(load("S48").verdict, cc.CANNOT)
+        self.assertIn("this link is mains (on the mains side, at S48)", load("S48").missing[0])
+        # A strip recording 5 V with an ac link out: the total leaves the mains load out.
+        self.sides([("strip", "power", {"supply_v": 5.0, "supply_a": 5.0}), ("fan", "output", {}), ("hub", "output", {})],
+                   [("mains", "strip", {"net": "ac"}), ("strip", "fan", {"net": "ac"}), ("strip", "hub", self.DC)])
+        self.assertEqual(load("STRIP").verdict, cc.CANNOT)
+        self.assertIn("STRIP -> FAN", load("STRIP").missing[0])
+        self.assertEqual([c for c, _v in self.rows("STRIP -> HUB")], ["wire current", "voltage drop"])   # its own row: checked
+        # A link from the 12 V supply into a device in doubt (Z261-2), tagged dcc: the supply's total rests on it.
+        self.sides([("ups", "power", {"supply_a": 5.0})], [("mains", "ups", {"net": "ac"}), ("psu", "ups", {"net": "dcc", **FULL_LINK, "current_a": 0.5})])
+        self.assertEqual(load("PSU").verdict, cc.CANNOT)
+
+    # Z261-3: the 30 V bound of a low supply (mutants Z-LS-anyv, Z-LS-edge)
+    def test_z3_a_supply_above_30_v_is_no_low_supply_whatever_volts_its_link_records(self) -> None:
+        lamp = {"kind": "logic", "volts": 5.0, "resistor_ohm": 220.0, "pin_limit_a": 0.02}
+        for volts in (48.0, 30.5):
+            mains, _unsure = self.sides([("src", "power", {"supply_v": volts}), ("rb", "controller", {}), ("ind", "output", {})],
+                                        [("src", "rb", {**self.DC, "volts": 12.0}), ("rb", "ind", lamp)])
+            self.assertLessEqual({"src", "rb"}, mains, volts)
+            for title in ("SRC -> RB", "RB -> IND"):
+                self.assertIn(("mains", cc.SKIP), self.rows(title), (volts, title))
+                self.assertNotIn(cc.OK, [v for _c, v in self.rows(title)], (volts, title))
+        mains, unsure = self.sides([("src", "power", {"supply_v": 30.0}), ("rb", "controller", {}), ("ind", "output", {})],
+                                   [("src", "rb", {**self.DC, "volts": 12.0}), ("rb", "ind", lamp)])
+        self.assertFalse({"src", "rb"} & (mains | unsure))
+        self.assertEqual(self.rows("SRC -> RB"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
+
+    # Z261-2
+    def test_z2_a_power_link_into_a_device_in_doubt_reads_cannot_check(self) -> None:
+        for doubt in ([("strip", "power", {})], [("strip", "power", {"supply_a": 5.0})]):
+            mains, unsure = self.sides(doubt + [("rly", "output", {}), ("ld", "output", {})],
+                                       [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC), ("psu", "rly", self.DC),
+                                        ("rly", "ld", self.DC)])
+            self.assertLessEqual({"strip", "ld"}, unsure)
+            self.assertNotIn("rly", mains | unsure)
+            self.assertEqual(self.rows("RLY -> LD"), [("mains side", cc.CANNOT)])
+            row = next(r for r in cc.run_checks(self.system).results if "RLY -> LD" in r.subject)
+            self.assertEqual(row.text, cc.MAINS_INTO_TEXT)
+            self.assertEqual(row.missing, ["STRIP: its output voltage (supply_v), or mains = true if it passes mains on"])
+            self.assertEqual(self.rows("PSU -> RLY"), [("wire current", cc.OK), ("voltage drop", cc.OK)])   # not held
+        # Its FAIL row stays: 3 A on 30 AWG.
+        self.sides([("strip", "power", {}), ("ld", "output", {})],
+                   [("mains", "strip", {"net": "ac"}), ("strip", "ld", self.DC), ("csb1", "ld", {**self.DC, "awg": 30})])
+        self.assertIn(("wire current", cc.FAIL), self.rows("CSB1 -> LD"))
+        self.assertIn(("mains side", cc.CANNOT), self.rows("CSB1 -> LD"))
+        self.assertNotIn(cc.OK, [v for _c, v in self.rows("CSB1 -> LD")])
+
+    def test_z2_only_a_dc_link_straight_from_a_recorded_low_supply_is_exempt(self) -> None:
+        base = [("mains", "ups", {"net": "ac"}), ("ups", "ld", self.DC)]
+        devices = [("ups", "power", {"supply_a": 5.0}), ("ld", "output", {})]
+        self.sides(devices, base + [("psu", "ld", self.DC)])
+        self.assertEqual(self.rows("PSU -> LD"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
+        for tags in ({**FULL_LINK}, {**self.DC, "net": "dcc"}, {**self.DC, "kind": "logic"}):
+            self.sides(devices, base + [("psu", "ld", tags)])
+            rows = self.rows("PSU -> LD")
+            self.assertIn(("mains side", cc.CANNOT), rows, tags)
+            self.assertNotIn(cc.OK, [v for _c, v in rows], tags)
+        for source in ({"supply_a": 3.0}, {"supply_v": 12.0, "mains": True}, {"supply_v": 30.5}, {}):
+            self.sides(devices + [("src", "power", source)], base + [("src", "ld", self.DC)])
+            rows = self.rows("SRC -> LD")
+            self.assertTrue({("mains side", cc.CANNOT), ("mains", cc.SKIP)} & set(rows), source)
+            self.assertNotIn(cc.OK, [v for _c, v in rows], source)
+        self.sides(devices + [("src", "power", {"supply_v": 30.0})], base + [("src", "ld", self.DC)])    # 30 V is low
+        self.assertEqual(self.rows("SRC -> LD"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
+        # A logic link is not held, in or out (README, Limits).
+        self.sides(devices, base + [("mega", "ld", {"kind": "logic", "volts": 5.0, "resistor_ohm": 220.0, "pin_limit_a": 0.02})])
+        self.assertEqual(self.rows("MEGA -> LD"), [("resistor and LED", cc.OK)])
+
+
+class Round10ThroughTests(unittest.TestCase):
+    """#261 round 10, Ron's ruling 3: a fuse holder, a switch or an e-stop drawn as a system device between a low
+    supply and a mains-side device. The link that enters the mains-side device reads CANNOT CHECK naming what is
+    missing: not NOT CHECKED (it is not shown to be mains) and never OK. What the files show on mains stays mains."""
+
+    sides = Round8MainsTests.sides
+    reason = Round8MainsTests.reason
+    rows = Round8MainsTests.rows
+    DC = Round10Tests.DC
+    RELAY = [("fuse", "power", {}), ("rly", "controller", {}), ("fan", "output", {})]
+    LINKS = [("psu", "fuse", DC), ("fuse", "rly", DC), ("rly", "fan", {"net": "ac"})]
+
+    def held(self, src="fuse", dst="rly", msg=None):
+        """The link reads the through row and nothing else; returns that row."""
+        self.assertEqual(self.reason(src, dst), "", msg)
+        self.assertEqual(self.rows(f"{src.upper()} -> {dst.upper()}"), [("mains side", cc.CANNOT)], msg)
+        return next(r for r in cc.run_checks(self.system).results if f"{src.upper()} -> {dst.upper()}" in r.subject)
+
+    def mains(self, src="fuse", dst="rly", msg=None):
+        self.assertIn("on the mains side, at ", self.reason(src, dst), msg)
+        rows = self.rows(f"{src.upper()} -> {dst.upper()}")
+        self.assertIn(("mains", cc.SKIP), rows, msg)
+        self.assertNotIn(cc.OK, [v for _c, v in rows], msg)
+
+    def test_r3_a_fuse_or_an_e_stop_before_a_mains_side_device_reads_cannot_check(self) -> None:
+        mains, unsure = self.sides(self.RELAY, self.LINKS)
+        self.assertIn("rly", mains)
+        self.assertNotIn("fuse", mains | unsure)
+        row = self.held()
+        self.assertEqual(row.text, cc.MAINS_THROUGH_TEXT)
+        self.assertEqual(row.missing, ["P5 FUSE -> RLY (fuse-rly): what FUSE passes on (FUSE records no voltage of its own): draw "
+                                       "this feed as a dc link straight from its supply (PSU), and keep FUSE in the wiring file"])
+        self.assertEqual(self.rows("PSU -> FUSE"), [("wire current", cc.OK), ("voltage drop", cc.OK)])
+        # The same into an inverter, a device marked mains = true, the outlet and a 48 V supply; 30 V on the link is low.
+        for devices, links, dst in (([("fuse", "power", {}), ("inv", "power", {}), ("fan", "output", {})],
+                                     [("psu", "fuse", self.DC), ("fuse", "inv", self.DC), ("inv", "fan", {"net": "ac"})], "inv"),
+                                    ([("fuse", "power", {}), ("ld", "output", {"mains": True})], [("psu", "fuse", self.DC), ("fuse", "ld", self.DC)], "ld"),
+                                    ([("fuse", "power", {})], [("psu", "fuse", self.DC), ("fuse", "mains", self.DC)], "mains"),
+                                    ([("fuse", "power", {}), ("s48", "power", {"supply_v": 48.0})], [("psu", "fuse", self.DC), ("fuse", "s48", self.DC)], "s48"),
+                                    (self.RELAY, [self.LINKS[0], ("fuse", "rly", {**self.DC, "volts": 30.0}), self.LINKS[2]], "rly")):
+            self.sides(devices, links)
+            self.held("fuse", dst, dst)
+        # Two in a row, and two low supplies behind one: every one is named.
+        self.sides(self.RELAY + [("stop", "power", {})], [("psu", "stop", self.DC), ("stop", "fuse", self.DC)] + self.LINKS[1:])
+        self.assertIn("straight from its supply (PSU)", self.held().missing[0])
+        self.sides(self.RELAY + [("p5", "power", {"supply_v": 5.0})], self.LINKS + [("p5", "fuse", self.DC)])
+        self.assertIn("straight from its supply (PSU, P5)", self.held().missing[0])
+
+    def test_r3_its_fail_row_stays_and_its_checks_still_ask(self) -> None:
+        self.sides(self.RELAY, [self.LINKS[0], ("fuse", "rly", {**self.DC, "awg": 30}), self.LINKS[2]])
+        self.assertEqual(self.rows("FUSE -> RLY"), [("wire current", cc.FAIL), ("voltage drop", cc.FAIL), ("mains side", cc.CANNOT)])
+        self.sides(self.RELAY, [self.LINKS[0], ("fuse", "rly", {"net": "dc"}), self.LINKS[2]])
+        self.assertEqual({v for _c, v in self.rows("FUSE -> RLY")}, {cc.CANNOT})
+        self.assertIn("mains side", [c for c, _v in self.rows("FUSE -> RLY")])
+
+    def test_r3_a_feed_from_the_mains_side_keeps_it_mains(self) -> None:
+        for extra_devices, extra in (([], ("mains", "fuse", {"net": "ac"})), ([], ("mains", "fuse", {})), ([], ("mains", "fuse", {"net": "dc"})),
+                                     ([], ("mega", "fuse", {"kind": "logic", "net": "ac"})),
+                                     ([("s48", "power", {"supply_v": 48.0})], ("s48", "fuse", self.DC)),
+                                     ([("strip", "power", {"supply_a": 5.0})], ("strip", "fuse", self.DC)),     # in doubt
+                                     ([], ("fuse", "fan", {"net": "ac"})),                                       # an ac link leaves it
+                                     ([], ("rly", "fuse", self.DC))):                                            # a loop
+            self.sides(self.RELAY + extra_devices, self.LINKS + [extra] + ([("mains", "strip", {"net": "ac"})] if extra_devices[:1] == [("strip", "power", {"supply_a": 5.0})] else []))
+            self.mains(msg=extra)
+        self.sides([("fuse", "power", {"mains": True})] + self.RELAY[1:], self.LINKS)
+        self.mains()
+
+    def test_r3_only_a_dc_power_chain_from_a_recorded_low_supply_is_held(self) -> None:
+        for tags in ({**FULL_LINK}, {**self.DC, "net": "dcc"}, {**self.DC, "kind": "logic"}, {**self.DC, "volts": 30.5}):   # the link in
+            self.sides(self.RELAY, [self.LINKS[0], ("fuse", "rly", tags), self.LINKS[2]])
+            self.mains(msg=tags)
+        for tags in ({**FULL_LINK}, {**self.DC, "net": "dcc"}, {**self.DC, "volts": 30.5}, {**self.DC, "kind": "logic"}):   # its feed
+            self.sides(self.RELAY, [("psu", "fuse", tags)] + self.LINKS[1:])
+            self.mains(msg=tags)
+        for source in ({"supply_a": 3.0}, {"supply_v": 12.0, "mains": True}, {"supply_v": 30.5}, {}):       # what feeds it
+            self.sides(self.RELAY + [("src", "power", source)], [("src", "fuse", self.DC)] + self.LINKS[1:])
+            self.mains(msg=source)
+        self.sides(self.RELAY + [("batt", "power", {})], self.LINKS + [("batt", "fuse", self.DC)])           # one feed not vouched for
+        self.mains()
+        self.sides(self.RELAY, self.LINKS[1:])                                                               # nothing feeds it
+        self.mains()
+
+    def test_r3_only_a_device_that_just_passes_current_on_is_held(self) -> None:
+        for facts, kind in (({}, "controller"), ({}, "output"), ({"supply_a": 2.0}, "power"), ({"draw_a": 0.1}, "power"),
+                            ({"dcc_source": True}, "power")):
+            self.sides([("fuse", kind, facts)] + self.RELAY[1:], self.LINKS)
+            self.mains(msg=(kind, facts))
+        self.sides(self.RELAY, self.LINKS + [("mega", "fuse", {"kind": "logic"})])                           # something controls it
+        self.mains()
+        self.sides(self.RELAY, self.LINKS + [("fuse", "mega", {"kind": "logic"})])                           # it reports: still a fuse
+        self.held()
+        # The CSB1 behind the supply (a controller) feeding the relay: mains by its place, as in round 9.
+        self.sides(self.RELAY[1:], [("csb1", "rly", self.DC), self.LINKS[2]])
+        self.mains("csb1", "rly")
 
 
 if __name__ == "__main__":
