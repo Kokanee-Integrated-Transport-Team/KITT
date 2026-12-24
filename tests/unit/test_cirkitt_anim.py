@@ -68,5 +68,12 @@ class ColourTests(unittest.TestCase):
         self.assertEqual(by_amps, {"W1": canim.RED, "W2": canim.BLUE})
 
 
+class MainsColourTests(unittest.TestCase):
+    def test_a_mains_wire_stays_grey_in_the_current_colours(self) -> None:
+        # D-612 N4: the shading is against the low-voltage rating, which a mains wire is outside of.
+        wires = [SimpleNamespace(id="W1", a=("p", "A"), b=("q", "B"), awg=22)]
+        self.assertEqual(canim.wire_colours("current", wires, {"W1": 6.0}, {}, mains={"W1"}), {"W1": canim.GREY})
+
+
 if __name__ == "__main__":
     unittest.main()

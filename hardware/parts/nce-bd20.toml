@@ -15,6 +15,8 @@ notes = [
     "? Hole size, board dimensions and terminal pitch are not in the manual (Figure 3 shows a 4-way screw terminal and two mounting holes).",
 ]
 bridges = [["SENSE_IN", "SENSE_OUT"]]
+# The feeder passes through the sense hole with no electrical contact (B1 p.1), so these pins have no rating to record.
+track_through = ["SENSE_IN", "SENSE_OUT"]
 
 [mechanical]
 hole_notes = ["B1 Figure 3 shows two mounting holes; size and positions not given."]

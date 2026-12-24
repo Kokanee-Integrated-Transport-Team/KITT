@@ -271,5 +271,42 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(cc.active_settings(), cc.DEFAULTS)
 
 
+class MainsGroupTests(unittest.TestCase):
+    """D-612 F7: group nets are validated, and a group above 30 V is mains whatever its net."""
+
+    def test_an_unknown_group_net_is_refused(self) -> None:
+        with self.assertRaises(tr.RoutingError):
+            load_text(HEAD + '[[groups]]\nid = "m"\ntitle = "M"\ndraw = "#000000"\nnet = "AC"\n')
+
+    def test_a_group_above_30_v_is_not_checked(self) -> None:
+        text = (HEAD + '[[groups]]\nid = "hv"\ntitle = "HV"\ndraw = "#000000"\nnet = "lvdc"\nvolts = 120.0\n'
+                + run("H", "hv", "[[0, 0], [10, 0]]"))
+        r = load_text(text)
+        self.assertEqual([c.verdict for c in tr.check_run(r, r.run("H"))], [cc.SKIP])
+
+    def overloaded(self, net, volts):
+        text = (HEAD + f'[[groups]]\nid = "hv"\ntitle = "HV"\ndraw = "#000000"\nnet = "{net}"\nvolts = {volts}\n'
+                + run("H", "hv", "[[0, 0], [100, 0]]", awg=26, extra="current_a = 20.0"))
+        r = load_text(text)
+        return [(c.check, c.verdict) for c in tr.check_run(r, r.run("H"))]
+
+    def test_b6_an_overloaded_run_above_30_v_keeps_its_fail_rows(self) -> None:
+        # #261 R261-B6: before, one NOT CHECKED row and the two FAIL rows were lost.
+        fails = [("gauge vs current", cc.FAIL), ("voltage drop", cc.FAIL)]
+        self.assertEqual(self.overloaded("lvdc", 24.0), fails)
+        for net in ("lvdc", "dc", "logic"):
+            self.assertEqual(self.overloaded(net, 48.0), fails + [("electrical", cc.SKIP)], net)
+        self.assertEqual(self.overloaded("dcc", 48.0), [("drop at trip current", cc.FAIL), ("gauge at trip current", cc.FAIL),
+                                                        ("gauge vs current", cc.FAIL), ("electrical", cc.SKIP)])
+        self.assertEqual(self.overloaded("ac", 120.0), [("electrical", cc.SKIP)])
+
+    def test_b6_a_sound_run_above_30_v_never_reads_ok(self) -> None:
+        for net in ("lvdc", "bus"):
+            text = (HEAD + f'[[groups]]\nid = "hv"\ntitle = "HV"\ndraw = "#000000"\nnet = "{net}"\nvolts = 48.0\n'
+                    + run("H", "hv", "[[0, 0], [10, 0]]", awg=14, extra="current_a = 0.1"))
+            r = load_text(text)
+            self.assertEqual([c.verdict for c in tr.check_run(r, r.run("H"))], [cc.SKIP], net)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -66,15 +66,86 @@ python3 -m services.pi_services.cirkitt_checks
 ```
 
 Each result is OK, WARN, FAIL, CANNOT CHECK (with the facts it still needs) or NOT CHECKED (mains
-wiring). A fact that is not in the file is reported as missing; it is never guessed. The thresholds
-are adjustable settings (D-334): the defaults are the values in `docs/cirkitt-designer.md` 9.5, and
-`hardware/wiring/cirkitt-settings.toml`, when it exists, changes them for the command line, the
-routing report and the Cirkitt GUI. A value outside its recommended range on the strict side is flagged on every report; a value
-looser than its range is refused (D-578).
-Values in the file merge with the defaults, and each WARN value must not exceed its FAIL value: to
-tighten a FAIL value below its default WARN, set the WARN value too. A file that cannot be used stops
-the command line and the routing report (exit 2), and the GUI then gives no threshold verdicts.
-The checks are advice only and touch no hardware.
+wiring).
+
+**Mains and voltage domains.** Mains is found whatever the tags (D-612, #261): a device with `mains =
+true`, a supply with `supply_v` above 30 V, or a device that an `ac` link leaves (the outlet, an inverter, a
+relay, whatever feeds it) is on the mains side, and so is every device fed from it, except a supply whose
+`supply_v` is 30 V or less (a PSU). A supply of 30 V or less that an `ac` link leaves (a strip with a USB
+port) is on the mains side itself, but its links tagged `dc` or `dcc` are its low output and pass no mains
+on; an untagged one reads CANNOT CHECK. A link is mains when it is tagged `ac`, touches a mains-side device,
+or is above 30 V. One link into a mains-side device is not mains by its place: a `dc` power link that runs
+straight from a supply recording `supply_v` of 30 V or less (an inverter's battery side, a relay module's
+coil supply). Only that link is checked: with any device between the supply and the mains-side device, the
+link that enters the mains-side device never reads OK, because a device with no recorded voltage of its own
+does not vouch for what leaves it (#261 N261-1). What it reads depends on the device between (round 10,
+ruling 3 of the round 9 review). A device that the system file shows only passing current on (a fuse holder,
+a switch, an e-stop) is one of kind `power`, not on the mains side, with no `supply_v`, `supply_a` or
+`draw_a`, no `dcc_source = true` and no logic link into it, whose every feed is a `dc` power link of 30 V or
+less from a supply recording `supply_v` of 30 V or less, or from another such device. A `dc` power link of 30 V or less from such a device into a
+mains-side device reads `mains side` CANNOT CHECK, and so do its wires: not NOT CHECKED, because the files
+do not show it on mains, and not OK, because no fact in the file says what the device passes on. The row asks
+for the feed to be drawn as a `dc` link straight from the supply, with the fuse kept in the wiring file; that
+is the only way to clear it. In the ERC a wire of such a link is no longer judged as mains. It is judged as
+the DC that the link states (the voltage of the supply behind the fuse), so a pin that does not take that
+voltage is an ERROR as on any DC link, and a net with no ERROR reads CANNOT CHECK naming the same fact,
+never OK. With any other device
+between (a CSB1, a relay module with `draw_a` or a logic link into it, a device that the outlet or a device
+in doubt also feeds), or any other tag or kind on the link, the link is mains by its place whatever its tag:
+its rows and its wires' rows read NOT CHECKED, and the ERC judges a wire that details it as mains, so a
+low-voltage pin on that wire reads ERROR. The wire checks and the ERC also read the part placed for the
+device between and for every device behind it: when one is placed as anything but a part of two or more
+passive pins with no port (so as a relay or an inverter, with a typed pin or a port), the wire is mains again. A wire of such a link that reaches a mains pin (a contact of
+the relay, the outlet) is on mains by that pin whatever the link reads. Mains rows are NOT CHECKED:
+OK rows are dropped, WARN and FAIL rows stay. A device downstream of mains whose voltage cannot be told
+(a supply with no `supply_v`, or one whose links out are tagged `dc` or `dcc`, even with `volts` on them)
+gives its power links (and links tagged `ac`, `dc` or `dcc`), out of it and into it, and wires joined to it,
+a `mains side` CANNOT CHECK row asking for `supply_v` on the device where the doubt starts; no row of theirs
+reads OK (a link into it: #261 Z261-2). In the ERC a wire of a link into it from a device that is not in
+doubt itself is still judged as the DC or DCC that the link states: a pin that does not take it is an ERROR,
+and a net with no ERROR reads CANNOT CHECK. A wire of a link out of it has no voltage that can be judged. One link into it is still checked, the same one as for a mains-side
+device: a `dc` power link straight from a supply recording `supply_v` of 30 V or less. A row about a device
+rests on its links: a board's `regulator input`, `regulator heat`, `regulator current` and `rail voltage`
+rows do not read OK when their feed link is mains or held in doubt, its `regulated rail` row when any power
+link into the board is (links tagged `ac` included), and a supply's `supply load` row when any power link out
+of it is. A booster output's `supply vs trip current` row does not read OK
+when any power link that takes its current from the same supply is, behind a fuse too. Their FAIL and WARN rows stay; an OK row becomes CANNOT CHECK naming that link's fact (#261
+Z261-1). In the animation's current colours a wire that is mains or may be stays grey. A logic link
+counts as mains by place only when it leaves a mains-side device; a logic link that leaves or enters a device
+in doubt is not held back (see Limits). The ERC's voltage-domain rule reports a conductor that joins two domains
+(mains, DCC, DC of different voltages) as ERROR. On mains, every pin of a part rated for low voltage is ERROR, a power supply's output pins included; a pin rated 125 V or more (a PSU's AC input) is CANNOT CHECK, and an unrated pin is judged by the rest of its part file (below). The mains line is 125 V (D-658,
+`MAINS_RATED_V` in cirkitt_erc.py). On a mains-side part, a pin rated 125 V or more is on mains whatever its port or type, and a part-file mark on it gets a WARN. A pin the part file marks as low voltage (a
+`[[drives]]` or `[[loads]]` pin, a logic pin, or a pin rated below 30 V) is off mains, and mains onto it is ERROR; this includes a marked pin rated 30 V to 124.9 V. Such a rating does not say whether the pin is a low-voltage one (an SSR control input rated 32 V) or an under-rated mains contact (120 V), so anything it is wired to reads CANNOT CHECK, never OK, in the ERC and in the wire checks; for a correct SSR control wire that row stays, and the datasheet settles it. A pin marked only by a `[[loads]]` port or by its type, with no `v_max` at all, is in the same doubt (a mains lamp's L recorded as a load and a strip's outlet typed `output` have the same marks as an SSR's control input): anything it is wired to reads CANNOT CHECK asking for `v_max`, in the ERC and in the wire checks, until the part file rates the pin; a rating below 30 V settles it as low voltage (#261 N261-3). A `[[drives]]` pin needs no rating for this: the part file states that the part makes that DC or DCC output itself. An unmarked pin rated 30 V or more is on mains. A pin on mains is judged against the line: below it, ERROR; at or above it, CANNOT CHECK. An unmarked, unrated pin is CANNOT CHECK on a part that has low-voltage marks (a relay module's coil GND). On a part with no low-voltage marks it is on mains: the source (a mains-side device that no link feeds, the outlet) is not reported, and a part that a link feeds, or with no power link at all but joined to another one's mains (a strip, terminal block or receptacle), gets one CANNOT CHECK row per part asking for `v_max`, so a part file that leaves the rating out never reads cleaner than one that gives it. A wire is mains by its link, or by a pin of a mains-side device that is on mains (the same pin classes). On a part that is not mains-side, a pin reached by mains is ERROR when the part file rates it below the line or marks it or the part low voltage, and CANNOT CHECK when it does not say. The mains input of a PSU fed from the mains side is on mains even when no wire to the outlet is drawn: a pin rated 125 V or more that is not in a `[[drives]]` port. An unrated, unmarked pin of a PSU reads CANNOT CHECK, whether a link feeds the PSU or not (#261 Z261-5); only a PSU with a link into it, and none from the mains side or from a device in doubt, has no mains input. On DCC, every pin reached is judged, pins joined by a bridge included: a pin rated below the track voltage (`v_max`, or `volts` on its `[[loads]]` port) is ERROR, a rated pin with no track voltage recorded CANNOT CHECK, and an unrated one CANNOT CHECK unless it is a `[[loads]]` pin that takes DCC or a `track_through` pin (the feeder in a BD20's sense hole). On DC, the plus of a supply on its own minus, on a ground or on a load's return is ERROR (a short or reversed polarity); on the minus of another floating supply it is CANNOT CHECK (supplies in series are not added up). Every rated pin is compared, outputs included; DC on a pin that takes DCC (a track's rails) is ERROR, and an unrated pin that is not an output driving the net is CANNOT CHECK, one row per conductor. A USB pin takes 5 V. DC and DCC are followed through a part whose pins nothing in its file separates or joins (a fuse, a switch, a relay contact, a resistor, an LED): if something behind it may not take the voltage, or a DC plus reaches a return with no resistor in the path, the part gets one CANNOT CHECK. A wire whose link is one of several between the same two devices is judged by the one that brings power, whatever their order in the file; with more than one that brings power it reads CANNOT CHECK in the wire checks; the ERC reads CANNOT CHECK too unless a source on the wire's net is at the voltage of one of those links, which it then takes as the link meant. A `[[loads]]` port takes the kind its part file states; with no kind it takes DCC on a system device of kind `track` and DC elsewhere. 30 V is the
+CSA C22.1 extra-low-voltage limit as remembered (UNVERIFIED); it may only ever be lowered (D-578).
+Limits: line, neutral and earth are one mains domain; an outlet whose links are all tagged another net,
+with no `supply_v`, `mains = true` or `volts` above 30 V, is not found (a panel that feeds the outlet by an
+untagged link, for one: the outlet is found, the panel is not); an unrated supply with only a
+logic link out is not flagged; a logic link that leaves or enters a device in doubt (downstream of mains,
+voltage not recorded) keeps its OK rows, though the same link out of a mains-side device is NOT CHECKED; a
+relay or inverter recorded like a fuse (kind `power`, none of the facts above, and not placed or placed as a
+part with passive pins only) whose mains output is tagged `dc` into a mains-side device reads CANNOT CHECK
+at the link and on its wires, and the ERC judges those wires as the DC the link states, not as mains (a pin
+that takes that DC reads CANNOT CHECK, not ERROR), where a relay recorded with its `draw_a` or its control
+link reads NOT CHECKED and ERROR: neither reads OK; a controller between a low supply and a mains-side device (a
+Mega's 5 V pin feeding a relay module) still reads NOT CHECKED and ERROR; a wire with no link of its own
+keeps its OK rows when another wire on its net details a link that is mains or in doubt (the ERC reports
+the net); an unrated
+`[[drives]]` pin on a mains-side part is taken as the DC or DCC output its port states;
+behind an unsure supply, the unrated pins of a board with low-voltage marks and no `[[drives]]` port get no
+row from the ERC (the wire checks give them a `mains side` row); mains is not followed through a fuse or
+switch, whose own pins read CANNOT CHECK; two DCC outputs joined together are not reported. A fact that is not in the file is reported as missing; it is never
+guessed. The thresholds are adjustable settings (D-334): the defaults are the values in
+`docs/cirkitt-designer.md` 9.5, and `hardware/wiring/cirkitt-settings.toml`, when it exists, changes them
+for the command line, the routing report and the Cirkitt GUI. A value outside its recommended range on
+the strict side is flagged on every report; a value looser than its range is refused (D-578). Values in
+the file merge with the defaults, and each WARN value must not exceed its FAIL value: to tighten a FAIL
+value below its default WARN, set the WARN value too. A file that cannot be used stops the command line
+and the routing report (exit 2), and the GUI then gives no threshold verdicts. The checks are advice only
+and touch no hardware. A device downstream of an unrated supply is still checked against what its part
+file says: mains onto a Mega pin is ERROR whatever the supply; the unknown voltage only turns a pass into
+CANNOT CHECK, and that row names the supply to record. Protective earth onto a PSU's DC minus reads
+ERROR, like line or neutral. Not covered yet: a mains part placed only in a wiring file (not a system
+device) gives no mains domain.
 
 Fill in a fact once it is known. All are optional; numbers must be above 0. Lengths are one way, in
 metres (the report also shows feet and inches).
@@ -82,6 +153,7 @@ metres (the report also shows feet and inches).
 | On | Field | Meaning |
 |---|---|---|
 | device | `supply_v`, `supply_a` | a supply's output voltage and current rating |
+| device | `mains` | `true`: the device is on the mains side (an outlet, strip, relay or switch on mains) |
 | device | `draw_a` | worst-case current the device draws; on a track, the trains on it |
 | device | `regulator_v` | output of the board's own linear regulator (an Arduino's 5 V) |
 | device | `regulator_w` | that regulator's safe dissipation in watts, cited (it depends on the board's copper) |

@@ -556,7 +556,9 @@ class Canvas:
         flows = self.anim["flows"]
         if flows is None or self.model.wiring is None or self.model.scene is None:
             return None, None
-        colours = canim.wire_colours(self.anim["mode"], self.model.wiring.wires, flows.wire_amps, flows.pin_volts)
+        from services.pi_services import cirkitt_wirechecks as cwc
+        colours = canim.wire_colours(self.anim["mode"], self.model.wiring.wires, flows.wire_amps, flows.pin_volts,
+                                     set(cwc.mains_wires(self.model.wiring)))
         dot_map = None
         if self.anim["on"]:
             dot_map = {}

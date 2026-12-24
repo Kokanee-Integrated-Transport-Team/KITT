@@ -25,8 +25,13 @@ Per wire:
   (D-334). An accessory wire is a DC power wire fed from the accessory supply (_is_accessory).
 
 Results use cirkitt_checks' verdicts (OK, WARN, FAIL, CANNOT CHECK), and INFO for the colour note.
-A wire on a link with net ``ac`` (mains) is outside the low-voltage table: its checks still run, its OK
-rows are dropped, its WARN, FAIL and CANNOT CHECK rows stay, and it gets one ``mains`` NOT CHECKED row.
+A mains wire is outside the low-voltage table: one on a mains link (net ``ac``, a link that leaves or enters
+a mains-side device whatever its net, or a link above cirkitt_checks.MAINS_MIN_V), or one joined by its
+pins to a mains-side device (D-612). Its checks still run, its OK rows are dropped, its WARN and FAIL rows
+stay, a CANNOT CHECK row stays only for the wire's own gauge or length (the link's voltage, current and trip
+are not asked for: those checks are out of scope), and it gets one ``mains`` NOT CHECKED row. A wire whose link
+may be mains (cirkitt_checks.mains_doubt), or joined to a device or a pin that may be on mains, or whose link is
+one of several power links between the same devices, reads no OK row and gets a CANNOT CHECK row saying why.
 The thresholds are the cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5,
 adjustable up to the loose end of their recommended ranges (D-578) and stricter. Advice only.
 
@@ -35,7 +40,7 @@ Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library o
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Tuple
+from typing import Dict, List, Mapping, Optional, Set, Tuple
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_model as cm
@@ -72,16 +77,41 @@ def subject(wiring: cm.Wiring, wire: cm.Wire) -> str:
     return f"{wire.id} {cm.describe_pin(wiring, wire.a)} -> {cm.describe_pin(wiring, wire.b)}"
 
 
-def _link(wiring: cm.Wiring, wire: cm.Wire) -> Optional[ls.Link]:
-    if wire.link is None:
-        return None
-    return next((l for l in wiring.system.links if (l.src, l.dst) == wire.link), None)
+Sides = Tuple[Set[str], Set[str]]
 
 
-def wire_current(wiring: cm.Wiring, wire: cm.Wire) -> Tuple[Optional[float], List[str]]:
+def _links(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> List[ls.Link]:
+    """Every system link between the two devices of the link the wire details, the most severe first (mains, may
+    be mains, DCC, DC, no net, then logic links), never in file order (#261 R261-B9)."""
+    system = wiring.system
+    found = [l for l in system.links if (l.src, l.dst) == wire.link]
+    if len(found) < 2:
+        return found
+    sides = cc.mains_sides(system) if sides is None else sides
+    from services.pi_services import cirkitt_erc as ce     # here: it imports this package's checks first
+
+    def rank(link: ls.Link) -> int:
+        if ce.link_mains(wiring, link, sides[0]):
+            return 0
+        if cc.mains_unsure(system, link, sides):
+            return 1
+        return {"dcc": 2, "dc": 3}.get(link.elec.net, 4 if link.kind == "power" else 5)
+    return sorted(found, key=rank)
+
+
+def _link(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> Optional[ls.Link]:
+    return next(iter(_links(wiring, wire, sides)), None)
+
+
+def _power_links(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> List[ls.Link]:
+    """The links the wire may detail that bring power: with more than one, its current and voltage cannot be told."""
+    return [l for l in _links(wiring, wire, sides) if l.kind == "power" or l.elec.net in ("ac", "dc", "dcc")]
+
+
+def wire_current(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link] = None) -> Tuple[Optional[float], List[str]]:
     if wire.current_a is not None:
         return wire.current_a, []
-    link = _link(wiring, wire)
+    link = link if link is not None else _link(wiring, wire)
     if link is None:
         return None, [f"{wire.id}: its running current (current_a), or the system link it details (link)"]
     amps, missing = cc.link_current(wiring.system, link)
@@ -90,23 +120,143 @@ def wire_current(wiring: cm.Wiring, wire: cm.Wire) -> Tuple[Optional[float], Lis
     return amps, []
 
 
-def check_wire(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
-    rows = _wire_rows(wiring, wire)
-    link = _link(wiring, wire)
-    # Mains (AC): outside Cirkitt's low-voltage AWG table, as the link check already says
+def mains_reason(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> str:
+    """Why ``wire`` is mains, "" when it is not: its link is mains (cirkitt_erc.link_mains: net, place or
+    volts, as cirkitt_checks.mains_reason, read with the part files), or its net joins a pin of a mains-side
+    device (a wire with no link, D-612 F1)."""
+    from services.pi_services import cirkitt_erc as ce     # here: it imports this package's checks first
+    sides = cc.mains_sides(wiring.system) if sides is None else sides
+    link = _link(wiring, wire, sides)
+    if link is not None:
+        reason = ce.link_mains(wiring, link, sides[0])
+        if reason:
+            return reason
+    for place, _pin, side, _why in _sided_pins(wiring, wire, sides):
+        if side == "mains":
+            return f"on the mains side, joined to {wiring.places[place].title}"
+    return ""
+
+
+def _sided_pins(wiring: cm.Wiring, wire: cm.Wire, sides) -> List[Tuple[str, str, str, str]]:
+    """(place, pin, "mains" or "unknown", why) for each pin on the wire's net that is on mains by its place, or may
+    be: the ERC's own split (cirkitt_erc.pin_sides), so the two never disagree (R3-N3, R261-A1, R261-V1)."""
+    from services.pi_services import cirkitt_erc as ce     # here: it imports this package's checks first
+    out: List[Tuple[str, str, str, str]] = []
+    for place, pin in _net_pins(wiring, wire):
+        side = ce.pin_sides(wiring.system, place, wiring.part_of(place), sides).get(pin)
+        if side is not None:
+            out.append((place, pin) + side)
+    return out
+
+
+def _net_pins(wiring: cm.Wiring, wire: cm.Wire) -> Tuple[cm.PinRef, ...]:
+    """The pins on the wire's net. The nets are worked out once for a wiring and its wires, as mains_wires keeps its
+    answer: they were worked out again for every wire and every question."""
+    global _NETS_CACHE
+    if _NETS_CACHE is None or _NETS_CACHE[0] is not wiring or _NETS_CACHE[1] is not wiring.wires:
+        _NETS_CACHE = (wiring, wiring.wires, {wid: tuple(net.pins) for net in wiring.nets() for wid in net.wires})
+    return _NETS_CACHE[2].get(wire.id, ())
+
+
+_NETS_CACHE: Optional[Tuple[cm.Wiring, tuple, Dict[str, Tuple[cm.PinRef, ...]]]] = None
+
+
+def mains_wires(wiring: Optional[cm.Wiring]) -> List[str]:
+    """The ids of the wires that are mains (mains_reason) or may be (may_be_mains), for the animation's current
+    colours (D-612 N4): neither is shaded against the low-voltage rating (#261 round 10)."""
+    if wiring is None:
+        return []
+    global _MAINS_CACHE
+    if _MAINS_CACHE is not None and _MAINS_CACHE[0] is wiring and _MAINS_CACHE[1] is wiring.wires:
+        return list(_MAINS_CACHE[2])
+    sides = cc.mains_sides(wiring.system)
+    found = [wire.id for wire in wiring.wires
+             if mains_reason(wiring, wire, sides) or any(need for _why, need in may_be_mains(wiring, wire, sides))]
+    _MAINS_CACHE = (wiring, wiring.wires, tuple(found))         # the overlay asks on every render
+    return found
+
+
+_MAINS_CACHE: Optional[Tuple[cm.Wiring, tuple, Tuple[str, ...]]] = None
+
+
+def _unsure_joined(wiring: cm.Wiring, wire: cm.Wire, sides: Sides) -> List[str]:
+    """A wire whose net joins a pin of a device downstream of mains with no recorded voltage: what to record."""
+    if not sides[1]:
+        return []
+    for place, _pin in _net_pins(wiring, wire):
+        if place in sides[1]:
+            return cc.mains_unsure_facts(wiring.system, place, sides)
+    return []
+
+
+def _doubtful_pins(wiring: cm.Wiring, wire: cm.Wire, sides: Sides) -> List[str]:
+    """The pins on the wire's net that may be on mains though their device's voltage is known (a contact rated 120 V
+    in a [[loads]] port, R261-A1; an unrated pin of a PSU, R261-V1): the fact that would settle each."""
+    return list(dict.fromkeys(why for place, _pin, side, why in _sided_pins(wiring, wire, sides)
+                              if side == "unknown" and place not in sides[1]))
+
+
+DOUBTFUL_PIN_TEXT = "It is joined to a pin that may be on mains, so no row reads OK until that is settled."
+
+
+def may_be_mains(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> List[Tuple[str, List[str]]]:
+    """(why, the facts to record) for each reason a wire that is not mains (mains_reason) may be: its link is held
+    in doubt (cirkitt_checks.mains_doubt: out of or into a device in doubt, Z261-2; through a fuse into a
+    mains-side device, ruling 3), or failing that its net joins a device in doubt (#261 round 3 F4); and a pin on
+    its net that may be on mains. The facts are [] where a reason does not apply. No row of such a wire reads OK."""
+    sides = cc.mains_sides(wiring.system) if sides is None else sides
+    chosen = _link(wiring, wire, sides)
+    why, need = cc.mains_doubt(wiring.system, chosen, sides) if chosen is not None else ("", [])
+    if not need:
+        why, need = cc.MAINS_UNSURE_TEXT, _unsure_joined(wiring, wire, sides)
+    return [(why, need), (DOUBTFUL_PIN_TEXT, _doubtful_pins(wiring, wire, sides))]
+
+
+# Checks a mains wire is outside of: a CANNOT CHECK row for them keeps only the wire's own facts (M2).
+MAINS_OUT_OF_SCOPE = ("wire current", "wire voltage drop", "wire at trip current")
+
+
+def check_wire(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> List[cc.Result]:
+    sides = cc.mains_sides(wiring.system) if sides is None else sides          # once per wire, or per run
+    links, chosen = _power_links(wiring, wire, sides), _link(wiring, wire, sides)
+    rows = _wire_rows(wiring, wire, chosen)
+    for other in (l for l in links if l is not chosen):      # a WARN or FAIL on any link it may detail is kept
+        rows += [r for r in _wire_rows(wiring, wire, other) if r.verdict in (cc.FAIL, cc.WARN) and r not in rows]
+    # Mains: outside Cirkitt's low-voltage AWG table, as the link check already says
     # (cirkitt_checks.run_checks); no current or drop row may read OK for it (S59, Q-012). The checks
-    # still run, so a low-voltage wire tagged with an ac link keeps its WARN and FAIL rows.
-    if link is not None and link.elec.net == "ac":
-        rows = [r for r in rows if r.verdict in (cc.FAIL, cc.WARN, cc.CANNOT)]
-        rows.append(cc.Result(subject(wiring, wire), "mains", cc.SKIP,
-                              "Mains wiring follows the electrical code; it is outside these checks."))
+    # still run, so a low-voltage wire tagged as mains keeps its WARN and FAIL rows.
+    reason = mains_reason(wiring, wire, sides)
+    if reason:
+        own = (f"{wire.id}: wire gauge", f"{wire.id}: one-way length")
+        kept: List[cc.Result] = []
+        for r in rows:
+            if r.verdict in (cc.FAIL, cc.WARN):
+                kept.append(r)
+            elif r.verdict == cc.CANNOT and r.check not in MAINS_OUT_OF_SCOPE:
+                kept.append(r)
+            elif r.verdict == cc.CANNOT:
+                facts = [m for m in r.missing if m.startswith(own)]
+                if facts:
+                    kept.append(cc.Result(r.subject, r.check, r.verdict, "Needs the wire's own facts.", facts))
+        rows = kept + [cc.Result(subject(wiring, wire), "mains", cc.SKIP, cc.mains_text(reason))]
+        return rows
+    for why, need in may_be_mains(wiring, wire, sides):
+        if need:
+            # It may be mains (D-612 review M2): no row reads OK, and it asks for the fact that settles it.
+            rows = [r for r in rows if r.verdict != cc.OK]
+            rows.append(cc.Result(subject(wiring, wire), "mains side", cc.CANNOT, why, need))
+    if len(links) > 1:
+        rows = [r for r in rows if r.verdict != cc.OK]
+        rows.append(cc.Result(subject(wiring, wire), "link", cc.CANNOT,
+                              f"{len(links)} power links join {wire.link[0]} to {wire.link[1]}, so its current and "
+                              "voltage cannot be told: no row of it reads OK.",
+                              [f"{wire.id}: which of them it details: " + "; ".join(cc.describe(wiring.system, l) for l in links)]))
     return rows
 
 
-def _wire_rows(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
+def _wire_rows(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link]) -> List[cc.Result]:
     out: List[cc.Result] = []
     name = subject(wiring, wire)
-    link = _link(wiring, wire)
     net_kind = link.elec.net if link is not None else ""
     # A wire of another net joined to a DCC-fed node: the wiring fault of its link, on the wire itself.
     mixed = cc.check_mixed_net(wiring.system, link) if link is not None else None
@@ -134,7 +284,7 @@ def _wire_rows(wiring: cm.Wiring, wire: cm.Wire) -> List[cc.Result]:
         out.append(cc.Result(name, "wire voltage drop", cc.CANNOT, cc.NO_NET_TEXT, need))
         return out
     # Current through it, against its gauge.
-    amps, missing = wire_current(wiring, wire)
+    amps, missing = wire_current(wiring, wire, link)
     if wire.awg is None:
         missing = [f"{wire.id}: wire gauge (awg)"] + missing
     if missing:
@@ -224,7 +374,7 @@ def _drop(wiring: cm.Wiring, wire: cm.Wire, link: Optional[ls.Link], net_kind: s
             text += (f" (one conductor's share: {warn_v:g} V, fail above {fail_v:g} V). "
                      "Shorter run or heavier gauge.")
         return cc.Result(name, "wire voltage drop", verdict, text)
-    amps, lack = wire_current(wiring, wire)
+    amps, lack = wire_current(wiring, wire, link)
     missing += lack
     if missing:
         return cc.Result(name, "wire voltage drop", cc.CANNOT, "Needs gauge, length, voltage and current.", missing)
@@ -251,8 +401,9 @@ def run(wiring: Optional[cm.Wiring], settings: Optional[Mapping[str, object]] = 
     with cc.settings_in_use(settings, settings_source):
         if flag_settings:
             out += cc.settings_results()
+        sides = cc.mains_sides(wiring.system)
         for wire in wiring.wires:
-            out += check_wire(wiring, wire)
+            out += check_wire(wiring, wire, sides)
     return out
 
 

@@ -361,6 +361,8 @@ On **`kitt-system.toml`** (step 1, read by `link_system.py`, used by `cirkitt_ch
 include = ["test-track.toml"]      # wiring files in the same folder
 
 [[devices]]                        # existing fields unchanged; optional electrical facts:
+mains = true                       # on the mains side (an outlet, strip, relay or switch on mains): see
+                                   # "Mains and voltage domains" in hardware/wiring/README.md (D-612, #261)
 supply_v = 12.0                    # a supply's output voltage
 supply_a = 5.0                     # a supply's current rating
 draw_a = 0.2                       # worst-case draw of the device itself (on a track: its trains)
@@ -368,7 +370,7 @@ dcc_source = false                 # true: a command station or booster output s
 part = "adafruit-usb-isolator-2107" # the exact part id; today read only to know a USB isolator (cirkitt_usb)
 
 [[links]]                          # existing fields unchanged; optional electrical facts:
-net = "dcc"                        # dc | ac (mains: not checked) | dcc | logic
+net = "dcc"                        # dc | ac (mains: not checked) | dcc | logic; mains is also found by place or volts
 volts = 5.0                        # when no supply upstream records supply_v
 awg = 14                           # 10-30
 colour = "red/black"
@@ -423,6 +425,8 @@ title = "DCC-EX EX-CSB1 command station"
 datasheet = "https://dcc-ex.com/…"
 # bridges = [["SENSE_IN", "SENSE_OUT"]]  # top level, before any [table]: pins that are one conductor
 #                                        # inside the part (see hardware/parts/nce-bd20.toml)
+# track_through = ["SENSE_IN", "SENSE_OUT"]  # top level: pins that are the user's own insulated track feeder,
+#                                        # with no rating of the part's own (hardware/parts/README.md)
 [ratings]
 v_in = [10.0, 25.0]                # allowed input range, from dcc-ex.com (cited)
 wire_awg = [16, 28]                # what the track terminals accept
