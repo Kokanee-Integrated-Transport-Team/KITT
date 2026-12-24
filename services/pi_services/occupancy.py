@@ -27,10 +27,28 @@ Rules (owner, 2026-12-11; the owner calls this logic critical):
   change and readings that arrive in one update may have happened in either order: both count.
 - **Dropouts.** A detector's CLEAR after OCCUPIED counts only once it has lasted ``clear_holdoff_s``
   (until then the block stays OCCUPIED); OCCUPIED again within that time is a dropout, not a new train.
+- **A CLEAR needs proof that the detector can see (D-001, D-395, D-630).** A current detector (a BD20,
+  a CSB1 sensor input) reads CLEAR on dead rails, with a train standing on them. So a detector's CLEAR
+  counts only while the caller proves, at every update, that track power is on (``Inputs.power``) and
+  that the detector's own district is live (``Inputs.live``), and only for a reading reported after
+  that proof began. Power off, power not known, no district proof, or a reading from before the proof:
+  the block is never CLEAR. It is UNKNOWN, or OCCUPIED (LOGIC) where a train may be. OCCUPIED still
+  counts. Both inputs default to "not known": a caller with no source for a proof passes none, and
+  gets UNKNOWN. Nothing here assumes one.
+- **No Mega detector's CLEAR is trusted yet (AUD-C1-01, AUD-A3-08).** A broken, unplugged or
+  unpowered BD20 lead reads CLEAR on the Mega's pull-up, and nothing can tell that from an empty block
+  until a presence proof is built (a presence wire or the D-378 loop-back; no pin is chosen). Until
+  then a ``mega:`` detector marked ``commissioned = true`` is still proved to sit in its block (its
+  OCCUPIED pins a train there), but its CLEAR reads UNKNOWN (``lead_doubt``).
+- **A CLEAR under a stopped train is a HALT, not a move (AUD-B4-06, AUD-C1-V1).** When a detector goes
+  clear under a train the CSB1 reports stopped (speed 0, past ``coast_s``), the train cannot have left:
+  KITT keeps it in the block and halts. The one case that does not halt is track power proven off
+  (the detector cannot see, so its CLEAR is expected); the train is kept there all the same.
 - **Uncommissioned detector:** its reading is shown and trusted when it says OCCUPIED, never when it
   says CLEAR. Its OCCUPIED only widens where a train may be: it never pins a train there (the detector
-  is not proved to sit in that block). A detector that repeats its reading (the Mega) is UNKNOWN once
-  ``stale_s`` passes with no report; a CSB1 detector is void while KITT LINK cannot see the CSB1 link
+  is not proved to sit in that block). A detector that repeats its reading is UNKNOWN once
+  ``stale_s`` passes with no report: every ``mega:`` detector does, whatever ``repeats`` says in the
+  file (AUD-B4-05, AUD-C1-03); a CSB1 detector is void while KITT LINK cannot see the CSB1 link
   (link_occupancy.py).
 - **Uncommissioned RFID reader:** treated like an uncommissioned detector's OCCUPIED until the reader's
   commissioning step passes and ``commissioned = true`` is set for it in ``occupancy.toml``. A read
@@ -39,6 +57,7 @@ Rules (owner, 2026-12-11; the owner calls this logic critical):
   there, and a read that puts a tracked train somewhere KITT does not have it halts, with a "reader not
   commissioned" note.
 - **HALT** (latched until an admin acknowledges it in admin mode, ``acknowledge_halt``): a detector
+  goes clear under a train reported stopped; a detector
   goes occupied where no tracked train can be (and no lost train can explain it); a detector goes
   occupied where the only trains that can be there are on routes that do not use that block; a train
   can be there only by running against its known direction; a direction pair reads a train going the
@@ -69,6 +88,7 @@ Pure functions and dataclasses: no GTK, no I/O except ``load_config`` reading th
 from __future__ import annotations
 
 import copy
+import math
 import pathlib
 import tomllib
 from dataclasses import dataclass, field, replace
@@ -87,6 +107,17 @@ CONFIRM_WORD = "CONFIRM"
 HALT_COMMAND = "<!>"
 CONFIG_FILE = "occupancy.toml"
 SCHEMA_VERSION = 1
+POWER_ON, POWER_OFF = "ON", "OFF"        # track power as the caller can PROVE it; any other word is "not known"
+MEGA = "mega"                            # the sensor kind of a BD20 read by the Arduino Mega ("mega:B1")
+# AUD-C1-01, AUD-A3-08: why no Mega detector's CLEAR is trusted yet. The Mega reads a BD20 on an
+# INPUT_PULLUP pin, LOW = occupied, so a broken, unplugged or unpowered lead reads as a fresh CLEAR every
+# second. Only a presence proof in the detector's plug can tell that from an empty block, and none is
+# built: no pin, message or firmware for it exists (D-378 decided a loop-back self-test; not built). Do
+# NOT make this depend on a flag in a file. It goes only when the proof exists, is read by the Pi and is
+# an input of ``clear_doubt``.
+MEGA_LEAD_DOUBT = ("no Mega detector's CLEAR is trusted yet: a broken, unplugged or unpowered detector lead reads "
+                   "CLEAR on the Mega's pull-up, and nothing can tell that from an empty block until a presence "
+                   "proof is built (AUD-C1-01, D-378)")
 
 
 class OccupancyConfigError(ValueError):
@@ -95,6 +126,20 @@ class OccupancyConfigError(ValueError):
 
 def _other(end: str) -> str:
     return "B" if end == "A" else "A"
+
+
+def sensor_kind(sensor) -> str:
+    """"mega" for "mega:B1", "csb1" for "csb1:101"; "" for anything that is not text."""
+    return sensor.split(":", 1)[0] if isinstance(sensor, str) else ""
+
+
+def lead_doubt(sensor) -> str:
+    """Why a detector on this ``sensor`` cannot be trusted to say CLEAR whatever it reports, or "". Every
+    ``mega:`` detector today (MEGA_LEAD_DOUBT); a sensor that is not text is doubted too (D-001)."""
+    kind = sensor_kind(sensor)
+    if kind == MEGA:
+        return MEGA_LEAD_DOUBT
+    return "" if kind else "its sensor is not known"
 
 
 def opposite(direction: Optional[str]) -> Optional[str]:
@@ -111,6 +156,13 @@ class Detector:
     date: str = ""
     notes: str = ""
     repeats: bool = False             # reports again every second or so: a gap longer than stale_s is stale
+
+    def __post_init__(self) -> None:
+        # AUD-B4-05, AUD-C1-03: the Mega prints every OCC line again each second, so a ``mega:`` detector
+        # always goes stale, whatever the file says or leaves out. Without this, a row written without
+        # ``repeats = true`` kept its last reading for ever after the Mega, its cable or mega_feed died.
+        if sensor_kind(self.sensor) == MEGA and self.repeats is not True:
+            object.__setattr__(self, "repeats", True)
 
 
 @dataclass(frozen=True)
@@ -483,12 +535,63 @@ class TrainIn:
 
 
 @dataclass(frozen=True)
+class TrackPower:
+    """What the caller can PROVE about track power now. The default is "not known", and not known is
+    not on (D-001): a detector cannot see a train on dead rails, so no CLEAR is trusted without POWER_ON.
+
+    ``state``: POWER_ON only while power is proven on; POWER_OFF only while it is proven off; any other
+    word is "not known". ``since``: the monotonic time the present unbroken proof of ON began (a reading
+    reported before it does not count); POWER_ON without a usable ``since`` is "not known". ``why``: a
+    few words on why it is not known, for the report."""
+
+    state: str = UNKNOWN
+    since: Optional[float] = None
+    why: str = ""
+
+
+def _stamp(value) -> Optional[float]:
+    """``value`` as a monotonic time, or None when it is not a usable one (missing, not a number, NaN or
+    infinite: none of those can date a proof)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value)
+
+
+def sight(power: TrackPower, live: Mapping[str, float], block: str) -> Tuple[Optional[float], str]:
+    """(since, "") when the caller's proofs say ``block``'s detector can see a train now: track power
+    proven on and the detector's own district proven live (D-395, D-630); ``since`` is the later of the
+    two proofs' starts. Else (None, why). Anything missing or odd is "no proof" (D-001)."""
+    state = getattr(power, "state", UNKNOWN)
+    if state == POWER_OFF:
+        return None, "track power is off, so the detector cannot see a train"
+    power_since = _stamp(getattr(power, "since", None))
+    if state != POWER_ON or power_since is None:
+        why = getattr(power, "why", "")
+        return None, "track power is not known to be on" + (f" ({why})" if why else "")
+    district_since = _stamp(live.get(block)) if isinstance(live, Mapping) else None
+    if district_since is None:
+        return None, "nothing proves that its district is live (D-395)"
+    return max(power_since, district_since), ""
+
+
+@dataclass(frozen=True)
 class Inputs:
     detectors: Tuple[DetectorReading, ...] = ()       # new readings since the last update, any order
     rfid: Tuple[RfidRead, ...] = ()
     turnouts: Mapping[str, Optional[str]] = field(default_factory=dict)   # turnout -> STRAIGHT / DIVERGING / None
     trains: Tuple[TrainIn, ...] = ()
     resets: Tuple[str, ...] = ()                     # blocks whose readings are void (CSB1 restart)
+    # The two proofs a detector's CLEAR needs (see ``sight``). Both default to NO proof, so a caller that
+    # has no source for one passes nothing and every CLEAR reads UNKNOWN. Never default either to a proof.
+    power: TrackPower = TrackPower()                 # track power, as far as the caller can prove it
+    live: Mapping[str, float] = field(default_factory=dict)   # detector block -> monotonic time since which that
+    #                                                  detector's own district is proven live; left out = no proof
+    # GATE (A277-2, SAFETY): no caller outside the tests may pass ``live`` until this is fixed. Once a CLEAR is
+    # trusted, a train kept in a block whose detector reads CLEAR (``left``) is frozen there: ``closure`` keeps
+    # a seed in such a block but does not expand it. When that train is then driven away its span never widens,
+    # and the blocks it really runs through can read CLEAR. Fix it first: a train that can move is always
+    # expanded, whatever its block's detector reads, with a test (halt, acknowledge, drive away, the span
+    # widens). test_detector_trust.GateTests fails if a program passes a district proof before that.
 
 
 # A possible head position: (block, the end it is heading for, facing flipped since learned,
@@ -561,6 +664,15 @@ class EngineState:
     ghosts: int = 0
     rfid_seen: Dict[Tuple[str, int], float] = field(default_factory=dict)
     pending_clear: Dict[str, float] = field(default_factory=dict)            # block -> when it first read clear (hold-off)
+    # Blocks in ``pending_clear`` whose CLEAR began while track power was proven off (A277-3).
+    cleared_dark: Set[str] = field(default_factory=set)
+    # The proofs given with the last update (Inputs.power, Inputs.live). A new state has none.
+    power: TrackPower = field(default_factory=TrackPower)
+    live: Dict[str, float] = field(default_factory=dict)
+    # Blocks whose stored reading was reported while its detector was proven to see (``sight``), with
+    # that proof given again at every update since. Only these can be trusted to say CLEAR. Empty in a
+    # new state: a reading counts from the detector's next report under proof, never from an old one.
+    sighted: Set[str] = field(default_factory=set)
 
 
 @dataclass(frozen=True)
@@ -609,6 +721,35 @@ class Report:
         return {b: words.get(r.state, sig.UNKNOWN) for b, r in self.blocks.items()}
 
 
+def clear_doubt(config: Config, state: EngineState, block: str, at: float) -> str:
+    """Why ``block``'s detector cannot be trusted to say CLEAR at monotonic time ``at``, or "" when it
+    can. This is the one place that decides it. Trusted means all of: commissioned (proved to sit in
+    this block); its lead proven (``lead_doubt``: no Mega detector today); a reading, not stale; track
+    power proven on and its own district proven live with the last update (``sight``); and that reading
+    reported under those proofs, held ever since (``EngineState.sighted``). OCCUPIED needs none of
+    this: only a CLEAR can be a false safe reading."""
+    det = config.detectors.get(block)
+    if det is None:
+        return "it has no detector"
+    if det.commissioned is not True:
+        return "a CLEAR from a detector that is not commissioned is not trusted"
+    doubt = lead_doubt(det.sensor)
+    if doubt:
+        return doubt
+    reading = state.readings.get(block)
+    if reading is None:
+        return "no reading yet"
+    if det.repeats and not at - reading[1] <= config.stale_s:
+        return "its reading is stale"
+    _, why = sight(state.power, state.live, block)
+    if why:
+        return why
+    if block not in state.sighted:
+        return ("its reading is from before track power and its district were proven: it counts from its "
+                "next report")
+    return ""
+
+
 def unknown_line(report: Report) -> str:
     """"Occupancy unknown in N blocks: ...", or "" when every block is known."""
     blocks = report.unknown_blocks()
@@ -642,8 +783,17 @@ class _Engine:
         return not det.repeats or (self.clock if at is None else at) - reading[1] <= self.c.stale_s
 
     def trusted(self, block: str) -> bool:
-        det = self.detector(block)
-        return det is not None and det.commissioned and self.fresh(block)
+        """Whether this block's detector can be trusted to say CLEAR now (``clear_doubt``)."""
+        return clear_doubt(self.c, self.s, block, self.clock) == ""
+
+    def sees(self, block: str) -> Optional[float]:
+        """The monotonic time since which this update's proofs say the block's detector can see a train
+        (``sight``), or None when they do not."""
+        return sight(self.s.power, self.s.live, block)[0]
+
+    def sees_power(self) -> Optional[float]:
+        """The start of this update's proof that track power is on, or None when it is not proven on."""
+        return _stamp(self.s.power.since) if self.s.power.state == POWER_ON else None
 
     def reads_occupied(self, block: str) -> bool:
         """Its detector (commissioned or not) last read occupied and the reading is not stale."""
@@ -809,14 +959,32 @@ class _Engine:
         tr.states = frozenset((p[0], p[1], False, None, False) for p in positions) or self.seeds(tr, block)
         tr.anchor, tr.anchor_how, tr.how = block, how, how
 
-    def left(self, block: str) -> None:
-        """``block``'s detector reads clear after occupied. A train that is (or may be) in it has moved on:
-        it is somewhere beyond, up to the next detector. An anchored train has left it entirely, so its
-        tail has too. A clear from a detector that is not trusted proves nothing: the train may still be
-        there, but it may also have moved on."""
+    def left(self, block: str, at: float, dark: bool = False) -> None:
+        """``block``'s detector reads clear after occupied, first at monotonic time ``at``. A train that
+        is (or may be) in it has moved on: it is somewhere beyond, up to the next detector. An anchored
+        train has left it entirely, so its tail has too. A clear from a detector that is not trusted
+        proves nothing: the train may still be there, but it may also have moved on.
+
+        A train anchored here that the CSB1 reports stopped (speed 0, past ``coast_s`` at ``at``) cannot
+        have left (AUD-B4-06, AUD-C1-V1): it is kept in the block and KITT halts, whether or not the
+        detector is trusted. The reading is a contradiction, not a move: a broken, unplugged or unpowered
+        lead, dead rails, or the loco was lifted off. Only track power proven off explains it without a
+        halt (the detector cannot see); the train is kept there all the same. ``dark``: power was proven off
+        when the CLEAR began. That still explains it when the proof was lost during the hold-off (a program
+        that cuts power closes the port a second later, A277-3), but not once power is proven on again."""
         trusted = self.trusted(block)
         for tr in self.s.trains.values():
             anchored = tr.anchor == block
+            if anchored and not tr.ghost and not self.movable(tr, at):
+                if self.s.power.state == POWER_OFF or (dark and self.sees_power() is None):
+                    self.notes.append(f"{block}: its detector reads clear with track power off; {tr.label} is "
+                                      f"reported stopped there and is kept there")
+                else:
+                    self.halt(f"{block}'s detector reads clear, but {tr.label} is reported stopped there, and a "
+                              f"stopped train cannot have left: check {block} by eye (a broken, unplugged or "
+                              f"unpowered detector lead, dead rails, or the loco was lifted off)", [block], at)
+                    tr.how = f"{tr.anchor_how}; its detector then read clear while it was reported stopped (halted)"
+                continue
             seeds = {p for p in tr.states if p[0] == block}
             if anchored and not seeds:
                 seeds = set(self.seeds(tr, block))
@@ -1063,11 +1231,25 @@ class _Engine:
                 self.advance(tr)
             last = self.s.readings.get(block, (True, since))[1]
             self.s.readings[block] = (False, max(last, since))
-            self.left(block)
+            dark = block in self.s.cleared_dark
+            self.s.cleared_dark.discard(block)
+            self.left(block, since, dark)
 
     def reading(self, event: DetectorReading) -> None:
         block = event.block
         before = self.s.readings.get(block)
+        # A report counts towards a trusted CLEAR only when it was made while the detector was proven to
+        # see: after the start of this update's proofs. A report with the same stamp as a proof may have come
+        # first (one USB packet), and one stamped ahead of now has no usable time (A277-4): neither counts,
+        # and the second is taken as made now. Any report that does not count takes the block out.
+        ahead = event.ts > self.now
+        if ahead:
+            event = replace(event, ts=self.now)
+        since = self.sees(block)
+        if not ahead and since is not None and event.ts > since:
+            self.s.sighted.add(block)
+        else:
+            self.s.sighted.discard(block)
         if block in self.s.pending_clear:          # it read clear a moment ago, within the hold-off
             self.s.readings[block] = (True, event.ts)
             if event.occupied:
@@ -1079,20 +1261,35 @@ class _Engine:
             # Held as OCCUPIED until the CLEAR has lasted the hold-off: a dropout under a train (dirty wheels or
             # track) is not taken as the train leaving.
             self.s.pending_clear[block] = event.ts
+            if self.s.power.state == POWER_OFF:
+                self.s.cleared_dark.add(block)
+            else:
+                self.s.cleared_dark.discard(block)
             self.s.readings[block] = (True, event.ts)
             return
         self.s.readings[block] = (event.occupied, event.ts)
         if event.occupied and (before is None or not before[0]):
             self.occupied(block, event.ts, before is None)
         elif not event.occupied and before is not None and before[0]:
-            self.left(block)
+            self.left(block, event.ts)
 
     def run(self, inputs: Inputs) -> Tuple[EngineState, Report]:
+        # This update's proofs replace the last ones. A block stays sighted only while its detector is
+        # still proven to see and its stored reading is newer than the proof's start: power lost, or lost and
+        # found again, takes every block out until its detector reports again.
+        self.s.power = inputs.power if isinstance(inputs.power, TrackPower) else TrackPower()
+        self.s.live = dict(inputs.live) if isinstance(inputs.live, Mapping) else {}
+        for block in list(self.s.sighted):
+            since, reading = self.sees(block), self.s.readings.get(block)
+            if since is None or reading is None or not reading[1] > since:
+                self.s.sighted.discard(block)
         self.trains_in(inputs.trains)
         for block in inputs.resets:
             self.s.readings.pop(block, None)
             self.s.pending_clear.pop(block, None)
-        events: List[Tuple[float, int, object]] = [(r.ts, 0, r) for r in inputs.detectors]
+            self.s.sighted.discard(block)
+        # A reading stamped ahead of now is applied as if made now, so it cannot end a hold-off early (A277-4).
+        events: List[Tuple[float, int, object]] = [(min(r.ts, self.now), 0, r) for r in inputs.detectors]
         events += [(r.ts, 1, r) for r in inputs.rfid]
         for ts, _, event in sorted(events, key=lambda e: (e[0], e[1])):
             self.clears_due(ts)
@@ -1136,18 +1333,22 @@ class _Engine:
                             f"occupied (a dropout is ignored)")
                 if not det.commissioned:
                     said += " (not commissioned)"
+                doubt = clear_doubt(self.c, self.s, block, self.clock)     # "" only for a CLEAR that is trusted
                 if reading[0]:
                     why = said + (f"; logic agrees: {names}" if here else "; no train identified here")
                     blocks[block] = BlockReport(block, OCCUPIED, SENSOR_LOGIC if here else SENSOR, why, here)
                 elif here:
-                    if det.commissioned:
+                    if not doubt:          # a CLEAR that is trusted, against logic: the two disagree
                         blocks[block] = BlockReport(block, UNKNOWN, UNKNOWN, f"{said}, but logic says {names} may "
                                                     f"be here: check it by eye", here)
-                    else:
-                        blocks[block] = BlockReport(block, OCCUPIED, LOGIC, f"{names} may be here; {said}", here)
-                elif not det.commissioned:
-                    blocks[block] = BlockReport(block, UNKNOWN, UNKNOWN, f"{said}: a CLEAR from a detector that is "
-                                                "not commissioned is not trusted")
+                    else:                  # a CLEAR that proves nothing: logic stands, and the block is OCCUPIED
+                        untrusted = f" (not trusted: {doubt})" if det.commissioned else ""
+                        blocks[block] = BlockReport(block, OCCUPIED, LOGIC, f"{names} may be here; {said}{untrusted}",
+                                                    here)
+                elif doubt:
+                    # Not commissioned, a Mega lead nothing proves, track power off or not known, no proof that
+                    # its district is live, or a reading from before those proofs: never CLEAR (D-001).
+                    blocks[block] = BlockReport(block, UNKNOWN, UNKNOWN, f"{said}: {doubt}")
                 else:
                     blocks[block] = BlockReport(block, CLEAR, SENSOR, said)
                 continue
@@ -1181,6 +1382,13 @@ class _Engine:
         line = unknown_line(Report(blocks, {}, (), None, self.now))
         if line:
             warnings.append(line + ". Driving by hand there is allowed with care; nothing automatic may use them.")
+        blind: Dict[str, List[str]] = {}         # why its detector is not proven to see a train -> the blocks
+        for det in self.c.detectors.values():
+            why = sight(self.s.power, self.s.live, det.block)[1]
+            if why:
+                blind.setdefault(why, []).append(det.block)
+        for why, where in blind.items():         # early in the list: it is why every block there is not CLEAR
+            warnings.append(f"No detector CLEAR is trusted in {', '.join(where)}: {why}")
         for tr in trains:
             if tr.lost and not tr.ghost:
                 warnings.append(f"KITT does not know where {tr.key} is")
@@ -1189,6 +1397,9 @@ class _Engine:
         for det in self.c.detectors.values():
             if not det.commissioned:
                 warnings.append(f"Detector {det.sensor} in {det.block} is not commissioned: its CLEAR is not trusted")
+            elif lead_doubt(det.sensor):
+                warnings.append(f"Detector {det.sensor} in {det.block} is marked commissioned, but "
+                                f"{lead_doubt(det.sensor)}")
         for note in self.notes:
             if note not in warnings:
                 warnings.append(note)
@@ -1217,9 +1428,9 @@ def acknowledge_halt(topo: Topo, state: EngineState, admin: bool, by: str, now: 
                      ) -> Tuple[EngineState, bool, str, Optional[Dict[str, object]]]:
     """Clear the HALT latch. Only in KITT LINK's admin mode (``admin`` True). The blocks behind it stay
     OCCUPIED, tracked as unidentified trains, until their detectors read clear. A halt block whose
-    detector is commissioned and whose reading is fresh and CLEAR gets no unidentified train: one there
-    would hide the next detection in that block, which then halts again. A CLEAR from a detector that is
-    not commissioned, or a stale one, is not trusted: that block keeps its unidentified train. Returns
+    detector reads a trusted CLEAR (``clear_doubt``) gets no unidentified train: one there would hide the
+    next detection in that block, which then halts again. A CLEAR that is not trusted (not commissioned,
+    stale, a Mega lead, power or district not proven) keeps its unidentified train. Returns
     (new state, ok, message, audit record to write)."""
     if not admin:
         return state, False, "A halt can be acknowledged only in admin mode (admin in the Console).", None
@@ -1229,11 +1440,8 @@ def acknowledge_halt(topo: Topo, state: EngineState, admin: bool, by: str, now: 
     halt = new.halt
     new.halt = None
     for block in halt.blocks:
-        det = topo.config.detectors.get(block)
         reading = new.readings.get(block)
-        fresh = reading is not None and det is not None and (not det.repeats
-                                                             or now - reading[1] <= topo.config.stale_s)
-        if det is not None and det.commissioned and fresh and not reading[0]:
+        if reading is not None and not reading[0] and clear_doubt(topo.config, new, block, now) == "":
             continue                   # a trusted CLEAR now (a clear in its hold-off still reads occupied)
         if not any(block in tr.footprint() for tr in new.trains.values()):
             new.ghosts += 1
@@ -1420,13 +1628,18 @@ def commissioning_checklist(config: Config) -> List[Step]:
     signed off, docs/commissioning.md) before the full layout runs anything automatically."""
     out: List[Step] = []
     for det in sorted(config.detectors.values(), key=lambda d: d.block):
+        note = f"{det.date}: {det.notes}" if det.commissioned else det.notes
+        doubt = lead_doubt(det.sensor)
+        if doubt:              # this step cannot make its CLEAR trusted: say so on the sheet (AUD-C1-01)
+            note = (note + " " if note else "") + f"Commissioned or not, {doubt}."
         out.append(Step(
             "detector", det.sensor, det.block,
             f"With every block empty, put one loco (or a resistor wheelset) on {det.block} only, then take it off.",
-            f"{det.sensor} reads OCCUPIED within 2 s while it is there and CLEAR after; every other detector stays "
-            f"CLEAR; KITT LINK shows {det.block} OCCUPIED (S) then CLEAR (S).",
-            COMMISSIONED if det.commissioned else PENDING,
-            (f"{det.date}: {det.notes}" if det.commissioned else det.notes)))
+            f"{det.sensor} reads OCCUPIED within 2 s while it is there and CLEAR after (the Sensors tab shows its own "
+            f"line); every other detector stays CLEAR; KITT LINK shows {det.block} OCCUPIED (S), then CLEAR (S) only "
+            f"if that CLEAR can be trusted (track power and the detector's district proven, and its lead proven), "
+            f"else UNKNOWN.",
+            COMMISSIONED if det.commissioned else PENDING, note))
     for reader in sorted(config.readers.values(), key=lambda r: r.id):
         out.append(Step(
             "rfid reader", reader.id, reader.block or "not placed",

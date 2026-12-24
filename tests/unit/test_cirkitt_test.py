@@ -790,6 +790,29 @@ class StageTests(unittest.TestCase):
         self.confirm(d)
         self.assertIn("commissioned = true", d.occupancy_text)
 
+    def test_a_confirmed_mega_detector_is_marked_commissioned_but_its_clear_is_still_not_trusted(self) -> None:
+        # AUD-C1-01: Confirm still writes commissioned = true for B1 (it passed its CLEAR, OCCUPIED, CLEAR
+        # steps). That file must stay one the occupancy engine reads, and neither the engine nor KITT LINK's
+        # own plan may trust a Mega detector's CLEAR because of it: a broken, unplugged or unpowered lead
+        # reads CLEAR and nothing can tell until a presence proof is built.
+        d = self.draft()
+        self.confirm(d)
+        self.assertIn("commissioned = true", d.occupancy_text)
+        for name in ("map.toml", "diagram.toml", "block_signals.toml"):
+            shutil.copy(lay.DEFAULT_LAYOUT / name, self.layout / name)
+        (self.layout / occ.CONFIG_FILE).write_text(d.occupancy_text, encoding="utf-8")
+        diagram = lay.load_layout(self.layout)
+        self.assertEqual(diagram.commissioned, frozenset())              # KITT LINK's plan: never shown free
+        config = occ.load_config(self.layout / occ.CONFIG_FILE, list(diagram.blocks))    # the engine accepts it
+        b1 = config.detectors["west_curve"]
+        self.assertEqual((b1.sensor, b1.commissioned), ("mega:B1", True))
+        proven = occ.Inputs((occ.DetectorReading("west_curve", False, 10.0),), power=occ.TrackPower(occ.POWER_ON, 0.0),
+                            live={"west_curve": 0.0})                    # every other proof a CLEAR needs
+        _, report = occ.update(occ.Topo(diagram.signals, config), None, proven, 10.0)
+        self.assertEqual(report.blocks["west_curve"].state, occ.UNKNOWN)
+        self.assertIn(occ.MEGA_LEAD_DOUBT, report.blocks["west_curve"].reason)
+        self.assertNotEqual(occ.refuse_automatic(report, ["west_curve"]), "")
+
     def test_sensor_comes_from_the_item(self) -> None:
         # R2: a non-detector item cannot commission B1 through the API; B1's own sensor is derived.
         d = self.draft()

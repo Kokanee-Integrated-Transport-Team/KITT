@@ -931,8 +931,12 @@ along the north side.
 
 The engine never guesses. A train that leaves a detected block is somewhere up to the next detector,
 and every block it may be in is OCCUPIED; a turnout or direction that is not known counts both ways.
-A block is CLEAR only when a commissioned detector says so, or when an admin checked it by eye and
-no train can have reached it since. On the plan:
+A block is CLEAR only when a detector whose CLEAR is believed says so, or when an admin checked it by
+eye and no train can have reached it since. A detector's CLEAR is believed only when it is
+commissioned, track power and its own district are proven live, and it is not a Mega detector
+([commissioning.md](commissioning.md), "Commissioned is needed, and it is not enough"). KITT LINK has
+no proof that a district is live today, so every detected block that is not OCCUPIED shows UNKNOWN.
+On the plan:
 
 | Mark | Meaning |
 |---|---|
@@ -945,7 +949,8 @@ Under the plan: "Occupancy unknown in N blocks" and the engine's other warnings 
 train, a detector that is not commissioned).
 
 **HALT.** A detector reporting a train where no train can be (or where a train's route says no train
-should be), a direction pair reading a train going the other way, or a loco read in two places
+should be), a detector going clear under a train reported stopped (unless track power is proven off),
+a direction pair reading a train going the other way, or a loco read in two places
 latches a HALT: a red banner under the header on every tab, with the reason. The would-be action is
 "stop every loco" (`<!>`); track power stays on. Only an admin clears it: in admin mode the banner
 has an **Acknowledge halt** button (logged in the admin audit before the latch is cleared; if the

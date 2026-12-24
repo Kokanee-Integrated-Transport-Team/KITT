@@ -185,8 +185,11 @@ Track power on, under the power ban and the checks above. Follow
   each detector plug (Ron's design requirement, `docs/full-size-layout.md`). It is not built and its
   pin is not assigned.
 - Only when all three pass, mark the detector commissioned in the layout's `occupancy.toml`. No
-  detector is marked commissioned until the unplugged-lead check is built and passes: a commissioned
-  detector's CLEAR is believed.
+  detector is marked commissioned until the unplugged-lead check is built and passes. The software
+  does not rely on that alone: until a presence proof exists, KITT does not believe the CLEAR of any
+  Mega detector, marked commissioned or not, and it believes any detector's CLEAR only while track
+  power and that detector's district are proven live ([`docs/commissioning.md`](../commissioning.md),
+  "Commissioned is needed, and it is not enough").
 - Detectors on the booster's districts A1 and A2 are not commissioned until the Pi has proof of
   those districts (D-630).
 

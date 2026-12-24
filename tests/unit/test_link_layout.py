@@ -250,7 +250,23 @@ class CommissionedTests(unittest.TestCase):
             self.assertEqual(text.count(flag), 1)
             (folder / "occupancy.toml").write_text(text.replace(flag, flag.replace("false", "true")),
                                                    encoding="utf-8")
+            # AUD-C1-01: B1 is a Mega detector. Marked commissioned, its CLEAR is still not shown free: a
+            # broken, unplugged or unpowered lead reads CLEAR on the Mega's pull-up and nothing can tell.
+            mega = lay.load_layout(folder)
+            self.assertEqual(mega.commissioned, frozenset())
+            state = lay.LayoutState(mega)
+            feed(state, "OCC B1 CLEAR", link="rfid")
+            self.assertEqual(state.block_state("west_curve"), lay.UNKNOWN)
+            feed(state, "OCC B1 OCCUPIED", link="rfid", ts=2.0)
+            self.assertEqual(state.block_state("west_curve"), lay.OCCUPIED)       # OCCUPIED still counts
+            # A commissioned detector on a CSB1 sensor input is the flag this reads (made-up wiring here).
+            csb1 = flag.replace("false", "true").replace("mega:B1", "csb1:101")
+            (folder / "occupancy.toml").write_text(text.replace(flag, csb1), encoding="utf-8")
             self.assertEqual(lay.load_layout(folder).commissioned, frozenset({"west_curve"}))
+            # A commissioned row with no usable sensor is not trusted either.
+            (folder / "occupancy.toml").write_text(text.replace(flag, csb1.replace('"csb1:101"', "7")),
+                                                   encoding="utf-8")
+            self.assertEqual(lay.load_layout(folder).commissioned, frozenset())
             (folder / "occupancy.toml").write_text(text.replace(flag, flag.replace("false", '"yes"')),
                                                    encoding="utf-8")
             with self.assertRaisesRegex(lay.LayoutError, "commissioned must be true or false"):

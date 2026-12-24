@@ -25,7 +25,8 @@ from block_signals.toml in the layout folder).
 Like the rest of the monitor this is LAST SEEN, not live truth: nothing is seen while no tapped
 program holds the CSB1 port, and a block without a detector is never shown as free. Every block starts
 unknown until a report arrives (D-310). A detector's CLEAR is trusted only when the layout's
-``occupancy.toml`` marks that detector ``commissioned = true``; an uncommissioned detector's CLEAR
+``occupancy.toml`` marks that detector ``commissioned = true`` and it is not a ``mega:`` detector (no
+Mega detector's CLEAR is trusted until a presence proof is built, AUD-C1-01); any other detector's CLEAR
 leaves its block unknown (treated as occupied, D-001), while its OCCUPIED still counts, as in the
 occupancy engine (occupancy.py). So the Throttle window and the right-of-way plan never take an
 uncommissioned block as known clear.
@@ -44,6 +45,7 @@ from typing import Dict, FrozenSet, List, Mapping, Optional, Set, Tuple
 
 from services.pi_services import dispatch_map as dm
 from services.pi_services import link_signals as sig
+from services.pi_services import occupancy as oc
 from services.pi_services.dccex_serial import parse_sensor_event
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -365,10 +367,15 @@ def _read_block_signals(path: pathlib.Path) -> Tuple[Optional[dict], Dict[str, s
 
 
 def _read_commissioned(path: pathlib.Path, blocks: Mapping[str, BlockInfo]) -> FrozenSet[str]:
-    """The blocks whose detector occupancy.toml marks ``commissioned = true``.
+    """The blocks whose detector occupancy.toml marks ``commissioned = true`` and whose CLEAR may be shown
+    as free here.
 
-    No file means no block is commissioned. Only [[detectors]] block and commissioned are read here; the
-    occupancy engine (occupancy.py) checks the rest of the file.
+    No file means no block is commissioned. Only [[detectors]] block, sensor and commissioned are read
+    here; the occupancy engine (occupancy.py) checks the rest of the file. A ``mega:`` detector is left
+    out even when it is marked commissioned, as in the engine (occupancy.lead_doubt, AUD-C1-01): a
+    broken, unplugged or unpowered BD20 lead reads CLEAR on the Mega's pull-up and nothing can tell
+    until a presence proof is built, so its CLEAR stays UNKNOWN here too. So does a row whose sensor is
+    not text. Its OCCUPIED still counts.
     """
     if not path.exists():
         return frozenset()
@@ -390,6 +397,8 @@ def _read_commissioned(path: pathlib.Path, blocks: Mapping[str, BlockInfo]) -> F
         if flag:
             if block not in blocks:
                 raise LayoutError(f"{path}: detectors #{index}: block {block!r} is not in map.toml")
+            if oc.lead_doubt(raw.get("sensor")):       # a Mega detector (or no usable sensor): never shown free
+                continue
             out.add(block)
     return frozenset(out)
 
