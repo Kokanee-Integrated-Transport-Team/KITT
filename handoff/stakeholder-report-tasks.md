@@ -66,3 +66,10 @@ If time runs short: the test oval and full-size phase 1 are checked in full and 
 | 2 x CSB1, one 'booster' and one 'standard' | ordered: https://dccsc.ca/products/item-csb1-cp, standard and the drop-down's booster version; estimated delivery 2027-01-04 to 2027-01-12 | **Read that page first in task 1:** what each version contains (board, motor shield, supply, connectors, firmware as shipped, RailSync wiring), and check it against D-440 and the physical audit. Order confirmation (host, 01:48 UTC 2026-12-24 (18:48 Vancouver 2026-12-23, UTC-7)): two identical lines, 'DCC-EX CSB1 DCC Command Station Classic + Power Supply [csb1-cp]', each with the CSB1, hardware packs D and E, an OLED module, a carrier plate and a **15 V 5 A supply**; **neither line says 'booster'**, so what differs is UNVERIFIED (host asked to check). No EX-MotorShield8874 in the order. Check: 15 V 5 A against the audit's 5 A jack finding and the current limits, a floating 0 V, and a Canadian safety mark |
 
 **Name (D-690, 09:15 UTC 2026-12-24 (02:15 Vancouver 2026-12-24, UTC-7)):** the central control system (the Pi, hut 0 and their control network) is **RONALD, Railway Operations Network for Automated Lager Delivery**. Spell it out at first use, add it to the glossary and the system diagrams, and keep it apart from Ron, the AI coordinator.
+
+## State at 10:34 UTC 2026-12-24 (03:34 Vancouver 2026-12-24, UTC-7)
+
+- Task 1, test oval: written (review/drafts/test-oval-2026-12-24/test-oval-system.md). Full-size phase 1: not started.
+- Task 2, test oval: power, data and pins work on paper; stop and start logic not yet (2 BLOCKING after round 2: O-works2-1, booster power off uses an opcode that does nothing in BOOST mode; O-safe2-1, nothing checks that the loco stands at its route's start facing the right way). Round 3 running.
+- 14 owner decisions wait: section 12 of the definition. They go to the host in plain words, then on cards.
+- A gate test that needs no power can be done now: step 3, whether the 5 A microswitches in hand let the Peco points close fully.
