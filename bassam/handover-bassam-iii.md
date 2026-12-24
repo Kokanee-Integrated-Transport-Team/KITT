@@ -36,7 +36,7 @@ Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall ha
 
 **Windows facts.** Python 3.11.9 in the user profile; put the User PATH before the Machine PATH. Known local failures: the symlink test in test_cirkitt_edit, the socket and signal tests in link_monitor, lap and drive. Only CI runs the pty, signal and mega_feed tests.
 
-**The two loops** (session crons; they die with the session). Heartbeat at :07: clock, `coordinator/heartbeat` with ifVersion, new requests of both uids. Refresh at :33: section 5, dlog rows (last written D-697), `fin` rows from finances.md (F-1 to F-14 mirrored), approval rows of both uids, `meta/prmap`. The app runs each some minutes late. Both were restarted at 18:55 UTC 2026-12-24. Another session's fallback heartbeat on matthew-wahl-FLOW's account appends to the note every two hours; Ron has asked for it to stop.
+**The two loops** (session crons; they die with the session). Heartbeat at :07: clock, `coordinator/heartbeat` with ifVersion, new requests of both uids. Refresh at :33: section 5, dlog rows (last written D-699), `fin` rows from finances.md (F-1 to F-14 mirrored), approval rows of both uids, `meta/prmap`. The app runs each some minutes late. Both were restarted at 18:55 UTC 2026-12-24. Another session's fallback heartbeat on matthew-wahl-FLOW's account appends to the note every two hours; Ron has asked for it to stop.
 
 **Board leftovers.** 29 answered notices (Q-204 to Q-232) in matthew-wahl-FLOW's inbox that only that account can delete; Q-058 still says needs-vote (votes ended, D-516); heartbeat `model` and `phase` are old text; the page says Bassam II queues PRs; `meta/prmap` leaves out #160, #189 and #193 or shows them in old steps.
 
