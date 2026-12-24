@@ -2,7 +2,7 @@
 
 **Read section 0 first. It is the current state, kept by Bassam III; sections 1 to 9 are Bassam II's note of 2026-12-23 and still give the working rules, except where section 0 says otherwise.**
 
-## 0. Current state (Bassam III, 10:47 UTC 2026-12-24 (03:47 Vancouver, UTC-7))
+## 0. Current state (Bassam III; first written 10:47 UTC 2026-12-24, last changed after #277's fix round the same morning)
 
 **Who and where.** Bassam III (`local_30feebe8-ad23-4281-8d36-eb6296d5c703`) works under Ron XXIII (`local_ae655088-ad1e-4cd1-acb3-32f7da688210`) on kitt-FLOW's computer and holds the board since 20:16 UTC 2026-12-23. No Bassam IV on this host (Ron XXIII): matthew-wahl-FLOW hosts again from Friday 2026-12-25 12:00 UTC (D-684, that reading is still to be confirmed). This note is what a Bassam there starts from, and what Bassam III restarts from after its conversation is shortened.
 
@@ -12,18 +12,16 @@
 |---|---|---|---|
 | #261 mains and voltage domains | 1ad687c | Final review not passed, no BLOCKING: Z261-1 to Z261-3 (last section of review/pr261-review-2026-12-23.md) | Round 10, one Fable high worker, 14:53 UTC 2026-12-24 |
 | #269 B5/B6 short rule | 1bea3e1 | Passed | Host's approval in Ron's session; Ron queues it |
-| #277 detector trust (AUD-B4-01, AUD-C1-01 and more) | ac88b5e | CI pass | Final review; rulings 1 to 3 below |
+| #277 detector trust (AUD-B4-01, AUD-C1-01 and more) | b0cedbb | CI pass; A277-1, 2 (as a gate), 3, 4, 6 of review/pr277-review-2026-12-24.md done | Short final review of the change; A277-5 open |
 | #279 the lap's stop (AUD-B2-01, AUD-X-4 and more) | d152c99 | CI pass | Final review; Ron's first reading: all four points stand |
 
 Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, 387489b), #275 (prog_reader, be7bb7b) and #276 (Throttle texts, 6fdec6f), both passed and waiting for the host, #278 (Cirkitt supply and isolator, 2c0d8be). Merged since the first note: #256, #264, #265, #268, #270, #271, #272.
 
 **Order given by Ron.** #261 round 10 first. AUD-A1-01 (Cirkitt grades a DC wire against its protection) waits until #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
 
-**Rulings still open.**
-1. #277: a commissioned Mega detector still loads, but its CLEAR is never trusted (not refused outright).
-2. #277: no halt for a CLEAR under a stopped train when the CSB1 itself reported every track off.
-3. #277: lifting a stopped loco off a detected block halts KITT.
-4. Page v114 (an Approve button for the host): Ron reads the change; not published. Files `page-v114-proposed.html` (sha256 starts 5279cf86) and `.diff` in `out-2026-12-23` beside the clones on the host. It is built on the live page, version 1798056882-a087. The `host` role on `meta/people` must be removed when that host stops hosting.
+**Rulings still open.** None on #277 or #279: Ron accepted the choices of both. #277 holds a gate (A277-2): no program may pass the engine a district proof until a kept train that drives away widens its span; a test enforces it.
+
+**Page v114** (an Approve button for the host): Ron reads the change; not published. Files `page-v114-proposed.html` (sha256 starts 5279cf86) and `.diff` in `out-2026-12-23` beside the clones on the host. It is built on the live page, version 1798056882-a087. The `host` role on `meta/people` must be removed when that host stops hosting.
 
 **Rules that changed since the first note.**
 - Board writes need the artifact role admin or owner (matthew-wahl-FLOW changed the rule, b0e981e1). `members/<uid>` rows stay each member's own.
