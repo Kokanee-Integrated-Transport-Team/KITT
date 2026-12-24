@@ -391,6 +391,9 @@ Consequences (reasoning):
      closing, both measured at the NC contact with a scope, KM's indicator fitted.
    - t_TE,reset, the time within which TE is back at zero after its feed is lost or N0 falls below V_TE. Required:
      t_TE,reset at most half of t_KM,rel.
+   - How the two TE figures relate: t_TE,reset is how long TE's output takes to go off and its count to be back at
+     zero once its feed is lost; t_TE,det, far shorter, is how short a break can be and still be noticed, so that the
+     count starts from zero when the feed returns.
    - t_TE,det, the shortest break in its feed that TE is sure to notice: any break at least that long restarts TE
      from zero, however often repeated (TE counts only feed with no break of t_TE,det or longer). Required: as short
      as the part allows, a small fraction of a millisecond (figure UNVERIFIED). No real timer notices every break, so
@@ -440,17 +443,18 @@ Consequences (reasoning):
    owner sets:
    - **Armed window.** While KR is sealed in (ready lamp lit), any closing of one NO path counts as a press: a short
      across one contact's leads picks up that K4 alone or clears the run-out latch. A held contact that lets go for a
-     whole TE delay and makes again reaches the same window (trace, last case).
+     whole TE delay and makes again reaches the same window (trace, last case). This is why the button sits on the
+     board's enclosure with short leads inside it. A stage that acts on the release of the button would remove this
+     window; it is not used here.
    - **Chatter below TE's detection time.** With a button contact held closed and KM already out, a chain contact
      chattering with every break shorter than t_TE,det, at a duty cycle low enough to keep KM out, for longer than
      about T_TE divided by that duty cycle, would let TE run out as if fed steadily; when the chatter stopped, KM
      would pick up through the held contact and feed its load. It needs two faults at once (the held contact and a
-     contact that keeps chattering, such as a chain relay buzzing on a low coil voltage, or a vibrating switch).
-     Keeping t_TE,det very short narrows it; it is a limit, not a closed case. This is why the button sits on the
-     board's enclosure with short leads inside it. A stage that acts on the release of the button would remove this
-     window; it is not used here.
+     contact that keeps chattering, such as a chain relay buzzing on a low coil voltage or a vibrating switch, or a
+     supply that keeps dipping through V_TE in the same way). Keeping t_TE,det very short narrows it; it is a limit,
+     not a closed case.
    - **Faults that nothing shows at once:** the button's NC contact stuck closed (a taped button is then held off by
-     KM alone); TE stuck on, keeping part of its time across a loss of feed, still timing below V_TE, or with a delay
+     KM alone); TE stuck on, not restarting on a break of t_TE,det or longer, still timing below V_TE, or with a delay
      shorter than ten times t_KM,pick (the race returns with a welded contact; H17's timing steps show each); a failed
      ready lamp (the reset still works with a dark lamp, which teaches people to press without it; checked at each
      interval); one diode open (a weld on that contact is not
