@@ -51,7 +51,10 @@ explain still halts KITT.
 reports stopped (speed 0 for longer than `coast_s`), the train cannot have left. KITT keeps the train
 in that block and halts: check the block by eye (a broken, unplugged or unpowered detector lead, dead
 rails, or the loco was lifted off by hand). The one case that does not halt is track power proven off,
-where a CLEAR is what a detector reads; the train is kept in the block all the same. So lifting a loco
+where a CLEAR is what a detector reads; the train is kept in the block all the same. "Proven off" means
+the EX-CSB1 reported it while KITT LINK was running, when the detector first read CLEAR or a second
+later: a line from before a restart of KITT LINK does not count. It is about this alert only. Never take
+KITT LINK's word that the rails are dead. So lifting a loco
 that KITT has placed and reports stopped off a detected block, with power on, halts KITT. An admin
 acknowledges the halt after looking at the track.
 

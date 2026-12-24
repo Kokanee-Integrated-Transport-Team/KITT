@@ -586,6 +586,12 @@ class Inputs:
     power: TrackPower = TrackPower()                 # track power, as far as the caller can prove it
     live: Mapping[str, float] = field(default_factory=dict)   # detector block -> monotonic time since which that
     #                                                  detector's own district is proven live; left out = no proof
+    # GATE (A277-2, SAFETY): no caller outside the tests may pass ``live`` until this is fixed. Once a CLEAR is
+    # trusted, a train kept in a block whose detector reads CLEAR (``left``) is frozen there: ``closure`` keeps
+    # a seed in such a block but does not expand it. When that train is then driven away its span never widens,
+    # and the blocks it really runs through can read CLEAR. Fix it first: a train that can move is always
+    # expanded, whatever its block's detector reads, with a test (halt, acknowledge, drive away, the span
+    # widens). test_detector_trust.GateTests fails if a program passes a district proof before that.
 
 
 # A possible head position: (block, the end it is heading for, facing flipped since learned,
@@ -658,6 +664,8 @@ class EngineState:
     ghosts: int = 0
     rfid_seen: Dict[Tuple[str, int], float] = field(default_factory=dict)
     pending_clear: Dict[str, float] = field(default_factory=dict)            # block -> when it first read clear (hold-off)
+    # Blocks in ``pending_clear`` whose CLEAR began while track power was proven off (A277-3).
+    cleared_dark: Set[str] = field(default_factory=set)
     # The proofs given with the last update (Inputs.power, Inputs.live). A new state has none.
     power: TrackPower = field(default_factory=TrackPower)
     live: Dict[str, float] = field(default_factory=dict)
@@ -782,6 +790,10 @@ class _Engine:
         """The monotonic time since which this update's proofs say the block's detector can see a train
         (``sight``), or None when they do not."""
         return sight(self.s.power, self.s.live, block)[0]
+
+    def sees_power(self) -> Optional[float]:
+        """The start of this update's proof that track power is on, or None when it is not proven on."""
+        return _stamp(self.s.power.since) if self.s.power.state == POWER_ON else None
 
     def reads_occupied(self, block: str) -> bool:
         """Its detector (commissioned or not) last read occupied and the reading is not stale."""
@@ -947,7 +959,7 @@ class _Engine:
         tr.states = frozenset((p[0], p[1], False, None, False) for p in positions) or self.seeds(tr, block)
         tr.anchor, tr.anchor_how, tr.how = block, how, how
 
-    def left(self, block: str, at: float) -> None:
+    def left(self, block: str, at: float, dark: bool = False) -> None:
         """``block``'s detector reads clear after occupied, first at monotonic time ``at``. A train that
         is (or may be) in it has moved on: it is somewhere beyond, up to the next detector. An anchored
         train has left it entirely, so its tail has too. A clear from a detector that is not trusted
@@ -957,12 +969,14 @@ class _Engine:
         have left (AUD-B4-06, AUD-C1-V1): it is kept in the block and KITT halts, whether or not the
         detector is trusted. The reading is a contradiction, not a move: a broken, unplugged or unpowered
         lead, dead rails, or the loco was lifted off. Only track power proven off explains it without a
-        halt (the detector cannot see); the train is kept there all the same."""
+        halt (the detector cannot see); the train is kept there all the same. ``dark``: power was proven off
+        when the CLEAR began. That still explains it when the proof was lost during the hold-off (a program
+        that cuts power closes the port a second later, A277-3), but not once power is proven on again."""
         trusted = self.trusted(block)
         for tr in self.s.trains.values():
             anchored = tr.anchor == block
             if anchored and not tr.ghost and not self.movable(tr, at):
-                if self.s.power.state == POWER_OFF:
+                if self.s.power.state == POWER_OFF or (dark and self.sees_power() is None):
                     self.notes.append(f"{block}: its detector reads clear with track power off; {tr.label} is "
                                       f"reported stopped there and is kept there")
                 else:
@@ -1217,15 +1231,22 @@ class _Engine:
                 self.advance(tr)
             last = self.s.readings.get(block, (True, since))[1]
             self.s.readings[block] = (False, max(last, since))
-            self.left(block, since)
+            dark = block in self.s.cleared_dark
+            self.s.cleared_dark.discard(block)
+            self.left(block, since, dark)
 
     def reading(self, event: DetectorReading) -> None:
         block = event.block
         before = self.s.readings.get(block)
         # A report counts towards a trusted CLEAR only when it was made while the detector was proven to
-        # see: at or after the start of this update's proofs. Any other report takes the block out.
+        # see: after the start of this update's proofs. A report with the same stamp as a proof may have come
+        # first (one USB packet), and one stamped ahead of now has no usable time (A277-4): neither counts,
+        # and the second is taken as made now. Any report that does not count takes the block out.
+        ahead = event.ts > self.now
+        if ahead:
+            event = replace(event, ts=self.now)
         since = self.sees(block)
-        if since is not None and event.ts >= since:
+        if not ahead and since is not None and event.ts > since:
             self.s.sighted.add(block)
         else:
             self.s.sighted.discard(block)
@@ -1240,6 +1261,10 @@ class _Engine:
             # Held as OCCUPIED until the CLEAR has lasted the hold-off: a dropout under a train (dirty wheels or
             # track) is not taken as the train leaving.
             self.s.pending_clear[block] = event.ts
+            if self.s.power.state == POWER_OFF:
+                self.s.cleared_dark.add(block)
+            else:
+                self.s.cleared_dark.discard(block)
             self.s.readings[block] = (True, event.ts)
             return
         self.s.readings[block] = (event.occupied, event.ts)
@@ -1250,20 +1275,21 @@ class _Engine:
 
     def run(self, inputs: Inputs) -> Tuple[EngineState, Report]:
         # This update's proofs replace the last ones. A block stays sighted only while its detector is
-        # still proven to see and its stored reading is not older than the proof: power lost, or lost and
+        # still proven to see and its stored reading is newer than the proof's start: power lost, or lost and
         # found again, takes every block out until its detector reports again.
         self.s.power = inputs.power if isinstance(inputs.power, TrackPower) else TrackPower()
         self.s.live = dict(inputs.live) if isinstance(inputs.live, Mapping) else {}
         for block in list(self.s.sighted):
             since, reading = self.sees(block), self.s.readings.get(block)
-            if since is None or reading is None or not reading[1] >= since:
+            if since is None or reading is None or not reading[1] > since:
                 self.s.sighted.discard(block)
         self.trains_in(inputs.trains)
         for block in inputs.resets:
             self.s.readings.pop(block, None)
             self.s.pending_clear.pop(block, None)
             self.s.sighted.discard(block)
-        events: List[Tuple[float, int, object]] = [(r.ts, 0, r) for r in inputs.detectors]
+        # A reading stamped ahead of now is applied as if made now, so it cannot end a hold-off early (A277-4).
+        events: List[Tuple[float, int, object]] = [(min(r.ts, self.now), 0, r) for r in inputs.detectors]
         events += [(r.ts, 1, r) for r in inputs.rfid]
         for ts, _, event in sorted(events, key=lambda e: (e[0], e[1])):
             self.clears_due(ts)

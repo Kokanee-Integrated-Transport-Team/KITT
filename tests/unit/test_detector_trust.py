@@ -8,6 +8,7 @@ lights).
 Unlike test_occupancy's Rig, the Rig here gives the engine NO proof unless a test hands it one, so
 each test says which proof it relies on. Pure logic and a temporary folder: no window, no device."""
 
+import ast
 import inspect
 import math
 import pathlib
@@ -622,6 +623,202 @@ class TrackerTests(unittest.TestCase):
             self.assertEqual(lo.track_power(broken).state, oc.UNKNOWN)
             self.assertIn("cannot be checked", lo.track_power(broken).why)
 
+
+class ReviewTests(unittest.TestCase):
+    """The final review of PR #277 (A277-1, A277-3, A277-4 and the surviving mutants of A277-6)."""
+
+    def restarted(self, *power_lines):
+        """KITT LINK restarted while a program holds the CSB1 port: the log's last lines come back as history
+        (no monotonic stamp), then live lines arrive. 6313 stands in west_curve, reported at speed 0."""
+        state, track = demo_tracker()
+        for ts, direction, text in [(90.0, "open", "")] + [(91.0 + n, "rx", s) for n, s in enumerate(power_lines)]:
+            state.ingest(lm.Event(ts=ts, link="csb1", dir=direction, line=text, history=True))
+        line(state, "csb1", "<Q 101>", 100.0)
+        track.feed(state, 100.2)
+        line(state, "rfid", "TAG 0A1B2C3D4E", 101.0)
+        line(state, "csb1", "<l 6313 0 128 1>", 101.0)
+        self.assertEqual(track.feed(state, 101.2).trains["6313"].block, WEST)
+        track.feed(state, 130.0)                                                    # standing, well past coast_s
+        return state, track
+
+    def clear_for(self, state, track, start):
+        for n in range(4):
+            line(state, "csb1", "<q 101>", start + n)
+            report = track.feed(state, start + n + 0.2)
+        return report
+
+    def test_a1_a_power_off_line_from_the_log_does_not_prove_power_is_off(self) -> None:
+        state, track = self.restarted("<p0>")
+        self.assertEqual(state.board_view("csb1", state.last.power)[0], "live")     # the view alone is not enough
+        self.assertEqual(lo.track_power(state).state, oc.UNKNOWN)
+        report = self.clear_for(state, track, 131.0)
+        self.assertIsNotNone(report.halt)
+        self.assertEqual(report.trains["6313"].span, (WEST,))
+        self.assertFalse(any("track power is off" in w for w in report.warnings), report.warnings)
+
+    def test_a1_the_same_line_heard_in_this_run_does(self) -> None:
+        state, track = self.restarted("<p1>")
+        line(state, "csb1", "<p0>", 130.5)
+        self.assertEqual(lo.track_power(state).state, oc.POWER_OFF)
+        report = self.clear_for(state, track, 131.0)
+        self.assertIsNone(report.halt)
+        self.assertEqual(state_of(report), (oc.OCCUPIED, oc.LOGIC))
+
+    def test_a3_a_port_closed_after_power_off_does_not_halt_over_a_parked_loco(self) -> None:
+        state, track = self.restarted("<p1>")
+        line(state, "csb1", "<p0>", 131.0)
+        line(state, "csb1", "<q 101>", 131.1)
+        track.feed(state, 131.2)
+        self.assertIn(WEST, track.state.pending_clear)
+        state.ingest(lm.Event(ts=131.5, link="csb1", dir="close", line="", mono=131.5))      # the program ends
+        report = track.feed(state, 133.0)                                                    # past the hold-off
+        self.assertEqual(track.state.power.state, oc.UNKNOWN)
+        self.assertNotIn(WEST, track.state.pending_clear)
+        self.assertIsNone(report.halt)
+        self.assertEqual(report.trains["6313"].span, (WEST,))
+        self.assertNotEqual(report.blocks[WEST].state, oc.CLEAR)
+
+    def held(self, begins, ends, back=None):
+        """A stopped loco's detector reads CLEAR with power ``begins``; the hold-off ends with power ``ends``.
+        ``back``: first a dropout (CLEAR, then OCCUPIED again) with that power."""
+        rig = Rig(config(holdoff=1.0), ON, LIVE)
+        rig.standing()
+        if back is not None:
+            rig.power = back
+            rig.step([(WEST, False)], dt=0.2)
+            rig.step([(WEST, True)], dt=0.2)
+        rig.power = begins
+        rig.step([(WEST, False)], dt=0.2)
+        rig.power = ends
+        report = rig.step(dt=1.5)
+        self.assertEqual(report.trains["6313"].span, (WEST,))
+        self.assertNotEqual(report.blocks[WEST].state, oc.CLEAR)
+        self.assertEqual(rig.state.cleared_dark, set())
+        return report.halt is not None
+
+    def test_a3_which_power_proof_explains_a_clear_over_the_hold_off(self) -> None:
+        lost = oc.TrackPower()
+        self.assertFalse(self.held(OFF, OFF))
+        self.assertFalse(self.held(OFF, lost))                      # the proof of OFF ended with the port
+        self.assertFalse(self.held(ON, OFF))                        # the detector's line came just before <p0>
+        self.assertTrue(self.held(OFF, oc.TrackPower(oc.POWER_ON, 1061.0)))         # rails live again: a contradiction
+        self.assertTrue(self.held(ON, lost))
+        self.assertTrue(self.held(lost, lost))
+        self.assertTrue(self.held(ON, lost, back=OFF))              # an earlier dropout with power off is no excuse
+
+    def test_a4_a_report_stamped_ahead_of_now_is_not_trusted(self) -> None:
+        topo = oc.Topo(TRACK, config())
+        early = oc.Inputs((oc.DetectorReading(WEST, False, 9000.0),), power=ON, live=LIVE)
+        state, report = oc.update(topo, None, early, 100.0)
+        self.assertEqual(state_of(report), (oc.UNKNOWN, oc.UNKNOWN))
+        self.assertEqual(state.readings[WEST], (False, 100.0))                                # taken as made now
+        report = oc.update(topo, state, oc.Inputs(power=ON, live=LIVE), 200.0)[1]
+        self.assertEqual(state_of(report), (oc.UNKNOWN, oc.UNKNOWN))
+        good = oc.Inputs((oc.DetectorReading(WEST, False, 200.5),), power=ON, live=LIVE)
+        self.assertEqual(state_of(oc.update(topo, state, good, 201.0)[1]), (oc.CLEAR, oc.SENSOR))
+        # nor does it end another block's hold-off early
+        rig = Rig(config(((WEST, "csb1:101", True), ("east_curve", "csb1:102", True)), holdoff=1.0), ON, LIVE)
+        rig.standing()
+        rig.step([(WEST, False)], dt=0.2)
+        rig.state, report = oc.update(rig.topo, rig.state, oc.Inputs(
+            (oc.DetectorReading("east_curve", False, rig.t + 500.0),), (), {},
+            tuple(oc.TrainIn(cab, *v) for cab, v in rig.trains.items()), (), ON, LIVE), rig.t + 0.1)
+        self.assertIn(WEST, rig.state.pending_clear)
+        self.assertIsNone(report.halt)
+
+    def test_a4_a_report_with_the_same_stamp_as_a_proof_does_not_count(self) -> None:
+        # One USB packet can hold <q 101> and <p1>: the CLEAR may have come first.
+        topo = oc.Topo(TRACK, config())
+        for power, live in ((oc.TrackPower(oc.POWER_ON, 50.0), {WEST: 0.0}), (ON, {WEST: 50.0})):
+            state, report = oc.update(topo, None, oc.Inputs((oc.DetectorReading(WEST, False, 50.0),),
+                                                            power=power, live=live), 51.0)
+            self.assertEqual(state_of(report), (oc.UNKNOWN, oc.UNKNOWN))
+        # and a proof that begins again exactly at a stored reading's stamp voids it
+        rig = Rig(config(), ON, LIVE)
+        self.assertEqual(state_of(rig.step([(WEST, False)])), (oc.CLEAR, oc.SENSOR))
+        rig.power = oc.TrackPower(oc.POWER_ON, rig.t)
+        self.assertEqual(state_of(rig.step()), (oc.UNKNOWN, oc.UNKNOWN))
+
+    def test_a6_a_report_made_before_the_proof_takes_the_block_out(self) -> None:
+        # M10: a trusted CLEAR, then in one update a proof that began at 60 and a late report stamped 55.
+        topo = oc.Topo(TRACK, config())
+        state, report = oc.update(topo, None, oc.Inputs((oc.DetectorReading(WEST, False, 50.0),), power=ON, live=LIVE), 51.0)
+        self.assertIn(WEST, state.sighted)
+        late = oc.Inputs((oc.DetectorReading(WEST, False, 52.0), oc.DetectorReading(WEST, False, 55.0)),
+                         power=ON, live={WEST: 51.5})
+        self.assertIn(WEST, oc.update(topo, state, late, 56.0)[0].sighted)
+        state.sighted, state.readings = {WEST}, {WEST: (False, 61.0)}
+        late = oc.Inputs((oc.DetectorReading(WEST, False, 55.0),), power=oc.TrackPower(oc.POWER_ON, 60.0), live=LIVE)
+        after, report = oc.update(topo, state, late, 62.0)
+        self.assertNotIn(WEST, after.sighted)
+        self.assertEqual(state_of(report), (oc.UNKNOWN, oc.UNKNOWN))
+
+    def test_a6_a_malformed_proof_is_no_proof_and_never_the_last_one(self) -> None:
+        # M23 and M28: whatever came last, odd input is "not known" for this update.
+        topo = oc.Topo(TRACK, config())
+        good = oc.Inputs((oc.DetectorReading(WEST, False, 50.0),), power=ON, live=LIVE)
+        for bad in ({"power": None, "live": LIVE}, {"power": "ON", "live": LIVE}, {"power": True, "live": LIVE},
+                    {"power": ON, "live": None}, {"power": ON, "live": [WEST]}, {"power": ON, "live": "west_curve"}):
+            with self.subTest(bad=str(bad)[:60]):
+                state, report = oc.update(topo, None, good, 51.0)
+                self.assertEqual(state_of(report), (oc.CLEAR, oc.SENSOR))
+                state, report = oc.update(topo, state, oc.Inputs(**bad), 52.0)
+                self.assertEqual(state_of(report), (oc.UNKNOWN, oc.UNKNOWN))
+                self.assertEqual((state.power.state == oc.POWER_ON, bool(state.live)).count(True), 1)
+
+    def test_a6_only_a_bare_power_off_line_proves_every_track_is_off(self) -> None:
+        # L3: <p0 MAIN> names one output; the others may be on.
+        for texts in (["<p0 MAIN>"], ["<p0 A>"], ["<p0 A>", "<p0 B>"]):
+            state = lm.MonitorState()
+            state.ingest(lm.Event(ts=1.0, link="csb1", dir="open", line="", mono=1.0))
+            for text in texts:
+                line(state, "csb1", text, 2.0)
+            self.assertEqual(lo.track_power(state).state, oc.UNKNOWN, texts)
+            line(state, "csb1", "<p0>", 3.0)
+            self.assertEqual(lo.track_power(state).state, oc.POWER_OFF, texts)
+
+    def test_a6_a_feed_without_a_district_proof_does_not_keep_the_last_one(self) -> None:
+        # L4
+        state, track = demo_tracker()
+        power_on(state, 99.0)
+        line(state, "csb1", "<q 101>", 100.0)
+        self.assertEqual(state_of(track.feed(state, 100.5, live=LIVE)), (oc.CLEAR, oc.SENSOR))
+        line(state, "csb1", "<q 101>", 101.0)
+        self.assertEqual(state_of(track.feed(state, 101.5)), (oc.UNKNOWN, oc.UNKNOWN))
+
+
+class GateTests(unittest.TestCase):
+    """A277-2 (SAFETY gate): no program may hand the engine a district proof yet."""
+
+    @staticmethod
+    def passes_a_proof(source: str, own: bool):
+        """The calls in ``source`` that hand a district proof on. ``own``: link_occupancy.py itself, whose
+        Inputs call passes the proofs its feed() was given."""
+        found = []
+        for node in ast.walk(ast.parse(source)):
+            if not isinstance(node, ast.Call):
+                continue
+            name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+            words = {k.arg for k in node.keywords}
+            if name == "feed" and ("live" in words or len(node.args) >= 5):
+                found.append(f"line {node.lineno}: feed")
+            if name == "Inputs" and not own and ("live" in words or len(node.args) >= 7):
+                found.append(f"line {node.lineno}: Inputs")
+        return found
+
+    def test_no_program_passes_a_district_proof_before_a277_2_is_fixed(self) -> None:
+        for path in sorted((REPO / "services").rglob("*.py")):
+            source = path.read_text(encoding="utf-8")
+            if ".feed(" in source or "Inputs(" in source:
+                found = self.passes_a_proof(source, path.name == "link_occupancy.py")
+                self.assertEqual(found, [], f"{path.name}: see GATE at occupancy.Inputs.live")
+
+    def test_the_gate_sees_every_way_to_pass_one(self) -> None:
+        for call in ("t.feed(s, 1.0, live=x)", "t.feed(s, 1.0, (), None, x)", "oc.Inputs(live=x)",
+                     "oc.Inputs((), (), {}, (), (), p, x)", "Inputs(live=x)"):
+            self.assertEqual(len(self.passes_a_proof(call, False)), 1, call)
+        for call in ("t.feed(s, 1.0, (), wall=2.0)", "oc.Inputs(d, r, {}, (), ())"):
+            self.assertEqual(self.passes_a_proof(call, False), [], call)
 
 if __name__ == "__main__":
     unittest.main()

@@ -159,7 +159,9 @@ def track_power(mstate) -> oc.TrackPower:
     ON: the Cirkitt Test panel's rule for a detector step, ``cirkitt_test.power_on`` (a bare ``<p1>`` with
     every reported output ON, no CSB1 track alert, the CSB1 view live, a monotonic stamp). ``since`` is
     its base stamp, so a reading reported before this power-on, or before a fault ended, does not count.
-    OFF: the CSB1 reported every track OFF (a bare ``<p0>`` and nothing ON since) and that view is live.
+    OFF: the CSB1 reported every track OFF (a bare ``<p0>`` and nothing ON since), in a line heard in this
+    run (a monotonic stamp, as for ON), and that view is live. A ``<p0>`` reloaded from the log is history
+    only (D-310, A277-1): power may have come on while KITT LINK was not running.
     The engine uses OFF only to explain a CLEAR under a standing train without a halt; it never makes
     anything CLEAR. KITT LINK is not a safety device: nobody may take this as "the rails are dead".
     The booster CSB1's districts are not seen here at all (D-440): that is the district proof's job."""
@@ -170,7 +172,7 @@ def track_power(mstate) -> oc.TrackPower:
             return oc.TrackPower(oc.POWER_ON, float(base))
         last = mstate.last
         tracks = getattr(last, "power_tracks", None) or {}
-        if (last.power is not None and tracks.get("") == "OFF" and all(v == "OFF" for v in tracks.values())
+        if (last.power is not None and last.power.mono is not None and tracks.get("") == "OFF" and all(v == "OFF" for v in tracks.values())
                 and mstate.board_view("csb1", last.power)[0] == "live"):
             return oc.TrackPower(oc.POWER_OFF, None, "the CSB1 reported every track OFF")
         return oc.TrackPower(oc.UNKNOWN, None, str(why))
@@ -390,6 +392,7 @@ class Tracker:
         ``live``: detector block -> the monotonic time since which that detector's own district is PROVEN
         live (occupancy.Inputs.live). None, the default, is no proof for any block, and it is what KITT
         LINK passes: it has no source for one today, so no detector's CLEAR is trusted (D-395, D-630).
+        GATE: nothing may pass one before A277-2 is fixed (see ``occupancy.Inputs.live``).
         Track power is proven from ``mstate`` on every call (``track_power``)."""
         try:
             self._clocks(now, wall)
