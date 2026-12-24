@@ -10,7 +10,7 @@ Last checked: 23:43 UTC 2026-12-22 (16:43 Vancouver, UTC-7), from decisions.md u
 
 | # | Item | Amount (approved or estimated) | Decision | Who orders | Status |
 |---|---|---|---|---|---|
-| F-1 | Two replacement EX-CSB1 command stations, one shipment | About $346.22 CAD (Smart Hobby, currency not confirmed) or $380.85 CAD (DCC-EX store, $132.00 USD each), before tax, duty and shipping | D-384, D-402 | Owner | Approved; order not recorded; **both ordered** by the host (D-687: https://dccsc.ca/products/item-csb1-cp, one standard, one booster version), total and delivery date not given yet |
+| F-1 | Two replacement EX-CSB1 command stations, one shipment | About $346.22 CAD (Smart Hobby, currency not confirmed) or $380.85 CAD (DCC-EX store, $132.00 USD each), before tax, duty and shipping | D-384, D-402 | Owner | Approved; order not recorded; **both ordered** by the host (D-687: https://dccsc.ca/products/item-csb1-cp, 2 x item csb1-cp at $194.00 CAD, each with a 15 V 5 A supply): **$407.38 CAD total** ($388.00, shipping $0.00, taxes $19.38), estimated delivery 2027-01-04 to 2027-01-12 |
 | F-2 | Replacement Raspberry Pi 5 16GB (CanaKit PI5-16GB, $385.00 USD) and official M.2 HAT+ (RSP-M2HAT, $14.95 USD); 27 W supply ($12.95 USD) unless the old one passes H6 | About $576.97 CAD before shipping, duty and tax (supply extra) | D-401 | Owner | Approved; order not recorded |
 | F-3 | Four Arduino Mega 2560 turnout controllers with sensor shields, CAN (MCP2515 + ISO1042), for T1 to T4 | About $922.34 CAD (held lines out) plus $28.20 CAD MCP2515 line | D-408 (replaces the Nano node purchase of D-403) | Owner | Approved; order not recorded |
 | F-4 | RFID bench lot (PN532 readers and tags for bench checks) | $45.40 CAD | D-410, D-547 | Owner | Approved as the first step; order not recorded |
@@ -23,7 +23,7 @@ Last checked: 23:43 UTC 2026-12-22 (16:43 Vancouver, UTC-7), from decisions.md u
 | F-11 | Second MEAN WELL GST40A12-P1J 12 V 40 W supply for the turnout nodes (two nodes each, D-633), plus a barrel-to-screw adapter rated at least 3.34 A and a C13 mains cord if not included | About $27 CAD for the supply (order list, currency UNVERIFIED); adapter and cord not yet named or priced | D-634 (Q-205) | Owner, with the next order | Approved; not ordered; Ron names and prices the adapter and cord first |
 | F-12 | Adafruit order: 4 USB isolators (2107), 4 Micro USB cables (592), 1 DS3231 clock (3013); includes F-10's isolator | $169.10 USD ($139.80 + $11.80 + $17.50), about $242.61 CAD at 1.4347, before shipping, duty and tax | D-686, D-687 | Host (`kitt-FLOW`) | **Ordered 2026-12-23 from adafruit.com** (item list from the host); final total with shipping, duty and tax not given yet |
 | F-13 | RFID tags, 25 mm MIFARE Classic 1K class, pack of 50 | $28.22 CAD (order total; currency taken as CAD) | D-410, D-687 | Host | Ordered 2026-12-23, due 2026-12-29 |
-| F-14 | PN532 V3 RFID readers, two 5-packs (10) | $88.12 CAD (order total; currency taken as CAD) | D-410, D-687 | Host | Ordered 2026-12-23, due 2027-01-05; a third 5-pack ordered after (15 in all, its cost not given yet); the design calls for 12 plus a spare |
+| F-14 | PN532 V3 RFID readers, two 5-packs (10) | $88.12 CAD (order total; currency taken as CAD) | D-410, D-687 | Host | Ordered 2026-12-23, due 2027-01-05; a third 5-pack ordered after for half of that, $44.06 CAD (host: 'half the cost of the first order'; computed), 15 in all, $132.18 CAD; the design calls for 12 plus a spare |
 
 ## 2. Costs approved on a condition (not yet to be bought)
 
