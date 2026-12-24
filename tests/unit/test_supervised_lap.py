@@ -1505,8 +1505,10 @@ class SharedStartTests(unittest.TestCase):
 
     def test_lap_handles_the_same_signals(self) -> None:
         self.assertEqual(sl.RUN_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
-        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS, sl.RUN_SIGNALS)
-        self.assertNotIn(signal.SIGQUIT, sl.SupervisedLap.HANDLED_SIGNALS)
+        # AUD-B2-03, AUD-B6-V1: the lap adds SIGQUIT (Ctrl-\) and the kill signals that would end it with no stop
+        # sequence. This test used to hold that SIGQUIT was not handled. See test_lap_stop_first.SignalTests.
+        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS,
+                         sl.RUN_SIGNALS + (signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM))
 
     def test_exclusive_defaults_to_false(self) -> None:
         import inspect
@@ -1558,6 +1560,8 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(contextlib.redirect_stderr(err))
             stack.enter_context(mock.patch.object(sys, "stdin", stdin if stdin is not None else FakeTty()))
             stack.enter_context(mock.patch("builtins.input", answers(*replies)))
+            # The fake terminal has nothing typed ahead to throw away (test_typed_ahead.py tests that).
+            stack.enter_context(mock.patch.object(ls.ta, "discard_typed_ahead", lambda *a, **k: None))
             stack.enter_context(mock.patch.object(ls.dcc, "SupervisedSerialTransport", fake_transport))
             stack.enter_context(mock.patch.object(ls.sl, "SupervisedLap",
                                                   functools.partial(sl.SupervisedLap, clock=self.clock,

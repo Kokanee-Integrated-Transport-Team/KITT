@@ -89,6 +89,15 @@ What it does, step by step:
 
    **Every prompt has its usual answer already typed** (`Y`, `N` for mute, `ON`, `GO`), so Enter
    accepts it. Backspace changes it.
+
+   **Keys typed before a question appears do not answer it** (audit AUD-B2-07, AUD-B7-06). Whatever
+   was typed or pasted and not read yet is thrown away just before each question is shown: the name,
+   mute, the checklist, "main loop is clear", `ON` and `GO`. An Enter pressed while the lap was busy,
+   or the later lines of a paste, never reach the next question. Enter on a question you can see still
+   takes its pre-typed answer (D-374). If the keys cannot be thrown away (the input is not a terminal,
+   or the terminal has gone away), the question is not asked and the answer is no: before the port
+   opens the lap is cancelled, after it the stop sequence runs. Ctrl-C is not affected: the terminal
+   turns it into a stop the moment it is pressed, so it is never among the keys thrown away.
 3. Opens the CSB1 port and shows what the CSB1 prints. If the CSB1 restarted, it says so and waits
    for it to finish (see "Serial port and track power" below).
 4. With track power off, clears leftover state: `<0>` (all power off), `</ KILL ALL>` (any old lap
@@ -126,13 +135,34 @@ What it does, step by step:
    40 s, logged as completed. The 1 s check right after `ON` (step 5) still cancels on any fault,
    before the train moves.
 
-**Stopping:** press Ctrl-C at any time. Ctrl-C, closing the terminal, SIGTERM, a wrong answer, a
-serial error, and the normal end all run the same stop sequence: `</ KILL ALL>`, `<!>` (sent while
-power is still on so decoders receive it), a 0.3 s pause, `<0>` (all track power off), `</ FREE 1>`,
-`<m 6313 0 0>` (momentum back to none), then bell, lights and horn off. Only the first Ctrl-C counts: later presses and Ctrl-Z are ignored
-for the whole run, and output errors cannot interrupt the stop sequence. It reports that track power
-is off only when the CSB1 confirms it (`<p0>`); otherwise it says STOP NOT CONFIRMED: pull track
-power by hand.
+**Stopping:** press Ctrl-C at any time. Ctrl-C, Ctrl-\\, closing the terminal, a `kill` with SIGTERM,
+SIGQUIT, SIGUSR1, SIGUSR2 or SIGALRM, a wrong answer, the end of input, a serial error, and the normal
+end all run the same stop sequence: `</ KILL ALL>`, `<!>` (sent while power is still on so decoders
+receive it), a 0.3 s pause, `<0>` (all track power off), `</ FREE 1>`, `<m 6313 0 0>` (momentum back to
+none), then bell, lights and horn off. Only the first stop counts: later presses and Ctrl-Z are ignored
+for the whole run. It reports that track power is off only when the CSB1 confirms it (`<p0>`);
+otherwise it says STOP NOT CONFIRMED: pull track power by hand.
+
+**The stop does not wait for the screen** (audit AUD-B2-01, AUD-B6-01, AUD-X-4). Every stop command is
+sent before one word about the stop is shown or logged. While the port is open the lap never writes to
+the terminal itself: each line goes on a queue of 256 lines and a separate writer shows it. If the
+terminal stops taking output (KITT LINK's window not responding, a full or closed pipe, a closed
+window), lines are lost and the lap, its 5 s fault limit, its timed end and its stop go on. For the run,
+Ctrl-S no longer freezes the output. What you then see:
+
+- lines missing, and at the end a note of how many were not shown;
+- `ON` and `GO` are not asked on a terminal that has not shown the lines before them within 2 s: the
+  lap is cancelled and the stop sequence runs;
+- how the lap ended is in the run log first (`result=...`, with `; stop not confirmed` when track power
+  off was not confirmed) and in the exit code (0 completed, 1 cancelled or stopped, 2 an error or a stop
+  that was not confirmed), also when nothing could be shown. If the terminal is still not taking output
+  at the end, the program ends at once without waiting for it.
+
+**What is still not a stop.** A lap program that is killed outright (SIGKILL, out of memory, the Pi
+losing power) sends nothing: the EX-RAIL sequence stops the loco at its own end and track power stays
+on until you cut it. KITT LINK's **■ STOP LAP** and a remote stop go through KITT LINK, so they need
+KITT LINK to be responding; Ctrl-C typed in the lap's own terminal also does when that terminal is
+KITT LINK's. Cutting track power by hand is the stop that needs none of this.
 
 Only these exact commands can be sent (`SupervisedSerialTransport`), and the dispatcher refuses
 that transport. Each run is appended to `services/data/supervised_laps.log` (gitignored): time,

@@ -399,6 +399,15 @@ class CommandLineTests(unittest.TestCase):
         self.fakes = []
         self.built = []       # (args, kwargs) of every real-transport construction (live tests: a fake stands in)
         self.prompts = []
+        # The keyboard (AUD-B2-07). ahead: question number (from 0) -> lines typed before that question was
+        # shown. They wait, as a terminal keeps them, and answer the question unless they are thrown away first;
+        # stolen lists the questions that were answered that way.
+        self.ahead = {}
+        self.waiting = []
+        self.stolen = []
+        self.keyboard = []            # "discard" and "ask", in the order they happened
+        self.discard_fails = None     # why the keys cannot be thrown away, from question discard_fails_from on
+        self.discard_fails_from = 0
         self.opened_paths = []
         self.holders_called = []
         self.remote_parent = None     # what the /proc parent-process check finds (patched: no /proc read)
@@ -449,9 +458,25 @@ class CommandLineTests(unittest.TestCase):
         err = io.StringIO()
         it = iter(replies)
 
+        self.waiting = list(self.ahead.pop(0, []))
+
         def fake_input(prompt=""):
+            self.keyboard.append("ask")
             self.prompts.append(prompt)
-            return next(it)
+            if self.waiting:
+                answer = self.waiting.pop(0)
+                self.stolen.append((prompt, answer))
+            else:
+                answer = next(it)
+            self.waiting.extend(self.ahead.pop(len(self.prompts), []))
+            return answer
+
+        def discard(*a, **k):
+            self.keyboard.append("discard")
+            if self.discard_fails is not None and len(self.prompts) >= self.discard_fails_from:
+                return self.discard_fails
+            self.waiting.clear()
+            return None
 
         real_csb1 = sd.FakeCSB1
 
@@ -488,6 +513,7 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(contextlib.redirect_stderr(err))
             stack.enter_context(mock.patch.object(sys, "stdin", stdin if stdin is not None else FakeTty()))
             stack.enter_context(mock.patch("builtins.input", fake_input))
+            stack.enter_context(mock.patch.object(sd.ta, "discard_typed_ahead", discard))
             stack.enter_context(mock.patch.object(ls, "ask_with_default", forbidden))
             stack.enter_context(mock.patch.object(dcc, "SupervisedSerialTransport",
                                                   forbidden if live_fake is None else fake_supervised_transport))
@@ -846,6 +872,63 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.fakes, [])
         self.assertIn("then loco 6313 keeps going at up to step 24 until track power is cut", out)
         self.assertEqual(self.guardians, [])            # cancelled at the checklist: no port, no guardian
+
+    # -- keys typed before a question is shown never answer it (AUD-B2-07)
+
+    DRIVE_ANSWERS = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]     # mute, seven checklist items, ON, GO
+
+    def test_every_drive_question_is_shown_only_after_the_keys_before_it_are_thrown_away(self) -> None:
+        code, _, err = self.run_cli(self.DRIVE_ANSWERS, extra=("--drive", "--simulate"),
+                                    keys=[(0.0, sd.KEY_FINISH)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.keyboard, ["discard", "ask"] * len(self.DRIVE_ANSWERS))
+        self.assertEqual(self.stolen, [])
+
+    def test_an_answer_typed_ahead_answers_no_drive_question(self) -> None:
+        # The right answer typed before each question in turn; at that question the person then types x. Anything
+        # that went on past it was the typed-ahead answer's doing.
+        for number, good in enumerate(self.DRIVE_ANSWERS):
+            with self.subTest(question=number, typed_ahead=good):
+                self.setUp()
+                self.ahead = {number: [good, good]}
+                code, out, _ = self.run_cli(self.DRIVE_ANSWERS[:number] + ["x"], extra=("--drive", "--simulate"))
+                self.assertEqual(code, 1)
+                self.assertEqual(self.stolen, [])
+                self.assertEqual(len(self.prompts), number + 1)
+                if number < 8:                                  # still in the checklist: nothing was started
+                    self.assertEqual(self.fakes, [])
+                elif number == 8:                               # ON was not typed: no <1 MAIN>
+                    self.assertEqual(self.fakes[0].sent, CLEAR + STOP)
+                else:                                           # GO was not typed: no speed command
+                    self.assertEqual(self.fakes[0].sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sd.MOMENTUM] + STOP)
+
+    def test_drive_keys_that_cannot_be_thrown_away_mean_no(self) -> None:
+        why = "error: (5, 'Input/output error')"
+        said = f"could not throw away keys typed before this question ({why}): not asked, so the answer is no"
+        for number, sent in ((0, None), (3, None), (8, CLEAR + STOP),
+                             (9, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sd.MOMENTUM] + STOP)):
+            with self.subTest(question=number):
+                self.setUp()
+                self.discard_fails, self.discard_fails_from = why, number
+                code, out, _ = self.run_cli(self.DRIVE_ANSWERS, extra=("--drive", "--simulate"))
+                self.assertEqual(code, 1)
+                self.assertEqual(len(self.prompts), number)     # that question was never put
+                self.assertEqual(self.keyboard[-1], "discard")
+                if sent is None:
+                    self.assertEqual(self.fakes, [])
+                    self.assertIn(f"Cancelled before the drive started: {said}. Nothing was opened or sent.",
+                                  " ".join(out.split()))
+                else:
+                    self.assertEqual(self.fakes[0].sent, sent)  # the stop sequence ran
+                    self.assertIn(f"Drive stopped: {said}.", " ".join(out.split()))
+
+    def test_the_real_discard_is_what_the_drive_uses(self) -> None:
+        asked = []
+        with mock.patch("builtins.input", lambda prompt="": asked.append(prompt) or "y"), \
+                mock.patch.object(sd.ta.sys, "stdin", io.StringIO("y\n")):     # not a terminal: never a yes
+            with self.assertRaisesRegex(sl.Aborted, "could not throw away keys typed before this question"):
+                sd.ask_typed("1. The loco is on the track (Y/N): ")
+        self.assertEqual(asked, [])
 
     def test_simulated_drive_cancelled_at_the_checklist_sends_nothing(self) -> None:
         code, out, _ = self.run_cli(["N", "y", "n"], extra=("--drive", "--simulate"))
@@ -1848,7 +1931,7 @@ class StopTriggerTests(DriveCase):
         self.assert_stop_ran(t, d)
 
     def test_sigquit_is_handled_like_ctrl_c(self) -> None:
-        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
+        self.assertEqual(sl.RUN_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))   # the lap adds its own
         self.assertEqual(sd.SupervisedDrive.HANDLED_SIGNALS,
                          (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT))
         before = signal.getsignal(signal.SIGQUIT)

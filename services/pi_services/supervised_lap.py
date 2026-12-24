@@ -29,12 +29,20 @@ for the dispatcher (which refuses no_occupancy_sensor), D-001 is unchanged: unkn
    A short or overload during the lap gets FAULT_GRACE_S (5 s) to clear; then the stop sequence runs
    and track power is cut (FaultWatch).
 
-Stopping: Ctrl-C, closing the terminal (SIGHUP), SIGTERM, a wrong answer, a serial error, and the
-normal end all run the stop sequence: kill all EX-RAIL tasks, emergency-stop all locos (sent while
-power is still on so decoders receive it), a short pause, all track power off, free the main-loop
-block, bell/lights/horn off. Only the first Ctrl-C counts; later presses, and Ctrl-Z, are ignored
-for the whole run, so nothing can cut the stop sequence short. Output errors cannot stop it either.
+Stopping: Ctrl-C, Ctrl-\\ (SIGQUIT), closing the terminal (SIGHUP), SIGTERM, SIGUSR1, SIGUSR2, SIGALRM, a
+wrong answer, the end of input, a serial error, and the normal end all run the stop sequence: kill all
+EX-RAIL tasks, emergency-stop all locos (sent while power is still on so decoders receive it), a short
+pause, all track power off, free the main-loop block, bell/lights/horn off. Only the first stop signal
+counts; later ones, and Ctrl-Z, are ignored for the whole run, so nothing can cut the stop sequence short.
 Power-off is reported only when the CSB1 confirms it.
+
+The stop never waits for the terminal (AUD-B2-01, AUD-B6-01, AUD-X-4). stop() sends every stop command and
+reads for the power-off report before it says one word: nothing is printed or logged between two stop
+commands. A live run's output goes through LapOutput: say() puts the line on a bounded queue and returns, and
+a writer thread writes it, so a stopped, full, hung or closed terminal or pipe costs lines, never a command.
+The serial port is used by the main thread only. LapTerminal turns off Ctrl-S for the run (no IXON), so a key
+cannot freeze the output. A lap process that is killed outright (SIGKILL, out of memory, power lost) sends
+nothing: track power stays on until it is cut by hand.
 
 Only the exact commands in SUPERVISED_COMMANDS can be sent (SupervisedSerialTransport).
 
@@ -63,7 +71,9 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import os
 import pathlib
+import queue
 import re
 import shutil
 import signal
@@ -203,6 +213,9 @@ ESTOP_PAUSE_S = 0.3
 POWER_OFF_CONFIRM_S = 1.0
 PROGRESS_EVERY_S = 5.0
 FAULT_GRACE_S = 5.0    # during the lap, a short may be retried by the CSB1 this long before the lap is stopped
+OUTPUT_QUEUE_MAX = 256       # lines waiting for the terminal (LapOutput); more are dropped
+OUTPUT_PROMPT_WAIT_S = 2.0   # before ON and GO: the lines before the question must be shown within this
+OUTPUT_CLOSE_WAIT_S = 1.0    # at the end of a run: wait this long for the last lines, then leave them
 
 RESTART_MARKERS = ("<iDCC-EX", "<* License", "<p0")
 FAULT_WORDS = ("OVERLOAD", "FAULT", "ALERT")
@@ -293,7 +306,156 @@ class Aborted(Exception):
 
 
 class Hangup(BaseException):
-    """SIGHUP or SIGTERM during a run: handled like Ctrl-C."""
+    """A stop signal other than Ctrl-C during a run (SIGHUP, SIGTERM, SIGQUIT, ...): handled like Ctrl-C."""
+
+
+class LapOutput:
+    """say() for a live run, which never waits for the terminal (AUD-B2-01, AUD-X-4). A line goes on a bounded
+    queue and say() returns; a daemon thread writes the lines with ``write``. If the terminal is stopped, full,
+    hung or closed, the thread waits or fails there and lines are dropped once the queue is full (``dropped``,
+    ``failed``): the lap's loop, its timers and its stop sequence go on.
+
+    Why this cannot hang the caller: say() takes no lock that a blocked or interrupted writer could hold. The
+    queue is a SimpleQueue, whose put() never blocks and is safe when a signal handler raises in the middle of
+    the caller (a queue.Queue's lock could be left held by that). The bound and the "all written" count are plain
+    counters, each changed by one thread only (say() is called from one thread, the lap's). The writer thread
+    touches nothing but ``write``: never the serial port, which stays with the main thread. It blocks every
+    signal for itself, so a stop signal is always delivered to the main thread, which runs the stop sequence, and
+    never to a thread that is stuck in a write. It is a daemon thread, so one stuck in a write does not keep the
+    program from ending."""
+
+    def __init__(self, write: Callable[[str], None], maxsize: int = OUTPUT_QUEUE_MAX) -> None:
+        self._write = write
+        self._max = maxsize
+        self._q: "queue.SimpleQueue[str]" = queue.SimpleQueue()
+        self._queued = 0          # lines put on the queue (the caller's thread only)
+        self._done = 0            # lines the writer is finished with, written or failed (the writer thread only)
+        self._closing = False
+        self._thread: Optional[threading.Thread] = None
+        self.dropped = 0          # lines not queued: the queue was full
+        self.failed = 0           # lines the writer could not write (a closed terminal, a broken pipe)
+
+    def start(self) -> None:
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._drain, name="lap-output", daemon=True)
+            self._thread.start()
+
+    def say(self, msg: str) -> None:
+        """Queue one line. Never blocks and never raises for a full queue: the line is dropped and counted."""
+        if self._queued - self._done >= self._max:
+            self.dropped += 1
+            return
+        self._q.put(f"{msg}\n")
+        self._queued += 1
+
+    def wait_written(self, timeout_s: float) -> bool:
+        """Wait up to ``timeout_s`` until the writer is finished with every queued line. False on timeout: the
+        terminal is not taking output."""
+        deadline = time.monotonic() + timeout_s
+        while self._done < self._queued:
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.01)
+        return True
+
+    def _drain(self) -> None:
+        try:        # signals go to the main thread, never to this one (POSIX; elsewhere there is nothing to block)
+            signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
+        except (AttributeError, ValueError, OSError):
+            pass
+        while True:
+            try:
+                item = self._q.get(timeout=0.1)
+            except queue.Empty:
+                if self._closing:
+                    return
+                continue
+            try:
+                self._write(item)
+            except Exception:
+                self.failed += 1
+            finally:
+                self._done += 1
+
+    def close(self, wait_s: float = OUTPUT_CLOSE_WAIT_S) -> bool:
+        """Give the writer at most ``wait_s`` to finish, then leave it. True when every line that was queued was
+        written; False when lines were left in the queue, dropped or failed (the terminal did not show them)."""
+        written = self.wait_written(wait_s)
+        self._closing = True
+        return written and not self.dropped and not self.failed
+
+
+def terminal_writer(stream) -> Callable[[str], None]:
+    """What LapOutput's thread writes with, for ``stream`` (sys.stdout).
+
+    A stream with a file descriptor is written with os.write on that descriptor, not through the stream object.
+    A thread stuck in stream.write() holds the stream's lock; at the end of the program the interpreter flushes
+    the stream, waits for that lock and never ends, so the exit code would be lost (run on Python 3.11: the
+    program was still there after 8 s; with os.write it ended at once with its code). os.write holds nothing.
+    A stream with no descriptor (a test's StringIO) is written as it is."""
+    try:
+        fd = stream.fileno()
+    except Exception:
+        fd = None
+    if fd is None:
+        def write_stream(text: str) -> None:
+            stream.write(text)
+            stream.flush()
+        return write_stream
+    encoding = getattr(stream, "encoding", None) or "utf-8"
+
+    def write_fd(text: str) -> None:
+        data = text.encode(encoding, errors="replace")
+        while data:                         # a write may take only part: send the rest
+            data = data[os.write(fd, data):]
+    return write_fd
+
+
+def lap_termios(attrs: Sequence, termios_mod=None) -> list:
+    """The lap's terminal mode, from the current one: Ctrl-S and Ctrl-Q do nothing (no IXON, IXOFF), so a key
+    cannot freeze the terminal's output (AUD-X-4). Everything else stays as it was: the questions are still
+    answered a line at a time, Ctrl-C still sends SIGINT and Ctrl-\\ SIGQUIT, and both run the stop sequence."""
+    if termios_mod is None:
+        import termios as termios_mod
+    t = termios_mod
+    new = [attrs[0], attrs[1], attrs[2], attrs[3], attrs[4], attrs[5], list(attrs[6])]
+    new[0] &= ~(t.IXON | t.IXOFF)
+    return new
+
+
+class LapTerminal:
+    """Puts the terminal in the lap's mode (lap_termios) for a run and puts the old mode back afterwards. Both
+    use TCSANOW, which does not wait for output to drain, so neither can hang on a stopped terminal."""
+
+    def __init__(self, stream, termios_mod=None) -> None:
+        self._stream = stream     # the terminal the person types at (sys.stdin)
+        self._fd: Optional[int] = None
+        self._t = termios_mod
+        self._saved = None
+
+    def enter(self) -> Optional[str]:
+        """None when the mode is set, or why it could not be set. The run does not depend on it."""
+        try:
+            if self._t is None:
+                import termios
+                self._t = termios
+            fd = self._stream.fileno()
+            saved = self._t.tcgetattr(fd)
+            self._t.tcsetattr(fd, self._t.TCSANOW, lap_termios(saved, self._t))
+            self._fd, self._saved = fd, saved
+        except Exception as exc:
+            return f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+        return None
+
+    def restore(self) -> None:
+        """Put the old mode back. Never raises for an ordinary error; may be called again."""
+        saved, self._saved = self._saved, None
+        if saved is None:
+            return
+        try:
+            self._t.tcsetattr(self._fd, self._t.TCSANOW, saved)
+        except Exception:
+            pass
 
 
 def check_lap_target(dmap: dm.DispatchMap) -> None:
@@ -614,11 +776,16 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
 
 # The signals that stop a run: Ctrl-C, closing the terminal, kill. A subclass may add more (HANDLED_SIGNALS).
 RUN_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+# The lap's own additions (AUD-B2-03, AUD-B6-V1). Each of these ends a program that does not handle it, at once
+# and with no stop sequence: Ctrl-\ at the terminal (SIGQUIT), and SIGUSR1, SIGUSR2 and SIGALRM from kill. The lap
+# treats them like Ctrl-C. Still not handled, because they cannot be or must not be: SIGKILL and SIGSTOP (cannot
+# be caught), and the signals of a fault in the program itself (SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT).
+LAP_SIGNALS = RUN_SIGNALS + (signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM)
 
 
 class _RunSignals:
     """Signal handling for the whole run (main thread only). The first Ctrl-C raises KeyboardInterrupt and
-    the first of the other handled signals (SIGHUP, SIGTERM) raises Hangup; after that all of them are
+    the first of the other handled signals (SIGHUP, SIGTERM, ...) raises Hangup; after that all of them are
     ignored. Ctrl-Z is ignored throughout. ``signals``: the handled set (default RUN_SIGNALS).
     ``caught`` records the first handled signal, so a run can still act on it if the exception it raised
     was caught and dropped somewhere: the supervised lap and drive check it after every print and in each
@@ -659,13 +826,16 @@ class SupervisedLap:
     """Runs the hardware part of one supervised lap on a transport that can be opened."""
 
     # Signals that stop the run (see _RunSignals), and that the stop sequence ignores while it runs.
-    HANDLED_SIGNALS: Tuple[int, ...] = RUN_SIGNALS
+    HANDLED_SIGNALS: Tuple[int, ...] = LAP_SIGNALS
 
     def __init__(self, transport, lap_ms: int, *, ask: Ask, say: Callable[[str], None],
                  clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
                  logger: Optional[logging.Logger] = None, mute: Optional[bool] = None,
                  control=None, plan: Optional[LapPlan] = None, on_running=None) -> None:
         """plan: the loco's LapPlan (default: 6313, DEFAULT_PLAN). Only its commands are sent.
+
+        say: shows one line. A live run passes LapOutput.say, which never waits for the terminal. Whatever is
+        passed, stop() calls it only after the last stop command and the power-off read.
 
         mute: True sends MUTE_ON and False MUTE_OFF once track power is on, before GO; None sends neither.
         Muting touches only F8: the lap's speed, route and other functions are unchanged. A plan with no mute
@@ -737,8 +907,10 @@ class SupervisedLap:
         self.sent.append(command)
         self._say(f"  sent {command}")
 
-    def _read_for(self, seconds: float, stop_when: Optional[Callable[[str], bool]] = None) -> List[str]:
-        """Show CSB1 output for up to `seconds`. Returns the lines read. Stops early on stop_when."""
+    def _read_for(self, seconds: float, stop_when: Optional[Callable[[str], bool]] = None,
+                  report: Optional[List[str]] = None) -> List[str]:
+        """Show CSB1 output for up to `seconds`. Returns the lines read. Stops early on stop_when.
+        ``report``: a list that takes the lines to show instead of saying them now (the stop sequence)."""
         lines = []
         deadline = self._clock() + seconds
         while True:
@@ -751,7 +923,11 @@ class SupervisedLap:
             if line is None:
                 continue
             lines.append(line)
-            self._say(f"  CSB1: {line}{other_loco_note(line, self._plan.loco)}")
+            shown = f"  CSB1: {line}{other_loco_note(line, self._plan.loco)}"
+            if report is None:
+                self._say(shown)
+            else:
+                report.append(shown)
             if stop_when is not None and stop_when(line):
                 return lines
 
@@ -795,33 +971,52 @@ class SupervisedLap:
 
     def stop(self) -> bool:
         """Send the whole stop sequence, carrying on past failures. Signals are ignored while it runs.
-        Sets stop_ok and power_off_confirmed. Never raises."""
+        Sets stop_ok and power_off_confirmed. Never raises.
+
+        The commands come first (AUD-B2-01, AUD-B6-01): every stop command is written, in the order and with
+        the pause of the plan's stop_sequence, then the port is read for the power-off report, then the lamp is
+        told, and only then is anything said or logged. Nothing between two stop commands can wait for a
+        terminal, a pipe or a log. What there is to say is kept in ``report`` until then."""
         self._stopping = True
         self._live = False
         ok = True
         power_off_sent = False
+        report: List[str] = []
+        failures: List[Tuple[str, BaseException]] = []
         saved = {}
         if threading.current_thread() is threading.main_thread():
             for sig in self.HANDLED_SIGNALS:
                 saved[sig] = signal.signal(sig, signal.SIG_IGN)
         try:
-            ok, power_off_sent = self._stop_commands()
-            if power_off_sent:
+            try:
+                ok, power_off_sent = self._stop_commands(report, failures)
+                if power_off_sent:
+                    try:
+                        lines = self._read_for(POWER_OFF_CONFIRM_S, stop_when=lambda line: line.startswith("<p0"),
+                                               report=report)
+                        self.power_off_confirmed = any(line.startswith("<p0") for line in lines)
+                    except BaseException:
+                        self.power_off_confirmed = False
+            finally:
+                self._report_running(False)   # the lamp is told only after the stop commands went out
+            self.stop_ok = ok                 # the result is set before anything is said: lost output cannot change it
+            for line in report:
+                self._say(line)
+            for command, exc in failures:
                 try:
-                    lines = self._read_for(POWER_OFF_CONFIRM_S, stop_when=lambda line: line.startswith("<p0"))
-                    self.power_off_confirmed = any(line.startswith("<p0") for line in lines)
+                    self._log.error("stop sequence: %s failed: %s", command, exc)
                 except BaseException:
-                    self.power_off_confirmed = False
+                    pass
+            if not ok or not self.power_off_confirmed:
+                self._say("STOP NOT CONFIRMED: pull track power by hand and check the train.")
         finally:
-            self._report_running(False)   # the lamp is told only after the stop commands went out
             for sig, handler in saved.items():
                 signal.signal(sig, handler)
-        self.stop_ok = ok
-        if not ok or not self.power_off_confirmed:
-            self._say("STOP NOT CONFIRMED: pull track power by hand and check the train.")
         return ok
 
-    def _stop_commands(self) -> Tuple[bool, bool]:
+    def _stop_commands(self, report: List[str], failures: List[Tuple[str, BaseException]]) -> Tuple[bool, bool]:
+        """Write every stop command, in order. Says and logs nothing: what was sent and what failed goes in
+        ``report`` and ``failures`` for stop() to show afterwards."""
         ok = True
         power_off_sent = False
         for command in self._plan.stop_sequence:
@@ -832,15 +1027,14 @@ class SupervisedLap:
                     pass
                 continue
             try:
-                self._send(command)
+                self._t.send_command(command)
+                self.sent.append(command)
                 power_off_sent = power_off_sent or command == POWER_OFF
+                report.append(f"  sent {command}")
             except BaseException as exc:  # keep going: the later commands still help
                 ok = False
-                self._say(f"  could not send {command}: {exc}")
-                try:
-                    self._log.error("stop sequence: %s failed: %s", command, exc)
-                except BaseException:
-                    pass
+                report.append(f"  could not send {command}: {exc}")
+                failures.append((command, exc))
         return ok, power_off_sent
 
     def _clear_state(self) -> None:
@@ -913,9 +1107,21 @@ class SupervisedLap:
             except BaseException:
                 signals.ignore_all()
                 self.stop()
-                self._say("Stopped: the stop sequence has run.")
+                if self.stop_ok and self.power_off_confirmed:
+                    self._say("Stopped: the stop sequence has run.")
+                else:
+                    self._say("The stop sequence has run, but the stop is NOT CONFIRMED.")
                 raise
             finally:
+                # The port is never closed without a finished stop sequence (AUD-B2-V4). A first stop signal
+                # that lands in the lines above, between a failure and the signals being ignored, raises there
+                # and skips stop(); its handler has by then ignored every handled signal, so this one runs.
+                if self.stop_ok is None:
+                    try:
+                        signals.ignore_all()
+                    except BaseException:
+                        pass
+                    self.stop()
                 try:
                     self._t.close()
                 except BaseException:

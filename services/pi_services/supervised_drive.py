@@ -116,6 +116,7 @@ from services.pi_services import link_decode as ld
 from services.pi_services import link_tap as lt
 from services.pi_services import prog_reader as pr
 from services.pi_services import supervised_lap as sl
+from services.pi_services import typed_ahead as ta
 
 REPO = sl.REPO
 DEFAULT_LOG = REPO / "services" / "data" / "supervised_drives.log"
@@ -427,6 +428,17 @@ def drive_preflight(ask: sl.Ask, say: Callable[[str], None], *, name: Optional[s
         if ask(f"{number}. {item} (Y/N): ", "").strip().lower() not in ("y", "yes"):
             raise sl.Aborted(f"checklist item {number} not confirmed")
     return names, mute
+
+
+def ask_typed(prompt: str, default: str = "") -> str:
+    """The drive's questions (name, mute, each checklist item, ON, GO): input() with nothing typed in. Keys
+    typed before the question is shown are thrown away first (typed_ahead; AUD-B2-07), so a Y, an ON or a GO
+    typed or pasted ahead never answers it. If they cannot be thrown away, the question is not asked and the
+    answer is no: sl.Aborted, which cancels before the port opens or runs the stop sequence after it."""
+    failed = ta.discard_typed_ahead()       # immediately before the question is shown
+    if failed:
+        raise sl.Aborted(ta.not_asked(failed))
+    return input(prompt)
 
 
 def on_prompt(loco: int = DRIVE_LOCO) -> str:
@@ -1517,8 +1529,7 @@ def _drive(args, site: Optional[Tuple[str, int, float]],
     control = _open_control(site, plan)
     try:
         try:
-            names, mute = drive_preflight(lambda prompt, default="": input(prompt), print, name=args.name,
-                                          mute_saved=mute_saved, plan=plan)
+            names, mute = drive_preflight(ask_typed, print, name=args.name, mute_saved=mute_saved, plan=plan)
         except (sl.Aborted, KeyboardInterrupt, EOFError) as exc:
             print(f"\nCancelled before the drive started: {exc or 'Ctrl-C'}. Nothing was opened or sent.")
             return 1
@@ -1534,7 +1545,7 @@ def _drive(args, site: Optional[Tuple[str, int, float]],
 
         def ask(prompt: str, default: str = "") -> str:
             out.wait_written(2.0)            # show what came before the question first
-            return input(prompt)
+            return ask_typed(prompt)         # then throw away the keys typed until now, and ask
 
         if live:
             try:

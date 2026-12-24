@@ -103,6 +103,9 @@ drive as a running lap, refuses to start a second one, and its **■ STOP LAP** 
    answer still applies to this drive, and it is not saved. A simulation never saves it. For 645 the drive says "No mute function known for loco 645": no question, no mute command,
    and the MUTE button does not reach the drive.
 3. The checklist. Type `Y` to each item, one at a time. Nothing is pre-typed, and anything else cancels.
+   Keys typed or pasted before a question appears (name, mute, each checklist item, `ON`, `GO`) are thrown
+   away just before it is shown, so a `Y`, `ON` or `GO` typed ahead never answers it (audit AUD-B2-07). If
+   they cannot be thrown away, the question is not asked and the answer is no. Ctrl-C still stops at once.
    1. The loco is on the main loop, stopped, and facing the way it should go (the drive runs forward only).
    2. Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye).
       The drive never sets or moves a turnout. The oval's turnouts are T1 to T4
