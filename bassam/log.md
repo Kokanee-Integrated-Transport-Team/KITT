@@ -521,3 +521,4 @@ One line per event: time UTC, worker, PR, what happened.
 - 2026-12-24 20:21 UTC: D-709 (one rule for a train that crosses a turnout; decides B4 of #280) on dlog and on #280's card; the comment on #280 edited as kitt-FLOW to say so (Ron XXIII's word).
 - 2026-12-24 20:42 UTC: board refresh: #261 merged as 52f7dcc (D-711), #267 at da8cafc (revision 6, CI pass, not reviewed), D-710 and D-711 on dlog, no approval rows. The ERC count question of the #261 review: 5 OK rows from run_erc alone, 10 from the command line, which adds the inventory check's rows.
 - 2026-12-24 21:03 UTC: #267 re-checked at da8cafc (Fable, no verdict): N267-4 closed on a stated condition, 2 SHOULD (N267-10, N267-11), 3 MINOR; findings with Ron XXIII, nothing posted. D-712 and D-713 on dlog.
+- 2026-12-24 21:04 UTC: #267 review at da8cafc filed with Ron XXIII's rulings and posted on the PR as kitt-FLOW: changes needed, one small revision (N267-10 before approval); card marked.

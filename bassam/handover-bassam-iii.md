@@ -12,7 +12,7 @@
 |---|---|---|---|
 | Follow-up to #261 (merged 52f7dcc, D-711) | no branch yet | N1, N2 and M1 to M4 of review/pr261-final-review-78f5bb6-2026-12-24.md, and folding the four wrappers (check_supply, check_regulator, check_trip_vs_supply, run_erc) | Ron says when; not before 23:30 UTC 2026-12-24 |
 
-Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, da8cafc, revision 6, re-checked: 0 BLOCKING, 2 SHOULD, 3 MINOR; verdict with Ron), #280 (turnout confirmation, eddaa0e, changes needed, 4 BLOCKING, posted; B4 decided by D-709; the author waits for draft 2 of the oval logic). Merged since the first note: #256, #261, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #278, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
+Not Bassam's work, on the board only: #263 (CROR design, c3d0692), #267 (wall hatches, da8cafc, revision 6, changes needed, one small revision, N267-10 first, with joe-braun-FLOW), #280 (turnout confirmation, eddaa0e, changes needed, 4 BLOCKING, posted; B4 decided by D-709; the author waits for draft 2 of the oval logic). Merged since the first note: #256, #261, #264, #265, #268, #269, #270, #271, #272, #275, #276, #277, #278, #279. Still open from the merged ones: A277-5, the A277-2 gate, the 4 MINOR of #279.
 
 **Order given by Ron (20:18 UTC 2026-12-24).** Start no agent before the reset at 23:30 UTC. Work to 98 % of the 5-hour window (D-713), stop on any paid credit above 0.23 CAD. AUD-A1-01 (Cirkitt grades a DC wire against its protection) can start: #261 has merged. AUD-X-2 (two track units) waits for the test oval design. The audit is review/main-audit-2026-12-23.md; its order of work is near the top.
 
