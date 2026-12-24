@@ -778,6 +778,7 @@ class MoreChooseTests(unittest.TestCase):
                     self.assertEqual(d.aspect, "439", (entrance, through, authorised, reading))
                     self.assertTrue(any(r.startswith("zone arm") for r in d.reasons), d.reasons)
         self.assertEqual(ca.choose(self.zone(zone_arm=R(ca.PROVEN, NOW - 2.5)), NOW).aspect, "438")
+        self.assertEqual(ca.choose(self.zone(zone_arm=R(ca.PROVEN, NOW + 0.4)), NOW).aspect, "438")
 
     def test_zone_exit_with_the_arm_proven(self):
         for nxt, want in (("405", "431"), ("431", "434"), ("439", "435")):

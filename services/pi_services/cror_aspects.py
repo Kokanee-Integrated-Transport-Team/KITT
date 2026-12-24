@@ -259,7 +259,8 @@ class SignalInputs:
                                                  # fed for this train; timed at the zone node's measurement
                                                  # (3.2 row 11). The arm's position alone is never proof (D-662).
                                                  # A route past more than one arm: PROVEN only when every arm and
-                                                 # section on it is, timed at the oldest of those measurements
+                                                 # section on it is, each by a reading that is itself fresh
+                                                 # and not future-dated; timed at the oldest of them
 
 
 @dataclass(frozen=True)
