@@ -89,6 +89,15 @@ What it does, step by step:
 
    **Every prompt has its usual answer already typed** (`Y`, `N` for mute, `ON`, `GO`), so Enter
    accepts it. Backspace changes it.
+
+   **Keys typed before a question appears do not answer it** (audit AUD-B2-07, AUD-B7-06). Whatever
+   was typed or pasted and not read yet is thrown away just before each question is shown: the name,
+   mute, the checklist, "main loop is clear", `ON` and `GO`. An Enter pressed while the lap was busy,
+   or the later lines of a paste, never reach the next question. Enter on a question you can see still
+   takes its pre-typed answer (D-374). If the keys cannot be thrown away (the input is not a terminal,
+   or the terminal has gone away), the question is not asked and the answer is no: before the port
+   opens the lap is cancelled, after it the stop sequence runs. Ctrl-C is not affected: the terminal
+   turns it into a stop the moment it is pressed, so it is never among the keys thrown away.
 3. Opens the CSB1 port and shows what the CSB1 prints. If the CSB1 restarted, it says so and waits
    for it to finish (see "Serial port and track power" below).
 4. With track power off, clears leftover state: `<0>` (all power off), `</ KILL ALL>` (any old lap

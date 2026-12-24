@@ -66,6 +66,7 @@ from services.pi_services import power_lamp as pl
 from services.pi_services import remote_session as rs
 from services.pi_services import supervised_drive as sd
 from services.pi_services import supervised_lap as sl
+from services.pi_services import typed_ahead as ta
 from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -502,10 +503,18 @@ def _finish(dispatcher: dp.Dispatcher, printer: EventPrinter, rid: int, state: d
         print(f"Request {rid} stays unconfirmed; this process holds it only in memory.")
         return 0
     while True:
-        try:
-            name = input("When the train has stopped, type your name to confirm (Enter to leave it unconfirmed): ")
-        except EOFError:
+        # Each time it is asked, also again after a refused name: keys typed before the question is shown are
+        # thrown away first, and if they cannot be, it is not asked and the request stays unconfirmed.
+        failed = ta.discard_typed_ahead()
+        if failed:
+            print(f"{ta.not_asked(failed)}.")
             name = ""
+        else:
+            try:
+                name = input("When the train has stopped, type your name to confirm (Enter to leave it "
+                             "unconfirmed): ")
+            except EOFError:
+                name = ""
         if not name.strip():
             print(f"Request {rid} left unconfirmed.")
             return 0
@@ -650,7 +659,16 @@ def _login_name() -> Optional[str]:
 
 def ask_with_default(prompt: str, default: str = "") -> str:
     """input() with `default` already typed after the prompt, so Enter accepts it and Backspace edits it.
-    Without readline, the default is shown in brackets and an empty answer takes it."""
+    Without readline, the default is shown in brackets and an empty answer takes it.
+
+    Every lap question is asked here: the name, mute, the checklist, "main loop is clear", ON and GO. Keys
+    typed before the question is shown are thrown away first (typed_ahead; AUD-B2-07, AUD-B7-06), so an Enter
+    or a pasted line that was already waiting never answers it. Enter on a question that is on the screen still
+    takes its pre-typed answer (D-374). If the keys cannot be thrown away, the question is not asked and the
+    answer is no: sl.Aborted, which cancels before the port opens or runs the stop sequence after it."""
+    failed = ta.discard_typed_ahead()       # immediately before the question is shown
+    if failed:
+        raise sl.Aborted(ta.not_asked(failed))
     if not default:
         return input(prompt)
     try:
@@ -840,7 +858,7 @@ def cmd_supervised(args) -> int:
             # question either, so it is not asked and the answer is no (the stop sequence then runs).
             if not out.wait_written(sl.OUTPUT_PROMPT_WAIT_S):
                 raise sl.Aborted("the terminal is not showing the lap's output, so the question was not asked")
-            return ask_with_default(prompt, default)
+            return ask_with_default(prompt, default)    # which first throws away the keys typed until now
 
         transport = dcc.SupervisedSerialTransport(port, baud, dmap.site.command_timeout_s,
                                                   allowed_commands=plan.commands, arm_live=True,

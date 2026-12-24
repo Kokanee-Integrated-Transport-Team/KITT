@@ -1560,6 +1560,8 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(contextlib.redirect_stderr(err))
             stack.enter_context(mock.patch.object(sys, "stdin", stdin if stdin is not None else FakeTty()))
             stack.enter_context(mock.patch("builtins.input", answers(*replies)))
+            # The fake terminal has nothing typed ahead to throw away (test_typed_ahead.py tests that).
+            stack.enter_context(mock.patch.object(ls.ta, "discard_typed_ahead", lambda *a, **k: None))
             stack.enter_context(mock.patch.object(ls.dcc, "SupervisedSerialTransport", fake_transport))
             stack.enter_context(mock.patch.object(ls.sl, "SupervisedLap",
                                                   functools.partial(sl.SupervisedLap, clock=self.clock,
