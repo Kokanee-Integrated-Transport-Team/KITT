@@ -352,6 +352,7 @@ class LastSeen:
     estop_sent: Optional[Fact] = None
     links: dict = field(default_factory=dict)   # link -> Fact("open"/"closed"/"LINK DOWN")
     power_tracks: dict = field(default_factory=dict)   # "" (all tracks) or a track -> "ON"/"OFF"
+    power_before_bare: dict = field(default_factory=dict)   # track letters/names just before the last bare entry
 
     def _power_text(self) -> str:
         """One power word for the header. The CSB1 answers a power change with a burst such as
@@ -384,12 +385,19 @@ class LastSeen:
                 state = power or {"0": "OFF", "1": "ON", "2": "ON"}[match.group(1)]
                 track = "" if power or not match.group(2) else match.group(2)
                 if not track:
+                    # the letters reported just before a bare entry, kept so a reader can refuse a letter that
+                    # was OFF and has not been reported ON since ('<p1 A> <p0 B> <p1>')
+                    # a letter that was not ON stays until it is reported ON, even across a second bare entry
+                    kept = {t: v for t, v in self.power_before_bare.items()
+                            if v != "ON" and self.power_tracks.get(t) != "ON"}
+                    self.power_before_bare = {**kept, **{t: v for t, v in self.power_tracks.items() if t}}
                     self.power_tracks = {}
                 self.power_tracks[track] = state
                 self.power = Fact(self._power_text(), ts, mono)
             elif line.startswith("<iDCC-EX"):
                 self.csb1_restart = Fact("restart seen", ts, mono)
                 self.power_tracks = {}
+                self.power_before_bare = {}
                 self.power = Fact("unknown (CSB1 restarted)", ts, mono)
             else:
                 loco = parse_loco(line)

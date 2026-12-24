@@ -22,6 +22,11 @@ from services.pi_services import link_system as ls
 from services.pi_services import link_lights as lights
 
 STALE_S = 5.0          # the Mega repeats each detector once a second
+# kitt_mega reports every block once a second (kitt_mega.ino), so a longer silence between rfid lines is a
+# hole in the Mega view (a hung or restarting Mega, a lost READY). 1.5 s is one report period plus margin,
+# the figure the #256 round 7 review gives (R7-S1, R7-M1, V7-N3); Mega timing is UNVERIFIED on hardware (D-527).
+MEGA_SILENCE_S = 1.5
+_READY_RE = re.compile(r"READY(?: |$)")   # R7-S1: anywhere in the line, glued to a half line or after a garbage byte
 ERROR_SHOW_S = 30.0    # a reader error newer than the last tag shows as FAULT this long
 _TRACK_CURRENT_RE = re.compile(r"^<\* TRACK ([A-H]) NORMAL\b.*?(\d{1,5}) ?mA \*>$")
 _TRACK_ALERT_RE = re.compile(r"^<\* TRACK ([A-H]) ALERT ([A-Z_ ]+?) ?\*>$")
@@ -65,6 +70,8 @@ class SensorBook:
         self.previous: Dict[str, Reading] = {}
         self._heard: Dict[str, float] = {}
         self._heard_mono: Dict[str, float] = {}
+        self._rx_clock: Dict[str, float] = {}      # stamp of the newest stamped rx line or link open, per link
+        self._rx_gap_end: Dict[str, float] = {}    # stamp of the line that ended the newest long silence
         self._mono: Optional[float] = None     # the stamp of the event update() is reading
 
     def record(self, key: str, value: str, ts: float, raw: str = "", mono: Optional[float] = None) -> None:
@@ -88,6 +95,11 @@ class SensorBook:
     def heard_mono(self, link: str) -> Optional[float]:
         """The monotonic stamp of the newest stamped line heard on ``link`` (None: none stamped)."""
         return self._heard_mono.get(link)
+
+    def rx_gap_end(self, link: str) -> Optional[float]:
+        """The monotonic stamp of the line that ended the newest silence longer than MEGA_SILENCE_S on
+        ``link`` (counted from the previous stamped line or the link's open), or None when there was none."""
+        return self._rx_gap_end.get(link)
 
     def faults(self, link: str, track: Optional[str] = None) -> List[str]:
         """Track alerts the CSB1 reported and has not since reported NORMAL, e.g. "track A FAULT"."""
@@ -114,6 +126,8 @@ class SensorBook:
             return
         if link == "rfid" and direction in ("open", "close", "linkdown"):
             self.record(lights.MEGA_LINK_KEY, direction, ts, line)
+            if direction == "open" and self._mono is not None:
+                self._rx_clock[link] = max(self._mono, self._rx_clock.get(link, self._mono))
             return
         if direction != "rx":
             return
@@ -121,6 +135,10 @@ class SensorBook:
         self._heard[link] = max(ts, self._heard.get(link, ts))
         if self._mono is not None:
             self._heard_mono[link] = max(self._mono, self._heard_mono.get(link, self._mono))
+            clock = self._rx_clock.get(link)
+            if clock is not None and self._mono - clock > MEGA_SILENCE_S:
+                self._rx_gap_end[link] = max(self._mono, self._rx_gap_end.get(link, self._mono))
+            self._rx_clock[link] = self._mono if clock is None else max(self._mono, clock)
         if link == "csb1":
             current = _TRACK_CURRENT_RE.match(line)
             if current:
@@ -135,13 +153,21 @@ class SensorBook:
             if alert:
                 self.record(f"alert:{alert.group(1)}", alert.group(2).strip(), ts, line)
                 return
-            # A restart, or any power change after the alert, ends it: the CSB1 sends no NORMAL line
-            # when a faulted track is simply switched off or the board restarts.
+            # A restart, or a power change for the faulted output, ends an alert: the CSB1 sends no NORMAL
+            # line when a faulted track is simply switched off or the board restarts. A power line for one
+            # track letter ends only that track's alert ('<p1 A>' never clears a fault on B); a power line
+            # for a track name (MAIN, PROG: which output is open, D-440) ends none.
             if line.startswith("<iDCC-EX") or ld.parse_power(line) or _POWER_RE.match(line):
+                named = re.match(r"^<p[012] ([A-Z]+)>$", line)
                 for key in [k for k, r in self.readings.items() if k.startswith("alert:") and r.value != "NORMAL"]:
-                    self.record(key, "NORMAL", ts, line)
+                    if named is None or key == f"alert:{named.group(1)}":
+                        self.record(key, "NORMAL", ts, line)
             return
         if link == "rfid":
+            ready = _READY_RE.search(line)
+            if ready:                                   # a restart, however the line arrived
+                self.record("mega:ready", line[ready.start():], ts, line)
+                return
             occ = _OCC_RE.match(line)
             if occ:
                 self.record(f"occ:{occ.group(1)}", occ.group(2), ts, line)
@@ -162,9 +188,7 @@ class SensorBook:
             if lights.is_watchdog(line):
                 self.record(lights.LAMP_WATCHDOG_KEY, "watchdog", ts, line)
                 return
-            if line.startswith("READY"):
-                self.record("mega:ready", line, ts, line)
-            elif line.startswith("ERR"):
+            if line.startswith("ERR"):
                 self.record("rfid:error", line, ts, line)
 
 

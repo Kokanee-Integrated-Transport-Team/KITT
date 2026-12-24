@@ -52,7 +52,7 @@ mode (or while a lap runs):
 | **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
 | **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
-| **Cirkitt Designer** | Developer-mode tab, shown only in developer mode (D-217). Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test comes in a later step (`docs/cirkitt-designer.md`). |
+| **Cirkitt Designer** | Developer-mode tab, shown only in developer mode (D-217). Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test: passive commissioning steps, stage changes kept in a test draft with a strict admin audit line and exported as a patch (`docs/cirkitt-designer.md`). |
 
 The System and Wiring tabs both draw `hardware/wiring/kitt-system.toml`. **It is a draft.** Items
 taken from KITT's firmware and BOM notes are drawn solid, but they have not been checked against
@@ -671,6 +671,64 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   If a refresh fails, every part and wire turns grey with the reason; if the wiring did not load,
   LIVE shows nothing and says why. It refreshes once a second, only while the Cirkitt tab and LIVE
   are showing. Not a safety device.
+- **Test** is passive commissioning: steps made from the device inventory (items installed or tested),
+  the wiring and `occupancy.toml`. Nothing is sent to any board, no port is opened and no process is
+  started (Cirkitt is advice only, D-229). A detector's steps are watched in what KITT LINK already
+  hears (CLEAR with nothing on the block; OCCUPIED after you put a loco on it, with no other detector
+  changing; CLEAR again when you lift it off). They need DCC on the rails, so they wait for the power
+  ban to lift. An RFID reader on a serial pin gets a tag step; a wire with its gauge and length gets
+  a continuity step you type from a meter; anything else is a by-eye yes or no with a note.
+  A watch step passes only on a report stamped on the monotonic clock at or after both Start and this
+  power-on, with the command station CSB1's power proven ON for every output (a bare ON for all tracks,
+  every other entry ON, never names or one letter alone, D-440), no CSB1 track alert, the CSB1 view
+  live, a report standing 0.5 s, and a base moved past any CSB1 fault that ended after Start. It
+  fails if any other detector changed after Start, and the first CLEAR step fails if its own detector
+  was OCCUPIED at any time after Start. D-630 is an allow-list: a detector's watch steps are allowed
+  only when exactly one district in the D-440 district map lists it with `station = "command"` (the
+  command station CSB1). A booster district (A1, A2, whatever their names after D-589), PROG, a typo,
+  an unrecorded district, a detector listed twice or a sensor on two blocks is refused, naming why,
+  as KITT LINK does not see a booster's power or trips (D-440, D-441, D-589). The map is read from
+  `[[districts]]` tables (`name`, `station`, `detectors`) in `kitt-system.toml` or `inventory.toml`;
+  that shape is provisional until the D-440 data lands, and until then every detector step is refused.
+  The table must sit in exactly one of the two files (a district in both lists its detectors twice,
+  which refuses them), `station` must be exactly `command` (no other spelling, case or spacing), and
+  `station` is not yet checked against the CSB1 device that feeds the district. A detector the panel
+  does not model (no Mega detectors channel) is refused too. A detector watch step (not the TAG step) fails,
+  naming the gap, if the Mega view was not live for the whole window: not live now (checked on every
+  tick, with track power on or off), the link opened after Start or less than 1.5 s before it, when
+  the link opened not known, a READY line after Start or less than 1.5 s before it (also one glued to
+  a half line or after a garbage byte; the first reports after a restart can come after Start, so a
+  state from before Start would read as a change), a READY line with no stamp, no stamped Mega line,
+  or no Mega line for more than 1.5 s at any time from Start (kitt_mega reports every block once a
+  second; 1.5 s is one report period plus margin; a silence of exactly 1.5 s, or a link open or READY
+  exactly 1.5 s before Start, counts as live). A step passes only on lines KITT LINK has already read:
+  a step that waits for a change needs lines read SETTLE_S (0.5 s) past the change, and a
+  `:clear` step needs lines read to at least SETTLE_S after Start and a CLEAR report at least SETTLE_S old.
+  The settle period is not checked to be live: a PASS vouches for the detector up to the last line
+  read, which can be up to about 1 s before the PASS if the Mega stops or restarts, or lines are lost, just after that line. A change in that time is not
+  seen, the same as a change after the PASS. After KITT LINK starts, the reloaded history has no monotonic stamps, so every
+  detector step fails (open time not known, READY with no stamp) until mega-feed reopens the port;
+  after mega-feed resets a silent Mega the link stays LINK DOWN and every detector step fails too.
+  To recover, restart mega-feed after KITT LINK has started, wait for its READY and the first OCC
+  reports (at least 1.5 s after READY), then occupy and clear each block whose detector the step reads
+  or watches, then press Start: an OCC reading reloaded from the log has no
+  change time until its detector changes state once, and until then the step fails ("when it changed is
+  not known").
+  Not detected: lost tap datagrams (no sequence number; a loss shorter than 1.5 s with no link event
+  or READY is not seen, nor is a Mega restart whose READY line is lost and whose silence is 1.5 s or
+  less), a silence over 1.5 s that ended less than 1.5 s before Start (only a link open or a
+  READY line in that time fails), an rfid line with `OCC ` that does not parse (dropped, but it still
+  counts as a heard Mega line, so a blip reported on it is lost), and a program that opens and closes the
+  Mega port between two holder scans (which can also garble Mega lines by splitting the bytes with mega_feed).
+  A reading from before Start never passes. A reload clears every result. Times are shown
+  in UTC. **Mark item tested** needs every step passed; **Owner confirms working...** needs the owner's
+  name and the owner's own evidence, never a reading alone (and commissions a Mega detector in the
+  same change, only after its three watch steps passed under this power-on; RFID readers and
+  detectors not modelled yet (R5) are refused, as `[[rfid_readers]]` is not written yet). Mark tested,
+  Confirm, Save and Export need developer mode and are refused in a remote view-only session (D-497);
+  each stage change writes a strict line to the admin audit (`cirkitt_stage_change`, under the
+  session's user) first, or nothing changes. Stage changes stay in a test draft and are exported as a
+  patch outside every git working tree; the repository files are never written.
 - **Reload files** re-reads the files after an edit.
 
 ### Roster tab
