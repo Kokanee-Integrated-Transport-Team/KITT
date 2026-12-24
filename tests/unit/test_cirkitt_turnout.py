@@ -45,21 +45,25 @@ WIRES = [{"id": "W1", "from": "mega:OUT", "to": "sv1:SIG"}, {"id": "W2", "from":
          {"id": "I4", "from": "ire1:A", "to": "mega:D5"}, {"id": "I5", "from": "ire1:K", "to": "mega:GND"}]
 _SWITCH_PATCH = None
 _READ_PATCH = None
+_DRIVE_PATCH = None
 
 
 def setUpModule():
     # The test part "switch" stands for a confirmed switching part; the library has none yet (D-527).
-    # The test part "board" stands for a controller whose input pins are confirmed (READ_PINS).
-    global _SWITCH_PATCH, _READ_PATCH
+    # The test part "board" stands for a controller whose input and output pins are confirmed.
+    global _SWITCH_PATCH, _READ_PATCH, _DRIVE_PATCH
     _SWITCH_PATCH = mock.patch.object(ct, "SWITCH_PARTS", frozenset({"switch"}))
     _SWITCH_PATCH.start()
     _READ_PATCH = mock.patch.object(ct, "READ_PINS", dict(ct.READ_PINS, board=frozenset({"IN", "D2", "D4"})))
     _READ_PATCH.start()
+    _DRIVE_PATCH = mock.patch.object(ct, "DRIVE_PINS", dict(ct.DRIVE_PINS, board=frozenset({"OUT", "D2", "D3", "D4", "D5"})))
+    _DRIVE_PATCH.start()
 
 
 def tearDownModule():
     _SWITCH_PATCH.stop()
     _READ_PATCH.stop()
+    _DRIVE_PATCH.stop()
 
 GOOD = {"id": "T1", "title": "East crossover", "driver_type": "servo", "driver": "mega:OUT", "actuator": "sv1",
         "power": "sv1:V+", "power_switched": True, "switch": "sw1", "spring": "peco_over_centre",

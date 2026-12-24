@@ -14,7 +14,7 @@ PARTS = cm.load_parts()
 PARTS["switch"] = te.part("switch", [("IN", "power_in"), ("OUT", "power_out"), ("EN", "input"), ("GND", "passive")])
 PARTS["dual"] = te.part("dual", [(f"{n}{i}", t) for i in (1, 2) for n, t in
                                  (("IN", "power_in"), ("OUT", "power_out"), ("EN", "input"))])
-PARTS["board"] = te.PARTS["board"]                       # another controller, with no confirmed input list
+PARTS["board"] = te.PARTS["board"]                       # another controller, with no confirmed pin list
 PARTS["booster"] = te.PARTS["booster"]                   # a DCC output
 PARTS["motor"] = te.part("motor", [("A", "passive"), ("B", "passive"), ("GND", "passive")])
 PARTS["terminal"] = te.part("terminal", [("1", "passive"), ("2", "passive")], bridges=[("1", "2")])
@@ -160,8 +160,25 @@ class WiringNetTests(NetCase):
     def test_a2_a_driver_pin_with_another_job_fails(self) -> None:
         for ref in ("pca:SDA_L", "am:D1", "mae:TX"):
             self.reads("driver", cc.FAIL, "another job", driver=ref)
-        for ref in ("pca:CH15_PWM", "am:A0", "am:D53", "mae:CH11_SIG", "other:OUT"):
+        for ref in ("pca:CH15_PWM", "am:A0", "am:D53", "mae:CH11_SIG"):
             self.reads("driver", cc.OK, driver=ref)
+
+    def test_t268_1_a_controller_with_no_confirmed_pin_list_is_cannot(self) -> None:
+        said = "which pins of U8 csb (ex-csb1) can drive a turnout"
+        for ref in ("csb:OLED_SDA", "csb:OLED_SCL"):                                 # its OLED's I2C pins
+            self.reads("driver", cc.CANNOT, said, driver=ref)
+        self.reads("driver", cc.CANNOT, "which pins of U2 other (board)", driver="other:OUT")
+        self.reads("driver", cc.CANNOT, said, "is a servo part", driver="csb:OLED_SDA", driver_type="other")
+        for ref in ("csb:OLED_VCC", "csb:PWR_IN_POS", "csb:OLED_GND", "other:IN"):   # wrong on its face
+            self.reads("driver", cc.FAIL, "cannot drive", self.label(ref).split()[1], driver=ref)
+        # a driver split over the Mega and the EX-CSB1: every row that rests on the driver pins
+        mixed = dict(MOTOR, driver=["am:D9", "csb:OLED_SDA"], add=[("am:D9", "mot:A"), ("csb:OLED_SDA", "mot:B")])
+        for name in ("driver", "wiring"):
+            self.reads(name, cc.CANNOT, said, **mixed)
+            self.reads(name, cc.OK, **dict(MOTOR, add=[("am:D9", "mot:A"), ("am:D8", "mot:B")]))
+        self.reads("driver", cc.FAIL, "another job", **dict(mixed, driver=["am:D1", "csb:OLED_SDA"]))
+        self.reads("wiring", cc.FAIL, "U8 csb OLED_GND is a supply", **dict(
+            mixed, driver=["am:D9", "csb:OLED_GND"], add=[("am:D9", "mot:A"), ("csb:OLED_GND", "mot:B")]))
 
     def test_a3_every_recorded_contact_pin_and_its_other_leg(self) -> None:
         three = dict(feedback=["ms1n:NO", "ms1n:NC", "ms1r:COM"], drop=("n", "n_leg"))
@@ -277,6 +294,10 @@ class SwitchedSupplyTests(NetCase):
         self.reads("actuator power", cc.CANNOT, "a wire from a controller output", drop=("en",),
                    add=[("sw1:EN", "am:RESET")])
         self.reads("actuator power", cc.CANNOT, "a wire from a controller output", drop=("en",))
+        csb = dict(driver="csb:OLED_SCL", drop=("en", "drive"))                                    # T268-1
+        self.reads("actuator power", cc.CANNOT, "which pins of U8 csb (ex-csb1) can drive the control input", **csb,
+                   add=[("csb:OLED_SCL", "sv1:SIG"), ("sw1:EN", "csb:OLED_SDA")])
+        self.reads("actuator power", cc.FAIL, "U8 OLED_GND", **csb, add=[("sw1:EN", "csb:OLED_GND")])
         for turnout, other in (("T1", "Q2 EN (T2 switch)"), ("T2", "Q1 EN (T1 switch)")):       # A6a
             self.reads("actuator power", cc.FAIL, other, turnouts=[T1, T2], turnout=turnout,
                        add=SECOND + [("am:D12", "sw2:EN")])

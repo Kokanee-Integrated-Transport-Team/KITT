@@ -64,7 +64,7 @@ from __future__ import annotations
 
 import re
 import sys
-from typing import AbstractSet, Dict, List, Mapping, Tuple
+from typing import AbstractSet, Dict, Iterable, List, Mapping, Tuple
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_erc as ce
@@ -89,7 +89,8 @@ CONTROLLER_IN = ("input", "bidirectional")                # a controller pin tha
 # pin type alone does not say so: RESET, AREF, OE and the I2C and serial pins are typed input or bidirectional
 # too. From the part files: the Mega's D0 and D1 are in use by its USB link; a Maestro channel is a servo
 # pulse, a digital output or an analog input (G p.32); a PCA9685 only drives. A part not listed has no
-# confirmed input (CANNOT CHECK); its driver pins are checked by type only (D-204: any controller type).
+# confirmed input and no confirmed output, so a row that rests on one is CANNOT CHECK, never OK (T268-1). D-204
+# allows any controller type: its part is added here once its pins are confirmed.
 _MEGA_IO = frozenset([f"D{n}" for n in range(2, 54)] + [f"A{n}" for n in range(16)])
 _MAESTRO_IO = frozenset(f"CH{n}_SIG" for n in range(12))
 READ_PINS: Mapping[str, AbstractSet[str]] = {
@@ -178,6 +179,11 @@ def _terminal(wiring: cm.Wiring, place: str) -> bool:
                         for pin in part.pins))
 
 
+def _unlisted_outputs(wiring: cm.Wiring, refs: Iterable[cm.PinRef]) -> List[str]:
+    """The parts of ``refs`` with no confirmed output list, so their pins may not be turnout outputs (T268-1)."""
+    return list(dict.fromkeys(_name(wiring, place) for place, _ in refs if _part(wiring, place) not in DRIVE_PINS))
+
+
 def _roles(wiring: cm.Wiring) -> Dict[str, List[str]]:
     """Each place a turnout uses (its driver's place aside) -> what for."""
     used: Dict[str, List[str]] = {}
@@ -260,7 +266,8 @@ def check_driver(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     if wanted is not None and len(pins) != wanted:
         return cc.Result(subject, check, cc.FAIL,
                          f"A {turnout.driver_type} driver needs {wanted} output pin(s); {len(pins)} recorded.")
-    bad = [cm.describe_pin(wiring, ref) + f" ({pin.type})" for ref, pin in pins if pin.type in NOT_DRIVING]
+    bad = [cm.describe_pin(wiring, ref) + f" ({pin.type})" for ref, pin in pins if pin.type in NOT_DRIVING
+           or (_part(wiring, ref[0]) not in DRIVE_PINS and _is_supply_or_return(wiring, ref))]
     if bad:
         return cc.Result(subject, check, cc.FAIL, "These driver pins cannot drive: " + "; ".join(bad) + ".")
     other = [cm.describe_pin(wiring, ref) for ref, pin in pins if pin.type in DRIVING_PINS
@@ -268,10 +275,18 @@ def check_driver(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     if other:
         return cc.Result(subject, check, cc.FAIL, "These driver pins have another job on their board (serial, I2C "
                          "or status), so they are not turnout outputs: " + "; ".join(other) + ".")
+    mismatch = ""
     if turnout.driver_type != "servo" and _servo_actuator(wiring, turnout):
-        return cc.Result(subject, check, cc.WARN,
-                         f"The actuator {_name(wiring, turnout.actuator)} is a servo part but driver_type is "
-                         f"{turnout.driver_type}; its power is checked as a servo's (D-579).")
+        mismatch = (f"The actuator {_name(wiring, turnout.actuator)} is a servo part but driver_type is "
+                    f"{turnout.driver_type}; its power is checked as a servo's (D-579).")
+    unlisted = _unlisted_outputs(wiring, turnout.driver)
+    if unlisted:
+        return cc.Result(subject, check, cc.CANNOT,
+                         f"The driver's part has no confirmed list of output pins. {mismatch}".strip(),
+                         [_need(turnout, f"which pins of {name} can drive a turnout (no confirmed list for the part)")
+                          for name in unlisted])
+    if mismatch:
+        return cc.Result(subject, check, cc.WARN, mismatch)
     passive = [cm.describe_pin(wiring, ref) for ref, pin in pins if pin.type not in DRIVING_PINS]
     if passive:
         return cc.Result(subject, check, cc.WARN,
@@ -394,6 +409,8 @@ def _check_switching(wiring: cm.Wiring, turnout: cm.Turnout, net: cm.Net) -> Tup
         named = _named_supply(wiring, control)
         if named:
             missing.append(_need(turnout, f"what the control input of the switch {switch} joins: {named}"))
+        missing += [_need(turnout, f"which pins of {name} can drive the control input of the switch {switch} (no "
+                                   "confirmed list for the part)") for name in _unlisted_outputs(wiring, own[:1])]
         driven = driven or bool(own)
     if not driven:
         missing.append(_need(turnout, f"a wire from a controller output to the control input of the switch {switch}"))
@@ -728,6 +745,8 @@ def _check_drivers(wiring: cm.Wiring, turnout: cm.Turnout) -> Tuple[List[str], L
             wrong.append(f"{cm.describe_pin(wiring, ref)} is a supply, ground or passive pin of its board, not an "
                          "output")
             continue
+        missing += [_need(turnout, f"which pins of {name} can drive a turnout (no confirmed list for the part)")
+                    for name in _unlisted_outputs(wiring, [ref])]
         signals = [r for r in net.pins if r[0] == turnout.actuator and wiring.pin(r).type in SIGNAL_IN
                    and not _is_supply_or_return(wiring, r)]
         if not signals:
