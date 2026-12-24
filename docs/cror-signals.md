@@ -351,33 +351,85 @@ This replaces PR #129 section 4 and PR #121 section 6, which put the lock in the
   reserved route. The node has no lock command of its own.
 - **The node's own lock** (TI, D-548): the node refuses every throw, from EX-RAIL or from a hand throw at the Pi's
   screen, while any signal over its points shows anything but 439, and while its IR reads fouled or unknown.
-- **Approach locking in EX-RAIL.** When a cleared signal is taken back to 439 with a train possibly approaching, the
-  route stays reserved in EX-RAIL until one of these:
-  - (a) the train is known past: passed as defined in 3.9, and the points' IR and the blocks over the points then
-    read clear;
-  - (b) the approach block was known clear when the signal was taken back and stayed clear, and the points' IR has
-    read CLEAR, fresh, ever since the aspect was shown;
-  - (c) the approach time has run (proposed 30 s, PR #121 Q11), but only if no pass of that signal has begun, no stop
-    and alert stands at it, and the points' IR has read CLEAR, fresh, ever since the aspect was shown;
-  - (d) a person releases it, after looking at the points.
-- **Time alone never releases a lock while a train may be over the points.** Once a pass has begun, is pending or has
-  ended in a stop and an alert, or the IR has fouled since the aspect was shown, only (a) or (d) ends the lock. The
-  foul beam can read CLEAR in the gap between two cars (3.9), so a CLEAR beam after the time has run does not show
-  that the points are empty. EX-RAIL keeps "a pass has begun or a stop stands" as a latch that only (a) or (d)
-  clears, so a stopped Pi cannot release it (UNVERIFIED, generator PR). Unknown never releases a lock.
+- **Approach locking in EX-RAIL: the points are freed by proof of where the train is, never because nothing was
+  seen.** EX-RAIL holds a turnout, with no throw and no other route over it, from the moment a signal over its points
+  clears. It also holds it from the moment the largest distance (3.9, (2)(a)) of any train reaches a signal over them
+  that is at 439, cleared before or not. The hold ends only by one of these:
+  - (a) **gone:** the train has passed the signal as defined in 3.9, and after that the points' IR and the blocks over
+    the points read clear, fresh;
+  - (b) **never there:** from before the aspect was shown until now, the approach block, the blocks over the points
+    and the points' IR have all read clear, fresh, without a break;
+  - (c) **standing short:** the approach time has run since the signal dropped (proposed 30 s, PR #121 Q11), and the
+    Pi reports, fresh, that every train in the approach block is standing short of the signal. That means its
+    commanded speed is zero, any momentum ramp has finished, and its largest distance, from the nearest place to the
+    signal it may have started from, does not reach the signal. Also, no pass of the signal has begun, no stop and
+    alert stands at it, the points' IR has read CLEAR, fresh, ever since the aspect was shown, and so have the blocks
+    over the points where they are not the approach block itself;
+  - (d) **a person releases it,** after looking and finding no part of a train between the signal and the far side of
+    the points.
+- **Time alone never ends a hold.** In (c) the time only adds to the Pi's report. That report reaches EX-RAIL as an
+  expiring latch, and without it (c) does not apply: a stopped Pi, a train with no count, no known place or no proved
+  direction, or an approach block that is OCCUPIED by nothing the Pi can name, leaves only (a) or (d). Once a pass has
+  begun, is pending or has ended in a stop and alert, or the IR has fouled or was unknown since the aspect was shown,
+  only (a) or (d) ends the hold: the beam can read CLEAR in the gap between two cars (3.9). EX-RAIL keeps "a pass has
+  begun or a stop stands" as a latch of its own (UNVERIFIED, generator PR). Unknown never ends a hold.
+- **Who raises the stop and alert.** For an automatic move, EX-RAIL, at any drop in front of a moving train (3.9,
+  "The gate"). For a hand drive, the drive process on the Pi, which has the count and the CSB1 port: when a signal is
+  at 439 and the train's largest distance reaches it with no pass begun, or cannot be worked out, it sends speed
+  zero, shows the alert on the Throttle and sets EX-RAIL's stop latch. The hold does not depend on that message:
+  without the Pi's "standing short" report the route stays held anyway.
+- **Every place a train can stand,** and the rule at each. "Seen" is what the reading says, right or wrong:
+
+| # | Where the train is | The Pi knows (count, tracking) | EX-RAIL is told (blocks, IR) | The turnout's node sees | The hold ends by |
+|---|---|---|---|---|---|
+| 1 | no train in the approach block or over the points | no train there | all clear since before the aspect | IR CLEAR | (b) |
+| 2 | short of the signal, standing since before the aspect was shown | standing short | approach block OCCUPIED, IR CLEAR | IR CLEAR | (c) |
+| 3 | moving when the signal dropped, stopped short, and the largest distance falls short | standing short, once stopped | as 2 | IR CLEAR | (c); (d) if an alert stands |
+| 4 | still moving toward the signal | not standing | as 2 | IR CLEAR | nothing yet: it becomes 3, 5, 6 or 8 |
+| 5 | stopped short, but the largest distance reaches the signal | may be past | as 2 | IR CLEAR | (d) |
+| 6 | past a facing signal, short of the beam: on or near the points | may be past, the same as 5 | as 2, the same as 5 | IR CLEAR, the same as 5 | (d) |
+| 7 | past a trailing signal (the joint), short of the beam | pass pending, or may be past | the points' block OCCUPIED, IR CLEAR | IR CLEAR | (a) if the pass completes, else (d) |
+| 8 | in the beam | pass pending, or a drop before the pass | IR FOULED | FOULED, remembered | (a) if the pass completes, else (d) |
+| 9 | over the points, with the beam in a gap between cars | as 8, or passed | IR CLEAR now, fouled before; the points' block OCCUPIED | CLEAR now, foul remembered | (a) if passed, once the points' block clears; else (d) |
+| 10 | passed, with its rear still over the points | passed | the points' block OCCUPIED (see "Drawing axles") | as 9 | as 9 |
+| 11 | wholly past the points and their blocks | passed | IR and the points' blocks clear | clear | (a) |
+| 12 | reversed after a pass, back over or short of the points | passed; direction changed | the points' block or the approach block OCCUPIED | as 9 | (a) once the points' block clears, or (d) |
+| 13 | past a signal that was never cleared | may be past; stop and alert | as 5 to 9 | as 5 to 9, with no aspect to time from | (d) |
+| 14 | anything the Pi has no count for: a loco set down, a parted car, any train after a Pi or CSB1 restart | nothing, or no known place | OCCUPIED if it draws current | IR only | (d); (a) if its pass was already latched |
+
+  The table is written for the oval, where the points lie in the approach block of their facing signal. Where the
+  points' block is a separate one, row 6 makes it OCCUPIED, and (c) refuses for that reason too. Rows 5 and 6 look the
+  same to every party on the oval, so the rule treats a train that may be past as past. Rows 2 to 6 differ only
+  in the Pi's count, so (c) is as good as that count: a loco that runs faster than its largest calibration, slides, or
+  is pushed by hand can be in row 6 while the count says row 2 or 3 (UNVERIFIED, bench; Q5).
+- **Drawing axles.** A clear block proves a train gone only if no part of a train can lie over the points unseen. So
+  both end vehicles of every train must draw current, and no stretch of a train without a drawing axle may be as long
+  as the shortest block that holds points or is an approach block. Commissioning today gives only the last car a
+  resistor wheelset, so for a longer train (a) and (b) do not hold: a train not recorded as meeting this gets (d)
+  only. A vehicle that draws no current, stands alone and is not in the beam is seen by no party (UNVERIFIED, 5.3 item
+  13).
+- **Overlap turnouts** past the next signal are held in the same way, with that next signal as the signal of the rule:
+  they come free when the train stands short of it (c), or has gone (a), or by a person.
+- **Restarts.** A CSB1 restart loses every reservation, latch and hold, so EX-RAIL starts with every turnout held.
+  That hold ends when the points' IR and the blocks over the points read clear, fresh, after the restart, or by (d).
 - **What the node can and cannot know.** The node sees the aspect sent for its signals, its IR and its points. It
-  does not see whether a pass has begun, is pending or ended in an alert, nor that EX-RAIL still holds the route. So
-  after any proceed aspect over its points drops to 439 it refuses throws for the same approach time. If its IR has
-  fouled or was unknown at any moment since that aspect was shown, the end of that time does not end the refusal: it
-  lasts until the IR and the blocks over the points read clear, fresh, after the foul (from the node's own BD20, or
-  by CAN where another node reads that block), or until a person's release reaches the node. After a restart the node
-  has lost that memory, so it starts with the refusal held. The memory, the block reading and the release message are
-  requirements, not written firmware (UNVERIFIED, 5.3 item 13).
-- **Stated gap: a hand throw after the time has run.** Once the node's refusal has ended, a throw that does not go
-  through EX-RAIL (at the Pi's screen, D-548, or any `<T>` command) relies on the IR alone, because a turnout command
-  does not check EX-RAIL's reservation. A train whose foul the node never saw is then not protected: a head that has
-  stopped past a facing signal but short of the beam, which stands a turnout length further on, reads CLEAR and is on
-  or near the points. Owner question Q5 (SAFETY).
+  does not see the Pi's count, whether a pass has begun, is pending or ended in an alert, nor that EX-RAIL still holds
+  the turnout. So after any proceed aspect over its points drops to 439 it refuses throws for the same approach time.
+  If its IR has fouled or was unknown at any moment since that aspect was shown, the end of that time does not end the
+  refusal: it lasts until the IR and the blocks over the points read clear, fresh, after the foul (from the node's own
+  BD20, or by CAN where another node reads that block), or until a person's release, given as in (d), reaches the
+  node. After a restart the node has lost that memory, so it starts with the refusal held, and that ends only when the
+  IR and the blocks over the points read clear, fresh, after the restart, or on a person's release. The memory, the
+  block reading and the release message are requirements, not written firmware (UNVERIFIED, 5.3 item 13).
+- **What the restart holds cost on the oval.** Each curve block holds two turnouts (T1 and T4 in west_curve, T2 and T3
+  in east_curve). So after every power-up, and after a restart of the CSB1 or of a node, a train standing in a curve
+  block holds both of its turnouts until it leaves or a person releases them. Where its way out needs one of them
+  thrown, or is barred (D-323), only a person can (Q5).
+- **Stated gap: a hand throw after the node's time has run.** A throw that does not go through EX-RAIL (at the Pi's
+  screen, D-548, or any `<T>` command) does not check EX-RAIL's hold, because a turnout command does not check a
+  reservation. Once the node's own refusal has ended it relies on the IR alone. So in rows 5, 6 and 13, where the IR
+  reads CLEAR, the node lets a hand throw move the points under or in front of the train, while EX-RAIL's own next
+  route stays refused. Owner question Q5 (SAFETY).
 - **Pi offline:** the lined and block-clear latches expire (D-400, D-587), so every signal goes to 439 and no new
   move starts; a train already moving is the subject of "If the Pi stops" in 3.9. Proposed: reservations already
   held stay held until a person releases them (owner question Q8).
@@ -556,8 +608,8 @@ delay goes into the margin.
 
 "Passed" is latched for the train until its route is released: a beam reading CLEAR between cars does not undo it,
 and a signal already passed is not cleared again for the same reservation. From then on the signal's return to 439 is
-the normal return to Stop behind the train, and the route and the lock stay held until the points' IR and the blocks
-over the points read clear, or a person releases them; time alone does not end them (3.5).
+the normal return to Stop behind the train, and the route and the hold on the points stay until the points' IR and the
+blocks over the points read clear, or a person releases them; time alone does not end them (3.5 (a), (d)).
 
 **Trailing signals.** A trailing signal must stand at the block joint, with the beam inside the route's first block,
 which holds the signal's own turnout (on the oval all eight trailing signals; UNVERIFIED, "Where the beam and the
@@ -710,9 +762,11 @@ wait in EX-RAIL adds its loop period (5.3 item 10).
 - **The gate.** EX-RAIL lets a train into a signal's approach block at the speed above only while it holds that
   speed's aspect for the signal and route and the controller's fresh report shows it. EX-RAIL never lets a train
   past a signal at 439.
-- **A drop before the signal is passed** (above): the stop sequence runs at once and an alert is raised. If the drop
-  comes within the train's stopping distance, or in a gap stated under "What remains" above, the train can pass the
-  signal at 439; the design does not claim otherwise (Q18).
+- **A drop before the signal is passed,** whatever the reason (a foul without both bounds of (2), any other need lost,
+  or a route taken back), in front of a moving train: EX-RAIL runs the stop sequence at once and raises the alert. If
+  the drop comes within the train's stopping distance, or in a gap stated under "What remains" above, the train can
+  pass the signal at 439; the design does not claim otherwise (Q18). The points stay held until a person has looked
+  (3.5, rows 3 and 5 to 8).
 - **Stale reports.** EX-RAIL latches do not age, so the Pi-set report of what a signal shows must expire on its own,
   as D-400 (1) requires for the lined latch (UNVERIFIED, generator PR, 5.3 item 10).
 
@@ -723,6 +777,10 @@ wait in EX-RAIL adds its loop period (5.3 item 10).
   the speed rule, and the Throttle shows the cap and the signal that sets it. When the cap falls below the speed
   already commanded, the drive process sends the new cap at once. If command-station momentum is set, the CSB1 ramps
   down to it, and only speed code 1, the emergency stop, skips the ramp (DCC.cpp:125), so the margin counts it.
+- **Stop and alert on a hand drive.** The drive process raises it, since it has the count and the port: when the
+  first signal ahead is at 439, no pass of it has begun, and the train's largest distance reaches it or cannot be
+  worked out, it sends speed zero, shows the alert on the Throttle and sets EX-RAIL's stop latch (3.5). This holds at
+  any drop, and at a signal that was never cleared. A drop that leaves the train standing short raises no alert.
 - **Asking for and holding a route.** A hand drive gets a proceed aspect only through a route EX-RAIL sets (3.2
   input 1). The DCC-EX 5.6.6 parser takes START, RESERVE, FREE, FREEALL, LATCH and UNLATCH on the serial port, but a
   serial RESERVE, FREE or FREEALL forces the flags with no conflict check: it can free another train's route, and
@@ -1030,10 +1088,12 @@ the firmware is not written (the controller board is not final, D-408, and the l
     - **Beams:** the order of foul beam, block gap and clearance point on each leg, measured on the oval (3.9); where
       each foul beam sits against its signals, how many beams a turnout needs and how they read the
       gaps between cars; beam-to-joint distance against loco length.
-    - **Route lock (3.5):** EX-RAIL's latch for a pass begun or a stop standing; on the node, the memory of a foul,
-      the reading of the blocks over the points, a person's release and the held refusal after a restart (firmware
-      not written); a hand throw with a train between a facing signal and its beam, or with the beam in a gap between
-      cars (Q5).
+    - **Route lock (3.5):** EX-RAIL's hold on each turnout, its latch for a pass begun or a stop standing, and every
+      turnout held after a CSB1 restart; the Pi's "standing short" report, its expiring latch and how far its count
+      can be trusted; the drive process raising the stop and alert on a hand drive; drawing axles at both ends of
+      every train and none too far apart for the shortest block, recorded per train; on the node, the memory of a
+      foul, the reading of the blocks over the points, a person's release and the held refusal after a restart
+      (firmware not written); a hand throw with a train past a signal but short of its beam (Q5).
     - **Passing a signal:** a stop that stands until a person clears it, and how a train stopped partly past a signal
       is taken on; the limit on total standing time within one pending pass; the largest and least distance counts
       from the last start (calibration, momentum, wheel slip, the places a train may have stopped), kept on the Pi
@@ -1097,16 +1157,25 @@ Each card also offers "Wait for stakeholder report" (D-526).
    KITT's signals, which departs from D-245's wording; please confirm the reading "every aspect KITT uses".
 3. **Q3, flash rate.** The CROR sets no flash rate; KITT's is 1 s on, 1 s off, all lamps on one controller in step.
 4. **Q4, Slow step.** The speed step for Slow, set on the bench below the normal step.
-5. **Q5 (SAFETY), approach time, and a turnout thrown under a standing train.** First, confirm 30 s after a cleared
-   signal drops, before its lock may end by time, and only where no train is known to have reached the points (3.5).
-   Second, the turnout controller cannot tell that a train is standing on its points when the beam sees nothing: the
-   beam is between two cars, or the train stopped past the signal but short of the beam. The rules of 3.5 cover the
-   first case once the beam has seen the train; the second they do not, so after 30 s a hand throw at the Pi's screen
-   could move the points under it. Choose: (a) accept this, with the operator looking at the points before each hand
-   throw; (b) the Pi also refuses every turnout command it would send while EX-RAIL holds a route over that turnout
-   or a stop and alert stands at it, which needs EX-RAIL's routes reported to the Pi; or (c) no lock ends by time at
-   all, only by clear readings or a person, which on the oval means a person each time a route is changed in front of
-   a waiting train. Advice: (b).
+5. **Q5 (SAFETY), when points in front of a train may move.** Four parts:
+   - **The time.** Confirm 30 s after a cleared signal drops as the least wait before its route may be given up, and
+     only while the Pi reports every train there standing short of the signal (3.5 (c)).
+   - **EX-RAIL's own next route.** A train that ran past the dropped signal and stopped short of the beam is on or
+     near the points, and no sensor shows it. Under 3.5 EX-RAIL then keeps the points held until a person has looked.
+     That rests on the Pi's distance count: if the train ran farther than its largest count, EX-RAIL can still give
+     the route up and throw the points under it. Only the stop-point sensors of D-635 (a) close that. Confirm that
+     the count is accepted until then.
+   - **A hand throw.** The turnout's own controller cannot see that train either, and a throw at the Pi's screen does
+     not check EX-RAIL's hold, so after 30 s it could move the points under it. Choose: (a) accept this, with the
+     operator looking at the points before each hand throw; (b) the Pi also refuses every turnout command it would
+     send while EX-RAIL holds that turnout or a stop and alert stands at a signal over it, which needs EX-RAIL's
+     holds reported to the Pi, with no fresh report counting as held; or (c) no hold ends by (c) of 3.5 at all, only
+     by clear readings or a person, and the Pi refuses as in (b). On the oval (c) means a person each time a route is
+     changed in front of a waiting train. (b) is as good as the Pi's count, as above; (c) does not use the count for
+     this. Advice: (b).
+   - **After a restart.** After every power-up or restart of the CSB1 or a turnout controller, a train standing in a
+     curve block of the oval holds both turnouts of that block until it leaves or a person has looked and releases
+     them (3.5). Confirm that this is accepted.
 6. **Q6 (SAFETY), until commissioned.** Every input is unknown until the sensors are commissioned, so every signal
    shows 439, and laps stay refused anyway (D-302, D-323). Confirm that the lamps may be fitted and show 439 before
    then, once D-215 is met, J-1's keep-alive relay is built and bench checks (a) 1 to 3 have passed, with the
@@ -1156,13 +1225,15 @@ Each card also offers "Wait for stakeholder report" (D-526).
     stops a good train, and it covers the hand cap only, not EX-RAIL's own gate.
 18. **Q18 (SAFETY), the gaps in how KITT knows a train has passed a signal.** Until the stop-point sensors of D-635
     (a) exist, KITT infers a pass from the foul beam, the block detector and a distance count (3.9). In these cases a
-    train can go past a signal at 439, and in the last three onto fouled or occupied track: something else fouls the
-    beam once the train could have reached it; a train stalls or runs slower than its calibration, and something else
-    fouls the beam; the second event of a pass comes from something else, and the train takes the next signal's
-    speed; at a trailing signal, something else occupies the block or a train on the other leg overruns; or a signal
-    drops within the train's stopping distance. "Never enter an occupied block" is the owner's rule, so this design
-    cannot accept them itself. Choose: (a) accept these cases until the D-635 (a) sensors, as a named exception; or
-    (b) automatic moves past a signal wait for those sensors, and only hand drives with a person watching run before
-    then, with the same cases accepted for them. D-635 (a) places the sensors on the full layout, so (b) needs them
-    on the oval too before automatic moves there. The last case stays under either answer, since no sensor shortens
-    the stopping distance. Advice: (b).
+    train can go past a signal at 439. In the first two it creeps toward points that something else is fouling:
+    something else fouls the beam once the train could have reached it; or a train stalls or runs slower than its
+    calibration, and something else fouls the beam. In the next two it can run on at the next signal's speed onto
+    fouled or occupied track: the second event of a pass comes from something else; or, at a trailing signal,
+    something else occupies the block or a train on the other leg overruns. In the last, a signal drops within the
+    train's stopping distance, and the train can stop past it, on or near points that are fouled or not lined, or on
+    occupied track. "Never enter an occupied block" is the owner's rule, so this design cannot accept them itself.
+    Choose: (a) accept these cases until the D-635 (a) sensors, as a named exception; or (b) automatic moves past a
+    signal wait for those sensors, and only hand drives with a person watching run before then, with the same cases
+    accepted for them. D-635 (a) places the sensors on the full layout, so (b) needs them on the oval too before
+    automatic moves there. The last case stays under either answer, since no sensor shortens the stopping distance.
+    Advice: (b).
