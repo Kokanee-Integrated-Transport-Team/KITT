@@ -124,6 +124,7 @@ Everything before this is in the Ron XXIII log line at the top. Usage at the che
 **Order of work**
 1. **D-683, handoff/stakeholder-report-tasks.md, tasks 1 and 2.** Look first for site measurements from matthew-wahl-FLOW on this branch (review/site-measurements-2026-12-23/ or near it). Define the test oval and full-size phase 1 as complete systems, then a Fable whole-system check, then a second Fable agent told to break it. Start from system-review.md (physical audit section), decisions D-531 onward, main's hardware/wiring and docs/om, #160 and #189, and cror-round's Cirkitt gap list (P5-511, starts 04:56 UTC).
 2. **D-659 final reviews:** #263 at ba2ff40 (look hardest at 3.5, the new Q5 and Q18, and the turnout controller's restart rule); **#275** d3a64f9 (prog_reader, touches one CLAUDE.md clause) and **#276** 36cad8d (Throttle stop texts): both written by Fable workers and not yet read by Ron.
+2a. **#267** 5800b6e (joe-braun-FLOW pushed again, reported by Bassam III 00:44 UTC): re-check against the last section of review/pr267-review-2026-12-23.md, with a Fable circuit check.
 3. **#261** 64fb238 re-check: the 39 rows that newly read OK (%USERPROFILE%\Ron\out-2026-12-23\pr261-newok-39.md, start with case 46), then the eight rulings in review/pr261-review-2026-12-23.md.
 4. Bassam III: #268 round 8 at 04:53 UTC, then #269; then the page change that gives the host an Approve button (Ron reads it before publishing).
 5. Resume kitt-189-160-arms-wf_8413cd8f-b5c.js (run wf_8413cd8f-b5c); #160 first (ten boards on order). Task 1 needs all three results.
@@ -132,7 +133,7 @@ Everything before this is in the Ron XXIII log line at the top. Usage at the che
 
 **Questions for the host from #275 and #276:** what a normal Pi account may use to see who holds the port (today the armed reader always refuses there); whether an unattended programming read is ever allowed again (#275 assumes no); whether power off to one output only counts as a partial stop on the two units (#276 assumes yes). Removing the login autostart file needs only the host's yes (D-488, D-663).
 
-**Waiting on others:** joe-braun-FLOW (#267 revision 4; #273 start report), riley316 (#153, #159, #172, #173), matthew-wahl-FLOW (site measurements; stop the old fallback heartbeat job).
+**Waiting on others:** joe-braun-FLOW (#273 start report), riley316 (#153, #159, #172, #173), matthew-wahl-FLOW (site measurements; stop the old fallback heartbeat job).
 
 ## Next steps for Ron XXIII on the new host (final at the handover, 18:51 UTC 2026-12-23 (11:51 Vancouver, UTC-7), Ron XXII; first draft 08:48 UTC)
 
