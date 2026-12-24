@@ -55,6 +55,7 @@ import html
 import json
 import os
 import pathlib
+import re
 import signal
 import sys
 import threading
@@ -241,9 +242,14 @@ class ThrottleSession:
         # A fresh start clears it: the person types ON (clear_stop). The stop on a CSB1 fault, when it is
         # built, sets it too (docs/permission-modes.md, N3).
         self.stop_latch = ""
-        # Whether the latched stop turned track power off (EMERGENCY STOP, a raw <!> or <! P>). A stop on a HALT
-        # or an occupied block ahead sends <!> only and leaves track power ON; the text says which.
+        # Whether the latched stop's commands include all track power off, a bare <0> (EMERGENCY STOP, a raw <!>,
+        # <! P> or <0>). It is what this window asked for, never proof that power is off: this window does not
+        # read the CSB1's answer (AUD-B3-01, AUD-B3-V4). A stop on a HALT or an occupied block ahead asks for
+        # <!> only; the text says which.
         self.stop_power_off = False
+        # The outputs a raw power off of one output named (<0 PROG>, <0 A>) while the stop is latched: every
+        # other output is left as it was, so it is never read as all track power off (AUD-B3-06).
+        self.stop_partial: List[str] = []
         # True once a raw <! P> locked the CSB1's e-stop from this window. Only <! R> (blocked here: from a laptop)
         # releases it, and the CSB1 then resumes each loco's stored speed, so <!> follows every <! P>.
         self.csb1_estop_locked = False
@@ -318,8 +324,8 @@ class ThrottleSession:
         self.full_unlocked = False
         self.last_action = self.clock()
         self._audit("view only", reason=why, decision="D-497")
-        return (f"VIEW ONLY: {session_text(why)} ({why}). Under D-497 every loco "
-                "driven here was stopped (speed 0) and no mode can be chosen. STOP and EMERGENCY STOP still work.")
+        return (f"{stop_report('speed 0 for every loco driven here')} VIEW ONLY: {session_text(why)} ({why}). "
+                "Under D-497 no mode can be chosen. STOP and EMERGENCY STOP still work.")
 
     def view_only_refusal(self) -> str:
         """Forced check before acting: the refusal text naming D-497, or ""."""
@@ -346,7 +352,7 @@ class ThrottleSession:
         self.halt_override, self.occ_override = (), None     # a HALT override ends with the debug session
         self.last_action = self.clock()
         self._audit("debug ended", reason=why)
-        return (f"Throttle debug ended: {why}. Every loco driven here was stopped (speed 0)"
+        return (f"{stop_report('speed 0 for every loco driven here')} Throttle debug ended: {why}"
                 + ("; back to full control." if self.mode == tm.FULL else "; " + self._locked_text()))
 
     def close(self, why: str = "the Throttle window closed") -> str:
@@ -931,11 +937,11 @@ class ThrottleSession:
         if not why:
             return ""
         self._all_stopped()
-        self._send("<!>", f"every loco stopped: {why}")
+        self._send("<!>", f"stop every loco: {why}")
         self._latch_stop(why, power_off=False)
-        return (f"Every loco stopped (<!>): {why}. Track power is still ON. Running locos: "
-                f"{', '.join(str(c) for c in running)}. Check the layout, then type ON under EMERGENCY STOP to "
-                "clear the stop.")
+        return (f"{stop_report('a stop for every loco (<!>)')} Why: {why}. This stop does not turn track power "
+                f"off. Running locos: {', '.join(str(c) for c in running)}. Check the layout, then type ON under "
+                "EMERGENCY STOP to clear the stop.")
 
     def _running_toward(self, cab: int) -> List[str]:
         """The first block at each end a running loco may be moving toward. Its decoder direction is the one
@@ -1042,7 +1048,8 @@ class ThrottleSession:
         forward = self.wanted.get(cab, (0, True))[1]
         self.wanted[cab] = (0, forward)
         self.speed_unknown.discard(cab)
-        return self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop")
+        ok, text = self._send(tm.cmd_speed(cab, 0, forward), f"{cab} stop")
+        return ok, f"{stop_report(f'speed 0 for {cab}')} {text}"
 
     def function(self, cab: int, fn: int, on: bool) -> Tuple[bool, str]:
         refused = self.view_only_refusal()   # forced re-check, no cache (D-497)
@@ -1126,11 +1133,16 @@ class ThrottleSession:
                 return False, f"Refused even in debug: {refused}."
         if tm.raw_estop(command):
             self._all_stopped()
-            self._latch_stop(f"a raw {command} was sent")
+            self._latch_stop(f"a raw {command} was entered")
         elif tm.raw_power_off(command):
             # Track power off latches the stop as EMERGENCY STOP does: the CSB1 keeps each loco's speed through
-            # it, so power returns only after a typed ON, and then with speed 0 sent first (M-09).
-            self._latch_stop(f"a raw {command} was sent")
+            # it, so power returns only after a typed ON, and then with speed 0 sent first (M-09). Only a bare
+            # <0> asks for all track power off: <0 PROG> or <0 A> names one output and leaves the others as
+            # they were, so the latch says so and never reads as all power off (AUD-B3-06).
+            output = tm.raw_power_off_output(command)
+            if output and output not in self.stop_partial:
+                self.stop_partial.append(output)
+            self._latch_stop(f"a raw {command} was entered", power_off=not output)
         result = self._send(command, f"raw ({tier}): {why}")
         speed = tm.raw_speed(command)
         if speed is not None and result[0]:       # an accepted raw speed or stop, once sent, is what was last sent
@@ -1138,7 +1150,7 @@ class ThrottleSession:
             self.speed_unknown.discard(speed[0])
         if command.upper() == "<! P>":
             self.csb1_estop_locked = True
-            self._send("<!>", "every loco's stored speed set to stop, so releasing the e-stop lock resumes none")
+            self._send("<!>", "set every loco's stored speed to stop, so releasing the e-stop lock resumes none")
         if tm.raw_estop(command):
             self._send("<0>", "all track power off, as the EMERGENCY STOP button does")
         return result
@@ -1172,21 +1184,41 @@ class ThrottleSession:
         return ""
 
     def _stop_state(self, capital: bool = False) -> str:
-        """What the latched stop did, for every text that names it. Track power is called off only when this
-        window sent the power off with the stop; a stop that sent <!> alone says power is still ON."""
+        """What the latched stop asked for, for every text that names it (the stop note, the refusals). It
+        never says a loco stopped or that track power is off: this window does not read the CSB1's answer, so in
+        dry run it says first that nothing was sent, and otherwise NOT CONFIRMED, each with the instruction to
+        cut track power by hand (AUD-B3-01). A track power ON report seen on KITT LINK's tap is added
+        (AUD-B3-V4). No final full stop: the callers add their own."""
         if self.stop_power_off:
-            text = f"track power stays off after a stop ({self.stop_latch})"
+            what = "all track power off (<0>)"
+        elif self.stop_partial:
+            outputs = ", ".join(self.stop_partial)
+            what = f"power off for output {outputs} only (every other output is left as it was and may be ON)"
         else:
-            text = f"every loco stopped (<!>); track power is still ON ({self.stop_latch})"
+            what = "a stop for every loco (<!>), which does not turn track power off,"
+        text = f"{stop_report(what)} A stop is latched in this window ({self.stop_latch})"
+        reported = self.power_reported_on()
+        if reported:
+            text += f". The CSB1 last reported track power {reported}"
         return text[:1].upper() + text[1:] if capital else text
 
+    def power_reported_on(self) -> str:
+        """The CSB1's newest track power report as KITT LINK's tap saw it, when it says any output is ON, else
+        "". Only ever used to warn that power is ON: the tap is not a safety device and an OFF report from it
+        is never shown as proof that power is off (CLAUDE.md)."""
+        fact = getattr(getattr(self.state, "last", None), "power", None)
+        value = str(getattr(fact, "value", "") or "")
+        return value if re.search(r"\bON\b", value) else ""
+
     def _latch_stop(self, why: str, power_off: bool = True) -> None:
-        """Latch a stop. ``power_off``: this stop also sent all track power off (<0>)."""
+        """Latch a stop. ``power_off``: this stop's commands include all track power off (a bare <0>). The
+        record says what was commanded and that nothing confirmed it (its ``dry_run`` says whether anything
+        was sent at all): it never says power is off."""
         if power_off:
             self.stop_power_off = True
         if not self.stop_latch:
             self.stop_latch = why
-            self._audit("stop latched", why=why, power_off=power_off)
+            self._audit("stop latched", why=why, power_off_commanded=power_off, confirmed=False)
 
     def clear_stop(self, typed: str) -> Tuple[bool, str]:
         """A fresh start after an EMERGENCY STOP: typed ON lets a raw command turn track power on again.
@@ -1201,7 +1233,7 @@ class ThrottleSession:
         failed = self._audit("stop cleared", why=self.stop_latch, csb1_estop_locked=self.csb1_estop_locked)
         if failed and self.mode == tm.DEBUG:
             return False, f"The stop stays latched ({self._stop_state()}): {failed}"
-        self.stop_latch, self.stop_power_off = "", False
+        self.stop_latch, self.stop_power_off, self.stop_partial = "", False, []
         self.last_action = self.clock()
         text = "Stop cleared: track power may be turned on again (raw <1 MAIN> with CONFIRM, in debug)."
         if self.csb1_estop_locked:
@@ -1324,16 +1356,17 @@ class ThrottleSession:
         return True, f"Also driving {cab}."
 
     def estop(self) -> Tuple[bool, str]:
-        """Always allowed: every loco stopped, then all track power off."""
+        """Always allowed: asks for a stop of every loco (<!>), then all track power off (<0>). The result
+        never says a loco stopped or that power is off: nothing here reads the CSB1's answer (AUD-B3-01)."""
         self._all_stopped()
         for command in tm.ESTOP:
             self._send(command, "EMERGENCY STOP" if command == "<!>" else "all track power off")
         self._latch_stop("the EMERGENCY STOP was pressed")
-        return True, ("EMERGENCY STOP: every loco stopped and track power off. Power stays off until you type ON "
-                      "under EMERGENCY STOP.")
+        return True, (f"{stop_report('EMERGENCY STOP (<!>, then all track power off <0>)')} The stop is latched "
+                      "in this window until you type ON under EMERGENCY STOP.")
 
     def _all_stopped(self) -> None:
-        """<!> was sent: every loco is known to be at speed 0."""
+        """<!> was asked for: speed 0 is what was last asked of every loco. Not proof that any loco stopped."""
         for cab in self.wanted:
             self.wanted[cab] = (0, self.wanted[cab][1])
         self.speed_unknown.clear()
@@ -1368,6 +1401,21 @@ class ThrottleSession:
             return (f"the audit record could not be written ({exc}); throttle debug acts only with a record "
                     "(debug is always logged)")
         return ""
+
+
+HAND_CUT = "Cut track power by hand"
+
+
+def stop_report(what: str) -> str:
+    """The first words of every stop result this window shows or returns (AUD-B3-01). ``what`` names the stop
+    asked for. In dry run nothing was sent, and the text says so first. Otherwise the stop was sent but this
+    window does not read the CSB1's answer, so it reads NOT CONFIRMED. Both tell the person to cut track power
+    by hand, and neither says that a loco stopped or that track power is off."""
+    if DRY_RUN:
+        return (f"DRY RUN, NOTHING WAS SENT: {what} not sent. No loco was stopped by this window and track power "
+                f"is as it was. {HAND_CUT} to stop a train.")
+    return (f"NOT CONFIRMED: {what} sent, but this window does not read the CSB1's answer. A loco may still be "
+            f"moving and track power may still be ON. {HAND_CUT} and check the train.")
 
 
 def _is_stop(command: str) -> bool:
@@ -1816,7 +1864,8 @@ def run(args) -> int:
             widget.set_sensitive(able.raw)
         stop_box.set_visible(bool(session.stop_latch))
         if session.stop_latch:
-            stop_note.set_markup(_span(f"{session._stop_state(capital=True)}. Check the layout, then type ON.", AMBER))
+            stop_note.set_markup(_span(f"{session._stop_state(capital=True)}. Check the layout, then type ON.",
+                                       RED if session.power_reported_on() else AMBER))
         add_combo.set_sensitive(able.several_locos)
         add_button.set_sensitive(able.several_locos)
         speed_note.set_markup(_span(able.speed_note, AMBER) if able.speed_note else "")
@@ -1913,7 +1962,7 @@ def run(args) -> int:
         ui["updating"] = True
         speed.set_value(0)
         ui["updating"] = False
-        act(*session.stop(args.loco))
+        act(False, session.stop(args.loco)[1])     # never green: no stop is confirmed here (AUD-B3-01)
 
     stop_button.connect("clicked", stop_clicked)
     for fn, button in fn_buttons.items():
@@ -1973,7 +2022,7 @@ def run(args) -> int:
         for scale in extra_scales.values():
             scale.set_value(0)
         ui["updating"] = False
-        act(*session.estop())
+        act(False, session.estop()[1])             # never green: no stop is confirmed here (AUD-B3-01)
 
     estop.connect("clicked", estop_clicked)
 

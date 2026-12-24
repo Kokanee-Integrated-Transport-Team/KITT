@@ -382,6 +382,13 @@ def raw_power_off(command: str) -> bool:
     return bool(_RAW_POWER_OFF.match(canonical_raw(command)))
 
 
+def raw_power_off_output(command: str) -> str:
+    """The one output a raw power off names (<0 PROG> gives "PROG", <0 A> gives "A"), or "" for a bare <0>
+    (all track power) and for anything that is not a power off. Only the bare <0> turns every output off."""
+    match = _RAW_POWER_OFF.match(canonical_raw(command))
+    return (match.group(2) or "") if match else ""
+
+
 def raw_function(command: str) -> Optional[int]:
     """The cab a raw <F cab fn state> command is for, else None."""
     match = _RAW_FUNCTION.match(canonical_raw(command))

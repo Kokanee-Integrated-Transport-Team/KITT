@@ -196,7 +196,8 @@ class RawSessionTests(unittest.TestCase):
         self.session.estop()
         ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
         self.assertFalse(ok)
-        self.assertIn("stays off", text)
+        self.assertIn("A stop is latched in this window (the EMERGENCY STOP was pressed)", text)
+        self.assertNotIn("stays off", text)                                # AUD-B3-01: never said, never known
         self.assertFalse(self.session.raw("<1>", "CONFIRM")[0])
         self.assertFalse(self.session.clear_stop("on")[0])                 # exactly ON
         self.assertTrue(self.session.clear_stop("ON")[0])
@@ -281,7 +282,8 @@ class RawSessionTests(unittest.TestCase):
                 self.assertIn(command, self.session.stop_latch)
                 ok, text = self.session.raw("<1 MAIN>", "CONFIRM")
                 self.assertFalse(ok)
-                self.assertIn("stays off", text)
+                self.assertIn("A stop is latched in this window", text)
+                self.assertNotIn("stays off", text)
                 self.assertFalse(self.session.set_speed(6313, 20, True)[0])
                 self.assertFalse(self.session.raw("<t 6313 20 1>")[0])
                 self.assertTrue(self.session.raw("<t 6313 0 1>")[0])          # stopping still works
@@ -321,12 +323,12 @@ class RawSessionTests(unittest.TestCase):
         for ask in (lambda: self.session.set_speed(6313, 20, True), lambda: self.session.raw("<t 6313 20 1>")):
             ok, text = ask()
             self.assertFalse(ok)
-            self.assertIn("stays off", text)
+            self.assertIn("A stop is latched in this window (a raw <!> was entered)", text)
         self.assertTrue(self.session.raw("<t 6313 0 1>")[0])               # stopping still works
         self.assertTrue(self.session.clear_stop("ON")[0])
-        self.assertNotIn("stays off", self.session.set_speed(6313, 20, True)[1])
+        self.assertNotIn("A stop is latched", self.session.set_speed(6313, 20, True)[1])
         self.session.estop()                                               # the button latches the same way
-        self.assertIn("stays off", self.session.set_speed(6313, 20, True)[1])
+        self.assertIn("A stop is latched", self.session.set_speed(6313, 20, True)[1])
 
     def test_raw_cv_writes_on_the_main_only_for_locos_driven_here(self) -> None:
         ok, text = self.session.raw("<w 645 50 5>", "CONFIRM")
@@ -377,3 +379,167 @@ class RawSessionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# AUD-B3-01, AUD-B3-06, AUD-B3-V4: a stop result never says a loco stopped or that track power is off. This
+# window does not read the CSB1's answer, so no text, latch note, list line or audit record may claim either.
+CLAIMS = ("stays off", "every loco stopped", "was stopped (speed 0)", "and track power off", "power is off",
+          "power off confirmed", "confirms power off")
+
+
+class StopTextTests(unittest.TestCase):
+    """Every stop path, and every place that shows its result."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.audit = pathlib.Path(self.tmp.name) / "audit.jsonl"
+        self.clock = Clock()
+        self.state = lm.MonitorState()
+        self.state.layout = lay.LayoutState(lay.load_layout(OVAL).with_demo_wiring())
+        zones, _ = tm.load_zones(OVAL / "automation.toml")
+        self.admin_on = True
+        self.session = tg.ThrottleSession(6313, self.state, {}, zones, gate(self.clock), self.audit, self.clock,
+                                          admin_check=lambda: (self.admin_on, "" if self.admin_on else "ended"))
+        self.session.password_ok = True
+        self.assertTrue(self.session.choose(tm.DEBUG, GOOD, "CONFIRM")[0])
+
+    def feed(self, line: str) -> None:
+        self.state.ingest(lm.Event(ts=self.clock.t, link="csb1", dir="rx", line=line, prog="", mono=self.clock.t))
+
+    def armed(self) -> None:
+        """As an armed build would be: DRY_RUN off for the rest of the test. Nothing is sent either way."""
+        old = tg.DRY_RUN
+        tg.DRY_RUN = False
+        self.addCleanup(setattr, tg, "DRY_RUN", old)
+
+    def shown(self):
+        """Every text a person or a log reader can see after a stop: the latch note, the refusals, the list of
+        commands and the audit file."""
+        texts = [self.session._stop_state(), self.session._stop_state(capital=True), self.session._stop_refusal(),
+                 self.session.clear_stop("no")[1], self.session.set_speed(6313, 20, True)[1],
+                 self.session.raw("<1 MAIN>", "CONFIRM")[1]]
+        texts += [what for _, _, what in self.session.sent]
+        texts += self.audit.read_text(encoding="utf-8").splitlines()
+        return texts
+
+    def assert_no_claim(self, texts) -> None:
+        for text in texts:
+            for claim in CLAIMS:
+                self.assertNotIn(claim, text.lower(), text)
+
+    def assert_dry_run_first(self, text: str) -> None:
+        self.assertTrue(text.startswith("DRY RUN, NOTHING WAS SENT"), text)
+        self.assertIn(tg.HAND_CUT, text)
+
+    def assert_not_confirmed_first(self, text: str) -> None:
+        self.assertTrue(text.startswith("NOT CONFIRMED"), text)
+        self.assertIn(tg.HAND_CUT, text)
+        self.assertNotIn("NOTHING WAS SENT", text)
+
+    def stops(self):
+        """Each stop path with the text it returns: the button, STOP, the raw stops, the end of debug."""
+        def end_debug() -> str:
+            self.admin_on = False
+            return self.session.check_admin(force=True)
+        return {"EMERGENCY STOP": lambda: self.session.estop()[1],
+                "STOP": lambda: self.session.stop(6313)[1],
+                "debug ended": end_debug}
+
+    def test_dry_run_stops_say_first_that_nothing_was_sent(self) -> None:
+        self.assertTrue(tg.DRY_RUN)
+        for name, stop in self.stops().items():
+            with self.subTest(name):
+                text = stop()
+                self.assert_dry_run_first(text)
+                self.assert_no_claim([text])
+        self.assertTrue(self.session.estop()[0])                          # still always allowed
+        self.assertEqual([c for _, c, _ in self.session.sent][-2:], ["<!>", "<0>"])
+        for text in (self.session._stop_state(), self.session._stop_state(capital=True),
+                     self.session.clear_stop("no")[1]):
+            self.assert_dry_run_first(text)
+        self.assertIn("DRY RUN, NOTHING WAS SENT", self.session.set_speed(6313, 20, True)[1])
+        self.assert_no_claim(self.shown())
+
+    def test_a_sent_stop_reads_not_confirmed(self) -> None:
+        self.armed()
+        for name, stop in self.stops().items():
+            with self.subTest(name):
+                text = stop()
+                self.assert_not_confirmed_first(text)
+                self.assert_no_claim([text])
+        self.session.estop()
+        self.assert_not_confirmed_first(self.session._stop_state())
+        self.assert_not_confirmed_first(self.session._stop_state(capital=True))
+        self.assert_no_claim(self.shown())
+
+    def test_raw_stops_never_say_stopped_or_off(self) -> None:
+        for command, confirm in (("<!>", ""), ("<! P>", "CONFIRM"), ("<0>", "")):
+            with self.subTest(command):
+                self.assertTrue(self.session.raw(command, confirm)[0])
+                self.assertTrue(self.session.stop_power_off)              # asked for, which is all it means
+                self.assert_dry_run_first(self.session._stop_state())
+                self.assertIn(f"a raw {command} was entered", self.session.stop_latch)
+                self.assert_no_claim(self.shown())
+                self.assertTrue(self.session.clear_stop("ON")[0])
+
+    def test_the_view_only_stop_says_nothing_was_sent(self) -> None:
+        self.session.view_only_check = lambda: "SSH_CONNECTION is set"
+        text = self.session.check_view_only(force=True)
+        self.assert_dry_run_first(text)
+        self.assertIn("VIEW ONLY", text)
+        self.assert_no_claim([text])
+
+    def test_the_stop_latched_record_claims_nothing(self) -> None:
+        import json
+        self.session.estop()
+        records = [json.loads(line) for line in self.audit.read_text(encoding="utf-8").splitlines()]
+        latched = [r for r in records if r["action"] == "stop latched"]
+        self.assertEqual(len(latched), 1)
+        self.assertIs(latched[0]["power_off_commanded"], True)
+        self.assertIs(latched[0]["confirmed"], False)
+        self.assertIs(latched[0]["dry_run"], True)
+        self.assertNotIn("power_off", latched[0])
+
+    def test_a_raw_power_off_of_one_output_is_not_all_power_off(self) -> None:
+        # AUD-B3-06: <0 PROG> leaves MAIN as it was. It still latches the stop (no guard is loosened).
+        for command, output in (("<0 PROG>", "PROG"), ("<0 A>", "A"), ("<0 MAIN>", "MAIN")):
+            with self.subTest(command):
+                self.assertTrue(self.session.raw(command)[0])
+                self.assertFalse(self.session.stop_power_off)
+                self.assertEqual(self.session.stop_partial, [output])
+                text = self.session._stop_state()
+                self.assertIn(f"power off for output {output} only", text)
+                self.assertIn("may be ON", text)
+                self.assertNotIn("all track power off", text)
+                self.assertFalse(self.session.raw("<1 MAIN>", "CONFIRM")[0])
+                self.assertFalse(self.session.set_speed(6313, 20, True)[0])
+                self.assert_no_claim(self.shown())
+                self.assertTrue(self.session.clear_stop("ON")[0])
+                self.assertEqual(self.session.stop_partial, [])
+        self.assertTrue(self.session.raw("<0 PROG>")[0])                   # then all outputs: the latch says all
+        self.assertTrue(self.session.raw("<0>")[0])
+        self.assertTrue(self.session.stop_power_off)
+        self.assertIn("all track power off (<0>)", self.session._stop_state())
+        self.assertEqual(tm.raw_power_off_output("<0>"), "")
+        self.assertEqual(tm.raw_power_off_output("<0 PROG>"), "PROG")
+        self.assertEqual(tm.raw_power_off_output("<1 PROG>"), "")
+
+    def test_a_power_on_report_shows_in_the_stop_note(self) -> None:
+        # AUD-B3-V4: the latch note is not the window's own belief. A <p1> seen on the tap is shown; a <p0> is
+        # never shown as proof that power is off (KITT LINK's tap is not a safety device).
+        self.session.estop()
+        self.assertEqual(self.session.power_reported_on(), "")            # no report at all: nothing claimed
+        self.feed("<p0>")
+        self.assertEqual(self.session.power_reported_on(), "")
+        self.assertNotIn("reported", self.session._stop_state())
+        self.assert_no_claim(self.shown())
+        self.feed("<p1 MAIN>")
+        self.assertEqual(self.session.power_reported_on(), "OFF, MAIN ON")
+        self.assertIn("The CSB1 last reported track power OFF, MAIN ON", self.session._stop_state())
+        self.assertIn("The CSB1 last reported track power", self.session.set_speed(6313, 20, True)[1])
+        self.feed("<p1>")
+        self.assertEqual(self.session.power_reported_on(), "ON")
+        self.feed("<p0>")
+        self.assertEqual(self.session.power_reported_on(), "")
+        self.assertTrue(self.session.stop_latch)                           # a report never clears the latch
