@@ -21,6 +21,9 @@ PARTS["terminal"] = te.part("terminal", [("1", "passive"), ("2", "passive")], br
 PARTS["plug"] = te.part("plug", [("1", "passive"), ("2", "passive")])       # its two sides are not joined
 PARTS["gnd-bus"] = te.part("gnd-bus", [("GND_1", "passive"), ("GND_2", "passive")], bridges=[("GND_1", "GND_2")])
 
+PARTS["bar-5v"] = te.part("bar-5v", [("5V_A", "passive"), ("5V_B", "passive")], bridges=[("5V_A", "5V_B")])
+PARTS["bar-neg"] = te.part("bar-neg", [("NEG1", "passive"), ("NEG2", "passive")], bridges=[("NEG1", "NEG2")])
+
 PLACES = [{"id": i, "title": i, "part": p, "ref": r} for i, p, r in (
     ("am", "arduino-mega-2560", "U5"), ("psu", "psu-dc", "PS9"), ("pca", "adafruit-pca9685-815", "U6"),
     ("mae", "pololu-mini-maestro-12", "U7"), ("csb", "ex-csb1", "U8"), ("other", "board", "U2"),
@@ -29,7 +32,8 @@ PLACES = [{"id": i, "title": i, "part": p, "ref": r} for i, p, r in (
     ("ms1r", "microswitch-spdt", "S2"), ("ms2n", "microswitch-spdt", "S3"), ("ms2r", "microswitch-spdt", "S4"),
     ("ir1", "ir-foul-sensor", "IR1"), ("ire1", "ir-foul-emitter", "IR2"), ("ir2", "ir-foul-sensor", "IR3"),
     ("ire2", "ir-foul-emitter", "IR4"), ("mot", "motor", "MO1"), ("t", "terminal", "J1"), ("pg", "plug", "J2"),
-    ("bus", "gnd-bus", "J3"), ("r1", "resistor", "R1"), ("d1", "diode-1n4148", "D1"), ("bst", "booster", "B1"))]
+    ("bus", "gnd-bus", "J3"), ("r1", "resistor", "R1"), ("d1", "diode-1n4148", "D1"), ("bst", "booster", "B1"),
+    ("b5", "bar-5v", "J4"), ("bn", "bar-neg", "J5"))]
 
 T1 = {"id": "T1", "driver_type": "servo", "driver": "am:D9", "actuator": "sv1", "power": "sv1:V+",
       "power_switched": True, "switch": "sw1", "spring": "peco_over_centre", "feedback": ["ms1n:COM", "ms1r:COM"],
@@ -131,6 +135,8 @@ class WiringNetTests(NetCase):
                     self.reads("wiring", cc.CANNOT, "not followed", self.label(f"{place}:{pins[0]}"),
                                add=[(end, f"{place}:{pins[0]}"), (f"{place}:{pins[1]}", ref)])
         self.reads("wiring", cc.FAIL, "J3 GND_1", add=[("ms1n:COM", "bus:GND_1")])    # a terminal named as a ground
+        self.reads("wiring", cc.FAIL, "J5 NEG1", add=[("ms1n:COM", "bn:NEG1")])    # T268-4: by return name
+        self.reads("wiring", cc.CANNOT, "J4 5V_A", add=[("ms1n:COM", "b5:5V_A")])  # by supply name
         self.reads("wiring", cc.CANNOT, "U2 IN (input)", add=[("ms1n:COM", "other:IN")])
         self.reads("wiring", cc.FAIL, "U2 NC (no_connect)", add=[("ms1n:COM", "other:NC")])
 
@@ -232,6 +238,8 @@ class BeamTests(NetCase):
                           ("ire_k", "(ir-foul-emitter) K")):
             self.reads("wiring", cc.CANNOT, said, drop=(key,))
         self.reads("wiring", cc.CANNOT, "foul_sensors", foul_sensors=None)
+        self.reads("wiring", cc.CANNOT, "the foul beam's emitter in foul_sensors", foul_sensors=["ir1"])      # T268-5
+        self.reads("wiring", cc.CANNOT, "the foul beam's receiver in foul_sensors", foul_sensors=["ire1"])
         self.reads("wiring", cc.CANNOT, "not a confirmed part", foul_sensors=["ir1", "ire1", "r1"])
         self.reads("foul sensor", cc.OK, "the wiring row's")
 

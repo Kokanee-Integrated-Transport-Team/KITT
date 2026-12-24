@@ -534,7 +534,7 @@ CHECKED:
    and the contact's other leg on that controller's ground; two pins of one switch on one net FAIL, as
    the reading can never change. The foul beam's receiver output sits on its own input in the same way,
    its supply on a dc supply output that is not switched with the servo, its ground on the controller's,
-   and the emitter's pins are wired.
+   and the emitter's pins are wired; a beam with no receiver or no emitter recorded is CANNOT CHECK.
 
    These nets are checked against what may be on them, not against a list of bad pin types. Besides the
    pins above and plain terminals (a part whose passive pins its own bridges join), a supply, ground or

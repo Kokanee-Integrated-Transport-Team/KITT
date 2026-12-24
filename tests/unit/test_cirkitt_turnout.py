@@ -56,7 +56,8 @@ def setUpModule():
     _SWITCH_PATCH.start()
     _READ_PATCH = mock.patch.object(ct, "READ_PINS", dict(ct.READ_PINS, board=frozenset({"IN", "D2", "D4"})))
     _READ_PATCH.start()
-    _DRIVE_PATCH = mock.patch.object(ct, "DRIVE_PINS", dict(ct.DRIVE_PINS, board=frozenset({"OUT", "D2", "D3", "D4", "D5"})))
+    _DRIVE_PATCH = mock.patch.object(ct, "DRIVE_PINS", dict(
+        ct.DRIVE_PINS, board=frozenset({"OUT", "D2", "D3", "D4", "D5"})))
     _DRIVE_PATCH.start()
 
 

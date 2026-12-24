@@ -663,6 +663,10 @@ def _check_beam(wiring: cm.Wiring, turnout: cm.Turnout) -> Tuple[List[str], List
     wrong, missing = [], []
     if not turnout.foul_sensors:
         missing.append(_need(turnout, "foul_sensors, to check the foul beam's wires"))
+    else:                                    # half a beam: the OK text would speak for a part not recorded (T268-5)
+        missing += [_need(turnout, f"the foul beam's {role} in foul_sensors, to check its wires")
+                    for role, parts in (("receiver", FOUL_RECEIVER_PARTS), ("emitter", FOUL_EMITTER_PARTS))
+                    if not any(_part(wiring, place) in parts for place in turnout.foul_sensors)]
     for place in dict.fromkeys(turnout.foul_sensors):
         part, name = wiring.part_of(place), _name(wiring, place)
         if part.id in FOUL_EMITTER_PARTS:
