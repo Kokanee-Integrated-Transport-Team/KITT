@@ -798,6 +798,30 @@ def check_pi_header(wiring: cm.Wiring) -> List[Finding]:
     return found
 
 
+def run_erc(wiring: cm.Wiring) -> List[Finding]:
+    return check_pi_header(wiring) + check_nets(wiring) + check_links(wiring)
+
+
+def render(wiring: cm.Wiring, findings: List[Finding], nets: bool = False) -> str:
+    counts = " · ".join(f"{level} {sum(1 for f in findings if f.level == level)}" for level in LEVELS)
+    placeholder = sum(1 for w in wiring.wires if w.status == ls.PLACEHOLDER)
+    lines = [f"Cirkitt Designer: electrical rules check ({', '.join(wiring.files) or 'no wiring files'})",
+             f"{len(wiring.places)} parts placed, {len(wiring.wires)} wires ({placeholder} placeholder), "
+             f"{len(wiring.nets())} nets. Advice only. Nothing here was measured on the layout.",
+             counts, ""]
+    for level in LEVELS:
+        chosen = [f for f in findings if f.level == level]
+        if chosen:
+            lines.append(f"== {level} ({len(chosen)})")
+            lines += [f"  {f.subject}: {f.rule}: {f.text}" for f in chosen]
+            lines.append("")
+    if nets:
+        lines.append("== Nets")
+        for net in wiring.nets():
+            lines.append(f"  {net.name}: {_pins_text(wiring, net.pins)}  [wires {', '.join(net.wires)}]")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 # -- voltage domains (D-612) -------------------------------------------------------------------
 
 DOMAIN_RULE = "voltage domain"
@@ -1443,28 +1467,15 @@ def check_domains(wiring: cm.Wiring) -> List[Finding]:
     return found
 
 
-def run_erc(wiring: cm.Wiring) -> List[Finding]:
-    return check_pi_header(wiring) + check_domains(wiring) + check_nets(wiring) + check_links(wiring)
+_rules_above = run_erc
 
 
-def render(wiring: cm.Wiring, findings: List[Finding], nets: bool = False) -> str:
-    counts = " · ".join(f"{level} {sum(1 for f in findings if f.level == level)}" for level in LEVELS)
-    placeholder = sum(1 for w in wiring.wires if w.status == ls.PLACEHOLDER)
-    lines = [f"Cirkitt Designer: electrical rules check ({', '.join(wiring.files) or 'no wiring files'})",
-             f"{len(wiring.places)} parts placed, {len(wiring.wires)} wires ({placeholder} placeholder), "
-             f"{len(wiring.nets())} nets. Advice only. Nothing here was measured on the layout.",
-             counts, ""]
-    for level in LEVELS:
-        chosen = [f for f in findings if f.level == level]
-        if chosen:
-            lines.append(f"== {level} ({len(chosen)})")
-            lines += [f"  {f.subject}: {f.rule}: {f.text}" for f in chosen]
-            lines.append("")
-    if nets:
-        lines.append("== Nets")
-        for net in wiring.nets():
-            lines.append(f"  {net.name}: {_pins_text(wiring, net.pins)}  [wires {', '.join(net.wires)}]")
-    return "\n".join(lines).rstrip() + "\n"
+def run_erc(wiring: cm.Wiring) -> List[Finding]:       # noqa: F811
+    """Every rule: the voltage-domain rule (D-612, SAFETY) first, then the rules that the function of this name
+    above lists. The rule is added here, and its section sits here, so that the lines above this section stay
+    as main has them: main and #261 both add a rule to this file, and placed like this they merge with no
+    conflict and no rule lost."""
+    return check_domains(wiring) + _rules_above(wiring)
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
