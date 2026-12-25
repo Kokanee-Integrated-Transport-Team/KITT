@@ -257,7 +257,8 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
         cr.set_font_size(size)
         extents = cr.text_extents(words)
         cr.set_source_rgb(*rgb)
-        cr.move_to(x - extents.x_advance if right else x, y + size)
+        left, base = cr.user_to_device(x - extents.x_advance if right else x, y + size)
+        cr.move_to(*cr.device_to_user(left, round(base)))      # on a whole pixel row: between two, cairo cuts the letters
         cr.show_text(words)
 
     def path(points) -> None:

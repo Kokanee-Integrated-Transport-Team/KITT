@@ -3,7 +3,9 @@
 
 import importlib.util
 import pathlib
+import sys
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_erc as ce
@@ -113,6 +115,21 @@ class SceneTests(unittest.TestCase):
 
 
 class TabPartsTests(unittest.TestCase):
+    def test_text_sits_on_whole_pixel_rows(self) -> None:
+        """Between two rows cairo cuts the top of small letters off. A stand-in for pycairo: no pycairo needed."""
+        cairo = mock.MagicMock()
+        cr = cairo.Context.return_value
+        cr.text_extents.return_value.x_advance = 20.0
+        cr.user_to_device.side_effect = lambda x, y: (x * 0.937 + 3.3, y * 0.937 + 7.7)
+        cr.device_to_user.side_effect = lambda x, y: ((x - 3.3) / 0.937, (y - 7.7) / 0.937)
+        with mock.patch.dict(sys.modules, {"cairo": cairo}):
+            cgui.render_png(cs.build_scene(cm.load_wiring()), 800, 500, 0.937, (3.3, 7.7))
+        calls = cr.method_calls
+        rows = [before.args[1] * 0.937 + 7.7 for before, call in zip(calls, calls[1:]) if call[0] == "show_text"]
+        self.assertGreater(len(rows), 50)
+        for row in rows:
+            self.assertAlmostEqual(row, round(row), places=6)
+
     @unittest.skipUnless(importlib.util.find_spec("cairo"), "pycairo (python3-cairo) is not installed")
     def test_render_is_a_png(self) -> None:
         wiring = cm.load_wiring()
