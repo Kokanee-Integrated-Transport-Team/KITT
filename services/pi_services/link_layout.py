@@ -31,6 +31,9 @@ leaves its block unknown (treated as occupied, D-001), while its OCCUPIED still 
 occupancy engine (occupancy.py). So the Throttle window and the right-of-way plan never take an
 uncommissioned block as known clear.
 
+A layout marked ``planned = true`` (kitt/layouts/full-size-planned) is refused here: it does not exist, so it
+has no state to follow. link_planned.py draws it.
+
 This module only reads files and text. It never opens a serial port or writes to a board.
 Python 3.11 compatible. Standard library only.
 """
@@ -57,7 +60,8 @@ _TAG_RE = re.compile(r"^TAG ([0-9A-Fa-f]{10})$")
 _CODE_KEYS = {"block", "label", "turnout", "leg", "turnout_label", "gap"}
 # A Mega block detector (firmware/arduino/bd20_occupancy) on the rfid link, for example "OCC B1 OCCUPIED".
 _OCC_RE = re.compile(r"^OCC ([A-Za-z][A-Za-z0-9_-]{0,31}) (OCCUPIED|CLEAR)$")
-_TOP_KEYS = {"schema_version", "title", "plan", "turnouts_reported", "views", "turnouts", "rfid", "codes", "prog"}
+_TOP_KEYS = {"schema_version", "title", "plan", "turnouts_reported", "views", "turnouts", "rfid", "codes", "prog",
+             "planned"}
 _PROG_READ_RE = re.compile(r"^<r (-?\d{1,5})>$")                       # reply to <R>, read loco address
 _TRACK_MODE_RE = re.compile(r"^<= ([A-H]) ([A-Z_]+)(?: \d+)?>$")         # track manager: <= B PROG>
 _TRACK_CURRENT_RE = re.compile(r"^<\* TRACK ([A-H]) NORMAL\b.*?(\d{1,5}) ?mA \*>$")   # after a power-on alert
@@ -200,6 +204,10 @@ def parse_diagram(data: dict, dmap: dm.DispatchMap, signals_table: Optional[dict
     signals_table is the connections from the layout folder's block_signals.toml, or None for no lamps.
     mega_channels maps each block whose detector is a Mega channel to that channel's name.
     """
+    try:
+        dm.refuse_planned(data, "The track diagram")
+    except dm.PlannedLayoutError as exc:
+        raise LayoutError(str(exc)) from exc
     if "signals" in data:
         raise LayoutError("diagram: [signals] now lives in block_signals.toml in this folder; remove it from diagram.toml")
     unknown = set(data) - _TOP_KEYS
@@ -462,6 +470,10 @@ class ProgSeen:
 
 class LayoutState:
     def __init__(self, diagram: Diagram) -> None:
+        try:
+            dm.refuse_planned(diagram, "The track diagram")
+        except dm.PlannedLayoutError as exc:
+            raise LayoutError(str(exc)) from exc
         self.diagram = diagram
         self.blocks: Dict[str, BlockSeen] = {name: BlockSeen() for name in diagram.blocks}
         self.turnouts: Dict[str, Optional[TurnoutSeen]] = self._fresh_turnouts()

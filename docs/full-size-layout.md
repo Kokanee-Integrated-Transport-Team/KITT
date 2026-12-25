@@ -409,6 +409,10 @@ to `kitt/layouts/oval-4x8/`, with the same files. Name it when the floor plan ar
 | cirKITT wiring | A full-layout pin-level file included from `kitt-system.toml`, next to `test-track.toml`, plus district and hut groupings |
 | `inventory.toml` | Rows per board and per hut (section 6) |
 
+- **The plan so far is drawn in KITT LINK (2026-12-25, D-765).** `kitt/layouts/full-size-planned/` holds the
+  16 blocks, 16 turnouts and places A to D of the planned track (D-739 to D-745) for the full layout view.
+  It is marked `planned = true`: it has no IDs, detectors or tags, and every program that acts on a layout
+  refuses it. The built layout gets its own folder, with the files above.
 - **Which layout is live (OWNER):** KITT needs one clear setting naming the active layout folder, so
   nothing ever runs the oval's data against the full layout or the other way round. Switching it
   should be developer mode and logged.

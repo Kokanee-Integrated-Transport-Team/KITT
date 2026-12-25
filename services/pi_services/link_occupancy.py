@@ -58,6 +58,7 @@ import tempfile
 from dataclasses import replace
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from services.pi_services import dispatch_map as dm
 from services.pi_services import occupancy as oc
 from services.pi_services.dccex_serial import parse_sensor_event
 from services.utils import kitt_time as kt
@@ -284,6 +285,10 @@ class Tracker:
         ``watch_csb1``: void the CSB1 detectors while the CSB1 link cannot be seen (a live tap only)."""
         if diagram is None:
             return None, "no layout loaded"
+        try:
+            dm.refuse_planned(diagram, "The occupancy engine")
+        except dm.PlannedLayoutError as exc:
+            return None, f"occupancy not tracked: {exc}"
         try:
             config = oc.load_config(pathlib.Path(folder) / oc.CONFIG_FILE, list(diagram.blocks), list(diagram.turnouts))
             if demo:
