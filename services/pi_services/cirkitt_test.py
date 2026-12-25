@@ -11,7 +11,8 @@ files and the layout's ``occupancy.toml``:
   when it is lifted off (docs/commissioning.md). These need DCC on the rails;
 - an RFID reader on a serial pin: a tag is read after a tagged loco passes it;
 - each of the item's wires whose gauge and length are recorded: its resistance, typed from a meter,
-  against gauge x length (open or far too high fails);
+  against gauge x length (open or far too high fails). A planned wire (a design value, not installed) gets
+  the step refused: a reading cannot pass against a number nobody measured;
 - otherwise a by-eye step the person answers yes or no, with a note.
 
 Readings (review/cirkitt-status-2026-12-22.md 1.6.2; D-001: unproven is unsafe). A watch step passes
@@ -150,7 +151,7 @@ class Step:
     want: str = ""              # watch steps: "CLEAR", "OCCUPIED", "TAG"
     others: Tuple[str, ...] = ()   # other detector channels that must not change meanwhile
     expected_ohm: Optional[float] = None
-    refusal: str = ""           # watch steps: why the step can never pass here (D-630), or ""
+    refusal: str = ""           # why the step can never pass here (D-630, or a planned wire), or ""
 
 
 @dataclass
@@ -231,7 +232,12 @@ def steps_for(inv: ki.Inventory, wiring: Optional[cm.Wiring], detectors: Dict[st
             for wire in wiring.wires:
                 if item.place not in (wire.a[0], wire.b[0]):
                     continue
-                if wire.awg is not None and wire.length_m is not None:
+                if wire.status == cm.PLANNED:
+                    why = (f"Refused: wire {wire.id} is planned, not installed. Fit it, then record its real gauge and "
+                           "length in the wiring file with status known; its reading is judged against those.")
+                    own.append(Step(f"{item.id}:wire:{wire.id}", item.id, "typed", f"wire {wire.id} continuity",
+                                    why, why, refusal=why))
+                elif wire.awg is not None and wire.length_m is not None:
                     ohm = cw.ohm_per_m(wire.awg) * wire.length_m
                     own.append(Step(f"{item.id}:wire:{wire.id}", item.id, "typed", f"wire {wire.id} continuity",
                                     f"Power OFF. Meter wire {wire.id} end to end ({cm.describe_pin(wiring, wire.a)} to "
@@ -433,6 +439,8 @@ def watch(step: Step, state, started: float, now: float) -> Tuple[str, str]:
 
 def check_reading(step: Step, measured_ohm: Optional[float]) -> Tuple[str, str]:
     """A typed continuity reading: PASS / FAIL with the evidence. ``None`` means open."""
+    if step.refusal:
+        return FAIL, step.refusal
     if measured_ohm is None:
         return FAIL, "open circuit"
     limit = (step.expected_ohm or 0.0) * CONTINUITY_FACTOR + CONTACT_OHM

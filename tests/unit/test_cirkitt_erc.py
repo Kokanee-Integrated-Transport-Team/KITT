@@ -927,7 +927,7 @@ class RealFileTests(unittest.TestCase):
         self.assertIn("test-track.toml", w.files)
         findings = ce.run_erc(w)
         self.assertFalse([f for f in findings if f.level == ce.ERROR], findings)
-        self.assertTrue(all(wire.status == ls.PLACEHOLDER for wire in w.wires))
+        self.assertTrue(all(wire.status in (ls.PLACEHOLDER, cm.PLANNED) for wire in w.wires))     # none is known
         # The Mega is placed, with the BD20 and track-power lamp wires (salvaged from PRs 96 and 98).
         self.assertIn("mega", w.places)
         self.assertEqual(w.places["mega"].pullups, ("D24",))

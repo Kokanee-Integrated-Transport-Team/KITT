@@ -33,6 +33,7 @@ RED: RGB = (0.85, 0.15, 0.15)
 AMBER: RGB = (0.95, 0.60, 0.05)
 BLUE: RGB = (0.20, 0.45, 0.85)
 COLOUR_MODES = ("as built", "voltage", "current")
+MODE_NAMES = {"as built": "insulation"}      # on the screen: a planned wire's colour is not "as built"
 
 
 def speed(amps: float, slider: float = 1.0) -> float:

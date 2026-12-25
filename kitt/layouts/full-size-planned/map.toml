@@ -1,0 +1,66 @@
+# The planned full-size layout: PLANNED, NOT BUILT. Drawing data for KITT LINK, not a dispatch map.
+#
+# `planned = true` means no track, detector, turnout or train named here exists. Every KITT program that
+# reads a layout to act on it (dispatcher, supervised lap and drive, Throttle window, right of way,
+# occupancy engine) refuses this folder: services/pi_services/dispatch_map.py, refuse_planned(). Only the
+# full layout view of KITT LINK reads it (services/pi_services/link_planned.py).
+#
+# There are no EX-RAIL IDs, detector numbers, turnout IDs, tags or lengths here, because none is decided.
+# When the layout is built it gets its own folder with real files. Do not turn this one into it by
+# removing the flag: the loader then refuses the missing IDs.
+
+schema_version = 1
+planned = true
+
+# 16 blocks: 5 in Phase 1, 5 more in Phase 2 (10), 6 more in Phase 3 (16). The names are those of the
+# planning map; `about` only says where the block is on the drawing.
+[blocks.WW]
+phase = 1
+about = "wellness loop, lounge side"
+[blocks.WT]
+phase = 1
+about = "wellness loop, at place A"
+[blocks.WQ]
+phase = 1
+about = "bypass beside place A"
+[blocks.WE]
+phase = 1
+about = "wellness loop, at place B"
+[blocks.N2]
+phase = 1
+about = "wellness loop, kitchen side"
+
+[blocks.N1]
+phase = 2
+about = "between the triangle and the wye"
+[blocks.NW]
+phase = 2
+about = "kitchen loop, far side"
+[blocks.S1]
+phase = 2
+about = "kitchen loop, arrival side"
+[blocks.WC]
+phase = 2
+about = "kitchen loop, at place C"
+[blocks.WB]
+phase = 2
+about = "siding beside place C"
+
+[blocks.ARRS]
+phase = 3
+about = "from arrival to the offices"
+[blocks.SM]
+phase = 3
+about = "offices, at place D"
+[blocks.SS]
+phase = 3
+about = "passing siding beside SM"
+[blocks.UT]
+phase = 3
+about = "offices, the turn at the end"
+[blocks.NM]
+phase = 3
+about = "offices, back to the wye"
+[blocks.NS]
+phase = 3
+about = "passing siding beside NM"

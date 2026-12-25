@@ -110,6 +110,7 @@ from services.pi_services import link_occupancy as lo
 from services.pi_services import link_bms as lbms
 from services.pi_services import link_firmware as lfw
 from services.pi_services import link_plan as lp
+from services.pi_services import link_planned as lpd
 from services.pi_services import link_roster as lr
 from services.pi_services import link_roster_view as lrv
 from services.pi_services import link_routes as lro
@@ -250,6 +251,28 @@ def key_markup(state: lm.MonitorState) -> str:
     for colour, meaning in lp.KEY + lp.FOCUS_KEY:
         parts.append(_span("━━\u00a0", colour, True, "small") + _span(_nowrap(meaning), DIM, size="small"))
     return "  ".join(parts) + "\n" + occupancy_key_markup()
+
+
+def full_key_markup(state: lm.MonitorState) -> str:
+    """The key of the full layout view: the phases' line styles and every planned block by name."""
+    if state.full is None:
+        return _span(f"full layout not shown: {state.full_error}", "#B45309")
+    return "\n".join(_span(text, colour, bold, "small") for text, colour, bold in lpd.key_lines(state.full, state.demo))
+
+
+def layout_title(state: lm.MonitorState, view: str, name: str) -> Tuple[str, str, Optional[str]]:
+    """(the title beside the two view buttons, the whole title for its tooltip, its colour) for the drawing
+    shown. The pressed button already says which layout it is, so the test oval's title starts after its own
+    name; "DEMO wiring" is in the tooltip (the header says DEMO on every tab)."""
+    if view == lpd.VIEW_FULL and state.full is not None:
+        return lpd.HEADING, f"{state.full.title} · {lpd.HEADING}", "#B45309"
+    if state.layout is None:
+        return "no layout", state.layout_error or "no layout", None
+    whole = state.layout.diagram.title
+    parts = [p for p in whole.split(" · ") if p != "DEMO wiring"]
+    if name == lpd.VIEW_LABELS[lpd.VIEW_OVAL] and len(parts) > 1:
+        parts = parts[1:]
+    return " · ".join(parts), whole, None
 
 
 def _nowrap(text: str) -> str:
@@ -1409,6 +1432,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         from gi.repository import Vte
     except (ImportError, ValueError):
         Vte = None
+    try:    # python3-gi-cairo: the plan is drawn sharp on a double-resolution screen; without it, as before
+        gi.require_foreign("cairo")
+        sharp = True
+    except ImportError:
+        sharp = False
     if args.snapshot is None and not Gtk.init_check(sys.argv)[0]:
         print("KITT Link Monitor: no display for the graphical window", file=sys.stderr)
         return 1
@@ -1491,22 +1519,29 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
         def _render(self) -> bool:
             width, height = self._size
+            if not self.svg and self._shown[0]:         # nothing to draw: never leave the last drawing up
+                self._shown, self._drawn = ("", (0, 0)), (0, 0)
+                self.image.clear()
             if not self.svg or width < 10 or height < 10 or self._shown == (self.svg, self._size):
                 return False
             self._shown = (self.svg, self._size)
+            factor = max(1, self.get_scale_factor()) if sharp else 1       # screen pixels per drawing pixel
             loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
 
             def size_prepared(_loader, w, h):
                 scale = min((width - 2) / max(w, 1), (height - 2) / max(h, 1))
                 self._scale = scale
                 self._drawn = (max(1, int(w * scale)), max(1, int(h * scale)))
-                _loader.set_size(*self._drawn)
+                _loader.set_size(self._drawn[0] * factor, self._drawn[1] * factor)
 
             loader.connect("size-prepared", size_prepared)
             try:
                 loader.write(self.svg.encode("utf-8"))
                 loader.close()
-                self.image.set_from_pixbuf(loader.get_pixbuf())
+                if factor > 1:
+                    self.image.set_from_surface(Gdk.cairo_surface_create_from_pixbuf(loader.get_pixbuf(), factor, None))
+                else:
+                    self.image.set_from_pixbuf(loader.get_pixbuf())
             except GLib.Error:
                 pass
             return False
@@ -1654,6 +1689,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                        b" treeview.kitt-locos:selected { background-color: #F1E1F7; color: #202020; }"
                        b" frame.kitt-card { background-color: #FFFFFF; border: 2px solid #8E24AA;"
                        b" border-radius: 6px; }"
+                       b" box.kitt-view button { padding: 1px 8px; min-height: 20px; }"
                        b" box.kitt-halt { background-color: #C62828; border-radius: 4px; }")
     Gtk.StyleContext.add_provider_for_screen(window.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
@@ -1668,7 +1704,33 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
     top = Gtk.Frame()
     top_title = Gtk.Label(xalign=0)
+    top_title.set_ellipsize(Pango.EllipsizeMode.END)
     top_head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    # Which drawing the quarter shows: the test oval KITT runs on, or the planned full-size layout. It changes
+    # the drawing only and is not remembered: every start is on the oval (unless --layout-view says so).
+    view_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+    view_box.get_style_context().add_class("linked")
+    view_box.get_style_context().add_class("kitt-view")
+    # The layout KITT LINK reads: the test oval, unless --layout names another folder.
+    is_oval = pathlib.Path(args.layout).resolve() == lm.lay.DEFAULT_LAYOUT.resolve()
+    read_name = lpd.VIEW_LABELS[lpd.VIEW_OVAL] if is_oval else "Layout read"
+    view_buttons: Dict[str, object] = {}
+    for view_name in lpd.VIEWS:
+        view_button = Gtk.RadioButton.new_with_label_from_widget(view_buttons.get(lpd.VIEW_OVAL),
+                                                                 read_name if view_name == lpd.VIEW_OVAL
+                                                                 else lpd.VIEW_LABELS[view_name])
+        view_button.set_mode(False)             # drawn as a button that stays pressed
+        view_button.set_focus_on_click(False)
+        view_buttons[view_name] = view_button
+        view_box.pack_start(view_button, False, False, 0)
+    view_buttons[lpd.VIEW_OVAL].set_tooltip_text("The layout KITT LINK reads, as last seen.")
+    view_buttons[lpd.VIEW_FULL].set_tooltip_text(
+        f"A drawing of the full-size layout. It is planned, not built: no block has a state. Everything else on "
+        f"this tab stays on: {read_name}." if state.full is not None
+        else f"Not shown: {state.full_error}")
+    view_buttons[lpd.VIEW_FULL].set_sensitive(state.full is not None)
+    full_svg = lpd.styled_svg(state.full, state.demo) if state.full is not None else ""
+    top_head.pack_start(view_box, False, False, 0)
     top_head.pack_start(top_title, False, False, 0)
     top.set_label_widget(top_head)
     top_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
@@ -1905,8 +1967,27 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     ui = {"sensor": None, "device": None, "job": None, "loco": None, "tab": TABS.index(args.tab),
           "note": "", "route": None, "sensor_focus": None, "expanded": set(),
           "code_shown": False, "code_hl": None, "code_key": None,
-          "card": None, "marks": {}, "user": None, "editing": None}
+          "card": None, "marks": {}, "user": None, "editing": None,
+          "view": lpd.VIEW_FULL if state.full_view and state.full is not None else lpd.VIEW_OVAL}
     roster_window: Dict[str, object] = {"window": None, "view": None}
+
+    def apply_view() -> None:
+        """The labels that go with the drawing shown. In the full view, what still reads the oval says so."""
+        full = ui["view"] == lpd.VIEW_FULL
+        key_label.set_markup(full_key_markup(state) if full else key_markup(state))
+        blocks_title.set_markup(_span("BLOCKS & TURNOUTS" + (f" · {read_name.upper()}" if full else ""), None, True))
+        loco_head.set_markup(_span("LOCOS" + (f"\n{read_name.lower()}" if full else ""), None, True, "small"))
+
+    def view_toggled(button, name: str) -> None:
+        if button.get_active() and ui["view"] != name:
+            ui["view"], ui["card"] = name, None
+            apply_view()
+            refresh(clock(), force=True)
+
+    view_buttons[ui["view"]].set_active(True)
+    for view_name, view_button in view_buttons.items():
+        view_button.connect("toggled", view_toggled, view_name)
+    apply_view()
 
     def plan_clicked(x: float, y: float) -> None:
         """A click on the plan: on a train's ID, pick it and show its info card; elsewhere, close the card."""
@@ -3841,6 +3922,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                 lines.append(_span(warning, "#B45309"))
             if occ.error:
                 lines.append(_span(occ.error, "#C62828", True))
+        if lines and ui["view"] == lpd.VIEW_FULL:
+            lines[0] = _span(f"{read_name}: ", "#B45309", True) + lines[0]
         occ_label.set_markup("\n".join(lines))
         occ_label.set_visible(bool(lines))
 
@@ -4211,8 +4294,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         status, facts = header_markup(state, now, mono_clock())
         status_label.set_markup(status)
         facts_label.set_markup(facts)
-        title = state.layout.diagram.title if state.layout is not None else "no layout"
-        top_title.set_markup(_span(f"LAYOUT · {title}", None, True))
+        full_view = ui["view"] == lpd.VIEW_FULL
+        title, whole_title, title_colour = layout_title(state, ui["view"], read_name)
+        # An ordinary title is never cut: the notes after it give way (their full text is in their tooltips).
+        top_title.set_ellipsize(Pango.EllipsizeMode.END if len(title) > 45 else Pango.EllipsizeMode.NONE)
+        top_title.set_markup(_span(title, title_colour, True))
+        top_title.set_tooltip_text(whole_title)
         side_label.set_markup(side_markup(state, mono))
         watch_label.set_markup(watch_markup(state))
         act = mono_clock()          # the loco active and automation windows run on the monotonic clock (audit S5)
@@ -4221,13 +4308,20 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             if ui["loco"] is not None:
                 focus, note = loco_focus(state, roster, ui["loco"], act)
             marks = loco_marks(state, roster, act, ui["loco"])
-            ui["marks"] = lp.mark_positions(plan_text, marks)
-            plan_view.set_svg(lp.panel_svg(lp.styled_svg(plan_text, state.layout, focus, marks,
-                                                         lo.plan_marks(occ.report if occ is not None else None),
-                                                         pending_blocks(state, roster, act))))
+            ui["marks"] = {} if full_view else lp.mark_positions(plan_text, marks)
+            if not full_view:
+                plan_view.set_svg(lp.panel_svg(lp.styled_svg(plan_text, state.layout, focus, marks,
+                                                             lo.plan_marks(occ.report if occ is not None else None),
+                                                             pending_blocks(state, roster, act))))
+            if full_view and note:
+                note = f"{read_name}: {note}"
             loco_info.set_markup(_span(ui["note"] or note, "#8E24AA" if note and not ui["note"] else DIM)
                                  if (ui["note"] or note) else
                                  _span(roster_problem, "#B45309") if roster_problem else "")
+        if full_view:
+            plan_view.set_svg(full_svg)         # a drawing with no state: nothing reported changes it
+        elif state.layout is None or not plan_text:
+            plan_view.set_svg("")
         refresh_occupancy()
         refresh_card(refresh_locos(act))
         refresh_roster_window()
@@ -4593,7 +4687,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                     Gtk.main_iteration_do(False)
                 shot = roster_window["window"] if getattr(args, "roster_window", False) else None
                 pixbuf = (shot or window).get_pixbuf()
-                if pixbuf is None:
+                if pixbuf is not None and sharp and window.get_scale_factor() > 1:
+                    (shot or window).get_surface().write_to_png(str(args.snapshot))    # every pixel, not halved
+                elif pixbuf is None:
                     result["code"] = 1
                 else:
                     pixbuf.savev(str(args.snapshot), "png", [], [])

@@ -78,6 +78,8 @@ python3 -m services.pi_services.link_system --write
   its control colour) and speed; point at a row for the rest (model, TYPE, who controls it, where it
   is, route, history). The strip is always shown (no fold-away bar).
   Click, double-click and Esc work as before (see "Locomotives, and the path ahead").
+- **Test oval | Full layout (planned):** the two buttons at the start of the panel's title line choose the
+  drawing. Every start is on the test oval; the choice is not remembered. See "Full layout view".
 - **On the plan:** after each block's name, where its occupancy comes from: `[S]` sensor, `[L]` logic,
   `[S+L]` both, `[?]` UNKNOWN (amber hatching); the Key button explains them, and "Occupancy unknown
   in N blocks" in the title line warns when any block is UNKNOWN. **Click a train's ID** on the plan
@@ -97,6 +99,26 @@ python3 -m services.pi_services.link_system --write
   double-click time, so a double click does not flash it.
 - **Bottom half:** the CSB1 pane and the ARDUINO MEGA pane (its sensor link: BD20, RFID and,
   later, the lift, elevator, fridge and IR sensors).
+
+### Full layout view
+
+The **Full layout (planned)** button shows the full-size layout beside the test oval's page (D-765). It is
+**planned, not built**, and the drawing says so.
+
+- **What it shows:** the whole track, 16 blocks and 16 turnouts by name, and the places A to D. Not to scale.
+- **Phases by line style and label:** Phase 1 single line, Phase 2 double line, Phase 3 dashed. The colours
+  are none of the test oval's state colours. The **Key** button lists every block.
+- **No state, ever:** every block is "planned, not built". None is free, occupied or unknown, whatever a
+  board reports.
+- **Trains only with `--demo`:** the planned trains, each in a dashed box that starts with DEMO.
+- **Everything else keeps reading the test oval:** the header, the HALT banner, BLOCKS & TURNOUTS, SENSORS,
+  LOCOS, the link panes and every other tab (System too). While the full layout is shown, the labels of
+  BLOCKS & TURNOUTS and LOCOS and the notes in the title line say "test oval".
+- **Drawing only:** it adds no command and no input from a board.
+
+The files are in [`kitt/layouts/full-size-planned/`](../kitt/layouts/full-size-planned/README.md), marked
+`planned = true`. The dispatcher, the supervised lap and drive, the Throttle window, the right-of-way plan
+and the occupancy engine refuse a layout with that mark, and so does `--layout`.
 
 ### System tab
 
@@ -649,9 +671,11 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
 ```
 
 - **Design** draws every placed part with its wired pins, and every wire in its insulation colour
-  (grey when not recorded), wider for heavier gauges, dashed while a placeholder. Mouse wheel
+  (grey when not recorded), wider for heavier gauges, dashed while a placeholder or planned. Mouse wheel
   zooms, drag pans, **Fit drawing** resets; click a part or a wire for its details. The wire
-  schedule underneath selects the same wire.
+  schedule underneath selects the same wire. A **PLANNED** value comes from the recorded design: it is
+  not installed and not measured, its source is in the wire's details, and "est." marks a length to
+  measure before cutting.
 - **Design → Devices & pins** shows the device inventory (`hardware/wiring/inventory.toml`, see
   `docs/inventory.md`): every device with its stage (planned, acquired, installed, tested, confirmed
   working), date and evidence, the Mega pin map, and whether everything fits on one Mega. In the
@@ -664,7 +688,7 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   the BOM and the netlist, all made from the wiring files. **Export files…** writes
   `wire-list.csv`, `cut-list.csv`, `labels.svg` (a Letter sheet of 3 x 10 labels, one per wire
   end), `bom.csv` and `netlist.txt` into a folder you choose. The same from a terminal:
-  `python3 -m services.pi_services.cirkitt_build --out DIR`. While wires are placeholders the lists
+  `python3 -m services.pi_services.cirkitt_build --out DIR`. While wires are placeholders or planned the lists
   say DRAFT: do not wire from them.
 - **Edit draft** (Design → Wiring) edits the wiring as a draft: **Place part…** (from
   `hardware/parts/`), **Add wire…** (from place and pin, to place and pin, net, colour, gauge, length
@@ -678,7 +702,8 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   the gauge, voltage drop on each conductor (half a circuit's allowance each), terminal gauges a part
   can take (the EX-CSB1's 16-28 AWG), and a note when track power is not red/black. A wire with a
   WARN gets an amber halo in the drawing and a FAIL a red one; the wire schedule's **Checks** column
-  and the Simulate list give the details.
+  and the Simulate list give the details. On a planned wire they read "OK if built as planned", "WARN as
+  planned" or "FAIL as planned", never a bare OK.
 - **Animate current** (Design → Wiring) solves the wiring as a DC circuit (`cirkitt_circuit`, the
   solver `cirkitt_mna`) and shows the current as yellow dots moving along each wire, faster for more
   current (log scale; the Speed slider scales it). **Colour** shades the wires by voltage (green
@@ -712,7 +737,7 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   hears (CLEAR with nothing on the block; OCCUPIED after you put a loco on it, with no other detector
   changing; CLEAR again when you lift it off). They need DCC on the rails, so they wait for the power
   ban to lift. An RFID reader on a serial pin gets a tag step; a wire with its gauge and length gets
-  a continuity step you type from a meter; anything else is a by-eye yes or no with a note.
+  a continuity step you type from a meter (refused while the wire is planned); anything else is a by-eye yes or no with a note.
   A watch step passes only on a report stamped on the monotonic clock at or after both Start and this
   power-on, with the command station CSB1's power proven ON for every output (a bare ON for all tracks,
   every other entry ON, never names or one letter alone, D-440), no CSB1 track alert, the CSB1 view
@@ -847,6 +872,8 @@ lap_scheduler / supervised lap ──SerialTransport──▶ /dev/ttyUSB0 ─�
 - `services/pi_services/link_decode.py`: plain-English meanings for DCC-EX and RFID lines.
 - `services/pi_services/link_layout.py`: what each block and turnout was last seen doing (below).
 - `services/pi_services/link_plan.py`: recolours the layout's track-plan SVG from that state.
+- `services/pi_services/link_planned.py`: the full layout view's drawing, from a layout folder marked
+  planned. It gets no tapped line.
 - `services/pi_services/link_monitor_gui.py`: the graphical window (GTK 3), `--gui`.
 - `services/pi_services/link_usbmon.py`: read-only copy of the CSB1's USB traffic from the
   kernel's USB monitor, whoever has the port ([below](#seeing-the-csb1-whoever-has-the-port-usbmon)).
@@ -1326,6 +1353,8 @@ Other options:
   the SVG loader in `librsvg2-common`). Keys `p`, `f`, `q` as in the terminal.
 - `--compact`: one status line per link, plus one for the layout (terminal only).
 - `--layout DIR`, `--no-layout`: the track diagram's layout folder, or no diagram.
+- `--layout-view oval|full`: the drawing to start on. `oval` is the default; `full` is the planned
+  full-size layout. In the terminal window this option is the only way to see it, as a text drawing.
 - `--replay services/data/link_monitor.jsonl`: show a saved log.
 - `--headless`: plain text lines instead of the window (also used when `rich` is missing or the
   output is not a terminal).

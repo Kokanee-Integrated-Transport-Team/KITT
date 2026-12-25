@@ -32,6 +32,9 @@ stay, a CANNOT CHECK row stays only for the wire's own gauge or length (the link
 are not asked for: those checks are out of scope), and it gets one ``mains`` NOT CHECKED row. A wire whose link
 may be mains (cirkitt_checks.mains_doubt), or joined to a device or a pin that may be on mains, or whose link is
 one of several power links between the same devices, reads no OK row and gets a CANNOT CHECK row saying why.
+A wire whose status is ``planned`` (cirkitt_model.PLANNED: a design value, not installed, not measured) is
+computed like any other, and says so: "OK if built as planned", "WARN as planned", "FAIL as planned", never a
+bare OK. What its record does not give stays CANNOT CHECK, naming the fact.
 The thresholds are the cirkitt_checks settings (D-334): defaults from docs/cirkitt-designer.md 9.5,
 adjustable up to the loose end of their recommended ranges (D-578) and stricter. Advice only.
 
@@ -70,7 +73,8 @@ def _is_accessory(system: ls.System, link: ls.Link) -> bool:
     return any("accessor" in d.title.lower() or "acc" in d.id.lower().split("_") for d in devices)
 
 
-ORDER = {cc.FAIL: 0, cc.WARN: 1, cc.CANNOT: 2, cc.OK: 3, cc.SKIP: 4}
+ORDER = {cc.FAIL: 0, cc.WARN: 1, cc.CANNOT: 2, cc.PLANNED_OK: 3, cc.OK: 4, cc.SKIP: 5}
+PLANNED_TEXT = " On planned numbers: not installed, not measured."
 
 
 def subject(wiring: cm.Wiring, wire: cm.Wire) -> str:
@@ -217,6 +221,20 @@ MAINS_OUT_OF_SCOPE = ("wire current", "wire voltage drop", "wire at trip current
 
 
 def check_wire(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> List[cc.Result]:
+    """The wire's rows. On a planned wire no row reads a bare OK (_as_planned)."""
+    rows = _check_wire(wiring, wire, sides)
+    return [_as_planned(r) for r in rows] if wire.status == cm.PLANNED else rows
+
+
+def _as_planned(row: cc.Result) -> cc.Result:
+    if row.verdict not in cc.AS_PLANNED:         # CANNOT CHECK and NOT CHECKED say nothing about the numbers
+        return row
+    verdict = cc.PLANNED_OK if row.verdict == cc.OK else row.verdict
+    text = row.text if row.text.endswith(".") else row.text + "."
+    return cc.Result(row.subject, row.check, verdict, text + PLANNED_TEXT, row.missing, True)
+
+
+def _check_wire(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) -> List[cc.Result]:
     sides = cc.mains_sides(wiring.system) if sides is None else sides          # once per wire, or per run
     links, chosen = _power_links(wiring, wire, sides), _link(wiring, wire, sides)
     rows = _wire_rows(wiring, wire, chosen)
@@ -418,3 +436,29 @@ def worst_by_wire(results: List[cc.Result]) -> Dict[str, str]:
         if wire not in worst or ORDER[r.verdict] < ORDER[worst[wire]]:
             worst[wire] = r.verdict
     return worst
+
+
+SHORT_CHECKS = {"wire current": "current", "wire voltage drop": "drop", "wire at trip current": "trip"}
+
+
+def shown_by_wire(results: List[cc.Result]) -> Dict[str, str]:
+    """Wire id -> what the schedule's Checks column says: the worst verdict in words ("WARN as planned"), with
+    the checks that cannot be done and the ones that pass: "CANNOT CHECK trip, drop; current OK if built as
+    planned"."""
+    worst = worst_by_wire(results)
+    out: Dict[str, str] = {}
+    for wire, verdict in worst.items():
+        rows = [r for r in results if r.subject.split(" ", 1)[0] == wire and r.verdict in ORDER
+                and r.check != "setting out of range"]
+        text = next(r.shown() for r in rows if r.verdict == verdict)
+
+        def names(*verdicts: str) -> str:
+            return ", ".join(dict.fromkeys(SHORT_CHECKS.get(r.check, r.check) for r in rows if r.verdict in verdicts))
+        passed = names(cc.OK, cc.PLANNED_OK)
+        if verdict == cc.CANNOT and passed:
+            good = next(r for r in rows if r.verdict in (cc.OK, cc.PLANNED_OK))
+            text += f" {names(cc.CANNOT)}; {passed} {good.shown()}"
+        elif verdict in (cc.FAIL, cc.WARN) and names(cc.CANNOT):
+            text = f"{names(verdict)} {text}; {cc.CANNOT} {names(cc.CANNOT)}"
+        out[wire] = text
+    return out

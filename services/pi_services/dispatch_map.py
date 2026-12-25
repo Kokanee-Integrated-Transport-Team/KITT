@@ -7,6 +7,10 @@ The loader is strict: unknown keys, wrong types, duplicate names, and any ID tha
 not match the sketch are errors. Entry point: python3 -m services.pi_services.dispatch_map
 validates a map and exits 0 when it is valid, or 2 when it is not. It opens no serial port.
 
+A layout folder whose map.toml or diagram.toml says ``planned = true`` is a drawing of a layout that does not exist
+(kitt/layouts/full-size-planned). Everything that acts on a layout refuses it through ``refuse_planned``
+or ``refuse_planned_folder``. Only the full layout view of KITT LINK (link_planned.py) reads it.
+
 Python 3.11 compatible. Standard library only.
 """
 
@@ -37,13 +41,50 @@ _TARGET_KEYS = {
     "description", "ex_kind", "ex_id", "blocks", "confirm", "confirm_sensor",
     "enabled", "loco",
 }
-_TOP_KEYS = {"schema_version", "site", "blocks", "sensors", "targets"}
+_TOP_KEYS = {"schema_version", "planned", "site", "blocks", "sensors", "targets"}
 _EX_KINDS = ("route", "automation", "sequence")
 _CONFIRMS = ("sensor", "operator")
 
 
 class MapError(ValueError):
     """The dispatch map is invalid. The message names the table and key."""
+
+
+class PlannedLayoutError(MapError):
+    """The layout is marked planned: it does not exist, so nothing may run on it or be tracked on it."""
+
+
+def _is_planned(value) -> bool:
+    """Only a missing flag or exactly false means built. Anything else counts as planned."""
+    return value is not None and value is not False
+
+
+def refuse_planned(layout, what: str) -> None:
+    """Raise PlannedLayoutError if ``layout`` is marked planned. ``layout``: a parsed map.toml (a mapping), or
+    any object with a ``planned`` attribute (link_planned.PlannedLayout). ``what`` refuses, for the message."""
+    flag = layout.get("planned") if isinstance(layout, Mapping) else getattr(layout, "planned", None)
+    if _is_planned(flag):
+        raise PlannedLayoutError(f"{what} refuses this layout: it is planned, not built (planned = true). "
+                                 "Only the full layout view of KITT LINK shows it")
+
+
+def refuse_planned_folder(folder, what: str) -> None:
+    """The same for a layout folder, for programs that read another file in it. A mark in map.toml or in
+    diagram.toml is enough."""
+    for name in ("map.toml", "diagram.toml"):
+        _refuse_planned_file(pathlib.Path(folder) / name, what)
+
+
+def _refuse_planned_file(path: pathlib.Path, what: str) -> None:
+    """No file: nothing is marked. A file that cannot be read is refused too, because it may be marked."""
+    try:
+        with open(path, "rb") as handle:
+            data = tomllib.load(handle)
+    except FileNotFoundError:
+        return
+    except (OSError, ValueError) as exc:
+        raise MapError(f"{what}: cannot read {path}: {exc}") from exc
+    refuse_planned(data, what)
 
 
 @dataclass(frozen=True)
@@ -325,6 +366,7 @@ def _parse_targets(raw: dict, site: Site) -> Dict[str, Target]:
 
 def parse_map(data: dict) -> DispatchMap:
     """Build a DispatchMap from already-parsed TOML data. Checks the map alone, not the sketch."""
+    refuse_planned(data, "The dispatch map loader")
     _check_keys(data, _TOP_KEYS, "top level")
     if data.get("schema_version") != SCHEMA_VERSION:
         raise MapError(f"schema_version must be {SCHEMA_VERSION}")
@@ -343,13 +385,15 @@ def parse_map(data: dict) -> DispatchMap:
 
 
 def load_map(path, manifest: Optional[Manifest] = None) -> DispatchMap:
-    """Read a TOML map from disk and validate it, optionally against a sketch manifest."""
+    """Read a TOML map from disk and validate it, optionally against a sketch manifest. A diagram.toml beside it
+    that is marked planned, or cannot be read, refuses the map too."""
     try:
         with open(path, "rb") as handle:
             data = tomllib.load(handle)
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise MapError(f"cannot read dispatch map {path}: {exc}") from exc
     dmap = parse_map(data)
+    _refuse_planned_file(pathlib.Path(path).parent / "diagram.toml", "The dispatch map loader")
     if manifest is not None:
         check_against_manifest(dmap, manifest)
     return dmap

@@ -303,6 +303,7 @@ class Dispatcher:
         wall: Callable[[], float] = time.time,
         logger: Optional[logging.Logger] = None,
     ) -> None:
+        dm.refuse_planned(dmap, "The dispatcher")
         if live and not dmap.site.live_signoff:
             raise DispatchError("live mode needs [site].live_signoff in the map")
         _check_transport(transport, live)
