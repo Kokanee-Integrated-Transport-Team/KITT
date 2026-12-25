@@ -14,8 +14,6 @@
       <path data-block="SS" d="M78 306 L94 282 H202 L218 306"/>
       <path data-block="ARRS" d="M360 376 H276 Q248 376 248 348 V334 Q248 306 220 306 H218"/>
       <path d="M250 206 H288"/>
-      <path d="M288 206 H372"/>
-      <path d="M288 206 Q330 206 330 246 V250"/>
     </g>
     <g data-phase="2" stroke="#4A5563" stroke-width="7">
       <path data-block="N1" d="M372 206 H524"/>
@@ -26,10 +24,12 @@
       <path d="M360 376 Q330 376 330 350 V346"/>
       <path d="M330 276 V250"/>
       <path d="M330 250 V246 Q330 206 372 206"/>
+      <path d="M288 206 H372"/>
+      <path d="M288 206 Q330 206 330 246 V250"/>
     </g>
     <!-- the white centre that makes Phase 2 a double line -->
     <g data-centre="2" stroke="#FFFFFF" stroke-width="2.6">
-      <path d="M372 206 H524 M772 172 V354 Q772 376 750 376 H360 Q330 376 330 350 V246 Q330 206 372 206 M330 346 C330 334 290 338 290 324 V298 C290 284 330 288 330 276"/>
+      <path d="M372 206 H524 M772 172 V354 Q772 376 750 376 H360 Q330 376 330 350 V246 Q330 206 372 206 M288 206 H372 M288 206 Q330 206 330 246 M330 346 C330 334 290 338 290 324 V298 C290 284 330 288 330 276"/>
     </g>
     <g data-phase="1" stroke="#1F6F78" stroke-width="5.5">
       <path data-block="WW" d="M570 168 V84 Q570 62 592 62 H612"/>

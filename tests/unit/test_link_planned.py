@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import types
 import unittest
+import unittest.mock as mock
 import xml.etree.ElementTree as ET
 
 from services.pi_services import cror_layout as cl
@@ -99,6 +100,13 @@ class DrawingTests(unittest.TestCase):
         self.assertEqual(shown, {t: f"DEMO {t}" for t in self.layout.trains})
         self.assertTrue(lpd.text_lines(self.layout, demo=True)[-1].startswith("DEMO, not real"))
 
+    def test_every_turnout_has_track_of_the_phase_that_lays_it(self) -> None:
+        root = ET.fromstring(self.layout.svg)
+        track = {int(g.get("data-phase")): " ".join(p.get("d") for p in g) for g in root.iter() if g.get("data-phase")}
+        for el in (el for el in root.iter() if el.get("data-turnout")):
+            name = el.get("data-turnout")
+            self.assertIn(f"{el.get('cx')} {el.get('cy')} ", track[self.layout.turnouts[name]] + " ", name)
+
     def test_key_names_every_block(self) -> None:
         text = "\n".join(line for line, _, _ in lpd.key_lines(self.layout))
         for name in self.layout.blocks:
@@ -140,6 +148,32 @@ class LoaderTests(unittest.TestCase):
         with self.assertRaisesRegex(lpd.PlannedError, "ARRS"):
             lpd.load_planned(self.edited("diagram.toml", " ARRS ", "      "))
 
+    # Drawings that name everything right but cannot be styled.
+    UNSTYLED = (('data-key-phase="3"', 'data-key-phase="4"'), ('data-key-phase="3"', 'data-key-phase=""'),
+                ('data-key-phase="3"', 'data-key-phase="x"'), ('data-train-anchor="WT" cx="671"', 'data-train-anchor="WT"'),
+                ('data-train-anchor="WT" cx="671"', 'data-train-anchor="WT" cx="left"'),
+                ('data-train-anchor="WT" cx="671"', 'data-train-anchor="WT" cx="nan"'),
+                ('data-train-anchor="N1" cx="438" cy="232"', 'data-train-anchor="N1" cx="438"'))
+
+    def test_a_drawing_that_cannot_be_styled_is_refused_when_it_is_read(self) -> None:
+        for old, new in self.UNSTYLED:
+            with self.assertRaisesRegex(lpd.PlannedError, "cannot be styled", msg=new):
+                lpd.load_planned(self.edited("track-plan.svg", old, new))
+
+    def test_a_bad_drawing_leaves_the_oval_on_screen(self) -> None:
+        """The planned drawing is read at every start, so a fault in it must not stop KITT LINK."""
+        load = lpd.load_planned
+        for old, new in self.UNSTYLED:
+            folder = self.edited("track-plan.svg", old, new)
+            args = lm.build_parser().parse_args(["--no-log", "--demo"])
+            with mock.patch.object(lm.lpd, "load_planned", lambda: load(folder)):
+                state, source, _log, _ports = lm.prepare(args)
+            source.close()
+            self.assertIsNone(state.full)
+            self.assertIn("cannot be styled", state.full_error)
+            self.assertIsNotNone(state.layout)
+            self.assertEqual(state.layout_error, "")
+
 
 class GuardTests(unittest.TestCase):
     """No program that acts on a layout, or says what is on it, accepts one marked planned."""
@@ -147,19 +181,19 @@ class GuardTests(unittest.TestCase):
     def setUp(self) -> None:
         self.layout = lpd.load_planned()
 
-    def oval_marked_planned(self) -> pathlib.Path:
-        """A complete, real layout folder with only the flag added: the flag alone must be enough."""
+    def oval_marked_planned(self, name: str) -> pathlib.Path:
+        """A complete, real layout folder with only the flag added to one file: that alone must be enough."""
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         folder = pathlib.Path(tmp.name) / "oval"
         shutil.copytree(OVAL, folder)
-        path = folder / "map.toml"
+        path = folder / name
         path.write_text(path.read_text(encoding="utf-8").replace("schema_version = 1", "schema_version = 1\nplanned = true", 1),
                         encoding="utf-8")
         return folder
 
     def folders(self):
-        return (FULL, self.oval_marked_planned())
+        return (FULL, self.oval_marked_planned("map.toml"), self.oval_marked_planned("diagram.toml"))
 
     def test_dispatch_map(self) -> None:
         for folder in self.folders():
@@ -179,9 +213,12 @@ class GuardTests(unittest.TestCase):
     def test_a_map_that_cannot_be_read_is_not_taken_as_built(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             dm.refuse_planned_folder(tmp, "x")                    # no map.toml: nothing is marked
-            (pathlib.Path(tmp) / "map.toml").write_text("planned = tr", encoding="utf-8")
-            with self.assertRaises(dm.MapError):
-                dm.refuse_planned_folder(tmp, "x")
+            for name in ("map.toml", "diagram.toml"):
+                path = pathlib.Path(tmp) / name
+                path.write_text("planned = tr", encoding="utf-8")
+                with self.assertRaises(dm.MapError):
+                    dm.refuse_planned_folder(tmp, "x")
+                path.unlink()
 
     def test_dispatcher(self) -> None:
         with self.assertRaises(dm.PlannedLayoutError):
@@ -274,6 +311,16 @@ class MonitorTests(unittest.TestCase):
         state = self.prepared("--layout", str(FULL))
         self.assertIsNone(state.layout)
         self.assertIn("planned, not built", state.layout_error)
+
+    def test_no_layout_says_why_the_full_layout_is_not_shown(self) -> None:
+        for argv in (["--no-layout", "--layout-view", "full"], ["--no-layout", "--layout-view", "full", "--compact"]):
+            state, out = self.prepared(*argv), io.StringIO()
+            self.assertIsNone(state.full)
+            lm.PlainRenderer(out, compact="--compact" in argv).start(state)
+            self.assertIn("full layout not shown: the track diagram is off (--no-layout)", out.getvalue())
+        out = io.StringIO()
+        lm.PlainRenderer(out).start(self.prepared("--no-layout"))
+        self.assertNotIn("full layout", out.getvalue())
 
     def test_window_titles(self) -> None:
         state, oval = self.prepared(), lpd.VIEW_LABELS[lpd.VIEW_OVAL]

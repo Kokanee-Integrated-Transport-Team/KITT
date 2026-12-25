@@ -817,8 +817,9 @@ class RichRenderer:
             lines.append(text)
         if state.layout is not None:
             lines.append(Text(state.layout.summary()))
-        if state.full_view and state.full is not None:
-            lines.append(Text(state.full.summary()))
+        if state.full_view:
+            lines.append(Text(state.full.summary() if state.full is not None
+                              else f"full layout not shown: {state.full_error}"))
         joined = Text("\n").join(lines)
         joined.no_wrap, joined.overflow = True, "ellipsis"
         return joined
@@ -1213,7 +1214,9 @@ def prepare(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             state.full = lpd.load_planned()
         except lpd.PlannedError as exc:
             state.full_error = str(exc)
-        state.full_view = args.layout_view == lpd.VIEW_FULL
+    else:
+        state.full_error = "the track diagram is off (--no-layout)"
+    state.full_view = args.layout_view == lpd.VIEW_FULL
     state.demo = bool(args.demo)
 
     if args.demo:

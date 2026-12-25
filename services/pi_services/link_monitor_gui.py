@@ -1728,7 +1728,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     view_buttons[lpd.VIEW_FULL].set_tooltip_text(
         f"A drawing of the full-size layout. It is planned, not built: no block has a state. Everything else on "
         f"this tab stays on: {read_name}." if state.full is not None
-        else f"Not shown: {state.full_error or 'the track diagram is off (--no-layout)'}")
+        else f"Not shown: {state.full_error}")
     view_buttons[lpd.VIEW_FULL].set_sensitive(state.full is not None)
     full_svg = lpd.styled_svg(state.full, state.demo) if state.full is not None else ""
     top_head.pack_start(view_box, False, False, 0)

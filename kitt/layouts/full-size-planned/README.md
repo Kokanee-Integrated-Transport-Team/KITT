@@ -22,6 +22,7 @@ There is no sketch, `occupancy.toml` or `block_signals.toml`, on purpose.
   and drive, the Throttle window, the right-of-way plan, the occupancy engine, the CROR signal layout, the
   programming track reader and KITT LINK's own track diagram (`refuse_planned` in
   `services/pi_services/dispatch_map.py`).
+- **A mark in either file is enough.** `map.toml` and `diagram.toml` both carry it.
 - **Only a missing flag or exactly `false` means built.** Any other value is refused too.
 - **Shown only by** `services/pi_services/link_planned.py`, which has no block state other than "planned, not
   built": never free, never occupied.
@@ -34,6 +35,9 @@ There is no sketch, `occupancy.toml` or `block_signals.toml`, on purpose.
 | 1, wellness | WW, WT (place A), WQ (bypass beside A), WE (place B), N2 | 5 |
 | 2, kitchen | N1, NW, S1, WC (place C), WB (siding beside C) | 10 |
 | 3, offices | ARRS, SM (place D), SS, UT, NM, NS | 16 |
+
+Track is drawn in the phase that lays it. The legs of the triangle and of the wye are laid with their
+turnouts (Phases 1 and 2), before the trains that use all of them.
 
 Track at the turnouts, between two blocks, belongs to no block here: where each gap goes is not decided.
 

@@ -18,11 +18,12 @@ Python 3.11 compatible. Standard library only.
 
 from __future__ import annotations
 
+import math
 import pathlib
 import re
 import tomllib
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Dict, List, Mapping, Optional, Tuple
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -176,7 +177,12 @@ def load_planned(folder=FULL_LAYOUT) -> PlannedLayout:
     if not isinstance(plan, str) or not plan.endswith(".svg") or "/" in plan or "\\" in plan:
         raise PlannedError(f"{diagram_path}: plan must be the name of an .svg file in the layout folder")
     layout = PlannedLayout(title, blocks, turnouts, places, trains, art, "")
-    return PlannedLayout(title, blocks, turnouts, places, trains, art, _load_svg(folder / plan, layout))
+    layout = replace(layout, svg=_load_svg(folder / plan, layout))
+    try:                                   # a drawing the window cannot style is refused here, not in the window
+        styled_svg(layout, demo=True)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise PlannedError(f"{folder / plan}: the drawing cannot be styled: {exc!r}") from exc
+    return layout
 
 
 def _art(text: str, blocks, turnouts, places, where: pathlib.Path) -> Tuple[str, ...]:
@@ -248,7 +254,10 @@ def styled_svg(layout: PlannedLayout, demo: bool = False) -> str:
         layer = ET.SubElement(root, _tag("g"), {"data-demo-trains": "true"})
         for train in layout.trains.values():
             anchor = anchors[train.demo_block]
-            _demo_train(layer, float(anchor.get("cx")), float(anchor.get("cy")), train.name)
+            x, y = float(anchor.get("cx")), float(anchor.get("cy"))
+            if not (math.isfinite(x) and math.isfinite(y)):
+                raise ValueError(f"data-train-anchor {train.demo_block}: cx and cy must be numbers")
+            _demo_train(layer, x, y, train.name)
     return ET.tostring(root, encoding="unicode")
 
 
