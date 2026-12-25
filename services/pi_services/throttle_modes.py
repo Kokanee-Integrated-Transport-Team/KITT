@@ -40,6 +40,7 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from services.pi_services import dispatch_map as dm
 from services.pi_services import occupancy as oc
 
 SEMI, FULL, DEBUG = "semi-auto", "full control", "debug"
@@ -181,7 +182,11 @@ class RouteZones:
 
 def load_zones(path: pathlib.Path) -> Tuple[Dict[int, RouteZones], str]:
     """automation.toml in the layout folder: [[routes]] name, route, [[routes.zones]] blocks, speed,
-    why. Returns (by route id, problem)."""
+    why. Returns (by route id, problem). A layout marked planned has no zones (dispatch_map.py)."""
+    try:
+        dm.refuse_planned_folder(pathlib.Path(path).parent, "The Throttle")
+    except dm.MapError as exc:
+        return {}, str(exc)
     try:
         with open(path, "rb") as f:
             data = tomllib.load(f)

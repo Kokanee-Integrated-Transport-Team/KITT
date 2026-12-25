@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="405" viewBox="0 0 800 405" font-family="sans-serif" font-size="13">
+  <title>KITT full-size layout, planned, not built: 16 blocks and 16 turnouts in three phases, not to scale</title>
+  <!-- The full layout view of KITT LINK (services/pi_services/link_planned.py) restyles this drawing. Each piece
+       of track says its phase (data-phase) and, inside a block, its block (data-block). Track between blocks,
+       at the turnouts, has no block. Nothing here exists: there is no state to show and none is drawn. -->
+  <rect width="800" height="405" fill="#FFFFFF"/>
+
+  <g data-tracks="true" fill="none" stroke-linecap="butt" stroke-linejoin="round">
+    <g data-phase="3" stroke="#8A5A2B" stroke-width="5" stroke-dasharray="9 5">
+      <path data-block="NM" d="M78 206 H250"/>
+      <path data-block="NS" d="M78 206 L94 230 H234 L250 206"/>
+      <path data-block="UT" d="M78 206 H72 A50 50 0 0 0 72 306 H78"/>
+      <path data-block="SM" d="M78 306 H218"/>
+      <path data-block="SS" d="M78 306 L94 282 H202 L218 306"/>
+      <path data-block="ARRS" d="M360 376 H276 Q248 376 248 348 V334 Q248 306 220 306 H218"/>
+      <path d="M250 206 H288"/>
+      <path d="M288 206 H372"/>
+      <path d="M288 206 Q330 206 330 246 V250"/>
+    </g>
+    <g data-phase="2" stroke="#4A5563" stroke-width="7">
+      <path data-block="N1" d="M372 206 H524"/>
+      <path data-block="NW" d="M772 172 V336"/>
+      <path data-block="S1" d="M772 336 V354 Q772 376 750 376 H360"/>
+      <path data-block="WC" d="M330 346 V276"/>
+      <path data-block="WB" d="M330 346 C330 334 290 338 290 324 V298 C290 284 330 288 330 276"/>
+      <path d="M360 376 Q330 376 330 350 V346"/>
+      <path d="M330 276 V250"/>
+      <path d="M330 250 V246 Q330 206 372 206"/>
+    </g>
+    <!-- the white centre that makes Phase 2 a double line -->
+    <g data-centre="2" stroke="#FFFFFF" stroke-width="2.6">
+      <path d="M372 206 H524 M772 172 V354 Q772 376 750 376 H360 Q330 376 330 350 V246 Q330 206 372 206 M330 346 C330 334 290 338 290 324 V298 C290 284 330 288 330 276"/>
+    </g>
+    <g data-phase="1" stroke="#1F6F78" stroke-width="5.5">
+      <path data-block="WW" d="M570 168 V84 Q570 62 592 62 H612"/>
+      <path data-block="WT" d="M612 62 H728"/>
+      <path data-block="WQ" d="M612 62 C624 62 624 88 638 88 H702 C716 88 716 62 728 62"/>
+      <path data-block="WE" d="M728 62 H750 Q772 62 772 84 V172"/>
+      <path data-block="N2" d="M772 172 Q772 206 738 206 H616"/>
+      <path d="M616 206 Q570 206 570 168"/>
+      <path d="M524 206 Q570 206 570 168"/>
+      <path d="M524 206 H616"/>
+    </g>
+    <path data-gap="true" d="M764 336 H780" stroke="#111111" stroke-width="2.5"/>
+  </g>
+
+  <g fill="#FFFFFF" stroke="#202020" stroke-width="2">
+    <circle data-turnout="FW" cx="612" cy="62" r="4.5"/><circle data-turnout="FE" cx="728" cy="62" r="4.5"/>
+    <circle data-turnout="TN" cx="570" cy="168" r="4.5"/><circle data-turnout="TW" cx="524" cy="206" r="4.5"/>
+    <circle data-turnout="TL" cx="616" cy="206" r="4.5"/><circle data-turnout="TE" cx="772" cy="172" r="4.5"/>
+    <circle data-turnout="WY.E" cx="372" cy="206" r="4.5"/><circle data-turnout="WY.W" cx="288" cy="206" r="4.5"/>
+    <circle data-turnout="WY.S" cx="330" cy="250" r="4.5"/><circle data-turnout="CN" cx="330" cy="276" r="4.5"/>
+    <circle data-turnout="CS" cx="330" cy="346" r="4.5"/><circle data-turnout="TS" cx="360" cy="376" r="4.5"/>
+    <circle data-turnout="P1" cx="78" cy="206" r="4.5"/><circle data-turnout="P2" cx="250" cy="206" r="4.5"/>
+    <circle data-turnout="P3" cx="218" cy="306" r="4.5"/><circle data-turnout="P4" cx="78" cy="306" r="4.5"/>
+  </g>
+  <g fill="#202020" font-size="12">
+    <text data-turnout-label="FW" x="606" y="49" text-anchor="middle">FW</text>
+    <text data-turnout-label="FE" x="734" y="49" text-anchor="middle">FE</text>
+    <text data-turnout-label="TN" x="559" y="172" text-anchor="end">TN</text>
+    <text data-turnout-label="TW" x="524" y="226" text-anchor="middle">TW</text>
+    <text data-turnout-label="TL" x="616" y="226" text-anchor="middle">TL</text>
+    <text data-turnout-label="TE" x="761" y="177" text-anchor="end">TE</text>
+    <text data-turnout-label="WY.E" x="376" y="195" text-anchor="middle">WY.E</text>
+    <text data-turnout-label="WY.W" x="290" y="195" text-anchor="middle">WY.W</text>
+    <text data-turnout-label="WY.S" x="341" y="254">WY.S</text>
+    <text data-turnout-label="CN" x="341" y="280">CN</text>
+    <text data-turnout-label="CS" x="341" y="350">CS</text>
+    <text data-turnout-label="TS" x="360" y="396" text-anchor="middle">TS</text>
+    <text data-turnout-label="P1" x="78" y="195" text-anchor="middle">P1</text>
+    <text data-turnout-label="P2" x="250" y="195" text-anchor="middle">P2</text>
+    <text data-turnout-label="P3" x="218" y="326" text-anchor="middle">P3</text>
+    <text data-turnout-label="P4" x="78" y="326" text-anchor="middle">P4</text>
+  </g>
+
+  <!-- block names, each on its own track -->
+  <g fill="#FFFFFF" stroke="#202020" stroke-width="1">
+    <rect x="653" y="53" width="34" height="18" rx="4"/><rect x="653" y="79" width="34" height="18" rx="4"/>
+    <rect x="552" y="104" width="36" height="18" rx="4"/><rect x="756" y="96" width="32" height="18" rx="4"/>
+    <rect x="678" y="197" width="30" height="18" rx="4"/><rect x="433" y="197" width="30" height="18" rx="4"/>
+    <rect x="755" y="246" width="34" height="18" rx="4"/><rect x="545" y="367" width="30" height="18" rx="4"/>
+    <rect x="313" y="302" width="34" height="18" rx="4"/><rect x="273" y="302" width="34" height="18" rx="4"/>
+    <rect x="281" y="367" width="46" height="18" rx="4"/><rect x="133" y="297" width="32" height="18" rx="4"/>
+    <rect x="133" y="273" width="32" height="18" rx="4"/><rect x="7" y="247" width="30" height="18" rx="4"/>
+    <rect x="143" y="197" width="34" height="18" rx="4"/><rect x="143" y="221" width="34" height="18" rx="4"/>
+  </g>
+  <g fill="#202020" font-weight="bold" text-anchor="middle">
+    <text data-label="WT" x="670" y="66.7">WT</text><text data-label="WQ" x="670" y="92.7">WQ</text>
+    <text data-label="WW" x="570" y="117.7">WW</text><text data-label="WE" x="772" y="109.7">WE</text>
+    <text data-label="N2" x="693" y="210.7">N2</text><text data-label="N1" x="448" y="210.7">N1</text>
+    <text data-label="NW" x="772" y="259.7">NW</text><text data-label="S1" x="560" y="380.7">S1</text>
+    <text data-label="WC" x="330" y="315.7">WC</text><text data-label="WB" x="290" y="315.7">WB</text>
+    <text data-label="ARRS" x="304" y="380.7">ARRS</text><text data-label="SM" x="149" y="310.7">SM</text>
+    <text data-label="SS" x="149" y="286.7">SS</text><text data-label="UT" x="22" y="260.7">UT</text>
+    <text data-label="NM" x="160" y="210.7">NM</text><text data-label="NS" x="160" y="234.7">NS</text>
+  </g>
+
+  <!-- places A to D -->
+  <g fill="#F1EFE8" stroke="#202020" stroke-width="1.5">
+    <rect x="636" y="26" width="18" height="18"/><rect x="738" y="125" width="18" height="18"/>
+    <rect x="355" y="302" width="18" height="18"/><rect x="101" y="320" width="18" height="18"/>
+  </g>
+  <g fill="#202020">
+    <text data-place="A" x="645" y="39.7" font-weight="bold" text-anchor="middle">A</text><text x="659" y="39.7">loading</text>
+    <text data-place="B" x="747" y="138.7" font-weight="bold" text-anchor="middle">B</text><text x="733" y="138.7" text-anchor="end">unloading</text>
+    <text data-place="C" x="364" y="315.7" font-weight="bold" text-anchor="middle">C</text><text x="378" y="315.7">unloading, optional</text>
+    <text data-place="D" x="110" y="333.7" font-weight="bold" text-anchor="middle">D</text><text x="124" y="333.7">unloading</text>
+  </g>
+
+  <g fill="#5F5E5A" text-anchor="middle" letter-spacing="1">
+    <text x="671" y="164">WELLNESS</text><text x="671" y="181">PHASE 1</text>
+    <text x="580" y="292">KITCHEN</text><text x="580" y="309">PHASE 2</text>
+    <text x="160" y="261">OFFICES, PHASE 3</text>
+    <text x="502" y="106">LOUNGE</text><text x="440" y="398">ARRIVAL</text>
+  </g>
+
+  <!-- what the drawing says about itself -->
+  <text x="14" y="30" font-size="17" font-weight="bold" fill="#B45309">PLANNED, NOT BUILT</text>
+  <text x="14" y="50" fill="#202020">None of this track exists, so no block is ever shown as free.</text>
+  <g fill="none">
+    <path data-key-phase="1" d="M14 72 H64" stroke="#1F6F78" stroke-width="5.5"/>
+    <path data-key-phase="2" d="M14 95 H64" stroke="#4A5563" stroke-width="7"/><path data-centre="2" d="M14 95 H64" stroke="#FFFFFF" stroke-width="2.6"/>
+    <path data-key-phase="3" d="M14 118 H64" stroke="#8A5A2B" stroke-width="5" stroke-dasharray="9 5"/>
+  </g>
+  <g fill="#202020">
+    <text x="74" y="76.5">Phase 1, wellness: 5 blocks, 6 turnouts</text>
+    <text x="74" y="99.5">Phase 2, kitchen: 5 more blocks (10), 6 more turnouts (12)</text>
+    <text x="74" y="122.5">Phase 3, offices: 6 more blocks (16), 4 more turnouts (16)</text>
+  </g>
+  <circle cx="20" cy="141" r="4.5" fill="#FFFFFF" stroke="#202020" stroke-width="2"/>
+  <rect x="93" y="132" width="34" height="18" rx="4" fill="#FFFFFF" stroke="#202020" stroke-width="1"/>
+  <text x="110" y="145.7" fill="#202020" font-weight="bold" text-anchor="middle">N1</text>
+  <rect x="184" y="132" width="18" height="18" fill="#F1EFE8" stroke="#202020" stroke-width="1.5"/>
+  <text x="193" y="145.7" fill="#202020" font-weight="bold" text-anchor="middle">A</text>
+  <g fill="#202020"><text x="31" y="145.5">turnout</text><text x="133" y="145.5">block</text><text x="208" y="145.5">place</text><text x="280" y="145.5">block boundary</text><text x="392" y="145.5">Not to scale.</text></g>
+  <path d="M269 133 V149" fill="none" stroke="#111111" stroke-width="2.5"/>
+
+  <!-- where the demo trains are drawn (only with the demo option) -->
+  <g data-train-anchors="true" fill="none">
+    <circle data-train-anchor="WT" cx="671" cy="112" r="0"/>
+    <circle data-train-anchor="N1" cx="438" cy="232" r="0"/>
+    <circle data-train-anchor="NW" cx="690" cy="255" r="0"/>
+    <circle data-train-anchor="NM" cx="160" cy="180" r="0"/>
+  </g>
+</svg>

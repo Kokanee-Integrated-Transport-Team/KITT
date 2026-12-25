@@ -41,6 +41,8 @@ Every protocol detail above is unverified on hardware. A bench check is required
 
 - Loaded from the path given by `--map` or `DISPATCH_MAP_FILE`. The live copy stays outside git
   (for example `/etc/kitt/dispatch_map.toml`).
+- A map marked `planned = true` is refused: that layout is a drawing and does not exist
+  (`kitt/layouts/full-size-planned`).
 - Strict: unknown keys, wrong types, duplicate names, and any ID missing from the sketch are load
   errors.
 - Load-time rules: route 1, 2 or 3 as a direct target is refused (P7). An enabled automation target

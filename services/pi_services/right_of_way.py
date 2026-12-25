@@ -83,6 +83,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
 
+from services.pi_services import dispatch_map as dm
 from services.pi_services import link_signals as sig
 
 CLEAR, OCCUPIED, UNKNOWN = sig.CLEAR, sig.OCCUPIED, sig.UNKNOWN
@@ -259,6 +260,7 @@ class Topology:
     """The track as passing places and single blocks, with every route between them."""
 
     def __init__(self, track: sig.Track) -> None:
+        dm.refuse_planned(track, "The right-of-way plan")      # a layout that is not built (dispatch_map.py)
         self.track = track
         self.blocks = tuple(track.blocks)
         self.sections: List[Section] = []

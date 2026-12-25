@@ -1,0 +1,94 @@
+# The planned full-size layout for the full layout view of KITT LINK: PLANNED, NOT BUILT.
+# Read only by services/pi_services/link_planned.py. link_layout.py (the test oval's loader) refuses it.
+
+schema_version = 1
+planned = true
+title = "Full layout"
+plan = "track-plan.svg"
+
+# 16 turnouts: 6 laid in Phase 1, 6 more in Phase 2 (12), 4 more in Phase 3 (16). `phase` is the phase that
+# lays the turnout; some are laid for the next phase and not used before it. The names are those of the
+# planning map. It has one name, WY, for the three turnouts of the wye: WY.E, WY.W and WY.S are used only
+# in this folder to tell them apart. No turnout has an ID or a servo.
+[turnouts.FW]
+phase = 1
+[turnouts.FE]
+phase = 1
+[turnouts.TW]
+phase = 1
+[turnouts.TL]
+phase = 1
+[turnouts.TN]
+phase = 1
+[turnouts.TE]
+phase = 1
+[turnouts.TS]
+phase = 2
+[turnouts.CS]
+phase = 2
+[turnouts.CN]
+phase = 2
+[turnouts."WY.E"]
+phase = 2
+[turnouts."WY.W"]
+phase = 2
+[turnouts."WY.S"]
+phase = 2
+[turnouts.P1]
+phase = 3
+[turnouts.P2]
+phase = 3
+[turnouts.P3]
+phase = 3
+[turnouts.P4]
+phase = 3
+
+# Places where beer would be loaded or unloaded.
+[places.A]
+block = "WT"
+use = "loading"
+[places.B]
+block = "WE"
+use = "unloading"
+[places.C]
+block = "WC"
+use = "unloading, optional"
+[places.D]
+block = "SM"
+use = "unloading"
+
+# The trains of the plan and the first phase each runs in. None runs on this layout. KITT LINK draws them
+# only with --demo, each with a DEMO mark, on the block named here.
+[trains.BEER-01]
+phase = 1
+demo_block = "WT"
+[trains.FREIGHT-01]
+phase = 1
+demo_block = "N1"
+[trains.BEER-02]
+phase = 2
+demo_block = "NW"
+[trains.PASS-01]
+phase = 3
+demo_block = "NM"
+
+# The text drawing for the terminal window. Line styles: Phase 1 single, Phase 2 double, Phase 3 dashed.
+[[views]]
+art = '''
+PLANNED, NOT BUILT                                   FW            FE
+o turnout   (A) place                            ╭───o──── WT (A) ──o────╮
+─── Phase 1                                      │   ╰───── WQ ─────╯    │
+═══ Phase 2                                      │                       │
+┄┄┄ Phase 3                                     WW       Wellness    (B) WE
+                                              TN o                       │
+  P1          P2  WY.W       WY.E         TW   ╭─┴─╮  TL              TE o
+╭┄o┄┄┄ NM ┄┄┄┄o┄┄┄┄┄o┬┄┄┄┄┄┄┄╦o═══ N1 ════o────┴───┴──o─────── N2 ───────╢
+┆ ╰┄┄┄ NS ┄┄┄╯       ╰┄┄┄┬═══╝                                           ║
+UT   Offices             o WY.S                                          ║
+┆                     CN o═══╗                     Kitchen               NW
+┆ ╭┄┄ SS ┄┄╮        (C) WC  WB                                           ║
+╰┄o┄┄ SM ┄┄o┄┄┄╮      CS o═══╝                                           ║
+  P4  (D)  P3  ┆         ║                                               ║
+               ╰┄ ARRS ┄┄╚════o═══════════════════ S1 ═══════════════════╝
+                              TS    Arrival
+'''

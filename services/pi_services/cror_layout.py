@@ -43,6 +43,7 @@ import tomllib
 from dataclasses import dataclass
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
+from services.pi_services import dispatch_map as dm
 from services.pi_services import link_signals as ls
 
 STRAIGHT, DIVERGING, TRUNK = ls.STRAIGHT, ls.DIVERGING, "trunk"
@@ -247,6 +248,10 @@ def load(folder: pathlib.Path, blocks: Sequence[str], turnouts: Sequence[str]) -
     """Read ``folder``/block_signals.toml and work out the signal locations. Refuses (CrorLayoutError) what
     ``locations`` refuses, a route to a missing next signal included. It does not refuse every open leg: a
     caller must also call ``incomplete`` and treat a non-empty list as not usable for running."""
+    try:
+        dm.refuse_planned_folder(folder, "The CROR signal layout")
+    except dm.MapError as exc:
+        raise CrorLayoutError(str(exc)) from exc
     with open(folder / "block_signals.toml", "rb") as fh:
         data = tomllib.load(fh)
     track = ls.parse_signals({"connections": data.get("connections")}, blocks, turnouts)
