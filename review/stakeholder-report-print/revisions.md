@@ -13,6 +13,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R7 | host, markup | A person watches only during testing and commissioning, not every delivery (D-749, confirmed D-750) | 3 to 5, 7, 17 to 19, 40 to 44 | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
 | R8 | host, markup | Summary, exclusions: "an electrician, a new" struck out. Replaced by R9 | 3, 45 | see R9 |
 | R9 | host | No electrician anywhere in the report: the 120 V work is done in-house. The readers are mechanical engineers: electrical, control and software terms are explained at a high level | all | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
+| R10 | host, picture of page 24 | Higher resolution. The 13 picture pages now have real text and lines (`draft/flatten.py`), sharp at any zoom; the 3D drawings are rendered at twice the resolution | 6, 14, 24 to 28, 31 to 35, 45 | done in draft 3, 07:43 UTC 2026-12-25 (00:43 Vancouver 2026-12-25, UTC-7) |
 
 ## R1: how the units are written
 

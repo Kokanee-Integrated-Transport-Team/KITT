@@ -14,9 +14,15 @@ toc = '<section class="page tight"><h1>Contents</h1><table style="line-height:1.
 body = rd(os.path.join(D, 'chapters', '00-cover.html')) + toc + ''.join(map(rd, F))
 # drawings go in as code, not as pictures, so that they get the D-DIN font too
 body = re.sub(r'<img src="(fig/[\w-]+\.svg)"[^>]*>', lambda m: re.sub(r'<svg ', '<svg style="max-width:10in;max-height:7.15in;width:10in" ', re.sub(r'^.*?(?=<svg)', '', rd(os.path.join(D, m[1])), flags=re.S), count=1), body)
+# picture pages: real text and lines from flat/ (made by flatten.py), so that they stay sharp at any zoom
+import runpy; INV = {v: k for k, v in runpy.run_path(os.path.join(D, 'flatten.py'))['MAP'].items()}
+def sharp(m):
+    k = INV[m[1]]; assert os.path.exists(os.path.join(D, 'flat', k + '.html')), k
+    return f'<div style="width:888px;height:686px;overflow:hidden;position:relative"><iframe src="flat/{k}.html" scrolling="no" style="border:0;width:1100px;height:850px;transform:scale(.8073);transform-origin:0 0;position:absolute;left:0;top:0"></iframe></div>'
+body = re.sub(r'<img src="fig/([\w-]+)\.png"[^>]*>', sharp, body)
 io.open(os.path.join(D, 'report-draft.html'), 'w', encoding='utf-8', newline='\n').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KITT stakeholder report, full draft</title><style>' + css + '</style></head><body>' + body + '</body></html>')
 for b in re.findall(r'src="([^"]+)"', body): assert os.path.exists(os.path.join(D, b)), b
 pdf = os.path.join(D, 'report-draft.pdf')
 if os.path.exists(pdf): os.remove(pdf)
-subprocess.run([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '--headless=new', '--no-pdf-header-footer', '--virtual-time-budget=20000', '--user-data-dir=' + os.path.join(tempfile.gettempdir(), 'kitt-edge-draft'), '--print-to-pdf=' + pdf, 'file:///' + os.path.join(D, 'report-draft.html').replace('\\', '/')], timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+subprocess.run([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '--headless=new', '--no-pdf-header-footer', '--virtual-time-budget=40000', '--user-data-dir=' + os.path.join(tempfile.gettempdir(), 'kitt-edge-draft'), '--print-to-pdf=' + pdf, 'file:///' + os.path.join(D, 'report-draft.html').replace('\\', '/')], timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 b = open(pdf, 'rb').read(); k = len(re.findall(rb'/Type\s*/Page[^s]', b)); print('report-draft.pdf', len(b) // 1024, 'KB', k, 'pages, planned', n - 1); assert k == n - 1, 'a page spills over'
