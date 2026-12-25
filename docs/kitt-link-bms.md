@@ -31,7 +31,8 @@ the same model. No second model.
 
 One tab, called **System** (the name stays; Wiring goes). It is laid out like a building BMS: a
 toolbar of filters, the drawing in the middle, the selected thing's details at the right, and the wire
-schedule underneath. See the mock-up.
+schedule under the details, so the drawing has the tab's whole height (the mock-up still shows it under the
+drawing).
 
 ### 2.1 Toolbar
 
@@ -74,7 +75,7 @@ A double-click is **Focus here**. Clicking a wire picks the wire and lights up i
 
 ### 2.3 Wire schedule
 
-Under the drawing, the wire table from the old Wiring tab: number, from, to, what (pins, voltage,
+Under the details, the wire table from the old Wiring tab: number, from, to, what (pins, voltage,
 wire), status. It lists **only what the filters show**, and the selected item's wires are bold, as
 "Go to Wiring" did. Every wire, not just one layer, when Layer is Both.
 

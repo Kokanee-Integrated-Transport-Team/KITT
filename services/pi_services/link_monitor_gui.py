@@ -151,6 +151,7 @@ SLOW_REFRESH_S = 5.0      # Schedule and Statistics read files and /proc: not ev
 JOB_COLOURS = {lsc.RUNNING: "#1A7F37", lsc.STOPPED: "#B45309", lsc.ON_DEMAND: "#0B6E99", lsc.ON_CSB1: "#5F5F5F",
                lsc.PLACEHOLDER: ls.PLACEHOLDER_GREY, lsc.PROBLEM: "#C62828"}
 DETAIL_WIDTH = 380
+SYSTEM_SIDE_WIDTH = 440      # System tab: the details and the wire schedule, beside the drawing
 WHERE_USED_SIZE = (820, 600)
 JOB_PANEL_WIDTH = 660
 HEALTH_COLOURS = {ls.OK: "#1A7F37", ls.STALE: "#B45309", ls.FAULT: "#C62828", ls.WAITING: DIM,
@@ -2452,6 +2453,13 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         label.set_margin_start(6)
         return label
 
+    def chip_scroll(row: Gtk.Box) -> Gtk.ScrolledWindow:
+        """A row of chips that scrolls sideways when the window is too narrow for it."""
+        scroll = Gtk.ScrolledWindow()
+        scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
+        scroll.add(row)
+        return scroll
+
     bar1 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     bar1.pack_start(bar_label("LAYER"), False, False, 0)
     layer_buttons: Dict[str, Gtk.RadioButton] = {}
@@ -2481,22 +2489,22 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     show_all_button = Gtk.Button(label="Show all")
     show_all_button.set_tooltip_text("Clear every filter (Esc on this tab).")
     bar1.pack_end(show_all_button, False, False, 0)
+    bar1_status = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
+    bar1.pack_start(chip_scroll(bar1_status), True, True, 0)
     system_page.pack_start(bar1, False, False, 0)
 
     bar2 = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
     chip_groups: Dict[str, Dict[str, Gtk.ToggleButton]] = {"systems": {}, "kinds": {}, "statuses": {}}
     for group, title, choices in (("systems", "SYSTEMS", lbms.SYSTEMS), ("kinds", "KIND", lbms.KINDS),
                                   ("statuses", "STATUS", [(st, ls.HEALTH_WORDS[st]) for st in lbms.STATUSES])):
-        bar2.pack_start(bar_label(title), False, False, 4)
+        row = bar1_status if group == "statuses" else bar2       # one long row would hide the Status chips
+        row.pack_start(bar_label(title), False, False, 4)
         for key, name in choices:
             chip = Gtk.ToggleButton(label=name)
             chip.set_tooltip_text("Show only these (none chosen: all). Several chosen: any of them.")
             chip_groups[group][key] = chip
-            bar2.pack_start(chip, False, False, 0)
-    bar2_scroll = Gtk.ScrolledWindow()
-    bar2_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.NEVER)
-    bar2_scroll.add(bar2)
-    system_page.pack_start(bar2_scroll, False, False, 0)
+            row.pack_start(chip, False, False, 0)
+    system_page.pack_start(chip_scroll(bar2), False, False, 0)
 
     system_summary = Gtk.Label(xalign=0)
     system_summary.set_line_wrap(True)
@@ -2512,21 +2520,23 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     focus_here_button = Gtk.Button(label="Focus here")
     focus_here_button.set_tooltip_text("Show only this device and what it connects to (or double-click it).")
     side.pack_start(focus_here_button, False, False, 0)
+    # The wire schedule under the details, so the drawing has the tab's whole height: number, then from and to
+    # over what (pins, voltage, wire) and status; colour, weight.
+    wire_store = Gtk.ListStore(str, str, str, int)
+    wire_table = Gtk.TreeView(model=wire_store)
+    for index, heading in enumerate(("No.", "Wire schedule: from → to; pins, voltage, status")):
+        renderer = Gtk.CellRendererText(yalign=0.0)
+        if index == 1:
+            renderer.set_property("wrap-mode", Pango.WrapMode.WORD_CHAR)
+            renderer.set_property("wrap-width", SYSTEM_SIDE_WIDTH - 70)
+        wire_table.append_column(Gtk.TreeViewColumn(heading, renderer, text=index, foreground=2, weight=3))
+    wire_scroll = Gtk.ScrolledWindow()
+    wire_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+    wire_scroll.add(wire_table)
+    side.pack_start(wire_scroll, True, True, 0)
+    side.set_size_request(SYSTEM_SIDE_WIDTH, -1)
     middle.pack_start(side, False, False, 0)
     system_page.pack_start(middle, True, True, 0)
-    # number, from, to, what, status, colour, weight
-    wire_store = Gtk.ListStore(str, str, str, str, str, str, int)
-    wire_table = Gtk.TreeView(model=wire_store)
-    for index, heading in enumerate(("No.", "From", "To", "What (pins, voltage, wire)", "Status")):
-        renderer = Gtk.CellRendererText()
-        column = Gtk.TreeViewColumn(heading, renderer, text=index, foreground=5, weight=6)
-        column.set_resizable(True)
-        column.set_expand(index == 3)
-        wire_table.append_column(column)
-    wire_scroll = Gtk.ScrolledWindow()
-    wire_scroll.set_size_request(-1, 190)
-    wire_scroll.add(wire_table)
-    system_page.pack_start(wire_scroll, False, False, 0)
     notebook.append_page(system_page, Gtk.Label(label=TAB_TITLES["system"]))
 
     def set_filters(filters: "lbms.Filters") -> None:
@@ -4489,7 +4499,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         if spec is not None and filters.only:
             line += _span(f"  · where {spec.name} is wired", DIM)
         if bms_groups.note:
-            line += "\n" + _span(bms_groups.note.capitalize() + ".", DIM)
+            line += _span(f"  {bms_groups.note[:1].upper()}{bms_groups.note[1:]}.", DIM)
         system_summary.set_markup(draft + "\n" + line)
         show_all_button.set_sensitive(filters.active)
         focus_here_button.set_sensitive(selected is not None)
@@ -4504,12 +4514,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         values = []
         for number, src, dst, what, status, placeholder, bold in lbms.schedule_rows(system, v, selected):
             colour = ls.LOGIC_BLUE if bold else ls.PLACEHOLDER_GREY if placeholder else ls.INK
-            values.append([number, src, dst, what, status, colour, 700 if bold else 400])
+            values.append([number, f"{src} → {dst}\n{what} · {status}", colour, 700 if bold else 400])
         if [list(r) for r in wire_store] != values:
             wire_store.clear()
             for row in values:
                 wire_store.append(row)
-            first = next((row.path for row in wire_store if row[6] == 700), None)
+            first = next((row.path for row in wire_store if row[3] == 700), None)
             if first is not None:       # the selected device's first wire in view
                 GLib.idle_add(lambda p=first: (wire_table.scroll_to_cell(p, None, True, 0.2, 0.0), False)[1])
 

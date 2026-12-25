@@ -37,7 +37,7 @@ was called Debug is now **Test & routes**.
 |---|---|
 | **Monitor** | In quarters: the track plan top left (always a quarter of the tab, whatever the window size) with the locomotives in a panel at its side that folds away; BLOCKS & TURNOUTS and SENSORS top right; the two link panes across the bottom half. See "Monitor tab" below. |
 | **Sensors** | Every sensor, grouped by type: track power and current, block detectors, RFID readers, turnout positions (one row each), IR sensors, the EX-RAIL sensors of the flashed sketch, the lift, elevator, fridge and load cell, the layout's **lights** (see "Lights on the Sensors tab"), and the board links. Click a group to open it (all start closed; **Expand all** / **Collapse all**). Each row shows the status, the reading now, the last report and the value before that. Select a row for its details, the board and pin it is wired to and what it serves. **Double-click** a sensor for "Where this sensor is used". Sensors that are planned but not wired are grey PLACEHOLDER rows. See "Where a sensor is used" below. |
-| **System** | One BMS-style view of the whole system (replaced the System drawing and the Wiring tab, owner 2026-12-12): power supplies, e-stop, Pi, CSB1, Mega, sensors, track and outputs, with power (red) and logic (blue) links, each device coloured by what KITT LINK sees now. Filters along the top: layer (Both, Power, Logic), Systems, Kind, Status, Focus on an area and Find. Click a device for its details (tag, system, area, units, live facts, connections); double-click or **Focus here** for it and what it connects to; the wire schedule of what is shown underneath, with the Wiring tab's wire numbers. See "System tab" below. |
+| **System** | One BMS-style view of the whole system (replaced the System drawing and the Wiring tab, owner 2026-12-12): power supplies, e-stop, Pi, CSB1, Mega, sensors, track and outputs, with power (red) and logic (blue) links, each device coloured by what KITT LINK sees now. Filters along the top: layer (Both, Power, Logic), Systems, Kind, Status, Focus on an area and Find. Click a device for its details (tag, system, area, units, live facts, connections); double-click or **Focus here** for it and what it connects to; the wire schedule of what is shown, under the details, with the Wiring tab's wire numbers. See "System tab" below. |
 | **Schedule** | Every timed or automatic job and the train it drives: the timed lap test (run times, next run, last run, whether `lap_scheduler serve` is running and in which mode), the supervised lap (its log), the PROG track reader, the CSB1's own EX-RAIL routes and automations from the flashed sketch, and the beer delivery (PLACEHOLDER until it is built). Click a job to open its side panel with the written description (while it is open, the table hides When, Next and Last run, which the panel shows); **Show code** in it shows the job's EX-RAIL code, read-only. See "Schedule: a job's code" below. |
 | **Statistics** | Total beers, total volume, delivery distance and deliveries, the weekly and all-time leaderboards (every saved user, 0 too), deliveries per train, and the test laps run. An **Order beer… (Orders tab)** button opens the Orders tab. |
 | **Orders** | **Order beer** (a name box that completes saved names, 1 to 24 beers, Order), the fridge line, the big-order question when it applies, and the live beer queue: place, name, beers ordered, delivered and outstanding, state, train, and a **Cancel…** button per open order. See "Orders tab". |
@@ -118,13 +118,14 @@ board or another program.
   default; drawing them faint instead is one setting, `link_bms.FILTERED_OUT`, for the owner to choose.)
 - **Show all** or Esc clears the filters. Changing anything on the toolbar ends "Focus here".
 - Each drawn line has its wire number (P1…, L1…, as on the old Wiring tab); a line whose board link KITT
-  LINK does not see now is dotted; the key is under the drawing.
+  LINK does not see now is dotted; the key is in an empty corner of the drawing, or under it when none is.
 - The panel at the right: the device's tag, system, area, its units (inventory items, with stage;
   a part that left service says RETIRED with the date), what
   KITT LINK sees now, notes and connections. **Focus here** (or a double-click) shows it and its
   neighbours.
-- The wire schedule underneath lists the links drawn or stubbed, power first, with the wire numbers the
-  Wiring tab used (P1…, L1…); the selected device's wires are bold.
+- The wire schedule under the details lists the links drawn or stubbed, power first, with the wire numbers
+  the Wiring tab used (P1…, L1…): from and to, then pins, voltage and status; the selected device's wires
+  are bold. It sits beside the drawing so the drawing has the tab's whole height.
 
 ### Lights on the Sensors tab
 
