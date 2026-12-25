@@ -11,7 +11,8 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R5 | host, markup | D-DIN everywhere. The PDFs so far used Bahnschrift, because D-DIN is not installed; draft 3 loads the same D-DIN web font as the map page | all | in progress, draft 3 |
 | R6 | host, markup | Section title: The Great Vacuum Disaster of December 2026 (the note reads "DECEMBER 20-26") | 15 | in progress, draft 3 |
 | R7 | host, markup | A person watches only during testing and commissioning, not every delivery (D-749, confirmed D-750) | 3 to 5, 7, 17 to 19, 40 to 44 | in progress, draft 3 |
-| R8 | host, markup | Summary, exclusions: "an electrician, a new" struck out. The cost page keeps the full list | 3, 45 | done in draft 3 |
+| R8 | host, markup | Summary, exclusions: "an electrician, a new" struck out. Replaced by R9 | 3, 45 | see R9 |
+| R9 | host | No electrician anywhere in the report: the 120 V work is done in-house. The readers are mechanical and electrical engineers, so basic electrical terms are not explained | all | in progress, draft 3 |
 
 ## R1: how the units are written
 

@@ -23,6 +23,9 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 8. No exclamation marks, no em-dashes, no emojis, no decision or issue numbers, no names of people, no private data.
 9. Level of detail: as before or a little more technical. Add the basis, rating, criterion or reason where a technical reader would ask for it; cut explanations of everyday things. Do not lengthen the report.
 
+10. **The readers are a mechanical and electrical engineering firm** (host, 2026-12-25). Do not explain basic electrical or mechanical terms (fuse, GFCI, AWG, relay, voltage drop, limit switch). Do explain railway terms (block, turnout, frog, wye, DCC, consist) and project terms.
+11. **No mention of an electrician anywhere** (host): not as a cost, an exclusion, a role, a condition or an open point. 120 V work is done in-house. Where a page said that an electrician does, decides or confirms something, state the technical requirement itself (for example "GFCI grouping to be confirmed by a leakage current calculation").
+
 ## Section titles (use exactly these)
 | File | Title |
 |---|---|
