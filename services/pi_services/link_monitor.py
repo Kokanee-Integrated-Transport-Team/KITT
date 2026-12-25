@@ -828,8 +828,8 @@ class RichRenderer:
             return text
 
         def power_style(v: str) -> str:
-            """Track power: ON green, OFF red, anything else (unknown, mixed, restarted) yellow."""
-            return "bold green" if v.startswith("ON") else "bold red" if v.startswith("OFF") else "bold yellow"
+            """Track power: ON blue, OFF red, anything else (unknown, mixed, restarted) yellow."""
+            return "bold bright_blue" if v.startswith("ON") else "bold red" if v.startswith("OFF") else "bold yellow"
 
         restart = last.csb1_restart
         estop = last.estop_sent

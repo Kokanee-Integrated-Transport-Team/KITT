@@ -128,6 +128,7 @@ DEFAULT_SIZE = (1800, 1000)
 TEXT_COLOURS = {"tx": "#0B6E99", "rx": "#1A7F37", "refused": "#C62828", "open": "#9A6700",
                 "close": "#9A6700", "linkdown": "#B45309"}
 DIM = "#8A8A8A"
+POWER_ON_BLUE = "#2F6BFF"        # the blue of the block lights' power light P
 READER_COLOUR = "#7B3FA0"     # bytes the RFID reader sent to the Mega, forwarded by the Mega
 EMPTY_NOTES = {
     "csb1": "no traffic seen",
@@ -195,8 +196,8 @@ def header_markup(state: lm.MonitorState, now: float, mono_now: Optional[float] 
         return text + _span(value.value, colour_of(value.value), True) + _span(f"  {ld.age_text(lm.fmt_age, age_now, value.mono)}", DIM)
 
     def power_colour(v: str) -> str:
-        """Track power: ON green, OFF red, anything else (unknown, mixed, restarted) yellow."""
-        return "#1A7F37" if v.startswith("ON") else "#C62828" if v.startswith("OFF") else "#B45309"
+        """Track power: ON blue (the block lights' power light), OFF red, anything else (unknown, mixed, restarted) yellow."""
+        return POWER_ON_BLUE if v.startswith("ON") else "#C62828" if v.startswith("OFF") else "#B45309"
 
     def board_fact(label: str, value: Optional[ld.Fact], colour_of: Callable[[str], str], why: bool) -> str:
         """Power and loco: shown while the CSB1 link is watched (usbmon, or a tapped program with the

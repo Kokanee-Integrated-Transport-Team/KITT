@@ -776,13 +776,13 @@ class ViewerTests(unittest.TestCase):
         self.assertIn("not tapped", text)
 
     def test_track_power_colours(self) -> None:
-        """Track power in the GUI header: ON green, OFF red, unknown yellow."""
+        """Track power in the GUI header: ON blue, OFF red, unknown yellow."""
         no_device_open_guard(self)
         from services.pi_services import link_monitor_gui as gui
 
         dev = "/nonexistent/ttyKITT9"
         cases = (
-            ("<p1>", '<span foreground="#1A7F37" weight="bold">ON</span>'),
+            ("<p1>", '<span foreground="#2F6BFF" weight="bold">ON</span>'),
             ("<p0>", '<span foreground="#C62828" weight="bold">OFF</span>'),
             ("<iDCC-EX V-5.6.6>", '<span foreground="#B45309" weight="bold">unknown (CSB1 restarted)</span>'),
         )
@@ -827,12 +827,12 @@ class RichRenderTests(unittest.TestCase):
                 self.assertIn("ARDUINO MEGA  ·  sensor link", text)
 
     def test_track_power_colours_in_terminal(self) -> None:
-        """Terminal header: ON green, OFF red, unknown yellow (the same rule as the GUI)."""
+        """Terminal header: ON blue, OFF red, unknown yellow (the same rule as the GUI)."""
         from rich.console import Console
 
         dev = "/nonexistent/ttyKITT9"
         # Rich adds dim/bold codes before the colour code, so match the colour code and the word.
-        cases = (("<p1>", "32mON\x1b[0m"), ("<p0>", "31mOFF\x1b[0m"), ("<iDCC-EX V-5.6.6>", "33munknown"))
+        cases = (("<p1>", "94mON\x1b[0m"), ("<p0>", "31mOFF\x1b[0m"), ("<iDCC-EX V-5.6.6>", "33munknown"))
         for line, expected in cases:
             state = lm.MonitorState()
             state.ingest(lm.Event(ts=1.0, link="csb1", dir="open", line=dev, pid=42, prog="lap_scheduler"))
