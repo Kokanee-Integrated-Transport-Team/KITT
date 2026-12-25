@@ -49,6 +49,15 @@ order when it is placed (``category``); an order without it (placed by an older 
 order. An older KITT LINK ignores the field, and drops it if it rewrites the queue, which only puts
 those orders back to first come, first served.
 
+Places (link_order_places.py): an order keeps the tag of the place it goes to (``place``; "" when none was
+chosen, or when an older KITT LINK placed it). An order to a place that is not built waits in the queue.
+
+Clock: the first time a beer train starts on an order, ``started`` (time of day, for display only),
+``started_mono`` and ``started_boot`` (time.monotonic(), and the start of the computer it belongs to) are
+kept. When the order ends, ``ran_s`` is how long it took, or None if that is not known (the computer was
+started again in between). Putting a released order back in the queue clears them. The file stays version
+1: an older KITT LINK ignores these fields, and drops them if it rewrites the queue.
+
 Beer trains: the locos with train type beer on the roster (6313 and 3176). An order is served by
 one that is not being driven by a person; if both are, the order waits.
 
@@ -63,11 +72,14 @@ from __future__ import annotations
 import dataclasses
 import datetime as dt
 import json
+import math
 import pathlib
+import time
 from dataclasses import dataclass, field
 from typing import Callable, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
 from services.pi_services import kitt_users as ku
+from services.utils import kitt_time as kt
 
 MAX_ORDER_QTY = ku.MAX_BEERS           # 24: shared with the Console (kitt_admin) and the order box
 QUEUE_FILE = "beer_queue.json"
@@ -129,6 +141,14 @@ def for_whom(name: str, category: str) -> str:
 SPECIAL_NOTE = "SPECIAL GUEST (client): served before other orders"
 
 
+def _known_number(value: object) -> Optional[float]:
+    """A finite number that is 0 or more, or None for anything else."""
+    try:
+        return float(value) if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
+    except OverflowError:                         # a whole number too large for a float
+        return None
+
+
 def _plural(n: int, word: str = "beer") -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
@@ -173,6 +193,11 @@ class QueuedOrder:
     attention: str = ""               # someone must look (released mid-order)
     finished: str = ""                # when it was delivered or cancelled
     category: str = ""                # the person's category when it was placed (kitt_users); "" not set
+    place: str = ""                   # tag of the place it goes to (link_order_places); "" not chosen
+    started: str = ""                 # when a beer train first started on it (display only)
+    started_mono: Optional[float] = None  # the same moment in time.monotonic(), for the clock
+    started_boot: str = ""            # the start of the computer (boot id) that started_mono belongs to
+    ran_s: Optional[float] = None     # how long a finished order took; None: not known
 
     @property
     def special(self) -> bool:
@@ -206,6 +231,10 @@ class QueuedOrder:
         order = cls(**{k: v for k, v in raw.items() if k in names})
         if order.state not in STATES:
             raise ValueError(f"unknown state {order.state!r}")
+        for name in ("place", "started", "started_boot"):       # wrong types: as if never written
+            if not isinstance(getattr(order, name), str):
+                setattr(order, name, "")
+        order.started_mono, order.ran_s = _known_number(order.started_mono), _known_number(order.ran_s)
         return order
 
 
@@ -283,6 +312,7 @@ class Row:
     can_requeue: bool
     attention: bool
     category: str = ""        # kitt_users category of the person the order is for ("" not set)
+    place: str = ""           # tag of the place it goes to ("" not chosen)
 
     @property
     def for_whom(self) -> str:
@@ -419,7 +449,7 @@ def rows(state: QueueState, delivery_built: bool = False) -> List[Row]:
         out.append(Row(str(position) if o.state != RELEASED else "—", o.id, o.name, o.ordered, o.delivered,
                        o.outstanding, state_text(o, delivery_built), str(o.train) if o.train is not None else "—",
                        "; ".join(notes), o.state != CANCEL_PENDING, o.state == RELEASED, bool(o.attention),
-                       o.category))
+                       o.category, o.place))
     return out
 
 
@@ -440,7 +470,8 @@ class BeerQueue:
 
     def __init__(self, data_dir: pathlib.Path = ku.DATA_DIR, beer_trains: Sequence[int] = DEFAULT_BEER_TRAINS,
                  db_path: Optional[pathlib.Path] = None, clock: Optional[Callable[[], dt.datetime]] = None,
-                 delivery_built: bool = False) -> None:
+                 delivery_built: bool = False, mono: Callable[[], float] = time.monotonic,
+                 boot: Callable[[], Optional[str]] = kt.boot_id) -> None:
         self.data_dir = pathlib.Path(data_dir)
         self.path = self.data_dir / QUEUE_FILE
         self.log_path = self.data_dir / LOG_FILE
@@ -448,6 +479,7 @@ class BeerQueue:
         self.beer_trains = tuple(int(t) for t in beer_trains)
         self.delivery_built = delivery_built
         self._clock = clock or ku.now_local
+        self._mono, self._boot = mono, boot
         self.problems: List[str] = []         # orders.db mirror problems (the queue itself was saved)
 
     # -- file -------------------------------------------------------------------------------
@@ -522,7 +554,7 @@ class BeerQueue:
         record = {"ts": ku.iso(self._clock()), "by": by, "event": event}
         if order is not None:
             record.update(order=order.id, name=order.name, ordered=order.ordered, delivered=order.delivered,
-                          train=order.train, state=order.state)
+                          train=order.train, state=order.state, place=order.place)
             if before:
                 record["before"] = before
         record.update(extra)
@@ -575,10 +607,10 @@ class BeerQueue:
     # -- placing ----------------------------------------------------------------------------
 
     def add(self, order_id: int, name: str, qty: int, by: str, check: Optional[OrderCheck] = None,
-            category: str = "") -> QueuedOrder:
+            category: str = "", place: str = "") -> QueuedOrder:
         """Put an order already recorded in orders.db at the back of the queue (a special guest's order:
         behind the other special guests' orders, ahead of everyone else's). ``category``: the person's
-        kitt_users category."""
+        kitt_users category. ``place``: the tag of the place it goes to."""
         if isinstance(qty, bool) or not isinstance(qty, int) or not 1 <= qty <= MAX_ORDER_QTY:
             raise QueueError(f"Beers must be a whole number from 1 to {MAX_ORDER_QTY}.")
         before = self.load()
@@ -589,7 +621,7 @@ class BeerQueue:
         order = QueuedOrder(int(order_id), name, qty, state.next_seq, ku.iso(self._clock()), by,
                             fridge_note="fridge level unknown" if check.kind == CHECK_UNKNOWN else "",
                             partial_now=check.free if check.kind == CHECK_PARTIAL else None,
-                            category=category if category in ku.CATEGORIES else "")
+                            category=category if category in ku.CATEGORIES else "", place=place)
         state.next_seq += 1
         state.orders[order.id] = order
         self._commit(before, state, [self._event(order, "queued", by, check=check.kind,
@@ -597,13 +629,20 @@ class BeerQueue:
         return order
 
     def place(self, users: ku.Users, name: str, qty: int, by: str, new: bool = False,
-              choice: str = "") -> PlaceResult:
+              choice: str = "", place: str = "") -> PlaceResult:
         """Check the fridge rules, (add the name when ``new``), record the order through the order
         service and queue it. A partial or limited order is not placed until the person has chosen:
         ``needs`` says which question to ask; place again with ``choice=CHOICE_PARTIAL`` (partial) or
-        with ``qty=1`` (limited)."""
+        with ``qty=1`` (limited). ``place``: the tag of the place it goes to; one that is switched off is
+        refused, one that is not built is accepted."""
+        from services.pi_services import link_order_places as lop      # here, because it imports this module
+
         if isinstance(qty, bool) or not isinstance(qty, int) or not 1 <= qty <= MAX_ORDER_QTY:
             return PlaceResult(False, f"The quantity must be 1 to {MAX_ORDER_QTY}.")
+        places = lop.load_places(data_dir=self.data_dir)[0] if place else ()
+        refused = lop.place_refused(places, place) if place else ""
+        if refused:
+            return PlaceResult(False, refused)
         try:
             check = self.check(qty)
         except QueueError as exc:
@@ -631,7 +670,7 @@ class BeerQueue:
         except ku.UserError:
             category = ""
         try:
-            self.add(ident, saved, qty, by, check, category)
+            self.add(ident, saved, qty, by, check, category, place)
         except (ku.UserError, OSError) as exc:
             try:
                 from services.orders.api import OrderService
@@ -642,6 +681,7 @@ class BeerQueue:
             return PlaceResult(False, added + f"Order {ident} was recorded but could not be queued, so it was "
                                f"cancelled: {exc}", check, ident)
         text = added + f"Ordered {_plural(qty)} for {for_whom(saved, category)} (order {ident})."
+        text += lop.order_text(places, place)
         if category == ku.SPECIAL_GUEST:
             text += " A special guest's order: it is served before other orders."
         if check.kind == CHECK_UNKNOWN:
@@ -685,7 +725,14 @@ class BeerQueue:
             order.note = f"cancelled by {by}"
         order.state, order.train, order.dispensing = CANCELLED, None, 0
         order.finished = ku.iso(self._clock())
+        self._stop_clock(order)
         self._drop_from_plan(state, order)
+
+    def _stop_clock(self, order: QueuedOrder) -> None:
+        """The order ended: keep how long it took, if its clock ran in this start of the computer."""
+        order.ran_s = None
+        if order.started_mono is not None and order.started_boot and order.started_boot == self._boot():
+            order.ran_s = _known_number(self._mono() - order.started_mono)
 
     def _drop_from_plan(self, state: QueueState, order: QueuedOrder) -> None:
         if state.plan is not None and state.plan.get("order") == order.id:
@@ -769,6 +816,7 @@ class BeerQueue:
         if order.state != RELEASED:
             raise QueueError(f"Order {order.id} was not released mid-order ({order.state}).")
         order.state, order.attention = QUEUED, ""
+        order.started, order.started_mono, order.started_boot, order.ran_s = "", None, "", None
         order.note = f"put back in the queue by {by}"
         self._commit(before, state, [self._event(order, "requeued", by, RELEASED)])
         return f"Order {order.id} for {order.name} is back in the queue."
@@ -865,6 +913,9 @@ class BeerQueue:
             return
         was = order.state
         order.state, order.train = IN_PROGRESS, trains[0]
+        if not order.started and order.started_mono is None:       # the first start counts, not a resume
+            order.started = kt.iso_utc(ku.aware(self._clock()).replace(microsecond=0))
+            order.started_mono, order.started_boot = self._mono(), self._boot() or ""
         order.note = ("the other beer train is driven by a person" if len(trains) < len(self.beer_trains) else "")
         events.append(self._event(order, "start", by, was))
         said.append(f"order {order.id} started on train {trains[0]}")
@@ -885,6 +936,7 @@ class BeerQueue:
         if order.delivered >= order.ordered:
             order.state, order.train = DELIVERED, None
             order.finished = ku.iso(self._clock())
+            self._stop_clock(order)
             order.note = "delivered"
             self._drop_from_plan(state, order)
             events.append(self._event(order, "delivered", by, was))

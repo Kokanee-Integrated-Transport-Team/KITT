@@ -1,0 +1,88 @@
+# The acceptance tests that come before any run without a person watching (D-750).
+#
+# KITT LINK shows this list on its Run mode tab. It is a record, not a switch: nothing reads it to allow a
+# run, and normal mode stays locked in this version even when every test here is passed.
+#
+# A pass is an owner's record. It is changed here by a reviewed pull request, never on the screen. To record
+# one, set all three:
+#   state  = "passed"
+#   date   = "YYYY-MM-DD"    the day of the test (UTC), not a day to come
+#   record = "..."           where the test record is. No names of people, no addresses, no links.
+# With any of the three missing or wrong, the test is shown as open.
+#
+# Read by services/pi_services/link_run_mode.py. A test taken out of this file is shown as "not known".
+
+version = 1
+
+# "proposed" until the owners decide the list; then "decided".
+status = "proposed"
+
+[[test]]
+id = "hand-a"
+name = "Hand detection, track lift at A"
+basis = "D-750"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "hand-b"
+name = "Hand detection, wall lift at B"
+basis = "D-750"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "zones"
+name = "Lift zone interlocks, A and B"
+basis = "D-750"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "can"
+name = "Can on the track is detected (not designed yet)"
+basis = "D-750"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "silent"
+name = "Stop when the computer goes silent"
+basis = "D-750"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "estops"
+name = "Emergency stops, ST1 to ST10"
+basis = "emergency stop design, section 7"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "relays"
+name = "Welded relays and stuck switches, B28 to B34"
+basis = "lift and hatch design, section 9"
+state = "open"
+date = ""
+record = ""
+
+[[test]]
+id = "call"
+name = "Operator call, B35 and B36"
+basis = "lift and hatch design, section 9"
+state = "open"
+date = ""
+record = ""
+
+# The owner's signature, after the tests.
+[signature]
+state = "open"
+date = ""
+record = ""

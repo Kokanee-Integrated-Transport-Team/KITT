@@ -24,7 +24,8 @@ class Base(unittest.TestCase):
         seed = self.root / "staff.json"
         seed.write_text(json.dumps({"staff": ["Pat Example", "Sam Sample", "Alex Moss", "Jordan Hale"]}))
         self.users = ku.Users(self.data, seed_file=seed)
-        self.q = bo.BeerQueue(self.data, clock=lambda: NOW)
+        self.mono, self.boot = 1000.0, "boot-1"
+        self.q = bo.BeerQueue(self.data, clock=lambda: NOW, mono=lambda: self.mono, boot=lambda: self.boot)
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -48,6 +49,99 @@ class Base(unittest.TestCase):
 
         record = OrderStorage(self.data / ku.ORDERS_DB).get_order(order_id)
         return record.status, record.metadata.get("delivered_beers")
+
+
+class PlaceAndClockTests(Base):
+    """The place of an order and the stamps for its clock (link_order_places.py shows them)."""
+
+    B, C = "ELEV-UNLOAD-01", "ELEV-UNLOAD-03"
+
+    def test_the_place_is_kept_shown_and_logged(self) -> None:
+        result = self.q.place(self.users, "Pat Example", 1, "test", place=self.B)
+        self.assertTrue(result.ok, result.message)
+        self.assertIn(" To ELEV-UNLOAD-01 (B): not built yet.", result.message)
+        self.assertEqual(self.queued(result.order_id).place, self.B)
+        self.assertEqual(self.row(result.order_id).place, self.B)
+        self.assertEqual(self.log()[-1]["place"], self.B)
+        self.assertEqual(json.loads((self.data / bo.QUEUE_FILE).read_text())["version"], 1)
+
+    def test_no_place(self) -> None:
+        result = self.q.place(self.users, "Pat Example", 1, "test")
+        self.assertTrue(result.ok, result.message)
+        self.assertIn(" No place chosen.", result.message)
+        self.assertEqual(self.row(result.order_id).place, "")
+
+    def test_a_place_switched_off_or_unknown_is_refused(self) -> None:
+        for place in (self.C, "ELEV-LOAD-01", "NONE"):
+            self.assertFalse(self.q.place(self.users, "New Person", 1, "test", new=True, place=place).ok, place)
+        self.assertEqual(self.q.load().orders, {})
+        self.assertIsNone(self.users.find("New Person"))
+
+    def test_the_clock_runs_from_the_first_start_to_the_end(self) -> None:
+        a = self.order("Pat Example", 1)
+        self.assertEqual((self.queued(a).started, self.queued(a).started_mono), ("", None))
+        self.q.step()
+        got = self.queued(a)
+        self.assertEqual((got.started_mono, got.started_boot, got.ran_s), (1000.0, "boot-1", None))
+        self.assertTrue(got.started.endswith("Z"))
+        self.mono += 95.5
+        self.q.run()
+        got = self.queued(a)
+        self.assertEqual((got.state, got.started_mono, got.ran_s), (bo.DELIVERED, 1000.0, 95.5))
+
+    def test_a_resume_keeps_the_first_start(self) -> None:
+        self.q.set_fridge(True, 1, "test")
+        a = self.order("Pat Example", 2)
+        for _ in range(4):                                  # start, dispense, dispensed, fridge empty
+            self.q.step()
+        self.assertEqual(self.queued(a).state, bo.WAITING_RESTOCK)
+        self.mono += 60
+        self.q.restock(5, "test")
+        self.q.step()
+        self.assertEqual((self.queued(a).state, self.queued(a).started_mono), (bo.IN_PROGRESS, 1000.0))
+
+    def test_time_not_known(self) -> None:
+        for boot, mono in (("boot-2", 1010.0), (None, 1010.0), ("boot-1", 990.0)):
+            self.mono, self.boot = 1000.0, "boot-1"
+            a = self.order("Pat Example", 1)
+            self.q.step()
+            self.mono, self.boot = mono, boot
+            self.q.cancel(a, "test")
+            self.assertIsNone(self.queued(a).ran_s, (boot, mono))
+        self.boot = None                                    # no boot id: a start that can never be used
+        a = self.order("Pat Example", 1)
+        self.q.step()
+        self.assertEqual(self.queued(a).started_boot, "")
+        self.q.cancel(a, "test")
+        self.assertIsNone(self.queued(a).ran_s)
+
+    def test_cancelled_before_it_started_has_no_time(self) -> None:
+        a = self.order("Pat Example", 1)
+        self.q.cancel(a, "test")
+        self.assertEqual((self.queued(a).started, self.queued(a).ran_s), ("", None))
+
+    def test_requeue_clears_the_clock(self) -> None:
+        a = self.order("Pat Example", 1)
+        self.q.step()
+        self.q.release_mid_order(a, "test", confirmed=True)
+        self.assertEqual(self.queued(a).started_mono, 1000.0)
+        self.q.requeue(a, "test")
+        got = self.queued(a)
+        self.assertEqual((got.started, got.started_mono, got.started_boot, got.ran_s), ("", None, "", None))
+
+    def test_old_and_damaged_fields_load_as_defaults(self) -> None:
+        a = self.order("Pat Example", 1)
+        path = self.data / bo.QUEUE_FILE
+        for bad in ({}, {"place": 3, "started": None, "started_mono": "x", "started_boot": [], "ran_s": True},
+                    {"started_mono": float("nan"), "ran_s": -1}, {"started_mono": 10**400, "ran_s": 10**400}):
+            raw = json.loads(path.read_text())
+            for name in ("place", "started", "started_mono", "started_boot", "ran_s"):
+                raw["orders"][str(a)].pop(name, None)
+            raw["orders"][str(a)].update(bad)
+            path.write_text(json.dumps(raw))
+            got = self.queued(a)
+            self.assertEqual((got.place, got.started, got.started_mono, got.started_boot, got.ran_s),
+                             ("", "", None, "", None))
 
 
 class FridgeRuleTests(Base):

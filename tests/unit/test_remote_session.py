@@ -363,8 +363,9 @@ class GuiGateTests(unittest.TestCase):
     """Static: every KITT LINK path that sends or changes state calls the D-497 gate; stops never do."""
 
     GATED = ("start_lap", "run_selected", "mute_toggled", "open_throttle", "halt_ack_clicked", "eye_apply",
-             "eye_clicked", "roster_edit", "admin_allowed", "console_order")
-    ORDERS = ("place", "cancel", "requeue", "answer")
+             "eye_clicked", "roster_edit", "admin_allowed", "console_order", "acknowledge_alarms",
+             "acknowledge_stops")
+    ORDERS = ("place", "cancel", "requeue", "answer", "switch_place")
 
     def setUp(self) -> None:
         self.fns, self.tree = _functions("link_monitor_gui.py")
@@ -388,6 +389,18 @@ class GuiGateTests(unittest.TestCase):
         self.assertGreaterEqual(self.calls(methods["place"], "self.refused"), 3)
         # requeue: at the start, and again after its question (D-497)
         self.assertGreaterEqual(self.calls(methods["requeue"], "self.refused"), 2)
+        # a place's switch: the module asks the gate again just before it writes
+        self.assertIn("self.session.may_output", ast.unparse(methods["switch_place"]))
+        # Cancel beside a clock goes through cancel, which asks before and after its question
+        self.assertEqual(self.calls(methods["cancel_clock"], "self.cancel"), 1)
+        self.assertGreaterEqual(self.calls(methods["cancel"], "self.refused"), 2)
+
+    def test_acknowledging_passes_the_gate_on(self) -> None:
+        """The alarm log and stop_ack.json are written by modules that ask session.may_output themselves."""
+        for name in ("acknowledge_alarms", "acknowledge_stops"):
+            call = next(n for n in ast.walk(self.fns[name]) if isinstance(n, ast.Call)
+                        and ast.unparse(n.func) == f"panels.{name}")
+            self.assertEqual(ast.unparse(call.args[-1]), "session.may_output")
 
     def test_lap_input_needs_developer_and_not_read_only(self) -> None:
         source = (PI / "link_monitor_gui.py").read_text(encoding="utf-8")

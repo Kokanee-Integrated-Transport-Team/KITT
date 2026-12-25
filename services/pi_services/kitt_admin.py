@@ -273,7 +273,8 @@ class AdminSession:
         self.audit("output_refused", what=what, reason=reason)    # not strict: nothing changed
         return (f"Refused: {what}. This KITT LINK session is remote ({reason}), so it is view only in every "
                 "mode (D-497): no train control, turnout or servo moves, orders, MUTE, HALT acknowledgements, "
-                "blocks confirmed by eye, requeues or restores. Every stop still works (D-495).")
+                "blocks confirmed by eye, requeues, restores, alarm or stop acknowledgements or place switches. "
+                "Every stop still works (D-495).")
 
     def remaining_s(self, now: Optional[float] = None) -> float:
         """Seconds left before the idle re-lock (0 when admin mode is off). In developer mode, before
@@ -484,7 +485,8 @@ Lines = Union[str, Iterable[str]]
 class ConsoleData:
     """Callbacks the GUI supplies. Any may be None: the command then says it is not available.
 
-    status, locos, stats: () -> text (one string or a list of lines).
+    status, locos, stats, alarms, stops, mode: () -> text (one string or a list of lines). The last three
+    only read what the Alarms and Run mode tabs show.
     users: () -> the saved user names.
     order: (qty, name, new) -> text, or (ok, text) to colour the reply green or red. ``new`` is True when
     the name is to be added as a new user;
@@ -500,6 +502,9 @@ class ConsoleData:
     order: Optional[Callable[[int, str, bool], Union[Lines, Tuple[bool, Lines]]]] = None
     stats: Optional[Callable[[], Lines]] = None
     order_check: Optional[Callable[[int], Optional[Tuple[str, int, str]]]] = None
+    alarms: Optional[Callable[[], Lines]] = None
+    stops: Optional[Callable[[], Lines]] = None
+    mode: Optional[Callable[[], Lines]] = None
 
 
 @dataclass
@@ -533,6 +538,9 @@ def md_escape(text: str) -> str:
 HELP = (
     ("help", "this list"),
     ("status", "what KITT LINK sees now"),
+    ("alarms", "what is wrong, or was wrong (acknowledge on the Alarms tab)"),
+    ("stops", "why the layout stopped, and the first step"),
+    ("mode", "the run mode and the acceptance tests"),
     ("locos", "the locos on the roster"),
     ("users", "the saved names for beer orders"),
     ("order <qty> <name>", "order beer for a name (asks before adding a new name)"),
@@ -684,6 +692,7 @@ class Console:
             "users": self._users, "order": self._order, "stats": self._stats, "clear": self._clear,
             "whoami": self._whoami, "admin": self._admin, "dev": self._dev, "exit": self._exit, "leave": self._exit,
             "yes": self._yes, "y": self._yes,
+            "alarms": self._alarms, "stops": self._stops, "mode": self._mode,
         }.get(name)
         if handler is None:
             return self._error(f"{md_escape(words[0])}: unknown command. Type `help` for the list.", now)
@@ -728,6 +737,15 @@ class Console:
 
     def _stats(self, _args: List[str], now: float) -> ConsoleResult:
         return self._call(self.data.stats, "Statistics", now)
+
+    def _alarms(self, _args: List[str], now: float) -> ConsoleResult:
+        return self._call(self.data.alarms, "The alarm list", now)
+
+    def _stops(self, _args: List[str], now: float) -> ConsoleResult:
+        return self._call(self.data.stops, "The stop list", now)
+
+    def _mode(self, _args: List[str], now: float) -> ConsoleResult:
+        return self._call(self.data.mode, "The run mode", now)
 
     def _saved_names(self) -> List[str]:
         return [str(n) for n in self.data.users()] if self.data.users is not None else []

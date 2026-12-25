@@ -237,6 +237,17 @@ class ConsoleTests(AdminBase):
         self.assertEqual(self.c.feed(GOOD).kind, ka.KIND_OK)
         self.assertEqual(self.c.feed("exit").kind, ka.KIND_OK)
 
+    def test_alarms_stops_and_mode_only_read(self) -> None:
+        self.assertIn("not available here", self.text(self.c.feed("alarms")))          # no callback
+        for word in ("alarms", "stops", "mode"):
+            setattr(self.c.data, word, lambda w=word: [f"# {w}", "- one line"])
+            result = self.c.feed(word)
+            self.assertEqual((result.lines, result.kind, result.action), ([f"# {word}", "- one line"], "", None))
+            self.assertIn(f"- `{word}`", "\n".join(self.c.feed("help").lines))
+        self.assertEqual(self.c.feed("alarms ack").lines, ["# alarms", "- one line"])   # nothing to acknowledge with
+        self.c.data.stops = lambda: 1 / 0
+        self.assertIn("The stop list failed", self.text(self.c.feed("stops")))
+
     def test_an_order_reply_with_ok_is_coloured(self) -> None:
         """KITT LINK's order callback answers (ok, text): the Console colours it green or red."""
         replies = iter([(True, "Order 7 queued."), (False, "Not ordered: the queue file is damaged.")])
