@@ -46,12 +46,12 @@ def text(x, y, t, a='middle', z=14, w=400, c='#3f4043', e=''):
 W, H = 1100, 932
 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="D-DIN, Bahnschrift, Segoe UI, Arial, sans-serif"><title>KITT layout and its three phases</title><rect width="{W}" height="{H}" fill="#fff"/>')
 text(30, 40, 'THE LAYOUT IN THREE PHASES', 'start', 24, 400, MUTE)
-text(30, 64, 'Seen from above. Not measured on site yet: every length is an estimate.', 'start', 15)
+text(30, 64, ('Plan view' if NEXT else 'Seen from above') + '. Not measured on site yet: every length is an estimate.', 'start', 15)
 K = 1.247
 o.append(f'<g transform="translate({30 - 74.5 * K + 1:.1f} {82 - 120 * K + 1:.1f}) scale({K})">')
 o.append('<g fill="none" stroke="#d3d4d7" stroke-width="2.5"><path d="M478 554.5 H74.5 V120 H907.2 V495.1 H601 V484 M601 455 V348.8"/><path d="M74.5 554.5 V405 H478 V554.5"/><path d="M800.1 120 V277.3 H907.2"/></g>')
 rm = ' letter-spacing=".08em"'
-for x, y, t in ((330, 350, 'WORKSTATIONS'), (670, 230, 'LOUNGE'), (840, 222, 'WELLNESS'), (840, 234, 'ROOM'), (276, 486, 'OFFICES AND BOARDROOM'), (610, 528, 'ARRIVAL'), (672, 402, 'KITCHEN')):
+for x, y, t in ((340 if NEXT else 330, 346 if NEXT else 350, 'WORKSTATIONS'), (670, 230, 'LOUNGE'), (840, 222, 'WELLNESS'), (840, 234, 'ROOM'), (276, 486, 'OFFICES AND BOARDROOM'), (610, 528, 'ARRIVAL'), (672, 402, 'KITCHEN')):
     text(x, y, t, z=10, c='#9b9ca1', e=rm)
 for n in (3, 2, 1):
     o.append(f'<g fill="none" stroke="{C[n]}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">' + ''.join(f'<path d="{P[k]}"/>' for k in PH[n]) + '</g>')
@@ -73,7 +73,12 @@ text(841, 368, 'CRESTON', 'end', 12.5, 700, INK); text(841, 425, 'NELSON', 'end'
 for x, y, t in ((820, 132, 'A'), (872, 200, 'B'), (579.5, 401, 'C'), (302, 397, 'D')):
     o.append(f'<rect x="{x - 7.5}" y="{y - 7.5}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>')
     text(x, y + 4, t, z=11, w=600)
-text(130, 280, 'BC Rail Port Line', 'start', 12.5, 600, C[3]); text(572, 288, 'wye, FORT LANGLEY', 'middle', 11.5, 600, C[1]); text(330, 330, 'passing sidings', 'middle', 9.5)
+text(130, 280, 'BC Rail Port Line', 'start', 12.5, 600, C[3]); text(568 if NEXT else 572, 288, 'FORT LANGLEY' if NEXT else 'wye, FORT LANGLEY', 'middle', 11.5, 600, C[1])
+if NEXT:  # length that stands clear of the turnouts (marks of the map page), rounded down
+    text(545, 340, 'wye', 'middle', 11.5, 600, C[1])
+    text(340, 328, 'passing siding, fits 7.4 m', 'middle', 9.5); text(340, 362, 'passing siding, fits 9.6 m', 'middle', 9.5)
+    text(841, 379.5, 'siding, fits 0.7 m', 'end', 9.5); text(841, 436.5, 'siding, fits 0.6 m', 'end', 9.5)
+else: text(330, 330, 'passing sidings', 'middle', 9.5)
 text(650, 463, 'Nelson Line', 'start', 12.5, 600, C[1]); text(755, 250, 'Windermere Line', 'end', 12.5, 600, C[2])
 o.append(f'<path d="M{700} 540H{700 + 36.1 * 5}M700 536V544M{700 + 36.1 * 5} 536V544" stroke="{INK}" stroke-width="1.4" fill="none"/>')
 text(700 + 36.1 * 2.5, 534, 'about 5 m', z=10)
@@ -105,6 +110,9 @@ text(30, 887, 'Each phase includes the ones before it.', 'start', 13)
 o.append(f'<circle cx="290" cy="882.5" r="5" fill="#fff" stroke="{INK}" stroke-width="2"/>'); text(301, 887, 'turnout', 'start', 13)
 o.append(f'<circle cx="372" cy="882.5" r="5.4" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="372" cy="882.5" r="2.2" fill="#d8121f"/>'); text(384, 887, 'turnout roughed in during Phase 1, not used yet, its signal stays red', 'start', 13)
 o.append(f'<rect x="30" y="898" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>'); text(52, 910, 'possible place for a beer stop: A and B for loading or unloading, C and D for unloading', 'start', 13)
+if NEXT:
+    text(1070, 887, 'fits: the longest train that can wait there', 'end', 13)
+    text(1070, 910, 'Our trains: beer 0.45 m, passenger 4.7 m, freight 5.1 m', 'end', 13)
 o.append('</svg>')
 out = os.path.join(D, 'report', 'fig', 'layout-map.svg') if not NEXT else os.path.join(D, 'layout-map-next.svg')
 io.open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(o)); print(out)
