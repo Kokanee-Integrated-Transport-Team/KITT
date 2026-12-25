@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 966" width="1100" height="966" font-family="D-DIN, Bahnschrift, Segoe UI, Arial, sans-serif"><title>KITT turnout signals</title><rect width="1100" height="966" fill="#fff"/>
+<text x="30" y="40" text-anchor="start" font-size="24" font-weight="400" fill="#6c6d6f">TURNOUT SIGNALS</text>
+<text x="30" y="64" text-anchor="start" font-size="15" font-weight="400" fill="#3f4043">Each signal has only the lights it needs. A red mark on the track is where the train stops. Not to scale.</text>
+<rect x="30" y="84" width="560" height="122" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="46" y="108" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">The lights follow CROR</text>
+<text x="46" y="130" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">CROR is the Canadian Rail Operating Rules, the rule book from Transport Canada for</text>
+<text x="46" y="148" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">running trains in Canada. Its signals tell the driver how fast to go. KITT uses four:</text>
+<text x="46" y="166" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">normal speed, slow, creep and stop. The rule number is under each light. Rays mean</text>
+<text x="46" y="184" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">the light flashes. A signal with no lights on means stop (rule 27).</text>
+<g fill="none" stroke="#2b2c30" stroke-width="6" stroke-linecap="round"><path d="M40 312H1060"/><path d="M455 312C535 312 560 394 640 394H1060"/></g>
+<text x="48" y="298" text-anchor="start" font-size="14" font-weight="400" fill="#3f4043">single track</text>
+<text x="1056" y="335" text-anchor="end" font-size="15" font-weight="600" fill="#3f4043">main</text>
+<text x="1056" y="381" text-anchor="end" font-size="15" font-weight="600" fill="#3f4043">siding</text>
+<text x="498" y="298" text-anchor="middle" font-size="14" font-weight="400" fill="#3f4043">turnout</text>
+<path d="M372 301V323" stroke="#d8121f" stroke-width="3.4"/>
+<path d="M690 301V323" stroke="#d8121f" stroke-width="3.4"/>
+<path d="M690 383V405" stroke="#d8121f" stroke-width="3.4"/>
+<g transform="translate(372 327) scale(0.62)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<text x="392" y="362" text-anchor="start" font-size="15" font-weight="600" fill="#0000dd">Entry signal</text>
+<path d="M88 333H124.0" stroke="#8485dd" stroke-width="2" fill="none"/><path d="M132 333L122 329.8V336.2Z" fill="#8485dd"/>
+<text x="110" y="353" text-anchor="middle" font-size="13" font-weight="400" fill="#8485dd">direction of travel</text>
+<g transform="translate(690 246) scale(0.62)"><rect x="-2" y="44" width="4" height="39" fill="#808183"/><rect x="-10" y="82" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-7.5" y="51" width="15" height="15" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2c30">A</text><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<text x="708" y="270" text-anchor="start" font-size="15" font-weight="600" fill="#0000dd">Main signal</text>
+<path d="M922 291H886.0" stroke="#8485dd" stroke-width="2" fill="none"/><path d="M878 291L888 287.8V294.2Z" fill="#8485dd"/>
+<text x="900" y="280" text-anchor="middle" font-size="13" font-weight="400" fill="#8485dd">direction of travel</text>
+<g transform="translate(690 409) scale(0.62)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<text x="708" y="432" text-anchor="start" font-size="15" font-weight="600" fill="#0000dd">Siding signal</text>
+<path d="M922 415H886.0" stroke="#8485dd" stroke-width="2" fill="none"/><path d="M878 415L888 411.8V418.2Z" fill="#8485dd"/>
+<text x="900" y="435" text-anchor="middle" font-size="13" font-weight="400" fill="#8485dd">direction of travel</text>
+<rect x="30" y="436" width="560" height="206" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="46" y="460" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">Entry signal: two ways to go, two sets</text>
+<g transform="translate(66 472) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<text x="66" y="580" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Stop</text>
+<text x="66" y="596" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 439</text>
+<g transform="translate(142 472) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<text x="142" y="580" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Main: go</text>
+<text x="142" y="596" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 405</text>
+<g transform="translate(240 472) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<text x="240" y="580" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Main: go, ready</text>
+<text x="240" y="595" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">to stop at the</text>
+<text x="240" y="610" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">next signal</text>
+<text x="240" y="626" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 411</text>
+<g transform="translate(344 472) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="84.5" r="5.6" fill="#55575b"/></g>
+<text x="344" y="580" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Main: go, slow</text>
+<text x="344" y="595" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">at the next</text>
+<text x="344" y="610" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">signal</text>
+<text x="344" y="626" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 409</text>
+<g transform="translate(436 472) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#19d267"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#55575b"/></g>
+<text x="436" y="580" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Another line,</text>
+<text x="436" y="595" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">like wellness:</text>
+<text x="436" y="610" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">go slowly</text>
+<text x="436" y="626" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 431</text>
+<g transform="translate(530 472) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="84.5" r="5.6" fill="#55575b"/><path d="M-13 70.5h-6M-12.4 65.5l-5 -3.4M-12.4 75.5l-5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 70.5h6M12.4 65.5l5 -3.4M12.4 75.5l5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
+<text x="530" y="580" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Siding: slowly,</text>
+<text x="530" y="595" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">ready to stop at</text>
+<text x="530" y="610" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">the next signal</text>
+<text x="530" y="626" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 435</text>
+<rect x="610" y="84" width="460" height="142" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="626" y="108" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">Main signal: one way to go, one set</text>
+<text x="626" y="134" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">The A plate</text>
+<text x="626" y="151" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">makes its red</text>
+<text x="626" y="168" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">a full stop.</text>
+<g transform="translate(762 118) scale(0.62)"><rect x="-2" y="44" width="4" height="39" fill="#808183"/><rect x="-10" y="82" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-7.5" y="51" width="15" height="15" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2c30">A</text><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<text x="762" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Stop</text>
+<text x="762" y="204" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 439</text>
+<g transform="translate(858 118) scale(0.62)"><rect x="-2" y="44" width="4" height="39" fill="#808183"/><rect x="-10" y="82" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-7.5" y="51" width="15" height="15" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2c30">A</text><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/></g>
+<text x="858" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Go</text>
+<text x="858" y="204" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 405</text>
+<g transform="translate(982 118) scale(0.62)"><rect x="-2" y="44" width="4" height="39" fill="#808183"/><rect x="-10" y="82" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-7.5" y="51" width="15" height="15" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2c30">A</text><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/></g>
+<text x="982" y="188" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Go, ready to stop</text>
+<text x="982" y="203" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">at the next signal</text>
+<text x="982" y="219" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 411</text>
+<rect x="610" y="470" width="460" height="172" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="626" y="494" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">Siding signal: one way to go, one set</text>
+<text x="626" y="514" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A low signal, because the way out bends: always slow.</text>
+<g transform="translate(680 530) scale(0.72)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<text x="680" y="588" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Stop</text>
+<text x="680" y="604" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 439</text>
+<g transform="translate(820 530) scale(0.72)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/></g>
+<text x="820" y="588" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Go slowly</text>
+<text x="820" y="604" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 431</text>
+<g transform="translate(965 530) scale(0.72)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><path d="M-13 22.5h-6M-12.4 17.5l-5 -3.4M-12.4 27.5l-5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 22.5h6M12.4 17.5l5 -3.4M12.4 27.5l5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
+<text x="965" y="588" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Slowly, ready to stop</text>
+<text x="965" y="603" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">at the next signal</text>
+<text x="965" y="619" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 435</text>
+<rect x="30" y="654" width="520" height="296" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="46" y="678" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">Two turnouts end to end</text>
+<text x="46" y="697" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Main: two sets, because the train can run straight on or bend off.</text>
+<text x="46" y="714" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Siding: one low set, because every way out bends.</text>
+<g fill="none" stroke="#2b2c30" stroke-width="5" stroke-linecap="round"><path d="M50 786H385"/><path d="M50 830H122C160 830 164 786 202 786"/><path d="M233 786C271 786 275 830 313 830H385"/></g>
+<path d="M112 778V794" stroke="#d8121f" stroke-width="3.4"/>
+<path d="M112 822V838" stroke="#d8121f" stroke-width="3.4"/>
+<g transform="translate(112 726) scale(0.4)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(112 840) scale(0.4)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<path d="M323 778V794" stroke="#d8121f" stroke-width="3.4"/>
+<path d="M323 822V838" stroke="#d8121f" stroke-width="3.4"/>
+<g transform="translate(323 726) scale(0.4)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(323 840) scale(0.4)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<text x="217" y="761" text-anchor="middle" font-size="13" font-weight="400" fill="#3f4043">no room for</text>
+<text x="217" y="776" text-anchor="middle" font-size="13" font-weight="400" fill="#3f4043">entry signals</text>
+<path d="M54 773H82.0" stroke="#8485dd" stroke-width="2" fill="none"/><path d="M90 773L80 769.8V776.2Z" fill="#8485dd"/>
+<path d="M381 773H353.0" stroke="#8485dd" stroke-width="2" fill="none"/><path d="M345 773L355 769.8V776.2Z" fill="#8485dd"/>
+<text x="48" y="851" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">loading</text>
+<text x="48" y="866" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">siding</text>
+<text x="394" y="851" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">unloading</text>
+<text x="394" y="866" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">siding</text>
+<g transform="translate(402 736) scale(0.36) translate(-556 -140)" fill="none" stroke-width="9"><path stroke="#b9babf" stroke-dasharray="14 9" d="M734 296Q760.5 296 760.5 270V167.6Q760.5 147.5 780.6 147.5H871Q891.4 147.5 891.4 167.6V318"/><path stroke="#6c6d6f" d="M608 296H871Q891.4 296 891.4 316V450Q891.4 469.8 871 469.8H586Q568 469.8 568 452V336Q568 296 608 296Z"/><path stroke="#6c6d6f" d="M891.4 330C891.4 340 871 343 871 353V361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409V417C871 427 891.4 430 891.4 440"/><g stroke="#2b2c30" stroke-width="9" stroke-linecap="round"><path d="M891.4 250V346"/><path d="M856 296H871Q891.4 296 891.4 316"/><path d="M891.4 330C891.4 340 871 343 871 353"/><path d="M891.4 366V404"/><path d="M871 361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409"/></g></g>
+<circle cx="522.7" cy="824.2" r="2.6" fill="#0000dd" stroke="#fff" stroke-width="1"/><circle cx="536.7" cy="827.2" r="8.5" fill="#0000dd"/>
+<text x="536.7" y="831.4" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">1</text>
+<circle cx="522.7" cy="801.5" r="2.6" fill="#0000dd" stroke="#fff" stroke-width="1"/><circle cx="536.7" cy="798.5" r="8.5" fill="#0000dd"/>
+<text x="536.7" y="802.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">2</text>
+<text x="462.48" y="828.16" text-anchor="middle" font-size="12.5" font-weight="400" fill="#3f4043">kitchen</text>
+<text x="437.64" y="765.52" text-anchor="middle" font-size="12.5" font-weight="400" fill="#3f4043">wellness</text>
+<circle cx="54" cy="883.5" r="8" fill="#0000dd"/>
+<text x="54" y="887.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">1</text>
+<text x="68" y="888" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Between ELEV-LOAD-01 and ELEV-UNLOAD-01, on the east side of the kitchen.</text>
+<circle cx="54" cy="901.5" r="8" fill="#0000dd"/>
+<text x="54" y="905.7" text-anchor="middle" font-size="11.5" font-weight="600" fill="#fff">2</text>
+<text x="68" y="906" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Where the wellness line joins. There the wellness line runs straight (two sets)</text>
+<text x="68" y="922" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">and the kitchen line bends (one low set). Wellness stays red until Phase 2.</text>
+<text x="68" y="940" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Phase 3: where the north sidings meet the wye, on the siding side only.</text>
+<rect x="562" y="654" width="190" height="296" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="578" y="678" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">Beer sidings</text>
+<text x="578" y="697" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">For the beer train only.</text>
+<g transform="translate(612 712) scale(0.66)"><rect x="-2" y="92" width="4" height="39" fill="#808183"/><rect x="-10" y="130" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/><path d="M-13 84.5h-6M-12.4 79.5l-5 -3.4M-12.4 89.5l-5 3.4" stroke="#d8121f" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 84.5h6M12.4 79.5l5 -3.4M12.4 89.5l5 3.4" stroke="#d8121f" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
+<g transform="translate(702 755) scale(0.66)"><rect x="-2" y="44" width="4" height="10" fill="#808183"/><rect x="-10" y="53" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><path d="M-13 36.5h-6M-12.4 31.5l-5 -3.4M-12.4 41.5l-5 3.4" stroke="#d8121f" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 36.5h6M12.4 31.5l5 -3.4M12.4 41.5l5 3.4" stroke="#d8121f" stroke-width="1.8" stroke-linecap="round" fill="none"/></g>
+<text x="612" y="818" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Creep in</text>
+<text x="612" y="834" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 438</text>
+<text x="702" y="818" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">Creep out</text>
+<text x="702" y="834" text-anchor="middle" font-size="12.5" font-weight="400" fill="#6c6d6f">Rule 438</text>
+<text x="578" y="858" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Otherwise: stop.</text>
+<text x="578" y="875" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Trains on the main see</text>
+<text x="578" y="892" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">the normal lights. Each</text>
+<text x="578" y="909" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">barrier arm has its own</text>
+<text x="578" y="926" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">signal, not shown here.</text>
+<rect x="764" y="654" width="306" height="296" rx="5" fill="#f7f7f9" stroke="#d9dade"/>
+<text x="780" y="678" text-anchor="start" font-size="15" font-weight="600" fill="#3f4043">The three kinds of mast</text>
+<path d="M784 818H1050" stroke="#a4793f" stroke-width="6"/>
+<path d="M826 812V832" stroke="#808183" stroke-width="3.5" fill="none"/><rect x="824.2" y="706.0" width="3.6" height="88.0" fill="#808183"/>
+<g transform="translate(826 686.0) scale(0.9)"><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<rect x="804" y="793" width="44" height="22" rx="3" fill="#e9e9eb" stroke="#6c6d6f" stroke-width="1.5"/>
+<rect x="807.5" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="814.1" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="820.7" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="827.3" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="833.9" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="840.5" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<text x="826" y="846" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">entry</text>
+<path d="M917 812V832" stroke="#808183" stroke-width="2.5" fill="none"/><rect x="915.2" y="749.2" width="3.6" height="44.8" fill="#808183"/>
+<g transform="translate(917 729.2) scale(0.9)"><rect x="-7.5" y="51" width="15" height="15" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2b2c30">A</text><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<rect x="895" y="793" width="44" height="22" rx="3" fill="#e9e9eb" stroke="#6c6d6f" stroke-width="1.5"/>
+<rect x="908.4" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="915.0" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="921.6" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<text x="917" y="846" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">main</text>
+<path d="M1008 812V832" stroke="#808183" stroke-width="2.5" fill="none"/><rect x="1006.2" y="763.6" width="3.6" height="30.4" fill="#808183"/>
+<g transform="translate(1008 743.6) scale(0.9)"><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<rect x="986" y="793" width="44" height="22" rx="3" fill="#e9e9eb" stroke="#6c6d6f" stroke-width="1.5"/>
+<rect x="999.4" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="1006.0" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<rect x="1012.6" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>
+<text x="1008" y="846" text-anchor="middle" font-size="13" font-weight="600" fill="#3f4043">siding</text>
+<text x="780" y="865.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">5 mm lights, each with a resistor in the foot.</text>
+<text x="780" y="880.6" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Soldered at the bench, wired to the turnout box.</text>
+<text x="780" y="896.2" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Normal turnout: 6 + 3 + 3 = 12 lights.</text>
+<text x="780" y="911.8" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Turnout box: one Arduino Mega, 68 usable pins.</text>
+<text x="780" y="927.4" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Planned: 54 used, 14 spare. Lights take 16 of</text>
+<text x="780" y="943.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">the 54: 12 signal lights and 4 block lights.</text>
+</svg>

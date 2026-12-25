@@ -1,0 +1,27 @@
+<section class="page">
+<h1>Signals at the turnouts</h1>
+<p class="lead">Every turnout gets small signal lights beside the track. They show people, and anyone driving by hand, whether a train may go, how fast, and where it must stop.</p>
+<h2>What we propose</h2>
+<table><tr><th>Signal</th><th>Stands</th><th>Lights</th><th>Why</th></tr>
+<tr><td><b>Entry</b></td><td>before the turnout</td><td>two sets, 6 lights</td><td>the train can go two ways</td></tr>
+<tr><td><b>Main</b></td><td>on the main track</td><td>one set, 3 lights, and an A plate</td><td>one way to go</td></tr>
+<tr><td><b>Siding</b></td><td>on the siding</td><td>one low set, 3 lights</td><td>one way to go, always slow</td></tr></table>
+<p>A normal turnout has 3 signals and 12 lights. No signal has a light that it can never use.</p>
+<h2>The rule book</h2>
+<p>The lights follow CROR, the Canadian Rail Operating Rules. This is Transport Canada's rule book for running trains in Canada. We use the version of January 28, 2025. The rule number is printed under each light on the next page.</p>
+<h2>How they are made</h2>
+<ul><li>The masts are 3D printed. One turnout needs 16 printed parts, laid out on 150 x 110 mm.</li>
+<li>All soldering is done at the bench. The wires run through the hollow mast to a small resistor for each light, then through the shelf to the turnout box. There is no plug at the mast.</li>
+<li>The turnout box is one Arduino Mega. The plan uses 54 of its 68 usable pins and leaves 14 spare. The lights use 16 pins: 12 for the signals and 4 for the block lights.</li></ul>
+<h2>What the lights do not do</h2>
+<p>The lights show what the control system has decided. They do not hold a train back. The control system does that, even if a light fails.</p>
+<h2>Still to do</h2>
+<ul><li>Measure one light, print one test housing and build one mast.</li>
+<li>Test the cable on the bench. A damaged cable must not show a false green.</li>
+<li>Change the signal software, which was written for three sets on every mast.</li>
+<li>Design the signals at the barrier arms of the beer sidings, and the wye.</li></ul>
+<p class="note">Nothing here is printed, built or tested yet. Sizes come from a 3D model.</p>
+</section>
+<section class="wide"><img src="fig/turnout-signals.svg" alt="The lights of the entry, main and siding signals, with their CROR rule numbers"></section>
+<section class="wide"><img src="fig/signal-parts.png" alt="The printed parts of the three masts and their print layout"></section>
+<section class="wide"><img src="fig/signal-wiring.png" alt="An entry mast cut open to show its wires, the order of wires in the cable and the pins of the turnout box"></section>
