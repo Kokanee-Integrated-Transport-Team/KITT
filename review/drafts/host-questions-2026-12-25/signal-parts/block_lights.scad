@@ -1,7 +1,9 @@
 // KITT block lights, third draft (2026-12-25): six 5 mm lights in a row, one fixture per block.
-// P power (blue, host 2026-12-25): lit while the box has power and its program runs, so a dark P means: do not trust the others.
-// Seen from the aisle, left to right: P, a wider gap, 1 current (white, wired to the BD20 track detector), 2 sensor and 3 logic (white, turnout box),
-// a wider gap, 4 computer lost and 5 controller lost (red, self-flashing, fed by the rest contact of the keep-alive relay).
+// Colours as in real life (host 2026-12-25): 1 and 2 red (track occupied, as on a control panel), 3 white (route planned),
+// 4 and 5 yellow (fault, Ron's choice), P lunar white (as the power light of a crossing cabinet).
+// P power: lit while the box has power and its program runs, so a dark P means: do not trust the others.
+// Seen from the aisle, left to right: P, a wider gap, 1 current (red, wired to the BD20 track detector), 2 sensor (red) and 3 logic (white, turnout box),
+// a wider gap, 4 computer lost and 5 controller lost (yellow, self-flashing, fed by the rest contact of the keep-alive relay).
 // 9 wires in the mast: 1 and 5 have a pair each, P and 2 to 4 share +5 V. 5 resistors in the foot; the one of light 5 sits in the
 // turnout box, before the cable, so a cable fault cannot feed the always-on 5 V into the light supply. Lies in a row, so nobody takes it for a signal, which stands upright.
 // Replaces the one-piece body of hardware/3d/block-lights/block_lights.scad: its head hung over the print bed and its front wall was thin.
