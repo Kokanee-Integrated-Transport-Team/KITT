@@ -364,6 +364,18 @@ class LapLauncherTests(Tmp):
         })
         self.assertEqual(ldb.running_laps(root), [10])
 
+    def test_whether_a_run_moves_a_train_now(self) -> None:
+        lap = ["python3", "-m", "services.pi_services.lap_scheduler", "supervised"]
+        guardian = ["/usr/bin/python3", "-m", "services.pi_services.drive_guardian", "--port-fd", "3"]
+        moves = (lap, lap + ["--drive", "--loco", "645"], guardian)
+        still = (lap + ["--drive", "--simulate"], lap[:3] + ["serve"], ["vim", guardian[2]], ["python3", "-m"], [])
+        for argv in moves + still:
+            with self.subTest(argv):
+                self.assertIs(ldb.is_run(argv), argv in moves)
+        self.assertIs(ldb.run_state(self.fake_proc(dict(enumerate(still, 10)))), False)
+        self.assertIs(ldb.run_state(self.fake_proc({30: guardian})), True)     # the drive died, its guardian goes on
+        self.assertIsNone(ldb.run_state("/no/such/folder"))            # not known, never "no run"
+
     def test_stop_sends_sigint_only_to_laps(self) -> None:
         root = self.fake_proc({
             10: ["python3", "-m", "services.pi_services.lap_scheduler", "supervised"],
@@ -481,16 +493,20 @@ class MuteStateTests(Tmp):
 
     def test_mute_line_says_where_it_went(self) -> None:
         reach = ldb.MuteReach({6313: 8}, not_reached=[645], skipped=[3176])
-        line, tip = gui.mute_markup(True, reach, [42], (True, True), None)
-        self.assertIn("not reached yet: 645", line)
+        head, line, warnings, tip = gui.mute_markup(True, reach, [42], (True, True), None, "not saved: disk full")
+        self.assertIn("SOUND MUTED", head)
         self.assertIn("sent to the running lap", line)
-        self.assertIn("3176", line)
+        for text in ("not reached yet: 645", "skipped: 3176", "not saved: disk full"):
+            self.assertIn(text, warnings)       # a warning is never in the text that gives way
+            self.assertNotIn(text, line)
         self.assertIn("Skipped", tip)
-        line, _ = gui.mute_markup(True, reach, [], None, None)
+        _, line, _, _ = gui.mute_markup(True, reach, [], None, None)
         self.assertIn("next supervised lap applies it", line)
-        line, _ = gui.mute_markup(False, reach, [42], (True, False), None)
+        head, line, warnings, _ = gui.mute_markup(False, ldb.MuteReach({6313: 8}), [42], (True, False), None)
+        self.assertIn("Sound on", head)
+        self.assertEqual(warnings, "")
         self.assertIn("not listening", line)
-        line, _ = gui.mute_markup(True, ldb.MuteReach({}, skipped=[3176]), [], None, None)
+        _, line, _, _ = gui.mute_markup(True, ldb.MuteReach({}, skipped=[3176]), [], None, None)
         self.assertIn("no loco", line)
 
     def test_last_mute_command_seen(self) -> None:

@@ -39,6 +39,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 PREFS = REPO / "services" / "data" / "link_debug.json"
 LAP_MODULE = "services.pi_services.lap_scheduler"
 LAP_COMMAND = "supervised"
+GUARDIAN_MODULE = "services.pi_services.drive_guardian"
 TERMINAL = "lxterminal"
 TERMINAL_TITLE = "KITT supervised lap"
 MUTE_STATE_NAME = "mute_state.json"          # kitt_mute.STATE_FILE's name
@@ -133,6 +134,23 @@ def running_laps(proc_root: str = "/proc") -> List[int]:
     except OSError:
         return []
     return [pid for pid in pids if is_lap(_read_argv(pid, proc_root))]
+
+
+def is_run(argv: Optional[Sequence[str]]) -> bool:
+    """True for a program that moves a train or holds one: the supervised lap or drive (``supervised --drive``),
+    or the drive's guardian, which goes on when the drive has died. False for a simulation: nothing moves."""
+    if is_lap(argv):
+        return "--simulate" not in argv
+    return bool(argv) and "-m" in argv and list(argv)[list(argv).index("-m") + 1:][:1] == [GUARDIAN_MODULE]
+
+
+def run_state(proc_root: str = "/proc") -> Optional[bool]:
+    """Whether a supervised lap or drive runs now. None, never False, when the programs cannot be listed."""
+    try:
+        pids = [int(e) for e in os.listdir(proc_root) if e.isdigit()]
+    except OSError:
+        return None
+    return any(is_run(_read_argv(pid, proc_root)) for pid in pids)
 
 
 def stop_laps(proc_root: str = "/proc",

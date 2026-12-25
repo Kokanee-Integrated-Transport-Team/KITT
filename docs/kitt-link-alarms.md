@@ -1,7 +1,37 @@
-# KITT LINK: an Alarms tab (design)
+# KITT LINK: an Alarms tab
 
-Status: **design only, nothing built.** For the owner's approval. View only: nothing on the tab changes or
-resets anything on the layout.
+Status: **built, not yet seen on the Pi.** View only: nothing on the tab changes or resets anything on the
+layout. The questions in section 7 are still open; the recommended answers are built.
+
+What is built, and where:
+
+| Part | Where |
+|---|---|
+| The alarms, the log, acknowledging | `services/pi_services/link_alarms.py` |
+| The stop panel and banner (why the layout stopped, the first step, who was called) | `services/pi_services/link_stops.py` |
+| Both together, once a second, for the window and the Console | `services/pi_services/link_panels.py` |
+| How to use the tab, and the file formats | [link-monitor.md](link-monitor.md), "Alarms tab" |
+
+Sources today: the rows of section 3.1. A guardian takeover is read from the drive log, not from the CSB1
+link. Not built, and shown as "source not built": the sources of section 3.2, and the stop buttons, hatches,
+lifts and the operator call of the stop panel.
+
+Different from the design below:
+
+- The count along the top reads "no alarms seen", not "no alarms": KITT LINK cannot know that there are none.
+- The **Show in…** buttons and notifications (section 6, step 5) are not built.
+- A track overload that starts and ends between two checks, one second apart, raises no alarm.
+- A CSB1 restart always raises an alarm, unless a program had just opened its port or asked for its status. The
+  text says whether a lap or drive was seen running. A run that ended because of the restart can be gone before
+  KITT LINK looks.
+- An active alarm loses its acknowledgement when something new joins it: another unknown block, another HALT
+  reason, another warning.
+- A damaged alarm log, a lap or drive log that cannot be read whole, and a stop or button record that is old or
+  damaged are alarms too. A record that then disappears ends no alarm ("ACTIVE, not known now"): only a fresh
+  record clears it.
+- A line that KITT LINK could not write to its own log is an alarm also when the failure is over within the
+  second. The header then keeps "N lines not written to the log since KITT LINK started" until KITT LINK closes.
+- The alarm log has one keeper. A second KITT LINK window works from memory and acknowledges nothing.
 
 The owner's request (2026-12-12, through Mom): "have someon start working on an alrams tab for kitt link".
 
@@ -17,7 +47,8 @@ when it was last seen, whether it is still going, and what to do.
 ### 2.1 Along the top, on every tab
 
 An **alarm count** beside MUTE: "⚠ 2 ALARMS" in red when any **critical** alarm is active and not
-acknowledged, amber for warnings only, grey "no alarms" otherwise. Clicking it opens the Alarms tab.
+acknowledged, amber for warnings only, grey "no alarms" otherwise. Clicking it opens the Alarms tab. It stays
+there while the Monitor tab shows the planned full layout: the alarms are about the layout that KITT runs on.
 
 ### 2.2 The Alarms tab
 
@@ -112,7 +143,7 @@ alarm is raised, cleared, happens or is acknowledged (with who and the note). KI
 writes it. It is trimmed at start to the kept period (owner question 5). A line that can't be written is shown
 as an alarm of its own; the tab keeps working from memory.
 
-## 6. Build plan (small PRs, view only)
+## 6. Build plan (view only; steps 1 to 3 are built)
 
 1. **This design.**
 2. **`link_alarms.py`** with today's sources (3.1), the log and tests. No tab yet.
@@ -120,7 +151,7 @@ as an alarm of its own; the tab keeps working from memory.
 4. **More sources** as their features land (3.2).
 5. **Notifications** (sound, desktop notification), if the owner wants them.
 
-## 7. Questions for the owner
+## 7. Questions for the owner (open; the recommended answers are built)
 
 1. **Severities:** are the three levels (critical, warning, info) and the proposed level of each alarm in 3.1
    right?

@@ -167,7 +167,7 @@ def read_lap_settings(sketch: pathlib.Path) -> Tuple[Optional[int], Optional[int
 def read_supervised(path: pathlib.Path) -> List[LapRun]:
     runs = []
     try:
-        lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
+        lines = pathlib.Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
         return runs
     for line in lines:
