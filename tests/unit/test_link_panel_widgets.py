@@ -141,6 +141,9 @@ class AlarmTests(unittest.TestCase):
 
         self.asked = []
         self.tab = gui.alarms_tab_class()(lambda keys, note: self.asked.append((keys, note)) or (True, la.ACK_DONE))
+        window = Gtk.Window()                    # the question opens over the window the tab is in
+        window.add(self.tab)
+        self.addCleanup(window.destroy)
         self.alarms = la.demo_alarms()
         self.tab.update(self.alarms, self.alarms)
 

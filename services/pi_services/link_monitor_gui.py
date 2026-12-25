@@ -754,8 +754,8 @@ class OrdersTab:
     """The Orders tab, for everyone: where the order goes, the order clocks and the places' switches (admin
     mode), the Order beer box, the fridge line, the big-order question and the live beer queue with a Cancel
     button per open order. ``places_dir``: the folder with the places' switch changes, None in a demo, a replay
-    and a test picture (the defaults, and nothing can be switched). ``demo_panels``: made-up clocks. ``Gtk`` and ``Pango`` are passed in because
-    GTK is imported only when the window opens. ``changed`` is called after anything was ordered or
+    and a test picture (the defaults, and nothing can be switched). ``demo_panels``: made-up clocks.
+    ``Gtk`` and ``Pango`` are passed in because GTK is imported only when the window opens. ``changed`` is called after anything was ordered or
     cancelled (the Statistics tab and the Console's name list then update). ``admin`` says whether admin
     mode is on (only then can a released order be put back in the queue). ``session`` (KITT LINK's
     AdminSession, or None): putting an order back in the queue counts as admin activity and goes in the
