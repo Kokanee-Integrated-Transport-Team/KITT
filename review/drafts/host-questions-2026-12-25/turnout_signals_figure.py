@@ -87,7 +87,7 @@ travel(900, SY + 21, False, False)
 # entry
 card(30, 436, 560, 206)
 text(46, 460, 'Entry signal: two ways to go, two sets', 'start', 15, 600)
-for x, l, c, r in ((66, 'rr', ('Stop',), 439), (142, 'gr', ('Main: go',), 405), (240, 'yr', ('Main: go, ready', 'to stop at the', 'next signal'), 411), (344, 'yy', ('Main: go, slow', 'at the next', 'signal'), 409), (436, 'rg', ('To the', 'Windermere', 'Line: slowly'), 431), (530, 'rY', ('Siding: slowly,', 'ready to stop at', 'the next signal'), 435)):
+for x, l, c, r in ((66, 'rr', ('Stop',), 439), (142, 'gr', ('Main: go',), 405), (240, 'yr', ('Main: go, ready', 'to stop at the', 'next signal'), 411), (344, 'yy', ('Main: go, slow', 'at the next', 'signal'), 409), (436, 'rg', ('Siding: go', 'slowly'), 431), (530, 'rY', ('Siding: slowly,', 'ready to stop at', 'the next signal'), 435)):
     sets(x, 472, l, .66)
     caption(x, 580, c, r)
 
@@ -118,30 +118,29 @@ o.append(f'<g fill="none" stroke="{TRACK}" stroke-width="5" stroke-linecap="roun
 for x in (112, 323):
     stop(x, a, 8); stop(x, b, 8)
     sets(x, a - 60, 'rr', .4); sets(x, b + 10, 'r', .4, low=True)
-text(217, a - 25, 'no room for', z=13); text(217, a - 10, 'entry signals', z=13)
+text(217, a - 25, 'no train stops here:', z=13); text(217, a - 10, 'no entry signals', z=13)
 arrow(54, 90, a - 13, LIGHT, 2); arrow(381, 345, a - 13, LIGHT, 2)
-text(48, b + 21, 'loading', 'start', 13); text(48, b + 36, 'siding', 'start', 13)
-text(394, b + 21, 'unloading', 'end', 13); text(394, b + 36, 'siding', 'end', 13)
-K_ = .36
-mx, my = lambda x: 402 + (x - 556) * K_, lambda y: 736 + (y - 140) * K_
-o.append(f'<g transform="translate(402 736) scale({K_}) translate(-556 -140)" fill="none" stroke-width="9"><path stroke="#b9babf" stroke-dasharray="14 9" d="M734 296Q760.5 296 760.5 270V167.6Q760.5 147.5 780.6 147.5H871Q891.4 147.5 891.4 167.6V318"/>'
-         '<path stroke="#6c6d6f" d="M608 296H871Q891.4 296 891.4 316V450Q891.4 469.8 871 469.8H586Q568 469.8 568 452V336Q568 296 608 296Z"/><path stroke="#6c6d6f" d="M891.4 330C891.4 340 871 343 871 353V361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409V417C871 427 891.4 430 891.4 440"/>'
-         # the full turnouts at places 1 and 2, all legs
-         '<g stroke="#2b2c30" stroke-width="9" stroke-linecap="round"><path d="M891.4 250V346"/><path d="M856 296H871Q891.4 296 891.4 316"/><path d="M891.4 330C891.4 340 871 343 871 353"/><path d="M891.4 366V404"/><path d="M871 361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409"/></g></g>')
-for n, y, dy in ((1, 385, 3), (2, 322, -3)):
-    o.append(f'<circle cx="{mx(891.4):.1f}" cy="{my(y):.1f}" r="2.6" fill="{BLUE}" stroke="#fff" stroke-width="1"/><circle cx="{mx(891.4) + 14:.1f}" cy="{my(y) + dy:.1f}" r="8.5" fill="{BLUE}"/>')
-    text(round(mx(891.4) + 14, 1), round(my(y) + dy + 4.2, 1), n, z=11.5, w=600, c='#fff')
-text(mx(724), my(396), 'kitchen', z=12.5)
-text(mx(655), my(222), 'wellness', z=12.5)
-for n, y, t in ((1, 888, 'Between ELEV-LOAD-01 and ELEV-UNLOAD-01, on the east side of the kitchen.'), (2, 906, 'Where the Windermere Line joins. There it runs straight on (two sets) and the')):
+text(48, b + 21, 'Creston', 'start', 13); text(48, b + 36, 'siding', 'start', 13)
+text(394, b + 21, 'Nelson', 'end', 13); text(394, b + 36, 'siding', 'end', 13)
+K_ = .292
+mx, my = lambda x: 397 + (x - 440) * K_, lambda y: 742 + (y - 140) * K_
+P_ = {'N1': 'M608 296H725', 'L1': 'M725 296Q760.5 296 760.5 262', 'L2': 'M796 296Q760.5 296 760.5 262', 'L3': 'M725 296H796', 'N2': 'M891.4 264Q891.4 296 862 296H796', 'WQ': 'M804 147.5C814 147.5 813 163.5 823 163.5H849C859 163.5 858 147.5 868 147.5', 'WB': 'M568 446C568 436 546 433 546 423V381C546 371 568 368 568 358', 'WW': 'M760.5 262V167.6Q760.5 147.5 780.6 147.5H871Q891.4 147.5 891.4 167.6V440',
+      'S1': 'M891.4 440V450Q891.4 469.8 871 469.8H566Q546 469.8 546 490V500', 'WC': 'M586 469.8Q568 469.8 568 452V336Q568 296 608 296', 'WYE': 'M528 296Q568 296 568 336V352', 'NB': 'M442 296H608', 'NS': 'M442 312.4L463 296'}
+o.append(f'<g transform="translate(397 742) scale({K_}) translate(-440 -140)" fill="none" stroke-width="9"><path stroke="#6c6d6f" d="{"".join(P_.values())}"/><path stroke="#6c6d6f" stroke-dasharray="13 8" d="M891.4 330C891.4 340 871 343 871 353V361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409V417C871 427 891.4 430 891.4 440"/>'
+         '<path stroke="#2b2c30" stroke-width="13" d="M463 296H528M891.4 372V398M568 346V364"/></g>')
+for n, x, y, dx, dy in ((1, 891.4, 385, 13, 0), (2, 568, 355, 13, 0), (3, 495, 296, 0, -14)):
+    o.append(f'<circle cx="{mx(x):.1f}" cy="{my(y):.1f}" r="2.6" fill="{BLUE}" stroke="#fff" stroke-width="1"/><circle cx="{mx(x) + dx:.1f}" cy="{my(y) + dy:.1f}" r="8.5" fill="{BLUE}"/>')
+    text(round(mx(x) + dx, 1), round(my(y) + dy + 4.2, 1), n, z=11.5, w=600, c='#fff')
+text(round(mx(722), 1), round(my(392), 1), 'kitchen', z=12.5)
+text(round(mx(826), 1), round(my(228), 1), 'well-', z=11.5); text(round(mx(826), 1), round(my(228) + 12, 1), 'ness', z=11.5)
+for n, y, t in ((1, 890, 'In the kitchen, between Creston and Nelson, if both are built.'), (2, 908, 'Beside the kitchen, between the siding at C and the wye.'), (3, 926, 'Phase 3: between the north passing siding and the wye. The signals')):
     o.append(f'<circle cx="54" cy="{y - 4.5}" r="8" fill="{BLUE}"/>'); text(54, y - .3, n, z=11.5, w=600, c='#fff'); text(68, y, t, 'start', 13)
-text(68, 922, 'Nelson Line bends (one low set). Its signal stays red until Phase 2.', 'start', 13)
-text(68, 940, 'Phase 3: where the north sidings meet the wye, on the siding side only.', 'start', 13)
+text(68, 942, 'on the wye side are not designed yet.', 'start', 13)
 
 # beer sidings
 card(562, 654, 190, 296)
-text(578, 678, 'Beer sidings', 'start', 15, 600)
-text(578, 697, 'For the beer train only.', 'start', 13.5)
+text(578, 678, 'Beer sidings, if built', 'start', 15, 600)
+text(578, 697, 'Creston and Nelson only.', 'start', 13.5)
 sets(612, 712, 'rR', .66); sets(702, 755, 'R', .66, low=True)
 caption(612, 818, ('Creep in',), 438); caption(702, 818, ('Creep out',), 438)
 for i, t in enumerate(('Otherwise: stop.', 'Trains on the main see', 'the normal lights. Each', 'barrier arm has its own', 'signal, not shown here.')):
@@ -160,7 +159,7 @@ for x, l, low, t in ((826, 'gr', 0, 'entry'), (917, 'r', 0, 'main'), (1008, 'r',
     for i in range(n):
         o.append(f'<rect x="{x - n * 3.3 + i * 6.6 + 1.3:.1f}" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>')
     text(x, 846, t, z=13, w=600)
-for i, t in enumerate(('5 mm lights, each with a resistor in the foot.', 'Soldered at the bench, wired to the turnout box.', 'Normal turnout: 6 + 3 + 3 = 12 lights.', 'Turnout box: one Arduino Mega, 68 usable pins.', 'Planned: 54 used, 14 spare. Lights take 16 of', 'the 54: 12 signal lights and 4 block lights.')):
+for i, t in enumerate(('5 mm lights, each with a resistor in the foot.', 'Soldered at the bench, wired to the turnout hut.', 'Normal turnout: 6 + 3 + 3 = 12 lights.', 'Turnout hut: one Arduino Mega, 68 usable pins.', 'Planned: 56 used, 12 spare. Lights take 18:', '12 signals, 3 block lights, 3 street lamps.')):
     text(780, 865 + i * 15.6, t, 'start', 12.8)
 o.append('</svg>')
 

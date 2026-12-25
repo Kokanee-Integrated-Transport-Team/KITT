@@ -7,7 +7,7 @@ window.kittRun4 = () => {
   const run = (n, opt = {}) => {
     const r = { red: 0, pass: 0, touch: 0, wait: 0, who: '', idle: 0, tot: 0, made0: K.state().made, ask: 0, y: 0, g: 0, all: 0 }, st = {}, tt = {}; r.turns = [];
     for (let i = 0; i < n; i++) {
-      if (opt.order && opt.order.includes(i)) { $('order').click(); r.ask++; if (!$('order2').disabled) { $('order2').click(); r.ask++ } K.setRun(false) }
+      if (opt.order && opt.order.includes(i)) { for (let q = 0; q < 2; q++) { const B = [...document.querySelectorAll('.ord button')].filter(b => !b.hidden); B[R(B.length)].click(); r.ask++ } K.setRun(false) }
       if (opt.mixr && i % opt.mixr === 0) K.trains.forEach(t => { if (!t.on) return; const ph = +document.body.dataset.phase; const b=t.id[0]==='b'; t.free = b && !R(3); t.loop = ph === 1 ? 'w' : ph === 3 && R(3) ? 'whole' : b && R(2) ? 'w' : 'kitchen'; t.opt = new Set((ph === 1 ? [] : ph === 2 ? [] : [...[], 'north', 'south']).filter(() => R(2))) });
       if (opt.turn && opt.turn.includes(i)) { const c = K.trains.filter(t => t.on && t.dir !== false && !t.turn); if (c.length) { const t = c[R(c.length)], b = $('p-' + t.id); if (b.getAttribute('aria-pressed') !== 'true') b.click(); $('turn').click(); K.setRun(false); tt[t.id] = i } }
       K.draw(); if (i % 20 === 0) for (const s of K.sig) { r.all++; if (s.v === 1) r.y++; if (s.v === 2) r.g++ }
