@@ -7,4 +7,4 @@
  row(118,'#ff3040','supply for the switches','+5 V',0);row(138,'#2f6bff','A: rails set for the main','D30',1);row(158,'#19a45a','B: rails set for the siding','D31',1);row(178,'#9aa0ae','X: position proven','D28',1);
  row(206,'#ff3040','from the red rail','frog relays',0);row(226,'#2b2c30','from the black rail','frog relays',0);row(246,'#ff8a1f','to the frog','relays, by pin D8',0);
  row(272,'#9aa0ae','light senders','D10, D25 to D27',1);row(291,'#9aa0ae','light receivers','D34 to D36',1);
- m+=dev(42,56,'servo','its own 3-wire lead','#34363c','#22242a','#fff')+dev(110,76,'2 switches','4 wires, 24 AWG')+dev(198,56,'track and frog','3 wires, 18 AWG','#fff4e8','#ff8a1f')+dev(262,39,'3 light beams','24 AWG');svg('o1',658,310,m);
+ m+=dev(42,56,'servo','its own 3-wire lead','#34363c','#22242a','#fff')+dev(110,76,'2 switches','4 x 0.20 mm² (24 AWG)')+dev(198,56,'track and frog','3 x 0.82 mm² (18 AWG)','#fff4e8','#ff8a1f')+dev(262,39,'3 light beams','0.20 mm² (24 AWG)');svg('o1',658,310,m);

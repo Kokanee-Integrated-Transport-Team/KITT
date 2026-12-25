@@ -1,8 +1,8 @@
 <div class="card" id="A" style="left:30px;top:84px;width:400px;height:716px"><canvas id="ca"></canvas><h2>Entry mast, seen from behind and cut open</h2><svg class="o" id="oa"></svg></div>
 <div class="card" id="B" style="left:440px;top:84px;width:630px;height:360px"><canvas id="cb"></canvas><h2>Inside the foot</h2><svg class="o" id="ob"></svg></div>
-<div class="card" style="left:440px;top:454px;width:630px;height:172px"><h2>The flat cable to the turnout hut, 28 AWG</h2><svg class="o" id="oc"></svg></div>
+<div class="card" style="left:440px;top:454px;width:630px;height:172px"><h2>The flat cable to the turnout hut, 0.08 mm² (28 AWG)</h2><svg class="o" id="oc"></svg></div>
 <div class="card" style="left:440px;top:636px;width:630px;height:164px"><h2>The proposed turnout hut: one Arduino Mega, 68 usable pins</h2><svg class="o" id="od"></svg></div>
-<p class="f">Entry mast: 6 lights, 7 wires inside, 10 in the cable. Main and siding masts: 3 lights, 4 wires inside, 5 in the cable. AWG is the wire size: a higher number is a thinner wire.</p>
+<p class="f">Entry mast: 6 lights, 7 wires inside, 10 in the cable. Main and siding masts: 3 lights, 4 wires inside, 5 in the cable. A higher AWG number is a thinner wire.</p>
 <style>#oa text,#ob text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}</style>
 <script>
 const STL={/*STL*/};
@@ -33,9 +33,9 @@ tube([[-.95,0,3.1],[-.95,6.7,3.1],[.95,6.7,3.1],[.95,-6.7,3.1],[-.95,-6.7,3.1],[
 const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:-4;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+4.3,t,al,13,600)+(sub?tx(r[0]+e,r[1]+20,sub,al,12.5):'')};
 try{
  const a=view('ca',398,714,4.6,68,9,[2,0,45],A,null);let s='';
- s+=T2(a([.6,-3,110.5]),52,-10,'lights','start','from behind')+T2(a([-1.4,-2.5,97]),-46,10,'+5 V wire','end','shared, 30 AWG')+T2(a([1.9,-2.5,76]),50,8,'one wire per light','start','ground side, 30 AWG')+T2(a([-1.65,0,44]),-40,0,'mast','end','cut open')+T2(a([4,3,7.4]),70,-46,'resistors')+T2(a([-18,0,-5]),-10,38,'shelf','end')+T2(a([20,-5.7,-18]),-6,50,'flat cable to the turnout hut','end');svg('oa',398,714,s);
+ s+=T2(a([.6,-3,110.5]),52,-10,'lights','start','from behind')+T2(a([-1.4,-2.5,97]),-46,10,'+5 V wire','end','0.05 mm² (30 AWG)')+T2(a([1.9,-2.5,76]),50,8,'one wire per light','start','0.05 mm² (30 AWG)')+T2(a([-1.65,0,44]),-40,0,'mast','end','cut open')+T2(a([4,3,7.4]),70,-46,'resistors')+T2(a([-18,0,-5]),-10,38,'shelf','end')+T2(a([20,-5.7,-18]),-6,50,'flat cable to the turnout hut','end');svg('oa',398,714,s);
  const b=view('cb',628,358,9.4,66,20,[1,0,-1.6],A,null);let t='';
- t+=T2(b([3,-6.4,8.6]),86,-24,'one resistor per light')+T2(b([-3.5,0,8.6]),-120,-14,'+5 V wire','end')+T2(b([.4,0,15.6]),86,-10,'7 wires from the mast','start','30 AWG')+T2(b([-4.7,-4.4,7]),-96,30,'10 cable wires','end','28 AWG')+T2(b([.5,-6.6,3.1]),-170,84,'cable tie','end','stops a pull')+T2(b([14,0,-6.5]),70,26,'shelf','start','14 mm hole')+T2(b([8,-6,-17.6]),-70,-6,'flat cable','end','28 AWG');svg('ob',628,358,t);
+ t+=T2(b([3,-6.4,8.6]),86,-24,'one resistor per light')+T2(b([-3.5,0,8.6]),-120,-14,'+5 V wire','end')+T2(b([.4,0,15.6]),86,-10,'7 wires from the mast','start','0.05 mm² (30 AWG)')+T2(b([-4.7,-4.4,7]),-96,30,'10 cable wires','end','0.08 mm² (28 AWG)')+T2(b([.5,-6.6,3.1]),-170,84,'cable tie','end','stops a pull')+T2(b([14,0,-6.5]),70,26,'shelf','start','14 mm (0.55 in) hole')+T2(b([8,-6,-17.6]),-70,-6,'flat cable','end','0.08 mm² (28 AWG)');svg('ob',628,358,t);
  // cable order
  let u='';const N=[['+','#ff8a1f','plus'],['G','#19c267','main'],['+','#ff8a1f','plus'],['G','#19c267','siding'],['+','#ff8a1f','plus'],['Y','#f0bd12','siding'],['Y','#f0bd12','main'],['+','#ff8a1f','plus'],['R','#ff2a36','main'],['R','#ff2a36','siding']],nm={'+':'+5 V',G:'green',Y:'yellow',R:'red'};
  N.forEach(([k,c],i)=>{u+=`<rect x="${18+i*37}" y="40" width="33" height="22" rx="3" fill="${c}"/>`+tx(34.5+i*37,78,nm[k],'middle',12)+(k==='+'?'':tx(34.5+i*37,92,N[i][2],'middle',12))});

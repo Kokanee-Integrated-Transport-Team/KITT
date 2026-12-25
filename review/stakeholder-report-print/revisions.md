@@ -4,8 +4,8 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 
 | # | From | Revision | Pages | State |
 |---|---|---|---|---|
-| R1 | host | Every unit in SI and IP. SI first, IP in brackets | see below | open |
-| R2 | Ron | The example sign on the block lights page says B1 NELSON LINE; the labels page has B1 on the Windermere Line. Make them agree | 28, 38 | open |
+| R1 | host | Every unit in SI and IP. SI first, IP in brackets | see below | done in draft 2, 07:18 UTC 2026-12-25 (00:18 Vancouver 2026-12-25, UTC-7); pages 11 and 24 to 35 looked at; read again in the final check |
+| R2 | Ron | The example sign on the block lights page says B1 NELSON LINE; the labels page has B1 on the Windermere Line. Make them agree | 28, 38 | done in draft 2: the labels page now shows the Nelson Line too |
 | R3 | Ron | When the lift and hatch design is accepted: update the pages that call these parts missing | 9, 22, 33, 42 | waits for the design |
 
 ## R1: how the units are written

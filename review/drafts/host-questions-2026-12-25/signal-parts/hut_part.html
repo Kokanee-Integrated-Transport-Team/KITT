@@ -5,7 +5,7 @@ ol{position:absolute;left:0;top:30px;margin:0;padding:0 12px 0 36px;font-size:12
 <div class="card" style="left:375px;top:84px;width:365px;height:248px"><canvas id="ca"></canvas><h2>Open: long wall off</h2><svg class="o" id="oa"></svg></div>
 <div class="card" style="left:750px;top:84px;width:320px;height:248px"><h2>One move, step by step</h2><ol><li>The main computer finds no train in the block. The command station sends the command, once.</li><li>The hut checks: light beams clear, signals at stop.</li><li>Frog power off.</li><li>Servo power on. The rails move in about 1 second.</li><li>A switch proves the new position.</li><li>Servo power off. The spring in the turnout holds the rails.</li><li>Frog power on. Only then may a train go.</li></ol></div>
 <div class="card" style="left:30px;top:341px;width:1040px;height:474px"><h2>What each part inside does for safety</h2><table class="s"><tr><th></th><th>Part</th><th>What it does</th><th>What it prevents</th><th>How it could happen</th><th>Why we need exactly this</th></tr>/*ROWS*/</table></div>
-<p class="f">48 x 236 x 97 mm: it fits beside the single track, where the second track would be (61 mm). A proposal, not built. 11: frog relays, see the turnout page.</p>
+<p class="f">48 x 236 x 97 mm (1.9 x 9.3 x 3.8 in): it fits beside the single track, where the second track would be (61 mm, 2.4 in). A proposal, not built. 11: frog relays, see the turnout page.</p>
 <script>
 const STL={led:''};
 /*LIB1*/
@@ -31,7 +31,7 @@ const C=[];box(C,[-46,-52,-12],[292,98,0],PLY);track(C,-46,292);tower(C,0,46);la
 /*LIB2*/
 const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0,m=al==='middle'?(dy<0?-10:9):0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+4.3+m,t,al,13,600)+(sub?tx(r[0]+e,r[1]+19+m,sub,al,12):'')};
 try{GZ=-13;const c=view('cc',333,246,.86,-238,26,[122,24,40],C,null);const ds=(p,q,t,dx,dy)=>{const u=c(p),v=c(q);return `<path d="M${u[0]} ${u[1]}L${v[0]} ${v[1]}" stroke="#d8121f" stroke-width="1.6"/><circle cx="${u[0]}" cy="${u[1]}" r="2" fill="#d8121f"/><circle cx="${v[0]}" cy="${v[1]}" r="2" fill="#d8121f"/>`+tx((u[0]+v[0])/2+dx,(u[1]+v[1])/2+dy,t,'middle',12.5,600)};
- let q=ds([-46,32,.5],[-46,93,.5],'61 mm free',4,-10)+ds([0,46,98],[236,46,98],'236 mm',0,-9)+T2(c([60,38.6,2.4]),-4,62,'trench hides the lamp wires','middle')+T2(c([280,38.6,66]),-10,-40,'street lamp','middle');svg('oc',333,246,q);
+ let q=ds([-46,32,.5],[-46,93,.5],'61 mm (2.4 in)',4,-10)+ds([0,46,98],[236,46,98],'236 mm (9.3 in)',0,-9)+T2(c([60,38.6,2.4]),-4,62,'trench hides the lamp wires','middle')+T2(c([280,38.6,66]),-10,-40,'street lamp','middle');svg('oc',333,246,q);
  GZ=-20;const a=view('ca',363,246,1.24,-256,22,[118,24,37],A,null);let s='';const at=(x,y,z,n,dx=0,dy=0)=>{const q=a([x,y,z]);s+=(dx||dy?`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/>`:'')+num([q[0]+dx,q[1]+dy],n)};
  at(62,24,64,1);at(126,8,22,2);at(136,10,72,2,-4,-20);at(159,10,72,3,2,-22);at(92,8,22,4);at(173,10,18,5,0,0);at(150,8,46,6,0,3);at(214,10,46,7,6,6);at(184,10,72,8,2,-22);at(216,12,14,9,8,10);at(194,8,46,10,0,3);at(214,10,70,10,8,-16);at(40,8,22,11);
  s+=T2(a([118,8,-8]),-20,20,'15 plugs below, in a slot of the shelf','middle');svg('oa',363,246,s);document.title='ok'}catch(e){document.body.append(e.stack)}

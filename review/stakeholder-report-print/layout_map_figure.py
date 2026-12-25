@@ -25,6 +25,7 @@ def length(d):
 total = lambda: sum(length(v) for k, v in P.items() if k not in ('CR', 'NL')) / 36.1
 M0 = total(), length(P['SS']) / 36.1
 M1 = total(), length(P['SS']) / 36.1
+ft = lambda v: (lambda v: f'{v} m ({round(v * 3.2808)} ft)' if v >= 4 else f'{v} m ({int(round(v * 39.37)) // 12} ft' + (f' {int(round(v * 39.37)) % 12} in)' if int(round(v * 39.37)) % 12 else ')'))(float(v))
 print('track now %.1f m, siding %.2f m; drawn %.1f m, siding %.2f m; clear length minus 2 x 0.89 m' % (M0 + M1))
 C = {1: '#1a9fd8', 2: '#0000dd', 3: '#f08519'}  # Windermere, Nelson, BC Rail Port
 PH = {1: 'N2 L2 WE WA WT WQ WX WW'.split(), 2: 'N1 L1 L3 E1 CM E2 NW S1 WLOW WC WB WJ WTOP'.split(), 3: 'WYE ARRS SM SS UT NM NS NB NA'.split()}
@@ -72,7 +73,7 @@ for n in T:
 o.append(f'<path d="M891.4 330 C891.4 340 871 343 871 353 V361 C871 371 891.4 374 891.4 384M891.4 386 C891.4 396 871 399 871 409 V417 C871 427 891.4 430 891.4 440" fill="none" stroke="{C[2]}" stroke-width="2.4" stroke-dasharray="5 4"/>')
 for y in (348, 405):
     o.append(f'<rect x="845" y="{y}" width="18" height="16" rx="1.5" fill="#fff" stroke="{C[2]}" stroke-width="1.3" stroke-dasharray="3 2.4"/>')
-for y, a, b in ((353, 'CRESTON', '0.7 m: locomotive + 2 flat cars'), (410, 'NELSON', '0.6 m: locomotive + 1 flat car')):
+for y, a, b in ((353, 'CRESTON', '0.7 m (2 ft 4 in): locomotive + 2 flat cars'), (410, 'NELSON', '0.6 m (2 ft): locomotive + 1 flat car')):
     text(841, y, a, 'end', 12.5, 700, INK); text(841, y + 11.5, 'ELEV-LOAD-02, optional' if y < 400 else 'ELEV-UNLOAD-04, optional', 'end', 9.3, 600, C[2]); text(841, y + 23, b, 'end', 9.5)
 # the fridge and both lifts of Phase 1
 for x, y, w, t in ((828, 122.6, 16, 'A'), (868, 205, 16, 'B')):
@@ -80,22 +81,22 @@ for x, y, w, t in ((828, 122.6, 16, 'A'), (868, 205, 16, 'B')):
 o.append(f'<rect x="847" y="122.6" width="27" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.3"/>'); text(860.5, 133.2, 'fridge', z=8.6)
 text(812, 184, 'ELEV-LOAD-01', 'start', 9.3, 600, C[1]); text(864, 210, 'ELEV-', 'end', 9.3, 600, C[1]); text(864, 220.5, 'UNLOAD-01', 'end', 9.3, 600, C[1])
 text(302, 417, 'PORT OF VANCOUVER', 'middle', 12, 700, INK); text(302, 429, 'Roberts Bank', 'middle', 10.5); text(302, 441, 'ELEV-UNLOAD-02', 'middle', 9.3, 600, C[3])
-text(605, 445, 'C: ELEV-UNLOAD-03, optional', 'start', 9.3, 600, C[2]); text(605, 456.5, f"siding, {fits('WB', 30, 30)} m: locomotive + {int((fits('WB', 30, 30) - .241) / .2)} flat cars", 'start', 9.5)
+text(605, 445, 'C: ELEV-UNLOAD-03, optional', 'start', 9.3, 600, C[2]); text(605, 456.5, f"{ft(fits('WB', 30, 30))}: locomotive + {int((fits('WB', 30, 30) - .241) / .2)} flat cars", 'start', 9.5)
 o.append(f'<rect x="294" y="389.5" width="16" height="15" rx="1.5" fill="#fef1e2" stroke="{C[3]}" stroke-width="1.8"/>'); text(302, 401, 'D', z=11, w=600)
 for x, y, t in ((579.5, 401, 'C'),):
     o.append(f'<rect x="{x - 7.5}" y="{y - 7.5}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>')
     text(x, y + 4, t, z=11, w=600)
 text(130, 280, 'BC Rail Port Line', 'start', 12.5, 600, C[3]); text(568, 288, 'FORT LANGLEY', 'middle', 11.5, 600, C[2])
 text(545, 340, 'wye', 'middle', 11.5, 600, C[2])
-text(340, 328, f"passing siding, {fits('NS', 32, 32)} m: 2 locomotives + {int((fits('NS', 32, 32) - .426) / .235)} box cars", 'middle', 9.5); text(340, 362, f"passing siding, {fits('SS', 32, 32)} m: 2 locomotives + {int((fits('SS', 32, 32) - .426) / .235)} box cars", 'middle', 9.5)
+text(340, 328, f"passing siding, {ft(fits('NS', 32, 32))}: 2 locomotives + {int((fits('NS', 32, 32) - .426) / .235)} box cars", 'middle', 9.5); text(340, 362, f"passing siding, {ft(fits('SS', 32, 32))}: 2 locomotives + {int((fits('SS', 32, 32) - .426) / .235)} box cars", 'middle', 9.5)
 text(796, 462, 'Nelson Line', 'start', 12.5, 600, C[2]); text(755, 215, 'Windermere Line', 'end', 12.5, 600, C[1])
 o.append(f'<path d="M{700} 540H{700 + 36.1 * 5}M700 536V544M{700 + 36.1 * 5} 536V544" stroke="{INK}" stroke-width="1.4" fill="none"/>')
-text(700 + 36.1 * 2.5, 534, 'about 5 m', z=10)
+text(700 + 36.1 * 2.5, 534, 'about 5 m (16 ft)', z=10)
 o.append('</g>')
 if NEXT:
-    for j, (n, t, a, b) in enumerate(((1, 'The real Windermere Line, 233 km', 'Long coal trains of Canadian Pacific, often with SD40-2 locomotives.', 'CPKC. In use: mostly coal to the coast, and some mixed freight.'),
-                                      (2, 'The real Nelson Line, 222 km', 'Canadian Pacific freight for the smelter in Trail: lead and zinc.', 'Freight only, as the Kootenay Valley Railway of CPKC. To be confirmed.'),
-                                      (3, 'The real BC Rail Port Line, about 40 km', "Coal trains of CN, CP and Burlington Northern, on BC Rail's track.", 'The province owns it. Coal trains, and container trains since 1997.'))):
+    for j, (n, t, a, b) in enumerate(((1, 'The real Windermere Line, 233 km (145 mi)', 'Long coal trains of Canadian Pacific, often with SD40-2 locomotives.', 'CPKC. In use: mostly coal to the coast, and some mixed freight.'),
+                                      (2, 'The real Nelson Line, 222 km (138 mi)', 'Canadian Pacific freight for the smelter in Trail: lead and zinc.', 'Freight only, as the Kootenay Valley Railway of CPKC. To be confirmed.'),
+                                      (3, 'The real BC Rail Port Line, about 40 km (25 mi)', "Coal trains of CN, CP and Burlington Northern, on BC Rail's track.", 'The province owns it. Coal trains, and container trains since 1997.'))):
         y = 108 + j * 51
         text(54, y, t, 'start', 13, 600, C[n])
         for k, (l, s) in enumerate((('Mid 1990s', a), ('Today', b))):
@@ -116,7 +117,7 @@ for i, (n, t, L, F) in enumerate(cards):
                                ('From Cranbrook past Moyie Lake, Yahk and Creston,', 'then along Kootenay Lake to Nelson. Until about', '1931, rail cars crossed the lake by barge.'),
                                ('From Langley through Surrey and Delta to the sea at', 'Roberts Bank. The port there has a coal terminal and', 'a container terminal.'))[i]):
             text(x + 16, y0 + 127 + j * 15.5, s, 'start', 12.8)
-    for (v, s), dx in zip(zip(F, ('of track in use', 'turnouts', 'routes' if n > 1 else 'route')), (16, 128, 262)):
+    for (v, s), dx in zip(zip(F, (f'({round(W_[n - 1]) * 3.2808:.0f} ft) of track', 'turnouts', 'routes' if n > 1 else 'route')), (16, 128, 262)):
         text(x + dx, y0 + 166 + XH, v, 'start', 24, 400, C[n]); text(x + dx, y0 + 184 + XH, s, 'start', 12.5)
     # every number in the phase colour; the number of new ones is bold only when there are any
     num = lambda s: re.sub(r'\*(\d+)', lambda m: f'<tspan fill="{C[n]}" font-weight="{700 if int(m[1]) else 400}">{m[1]}</tspan>', re.sub(r'(?<![*\d])(\d+)(?!\d)', f'<tspan fill="{C[n]}">\\1</tspan>', s))
@@ -128,7 +129,7 @@ o.append(f'<circle cx="372" cy="{882.5 + XH}" r="5.4" fill="#fff" stroke="{INK}"
 o.append(f'<rect x="30" y="{898 + XH}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>'); text(52, 910 + XH, 'dashed: only a possible option, from Phase 2 on. Creston and Nelson need 4 more turnouts', 'start', 13)
 if NEXT:
     text(1070, 887 + XH, 'at the sidings: longest train that fits, on paper', 'end', 13)
-    text(1070, 910 + XH, 'Trains: beer 0.45 m, passenger 4.9 m, freight 5.1 m', 'end', 13)
+    text(1070, 910 + XH, 'Trains: beer 0.45 m (1 ft 6 in), passenger 4.9 m (16 ft), freight 5.1 m (17 ft)', 'end', 13)
 o.append('</svg>')
 out = os.path.join(D, 'report', 'fig', 'layout-map.svg') if not NEXT else os.path.join(D, 'layout-map-next.svg')
 io.open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(o)); print(out)
