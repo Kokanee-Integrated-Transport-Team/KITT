@@ -42,6 +42,13 @@ The host, 2026-12-25: "THIS ALL NEEDS TO TRANSLATE TO THE ACTUAL TRAIN LOGIC CON
 
 **How to apply:** build train logic ("beer never waits", "no normal direction", the look-ahead dispatcher) as one planner used by both, using only what real sensors can know. In the KITT repo the planner is `services/pi_services/traffic_planner.py`, above `right_of_way.py`; the existing `dispatcher.py` is the command gate, a different thing. Dry run first; safety layer always decides last.
 
+## Never guess
+
+Never guess. Every price, size, time or fact comes from a source that can be named: measured, quoted or read, calculated from named inputs, simulated, or an assumption the host gave. If there is none, write "not known yet" and who can settle it. No totals that contain guessed parts.
+
+**Why:** the host, 2026-12-25, "never guess", after Ron priced Joe's track supports from general knowledge and showed a total of $53,000 built mostly on such figures.
+**How to apply:** estimates are allowed only for small things like wire (the host allowed that) and only with the calculation shown. Before stating a number in chat or in the report, name its source. Do not call something expensive, safe or fast without one. See "ask before shopping" and "respect scopes".
+
 ## No exclamation marks
 
 Never use exclamation marks or interrobangs, in chat replies or in anything written for the host (reports, diagrams, messages).
@@ -85,3 +92,10 @@ The KITT stakeholder report is for a mechanical and electrical engineering firm.
 **Why:** the electrical work is done in-house, and the host marked up draft 1 because the plain style was too simple for a technical audience.
 
 **How to apply:** all report pages and new documents for the stakeholders; full rules in `review/stakeholder-report-print/draft/STYLE.md` on the coordination branch. Chat replies to the host stay plain. See "no exclamation marks".
+
+## Respect scopes
+
+Do not design what the host gave to someone else. Joe (joe-braun-FLOW): track supports (PR 289) and wall hatches (PR 267). Riley (riley316): lifts, unloader, fridge, order station, lift control board.
+
+**Why:** on 2026-12-25 Ron started a lighter design of the track supports to lower the cost; the host: "why are you doing this? we gave joe that scope".
+**How to apply:** before a design job, look at open pull requests and scopes; when something there needs changing, write the owner a note (show the host first) and carry their numbers as an input.

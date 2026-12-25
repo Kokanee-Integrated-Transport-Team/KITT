@@ -10,6 +10,21 @@ Written by Ron XXIII, 2026-12-25. Everything you need is on this branch (`coordi
 - Only one Ron writes the report. The host's word (GitHub `kitt-FLOW`, D-663) approves it.
 - Your last steps on Sunday: take in what is still coming, one full read by the strongest model available, build the PDF, look at every page of the PDF, send it to the host.
 
+## 1b. Who does what: do not do it twice
+
+**Before you start any simulation, read `night-shift/SUMMARY.md` on this branch.** If it is older than six hours, the computer it runs on is probably off: ask the host.
+
+| Who | Does | Does not |
+|---|---|---|
+| **Night shift** (a program, no Claude, until 3 January) | stress tests of the map and the planner; tuning the dispatcher; comparing layouts, trains, fridges, lifts; 24 beers at once; testing every new version of `layout-map/index.html` | write rules or code, repair faults, judge safety, write the report, change anything outside `night-shift/` |
+| **You, the Ron on Sunday** | finish the report; put in prices from Joe and Riley; change the map; repair faults the night shift finds; decide with the host what goes live | run your own large simulations: put a request into `night-shift/requests.json` (how: `night-shift/README.md`) |
+| **Joe** | track supports with price (pull request 289), wall hatches with price (290) | |
+| **Riley** | lifts, unloader, fridge, order station, lift control boards, with prices (pull requests 282, 189, 160) | |
+| **Host and owners** | choose the layout; decide the open questions in the report; approve pull requests | |
+
+- Numbers for the report: take them from `night-shift/SUMMARY.md` and `study/`, with the layout and the date of the run beside them.
+- Before you design a part of the layout, look at this table. If it belongs to somebody else, write them a note and show it to the host first.
+
 ## 2. How the report is built
 
 - `draft/chapters/*.html`: the pages, in the order of their file names. One file can hold several pages (`<section>`).
@@ -32,9 +47,10 @@ Written by Ron XXIII, 2026-12-25. Everything you need is on this branch (`coordi
 
 - **Three phases.** 1: loop through the wellness room, load at A, unload at B. 2: adds the kitchen loop. 3: adds the offices, unload at D. C, Creston and Nelson are options.
 - **Trains.** BEER-01 and BEER-02, FREIGHT-01 (5.1 m in Phases 2 and 3, 1.8 m in Phase 1), PASS-01 (4.9 m, Phase 3). Beer locomotives are leasing units (EMDX, CEFX), not CN or CP. Era about 2005 to 2011.
+- **The layout is not chosen yet.** The host and the owners compare options by price and beer delivery time. "As drawn" means the layout map, version 42. Every price, size and time names the option it belongs to. Never write as if one layout were decided.
 - **There is no normal direction.** Trains run, deliver and turn both ways. Never write "normal", "standard" or "preferred" direction.
 - **Beer never waits for another train.** Say honestly where the simulation still shows a wait.
-- **Loading and unloading stop: 30 s each** (D-794, assumption). The loading lift may wait with a can just below the track before the train arrives (D-804): that is what makes 30 s possible. As designed before it was 45 s. Older results were made with 45 s: say which.
+- **Loading and unloading stop: 30 s each** (D-794, assumption). The loading lift may wait with a can just below the track before the train arrives (D-804): that is what makes 30 s possible. By the checked design the loading stop is 34 s with the waiting can, and 20 s if the train may also leave as soon as the empty cart is back below the track (asked on 25 December, see `STATE.md`). Unloading at B is about 28 s. Older results were made with 45 s: say which. Not in any simulated time: the slow, exact stop at a lift (12 to 15 s), and the lift travel when the beer train already stands at A (the first beer then takes 44 to 57 s to load, not 30).
 - **Trains against each other:** Phase 1 (D-799, D-807: freight train laps without a break, live on the map) and Phase 3. Phase 2 not.
 - **Barrier arms cost the train no time** (host: the timing is planned). The result of the simulation is in the arms design.
 - **Wall hatches have motors from the start** (D-795). The walls are **not** fire-rated. The two openings are not cut yet; those walls may not be built yet.
@@ -50,16 +66,18 @@ Written by Ron XXIII, 2026-12-25. Everything you need is on this branch (`coordi
 ## 5. Prices: read this before you print any
 
 - The old price of a siding (about $920 to $1,070) contained an error found on 25 December: $922.34 for five controller sets and shared parts was divided by four.
-- The cost book (`study/layout-study/cost-book/`) prices every component by phase and layout option, split into acquired, known price and estimate. Its first result is **far above the cost page of the report** ($20,310 for all three phases): about $49,800 before the audit, because supports, hatches, safety parts, fridge, power and tools had never been counted. Use only the audited version; `STATE.md` says whether it is finished.
+- The cost book (`study/layout-study/cost-book/`) prices every component by phase and layout option, split into acquired, known price and estimate. Its totals (about $53,000) are **not to be printed**: 82 % of the money still to spend rests on prices nobody has read or been quoted. The report's old total ($20,310) is not right either: it leaves out supports, hatches, safety parts, fridge, power and tools. Print what is acquired and what has a real price; for the rest print the quantity and "price not known yet". Joe prices the track supports himself (pull request 289, Saturday 18:00).
 - Never add an estimate and a purchase without showing which is which. "Approved" is not "acquired".
 - The cost pages, summary, procurement pages and layout study must all show the same totals. Search for the old ones: 9,520; 9,500; 13,310; 14,200; 14,230; 14,240; 19,390; 20,300; 20,310; 920; 900; 1,070; 1,060; 4,920.
 
 ## 6. Mistakes I made: do not repeat them
 
+- **Guessed prices.** I showed a total of about $53,000 that rested mostly on prices from general knowledge. The host: "never guess". Every number names its source, or the page says "not known yet" (STYLE.md rule 15).
 - Called one running direction normal. It must work in every direction.
 - Asked the host a question full of code names (TB, TS, S2). They answered "impossible to follow". Use a picture and plain words.
 - Drew an options picture and left out the triangle that already exists.
 - Said nobody worked on the hatches; Joe had an open pull request. Look at open pull requests first.
+- Started to redesign the track supports although that is Joe's scope. Before starting any design, check who has it (section 7) and send them the question instead.
 - Gave a price without knowing what was in it.
 - Put seven notes, three colours and a table on one page and called it simple.
 - Took a number from one run as the truth. Repeat with other seeds, and let a second helper try to break it. The second check found a real fault nearly every time.
@@ -92,6 +110,7 @@ Written by Ron XXIII, 2026-12-25. Everything you need is on this branch (`coordi
 | Studies of 25 December, with scripts and results | `review/stakeholder-report-print/study/` |
 | Diary of the last days, newest at the end | `review/stakeholder-report-print/study/diary.md` |
 | Live map (inside the organization) | https://claude.ai/artifact/FvoKiUcqS9P3MaPekLFqVf |
-| Its source | `review/drafts/host-questions-2026-12-25/train-paths/index.html` |
+| **Its source, for you to change** | `layout-map/` at the top of this branch: `README.md`, `index.html`, `test_map.py` |
+| **Night shift:** a program on the computer of Ron XXIII's host that tests and tunes day and night without Claude, until 3 January | `night-shift/SUMMARY.md` (progress), `README.md` (how to ask it for something). Change `layout-map/index.html` on this branch and it tests your version by itself |
 | Meeting agenda, draft | `review/stakeholder-report-print/meeting-agenda-draft.html` |
 
