@@ -13,7 +13,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 - D-DIN font everywhere.
 
 ## Rules
-1. Audience: engineers and consultants. Precise nouns, short direct sentences, active or passive as reads best, no filler, no salesmanship, no legalese. Canadian spelling.
+1. Audience: engineers and consultants. Precise nouns, short direct sentences, active or passive as reads best, no filler, no salesmanship, no legalese. **Canadian spelling, always (critical to the host):** colour, centre, metre, labour, defence, licence (noun), license (verb), labelled, travelled, cancelled; with -ize (energize, organize), aluminum, program. Neither American nor British.
 2. Full terms at first use in a section, then the short form. Keep these: hut (turnout controller enclosure), KITT LINK, RONALD, block, turnout, frog, consist.
 3. Preferred terms: approximately; constructed, installed; proposed, planned; preliminary; subject to field verification; to be confirmed (TBC); emergency stop (e-stop); de-energized, energized; interlock; occupancy detector (BD20); RFID reader and RFID tag; infrared (IR) beam; power supply; conductor or cable; overcurrent protection; GFCI-protected receptacle; control enclosure (not cupboard); operator (not "a person"); recipient (who takes the beer); recommended (not "our advice"); assumption or allowance (not "guess"); hazard, cause, mitigation, justification.
 4. No first person where a neutral form is as short; "we recommend" is fine. Never "you".
