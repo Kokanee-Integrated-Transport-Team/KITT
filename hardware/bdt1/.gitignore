@@ -1,0 +1,4 @@
+# The repository ignores *.stl and *.png (top-level .gitignore). BDT-1 ships its print-pose
+# STL files and the pictures its README files refer to, so they are kept here.
+!**/*.stl
+!**/*.png

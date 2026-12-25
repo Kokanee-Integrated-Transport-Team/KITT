@@ -1,0 +1,169 @@
+home: top switch found after 603.0 mm up. Position 0
+cycle 1 clean: down 45.7 s, up 48.5 s, top switch +0.0 mm from the count (no can checks: look)
+PASS  1 Rev H, switches only: home from 600 mm down, one dry cycle: home took 60.9 s and ended at -0.00 mm true; cycle reached 1350.00 mm true (commanded 1350), ended at -0.01 mm, top speed 30.0 mm/s, cycle time 97.2 s, top switch offset +0.00 mm, faults 0, driver ON at rest
+
+home: top switch found after 3.0 mm up. Position 0
+FAULT 1 (cycle 1, phase DOWN, position 288.3 mm): STOP (key). Pulses off, driver off. The gondola may creep down. Position no longer trusted
+PASS  2 STOP key 10 s into the descent: driver off 10001 ms after the start of the cycle (key sent at 10000 ms), gondola left at 288.2 mm, state STOPPED
+
+refused: state is STOPPED. Press g to recover.
+home: top switch found after 291.2 mm up. Position 0
+recovered: gondola at the top.
+PASS  2b after STOP: cycle refused, then g homes to the top: state after the refused key STOPPED; after g: state IDLE, gondola at -0.00 mm, stage TOP
+
+FAULT 1 (cycle 0, phase HOME, position unknown): STOP (STOP button). Pulses off, driver off. The gondola may creep down. Position no longer trusted
+refused: STOP is open. Release the button, then press g.
+PASS  3 STOP button opens 8 s into homing; g refused while STOP is open: gondola stopped at 421.1 mm, driver off, state STOPPED, did not move on g
+
+home: top switch found after 3.0 mm up. Position 0
+FAULT 1 (cycle 1, phase DOWN, position 139.9 mm): TIME LIMIT: phase DOWN ran past its limit. Motion stopped
+motion stopped, driver ON, holding. Look at the lift, then press g to recover.
+PASS  4 time limit: T_DOWN_MS set to 5000 on purpose: motion cut at 139.9 mm, state FAULT, driver ON, holding, log: TIME LIMIT: phase DOWN ran past its limit. Motion stopped
+
+home: top switch found after 3.0 mm up. Position 0
+put the can in the gondola (waiting up to 30 s)
+can ready at the pick-up. Lamps green. Waiting for the beam to be clear for 5.0 s.
+can taken after 9.0 s (beam clear for 5.0 s)
+cycle 1 clean: down 45.7 s, up 48.5 s, top switch -0.0 mm from the count
+PASS  5 beams and lamps fitted: can in at the top, down, taken 4 s after arrival, return: gondola left the pick-up 5.00 s after the beam cleared (hold time 5.0 s); lamps in order: white > blue > white > green > blue; top beam clear at the end True
+
+home: top switch found after 3.0 mm up. Position 0
+put the can in the gondola (waiting up to 30 s)
+can ready at the pick-up. Lamps green. Waiting for the beam to be clear for 5.0 s.
+  beam blocked again after 3.0 s clear: the count starts again
+can taken after 14.0 s (beam clear for 5.0 s)
+cycle 1 clean: down 45.7 s, up 48.5 s, top switch -0.0 mm from the count
+PASS  6 can taken at 3 s, put back at 6 s, taken again at 9 s: gondola stayed 14.00 s at the pick-up (9 s + 5 s hold = 14 s): the first 3 s of clear beam did not count
+
+home: top switch found after 3.0 mm up. Position 0
+put the can in the gondola (waiting up to 30 s)
+can ready at the pick-up. Lamps green. Waiting for the beam to be clear for 5.0 s.
+FAULT 1 (cycle 1, phase IDLE, position 1350.0 mm): CAN NOT TAKEN within 20 s. The gondola stays at the pick-up, lamps green
+take the can, then press g: the gondola returns to the top.
+refused: the can is still in the gondola at the pick-up. Take it, then press g.
+recovered: gondola at the top.
+PASS  7 can not taken (T_TAKE_MS set to 20 s): stays down, lamps green; g refused with the can in, works after it is taken: state FAULT at 1350.0 mm, lamps green, log: CAN NOT TAKEN within 20 s. The gondola stays at the pick-up, lamps green; first g: gondola still at 1350.0 mm; after the can is taken, g: gondola at -0.01 mm, state IDLE
+
+home: top switch found after 3.0 mm up. Position 0
+put the can in the gondola (waiting up to 30 s)
+can ready at the pick-up. Lamps green. Waiting for the beam to be clear for 5.0 s.
+can taken after 7.0 s (beam clear for 5.0 s)
+FAULT 1 (cycle 1, phase IDLE, position 0.0 mm): TOP NOT CLEAR: the top beam is blocked with the gondola back at the top. The can was put back, or the beam is out of line. No new can is accepted until it is clear
+TOP NOT CLEAR: the top beam has not been clear since the gondola came back. Take the can out of the gondola. Nothing moved.
+top beam clear: a new can can be accepted.
+PASS  8 can put back as the gondola leaves the pick-up: log: TOP NOT CLEAR: the top beam is blocked with the gondola back; next cycle refused (cycles run stays 1); after the can is taken out the top beam is accepted clear: True
+
+FAULT 1 (cycle 0, phase HOME, position unknown): bottom switch made after 13 mm of homing up. DOWN_DIR is wrong (key q), or the bottom switch is stuck or the two switch leads are swapped
+motion stopped, driver ON, holding. Press g to recover.
+PASS  9 wrong motor direction, start 10 mm above the pick-up: homing drives DOWN, the bottom switch stops it: stopped at 1353.0 mm true (switch trips at 1353, pad at 1356). log: bottom switch made after 13 mm of homing up. DOWN_DIR is wrong (key q)
+
+home: top switch found after 3.0 mm up. Position 0
+FAULT 1 (cycle 1, phase DOWN, position unknown): BOTTOM SWITCH made at 1339.5 mm by count, going down. It should trip only past 1350. Steps were lost earlier, MM_CAL or the travel is wrong, or the switch is set too high
+motion stopped, driver ON, holding. Press g to recover.
+PASS  10 limit switch hit unexpectedly: MM_CAL set wrong so the gondola overruns, bottom switch trips on the way down: stopped at 1353.03 mm true, 0.03 mm past the trip point; log: BOTTOM SWITCH made at 1339.5 mm by count, going down. It sho
+
+home: top switch found after 3.0 mm up. Position 0
+FAULT 1 (cycle 1, phase UP, position -43.0 mm): top switch not found 40 mm past where the count puts it. Steps lost (stall), coupling slipping, or the switch or its lead
+motion stopped, driver ON, holding. Press g to recover.
+PASS  11 motor stalls going up above 25 mm/s (run speed 30): gondola left at 1271 mm true; log: top switch not found 40 mm past where the count puts it. Steps lost (stall)
+
+home: top switch found after 3.0 mm up. Position 0
+FAULT 1 (cycle 0, phase UP, position -43.0 mm): top switch not found 40 mm past where the count puts it. Steps lost (stall), coupling slipping, or the switch or its lead
+motion stopped, driver ON, holding. Press g to recover.
+home: top switch found after 124.5 mm up. Position 0
+recovered: gondola at the top.
+speed test, up at 20 mm/s: top switch +0.0 mm from the count: clean
+speed test, down at 20 mm/s: top switch -0.0 mm from the count: clean
+speed test at 20 mm/s: CLEAN. Also listen: a stall is a buzz or a knock.
+PASS  11b key v on the same plant: speed test at 30 fails, at 20 is clean: 30 mm/s: not clean; 20 mm/s: clean
+
+FAULT 1 (cycle 0, phase HOME, position unknown): top switch not found after 1370 mm up. Switch, lead, coupling loose, or motor stalled
+motion stopped, driver ON, holding. Press g to recover.
+PASS  12 top switch never makes (broken lead), start at 100 mm: gondola on the top pad, motor stalled there for about 127 s at the homing current before the fault. log: top switch not found after 1370 mm up. Switch, lea
+
+FAULT 1 (cycle 0, phase HOME, position unknown): top switch still made after 10 mm down. Switch stuck, lead shorted, motor not turning, or DOWN_DIR wrong (key q)
+motion stopped, driver ON, holding. Press g to recover.
+PASS  13 top switch stuck made (or lead shorted), start at 300 mm: moved 10.0 mm down and stopped. log: top switch still made after 10 mm down. Switch stuck, lead s
+
+home: top switch found after 3.0 mm up. Position 0
+PICK-UP BEAM BLOCKED with the gondola at the top: something is in the beam, or the pair is out of line (key w). Nothing moved.
+PASS  14 pick-up beam blocked while the gondola is at the top: cycle refused, nothing moved
+
+home: top switch found after 3.0 mm up. Position 0
+put the can in the gondola (waiting up to 30 s)
+NO CAN: the top beam is clear. Nothing moved. (key b turns the can checks off for a dry run)
+PASS  15 beams fitted, no can put in: cycle refused, nothing moved
+
+home: top switch found after 3.0 mm up. Position 0
+put the can in the gondola (waiting up to 30 s)
+FAULT 1 (cycle 1, phase IDLE, position 1350.0 mm): CAN NOT SEEN at the pick-up: the beam was not blocked for 400 ms within 2000 ms of arriving. The can fell out or was taken on the way, or the beam is not on the can (key w)
+motion stopped, driver ON, holding. Press g to recover.
+PASS  16 can gone before the gondola reaches the pick-up: gondola stays at 1350.0 mm, log: CAN NOT SEEN at the pick-up: the beam was not blocked for 40
+
+NOT RUN ON HARDWARE. Hands out of the C-beam and from under the gondola while the driver is on.
+Motor end taken as: bottom. DOWN_DIR = 1. Check the direction with key q before key 0.
+The lead 8 screw is not self-locking by calculation (est.). Driver at rest: ON, holding.
+A4988: one current for everything, also at standstill. Keep the trimmer low. The motor gets warm.
+
+==== Gondola wall lift test ====   board: BREADBOARD, driver: A4988
+ x or space  STOP: pulses off, driver off (any key stops a move)
+ g  recover after STOP or a fault: homes to the top
+ s  status and inputs        w  watch inputs (any key ends)
+ q  direction check (5 mm)   0  home to the top
+ j  jog 1 mm down            k  jog 1 mm up       J, K  jog 20 mm
+ d  down to the pick-up      u  up to the top     e  wait for can taken (at the pick-up)
+ 1  one delivery cycle       n  N cycles          m  N cycles, Enter before each
+ t  go to a typed position (travel test)
+ v  speed test at a typed speed                   z  drop test, driver off for 60 s
+ p  lamp test                b  can checks on or off
+ f  fault log                c  clear counts and log
+ h  this list
+In Thonny press Enter after the key.
+home: top switch found after 43.0 mm up. Position 0
+how many cycles (1 to 500), then Enter:
+3
+cycle 1 clean: down 45.7 s, up 48.4 s, top switch -0.0 mm from the count (no can checks: look)
+cycle 2 clean: down 45.7 s, up 48.4 s, top switch +0.0 mm from the count (no can checks: look)
+cycle 3 clean: down 45.7 s, up 48.4 s, top switch +0.0 mm from the count (no can checks: look)
+3 of 3 cycles clean in this run. Totals: 3 run, 3 clean, 0 faults logged, 0 steps-lost notes
+state IDLE, stage TOP, position 0.0 mm, driver ON, can checks off, top clear True
+  top switch False | bottom switch False | top beam, can at top - | pick-up beam, can at pick-up - | STOP - | lamps -
+  cycles run 3, clean 3, faults logged 0, steps-lost notes 0, last top switch offset +0.0 mm, up 340 s
+  400.0 steps per mm, run 30 mm/s, pick-up at 1350 mm, limits: down 62 s, up 64 s, home 160 s
+driver off. The gondola is held by the motor detent torque only.
+PASS  17 breadboard (A4988), switches only, no STOP input: keys 0, n, 3 through the menu: cycles run 3, clean 3, gondola at -0.01 mm, driver off after Ctrl-C
+
+home: top switch found after 3.0 mm up. Position 0
+at the soft limit (0.0 mm). No move.
+at the soft limit (1351.0 mm). No move.
+PASS  18 soft limits: jog up at the top is refused, a typed 5000 mm goes to 1351, jog down there is refused: after the jog up: -0.01 mm; after the typed move: 1350.99 mm; after the jog down: 1350.99 mm
+
+jog up 7.0 mm (stopped by the top switch). Position unknown.
+PASS  19 jog 20 mm up before homing, 4 mm below the top: stopped by the top switch at -3.00 mm true (trip -3, pad -6)
+
+home: top switch found after 3.0 mm up. Position 0
+drop test at 300.0 mm: driver OFF for 60 s. Tap the rail. Any key stops the test.
+drop test: the gondola moved -0.0 mm with the driver off for 60 s (+ = down). HELD (inside 2 mm)
+drop test at 300.0 mm: driver OFF for 60 s. Tap the rail. Any key stops the test.
+  note: top switch found after 333.0 mm up, the count said 303.0. Steps lost or slipped: +30.0 mm (+ = the gondola was lower than the count)
+drop test: the gondola moved +30.0 mm with the driver off for 60 s (+ = down). DID NOT HOLD. Keep DRIVER_ON_AT_REST = True
+PASS  20 key z drop test: plant that holds, then a plant that creeps 0.5 mm/s with the driver off: first: held. Second: reported +30.0 mm in 60 s (plant moved 30)
+
+FAULT 1 (cycle 0, phase IDLE, position unknown): both limit switches read made. Wiring, or MADE has the wrong level. Nothing moved
+motion stopped, driver off. Press g to recover.
+PASS  21 both limit switches read made: home refused, nothing moved
+
+refused: STOP is open. Release the button (or fit the link), then try again.
+refused: STOP is open. Release the button (or fit the link), then try again.
+refused: STOP is open. Release the button (or fit the link), then try again.
+PASS  22 STOP loop open at the start (no button or link on J6): home, jog and cycle refused, gondola did not move
+
+FAULT 1 (cycle 0, phase HOME, position unknown): TIME LIMIT: phase HOME ran past its limit. Motion stopped
+motion stopped, driver ON, holding. Look at the lift, then press g to recover.
+PASS  23 coupling loose (motor turns, nothing moves), T_HOME_MS set to 30 s to keep the mock short: log: TIME LIMIT: phase HOME ran past its limit. Motion stopped
+
+home: top switch found after 3.0 mm up. Position 0
+home: top switch found after 3.0 mm up. Position 0
+PASS  24 ramp: 100 mm move with the ramp arrives; with START_MM_S set to 30 (no ramp) the mock motor stalls: with ramp: 99.99 mm true; no ramp: -0.01 mm true
+
+26 of 26 mock cases pass. This is a desktop mock: MicroPython on a board is NOT tested.

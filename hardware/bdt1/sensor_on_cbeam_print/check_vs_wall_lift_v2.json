@@ -1,0 +1,178 @@
+{
+ "note": "Computed on the model solids. Nothing printed or tested. mm.",
+ "checks": [
+  {
+   "check": "top brackets: no overlap with any fixed part of lift v2",
+   "result": "PASS",
+   "detail": "largest overlap 0.000 mm3. Gaps: top_mount_with_catch_nose 1.16, bottom_mount over 100, motor_cover over 100, motor over 100, switches_and_levers 20.0, stop_pads 28.06, catch_screw 31.43, wall_brackets 66.84, end_mount_screw_heads 6.41, collar_bearings_coupler 42.29"
+  },
+  {
+   "check": "top brackets: pad sits on the rail side face",
+   "result": "PASS",
+   "detail": "overlap with the rail -0.000 mm3"
+  },
+  {
+   "check": "pick brackets: no overlap with any fixed part of lift v2",
+   "result": "PASS",
+   "detail": "largest overlap 0.000 mm3. Gaps: top_mount_with_catch_nose over 100, bottom_mount 2.0, motor_cover 83.58, motor 72.54, switches_and_levers 20.0, stop_pads 26.31, catch_screw over 100, wall_brackets 12.66, end_mount_screw_heads 59.59, collar_bearings_coupler 51.69"
+  },
+  {
+   "check": "pick brackets: pad sits on the rail side face",
+   "result": "PASS",
+   "detail": "overlap with the rail -0.000 mm3"
+  },
+  {
+   "check": "top brackets clear the cart plate, hanger, gondola and can over the full travel and both hard stops (rule 3.0)",
+   "result": "PASS",
+   "detail": "plan outline swept along the whole rail. By moving part: {'plate': 20.45, 'wheels_and_nut_block': 18.98, 'hanger_with_magnet_bosses': 26.42, 'gondola': 4.0, 'can': 16.5}. By bracket part: {'bracket': 4.0, 'lid': 16.55, 'sensor half': 4.2, 'screws': 25.55}"
+  },
+  {
+   "check": "pick brackets clear the cart plate, hanger, gondola and can over the full travel and both hard stops (rule 3.0)",
+   "result": "PASS",
+   "detail": "plan outline swept along the whole rail. By moving part: {'plate': 20.45, 'wheels_and_nut_block': 18.98, 'hanger_with_magnet_bosses': 26.42, 'gondola': 3.4, 'can': 15.9}. By bracket part: {'bracket': 4.0, 'lid': 16.55, 'pylon': 3.4, 'crossarm': 5.0, 'lamp': 4.0, 'lamp backer': 5.35, 'strip': 6.0, 'sheave wheel': 9.0, 'axle': 6.6, 'sensor half': 4.2, 'screws': 25.55}"
+  },
+  {
+   "check": "top beam: on the can axis, clear with an empty gondola",
+   "result": "PASS",
+   "detail": "beam x 95.20, can axis x 95.20; beam s 1471.34, can axis s 1471.34; 123 of beam inside the can. With an empty gondola a 3 wide beam stays clear with the bracket 23.25 high, 6.50 low, 19.25 out, 22.50 in"
+  },
+  {
+   "check": "pick beam: on the can axis, clear with an empty gondola",
+   "result": "PASS",
+   "detail": "beam x 95.20, can axis x 95.20; beam s 121.34, can axis s 121.34; 123 of beam inside the can. With an empty gondola a 3 wide beam stays clear with the bracket 23.25 high, 6.50 low, 19.25 out, 22.50 in"
+  },
+  {
+   "check": "tool access: end mount screws and sensor bracket screws can be reached with everything fitted",
+   "result": "PASS",
+   "detail": "gap from an 8 wide straight hex key path to the nearest part: {'top_mount_screws': 7.16, 'bottom_mount_screws': 60.0, 'top_bracket_screws': 17.77, 'pick_bracket_screws': 8.86, 'top_switch_nuts_from_behind': 0.0, 'pick_switch_nuts_from_behind': 0.0}. The switch nut figures are for a 7 wide driver from the wall side; 0 means fit the switch before the sensor bracket"
+  },
+  {
+   "check": "top switch lead has a way past the top bracket pad",
+   "result": "PASS",
+   "detail": "4 x 2 lead flat on the rail side face at x 23 to 27: {'gap_to_bracket': 3.0, 'gap_to_sweep': 13.48}. The 1.2 slit between the pad and the cheek is too small for a wire, so the lead enters the rear slot below the pad"
+  }
+ ],
+ "numbers": {
+  "gap_fixed_top": {
+   "top_mount_with_catch_nose": 1.16,
+   "bottom_mount": "over 100",
+   "motor_cover": "over 100",
+   "motor": "over 100",
+   "switches_and_levers": 20.0,
+   "stop_pads": 28.06,
+   "catch_screw": 31.43,
+   "wall_brackets": 66.84,
+   "end_mount_screw_heads": 6.41,
+   "collar_bearings_coupler": 42.29
+  },
+  "pad_top": [
+   1425.34,
+   1478.84
+  ],
+  "gap_fixed_pick": {
+   "top_mount_with_catch_nose": "over 100",
+   "bottom_mount": 2.0,
+   "motor_cover": 83.58,
+   "motor": 72.54,
+   "switches_and_levers": 20.0,
+   "stop_pads": 26.31,
+   "catch_screw": "over 100",
+   "wall_brackets": 12.66,
+   "end_mount_screw_heads": 59.59,
+   "collar_bearings_coupler": 51.69
+  },
+  "pad_pick": [
+   75.34,
+   128.84
+  ],
+  "slide_room": {
+   "top_pair_up": 1.16,
+   "top_pair_down_to_wall_bracket": 66.84,
+   "pick_pair_up_to_wall_bracket": 12.66,
+   "pick_pair_down": 53.34
+  },
+  "gap_sweep_top": {
+   "plate": 20.45,
+   "wheels_and_nut_block": 18.98,
+   "hanger_with_magnet_bosses": 26.42,
+   "gondola": 4.0,
+   "can": 16.5
+  },
+  "gap_sweep_by_part_top": {
+   "bracket": 4.0,
+   "lid": 16.55,
+   "sensor half": 4.2,
+   "screws": 25.55
+  },
+  "gap_sweep_pick": {
+   "plate": 20.45,
+   "wheels_and_nut_block": 18.98,
+   "hanger_with_magnet_bosses": 26.42,
+   "gondola": 3.4,
+   "can": 15.9
+  },
+  "gap_sweep_by_part_pick": {
+   "bracket": 4.0,
+   "lid": 16.55,
+   "pylon": 3.4,
+   "crossarm": 5.0,
+   "lamp": 4.0,
+   "lamp backer": 5.35,
+   "strip": 6.0,
+   "sheave wheel": 9.0,
+   "axle": 6.6,
+   "sensor half": 4.2,
+   "screws": 25.55
+  },
+  "beam_top": {
+   "beam_x": 95.2,
+   "can_x": 95.2,
+   "beam_s": 1471.34,
+   "can_s": 1471.34,
+   "beam_above_floor": 2444.34,
+   "length_inside_can": 123.0,
+   "empty_gondola_clear_beam_may_be_high_low": [
+    23.25,
+    6.5
+   ],
+   "beam_may_be_out_in": [
+    19.25,
+    22.5
+   ],
+   "can_radius": 33.1,
+   "nearest_gondola_part": 8.07
+  },
+  "beam_pick": {
+   "beam_x": 95.2,
+   "can_x": 95.2,
+   "beam_s": 121.34,
+   "can_s": 121.34,
+   "beam_above_floor": 1094.34,
+   "length_inside_can": 123.0,
+   "empty_gondola_clear_beam_may_be_high_low": [
+    23.25,
+    6.5
+   ],
+   "beam_may_be_out_in": [
+    19.25,
+    22.5
+   ],
+   "can_radius": 33.1,
+   "nearest_gondola_part": 8.07
+  },
+  "access_gap": {
+   "top_mount_screws": 7.16,
+   "bottom_mount_screws": 60.0,
+   "top_bracket_screws": 17.77,
+   "pick_bracket_screws": 8.86,
+   "top_switch_nuts_from_behind": 0.0,
+   "pick_switch_nuts_from_behind": 0.0
+  },
+  "top_switch_lead_past_pad": {
+   "gap_to_bracket": 3.0,
+   "gap_to_sweep": 13.48
+  }
+ },
+ "passed": 10,
+ "failed": 0
+}

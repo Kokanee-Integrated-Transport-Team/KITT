@@ -1,0 +1,675 @@
+{
+ "note": "Print version. Nothing printed or tested. Computed on the model meshes; positions of the rail slot, wall brackets, shelf and ramp are estimates in the other models.",
+ "units": "mm",
+ "checks": [
+  {
+   "check": "top bracket clears gondola, hanger arm and cart over the whole travel",
+   "result": "PASS",
+   "detail": "smallest gap 3.5 (rule 3); overlap 0.000 mm3; swept volume is the plan outline of gondola, can and cart from z 984 to 2521 (6 over-travel each end); by part {'bracket': 3.47, 'lid': 19.55, 'sensor half': 7.66, 'screws': 8.65}",
+   "basis": "computed"
+  },
+  {
+   "check": "pickup bracket clears gondola, hanger arm and cart over the whole travel",
+   "result": "PASS",
+   "detail": "smallest gap 3.5 (rule 3); overlap 0.000 mm3; swept volume is the plan outline of gondola, can and cart from z 984 to 2521 (6 over-travel each end); by part {'bracket': 3.47, 'lid': 19.55, 'pylon': 6.99, 'crossarm': 8.0, 'lamp': 8.5, 'lamp backer': 9.85, 'strip': 10.5, 'sheave wheel': 12.0, 'axle': 9.6, 'sensor half': 7.66, 'screws': 8.65}",
+   "basis": "computed"
+  },
+  {
+   "check": "slot covers and wire saddles clear the cart",
+   "result": "PASS",
+   "detail": "smallest gap 6.9 (rule 3)",
+   "basis": "computed"
+  },
+  {
+   "check": "top bracket: no overlap with rail, wall brackets, end blocks, shelf, ramp",
+   "result": "PASS",
+   "detail": "overlap -0.000 mm3; pad sits on the rail side face (gap 0.00); nearest wall bracket 66.8; nearest of shelf, ramp, end blocks, switches 20.3",
+   "basis": "computed"
+  },
+  {
+   "check": "pickup bracket: no overlap with rail, wall brackets, end blocks, shelf, ramp",
+   "result": "PASS",
+   "detail": "overlap -0.000 mm3; pad sits on the rail side face (gap 0.00); nearest wall bracket 12.7; nearest of shelf, ramp, end blocks, switches 42.5",
+   "basis": "computed"
+  },
+  {
+   "check": "top beam clear when the gondola is empty",
+   "result": "PASS",
+   "detail": "3 wide beam, overlap with the gondola 0.0000 mm3, with the bracket itself 0.0000 mm3; nearest gondola part to the beam centre line 8.1 (edge of the end window)",
+   "basis": "computed"
+  },
+  {
+   "check": "top beam is blocked by the can body",
+   "result": "PASS",
+   "detail": "beam runs along the can axis and is inside the can for 123 of its 123 length; beam to can axis 0.00, so the can blocks it until it is 32 off line. Beam is 33.1 above the basket floor, inside the end windows (z 25 to 58)",
+   "basis": "computed"
+  },
+  {
+   "check": "pickup beam clear when the gondola is empty",
+   "result": "PASS",
+   "detail": "3 wide beam, overlap with the gondola 0.0000 mm3, with the bracket itself 0.0000 mm3; nearest gondola part to the beam centre line 8.1 (edge of the end window)",
+   "basis": "computed"
+  },
+  {
+   "check": "pickup beam is blocked by the can body",
+   "result": "PASS",
+   "detail": "beam runs along the can axis and is inside the can for 123 of its 123 length; beam to can axis 0.00, so the can blocks it until it is 32 off line. Beam is 33.1 above the basket floor, inside the end windows (z 25 to 58)",
+   "basis": "computed"
+  },
+  {
+   "check": "M5 T-nut fit in the rear side slot",
+   "result": "PASS",
+   "detail": "pad 19 wide on the rear 20 of the rail side face (x 1 to 20), slot centre at x 10, slot 6 wide; two M5 x 10 button heads 18 apart in 5.3 x 8.3 slotted holes (bracket moves 1.5 each way out from the wall); pad 5 thick, so 5 of thread reaches the T-nut; loosen and slide up or down, no drilling",
+   "basis": "computed on standard profile sizes, slot position NV"
+  },
+  {
+   "check": "top: hex key reaches both M5 screws from the side",
+   "result": "PASS",
+   "detail": "8 wide straight path along the track from each screw head, overlap with bracket, rail, shelf 0.000 mm3",
+   "basis": "computed"
+  },
+  {
+   "check": "pickup: hex key reaches both M5 screws from the side",
+   "result": "PASS",
+   "detail": "8 wide straight path along the track from each screw head, overlap with bracket, rail, shelf 0.000 mm3",
+   "basis": "computed"
+  },
+  {
+   "check": "wire path",
+   "result": "PASS",
+   "detail": "wires of 1.3 (EST). Top: 3 wires (sensor only), pad groove 26 %, arm bore 5 %. Pick-up: up to 6 wires (3 sensor + 3 lamp, receiver side, nothing shared), pad groove 52 %, arm bore 10 %, lamp wire hole 26 %. Groove 4.5 x 3.4 leaves 1.6 of pad over it. The slot is cut by 4 wall brackets each side; a wire saddle goes round each",
+   "basis": "computed on estimated wire size; threading not tried"
+  },
+  {
+   "check": "mass per bracket 40 g or less",
+   "result": "PASS",
+   "detail": "top bracket 23 g in 2 pieces, pick-up bracket 33 g in 8 pieces (EST from the mesh volume)",
+   "basis": "estimate from mesh volume"
+  },
+  {
+   "check": "bed fit 256 x 256",
+   "result": "PASS",
+   "detail": "largest part 111 long",
+   "basis": "computed"
+  },
+  {
+   "check": "prints without supports",
+   "result": "PASS",
+   "detail": "bracket: flat top face down, pad standing; bore and pocket roofs are bridges of 9 and 10.6; M5 holes, LED hole, lamp wire hole and pin holes are small round holes on their side. Pylon upside down, collar on the bed. Crossarm flat, bearings up. Wheels flat. Lid flat. Lamp front face down. Backer back face down.",
+   "basis": "reasoned; the slicer run in cb_build.py has supports off"
+  },
+  {
+   "check": "top bracket adds no height",
+   "result": "PASS",
+   "detail": "highest point 2451.8 above the floor = 7.5 above the top-stop can centre (concept: 56.6). It is 21.2 below the rail top end (2473.0) and 63.4 below the top of the gondola arm (2515.2; 2521.2 at the hard stop)",
+   "basis": "computed"
+  },
+  {
+   "check": "top pair has no pylon, light bar, sheave wheels or LEDs",
+   "result": "PASS",
+   "detail": "top bracket parts: bracket, lid, screws, sensor half",
+   "basis": "computed"
+  },
+  {
+   "check": "pick-up light is seen by a person standing in front",
+   "result": "PASS",
+   "detail": "eye 1000 in front, 1600 high, pick-up at 1094. Concept light bar under the crossarm: [513.29, 300.57, 513.29] mm2 facing the eye (left, centre, right), top hidden by the crossarm. Lamp moved to the front face of the cabin: [1386.27, 1436.57, 1386.27] mm2 (2.7 to 4.8 times the concept; pass level 1000), sight lines clear of gondola, can and bracket: ['30 of 30', '30 of 30', '30 of 30']",
+   "basis": "computed"
+  },
+  {
+   "check": "white wall over the LEDs is 0.6 to 0.8",
+   "result": "PASS",
+   "detail": "lamp front wall 0.8 white PLA (4 layers of 0.2); LED top to the wall 6.6; side walls 1.2; 3 LEDs at 16.7 pitch on a 50 strip",
+   "basis": "computed"
+  },
+  {
+   "check": "every STL is one watertight solid and fits the bed",
+   "result": "PASS",
+   "detail": "10 STL files, 20 printed pieces: bracket_top_right ok, bracket_top_left ok, bracket_pick_right ok, bracket_pick_left ok, lid ok, pylon ok, crossarm ok, wheel ok, lamp_backer ok, lamp_cap ok",
+   "basis": "print file: computed on the STL"
+  },
+  {
+   "check": "slices with no supports",
+   "result": "PASS",
+   "detail": "plate 1: 85.0 g ASA, 203 min, supports ['false'], warnings ['bed_temperature_too_high_than_filament']; plate 2: 6.3 g PLA, 13 min, supports ['false'], warnings none. The bed temperature warning on the ASA plate comes from PLA being loaded in slot 2 of the same project; no PLA is printed on that plate",
+   "basis": "slicer: Bambu Studio command line, supports off"
+  }
+ ],
+ "numbers": {
+  "gap_to_swept_top": 3.47,
+  "gap_to_swept_pickup": 3.47,
+  "gap_covers_to_swept": 6.9,
+  "plan_gap_top": {
+   "gondola": 7.0,
+   "wheels_and_bolts": 3.47,
+   "gantry_plate_and_hanger": 15.28
+  },
+  "plan_gap_pickup": {
+   "gondola": 6.99,
+   "wheels_and_bolts": 3.47,
+   "gantry_plate_and_hanger": 15.28
+  },
+  "gap_fixed_top": {
+   "rail": 0.0,
+   "wall_bracket": 66.84,
+   "shelf_ramp_end_blocks": 20.3
+  },
+  "gap_fixed_pickup": {
+   "rail": 0.0,
+   "wall_bracket": 12.66,
+   "shelf_ramp_end_blocks": 42.5
+  },
+  "beam_top": {
+   "x_from_wall": 95.2,
+   "z": 2444.34,
+   "emitter_to_receiver": 156.4,
+   "nearest_gondola_part": 8.07,
+   "length_inside_can": 123.0
+  },
+  "beam_pickup": {
+   "x_from_wall": 95.2,
+   "z": 1094.34,
+   "emitter_to_receiver": 156.4,
+   "nearest_gondola_part": 8.07,
+   "length_inside_can": 123.0
+  },
+  "beam_note": "While the gondola passes a stop the end walls cut the beam for a short time; the firmware reads the beam only when the cart is stopped.",
+  "wire_fill": {
+   "top": {
+    "wires": 3,
+    "pad_groove": 0.26,
+    "arm_bore": 0.05
+   },
+   "pickup": {
+    "wires": 6,
+    "pad_groove": 0.52,
+    "arm_bore": 0.1,
+    "lamp_wire_hole": 0.26
+   }
+  },
+  "cover_runs_each_side": [
+   {
+    "z0": 1101.84,
+    "z1": 1113.0,
+    "length": 11.16
+   },
+   {
+    "z0": 1133.0,
+    "z1": 1513.0,
+    "length": 380.0
+   },
+   {
+    "z0": 1533.0,
+    "z1": 1913.0,
+    "length": 380.0
+   },
+   {
+    "z0": 1933.0,
+    "z1": 2313.0,
+    "length": 380.0
+   },
+   {
+    "z0": 2333.0,
+    "z1": 2398.34,
+    "length": 65.34
+   }
+  ],
+  "cover_total_each_side": 1216.5,
+  "printed_parts_per_bracket": {
+   "top": {
+    "bracket": {
+     "qty_per_bracket": 1,
+     "size": [
+      110.8,
+      52.0,
+      53.5
+     ],
+     "grams": 21.95,
+     "material": "grey ASA"
+    },
+    "lid": {
+     "qty_per_bracket": 1,
+     "size": [
+      31.7,
+      1.45,
+      12.3
+     ],
+     "grams": 0.6,
+     "material": "grey ASA"
+    }
+   },
+   "pick": {
+    "bracket": {
+     "qty_per_bracket": 1,
+     "size": [
+      110.8,
+      52.0,
+      53.5
+     ],
+     "grams": 21.87,
+     "material": "grey ASA"
+    },
+    "lid": {
+     "qty_per_bracket": 1,
+     "size": [
+      31.7,
+      1.45,
+      12.3
+     ],
+     "grams": 0.6,
+     "material": "grey ASA"
+    },
+    "pylon": {
+     "qty_per_bracket": 1,
+     "size": [
+      15.2,
+      15.2,
+      32.4
+     ],
+     "grams": 2.25,
+     "material": "grey ASA"
+    },
+    "crossarm": {
+     "qty_per_bracket": 1,
+     "size": [
+      61.6,
+      12.0,
+      13.5
+     ],
+     "grams": 2.54,
+     "material": "grey ASA"
+    },
+    "lamp": {
+     "qty_per_bracket": 1,
+     "size": [
+      12.0,
+      14.0,
+      57.8
+     ],
+     "grams": 3.23,
+     "material": "white PLA"
+    },
+    "lamp backer": {
+     "qty_per_bracket": 1,
+     "size": [
+      2.4,
+      11.3,
+      55.1
+     ],
+     "grams": 1.45,
+     "material": "grey ASA"
+    },
+    "sheave wheel": {
+     "qty_per_bracket": 2,
+     "size": [
+      15.0,
+      4.0,
+      15.0
+     ],
+     "grams": 1.14,
+     "material": "grey ASA"
+    }
+   }
+  },
+  "grams_per_bracket": {
+   "top": {
+    "grams": 22.55,
+    "pieces": 2,
+    "basis": "EST: mesh volume, 3 walls, 15 % infill; see slice_result.json for the sliced figure"
+   },
+   "pick": {
+    "grams": 33.08,
+    "pieces": 8,
+    "basis": "EST: mesh volume, 3 walls, 15 % infill; see slice_result.json for the sliced figure"
+   }
+  },
+  "bracket_envelope_one_side_top": {
+   "out_from_wall": [
+    1.0,
+    111.8
+   ],
+   "along_track_from_rail_centre": [
+    40.0,
+    92.0
+   ],
+   "z_from_can_centre": [
+    -46.0,
+    7.5
+   ]
+  },
+  "pair_size_top": {
+   "width": 184.0,
+   "out_from_wall": 111.8,
+   "height": 53.5
+  },
+  "bracket_envelope_one_side_pick": {
+   "out_from_wall": [
+    1.0,
+    126.0
+   ],
+   "along_track_from_rail_centre": [
+    40.0,
+    92.6
+   ],
+   "z_from_can_centre": [
+    -46.0,
+    56.6
+   ]
+  },
+  "pair_size_pick": {
+   "width": 185.2,
+   "out_from_wall": 126.0,
+   "height": 102.6
+  },
+  "heights": {
+   "top_stop_can_centre": 2444.34,
+   "pickup_can_centre": 1094.34,
+   "top_bracket_highest_point": 2451.84,
+   "top_bracket_above_top_stop_can_centre": 7.5,
+   "top_bracket_was_in_the_concept": 56.6,
+   "top_bracket_pad": [
+    2398.34,
+    2451.84
+   ],
+   "top_bracket_m5": [
+    2425.34,
+    2407.34
+   ],
+   "pickup_bracket_highest_point": 1150.94,
+   "pickup_bracket_lowest_point": 1048.34,
+   "pickup_bracket_pad": [
+    1048.34,
+    1101.84
+   ],
+   "pickup_bracket_m5": [
+    1075.34,
+    1057.34
+   ],
+   "pickup_lamp": [
+    1074.34,
+    1132.14
+   ],
+   "pad_centre_below_rail_top_end": 47.91,
+   "pickup_pad_centre_above_rail_bottom_end": 102.09,
+   "gondola_highest_point_at_top_stop": 2515.22,
+   "gondola_highest_point_at_hard_stop": 2521.22,
+   "rail_top_end": 2473.0,
+   "top_switch_cover": 2483.0,
+   "motor_on_top_option": 2565.5,
+   "free_standing_towers_idea3": 2524.3,
+   "shelf_top": 2394.0
+  },
+  "light_seen_from_the_front": {
+   "eye": "1000 in front of the can centre, 1600 above the floor, at 300 left, centre, 300 right",
+   "pickup_can_centre": 1094.34,
+   "lit_area_facing_the_eye_mm2": {
+    "concept_light_bar": [
+     513.29,
+     300.57,
+     513.29
+    ],
+    "front_lamp": [
+     1386.27,
+     1436.57,
+     1386.27
+    ],
+    "front_lamp_sight_lines_clear": [
+     "30 of 30",
+     "30 of 30",
+     "30 of 30"
+    ]
+   },
+   "note": "Area of the lit faces times the cosine to the eye, both brackets. Concept bar: its top is under the crossarm; what faces the room is the 12 x 10 end and a thin slice of the long sides."
+  },
+  "knock_10N_down_at_the_cabin": {
+   "deflection": 1.09,
+   "basis": "EST: beam formulas, E 2000 MPa, hollow 14 x 14 arm; pad and screw flex not included"
+  },
+  "knock_10N_screw_friction_needed_each": {
+   "newton": 47.33,
+   "basis": "EST: in-plane moment over the 18 screw spacing; an M5 clamps far more"
+  }
+ },
+ "passed": 22,
+ "failed": 0,
+ "print_parts": [
+  {
+   "part": "bracket_top_right",
+   "name": "top bracket, right (+y)",
+   "qty": 1,
+   "filament": "grey ASA",
+   "how": "top face down, pad standing",
+   "size": [
+    110.8,
+    52.0,
+    53.5
+   ],
+   "cm3": 22.65,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "bracket_top_left",
+   "name": "top bracket, left (-y)",
+   "qty": 1,
+   "filament": "grey ASA",
+   "how": "top face down, pad standing",
+   "size": [
+    110.8,
+    52.0,
+    53.5
+   ],
+   "cm3": 22.65,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "bracket_pick_right",
+   "name": "pick-up bracket, right (+y)",
+   "qty": 1,
+   "filament": "grey ASA",
+   "how": "top face down, pad standing",
+   "size": [
+    110.8,
+    52.0,
+    53.5
+   ],
+   "cm3": 22.51,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "bracket_pick_left",
+   "name": "pick-up bracket, left (-y)",
+   "qty": 1,
+   "filament": "grey ASA",
+   "how": "top face down, pad standing",
+   "size": [
+    110.8,
+    52.0,
+    53.5
+   ],
+   "cm3": 22.51,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "lid",
+   "name": "cabin lid",
+   "qty": 4,
+   "filament": "grey ASA",
+   "how": "flat",
+   "size": [
+    31.7,
+    12.3,
+    1.5
+   ],
+   "cm3": 0.57,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "pylon",
+   "name": "pylon",
+   "qty": 2,
+   "filament": "grey ASA",
+   "how": "upside down, collar on the bed",
+   "size": [
+    15.2,
+    15.2,
+    32.4
+   ],
+   "cm3": 3.43,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "crossarm",
+   "name": "crossarm",
+   "qty": 2,
+   "filament": "grey ASA",
+   "how": "flat, bearings up",
+   "size": [
+    61.6,
+    12.0,
+    13.5
+   ],
+   "cm3": 2.38,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "wheel",
+   "name": "sheave wheel",
+   "qty": 4,
+   "filament": "grey ASA",
+   "how": "flat",
+   "size": [
+    15.0,
+    15.0,
+    4.0
+   ],
+   "cm3": 0.53,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "lamp_backer",
+   "name": "lamp backer",
+   "qty": 2,
+   "filament": "grey ASA",
+   "how": "back face down, wire channel up",
+   "size": [
+    55.1,
+    11.3,
+    2.4
+   ],
+   "cm3": 1.36,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "lamp_cap",
+   "name": "lamp, white",
+   "qty": 2,
+   "filament": "white PLA",
+   "how": "front (diffuser) face down",
+   "size": [
+    57.8,
+    14.0,
+    12.0
+   ],
+   "cm3": 2.6,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true
+  }
+ ],
+ "slice": {
+  "plates": [
+   {
+    "plate": 1,
+    "name": "GREY ASA: 2 top brackets, 2 pick-up brackets, 4 lids, 2 pylons, 2 crossarms, 4 wheels, 2 lamp backers",
+    "objects": [
+     "top bracket, right (+y)",
+     "top bracket, left (-y)",
+     "pick-up bracket, right (+y)",
+     "pick-up bracket, left (-y)",
+     "crossarm",
+     "crossarm",
+     "lamp backer",
+     "lamp backer",
+     "cabin lid",
+     "cabin lid",
+     "cabin lid",
+     "cabin lid",
+     "pylon",
+     "pylon",
+     "sheave wheel",
+     "sheave wheel",
+     "sheave wheel",
+     "sheave wheel"
+    ],
+    "minutes": 203,
+    "grams": 85.0,
+    "grams_by_slot": {
+     "1": 85.0
+    },
+    "filament_type": {
+     "1": "ASA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": [
+     "bed_temperature_too_high_than_filament"
+    ]
+   },
+   {
+    "plate": 2,
+    "name": "WHITE PLA: 2 lamps for the pick-up brackets (0.8 front wall)",
+    "objects": [
+     "lamp, white",
+     "lamp, white"
+    ],
+    "minutes": 13,
+    "grams": 6.3,
+    "grams_by_slot": {
+     "2": 6.3
+    },
+    "filament_type": {
+     "2": "PLA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": []
+   }
+  ],
+  "totals": {
+   "grams": 91.3,
+   "minutes": 216,
+   "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, 4 top and 3 bottom layers, no supports, auto brim, textured PEI. Slot 1 Bambu ASA profile, slot 2 Bambu PLA Basic profile",
+   "note": "grams include the purge line. A one-filament plate is listed by the command line under the slot it used."
+  }
+ }
+}

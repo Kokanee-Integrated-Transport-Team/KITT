@@ -1,0 +1,34 @@
+port done 1 of 272 frame 1 43.1 s
+port done 21 of 272 frame 20 29.2 s
+port done 41 of 272 frame 40 43.9 s
+port done 61 of 272 frame 60 44.5 s
+port done 81 of 272 frame 81 34.9 s
+port done 101 of 272 frame 100 38.4 s
+port done 121 of 272 frame 121 16.2 s
+port done 141 of 272 frame 139 17.1 s
+port done 161 of 272 frame 160 28.4 s
+port done 181 of 272 frame 180 13.3 s
+port done 201 of 272 frame 200 12.8 s
+port done 221 of 272 frame 220 12.9 s
+port done 241 of 272 frame 240 13.6 s
+port done 261 of 272 frame 260 13.3 s
+unloader_animation_port.gif 272 frames 22.7 s 6.57 MB; frame time 80 ms; decode check, largest difference: 0 frames in file: 272
+storyboard_port.png (2036, 3434)
+mountain done 1 of 272 frame 0 59.0 s
+mountain done 21 of 272 frame 19 37.1 s
+mountain done 41 of 272 frame 41 59.6 s
+mountain done 61 of 272 frame 60 59.2 s
+mountain done 81 of 272 frame 81 46.4 s
+mountain done 101 of 272 frame 100 59.2 s
+mountain done 121 of 272 frame 112 54.7 s
+mountain done 141 of 272 frame 140 22.4 s
+mountain done 161 of 272 frame 159 37.2 s
+mountain done 181 of 272 frame 180 21.1 s
+mountain done 201 of 272 frame 200 16.5 s
+mountain done 221 of 272 frame 220 16.0 s
+mountain done 241 of 272 frame 240 14.3 s
+mountain done 261 of 272 frame 260 14.5 s
+unloader_animation_mountain.gif 272 frames 22.7 s 7.68 MB; frame time 80 ms; decode check, largest difference: 0 frames in file: 272
+storyboard_mountain.png (2036, 3434)
+unloader_animation_side_by_side.gif 272 frames 22.7 s 8.06 MB; frame time 80 ms; decode check, largest difference: 0 frames in file: 272
+finished

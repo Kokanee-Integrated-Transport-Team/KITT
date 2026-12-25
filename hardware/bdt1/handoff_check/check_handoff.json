@@ -1,0 +1,2033 @@
+{
+ "note": "Hand-off check, model only. Nothing printed or tested. Contact stiffness, restitution, friction and all speeds and forces are estimates.",
+ "units": "mm, N, N.m, m/s",
+ "passed": 10,
+ "failed": 5,
+ "checks": [
+  {
+   "name": "gondola in the changed position is where the unloader expects it",
+   "result": "pass",
+   "value": [
+    3.3,
+    3.03
+   ],
+   "note": "gap from the land end to the gondola front, and height of the land above the gondola sill, measured on the solids. Hanger face 55.1 from the wall, plate top edge 8 below the C-beam top end"
+  },
+  {
+   "name": "can path, 19 positions, passes through nothing",
+   "result": "pass",
+   "value": 0.0,
+   "note": "largest overlap mm3; gaps: gondola 0.0, roof 4.5, arm 13.1, end_walls 5.0, c_beam 22.0, lead_screw 25.0, top_mount 16.9, magnet_catch_screw 13.4, top_switch 15.8, cart_plate 15.6, hanger 6.9, sensor_brackets 16.5, ski_towers 15.8, unloader_fixed 21.1, unloader_wall_set 10.8, unloader_room_set 25.0, guide_wings 3.5. 0.0 to the gondola: the can rolls on its floor. 25 means 25 or more"
+  },
+  {
+   "name": "mountain cover opening",
+   "result": "pass",
+   "value": {
+    "can_path": 25.0,
+    "gondola": 25.0,
+    "brackets": 24.25,
+    "top_mount": 25.0,
+    "guide_wings": 8.25
+   },
+   "note": "wall side of the cover is open over its whole width"
+  },
+  {
+   "name": "gondola at the top (and 6 higher) clear of everything beside it",
+   "result": "pass",
+   "value": {
+    "land_and_wall_stand": 3.3,
+    "wall_plate_open": 3.0,
+    "sensor_brackets": 9.0,
+    "ski_towers": 7.0,
+    "catch_nose_and_top_mount": 0.94,
+    "guide_wings": 3.3
+   },
+   "note": "0.9 to the catch nose is as the lift README"
+  },
+  {
+   "name": "ski towers and C-beam sensor brackets both fitted at the top stop",
+   "result": "FAIL",
+   "value": 21.1,
+   "note": "overlap cm3. They stand in the same place: fit one or the other. Not caused by the hand-off"
+  },
+  {
+   "name": "sensor brackets clear of the unloader",
+   "result": "pass",
+   "value": [
+    11.51,
+    5.7
+   ],
+   "note": "fixed parts; wall plate set at its HOME stop"
+  },
+  {
+   "name": "can 6 out along the track (the unloader's stated limit) enters the gondola, as drawn",
+   "result": "FAIL",
+   "value": {
+    "skew 0.0 deg": {
+     "on_solids": 5.0,
+     "formula": 5.0
+    },
+    "skew 1.5 deg": {
+     "on_solids": 4.4,
+     "formula": 4.15
+    },
+    "skew 3.0 deg": {
+     "on_solids": 3.9,
+     "formula": 3.35
+    }
+   },
+   "note": "half the inside length is 66.5, half the can 61.5: 5.0 each way, less when skewed. The plate cheeks let the can be 8.5 off. Past the limit the can end meets the front edge of the gondola end wall and stops on the land. The unloader check stopped at the land and did not test this"
+  },
+  {
+   "name": "guide wings clear the plates over all travel, the train, the gondola and the brackets",
+   "result": "pass",
+   "value": {
+    "moving_plates": 2.0,
+    "room_set": 40.0,
+    "can_riding_past": 5.95,
+    "can_riding_past_3_off": 2.95,
+    "gondola": 3.3,
+    "ski_towers": 16.3,
+    "sensor_brackets": 11.05,
+    "seat_on_the_wall_post": 0.1,
+    "overlap_with_unloader_mm3": 0.0,
+    "light_beam_1": 6.57
+   },
+   "note": "wings are 47 to 58 above the rail, over the wall plate cheeks (45) and under the pin bosses (60)"
+  },
+  {
+   "name": "with the wings a can 6 out along the track enters the gondola",
+   "result": "pass",
+   "value": {
+    "can_off_centre_after_the_wings_at_most": 3.5,
+    "left_for_c_beam_centre_error": 1.5,
+    "jams_between_the_wings_if_skewed_more_than_deg": 6.85,
+    "energy_of_the_can_at_the_wings_mJ_EST": 13.3,
+    "energy_to_push_a_can_6_off_back_in_mJ_EST": 5.8,
+    "volume_cm3_each": 3.35,
+    "size": [
+     34.0,
+     43.0,
+     11.0
+    ]
+   },
+   "note": "wings bring the can to 3.5 or less off the station centre. Energy figures are estimates with friction 0.3"
+  },
+  {
+   "name": "wing meshes",
+   "result": "pass",
+   "value": 2,
+   "note": "watertight files of 2. Flat on the bed, 11 high, no supports, 2 walls or more"
+  },
+  {
+   "name": "shelf notch as drawn in the room models (170 wide, 138.1 deep) holds up the wall stand",
+   "result": "FAIL",
+   "value": {
+    "wall_stand_foot_over_the_drawn_notch_cm2": 5.61,
+    "wall_stand_foot_over_the_proposed_notch_cm2": 0.0,
+    "drawn": [
+     170,
+     138.1
+    ],
+    "proposed": [
+     152,
+     135.0
+    ],
+    "gondola_half_width": 71.0,
+    "gondola_front_from_wall": 132.1,
+    "wall_stand_foot_starts_from_wall": 135.2,
+    "screws_at": "125.0 from the wall, 85 each side"
+   },
+   "note": "two wood screws of the wall stand fall on the notch edge and the foot of the land hangs over it. A notch 152 wide and 135 deep clears the gondola by 5.0 each side and 2.9 in front and leaves wood under all of the foot"
+  },
+  {
+   "name": "under a 2740 ceiling with the rail at 2642 (both rough, not measured)",
+   "result": "FAIL",
+   "value": {
+    "gondola_arm_parked": 2757.22,
+    "gondola_arm_on_the_hard_stop": 2763.22,
+    "gondola_roof_parked": 2731.16,
+    "gondola_roof_on_the_hard_stop": 2737.16,
+    "gondola_roof_lifted_off_8": 2739.16,
+    "lead_screw_end": 2734.5,
+    "c_beam_end": 2715.0
+   },
+   "note": "the arm on the roof is for looks only: without it the roof is the highest part"
+  },
+  {
+   "name": "can comes to rest on the pad at every step of the set-out range (gap 2.3 to 10.3, land 1 to 5 above the sill)",
+   "result": "pass",
+   "value": 103,
+   "note": "steps of the full sweep that end at rest, of 120"
+  },
+  {
+   "name": "can stays in the gondola",
+   "result": "pass",
+   "value": 13.67,
+   "note": "furthest it rolls back off the pad in 18 cases; it would have to roll back 36.9 to be over the front edge, then climb 3 to the land"
+  },
+  {
+   "name": "cart moment while the can rolls in, against the seller's 5.338 N.m",
+   "result": "FAIL",
+   "value": {
+    "peak_Nm_EST": {
+     "stiffness 50.0 N/mm": 1.75,
+     "stiffness 20.0 N/mm": 1.21,
+     "stiffness 100.0 N/mm": 2.37,
+     "stiffness 200.0 N/mm": 3.25
+    },
+    "land_5_above_sill_stiffest_Nm_EST": 4.54,
+    "share_of_5338": [
+     0.23,
+     0.85
+    ],
+    "hand_load_50N_for_comparison": 5.1,
+    "static_with_can": 0.33
+   },
+   "note": "peak of a few ms. Includes 0.08 for the gondola's own weight. EST: rests on the stiffness of the cart, 20 to 200 N per mm assumed. If the seller's 0.507 N.m figure is the one that applies, the peak is over it"
+  }
+ ],
+ "numbers": {
+  "chain_across": {
+   "wall_to_hanger_face": 55.1,
+   "wall_to_gondola_front": 132.1,
+   "wall_to_land_end": 135.4,
+   "gap": 3.3,
+   "wall_to_track_centre": 193.0
+  },
+  "chain_up_above_shelf_top": {
+   "rail_top": 4.0,
+   "land": 22.0,
+   "gondola_sill": 18.97,
+   "sill_below_land": 3.03,
+   "c_beam_top_end": 77.0,
+   "basket_floor": 15.22,
+   "can_centre_at_rest": 48.34
+  },
+  "nominal_roll": {
+   "dx": 0.0,
+   "dz": 0.0,
+   "where": "rest",
+   "x_local": 40.09,
+   "t": 1.068,
+   "v_land_end": 0.24911866286303713,
+   "v_sill": 0.25369046171559845,
+   "v_pad": 0.37840249698151224,
+   "back_off_pad": 5.23,
+   "roof_gap": 9.45,
+   "M": 1.667,
+   "Mmin": -0.466,
+   "Ffloor": 19.397,
+   "Fpad": 26.758,
+   "Froof": 0.0
+  },
+  "least_gap_to_the_can_on_its_path": {
+   "gondola": 0.0,
+   "roof": 4.47,
+   "arm": 13.12,
+   "end_walls": 5.0,
+   "c_beam": 21.96,
+   "lead_screw": 25.0,
+   "top_mount": 16.89,
+   "magnet_catch_screw": 13.37,
+   "top_switch": 15.79,
+   "cart_plate": 15.56,
+   "hanger": 6.86,
+   "sensor_brackets": 16.5,
+   "ski_towers": 15.8,
+   "unloader_fixed": 21.14,
+   "unloader_wall_set": 10.78,
+   "unloader_room_set": 25.0,
+   "guide_wings": 3.5
+  },
+  "mountain_cover_gaps": {
+   "can_path": 25.0,
+   "gondola": 25.0,
+   "brackets": 24.25,
+   "top_mount": 25.0,
+   "guide_wings": 8.25
+  },
+  "gondola_gaps": {
+   "land_and_wall_stand": 3.3,
+   "wall_plate_open": 3.0,
+   "sensor_brackets": 9.0,
+   "ski_towers": 7.0,
+   "catch_nose_and_top_mount": 0.94,
+   "guide_wings": 3.3
+  },
+  "can_off_centre_along_the_track_that_still_enters": {
+   "skew 0.0 deg": {
+    "on_solids": 5.0,
+    "formula": 5.0
+   },
+   "skew 1.5 deg": {
+    "on_solids": 4.4,
+    "formula": 4.15
+   },
+   "skew 3.0 deg": {
+    "on_solids": 3.9,
+    "formula": 3.35
+   }
+  },
+  "guide_wing_gaps": {
+   "moving_plates": 2.0,
+   "room_set": 40.0,
+   "can_riding_past": 5.95,
+   "can_riding_past_3_off": 2.95,
+   "gondola": 3.3,
+   "ski_towers": 16.3,
+   "sensor_brackets": 11.05,
+   "seat_on_the_wall_post": 0.1,
+   "overlap_with_unloader_mm3": 0.0,
+   "light_beam_1": 6.57
+  },
+  "guide_wing": {
+   "can_off_centre_after_the_wings_at_most": 3.5,
+   "left_for_c_beam_centre_error": 1.5,
+   "jams_between_the_wings_if_skewed_more_than_deg": 6.85,
+   "energy_of_the_can_at_the_wings_mJ_EST": 13.3,
+   "energy_to_push_a_can_6_off_back_in_mJ_EST": 5.8,
+   "volume_cm3_each": 3.35,
+   "size": [
+    34.0,
+    43.0,
+    11.0
+   ]
+  },
+  "shelf_notch": {
+   "wall_stand_foot_over_the_drawn_notch_cm2": 5.61,
+   "wall_stand_foot_over_the_proposed_notch_cm2": 0.0,
+   "drawn": [
+    170,
+    138.1
+   ],
+   "proposed": [
+    152,
+    135.0
+   ],
+   "gondola_half_width": 71.0,
+   "gondola_front_from_wall": 132.1,
+   "wall_stand_foot_starts_from_wall": 135.2,
+   "screws_at": "125.0 from the wall, 85 each side"
+  },
+  "heights_above_floor_rail_2642": {
+   "gondola_arm_parked": 2757.22,
+   "gondola_arm_on_the_hard_stop": 2763.22,
+   "gondola_roof_parked": 2731.16,
+   "gondola_roof_on_the_hard_stop": 2737.16,
+   "gondola_roof_lifted_off_8": 2739.16,
+   "lead_screw_end": 2734.5,
+   "c_beam_end": 2715.0
+  },
+  "sweep": [
+   {
+    "dx": -1.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 2.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 31.08,
+    "M": 1.429,
+    "Ffloor": 14.889
+   },
+   {
+    "dx": -1.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 2.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 24.9,
+    "M": 1.297,
+    "Ffloor": 13.194
+   },
+   {
+    "dx": -1.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.276,
+    "roof_gap": 9.47,
+    "M": 1.112,
+    "Ffloor": 14.382
+   },
+   {
+    "dx": -1.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.308,
+    "roof_gap": 9.46,
+    "M": 1.075,
+    "Ffloor": 15.928
+   },
+   {
+    "dx": -1.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.336,
+    "roof_gap": 9.46,
+    "M": 1.169,
+    "Ffloor": 17.333
+   },
+   {
+    "dx": -1.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.353,
+    "roof_gap": 9.46,
+    "M": 1.227,
+    "Ffloor": 18.191
+   },
+   {
+    "dx": -1.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.367,
+    "roof_gap": 9.45,
+    "M": 1.322,
+    "Ffloor": 18.828
+   },
+   {
+    "dx": -1.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.378,
+    "roof_gap": 9.45,
+    "M": 1.658,
+    "Ffloor": 19.402
+   },
+   {
+    "dx": -1.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.387,
+    "roof_gap": 9.45,
+    "M": 1.966,
+    "Ffloor": 22.37
+   },
+   {
+    "dx": -1.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.392,
+    "roof_gap": 9.44,
+    "M": 2.874,
+    "Ffloor": 26.157
+   },
+   {
+    "dx": -1.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.393,
+    "roof_gap": 9.43,
+    "M": 4.242,
+    "Ffloor": 29.534
+   },
+   {
+    "dx": -1.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.398,
+    "roof_gap": 9.34,
+    "M": 5.192,
+    "Ffloor": 31.955
+   },
+   {
+    "dx": -1.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.405,
+    "roof_gap": 8.17,
+    "M": 3.583,
+    "Ffloor": 44.823
+   },
+   {
+    "dx": -1.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.471,
+    "roof_gap": 5.53,
+    "M": 3.958,
+    "Ffloor": 51.007
+   },
+   {
+    "dx": -1.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 2.3,
+    "where": "rest",
+    "v_pad": 0.552,
+    "roof_gap": 0.85,
+    "M": 4.76,
+    "Ffloor": 57.365
+   },
+   {
+    "dx": 0.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 3.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 31.08,
+    "M": 1.431,
+    "Ffloor": 14.906
+   },
+   {
+    "dx": 0.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 3.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 24.92,
+    "M": 1.294,
+    "Ffloor": 13.165
+   },
+   {
+    "dx": 0.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.276,
+    "roof_gap": 9.47,
+    "M": 1.113,
+    "Ffloor": 14.388
+   },
+   {
+    "dx": 0.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.308,
+    "roof_gap": 9.46,
+    "M": 1.075,
+    "Ffloor": 15.918
+   },
+   {
+    "dx": 0.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.336,
+    "roof_gap": 9.46,
+    "M": 1.167,
+    "Ffloor": 17.295
+   },
+   {
+    "dx": 0.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.353,
+    "roof_gap": 9.46,
+    "M": 1.226,
+    "Ffloor": 18.177
+   },
+   {
+    "dx": 0.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.367,
+    "roof_gap": 9.45,
+    "M": 1.325,
+    "Ffloor": 18.887
+   },
+   {
+    "dx": 0.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.378,
+    "roof_gap": 9.45,
+    "M": 1.667,
+    "Ffloor": 19.397
+   },
+   {
+    "dx": 0.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.387,
+    "roof_gap": 9.45,
+    "M": 1.977,
+    "Ffloor": 22.225
+   },
+   {
+    "dx": 0.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.395,
+    "roof_gap": 9.45,
+    "M": 2.274,
+    "Ffloor": 26.068
+   },
+   {
+    "dx": 0.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.396,
+    "roof_gap": 9.43,
+    "M": 3.881,
+    "Ffloor": 29.735
+   },
+   {
+    "dx": 0.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.398,
+    "roof_gap": 9.25,
+    "M": 5.337,
+    "Ffloor": 33.613
+   },
+   {
+    "dx": 0.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.389,
+    "roof_gap": 7.98,
+    "M": 3.708,
+    "Ffloor": 46.085
+   },
+   {
+    "dx": 0.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.454,
+    "roof_gap": 6.14,
+    "M": 4.103,
+    "Ffloor": 52.292
+   },
+   {
+    "dx": 0.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 3.3,
+    "where": "rest",
+    "v_pad": 0.552,
+    "roof_gap": 1.5,
+    "M": 4.406,
+    "Ffloor": 59.047
+   },
+   {
+    "dx": 2.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 5.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 31.08,
+    "M": 1.429,
+    "Ffloor": 14.887
+   },
+   {
+    "dx": 2.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 5.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 24.9,
+    "M": 1.297,
+    "Ffloor": 13.193
+   },
+   {
+    "dx": 2.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.276,
+    "roof_gap": 9.47,
+    "M": 1.112,
+    "Ffloor": 14.374
+   },
+   {
+    "dx": 2.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.308,
+    "roof_gap": 9.46,
+    "M": 1.075,
+    "Ffloor": 15.925
+   },
+   {
+    "dx": 2.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.334,
+    "roof_gap": 9.46,
+    "M": 1.161,
+    "Ffloor": 17.201
+   },
+   {
+    "dx": 2.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.354,
+    "roof_gap": 9.45,
+    "M": 1.229,
+    "Ffloor": 18.225
+   },
+   {
+    "dx": 2.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.368,
+    "roof_gap": 9.45,
+    "M": 1.325,
+    "Ffloor": 18.895
+   },
+   {
+    "dx": 2.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.379,
+    "roof_gap": 9.45,
+    "M": 1.678,
+    "Ffloor": 19.463
+   },
+   {
+    "dx": 2.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.388,
+    "roof_gap": 9.45,
+    "M": 1.999,
+    "Ffloor": 21.953
+   },
+   {
+    "dx": 2.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.395,
+    "roof_gap": 9.45,
+    "M": 2.304,
+    "Ffloor": 25.787
+   },
+   {
+    "dx": 2.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.402,
+    "roof_gap": 9.44,
+    "M": 2.584,
+    "Ffloor": 29.427
+   },
+   {
+    "dx": 2.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.397,
+    "roof_gap": 9.47,
+    "M": 5.198,
+    "Ffloor": 36.424
+   },
+   {
+    "dx": 2.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.406,
+    "roof_gap": 9.01,
+    "M": 6.56,
+    "Ffloor": 40.245
+   },
+   {
+    "dx": 2.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.418,
+    "roof_gap": 7.38,
+    "M": 4.397,
+    "Ffloor": 55.059
+   },
+   {
+    "dx": 2.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 5.3,
+    "where": "rest",
+    "v_pad": 0.515,
+    "roof_gap": 2.82,
+    "M": 5.148,
+    "Ffloor": 62.074
+   },
+   {
+    "dx": 4.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 7.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 31.08,
+    "M": 1.433,
+    "Ffloor": 14.922
+   },
+   {
+    "dx": 4.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 7.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 24.91,
+    "M": 1.295,
+    "Ffloor": 13.178
+   },
+   {
+    "dx": 4.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.276,
+    "roof_gap": 9.47,
+    "M": 1.11,
+    "Ffloor": 14.359
+   },
+   {
+    "dx": 4.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.308,
+    "roof_gap": 9.46,
+    "M": 1.074,
+    "Ffloor": 15.912
+   },
+   {
+    "dx": 4.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.333,
+    "roof_gap": 9.46,
+    "M": 1.158,
+    "Ffloor": 17.155
+   },
+   {
+    "dx": 4.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.355,
+    "roof_gap": 9.45,
+    "M": 1.306,
+    "Ffloor": 18.232
+   },
+   {
+    "dx": 4.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.368,
+    "roof_gap": 9.45,
+    "M": 1.327,
+    "Ffloor": 18.876
+   },
+   {
+    "dx": 4.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.38,
+    "roof_gap": 9.45,
+    "M": 1.692,
+    "Ffloor": 19.446
+   },
+   {
+    "dx": 4.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.389,
+    "roof_gap": 9.45,
+    "M": 2.023,
+    "Ffloor": 21.706
+   },
+   {
+    "dx": 4.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.395,
+    "roof_gap": 9.45,
+    "M": 2.335,
+    "Ffloor": 25.527
+   },
+   {
+    "dx": 4.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.401,
+    "roof_gap": 9.45,
+    "M": 2.632,
+    "Ffloor": 29.273
+   },
+   {
+    "dx": 4.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.409,
+    "roof_gap": 9.43,
+    "M": 3.43,
+    "Ffloor": 36.296
+   },
+   {
+    "dx": 4.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.404,
+    "roof_gap": 9.02,
+    "M": 6.776,
+    "Ffloor": 43.846
+   },
+   {
+    "dx": 4.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.384,
+    "roof_gap": 7.13,
+    "M": 4.619,
+    "Ffloor": 56.951
+   },
+   {
+    "dx": 4.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 7.3,
+    "where": "rest",
+    "v_pad": 0.473,
+    "roof_gap": 4.18,
+    "M": 5.565,
+    "Ffloor": 65.004
+   },
+   {
+    "dx": 7.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 10.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 31.08,
+    "M": 1.432,
+    "Ffloor": 14.92
+   },
+   {
+    "dx": 7.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 10.3,
+    "where": "gap",
+    "v_pad": null,
+    "roof_gap": 24.91,
+    "M": 1.295,
+    "Ffloor": 13.177
+   },
+   {
+    "dx": 7.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.276,
+    "roof_gap": 9.47,
+    "M": 1.103,
+    "Ffloor": 14.417
+   },
+   {
+    "dx": 7.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.305,
+    "roof_gap": 9.46,
+    "M": 1.064,
+    "Ffloor": 15.756
+   },
+   {
+    "dx": 7.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.329,
+    "roof_gap": 9.46,
+    "M": 1.145,
+    "Ffloor": 16.964
+   },
+   {
+    "dx": 7.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.35,
+    "roof_gap": 9.46,
+    "M": 1.216,
+    "Ffloor": 18.033
+   },
+   {
+    "dx": 7.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.37,
+    "roof_gap": 9.45,
+    "M": 2.185,
+    "Ffloor": 18.993
+   },
+   {
+    "dx": 7.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.382,
+    "roof_gap": 9.45,
+    "M": 2.43,
+    "Ffloor": 19.563
+   },
+   {
+    "dx": 7.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.39,
+    "roof_gap": 9.45,
+    "M": 2.052,
+    "Ffloor": 21.289
+   },
+   {
+    "dx": 7.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.398,
+    "roof_gap": 9.45,
+    "M": 2.377,
+    "Ffloor": 25.12
+   },
+   {
+    "dx": 7.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.403,
+    "roof_gap": 9.44,
+    "M": 2.681,
+    "Ffloor": 28.806
+   },
+   {
+    "dx": 7.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.41,
+    "roof_gap": 9.45,
+    "M": 3.246,
+    "Ffloor": 35.88
+   },
+   {
+    "dx": 7.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.409,
+    "roof_gap": 9.3,
+    "M": 5.479,
+    "Ffloor": 45.871
+   },
+   {
+    "dx": 7.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.385,
+    "roof_gap": 8.47,
+    "M": 8.305,
+    "Ffloor": 52.734
+   },
+   {
+    "dx": 7.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 10.3,
+    "where": "rest",
+    "v_pad": 0.404,
+    "roof_gap": 6.27,
+    "M": 5.891,
+    "Ffloor": 69.127
+   },
+   {
+    "dx": 10.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 13.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 31.08,
+    "M": 1.432,
+    "Ffloor": 14.919
+   },
+   {
+    "dx": 10.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 13.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 24.98,
+    "M": 1.297,
+    "Ffloor": 13.202
+   },
+   {
+    "dx": 10.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.272,
+    "roof_gap": 9.47,
+    "M": 1.293,
+    "Ffloor": 14.192
+   },
+   {
+    "dx": 10.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.299,
+    "roof_gap": 9.46,
+    "M": 1.337,
+    "Ffloor": 15.484
+   },
+   {
+    "dx": 10.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.323,
+    "roof_gap": 9.46,
+    "M": 1.405,
+    "Ffloor": 16.683
+   },
+   {
+    "dx": 10.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.344,
+    "roof_gap": 9.46,
+    "M": 1.499,
+    "Ffloor": 17.73
+   },
+   {
+    "dx": 10.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.363,
+    "roof_gap": 9.45,
+    "M": 1.611,
+    "Ffloor": 18.64
+   },
+   {
+    "dx": 10.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.382,
+    "roof_gap": 9.45,
+    "M": 1.767,
+    "Ffloor": 19.573
+   },
+   {
+    "dx": 10.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.394,
+    "roof_gap": 9.45,
+    "M": 3.195,
+    "Ffloor": 20.152
+   },
+   {
+    "dx": 10.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.401,
+    "roof_gap": 9.45,
+    "M": 3.48,
+    "Ffloor": 24.177
+   },
+   {
+    "dx": 10.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.405,
+    "roof_gap": 9.44,
+    "M": 2.744,
+    "Ffloor": 28.513
+   },
+   {
+    "dx": 10.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.409,
+    "roof_gap": 9.44,
+    "M": 3.339,
+    "Ffloor": 35.668
+   },
+   {
+    "dx": 10.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.417,
+    "roof_gap": 9.37,
+    "M": 4.141,
+    "Ffloor": 45.744
+   },
+   {
+    "dx": 10.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.419,
+    "roof_gap": 8.69,
+    "M": 7.641,
+    "Ffloor": 56.498
+   },
+   {
+    "dx": 10.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 13.3,
+    "where": "rest",
+    "v_pad": 0.353,
+    "roof_gap": 7.61,
+    "M": 10.069,
+    "Ffloor": 62.071
+   },
+   {
+    "dx": 15.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 18.3,
+    "where": "gap",
+    "v_pad": null,
+    "roof_gap": 31.89,
+    "M": 1.638,
+    "Ffloor": 17.112
+   },
+   {
+    "dx": 15.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 18.3,
+    "where": "on the land or plate",
+    "v_pad": null,
+    "roof_gap": 28.14,
+    "M": 1.693,
+    "Ffloor": 17.335
+   },
+   {
+    "dx": 15.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.257,
+    "roof_gap": 9.47,
+    "M": 1.766,
+    "Ffloor": 17.794
+   },
+   {
+    "dx": 15.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.283,
+    "roof_gap": 9.47,
+    "M": 1.855,
+    "Ffloor": 18.448
+   },
+   {
+    "dx": 15.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.307,
+    "roof_gap": 9.46,
+    "M": 1.956,
+    "Ffloor": 19.258
+   },
+   {
+    "dx": 15.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.328,
+    "roof_gap": 9.46,
+    "M": 2.08,
+    "Ffloor": 20.347
+   },
+   {
+    "dx": 15.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.347,
+    "roof_gap": 9.46,
+    "M": 2.207,
+    "Ffloor": 21.505
+   },
+   {
+    "dx": 15.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.363,
+    "roof_gap": 9.45,
+    "M": 2.348,
+    "Ffloor": 22.853
+   },
+   {
+    "dx": 15.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.378,
+    "roof_gap": 9.45,
+    "M": 2.499,
+    "Ffloor": 24.363
+   },
+   {
+    "dx": 15.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.394,
+    "roof_gap": 9.45,
+    "M": 2.649,
+    "Ffloor": 25.922
+   },
+   {
+    "dx": 15.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.408,
+    "roof_gap": 9.44,
+    "M": 3.892,
+    "Ffloor": 27.858
+   },
+   {
+    "dx": 15.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.421,
+    "roof_gap": 9.44,
+    "M": 5.474,
+    "Ffloor": 30.718
+   },
+   {
+    "dx": 15.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.414,
+    "roof_gap": 9.44,
+    "M": 5.041,
+    "Ffloor": 45.052
+   },
+   {
+    "dx": 15.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.42,
+    "roof_gap": 9.39,
+    "M": 5.172,
+    "Ffloor": 55.974
+   },
+   {
+    "dx": 15.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 18.3,
+    "where": "rest",
+    "v_pad": 0.378,
+    "roof_gap": 7.76,
+    "M": 8.895,
+    "Ffloor": 69.047
+   },
+   {
+    "dx": 20.0,
+    "dz": -7.0,
+    "land_above_sill": -4.0,
+    "gap": 23.3,
+    "where": "gap",
+    "v_pad": null,
+    "roof_gap": 34.01,
+    "M": 2.118,
+    "Ffloor": 22.216
+   },
+   {
+    "dx": 20.0,
+    "dz": -6.0,
+    "land_above_sill": -3.0,
+    "gap": 23.3,
+    "where": "gap",
+    "v_pad": null,
+    "roof_gap": 31.33,
+    "M": 2.191,
+    "Ffloor": 22.818
+   },
+   {
+    "dx": 20.0,
+    "dz": -5.0,
+    "land_above_sill": -2.0,
+    "gap": 23.3,
+    "where": "gap",
+    "v_pad": null,
+    "roof_gap": 27.75,
+    "M": 2.294,
+    "Ffloor": 23.518
+   },
+   {
+    "dx": 20.0,
+    "dz": -4.0,
+    "land_above_sill": -1.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.256,
+    "roof_gap": 9.47,
+    "M": 2.412,
+    "Ffloor": 24.4
+   },
+   {
+    "dx": 20.0,
+    "dz": -3.0,
+    "land_above_sill": 0.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.28,
+    "roof_gap": 9.47,
+    "M": 2.541,
+    "Ffloor": 25.421
+   },
+   {
+    "dx": 20.0,
+    "dz": -2.0,
+    "land_above_sill": 1.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.301,
+    "roof_gap": 9.46,
+    "M": 2.684,
+    "Ffloor": 26.609
+   },
+   {
+    "dx": 20.0,
+    "dz": -1.0,
+    "land_above_sill": 2.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.32,
+    "roof_gap": 9.46,
+    "M": 2.828,
+    "Ffloor": 27.835
+   },
+   {
+    "dx": 20.0,
+    "dz": 0.0,
+    "land_above_sill": 3.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.337,
+    "roof_gap": 9.46,
+    "M": 2.992,
+    "Ffloor": 29.301
+   },
+   {
+    "dx": 20.0,
+    "dz": 1.0,
+    "land_above_sill": 4.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.351,
+    "roof_gap": 9.46,
+    "M": 3.142,
+    "Ffloor": 30.655
+   },
+   {
+    "dx": 20.0,
+    "dz": 2.0,
+    "land_above_sill": 5.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.362,
+    "roof_gap": 9.45,
+    "M": 3.321,
+    "Ffloor": 32.339
+   },
+   {
+    "dx": 20.0,
+    "dz": 3.0,
+    "land_above_sill": 6.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.375,
+    "roof_gap": 9.45,
+    "M": 3.484,
+    "Ffloor": 33.91
+   },
+   {
+    "dx": 20.0,
+    "dz": 5.0,
+    "land_above_sill": 8.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.399,
+    "roof_gap": 9.45,
+    "M": 3.848,
+    "Ffloor": 37.561
+   },
+   {
+    "dx": 20.0,
+    "dz": 8.0,
+    "land_above_sill": 11.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.423,
+    "roof_gap": 9.44,
+    "M": 8.87,
+    "Ffloor": 44.641
+   },
+   {
+    "dx": 20.0,
+    "dz": 12.0,
+    "land_above_sill": 15.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.433,
+    "roof_gap": 9.44,
+    "M": 8.905,
+    "Ffloor": 51.182
+   },
+   {
+    "dx": 20.0,
+    "dz": 18.0,
+    "land_above_sill": 21.0,
+    "gap": 23.3,
+    "where": "rest",
+    "v_pad": 0.447,
+    "roof_gap": 8.79,
+    "M": 6.739,
+    "Ffloor": 68.743
+   }
+  ],
+  "cases": [
+   {
+    "case": {},
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.068,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.25369046171559845,
+    "v_pad": 0.37840249698151224,
+    "back_off_pad": 5.23,
+    "roof_gap": 9.45,
+    "M": 1.667,
+    "Mmin": -0.466,
+    "Ffloor": 19.397,
+    "Fpad": 26.758,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "kf": 20.0
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.059,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.25369046171559845,
+    "v_pad": 0.37617340130572313,
+    "back_off_pad": 4.69,
+    "roof_gap": 9.51,
+    "M": 1.125,
+    "Mmin": -0.308,
+    "Ffloor": 12.774,
+    "Fpad": 25.922,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "kf": 100.0
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.066,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.25369046171559845,
+    "v_pad": 0.3789468866823602,
+    "back_off_pad": 5.28,
+    "roof_gap": 9.43,
+    "M": 2.287,
+    "Mmin": -0.477,
+    "Ffloor": 26.821,
+    "Fpad": 27.149,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "kf": 200.0,
+     "kp": 60.0
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.1,
+    "t": 1.058,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.25369046171559845,
+    "v_pad": 0.37866242365096003,
+    "back_off_pad": 5.21,
+    "roof_gap": 9.42,
+    "M": 3.171,
+    "Mmin": -0.988,
+    "Ffloor": 37.452,
+    "Fpad": 46.996,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "e": 0.6,
+     "ep": 0.8
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.812,
+    "v_land_end": 0.24965123944360904,
+    "v_sill": 0.25421513353459957,
+    "v_pad": 0.3797098780880147,
+    "back_off_pad": 13.67,
+    "roof_gap": 8.78,
+    "M": 1.766,
+    "Mmin": -0.529,
+    "Ffloor": 24.018,
+    "Fpad": 29.856,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "v0": 0.02
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.113,
+    "v_land_end": 0.2472016106829248,
+    "v_sill": 0.251828422264224,
+    "v_pad": 0.37748824469101394,
+    "back_off_pad": 5.21,
+    "roof_gap": 9.45,
+    "M": 1.664,
+    "Mmin": -0.465,
+    "Ffloor": 19.33,
+    "Fpad": 26.69,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "v0": 0.15
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 0.958,
+    "v_land_end": 0.28037814348927725,
+    "v_sill": 0.28415453398646723,
+    "v_pad": 0.39399641853927025,
+    "back_off_pad": 5.56,
+    "roof_gap": 9.45,
+    "M": 1.769,
+    "Mmin": -0.484,
+    "Ffloor": 20.177,
+    "Fpad": 27.773,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "v0": 0.3
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 0.887,
+    "v_land_end": 0.36308074645835997,
+    "v_sill": 0.365227634154054,
+    "v_pad": 0.4399980539473923,
+    "back_off_pad": 6.66,
+    "roof_gap": 9.44,
+    "M": 2.046,
+    "Mmin": -0.537,
+    "Ffloor": 22.528,
+    "Fpad": 30.825,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "mu": 0.1
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.126,
+    "v_land_end": 0.2490873474392799,
+    "v_sill": 0.253686843814421,
+    "v_pad": 0.378330407385503,
+    "back_off_pad": 5.31,
+    "roof_gap": 9.45,
+    "M": 1.668,
+    "Mmin": -0.425,
+    "Ffloor": 19.404,
+    "Fpad": 27.166,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "mu": 0.5
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.042,
+    "v_land_end": 0.2491290050447246,
+    "v_sill": 0.25368507561264453,
+    "v_pad": 0.37844930681489636,
+    "back_off_pad": 5.2,
+    "roof_gap": 9.45,
+    "M": 1.668,
+    "Mmin": -0.464,
+    "Ffloor": 19.423,
+    "Fpad": 26.636,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "ji": 0.5
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.156,
+    "v_land_end": 0.2138155161483163,
+    "v_sill": 0.21790263972511761,
+    "v_pad": 0.335264107368804,
+    "back_off_pad": 3.01,
+    "roof_gap": 9.19,
+    "M": 1.724,
+    "Mmin": -0.251,
+    "Ffloor": 19.182,
+    "Fpad": 24.203,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "m": 0.015,
+     "e": 0.6,
+     "ep": 0.7,
+     "ji": 0.9,
+     "dt": 5e-06
+    },
+    "dx": 0.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.1,
+    "t": 1.252,
+    "v_land_end": 0.19024010204146055,
+    "v_sill": 0.19408761307203296,
+    "v_pad": 0.3040615801563461,
+    "back_off_pad": 6.11,
+    "roof_gap": 8.92,
+    "M": 0.239,
+    "Mmin": -0.039,
+    "Ffloor": 3.461,
+    "Fpad": 4.583,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "dx": 2.0
+    },
+    "dx": 2.0,
+    "dz": 0.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.074,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.26057406207496403,
+    "v_pad": 0.37916430427416226,
+    "back_off_pad": 5.24,
+    "roof_gap": 9.45,
+    "M": 1.678,
+    "Mmin": -0.467,
+    "Ffloor": 19.463,
+    "Fpad": 26.811,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "dx": 2.0,
+     "dz": -2.0
+    },
+    "dx": 2.0,
+    "dz": -2.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.08,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.26057406207496403,
+    "v_pad": 0.3542456248152719,
+    "back_off_pad": 4.77,
+    "roof_gap": 9.45,
+    "M": 1.229,
+    "Mmin": -0.438,
+    "Ffloor": 18.225,
+    "Fpad": 25.142,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "dx": 2.0,
+     "dz": 2.0
+    },
+    "dx": 2.0,
+    "dz": 2.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.075,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.26057406207496403,
+    "v_pad": 0.3946949037846634,
+    "back_off_pad": 5.6,
+    "roof_gap": 9.45,
+    "M": 2.304,
+    "Mmin": -0.486,
+    "Ffloor": 25.787,
+    "Fpad": 27.863,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "dx": 7.0,
+     "dz": 2.0
+    },
+    "dx": 7.0,
+    "dz": 2.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.089,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.2873298615856352,
+    "v_pad": 0.397621768485464,
+    "back_off_pad": 5.65,
+    "roof_gap": 9.45,
+    "M": 2.377,
+    "Mmin": -0.488,
+    "Ffloor": 25.12,
+    "Fpad": 28.027,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "dx": 2.0,
+     "dz": 2.0,
+     "kf": 200.0,
+     "kp": 60.0
+    },
+    "dx": 2.0,
+    "dz": 2.0,
+    "where": "rest",
+    "x_local": 40.1,
+    "t": 1.068,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.26057406207496403,
+    "v_pad": 0.3955230317226351,
+    "back_off_pad": 5.52,
+    "roof_gap": 9.42,
+    "M": 4.465,
+    "Mmin": -0.886,
+    "Ffloor": 49.787,
+    "Fpad": 49.092,
+    "Froof": 0.0
+   },
+   {
+    "case": {
+     "dx": 7.0,
+     "dz": -2.0
+    },
+    "dx": 7.0,
+    "dz": -2.0,
+    "where": "rest",
+    "x_local": 40.09,
+    "t": 1.1,
+    "v_land_end": 0.24911866286303713,
+    "v_sill": 0.27082194663607634,
+    "v_pad": 0.3498920353548592,
+    "back_off_pad": 4.69,
+    "roof_gap": 9.46,
+    "M": 1.216,
+    "Mmin": -0.432,
+    "Ffloor": 18.033,
+    "Fpad": 24.835,
+    "Froof": 0.0
+   }
+  ],
+  "cart_moment": {
+   "peak_Nm_EST": {
+    "stiffness 50.0 N/mm": 1.75,
+    "stiffness 20.0 N/mm": 1.21,
+    "stiffness 100.0 N/mm": 2.37,
+    "stiffness 200.0 N/mm": 3.25
+   },
+   "land_5_above_sill_stiffest_Nm_EST": 4.54,
+   "share_of_5338": [
+    0.23,
+    0.85
+   ],
+   "hand_load_50N_for_comparison": 5.1,
+   "static_with_can": 0.33
+  }
+ }
+}

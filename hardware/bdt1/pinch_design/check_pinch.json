@@ -1,0 +1,373 @@
+{
+ "status": "NOT VERIFIED: calculations only, nothing built or measured. Hobby safety study, not a certified assessment.",
+ "date": "2026-12-21",
+ "source": "../pusher_test_p3/check_result_p3.json and lifter_model_p3.py, read only",
+ "checks": [
+  {
+   "name": "(a) motor unpowered: hand force at one plate to open both plates is 10 N or less",
+   "ok": true,
+   "detail": "low 2.1, nominal 3.7, high 5.5 N. Detent 15 / 20 / 25 mN.m gives 1.43 / 1.90 / 2.38 N at the 10.5 pitch radius; plates on the stands 0.17 N; ball bushings 0.05 N; bushing seals 4 x 0.3 N (EST); two meshes at 90 % (EST)",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "(a) power cut: the force left on a trapped hand is 5 N or less",
+   "ok": true,
+   "detail": "the motor makes no force; what is left is what detent and friction can hold: 2.0 / 3.3 / 4.7 N (low, nominal, high). A lifted can adds between -1.0 and 2.4 N in the opening direction (P3 power-loss case)",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "link: release force is 2 x the per-plate lift load or more (static)",
+   "ok": true,
+   "detail": "per-plate load at the peak (travel 11.0): 3.81 N at friction 0.3, 5.98 N at friction 0.5 at the can and the stands. Link set to 12 N: margin 3.15 and 2.01. With a link 30 % low (8.4 N): 1.40",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "link: no false release when the edges pick the can up at 20 mm/s",
+   "ok": true,
+   "detail": "pick-up adds up to 4.2 N for a few ms (EST upper bound): worst friction 10.2 N in all against 12 N, margin 1.18 (1.49 at friction 0.3). Energy of the can at 20 mm/s 0.078 mJ; to pull the lowest link (8.4 N) open against the worst load takes 0.70 mJ (9 times; 5 times asked for). If the bench shows false releases, run the first 4 mm of the lift at 10 mm/s (margin 1.48, 0.2 s longer)",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "link: starting or stopping a carriage does not release it",
+   "ok": true,
+   "detail": "start of closing at 20 mm/s with no ramp: 3.7 N against the lowest link 8.4 N. Stop at HOME from 40 mm/s: the carriage has 0.25 mJ and the link needs 8.4 mJ to open, so it cannot leave the magnet",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "after: the closing force on a hand is limited to the link release force in every phase",
+   "ok": true,
+   "detail": "as built: 12 N in the approach, 48 N in the lift on one plate (24 N each side between the tips), 56 N at full current, for up to 1.1 s. After: 12 N (8.4 to 15.6 before it is set by test), then 0.9 N (up to 1.6) once the link has let go",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "after: the trip is seen and the motor stopped well inside the lost motion of the link",
+   "ok": true,
+   "detail": "switch change after 1.0 of link opening (EST) 50 ms, input poll every 16 steps 16 ms, input filter 1.0 ms: 68 ms, rack overrun 1.4. Lost motion built in: 31.0 (the rest of the stroke), so the plate is left behind even if the firmware never stops",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "after: hand force to open a plate is 16 N or less in every state",
+   "ok": true,
+   "detail": "motor off: 3.7 N (2.1 to 5.5) by turning the motor back. Motor on and holding: pull until the link lets go at 12 N (up to 15.6), then 0.9 N. As built with the motor holding: 12 to 48 N and it does not let go",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "after: average pressure on a 12 mm probe at the edge is under 60 N per cm2",
+   "ok": true,
+   "detail": "as built 160 N per cm2 at the lift setting and 187 at full current; after 40 (up to 52). Published limits for adult fingers in robot guidance are of the order of 200 to 300 N per cm2 (approximate, from memory, adults only)",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "moving energy is negligible: the hazard is the steady squeeze, not the impact",
+   "ok": true,
+   "detail": "0.59 kg of carriages and plates plus the rotor (5.4e-6 kg.m2 EST, 0.049 kg at the rack) at 20 mm/s: 0.13 mJ",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "can lift: motor margin is unchanged (2 or more at the 48 N setting)",
+   "ok": true,
+   "detail": "the link adds no load while it is seated. P3 margins 4.34 / 3.21 / 2.23, worst 2.06",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "opening and recovery at a 6 N stall setting still move the plates (margin 2 or more)",
+   "ok": true,
+   "detail": "sliding 0.22 N (P3) plus seals 1.2 N (EST) = 1.42 N; usable force taken as half the stall setting, as in P3: margin 2.1 at 6 N, 4.2 at 12 N. The opening stroke is a solid drive, so its force is set by this current only",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "(d) current limit alone cannot bring the lift setting under 20 N",
+   "ok": true,
+   "detail": "worst peak at the pinion 11.6 N. P3 rule (usable = half the stall setting, margin 2): 46.5 N, so 48 N is already the lowest setting by that rule. A looser rule (usable = 0.7 of the setting, margin 1.5): 24.9 N. A bench test may allow 25 to 35 N; it cannot allow 12",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "(b) return springs strong enough to open the plates leave a lift margin under 2 (reason it is not chosen)",
+   "ok": true,
+   "detail": "springs must beat detent and friction at their highest (4.7 N) with 1.5 in hand: 7.1 N at HOME, 8.2 N at the lift peak. Lift margin falls from 2.06 to 1.21 at 48 N, and to 1.42 even at full current. The squeeze on a hand only falls from 48 to 40 N",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "(b) a sprung nose strip needs about the same preload as the link release force",
+   "ok": true,
+   "detail": "largest sideways force of the can on one edge 4.69 N; preload 2 x that = 9.4 N so the edge does not give under the can; 13.4 N at 8 of travel. It limits the force to about the same figure as the link but moves the lifting edge, which the roll-over and tolerance checks rest on",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "(e) as built, a stall in the lift is not seen until the end of the move",
+   "ok": true,
+   "detail": "approach: the IN switches must close by 10.0, so a stall is seen within 0.5 s at the 12 N setting. Lift: no position signal between 8.5 and 29.5; the motor is driven for 1.05 s at the 48 N setting, then held up to 1.5 s. Motor speed 0.30 rev per s (18 rpm), low for StallGuard",
+   "rests_on_estimates": false
+  },
+  {
+   "name": "(f) a train portal cannot be made finger-safe by its size or by distance",
+   "ok": true,
+   "detail": "portal about 51 x 84: an adult hand passes to the wrist and a child's arm passes. Nearest moving part (plate end) is 27.5 inside the portal face, less than the 80 length of a 12 mm test finger. A tunnel would have to be about 230 long (adult) or 550 long (child) on each side to keep a hand away (approximate)",
+   "rests_on_estimates": true
+  },
+  {
+   "name": "(f) the cover top and room face can be finger-safe: no opening over 6",
+   "ok": true,
+   "detail": "P3 has no opening in the room face or the top of the shell (check 60). Keep any joint or slot in the cover at 6 or less (approximate figure for fingertip reach) and the lift-off gap under 3 before the cover switches open",
+   "rests_on_estimates": true
+  }
+ ],
+ "numbers": {
+  "backdrive_motor_off": {
+   "low": {
+    "detent_N": 1.4285714285714284,
+    "lands_N": 0.11229164584004343,
+    "ball_bushings_N": 0.05250830458625197,
+    "seals_N": 0.4,
+    "holding_N": 1.9933713789977237,
+    "hand_force_N": 2.098285662102867
+   },
+   "nominal": {
+    "detent_N": 1.9047619047619047,
+    "lands_N": 0.16843746876006513,
+    "ball_bushings_N": 0.05250830458625197,
+    "seals_N": 1.2,
+    "holding_N": 3.3257076781082215,
+    "hand_force_N": 3.6952307534535795
+   },
+   "high": {
+    "detent_N": 2.380952380952381,
+    "lands_N": 0.2807291146001086,
+    "ball_bushings_N": 0.05250830458625197,
+    "seals_N": 2.0,
+    "holding_N": 4.714189800138741,
+    "hand_force_N": 5.546105647222048
+   }
+  },
+  "can_effect_on_opening_N": {
+   "0.1": 2.364149726690413,
+   "0.3": 0.5550792748912274,
+   "0.5": -1.020993912117919
+  },
+  "as_built": {
+   "approach_one_plate_N": 12.0,
+   "approach_between_tips_N": 6.0,
+   "lift_one_plate_N": 48.0,
+   "lift_between_tips_N": 24.0,
+   "full_current_one_plate_N": 56.19047619047618,
+   "lift_time_at_stall_s": 1.05,
+   "dwell_hold_s": 1.5,
+   "note": "one pinion drives two racks: the pinion force is shared when both plates are loaded (finger between the two tips) and is all on one plate when the other is free (finger between a plate and the car, a stand or a collar)"
+  },
+  "per_plate_lift_load": {
+   "0.1": {
+    "mu": 0.1,
+    "mu_slide": 0.3,
+    "travel": 11.01,
+    "wall_N": 2.8151146219637355,
+    "room_N": 2.7134831587627315,
+    "worst_N": 2.8151146219637355
+   },
+   "0.3": {
+    "mu": 0.3,
+    "mu_slide": 0.3,
+    "travel": 11.01,
+    "wall_N": 3.81270863882294,
+    "room_N": 3.6731680598249583,
+    "worst_N": 3.81270863882294
+   },
+   "0.5": {
+    "mu": 0.5,
+    "mu_slide": 0.3,
+    "travel": 11.01,
+    "wall_N": 5.476108784298406,
+    "room_N": 5.273358094107027,
+    "worst_N": 5.476108784298406
+   },
+   "0.5 at the can and the stands": {
+    "mu": 0.5,
+    "mu_slide": 0.5,
+    "travel": 11.01,
+    "wall_N": 5.982428170615554,
+    "room_N": 5.644510353629922,
+    "worst_N": 5.982428170615554
+   }
+  },
+  "dynamic": {
+   "start_20_N": 3.748516420734489,
+   "start_10_N": 1.8742582103672445,
+   "pickup_20_N": 4.2283719255794185,
+   "pickup_10_N": 2.1141859627897093,
+   "stop_open_40_N": 7.497032841468978,
+   "basis": "force = speed x sqrt(stiffness x mass), an upper bound with a rigid can; the real can wall is soft",
+   "energy_can_20_mJ": 0.07800000000000001,
+   "energy_plate_20_mJ": 0.06130093189456243,
+   "energy_plate_40_mJ": 0.2452037275782497,
+   "link_well_no_load_mJ": 8.399999999999999,
+   "link_well_worst_load_mJ": 0.6957920893134821,
+   "magnet_reach_mm": 2.0
+  },
+  "link": {
+   "release_N": 12.0,
+   "low_N": 8.399999999999999,
+   "high_N": 15.600000000000001,
+   "margin_static": {
+    "nominal": 3.1473687440498055,
+    "worst": 2.005874480690217,
+    "worst_low_magnet": 1.4041121364831517
+   },
+   "margin_with_pickup_20": 1.175226219977783,
+   "margin_with_pickup_10": 1.482101011889652,
+   "margin_nominal_with_pickup_10": 2.0246690394553193
+  },
+  "after_change": {
+   "closing_peak_N": 12.0,
+   "closing_peak_high_N": 15.600000000000001,
+   "after_release_N": 0.9406727963278325,
+   "after_release_high_N": 1.6169518923509703,
+   "detect_ms": 67.52736143134642,
+   "rack_overrun_mm": 1.3505472286269284,
+   "lost_motion_mm": 31.0,
+   "opening_stall_setting_N": 6.0
+  },
+  "states": {
+   "A motor driving, approach": {
+    "before_squeeze_N": 12.0,
+    "after_squeeze_N": 12.0,
+    "before_open_by_hand_N": "not possible while driving; opens itself after up to 0.5 s",
+    "after_open_by_hand_N": 12.0
+   },
+   "B motor driving, lift": {
+    "before_squeeze_N": 48.0,
+    "after_squeeze_N": 12.0,
+    "before_open_by_hand_N": "not possible while driving; opens itself after 1.1 s of stall and up to 1.5 s of hold",
+    "after_open_by_hand_N": 0.9406727963278325
+   },
+   "C motor on and holding (dwell, or firmware stopped with the driver on)": {
+    "before_squeeze_N": "12 to 48 (hold current)",
+    "after_squeeze_N": 12.0,
+    "before_open_by_hand_N": "12 to 48",
+    "after_open_by_hand_N": 12.0
+   },
+   "D driver off or power cut": {
+    "before_squeeze_N": 3.3257076781082215,
+    "after_squeeze_N": 3.3257076781082215,
+    "before_open_by_hand_N": 3.6952307534535795,
+    "after_open_by_hand_N": 3.6952307534535795
+   }
+  },
+  "edge_pressure_N_cm2": {
+   "as_built_lift": 160.0,
+   "as_built_full": 187.3015873015873,
+   "as_built_approach": 40.0,
+   "after": 40.0,
+   "after_high": 52.0,
+   "basis": "12 wide probe on a contact band 2.5 wide (EST). Average pressure; the peak is higher"
+  },
+  "kinetic_energy_mJ": 0.12829313932199352,
+  "motor_margin_lift": {
+   "0.1": 4.341064579461297,
+   "0.3": 3.2060373108115563,
+   "0.5": 2.2326688636264853,
+   "0.5 at the can and at the lands": 2.0641719185108935
+  },
+  "opening": {
+   "friction_N": 1.420945773346317,
+   "setting_N": 6.0,
+   "margin": 2.111269871287925,
+   "margin_at_12N": 4.22253974257585
+  },
+  "current_limit_only": {
+   "p3_rule_min_setting_N": 46.5077540969819,
+   "relaxed_rule_min_setting_N": 24.914868266240305,
+   "p3_setting_N": 48.0,
+   "peak_pinion_N": 11.626938524245475
+  },
+  "spring_open": {
+   "needed_at_home_N": 7.071284700208112,
+   "at_lift_peak_N": 8.172284700208113,
+   "lift_margin_at_48N": 1.2121687668210197,
+   "lift_margin_at_full_current": 1.4190070881436538,
+   "squeeze_at_48N_N": 39.82771529979189
+  },
+  "sprung_nose": {
+   "edge_force_N": 4.690375552529558,
+   "preload_N": 9.380751105059115,
+   "force_at_full_travel_N": 13.380751105059115,
+   "travel_mm": 8.0,
+   "time_to_use_travel_s": 0.4
+  },
+  "detection_latency_as_built": {
+   "approach_worst_s": 0.5,
+   "lift_s": 1.05,
+   "lift_then_dwell_s": 2.55,
+   "speed_rev_s": 0.3031522725559911,
+   "speed_rpm": 18.189136353359466
+  },
+  "guard": {
+   "portal_w": 51.0,
+   "portal_h": 84.0,
+   "shell_inside_half_length": 119.0,
+   "plate_end_y": 91.5,
+   "portal_to_plate_end": 27.5,
+   "portal_to_station_centre": 119.0,
+   "probe_adult_dia": 12.0,
+   "probe_adult_len": 80.0,
+   "probe_child_dia": [
+    8.6,
+    5.6
+   ],
+   "finger_safe_slot": 6.0,
+   "adult_reach_through_portal": [
+    200.0,
+    230.0
+   ],
+   "child_reach_through_portal": [
+    400.0,
+    550.0
+   ],
+   "top_room_face_max_opening": 6.0,
+   "cover_lift_before_trip": 3.0,
+   "tip_gap_home": 65.48774236474662,
+   "tip_gap_closed": 6.487742364746623,
+   "basis": "portal from the P3 stand-in shell (train outline 45 x 80 plus 3 each side and 4 over). Probe and reach figures are approximate, from memory of IEC 61032 and the ISO 13857 method; not table values"
+  },
+  "firmware": {
+   "heartbeat_timeout_ms": 1000,
+   "heartbeat_send_ms": 250,
+   "travel_in_timeout_mm": 20.0,
+   "watchdog_ms": 2000,
+   "poll_mm": 0.3298672286269283,
+   "irun": {
+    "lift": 31,
+    "approach": 7,
+    "open": 3
+   },
+   "optional_slow_touch_mm": 4.0,
+   "optional_slow_touch_adds_s": 0.2
+  },
+  "assumed_here": {
+   "detent_Nm": {
+    "low": 0.015,
+    "nominal": 0.02,
+    "high": 0.025
+   },
+   "seal_drag_N": {
+    "low": 0.1,
+    "nominal": 0.3,
+    "high": 0.5
+   },
+   "mesh_efficiency": {
+    "low": 0.95,
+    "nominal": 0.9,
+    "high": 0.85
+   },
+   "mu_land": {
+    "low": 0.2,
+    "nominal": 0.3,
+    "high": 0.5
+   },
+   "link_release_N": 12.0,
+   "link_tolerance": 0.3,
+   "link_slide_N": 0.2,
+   "switch_differential_mm": 1.0,
+   "contact_band_mm": 2.5,
+   "rotor_inertia_kgm2": 5.4e-06
+  }
+ }
+}

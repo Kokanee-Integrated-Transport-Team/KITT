@@ -1,0 +1,4 @@
+done 1 of 56 frame 381 14.5 s 18 s
+done 26 of 56 frame 401 17.7 s 53 s
+done 51 of 56 frame 427 13.0 s 106 s
+gif 433 frames 89.6 s 10.42 MB (1280, 700) colours 200 decode check, largest difference: 0 frames in file: 433
