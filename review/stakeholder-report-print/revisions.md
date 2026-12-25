@@ -14,10 +14,11 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R8 | host, markup | Summary, exclusions: "an electrician, a new" struck out. Replaced by R9 | 3, 45 | see R9 |
 | R9 | host | No electrician anywhere in the report: the 120 V work is done in-house. The readers are mechanical engineers: electrical, control and software terms are explained at a high level | all | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
 | R10 | host, picture of page 24 | Higher resolution. The 13 picture pages now have real text and lines (`draft/flatten.py`), sharp at any zoom; the 3D drawings are rendered at twice the resolution | 6, 14, 24 to 28, 31 to 35, 45 | done in draft 3, 07:43 UTC 2026-12-25 (00:43 Vancouver 2026-12-25, UTC-7) |
-| R11 | host, 08:01 UTC 2026-12-25 (01:01 Vancouver 2026-12-25, UTC-7) | Dense text pages become drawings or get shorter; no page limit (D-753) | 6, 8, 9, 11, 15, 16, 18, 19, 21, 22, 28, 35, 36, 39 to 43, 45 to 47 | in work for draft 4 |
+| R11 | Ron | Lighter text pages | none | dropped 08:02 UTC 2026-12-25 (01:02 Vancouver 2026-12-25, UTC-7): the host finds the pages fine |
 | R12 | host, 08:01 UTC 2026-12-25 (01:01 Vancouver 2026-12-25, UTC-7) | Add the two drawings: lift interlocks, wall hatches and cables (D-753) | new | in work for draft 4 |
 | R13 | host, 08:01 UTC 2026-12-25 (01:01 Vancouver 2026-12-25, UTC-7) | Trains run with people in the room; a person starts every run (D-751, D-752) | 3, 4, 16, 39, 40, 47 | in work for draft 4 |
 | R14 | host, 08:01 UTC 2026-12-25 (01:01 Vancouver 2026-12-25, UTC-7) | Call-out after a stop and automatic relay check: design, then one drawing (D-753) | new; 16, 18, 21 | in work for draft 4 |
+| R15 | host, 08:02 UTC 2026-12-25 (01:02 Vancouver 2026-12-25, UTC-7) | A page on the code base: lines of code, structure, share of train control, safety and the rest, counted from the code | new, after Software | in work for draft 4 |
 
 ## R1: how the units are written
 
