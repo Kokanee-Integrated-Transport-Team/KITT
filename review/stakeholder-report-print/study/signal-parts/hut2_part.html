@@ -1,0 +1,28 @@
+<style>.s{position:absolute;left:16px;top:32px;width:1008px;border-collapse:collapse;font-size:12px;line-height:1.2;table-layout:fixed}.s th{text-align:left;font-weight:600;padding:2px 12px 4px 0;font-size:13px}.s th:nth-child(1){width:122px}.s th:nth-child(2){width:300px}.s th:nth-child(3){width:380px}.s td{vertical-align:top;padding:3.5px 16px 3.5px 0;border-top:1px solid #d9dade;white-space:normal}</style>
+<div class="card" style="left:30px;top:84px;width:660px;height:312px"><h2>Turnout Field Wiring</h2><svg class="o" id="o1"></svg></div>
+<div class="card" style="left:700px;top:84px;width:370px;height:312px"><h2>Power Distribution in the Hut</h2><svg class="o" id="o2"></svg></div>
+<div class="card" style="left:30px;top:406px;width:1040px;height:398px"><h2>Decisions Outstanding</h2><table class="s"><tr><th>Item</th><th>Current design</th><th>Alternatives</th><th>Basis of decision</th></tr>
+<tr><td><b style="font-weight:600">Controller</b></td><td>Arduino Mega. Sufficient pins (58 of 68 at most, by pin count) and a data port for each of the 3 RFID readers.</td><td>Arduino Nano: smaller hut, but requires additional chips and separate enclosures for the RFID readers.</td><td>Owners, based on this report</td></tr>
+<tr><td><b style="font-weight:600">Number of huts</b></td><td>One per turnout, so that most faults affect one turnout only.</td><td>One per two turnouts: fewer huts, but one Mega has too few pins (over 80 required) and too few reader ports.</td><td>Owners, based on this report</td></tr>
+<tr><td><b style="font-weight:600">Relays</b></td><td>4 relays, soldered to the board. They do not fit any socket from their manufacturer.</td><td>Plug-in relays: easier to replace, but rated 10&nbsp;A at the frog instead of 16&nbsp;A.</td><td>Short-circuit test</td></tr>
+<tr><td><b style="font-weight:600">Circuit board</b></td><td>Wired by hand.</td><td>Manufactured printed circuit board: neater, and identical in every hut.</td><td>After the first hut is proven</td></tr>
+<tr><td><b style="font-weight:600">Servo supply</b></td><td>1.5&nbsp;A for servo and lamps combined.</td><td>2&nbsp;A, if servo stall current exceeds 0.9&nbsp;A (other loads: 0.5&nbsp;A, calculated without street lamps).</td><td>Stall current measurement</td></tr>
+<tr><td><b style="font-weight:600">Lamp plug</b></td><td>One 20-pin plug and an external terminal board.</td><td>Four plugs, one per lamp cable: no terminal board, and easier to trace.</td><td>Owners, based on this report</td></tr>
+<tr><td><b style="font-weight:600">IR beam plug</b></td><td>6 pins listed, but three beams need 8 conductors.</td><td>8-pin plug (proposed).</td><td>Next drawing revision</td></tr>
+<tr><td><b style="font-weight:600">Hut location</b></td><td>Beside the single track, 50 mm (2 in) wide, with cables routed down through the shelf.</td><td>Below the shelf: concealed, but less accessible and with longer cables.</td><td>Field measurement</td></tr>
+<tr><td><b style="font-weight:600">Block light data</b></td><td>Lights 3 and 4 receive data through the rails (DCC).</td><td>Separate network cable, or omit lights 3 and 4. Light 2 could then not indicate an approaching train.</td><td>Owners, based on this report</td></tr>
+<tr><td><b style="font-weight:600">12&nbsp;V supplies</b></td><td>In the control enclosure, one per two huts, with one fused pair of conductors per hut. Location TBC.</td><td>Below the shelf near the huts: shorter cables, but new receptacles at high level.</td><td>Field measurement</td></tr></table></div>
+<p class="f">Paper design, not constructed or tested. Lamp cables are shown on the turnout signal and block light pages. D numbers are controller pins.</p>
+<script>
+const STL={led:''};
+/*LIB1*/
+/*LIB2*/
+try{
+/*WIRES*/
+ // power tree
+ const bx=(x,y,w,h,a,b='',f='#fff',st='#6c6d6f')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="${st}" stroke-width="1.5"/>`+tx(x+w/2,y+(b?h/2-2.5:h/2+4.5),a,'middle',12.6,600)+(b?tx(x+w/2,y+h/2+12,b,'middle',11.6):'');
+ let q=bx(14,40,106,42,'12 V supply','2 A fuse, external','#fff4e8','#ff8a1f')+ln('M120 61H136V212','#ff8a1f',3,'7 3');
+ [['controller, CAN,','IR beams, light 5',46],['RFID readers','0.75 A fuse',116]].forEach(([a,b,y])=>{q+=ln(`M136 ${y+19}H152`,'#ff8a1f',3,'7 3')+bx(152,y,70,38,'5 V','1.5 A')+ln(`M222 ${y+19}H240`,'#ff3040',3)+bx(240,y,118,38,a,b,'#ececf0')});
+ q+=ln('M136 212H152','#ff8a1f',3,'7 3')+bx(152,193,70,38,'5 V','1.5 A')+ln('M222 212H240','#ff3040',3)+bx(240,193,118,38,'keep-alive relay','','#e9e9fb','#0000dd')+ln('M299 231V246','#ff3040',3)+ln('M136 262V212','#fff',0)+bx(152,246,96,44,'servo relay','during a move','#e9e9fb','#0000dd')+bx(256,246,102,44,'lamps, frog','relay coils','#ececf0')+ln('M200 246V240H299','#ff3040',3);
+ q=q.replace(`M136 61H136V262`,'');q+=tx(14,112,'1.3 mm² (16 AWG)','start',12)+tx(14,127,'to 27 m (88 ft 6 in), for','start',12)+tx(14,142,'8 % voltage drop','start',12)+tx(14,157,'at 1.34 A (calculated)','start',12)+tx(14,206,'If the program','start',12)+tx(14,221,'stops, this branch','start',12)+tx(14,236,'is de-energized.','start',12);svg('o2',368,310,q);document.title='ok'}catch(e){document.body.append(e.stack)}
+</script></body></html>

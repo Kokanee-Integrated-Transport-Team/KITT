@@ -1,0 +1,3 @@
+const T=K.trains,on=()=>T.filter(t=>t.on),DT=34;document.getElementById('speed').value=10;document.getElementById('speed').dispatchEvent(new Event('input'));K.setPhase(3);for(let k=0;k<30000&&!(K.mix()&&!K.want());k++)for(const t of on())K.go(t,DT);K.setAct('d',true);
+const o=[];for(let k=0;k<16000;k++){for(const t of [...on()].sort(K.first1))K.go(t,DT);if(k%700===0)o.push(Math.round(K.T0()/1000)+' '+on().map(t=>t.id+(t.path[t.path.length-1][1]?'>':'<')+t.path.map(e=>e[0]).join('/')+'~'+t.q.map(e=>e[0]).join('/')+(t.turn?'!':'')+' run'+Math.round((t.run||0)/100)+' '+K.sayOf(t)).join(' | '))}
+o.push(JSON.stringify(K.chg()),JSON.stringify(K.PS));return o.join('\n')

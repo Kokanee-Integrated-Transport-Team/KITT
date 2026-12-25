@@ -1,0 +1,2 @@
+const K=kittTest,on=()=>K.trains.filter(t=>t.on),S=()=>on().map(t=>t.id+(t.path[t.path.length-1][1]?'>':'<')+t.path.map(e=>e[0]).join('/')+'~'+t.q.map(e=>e[0]+(e[3]?'@'+Math.round(e[3]/1000):'')).join('/').slice(0,60)+' st'+t.st+' stall'+Math.round((t.stall||0)/1000)).join(' | ');
+K.setPhase(2);let p='';for(let k=0;k<9000;k++){for(const t of on())K.go(t,34*20/20);if(k%60===0){const s=S();OUT.push(Math.round(K.T0()/1000)+' '+s+' '+K.PS.none+'/'+K.PS.rej+' n'+K.PS.n)}}

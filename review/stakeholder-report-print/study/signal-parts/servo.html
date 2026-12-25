@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KITT turnout turnout motor</title>
+<style>
+@page{size:11in 8.5in;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#3f4043;font:14px/1.35 D-DIN,Bahnschrift,"Segoe UI",Arial,sans-serif;width:1100px;height:850px;position:relative;overflow:hidden}
+h1{font-size:24px;font-weight:400;color:#6c6d6f;margin:0;position:absolute;left:30px;top:20px}
+.sub{position:absolute;left:30px;top:52px;font-size:15px}
+.card{position:absolute;background:#f7f7f9;border:1px solid #d9dade;border-radius:5px}.card h2{font-size:15px;font-weight:600;margin:0;position:absolute;left:16px;top:10px}
+.card p{position:absolute;left:16px;top:30px;margin:0;font-size:13.5px}
+canvas,svg.o{position:absolute;left:0;top:0}
+table{border-collapse:collapse;position:absolute;left:14px;top:34px;width:530px;font-size:13px}td,th{text-align:left;padding:3.5px 6px;border-top:1px solid #e3e4e8;vertical-align:middle}th{font-weight:600;border:0;padding-bottom:4px}td:first-child{width:26px}td,th{white-space:nowrap}
+.n{display:inline-block;width:19px;height:19px;border-radius:50%;background:#0000dd;color:#fff;font-weight:600;font-size:12px;line-height:19px;text-align:center}
+.f{position:absolute;left:30px;bottom:10px;font-size:13px;margin:0;width:1040px}
+</style></head><body>
+<h1>HOW A TURNOUT IS MOVED</h1><div class="sub">One small motor moves the rails. Two switches prove it. Only then may a train go. Not to scale. Draft: nothing is built yet.</div>
+<style>#oa text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}
+ol{position:absolute;left:0;top:30px;margin:0;padding:0 14px 0 42px;font-size:13px;line-height:1.3}ol li{margin:5.6px 0}ol li::marker{color:#0000dd;font-weight:600}
+.w{position:absolute;left:16px;top:252px;font-size:13px;line-height:1.32;width:436px}.w b{display:block;font-size:15px;margin-bottom:3px}.w p{position:static;margin:0 0 4px;font-size:13px}</style>
+<div class="card" id="A" style="left:30px;top:84px;width:560px;height:402px"><canvas id="ca"></canvas><h2>The motor sits under the table</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:600px;top:84px;width:470px;height:402px"><h2>One move, step by step</h2>
+<ol><li>The command station sends the command, once.</li><li>The box checks: no train, light beams clear, signals at stop.</li><li>Frog power off.</li><li>Motor power on. The motor moves the rails in about 1 second.</li><li>A switch proves the new position.</li><li>Motor power off, always within 2 seconds. The spring holds.</li><li>Frog power on. The box reports: set and proven.</li><li>Only then may a train go.</li></ol>
+<div class="w"><b>If something goes wrong</b><p><b style="display:inline;font-size:13px">Stuck, or not proven:</b> motor and frog off. No train may go. It does not try again by itself.</p><p><b style="display:inline;font-size:13px">A beam breaks during the move:</b> the motor stops at once.</p><p><b style="display:inline;font-size:13px">No power:</b> the spring holds the rails. Nothing moves when power returns.</p></div></div>
+<div class="card" style="left:30px;top:496px;width:340px;height:304px"><h2>1. Motor (servo): 3 wires</h2><svg class="o" id="o1"></svg></div>
+<div class="card" style="left:380px;top:496px;width:340px;height:304px"><h2>2. Switches: 4 wires</h2><svg class="o" id="o2"></svg></div>
+<div class="card" style="left:730px;top:496px;width:340px;height:304px"><h2>3. Frog: track power</h2><svg class="o" id="o3"></svg></div>
+<p class="f">Still to test: the motor current, and if the spring can hold the rails against the switches. The brackets are not designed yet. Turnout: Peco SL-E88 or SL-E89.</p>
+<script>
+const STL={led:''};
+const TAU=Math.PI*2,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+const hex=s=>[1,3,5].map(i=>Math.pow(parseInt(s.substr(i,2),16)/255,2.2));
+const BLK=hex('#5a5c66'),GRY=hex('#cdd0d9'),WHT=hex('#ffffff'),PCB=hex('#2f8a5a'),RES=hex('#d8b07a'),LIT={r:hex('#ff2a36'),y:hex('#ffc21a'),g:hex('#19d267')},DIM={r:hex('#8a2a30'),y:hex('#8d7430'),g:hex('#1f6b40')};
+const tri={};for(const k in STL){const b=atob(STL[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);tri[k]=new Float32Array(u.buffer)}
+// one instance: part, axes (columns), offset, colour, glow
+function put(A,part,o,c,m=[[1,0,0],[0,1,0],[0,0,1]],glow=0){const t=tri[part],f=p=>[0,1,2].map(i=>m[0][i]*p[0]+m[1][i]*p[1]+m[2][i]*p[2]+o[i]);for(let i=0;i<t.length;i+=9){const a=f([t[i],t[i+1],t[i+2]]),b=f([t[i+3],t[i+4],t[i+5]]),d=f([t[i+6],t[i+7],t[i+8]]);const n=cross(b.map((x,k)=>x-a[k]),d.map((x,k)=>x-a[k])),l=Math.hypot(...n)||1;for(const p of [a,b,d])A.push(...p,n[0]/l,n[1]/l,n[2]/l,...c,glow)}}
+const I=[[1,0,0],[0,1,0],[0,0,1]],UP=[[1,0,0],[0,0,1],[0,-1,0]];          // housing and cover: print pose back to standing: x=x, y=-z', z=y'
+const FLIP=[[1,0,0],[0,-1,0],[0,0,-1]],TO=[[1,0,0],[0,0,-1],[0,1,0]];       // foot turned over; lamp axis along y
+const lz=(s,i)=>5.5+s*25.1+6.7*(i+.5);
+// housings are exported rotated +90 about x: (x,y,z) -> (x,-z,y). Undo: (x,y,z) = (X, Z, -Y)
+const HB=[[1,0,0],[0,0,-1],[0,1,0]];
+function head(A,x,y,z,n,lit,ex=0){put(A,'housing'+n,[x,y,z],BLK,HB);put(A,'cover'+n,[x,y-1.2-ex,z],BLK,HB);for(let s=0;s<n;s++)for(let i=0;i<3;i++){const c='ryg'[i],on=lit[s]===c;put(A,'led',[x,y+3.5+ex*.95,z+lz(s,i)],on?LIT[c]:DIM[c],[[1,0,0],[0,0,-1],[0,1,0]],on?1:0)}}
+function mastAt(A,x,n,part,len,lit,plate){put(A,'base',[x,0,0],GRY);put(A,'foot',[x,0,17],GRY,FLIP);put(A,part,[x,0,13],GRY);const z=13+len-3.5;head(A,x,-3.5,z,n,lit);if(plate){put(A,'a_plate',[x,3.3,z-7],WHT,[[1,0,0],[0,0,1],[0,-1,0]]),put(A,'a_paint',[x,3.38,z-7],hex('#1c1d22'),[[1,0,0],[0,0,1],[0,-1,0]])}}
+
+function box(A,a,b,c){const F=[[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[0,1,0,[[1,1,0],[0,1,0],[0,1,1],[1,1,1]]],[-1,0,0,[[0,1,0],[0,0,0],[0,0,1],[0,1,1]]],[1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[0,0,-1,[[0,1,0],[1,1,0],[1,0,0],[0,0,0]]]];for(const [x,y,z,q] of F)for(const i of [0,1,2,0,2,3])A.push(...q[i].map((t,k)=>t?b[k]:a[k]),x,y,z,...c,0)}
+function tube(A,pts,r,c,m=10){let P=pts;for(let q=0;q<3;q++){const N=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];N.push(a.map((x,k)=>x*.78+b[k]*.22),a.map((x,k)=>x*.22+b[k]*.78))}N.push(P[P.length-1]);P=N}
+ let u=null;const R=P.map((p,i)=>{const d=nz(P[Math.min(i+1,P.length-1)].map((x,k)=>x-P[Math.max(i-1,0)][k]));if(!u)u=nz(cross(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1]));else{const k=dot(u,d);u=nz(u.map((x,j)=>x-d[j]*k))}const v=cross(d,u);return Array.from({length:m},(_,j)=>{const t=TAU*j/m,n=[0,1,2].map(k=>u[k]*Math.cos(t)+v[k]*Math.sin(t));return[p.map((x,k)=>x+n[k]*r),n]})});
+ const V=([p,n])=>A.push(...p,...n,...c,0);for(let i=0;i<R.length-1;i++)for(let j=0;j<m;j++){const k=(j+1)%m;V(R[i][j]);V(R[i+1][j]);V(R[i+1][k]);V(R[i][j]);V(R[i+1][k]);V(R[i][k])}}
+
+const A=[],PLY=hex('#d6ad78'),PLY2=hex('#e8cda4'),RAIL=hex('#c8ccd4'),TIE=hex('#6d4f35'),BLADE=hex('#2a5bff'),DARK=hex('#43464f'),FRG=hex('#ff8a1f'),BAR=hex('#e0333f'),BRN=hex('#7a4a21'),RDW=hex('#ff3040'),YLW=hex('#ffd230'),GRW=hex('#b9bdc8'),STEEL=hex('#e8eaf0');
+const off=x=>x<-70?0:(x+70)**2/1200,pl=(y0,d,a,b)=>{const P=[];for(let x=a;x<=b+.01;x+=(b-a)/24)P.push([x,y0+(d?off(x):0),2.9]);return P},rail=(P,c,r=.95)=>tube(A,P,r,c,8);
+const Yf=-28;box(A,[-132,Yf,-12],[-77,52,0],PLY);box(A,[-65,Yf,-12],[132,52,0],PLY);box(A,[-77,7,-12],[-65,52,0],PLY);
+for(let x=-128;x<130;x+=7.4)box(A,[x,-15,0],[x+2.6,15+off(x),1.8],TIE);
+rail(pl(-8.25,0,-131,131),RAIL);rail(pl(8.25,1,-131,131),RAIL);rail(pl(8.25,0,-12,60),RAIL);rail(pl(8.25,0,82,131),RAIL);rail(pl(-8.25,1,-12,58),RAIL);rail(pl(-8.25,1,84,131),RAIL);
+rail(pl(6.2,0,-70,-12),BLADE,1.15);rail(pl(-8.25,1,-70,-12),BLADE,1.15);
+tube(A,[[60,8.25,2.9],[71,8.6,2.9],[82,8.25,2.9]],1.7,FRG);tube(A,[[59,5.8,2.9],[71,8.4,2.9],[84,11.5,2.9]],1.7,FRG);
+box(A,[-73.6,-17,1.9],[-69.2,16.5,3.3],BAR);
+// servo, bracket, link
+box(A,[-58,-10,-46],[-31,1.5,-24],DARK);box(A,[-62,-10,-42],[-58,1.5,-29],hex('#5a5e69'));tube(A,[[-62,-4.2,-33],[-66.5,-4.2,-33]],2.6,hex('#f2f2f2'),16);tube(A,[[-65.5,-4.2,-33],[-65.5,-4.2,-21.5]],1.5,hex('#f2f2f2'),12);
+box(A,[-60,1.5,-48],[-28,4,-12],GRY);box(A,[-60,4,-14.4],[-28,18,-12],GRY);
+tube(A,[[-66,-4.2,-23],[-71.4,-4.2,-22],[-71.4,-1,-17],[-74.4,0,-12],[-71.4,0,-8],[-71.4,0,2]],.75,STEEL,10);tube(A,[[-71.4,0,1],[-71.4,0,6]],.75,STEEL,10);
+// switches at the tie bar
+for(const s of [-1,1]){const y=s<0?-25:20;box(A,[-63,y,0],[-43,y+6,10],DARK);tube(A,[[-52,s<0?-18.6:19.4,5],[-66,s<0?-17.6:18,4.4],[-73,s<0?-17.4:17.2,3.4]],.7,STEEL,8)}
+// turnout box
+box(A,[62,-22,-48],[122,14,-14],GRY);box(A,[66,14,-14],[118,20,-12],GRY);
+const run=(P,c,r)=>tube(A,P,r,c,10);
+[[BRN,0],[RDW,1],[YLW,2]].forEach(([c,k])=>run([[-31,-6+k*1.7,-38],[-22,-9+k*1.7,-40],[0,-12+k*1.7,-41-k*.2],[40,-12+k*1.7,-41],[62,-12+k*1.7,-38]],c,.75));
+for(let k=0;k<4;k++)run([[-43,-23+k*.9,3],[-36,-24+k*.9,1.6],[-32,-26.5,.8],[-31.2+k*1.5,-29.6,-3],[-31+k*1.5,-29.6,-12],[-28+k*1.5,-28,-18],[10,-22,-24+k*1.5],[62,-18,-24+k*1.5]],[RDW,GRW,hex('#3f7dff'),hex('#19c267')][k],.6);
+run([[71,8.4,1],[71,-20,-13.4],[78,-20,-15]],hex('#22242a'),1.1);
+// light beams
+const beam=(a,b)=>{const n=A.length;tube(A,[a,[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2]],b],.5,LIT.r,8);for(let i=n+9;i<A.length;i+=10)A[i]=1};
+beam([-112,-20,9],[-112,20,9]);beam([124,-20,9],[124,18,9]);beam([112,19,9],[106,46,9]);for(const [x,y] of [[-112,-20],[-112,20],[124,-20],[124,18.6],[112,18.6],[106,46]])box(A,[x-2,y-1.6,0],[x+2,y+1.6,11.5],DARK);
+let GZ=0;
+function view(id,w,h,sc,az,elv,ctr,V0,grid){const c=document.getElementById(id),k=4,Wd=w*k,Hd=h*k;c.width=Wd;c.height=Hd;c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});if(!g.getExtension('EXT_color_buffer_float'))throw Error('no float target');
+ const V=V0.slice(),G=(x0,y0,x1,y1)=>{for(const p of [[x0,y0],[x1,y0],[x1,y1],[x0,y0],[x1,y1],[x0,y1]])V.push(p[0],p[1],GZ,0,0,1,1,1,1,-1)};G(-3000,-3000,3000,3000);const N=V.length/10;
+ const a=az*Math.PI/180,e=elv*Math.PI/180,F=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),-Math.sin(e)],U=nz(cross(F,[0,0,1])),Y=cross(U,F);
+ const prog=(v,f)=>{const P=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const x=g.createShader(t);g.shaderSource(x,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));g.attachShader(P,x)}g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));return P};
+ const cam=`uniform vec3 C,U,Y,F;uniform vec2 S;vec4 pj(vec3 p){vec3 q=p-C;return vec4(dot(q,U)*S.x,dot(q,Y)*S.y,dot(q,F)/600.,1.);}`,lgt=`uniform vec3 LC,LU,LY,L;uniform float LR;vec3 lj(vec3 p){vec3 q=p-LC;return vec3(dot(q,LU)/LR,dot(q,LY)/LR,-dot(q,L)/(LR*3.));}`;
+ const pS=prog(`layout(location=0)in vec3 p;${lgt}void main(){gl_Position=vec4(lj(p),1.);}`,`void main(){}`);
+ const pL=prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;${cam}${lgt}out vec3 w,m,s;out vec4 k;void main(){gl_Position=pj(p);w=p;m=n;k=c;s=lj(p+n*.12+L*.05)*.5+.5;}`,
+ `in vec3 w,m,s;in vec4 k;out vec4 o;uniform vec3 L,E;uniform float I;uniform sampler2DShadow T;void main(){vec3 n=normalize(m);float d=dot(n,L),v=d>0.?((any(lessThan(s,vec3(0)))||any(greaterThan(s,vec3(1))))?1.:texture(T,vec3(s.xy,s.z-.0006))):0.;if(k.a<-.5){o=vec4(vec3(d*v*I),1.);return;}float sp=pow(max(dot(n,normalize(L+E)),0.),24.)*.35;o=vec4((k.rgb*d+sp*step(0.,d))*v*I,1.);}`);
+ const pF=prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`,`uniform sampler2D T;out vec4 o;void main(){o=texelFetch(T,ivec2(gl_FragCoord.xy),0);o=vec4(pow(o.rgb,vec3(1./2.2)),1.);}`);
+ const pG=prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;${cam}out vec3 w;out vec4 k;void main(){gl_Position=pj(p);w=p;k=c;}`,`in vec3 w;in vec4 k;out vec4 o;uniform vec4 Q;void main(){if(k.a>.5){o=vec4(mix(vec3(1),k.rgb*1.15,1.),1.);return;}if(k.a>-.5)discard;vec3 b=vec3(.931,.931,.946);if(Q.z>0.&&w.x>Q.x&&w.y>Q.y&&w.x<Q.z&&w.y<Q.w){vec2 q=abs(fract(w.xy/10.+.5)-.5)*10.;b=mix(vec3(.78,.795,.84),vec3(.52,.54,.62),smoothstep(.2,.08,min(q.x,q.y)));}o=vec4(b,1.);}`);
+ const buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);[[0,3,0],[1,3,12],[2,4,24]].forEach(([i,n,o])=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,40,o)});
+ const SZ=2048,dt=g.createTexture();g.bindTexture(g.TEXTURE_2D,dt);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT32F,SZ,SZ);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);const fs=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fs);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,dt,0);g.drawBuffers([g.NONE]);
+ const ct=g.createTexture();g.bindTexture(g.TEXTURE_2D,ct);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA16F,Wd,Hd);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);const rb=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,rb);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT32F,Wd,Hd);const fc=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fc);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,ct,0);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,rb);
+ const u=(P,n)=>g.getUniformLocation(P,n),setCam=P=>{g.uniform3fv(u(P,'C'),ctr);g.uniform3fv(u(P,'U'),U);g.uniform3fv(u(P,'Y'),Y);g.uniform3fv(u(P,'F'),F);g.uniform2f(u(P,'S'),2*sc/w,2*sc/h)};
+ g.viewport(0,0,Wd,Hd);g.clearColor(.893,.893,.912,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);
+ const key=nz(U.map((x,i)=>-.55*x-.5*F[i]+[0,0,1.25][i])),LS=[],kU=nz(cross(key,[0,0,1])),kY=cross(kU,key);for(let i=0;i<24;i++){const r=.09*Math.sqrt((i+.5)/24),t=i*2.39996;LS.push([nz(key.map((x,j)=>x+kU[j]*r*Math.cos(t)+kY[j]*r*Math.sin(t))),.5/24])}
+ const n2=120;for(let i=0;i<n2;i++){const z=Math.sqrt((i+.5)/n2),r=Math.sqrt(1-z*z),t=i*2.39996;LS.push([[r*Math.cos(t),r*Math.sin(t),z],.5/n2])}
+ let sum=0;for(const [l,i] of LS)sum+=l[2]*i;
+ LS.forEach(([L,i],q)=>{const LU=nz(cross(Math.abs(L[2])>.99?[0,1,0]:[0,0,1],L)),LY=cross(L,LU),LC=[ctr[0],ctr[1],ctr[2]*.6],LR=170;const sl=P=>{g.uniform3fv(u(P,'LC'),LC);g.uniform3fv(u(P,'LU'),LU);g.uniform3fv(u(P,'LY'),LY);g.uniform3fv(u(P,'L'),L);g.uniform1f(u(P,'LR'),LR)};
+  g.bindFramebuffer(g.FRAMEBUFFER,fs);g.viewport(0,0,SZ,SZ);g.disable(g.BLEND);g.depthFunc(g.LESS);g.depthMask(true);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(pS);sl(pS);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);g.drawArrays(g.TRIANGLES,0,N-6);g.disable(g.POLYGON_OFFSET_FILL);
+  g.bindFramebuffer(g.FRAMEBUFFER,fc);g.viewport(0,0,Wd,Hd);g.useProgram(pL);setCam(pL);sl(pL);g.uniform3fv(u(pL,'E'),F.map(x=>-x));g.uniform1f(u(pL,'I'),i/sum);g.bindTexture(g.TEXTURE_2D,dt);g.uniform1i(u(pL,'T'),0);g.enable(g.BLEND);
+  if(!q){g.disable(g.BLEND);g.drawArrays(g.TRIANGLES,0,N);g.finish();return}g.blendFunc(g.ONE,g.ONE);g.depthFunc(g.LEQUAL);g.depthMask(false);g.drawArrays(g.TRIANGLES,0,N);g.finish()});
+ g.useProgram(pG);setCam(pG);g.uniform4fv(u(pG,'Q'),grid||[0,0,0,0]);g.disable(g.BLEND);
+ // ground: multiply the light on it by its own colour; lit lamps: flat colour on top
+ g.enable(g.BLEND);g.blendFunc(g.DST_COLOR,g.ZERO);g.drawArrays(g.TRIANGLES,N-6,6);g.disable(g.BLEND);g.drawArrays(g.TRIANGLES,0,N-6);
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);g.useProgram(pF);g.bindTexture(g.TEXTURE_2D,ct);g.drawArrays(g.TRIANGLES,0,3);g.finish();
+ return p=>{const q=p.map((x,i)=>x-ctr[i]);return[w/2+dot(q,U)*sc,h/2-dot(q,Y)*sc]}}
+const svg=(id,w,h,s)=>{const o=document.getElementById(id);o.setAttribute('width',w);o.setAttribute('height',h);o.innerHTML=s};
+const num=(q,n)=>`<circle cx="${q[0]}" cy="${q[1]}" r="9.5" fill="#0000dd"/><text x="${q[0]}" y="${q[1]+4.3}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${n}</text>`;
+const tx=(x,y,t,a='middle',z=13,b=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${b}" fill="#3f4043">${t}</text>`;
+const lead=(f,p,dx,dy,n)=>{const q=f(p),r=[q[0]+dx,q[1]+dy];return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2"/>`+num(r,n)};
+
+const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+(al==='middle'?(dy<0?-6:14):4.3),t,al,13,600)+(sub?tx(r[0]+e,r[1]+(al==='middle'?(dy<0?-6:30):20),sub,al,12.5):'')};
+const ln=(d,c,w=2.4)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none"/>`,rc=(x,y,w,h,f='#fff',s='#6c6d6f')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="${s}" stroke-width="1.5"/>`,pin=(x,y,t,w=42)=>`<rect x="${x}" y="${y}" width="${w}" height="19" rx="3" fill="#0000dd"/>`+`<text x="${x+w/2}" y="${y+13.8}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${t}</text>`,bx=(x,y,w,h,L,f,s)=>rc(x,y,w,h,f,s)+L.map((t,i)=>tx(x+w/2,y+h/2+4.2+(i-(L.length-1)/2)*14,t,'middle',i?11.3:12.3,i?400:600)).join('');
+try{
+ GZ=-60;const a=view('ca',558,400,2.08,-256,27,[1,4,-14],A,null);let s='';
+ s+=T2(a([-40,-6.5,3.6]),-34,-96,'moving rails','middle')+T2(a([-71.4,-13,3.3]),-34,-60,'tie bar','end')+T2(a([71,8,4.6]),6,-92,'frog','middle')+T2(a([-53,-25,7]),66,-92,'2 switches','start','one behind, one in front')+T2(a([-112,6,9]),-10,-46,'light beam','middle')+T2(a([-45,-10,-36]),4,70,'motor','middle')+T2(a([-71.4,-1.5,-14]),-52,30,'spring link','end')+T2(a([92,-22,-34]),0,58,'turnout box','middle')+T2(a([20,-12,-41]),6,50,'3 motor wires','middle');svg('oa',558,400,s);
+ // 1 motor
+ const R='#ff3040',Y='#e0b000',B='#7a4a21',O='#ff8a1f',G='#6c6d6f';let m='';
+ m+=bx(14,40,74,38,['12 V','supply'])+ln('M88 59H124',O)+''+bx(124,40,82,38,['5 V regulator','1.5 A'])+ln('M206 59H232',O)+bx(232,40,94,38,['keep-alive','relay']);
+ m+=tx(14,94,'2 A fuse, 18 AWG pair, up to 3 m','start',11.5)+ln('M279 78V104',O)+bx(206,104,120,38,['motor relay','1.1 A fuse'])+pin(130,114,'D6')+ln('M172 123.5H206',G,1.8);
+ m+=ln('M266 142V178H122',R)+tx(196,172,'red: 5 V, only during a move','middle',11.5)+pin(284,200,'D9')+ln('M284 209.5H122',Y)+`<rect x="226" y="204.5" width="28" height="10" rx="3" fill="#d8b07a"/>`+tx(240,200,'1 kohm','middle',11)+tx(172,204,'yellow: signal','middle',11.5)+rc(284,232,42,19,'#f1f1f3')+tx(305,245.6,'0 V','middle',12,600)+ln('M284 241.5H122',B)+tx(196,236,'brown: return','middle',11.5);
+ m+=bx(20,160,102,98,['motor','Adeept AD002']);m+=tx(14,276,'The motor has its own cable, 0.26 m. Allow 1 A.','start',12)+tx(14,292,'Wire size and colours: check on the real motor.','start',12);svg('o1',338,302,m);
+ // 2 switches
+ let w='';w+=bx(236,40,90,34,['+5 V','0.5 A fuse'],'#fff4e8',O)+pin(284,92,'D30')+pin(284,124,'D31')+pin(284,156,'D28');
+ const C=['#ff3040','#3f7dff','#19a45a','#6c6d6f'];w+=bx(14,44,92,54,['switch 1','main side'])+bx(14,126,92,54,['switch 2','siding side']);
+ w+=ln('M236 57H106',C[0])+tx(170,52,'+5 V','middle',11.5)+ln('M284 101.5H140V84H106M140 101.5V140H106',C[1])+tx(226,96,'A','middle',12,600)+ln('M284 133.5H124V92H106M124 133.5V152H106',C[2])+tx(226,128,'B','middle',12,600)+ln('M284 165.5H106',C[3])+tx(226,160,'X: proven','middle',12,600);
+ [['','A','B','X'],['on the main','on','off','on'],['on the siding','off','on','on'],['moving','off','on','off'],['fault, both pressed','on','off','off']].forEach((r,i)=>r.forEach((t,j)=>{w+=tx([14,166,218,270][j],204+i*16,t,'start',12,i===0||j===3&&i<3?600:400)}));
+ w+=tx(14,292,'4-wire cable, 24 AWG, under 0.3 m. X on = proven.','start',12);svg('o2',338,302,w);
+ // 3 frog
+ let f='';f+=rc(14,42,78,24,'#ffe9ea','#ff3040')+tx(53,58,'red rail','middle',12.3,600)+rc(14,92,78,24,'#ececef','#2b2c30')+tx(53,108,'black rail','middle',12.3,600);
+ f+=ln('M92 54H134','#ff3040',3)+ln('M92 104H134','#2b2c30',3)+bx(134,44,84,70,['relay','chooses','the rail'])+ln('M218 79H240','#ff8a1f',3)+bx(240,44,84,70,['relay','on or off'])+ln('M282 114V146','#ff8a1f',3)+rc(244,146,76,28,'#fff4e8','#ff8a1f')+tx(282,164,'frog','middle',12.3,600);
+ f+=pin(190,150,'D8')+ln('M211 150V128H262V114',G,1.8)+tx(14,140,'The first relay follows the','start',12)+tx(14,155,'switches by wire, without','start',12)+tx(14,170,'any program.','start',12);
+ f+=tx(14,200,'Frog: the metal part where two rails cross. Its','start',12)+tx(14,215,'rail must match the way the turnout is set.','start',12)+tx(14,238,'Main: red rail. Siding: black rail. Not proven: no','start',12)+tx(14,253,'power. To be checked with a meter on each turnout.','start',12)+tx(14,292,'All frog wires 18 AWG, under 0.3 m. Track power.','start',12);svg('o3',338,302,f);
+ document.title='ok';
+}catch(e){document.body.append(e.stack);document.title='error'}
+</script></body></html>

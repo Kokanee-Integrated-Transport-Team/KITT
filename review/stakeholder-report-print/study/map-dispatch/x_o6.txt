@@ -1,0 +1,19 @@
+621 sim 1586 acts 26 beers 7 red 0 touch 0 thrown 0 own 0 time 0 maxms 3 late 0 starve [] dead False und False  
+622 sim 1556 acts 27 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 6 late 0 starve [] dead False und False  
+623 sim 1529 acts 30 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 133 late 0 starve [] dead False und False  
+624 sim 1501 acts 23 beers 5 red 0 touch 0 thrown 0 own 0 time 0 maxms 79 late 0 starve [] dead False und False  
+625 sim 1559 acts 20 beers 4 red 0 touch 0 thrown 0 own 0 time 0 maxms 203 late 0 starve [] dead False und False  
+626 sim 1520 acts 34 beers 5 red 0 touch 0 thrown 0 own 0 time 0 maxms 4 late 0 starve [] dead False und False  
+627 sim 1510 acts 17 beers 5 red 0 touch 0 thrown 0 own 0 time 0 maxms 4 late 0 starve [] dead False und False  
+628 sim 1546 acts 22 beers 6 red 0 touch 0 thrown 0 own 0 time 0 maxms 155 late 0 starve [] dead False und False  
+629 sim 1515 acts 19 beers 3 red 0 touch 0 thrown 0 own 0 time 0 maxms 231 late 0 starve [] dead False und False  
+630 sim 1537 acts 22 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 235 late 0 starve [] dead False und False  
+631 sim 1540 acts 21 beers 5 red 0 touch 0 thrown 0 own 0 time 0 maxms 98 late 0 starve [] dead False und False  
+632 sim 1559 acts 15 beers 2 red 0 touch 0 thrown 0 own 0 time 0 maxms 4 late 0 starve [] dead False und False  
+633 sim 1528 acts 32 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 180 late 0 starve [] dead False und False  
+634 sim 1520 acts 26 beers 5 red 0 touch 0 thrown 0 own 0 time 0 maxms 3 late 0 starve [] dead False und False  
+635 sim 1524 acts 18 beers 4 red 0 touch 0 thrown 0 own 0 time 0 maxms 4 late 0 starve [] dead False und False  
+636 sim 1529 acts 17 beers 4 red 0 touch 0 thrown 0 own 0 time 0 maxms 56 late 0 starve [] dead False und False  
+637 sim 1549 acts 20 beers 6 red 0 touch 0 thrown 0 own 0 time 0 maxms 50 late 0 starve [] dead False und False  
+638 sim 1527 acts 27 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 5 late 0 starve [] dead False und False  
+26 s

@@ -1,0 +1,45 @@
+701 sim 5871 acts 75 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 97 late 0 starve [] dead False und False  
+702 sim 5573 acts 87 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 169 late 0 starve [] dead False und False  
+703 sim 6046 acts 81 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 146 late 0 starve [] dead False und False  
+704 sim 5474 acts 82 beers 10 red 0 touch 0 thrown 0 own 0 time 0 maxms 168 late 1 starve [] dead False und False  
+     3784 LATE 5b || b2>WE~N2/L2/WW/WA/WT h43 j0b | pa>NM/NB/NA~N1/L1/WW/WA/WQ/WX/WE/E1/CM/E2/NW/S1/ARRS/SS/UT/NS h75 P3m {FIXED wwwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 3522r-cr, 3571way, 3656t-b1, 3656dm-f, 3656ph3, 3766r-o
+705 sim 5406 acts 72 beers 7 red 0 touch 0 thrown 0 own 0 time 0 maxms 162 late 0 starve [] dead False und False  
+706 sim 6305 acts 87 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 250 late 0 starve [] dead False und False  
+707 sim 5405 acts 87 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 89 late 0 starve [] dead False und False  
+708 sim 6015 acts 75 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 219 late 3 starve [] dead False und False  
+     4649 LATE 8b || b2>N1~L1/WW/WA/WT/WX/WE/N2/L2/WW/WA/WT h79 j0b | fr>WA/WT/WX/WE/E1~CM/E2/NW/S1/ARRS/SM/UT/NS h9 | pa<NM~UT/SS/ARRS/S1 h254 P3m {wwkwThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 4472t-b1, sel fr, 4564r-k, sel b2, 4600r-cr, 4634ph3
+     4951 LATE 9b || b2>WE~ h43 CR j0b | fr>S1/WLOW~ h19 P2 {wkkkThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 4634ph3, sel fr, 4715r-o, 4796ph1, 4821ph2, 4898dm-a
+     5359 LATE 10b || b1<WT~WA/WW/L2/N2/WE/WX/WQ/WA/WW/L2/N2/WE/WX/WT/WA/WW h49 j2b | b2<SM~ARRS/S1/NW/E2/CM/E1/WE/WX/WT/WA/WW/L2/N2/WE/WX/WT h210 j0b | fr<NM/UT~SS/ARRS/S1 h120 | pa>NS~ h253 P3m {FIXED wwwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 5011ph1, 5064way, 5181or-b, 5236dm-f, 5289ph1, 5358ph3
+709 sim 5431 acts 83 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 196 late 0 starve [] dead False und False  
+710 sim 6029 acts 86 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 157 late 0 starve [] dead False und False  
+711 sim 5553 acts 71 beers 6 red 0 touch 0 thrown 0 own 0 time 0 maxms 276 late 0 starve [] dead False und False  
+712 sim 5741 acts 77 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 162 late 0 starve [] dead False und False  
+713 sim 5456 acts 74 beers 5 red 0 touch 0 thrown 0 own 0 time 0 maxms 79 late 0 starve [] dead False und False  
+714 sim 7027 acts 83 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 194 late 1 starve [] dead False und False  
+     5662 LATE 11b || b1>WW~WA/WT/WX/WE/N2/L2/WW/WA/WT h77 j0b | pa<SS/ARRS~S1 h163 P3m {FIXED wwwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 4777t-b2, 4834t-b1, 4900ph3, 4992dm-f, 5138or-d, 5236or-b
+715 sim 5417 acts 80 beers 4 red 0 touch 0 thrown 0 own 0 time 0 maxms 146 late 0 starve [] dead False und False  
+716 sim 5953 acts 92 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 163 late 0 starve [] dead False und False  
+717 sim 5443 acts 80 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 166 late 0 starve [] dead False und False  
+718 sim 6807 acts 89 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 130 late 0 starve [] dead False und False  
+719 sim 5406 acts 78 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 249 late 0 starve [] dead False und False  
+720 sim 5589 acts 78 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 185 late 0 starve [] dead False und False  
+721 sim 5655 acts 78 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 168 late 0 starve [] dead False und False  
+722 sim 5448 acts 84 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 123 late 0 starve [] dead False und False  
+723 sim 5499 acts 88 beers 22 red 0 touch 0 thrown 0 own 0 time 0 maxms 107 late 0 starve [] dead False und False  
+724 sim 5803 acts 94 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 128 late 0 starve [] dead False und False  
+725 sim 5852 acts 79 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 206 late 0 starve [] dead False und False  
+726 sim 5469 acts 88 beers 1 red 0 touch 0 thrown 0 own 0 time 0 maxms 144 late 0 starve [] dead False und False  
+727 sim 6617 acts 78 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 220 late 0 starve [] dead False und False  
+728 sim 6333 acts 84 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 174 late 0 starve [] dead False und False  
+729 sim 5418 acts 91 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 195 late 0 starve [] dead False und False  
+730 sim 5462 acts 69 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 182 late 0 starve [] dead False und False  
+731 sim 5453 acts 81 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 170 late 0 starve [] dead False und False  
+732 sim 5600 acts 85 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 168 late 0 starve [] dead False und False  
+733 sim 5861 acts 78 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 139 late 0 starve [] dead False und False  
+734 sim 5503 acts 84 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 234 late 0 starve [] dead False und False  
+735 sim 6489 acts 83 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 121 late 3 starve [] dead False und False  
+     5592 LATE 14b || b2<WX~WT/WA/WW/L2/N2/WE/WX/WT h25 j0b | fr<UT/SS~ARRS/S1 h203 P3m {FIXED wkwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 5263t-b1, 5296r-w, 5352ph3, 5380t-pa, sel b2, 5391r-k
+     5803 LATE 15b || b2<WE~WX/WT h61 j0b | fr<S1/NW/E2/CM/E1~WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS/ARRS/S1/NW/E2/CM/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM h3 P3m {FIXED wkwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 5263t-b1, 5296r-w, 5352ph3, 5380t-pa, sel b2, 5391r-k
+     6032 LATE 16b || b2<WE~WX/WT h61 j0b | fr<S1/NW/E2/CM/E1~WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS/ARRS/S1/NW/E2/CM/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM h16 P3m {FIXED wkwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 5263t-b1, 5296r-w, 5352ph3, 5380t-pa, sel b2, 5391r-k
+736 sim 5530 acts 81 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 182 late 0 starve [] dead False und False  
+45 s

@@ -1,0 +1,2 @@
+[{"id":"2b_<>_<>_A_1#A","beers":2,"dirs":{"b1":"<","b2":">","fr":"<","pa":">"},"act":["b","d"],"orders":1,"to":["d"],"seeds":[7004],"par":{"flip":1,"rb":1.1,"pw":3,"fv":30,"pick":1,"beamo":120,"roam":1,"rest":1,"smx":100},"warm":[1500,1800]},
+{"id":"2b_<>_<<_A_1#A","beers":2,"dirs":{"b1":"<","b2":">","fr":"<","pa":"<"},"act":["b","d"],"orders":1,"to":["d"],"seeds":[7004],"par":{"flip":1,"rb":1.1,"pw":3,"fv":30,"pick":1,"beamo":120,"roam":1,"rest":1,"smx":100},"warm":[1500,1800]}]

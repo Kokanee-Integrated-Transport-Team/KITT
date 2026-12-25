@@ -1,0 +1,1882 @@
+{
+ "currency": "CAD",
+ "basis": "Money already spent includes tax. What is still to buy is before tax and shipping. Prices were not looked up again. No contingency line exists in the project: it works with low and high figures, and so does this file.",
+ "rule": "layout price = report_total of the phase - pieces left out that are in the report + pieces added that are not (use only pieces with first_phase <= phase). Do it for low, mid and high alike. In Phase 1 a layout without passing_A gets its already_bought amount added back.",
+ "excluded_everywhere": [
+  "wall openings and hatches",
+  "catch trays",
+  "24 V supplies",
+  "lift control boards",
+  "fridge",
+  "tax and shipping"
+ ],
+ "unit_prices": {
+  "turnout": {
+   "low": 39.99,
+   "high": 54.95,
+   "unit": "each",
+   "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+   "how_sure": "low"
+  },
+  "hut": {
+   "low": 265.58,
+   "high": 265.58,
+   "unit": "each",
+   "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+   "how_sure": "medium"
+  },
+  "hut_box": {
+   "low": 60,
+   "high": 120,
+   "unit": "per hut",
+   "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+   "how_sure": "low, assumed rate"
+  },
+  "fuse": {
+   "low": 3,
+   "high": 3,
+   "unit": "per hut",
+   "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+   "how_sure": "low"
+  },
+  "flex": {
+   "low": 9.83,
+   "high": 13.1,
+   "unit": "per metre",
+   "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+   "how_sure": "low"
+  },
+  "shelf": {
+   "low": 7,
+   "high": 12,
+   "unit": "per metre",
+   "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+   "how_sure": "low, assumed rate"
+  },
+  "cable": {
+   "low": 4,
+   "high": 8,
+   "unit": "per metre",
+   "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+   "how_sure": "low, assumed rate"
+  },
+  "detector": {
+   "low": 23.99,
+   "high": 23.99,
+   "unit": "each",
+   "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+   "how_sure": "high"
+  },
+  "reader": {
+   "low": 8.81,
+   "high": 8.81,
+   "unit": "each",
+   "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+   "how_sure": "high"
+  },
+  "wall_lift": {
+   "low": 156,
+   "high": 205,
+   "unit": "each",
+   "source": "KITT-coordination/finances.md F-7: mechanical parts",
+   "how_sure": "medium"
+  },
+  "unloader": {
+   "low": 72.4,
+   "high": 76.4,
+   "unit": "each",
+   "source": "KITT-coordination/finances.md F-8, corrected in KITT-coordination/review/riley-notes-2026-12-23.md (unloaders-87); \"or more\"",
+   "how_sure": "medium"
+  },
+  "towers": {
+   "low": 15.9,
+   "high": 15.9,
+   "unit": "set",
+   "source": "KITT-coordination/finances.md F-8: light and sensor towers",
+   "how_sure": "medium"
+  },
+  "fridge_controls": {
+   "low": 154.98,
+   "high": 154.98,
+   "unit": "set",
+   "source": "KITT-coordination/finances.md section 4: paid for the first fridge (controls and hardware)",
+   "how_sure": "medium"
+  }
+ },
+ "pieces": {
+  "passing_A": {
+   "piece": "Passing track at A (map WQ; WT if WQ stays)",
+   "first_phase": 1,
+   "in_report_total": true,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 2.1,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      20.64,
+      27.51
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 2.1,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      14.7,
+      25.2
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 2.1,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      8.4,
+      16.8
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      23.99
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      8.81
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 813.68,
+    "mid": 901.52,
+    "high": 989.37
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "Its 2 turnouts and its reader are already bought (the report reuses the test table track in Phase 1). If the piece is left out they go to Phase 2 and save money there.",
+   "alternative": "remove WT instead: 1.77 m, about $9 less",
+   "already_bought": {
+    "phase": 1,
+    "low": 109.43,
+    "mid": 127.83,
+    "high": 146.22,
+    "what": "2 turnouts, 2.1 m of flex track, 1 tag reader"
+   }
+  },
+  "double_C": {
+   "piece": "Double track at C (map WB; WC if WB stays)",
+   "first_phase": 2,
+   "in_report_total": true,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 2.93,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      28.8,
+      38.38
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 2.93,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      20.51,
+      35.16
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 2.93,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      11.72,
+      23.44
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      23.99
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      8.81
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 830.97,
+    "mid": 923.9,
+    "high": 1016.84
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "",
+   "alternative": "remove WC instead: 2.44 m, about $13 less"
+  },
+  "office_north": {
+   "piece": "North office siding (map NS; NM if NS stays)",
+   "first_phase": 3,
+   "in_report_total": true,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 8.18,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      80.41,
+      107.16
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 8.18,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      57.26,
+      98.16
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 8.18,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      32.72,
+      65.44
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      23.99
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      8.81
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 940.33,
+    "mid": 1065.47,
+    "high": 1190.62
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "",
+   "alternative": "remove NM instead: 7.84 m, about $9 less"
+  },
+  "office_south": {
+   "piece": "South office siding (map SS; SM if SS stays)",
+   "first_phase": 3,
+   "in_report_total": true,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 7.89,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      77.56,
+      103.36
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 7.89,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      55.23,
+      94.68
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 7.89,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      31.56,
+      63.12
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      23.99
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      8.81
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 934.29,
+    "mid": 1057.65,
+    "high": 1181.02
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "SM stands beside place D. If SM is removed, D has no place as drawn.",
+   "alternative": "remove SM instead: 7.53 m, about $10 less"
+  },
+  "siding_creston": {
+   "piece": "Creston siding (map CR)",
+   "first_phase": 2,
+   "in_report_total": false,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 2.0,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      19.66,
+      26.2
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 2.0,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      14.0,
+      24.0
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 2.0,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      8.0,
+      16.0
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": [
+      1,
+      2
+     ],
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      47.98
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": [
+      1,
+      2
+     ],
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      17.62
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 811.6,
+    "mid": 915.23,
+    "high": 1018.86
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "Not in the report total. 1 or 2 extra blocks, because the main track beside it needs its own block too."
+  },
+  "siding_nelson": {
+   "piece": "Nelson siding (map NL)",
+   "first_phase": 2,
+   "in_report_total": false,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 2.0,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      19.66,
+      26.2
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 2.0,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      14.0,
+      24.0
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 2.0,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      8.0,
+      16.0
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": [
+      1,
+      2
+     ],
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      47.98
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": [
+      1,
+      2
+     ],
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      17.62
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 811.6,
+    "mid": 915.23,
+    "high": 1018.86
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "Not in the report total. 1 or 2 extra blocks, as at Creston."
+  },
+  "siding_kitchen_south": {
+   "piece": "NEW long siding, south side of the kitchen loop, beside S1 (map S2)",
+   "first_phase": 2,
+   "in_report_total": false,
+   "items": [
+    {
+     "item": "turnout",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      39.99,
+      54.95
+     ],
+     "total": [
+      79.98,
+      109.9
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings for a similar large turnout (SL-88), not the SL-E88 and SL-E89 the project uses",
+     "how_sure": "low"
+    },
+    {
+     "item": "hut",
+     "quantity": 2,
+     "unit": "each",
+     "unit_price": [
+      265.58,
+      265.58
+     ],
+     "total": [
+      531.16,
+      531.16
+     ],
+     "source": "KITT-coordination/finances.md F-3: (922.34 + 28.20) / 4 = 237.64, plus 27.94 of later changes (KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, controls). Includes controller, turnout motor (servo), position switches, light beams, signal lamps, 5 V supply. One hut per turnout (D-387)",
+     "how_sure": "medium"
+    },
+    {
+     "item": "hut_box",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      60,
+      120
+     ],
+     "total": [
+      120,
+      240
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance for enclosure, lamps and supply",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "fuse",
+     "quantity": 2,
+     "unit": "per hut",
+     "unit_price": [
+      3,
+      3
+     ],
+     "total": [
+      6,
+      6
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, wiring: estimate",
+     "how_sure": "low"
+    },
+    {
+     "item": "flex",
+     "quantity": 9.34,
+     "unit": "per metre",
+     "unit_price": [
+      9.83,
+      13.1
+     ],
+     "total": [
+      91.81,
+      122.35
+     ],
+     "source": "KITT-coordination/review/drafts/meta-expenses-2026-12-23.json, track: web listings, 8.99 to 11.98 per 0.914 m (3 ft) length",
+     "how_sure": "low"
+    },
+    {
+     "item": "shelf",
+     "quantity": 9.34,
+     "unit": "per metre",
+     "unit_price": [
+      7,
+      12
+     ],
+     "total": [
+      65.38,
+      112.08
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $2 to $4 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "cable",
+     "quantity": 9.34,
+     "unit": "per metre",
+     "unit_price": [
+      4,
+      8
+     ],
+     "total": [
+      37.36,
+      74.72
+     ],
+     "source": "out-2026-12-24/signal-parts/build_cost.py (table behind chapter 80-cost): allowance, $1 to $2 per foot",
+     "how_sure": "low, assumed rate"
+    },
+    {
+     "item": "detector",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      23.99,
+      23.99
+     ],
+     "total": [
+      23.99,
+      23.99
+     ],
+     "source": "KITT-coordination/finances.md C-1: 431.82 / 18 (NCE BD20)",
+     "how_sure": "high"
+    },
+    {
+     "item": "reader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      8.81,
+      8.81
+     ],
+     "total": [
+      8.81,
+      8.81
+     ],
+     "source": "KITT-coordination/finances.md F-14: 44.06 / 5 (PN532)",
+     "how_sure": "high"
+    }
+   ],
+   "total": {
+    "low": 964.49,
+    "mid": 1096.75,
+    "high": 1229.01
+   },
+   "how_sure": "low to medium",
+   "not_priced_in_the_records": [
+    "insulated and metal rail joiners",
+    "cork roadbed",
+    "printed signal masts and hut covers (filament)",
+    "hangers, brackets and anchors beyond the shelving allowance",
+    "catch edges and trays"
+   ],
+   "note": "Length of the drawn option S2 in map-95-track. The part clear of the turnouts is 7.6 m; FREIGHT-01 needs 5.1 m and PASS-01 4.9 m, plus clearance. The shortest that fits FREIGHT-01 as the map counts it is about 8.1 m of track, $26 to $41 less. It crosses no wall, so it needs no hatch. Room for a wider shelf is not measured."
+  },
+  "unload_B": {
+   "piece": "Unloading place B",
+   "first_phase": 1,
+   "in_report_total": true,
+   "items": [
+    {
+     "item": "wall_lift",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      156,
+      205
+     ],
+     "total": [
+      156,
+      205
+     ],
+     "source": "KITT-coordination/finances.md F-7: mechanical parts",
+     "how_sure": "medium"
+    },
+    {
+     "item": "unloader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      72.4,
+      76.4
+     ],
+     "total": [
+      72.4,
+      76.4
+     ],
+     "source": "KITT-coordination/finances.md F-8, corrected in KITT-coordination/review/riley-notes-2026-12-23.md (unloaders-87); \"or more\"",
+     "how_sure": "medium"
+    },
+    {
+     "item": "towers",
+     "quantity": 1,
+     "unit": "set",
+     "unit_price": [
+      15.9,
+      15.9
+     ],
+     "total": [
+      15.9,
+      15.9
+     ],
+     "source": "KITT-coordination/finances.md F-8: light and sensor towers",
+     "how_sure": "medium"
+    }
+   ],
+   "total": {
+    "low": 244.3,
+    "mid": 270.8,
+    "high": 297.3
+   },
+   "how_sure": "medium",
+   "not_priced_in_the_records": [
+    "24 V supply",
+    "catch tray",
+    "barrier arms",
+    "guards",
+    "lift control boards (approved, 97.19 USD for 5, but the report leaves them out, so they are left out here too)"
+   ],
+   "note": "Track and reader are counted with the line."
+  },
+  "unload_C": {
+   "piece": "Unloading place C",
+   "first_phase": 2,
+   "in_report_total": false,
+   "items": [
+    {
+     "item": "wall_lift",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      156,
+      205
+     ],
+     "total": [
+      156,
+      205
+     ],
+     "source": "KITT-coordination/finances.md F-7: mechanical parts",
+     "how_sure": "medium"
+    },
+    {
+     "item": "unloader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      72.4,
+      76.4
+     ],
+     "total": [
+      72.4,
+      76.4
+     ],
+     "source": "KITT-coordination/finances.md F-8, corrected in KITT-coordination/review/riley-notes-2026-12-23.md (unloaders-87); \"or more\"",
+     "how_sure": "medium"
+    },
+    {
+     "item": "towers",
+     "quantity": 1,
+     "unit": "set",
+     "unit_price": [
+      15.9,
+      15.9
+     ],
+     "total": [
+      15.9,
+      15.9
+     ],
+     "source": "KITT-coordination/finances.md F-8: light and sensor towers",
+     "how_sure": "medium"
+    }
+   ],
+   "total": {
+    "low": 244.3,
+    "mid": 270.8,
+    "high": 297.3
+   },
+   "how_sure": "medium",
+   "not_priced_in_the_records": [
+    "24 V supply",
+    "catch tray",
+    "barrier arms",
+    "guards",
+    "lift control boards (approved, 97.19 USD for 5, but the report leaves them out, so they are left out here too)"
+   ],
+   "note": "Same machine as B."
+  },
+  "unload_Nelson": {
+   "piece": "Unloading place Nelson",
+   "first_phase": 2,
+   "in_report_total": false,
+   "items": [
+    {
+     "item": "wall_lift",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      156,
+      205
+     ],
+     "total": [
+      156,
+      205
+     ],
+     "source": "KITT-coordination/finances.md F-7: mechanical parts",
+     "how_sure": "medium"
+    },
+    {
+     "item": "unloader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      72.4,
+      76.4
+     ],
+     "total": [
+      72.4,
+      76.4
+     ],
+     "source": "KITT-coordination/finances.md F-8, corrected in KITT-coordination/review/riley-notes-2026-12-23.md (unloaders-87); \"or more\"",
+     "how_sure": "medium"
+    },
+    {
+     "item": "towers",
+     "quantity": 1,
+     "unit": "set",
+     "unit_price": [
+      15.9,
+      15.9
+     ],
+     "total": [
+      15.9,
+      15.9
+     ],
+     "source": "KITT-coordination/finances.md F-8: light and sensor towers",
+     "how_sure": "medium"
+    }
+   ],
+   "total": {
+    "low": 244.3,
+    "mid": 270.8,
+    "high": 297.3
+   },
+   "how_sure": "medium",
+   "not_priced_in_the_records": [
+    "24 V supply",
+    "catch tray",
+    "barrier arms",
+    "guards",
+    "lift control boards (approved, 97.19 USD for 5, but the report leaves them out, so they are left out here too)"
+   ],
+   "note": "Same machine as B. The siding is a piece of its own."
+  },
+  "unload_D": {
+   "piece": "Unloading place D",
+   "first_phase": 3,
+   "in_report_total": true,
+   "items": [
+    {
+     "item": "wall_lift",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      156,
+      205
+     ],
+     "total": [
+      156,
+      205
+     ],
+     "source": "KITT-coordination/finances.md F-7: mechanical parts",
+     "how_sure": "medium"
+    },
+    {
+     "item": "unloader",
+     "quantity": 1,
+     "unit": "each",
+     "unit_price": [
+      72.4,
+      76.4
+     ],
+     "total": [
+      72.4,
+      76.4
+     ],
+     "source": "KITT-coordination/finances.md F-8, corrected in KITT-coordination/review/riley-notes-2026-12-23.md (unloaders-87); \"or more\"",
+     "how_sure": "medium"
+    },
+    {
+     "item": "towers",
+     "quantity": 1,
+     "unit": "set",
+     "unit_price": [
+      15.9,
+      15.9
+     ],
+     "total": [
+      15.9,
+      15.9
+     ],
+     "source": "KITT-coordination/finances.md F-8: light and sensor towers",
+     "how_sure": "medium"
+    }
+   ],
+   "total": {
+    "low": 244.3,
+    "mid": 270.8,
+    "high": 297.3
+   },
+   "how_sure": "medium",
+   "not_priced_in_the_records": [
+    "24 V supply",
+    "catch tray",
+    "barrier arms",
+    "guards",
+    "lift control boards (approved, 97.19 USD for 5, but the report leaves them out, so they are left out here too)"
+   ],
+   "note": ""
+  },
+  "load_second_place": {
+   "piece": "Second loading place (A and Creston both)",
+   "first_phase": 2,
+   "in_report_total": false,
+   "items": [
+    {
+     "item": "fridge_controls",
+     "quantity": 1,
+     "unit": "set",
+     "unit_price": [
+      154.98,
+      154.98
+     ],
+     "total": [
+      154.98,
+      154.98
+     ],
+     "source": "KITT-coordination/finances.md section 4: paid for the first fridge (controls and hardware)",
+     "how_sure": "medium"
+    }
+   ],
+   "total": {
+    "low": 154.98,
+    "mid": 154.98,
+    "high": 154.98
+   },
+   "how_sure": "low: only one part has a price",
+   "not_priced_in_the_records": [
+    "second fridge",
+    "loading lift",
+    "24 V supply",
+    "catch tray"
+   ],
+   "note": "INCOMPLETE. The report holds the loading lift inside its Phase 1 allowance, not on its own. What is left there after shelf, cable, huts and one auto-reverser is $322 to $594 for the lift, the stop buttons and other small parts together, so the lift costs at most about that. Not added to the total. Creston instead of A: the same fridge and lift stand in another place, $0 difference on these records.",
+   "priced_part_only": true
+  }
+ },
+ "base_per_phase": {
+  "1": {
+   "added_in_phase": [
+    3790,
+    5410
+   ],
+   "report_total": {
+    "low": 8710,
+    "mid": 9520.0,
+    "high": 10330
+   }
+  },
+  "2": {
+   "added_in_phase": [
+    3940,
+    5490
+   ],
+   "report_total": {
+    "low": 12650,
+    "mid": 14235.0,
+    "high": 15820
+   }
+  },
+  "3": {
+   "added_in_phase": [
+    4860,
+    7290
+   ],
+   "report_total": {
+    "low": 17510,
+    "mid": 20310.0,
+    "high": 23110
+   }
+  }
+ },
+ "base_contains": {
+  "track": [
+   "passing_A",
+   "double_C (Phase 2)",
+   "office_north, office_south (Phase 3)"
+  ],
+  "loading": "A",
+  "unloading": "B, and D from Phase 3"
+ },
+ "base_check": [
+  {
+   "phase": 2,
+   "report_row": "track",
+   "report": [
+    540,
+    710
+   ],
+   "rebuilt": [
+    504,
+    682
+   ],
+   "difference_mid": -32,
+   "why": "the difference is probably rail joiners and waste",
+   "agrees": "yes"
+  },
+  {
+   "phase": 3,
+   "report_row": "track",
+   "report": [
+    600,
+    810
+   ],
+   "rebuilt": [
+    594,
+    799
+   ],
+   "difference_mid": -8,
+   "why": "the difference is probably rail joiners and waste",
+   "agrees": "yes"
+  },
+  {
+   "phase": 1,
+   "report_row": "huts, computer, detectors, readers",
+   "report": [
+    2490,
+    2850
+   ],
+   "rebuilt": [
+    2384,
+    2640
+   ],
+   "difference_mid": -158,
+   "why": "6 huts, computer, 1 to 3 detectors, 2 to 4 huts without a turnout at 94.66; the rest of the row has no breakdown on record",
+   "agrees": "yes"
+  },
+  {
+   "phase": 2,
+   "report_row": "huts, computer, detectors, readers",
+   "report": [
+    1910,
+    2380
+   ],
+   "rebuilt": [
+    1808,
+    1903
+   ],
+   "difference_mid": -290,
+   "why": "6 huts, 5 detectors, 1 to 2 huts without a turnout; the rest of the row has no breakdown on record",
+   "agrees": "low end yes, high end no"
+  },
+  {
+   "phase": 3,
+   "report_row": "huts, computer, detectors, readers",
+   "report": [
+    1340,
+    2030
+   ],
+   "rebuilt": [
+    1379,
+    1593
+   ],
+   "difference_mid": -199,
+   "why": "4 huts, 6 detectors, 1 reader, third command station (164 to 189), 0 to 2 huts without a turnout; the rest of the row has no breakdown on record",
+   "agrees": "low end yes, high end no"
+  },
+  {
+   "phase": 1,
+   "report_row": "lift and unloader",
+   "report": [
+    240,
+    300
+   ],
+   "rebuilt": [
+    244,
+    297
+   ],
+   "difference_mid": 1,
+   "why": "one unloading place",
+   "agrees": "yes"
+  },
+  {
+   "phase": 3,
+   "report_row": "lift and unloader",
+   "report": [
+    240,
+    300
+   ],
+   "rebuilt": [
+    244,
+    297
+   ],
+   "difference_mid": 1,
+   "why": "one unloading place",
+   "agrees": "yes"
+  },
+  {
+   "phase": 1,
+   "report_row": "allowance",
+   "report": [
+    940,
+    1790
+   ],
+   "rebuilt": [
+    618,
+    1196
+   ],
+   "difference_mid": -458,
+   "why": "shelf, cable, hut boxes, 1 auto-reverser; what is left is the loading lift, stop buttons and small parts",
+   "agrees": "no: the rest is not itemized"
+  },
+  {
+   "phase": 2,
+   "report_row": "allowance",
+   "report": [
+    720,
+    1380
+   ],
+   "rebuilt": [
+    696,
+    1338
+   ],
+   "difference_mid": -33,
+   "why": "shelf, cable, hut boxes, 1 auto-reverser; what is left is stop buttons and small parts",
+   "agrees": "yes"
+  },
+  {
+   "phase": 3,
+   "report_row": "allowance",
+   "report": [
+    760,
+    1430
+   ],
+   "rebuilt": [
+    726,
+    1364
+   ],
+   "difference_mid": -50,
+   "why": "shelf, cable, hut boxes; what is left is stop buttons and small parts",
+   "agrees": "yes"
+  }
+ ],
+ "test_table_kept": {
+  "adds": [
+   213.9,
+   291.68
+  ],
+  "why": "BUY-LIST-phase-1-and-test-table.md buys 4 turnouts and 6 flex lengths for Phase 1; the report reuses those of the test table. Not in any total here."
+ },
+ "examples": [
+  {
+   "layout": "Phase 1, as in the report",
+   "phase": 1,
+   "left_out": [],
+   "added": [],
+   "price": {
+    "low": 8710,
+    "mid": 9520,
+    "high": 10330
+   }
+  },
+  {
+   "layout": "Phase 1, no passing track at A",
+   "phase": 1,
+   "left_out": [
+    "passing_A"
+   ],
+   "added": [],
+   "price": {
+    "low": 8006,
+    "mid": 8746,
+    "high": 9487
+   }
+  },
+  {
+   "layout": "Phase 2, as in the report (load A, unload B)",
+   "phase": 2,
+   "left_out": [],
+   "added": [],
+   "price": {
+    "low": 12650,
+    "mid": 14235,
+    "high": 15820
+   }
+  },
+  {
+   "layout": "Phase 2, no passing tracks",
+   "phase": 2,
+   "left_out": [
+    "passing_A",
+    "double_C"
+   ],
+   "added": [],
+   "price": {
+    "low": 11005,
+    "mid": 12410,
+    "high": 13814
+   }
+  },
+  {
+   "layout": "Phase 2, with the long south siding",
+   "phase": 2,
+   "left_out": [],
+   "added": [
+    "siding_kitchen_south"
+   ],
+   "price": {
+    "low": 13614,
+    "mid": 15332,
+    "high": 17049
+   }
+  },
+  {
+   "layout": "Phase 2, Creston Turn: load Creston, unload Nelson only, both sidings",
+   "phase": 2,
+   "left_out": [
+    "unload_B"
+   ],
+   "added": [
+    "siding_creston",
+    "siding_nelson",
+    "unload_Nelson"
+   ],
+   "price": {
+    "low": 14273,
+    "mid": 16065,
+    "high": 17858
+   }
+  },
+  {
+   "layout": "Phase 2, load A and Creston, unload B, C and Nelson, both sidings (second fridge and lift not priced)",
+   "phase": 2,
+   "left_out": [],
+   "added": [
+    "siding_creston",
+    "siding_nelson",
+    "unload_C",
+    "unload_Nelson",
+    "load_second_place"
+   ],
+   "price": {
+    "low": 14917,
+    "mid": 16762,
+    "high": 18607
+   }
+  },
+  {
+   "layout": "Phase 3, as in the report (load A, unload B and D)",
+   "phase": 3,
+   "left_out": [],
+   "added": [],
+   "price": {
+    "low": 17510,
+    "mid": 20310,
+    "high": 23110
+   }
+  },
+  {
+   "layout": "Phase 3, no passing tracks or office sidings",
+   "phase": 3,
+   "left_out": [
+    "passing_A",
+    "double_C",
+    "office_north",
+    "office_south"
+   ],
+   "added": [],
+   "price": {
+    "low": 13991,
+    "mid": 16361,
+    "high": 18732
+   }
+  },
+  {
+   "layout": "Phase 3, with the long south siding",
+   "phase": 3,
+   "left_out": [],
+   "added": [
+    "siding_kitchen_south"
+   ],
+   "price": {
+    "low": 18474,
+    "mid": 21407,
+    "high": 24339
+   }
+  },
+  {
+   "layout": "Phase 3, everything (second fridge and lift not priced)",
+   "phase": 3,
+   "left_out": [],
+   "added": [
+    "siding_creston",
+    "siding_nelson",
+    "siding_kitchen_south",
+    "unload_C",
+    "unload_Nelson",
+    "load_second_place"
+   ],
+   "price": {
+    "low": 20741,
+    "mid": 23934,
+    "high": 27126
+   }
+  }
+ ]
+}

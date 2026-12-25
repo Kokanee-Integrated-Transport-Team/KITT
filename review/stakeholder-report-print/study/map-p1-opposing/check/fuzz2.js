@@ -1,0 +1,7 @@
+// random presses at random moments with the page's own speeds 1 to 40; odd seeds stay in Phase 1, even seeds use all phases
+click('opp');if(R(2))click('way');const G0=performance.now();let acts=0;const A=['or-b','or-b','or-b','or-b','or-b','X','X','X','way','opp','m-wait','m-free','m-del','t-b1','t-fr','p-b1','p-fr','[data-r=cr]','[data-r=w]','ph1','play','sp','sp',...(SEED%2?[]:['ph2','ph3','ph1','dm-a','dm-f','or-c'])];
+spotOn=0;let frz=0,fr0=0,worst=0;
+for(let k=0;k<90&&performance.now()-G0<30000;k++){let a=A[R(A.length)];if(K.phase()!==1&&R(3)===0)a='ph1';if(K.phase()===1&&!K.opp()&&R(2))a='opp';let d;if(a==='X'){const x=[...document.querySelectorAll('[data-x]')];d=x.length?click(x[R(x.length)]):0}else if(a==='sp'){$('speed').value=[1,3,10,20,40][R(5)];$('speed').dispatchEvent(new Event('input'));d=1}else d=click(a);acts+=d;LOG.push(a+(d?'':'-')+'@'+Math.round(T));
+ const n=1+R(R(3)?40:200);for(let i=0;i<n;i++){const o=K.opp(),r=f.run||0;run(1);if(o&&b.on&&f.on&&!busyB()){frz=(f.run||0)>r?0:frz+1;worst=Math.max(worst,frz)}else frz=0}}
+const mid={...F};if(K.phase()!==1)click('ph1');for(const t of [b,f])for(let k=0;k<30&&!t.on;k++){click('t-'+t.id);run(20)}if(!K.opp())click('opp');LOG.push('END '+st());run(200);while(busyB()&&T<1e6){run(1);if(performance.now()-G0>50000)break}const L=live();
+OUT={seed:SEED,acts,hours:+(T/3600).toFixed(1),F,worst,L,bad:L.bad||F.touch||F.both||F.red||F.out||worst>200?1:0};if(OUT.bad){OUT.first=LOG.filter(x=>x.startsWith('FIRST'));OUT.log=LOG.slice(-45)};

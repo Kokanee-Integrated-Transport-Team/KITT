@@ -1,0 +1,94 @@
+<style>#oa text[fill="#fff"]{stroke:none!important}#oa text:not([transform]),#ob text:not([transform]){paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}
+.q{position:absolute;left:16px;top:33px;border-collapse:collapse;font-size:13px;line-height:1.2;table-layout:fixed;width:408px}.q td{white-space:normal;vertical-align:top;padding:3.6px 0;border-top:1px solid #d9dade}.q td:first-child{width:92px;font-weight:600;color:#0000dd}
+.b{position:absolute;left:16px;top:34px;margin:0;padding:0 14px 0 15px;font-size:13px;line-height:1.22}.b li{margin:0 0 4.5px}.b li::marker{color:#0000dd}.b b{font-weight:600}.card h3{position:absolute;left:16px;margin:0;font-size:15px;font-weight:600}</style>
+<div class="card" style="left:30px;top:80px;width:1040px;height:392px;overflow:hidden"><canvas id="ca"></canvas><h2>Arm Down, Train Held at the Lift</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:30px;top:480px;width:310px;height:336px;overflow:hidden"><canvas id="cb"></canvas><h2>Arm Raised, Track Clear</h2><svg class="o" id="ob"></svg></div>
+<div class="card" style="left:348px;top:480px;width:440px;height:336px"><h2>Sequence at A, Loading (Estimated Times)</h2><table class="q">/*SEQ_A*/</table></div>
+<div class="card" style="left:796px;top:480px;width:274px;height:336px"><h2>Difference at B, Unloading</h2><ul class="b"><li><b>Rest:</b> arms up, track energized, because every train passes B.</li><li><b>Unloading:</b> track dead, arms lower in 10 to 11 s while the unloader works.</li><li><b>9 s before it is clear:</b> arms rise, train departs without waiting.</li></ul><h3 style="top:152px">Limits and Faults</h3><ul class="b" style="top:175px"><li><b>Timer at A:</b> after 47 s of energized track, dead until reset.</li><li><b>Late train:</b> arms wait up, track dead.</li><li><b>Power cut or e-stop:</b> arms stay where they are, track dead. If down at B, all trains wait for an operator.</li><li><b>No waiting time</b> in regular operation (simulated). Timing: page after next.</li></ul></div>
+<p class="f" style="bottom:0;line-height:1.2">Dead track: rails without power, so a locomotive there cannot drive. All times are estimates. The can drawn, 66 mm (2.6 in) in diameter, is wider than the train outline: clearance is to be measured. Bench tests are required before use.</p>
+<script>
+const STL={/*STL*/};
+/*LIB1*/
+/*LIB3*/
+/*TOWER*/
+/*CAN*/
+const PLY=hex('#e2c394'),BAL=hex('#8d8a85'),CONC=hex('#c9c6bd'),ALU=hex('#c3c8cf'),ALU2=hex('#aab0b8'),RED=[1.05,.012,.02],WHI=[1.5,1.5,1.5],BKC=hex('#26272c'),STEEL=hex('#9a9fa9'),CARC=hex('#6b2f27'),WOODC=hex('#b98f5c'),YEL=[1.9,1.15,.01],AMB=hex('#ffa21a'),BLUE=hex('#2f7dff'),TRAY=[1.25,1.25,1.2],INS=hex('#ff8a1f'),NECK=hex('#4c5058'),TOP=3.85;
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const glow=(A,f)=>{const n=A.length;f();for(let i=n+9;i<A.length;i+=10)A[i]=1};
+const disc=(A,x,y,z,r,ax,c,s=1)=>{const n=28;for(let i=0;i<n;i++){const a=TAU*i/n,b=TAU*(i+1)/n,p=t=>ax==='z'?[x+r*Math.cos(t),y+r*Math.sin(t),z]:ax==='x'?[x,y+r*Math.cos(t),z+r*Math.sin(t)]:[x+r*Math.cos(t),y,z+r*Math.sin(t)],N=ax==='z'?[0,0,s]:ax==='x'?[s,0,0]:[0,s,0];for(const q of [[x,y,z],p(a),p(b)])A.push(...q,...N,...c,0)}};
+const stone=(A,x,y,z,r,h)=>{const t=rnd()*TAU,m=.72+.5*rnd(),c=BAL.map((v,i)=>v*m*(i===2?.96:1)),P=[0,1,2,3].map(k=>{const a=t+TAU*k/4+rnd()*.5,q=r*(.75+.5*rnd());return[x+q*Math.cos(a),y+q*Math.sin(a),z]}),T=[x+(rnd()-.5)*r*.7,y+(rnd()-.5)*r*.7,z+h];for(let k=0;k<4;k++){const a=P[k],b=P[(k+1)%4],n=nz(cross(b.map((v,i)=>v-a[i]),T.map((v,i)=>v-a[i])));for(const p of [a,b,T])A.push(...p,...n,...c,0)}};
+const bed=(A,x1,x2,yc)=>{box(A,[x1,yc-19,0],[x2,yc+19,.7],BAL);for(let x=x1+1;x<x2-1;x+=1.75)for(let y=-20;y<=20;y+=1.75){const e=Math.max(0,Math.abs(y)-17);stone(A,Math.min(x2-1,Math.max(x1+1,x+(rnd()-.5)*1.6)),yc+y+(rnd()-.5)*1.6,e?.1:.5,1.25,e?.8:.55+.6*rnd())}};
+const shelf=(A,x1,x2)=>{box(A,[x1,-92,-12],[x2,116,0],PLY)};
+// one arm. th = angle in degrees; pivot 88 mm from the track centre, 16 mm above the rail; blade 113 x 3 x 1.2 mm
+const PY=88,PZ=TOP+16;
+function arm(A,th,lit,blue){const a=th*Math.PI/180,C=Math.cos(a),S=Math.sin(a),P=(r,t,x)=>[x,PY-r*C+t*S,PZ+r*S+t*C],
+ ob=(r0,r1,t0,t1,x0,x1,c)=>{const q=[[r0,t0],[r1,t0],[r1,t1],[r0,t1]],F=(L,n)=>{for(const i of [0,1,2,0,2,3])A.push(...L[i],...n,...c,0)};F(q.map(([r,t])=>P(r,t,x0)),[-1,0,0]);F(q.map(([r,t])=>P(r,t,x1)),[1,0,0]);
+  const nn=[[0,-S,-C],[0,-C,S],[0,S,C],[0,C,-S]];q.forEach((u,i)=>{const v=q[(i+1)%4];F([P(...u,x0),P(...v,x0),P(...v,x1),P(...u,x1)],nn[i])})};
+ for(let i=0,e=113;e>61.01;i++){const f=Math.max(61,e-4.7);ob(f,e,-1.5,1.5,-.6,.6,i%2?WHI:RED);e=f}
+ ob(46,61,-3,3,-.25,.25,NECK);for(let i=0,e=46;e>6;i++){const f=Math.max(6,e-4.7);ob(f,e,-1.5,1.5,-.6,.6,i%2?RED:WHI);e=f}
+ // lamps 6, 22 and 38 mm from the tip, on the upper edge, seen from both sides
+ [6,22,38].forEach((d,i)=>{const p=P(113-d,2.9,0),on=lit[i];ob(113-d-1.2,113-d+1.2,1.5,2.4,-.6,.6,BKC);tube(A,[[-1.7,p[1],p[2]],[1.7,p[1],p[2]]],1.55,BKC,16);const l=()=>{for(const s of [-1,1])disc(A,s*1.72,p[1],p[2],1.25,'x',on?LIT.r:hex('#6d1a20'),s)};on?glow(A,l):l()});
+ // hub and dummy counterweight behind the pivot
+ tube(A,[[-1.6,PY,PZ],[3,PY,PZ]],3.4,ALU2,22);disc(A,-1.6,PY,PZ,3.4,'x',ALU2,-1);
+ ob(-15,3,-.8,.8,-1.6,-.8,ALU2);ob(-15,3,-.8,.8,.8,1.6,ALU2);for(const x of [-3,-1.6,.4,1.8])ob(-15.6,-11.2,-4.4,4.4,x,x+1.2,[1.05,1.07,1.1]);
+ // mast, dummy mechanism housing with door and hinges, foundation
+ const mx=-9,MY=PY-6;box(A,[mx-10,MY-8,0],[mx+7,MY+16,2.4],CONC);tube(A,[[mx,MY,2.4],[mx,MY,3.4]],3,ALU2,20);disc(A,mx,MY,3.4,3,'z',ALU2);tube(A,[[mx,MY,2],[mx,MY,60]],1.5,ALU,18);disc(A,mx,MY,60,1.5,'z',ALU);
+ box(A,[mx-9.6,MY-4,PZ-6],[mx-1.6,MY+4,PZ+6],ALU);box(A,[mx-10,MY-3.2,PZ-5],[mx-9.6,MY+3.2,PZ+5],ALU2);box(A,[mx-10.5,MY-2.6,PZ-.8],[mx-10,MY-1.8,PZ+1.4],BKC);box(A,[mx-10.2,MY-4.5,PZ+6],[mx-1.4,MY+4.5,PZ+6.8],ALU2);for(const z of [PZ-3.4,PZ+3.4])box(A,[mx-1.8,MY-1.8,z-.6],[mx+1.8,MY+2,z+.6],ALU2);
+ // blue lamp: train held
+ box(A,[mx-2,MY-2,54],[mx+2,MY+2,55],BKC);tube(A,[[mx,MY,55],[mx,MY,55.8]],2.6,BKC,18);const bl=()=>{tube(A,[[mx,MY,60],[mx,MY,63.6]],2.1,blue?BLUE:hex('#23406f'),18);disc(A,mx,MY,63.6,2.1,'z',blue?BLUE:hex('#23406f'))};blue?glow(A,bl):bl();disc(A,mx,MY,59.9,2.7,'z',BKC);tube(A,[[mx,MY,59],[mx,MY,60]],2.7,BKC,18);tube(A,[[mx,MY,63.6],[mx,MY,64.4]],2.6,BKC,18);disc(A,mx,MY,64.4,2.6,'z',BKC);
+ // equipment hut (bungalow) over the servo and the hub
+ const X=6,Y=73;box(A,[X-2,Y-2,0],[X+36,Y+32,1.6],CONC);box(A,[X,Y,1.6],[X+34,Y+30,33],ALU);for(let k=1;k<8;k++)box(A,[X+k*4.25-.3,Y-.35,2.5],[X+k*4.25+.3,Y,32],ALU2);box(A,[X-1.4,Y-1.4,33],[X+35.4,Y+31.4,34.4],ALU2);box(A,[X,Y,34.4],[X+34,Y+30,36],ALU);
+ box(A,[X-.5,Y+18,3],[X,Y+28,28],ALU2);box(A,[X-.9,Y+19.5,14.5],[X-.5,Y+20.5,17],BKC);for(let k=0;k<4;k++)box(A,[X-.8,Y+20.5,22+k*1.3],[X-.5,Y+26.5,22.6+k*1.3],BKC);
+ // rims of the clear shield (its faces are drawn on top, see-through) and the catch tray
+ for(const x of [-2.5,2.5]){const R=[];for(let k=0;k<=30;k++){const q=(-5+100*k/30)*Math.PI/180;R.push([x,PY-45*Math.cos(q),PZ+45*Math.sin(q)])}tube(A,R,.42,hex('#dcecf6'),6);tube(A,[R[0],[x,PY,PZ]],.42,hex('#dcecf6'),6);tube(A,[R[30],[x,PY,PZ]],.42,hex('#dcecf6'),6)}
+ for(const y of [-31,29])box(A,[-75,y,0],[75,y+2,12],TRAY);
+ // light beam: sender and receiver outside the tray
+ for(const [x,y] of [[3.4,36],[-3.4,-36]])box(A,[x-1.7,y-1.7,0],[x+1.7,y+1.7,22],BKC);}
+const shield=(f,id)=>{const M=(p,q,w)=>{const a=f(p),b=f(q);return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#000" stroke-width="${w}"/>`},K=f([0,0,1])[1]-f([0,0,0])[1],W=-K*1.045,MX=-9,MY=PY-6,B=[[-19,-4.6,-6],[-19,4.6,-6],[-10,4.6,-6],[-10,4.6,6.8],[-19,4.6,6.8],[-19,-4.6,6.8],[-10,-4.6,-6],[-10,-4.6,6.8]].map(q=>f([q[0],MY+q[1],PZ+q[2]]));B.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),hf=P=>{const h=[];for(const p of P){while(h.length>1&&cr(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h},H=[...hf(B),...hf([...B].reverse())];let s=`<mask id="m${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="500"><rect width="1100" height="500" fill="#fff"/>`+M([MX,MY,2],[MX,MY,54],3*W)+M([MX,MY,54],[MX,MY,65],5.4*W)+`<path d="M${H.map(q=>q.join(' ')).join('L')}Z"/></mask><g mask="url(#m${id})">`;for(const x of [2.5,-2.5]){const R=[f([x,PY,PZ])];for(let k=0;k<=40;k++){const q=(-5+100*k/40)*Math.PI/180;R.push(f([x,PY-45*Math.cos(q),PZ+45*Math.sin(q)]))}s+=`<path d="M${R.map(p=>p.join(' ')).join('L')}Z" fill="#8fc4ea" fill-opacity=".17" stroke="#6aa6cf" stroke-opacity=".75" stroke-width=".9"/>`}return s+'</g>'};
+// signal from the 3D models of the turnout signals, turned to face the train; two heads
+const signal=(A,x,y,lit)=>{const T=[];mastAt(T,0,2,'mast_high',52.5,lit);for(let i=0;i<T.length;i+=10)A.push(x-T[i+1],y+T[i],T[i+2],-T[i+4],T[i+3],T[i+5],T[i+6],T[i+7],T[i+8],T[i+9])};
+const wheel=(A,x,y,s)=>{tube(A,[[x,y-1.3,9.1],[x,y+1.3,9.1]],5.2,STEEL,26);disc(A,x,y-1.3,9.1,5.2,'y',STEEL,-1);disc(A,x,y+1.3,9.1,5.2,'y',STEEL);disc(A,x,y+s*1.35,9.1,3.6,'y',hex('#6d727b'),s)};
+const car=(A,xc)=>{const L=96;box(A,[xc-L,-14.5,15.6],[xc+L,14.5,18.5],CARC);for(let x=xc-L;x<xc+L-1;x+=4)box(A,[x+.2,-13.6,18.5],[x+3.8,13.6,19],WOODC);for(const s of [-1,1]){box(A,[xc-L,s*14.5-.8,13],[xc+L,s*14.5+.8,19],CARC);for(let x=xc-88;x<=xc+88;x+=16)box(A,[x-1,s*15.9-.8,14],[x+1,s*15.9+.8,17.6],hex('#54241e'))}
+ box(A,[xc-L+14,-3,12],[xc+L-14,3,15.6],BKC);for(const e of [-1,1]){const t=xc+e*70;for(const w of [-10,10]){for(const s of [-1,1])wheel(A,t+w,s*8.6,s);tube(A,[[t+w,-8,9.1],[t+w,8,9.1]],1,STEEL,8)}for(const s of [-1,1]){box(A,[t-15,s*12-1,8.4],[t+15,s*12+1,11.6],BKC);box(A,[t-4,s*12-1.2,6.6],[t+4,s*12+1.2,13.4],BKC);for(const w of [-10,10])box(A,[t+w-2.4,s*12-1.4,7],[t+w+2.4,s*12+1.4,11.6],hex('#3b3d44'))}box(A,[t-4,-12,10],[t+4,12,14],BKC);
+  box(A,[xc+e*L-(e<0?9:0),-1.4,10],[xc+e*L+(e>0?9:0),1.4,13],BKC);box(A,[xc+e*(L+9)-2,-2.6,9],[xc+e*(L+9)+2,2.6,14],STEEL)}
+ // two saddles hold the can
+ for(const x of [xc-40,xc+32])for(const s of [-1,1]){box(A,[x,s*7,19],[x+8,s*14,22],WOODC);box(A,[x,s*11.2,22],[x+8,s*14,25],WOODC)}
+ can(A,xc-61,0,52.2);disc(A,xc-61.1,0,52.2,25,'x',hex('#7d868e'),-1);disc(A,xc-61.2,0,52.2,23.4,'x',hex('#a8b0b7'),-1)};
+/*LIB2*/
+const T3=(f,o,u,v,t,z,c,w=600)=>{const p=f(o),a=f(o.map((k,i)=>k+u[i])),b=f(o.map((k,i)=>k+v[i]));return `<text transform="matrix(${a[0]-p[0]} ${a[1]-p[1]} ${b[0]-p[0]} ${b[1]-p[1]} ${p[0]} ${p[1]})" text-anchor="middle" font-size="${z}" font-weight="${w}" fill="${c}">${t}</text>`};
+const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0,m=al==='middle'?(dy<0?-9-(sub?15:0):10):0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+4.3+m,t,al,13.5,600)+(sub?tx(r[0]+e,r[1]+19.6+m,sub,al,13):'')};
+const halo=(q,c,r)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${r}" fill="url(#h${c})"/>`,defs='<defs>'+[['r','#ff2a36'],['b','#2f7dff'],['a','#ffa21a']].map(([n,c])=>`<radialGradient id="hI${n}"><stop offset="0" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')+'</defs>';
+const dim=(f,p,q,t,dx,dy,al='middle')=>{const u=f(p),v=f(q);return `<path d="M${u[0]} ${u[1]}L${v[0]} ${v[1]}" stroke="#d8121f" stroke-width="1.6"/><circle cx="${u[0]}" cy="${u[1]}" r="2" fill="#d8121f"/><circle cx="${v[0]}" cy="${v[1]}" r="2" fill="#d8121f"/>`+(t?tx((u[0]+v[0])/2+dx,(u[1]+v[1])/2+dy,t,al,13,600):'')};
+let LRV=290;
+// large view: three pieces of shelf; the track between them is left out
+const A=[],S1=[-176,-92],S2=[-80,80],S3=[92,330],CUT=-118,CAR=197;
+for(const [a,b] of [S1,S2,S3]){shelf(A,a,b);bed(A,a,b,0);bed(A,a,b,-61);track(A,a,b,-61)}
+track(A,S1[0],CUT-.9);track(A,CUT+.9,S1[1]);for(const y of [-8.25,8.25])box(A,[CUT-.9,y-1.1,1.9],[CUT+.9,y+1.1,4],INS);track(A,...S2);track(A,...S3);
+arm(A,0,[1,1,0],1);signal(A,CUT+4,46,['r','r']);
+// sign at the rail cut
+{const x=CUT,y=86;tube(A,[[x,y,0],[x,y,40]],1.1,ALU2,10);box(A,[x-2.6,y-17,26],[x-1.4,y+17,46],BKC);box(A,[x-2.9,y-16.2,26.8],[x-2.6,y+16.2,45.2],YEL)}
+car(A,CAR);
+// amber lamp at the lift
+{const x=104,y=50;box(A,[x-6,y-6,0],[x+6,y+6,2],CONC);tube(A,[[x,y,2],[x,y,58]],1.5,ALU,14);disc(A,x,y,60,5,'z',BKC,-1);tube(A,[[x,y,58],[x,y,60]],5,BKC,20);glow(A,()=>{tube(A,[[x,y,60],[x,y,68]],4.2,AMB,20);disc(A,x,y,68,4.2,'z',AMB)});tube(A,[[x,y,68],[x,y,69.4]],5,BKC,20);disc(A,x,y,69.4,5,'z',BKC)}
+const B=[];shelf(B,-62,62);bed(B,-62,62,0);bed(B,-62,62,-61);track(B,-62,62,-61);track(B,-62,62);{const n=B.length;arm(B,85,[0,0,0],0);for(let i=n;i<B.length;i+=10)if(Math.abs(B[i])>61.9)B[i]=61.9*Math.sign(B[i]);glow(B,()=>tube(B,[[3.4,36,PZ],[0,0,PZ],[-3.4,-36,PZ]],.45,LIT.r,8))}
+try{
+ GZ=-13;const a=view('ca',1038,390,2.12,35,16.5,[42,10,46],A,null);let s=defs.replace(/hI/g,'h');
+ s+=shield(a,'a');
+ const lamp=(d)=>a([-1.8,PY-113+d,PZ+2.9]);s+=halo(lamp(6),'r',11)+halo(lamp(22),'r',11)+halo(a([-9,PY-6,61.8]),'b',15)+halo(a([104,50,64]),'a',19);
+ s+=T3(a,[CUT-3,86,37.6],[0,-1,0],[0,0,-1],'STOP.',7.4,'#17181c')+T3(a,[CUT-3,86,29.6],[0,-1,0],[0,0,-1],'DEAD RAIL',6.4,'#17181c');
+ s+=canName(a,CAR-61,0,52.2);
+
+ const nu=(q,n)=>`<circle cx="${q[0]}" cy="${q[1]}" r="10" fill="#0000dd"/><text x="${q[0]}" y="${q[1]+4.6}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${n}</text>`;
+ const at=(p,n,dx=0,dy=0)=>{const q=a(p);s+=(dx||dy?`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[1]}" r="2.1" fill="#0000dd"/>`:'')+nu([q[0]+dx,q[1]+dy],n)};
+ at([CUT+4,38,112],1,20,-24);at([CUT-3,102,40],2,-24,-14);at([CUT,8.25,4],3,-22,16);at([-9,82,64],4,2,-34);at([-19,82,14],5,-34,20);at([0,104,20],6,-13,-24);at([28,96,36],7,24,-66);at([0,60,56],8,40,-34);at([0,34,22],9,14,-36);at([0,-3,24],10,10,-62);at([-3.4,-36,12],11,30,18);at([-40,-31,8],12,-26,30);at([140,-14,16],13,-22,26);at([104,50,66],14,-28,-16);at([225,-61,4],15,22,26);
+ const K=[['Signal, one per arm: red over red, stop'],['Sign at the rail cut'],['Rail cut: dead track starts here'],['Blue lamp: train held, track dead'],['Mast and dummy housing'],['Counterweight, dummy'],['Equipment hut: servo, switches'],['Clear shield: protects fingers'],['Neck: bends if a train hits the arm'],['Red arm lamps: tip lamp steady'],['Light beam: senses blade or train'],['Catch tray for a knocked can'],['Beer car with a can, at the lift'],['Amber lamp: lift moving, hands clear'],['Main track, 61 mm (2.4 in) centres']];
+ K.forEach(([t],i)=>{const l=i<10,x=l?25:808,y=l?52+i*18.6:307+(i-10)*17.8;s+=`<circle cx="${x}" cy="${y}" r="8.8" fill="#0000dd"/><text x="${x}" y="${y+4.6}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${i+1}</text>`+tx(x+14,y+4.6,t,'start',13)});
+ s+=tx(236,23.6,'Location A. Track shortened at the shelf gaps, true lengths on the next page.','start',13);
+ svg('oa',1038,390,s);
+ GZ=-13;LRV=170;const b=view('cb',308,334,1.62,38,18,[0,24,69],B,null);let t=shield(b,'b');
+
+ {const Q=[[-22.5,TOP],[-22.5,TOP+80],[22.5,TOP+80],[22.5,TOP]].map(([y,z])=>b([0,y,z]).join(' '));t+=`<path d="M${Q.join('L')}Z" fill="none" stroke="#0000dd" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ const tipY=PY-113*Math.cos(85*Math.PI/180),tipZ=PZ+113*Math.sin(85*Math.PI/180);t+=dim(b,[0,tipY-1.5,tipZ],[0,22.5,tipZ],'56 mm (2.2 in)',18,-13)+dim(b,[0,22.5,TOP],[0,22.5,tipZ],'',0,0);const u=b([0,22.5,TOP+101]);t+=tx(u[0]+7,u[1]-3,'129 mm (5.1 in)','start',13,600)+tx(u[0]+7,u[1]+13,'above the rail','start',13);
+ t+=`<rect x="0" y="290" width="308" height="44" fill="#f7f7f9" fill-opacity=".93"/>`;t+=tx(16,307,'Dashed: train outline, 45 x 80 mm','start',13)+tx(16,323,'(1.8 x 3.1 in). Arm at 85 degrees.','start',13)}
+ svg('ob',308,334,t);document.title='ok'}catch(e){document.body.append(e.stack);document.title='error'}
+</script></body></html>

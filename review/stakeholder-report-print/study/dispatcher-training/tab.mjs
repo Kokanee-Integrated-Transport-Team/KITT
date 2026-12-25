@@ -1,0 +1,3 @@
+// tab.mjs <file.jsonl[:set]> ...: plain table per cell
+import {load,group,cell} from './score.mjs';const f=(x,n=0)=>x===undefined?'':x.toFixed(n);console.log('file | cell | runs | beers | typical s | slow tenth s | median | 90 % | worst | held % | full laps/h | laps/h | scale km/h long | beer trains | red, touch | undelivered');
+for(const a of process.argv.slice(2)){const o=load(a),G=group(o,Object.keys(o));for(const c of Object.keys(G).sort()){const x=cell(G[c]);console.log([a,c,x.runs,x.n,f(x.typ),f(x.slow),f(x.med),f(x.p90),f(x.max),x.n?f(100*x.held,1):'',f(x.laps,2),f(x.laps2,2),f(x.km,1),f(x.kb,1),x.bad,x.miss+x.dead].join(' | '))}}

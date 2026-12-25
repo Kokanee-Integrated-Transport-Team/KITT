@@ -1,0 +1,42 @@
+301 sim 7235 acts 57 beers 22 red 0 touch 0 thrown 0 own 0 time 0 maxms 294 late 0 starve ['fr 4217'] dead False und False  
+     4217 STARVE fr || b1<ARRS~S1/NW/E2/CM/E1/WE/WX/WT/WA/WW/L2/N2/WE/WX/WT h22 j0b | b2<WE~WX/WT/WA/WW/L1/N1/NA/NB/NM/UT/SM h28 j2b | fr>NS~ h253 | pa<S1/NW/E2/CM/E1~WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS/ARRS/S1 h16 P3m {wwwwBEER-01 leaves the Port and Nelson Lines for a while to let another train pass.} || 3673dm-a, 3887cancel, 4084or-b, 4084or-b, 4084or-b, 4084or-b
+302 sim 7487 acts 63 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 397 late 0 starve [] dead False und False  
+303 sim 8553 acts 73 beers 29 red 0 touch 0 thrown 0 own 0 time 0 maxms 704 late 0 starve [] dead False und False  
+304 sim 7354 acts 63 beers 21 red 0 touch 0 thrown 0 own 0 time 0 maxms 618 late 0 starve [] dead False und False  
+305 sim 7495 acts 55 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 257 late 0 starve [] dead False und False  
+306 sim 7358 acts 55 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 985 late 0 starve [] dead False und False  
+307 sim 8545 acts 35 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 629 late 0 starve [] dead False und False  
+308 sim 8131 acts 54 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 749 late 0 starve [] dead False und False  
+309 sim 7343 acts 50 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 498 late 0 starve [] dead False und False  
+310 sim 7348 acts 58 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 289 late 0 starve [] dead False und False  
+311 sim 8353 acts 58 beers 20 red 0 touch 0 thrown 0 own 0 time 0 maxms 593 late 0 starve [] dead False und False  
+312 sim 7706 acts 37 beers 6 red 0 touch 0 thrown 0 own 0 time 0 maxms 1057 late 0 starve [] dead False und False  
+313 sim 7368 acts 53 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 878 late 0 starve [] dead False und False  
+314 sim 7360 acts 49 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 438 late 0 starve [] dead False und False  
+315 sim 7329 acts 48 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 414 late 0 starve [] dead False und False  
+316 sim 7403 acts 67 beers 27 red 0 touch 0 thrown 0 own 0 time 0 maxms 289 late 0 starve [] dead False und False  
+317 sim 8029 acts 65 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 425 late 0 starve [] dead False und False  
+318 sim 7353 acts 56 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 431 late 0 starve [] dead False und False  
+319 sim 7325 acts 48 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 238 late 0 starve [] dead False und False  
+320 sim 8059 acts 67 beers 25 red 0 touch 0 thrown 0 own 0 time 0 maxms 693 late 0 starve [] dead False und False  
+321 sim 7630 acts 55 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 339 late 0 starve [] dead False und False  
+322 sim 7421 acts 75 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 414 late 0 starve [] dead False und False  
+323 sim 7255 acts 59 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 291 late 0 starve [] dead False und False  
+324 sim 7282 acts 53 beers 16 red 0 touch 0 thrown 0 own 0 time 0 maxms 504 late 0 starve [] dead False und False  
+325 sim 7319 acts 47 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 697 late 0 starve [] dead False und False  
+326 sim 8034 acts 50 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 235 late 0 starve [] dead False und False  
+327 sim 7763 acts 53 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 320 late 0 starve [] dead False und False  SAID ['Fixed routes: FREIGHT-01 on the Nelson Line leaves no way for BEER-01. Choose the Port and Nelson Lines for FREIGHT-01, or press "Dispatcher picks routes" to solve it.']
+328 sim 7319 acts 67 beers 24 red 0 touch 0 thrown 0 own 0 time 0 maxms 414 late 0 starve [] dead False und False  
+329 sim 7508 acts 63 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 177 late 0 starve [] dead False und False  
+330 sim 7375 acts 59 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 270 late 0 starve [] dead False und False  
+331 sim 8726 acts 39 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 286 late 0 starve [] dead False und False  
+332 sim 7264 acts 52 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 421 late 0 starve [] dead False und False  
+333 sim 7765 acts 46 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 450 late 0 starve ['fr 9008'] dead False und False  SAID ['Fixed routes: PASS-01 on the Nelson Line leaves no way for BEER-02. Choose the Port and Nelson Lines for PASS-01, or press "Dispatcher picks routes" to solve it.']
+     9008 STARVE fr || b1>NS/NB~WYE/WJ/WB h8!1 free | b2<NM~UT/SM/ARRS/S1/NL/E2/CM/E1/WE/WX/WT h231 j2d | fr<SS~ h247 | pa>WE/E1/CM/E2/NW~S1/WLOW/WC/WJ/WTOP/N1/L1/WW/WA/WQ/WX/WE/E1/CM/E2/NW/S1 h33 P3m {wwwkPASS-01 leaves the Nelson Line for a while to keep the way free for a beer.} || 8108or-d, sel b2, 8334r-w, SAID dm-a, sel b1, 8512turn
+334 sim 7308 acts 51 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 398 late 0 starve [] dead False und False  
+335 sim 7848 acts 54 beers 21 red 0 touch 0 thrown 0 own 0 time 0 maxms 361 late 0 starve ['fr 6762'] dead False und False  
+     6762 STARVE fr || b1>CM/E2/NW~S1/WLOW/WC/WJ/WTOP/N1/L1/WW/WA/WT h13 j2c | b2<N2~WE/WX/WT/WA/WW/L1/N1/NA/NB/NS/UT/SM h33 j0d | fr>NM~ h247!1 | pa<NB/NS~UT/SS/ARRS/S1/NW/E2/CM/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NS/UT/SS h195 P3m {wwwwThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 6277tour, 6461or-c, sel b2, 6468r-w, 6489dm-a, 6665or-d
+336 sim 8645 acts 82 beers 23 red 0 touch 0 thrown 0 own 0 time 0 maxms 458 late 2 starve [] dead False und False  
+     7470 LATE 15d || b2<N1~NA/NB/NM/UT/SM/ARRS/S1/NW/E2/CM/E1/WE/WX/WT h90 j2d | pa<NS/UT~SS h134 P3m {wwwwThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || sel pa, 7100r-o, 7168turn, 7185tour, 7256or-d, 7423dm-a
+     9187 LATE 21c || b1>WC~WJ/WTOP/N1/L1/WW/WA/WT h53 j3c | b2<ARRS~S1/NW/E2/CM h267 | fr>SM/UT/NS~ h34 | pa<SS~ARRS/S1/NW/E2/CR/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS/ARRS h247 P3m {wwwwBEER-02 leaves the Port and Nelson Lines for a while to keep the way free for a beer.} || 8100turn, 8318or-b, 8318or-b, 8318or-b, 8318or-b, 8519turn
+87 s

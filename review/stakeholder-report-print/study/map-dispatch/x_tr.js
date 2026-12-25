@@ -1,0 +1,5 @@
+const T=K.trains,$=i=>document.getElementById(i);$('speed').value=10;$('speed').dispatchEvent(new Event('input'));K.setRun(false);const o=[];const step=()=>{for(const t of [...T].sort(K.first1))if(t.on)K.go(t,34)};
+$('ph3').click();K.setRun(false);for(let i=0;i<4000;i++)step();T.forEach(t=>{if(!t.on){$('t-'+t.id).click();K.setRun(false)}});K.noTurn(true);
+const D=OPT.dirs.split(''),own=K.own(),ds=D.map(d=>d==='>');const set=[...K.safeSet(T,ds)];let ok=0;for(let k=0;k<set.length&&!ok;k++){const P=set[(k*97+SEED*31)%set.length].split(',');for(const r in own)delete own[r];ok=1;T.forEach((t,i)=>{if(!ok)return;t.dir=ds[i];t.turn=0;t.job=null;t.q=[];t.sp=0;t.stall=0;t.pkd=0;t.st=P[i];t.est=undefined;t.path=[[P[i],ds[i],0]];t.h=K.room(t);const c=K.ahead(t,1e9).filter(c=>c.body);if(!c.every(c=>K.free(c,t)))ok=0;else c.forEach(c=>c.r.forEach(r=>own[r]=t.id))})}
+for(let k=0;k<14;k++){for(let i=0;i<700;i++)step();o.push(Math.round(K.T0()/1000)+' '+T.map(t=>t.id+(t.dir?'>':'<')+t.path.map(e=>e[0]).join('/')+'~'+t.q.map(e=>e[0]).join('/')+' st'+Math.round(t.stall/1000)+(t.pkd?'pk':'')).join(' | '))}
+return {log2:o}

@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 956" width="1100" height="956" font-family="D-DIN, Bahnschrift, Segoe UI, Arial, sans-serif"><title>KITT layout and its three phases</title><rect width="1100" height="956" fill="#fff"/>
+<text x="30" y="40" text-anchor="start" font-size="24" font-weight="400" fill="#6c6d6f">LAYOUT PLAN AND PHASES</text>
+<text x="30" y="64" text-anchor="start" font-size="15" font-weight="400" fill="#3f4043">Plan view. Preliminary design, not constructed. Lengths are scaled from the layout drawing, estimated tolerance ±15 %, subject to field verification.</text>
+<g transform="translate(-61.9 -66.6) scale(1.247)">
+<g fill="none" stroke="#d3d4d7" stroke-width="2.5"><path d="M478 554.5 H74.5 V120 H907.2 V495.1 H601 V484 M601 455 V348.8"/><path d="M74.5 554.5 V405 H478 V554.5"/><path d="M800.1 120 V277.3 H907.2"/></g>
+<text x="340" y="346" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">WORKSTATIONS</text>
+<text x="690" y="250" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">LOUNGE</text>
+<text x="838" y="243" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">WELLNESS</text>
+<text x="838" y="255" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">ROOM</text>
+<text x="276" y="486" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">OFFICES AND BOARDROOM</text>
+<text x="610" y="528" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">ARRIVAL</text>
+<text x="690" y="335" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">KITCHEN</text>
+<g fill="none" stroke="#f08519" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M528 296 Q568 296 568 336 V352"/><path d="M586 469.8 H566 Q546 469.8 546 490 V501 Q546 527 522 527 Q496.5 527 496.5 501 V414.8 Q496.5 386.2 468 386.2 H452"/><path d="M452 386.2 H180"/><path d="M452 386.2 L429 368 H203 L180 386.2"/><path d="M180 386.2 H176.4 A45 45 0 0 1 176.4 296 H180"/><path d="M180 296 H463"/><path d="M180 296 L203 314 H440 L463 296"/><path d="M463 296 H528"/><path d="M528 296 H608"/></g>
+<g fill="none" stroke="#0000dd" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M608 296 H725"/><path d="M725 296 Q760.5 296 760.5 262"/><path d="M725 296 H796"/><path d="M891.4 264 V330"/><path d="M891.4 330 V384"/><path d="M891.4 384 V386"/><path d="M891.4 386 V440"/><path d="M891.4 440 V450 Q891.4 469.8 871 469.8 H586"/><path d="M586 469.8 Q568 469.8 568 452 V446"/><path d="M568 446 V358"/><path d="M568 446 C568 436 548 433 548 423 V381 C548 371 568 368 568 358"/><path d="M568 358 V352"/><path d="M568 352 V336 Q568 296 608 296"/></g>
+<g fill="none" stroke="#1a9fd8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M891.4 264 Q891.4 296 862 296 H796"/><path d="M796 296 Q760.5 296 760.5 262"/><path d="M891.4 178 V264"/><path d="M790 147.5 H804"/><path d="M804 147.5 H868"/><path d="M804 147.5 C814 147.5 813 161.5 823 161.5 H849 C859 161.5 858 147.5 868 147.5"/><path d="M868 147.5 H871 Q891.4 147.5 891.4 167.6 V178"/><path d="M760.5 262 V167.6 Q760.5 147.5 780.6 147.5 H790"/></g>
+<rect x="795.5" y="135" width="9" height="25" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.3"/>
+<rect x="879" y="272.8" width="25" height="9" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.3"/>
+<path d="M891.4 178 V264M790 147.5 H804M804 147.5 H868M868 147.5 H871 Q891.4 147.5 891.4 167.6 V178M760.5 262 V167.6 Q760.5 147.5 780.6 147.5 H790" fill="none" stroke="#1a9fd8" stroke-width="4.6"/>
+<text x="792" y="170" text-anchor="end" font-size="9" font-weight="400" fill="#3f4043">hatch 1</text>
+<text x="836" y="171.5" text-anchor="middle" font-size="9" font-weight="400" fill="#3f4043">bypass</text>
+<text x="541" y="404" text-anchor="end" font-size="9" font-weight="400" fill="#3f4043">siding</text>
+<text x="874" y="271" text-anchor="end" font-size="9" font-weight="400" fill="#3f4043">hatch 2</text>
+<text x="760" y="310" text-anchor="middle" font-size="9.5" font-weight="400" fill="#3f4043">triangle</text>
+<g fill="none" stroke="#0000dd" stroke-width="4.6" stroke-linecap="round"><path d="M586 469.8 H566 Q546 469.8 546 490"/><path d="M528 296 H608"/><path d="M528 296 Q568 296 568 336 V352"/></g>
+<circle cx="586" cy="469.8" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="586" cy="469.8" r="1.9" fill="#d8121f"/>
+<circle cx="608" cy="296" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="608" cy="296" r="1.9" fill="#d8121f"/>
+<circle cx="568" cy="352" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="568" cy="352" r="1.9" fill="#d8121f"/>
+<circle cx="528" cy="296" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="528" cy="296" r="1.9" fill="#d8121f"/>
+<g fill="none" stroke="#1a9fd8" stroke-width="4.6" stroke-linecap="round"><path d="M725 296 H700"/><path d="M725 296 Q760.5 296 760.5 262"/><path d="M725 296 H796"/><path d="M891.4 264 V308"/></g>
+<circle cx="725" cy="296" r="4.6" fill="#fff" stroke="#1a9fd8" stroke-width="2"/><circle cx="725" cy="296" r="1.9" fill="#d8121f"/>
+<circle cx="796" cy="296" r="4.6" fill="#fff" stroke="#1a9fd8" stroke-width="2"/><circle cx="796" cy="296" r="1.9" fill="#d8121f"/>
+<circle cx="760.5" cy="262" r="4.6" fill="#fff" stroke="#1a9fd8" stroke-width="2"/><circle cx="760.5" cy="262" r="1.9" fill="#d8121f"/>
+<circle cx="891.4" cy="264" r="4.6" fill="#fff" stroke="#1a9fd8" stroke-width="2"/><circle cx="891.4" cy="264" r="1.9" fill="#d8121f"/>
+<circle cx="811" cy="147.5" r="4.1" fill="#fff" stroke="#1a9fd8" stroke-width="2"/>
+<circle cx="868" cy="147.5" r="4.1" fill="#fff" stroke="#1a9fd8" stroke-width="2"/>
+<circle cx="568" cy="446" r="4.1" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="568" cy="358" r="4.1" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="452" cy="386.2" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<circle cx="180" cy="386.2" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<circle cx="180" cy="296" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<circle cx="463" cy="296" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<path d="M891.4 330 C891.4 340 871 343 871 353 V361 C871 371 891.4 374 891.4 384M891.4 386 C891.4 396 871 399 871 409 V417 C871 427 891.4 430 891.4 440" fill="none" stroke="#0000dd" stroke-width="2.4" stroke-dasharray="5 4"/>
+<rect x="845" y="348" width="18" height="16" rx="1.5" fill="#fff" stroke="#0000dd" stroke-width="1.3" stroke-dasharray="3 2.4"/>
+<rect x="845" y="405" width="18" height="16" rx="1.5" fill="#fff" stroke="#0000dd" stroke-width="1.3" stroke-dasharray="3 2.4"/>
+<text x="841" y="353" text-anchor="end" font-size="12.5" font-weight="700" fill="#2b2c30">CRESTON</text>
+<text x="841" y="364.5" text-anchor="end" font-size="9.3" font-weight="600" fill="#0000dd">ELEV-LOAD-02, optional</text>
+<text x="841" y="376" text-anchor="end" font-size="9.5" font-weight="400" fill="#3f4043">700 mm (28 in): locomotive + 2 flat cars</text>
+<text x="841" y="410" text-anchor="end" font-size="12.5" font-weight="700" fill="#2b2c30">NELSON</text>
+<text x="841" y="421.5" text-anchor="end" font-size="9.3" font-weight="600" fill="#0000dd">ELEV-UNLOAD-04, optional</text>
+<text x="841" y="433" text-anchor="end" font-size="9.5" font-weight="400" fill="#3f4043">600 mm (24 in): locomotive + 1 flat car</text>
+<rect x="828" y="122.6" width="16" height="15" rx="1.5" fill="#e4f4fc" stroke="#1a9fd8" stroke-width="1.8"/>
+<text x="836.0" y="134.1" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">A</text>
+<rect x="868" y="205" width="16" height="15" rx="1.5" fill="#e4f4fc" stroke="#1a9fd8" stroke-width="1.8"/>
+<text x="876.0" y="216.5" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">B</text>
+<rect x="847" y="122.6" width="27" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.3"/>
+<text x="860.5" y="133.2" text-anchor="middle" font-size="8.6" font-weight="400" fill="#3f4043">fridge</text>
+<text x="812" y="184" text-anchor="start" font-size="9.3" font-weight="600" fill="#1a9fd8">ELEV-LOAD-01</text>
+<text x="864" y="210" text-anchor="end" font-size="9.3" font-weight="600" fill="#1a9fd8">ELEV-</text>
+<text x="864" y="220.5" text-anchor="end" font-size="9.3" font-weight="600" fill="#1a9fd8">UNLOAD-01</text>
+<text x="302" y="417" text-anchor="middle" font-size="12" font-weight="700" fill="#2b2c30">PORT OF VANCOUVER</text>
+<text x="302" y="429" text-anchor="middle" font-size="10.5" font-weight="400" fill="#3f4043">Roberts Bank</text>
+<text x="302" y="441" text-anchor="middle" font-size="9.3" font-weight="600" fill="#f08519">ELEV-UNLOAD-02</text>
+<text x="605" y="445" text-anchor="start" font-size="9.3" font-weight="600" fill="#0000dd">C: ELEV-UNLOAD-03, optional</text>
+<text x="605" y="456.5" text-anchor="start" font-size="9.5" font-weight="400" fill="#3f4043">1.2 m (4 ft): locomotive + 4 flat cars</text>
+<rect x="294" y="389.5" width="16" height="15" rx="1.5" fill="#fef1e2" stroke="#f08519" stroke-width="1.8"/>
+<text x="302" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">D</text>
+<rect x="572.0" y="393.5" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="579.5" y="405" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">C</text>
+<text x="130" y="280" text-anchor="start" font-size="12.5" font-weight="600" fill="#f08519">BC Rail Port Line</text>
+<text x="568" y="288" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0000dd">FORT LANGLEY</text>
+<text x="545" y="340" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0000dd">wye</text>
+<text x="340" y="328" text-anchor="middle" font-size="9.5" font-weight="400" fill="#3f4043">passing siding, 6.4 m (21 ft): 2 locomotives + 25 box cars</text>
+<text x="340" y="362" text-anchor="middle" font-size="9.5" font-weight="400" fill="#3f4043">passing siding, 6.1 m (20 ft): 2 locomotives + 24 box cars</text>
+<text x="796" y="462" text-anchor="start" font-size="12.5" font-weight="600" fill="#0000dd">Nelson Line</text>
+<text x="755" y="215" text-anchor="end" font-size="12.5" font-weight="600" fill="#1a9fd8">Windermere Line</text>
+<path d="M700 540H880.5M700 536V544M880.5 536V544" stroke="#2b2c30" stroke-width="1.4" fill="none"/>
+<text x="790.25" y="534" text-anchor="middle" font-size="10" font-weight="400" fill="#3f4043">approx. 5 m (16 ft)</text>
+</g>
+<text x="54" y="108" text-anchor="start" font-size="13" font-weight="600" fill="#1a9fd8">Actual Windermere Line, 233 km (145 mi)</text>
+<text x="54" y="123" text-anchor="start" font-size="11.6" font-weight="600" fill="#3f4043">Mid 1990s</text>
+<text x="112" y="123" text-anchor="start" font-size="11.6" font-weight="400" fill="#3f4043">Long coal trains of Canadian Pacific, often with SD40-2 locomotives.</text>
+<text x="54" y="137" text-anchor="start" font-size="11.6" font-weight="600" fill="#3f4043">Today</text>
+<text x="112" y="137" text-anchor="start" font-size="11.6" font-weight="400" fill="#3f4043">CPKC. In service: mainly coal to the coast, some mixed freight.</text>
+<text x="54" y="159" text-anchor="start" font-size="13" font-weight="600" fill="#0000dd">Actual Nelson Line, 222 km (138 mi)</text>
+<text x="54" y="174" text-anchor="start" font-size="11.6" font-weight="600" fill="#3f4043">Mid 1990s</text>
+<text x="112" y="174" text-anchor="start" font-size="11.6" font-weight="400" fill="#3f4043">Canadian Pacific freight for the smelter in Trail: lead and zinc.</text>
+<text x="54" y="188" text-anchor="start" font-size="11.6" font-weight="600" fill="#3f4043">Today</text>
+<text x="112" y="188" text-anchor="start" font-size="11.6" font-weight="400" fill="#3f4043">Freight only, as the Kootenay Valley Railway of CPKC (to be confirmed).</text>
+<text x="54" y="210" text-anchor="start" font-size="13" font-weight="600" fill="#f08519">Actual BC Rail Port Line, approximately 40 km (25 mi)</text>
+<text x="54" y="225" text-anchor="start" font-size="11.6" font-weight="600" fill="#3f4043">Mid 1990s</text>
+<text x="112" y="225" text-anchor="start" font-size="11.6" font-weight="400" fill="#3f4043">Coal trains of CN, CP and Burlington Northern, on BC Rail track.</text>
+<text x="54" y="239" text-anchor="start" font-size="11.6" font-weight="600" fill="#3f4043">Today</text>
+<text x="112" y="239" text-anchor="start" font-size="11.6" font-weight="400" fill="#3f4043">Owned by the province. Coal trains, and container trains since 1997.</text>
+<rect x="30" y="636" width="340" height="252" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="30" y="636" width="340" height="6" rx="3" fill="#1a9fd8"/>
+<text x="46" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 1: Windermere Line, wellness</text>
+<text x="46" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Four turnouts for Phase 2 are roughed in, including</text>
+<text x="46" y="705" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">the triangle. Signals towards inactive track stay red.</text>
+<text x="46" y="722" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A bypass at A lets trains pass a waiting beer train.</text>
+<text x="46" y="747" text-anchor="start" font-size="13" font-weight="600" fill="#1a9fd8">Actual route</text>
+<text x="46" y="763.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">From Golden along the Columbia River, between the</text>
+<text x="46" y="778.5" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Rockies and the Purcell Mountains, past Radium Hot</text>
+<text x="46" y="794.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Springs and Canal Flats, to Fort Steele.</text>
+<text x="46" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">16 m</text>
+<text x="46" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">(52 ft) of track</text>
+<text x="158" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">6</text>
+<text x="158" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
+<text x="292" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">1</text>
+<text x="292" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">route</text>
+<text x="158" y="860" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#1a9fd8" font-weight="700">6</tspan> new</text>
+<text x="158" y="876" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#1a9fd8">2</tspan> in use, <tspan fill="#1a9fd8">4</tspan> roughed in</text>
+<rect x="380" y="636" width="340" height="252" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="380" y="636" width="340" height="6" rx="3" fill="#0000dd"/>
+<text x="396" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 2: Nelson Line, kitchen</text>
+<text x="396" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Four turnouts for Phase 3 are roughed in, including</text>
+<text x="396" y="705" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">the wye. Signals towards inactive track stay red.</text>
+<text x="396" y="722" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A siding at C allows two trains to pass.</text>
+<text x="396" y="747" text-anchor="start" font-size="13" font-weight="600" fill="#0000dd">Actual route</text>
+<text x="396" y="763.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">From Cranbrook past Moyie Lake, Yahk and Creston,</text>
+<text x="396" y="778.5" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">then along Kootenay Lake to Nelson. Until about</text>
+<text x="396" y="794.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">1931, rail cars crossed the lake by barge.</text>
+<text x="396" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">44 m</text>
+<text x="396" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">(144 ft) of track</text>
+<text x="508" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">12</text>
+<text x="508" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
+<text x="642" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">2</text>
+<text x="642" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">routes</text>
+<text x="508" y="860" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#0000dd">6</tspan> existing + <tspan fill="#0000dd" font-weight="700">6</tspan> new</text>
+<text x="508" y="876" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#0000dd">8</tspan> in use, <tspan fill="#0000dd">4</tspan> roughed in</text>
+<rect x="730" y="636" width="340" height="252" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="730" y="636" width="340" height="6" rx="3" fill="#f08519"/>
+<text x="746" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 3: BC Rail Port Line, offices</text>
+<text x="746" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Connected to the Nelson Line by the wye. Turning</text>
+<text x="746" y="705" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">trains there: designed on paper, not tested.</text>
+<text x="746" y="722" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Two passing sidings; unloading at D, near the offices.</text>
+<text x="746" y="747" text-anchor="start" font-size="13" font-weight="600" fill="#f08519">Actual route</text>
+<text x="746" y="763.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">From Langley through Surrey and Delta to the sea at</text>
+<text x="746" y="778.5" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Roberts Bank. The port there has a coal terminal and</text>
+<text x="746" y="794.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">a container terminal.</text>
+<text x="746" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">94 m</text>
+<text x="746" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">(308 ft) of track</text>
+<text x="858" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">16</text>
+<text x="858" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
+<text x="992" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">6</text>
+<text x="992" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">routes</text>
+<text x="858" y="860" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#f08519">12</tspan> existing + <tspan fill="#f08519" font-weight="700">4</tspan> new</text>
+<text x="858" y="876" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">all <tspan fill="#f08519">16</tspan> in use</text>
+<text x="30" y="911" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Each phase includes all preceding phases.</text>
+<circle cx="290" cy="906.5" r="5" fill="#fff" stroke="#2b2c30" stroke-width="2"/>
+<text x="301" y="911" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">turnout</text>
+<circle cx="372" cy="906.5" r="5.4" fill="#fff" stroke="#2b2c30" stroke-width="2"/><circle cx="372" cy="906.5" r="2.2" fill="#d8121f"/>
+<text x="384" y="911" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">turnout roughed in for the next phase, signal red towards inactive track</text>
+<rect x="30" y="922" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="52" y="934" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">dashed: optional, from Phase 2 on; Creston and Nelson require 4 additional turnouts</text>
+<text x="1070" y="911" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">Sidings: longest train that fits, calculated</text>
+<text x="1070" y="934" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">Estimated train lengths: beer 450 mm (18 in), passenger 4.9 m (16 ft), freight 5.1 m (17 ft)</text>
+</svg>

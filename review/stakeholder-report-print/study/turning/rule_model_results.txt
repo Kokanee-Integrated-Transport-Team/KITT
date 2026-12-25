@@ -1,0 +1,52 @@
+Output of rule_model.py, 3 hours, 4 seeds, 2026-12-25. A model on paper: nothing is measured. cw, ccw = clockwise, counter-clockwise; room = through the wellness room; away = not through it.
+
+Phase 3, TB and TS: 64 runs of 3.0 h, 16 mixes of directions; states 17920, largest group in which every state can be reached from every other 17808, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 6199
+   beers delivered 2319, left waiting 337; order to delivery min: middle 11.3, 90 % 24.2, worst 48.4
+   long trains: journeys 2133, turns {('cw>ccw', 'away'): 366, ('cw>ccw', 'room'): 297, ('ccw>cw', 'room'): 236, ('ccw>cw', 'away'): 411}, longest stand 34 min, runs without a finished long journey 0
+   RELEASE: 4657, wait for a free gap 3.0 s each on average, longest 61 s
+Phase 3, TB and TS, first come first served: 64 runs of 3.0 h, 16 mixes of directions; states 17920, largest group in which every state can be reached from every other 17808, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 6239
+   beers delivered 2086, left waiting 568; order to delivery min: middle 21.2, 90 % 36.1, worst 58.2
+   long trains: journeys 2453, turns {('cw>ccw', 'away'): 413, ('cw>ccw', 'room'): 339, ('ccw>cw', 'away'): 413, ('ccw>cw', 'room'): 326}, longest stand 28 min, runs without a finished long journey 0
+   RELEASE: 4201, wait for a free gap 2.7 s each on average, longest 62 s
+Phase 3, TB and TS, no RELEASE rule: 64 runs of 3.0 h, 16 mixes of directions; states 17920, largest group in which every state can be reached from every other 17808, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 6391
+   beers delivered 2335, left waiting 368; order to delivery min: middle 12.1, 90 % 24.7, worst 50.5
+   long trains: journeys 2078, turns {('cw>ccw', 'away'): 360, ('cw>ccw', 'room'): 293, ('ccw>cw', 'room'): 265, ('ccw>cw', 'away'): 372}, longest stand 59 min, runs without a finished long journey 0
+   RELEASE: 4699, wait for a free gap 0.0 s each on average, longest 0 s
+Phase 3, TB and TS, few orders: 64 runs of 3.0 h, 16 mixes of directions; states 17920, largest group in which every state can be reached from every other 17808, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 4368
+   beers delivered 443, left waiting 8; order to delivery min: middle 7.3, 90 % 11.6, worst 16.4
+   long trains: journeys 3444, turns {('cw>ccw', 'away'): 415, ('cw>ccw', 'room'): 502, ('ccw>cw', 'room'): 130, ('ccw>cw', 'away'): 772}, longest stand 15 min, runs without a finished long journey 0
+   RELEASE: 891, wait for a free gap 3.6 s each on average, longest 60 s
+Phase 3, TB and TS, SETTINGS IGNORED (proves that the check sees faults): 64 runs of 3.0 h, 16 mixes of directions; states 17920, largest group in which every state can be reached from every other 17808, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 1740; flips 6484
+   beers delivered 2320, left waiting 309; order to delivery min: middle 10.4, 90 % 20.6, worst 47.0
+   long trains: journeys 2220, turns {('cw>ccw', 'away'): 367, ('cw>ccw', 'room'): 317, ('ccw>cw', 'away'): 441, ('ccw>cw', 'room'): 234}, longest stand 32 min, runs without a finished long journey 0
+   RELEASE: 4672, wait for a free gap 3.4 s each on average, longest 80 s
+Phase 3, TB only: 64 runs of 3.0 h, 16 mixes of directions; states 17920, largest group in which every state can be reached from every other 17808, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 4328
+   beers delivered 2104, left waiting 503; order to delivery min: middle 16.8, 90 % 36.8, worst 53.7
+   long trains: journeys 812, turns {('cw>ccw', 'away'): 343, ('ccw>cw', 'room'): 435, ('cw>ccw', 'room'): 125}, longest stand 170 min, runs without a finished long journey 2
+   RELEASE: 4234, wait for a free gap 1.1 s each on average, longest 58 s
+Phase 2, TB, one beer train and the 20-car freight: 8 runs of 3.0 h, 4 mixes of directions; states 20, largest group in which every state can be reached from every other 6, mixes of directions outside the largest group 2
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 593
+   beers delivered 166, left waiting 22; order to delivery min: middle 5.3, 90 % 14.2, worst 22.1
+   long trains: journeys 299, turns {('cw>ccw', 'room'): 150, ('ccw>cw', 'room'): 148}, longest stand 2 min, runs without a finished long journey 0
+   RELEASE: 339, wait for a free gap 0.8 s each on average, longest 32 s
+Phase 2, TB, two beer trains and the 20-car freight: 8 runs of 3.0 h, 8 mixes of directions; states 160, largest group in which every state can be reached from every other 6, mixes of directions outside the largest group 6
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 584
+   beers delivered 254, left waiting 48; order to delivery min: middle 8.1, 90 % 21.7, worst 34.0
+   long trains: journeys 295, turns {('cw>ccw', 'room'): 146, ('ccw>cw', 'room'): 147}, longest stand 2 min, runs without a finished long journey 0
+   RELEASE: 512, wait for a free gap 0.6 s each on average, longest 32 s
+Phase 2, TB, the same with a second long track S1b: 32 runs of 3.0 h, 8 mixes of directions; states 480, largest group in which every state can be reached from every other 480, mixes of directions outside the largest group 0
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 2088
+   beers delivered 1242, left waiting 75; order to delivery min: middle 7.1, 90 % 12.9, worst 25.4
+   long trains: journeys 816, turns {('cw>ccw', 'room'): 188, ('ccw>cw', 'room'): 192}, longest stand 100 min, runs without a finished long journey 0
+   RELEASE: 2487, wait for a free gap 0.4 s each on average, longest 33 s
+Phase 3 without TB and TS: 4 runs of 3.0 h, 16 mixes of directions; states 13440, largest group in which every state can be reached from every other 840, mixes of directions outside the largest group 15
+   same track or turnout under two trains: 0; contrary gaps of a district under trains: 0; flips 103
+   beers delivered 128, left waiting 36; order to delivery min: middle 23.1, 90 % 40.8, worst 54.8
+   long trains: journeys 13, turns {}, longest stand 180 min, runs without a finished long journey 4
+   RELEASE: 254, wait for a free gap 1.0 s each on average, longest 24 s

@@ -1,0 +1,67 @@
+results.jsonl runs 40504 | all rows 40905 | red 0 touch 0
+
+== P1
+base                   n   96 $ 9520 (8710-10330) nl 64.6 w 8.2/ 50 del 3.00/2.90/4.2 m 262/  0 WE 16.2/0.0  dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 96 | und0 cannot0 red0 touch0 {'main': 96}
+no WQ                  n   96 $ 8746 (8006-9487) nl 95.8 w 0.4/ 10 del 3.18/3.33/5.2 m 169/  0 WE 10.3/0.0  dDel +26 (+17..+34) dNL +31 (+21..+42) pairs 96 | und0 cannot0 red0 touch0 {'main': 96}
+
+== P2 A-b
+base                   n   48 $14235 (12650-15820) nl 64.6 w18.8/ 83 del 3.18/3.11/5.7 m 249/  0 WE 6.0/0.0  dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 48 | und0 cannot0 red0 touch0 {'main': 48}
+no WB                  n   48 $13311 (11819-14803) nl 62.5 w18.0/ 83 del 3.18/3.10/5.7 m 249/  0 WE 6.0/0.0  dDel -1 (-2..+0) dNL -2 (-6..+0) pairs 48 | und0 cannot0 red0 touch0 {'main': 48}
+no WB plus TB          n   48 $14219 (12625-15812) nl 89.6 w 7.2/101 del 2.55/2.86/4.9 m 257/  0 WE 0.1/0.0 whole 0.0/0.0 O 0.0/0.0 K 9.7/0.0 dDel -15 (-26..-5) dNL +25 (+8..+42) pairs 48 | und0 cannot0 red0 touch0 {'p2b': 48}
+no WB plus CO          n   48 $14379 (12761-15996) nl100.0 w 0.2/ 11 del 2.15/2.68/3.6 m 249/  0 WE 0.0/0.0 whole 0.0/0.0 O 0.0/0.0 K 8.9/0.0 dDel -26 (-36..-18) dNL +35 (+23..+50) pairs 48 | und0 cannot0 red0 touch0 {'p2b': 48}
+base plus S2           n   48 $15332 (13614-17049) nl 54.2 w22.1/ 83 del 3.18/3.20/5.7 m 253/  0 WE 6.3/0.0  dDel +6 (+0..+12) dNL -10 (-19..-2) pairs 48 | und0 cannot0 red0 touch0 {'main': 48}
+base plus CO           n   48 $15303 (13592-17013) nl100.0 w 0.8/ 13 del 2.15/2.70/3.6 m 232/  0 WE 0.0/0.0 whole 0.0/0.0 O 0.0/0.0 K 8.5/0.0 dDel -25 (-36..-15) dNL +35 (+23..+50) pairs 48 | und0 cannot0 red0 touch0 {'main': 16, 'p2': 32}
+
+== P2 A-bc
+base                   n   96 $14506 (12894-16117) nl 64.6 w21.6/122 del 3.52/3.77/6.5 m 257/  0 WE 7.2/0.0  dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 96 | und0 cannot0 red0 touch0 {'main': 96}
+no WB                  n   96 $13582 (12063-15100) nl 59.4 w24.0/117 del 3.80/3.84/6.4 m 258/  0 WE 7.3/0.0  dDel +5 (+0..+10) dNL -5 (-12..+2) pairs 96 | und0 cannot0 red0 touch0 {'main': 96}
+no WB plus CO          n   96 $14650 (13005-16294) nl 60.4 w41.1/222 del 3.42/4.08/8.4 m 251/  0 WE 0.0/0.0 whole 0.0/0.0 O 0.0/0.0 K 9.5/0.0 dDel +19 (+4..+32) dNL -4 (-17..+8) pairs 96 | und0 cannot0 red0 touch0 {'p2b': 96}
+
+== P2 all 21
+base                   n 1152 $15613 (13881-17345) nl 70.5 w19.5/203 del 3.42/3.53/9.0 m 264/  0 WE 7.5/0.0  dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 1728 | und0 cannot0 red0 touch0 {'main': 1728}
+no WB                  n 1152 $14689 (13050-16329) nl 67.3 w21.5/192 del 3.42/3.58/8.7 m 265/  0 WE 7.5/0.0  dDel +3 (+1..+6) dNL -3 (-6..-1) pairs 1728 | und0 cannot0 red0 touch0 {'main': 1728}
+no WB plus CO          n 1152 $15757 (13992-17522) nl 56.2 w36.3/222 del 3.20/3.78/8.9 m 254/  0 WE 0.1/0.0 whole 0.0/0.0 O 0.0/0.0 K 9.4/0.0 dDel +15 (+7..+23) dNL -14 (-22..-6) pairs 1728 | und0 cannot0 red0 touch0 {'p2b': 1728}
+no WB plus S2          n 1152 $15786 (14015-17558) nl 72.2 w14.4/163 del 3.42/3.47/7.8 m 266/  0 WE 7.4/0.0  dDel -3 (-6..-1) dNL +2 (-2..+6) pairs 1728 | und0 cannot0 red0 touch0 {'main': 1728}
+base plus TB           n 1152 $16521 (14687-18355) nl 60.3 w30.7/265 del 3.30/3.70/10.0 m 258/  0 WE 0.1/0.0  dDel +11 (+2..+18) dNL -10 (-19..-1) pairs 1728 | und0 cannot0 red0 touch0 {'main': 1728}
+base plus CO           n 1152 $16681 (14823-18539) nl 64.3 w31.4/538 del 3.18/3.59/9.1 m 243/  0 WE 0.0/0.0 whole 0.0/0.0 O 0.0/0.0 K 9.1/0.0 dDel +5 (-3..+13) dNL -6 (-14..+1) pairs 1728 | und22 cannot0 red0 touch0 {'main': 576, 'p2': 1152}
+no WQ+WB               n 1152 $13788 (12236-15339) nl 65.2 w20.9/171 del 3.42/3.74/8.5 m 226/  0 WE 6.4/0.0  dDel +13 (+4..+22) dNL -5 (-12..+2) pairs 1728 | und0 cannot0 red0 touch0 {'main': 1728}
+
+== P3 plan, rest
+base                   n  120 $20310 (17510-23110) nl 97.5 w 1.3/ 55 del 2.15/1.62/6.9 m 169/113 WE 2.9/1.7  dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 120 | und0 cannot0 red0 touch0 {'main': 120}
+no WB                  n  120 $19386 (16679-22093) nl 95.8 w 1.0/ 39 del 2.15/1.64/6.7 m 156/134 WE 2.7/2.2 whole 1.4/0.9 O 2.6/2.4 K 2.6/2.0 dDel +1 (-8..+12) dNL -2 (-7..+2) pairs 120 | und0 cannot0 red0 touch0 {'main': 24, 'wb': 96}
+no WB+SS               n  120 $18328 (15745-20912) nl100.0 w 0.0/  0 del 2.27/2.63/10.0 m 160/ 84 WE 2.9/1.6  dDel +60 (+36..+87) dNL +2 (+0..+6) pairs 120 | und0 cannot0 red0 touch0 {'main': 120}
+base plus TS           n  120 $21200 (18315-24085) nl100.0 w 0.0/  0 del 2.15/1.57/4.7 m 119/ 90 WE 0.4/0.0  dDel -3 (-12..+5) dNL +2 (+0..+6) pairs 120 | und0 cannot0 red0 touch0 {'main': 120}
+base plus TB           n  120 $21217 (18316-24119) nl100.0 w 0.1/ 18 del 2.15/1.58/7.4 m 156/109 WE 0.0/0.0  dDel -3 (-13..+9) dNL +2 (+0..+6) pairs 120 | und0 cannot0 red0 touch0 {'main': 120}
+base plus S2           n  120 $21407 (18474-24339) nl 98.3 w 0.7/ 73 del 2.15/1.56/5.2 m 161/125 WE 2.8/2.0  dDel -4 (-12..+4) dNL +1 (-2..+5) pairs 120 | und0 cannot0 red0 touch0 {'main': 120}
+base plus TB+TS        n  120 $22107 (19120-25094) nl100.0 w 0.0/  0 del 1.97/1.55/5.3 m 143/100 WE 0.0/0.0  dDel -5 (-13..+2) dNL +2 (+0..+6) pairs 120 | und0 cannot0 red0 touch0 {'main': 120}
+NT                     n  120 $23554 (20367-26740) nl100.0 w 0.0/  0 del 1.82/1.60/4.2 m 144/118 WE 0.0/0.0 whole 1.5/1.1 O 3.0/2.9 K 2.4/1.7 dDel -1 (-10..+6) dNL +2 (+0..+6) pairs 120 | und0 cannot0 red0 touch0 {'nt3_std': 120}
+
+== P3 plan, never rest
+base                   n  120 $20310 (17510-23110) nl 97.5 w 0.4/ 39 del 2.15/1.81/8.1 m 218/209 WE 3.8/3.4 whole 2.3/2.4 O 3.9/3.8 K 3.8/3.6 dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 120 | und0 cannot0 red0 touch0 {'nr': 120}
+no WB                  n  120 $19386 (16679-22093) nl 88.3 w 4.1/ 54 del 2.15/1.79/7.5 m 212/212 WE 3.8/3.5 whole 2.3/2.2 O 3.7/3.7 K 3.5/3.6 dDel -1 (-16..+14) dNL -9 (-14..-4) pairs 120 | und0 cannot0 red0 touch0 {'nr': 120}
+base plus TS           n  120 $21200 (18315-24085) nl 96.7 w 0.9/ 66 del 2.15/1.62/5.6 m 172/183 WE 0.7/0.6 whole 0.5/0.5 O 4.8/5.1 K 1.0/0.8 dDel -11 (-23..+0) dNL -1 (-4..+2) pairs 120 | und0 cannot0 red0 touch0 {'nr': 120}
+base plus S2           n  120 $21407 (18474-24339) nl 93.3 w 1.5/ 50 del 2.15/1.61/5.2 m 258/250 WE 4.4/4.2 whole 3.0/3.0 O 4.3/4.5 K 4.4/4.3 dDel -12 (-25..+1) dNL -4 (-9..+1) pairs 120 | und0 cannot0 red0 touch0 {'nr': 120}
+no WB plus S2+TB       n  120 $21390 (18449-24331) nl100.0 w 0.2/ 27 del 2.15/1.64/7.2 m 248/247 WE 0.0/0.0 whole 3.8/3.8 O 5.1/4.9 K 4.8/4.7 dDel -10 (-24..+3) dNL +2 (+0..+5) pairs 120 | und0 cannot0 red0 touch0 {'nr3': 120}
+no WB plus S2+CO       n  120 $21550 (18586-24515) nl 98.3 w 0.3/ 23 del 1.87/1.73/4.9 m 249/247 WE 0.0/0.0 whole 3.8/3.8 O 4.9/4.9 K 5.0/4.8 dDel -5 (-19..+8) dNL +1 (-2..+3) pairs 120 | und0 cannot0 red0 touch0 {'endA': 120}
+NT                     n  120 $23554 (20367-26740) nl 97.5 w 0.3/ 15 del 0.77/1.72/4.9 m 264/255 WE 0.0/0.0 whole 4.2/4.1 O 5.6/5.4 K 5.0/4.8 dDel -5 (-20..+7) dNL +0 (-4..+3) pairs 120 | und0 cannot0 red0 touch0 {'nt3_own': 120}
+
+== P3 plan, never rest against drawn at rest
+base                   n  120 $20310 (17510-23110) nl 97.5 w 0.4/ 39 del 2.15/1.81/8.1 m 218/209 WE 3.8/3.4 whole 2.3/2.4 O 3.9/3.8 K 3.8/3.6 dDel +11 (-2..+25) dNL +0 (-4..+4) pairs 120 | und0 cannot0 red0 touch0 {'nr': 120}
+no WB                  n  120 $19386 (16679-22093) nl 88.3 w 4.1/ 54 del 2.15/1.79/7.5 m 212/212 WE 3.8/3.5 whole 2.3/2.2 O 3.7/3.7 K 3.5/3.6 dDel +10 (-4..+24) dNL -9 (-15..-3) pairs 120 | und0 cannot0 red0 touch0 {'nr': 120}
+no WB plus S2+CO       n  120 $21550 (18586-24515) nl 98.3 w 0.3/ 23 del 1.87/1.73/4.9 m 249/247 WE 0.0/0.0 whole 3.8/3.8 O 4.9/4.9 K 5.0/4.8 dDel +6 (-3..+15) dNL +1 (-2..+5) pairs 120 | und0 cannot0 red0 touch0 {'endA': 120}
+
+== P3 all 45, rest
+base                   n 1260 $21496 (18568-24424) nl 95.4 w 1.7/126 del 2.43/2.98/10.2 m 161/120 WE 2.7/2.0  dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 5760 | und0 cannot0 red0 touch0 {'main': 5760}
+no WB                  n 1260 $20572 (17737-23407) nl 95.9 w 2.0/169 del 2.43/3.03/11.2 m 159/128 WE 2.7/2.2 whole 1.4/0.7 O 2.7/2.3 K 2.6/1.7 dDel +3 (-1..+7) dNL +0 (-2..+3) pairs 5760 | und0 cannot0 red0 touch0 {'main': 1152, 'wb': 4608}
+no WB+SS               n 1260 $19514 (16803-22226) nl 96.2 w 2.3/113 del 3.27/3.49/11.7 m 154/100 WE 2.7/1.8  dDel +30 (+22..+41) dNL +1 (-1..+3) pairs 5760 | und0 cannot0 red0 touch0 {'main': 5760}
+base plus S2           n 1260 $22593 (19533-25653) nl 96.4 w 1.0/163 del 2.43/2.97/10.0 m 164/126 WE 2.8/2.1  dDel -1 (-4..+3) dNL +1 (-2..+3) pairs 5760 | und0 cannot0 red0 touch0 {'main': 5760}
+base plus TB           n 1260 $22403 (19374-25433) nl 96.9 w 1.4/106 del 2.45/2.81/10.7 m 146/116 WE 0.0/0.0  dDel -10 (-14..-7) dNL +2 (-0..+4) pairs 5760 | und0 cannot0 red0 touch0 {'main': 5760}
+base plus TS           n 1260 $22386 (19373-25399) nl 97.9 w 0.8/ 52 del 2.43/2.94/8.5 m 111/ 96 WE 0.4/0.1  dDel -2 (-6..+1) dNL +3 (+1..+5) pairs 5760 | und0 cannot0 red0 touch0 {'main': 5760}
+base plus TB+TS        n 1260 $23293 (20178-26408) nl 97.6 w 1.0/ 81 del 2.27/2.79/8.3 m 130/104 WE 0.0/0.0  dDel -12 (-16..-8) dNL +2 (+0..+4) pairs 5760 | und0 cannot0 red0 touch0 {'main': 5760}
+
+== P3 load A only, never rest, seed 1
+base                   n   84 $20834 (17975-23693) nl 98.4 w 0.3/ 39 del 2.80/2.79/7.6 m 219/232 WE 3.8/3.8 whole 2.6/2.8 O 3.9/4.2 K 3.8/3.9 dDel +0 (+0..+0) dNL +0 (+0..+0) pairs 384 | und0 cannot0 red0 touch0 {'nr': 96, 'nr2': 288}
+no WB plus S2+CO       n   84 $22075 (19051-25098) nl 97.9 w 0.1/  6 del 2.80/2.55/4.9 m 262/259 WE 0.0/0.0 whole 4.2/4.4 O 5.2/4.9 K 4.8/5.0 dDel -14 (-27..-3) dNL -1 (-5..+3) pairs 384 | und0 cannot0 red0 touch0 {'endA': 384}
+no WB plus S2+TB       n   84 $21914 (18915-24914) nl 97.9 w 0.1/  5 del 2.27/2.58/5.3 m 266/265 WE 0.0/0.0 whole 4.4/4.3 O 5.3/5.5 K 5.0/5.0 dDel -12 (-26..+0) dNL -1 (-5..+3) pairs 384 | und0 cannot0 red0 touch0 {'nr3': 96, 'endA': 288}
+NT                     n   84 $24078 (20833-27323) nl100.0 w 0.0/  0 del 2.80/2.54/4.6 m 269/264 WE 0.0/0.0 whole 4.3/4.4 O 5.5/5.5 K 5.0/5.0 dDel -14 (-26..-4) dNL +2 (+0..+4) pairs 384 | und0 cannot0 red0 touch0 {'nt3_own': 384}
+New track {'low': 2857.4406999999997, 'mid': 3243.60985, 'high': 3629.7789999999995} {'low': 1973.9771999999998, 'mid': 2251.7506, 'high': 2529.524}

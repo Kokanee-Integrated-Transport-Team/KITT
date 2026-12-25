@@ -1,0 +1,389 @@
+{
+ "cases": 66,
+ "false_proven_single_fault": [
+  {
+   "fault": "SW-N stuck pressed",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "SW-R stuck pressed",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  }
+ ],
+ "false_proven_if_program_ignores_both_ends_live": [
+  {
+   "fault": "short 5V-B",
+   "points": "main",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short A-B",
+   "points": "main",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X",
+   "points": "main",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-A",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-X",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short A-B",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "SW-N stuck pressed",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "SW-R stuck pressed",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "open: lead B",
+   "points": "siding",
+   "A_B_X": [
+    0,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  }
+ ],
+ "false_proven_one_short_and_one_open": [
+  {
+   "fault": "short 5V-B and open: lead A",
+   "points": "main",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short A-B and open: lead A",
+   "points": "main",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X and open: lead A",
+   "points": "main",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-A and open: feed",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-A and open: SW-N contact",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-A and open: B at SW-N",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-A and open: lead A",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-A and open: lead B",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-X and open: feed",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-X and open: SW-N contact",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-X and open: SW-R contact",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-X and open: A at SW-R",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-X and open: B at SW-N",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-X and open: X at SW-R",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-X and open: lead A",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short 5V-X and open: lead B",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short A-B and open: lead A",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short A-B and open: lead B",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short B-X and open: SW-R contact",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X and open: A at SW-R",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X and open: X at SW-R",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X and open: lead A",
+   "points": "halfway",
+   "A_B_X": [
+    0,
+    1,
+    1
+   ],
+   "reads": "siding, proven"
+  },
+  {
+   "fault": "short B-X and open: lead B",
+   "points": "halfway",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short 5V-A and open: lead B",
+   "points": "siding",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short A-B and open: lead B",
+   "points": "siding",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  },
+  {
+   "fault": "short A-X and open: lead B",
+   "points": "siding",
+   "A_B_X": [
+    1,
+    0,
+    1
+   ],
+   "reads": "main, proven"
+  }
+ ]
+}

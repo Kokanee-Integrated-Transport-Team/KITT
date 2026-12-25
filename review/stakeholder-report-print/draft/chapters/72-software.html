@@ -8,7 +8,7 @@
 <li><b>One train per block.</b> A train enters a block only when it is confirmed clear. A missing report counts as occupied, so that a failed sensor or cable results in a stop.</li>
 <li><b>Maximum of two trains on the wellness loop.</b> Simulation showed that three trains can block each other there permanently. The limit is not yet in the control software.</li></ul>
 <h2>Simulation: Map Page</h2>
-<p>The map page simulates train operation in all three phases, including orders, cancellations and delivery times. It is not connected to hardware. The latest 352 test runs, with the new dispatcher, recorded no collision, no signal passed at stop and no undelivered order. This tests the logic only: sensors and braking distances are to be verified during commissioning.</p>
+<p>The map page simulates train operation in all three phases, including orders, cancellations and delivery times. It is not connected to hardware. The latest 1,209 test runs with 2,401 orders, using the improved dispatcher, recorded no collision, no signal passed at stop and no undelivered order. This tests the logic only: sensors and braking distances are to be verified during commissioning, and exact stopping at the lifts is not in the delivery times. Barrier arms add none in a separate simulation.</p>
 <h2>Wiring Verification: cirKITT Designer</h2>
 <p>cirKITT Designer, a tool developed for this project, checks wiring on paper before purchase and assembly. Example: the 5&nbsp;V cable of the RFID readers, with a 0.75 A fuse.</p>
 <table><tr><th style="width:28%">Conductor (AWG: wire gauge)</th><th style="width:33%">Result</th><th>Basis</th></tr>

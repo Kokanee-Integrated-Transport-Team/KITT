@@ -1,0 +1,6 @@
+import io
+f='C:/Users/Matthew/.claude/projects/C--Users-Matthew-Ron/db81e533-3cde-4117-b9b6-5de700bc9dbc/workflows/scripts/train-dispatcher-wf_94454391-186.js'
+h=io.open(f,encoding='utf-8',newline='').read()
+a="Measure also: share of time with at least one opposing train"; assert h.count(a)==1
+h=h.replace(a,"""(e) TWO MODES, the host's order: "have an option for both a combination of everything or fixed routes. dispatcher can play a role in both making it more efficient." One clear switch on the page, and the same setting in the control program: "Dispatcher picks routes" (everything in (a) to (c)) and "Fixed routes" (each train keeps the line and loop the person chose and its direction; the dispatcher may not change them or turn a train unless the person asks; it still plans ahead: departure times, spacing, speeds, meets, and which track of a passing place is used). In BOTH modes beer waits for no other train (the host confirmed: "yes"), and the safety layer decides last. Switching modes while trains run must be smooth. If fixed routes that the person chose cannot run together without holding a beer or without deadlock, say so in one plain sentence and name the train and the change that would solve it; do not change it silently. Test and measure both modes and show them side by side. """+a)
+io.open(f,'w',encoding='utf-8',newline='').write(h); print('ok')

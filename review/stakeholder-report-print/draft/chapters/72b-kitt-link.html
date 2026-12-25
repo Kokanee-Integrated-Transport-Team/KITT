@@ -1,1385 +1,250 @@
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: PANELS AND THEIR ROLE, 1 OF 4</title>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: What Does the Operator See?</title>
 <rect width="1000" height="715" fill="#fff"/>
-<text x="0" y="24" font-size="26" fill="#6c6d6f">KITT LINK: PANELS AND THEIR ROLE</text>
-<text x="1000" y="24" font-size="16" text-anchor="end" fill="#6c6d6f">1 of 4</text>
-<text x="0" y="48" font-size="14">KITT LINK is the screen program on the main computer (Raspberry Pi). Simplified drawings, not screen captures. All names and readings are examples. </text>
-<rect x="0.5" y="60.5" width="999" height="365" rx="3" fill="#f6f5f4" stroke="#6c6d6f" stroke-width="1.5"/>
-<rect x="0.5" y="60.5" width="999" height="19" rx="3" fill="#e3e2e0" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="500" y="74.5" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">KITT LINK</text>
-<rect x="8" y="85" width="74" height="19" rx="0" fill="#0B6E99" stroke="#0B6E99" stroke-width="1"/>
-<text x="45" y="99" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">KITT LINK</text>
-<text x="92" y="99" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">LIVE · listening</text>
-<text x="196" y="99" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">filter: all</text>
-<circle cx="280" cy="95" r="11" fill="#0000dd"/>
-<text x="280" y="99.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">1</text>
-<circle cx="704" cy="95" r="11" fill="#0000dd"/>
-<text x="704" y="99.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">2</text>
-<text x="912" y="99" font-size="13" text-anchor="end" font-weight="400" fill="#6f6f6f">saved for the next lap</text>
-<text x="784" y="99" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">Sound on ·</text>
-<rect x="922" y="85" width="70" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="957" y="99.1" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">MUTE</text>
-<text x="8" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">TRACK POWER (last seen):</text>
-<text x="158" y="121" font-size="13" text-anchor="start" font-weight="600" fill="#2F6BFF">ON</text>
-<text x="180" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">2 s ago</text>
-<circle cx="242" cy="117" r="11" fill="#0000dd"/>
-<text x="242" y="121.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">3</text>
-<text x="276" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">LOCO 6313 (last seen):</text>
-<text x="410" y="121" font-size="13" text-anchor="start" font-weight="600" fill="#0B6E99">speed 12/126</text>
-<text x="510" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">LAST RFID TAG:</text>
-<text x="606" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">not seen</text>
-<text x="692" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">CSB1 restart / e-stop sent:</text>
-<text x="858" y="121" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">none seen / none seen</text>
-<rect x="8" y="131" width="75.861" height="23" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="45.931" y="147" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">Monitor</text>
-<rect x="9" y="155" width="73.861" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="83.861" y="131" width="77.694" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="122.709" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Sensors</text>
-<rect x="84.861" y="155" width="75.694" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="161.556" y="131" width="74.808" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="198.96" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">System</text>
-<rect x="162.556" y="155" width="72.808" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="236.364" y="131" width="84.792" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="278.76" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Schedule</text>
-<rect x="237.364" y="155" width="82.792" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="321.157" y="131" width="85.767" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="364.04" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Statistics</text>
-<rect x="322.157" y="155" width="83.767" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="406.924" y="131" width="70.193" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="442.021" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Orders</text>
-<rect x="407.924" y="155" width="68.193" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="477.118" y="131" width="78.253" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="516.244" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Console</text>
-<rect x="478.118" y="155" width="76.253" height="4" rx="0" fill="#0000dd" stroke="none" stroke-width="0"/>
-<rect x="555.371" y="131" width="105.644" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="608.193" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Test &amp; routes</text>
-<rect x="556.371" y="155" width="103.644" height="4" rx="0" fill="#e01f2d" stroke="none" stroke-width="0"/>
-<rect x="661.015" y="131" width="110.325" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="716.178" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Users &amp; totals</text>
-<path d="M662.015 157h108.325" stroke="#b45fe0" stroke-width="4" stroke-dasharray="8 3" fill="none"/>
-<rect x="771.34" y="131" width="70.011" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="806.346" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Roster</text>
-<path d="M772.34 157h68.011" stroke="#b45fe0" stroke-width="4" stroke-dasharray="8 3" fill="none"/>
-<rect x="841.351" y="131" width="122.649" height="23" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="902.676" y="147" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">cirKITT Designer</text>
-<rect x="842.351" y="155" width="120.649" height="4" rx="0" fill="#e01f2d" stroke="none" stroke-width="0"/>
-<circle cx="979.0000000000001" cy="143" r="11" fill="#0000dd"/>
-<text x="979" y="147.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">4</text>
-<rect x="8" y="164" width="488" height="138" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="14" y="179" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LAYOUT · test oval</text>
-<rect x="164" y="167" width="34" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="181" y="181.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Key</text>
-<text x="208" y="179" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">Occupancy unknown in 5 blocks</text>
-<rect x="70" y="192.38" width="198.72" height="103.5" rx="2" fill="#F1EFE8" stroke="#888780" stroke-width="1"/>
-<path d="M123.8 195.1A45.5 45.5 0 0 0 123.8 286.2" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M214.9 195.1A45.5 45.5 0 0 1 214.9 286.2" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M123.8 195.1H146.6" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M192.1 195.1H214.9" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M147.3 195.1H191.4" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M147.3 203.4H191.4" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M125.9 195.1L146.6 203.4M192.1 203.4L212.8 195.1" fill="none" stroke="#B9B7AF" stroke-width="1.4" stroke-dasharray="3 2"/>
-<path d="M146.9 191.1V199.1" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M191.8 191.1V199.1" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M123.8 286.2H146.6" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M192.1 286.2H214.9" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M147.3 286.2H191.4" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M147.3 277.9H191.4" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M125.9 286.2L146.6 277.9M192.1 277.9L212.8 286.2" fill="none" stroke="#B9B7AF" stroke-width="1.4" stroke-dasharray="3 2"/>
-<path d="M146.9 282.2V290.2" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M191.8 282.2V290.2" fill="none" stroke="#111" stroke-width="1.6"/>
-<text x="92.77" y="245.18" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">B1</text>
-<text x="245.95" y="245.18" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">B2</text>
-<text x="110" y="245" font-size="13" text-anchor="start" font-weight="600" fill="#8E24AA">6313</text>
-<text x="436" y="198" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LOCOS</text>
-<text x="436" y="216" font-size="13" text-anchor="start" font-weight="600" fill="#8E24AA">6313</text>
-<text x="436" y="231" font-size="13" text-anchor="start" font-weight="400" fill="#202020">speed 12</text>
-<rect x="434" y="276" width="54" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="461" y="290.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Roster</text>
-<circle cx="306" cy="290" r="11" fill="#0000dd"/>
-<text x="306" y="294.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">5</text>
-<text x="286" y="209" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Click a train for its</text>
-<text x="286" y="225" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">details; double-click</text>
-<text x="286" y="241" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">to open the Throttle</text>
-<text x="286" y="257" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">window.</text>
-<rect x="502" y="164" width="200" height="138" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="508" y="179" font-size="13" text-anchor="start" font-weight="600" fill="#202020">BLOCKS &amp; TURNOUTS</text>
-<text x="508" y="198" font-size="13" text-anchor="start" font-weight="600" fill="#0000DD">B1 West curve  OCCUPIED</text>
-<text x="508" y="216" font-size="13" text-anchor="start" font-weight="400" fill="#77756e">B2 East curve  unknown</text>
-<text x="508" y="234" font-size="13" text-anchor="start" font-weight="400" fill="#77756e">B3 north main  unknown</text>
-<text x="508" y="252" font-size="13" text-anchor="start" font-weight="600" fill="#202020">T1 closed (assumed)</text>
-<text x="508" y="270" font-size="13" text-anchor="start" font-weight="600" fill="#202020">T2 closed (assumed)</text>
-<rect x="508" y="279" width="111.162" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="563.581" y="293.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Checked by eye…</text>
-<rect x="708" y="164" width="284" height="138" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="714" y="179" font-size="13" text-anchor="start" font-weight="600" fill="#202020">SENSORS</text>
-<text x="714" y="197" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Sensor</text>
-<text x="844" y="197" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Status</text>
-<text x="910" y="197" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Now</text>
-<text x="714" y="215" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Track power</text>
-<text x="844" y="215" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">OK</text>
-<text x="910" y="215" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">ON</text>
-<text x="714" y="233" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Block detector B1</text>
-<text x="844" y="233" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">OK</text>
-<text x="910" y="233" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">OCCUPIED</text>
-<text x="714" y="251" font-size="13" text-anchor="start" font-weight="400" fill="#202020">RFID reader</text>
-<text x="844" y="251" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">no report yet</text>
-<text x="910" y="251" font-size="13" text-anchor="start" font-weight="400" fill="#202020"></text>
-<text x="714" y="269" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Turnout T1</text>
-<text x="844" y="269" font-size="13" text-anchor="start" font-weight="400" fill="#8a8a8a">placeholder</text>
-<text x="910" y="269" font-size="13" text-anchor="start" font-weight="400" fill="#202020"></text>
-<text x="714" y="287" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Mega link</text>
-<text x="844" y="287" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">OK</text>
-<text x="910" y="287" font-size="13" text-anchor="start" font-weight="400" fill="#202020"></text>
-<path d="M714 201H984" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<rect x="8" y="306" width="489" height="90" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="14" y="321" font-size="13" text-anchor="start" font-weight="600" fill="#202020">CSB1 · DCC-EX command station</text>
-<text x="490" y="321" font-size="13" text-anchor="end" font-weight="400" fill="#6f6f6f">times UTC</text>
-<text x="16" y="340" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">14:05:01</text>
-<text x="74" y="340" font-size="13" text-anchor="start" font-weight="400" fill="#0B6E99">→ Pi to board: request status</text>
-<text x="16" y="357" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">14:05:02</text>
-<text x="74" y="357" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← board to Pi: track power on</text>
-<text x="16" y="374" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">14:05:03</text>
-<text x="74" y="374" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← board to Pi: loco 6313, speed 12</text>
-<rect x="503" y="306" width="489" height="90" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="509" y="321" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ARDUINO MEGA · sensor link</text>
-<text x="985" y="321" font-size="13" text-anchor="end" font-weight="400" fill="#6f6f6f">times UTC</text>
-<text x="511" y="340" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">14:05:01</text>
-<text x="569" y="340" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← board to Pi: ready</text>
-<text x="511" y="357" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">14:05:02</text>
-<text x="569" y="357" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← board to Pi: block B1 free</text>
-<text x="511" y="374" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">14:05:03</text>
-<text x="569" y="374" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← board to Pi: block B1 occupied</text>
-<circle cx="480" cy="382" r="11" fill="#0000dd"/>
-<text x="480" y="386.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">6</text>
-<text x="8" y="415" font-size="13" text-anchor="start" font-weight="600" fill="#C62828">NOT A SAFETY DEVICE: never use this screen to decide track power is off.</text>
-<text x="470" y="415" font-size="13" text-anchor="start" font-weight="400" fill="#202020">p pause · f filter · q quit · 1 to 9, 0, - tabs</text>
-<circle cx="712" cy="411" r="11" fill="#0000dd"/>
-<text x="712" y="415.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">7</text>
-<text x="730" y="415" font-size="13" text-anchor="start" font-weight="400" fill="#6c6d6f" font-style="italic">All tabs shown; colour bars added here.</text>
-<text x="0" y="447" font-size="13" text-anchor="start" font-weight="600" fill="#2f3034">Banners, shown below the header</text>
-<text x="0" y="463" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">only while they apply</text>
-<rect x="206" y="434" width="388" height="32" rx="4" fill="#C62828" stroke="#C62828" stroke-width="1"/>
-<text x="216" y="454.5" font-size="13" text-anchor="start" font-weight="600" fill="#fff">HALT: a train that KITT cannot place</text>
-<rect x="478" y="440" width="110" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="533" y="454.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Acknowledge halt</text>
-<rect x="606" y="434" width="394" height="32" rx="4" fill="#6A1B9A" stroke="#6A1B9A" stroke-width="1"/>
-<text x="616" y="454.5" font-size="13" text-anchor="start" font-weight="600" fill="#fff">ADMIN MODE · re-locks after 15 min idle</text>
-<rect x="884" y="440" width="110" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="939" y="454.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Leave admin mode</text>
-<rect x="0.5" y="480" width="249" height="233" rx="4" fill="#f7f7fa" stroke="#d9dade" stroke-width="1"/>
-<text x="10" y="500" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Reading the Window</text>
-<rect x="260.5" y="480" width="244" height="233" rx="4" fill="#f7f7fa" stroke="#d9dade" stroke-width="1"/>
-<text x="270" y="500" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Commands It May Give</text>
-<rect x="515.5" y="480" width="234" height="233" rx="4" fill="#f7f7fa" stroke="#d9dade" stroke-width="1"/>
-<text x="525" y="500" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">What It Never Does</text>
-<rect x="760.5" y="480" width="239" height="233" rx="4" fill="#f7f7fa" stroke="#d9dade" stroke-width="1"/>
-<text x="770" y="500" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Who Sees What</text>
-<circle cx="18" cy="515.5" r="9" fill="#0000dd"/>
-<text x="18" y="520.2" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">1</text>
-<text x="34" y="520" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Connection:</tspan><tspan font-weight="400"> data received, or not</tspan></text>
-<text x="34" y="534.6" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">listening</tspan></text>
-<circle cx="18" cy="548.9" r="9" fill="#0000dd"/>
-<text x="18" y="553.6" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">2</text>
-<text x="34" y="553.4" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Mute:</tspan><tspan font-weight="400"> sound of loco 6313, through a</tspan></text>
-<text x="34" y="568" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">test lap</tspan></text>
-<circle cx="18" cy="582.3" r="9" fill="#0000dd"/>
-<text x="18" y="587" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">3</text>
-<text x="34" y="586.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Last seen:</tspan><tspan font-weight="400"> track power, e-stop</tspan></text>
-<text x="34" y="601.4" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">command</tspan></text>
-<circle cx="37" cy="615.8" r="2.6" fill="#0000dd"/>
-<text x="45" y="620.2" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">No stop button</tspan><tspan font-weight="400"> here</tspan></text>
-<circle cx="18" cy="634.5" r="9" fill="#0000dd"/>
-<text x="18" y="639.2" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">4</text>
-<text x="34" y="639" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Tabs:</tspan><tspan font-weight="400"> one panel each, pages 2 and 3</tspan></text>
-<circle cx="18" cy="655.3" r="9" fill="#0000dd"/>
-<text x="18" y="660" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">5</text>
-<text x="34" y="659.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Layout:</tspan><tspan font-weight="400"> test track, live</tspan></text>
-<circle cx="18" cy="676.1" r="9" fill="#0000dd"/>
-<text x="18" y="680.8" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">6</text>
-<text x="34" y="680.6" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Data traffic:</tspan><tspan font-weight="400"> to and from the boards</tspan></text>
-<circle cx="18" cy="696.9" r="9" fill="#0000dd"/>
-<text x="18" y="701.6" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">7</text>
-<text x="34" y="701.4" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Safety notice:</tspan><tspan font-weight="400"> on every tab</tspan></text>
-<circle cx="271" cy="515.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="520" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Railway:</tspan><tspan font-weight="400"> sends nothing to it</tspan></text>
-<circle cx="271" cy="531.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="536" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Acts only</tspan><tspan font-weight="400"> on its own records and, as</tspan></text>
-<text x="280" y="550" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">listed here, on other programs</tspan></text>
-<circle cx="271" cy="561.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="566" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Start:</tspan><tspan font-weight="400"> supervised test lap (developer)</tspan></text>
-<circle cx="271" cy="577.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="582" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Live laps:</tspan><tspan font-weight="400"> refused at present</tspan></text>
-<circle cx="271" cy="593.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="598" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Movement:</tspan><tspan font-weight="400"> only after typed ON and GO</tspan></text>
-<circle cx="271" cy="609.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="614" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Stop:</tspan><tspan font-weight="400"> a running test lap (everyone)</tspan></text>
-<circle cx="271" cy="625.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="630" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Mute or unmute:</tspan><tspan font-weight="400"> applied by the running</tspan></text>
-<text x="280" y="644" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">or next test lap (everyone)</tspan></text>
-<circle cx="271" cy="655.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="660" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Open:</tspan><tspan font-weight="400"> Throttle window, in trial mode</tspan></text>
-<text x="280" y="674" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">(everyone)</tspan></text>
-<circle cx="271" cy="685.6" r="2.6" fill="#0000dd"/>
-<text x="280" y="690" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Remote session:</tspan><tspan font-weight="400"> viewing and stops only</tspan></text>
-<circle cx="526" cy="515.6" r="2.6" fill="#0000dd"/>
-<text x="535" y="520" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Never writes</tspan><tspan font-weight="400"> to CSB1, the command</tspan></text>
-<text x="535" y="534" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">station (rail power and commands)</tspan></text>
-<circle cx="526" cy="545.4" r="2.6" fill="#0000dd"/>
-<text x="535" y="549.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Never writes</tspan><tspan font-weight="400"> to the sensor board</tspan></text>
-<text x="535" y="563.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">(Arduino Mega)</tspan></text>
-<circle cx="526" cy="575.2" r="2.6" fill="#0000dd"/>
-<text x="535" y="579.6" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">By itself,</tspan><tspan font-weight="400"> never moves or stops a train</tspan></text>
-<circle cx="526" cy="591" r="2.6" fill="#0000dd"/>
-<text x="535" y="595.4" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">By itself,</tspan><tspan font-weight="400"> never throws a turnout</tspan></text>
-<circle cx="526" cy="606.8" r="2.6" fill="#0000dd"/>
-<text x="535" y="611.2" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">By itself,</tspan><tspan font-weight="400"> never switches track power</tspan></text>
-<circle cx="526" cy="622.6" r="2.6" fill="#0000dd"/>
-<text x="535" y="627" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Red halt banner:</tspan><tspan font-weight="400"> only warns</tspan></text>
-<circle cx="526" cy="638.4" r="2.6" fill="#0000dd"/>
-<text x="535" y="642.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Never replaces</tspan><tspan font-weight="400"> an e-stop</tspan></text>
-<circle cx="526" cy="654.2" r="2.6" fill="#0000dd"/>
-<text x="535" y="658.6" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Readings:</tspan><tspan font-weight="400"> can be stale or missing</tspan></text>
-<circle cx="526" cy="670" r="2.6" fill="#0000dd"/>
-<text x="535" y="674.4" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Track power:</tspan><tspan font-weight="400"> verified at the track</tspan></text>
-<circle cx="526" cy="685.8" r="2.6" fill="#0000dd"/>
-<text x="535" y="690.2" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Planned e-stops:</tspan><tspan font-weight="400"> to be hardwired and</tspan></text>
-<text x="535" y="704.2" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">independent</tspan></text>
-<rect x="770" y="510" width="8" height="12" fill="#0000dd"/>
-<text x="784" y="520" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Everyone</tspan></text>
-<circle cx="774" cy="532.4" r="2.6" fill="#0000dd"/>
-<text x="784" y="536.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">Seven tabs, orders, mute and stop</tspan></text>
-<path d="M774 543.6v12" stroke="#b45fe0" stroke-width="8" stroke-dasharray="5 2" fill="none"/>
-<text x="784" y="553.6" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Administrator</tspan><tspan font-weight="400"> (password)</tspan></text>
-<circle cx="774" cy="566" r="2.6" fill="#0000dd"/>
-<text x="784" y="570.4" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Adds:</tspan><tspan font-weight="400"> records, roster, clearing a halt</tspan></text>
-<circle cx="774" cy="582.8" r="2.6" fill="#0000dd"/>
-<text x="784" y="587.2" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Ends:</tspan><tspan font-weight="400"> after 15 min idle</tspan></text>
-<rect x="770" y="594" width="8" height="12" fill="#e01f2d"/>
-<text x="784" y="604" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Developer</tspan><tspan font-weight="400"> (password)</tspan></text>
-<circle cx="774" cy="616.4" r="2.6" fill="#0000dd"/>
-<text x="784" y="620.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Adds:</tspan><tspan font-weight="400"> administrator rights, test laps</tspan></text>
-<text x="784" y="635.2" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">and cirKITT Designer</tspan></text>
-<circle cx="774" cy="647.6" r="2.6" fill="#0000dd"/>
-<text x="784" y="652" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Ends:</tspan><tspan font-weight="400"> after 10 min idle or 60 min in all</tspan></text>
-<text x="770" y="668.8" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">While a test lap runs</tspan></text>
-<circle cx="774" cy="681.2" r="2.6" fill="#0000dd"/>
-<text x="784" y="685.6" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Panel, stop button:</tspan><tspan font-weight="400"> visible to everyone</tspan></text>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHAT DOES THE OPERATOR SEE?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">One window that shows the trains, the sensors and every warning.</text>
+<image href="fig/kl-monitor.png" x="40" y="92" width="920.0" height="517.5"><title>KITT LINK, Monitor panel</title></image><rect x="40" y="92" width="920.0" height="517.5" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<rect x="41.7" y="93.7" width="916.5" height="35.6" fill="#fff" fill-opacity="0.6" stroke="#0000dd" stroke-width="2.2"/><rect x="375.0" y="100.5" width="250" height="22" rx="4" fill="#0000dd"/><text x="500.0" y="117.5" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">Warnings and alarm count</text>
+<rect x="41.7" y="131.1" width="916.5" height="21.8" fill="#fff" fill-opacity="0.6" stroke="#0000dd" stroke-width="2.2"/><rect x="372.0" y="131.0" width="256" height="22" rx="4" fill="#0000dd"/><text x="500.0" y="148.0" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">Nine panels to choose from</text>
+<rect x="44.6" y="155.2" width="454.2" height="217.3" fill="#fff" fill-opacity="0.28" stroke="#0000dd" stroke-width="2.2"/><rect x="148.7" y="246.92499999999995" width="246" height="34" rx="6" fill="#0000dd"/><text x="271.7" y="270.4" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">Test track with its trains</text>
+<rect x="501.1" y="155.2" width="454.2" height="217.3" fill="#fff" fill-opacity="0.28" stroke="#0000dd" stroke-width="2.2"/><rect x="620.3" y="246.92499999999995" width="216" height="34" rx="6" fill="#0000dd"/><text x="728.3" y="270.4" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">State of every sensor</text>
+<rect x="44.6" y="376.0" width="910.8" height="215.0" fill="#fff" fill-opacity="0.28" stroke="#0000dd" stroke-width="2.2"/><rect x="295.0" y="466.575" width="410" height="34" rx="6" fill="#0000dd"/><text x="500.0" y="490.1" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">Messages to and from the two control boards</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK is the screen program on the main computer. Today it shows the test track.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Picture taken from the program itself, with demonstration data. The names and events shown are examples.</text>
 </svg></section>
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: PANELS AND THEIR ROLE, 2 OF 4</title>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: What Can the Screen Do, and What Not?</title>
 <rect width="1000" height="715" fill="#fff"/>
-<text x="0" y="24" font-size="26" fill="#6c6d6f">KITT LINK: PANELS AND THEIR ROLE</text>
-<text x="1000" y="24" font-size="16" text-anchor="end" fill="#6c6d6f">2 of 4</text>
-<text x="0" y="48" font-size="14">Simplified drawings, not screen captures. All names and readings are examples. Panels 1 to 5: visible to everyone, written and in the program today.</text>
-<circle cx="11" cy="73" r="11" fill="#0000dd"/>
-<text x="11" y="77.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">1</text>
-<text x="28" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Monitor</text>
-<rect x="253.185" y="63" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="286.592" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="0" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="155" height="86" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LAYOUT</text>
-<rect x="9" y="26.688" width="99.072" height="51.6" rx="2" fill="#F1EFE8" stroke="#888780" stroke-width="1"/>
-<path d="M35.8 28.1A22.7 22.7 0 0 0 35.8 73.5" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M81.2 28.1A22.7 22.7 0 0 1 81.2 73.5" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M35.8 28.1H47.2" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M69.9 28.1H81.2" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M47.5 28.1H69.5" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M47.5 32.2H69.5" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M36.9 28.1L47.2 32.2M69.9 32.2L80.2 28.1" fill="none" stroke="#B9B7AF" stroke-width="1.4" stroke-dasharray="3 2"/>
-<path d="M47.4 24.1V32.1" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M69.7 24.1V32.1" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M35.8 73.5H47.2" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M69.9 73.5H81.2" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M47.5 73.5H69.5" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M47.5 69.3H69.5" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M36.9 73.5L47.2 69.3M69.9 69.3L80.2 73.5" fill="none" stroke="#B9B7AF" stroke-width="1.4" stroke-dasharray="3 2"/>
-<path d="M47.4 69.5V77.5" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M69.7 69.5V77.5" fill="none" stroke="#111" stroke-width="1.6"/>
-<text x="59" y="56" font-size="13" text-anchor="middle" font-weight="600" fill="#8E24AA">6313</text>
-<text x="114" y="34" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LOCOS</text>
-<text x="118" y="50" font-size="13" text-anchor="start" font-weight="600" fill="#8E24AA">6313</text>
-<rect x="162" y="4" width="76" height="86" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="166" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">BLOCKS</text>
-<text x="166" y="34" font-size="13" text-anchor="start" font-weight="600" fill="#0000DD">B1 OCC.</text>
-<text x="166" y="50" font-size="13" text-anchor="start" font-weight="400" fill="#77756e">B2 unknown</text>
-<text x="166" y="66" font-size="13" text-anchor="start" font-weight="600" fill="#202020">T1 closed</text>
-<text x="166" y="82" font-size="13" text-anchor="start" font-weight="600" fill="#202020">T2 closed</text>
-<rect x="241" y="4" width="75" height="86" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="245" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">SENSORS</text>
-<circle cx="249" cy="30" r="4" fill="#1A7F37"/>
-<text x="257" y="34" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Power</text>
-<circle cx="249" cy="46" r="4" fill="#1A7F37"/>
-<text x="257" y="50" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Block B1</text>
-<circle cx="249" cy="62" r="4" fill="#8a8a8a"/>
-<text x="257" y="66" font-size="13" text-anchor="start" font-weight="400" fill="#202020">RFID</text>
-<circle cx="249" cy="78" r="4" fill="#8a8a8a"/>
-<text x="257" y="82" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Turnouts</text>
-<rect x="4" y="94" width="154" height="62" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="108" font-size="13" text-anchor="start" font-weight="600" fill="#202020">CSB1</text>
-<rect x="162" y="94" width="154" height="62" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="166" y="108" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ARDUINO MEGA</text>
-<text x="8" y="126" font-size="13" text-anchor="start" font-weight="400" fill="#0B6E99">→ request status</text>
-<text x="8" y="143" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← track power on</text>
-<text x="166" y="126" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← ready</text>
-<text x="166" y="143" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← B1 occupied</text>
-</svg>
-<rect x="0.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="0" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="33" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Operating view</tspan><tspan font-weight="400"> of the test track</tspan></text>
-<circle cx="33" cy="278.31" r="2.6" fill="#0000dd"/>
-<text x="40" y="282.71" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Blocks</tspan><tspan font-weight="400"> (track sections): occupied, with trains</tspan></text>
-<circle cx="33" cy="294.03" r="2.6" fill="#0000dd"/>
-<text x="40" y="298.43" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Sensors:</tspan><tspan font-weight="400"> all shown</tspan></text>
-<circle cx="33" cy="309.74" r="2.6" fill="#0000dd"/>
-<text x="40" y="314.14" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Data:</tspan><tspan font-weight="400"> command station, sensor board traffic</tspan></text>
-<text x="0" y="333.86" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="33" cy="329.46" r="2.6" fill="#0000dd"/>
-<text x="40" y="333.86" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">View only</tspan></text>
-<circle cx="33" cy="345.17" r="2.6" fill="#0000dd"/>
-<text x="40" y="349.57" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Administrator:</tspan><tspan font-weight="400"> can clear a halt</tspan></text>
-<circle cx="33" cy="360.89" r="2.6" fill="#0000dd"/>
-<text x="40" y="365.29" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Administrator:</tspan><tspan font-weight="400"> can record a section eye check</tspan></text>
-<circle cx="33" cy="376.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="381" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Double-click a train:</tspan><tspan font-weight="400"> opens Throttle window</tspan></text>
-<circle cx="351" cy="73" r="11" fill="#0000dd"/>
-<text x="351" y="77.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">2</text>
-<text x="368" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Sensors</text>
-<rect x="593.185" y="63" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="626.592" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="340" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="76" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="42" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Expand all</text>
-<rect x="84" y="4" width="84" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="126" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Collapse all</text>
-<rect x="4" y="28" width="200" height="128" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<path d="M9 36l5 4l-5 4z" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1"/>
-<text x="20" y="44" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Track power and current</text>
-<text x="200" y="44" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">OK</text>
-<path d="M8 54h8l-4 5z" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1"/>
-<text x="20" y="61" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Block detectors</text>
-<text x="200" y="61" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">OK</text>
-<rect x="5" y="65" width="198" height="17" rx="0" fill="#dfe9f5" stroke="none" stroke-width="0"/>
-<text x="20" y="78" font-size="13" text-anchor="start" font-weight="400" fill="#202020">B1 West curve</text>
-<text x="200" y="78" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">OCCUPIED</text>
-<path d="M9 87l5 4l-5 4z" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1"/>
-<text x="20" y="95" font-size="13" text-anchor="start" font-weight="600" fill="#202020">RFID readers</text>
-<text x="200" y="95" font-size="13" text-anchor="end" font-weight="400" fill="#8a8a8a">no report yet</text>
-<path d="M9 104l5 4l-5 4z" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1"/>
-<text x="20" y="112" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Turnout positions</text>
-<text x="200" y="112" font-size="13" text-anchor="end" font-weight="400" fill="#8a8a8a">placeholder</text>
-<path d="M9 121l5 4l-5 4z" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1"/>
-<text x="20" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Lights</text>
-<text x="200" y="129" font-size="13" text-anchor="end" font-weight="400" fill="#8a8a8a">no report yet</text>
-<path d="M9 138l5 4l-5 4z" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1"/>
-<text x="20" y="146" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Board links</text>
-<text x="200" y="146" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">OK</text>
-<rect x="208" y="4" width="108" height="152" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="213" y="20" font-size="13" text-anchor="start" font-weight="600" fill="#202020">B1 West curve</text>
-<text x="213" y="37.5" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">OCCUPIED</text>
-<text x="213" y="55" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">2 s ago</text>
-<text x="213" y="72.5" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">before: free</text>
-<text x="213" y="90" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Wired to:</text>
-<text x="213" y="107.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Arduino Mega</text>
-<text x="213" y="125" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Serves:</text>
-<text x="213" y="142.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">block B1</text>
-</svg>
-<rect x="340.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="340" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="373" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Full list:</tspan><tspan font-weight="400"> sensors and lights, by type</tspan></text>
-<circle cx="373" cy="278.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="283" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Each entry:</tspan><tspan font-weight="400"> present reading, age, wiring point</tspan></text>
-<circle cx="373" cy="294.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="299" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Purpose:</tspan><tspan font-weight="400"> find why a position is not reported</tspan></text>
-<circle cx="373" cy="310.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="315" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Grey:</tspan><tspan font-weight="400"> no report, or not wired yet (placeholder)</tspan></text>
-<circle cx="373" cy="326.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="331" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">RFID readers:</tspan><tspan font-weight="400"> identify a train by its tag</tspan></text>
-<text x="340" y="351" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="373" cy="346.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="351" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">View only</tspan></text>
-<circle cx="373" cy="362.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="367" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Double-click:</tspan><tspan font-weight="400"> every file that uses the sensor</tspan></text>
-<circle cx="691" cy="73" r="11" fill="#0000dd"/>
-<text x="691" y="77.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">3</text>
-<text x="708" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">System</text>
-<rect x="933.185" y="63" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="966.592" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="680" y="89" width="320" height="378" viewBox="0 0 320 378">
-<rect x="0.5" y="0.5" width="319" height="377" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Layer</text>
-<circle cx="60" cy="13.5" r="5" fill="#fff" stroke="#5f5f5f"/><circle cx="60" cy="13.5" r="2.5" fill="#1565C0"/>
-<text x="69" y="18" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Both</text>
-<circle cx="112" cy="13.5" r="5" fill="#fff" stroke="#5f5f5f"/>
-<text x="121" y="18" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Power</text>
-<circle cx="172" cy="13.5" r="5" fill="#fff" stroke="#5f5f5f"/>
-<text x="181" y="18" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Logic</text>
-<rect x="252" y="4" width="64" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="284" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Show all</text>
-<text x="4" y="41" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Area</text>
-<rect x="54" y="27" width="94" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="101" y="41.1" font-size="13" text-anchor="middle" font-weight="400" fill="#8a8a8a">Whole layout ▾</text>
-<text x="158" y="41" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Find</text>
-<rect x="188" y="27" width="128" height="19" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="193" y="41" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">tag, name or id</text>
-<text x="4" y="64" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Status</text>
-<rect x="54" y="50" width="46" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="77" y="64.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">FAULT</text>
-<rect x="104" y="50" width="38" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="123" y="64.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">stale</text>
-<rect x="146" y="50" width="78" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="185" y="64.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">no report yet</text>
-<rect x="228" y="50" width="28" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="242" y="64.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">OK</text>
-<rect x="260" y="50" width="22" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="271" y="64.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">…</text>
-<text x="4" y="87" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">System</text>
-<rect x="54" y="73" width="80" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="94" y="87.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Track control</text>
-<rect x="138" y="73" width="54" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="165" y="87.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Sensors</text>
-<rect x="196" y="73" width="44" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="218" y="87.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Lights</text>
-<rect x="244" y="73" width="46" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="267" y="87.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Power</text>
-<rect x="294" y="73" width="22" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="305" y="87.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">…</text>
-<text x="4" y="110" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Kind</text>
-<rect x="54" y="96" width="50" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="79" y="110.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Boards</text>
-<rect x="108" y="96" width="54" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="135" y="110.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Sensors</text>
-<rect x="166" y="96" width="44" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="188" y="110.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Lights</text>
-<rect x="214" y="96" width="42" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="235" y="110.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Track</text>
-<rect x="260" y="96" width="46" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="283" y="110.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Power</text>
-<text x="4" y="133" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">DRAFT WITH PLACEHOLDERS: do not wire from this</text>
-<path d="M50 200H88" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M69 200V154H88" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M138 154H176" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M113 211V235" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M138 246H176" fill="none" stroke="#C62828" stroke-width="2" stroke-dasharray="5 4"/>
-<path d="M222 246H254" fill="none" stroke="#C62828" stroke-width="2"/>
-<path d="M222 154H254" fill="none" stroke="#1565C0" stroke-width="2"/>
-<path d="M199 165V235" fill="none" stroke="#1565C0" stroke-width="2"/>
-<path d="M285 165V189" fill="none" stroke="#1565C0" stroke-width="2" stroke-dasharray="2 3"/>
-<rect x="57" y="169" width="24" height="16" rx="8" fill="#fff" stroke="#C62828" stroke-width="1.3"/>
-<text x="69" y="181.6" font-size="13" text-anchor="middle" font-weight="600" fill="#C62828">P1</text>
-<rect x="57" y="192" width="24" height="16" rx="8" fill="#fff" stroke="#C62828" stroke-width="1.3"/>
-<text x="69" y="204.6" font-size="13" text-anchor="middle" font-weight="600" fill="#C62828">P2</text>
-<rect x="145" y="146" width="24" height="16" rx="8" fill="#fff" stroke="#C62828" stroke-width="1.3"/>
-<text x="157" y="158.6" font-size="13" text-anchor="middle" font-weight="600" fill="#C62828">P6</text>
-<rect x="101" y="215" width="24" height="16" rx="8" fill="#fff" stroke="#C62828" stroke-width="1.3"/>
-<text x="113" y="227.6" font-size="13" text-anchor="middle" font-weight="600" fill="#C62828">P7</text>
-<rect x="145" y="238" width="24" height="16" rx="8" fill="#fff" stroke="#C62828" stroke-width="1.3"/>
-<text x="157" y="250.6" font-size="13" text-anchor="middle" font-weight="600" fill="#C62828">P8</text>
-<rect x="226" y="238" width="24" height="16" rx="8" fill="#fff" stroke="#C62828" stroke-width="1.3"/>
-<text x="238" y="250.6" font-size="13" text-anchor="middle" font-weight="600" fill="#C62828">P11</text>
-<rect x="226" y="146" width="24" height="16" rx="8" fill="#fff" stroke="#1565C0" stroke-width="1.3"/>
-<text x="238" y="158.6" font-size="13" text-anchor="middle" font-weight="600" fill="#1565C0">L2</text>
-<rect x="187" y="192" width="24" height="16" rx="8" fill="#fff" stroke="#1565C0" stroke-width="1.3"/>
-<text x="199" y="204.6" font-size="13" text-anchor="middle" font-weight="600" fill="#1565C0">L1</text>
-<rect x="273" y="169" width="24" height="16" rx="8" fill="#fff" stroke="#1565C0" stroke-width="1.3"/>
-<text x="285" y="181.6" font-size="13" text-anchor="middle" font-weight="600" fill="#1565C0">L6</text>
-<rect x="4" y="189" width="46" height="22" rx="4" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="27" y="204.6" font-size="13" text-anchor="middle" font-weight="600" fill="#7d7d7d">Mains</text>
-<rect x="88" y="143" width="50" height="22" rx="4" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="113" y="158.6" font-size="13" text-anchor="middle" font-weight="600" fill="#7d7d7d">Supply</text>
-<rect x="88" y="189" width="50" height="22" rx="4" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="113" y="204.6" font-size="13" text-anchor="middle" font-weight="600" fill="#7d7d7d">Supply</text>
-<rect x="88" y="235" width="50" height="22" rx="4" fill="#FAFAFA" stroke="#9E9E9E" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="113" y="250.6" font-size="13" text-anchor="middle" font-weight="600" fill="#7d7d7d">E-stop</text>
-<rect x="176" y="143" width="46" height="22" rx="4" fill="#E3F4E6" stroke="#1A7F37" stroke-width="1.6"/>
-<text x="199" y="158.6" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">Pi 5</text>
-<rect x="254" y="143" width="62" height="22" rx="4" fill="#E3F4E6" stroke="#1A7F37" stroke-width="1.6"/>
-<text x="285" y="158.6" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">Mega</text>
-<rect x="254" y="189" width="62" height="22" rx="4" fill="#EFEFEF" stroke="#6b6b6b" stroke-width="1.6"/>
-<text x="285" y="204.6" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">RFID</text>
-<rect x="176" y="235" width="46" height="22" rx="4" fill="#E3F4E6" stroke="#1A7F37" stroke-width="1.6"/>
-<text x="199" y="250.6" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">CSB1</text>
-<rect x="254" y="235" width="62" height="22" rx="4" fill="#E3F4E6" stroke="#1A7F37" stroke-width="1.6"/>
-<text x="285" y="250.6" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">Track</text>
-<rect x="173" y="232" width="52" height="28" rx="6" fill="none" stroke="#1565C0" stroke-width="2"/>
-<rect x="4" y="270" width="312" height="21" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="285" font-size="13" text-anchor="start" font-weight="600" fill="#202020">EX-CSB1</text>
-<text x="62" y="285" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">power ON · heard 2 s ago</text>
-<text x="311" y="285" font-size="13" text-anchor="end" font-weight="400" fill="#6f6f6f">selected device</text>
-<rect x="4" y="295" width="312" height="79" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="310" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">No.</text>
-<text x="40" y="310" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">From</text>
-<text x="94" y="310" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">To</text>
-<text x="158" y="310" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Status</text>
-<path d="M8 314H312" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="330" font-size="13" text-anchor="start" font-weight="400" fill="#7d7d7d">P6</text>
-<text x="40" y="330" font-size="13" text-anchor="start" font-weight="400" fill="#7d7d7d">Supply</text>
-<text x="94" y="330" font-size="13" text-anchor="start" font-weight="400" fill="#7d7d7d">Pi 5</text>
-<text x="158" y="330" font-size="13" text-anchor="start" font-weight="400" fill="#7d7d7d">PLACEHOLDER</text>
-<text x="8" y="347.5" font-size="13" text-anchor="start" font-weight="600" fill="#202020">P11</text>
-<text x="40" y="347.5" font-size="13" text-anchor="start" font-weight="600" fill="#202020">CSB1</text>
-<text x="94" y="347.5" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Track</text>
-<text x="158" y="347.5" font-size="13" text-anchor="start" font-weight="600" fill="#202020">from notes, not checked</text>
-<text x="8" y="365" font-size="13" text-anchor="start" font-weight="400" fill="#202020">L2</text>
-<text x="40" y="365" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Pi 5</text>
-<text x="94" y="365" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Mega</text>
-<text x="158" y="365" font-size="13" text-anchor="start" font-weight="400" fill="#202020">from notes, not checked</text>
-</svg>
-<rect x="680.5" y="89.5" width="319" height="377" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="680" y="485" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="713" cy="480.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="485" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Equipment health,</tspan><tspan font-weight="400"> as in building management</tspan></text>
-<circle cx="713" cy="496.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="501" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Layer:</tspan><tspan font-weight="400"> power, logic or both</tspan></text>
-<circle cx="713" cy="512.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="517" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Filters:</tspan><tspan font-weight="400"> status, kind, name</tspan></text>
-<circle cx="713" cy="528.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="533" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">System, area filters:</tspan><tspan font-weight="400"> once devices are tagged</tspan></text>
-<circle cx="713" cy="544.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="549" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Fault hidden by a filter:</tspan><tspan font-weight="400"> still announced</tspan></text>
-<circle cx="713" cy="560.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="565" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Green:</tspan><tspan font-weight="400"> reporting;</tspan><tspan font-weight="600"> amber:</tspan><tspan font-weight="400"> stale or not visible</tspan></text>
-<circle cx="713" cy="576.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="581" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Red:</tspan><tspan font-weight="400"> fault;</tspan><tspan font-weight="600"> grey:</tspan><tspan font-weight="400"> no report yet</tspan></text>
-<circle cx="713" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="597" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Dashed:</tspan><tspan font-weight="400"> placeholder, not defined yet</tspan></text>
-<circle cx="713" cy="608.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="613" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Red lines:</tspan><tspan font-weight="400"> power;</tspan><tspan font-weight="600"> blue lines:</tspan><tspan font-weight="400"> data</tspan></text>
-<circle cx="713" cy="624.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="629" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Wire schedule:</tspan><tspan font-weight="400"> one table row per numbered line</tspan></text>
-<circle cx="713" cy="640.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="645" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Draft:</tspan><tspan font-weight="400"> not checked against the equipment</tspan></text>
-<text x="680" y="665" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="713" cy="660.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="665" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">View only,</tspan><tspan font-weight="400"> not for construction</tspan></text>
-<circle cx="713" cy="676.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="681" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Click:</tspan><tspan font-weight="400"> facts;</tspan><tspan font-weight="600"> double-click:</tspan><tspan font-weight="400"> its connections</tspan></text>
-<circle cx="713" cy="692.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="697" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Detailed wiring:</tspan><tspan font-weight="400"> in cirKITT Designer</tspan></text>
-<circle cx="11" cy="403" r="11" fill="#0000dd"/>
-<text x="11" y="407.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">4</text>
-<text x="28" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Schedule</text>
-<rect x="253.185" y="393" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="286.592" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="0" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="206" height="152" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="20" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Job</text>
-<text x="138" y="20" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Status</text>
-<text x="8" y="39" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Lap test (timed)</text>
-<text x="138" y="39" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">not running</text>
-<text x="8" y="58" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Lap test (supervised)</text>
-<text x="138" y="58" font-size="13" text-anchor="start" font-weight="600" fill="#0B6E99">on demand</text>
-<text x="8" y="77" font-size="13" text-anchor="start" font-weight="400" fill="#202020">PROG track reader</text>
-<text x="138" y="77" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">not running</text>
-<text x="8" y="96" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Beer delivery</text>
-<text x="138" y="96" font-size="13" text-anchor="start" font-weight="600" fill="#7d7d7d">placeholder</text>
-<text x="8" y="115" font-size="13" text-anchor="start" font-weight="400" fill="#202020">101 · Test lap…</text>
-<text x="138" y="115" font-size="13" text-anchor="start" font-weight="600" fill="#5F5F5F">on the CSB1</text>
-<text x="8" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#202020">1 · Line up the…</text>
-<text x="138" y="134" font-size="13" text-anchor="start" font-weight="600" fill="#5F5F5F">on the CSB1</text>
-<path d="M8 24H206" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<rect x="214" y="4" width="102" height="152" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="219" y="20" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">JOB</text>
-<text x="311" y="20" font-size="13" text-anchor="end" font-weight="400" fill="#202020">Close ✕</text>
-<text x="219" y="39" font-size="13" text-anchor="start" font-weight="600" fill="#202020">101 · Test lap…</text>
-<text x="219" y="56" font-size="13" text-anchor="start" font-weight="600" fill="#0B6E99">Hide code</text>
-<rect x="218" y="62" width="94" height="90" rx="0" fill="#f4f6f8" stroke="#d9dade" stroke-width="1"/>
-<text x="222" y="77" font-size="13" text-anchor="start" font-weight="400" fill="#202020" font-family="Consolas,monospace">ROUTE 101</text>
-<text x="222" y="93.5" font-size="13" text-anchor="start" font-weight="400" fill="#0B6E99" font-family="Consolas,monospace">CLOSE(1)</text>
-<text x="222" y="110" font-size="13" text-anchor="start" font-weight="400" fill="#0B6E99" font-family="Consolas,monospace">CLOSE(2)</text>
-<text x="222" y="126.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020" font-family="Consolas,monospace">SENDLOCO</text>
-<text x="222" y="143" font-size="13" text-anchor="start" font-weight="400" fill="#202020" font-family="Consolas,monospace">DONE</text>
-</svg>
-<rect x="0.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="0" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="33" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="597" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Jobs:</tspan><tspan font-weight="400"> every timed or automatic one</tspan></text>
-<circle cx="33" cy="608.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="613" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Each job:</tspan><tspan font-weight="400"> train it drives, next and last run</tspan></text>
-<circle cx="33" cy="624.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="629" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Automatic starts:</tspan><tspan font-weight="400"> what may start, and when</tspan></text>
-<circle cx="33" cy="640.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="645" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Beer delivery:</tspan><tspan font-weight="400"> placeholder until constructed</tspan></text>
-<text x="0" y="665" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="33" cy="660.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="665" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">View only</tspan></text>
-<circle cx="33" cy="676.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="681" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Job entry:</tspan><tspan font-weight="400"> opens description, program code</tspan></text>
-<circle cx="33" cy="692.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="697" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">No job</tspan><tspan font-weight="400"> can be started or changed here</tspan></text>
-<circle cx="351" cy="403" r="11" fill="#0000dd"/>
-<text x="351" y="407.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">5</text>
-<text x="368" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Statistics</text>
-<rect x="593.185" y="393" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="626.592" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="340" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="60" height="38" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="7" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">BEERS</text>
-<text x="7" y="35" font-size="16" text-anchor="start" font-weight="600" fill="#202020">19</text>
-<rect x="66.6" y="4" width="60" height="38" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="69.6" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">VOLUME</text>
-<text x="69.6" y="35" font-size="16" text-anchor="start" font-weight="600" fill="#202020">6.7 L</text>
-<rect x="129.2" y="4" width="60" height="38" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="132.2" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">DIST.</text>
-<text x="132.2" y="35" font-size="16" text-anchor="start" font-weight="600" fill="#202020">none</text>
-<rect x="191.8" y="4" width="60" height="38" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="194.8" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">DELIV.</text>
-<text x="194.8" y="35" font-size="16" text-anchor="start" font-weight="600" fill="#202020">0</text>
-<rect x="254.4" y="4" width="60" height="38" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="257.4" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">LAPS</text>
-<text x="257.4" y="35" font-size="16" text-anchor="start" font-weight="600" fill="#202020">3</text>
-<rect x="4" y="46" width="150" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="79" y="60.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Order beer… (Orders tab)</text>
-<text x="164" y="60" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Show</text>
-<rect x="196" y="46" width="80" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="236" y="60.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Everyone ▾</text>
-<text x="4" y="81" font-size="13" text-anchor="start" font-weight="600" fill="#202020">CONSUMPTION · TOTALS AND PEAKS</text>
-<text x="4" y="97" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Whole office</text>
-<text x="100" y="97" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">busiest hour, day, month, year</text>
-<rect x="4" y="104" width="102" height="52" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="118" font-size="13" text-anchor="start" font-weight="600" fill="#202020">THIS WEEK</text>
-<text x="8" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">1</text>
-<text x="22" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 1</text>
-<text x="101" y="134" font-size="13" text-anchor="end" font-weight="600" fill="#202020">4</text>
-<text x="8" y="150" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">2</text>
-<text x="22" y="150" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 2</text>
-<text x="101" y="150" font-size="13" text-anchor="end" font-weight="600" fill="#202020">3</text>
-<rect x="109" y="104" width="102" height="52" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="113" y="118" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ALL TIME</text>
-<text x="113" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">1</text>
-<text x="127" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 2</text>
-<text x="206" y="134" font-size="13" text-anchor="end" font-weight="600" fill="#202020">9</text>
-<text x="113" y="150" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">2</text>
-<text x="127" y="150" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 1</text>
-<text x="206" y="150" font-size="13" text-anchor="end" font-weight="600" fill="#202020">8</text>
-<rect x="214" y="104" width="102" height="52" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="218" y="118" font-size="13" text-anchor="start" font-weight="600" fill="#202020">BY TRAIN</text>
-<text x="218" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f"></text>
-<text x="218" y="134" font-size="13" text-anchor="start" font-weight="400" fill="#202020">none yet</text>
-<text x="311" y="134" font-size="13" text-anchor="end" font-weight="600" fill="#202020"></text>
-</svg>
-<rect x="340.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="340" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="373" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="597" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Totals:</tspan><tspan font-weight="400"> beers ordered, volume, distance,</tspan></text>
-<text x="380" y="613" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">deliveries, test laps</tspan></text>
-<circle cx="373" cy="624.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="629" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Rankings:</tspan><tspan font-weight="400"> busiest periods and leaderboards</tspan></text>
-<circle cx="373" cy="640.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="645" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Deliveries by train:</tspan><tspan font-weight="400"> none made yet</tspan></text>
-<text x="340" y="665" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="373" cy="660.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="665" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">View only</tspan></text>
-<circle cx="373" cy="676.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="681" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Filter:</tspan><tspan font-weight="400"> organization, guests or special guests</tspan></text>
-<circle cx="373" cy="692.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="697" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Button:</tspan><tspan font-weight="400"> opens the Orders panel</tspan></text>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHAT CAN THE SCREEN DO, AND WHAT NOT?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">It takes orders and shows the state of the railway. It is not a safety device.</text>
+<text x="0.0" y="140.0" font-size="24" font-weight="600" fill="#0000dd" text-anchor="start">It can</text>
+<path d="M0 156H460" stroke="#0000dd" stroke-width="2.5"/><circle cx="4" cy="194" r="4" fill="#2f3034"/><text x="22.0" y="200.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">take and cancel beer orders</text>
+<circle cx="4" cy="244" r="4" fill="#2f3034"/><text x="22.0" y="250.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">mute the sound of a locomotive</text>
+<circle cx="4" cy="294" r="4" fill="#2f3034"/><text x="22.0" y="300.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">stop a running test lap</text>
+<circle cx="4" cy="344" r="4" fill="#2f3034"/><text x="22.0" y="350.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">start a test lap, with a password;</text>
+<text x="22.0" y="374.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">at present the program refuses it</text>
+<circle cx="4" cy="418" r="4" fill="#2f3034"/><text x="22.0" y="424.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">mark a track section as checked by eye,</text>
+<text x="22.0" y="448.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">with a password</text>
+<text x="520.0" y="140.0" font-size="24" font-weight="600" fill="#c8102e" text-anchor="start">It never</text>
+<path d="M520 156H980" stroke="#c8102e" stroke-width="2.5"/><circle cx="524" cy="194" r="4" fill="#2f3034"/><text x="542.0" y="200.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">moves or stops a train by itself</text>
+<circle cx="524" cy="244" r="4" fill="#2f3034"/><text x="542.0" y="250.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">throws a turnout (track switch)</text>
+<circle cx="524" cy="294" r="4" fill="#2f3034"/><text x="542.0" y="300.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">switches track power on or off</text>
+<circle cx="524" cy="344" r="4" fill="#2f3034"/><text x="542.0" y="350.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">replaces an emergency stop</text>
+<circle cx="524" cy="394" r="4" fill="#2f3034"/><text x="542.0" y="400.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">proves that track power is off:</text>
+<text x="542.0" y="424.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">that is verified at the track</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Emergency stops are planned as hardwired buttons that work without this screen.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">A test lap is refused until turnout positions are confirmed automatically and the short circuits at the turnouts are corrected.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Readings can be old or missing. The screen then shows them as unknown, never as clear.</text>
 </svg></section>
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: PANELS AND THEIR ROLE, 3 OF 4</title>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: Who May Do What?</title>
 <rect width="1000" height="715" fill="#fff"/>
-<text x="0" y="24" font-size="26" fill="#6c6d6f">KITT LINK: PANELS AND THEIR ROLE</text>
-<text x="1000" y="24" font-size="16" text-anchor="end" fill="#6c6d6f">3 of 4</text>
-<text x="0" y="48" font-size="14">Simplified drawings, not screen captures. All names and readings are examples. Panels 6 to 11: in the program today; four need a password.</text>
-<circle cx="11" cy="73" r="11" fill="#0000dd"/>
-<text x="11" y="77.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">6</text>
-<text x="28" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Orders</text>
-<rect x="253.185" y="63" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="286.592" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="0" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="312" height="42" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="9" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ORDER BEER</text>
-<text x="9" y="37" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Name</text>
-<rect x="44" y="24" width="94" height="17" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="48" y="37" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 1</text>
-<text x="148" y="37" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Beers</text>
-<rect x="184" y="24" width="40" height="17" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="189" y="37" font-size="13" text-anchor="start" font-weight="400" fill="#202020">2</text>
-<text x="220" y="37" font-size="13" text-anchor="end" font-weight="400" fill="#6f6f6f">- +</text>
-<rect x="236" y="23" width="60" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="266" y="37.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Order</text>
-<text x="4" y="63" font-size="13" text-anchor="start" font-weight="600" fill="#202020">FRIDGE:</text>
-<text x="54" y="63" font-size="13" text-anchor="start" font-weight="400" fill="#B45309">level unknown, sensors not set up yet</text>
-<text x="4" y="82" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LIVE QUEUE</text>
-<text x="4" y="99" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">#</text>
-<text x="20" y="99" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Name</text>
-<text x="82" y="99" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Ord.</text>
-<text x="116" y="99" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Left</text>
-<text x="156" y="99" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">State</text>
-<text x="4" y="123" font-size="13" text-anchor="start" font-weight="400" fill="#202020">1</text>
-<text x="20" y="123" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 1</text>
-<text x="82" y="123" font-size="13" text-anchor="start" font-weight="400" fill="#202020">2</text>
-<text x="116" y="123" font-size="13" text-anchor="start" font-weight="400" fill="#202020">2</text>
-<text x="156" y="123" font-size="13" text-anchor="start" font-weight="400" fill="#202020">queued</text>
-<text x="4" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">2</text>
-<text x="20" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 2</text>
-<text x="82" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">1</text>
-<text x="116" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">1</text>
-<text x="156" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">queued</text>
-<rect x="248" y="109" width="64" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="280" y="123.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Cancel…</text>
-<rect x="248" y="133" width="64" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="280" y="147.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Cancel…</text>
-</svg>
-<rect x="0.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="0" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="33" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Order desk:</tspan><tspan font-weight="400"> 1 to 24 beers for a name</tspan></text>
-<circle cx="33" cy="278.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="283" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Live queue:</tspan><tspan font-weight="400"> ordered, delivered, outstanding,</tspan></text>
-<text x="40" y="299" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">state and train</tspan></text>
-<text x="0" y="319" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="33" cy="314.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="319" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can</tspan><tspan font-weight="400"> place and cancel orders</tspan></text>
-<circle cx="33" cy="330.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="335" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Delivery:</tspan><tspan font-weight="400"> not constructed</tspan></text>
-<circle cx="33" cy="346.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="351" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Orders:</tspan><tspan font-weight="400"> wait in the queue</tspan></text>
-<circle cx="33" cy="362.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="367" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">No train</tspan><tspan font-weight="400"> moves</tspan></text>
-<circle cx="351" cy="73" r="11" fill="#0000dd"/>
-<text x="351" y="77.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">7</text>
-<text x="368" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Console</text>
-<rect x="593.185" y="63" width="66.815" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="626.592" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Everyone</text>
-<svg x="340" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="312" height="130" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="9" y="20" font-size="13" text-anchor="start" font-weight="600" fill="#202020" font-family="Consolas,monospace">kitt&gt; help</text>
-<text x="9" y="37.6" font-size="13" text-anchor="start" font-weight="600" fill="#0B6E99" font-family="Consolas,monospace">Commands</text>
-<text x="9" y="55.2" font-size="13" text-anchor="start" font-weight="400" fill="#202020" font-family="Consolas,monospace">• status   what KITT LINK sees now</text>
-<text x="9" y="72.8" font-size="13" text-anchor="start" font-weight="400" fill="#202020" font-family="Consolas,monospace">• order    order beer for a name</text>
-<text x="9" y="90.4" font-size="13" text-anchor="start" font-weight="400" fill="#202020" font-family="Consolas,monospace">• stats    order and lap totals</text>
-<text x="9" y="108" font-size="13" text-anchor="start" font-weight="600" fill="#202020" font-family="Consolas,monospace">kitt&gt; status</text>
-<text x="9" y="125.6" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37" font-family="Consolas,monospace">• Track power, last seen: ON, 2 s ago</text>
-<text x="6" y="152" font-size="13" text-anchor="start" font-weight="600" fill="#202020" font-family="Consolas,monospace">kitt&gt;</text>
-<rect x="50" y="138" width="266" height="18" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<path d="M55 142V152" fill="none" stroke="#202020" stroke-width="1"/>
-</svg>
-<rect x="340.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="340" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="373" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Typed commands:</tspan><tspan font-weight="400"> a short list</tspan></text>
-<circle cx="373" cy="278.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="283" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Topics:</tspan><tspan font-weight="400"> status, trains, names, orders, totals</tspan></text>
-<circle cx="373" cy="294.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="299" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Administrator and developer modes:</tspan><tspan font-weight="400"> entered</tspan></text>
-<text x="380" y="315" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">here with a password</tspan></text>
-<text x="340" y="335" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="373" cy="330.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="335" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can</tspan><tspan font-weight="400"> place an order and change the mode</tspan></text>
-<circle cx="373" cy="346.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="351" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Accepts</tspan><tspan font-weight="400"> only its own commands</tspan></text>
-<circle cx="373" cy="362.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="367" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">No command</tspan><tspan font-weight="400"> for a train or the computer</tspan></text>
-<circle cx="691" cy="73" r="11" fill="#0000dd"/>
-<text x="691" y="77.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">8</text>
-<text x="708" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Test &amp; routes</text>
-<rect x="927.842" y="63" width="72.1577" height="20" rx="10" fill="#e01f2d" stroke="#e01f2d" stroke-width="1.5"/>
-<text x="963.921" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Developer</text>
-<svg x="680" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="17" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ROUTES</text>
-<rect x="52" y="4" width="76" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="90" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">★ 101 Test…</text>
-<rect x="4" y="28" width="124" height="82" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="43" font-size="13" text-anchor="start" font-weight="600" fill="#202020">101 Test lap…</text>
-<text x="8" y="58" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">supervised lap</text>
-<text x="8" y="75" font-size="13" text-anchor="start" font-weight="600" fill="#202020">1 Line up the main…</text>
-<text x="8" y="90" font-size="13" text-anchor="start" font-weight="600" fill="#C62828">blocked</text>
-<text x="8" y="105" font-size="13" text-anchor="start" font-weight="600" fill="#202020">2 Line up the staging…</text>
-<rect x="4" y="114" width="92" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="50" y="128.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Run this route</text>
-<rect x="100" y="114" width="28" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="114" y="128.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Pin</text>
-<text x="4" y="150" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Last run: never seen</text>
-<text x="134" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Loco</text>
-<rect x="162" y="4" width="50" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="187" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">6313 ▾</text>
-<rect x="220" y="4" width="96" height="19" rx="3" fill="#C62828" stroke="#C62828" stroke-width="1"/>
-<text x="268" y="18.1" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">■ STOP LAP</text>
-<rect x="134" y="27" width="182" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="225" y="41.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">▶ Run supervised test lap</text>
-<rect x="134" y="50" width="182" height="54" rx="0" fill="#2B2B2B" stroke="#2B2B2B" stroke-width="1"/>
-<text x="140" y="65" font-size="13" text-anchor="start" font-weight="400" fill="#A9B7C6" font-family="Consolas,monospace">The live lap is</text>
-<text x="140" y="81" font-size="13" text-anchor="start" font-weight="400" fill="#A9B7C6" font-family="Consolas,monospace">refused. Nothing was</text>
-<text x="140" y="97" font-size="13" text-anchor="start" font-weight="400" fill="#A9B7C6" font-family="Consolas,monospace">opened or sent.</text>
-<rect x="134" y="108" width="89" height="48" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="138" y="123" font-size="13" text-anchor="start" font-weight="600" fill="#202020">CSB1</text>
-<text x="138" y="143" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">← power on</text>
-<rect x="227" y="108" width="89" height="48" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="231" y="123" font-size="13" text-anchor="start" font-weight="600" fill="#202020">SENSORS</text>
-<text x="231" y="143" font-size="13" text-anchor="start" font-weight="400" fill="#1A7F37">B1 OCC.</text>
-</svg>
-<rect x="680.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="680" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="713" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Test bench:</tspan><tspan font-weight="400"> starts the supervised test lap</tspan></text>
-<circle cx="713" cy="278.31" r="2.6" fill="#0000dd"/>
-<text x="720" y="282.71" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Separate program:</tspan><tspan font-weight="400"> checklist, typed ON and GO</tspan></text>
-<circle cx="713" cy="294.03" r="2.6" fill="#0000dd"/>
-<text x="720" y="298.43" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Live readings:</tspan><tspan font-weight="400"> shown beside it</tspan></text>
-<text x="680" y="318.14" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="713" cy="313.74" r="2.6" fill="#0000dd"/>
-<text x="720" y="318.14" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Live laps:</tspan><tspan font-weight="400"> refused at present</tspan></text>
-<circle cx="713" cy="329.46" r="2.6" fill="#0000dd"/>
-<text x="720" y="333.86" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Condition:</tspan><tspan font-weight="400"> turnout positions confirmed and</tspan></text>
-<text x="720" y="349.57" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">short circuits corrected</tspan></text>
-<circle cx="713" cy="360.89" r="2.6" fill="#0000dd"/>
-<text x="720" y="365.29" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">STOP LAP:</tspan><tspan font-weight="400"> starts the stop sequence</tspan></text>
-<circle cx="713" cy="376.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="381" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">During a lap:</tspan><tspan font-weight="400"> visible to, usable by everyone</tspan></text>
-<circle cx="11" cy="403" r="11" fill="#0000dd"/>
-<text x="11" y="407.7" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">9</text>
-<text x="28" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Users &amp; totals</text>
-<rect x="227.396" y="393" width="92.6042" height="20" rx="10" fill="#f3e4fb" stroke="#b45fe0" stroke-width="1.5"/>
-<text x="273.698" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#2f3034">Administrator</text>
-<svg x="0" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="68" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="38" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Add user…</text>
-<text x="118" y="18" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Show</text>
-<rect x="150" y="4" width="74" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="187" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Everyone ▾</text>
-<rect x="4" y="27" width="220" height="78" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Name</text>
-<text x="58" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Category</text>
-<text x="113" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">This week</text>
-<text x="179" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">All time</text>
-<text x="8" y="59.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 1</text>
-<text x="58" y="59.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest</text>
-<text x="113" y="59.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">4</text>
-<text x="179" y="59.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">8</text>
-<text x="8" y="77" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 2</text>
-<text x="58" y="77" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Our org.</text>
-<text x="113" y="77" font-size="13" text-anchor="start" font-weight="400" fill="#202020">3</text>
-<text x="179" y="77" font-size="13" text-anchor="start" font-weight="400" fill="#202020">9</text>
-<text x="8" y="94.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Guest 3</text>
-<text x="58" y="94.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Special</text>
-<text x="113" y="94.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">1</text>
-<text x="179" y="94.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">2</text>
-<path d="M8 46H220" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<rect x="4" y="109" width="220" height="47" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="124" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Edit Guest 1</text>
-<rect x="8" y="132" width="56" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="36" y="146.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Rename</text>
-<rect x="68" y="132" width="72" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="104" y="146.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Correction</text>
-<rect x="144" y="132" width="58" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="173" y="146.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Delete…</text>
-<rect x="228" y="4" width="88" height="76" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="232" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">BACKUPS</text>
-<text x="232" y="34" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">daily copy</text>
-<rect x="232" y="38" width="80" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="272" y="52.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Backup now</text>
-<rect x="232" y="59" width="80" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="272" y="73.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Restore…</text>
-<rect x="228" y="84" width="88" height="72" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="232" y="99" font-size="13" text-anchor="start" font-weight="600" fill="#202020">CHANGES</text>
-<text x="232" y="116" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">who, when,</text>
-<text x="232" y="132" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">before and</text>
-<text x="232" y="148" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">after</text>
-</svg>
-<rect x="0.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="0" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="33" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="597" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Records:</tspan><tspan font-weight="400"> names, categories and beer totals</tspan></text>
-<circle cx="33" cy="608.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="613" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Also:</tspan><tspan font-weight="400"> backups and the log of changes</tspan></text>
-<text x="0" y="633" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="33" cy="628.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="633" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can add, rename, delete</tspan><tspan font-weight="400"> users</tspan></text>
-<circle cx="33" cy="644.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="649" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can set</tspan><tspan font-weight="400"> a category or e-mail</tspan></text>
-<circle cx="33" cy="660.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="665" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can correct</tspan><tspan font-weight="400"> a total, with a reason</tspan></text>
-<circle cx="33" cy="676.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="681" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can save or restore</tspan><tspan font-weight="400"> a backup</tspan></text>
-<circle cx="33" cy="692.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="697" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">A change</tspan><tspan font-weight="400"> that cannot be logged is not made</tspan></text>
-<circle cx="351" cy="403" r="11" fill="#0000dd"/>
-<text x="351" y="407.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">10</text>
-<text x="368" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Roster</text>
-<rect x="567.396" y="393" width="92.6042" height="20" rx="10" fill="#f3e4fb" stroke="#b45fe0" stroke-width="1.5"/>
-<text x="613.698" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#2f3034">Administrator</text>
-<svg x="340" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="17" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ROSTER</text>
-<text x="60" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Priority: 1 is highest</text>
-<rect x="4" y="24" width="200" height="86" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="42" y="39" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">ID</text>
-<text x="78" y="39" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">TYPE</text>
-<text x="199" y="39" font-size="13" text-anchor="end" font-weight="600" fill="#6f6f6f">Priority</text>
-<path d="M4 43H204" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<rect x="8" y="49" width="30" height="8" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<rect x="29" y="45" width="7" height="5" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<circle cx="14" cy="58.5" r="2.4" fill="#444"/>
-<circle cx="32" cy="58.5" r="2.4" fill="#444"/>
-<text x="42" y="57" font-size="13" text-anchor="start" font-weight="400" fill="#202020">6313</text>
-<text x="78" y="57" font-size="13" text-anchor="start" font-weight="600" fill="#202020">PRECIOUS CARGO</text>
-<text x="196" y="57" font-size="13" text-anchor="end" font-weight="600" fill="#202020">1</text>
-<rect x="8" y="65" width="30" height="8" rx="1" fill="#2456B8" stroke="none" stroke-width="0"/>
-<rect x="29" y="61" width="7" height="5" rx="1" fill="#2456B8" stroke="none" stroke-width="0"/>
-<circle cx="14" cy="74.5" r="2.4" fill="#444"/>
-<circle cx="32" cy="74.5" r="2.4" fill="#444"/>
-<text x="42" y="73" font-size="13" text-anchor="start" font-weight="400" fill="#202020">3176</text>
-<text x="78" y="73" font-size="13" text-anchor="start" font-weight="600" fill="#202020">PRECIOUS CARGO</text>
-<text x="196" y="73" font-size="13" text-anchor="end" font-weight="600" fill="#202020">1</text>
-<rect x="8" y="81" width="30" height="8" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<rect x="29" y="77" width="7" height="5" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<circle cx="14" cy="90.5" r="2.4" fill="#444"/>
-<circle cx="32" cy="90.5" r="2.4" fill="#444"/>
-<text x="42" y="89" font-size="13" text-anchor="start" font-weight="400" fill="#202020">645</text>
-<text x="78" y="89" font-size="13" text-anchor="start" font-weight="600" fill="#202020">FREIGHT</text>
-<text x="196" y="89" font-size="13" text-anchor="end" font-weight="600" fill="#202020">2</text>
-<rect x="8" y="97" width="30" height="8" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<rect x="29" y="93" width="7" height="5" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<circle cx="14" cy="106.5" r="2.4" fill="#444"/>
-<circle cx="32" cy="106.5" r="2.4" fill="#444"/>
-<text x="42" y="105" font-size="13" text-anchor="start" font-weight="400" fill="#202020">688</text>
-<text x="78" y="105" font-size="13" text-anchor="start" font-weight="600" fill="#202020">FREIGHT</text>
-<text x="196" y="105" font-size="13" text-anchor="end" font-weight="600" fill="#202020">2</text>
-<rect x="4" y="114" width="200" height="42" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="128" font-size="13" text-anchor="start" font-weight="600" fill="#202020">PRIORITY OF EACH TYPE</text>
-<text x="8" y="148" font-size="13" text-anchor="start" font-weight="600" fill="#202020">FREIGHT</text>
-<rect x="61" y="133" width="28" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="75" y="147.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">2 ▾</text>
-<rect x="92" y="133" width="110" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="147" y="147.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Save type priorities</text>
-<rect x="208" y="4" width="108" height="152" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<rect x="228" y="26" width="66" height="17.6" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<rect x="274.2" y="17.2" width="15.4" height="11" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<circle cx="241.2" cy="46.900000000000006" r="5.28" fill="#444"/>
-<circle cx="280.8" cy="46.900000000000006" r="5.28" fill="#444"/>
-<text x="213" y="72" font-size="13" text-anchor="start" font-weight="600" fill="#202020">6313</text>
-<text x="213" y="89" font-size="13" text-anchor="start" font-weight="400" fill="#0B6E99">EMD SD40-2</text>
-<text x="213" y="106" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Built 1973</text>
-<text x="213" y="124" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">TYPE</text>
-<rect x="213" y="130" width="98" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="262" y="144.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">PRECIOUS… ▾</text>
-</svg>
-<rect x="340.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="340" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="373" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="597" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Locomotives:</tspan><tspan font-weight="400"> history, type and priority</tspan></text>
-<circle cx="373" cy="607.89" r="2.6" fill="#0000dd"/>
-<text x="380" y="612.29" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Priority:</tspan><tspan font-weight="400"> decides which train is to give way, once</tspan></text>
-<text x="380" y="627.57" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">train control is in service</tspan></text>
-<circle cx="373" cy="638.46" r="2.6" fill="#0000dd"/>
-<text x="380" y="642.86" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">PRECIOUS CARGO:</tspan><tspan font-weight="400"> beer</tspan></text>
-<text x="340" y="662.14" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="373" cy="657.74" r="2.6" fill="#0000dd"/>
-<text x="380" y="662.14" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can</tspan><tspan font-weight="400"> change types and priorities</tspan></text>
-<circle cx="373" cy="673.03" r="2.6" fill="#0000dd"/>
-<text x="380" y="677.43" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Each change:</tspan><tspan font-weight="400"> logged</tspan></text>
-<circle cx="373" cy="688.31" r="2.6" fill="#0000dd"/>
-<text x="380" y="692.71" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Trains:</tspan><tspan font-weight="400"> none is moved</tspan></text>
-<circle cx="373" cy="703.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="708" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Everyone:</tspan><tspan font-weight="400"> view-only copy (panel 13)</tspan></text>
-<circle cx="691" cy="403" r="11" fill="#0000dd"/>
-<text x="691" y="407.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">11</text>
-<text x="708" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">cirKITT Designer</text>
-<rect x="927.842" y="393" width="72.1577" height="20" rx="10" fill="#e01f2d" stroke="#e01f2d" stroke-width="1.5"/>
-<text x="963.921" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Developer</text>
-<svg x="680" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="15" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">cirKITT DESIGNER · DEVELOPER MODE</text>
-<rect x="4" y="21" width="51.089" height="20" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="29.5445" y="35.5" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">Design</text>
-<rect x="55.089" y="21" width="62.62" height="20" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="86.399" y="35.5" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Simulate</text>
-<rect x="117.709" y="21" width="42.002" height="20" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="138.71" y="35.5" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Build</text>
-<rect x="159.711" y="21" width="37.231" height="20" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="178.326" y="35.5" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Test</text>
-<rect x="196.942" y="21" width="38.024" height="20" rx="0" fill="#eceae8" stroke="#c9c9ce" stroke-width="1"/>
-<text x="215.954" y="35.5" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">LIVE</text>
-<rect x="244.966" y="21" width="71.034" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="280.483" y="35.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Edit draft</text>
-<rect x="4" y="45" width="146" height="66" fill="#fff" stroke="#c9c9ce"/><rect x="8" y="53" width="48" height="50" rx="2" fill="#fff" stroke="#5f5f5f" stroke-width="1.4"/><text x="32" y="82" text-anchor="middle" font-weight="600" font-size="13" fill="#202020">Supply</text><rect x="104" y="53" width="42" height="50" rx="2" fill="#fff" stroke="#5f5f5f" stroke-width="1.4"/><text x="125" y="82" text-anchor="middle" font-weight="600" font-size="13" fill="#202020">Hut</text>
-<path d="M56 60H104" fill="none" stroke="#C62828" stroke-width="4"/>
-<path d="M56 73H104" fill="none" stroke="#111" stroke-width="4"/>
-<path d="M56 86H104" fill="none" stroke="#1A7F37" stroke-width="2"/>
-<path d="M56 97H104" fill="none" stroke="#E69500" stroke-width="2" stroke-dasharray="5 3"/>
-<rect x="154" y="45" width="162" height="66" fill="#fff" stroke="#c9c9ce"/><text x="158" y="58" font-weight="600" font-size="13" fill="#202020">Scope</text><text x="312" y="58" text-anchor="end" font-size="13" fill="#6f6f6f">simulated, 12 V</text>
-<g stroke="#e0e0e0" stroke-width="1"><path d="M158.0 63V107"/><path d="M173.4 63V107"/><path d="M188.8 63V107"/><path d="M204.2 63V107"/><path d="M219.6 63V107"/><path d="M235.0 63V107"/><path d="M250.4 63V107"/><path d="M265.8 63V107"/><path d="M281.2 63V107"/><path d="M296.6 63V107"/><path d="M312.0 63V107"/><path d="M158 63H312"/><path d="M158 74H312"/><path d="M158 85H312"/><path d="M158 96H312"/><path d="M158 107H312"/></g><path d="M158 85H312" stroke="#b2b2b2"/>
-<path d="M158 98V72H175.9V98H193.7V72H211.6V98H229.5V72H247.3V98H265.2V72H283.0V98H300.9V72H312.0" fill="none" stroke="#1a9933" stroke-width="1.8"/>
-<rect x="4" y="115" width="312" height="41" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Wire</text>
-<text x="54" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">From</text>
-<text x="108" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">To</text>
-<text x="148" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Colour</text>
-<text x="204" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Gauge</text>
-<text x="262" y="129" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Checks</text>
-<text x="8" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">W1</text>
-<text x="54" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Supply</text>
-<text x="108" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Hut</text>
-<text x="148" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">red</text>
-<text x="204" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">18 AWG</text>
-<text x="262" y="147" font-size="13" text-anchor="start" font-weight="600" fill="#1A7F37">OK</text>
-<path d="M8 133H312" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-</svg>
-<rect x="680.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="680" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="713" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="597" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Wiring tool:</tspan><tspan font-weight="400"> draws each wire</tspan></text>
-<circle cx="713" cy="607.89" r="2.6" fill="#0000dd"/>
-<text x="720" y="612.29" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Checks:</tspan><tspan font-weight="400"> loads and rules, on planned values</tspan></text>
-<circle cx="713" cy="623.17" r="2.6" fill="#0000dd"/>
-<text x="720" y="627.57" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Prepares</tspan><tspan font-weight="400"> wire lists,</tspan><tspan font-weight="600"> guides</tspan><tspan font-weight="400"> wiring tests</tspan></text>
-<circle cx="713" cy="638.46" r="2.6" fill="#0000dd"/>
-<text x="720" y="642.86" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">LIVE page:</tspan><tspan font-weight="400"> wiring coloured by readings received</tspan></text>
-<circle cx="713" cy="653.74" r="2.6" fill="#0000dd"/>
-<text x="720" y="658.14" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Scope:</tspan><tspan font-weight="400"> simulates the track signal, not a</tspan></text>
-<text x="720" y="673.43" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">measurement</tspan></text>
-<text x="680" y="692.71" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="713" cy="688.31" r="2.6" fill="#0000dd"/>
-<text x="720" y="692.71" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Can</tspan><tspan font-weight="400"> edit a draft and export files</tspan></text>
-<circle cx="713" cy="703.6" r="2.6" fill="#0000dd"/>
-<text x="720" y="708" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Unchanged:</tspan><tspan font-weight="400"> project files and equipment</tspan></text>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHO MAY DO WHAT?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Everyone may look, order and stop a test lap. Changes need a password.</text>
+<text x="0.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start"></text>
+<text x="190.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">May</text>
+<text x="740.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Access ends</text>
+<path d="M0 164H1000" stroke="#dcdde1"/><text x="0.0" y="200.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Everyone</text>
+<text x="190.0" y="200.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">see nine panels, place and cancel orders,</text>
+<text x="190.0" y="223.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">mute the sound, stop a running test lap</text>
+<text x="740.0" y="200.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">no password needed</text>
+<path d="M0 245H1000" stroke="#dcdde1"/><text x="0.0" y="281.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Administrator</text>
+<text x="190.0" y="281.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">also: edit names, totals and locomotives,</text>
+<text x="190.0" y="304.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">choose the places in use, clear a halt</text>
+<text x="740.0" y="281.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">after 15 min without use</text>
+<path d="M0 326H1000" stroke="#dcdde1"/><text x="0.0" y="362.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Developer</text>
+<text x="190.0" y="362.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">also: open the test panel and the wiring tool,</text>
+<text x="190.0" y="385.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">start a test lap (refused at present)</text>
+<text x="740.0" y="362.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">after 10 min without use,</text>
+<text x="740.0" y="385.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">60 min at most</text>
+<path d="M0 407H1000" stroke="#dcdde1"/><text x="0.0" y="443.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Remote connection</text>
+<text x="190.0" y="443.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">only look, and stop a running test lap</text>
+<text x="740.0" y="443.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">when disconnected</text>
+<path d="M0 465H1000" stroke="#dcdde1"/><text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Halt: the program holds every automatic movement because it cannot tell where a train is.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Every change by an administrator is logged. If it cannot be logged, it is not made.</text>
 </svg></section>
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: PANELS AND THEIR ROLE, 4 OF 4</title>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: Which Panels Are Open to Everyone?</title>
 <rect width="1000" height="715" fill="#fff"/>
-<text x="0" y="24" font-size="26" fill="#6c6d6f">KITT LINK: PANELS AND THEIR ROLE</text>
-<text x="1000" y="24" font-size="16" text-anchor="end" fill="#6c6d6f">4 of 4</text>
-<text x="0" y="48" font-size="14">Simplified drawings, not screen captures. All names and readings are examples. Windows 12 and 13 exist; dashed panels 14 to 17 are written and await approval.</text>
-<circle cx="11" cy="73" r="11" fill="#0000dd"/>
-<text x="11" y="77.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">12</text>
-<text x="28" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Throttle Window</text>
-<rect x="208.262" y="63" width="111.738" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="264.131" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Separate window</text>
-<svg x="0" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="8" y="14" width="27" height="7.2" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<rect x="26.9" y="10.4" width="6.3" height="4.5" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<circle cx="13.4" cy="22.55" r="2.16" fill="#444"/>
-<circle cx="29.6" cy="22.55" r="2.16" fill="#444"/>
-<text x="42" y="21" font-size="16" text-anchor="start" font-weight="600" fill="#202020">6313</text>
-<rect x="84" y="7" width="60" height="18" rx="0" fill="#FFD54F" stroke="#FFD54F" stroke-width="1"/>
-<text x="114" y="20.5" font-size="13" text-anchor="middle" font-weight="600" fill="#000">DRY RUN</text>
-<rect x="4" y="31" width="67" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="37.5" y="45.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">SEMI-AUTO</text>
-<rect x="74" y="31" width="87" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="117.5" y="45.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">FULL CONTROL</text>
-<rect x="164" y="31" width="44" height="19" rx="3" fill="#eceae8" stroke="#b6b6bb" stroke-width="1"/>
-<text x="186" y="45.1" font-size="13" text-anchor="middle" font-weight="400" fill="#999">DEBUG</text>
-<text x="4" y="68" font-size="13" text-anchor="start" font-weight="600" fill="#202020">SPEED</text>
-<path d="M50 64H208" fill="none" stroke="#b6b6bb" stroke-width="4"/>
-<circle cx="80" cy="64" r="6" fill="#fff" stroke="#777"/>
-<text x="4" y="88" font-size="13" text-anchor="start" font-weight="600" fill="#0B6E99">Forward</text>
-<text x="56" y="88" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Reverse</text>
-<rect x="116" y="75" width="92" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="162" y="89.1" font-size="13" text-anchor="middle" font-weight="600" fill="#202020">STOP</text>
-<rect x="4" y="98" width="204" height="24" rx="3" fill="#C62828" stroke="#C62828" stroke-width="1"/>
-<text x="106" y="115" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">EMERGENCY STOP</text>
-<text x="4" y="137" font-size="13" text-anchor="start" font-weight="600" fill="#202020">WOULD SEND (dry run)</text>
-<text x="4" y="153" font-size="13" text-anchor="start" font-weight="400" fill="#0B6E99">loco 6313, speed 8</text>
-<path d="M214 4V156" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<text x="219" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LAYOUT</text>
-<text x="271" y="18" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">live</text>
-<rect x="219" y="30.66" width="95.04" height="49.5" rx="2" fill="#F1EFE8" stroke="#888780" stroke-width="1"/>
-<path d="M244.7 32.0A21.8 21.8 0 0 0 244.7 75.5" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M288.3 32.0A21.8 21.8 0 0 1 288.3 75.5" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M244.7 32.0H255.6" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M277.4 32.0H288.3" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M256.0 32.0H277.1" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M256.0 35.9H277.1" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M245.7 32.0L255.6 35.9M277.4 35.9L287.3 32.0" fill="none" stroke="#B9B7AF" stroke-width="1.4" stroke-dasharray="3 2"/>
-<path d="M255.8 28.0V36.0" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M277.2 28.0V36.0" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M244.7 75.5H255.6" fill="none" stroke="#0000DD" stroke-width="2.4"/>
-<path d="M277.4 75.5H288.3" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M256.0 75.5H277.1" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M256.0 71.6H277.1" fill="none" stroke="#C4C4F4" stroke-width="2.4"/>
-<path d="M245.7 75.5L255.6 71.6M277.4 71.6L287.3 75.5" fill="none" stroke="#B9B7AF" stroke-width="1.4" stroke-dasharray="3 2"/>
-<path d="M255.8 71.5V79.5" fill="none" stroke="#111" stroke-width="1.6"/>
-<path d="M277.2 71.5V79.5" fill="none" stroke="#111" stroke-width="1.6"/>
-<text x="267" y="59" font-size="13" text-anchor="middle" font-weight="600" fill="#8E24AA">6313</text>
-<text x="219" y="106" font-size="13" text-anchor="start" font-weight="400" fill="#B45309">next block</text>
-<text x="219" y="122" font-size="13" text-anchor="start" font-weight="400" fill="#B45309">occupied:</text>
-<text x="219" y="138" font-size="13" text-anchor="start" font-weight="400" fill="#B45309">speed-up refused</text>
-</svg>
-<rect x="0.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="0" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="33" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Hand control</tspan><tspan font-weight="400"> of one locomotive</tspan></text>
-<circle cx="33" cy="278.31" r="2.6" fill="#0000dd"/>
-<text x="40" y="282.71" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Opens</tspan><tspan font-weight="400"> by a double-click on a train</tspan></text>
-<circle cx="33" cy="294.03" r="2.6" fill="#0000dd"/>
-<text x="40" y="298.43" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Screen:</tspan><tspan font-weight="400"> controls at left, track layout at right</tspan></text>
-<text x="0" y="318.14" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="33" cy="313.74" r="2.6" fill="#0000dd"/>
-<text x="40" y="318.14" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Everyone:</tspan><tspan font-weight="400"> trial mode only</tspan></text>
-<circle cx="33" cy="329.46" r="2.6" fill="#0000dd"/>
-<text x="40" y="333.86" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Commands:</tspan><tspan font-weight="400"> listed, not sent</tspan></text>
-<circle cx="33" cy="345.17" r="2.6" fill="#0000dd"/>
-<text x="40" y="349.57" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Both stop buttons:</tspan><tspan font-weight="400"> also listed, not sent</tspan></text>
-<circle cx="33" cy="360.89" r="2.6" fill="#0000dd"/>
-<text x="40" y="365.29" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Full control:</tspan><tspan font-weight="400"> needs a password</tspan></text>
-<circle cx="33" cy="376.6" r="2.6" fill="#0000dd"/>
-<text x="40" y="381" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Debug:</tspan><tspan font-weight="400"> administrator mode, typed confirmation</tspan></text>
-<circle cx="351" cy="73" r="11" fill="#0000dd"/>
-<text x="351" y="77.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">13</text>
-<text x="368" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">View-Only Windows</text>
-<rect x="542.075" y="63" width="117.925" height="20" rx="10" fill="#0000dd" stroke="#0000dd" stroke-width="1.5"/>
-<text x="601.038" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Separate windows</text>
-<svg x="340" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="182" height="152" rx="0" fill="#fff" stroke="#8a8a8a" stroke-width="1"/>
-<rect x="4" y="4" width="182" height="19" rx="0" fill="#e3e2e0" stroke="#8a8a8a" stroke-width="1"/>
-<text x="9" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Roster (view only)</text>
-<rect x="9" y="36" width="30" height="8" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<rect x="30" y="32" width="7" height="5" rx="1" fill="#1E2F6B" stroke="none" stroke-width="0"/>
-<circle cx="15" cy="45.5" r="2.4" fill="#444"/>
-<circle cx="33" cy="45.5" r="2.4" fill="#444"/>
-<text x="45" y="44" font-size="13" text-anchor="start" font-weight="600" fill="#202020">6313</text>
-<text x="80" y="44" font-size="13" text-anchor="start" font-weight="400" fill="#202020">PRECIOUS CARGO</text>
-<rect x="9" y="58" width="30" height="8" rx="1" fill="#2456B8" stroke="none" stroke-width="0"/>
-<rect x="30" y="54" width="7" height="5" rx="1" fill="#2456B8" stroke="none" stroke-width="0"/>
-<circle cx="15" cy="67.5" r="2.4" fill="#444"/>
-<circle cx="33" cy="67.5" r="2.4" fill="#444"/>
-<text x="45" y="66" font-size="13" text-anchor="start" font-weight="600" fill="#202020">3176</text>
-<text x="80" y="66" font-size="13" text-anchor="start" font-weight="400" fill="#202020">PRECIOUS CARGO</text>
-<rect x="9" y="80" width="30" height="8" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<rect x="30" y="76" width="7" height="5" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<circle cx="15" cy="89.5" r="2.4" fill="#444"/>
-<circle cx="33" cy="89.5" r="2.4" fill="#444"/>
-<text x="45" y="88" font-size="13" text-anchor="start" font-weight="600" fill="#202020">645</text>
-<text x="80" y="88" font-size="13" text-anchor="start" font-weight="400" fill="#202020">FREIGHT</text>
-<rect x="9" y="102" width="30" height="8" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<rect x="30" y="98" width="7" height="5" rx="1" fill="#1F5C3A" stroke="none" stroke-width="0"/>
-<circle cx="15" cy="111.5" r="2.4" fill="#444"/>
-<circle cx="33" cy="111.5" r="2.4" fill="#444"/>
-<text x="45" y="110" font-size="13" text-anchor="start" font-weight="600" fill="#202020">688</text>
-<text x="80" y="110" font-size="13" text-anchor="start" font-weight="400" fill="#202020">FREIGHT</text>
-<rect x="134" y="133" width="46" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="157" y="147.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Close</text>
-<rect x="192" y="4" width="124" height="152" rx="0" fill="#fff" stroke="#8a8a8a" stroke-width="1"/>
-<rect x="192" y="4" width="124" height="19" rx="0" fill="#e3e2e0" stroke="#8a8a8a" stroke-width="1"/>
-<text x="196" y="18" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Where this sensor…</text>
-<text x="196" y="39" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Detector B1</text>
-<text x="196" y="58" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Wiring diagram</text>
-<rect x="196" y="62" width="114" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="253" y="76.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Go to System</text>
-<text x="196" y="94" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Logic</text>
-<rect x="196" y="98" width="114" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="253" y="112.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Open file</text>
-<text x="196" y="130" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">Routes</text>
-<rect x="196" y="134" width="114" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="253" y="148.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Go to Schedule</text>
-</svg>
-<rect x="340.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="340" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="373" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Two</tspan><tspan font-weight="400"> reference windows</tspan></text>
-<circle cx="373" cy="278.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="283" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Roster:</tspan><tspan font-weight="400"> the locomotives, without edit controls</tspan></text>
-<circle cx="373" cy="294.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="299" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Where this sensor is used:</tspan><tspan font-weight="400"> wiring, logic, routes</tspan></text>
-<text x="380" y="315" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">and board programs that name it</tspan></text>
-<circle cx="373" cy="326.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="331" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Purpose:</tspan><tspan font-weight="400"> consulted before a change</tspan></text>
-<circle cx="373" cy="342.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="347" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Listed file:</tspan><tspan font-weight="400"> opens in a read-only view</tspan></text>
-<text x="340" y="367" font-size="13" font-weight="600" fill="#0000dd">Use</text>
-<circle cx="373" cy="362.6" r="2.6" fill="#0000dd"/>
-<text x="380" y="367" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Everyone:</tspan><tspan font-weight="400"> view only</tspan></text>
-<circle cx="691" cy="73" r="11" fill="#0000dd"/>
-<text x="691" y="77.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">14</text>
-<text x="708" y="78.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Alarms</text>
-<rect x="906.00" y="63" width="94" height="20" rx="10" fill="#fff" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="953" y="77.6" font-size="13" text-anchor="middle" font-weight="600" fill="#6c6d6f">TO APPROVE</text>
-<svg x="680" y="89" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="17" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ALARMS</text>
-<text x="60" y="17" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Show: Active</text>
-<rect x="224" y="4" width="92" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="270" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Acknowledge…</text>
-<rect x="4" y="27" width="312" height="84" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Severity</text>
-<text x="76" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">State</text>
-<text x="146" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Alarm</text>
-<text x="262" y="42" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">Source</text>
-<text x="8" y="58.5" font-size="13" text-anchor="start" font-weight="600" fill="#C62828">CRITICAL</text>
-<text x="76" y="58.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">ACTIVE</text>
-<text x="146" y="58.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Track overload</text>
-<text x="262" y="58.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">CSB1</text>
-<text x="8" y="75" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">WARNING</text>
-<text x="76" y="75" font-size="13" text-anchor="start" font-weight="400" fill="#202020">ACTIVE</text>
-<text x="146" y="75" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Link silent 2 min</text>
-<text x="262" y="75" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Mega</text>
-<text x="8" y="91.5" font-size="13" text-anchor="start" font-weight="600" fill="#B45309">WARNING</text>
-<text x="76" y="91.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">CLEARED</text>
-<text x="146" y="91.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Section unknown</text>
-<text x="262" y="91.5" font-size="13" text-anchor="start" font-weight="400" fill="#202020">logic</text>
-<text x="8" y="108" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">INFO</text>
-<text x="76" y="108" font-size="13" text-anchor="start" font-weight="400" fill="#202020">HAPPENED</text>
-<text x="146" y="108" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Board restarted</text>
-<text x="262" y="108" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Mega</text>
-<path d="M8 46H312" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<rect x="4" y="115" width="312" height="41" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="8" y="130" font-size="13" text-anchor="start" font-weight="600" fill="#202020">What to do:</text>
-<text x="78" y="130" font-size="13" text-anchor="start" font-weight="400" fill="#202020">switch track power off; look for</text>
-<text x="8" y="147" font-size="13" text-anchor="start" font-weight="400" fill="#202020">a derailment or metal on the rails.</text>
-</svg>
-<rect x="680.5" y="89.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="680" y="267" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="738" cy="262.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="267" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">One list:</tspan><tspan font-weight="400"> every fault from all sources</tspan></text>
-<circle cx="738" cy="278.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="283" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Each fault:</tspan><tspan font-weight="400"> time, source and action</tspan></text>
-<circle cx="738" cy="294.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="299" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Header:</tspan><tspan font-weight="400"> fault count on every tab</tspan></text>
-<circle cx="738" cy="310.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="315" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Required</tspan><tspan font-weight="400"> before the first live run</tspan></text>
-<text x="680" y="335" font-size="13" font-weight="600" fill="#0000dd">Use, as</text>
-<text x="680" y="351" font-size="13" font-weight="600" fill="#0000dd">written</text>
-<circle cx="738" cy="330.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="335" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Everyone:</tspan><tspan font-weight="400"> can view</tspan></text>
-<circle cx="738" cy="346.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="351" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Marking as seen:</tspan><tspan font-weight="400"> resets nothing on layout</tspan></text>
-<circle cx="738" cy="362.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="367" font-size="14" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Who may mark:</tspan><tspan font-weight="400"> everyone, to be confirmed</tspan></text>
-<circle cx="11" cy="403" r="11" fill="#0000dd"/>
-<text x="11" y="407.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">15</text>
-<text x="28" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Stop Reason and Call-Out</text>
-<rect x="226.00" y="393" width="94" height="20" rx="10" fill="#fff" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="273" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#6c6d6f">TO APPROVE</text>
-<svg x="0" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<rect x="4" y="4" width="312" height="62" rx="3" fill="#C62828" stroke="#C62828" stroke-width="1"/>
-<text x="14" y="28" font-size="18" text-anchor="start" font-weight="600" fill="#fff">STOPPED: WALL LIFT</text>
-<text x="14" y="51" font-size="16" text-anchor="start" font-weight="400" fill="#fff">Hand beam blocked</text>
-<text x="8" y="86" font-size="13" text-anchor="start" font-weight="600" fill="#6f6f6f">First step</text>
-<text x="8" y="103" font-size="14" text-anchor="start" font-weight="400" fill="#202020">Look at the platform, keep hands out.</text>
-<text x="8" y="125" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Trains held · machines off, brakes on</text>
-<rect x="8" y="133" width="90" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="53" y="147.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Acknowledge</text>
-<text x="108" y="147" font-size="13" text-anchor="start" font-weight="600" fill="#C62828">reset only at the machine</text>
-</svg>
-<rect x="0.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="0" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="58" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="65" y="597" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">After a stop:</tspan><tspan font-weight="400"> reason, location and first step</tspan></text>
-<circle cx="58" cy="608.6" r="2.6" fill="#0000dd"/>
-<text x="65" y="613" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Together with:</tspan><tspan font-weight="400"> lamps, a sounder and a message</tspan></text>
-<text x="65" y="629" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">to the operator</tspan></text>
-<text x="0" y="649" font-size="13" font-weight="600" fill="#0000dd">Use, as</text>
-<text x="0" y="665" font-size="13" font-weight="600" fill="#0000dd">written</text>
-<circle cx="58" cy="644.6" r="2.6" fill="#0000dd"/>
-<text x="65" y="649" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Visible</tspan><tspan font-weight="400"> to everyone, for the operator</tspan></text>
-<circle cx="58" cy="660.6" r="2.6" fill="#0000dd"/>
-<text x="65" y="665" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Acknowledging:</tspan><tspan font-weight="400"> ends the reminders only</tspan></text>
-<circle cx="58" cy="676.6" r="2.6" fill="#0000dd"/>
-<text x="65" y="681" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Reset and restart:</tspan><tspan font-weight="400"> at the machine</tspan></text>
-<circle cx="351" cy="403" r="11" fill="#0000dd"/>
-<text x="351" y="407.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">16</text>
-<text x="368" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Orders: Place and Clock</text>
-<rect x="566.00" y="393" width="94" height="20" rx="10" fill="#fff" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="613" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#6c6d6f">TO APPROVE</text>
-<svg x="340" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="17" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ORDER TO</text>
-<rect x="70" y="4" width="34" height="19" rx="3" fill="#0000dd" stroke="#0000dd" stroke-width="1"/>
-<text x="87" y="18.1" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">B</text>
-<rect x="108" y="4" width="34" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="125" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">C</text>
-<rect x="146" y="4" width="34" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="163" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">D</text>
-<rect x="184" y="4" width="56" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="212" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Nelson</text>
-<text x="248" y="18" font-size="13" text-anchor="start" font-weight="400" fill="#202020">1 can</text>
-<rect x="4" y="28" width="312" height="64" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="9" y="43" font-size="13" text-anchor="start" font-weight="600" fill="#202020">Guest 1, to B</text>
-<text x="9" y="72" font-size="24" text-anchor="start" font-weight="600" fill="#202020">2:10</text>
-<text x="60" y="72" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">layout time</text>
-<text x="9" y="87" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">1:87 time and distance in km</text>
-<rect x="238" y="48" width="70" height="19" rx="3" fill="#f6f5f4" stroke="#b6b6bb" stroke-width="1"/>
-<text x="273" y="62.1" font-size="13" text-anchor="middle" font-weight="400" fill="#202020">Cancel…</text>
-<text x="4" y="109" font-size="13" text-anchor="start" font-weight="600" fill="#202020">LIFTS</text>
-<text x="4" y="128" font-size="13" text-anchor="start" font-weight="400" fill="#202020">A load</text>
-<text x="108" y="128" font-size="13" text-anchor="start" font-weight="400" fill="#202020">B unload</text>
-<text x="218" y="128" font-size="13" text-anchor="start" font-weight="400" fill="#202020">C unload</text>
-<rect x="50" y="117" width="30" height="14" rx="7" fill="#1A7F37" stroke="none" stroke-width="0"/>
-<circle cx="73" cy="124" r="5.5" fill="#fff"/>
-<rect x="168" y="117" width="30" height="14" rx="7" fill="#1A7F37" stroke="none" stroke-width="0"/>
-<circle cx="191" cy="124" r="5.5" fill="#fff"/>
-<rect x="278" y="117" width="30" height="14" rx="7" fill="#c9c9ce" stroke="none" stroke-width="0"/>
-<circle cx="285" cy="124" r="5.5" fill="#fff"/>
-<text x="4" y="151" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f">All-time distance, for each train and in total</text>
-</svg>
-<rect x="340.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="340" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="398" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="405" y="597" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Panel 6 additions:</tspan><tspan font-weight="400"> button per unloading place</tspan></text>
-<circle cx="398" cy="606.85" r="2.6" fill="#0000dd"/>
-<text x="405" y="611.25" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Delivery clock:</tspan><tspan font-weight="400"> layout time and 1:87 time</tspan></text>
-<circle cx="398" cy="621.1" r="2.6" fill="#0000dd"/>
-<text x="405" y="625.5" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Distance:</tspan><tspan font-weight="400"> total, not measured yet</tspan></text>
-<text x="340" y="643.75" font-size="13" font-weight="600" fill="#0000dd">Use, as</text>
-<text x="340" y="658" font-size="13" font-weight="600" fill="#0000dd">written</text>
-<circle cx="398" cy="639.35" r="2.6" fill="#0000dd"/>
-<text x="405" y="643.75" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Everyone:</tspan><tspan font-weight="400"> can select the place and cancel</tspan></text>
-<circle cx="398" cy="653.6" r="2.6" fill="#0000dd"/>
-<text x="405" y="658" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Lift locations:</tspan><tspan font-weight="400"> administrator can switch off</tspan></text>
-<circle cx="398" cy="667.85" r="2.6" fill="#0000dd"/>
-<text x="405" y="672.25" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Not designed:</tspan><tspan font-weight="400"> return of a loaded can</tspan></text>
-<circle cx="691" cy="403" r="11" fill="#0000dd"/>
-<text x="691" y="407.7" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">17</text>
-<text x="708" y="408.5" font-size="16" text-anchor="start" font-weight="600" fill="#2f3034">Run Mode and E-Stop States</text>
-<rect x="906.00" y="393" width="94" height="20" rx="10" fill="#fff" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="953" y="407.6" font-size="13" text-anchor="middle" font-weight="600" fill="#6c6d6f">TO APPROVE</text>
-<svg x="680" y="419" width="320" height="160" viewBox="0 0 320 160">
-<rect x="0.5" y="0.5" width="319" height="159" rx="0" fill="#fcfcfc" stroke="#fff" stroke-width="0"/>
-<text x="4" y="17" font-size="13" text-anchor="start" font-weight="600" fill="#202020">RUN MODE</text>
-<rect x="78" y="4" width="104" height="19" rx="3" fill="#0000dd" stroke="#0000dd" stroke-width="1"/>
-<text x="130" y="18.1" font-size="13" text-anchor="middle" font-weight="600" fill="#fff">Commissioning</text>
-<rect x="188" y="4" width="112" height="19" rx="3" fill="#eceae8" stroke="#b6b6bb" stroke-width="1"/>
-<text x="244" y="18.1" font-size="13" text-anchor="middle" font-weight="400" fill="#777">Normal: locked</text>
-<rect x="4" y="29" width="154" height="127" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="9" y="44" font-size="13" text-anchor="start" font-weight="600" fill="#202020">ACCEPTANCE</text>
-<text x="9" y="64" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Lift at A</text>
-<text x="152" y="64" font-size="13" text-anchor="end" font-weight="600" fill="#B45309">open</text>
-<text x="9" y="84" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Wall lift at B</text>
-<text x="152" y="84" font-size="13" text-anchor="end" font-weight="600" fill="#B45309">open</text>
-<text x="9" y="104" font-size="13" text-anchor="start" font-weight="400" fill="#202020">E-stops</text>
-<text x="152" y="104" font-size="13" text-anchor="end" font-weight="600" fill="#B45309">open</text>
-<text x="9" y="124" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Operator call</text>
-<text x="152" y="124" font-size="13" text-anchor="end" font-weight="600" fill="#B45309">open</text>
-<text x="9" y="144" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Signature</text>
-<text x="152" y="144" font-size="13" text-anchor="end" font-weight="600" fill="#B45309">open</text>
-<rect x="162" y="29" width="154" height="127" rx="0" fill="#fff" stroke="#c9c9ce" stroke-width="1"/>
-<text x="167" y="44" font-size="13" text-anchor="start" font-weight="600" fill="#202020">E-STOP STATES</text>
-<text x="167" y="64" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Lift at A</text>
-<text x="311" y="64" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">ready</text>
-<text x="167" y="84" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Wall lift at B</text>
-<text x="311" y="84" font-size="13" text-anchor="end" font-weight="600" fill="#C62828">PRESSED</text>
-<text x="167" y="104" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Master stop</text>
-<text x="311" y="104" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">ready</text>
-<text x="167" y="124" font-size="13" text-anchor="start" font-weight="400" fill="#202020">Track power stop</text>
-<text x="311" y="124" font-size="13" text-anchor="end" font-weight="600" fill="#1A7F37">ready</text>
-<text x="167" y="146" font-size="13" text-anchor="start" font-weight="400" fill="#6f6f6f" font-style="italic">indication only</text>
-</svg>
-<rect x="680.5" y="419.5" width="319" height="159" rx="2" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="680" y="597" font-size="13" font-weight="600" fill="#0000dd">Role</text>
-<circle cx="738" cy="592.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="597" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Separates</tspan><tspan font-weight="400"> attended commissioning from</tspan></text>
-<text x="745" y="611.25" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">unattended normal operation</tspan></text>
-<circle cx="738" cy="621.1" r="2.6" fill="#0000dd"/>
-<text x="745" y="625.5" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">E-stops:</tspan><tspan font-weight="400"> which is pressed, indication only</tspan></text>
-<text x="680" y="643.75" font-size="13" font-weight="600" fill="#0000dd">Use, as</text>
-<text x="680" y="658" font-size="13" font-weight="600" fill="#0000dd">written</text>
-<circle cx="738" cy="639.35" r="2.6" fill="#0000dd"/>
-<text x="745" y="643.75" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">For the operator</tspan></text>
-<circle cx="738" cy="653.6" r="2.6" fill="#0000dd"/>
-<text x="745" y="658" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Normal mode:</tspan><tspan font-weight="400"> locked until all tests are</tspan></text>
-<text x="745" y="672.25" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="400">recorded and signed</tspan></text>
-<circle cx="738" cy="682.1" r="2.6" fill="#0000dd"/>
-<text x="745" y="686.5" font-size="13" fill="#2f3034" xml:space="preserve"><tspan font-weight="600">Acceptance list:</tspan><tspan font-weight="400"> proposed, not decided</tspan></text>
-<path d="M0 693H1000" fill="none" stroke="#c9c9ce" stroke-width="1"/>
-<text x="0" y="709" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">Panels 14 to 17: lifts, hatches, e-stops and call-out have no source yet. Also planned: graphical control view; speed and stop requests to a supervised drive; lift test mode.</text>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHICH PANELS ARE OPEN TO EVERYONE?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Nine panels. Alarms and Run mode are new, and Orders has new functions.</text>
+<path d="M0 100H1000" stroke="#dcdde1"/><text x="0.0" y="133.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Monitor</text>
+<text x="170.0" y="133.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">the test track with its trains, sensors and messages</text>
+<text x="860.0" y="133.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start"></text>
+<path d="M0 152H1000" stroke="#dcdde1"/><text x="0.0" y="185.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Alarms</text>
+<text x="170.0" y="185.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">why the railway stopped, every fault, and what to do</text>
+<text x="860.0" y="185.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">new</text>
+<path d="M0 204H1000" stroke="#dcdde1"/><text x="0.0" y="237.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Sensors</text>
+<text x="170.0" y="237.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">every sensor: its reading, its age and where it is wired</text>
+<text x="860.0" y="237.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start"></text>
+<path d="M0 256H1000" stroke="#dcdde1"/><text x="0.0" y="289.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">System</text>
+<text x="170.0" y="289.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">power and data connections, coloured by their state</text>
+<text x="860.0" y="289.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start"></text>
+<path d="M0 308H1000" stroke="#dcdde1"/><text x="0.0" y="341.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Schedule</text>
+<text x="170.0" y="341.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">timed and automatic jobs, and the train each one uses</text>
+<text x="860.0" y="341.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start"></text>
+<path d="M0 360H1000" stroke="#dcdde1"/><text x="0.0" y="393.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Statistics</text>
+<text x="170.0" y="393.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">beers ordered, deliveries and test laps</text>
+<text x="860.0" y="393.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start"></text>
+<path d="M0 412H1000" stroke="#dcdde1"/><text x="0.0" y="445.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Orders</text>
+<text x="170.0" y="445.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">order a beer, choose the place, see the queue and the clock</text>
+<text x="860.0" y="445.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">extended</text>
+<path d="M0 464H1000" stroke="#dcdde1"/><text x="0.0" y="497.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Run mode</text>
+<text x="170.0" y="497.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">whether an operator must attend, and the tests still open</text>
+<text x="860.0" y="497.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">new</text>
+<path d="M0 516H1000" stroke="#dcdde1"/><text x="0.0" y="549.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Console</text>
+<text x="170.0" y="549.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">the same information as text, and the password entry</text>
+<text x="860.0" y="549.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start"></text>
+<path d="M0 568H1000" stroke="#dcdde1"/><text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">The new parts were approved and added to the main program on December 25, 2026.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">They have not been tried on the control computer yet.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: What Else Belongs to It?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHAT ELSE BELONGS TO IT?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Four panels behind a password, and three separate windows.</text>
+<text x="0.0" y="120.0" font-size="18" font-weight="600" fill="#6c6d6f" text-anchor="start">Panels behind a password</text>
+<path d="M0 134H1000" stroke="#dcdde1"/><text x="0.0" y="165.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Users and totals</text>
+<text x="240.0" y="165.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">names, beer totals and backups</text>
+<text x="810.0" y="165.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">administrator</text>
+<path d="M0 182H1000" stroke="#dcdde1"/><text x="0.0" y="213.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Roster</text>
+<text x="240.0" y="213.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">the locomotives, their type and their priority</text>
+<text x="810.0" y="213.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">administrator</text>
+<path d="M0 230H1000" stroke="#dcdde1"/><text x="0.0" y="261.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Test and routes</text>
+<text x="240.0" y="261.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">starts and stops the attended test lap</text>
+<text x="810.0" y="261.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">developer</text>
+<path d="M0 278H1000" stroke="#dcdde1"/><text x="0.0" y="309.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">cirKITT Designer</text>
+<text x="240.0" y="309.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">draws the wiring and checks it on paper</text>
+<text x="810.0" y="309.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">developer</text>
+<path d="M0 326H1000" stroke="#dcdde1"/><text x="0.0" y="374.0" font-size="18" font-weight="600" fill="#6c6d6f" text-anchor="start">Separate windows</text>
+<path d="M0 388H1000" stroke="#dcdde1"/><text x="0.0" y="419.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Throttle</text>
+<text x="240.0" y="419.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">hand control of one locomotive, trial only: sends nothing</text>
+<text x="810.0" y="419.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">everyone</text>
+<path d="M0 436H1000" stroke="#dcdde1"/><text x="0.0" y="467.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Roster, view only</text>
+<text x="240.0" y="467.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">the locomotives, without changes</text>
+<text x="810.0" y="467.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">everyone</text>
+<path d="M0 484H1000" stroke="#dcdde1"/><text x="0.0" y="515.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Sensor use</text>
+<text x="240.0" y="515.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">every drawing and program that uses a sensor</text>
+<text x="810.0" y="515.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">everyone</text>
+<path d="M0 532H1000" stroke="#dcdde1"/><text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Throttle: full control needs a password and is not connected to the railway yet.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">The System panel is a draft, not checked against the equipment. It is not to be used for wiring.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: How Is a Beer Ordered?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: HOW IS A BEER ORDERED?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">By name, on the Orders panel. Orders wait in the queue until the delivery equipment exists.</text>
+<image href="fig/kl-orders.png" x="0" y="100" width="998.2" height="330.0"><title>KITT LINK, Orders panel</title></image><rect x="0" y="100" width="998.2" height="330.0" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<circle cx="4" cy="484" r="4" fill="#2f3034"/><text x="22.0" y="490.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Choose the place, type a name, choose 1 to 24 beers, press Order.</text>
+<circle cx="4" cy="522" r="4" fill="#2f3034"/><text x="22.0" y="528.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">The clock runs from the start of the delivery. The second time is the same trip at full scale (1:87).</text>
+<circle cx="4" cy="560" r="4" fill="#2f3034"/><text x="22.0" y="566.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Special guests come first, then first come, first served.</text>
+<circle cx="4" cy="598" r="4" fill="#2f3034"/><text x="22.0" y="604.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">An administrator switches places on and off.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">ELEV-UNLOAD-01 is the wall lift at B, in the wellness room. No lift is in service, which the screen states as “not built yet”.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Picture taken from the program itself, with demonstration data. The names and events shown are examples.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: What Does It Say After a Stop?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHAT DOES IT SAY AFTER A STOP?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">What stopped, why, and the first step to take.</text>
+<image href="fig/kl-stop.png" x="0" y="100" width="1000.0" height="275.0"><title>KITT LINK, stop message</title></image><rect x="0" y="100" width="1000.0" height="275.0" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<circle cx="4" cy="424" r="4" fill="#2f3034"/><text x="22.0" y="430.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">The red bar stays on every panel until the stop has ended and has been acknowledged.</text>
+<circle cx="4" cy="466" r="4" fill="#2f3034"/><text x="22.0" y="472.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Acknowledge records that somebody has seen the message. It resets nothing.</text>
+<circle cx="4" cy="508" r="4" fill="#2f3034"/><text x="22.0" y="514.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Reset and restart are possible only at the machine.</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Seen today: track overload, a train that cannot be located, a stop that was not confirmed.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Not connected yet: lifts, hatches, stop buttons, and the call to the operator (lamps, sounder, message).</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Picture taken from the program itself, with demonstration data. The names and events shown are examples.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: Where Are Faults Listed?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHERE ARE FAULTS LISTED?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">On the Alarms panel, each with the action to take. It is required before the first live run.</text>
+<text x="0.0" y="112.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="start">Every fault, the worst first</text>
+<image href="fig/kl-alarms.png" x="0" y="126" width="999.7" height="107.8"><title>KITT LINK, list of alarms</title></image><rect x="0" y="126" width="999.7" height="107.8" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<text x="0.0" y="288.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="start">For the selected fault: what to do</text>
+<image href="fig/kl-alarm-detail.png" x="0" y="302" width="999.6" height="77.0"><title>KITT LINK, what to do</title></image><rect x="0" y="302" width="999.6" height="77.0" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<circle cx="4" cy="424" r="4" fill="#2f3034"/><text x="22.0" y="430.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Critical (red) or warning (amber); minor events are listed as information.</text>
+<circle cx="4" cy="466" r="4" fill="#2f3034"/><text x="22.0" y="472.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">A fault clears only when the source reports that it is gone, never by time.</text>
+<circle cx="4" cy="508" r="4" fill="#2f3034"/><text x="22.0" y="514.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">A source that falls silent keeps its fault active.</text>
+<circle cx="4" cy="550" r="4" fill="#2f3034"/><text x="22.0" y="556.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">The number of alarms is shown on every panel.</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Track A: the output of the command station that feeds the main track. Overload: a short circuit or too much current.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Occupancy unknown: no reliable report whether a train stands in that track section.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Picture taken from the program itself, with demonstration data. The names and events shown are examples.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: When May Trains Run Unattended?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHEN MAY TRAINS RUN UNATTENDED?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Not yet. An operator attends every run until all tests are passed and signed.</text>
+<image href="fig/kl-runmode.png" x="0" y="100" width="750.0" height="153.0"><title>KITT LINK, run mode</title></image><rect x="0" y="100" width="750.0" height="153.0" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<text x="0.0" y="316.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="start">Proposed tests before normal operation, all open</text>
+<circle cx="4" cy="352" r="4" fill="#2f3034"/><text x="22.0" y="358.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Hand detection at loading lift A</text>
+<circle cx="4" cy="392" r="4" fill="#2f3034"/><text x="22.0" y="398.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Hand detection at wall lift B</text>
+<circle cx="4" cy="432" r="4" fill="#2f3034"/><text x="22.0" y="438.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Lift and track interlocks at A and B</text>
+<circle cx="4" cy="472" r="4" fill="#2f3034"/><text x="22.0" y="478.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">A can lying on the track is detected</text>
+<circle cx="4" cy="512" r="4" fill="#2f3034"/><text x="22.0" y="518.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Stop when the computer falls silent</text>
+<circle cx="524" cy="352" r="4" fill="#2f3034"/><text x="542.0" y="358.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Every emergency stop button</text>
+<circle cx="524" cy="392" r="4" fill="#2f3034"/><text x="542.0" y="398.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Welded relays and stuck switches</text>
+<circle cx="524" cy="432" r="4" fill="#2f3034"/><text x="542.0" y="438.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Call to the operator</text>
+<circle cx="524" cy="472" r="4" fill="#2f3034"/><text x="542.0" y="478.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Then: signature of the owner</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">The screen cannot unlock normal operation; it only shows the state of the tests.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Detection of a can on the track is not designed yet.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Welded relay: an electrically operated switch whose contact has fused shut and no longer opens.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: Which Emergency Stop Was Pressed?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHICH EMERGENCY STOP WAS PRESSED?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">The Run mode panel will show it for each of the ten planned buttons.</text>
+<image href="fig/kl-estop.png" x="0" y="100" width="627.4" height="360.7"><title>KITT LINK, emergency stop buttons</title></image><rect x="0" y="100" width="627.4" height="360.7" fill="none" stroke="#9a9ba0" stroke-width="1.2"/>
+<text x="670.0" y="132.0" font-size="20" font-weight="600" fill="#1a7f37" text-anchor="start">Green</text>
+<text x="670.0" y="158.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">The button is released</text>
+<text x="670.0" y="181.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">and its wire is intact.</text>
+<text x="670.0" y="228.0" font-size="20" font-weight="600" fill="#c8102e" text-anchor="start">Red</text>
+<text x="670.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">A button is pressed</text>
+<text x="670.0" y="277.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">or its wire is broken.</text>
+<text x="670.0" y="324.0" font-size="20" font-weight="600" fill="#b45309" text-anchor="start">Amber</text>
+<text x="670.0" y="350.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">No valid report. It is</text>
+<text x="670.0" y="373.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">never shown as ready.</text>
+<circle cx="4" cy="524" r="4" fill="#2f3034"/><text x="22.0" y="530.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Indication only: the buttons are to be hardwired and to work without KITT LINK.</text>
+<circle cx="4" cy="566" r="4" fill="#2f3034"/><text x="22.0" y="572.0" font-size="20" font-weight="400" fill="#2f3034" text-anchor="start">Today every line reads “source not built”, because no button is installed yet.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Wall lift and unloader share one circuit, so both turn red together.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Picture taken from the program itself, with demonstration data. The names and events shown are examples.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: What Do the New Panels Still Wait For?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHAT DO THE NEW PANELS STILL WAIT FOR?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">The equipment. The screens are written; most of what they report on is not constructed.</text>
+<text x="0.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start"></text>
+<text x="200.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Works now</text>
+<text x="560.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Waits for</text>
+<path d="M0 164H1000" stroke="#dcdde1"/><text x="0.0" y="206.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Alarms</text>
+<text x="200.0" y="206.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">track overload, silent boards,</text>
+<text x="200.0" y="229.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">unknown track sections, hot computer</text>
+<text x="560.0" y="206.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">lifts, fridge, turnout controllers,</text>
+<text x="560.0" y="229.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">infrared beams at the turnouts</text>
+<path d="M0 257H1000" stroke="#dcdde1"/><text x="0.0" y="299.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Stop message</text>
+<text x="200.0" y="299.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">faults seen on the test track</text>
+<text x="560.0" y="299.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">stop buttons, hatches, lifts,</text>
+<text x="560.0" y="322.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">lamps, sounder and message</text>
+<path d="M0 350H1000" stroke="#dcdde1"/><text x="0.0" y="392.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Orders</text>
+<text x="200.0" y="392.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">place, queue and clock</text>
+<text x="560.0" y="392.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">the lifts; measured distance;</text>
+<text x="560.0" y="415.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">a way back for a can not collected</text>
+<path d="M0 443H1000" stroke="#dcdde1"/><text x="0.0" y="485.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Run mode</text>
+<text x="200.0" y="485.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">shows that an operator must attend</text>
+<text x="560.0" y="485.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">the tests, their list and the signature</text>
+<path d="M0 513H1000" stroke="#dcdde1"/><text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Not tried on the control computer yet. Automatic tests of the program passed.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Also planned: a graphical control view, speed and stop requests from the screen, and a test mode for the lifts.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>KITT LINK: What Is Still to Be Decided?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">KITT LINK: WHAT IS STILL TO BE DECIDED?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Five points on the new panels. Each has a proposal, which is already in the program.</text>
+<text x="0.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start"></text>
+<text x="470.0" y="150.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposal</text>
+<path d="M0 164H1000" stroke="#dcdde1"/><text x="0.0" y="202.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Who may acknowledge an alarm?</text>
+<text x="470.0" y="202.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">everyone at the control computer;</text>
+<text x="470.0" y="225.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">not over a remote connection</text>
+<path d="M0 249H1000" stroke="#dcdde1"/><text x="0.0" y="287.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Which faults are critical?</text>
+<text x="470.0" y="287.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">track overload, halt, stop not confirmed,</text>
+<text x="470.0" y="310.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">restart of the command station, computer too hot</text>
+<path d="M0 334H1000" stroke="#dcdde1"/><text x="0.0" y="372.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Is a sound to announce a critical alarm?</text>
+<text x="470.0" y="372.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">none so far</text>
+<path d="M0 396H1000" stroke="#dcdde1"/><text x="0.0" y="434.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">How long is the list of past alarms kept?</text>
+<text x="470.0" y="434.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">90 days</text>
+<path d="M0 458H1000" stroke="#dcdde1"/><text x="0.0" y="496.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Which tests come before unattended operation?</text>
+<text x="470.0" y="496.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">eight tests: see “When May Trains Run Unattended?”</text>
+<path d="M0 520H1000" stroke="#dcdde1"/><text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Halt: the program holds every automatic movement because it cannot tell where a train is.</text>
 </svg></section>

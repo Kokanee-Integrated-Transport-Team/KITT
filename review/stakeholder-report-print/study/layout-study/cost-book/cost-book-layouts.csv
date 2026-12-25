@@ -1,0 +1,21 @@
+﻿phase,layout,total low,total middle,total high,already acquired,still to spend low,still to spend middle,still to spend high,"difference to drawn, still to spend",old price,beers not held % (one train or resting in turn),mean delivery min,worst delivery min,full laps per hour,never rest: not held %,never rest: mean min,never rest: full laps,note
+1,As drawn,15932,24806,39717,2651,13295,22155,37052,0,9520,64.6,2.9,4.2,16.2,,,,
+1,Without the passing track at A,15267,23988,38658,2541,12739,21447,36060,-708,8746,95.8,3.33,5.2,10.3,,,,"Later beers, a third fewer laps. Phase 3 needs this track"
+1,"As drawn, controllers only for the 2 turnouts in use",14936,23571,38115,2643,12307,20928,35459,-1227,,64.6,2.9,4.2,16.2,,,,"Four controllers move to Phase 2, the total for all phases stays"
+1,"As drawn, the test table stays, without power",15902,24813,39765,2261,13645,22552,37500,397,,64.6,2.9,4.2,16.2,,,,"4 turnouts, about 10 m (33 ft) of track, 4 detectors, 4 servos, 8 switches and 12 readers stay on it. It has no controllers and no power of its own"
+1,"As drawn, 3.5 m (12 ft) of the lounge triangle waits for Phase 2",15110,23655,38085,2571,12552,21085,35459,-1070,,,,,,,,,Trains cannot turn in Phase 1. The total for all phases stays
+2,As drawn,23006,34842,54255,3108,19902,31734,51141,0,14235,64.6,3.11,5.7,6.0,,,,
+2,Without the siding at C,22323,33972,53103,3100,19227,30873,49998,-861,13311,62.5,3.1,5.7,6.0,,,,Same beer times as drawn. Not possible if C becomes an unloading place
+2,Without the siding at C and the passing track at A,21667,33147,52031,3091,18580,30057,48935,-1677,12410,62.5,3.67,6.5,4.2,,,,"Cheapest, but the beer is 33 s slower and Phase 3 needs the track at A"
+2,"Without the siding at C, with the short leg TB",23225,35215,54810,3108,20121,32107,51696,373,14219,89.6,2.86,4.9,0.1,,,,Long trains no longer pass the wellness room
+2,"Without the siding at C, with the long cut-off",23108,34986,54452,3108,20003,31877,51338,144,14379,100.0,2.68,3.6,0.0,,,,Fastest beer to B. Long trains no longer pass the wellness room. Room not measured. High end of the range: a shelf and steel of its own
+2,"As drawn, with the kitchen south siding",23810,35884,55643,3117,20697,32767,52520,1033,15332,54.2,3.2,5.7,6.3,,,,No gain for the beer in this phase. Room not measured
+2,"Loading at Creston, unloading at Nelson, both with a siding",24374,36635,56700,3126,21252,33509,53569,1775,16065,79.2,2.15,2.9,,,,,"Fridge, lifts and unloader move there; A and B are no longer served"
+3,As drawn,35221,52987,82799,3210,32071,49777,79582,0,20310,97.5,1.62,6.9,2.9 / 1.7,97.5,1.81,3.8 / 3.4,
+3,Without the siding at C,34537,52117,81646,3210,31388,48907,78430,-870,19386,95.8,1.64,6.7,2.7 / 2.2,88.3,1.79,3.8 / 3.5,Same beer times if the long trains rest in turn
+3,Without the siding at C and the south office siding,33727,51043,80164,3210,30577,47833,76948,-1944,18328,100.0,2.63,10.0,2.9 / 1.6,,,,The beer is 1 min slower on average
+3,"Without the siding at C, with the kitchen south siding",35341,53159,83034,3210,32192,49949,79818,172,20483,,,,,91.7,1.68,4.0 / 4.3,Most full laps for the money if the long trains never rest. Room not measured
+3,"As drawn, with the short leg TS",36160,54276,84628,3210,33010,51067,81412,1290,21200,100.0,1.57,4.7,0.4 / 0.0,96.7,1.62,0.7 / 0.6,"Turns trains, takes most full laps away"
+3,"As drawn, with the short leg TB",36123,54229,84506,3210,32974,51020,81289,1243,21217,100.0,1.58,7.4,0.0 / 0.0,97.5,1.76,0.0 / 0.0,"Turns trains, takes the full laps away"
+3,"Without the siding at C, with the kitchen south siding and the long cut-off",36127,54172,84383,3210,32977,50962,81167,1185,21550,100.0,1.57,8.2,0.0 / 0.0,98.3,1.73,0.0 / 0.0,"Many laps, all past the wellness room. Room not measured. High end of the range: a shelf and steel of its own for the cut-off"
+3,"As drawn, with the whole New track proposal",38308,57313,88842,3210,35158,54104,85626,4327,23554,100.0,1.6,4.2,0.0 / 0.0,97.5,1.72,0.0 / 0.0,"Many laps, all past the wellness room. Loading at Creston locked up in the simulation. High end of the range: a shelf and steel of its own for the cut-off"

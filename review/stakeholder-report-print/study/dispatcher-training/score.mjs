@@ -1,0 +1,21 @@
+// score.mjs <reference.jsonl[:set]> <file.jsonl[:set]> ... : one number per dispatcher, 100 = the reference (today's dispatcher), lower is better. Only cases that both have are compared
+// beer cost of a cell (layout, phase, demand) = half typical time + half slow tenth + 60 s x share of beers held.  typical = mean of the middle half, slow tenth = mean of the slowest 10 %. Undelivered beers count as 3600 s
+// beer index = 100 x weighted geometric mean of (beer cost / beer cost of the reference). Lap bonus = 5 points for twice the laps and distance, never more than 5 points either way. score = beer index - lap bonus
+import fs from 'fs';import {pathToFileURL} from 'url';
+export const WEIGHT={one:2,two:2,four:2,h10:2,h20:1,h30:1,all4:1,all10:1};
+export function load(a){const m=/^(.*?\.jsonl)(?::(.+))?$/.exec(a),o={};for(const l of fs.readFileSync(m[1],'utf8').split('\n'))if(l){const r=JSON.parse(l);if(!r.exc&&(!m[2]||r.s===m[2]))o[r.id]=r}return o}
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+export function cell(R){const T=[],H=[];let fu=0,la=0,km=0,kb=0,h=0;for(const r of R){for(const b of r.b){T.push(b[2]<0?3600:b[2]);H.push(b[3]>=3||b[2]<0?1:0)}const w=r.W/3600;h+=w;for(const k in r.full){fu+=r.full[k];la+=r.lap[k];km+=r.km[k]*w}for(const k in r.km)if(k[0]==='b')kb+=r.km[k]*w}
+ const n=T.length,x={n,runs:R.length,laps:fu/h/2,laps2:la/h/2,km:km/h,kb:kb/h,bad:R.filter(r=>r.red||r.touch||r.own).length,miss:R.reduce((a,r)=>a+(r.miss||0),0),dead:R.filter(r=>r.dead).length};if(!n)return x;
+ T.sort((a,b)=>a-b);x.typ=mean(T.slice(Math.floor(n*.25),Math.max(Math.ceil(n*.75),1)));x.slow=mean(T.slice(-Math.max(1,Math.round(n/10))));x.med=n%2?T[(n-1)/2]:(T[n/2-1]+T[n/2])/2;x.p90=T[Math.min(n-1,Math.ceil(n*.9)-1)];x.max=T[n-1];x.held=mean(H);x.cost=.5*x.typ+.5*x.slow+60*x.held;return x}
+export const cellOf=id=>id.split('|').slice(0,3).join('|');
+export function group(o,ids){const G={};for(const id of ids)(G[cellOf(id)]=G[cellOf(id)]||[]).push(o[id]);return G}
+function idx(A,B){let s=0,w=0,l=0,lw=0;for(const c in A){const a=cell(A[c]),b=cell(B[c]),W=WEIGHT[c.split('|')[2]]||0;if(a.n){s+=W*Math.log(Math.max(1,b.cost)/Math.max(1,a.cost));w+=W}const q=(x,y)=>x>.05||y>.05?Math.log2(Math.max(.05,y)/Math.max(.05,x)):null,v=[q(a.laps,b.laps)??q(a.laps2,b.laps2),q(a.km,b.km)].filter(z=>z!==null);if(v.length){l+=mean(v);lw++}}
+ const beer=w?100*Math.exp(s/w):100,L=lw?l/lw:0,bonus=5*Math.max(-1,Math.min(1,L));return{beer,laps:100*2**L,bonus,score:beer-bonus}}
+// ref, x: results by id. 95 % range by drawing whole seeds and directions again (400 times)
+export function compare(ref,x,boot=400){const ids=Object.keys(ref).filter(i=>x[i]);if(!ids.length)return null;const A=group(ref,ids),B=group(x,ids),r=idx(A,B);r.n=ids.length;let g=1;const V=[];for(let k=0;k<boot;k++){const a={},b={};for(const c in A){a[c]=[];b[c]=[];for(let i=0;i<A[c].length;i++){g=g*48271%2147483647;const j=g%A[c].length;a[c].push(A[c][j]);b[c].push(B[c][j])}}V.push(idx(a,b))}
+ for(const k of ['beer','score']){const s=V.map(v=>v[k]).sort((p,q)=>p-q);r[k+'R']=[s[Math.floor(boot*.025)],s[Math.floor(boot*.975)]]}
+ const all=ids.map(i=>x[i]);r.bad=all.filter(z=>z.red||z.touch||z.own).length;r.miss=all.reduce((p,z)=>p+(z.miss||0),0);r.dead=all.filter(z=>z.dead).length;const hh=ids.flatMap(i=>x[i].b.map(b=>b[3]>=3||b[2]<0?1:0));r.held=hh.length?100*mean(hh):0;
+ // gates: safety first, every beer delivered, beer never clearly worse
+ r.verdict=r.bad?'NOT ALLOWED (safety)':r.miss||r.dead?'NOT ALLOWED (beer not delivered)':r.beerR[0]>100?'worse for beer':r.scoreR[1]<100?'BETTER':r.scoreR[0]>100?'worse':'no clear difference';return r}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const [ref,...X]=process.argv.slice(2),R=load(ref);console.log('dispatcher'.padEnd(34),'cases  score (95 % range)     beer index (range)    laps, distance  held   verdict');for(const a of X){const r=compare(R,load(a));if(r)console.log(a.padEnd(34),String(r.n).padStart(5),`  ${r.score.toFixed(1)} (${r.scoreR.map(v=>v.toFixed(1)).join(' to ')})`.padEnd(26),`${r.beer.toFixed(1)} (${r.beerR.map(v=>v.toFixed(1)).join(' to ')})`.padEnd(22),`${r.laps.toFixed(0)} %`.padStart(8),`${r.held.toFixed(1)} %`.padStart(12),' '+r.verdict)}}

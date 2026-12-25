@@ -1,0 +1,342 @@
+# Draws 43-lifts.html and 46-backing.html (one question per page) into new-pages/ and chapters/. python -I 43-46_draw.py
+import io, os
+D = os.path.dirname(os.path.abspath(__file__))
+GREEN, RED, BLUE, INK, GR, LINE, PALE = '#12863c', '#c8102e', '#0000dd', '#2f3034', '#6c6d6f', '#b4b6bb', '#eeeff1'
+FONT = "D-DIN,Bahnschrift,'Segoe UI',sans-serif"
+def T(x, y, s, fs=18, b=0, c=INK, a='start'): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{600 if b else 400}" fill="{c}" text-anchor="{a}">{s}</text>\n'
+def L(x, y, ls, fs=18, c=INK, a='start', lh=23, b=0): return ''.join(T(x, y + i * lh, s, fs, b, c, a) for i, s in enumerate(ls))
+def P(d, c=INK, w=2, f='none', x=''): return f'<path d="{d}" fill="{f}" stroke="{c}" stroke-width="{w}" {x}/>\n'
+def R(x, y, w, h, f='#fff', c=GR, sw=1.6, r=3, x2=''): return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r}" fill="{f}" stroke="{c}" stroke-width="{sw}" {x2}/>\n'
+def C(x, y, r, f='#fff', c=GR, sw=1.6): return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{f}" stroke="{c}" stroke-width="{sw}"/>\n'
+def arrow(x1, y1, x2, y2, c=INK, w=4):
+    import math
+    a = math.atan2(y2 - y1, x2 - x1); s = 3.2 * w; bx, by = x2 - s * math.cos(a), y2 - s * math.sin(a); px, py = -math.sin(a) * s * .55, math.cos(a) * s * .55
+    return P(f'M{x1:.1f} {y1:.1f}L{bx:.1f} {by:.1f}', c, w) + f'<path d="M{x2:.1f} {y2:.1f}L{bx+px:.1f} {by+py:.1f}L{bx-px:.1f} {by-py:.1f}z" fill="{c}"/>\n'
+def dim(x1, x2, y, s, c=GR):
+    m = (x1 + x2) / 2; w = len(s) * 4.6 + 8
+    return P(f'M{x1} {y-6}V{y+6}M{x2} {y-6}V{y+6}', c, 1.4) + P(f'M{x1} {y}H{m-w:.1f}M{m+w:.1f} {y}H{x2}', c, 1.4) + T(m, y + 6, s, 17, 0, c, 'middle')
+def head(q, ans): return T(0, 26, q.upper(), 26, 0, GR) + L(0, 62, ans, 20, INK, lh=26, b=1)
+def note(ls): return ''.join(T(0, 704 - 23 * (len(ls) - 1 - i), s, 17, 0, GR) for i, s in enumerate(ls))
+def page(q, ans, body, foot):
+    ans = [ans] if isinstance(ans, str) else ans
+    t = q.replace('&', '&amp;')
+    return (f'<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="{FONT}" fill="{INK}">'
+            f'<title>{t.upper()}</title>\n<rect width="1000" height="715" fill="#fff"/>\n' + head(q, ans) + body + note(foot) + '</svg></section>\n')
+# table: xs = column starts, hd = headings, rows = lists of cells; a cell is a string, a list of lines, or (colour, string)
+def table(y, xs, hd, rows, rh=56, b0=1, fs=18, hy=30):
+    o = ''.join(L(x, y - 23 * (len(h) - 1 if isinstance(h, list) else 0), h if isinstance(h, list) else [h], 17, GR) for x, h in zip(xs, hd)); y += 14
+    o += P(f'M0 {y}H1000', LINE, 1.6)
+    for r in rows:
+        n = max(len(c) if isinstance(c, list) else 1 for c in r); H = max(rh, 23 * n + 20)
+        for i, (x, c) in enumerate(zip(xs, r)):
+            col = INK
+            if isinstance(c, tuple): col, c = c
+            c = c if isinstance(c, list) else [c]
+            o += L(x, y + H / 2 + 6 - 11.5 * (len(c) - 1), c, fs, col, b=(i == 0 and b0) or col != INK)
+        y += H; o += P(f'M0 {y}H1000', '#dfe0e3', 1.2)
+    return o
+# ---- side view pictures
+def wheels(xs, y, r): return ''.join(C(x, y - r, r, GR, GR, 0) for x in xs)
+def car(x, y, k, can=0, w=225):   # flat car, left end x, top of rail y, k px per mm
+    o = wheels([x + k * a for a in (28, 52, w - 52, w - 28)], y, 6.5 * k) + R(x + 3 * k, y - 21 * k, (w - 6) * k, 9 * k, '#d9dade', GR, 1.4, 1)
+    o += R(x + 6 * k, y - 54 * k, 5 * k, 33 * k, '#d9dade', GR, 1.2, 0) + R(x + (w - 11) * k, y - 54 * k, 5 * k, 33 * k, '#d9dade', GR, 1.2, 0)
+    if can: o += can_(x + w / 2 * k, y - 21 * k, k)
+    return o
+def can_(cx, y, k, dash=0, c=INK): return R(cx - 61 * k, y - 62 * k, 122 * k, 60 * k, '#fff', c, 2.4, 8 * k, 'stroke-dasharray="6 5"' if dash else '')
+def loco(x, y, k, left=0):       # nose to the right, or to the left
+    pts = [(4, 12), (4, 40), (24, 40), (24, 58), (178, 58), (178, 66), (214, 66), (214, 42), (237, 42), (237, 12)]
+    d = 'M' + 'L'.join(f'{(x + (241 - a if left else a) * k):.1f} {y - b * k:.1f}' for a, b in pts) + 'z'
+    return wheels([x + k * a for a in (26, 46, 66, 175, 195, 215)], y, 6.5 * k) + P(d, GR, 1.4, '#c9cbd0')
+def box(x, y, k, w=214): return wheels([x + k * a for a in (24, 44, w - 44, w - 24)], y, 6.5 * k) + R(x + 3 * k, y - 60 * k, (w - 6) * k, 48 * k, '#fff', GR, 1.6, 1)
+def arm(x, y, k, up=1, c=INK):
+    if up: return R(x - 4, y - 34 * k, 8, 34 * k, '#d9dade', GR, 1.2, 0) + P(f'M{x} {y-34*k:.1f}V{y-125*k:.1f}', RED, 5) + P(f'M{x} {y-34*k:.1f}V{y-125*k:.1f}', '#fff', 5, x='stroke-dasharray="7 7"') + P(f'M{x-2.5} {y-34*k:.1f}V{y-125*k:.1f}M{x+2.5} {y-34*k:.1f}V{y-125*k:.1f}', GR, .8)
+    return ''
+def track(x1, x2, y, c, w=6): return P(f'M{x1} {y+w/2}H{x2}', c, w)
+
+# ================= 43 =================
+def a1():
+    o = ''
+    for i in (0, 1):
+        x0 = i * 530; c = GREEN if i == 0 else RED; y = 262; m = x0 + 255
+        o += T(x0, 118, ('The train may move', 'The lift may move')[i], 21, 1)
+        o += track(x0, x0 + 470, y, c, 7)
+        o += R(m - 58, y + 7, 116, 193, '#fff', GR, 1.6, 0)                     # shaft
+        if i == 0:
+            o += car(x0 + 20, y, .5) + loco(x0 + 20 + 113, y, .5) + arrow(x0 + 275, y - 20, x0 + 330, y - 20, INK, 4)
+            o += R(m - 46, y + 98, 92, 7, '#d9dade', GR, 1.4, 1) + can_(m, y + 98, .62) + T(m, y + 152, 'lift waits', 18, 0, GR, 'middle') + T(m, y + 174, 'below', 18, 0, GR, 'middle')
+        else:
+            o += car(m - 74, y, .66, 1) + loco(m + 74, y, .66)
+            o += R(m - 46, y + 14, 92, 7, '#d9dade', GR, 1.4, 1) + arrow(m, y + 160, m, y + 34, INK, 5)
+            o += T(m + 72, y + 84, 'lift rises to', 18, 0, GR) + T(m + 72, y + 106, 'the standing car', 18, 0, GR)
+        for j, (a, b, cc) in enumerate((('Track:', ('on', 'off')[i], (GREEN, RED)[i]), ('Lift motor:', ('off, brake holds', 'on')[i], (RED, GREEN)[i]))):
+            o += T(x0 + 100, 520 + 36 * j, a, 24, 0, INK) + T(x0 + 222, 520 + 36 * j, b, 24, 1, cc)
+    o += P('M500 100V570', '#dfe0e3', 1.6)
+    return page('What Keeps the Lift and the Train Apart?', 'The track and the lift motor never have power together. Wiring sees to it, not software.', o,
+        ('Loading lift at A, side view, schematic. Off: the track at the lift has no power, so no locomotive can drive there.', 'Proposed design, not constructed or tested.'))
+def a2():
+    k = 1.38; y = 200; cx = 250; sx = cx + 55 * k; sw = 92 * k; o = ''
+    o += R(60, y + 6, 235, 16, PALE, GR, 1.2, 0)                                  # shelf
+    o += ''.join(R(cx + s * 8.3 * k - 3, y - 0, 6, 7, INK, INK, 0, 0) for s in (-1, 1))
+    o += wheels([cx - 11, cx + 11], y, 8) + R(cx - 21 * k, y - 57 * k, 42 * k, 48 * k, '#c9cbd0', GR, 1.6, 4) + T(cx, y - 57 * k - 12, 'train passes', 18, 0, GR, 'middle')
+    o += P(f'M{sx:.1f} {y}V590M{sx+sw:.1f} {y-70}V590', GR, 3)
+    f = y + 150 * k; mx = sx + sw / 2
+    o += R(sx + 7, f, sw - 14, 8, '#d9dade', GR, 1.4, 1) + C(mx, f - 33 * k, 33 * k, '#fff', INK, 2.6) + T(mx, f - 33 * k + 6, 'can', 18, 1, INK, 'middle')
+    o += R(mx - 24, f + 52, 48, 26, BLUE, BLUE, 0, 3) + P(f'M{mx:.1f} {f+8:.1f}V{f+52:.1f}', GR, 3) + T(mx, f + 98, 'brake', 18, 1, BLUE, 'middle')
+    ct = f - 66 * k; xx = sx - 34
+    o += P(f'M{xx-12:.1f} {ct:.1f}H{mx-6:.1f}', GR, 1.2) + arrow(xx, (y + ct) / 2, xx, y + 24, GR, 2.4) + arrow(xx, (y + ct) / 2, xx, ct, GR, 2.4)
+    o += T(xx - 14, (y + ct) / 2 + 9, '84 mm', 20, 1, INK, 'end') + T(xx - 14, (y + ct) / 2 + 31, '(3.3 in)', 18, 0, INK, 'end') + T(60, y + 48, 'track', 18, 0, GR)
+    X = 555
+    for i, (a, b) in enumerate((('It cannot rise under a train', ['The motor has no power while the track is on,', 'by wiring.']), ('It cannot fall', ['A spring-applied brake holds cart and can', 'without power.']), ('It does not wait for long', ['After 10 minutes the lift takes the can down.']))):
+        yy = 160 + i * 96; o += T(X, yy, a, 20, 1, BLUE) + L(X, yy + 26, b)
+    o += T(X, 462, 'Not solved yet', 20, 1, RED) + L(X, 488, ['A hand reaches into the lift opening at the track.', 'No unattended deliveries before this is solved.'])
+    return page('How Can a Can Wait Under a Passing Train?', 'It waits in the lift shaft, just below the track, held by a brake.', o,
+        ('Decided: a can may wait here. The rest is proposed, not constructed or tested. End view, heights to scale.', 'Worst case 59 mm (2.3 in) below the rail. All figures estimated.', 'Not before the brake is fitted and tested. No lift motor runs before the emergency stop is built and tested.'))
+def a3():
+    W, S = (BLUE, 'wiring'), 'software'
+    rows = [['Train enters', ['Lift is below the track. Both barrier arms are up'], W, 'Track stays off'],
+            ['Track goes off', ['Beer car stands at its mark'], S, 'Lift stays down'],
+            ['Lift rises to the car', ['Track is off: two relays report it', 'Car is still at its mark'], [ 'wiring', 'software'], 'Lift stops below the track'],
+            ['Lift goes down', ['Can is on the car'], S, 'Operator is called'],
+            ['Track goes on', ['Lift is clear: two separate switches. Arms are up'], W, 'Track stays off'],
+            ['Train leaves', ['The way ahead is free'], S, 'Train is held']]
+    o = table(122, (0, 210, 620, 755), ('Step', 'What must be proven first', 'Proven by', 'If not proven'), rows, 62)
+    return page('What Is Proven Before Each Step at A?', 'Each step waits for its proof. Without it, train and lift stand still.', o,
+        ('Wiring: switches and relays (electrically operated switches). It works without any software.', 'A broken wire, lost power or a stopped program counts as not proven.', 'Proposed design, not constructed or tested. Relays are checked automatically in every delivery.'))
+def chain(y, src, links, res, c):
+    n = len(links); x = 92; w = 148; g = (800 - x - n * w) / n; o = R(0, y - 34, 72, 68, PALE, GR, 1.4, 4) + L(36, y - 5, src, 18, INK, 'middle')
+    o += P(f'M72 {y}H{x+n*(w+g):.1f}', INK, 3)
+    for i, (a, b, prog) in enumerate(links):
+        xx = x + g / 2 + i * (w + g); o += R(xx, y - 42, w, 84, '#fff', BLUE if prog else INK, 2.6 if prog else 1.8, 5) + L(xx + w / 2, y - 5, [a, b], 18, BLUE if prog else INK, 'middle', b=1)
+    return o + arrow(800, y, 838, y, INK, 3.4) + L(848, y - 5, res, 20, c, b=1)
+def a4():
+    o = T(0, 138, 'Power to the track at A', 21, 1) + chain(208, ['track', 'supply'], [('E-stop', 'not pressed', 0), ('Lift below', 'the track', 0), ('Both barrier', 'arms up', 0), ('Released by', 'software', 1)], ['Track on'], GREEN)
+    o += T(0, 338, 'Power to the lift motor', 21, 1) + chain(408, ['24 V', 'supply'], [('E-stop', 'not pressed', 0), ('Shaft guard', 'closed', 0), ('Track off,', '2 relays', 0), ('Car at its', 'mark', 1)], ['Motor on,', 'brake lets go'], GREEN)
+    o += R(0, 512, 24, 18, '#fff', INK, 1.8, 3) + T(36, 527, 'switch or relay, by wiring', 18) + R(290, 512, 24, 18, '#fff', BLUE, 2.6, 3) + T(326, 527, 'software', 18, 0, BLUE) + T(0, 566, 'One open link is enough: the power is off, and the brake holds the lift.', 18)
+    return page('What Works Without Software?', ['Every safety switch. Software alone can switch on neither the track nor the lift:', 'all links of a chain must be closed.'], o,
+        ('Weak point: the sensors for “car at its mark” are read by software. This link is needed only for the last 110 mm (4.3 in) below the rail.', 'The e-stop button at A opens both chains. A timer also switches the track at A off after 50 s at the latest.', 'Proposed design, not constructed or tested. No circuit is final.'))
+def a5():
+    o = ''; k = 1.35; y = 420; cx = 300
+    o += R(cx - 150, y + 6, 300, 18, PALE, GR, 1.2, 0) + ''.join(R(cx + s * 8.3 * k - 3, y, 6, 7, INK, INK, 0, 0) for s in (-1, 1)) + wheels([cx - 11, cx + 11], y, 8)
+    o += R(cx - 30, y - 28, 60, 9, '#d9dade', GR, 1.4, 1) + C(cx, y - 28 - 33 * k, 33 * k, '#fff', INK, 2.6) + T(cx, y - 28 - 33 * k + 6, 'can', 18, 1, INK, 'middle')
+    for s in (-1, 1):
+        x = cx + s * 96
+        o += P(f'M{x} {y-170}V{y-30}h{-s*30}', BLUE, 9) + arrow(x - s * -2 + s * 0, y - 190, x - s * 44, y - 190, BLUE, 5)
+    o += T(cx, y - 222, 'two plates', 20, 1, BLUE, 'middle')
+    wx = 92; o += P(f'M{wx-46} {y-150}V{y-16}h104', INK, 4) + C(wx + 5, y - 20 - 33 * k, 33 * k, '#fff', GR, 1.6) + T(wx + 4, y + 14, 'wall lift,', 18, 0, INK, 'middle') + T(wx + 4, y + 36, 'at the top', 18, 0, INK, 'middle')
+    o += f'<path d="M{cx-22} {y-126}Q{(cx+wx)/2} {y-196} {wx+34} {y-118}" fill="none" stroke="{INK}" stroke-width="3" stroke-dasharray="7 5"/>' + arrow(wx + 42, y - 128, wx + 30, y - 112, INK, 3)
+    o += T(cx, y + 50, 'track', 18, 0, GR, 'middle')
+    X = 520
+    for i, (a, b) in enumerate((('They close only when all is ready', ['Track off, beer car at its mark, wall lift at the top', 'and empty (two separate sensors).']), ('A spring opens them', ['After every can, and whenever power fails.']), ('The track waits for both plates', ['Each plate has its own switch. The track stays off', 'until both are open.']), ('The train does not wait for the recipient', ['It leaves once the can is on the wall lift and', 'the plates are open.']))):
+        yy = 140 + i * 102; o += T(X, yy, a, 20, 1, BLUE) + L(X, yy + 26, b)
+    return page('How Is the Unloader at B Kept Away From the Train?', 'Like the lift at A, but with two plates that a spring opens.', o,
+        ('If the can does not arrive on the wall lift, the train is held: the can may lie on the track.', 'B is on the only main line, so a fault at B stops the whole loop.', 'Proposed design, not constructed or tested. End view, schematic. Switching the track off at B is still to be decided.'))
+def hatchpic(x0, y0, k, pos, tr=1):   # pos 0 open .. 1 closed
+    g = lambda x: x0 + x * k; h = lambda y: y0 + y * k; o = P(f'M{g(0)} {h(170)}H{g(440)}', GR, 2)
+    o += R(g(230), h(20), 160 * k, 150 * k, PALE, GR, 2, 0) + R(g(246), h(152), 128 * k, 14 * k, '#d9dade', GR, 1.4, 0)
+    c = GREEN if tr == 1 else RED
+    o += R(g(290), h(142), 9 * k, 10 * k, c, c, 0, 0) + R(g(321), h(142), 9 * k, 10 * k, c, c, 0, 0)
+    if tr == 1: o += R(g(281), h(80), 58 * k, 52 * k, '#c9cbd0', GR, 1.6, 4) + C(g(295), h(137), 5 * k, GR, GR, 0) + C(g(325), h(137), 5 * k, GR, GR, 0)
+    px = 56 + 172 * pos; n = 8; a, b = 6, px; st = (b - a) / n
+    o += P('M' + 'L'.join(f'{g(a + i * st):.1f} {h(82 + (0 if i in (0, n) else (9 if i % 2 else -9))):.1f}' for i in range(n + 1)), GR, 2)
+    o += R(g(px), h(30), 164 * k, 108 * k, '#fff' if pos < 1 else '#d9dade', INK, 2.4, 3)
+    o += R(g(400), h(50), 20 * k, 60 * k, INK if pos == 1 else '#fff', INK, 1.8, 2)
+    return o, g, h
+def a6():
+    o = ''
+    for i in (0, 1):
+        x0 = i * 540; s, g, h = hatchpic(x0, 168, 1.04, i, 1 - i); o += T(x0, 128, ('Open: a train may pass', 'Closed: all track is off')[i], 21, 1, (GREEN, RED)[i]) + s
+        o += T(g(138 if i == 0 else 310), h(90), 'panel', 20, 1, INK, 'middle') + T(g(30), h(196), 'spring', 18, 0, GR, 'middle') + T(g(410), h(196), 'magnet', 18, 0, GR, 'middle') + T(g(310), h(196), 'wall opening', 18, 0, GR, 'middle')
+        if i == 0: o += T(g(310), h(64), 'train', 18, 0, INK, 'middle')
+    for i, (a, b) in enumerate((('Closes', 'by a motor, slowly; a magnet then holds the panel.'), ('Opens', 'by a spring, on request or whenever power fails.'), ('Track on', 'only if both hatches are proven open, each by two separate switches.'))):
+        o += T(0, 448 + 34 * i, a + ':', 20, 1) + T(100, 448 + 34 * i, b, 20)
+    return page('What Does a Wall Hatch Do?', ['It closes the opening in the wellness room wall for privacy and sound.', 'While one of the two hatches is closed, no train runs.'], o,
+        ('Decided: two hatches, with motors from the start. The walls are not fire-rated. The hatch is not an exit; the door is.', 'Openings, first estimates: hatch 1, one track, 125 mm (5 in) wide; hatch 2, two tracks, 250 mm (10 in); both 100 mm (4 in) above the rail.', 'Proposed design, not constructed or tested. No motor runs before the emergency stop is built and tested.'))
+def a7():
+    o = ''; k = .47; w = 250
+    def step(x, y, n, pos, tr, a, b, mot=''):
+        s, g, h = hatchpic(x, y, k, pos, tr); s += T(x, y + 116, f'{n}. {a}', 20, 1) + L(x, y + 140, b, 18); 
+        return s + mot
+    o += T(0, 122, 'Closing', 21, 1, BLUE)
+    y = 142
+    o += step(0, y, 1, 0, 0, 'Track goes off', ['Trains stand clear,', 'both openings are empty'])
+    o += step(w, y, 2, .5, 0, 'Motor closes it', ['after a short wait, in case', 'a train still rolls'], arrow(w + 100, y + 6, w + 150, y + 6, BLUE, 4))
+    o += step(2 * w, y, 3, 1, 0, 'Magnet holds it', ['the motor switches off'])
+    o += P('M0 338H1000', '#dfe0e3', 1.6) + T(0, 372, 'Opening', 21, 1, BLUE)
+    y = 392
+    o += step(0, y, 1, .5, 0, 'Spring opens it', ['by a button, an e-stop,', 'a push or a power cut'], arrow(150, y + 6, 100, y + 6, BLUE, 4))
+    o += step(w, y, 2, 0, 0, 'Operator resets', ['looks at the hatch first,', 'all train speeds at zero'])
+    o += step(2 * w, y, 3, 0, 1, 'Track goes on', ['after a separate track', 'reset and restart'])
+    X = 770; o += T(X, 160, 'Something in the way?', 20, 1, RED) + L(X, 186, ['The motor loses power', 'and the spring opens', 'the hatch.']) + T(X, 410, 'Not proven open?', 20, 1, RED) + L(X, 436, ['The reset is refused and', 'the track stays off.'])
+    return page('How Does a Hatch Close and Open?', 'The track goes off before the panel moves. After opening, an operator restarts the trains.', o,
+        ('Trains stand at least 400 mm (16 in) from the panel, estimated.', 'Proposed design, not constructed or tested.'))
+def a8():
+    rows = [['A hand is in the opening', ['Light curtains on both sides of the wall see it.', 'Motor off, the spring opens the panel']],
+            ['The panel touches a hand', ['A contact strip on the frame switches the motor off.', 'A slip clutch limits the push to 20 N (4.5 lbf)']],
+            ['A hand is behind a closed panel', ['A push of 20 N (4.5 lbf) or less opens it, from either side']],
+            ['A train is still rolling', ['Track off first, then a fixed wait, then the panel moves.', 'It is slow: at most 50 mm/s (2 in/s)']],
+            ['The opening panel draws in a finger', ['A guard covers the slot; a damper limits it to 100 mm/s (4 in/s)']],
+            ['Power or the hatch computer fails', ['The magnet lets go and the spring opens the panel']]]
+    o = table(124, (0, 350), ('Hazard', 'Protection'), rows, 60)
+    return page('What Protects a Hand or a Train at a Hatch?', 'The panel moves slowly, pushes lightly and opens by itself when in doubt.', o,
+        ('A person at the switch cannot see a hand on the other side of the wall, so none of this relies on being careful.', 'Force and speed limits are proposed values, to be proven by test. No part is selected.', 'Proposed design, not constructed or tested.'))
+def a9():
+    o = ''; x1, x2, y1, y2 = 330, 650, 112, 540
+    o += P(f'M{x1} {y1}H{x2}V{y2}H545M470 {y2}H{x1}z M{x1} {y2}V{y1}', GR, 8, x='stroke-linejoin="miter"').replace('z M', 'M')
+    o += P('M600 178H250Q215 178 215 213V560Q215 595 250 595H565Q600 595 600 560V213Q600 178 565 178', LINE, 5) + P('M388 178c14 0 14 26 32 26h86c18 0 18 -26 32 -26', LINE, 5)
+    o += R(x1 - 8, 158, 16, 40, '#fff', INK, 2, 2) + R(580, y2 - 8, 40, 16, '#fff', INK, 2, 2)
+    cab = 'M400 420V140H440M362 420V232H285M455 470H520V360H548M520 470V505H556V575'
+    o += P('M345 428V236H262', BLUE, 3) + P('M362 420V146H438', BLUE, 3) + P('M455 462H545V356', BLUE, 3) + P('M545 462V575', BLUE, 3)
+    for i in (-1, 0, 1): o += C(330, 236 + i * 9 , 4, BLUE, BLUE, 0) + C(545 + i * 9, 540, 4, BLUE, BLUE, 0)
+    o += R(346, 420, 110, 78, '#fff', BLUE, 2.4, 4) + L(401, 454, ['control', 'enclosure'], 18, BLUE, 'middle', b=1)
+    for n, x, y in (('A', 452, 146), ('B', 545, 342)): o += R(x - 14, y - 14, 28, 28, '#fff', INK, 1.8, 3) + T(x, y + 7, n, 19, 1, INK, 'middle')
+    o += T(474, 152, 'loading', 18) + T(526, 322, 'unloading', 18, a='middle') + T(507, 560, 'door', 18, 0, GR, 'middle') + T(228, 400, 'Lounge', 18, 0, GR) + T(478, 282, 'Wellness room', 18, 0, GR, 'middle')
+    o += T(200, 182, 'hatch 1', 18, 0, INK, 'end') + T(666, 552, 'hatch 2', 18)
+    o += T(200, 242, 'three sleeves', 18, 1, BLUE, 'end') + P('M206 236H256', BLUE, 1.2) + T(666, 578, 'three sleeves', 18, 1, BLUE) + P('M660 572H575L560 548', BLUE, 1.2)
+    X = 740
+    for i, (a, b) in enumerate((('Inside the room', ['Short cables from the', 'enclosure to both lifts']), ('Through the wall', ['Only beside the hatches,', 'in the fixed frame, never', 'through the moving panel']), ('120 V', ['Through none of', 'the sleeves']))):
+        yy = 150 + i * 112; o += T(X, yy, a, 20, 1) + L(X, yy + 26, b)
+    return page('Where Do the Cables Run?', 'From one enclosure in the wellness room, through three sleeves beside each hatch.', o,
+        ('Grey: track. Blue: cable routes. Plan view, positions approximate, subject to field verification.', 'The place of the enclosure is still to be decided; this room is recommended for Phase 1. It then needs a master stop outside the room.', 'Proposed design, not constructed.'))
+def a10():
+    rows = [['Track', ['Power to the track, 2.1 mm² (14 AWG)', 'Train detection, 0.33 mm² (22 AWG)'], ['12 V, 24 V, data, 120 V']],
+            ['Low voltage', ['12 V and 24 V supplies, 0.82 mm² (18 AWG)', 'Stop and alarm circuits'], ['Track power, 120 V']],
+            ['Data', ['One network cable', 'One spare'], ['All power']]]
+    o = table(150, (0, 190, 680), ('Sleeve', 'Carries', 'Never carries'), rows, 88, fs=20)
+    o += T(0, 505, 'The track sleeve keeps 50 mm (2 in) distance from the other two.', 20)
+    return page('Why Three Sleeves and Not One?', 'So that a damaged cable can never put other power on the rails.', o,
+        ('Other power on the rails could make a locomotive run away.', 'Three sleeves beside each of the two hatches. AWG: North American wire size; a smaller number is a thicker wire.', 'Proposed design, not constructed.'))
+def a11():
+    rows = [['Track off at B while unloading?', 'Yes', 'Otherwise a train could drive into the unloader'],
+            ['Track off before a lift moves, by its controller?', 'Yes', 'The lift then never starts beside a live track'],
+            ['Train leaves A with the cart just below the track?', ['Yes, with one', 'more light beam'], ['Stop of 23 s in place of 37 s, estimated; the beam', 'proves that no can hangs in the opening']],
+            ['Hatches open when power fails?', 'Yes', 'Frees a hand and the track, but ends the privacy'],
+            ['All track off while a hatch is not proven open?', 'Yes, in Phase 1', 'Also stops a train that has its cars in front'],
+            ['Locomotives that coast on stored power?', 'Not until tested', 'They could roll into a lift or a hatch'],
+            ['Control enclosure in the wellness room?', 'Yes, in Phase 1', 'Short cables; needs a master stop outside the room']]
+    o = table(122, (0, 405, 555), ('Question', 'Recommended', 'Reason'), rows, 56)
+    return page('What Must the Owners Decide on Lifts and Hatches?', 'Seven points. All of them concern designs on paper.', o,
+        ('Already decided: hatch motors from the start, barrier arms, a can that waits below the track, brakes at both lifts, trains run while the', 'room is occupied. The brake at the wall lift is reviewed only after a fixed tray, a passed drop test and a platform that lifts off by hand.', 'Not yet selected: safety relay, brakes, sensors.'))
+# ================= 46 =================
+def beam(x, y, r=6): return C(x, y, r, '#fff', BLUE, 3)
+def b1():
+    k = 1; y = 330; o = track(0, 1000, y, LINE, 7) + arm(50, y, 1.1) + arm(950, y, 1.1) + loco(612.5, y, k) + car(387.5, y, k, 1)
+    for x in (50, 950): o += beam(x, y - 12)
+    for x in (379.5, 395.5, 604.5, 620.5): o += beam(x, y - 12)
+    o += beam(500, y - 50, 7) + R(482, y + 11, 36, 9, BLUE, BLUE, 0, 2) + P(f'M500 {y+24}V{y+150}', GR, 1.2, x='stroke-dasharray="6 5"')
+    o += T(500, 180, 'Can beam', 20, 1, BLUE, 'middle') + T(500, 204, 'sees whether a can is there', 18, 0, INK, 'middle') + P(f'M500 212V{y-60}', BLUE, 1.4)
+    o += T(500, y + 46, 'Tag reader', 20, 1, BLUE, 'middle').replace('<text', '<text stroke="#fff" stroke-width="8" paint-order="stroke"', 1) + T(500, y + 70, 'reads which car it is', 18, 0, INK, 'middle').replace('<text', '<text stroke="#fff" stroke-width="8" paint-order="stroke"', 1)
+    for x, a, xx in ((387.5, 'end', 300), (612.5, 'start', 700)):
+        o += P(f'M{x-8} {y-4}L{x} {y+30}L{x+8} {y-4}M{x} {y+30}L{xx+(6 if a=="end" else -6)} {y+44}', BLUE, 1.4) + T(xx, y + 50, 'Two car end beams', 20, 1, BLUE, a) + T(xx, y + 74, 'stop the car at its mark', 18, 0, INK, a)
+    o += T(76, 200, 'Arm beam', 20, 1, BLUE) + T(76, 224, 'train arrives,', 18) + T(76, 246, 'slow down', 18) + P(f'M84 254L57 {y-20}', BLUE, 1.4)
+    o += T(924, 200, 'Arm beam', 20, 1, BLUE, 'end') + T(924, 224, 'the same from', 18, 0, INK, 'end') + T(924, 246, 'the other side', 18, 0, INK, 'end') + P(f'M916 254L943 {y-20}', BLUE, 1.4)
+    o += P('M50 340V500M950 340V500', '#dfe0e3', 1.2) + dim(50, 500, 490, '450 mm (18 in) at A, 480 mm (19 in) at B') + dim(500, 950, 490, 'the same')
+    o += T(500, 526, 'mark: centre of car and lift', 18, 0, GR, 'middle')
+    return page('How Does the Beer Car Find Its Mark?', 'Light beams across the track see the ends of the car, whichever side the train comes from.', o,
+        ('Side view, lengths to scale. Beer car 225 mm (8.9 in), locomotive 241 mm (9.5 in). Arm: barrier arm, raised.', 'Car end beams: 104.5 and 120.5 mm (4.1 and 4.7 in) from the mark, 10 mm (0.4 in) above the rail. Can beam: 40 mm (1.6 in) at A, 65 mm (2.6 in) at B.', 'Proposed design, not constructed or tested. All lengths estimated.'))
+def b2():
+    o = ''; k = .27; y = 215; W = 262
+    S = (('1', '50 mm/s', '(2 in/s)', 'Slow', ['The train reaches the', 'beam at the barrier arm'], 118), ('2', '15 mm/s', '(0.6 in/s)', 'Creep', ['approx. 75 mm (3 in)', 'before the mark'], 26), ('3', '0', '', 'Stop', ['The car end reaches', 'its beam'], 0), ('4', '0', '', 'Track off', ['Tag and beams are right', 'and nothing moves for 0.5 s'], 0))
+    for i, (n, v, u, a, t, off) in enumerate(S):
+        x = i * W; m = x + 128; o += track(x, x + 214, y, RED if i == 3 else GREEN, 6) + P(f'M{m} {y-72}V{y+22}', BLUE, 2, x='stroke-dasharray="6 5"')
+        cl = m - off - 112.5 * k; 
+        if off < 100: o += car(cl, y, k, 1) + loco(cl + 225 * k, y, k)
+        else: o += car(x + 4, y, k, 1) + loco(x + 4 + 225 * k, y, k)
+        if i < 2: o += arrow((x + 134) if off > 100 else (cl + 466 * k + 6), y - 10, (x + 172) if off > 100 else (cl + 466 * k + 32), y - 10, INK, 4)
+        o += T(x, 330, v, 34, 1) + (T(x + (132 if len(v) > 2 else 0), 330, u, 18, 0, GR)) + T(x, 372, f'{n}. {a}', 21, 1) + L(x, 398, t)
+    o += T(128, 134, 'mark', 18, 1, BLUE, 'middle')
+    o += L(0, 490, ['From the other side: the same, mirrored.', 'Car in front of the locomotive: one more step at 30 mm/s (1.2 in/s), and a short move back and forth to prove the beam.'], 18, lh=28)
+    return page('What Happens as the Beer Train Arrives?', 'It slows in two steps, stops at the mark, and only then the track goes off.', o,
+        ('In 99 % of simulated stops the car stands between 6 mm (0.2 in) short of the mark and 4 mm (0.2 in) past it. Allowance: 8 mm (0.3 in).', 'The train arrives at 100 mm/s (4 in/s). Slow begins approx. 800 mm (32 in) before the mark, or 560 mm (22 in) with the car in front.', 'Simulated, not tested.'))
+def b3():
+    rows = [['Is it the beer car?', ['Its own radio tag is read, and the recorded length is the right one']],
+            ['Is it at its mark?', ['The four car end beams show the expected pattern']],
+            ['Is the whole train inside?', ['Both arm beams are clear']],
+            ['Is the can where it should be?', ['At A: nothing stands above the car. At B: the can is seen']],
+            ['Does it stand still?', ['Nothing changes for 0.5 s after the track is off']],
+            ['Do the beams work?', ['Each one was seen to change during the arrival.', 'After a restart, a short move proves them']]]
+    return page('How Is the Right Car Recognized?', 'Beams show where something stands. The tag shows what it is. The lift needs both.', table(126, (0, 330), ('Question', 'Proof'), rows, 58, fs=19),
+        ('One answer missing: the lift stays where it is and the train is held.', 'These checks are made by software. To be tested first: the beams must see the couplers between two cars.', 'Proposed design, not constructed or tested.'))
+def b4():
+    rows = [['Car is 8 mm (0.3 in) past its mark', ['The next beam changes;', 'its controller switches the track off'], '20 to 40 ms, est.', 'software'],
+            ['Car does not arrive', ['The controller switches the track off'], 'after 35 s', 'software'],
+            ['Barrier arm is down,', ['Track is already off'], 'at any time', (BLUE, 'wiring')]]
+    rows[2][0] = ['Barrier arm or lift is in the way']
+    o = table(130, (0, 335, 690, 880), ('What goes wrong', 'What stops the train', 'How fast', 'Works by'), rows, 78, fs=19)
+    o += T(0, 456, 'What remains', 21, 1, RED) + L(0, 486, ['Track that is off stops the locomotive, but not at once a car that it pushes in front of it.', 'The next page shows how far such a car can roll.'], 19, lh=27)
+    return page('What If the Car Does Not Stop at Its Mark?', 'The track goes off: first by software, and by wiring if an arm or the lift is in the way.', o,
+        ('Wiring: switches and relays that work without software.', 'Proposed design, not constructed or tested.'))
+def b5():
+    k = .8; X0 = 930; o = ''
+    X = lambda mm: X0 - mm * k
+    for i, (cut, name, nom, wor) in enumerate(((1000, 'Track off for 1.0 m (39 in)', 485, 235), (825, 'Track off for 0.8 m (33 in)', 320, 95))):
+        y = 262 + i * 190
+        o += T(0, y - 112, name + (', recommended' if i == 0 else ''), 21, 1, GREEN if i == 0 else INK) + track(0, X(cut), y, LINE, 7) + track(X(cut), 1000, y, RED, 7) + P(f'M{X(cut)} {y-8}V{y+16}', INK, 3)
+        o += R(X(95), y - 74, 95 * k + 70, 74, PALE, GR, 1.6, 2) + T(X(95) + 72, y - 32, 'lift', 20, 1, INK, 'middle')
+        o += arm(X(450), y, .62) + T(X(450) , y - 86, 'barrier arm', 18, 0, GR, 'middle')
+        ends = ((nom, INK, 'expected'), (wor, RED, 'worst case'))
+        for mm, c, t in ends: o += f'<path d="M{X(mm):.1f} {y+10}l-9 17h18z" fill="{c}"/>' + T(X(mm) + (0 if mm > 100 else -6), y + 46, t, 18, 1, c, 'middle')
+        o += T(X(cut) + 8, y + 30, 'track off from here', 17, 0, RED)
+    o += T(X(485), 330, '35 mm (1.4 in) before the arm', 17, 0, INK, 'middle') + T(X(235) + 40, 330, '140 mm (5.5 in) before the lift', 17, 0, RED, 'middle')
+    o += T(X(320) - 10, 520, 'past the arm', 17, 0, INK, 'middle') + T(X(95) - 6, 520, 'touches the lift', 17, 0, RED, 'middle')
+    o += arrow(90, 188, 150, 188, INK, 4) + T(0, 194, 'car in front', 18, 0, GR)
+    return page('How Much Track Must Go Off at A?', 'One metre on each side of the lift. With less, a pushed car could reach the lift.', o,
+        ('Marks: where the front of a car pushed at 100 mm/s (4 in/s) comes to rest. 40,000 simulated runs, speed varied by 30 %.', 'At 150 mm/s (6 in/s) it could reach the lift in 4 % of the runs, so the low speed must be kept. The arm bends aside if it is touched.', 'Whether 2.0 m (6 ft 7 in) fits between the two walls is not certain. To be measured before the track is laid.'))
+def b6():
+    k = .40; X0 = 905; y = 330; o = ''; X = lambda mm: X0 - mm * k
+    o += track(0, X(1100), y, LINE, 7) + track(X(1100), 1000, y, RED, 7) + P(f'M{X(1100)} {y-10}V{y+18}', INK, 3)
+    f = X(830); o += loco(f - 241 * k, y, k) + loco(f - 482 * k, y, k)
+    for i in range(5): o += box(f - 482 * k - (i + 1) * 218 * k, y, k)
+    o += arrow(20, y - 52, 90, y - 52, INK, 4)
+    o += car(X0 - 112 * k, y, k, 1)
+    x = X(480); o += P(f'M{x} {y-6}H{x}', RED, 1) + R(x - 5, y - 26, 10, 26, '#d9dade', GR, 1.2, 0) + P(f'M{x-3} {y-22}H{x+3}', RED, 6) + arm(x, y, .75)
+    x = X(900); o += P(f'M{x} {y-8}V{y-120}', BLUE, 1.6) + beam(x, y - 7, 6) + T(x, 152, '1. Guard beam', 20, 1, BLUE, 'middle') + L(x, 176, ['a train blocks it:', 'all track goes off'], 18, INK, 'middle', 22)
+    o += P(f'M{X(480)} {y-100}V{y-122}', GR, 1.2) + L(X(480), 176, ['barrier arm'], 18, GR, 'middle') + L(X0, 252, ['beer train', 'at the unloader'], 18, GR, 'middle', 22)
+    o += T(X(1100) - 6, y + 46, '2. Track is off from here', 20, 1, RED, 'end') + T(X(1100) - 6, y + 70, 'while lift B is occupied', 18, 0, INK, 'end')
+    for i, mm in enumerate((480, 900, 1100)): yy = 392 + i * 34; o += P(f'M{X(mm)} {y+22}V{yy+6}', '#dfe0e3', 1.2) + dim(X(mm), X0, yy, {480: '480 mm (19 in)', 900: '900 mm (35 in)', 1100: '1.1 m (43 in)'}[mm])
+    o += P(f'M{X0} {y+12}V470', '#dfe0e3', 1.2)
+    o += L(0, 520, ['The freight train normally stops approx. 350 mm (14 in) before the arm.', 'The second stop at the other side of B is the same, mirrored.'], 19, lh=28)
+    return page('What Stops a Train at an Occupied Lift B?', 'Two stops, one after the other, both by wiring and without software.', o,
+        ('Guard beam: a light beam across the track. All track is off within 0.25 s, estimated. A broken wire counts as blocked.', 'Both stops rely on the switches at the arms and at the unloader, which are tested at every visit.', 'Lengths to scale. Proposed design, not constructed or tested. At A, the freight train uses the second track and does not pass the lift.'))
+def b7():
+    o = ''; x0 = 330; k = 2.7; rows = (('Beer train, locomotive in front', 105, 'also stops', INK), ('Beer train, car in front', 90, 'bends the arm', INK), ('Freight, both locomotives in front', 90, 'bends the arm', INK), ('Freight, a locomotive at each end', 90, 'may not stop', RED), ('Freight, 6 cars in front', 80, 'does not stop', RED), ('Freight, 20 cars in front', 55, 'does not stop', RED))
+    inch = {105: '4 in', 90: '3.5 in', 80: '3 in', 55: '2 in'}
+    o += T(x0, 128, 'With guard beams: distance left before the arm', 18, 0, GR) + T(800, 128, 'Without guard beams', 18, 0, GR)
+    for i, (n, v, t, c) in enumerate(rows):
+        y = 172 + i * 62; o += T(x0 - 16, y + 7, n, 19, 1, INK, 'end') + R(x0, y - 18, v * k, 36, GREEN, GREEN, 0, 0) + T(x0 + v * k + 12, y + 7, f'{v} mm', 20, 1) + T(x0 + v * k + 84, y + 7, f'({inch[v]})', 17, 0, GR) + T(800, y + 7, t, 19, c == RED, c)
+    o += P(f'M{x0} 142V510', INK, 1.6)
+    return page('Does Every Train Stop Before Lift B?', 'Yes, with guard beams: even the worst simulated case stops 55 mm (2 in) before the arm.', o,
+        ('Worst of 40,000 simulated runs for each train and side, at 100 mm/s (4 in/s), varied by 30 %. Expected: approx. 300 to 350 mm (12 to 14 in) before.', 'The unloader stands 360 mm (14 in) behind the arm. A train that bends the arm stops at least 210 mm (8 in) before the unloader.', 'At 150 mm/s (6 in/s) the worst case ends 20 mm (0.8 in) before the unloader. Nothing has been tested.'))
+def b8():
+    o = R(250, 104, 235, 440, '#e3f1e7', '#e3f1e7', 0, 4); xs = (266, 516, 766); k = .165
+    for i, x in enumerate(xs):
+        y = 172; o += track(x, x + 205, y, LINE, 4); L_ = []
+        if i == 0: o += ''.join(box(x + 2 + j * 36, y, k) for j in range(3)) + loco(x + 112, y, k) + loco(x + 153, y, k)
+        if i == 1: o += loco(x + 2, y, k, 1) + ''.join(box(x + 43 + j * 36, y, k) for j in range(3)) + loco(x + 153, y, k)
+        if i == 2: o += loco(x + 2, y, k) + loco(x + 43, y, k) + ''.join(box(x + 85 + j * 36, y, k) for j in range(3))
+        o += arrow(x + 80, 128, x + 122, 128, INK, 3)
+        o += L(x, 206, (('Both in front,', 'recommended'), ('One at each end', ''), ('Cars in front', ''))[i], 19, GREEN if i == 0 else INK, b=1)
+    def row(y, h, cells):
+        s = P(f'M0 {y-34}H1000', LINE, 1.2) + L(0, y, h, 18, b=1)
+        for x, c in zip(xs, cells): s += L(x, y, c, 18)
+        return s
+    o += row(278, ['Stops at B that', 'hold the train'], (['two'], ['one, the guard beam'], ['one, the guard beam']))
+    o += row(356, ['To change', 'direction'], (['The whole train turns', 'at the lounge triangle'], ['Seconds'], ['Seconds']))
+    o += row(434, ['Price'], (['Triangle and tail track', 'needed in Phase 1'], ['The rear one may push', 'the front one onto track', 'that is off'], ['Up to 20 cars pushed', 'through every turnout']))
+    return page('Why Do the Freight Locomotives Go in Front?', 'Only then do both stops at B hold the train.', o,
+        ('Fallback for Phase 1 without the triangle: one locomotive at each end, with guard beams at A as well.', 'A longer switched section would need 2.5 m (8 ft) on each side of B for 6 cars. Turnouts and hatch 2 are in the way.', 'Paper study, to be decided by the owners. Triangle: three connected turnouts on which a train reverses.'))
+def b9():
+    rows = [['Four car end beams at each lift?', 'Yes', 'With two, the car stops correctly from one side only'],
+            ['One beer car length, 225 mm (8.9 in)?', 'Yes', 'The beams are set for one length'],
+            ['1.0 m (39 in) of switched track on each side of A?', 'Yes, if it fits', 'With less, a pushed car could reach the lift'],
+            ['Guard beams at B?', 'Yes', 'The only stop that also holds cars in front'],
+            ['Freight locomotives in front, train turns?', 'Yes', 'Needs the triangle and its tail track in Phase 1'],
+            ['Beer train straight back from B to A?', 'Yes, after testing', 'Saves 50 to 70 s when the next order waits, estimated'],
+            ['Both directions tested before first use?', 'Yes', 'Every train may arrive from either side'],
+            ['Lit passenger cars: power from one truck only?', 'Yes', 'Otherwise they carry power onto track that is off']]
+    return page('What Must the Owners Decide on Stopping Trains?', 'Eight points, all on paper. The guard beams and the space at A matter most.', table(122, (0, 420, 570), ('Question', 'Recommended', 'Reason'), rows, 55),
+        ('Truck: the wheel assembly at one end of a car.', 'Beer trains need not turn: both lifts accept the locomotive or the car in front, from either side.'))
+def write(n, ps):
+    s = ''.join(p() for p in ps)
+    for d in ('new-pages', 'chapters'): io.open(os.path.join(D, '..', d, n), 'w', encoding='utf-8', newline='\n').write(s)
+if __name__ == '__main__':
+    write('43-lifts.html', (a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11)); write('46-backing.html', (b1, b2, b3, b4, b5, b6, b7, b8, b9))

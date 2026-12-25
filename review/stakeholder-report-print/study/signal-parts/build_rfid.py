@@ -1,0 +1,14 @@
+# The tag reader page. Same drawing code as the hut pages; the small map uses the track of the map page.
+import io, json, os, re, runpy
+D = os.path.dirname(os.path.abspath(__file__)); g = runpy.run_path(os.path.join(D, 'build_hut.py'))
+src = io.open(os.path.join(D, '..', 'train-paths', 'index.html'), encoding='utf-8').read(); i = src.index('const P={')
+P = dict(re.findall(r"(\w+):'(M[^']+)'", src[i:src.index('};', i)]))
+ROWS = [('RFID reader', 'Reports the identity of each passing train and the reader location.', 'Train misidentification, with track reserved for the wrong train.', 'A train is repositioned by hand, or the computer restarts.', 'The occupancy detector (BD20) does not report which train is present.'),
+('One reader per block', 'Reads each passing car. The sequence of blocks gives the direction of travel.', 'A train continuing in the wrong direction, towards another train.', 'A locomotive is placed facing the wrong way; the first move is slow, on clear track.', 'IR beams at turnouts also give direction. The second check within a block is omitted.'),
+('Tag on every car', 'Keeps the track behind reserved if the last car is not read. Detected only at the next reader.', 'A train routed into a detached car, or lift motion without the beer car.', 'A coupler opens, or the beer car stops off its mark.', 'Second check: the BD20 detects cars only by resistor wheelsets, planned for all cars.'),
+('Separate 5 V supply', 'Dedicated regulator and fuse for the RFID readers of one hut.', 'Loss of the hut controller through a reader cable fault.', 'A screw or a hatch pinches the cable below the shelf.', 'Turnout and signals remain operational if the readers fail.'),
+('Cover', 'Insulates the board from rails, conductors and screws (next page).', 'Track voltage reaching the hut controller.', 'A loose track conductor or a screw contacts the board.', 'The reader connects directly to the controller, without isolation.')]
+rows = ''.join('<tr>' + ''.join('<td>%s</td>' % c for c in r) + '</tr>' for r in ROWS)
+rows += '<tr><td>Failure response</td><td colspan="4" style="font-weight:400">Planned: one missed tag does not stop the train, but no lift moves without a valid read. After three misses in a row, an operator must inspect. An unexpected tag stops the train. If the last car is missed, the track behind stays reserved until a later read. A reader alone never reports track as clear, as it detects only passing tags.</td></tr>'
+g['sheet']('rfid.html', g['R']('rfid_part.html').replace('/*CAN*/', g['R']('can.js')).replace('/*ROWS*/', rows).replace('/*PATHS*/', json.dumps(P)), 'TRAIN IDENTIFICATION (RFID)', 'Radio-frequency identification: a 13.56 MHz reader (PN532) below the track reads a battery-free tag under each locomotive and car.')
+g['sheet']('rfid2.html', g['R']('rfid2_part.html'), 'TRAIN IDENTIFICATION: READER INSTALLATION', 'Cable routing options from reader to hut, 3D-printed cover, conductor sizing and cork track bed.')

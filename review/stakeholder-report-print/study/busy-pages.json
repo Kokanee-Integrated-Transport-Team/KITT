@@ -1,0 +1,350 @@
+[
+ {
+  "file": "44-unattended.html, page 2 (Automatic Check of the Safety Relays)",
+  "score": 1,
+  "why": "Six topics on one page: what a welded relay is, two on/off timing diagrams, a delivery timeline, a red banner, a maintenance table and a limits box. Text at 12.5 px, no empty space. The timing diagrams and 'check contact' are electrical notation that a mechanical reader cannot read at a glance. The one message (each relay is proven to let go) gets lost.",
+  "fix": "Split into 3 pages. (1) 'How Is a Stuck Relay Found?': only the three relay pictures, enlarged, with the seized valve comparison as the answer. (2) 'When Is It Checked During a Delivery?': only the timeline, with one label 'adds 2.0 s in all (calculated)' and one line on what happens if a check fails. (3) 'What Must an Operator Still Test?': only the interval table. Delete the timing diagrams. Move Basis and Limits to the technical file, but keep on page 1 that joined wires and shifted switches are blocked by software only."
+ },
+ {
+  "file": "38-failsafes.html, page 2 (Emergency Stops)",
+  "score": 2,
+  "why": "A full stop logic diagram plus five boxes: what stays energized, station stops, two channels, a 7-step reset and owner decisions. Letters M, T, A, B, H in red circles and crossed circles must be decoded, and dashed lines cross the power lines. Text at 12.5 px, page full to the edge. The most important line (not safe to touch) is a small bullet in the middle.",
+  "fix": "Split into 4 pages. (1) 'What Does Each Stop Button Turn Off?': one table (use the one now on 30-power page 2, once only), with 'A stopped machine is not safe to touch: unplug it first' in large type. (2) 'Where Are the Ten Buttons?': room plan with ten red dots, each named beside the dot. (3) 'Why Does a Single Broken Wire Not Defeat a Stop?': the button, two wires and relay picture only. (4) 'How Is the System Restarted?': the 7 steps only. Move the decisions to 78-open-questions."
+ },
+ {
+  "file": "43-lifts.html, page 1 (Lift Interlocks at A and B)",
+  "score": 2,
+  "why": "Side view, relay wiring, a 7-row table, a second machine and a box of owner decisions on one page. The numbers 1 to 7 are scattered over the drawing out of order (5 appears twice), so the eye jumps between drawing and table. Zone controller, permission relay, track relays 1 and 2 and clear switches 1 and 2 are not needed to understand the principle. 'Decision 24' is an unexplained reference.",
+  "fix": "Split into 4 pages. (1) 'What Keeps the Lift and the Train Apart?': side view only, two states side by side (lift up with track dead, lift down with track live), no relays. (2) 'What Is Checked Before Each Step?': the 7-step table alone, two columns (check, if it fails). (3) 'How Does the Unloader Differ?': enlarged unloader drawing with three labels. (4) 'Which Parts Are Independent of Software?': the simplified relay chain. Move decisions to 78-open-questions and replace 'decision 24' with its condition in words."
+ },
+ {
+  "file": "43-lifts.html, page 2 (Wall Hatches and Cable Routing)",
+  "score": 2,
+  "why": "Two unrelated subjects (hatches and cable routes) in seven blocks: open and closed drawings with relay chains, closing sequence, opening sequence, room plan, sleeve table and eight decision bullets. The room plan carries cables, sleeves, stop buttons, track and equipment at once, with a legend. Text at 12.5 px, no empty space.",
+  "fix": "Split into 4 pages. (1) 'What Does a Wall Hatch Do?': the open and closed drawings only, enlarged; answer: the hatch springs open without power, and track is dead unless both are proven open. (2) 'How Is a Hatch Closed and Opened?': the six steps. (3) 'Where Do the Cables Run?': room plan with cables and sleeves only, stop buttons removed. (4) 'What Goes Through Each Sleeve?': the three-row table. Move decisions to 78-open-questions."
+ },
+ {
+  "file": "44-unattended.html, page 1 (After a Stop: Calling the Operator)",
+  "score": 2,
+  "why": "A timeline with five rows, a circuit diagram, a dot matrix that refers back to numbers 1 to 4, a restart list a to e and loose footnotes. The time axis is not to scale, the hollow dots are not explained, and the matrix has to be decoded through the numbers.",
+  "fix": "Split into 4 pages. (1) 'What Happens After a Stop?': timeline only, with three plain labels (message at once, lamps after 5 s, second operator after 10 min). (2) 'Who Is Called if the Computer Is Dead?': the matrix with words as column heads (lamps, screen, message, outside watch). (3) 'Why Do the Lamps Work Without the Computer?': the battery circuit, three labels. (4) 'How Is the System Restarted?': merge with the reset steps of 38-failsafes, so the reset is given once."
+ },
+ {
+  "file": "21-test-table.html, page 1 (Proposed Test Table Expansion)",
+  "score": 2,
+  "why": "Turnout codes T1 to T4, X1, X2, W1, W2, S1, S2, R1 and P1 are not explained. A 7-item legend, then seven text blocks below: comparison, purpose, material, changes, order, conditions, open points. 118 text pieces, most at 12.5 px. The plan itself is good but takes less than half of the page.",
+  "fix": "Split into 4 pages, no turnout codes. (1) 'What Is Added to the Test Table?': the plan only, full page, grey for today's track and blue for new, with four labels (turning triangle, loading, unloading, passing siding). (2) 'What Can the Larger Table Prove?': the stage 1 against stage 2 table. (3) 'What Must Be Purchased, and in Which Order Is It Constructed?': material list and three steps. (4) 'What Must Be Settled First?': conditions and open points as one table; keep the collision of two loaded cars at 61 mm (2.4 in) at the top."
+ },
+ {
+  "file": "20-layout.html, page 2 (Layout Plan and Phases)",
+  "score": 2,
+  "why": "The key picture of the report has the smallest text: calculated from the drawing scale, most labels are approximately 7 to 10 px and the smallest 6 px. The plan competes with railway history (twice: top left and in the boxes), equipment codes (ELEV-LOAD-01, ELEV-UNLOAD-03), siding capacities, optional stations, turnout symbols with a legend and three figure boxes. A skimming reader does not find where the beer is loaded and delivered.",
+  "fix": "Split into 5 pages. (1) 'Where Does the Railway Go?': plan only, full page, room names, three line names and four labels in words (loading beside the fridge, delivery in the wellness room, delivery at the offices, optional stop at the siding). (2 to 4) One page per phase, 'What Does Phase 1 Add?' and so on: same plan, new track in colour and the rest grey, three figures (track, turnouts, routes). (5) 'Which Real Railways Are the Lines Named After?': the history, or omit it. Remove the equipment codes; put siding capacities in a small table with the trains."
+ },
+ {
+  "file": "72d-dispatcher.html (1 page)",
+  "score": 2,
+  "why": "About 630 words. Two distance-time graphs, five pairs of bars, a 6-row table, a 4-step flow and four boxes, all on one page. The graph needs a decoding note (flat line, shaded band, a line leaving at the bottom returns at the top) and numbered dots. The bars and the table repeat the same before/after result. 'No wait', 'median', '109 / 502' and 'laps per hour' are not explained. This is the same fault the host found in the study chart.",
+  "fix": "Split into 4 pages. (1) 'How Long Does a Beer Take?': only the before/after bars, 3 pairs (one order to B, one to D, four orders at once), no table. (2) 'Why Is It Faster?': two small track maps, before (beer train stands 11 min) and after (freight already in a siding), instead of the distance-time graph. (3) 'Who Decides Whether a Train Moves?': the 4-step flow alone. (4) 'What Must Be Decided and Tested First?': one table. Move the percentages, laps per hour and sample counts to an appendix or drop them."
+ },
+ {
+  "file": "46-backing.html page 1 (Trains Pulled and Pushed Into the Lifts)",
+  "score": 2,
+  "why": "About 650 words and five subjects: a dimensioned side view with 8 numbered sensors, four arrival cases, a speed table, overrun protection and owner decisions. The sensor rows (5, 1, 2, open 5, 3, 4, L, C, open 1 with mm below) are a code to decipher: filled against open circles, two letter tiles and a separate number key.",
+  "fix": "Split into 4 pages. (1) 'How Does the Beer Car Stop at the Lift?': the side view alone, with 'car end beam', 'arm beam' and 'tag reader' written beside each part. (2) 'What Happens as the Train Arrives?': one case as 4 small pictures (slow, creep, stop, check) with the speed under each, plus one line saying the other three cases are the same or mirrored. (3) 'What If It Does Not Stop?': one 3-row table. (4) 'What Must the Owners Decide?': one table. Delete the four-case sensor rows."
+ },
+ {
+  "file": "68-turning.html (1 page)",
+  "score": 2,
+  "why": "The map carries eight gap codes (P-G1 M, W-G3 W and so on) plus TB and TS, which only a wiring installer needs. The letters M, Y, N and W are never explained. Below it are four small maps with their own key, then five text groups. The question 'can every train turn round?' is never answered with a picture.",
+  "fix": "Split into 3 pages. (1) 'Where Can a Train Turn Round?': the map with two coloured sections named in words on the track; no gap codes. (2) 'How Does a Train Turn?': one example in 3 large steps, replacing the four small maps. (3) 'Which Two Short Tracks Would Be Added, and Why?': the map with only the two new tracks highlighted, called 'new lounge curve' and 'new arrival curve', with length and phase. Put the gap codes in an installation appendix."
+ },
+ {
+  "file": "50-turnout.html page 5 (Wiring and Open Decisions)",
+  "score": 2,
+  "why": "Three subjects: field wiring by pin number, power inside the hut, and ten decisions in a 4-column table in very small print. D9, D30 and 'by pin D6' mean nothing to a mechanical reader, and the explanation is in the last footnote. The wire colours add five more colours.",
+  "fix": "Split into 3 pages. (1) 'What Is Wired to the Hut?': four blocks (motor, switches, frog, beams) with cable size and purpose, no pin numbers. (2) 'How Is the Hut Powered?': the right-hand diagram, large. (3) 'What Is Still to Be Decided?': only the items the owners decide (controller, number of huts, lamp plug, block light data); leave the test-dependent items to the design list. Pin numbers go to an appendix."
+ },
+ {
+  "file": "50-turnout.html page 6 (Block Lights)",
+  "score": 2,
+  "why": "Five panels: the fixture, a table of six lights, a flash pattern key, a rear wiring view and a circuit diagram with pins (D49, A0, A1), resistors and relay contacts, plus a dense two-line footnote. The reader must learn six lights and four flash patterns while also looking at wiring.",
+  "fix": "Split into 2 pages. (1) 'What Do the Block Lights Show?': the fixture drawn large with the meaning written beside each light, and one line: 'white light off: do not rely on the others'. (2) 'How Is the Block Light Wired?': the rear view only. Move the circuit diagram and the flash patterns to an appendix or leave them out."
+ },
+ {
+  "file": "60-turnout-signals.html page 2 (signal aspects)",
+  "score": 2,
+  "why": "The smallest print in this half of the report: drawing text prints at 8 to 11 px. Eight panels: rules, main, entry and siding signals, a track diagram, two turnouts end to end with a mini-map, optional sidings, and mast types with pin counts. Twelve light patterns with rule numbers cannot be taken in at once. Its title is the same as the page before.",
+  "fix": "Split into 3 pages. (1) 'Where Do the Signals Stand?': the track diagram with three signals, large. (2) 'What Does Each Signal Mean?': one table of large lights with plain meanings; rule numbers in one grey column. (3) Only if needed: 'What If Two Turnouts Meet?'. Remove mast types and pin counts (already on the next pages) and the optional beer siding aspects (not decided)."
+ },
+ {
+  "file": "72b-kitt-link.html page 2 (panels 1 to 5)",
+  "score": 2,
+  "why": "About 590 words: five miniature screens with five Role and Use lists. The System panel alone has filters, a network with codes P1 to P11 and L1 to L6 and a 14-bullet list. The numbers clash with page 1, where 1 to 7 mean something else.",
+  "fix": "Do not describe every panel. Replace pages 2 to 4 with one page, 'Which Panels Exist?': one table with panel name, purpose in at most 8 words, and status. Then show at most three panels, one per page and large: Monitor, Orders, Alarms. Move the rest to a user manual."
+ },
+ {
+  "file": "72b-kitt-link.html page 3 (panels 6 to 11)",
+  "score": 2,
+  "why": "About 570 words: six miniature screens and six lists, blue, purple and red access badges, plus typed commands and a scope trace. It reads as a software manual, not a stakeholder report.",
+  "fix": "Fold into the one table of panels. Keep only Orders as its own page: 'How Is a Beer Ordered?', one large screen and 3 bullets."
+ },
+ {
+  "file": "72b-kitt-link.html page 4 (panels 12 to 17)",
+  "score": 2,
+  "why": "Six more miniature screens. Windows that exist and panels awaiting approval are mixed; only a dashed frame and a badge separate them. The one thing the reader must do, approve four panels, is lost.",
+  "fix": "One page: 'Which Four Panels Need Approval?', a table with panel, what it adds and why it is needed. Then one large picture of the Alarms panel, since it is required before the first live run. Windows 12 and 13 go to the table of panels."
+ },
+ {
+  "file": "15-overview.html, page 1 (System Overview)",
+  "score": 3,
+  "why": "More than 20 boxes, four arrow types and four status colours: eight things to decode from two legends. Two questions in one picture: how the system is connected, and what exists or has been purchased. For a mechanical reader this is the first picture of the system, and USB isolators and a CAN listening adapter get the same weight as trains and lifts.",
+  "fix": "Split into 2 pages. (1) 'What Are the Main Parts?': five boxes in words (order, main computer, trains and track, turnouts, lifts) with single arrows and no status colours. (2) 'What Exists Today?': one table with four groups: exists, purchased or ordered, designed only, not selected. Omit the supplies and stops, which 30-power page 2 shows, and leave isolators and adapters to the communications section."
+ },
+ {
+  "file": "32-power24.html, page 1 (24 V Distribution to the Beer-Handling Equipment)",
+  "score": 3,
+  "why": "Four subjects: common against dedicated feeders, conductor sizing, an 8-row by 5-column safety table and open points. The page is a picture of a full sheet shrunk to approximately 84 %, so the table text is roughly 10 to 11 px (estimated). The conductor table needs a four-colour legend. The feeder comparison at the top is excellent and is drowned by the rest.",
+  "fix": "Split into 3 pages, redrawn as page text and not as a shrunk picture. (1) 'Why Does Each Machine Have Its Own Supply?': the two feeder drawings only, enlarged. (2) 'Which Cable Size Is Required?': three rows, length, selected size and voltage drop; drop the other sizes and the colours. (3) 'What Does Each Protection Prevent?': two columns, protection and hazard, 8 rows, with 'unplug the equipment before any contact' kept visible."
+ },
+ {
+  "file": "11-loading.html, page 1 (Loading and Unloading Cycle Times)",
+  "score": 3,
+  "why": "Four blocks: stacked bars with a four-colour legend, proposed changes, a second bar chart and a 5-row interlock table that belongs to the lift section. Also a full sheet shrunk to approximately 84 %, text roughly 10 to 11 px (estimated). 'Phase 3, D, none waiting' is a code. The small print gives barrier arms as 18 to 20 s per lift visit, not included, while the Executive Summary and Layout pages say they add no time.",
+  "fix": "Split into 3 pages. (1) 'How Long Does the Train Stand at a Lift?': four bars with the words written in or above the segments, no legend; answer: 45 s in the base case, 20 s and 26 s with the changes (assumed). (2) 'What Changes Make It Shorter?': the four changes with their status, including the safety review. (3) 'How Much Sooner Does the Beer Arrive?': the second chart, rows named 'to the wellness room, Phase 1' and so on. Move the interlock table to 43-lifts and settle the barrier arm statement."
+ },
+ {
+  "file": "46-backing.html page 2 (Every Train Past Lift B)",
+  "score": 3,
+  "why": "About 600 words. The top drawing is good, but it shares the page with a 6 x 4 result table, a turning table by phase, alternatives and decisions. Turning trains is a different question from stopping at lift B. It uses TB and TS. 'Not proven', 'not stopped' and 'past' need the footnote to understand.",
+  "fix": "Split into 3 pages. (1) 'What Stops a Train Before an Occupied Lift?': the drawing alone, with labels in place of numbers 1 to 3. (2) 'Where Does the Train Stop?': a simple bar per train showing the distance left before the arm, worst case with guard beams, and one line that without the beams a pushed freight train is not stopped. (3) Decisions and alternatives as one table. Move 'Changing Direction' to the turning pages (68)."
+ },
+ {
+  "file": "50-turnout.html page 4 (Turnout Hut)",
+  "score": 3,
+  "why": "Two small pictures, a 7-step list and a 10-row, 5-column table with cell text of roughly 10 px. Numbers must be matched between picture and table, 2 and 10 appear twice, and number 11 is missing from the table and explained only in the footnote.",
+  "fix": "Split into 3 pages. (1) 'What Is in the Hut?': the open view large, with part names beside the parts. (2) 'How Does a Turnout Move Safely?': the 7 steps as a flow, and remove the similar flow from page 2. (3) 'What Does Each Part Prevent?': table of 3 columns (part, what it does, hazard prevented), 9 rows, 16 px; drop Cause and Justification and the street lamp row."
+ },
+ {
+  "file": "64-readers.html page 1 (Train Identification)",
+  "score": 3,
+  "why": "Five subjects: the installation picture, a pin wiring diagram, a map of reader locations, a 6-step flow and a 6-row, 5-column safety table in very small print. The map is thumbnail size, with four marker shapes and three colours in a legend.",
+  "fix": "Split into 3 pages. (1) 'How Does the Railway Know Which Train Is Passing?': the cutaway picture large, with a 4-step line below (tag, reader, hut, main computer). (2) 'Where Are the Readers?': the map full page, readers only, count per phase written on the map. (3) 'What If a Tag Is Not Read?': a short table from the Failure Response row. Move the pin wiring to an appendix."
+ },
+ {
+  "file": "72b-kitt-link.html page 1 (window overview)",
+  "score": 3,
+  "why": "About 570 words. A dense screen drawing with seven numbers, tab underlines in three colours, two banners and four boxes with about 30 bullets. What it is, what it may do, what it never does and who has access are four questions. CSB1, T1 and 6313 are unexplained in the drawing.",
+  "fix": "Split into 3 pages. (1) 'What Does the Operator See?': the window drawing alone, larger, with 5 labels in words. (2) 'What Can the Screen Do, and What Can It Never Do?': one two-column table, 4 rows each. (3) 'Who May Do What?': one table with rows for everyone, administrator and developer."
+ },
+ {
+  "file": "72c-kitt-link-full.html (1 page)",
+  "score": 3,
+  "why": "About 35 codes on the map (WT, WQ, NM, ARRS, WY.W, CN and more), none explained. Three line styles, a legend, demo train boxes and four text boxes. 'TS' here is a turnout but elsewhere a proposed track, which the page itself has to point out. 'Planned, not built' is said about five times.",
+  "fix": "Keep one page: 'What Will the Screen Show for the Full Layout?', the map larger with room names, places A to D in words, the three phases labelled on the track and one example train. Remove all block and turnout codes (put them in a numbered drawing in the appendix), and replace the four boxes with one line: a drawing only, no live readings, no commands."
+ },
+ {
+  "file": "47-brewery.html (1 page)",
+  "score": 3,
+  "why": "About 560 words. Three renderings with 15 numbers, two of them red, and seven text groups: lights, purpose, components, voltage separation, cooling, outdated items, decisions. Several shown parts are superseded or destroyed, so the reader studies a picture and is then told it is wrong.",
+  "fix": "Split into 3 pages. (1) 'What Is the Columbia Brewery Enclosure?': the front view large, labels in words, size and status in the answer line. (2) 'What Is Inside?': the open view with only the parts still valid, 120 V below and low voltage above marked on the picture. (3) 'What Has Changed Since the Concept?': one short table. The light panel and cooling get one line each, or go to an appendix."
+ },
+ {
+  "file": "40-communication.html, page 2 (Message Sequence for One Beer Order)",
+  "score": 4,
+  "why": "A software sequence chart: six vertical lines, 18 arrows and four line styles with a legend. Mechanical engineers do not normally read this form. The four failure boxes below are clear and useful but answer a different question.",
+  "fix": "Split into 2 pages. (1) 'Who Tells Whom During One Order?': reduce to a 7-row table (order, set route, run to A, load, run to B, unload, collect) with 'command' and 'confirmed by'; no cable colours. (2) 'What Happens if a Cable Is Cut?': the four failure boxes as a table with fault, response and time, marked as design values not tested."
+ },
+ {
+  "file": "67-wye.html (1 page)",
+  "score": 4,
+  "why": "The first two drawings explain the short circuit well. They are then squeezed beside a map, a length bar chart, a 7-step flow and a 6 x 5 safety table in very small print (by eye about 10 px, well under 14). It overlaps page 68: same map, same lengths.",
+  "fix": "Keep one page: 'Why Does a Turned Train Cause a Short Circuit?' with only the two rail drawings, large: problem left, solution right. Move the map and lengths to the first page of 68. Turn the safety table into its own page with 3 columns (part, what it does, what it prevents), or fold it into Failure Modes and Responses. Drop the 7-step flow."
+ },
+ {
+  "file": "50-turnout.html page 3 (Turnout Actuation)",
+  "score": 4,
+  "why": "The two pictures are clear and labelled in place: the best drawings in this section. The 5-column safety table below them is a second question, in print of roughly 10 px that will not be read.",
+  "fix": "Split into 2 pages. (1) 'What Is Added to the Existing Turnout?': the two pictures, full page. (2) 'What Does Each Addition Prevent?': table with 3 columns and 5 rows at 16 px; it can be merged with the hut's safety table."
+ },
+ {
+  "file": "60-turnout-signals.html page 4 (Turnout Signal Wiring)",
+  "score": 4,
+  "why": "The section views are good. The conductor order strip and the 68-square pin chart with a 5-item legend are two more subjects that this reader does not need. The mast foot is drawn twice.",
+  "fix": "Keep one page: 'How Is a Signal Wired?' with the entry mast section and the foot enlarged beside it. Move the conductor order to an appendix with its one useful sentence (each green lies between two supply wires, to avoid a false green). Delete the pin chart."
+ },
+ {
+  "file": "64-readers.html page 2 (Reader Installation)",
+  "score": 4,
+  "why": "Four unrelated subjects: cable route options, printed cover, conductor sizing and cork. The option pictures are good, but the comparison below is long text in small print.",
+  "fix": "Split into 2 pages. (1) 'Should the Reader Cable Run Above or Below the Shelf?': the two pictures plus 3 comparison rows (repair access, interference, appearance), recommendation in the answer line. (2) 'How Is the Reader Protected?': the exploded cover, large. Conductor sizing is already in Software: delete it here. Reduce cork to one line."
+ },
+ {
+  "file": "73-code.html (1 page)",
+  "score": 4,
+  "why": "About 450 words. Five headline figures, a bar chart with percentages and line counts, a text box and a full system diagram: two questions (how much code, what runs where). Lines per test line and '792 superseded lines' are of no use to this reader.",
+  "fix": "Split into 2 pages. (1) 'What Is Written and What Is Not?': the structure diagram alone, larger, solid and dashed frames each marked 'written' or 'not written'. (2) 'How Much Software Is There?': the bar chart with percentages only and one answer line with total lines and the test share. Delete the text box and four of the five headline figures."
+ },
+ {
+  "file": "10-beer-chain.html, page 2 (Beer Delivery Sequence: Elevation)",
+  "score": 5,
+  "why": "The best explanatory picture in this half: a reader can follow the can. It is spoiled by two numbering systems (1 to 10 in blue, a to e in red), numbers that refer back to the preceding page, dashed data links and two control boxes in the middle of the scene, plus five text boxes below.",
+  "fix": "Split into 2 pages. (1) 'How Does the Beer Travel?': the elevation only, full page, with each number carrying its few words beside it (order, can released, lift up, train to B, lift down, taken); remove the red letters, the data links and the control boxes. Place it before the table. (2) 'What Must Be Confirmed Before the Next Step?': the five interlock boxes as one table."
+ },
+ {
+  "file": "30-power.html, page 2 (Power Distribution and Effect of Each Stop)",
+  "score": 5,
+  "why": "Two questions, and the title says so. Each half is legible by itself: the diagram reads left to right and the table is self-explanatory. Together they fill the page, and the effect of the stops is shown again in 38-failsafes pages 1 and 2 in different words.",
+  "fix": "Split into 2 pages. (1) 'How Does Power Reach the Equipment?': the diagram only, with '120 V' and 'low voltage' written on the lines and no legend. (2) 'What Does Each Stop Turn Off?': the table only, with the 'not safe to touch' sentence in large type. Use this table as the single version for the safety section and delete the duplicates there."
+ },
+ {
+  "file": "41-fit.html, page 1 (Design Coordination Review)",
+  "score": 5,
+  "why": "The main message (not feasible as drawn) is clear at the top. After that there are two sets of counts: 122 connections in a table, then 1,871 results in a dense paragraph, which a skimmer cannot relate to each other. The findings table is good, but some rows are cryptic ('4 address links give 15 addresses').",
+  "fix": "Split into 2 pages. (1) 'Can the Design Be Constructed as Drawn?': the count table and one sentence: 9 not feasible, 6 of them since designed on paper, 3 unchanged. Reduce the second review to one bullet. (2) 'What Must Change?': the findings table with the consequence first in each row, then the three items subject to test."
+ },
+ {
+  "file": "50-turnout.html page 2 (Turnout Assembly Overview)",
+  "score": 5,
+  "why": "A good picture, but 13 numbers must be looked up in a list below in small print, and an 8-step flow in between is a second subject.",
+  "fix": "Keep one page with the picture larger. Write names beside the 8 parts that matter (hut, motor, position switches, light beams, frog, signals, block light, tag reader) and drop the lamps, cable slots and number list. Move the 8-step flow to the 'How Does a Turnout Move Safely?' page."
+ },
+ {
+  "file": "80-cost.html (1 page)",
+  "score": 5,
+  "why": "The bar chart is clear and answers the question. The 10-row table of ranges and the 'Basis of Estimate' text below are in small print and compete with it. It also uses the codes TB and TS in the exclusions.",
+  "fix": "Split into 2 pages. (1) 'What Does Each Phase Cost?': the bar chart alone, with 'spent', 'earlier phases' and 'this phase' written on the bars in place of the legend, and no dashed outlines. (2) 'What Is in the Estimate?': the table at 14 px or larger with the exclusions as one bullet list. Replace TB and TS by 'two added turning tracks'."
+ },
+ {
+  "file": "78-open-questions.html page 3 (Layout and Construction)",
+  "score": 5,
+  "why": "Item 8 is a 12-line cell using TB and TS, 'reversing districts' and polarity: not decipherable without page 68.",
+  "fix": "Rewrite item 8 in three short options: turning at both places; the same with two added tracks so trains turn forward only; no turning yet. Refer to the turning map and remove the codes."
+ },
+ {
+  "file": "20-layout.html, page 1 (Layout and Phasing)",
+  "score": 6,
+  "why": "The phase table is clear. The grey note below it is the problem: five lines of simulation conditions, exceptions and further delivery times that a skimmer will not parse. A, B, C and D are used before the map shows them. Trains, rationale and outstanding items are further subjects.",
+  "fix": "Keep the phase table, rationale and outstanding items. Cut the grey note to two bullets (times are simulated, one order at a time; exact stopping and right-of-way rules not included). Write 'wellness room' and 'offices' for B and D. Move the train table to its own page, 'Which Trains Run?', with the siding capacities taken from the map."
+ },
+ {
+  "file": "38-failsafes.html, page 3 (Failure Modes and Responses)",
+  "score": 6,
+  "why": "A clean fault, response and status table that suits engineers. Long: 12 rows plus five weaknesses, and the unresolved weaknesses, which matter most, are at the bottom. 'Decision 24' is an unexplained reference and 'resistor wheelset' is not explained.",
+  "fix": "Split into 2 pages: 'What Happens if Something Fails?' (the table) and 'What Is Not Yet Solved?' (the five weaknesses, one line each). Replace 'decision 24' with the condition in words and explain the resistor wheelset in one clause."
+ },
+ {
+  "file": "38-failsafes.html, page 1 (Safety and Fail-Safe Design)",
+  "score": 6,
+  "why": "The four protection layers are a good idea and well worded. The second table (emergency stops) is a separate question and repeats 30-power page 2 and 38-failsafes page 2.",
+  "fix": "Keep the four layers on this page, titled as one question. Remove the stop table here and refer to the single stop table, adding the on-screen stop to it as 'not an emergency stop'. Keep the 'not safe to touch' sentence in normal, not grey, type."
+ },
+ {
+  "file": "40-communication.html, page 1 (Communications and Control)",
+  "score": 6,
+  "why": "The link table is clear and the terms are explained. The options table below has three separate decisions with eight options, one of them (block lights 3 and 4) not explained on the page.",
+  "fix": "Keep the link table and the paragraph on separate command and confirmation paths. Move the options table to 78-open-questions or to its own page, and say in words what block lights 3 and 4 are."
+ },
+ {
+  "file": "35-incident.html, page 2 (Corrective Measures)",
+  "score": 6,
+  "why": "The measures table is clear, but the page has four subjects: measures, conditions, residual risk and options. The options table packs advantage and disadvantage into running text in each cell. The residual risk to people is a dense paragraph.",
+  "fix": "Split into 2 pages: 'What Prevents a Repeat?' (measures table, and residual risk as three bullets) and 'What Must Be Done Before Power Returns?' (conditions). Move the three options to 78-open-questions."
+ },
+ {
+  "file": "30-power.html, page 1 (Power Distribution)",
+  "score": 6,
+  "why": "Readable, terms explained. The options table holds four separate decisions with ten options; the reset method in particular needs control system knowledge.",
+  "fix": "Keep the protective measures here, next to the power diagram. Move the four decisions to one page, 'Which Power Decisions Are Open?', with only the recommended option, its reason and its drawback in each row."
+ },
+ {
+  "file": "60-turnout-signals.html page 3 (Turnout Signal Parts)",
+  "score": 6,
+  "why": "One subject and clear pictures, but the seven numbers must be matched across two pictures and a table with small text.",
+  "fix": "Split into 2 pages: 'What Are the Three Signals?' (assembled masts with heights, plus the exploded view with part names in place) and 'Which Parts Are Printed?' (print layout and parts list). If only one page is wanted, keep the first and move the parts list to an appendix."
+ },
+ {
+  "file": "78-open-questions.html page 2 (Safety)",
+  "score": 6,
+  "why": "Older text page, acceptable. Options run together in one cell with their pros and cons, so (a), (b) and (c) are hard to compare; the recommendation is in the last column. Item 4 is already decided.",
+  "fix": "Mild: put the recommended option in bold and start each option on its own line with a small gap. Move the decided item 4 out of the table."
+ },
+ {
+  "file": "15-overview.html, page 2 (Outstanding Design Items)",
+  "score": 7,
+  "why": "Twenty rows, but in three clear groups with a plain table form. Suitable as a reference list. Long for a skimmer.",
+  "fix": "Acceptable as it is. If pages are added, use one page per group, with 'Required Before Track or Machines Are Energized' first."
+ },
+ {
+  "file": "10-beer-chain.html, page 1 (Beer Delivery Sequence)",
+  "score": 7,
+  "why": "The ten-step table is clear and answers one question. The two lists below (operating basis, outstanding items) are separate subjects, and A and B are explained only after the table has used them.",
+  "fix": "Put the elevation before this page and explain A and B in the first sentence. Move Outstanding Design Items to the list in 15-overview, keeping the falling can and trapped hand items visible there."
+ },
+ {
+  "file": "35-incident.html, page 1 (The Great Vacuum Disaster of December 2026)",
+  "score": 7,
+  "why": "The fault path drawing is simple and follows one line. Reported and probable are clearly separated. A little full, and the blue numbers mean nothing until the next page.",
+  "fix": "Small change: move Equipment Status to the page with the conditions for power, and write the measure beside each blue number (GFCI receptacle, unplugged track feeder, USB isolator)."
+ },
+ {
+  "file": "60-turnout-signals.html page 1 (text page)",
+  "score": 7,
+  "why": "Readable. 'Applicable Rules' is a string of seven rule numbers, and the pin count repeats the wiring page.",
+  "fix": "Mild: cut the rule list to 'Canadian Rail Operating Rules, Transport Canada' and delete the pin count sentence."
+ },
+ {
+  "file": "78-open-questions.html pages 1, 4, 5 and 6",
+  "score": 7,
+  "why": "Fine as text pages. Page 1 is a clear checklist, but number 24 comes before 21 and one item is already decided. Page 5 joins a decision table with a second table on holding without power.",
+  "fix": "Renumber in reading order. On page 5, move 'Holding Without Power' to its own page. Otherwise leave as is."
+ },
+ {
+  "file": "82-buying.html pages 1 and 2",
+  "score": 7,
+  "why": "Plain, readable tables. On page 1 each row of expenses is a string of prices in a sentence; page 2 ends with four separate notes below the table.",
+  "fix": "Mild: on page 1, show only the group and its amount, with items but no item prices. On page 2, keep the table and move 'Later Purchases' to its own short table."
+ },
+ {
+  "file": "74-labels.html (1 page)",
+  "score": 7,
+  "why": "Clear drawing and table. The colour conventions table is a second subject.",
+  "fix": "Mild: delete 'Colour Conventions' or reduce it to the one useful rule: identify conductors by label, not by colour."
+ },
+ {
+  "file": "90-glossary.html (1 page)",
+  "score": 7,
+  "why": "A reference page, 60 terms, acceptable at this density. It explains codes that should not be needed (ELEV-LOAD, TAKEN, Hut 0).",
+  "fix": "After the pages above are simplified, delete terms no longer used and set the text at 14 px or larger, on two pages if needed."
+ },
+ {
+  "file": "12-basis.html, page 1 (Basis of Design)",
+  "score": 8,
+  "why": "One table, one question, a reason beside every criterion. Sixteen rows are long but easy to scan because the key words are bold.",
+  "fix": "None required. Optional: group the rows under delivery, track and safety."
+ },
+ {
+  "file": "05-summary.html, page 1 (Executive Summary)",
+  "score": 8,
+  "why": "Clear headings, short bullets and a simple table. Only the Cycle times bullet is hard to parse: too many figures and conditions in one item.",
+  "fix": "Shorten that bullet to one figure for the wellness room and one for the offices, marked as simulated, and refer to the loading section for the rest."
+ },
+ {
+  "file": "50-turnout.html page 1 (text page)",
+  "score": 8,
+  "why": "Readable text page, clear headings. The table of drawings is only a list of contents.",
+  "fix": "Leave it. If the drawings are split, update or remove the 'Drawings in This Section' table."
+ },
+ {
+  "file": "70-before-power, 72-software, 76-prefab, 86-next-steps (1 text page each)",
+  "score": 8,
+  "why": "Readable, one thought per row or bullet, plain headings. Software covers five topics but each is short.",
+  "fix": "No change needed. Optional: on 72-software, drop the conductor table, which repeats 64-readers."
+ },
+ {
+  "file": "00-cover.html, page 1 (Cover)",
+  "score": 9,
+  "why": "Clear at once: title, one sentence, one picture, three named colours. The clipped right side in the preview comes from margins that preview.py adds; the report build gives the cover its own page without margins. The built PDF page was not checked.",
+  "fix": "None required. Confirm in the built PDF that the plan is not clipped."
+ }
+]

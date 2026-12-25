@@ -1,0 +1,81 @@
+--- laps: rates per hour, fr/pa. O offices, K kitchen, W wellness room (route string), WX = field laps; m per O pass; OO = offices twice without kitchen between
+base                 laps   rt 16 of 96, mean T 682 s |  fr O0.00 K0.00 W14.84 WX15.83 OO0.00 KK0.00 halfswitch0.00 m250 m/O24985 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+no WQ                laps   rt 16 of 96, mean T 710 s |  fr O0.00 K0.00 W9.19 WX10.14 OO0.00 KK0.00 halfswitch0.00 m164 m/O16384 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+base                 laps   rt 16 of 48, mean T 698 s |  fr O0.00 K7.42 W5.81 WX5.81 OO0.00 KK2.26 halfswitch0.00 m250 m/O24977 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+no WB                laps   rt 16 of 48, mean T 695 s |  fr O0.00 K7.44 W5.82 WX5.82 OO0.00 KK2.26 halfswitch0.00 m250 m/O25045 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+no WB plus TB        laps   rt 48 of 48, mean T 722 s |  fr O0.00 K9.66 W0.10 WX0.10 OO0.00 KK3.95 halfswitch0.00 m257 m/O25697 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+no WB plus CO        laps   rt 48 of 48, mean T 711 s |  fr O0.00 K8.86 W0.00 WX0.00 OO0.00 KK3.38 halfswitch0.00 m249 m/O24907 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+base plus S2         laps   rt 16 of 48, mean T 706 s |  fr O0.00 K7.33 W6.05 WX6.05 OO0.00 KK2.23 halfswitch0.00 m251 m/O25126 | pa O0.00 K0.00 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.00 m0 m/O0
+base                 laps   rt 120 of 120, mean T 1259 s |  fr O2.72 K2.81 W2.91 WX2.91 OO0.00 KK0.10 halfswitch1.36 m169 m/O62 | pa O2.19 K1.76 W1.69 WX1.67 OO0.00 KK0.00 halfswitch0.85 m113 m/O51
+no WB                laps   rt 120 of 120, mean T 1260 s |  fr O2.52 K2.50 W2.69 WX2.69 OO0.00 KK0.00 halfswitch1.23 m156 m/O62 | pa O2.38 K2.21 W2.24 WX2.21 OO0.00 KK0.05 halfswitch1.01 m134 m/O56
+no WB+SS             laps   rt 24 of 120, mean T 1737 s |  fr O2.16 K2.07 W2.16 WX2.16 OO0.00 KK0.00 halfswitch1.08 m128 m/O59 | pa O1.47 K1.73 W1.90 WX1.90 OO0.00 KK0.00 halfswitch0.65 m91 m/O62
+base plus TS         laps   rt 120 of 120, mean T 1256 s |  fr O3.30 K0.29 W0.41 WX0.41 OO1.15 KK0.00 halfswitch0.05 m119 m/O36 | pa O2.82 K0.00 W0.05 WX0.05 OO0.45 KK0.00 halfswitch0.00 m90 m/O32
+base plus TB         laps   rt 120 of 120, mean T 1256 s |  fr O3.03 K2.99 W0.00 WX0.00 OO0.00 KK0.05 halfswitch1.55 m156 m/O51 | pa O2.46 K1.96 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.98 m109 m/O44
+base plus S2         laps   rt 120 of 120, mean T 1255 s |  fr O2.46 K2.41 W2.82 WX2.82 OO0.00 KK0.00 halfswitch1.18 m161 m/O66 | pa O2.32 K1.77 W1.96 WX1.96 OO0.00 KK0.00 halfswitch0.90 m125 m/O54
+base plus TB+TS      laps   rt 120 of 120, mean T 1254 s |  fr O3.49 K1.58 W0.00 WX0.00 OO0.48 KK0.00 halfswitch1.05 m143 m/O41 | pa O2.70 K0.77 W0.00 WX0.00 OO0.33 KK0.05 halfswitch0.31 m100 m/O37
+NT                   nt3_std rt 120 of 120, mean T 1258 s |  fr O3.01 K2.41 W0.00 WX0.00 OO0.00 KK0.05 halfswitch1.41 m144 m/O48 | pa O2.86 K1.72 W0.00 WX0.00 OO0.00 KK0.00 halfswitch0.98 m118 m/O41
+base                 nr     rt 120 of 120, mean T 1270 s |  fr O3.85 K3.80 W3.78 WX3.78 OO0.00 KK0.09 halfswitch2.36 m218 m/O57 | pa O3.83 K3.57 W3.43 WX3.43 OO0.00 KK0.00 halfswitch2.33 m209 m/O55
+no WB                nr     rt 120 of 120, mean T 1269 s |  fr O3.66 K3.50 W3.78 WX3.81 OO0.00 KK0.05 halfswitch2.19 m212 m/O58 | pa O3.74 K3.62 W3.52 WX3.50 OO0.00 KK0.05 halfswitch2.23 m212 m/O57
+base plus TS         nr     rt 120 of 120, mean T 1259 s |  fr O4.79 K0.95 W0.67 WX0.67 OO1.64 KK0.05 halfswitch0.41 m172 m/O36 | pa O5.15 K0.83 W0.62 WX0.62 OO1.98 KK0.00 halfswitch0.41 m183 m/O35
+base plus S2         nr     rt 120 of 120, mean T 1258 s |  fr O4.34 K4.43 W4.43 WX4.39 OO0.00 KK0.05 halfswitch2.93 m258 m/O59 | pa O4.48 K4.27 W4.20 WX4.17 OO0.00 KK0.10 halfswitch2.90 m250 m/O56
+no WB plus S2+TB     nr     rt 120 of 120, mean T 1260 s |  fr O5.14 K4.79 W0.00 WX0.00 OO0.00 KK0.05 halfswitch3.51 m248 m/O48 | pa O4.88 K4.69 W0.00 WX0.00 OO0.00 KK0.00 halfswitch3.36 m247 m/O51
+no WB plus S2+CO     nr     rt 120 of 120, mean T 1265 s |  fr O4.86 K5.05 W0.00 WX0.00 OO0.00 KK0.00 halfswitch3.53 m249 m/O51 | pa O4.88 K4.77 W0.00 WX0.00 OO0.00 KK0.00 halfswitch3.40 m247 m/O51
+NT                   nt3_own rt 120 of 120, mean T 1265 s |  fr O5.57 K4.96 W0.00 WX0.00 OO0.00 KK0.00 halfswitch3.84 m264 m/O47 | pa O5.36 K4.77 W0.00 WX0.00 OO0.00 KK0.00 halfswitch3.64 m255 m/O48
+{"id": "base|3|A|bd|b|>>><|1|len=1", "red": 0, "pass": 40, "touch": 0, "dead": "", "safe": 5148, "warm": 1563, "len": {"N1": 3.24, "L1": 1.56, "L2": 1.56, "L3": 1.97, "N2": 3.21, "WW": 3.78, "WA": 0.39, "WT": 1.77, "WQ": 2.1, "WX": 1.28, "WE": 2.38, "E1": 1.83, "CM": 1.5, "CR": 2, "E2": 0.06, "NW": 1.5, "NL": 2, "S1": 9.08, "WLOW": 0.97, "WC": 2.44, "WB": 2.93, "WJ": 0.17, "WTOP": 2.24, "WYE": 2.24, "ARRS": 8.16, "SM": 7.53, "SS": 7.89, "UT": 4.12, "NM": 7.84, "NS": 8.18, "NB": 1.8, "NA": 2.22}, "b": {"to": "b", "stand": 0, "slong": 0, "long": 0, "llong": 0, "by": {"start": 0}, "hist": [[1, 0], [2, 46], [3, 83]], "train": "b2", "lp": "WT", "st": 3, "total": 129}, "rt": {"pa": "KWOK", "fr": "WKO"}, "T": 1692, "laps": {"b1": 2, "pa": 1, "fr": 1, "b2": 1}, "dist": {"b1": 58.9, "b2": 26, "fr": 60.7, "pa": 82.4}, "maxst": {"fr": 600, "pa": 669, "b1": 197}, "ct": 0, "pn": 92, "pms": 397, "none": 0, "fb": 0, "rej": 0, "ms": 1048}
+{"id": "base|3|A|bd|d|>>><|1|len=1", "red": 0, "pass": 40, "touch": 0, "dead": "", "safe": 5148, "warm": 1563, "len": {"N1": 3.24, "L1": 1.56, "L2": 1.56, "L3": 1.97, "N2": 3.21, "WW": 3.78, "WA": 0.39, "WT": 1.77, "WQ": 2.1, "WX": 1.28, "WE": 2.38, "E1": 1.83, "CM": 1.5, "CR": 2, "E2": 0.06, "NW": 1.5, "NL": 2, "S1": 9.08, "WLOW": 0.97, "WC": 2.44, "WB": 2.93, "WJ": 0.17, "WTOP": 2.24, "WYE": 2.24, "ARRS": 8.16, "SM": 7.53, "SS": 7.89, "UT": 4.12, "NM": 7.84, "NS": 8.18, "NB": 1.8, "NA": 2.22}, "b": {"to": "d", "stand": 0, "slong": 0, "long": 0, "llong": 0, "by": {}, "hist": [[3, 0]], "train": "b1", "lp": "WT", "st": 3, "total": 46}, "rt": {"pa": "KWOK", "fr": "WKO"}, "T": 1609, "laps": {"b1": 2, "pa": 1, "fr": 1, "b2": 1}, "dist": {"b1": 58.9, "b2": 23.8, "fr": 60.7, "pa": 74.2}, "maxst": {"fr": 600, "pa": 669, "b1": 197, "b2": 15}, "ct": 0, "pn": 8
+{"id": "base|3|A|bd|b|>>><|1|len=1", "red": 0, "pass": 30, "touch": 0, "dead": "", "safe": 5148, "warm": 1563, "len": {"N1": 3.24, "L1": 1.56, "L2": 1.56, "L3": 1.97, "N2": 3.21, "WW": 3.78, "WA": 0.39, "WT": 1.77, "WQ": 2.1, "WX": 1.28, "WE": 2.38, "E1": 1.83, "CM": 1.5, "CR": 2, "E2": 0.06, "NW": 1.5, "NL": 2, "S1": 9.08, "WLOW": 0.97, "WC": 2.44, "WB": 2.93, "WJ": 0.17, "WTOP": 2.24, "WYE": 2.24, "ARRS": 8.66, "SM": 7.53, "SS": 7.89, "UT": 4.12, "NM": 7.84, "NS": 8.18, "NB": 1.8, "NA": 2.22, "S3": 12.58, "CO": 8.26, "A2": 5.45}, "b": {"to": "b", "stand": 0, "slong": 0, "long": 0, "llong": 0, "by": {"start": 0}, "hist": [[1, 0], [2, 46], [3, 83]], "train": "b1", "lp": "WT", "st": 3, "total": 129}, "rt": {"pa": "K"}, "T": 1692, "laps": {"b2": 5, "b1": 1}, "dist": {"b1": 16.5, "b2": 96.4, "fr": 0, "pa": 18.5}, "maxst": {"fr": 1692, "pa": 1467, "b2": 151}, "ct": 0, "pn": 89, "pms": 350, "none": 0, "fb": 0, "rej": 0, "ms": 844}
+{"id": "base|3|A|bd|d|>>><|1|len=1", "red": 0, "pass": 35, "touch": 0, "dead": "", "safe": 5148, "warm": 1563, "len": {"N1": 3.24, "L1": 1.56, "L2": 1.56, "L3": 1.97, "N2": 3.21, "WW": 3.78, "WA": 0.39, "WT": 1.77, "WQ": 2.1, "WX": 1.28, "WE": 2.38, "E1": 1.83, "CM": 1.5, "CR": 2, "E2": 0.06, "NW": 1.5, "NL": 2, "S1": 9.08, "WLOW": 0.97, "WC": 2.44, "WB": 2.93, "WJ": 0.17, "WTOP": 2.24, "WYE": 2.24, "ARRS": 8.66, "SM": 7.53, "SS": 7.89, "UT": 4.12, "NM": 7.84, "NS": 8.18, "NB": 1.8, "NA": 2.22, "S3": 12.58, "CO": 8.26, "A2": 5.45}, "b": {"to": "d", "stand": 0, "slong": 0, "long": 0, "llong": 0, "by": {"start": 0}, "hist": [[1, 0], [2, 46], [3, 369]], "train": "b1", "lp": "WT", "st": 3, "total": 414}, "rt": {"pa": "KW"}, "T": 1977, "laps": {"b2": 6, "pa": 1}, "dist": {"b1": 43, "b2": 95.9, "fr": 0, "pa": 40.9}, "maxst": {"fr": 1977, "pa": 1504, "b2"
+--- the two middle delivery times
+base laps 1 [3.0, 3.18] true median 3.09
+no WQ laps 1 [3.18, 3.18] true median 3.18
+base laps 2 [3.18, 3.18] true median 3.18
+no WB laps 2 [3.18, 3.18] true median 3.18
+no WB plus TB laps 2 [2.55, 3.18] true median 2.87
+no WB plus CO laps 2 [2.15, 3.18] true median 2.67
+base plus S2 laps 2 [3.18, 3.18] true median 3.18
+base laps 3 [2.15, 2.15] true median 2.15
+no WB laps 3 [2.15, 2.15] true median 2.15
+no WB+SS laps 3 [2.27, 2.27] true median 2.27
+base plus TS laps 3 [2.15, 2.15] true median 2.15
+base plus TB laps 3 [2.15, 2.15] true median 2.15
+base plus S2 laps 3 [2.15, 2.15] true median 2.15
+base plus TB+TS laps 3 [1.97, 2.15] true median 2.06
+NT nt3_std 3 [1.82, 2.15] true median 1.98
+NT nt3_own 3 [0.77, 2.15] true median 1.46
+base nr 3 [2.15, 2.15] true median 2.15
+no WB nr 3 [2.15, 2.15] true median 2.15
+base plus TS nr 3 [2.15, 2.15] true median 2.15
+base plus S2 nr 3 [2.15, 2.15] true median 2.15
+no WB plus S2+TB nr 3 [2.15, 2.15] true median 2.15
+no WB plus S2+CO nr 3 [1.87, 2.15] true median 2.01
+--- repeats main against laps
+3437 repeated, 14 differ {'no NS': 1, 'no WB+NS': 3, 'no NS+SS plus S2': 1, 'no WQ+WB+NS plus S2': 1, 'base plus CO': 2, 'no WQ+WB plus CO': 3, 'no WQ+WB plus TB': 3}
+extra runs 13609 red 0 touch 0
+--- stalls (not delivered)
+main {'base plus CO|2|Creston': '6 of 128'}
+p2 {'base plus CO|2|Creston': '22 of 384'}
+nt3_own {'NT|3|Creston': '23 of 84', 'NT|3|both': '13 of 84'}
+nt3_std {'NT|3|Creston': '27 of 84', 'NT|3|both': '10 of 84'}
+nt2 {'NT|2|Creston': '20 of 384'}
+NT ph3 Creston in use, over 60 min or dead: Counter({('', True): 132, ('all still', False): 34, ('', False): 2})
+cannot run {'no NS+SS': ['<<<>', '<<><', '><<>', '><><', '>><>', '>>><'], 'no NS': [], 'no SS': [], 'no NS+SS plus S2': [], 'no NS+SS plus CO': [], 'base': []}
+--- pieces: change when left out or added, seconds of delivery and wait
+P3 no WQ                  arr 45 seeds  1 del +79 (+71..+88) wait +1.3 (-1.4..+4.9)
+P3 no WQ                  arr  1 seeds  1 del +223 (+193..+255) wait +1.0 (-5.5..+7.8)
+P3 no NS                  arr 45 seeds  1 del +90 (+68..+110) wait +6.8 (+2.8..+13.1)
+P3 no NS                  arr  1 seeds  1 del +117 (+49..+196) wait +17.8 (+0.0..+45.0)
+P3 no SS                  arr 45 seeds  1 del +34 (+8..+67) wait -0.6 (-2.0..+1.1)
+P3 no SS                  arr  1 seeds  1 del +83 (+14..+169) wait +0.2 (-5.2..+4.6)
+P3 no CR                  arr 30 seeds  1 del +80 (+67..+93) wait +0.4 (-3.0..+3.2)
+P3 no NL                  arr 24 seeds  1 del +21 (+3..+42) wait +5.9 (+0.1..+13.0)
+P2 no CR                  arr 14 seeds  8 del +50 (+34..+65) wait +11.3 (+3.8..+18.6)
+P2 no NL                  arr 12 seeds  8 del +2 (-1..+6) wait +3.9 (+0.7..+8.0)
+P2 no WQ                  arr 21 seeds  8 del +11 (-6..+30) wait -0.3 (-10.3..+9.9)
+P2 no WQ                  arr  1 seeds  8 del +41 (+2..+85) wait +8.5 (-15.6..+34.7)
+never rest, all arrangements
+P3 base                   arr 45 seeds  1 del +14 (+8..+19) wait +0.2 (-2.3..+2.5)
+--- arrangements as drawn
+2 [(2.11, 83, ('both', 'n'), 16220), (2.15, 79, ('Creston', 'n'), 16065), (2.34, 80, ('both', 'bn'), 16491), (2.58, 77, ('both', 'b'), 15305)] [(4.46, 62, ('Creston', 'b'), 15150), (4.67, 69, ('A', 'n'), 15150), (4.68, 60, ('A', 'cn'), 15421)]
+[(2.11, 83, ('both', 'n'), 16220), (2.15, 79, ('Creston', 'n'), 16065), (2.58, 77, ('both', 'b'), 15305), (3.11, 65, ('A', 'b'), 14235), (3.81, 65, ('both', 'c'), 15305), (4.35, 71, ('Creston', 'c'), 15150), (4.44, 65, ('A', 'c'), 14235), (4.46, 62, ('Creston', 'b'), 15150), (4.67, 69, ('A', 'n'), 15150)]
+3 [(0.91, 100, ('A', 'd'), 20039), (0.98, 100, ('both', 'd'), 21109), (1.57, 98, ('both', 'dn'), 22295), (1.62, 98, ('A', 'bd'), 20310)] [(4.5, 82, ('both', 'c'), 21109), (4.95, 95, ('Creston', 'cd'), 21225), (5.73, 95, ('Creston', 'd'), 20954)]
+[(0.91, 100, ('A', 'd'), 20039), (0.98, 100, ('both', 'd'), 21109), (1.62, 98, ('A', 'bd'), 20310), (2.05, 98, ('Creston', 'n'), 21870), (2.26, 95, ('both', 'n'), 22025), (2.34, 95, ('A', 'b'), 20039), (2.42, 93, ('Creston', 'b'), 20954), (3.29, 92, ('both', 'b'), 21109), (3.36, 97, ('A', 'n'), 20954), (3.91, 98, ('A', 'c'), 20039), (4.17, 95, ('Creston', 'c'), 20954), (4.5, 82, ('both', 'c'), 21109), (5.73, 95, ('Creston', 'd'), 20954)]

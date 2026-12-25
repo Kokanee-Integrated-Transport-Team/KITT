@@ -1,0 +1,6 @@
+// during a delivery (or a burst) one button is pressed at a swept moment; afterwards everything must be delivered at the right places
+if(SEED%2===0)click('way');click('opp');const G0=performance.now(),B=['way','opp','t-fr','t-b1','ph1','m-wait','m-del','ph2','both','p-b1','ph3'];let n=0;const res=[];const q=s=>{let k=0;while(k<s){const ms=[16,60,170,340][R(4)];for(let i=0;i<20;i++){tick(ms);k+=ms/1000}}};
+q(R(60));while(performance.now()-G0<48000){const a=B[(n+SEED)%B.length],x=R(140),m=1+R(R(3)?1:4);if(!K.opp())click('opp');for(let i=0;i<m;i++)click('or-b');q(x);const be=st(),F0={...F};n++;
+ if(a==='t-fr'||a==='t-b1'){click(a);q(R(60));for(let k=0;k<30&&!(a==='t-fr'?f:b).on;k++){click(a);q(5)}}else if(a==='ph2'||a==='ph3'){spotOn=0;click(a);q(R(90));click('ph1');q(1);if(!K.opp())click('opp');spotOn=1}else if(a==='both'){click('way');q(R(20));click('opp');q(R(20));click('opp')}else click(a);
+ if(!K.opp()){q(R(60));click('opp')}if(!b.on)click('t-b1');if(!f.on)click('t-fr');const L=live(1500);const nw=Object.keys(F).filter(k=>F[k]>F0[k]);if(L.bad||nw.length)res.push([a,x,m,be,nw.join(),L.sec,L.frun,L.st])}
+OUT={seed:SEED,n,F,bad:res.length?1:0,res:res.slice(0,3),cases:res.length,log:LOG.slice(0,4)};

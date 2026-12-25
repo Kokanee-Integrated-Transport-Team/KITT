@@ -1,0 +1,3 @@
+(()=>{const K=kittTest,o={};for(const k in K.P){const L=K.len[k],e=K.el[k];const p=e.getPointAtLength(0),q=e.getPointAtLength(L);let r=1e9;for(let x=8;x<L-8;x+=1){const a=[-6,0,6].map(d=>e.getPointAtLength(x+d));const A=Math.abs((a[1].x-a[0].x)*(a[2].y-a[0].y)-(a[1].y-a[0].y)*(a[2].x-a[0].x))/2,s=(u,v)=>Math.hypot(a[u].x-a[v].x,a[u].y-a[v].y);r=Math.min(r,A<1e-3?1e9:s(0,1)*s(1,2)*s(0,2)/4/A)}
+o[k]={u:L,m:+(L/36.1).toFixed(3),a:[+p.x.toFixed(1),+p.y.toFixed(1)],b:[+q.x.toFixed(1),+q.y.toFixed(1)],ends:K.ends[k],plain:(K.chunks[k]||[]).filter(c=>!c.t).length,rmm:r<1e8?Math.round(r/36.1*1000):null}}
+document.body.innerHTML='<pre id=R>'+JSON.stringify({sec:o,sd:K.SD,keys:Object.keys(K)})+'</pre>'})()

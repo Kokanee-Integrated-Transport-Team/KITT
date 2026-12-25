@@ -1,0 +1,7 @@
+s=open('mkh.py',encoding='utf-8').read()
+s=s.replace("if(D.some(d=>d[0]&&d[1])&&D.some(d=>!d[0]&&d[1]))twom+=Q;","if(D.some(d=>d[0]&&d[1])&&D.some(d=>!d[0]&&d[1]))twom+=Q;{const o=K.own(),c=o.WE0||o.FE||o.JA,g=c==='fr'||c==='pa'?c:'';if(g!==oc){if(oc&&T0()-o0>1)occ.push(+(T0()-o0).toFixed(1));oc=g;o0=T0()}}")
+s=s.replace("let two=0,twom=0,shut=0;","let two=0,twom=0,shut=0,occ=[],oc='',o0=0;").replace("two=twom=shut=0;","two=twom=shut=0;occ=[];").replace("r.shut=Math.round(shut);r.T1=Math.round(T-W1);\")","r.shut=Math.round(shut);r.T1=Math.round(T-W1);r.occ=occ;\")")
+open('mkh.py','w',encoding='utf-8').write(s)
+a=open('ana.py',encoding='utf-8').read()
+a=a.replace("    if not B: return","    if H: O=[d for r in R for d in r.get('occ',[])]; base='EST B not held %.1f%% (closed per pass %.0f s, longest %.0f, passes %d) | '%(100*(1-sum(max(0,d-33) for d in O)/T),sum(max(0,d-33) for d in O)/max(1,len(O)),max(O or [0]),len(O))+base\n    if not B: return")
+open('ana.py','w',encoding='utf-8').write(a)

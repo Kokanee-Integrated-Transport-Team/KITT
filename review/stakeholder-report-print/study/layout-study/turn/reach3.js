@@ -1,0 +1,6 @@
+(()=>{const K=kittTest,o={};const M=['>>','<<','><'].flatMap(b=>['>>','<<','><','<>'].map(l=>b+l));K.setPhase(3,1);K.trains.forEach(t=>{if(!t.on&&t.id!=='b3')K.power(t,true)});K.setRun(false);const T=['b1','b2','fr','pa'].map(i=>K.trains.find(t=>t.id===i));const OV={TC:'N2',WS:'WC'};
+for(const load of window.LOADS){Object.assign(K.act,{a:load!=='Creston',a2:load!=='A',b:true,c:true,d:true,n:load!=='A'});K.graph();const U={b:'WE',c:'WC',d:'SM',...(load!=='A'?{n:K.LN}:{})};U.load=K.LPS()[0];
+ for(const m of M){const D=[...m].map(c=>c==='>'),S=K.safeSet(T,D),A=[...S];const z=o[load+' '+m]={n:A.length};if(!A.length)continue;
+  const R=new Map;for(const y of A){const P=y.split(',');for(let i=0;i<4;i++)for(const x of K.hops(T[i],P[i],D[i]))if(!x.w){const V=x.V||(x.V=[...x.via,...x.g.map(e=>OV[e[0]]).filter(Boolean)]);if(P.every((q,j)=>j===i||q!==x.to&&!V.includes(q))){const N=[...P];N[i]=x.to;const n=N.join();if(S.has(n)){if(!R.has(n))R.set(n,[]);R.get(n).push(y)}}}}
+  for(const u in U){const s=new Set,Q=[];for(const y of A){const P=y.split(',');if(P[0]===U[u]||P[1]===U[u]){s.add(y);Q.push(y)}}for(let i=0;i<Q.length;i++)for(const y of R.get(Q[i])||[])if(!s.has(y)){s.add(y);Q.push(y)}if(s.size<A.length)z[u]=Math.round(100*s.size/A.length)}}}
+document.body.innerHTML='<pre id=R>'+JSON.stringify(o).replace(/</g,'&lt;')+'</pre>'})()

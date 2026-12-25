@@ -1,0 +1,4 @@
+// makes the three sets of seeds ONCE. Never run again: it refuses when seeds.json is there
+import fs from 'fs';import crypto from 'crypto';if(fs.existsSync('seeds.json')){console.log('seeds.json is there already');process.exit(1)}
+const learn=Array.from({length:4000},(_,i)=>1000001+i),choose=Array.from({length:400},(_,i)=>2000001+i),S=new Set;while(S.size<64)S.add(3000000+crypto.randomInt(1000000));const sealed=[...S];
+const sum=crypto.createHash('sha256').update(sealed.join(',')).digest('hex');fs.writeFileSync('seeds.json',JSON.stringify({note:'learn: free use. choose: compare finished candidates only. sealed: once, at the very end, today against the final choice.',learn:[learn[0],learn.at(-1)],choose:[choose[0],choose.at(-1)],sealed,sha256_of_sealed_joined_by_commas:sum},null,1));console.log(sum);

@@ -1,0 +1,82 @@
+<section class="page tight">
+<h1>How the railway stays safe</h1>
+<p class="lead">Four layers watch over the trains, from the rails up to a person. If a layer gets no news from another, it treats that as danger and stops. This is the plan. None of it is built yet.</p>
+<h2>The four layers</h2>
+<table><tr><th style="width:20%">Layer</th><th style="width:42%">What it does by itself</th><th>If it fails</th></tr>
+<tr><td><b>1. Turnout hut</b>, beside the track</td><td>Checks that nothing stands on the turnout before it moves the rails. Checks again after. Refuses an unsafe order.</td><td>Its signals go dark and its rails stay where they are. Its track counts as occupied.</td></tr>
+<tr><td><b>2. Command station</b>, feeds and drives the trains</td><td>Cuts the track power at a short circuit and keeps it off. Stops every train within about 1 second when RONALD goes silent.</td><td>The track goes dead. If only its program hangs, trains run on for about 1 second, until RONALD restarts it with the power off.</td></tr>
+<tr><td><b>3. RONALD</b>, the control system</td><td>Lets a train go only into track that is reported empty just now. No report means occupied.</td><td>Layer 2 stops the trains. Nothing starts again by itself.</td></tr>
+<tr><td><b>4. A person</b></td><td>Watches every delivery, within reach of a stop button. Only a person can switch on again after a stop.</td><td>No delivery runs without a person.</td></tr></table>
+<h2>The stops</h2>
+<p>No stop button goes through a computer. Each cuts the power by wire, as the next page shows.</p>
+<table><tr><th style="width:24%">Stop</th><th style="width:38%">Switches off</th><th>Does not switch off</th></tr>
+<tr><td><b>Stop at a machine</b>, one at each lift, hatch and the fridge</td><td>The motor of that machine. We propose that at a lift it also cuts the rails there.</td><td>Trains elsewhere and all other machines</td></tr>
+<tr><td><b>Track power stop</b></td><td>All rails</td><td>Lifts, hatches, huts, RONALD</td></tr>
+<tr><td><b>Master stop</b></td><td>All rails and all machines</td><td>RONALD, and the 120 V of the fridge. We propose that the huts and signals also stay on.</td></tr>
+<tr><td><b>Stop in the wellness room</b></td><td>Proposed: both wall hatches at once, which spring open, then the same as the master stop</td><td>The same as the master stop</td></tr>
+<tr><td><b>Stop on the screen</b></td><td>All trains, by a command</td><td>Lifts and hatches. It needs a computer, so it is not an emergency stop.</td></tr></table>
+<p>After a stop a person removes the cause, resets the button and gives two commands: clear, then power on. Every train still stands until it gets a new order.</p>
+<p class="note"><b>A stop does not make it safe to touch.</b> The 120 V of the fridge stays on. Unplug before you reach in.</p>
+</section>
+<section class="wide"><svg viewBox="0 0 1000 715" style="width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034" font-size="14">
+<rect width="1000" height="715" fill="#fff"/>
+<text x="28" y="34" font-size="26" fill="#6c6d6f">FOUR LAYERS, AND WHERE EACH STOP CUTS</text>
+<text x="28" y="58" font-size="15">The stop buttons work by wire. No red line passes through a computer. Planned, not built.</text>
+<!-- person -->
+<rect x="28" y="80" width="182" height="562" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="42" y="106" font-size="17" font-weight="600">4. A person</text>
+<text x="42" y="129">watches every delivery,</text><text x="42" y="147">presses a stop, and</text><text x="42" y="165">switches on again after it</text>
+<g stroke="#e01f2d" stroke-width="2" fill="none" stroke-dasharray="7 4"><path d="M196 232H510V318"/><path d="M196 306H396V398"/><path d="M196 604H612V537"/></g>
+<g fill="#e01f2d"><circle cx="196" cy="232" r="9"/><circle cx="196" cy="306" r="9"/><circle cx="196" cy="604" r="9"/></g>
+<text x="42" y="229" font-weight="600">Track power stop</text><text x="42" y="247" font-size="13">all rails</text>
+<text x="42" y="303" font-weight="600">Master stop</text><text x="42" y="321" font-size="13">rails and machines</text>
+<text x="42" y="583" font-weight="600">Stop at a machine</text><text x="42" y="601" font-size="13">that machine only</text>
+<!-- power -->
+<g stroke="#0000dd" stroke-width="3" fill="none"><path d="M335 410H446M446 330V525M446 330H548M446 525H474M568 525H652M640 330H672M288 440V478M710 392V430"/></g>
+<g fill="#fff" stroke="#6c6d6f" stroke-width="1.5"><rect x="240" y="380" width="96" height="60" rx="4"/><rect x="548" y="303" width="92" height="54" rx="4"/><rect x="474" y="498" width="94" height="54" rx="4"/><rect x="652" y="430" width="116" height="46" rx="4"/><rect x="652" y="502" width="116" height="46" rx="4"/></g>
+<g text-anchor="middle"><text x="288" y="406">wall outlet</text><text x="288" y="425">120 V</text><text x="594" y="326">track</text><text x="594" y="343">supply</text><text x="521" y="521">machine</text><text x="521" y="538">supply</text><text x="710" y="458">rails and trains</text><text x="710" y="530">lift motors</text></g>
+<rect x="228" y="478" width="196" height="94" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="240" y="500" font-weight="600">Stays on after every stop</text><text x="240" y="520" font-size="13">RONALD, the fridge’s 120 V</text><text x="240" y="538" font-size="13">and, as we propose,</text><text x="240" y="556" font-size="13">the huts and the signals</text>
+<!-- cuts -->
+<g><g fill="#e01f2d"><circle cx="510" cy="330" r="12"/><circle cx="396" cy="410" r="12"/><circle cx="612" cy="525" r="12"/></g><g stroke="#fff" stroke-width="2.5"><path d="M505 325l10 10M515 325l-10 10M391 405l10 10M401 405l-10 10M607 520l10 10M617 520l-10 10"/></g></g>
+<!-- layers -->
+<g fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"><rect x="548" y="80" width="424" height="112" rx="4"/><rect x="672" y="270" width="222" height="122" rx="4"/><rect x="800" y="430" width="172" height="190" rx="4"/></g>
+<text x="562" y="106" font-size="17" font-weight="600">3. RONALD, the control system</text>
+<text x="562" y="129">plans the trains and lets one go only into track that is</text><text x="562" y="147">reported empty just now</text><text x="562" y="175" fill="#e01f2d">If it goes silent: layer 2 stops every train</text>
+<text x="684" y="295" font-size="17" font-weight="600">2. Command station</text>
+<text x="684" y="317">drives the trains, cuts the</text><text x="684" y="335">power at a short circuit</text><text x="684" y="361" fill="#e01f2d">If it fails: the power goes</text><text x="684" y="379" fill="#e01f2d">off within about 1 second</text>
+<text x="812" y="455" font-size="17" font-weight="600">1. Turnout hut</text>
+<text x="812" y="477">checks the turnout,</text><text x="812" y="495">then moves it, then</text><text x="812" y="513">checks it again</text><text x="812" y="541" fill="#e01f2d">If it goes silent:</text><text x="812" y="559" fill="#e01f2d">signals dark, rails</text><text x="812" y="577" fill="#e01f2d">stay, its track counts</text><text x="812" y="595" fill="#e01f2d">as occupied</text>
+<!-- messages -->
+<g stroke="#8a8c92" stroke-width="2" fill="none"><path d="M740 192V262M934 430V200M768 453H792"/></g>
+<g fill="#8a8c92"><path d="M740 270l-5-10h10zM934 192l-5 10h10zM800 453l-10-5v10z"/></g>
+<text x="752" y="236" font-size="13" fill="#6c6d6f">orders</text><text x="924" y="236" font-size="13" fill="#6c6d6f" text-anchor="end">reports</text>
+<!-- legend -->
+<g stroke-width="3" fill="none"><path d="M28 672H62" stroke="#0000dd"/><path d="M142 672H176" stroke="#e01f2d" stroke-width="2" stroke-dasharray="7 4"/><path d="M626 672H660" stroke="#8a8c92" stroke-width="2"/></g>
+<text x="70" y="677">power</text><text x="184" y="677">stop wire</text><circle cx="290" cy="672" r="9" fill="#e01f2d"/><text x="308" y="677">stop button</text><circle cx="424" cy="672" r="11" fill="#e01f2d"/><path d="M419 667l10 10M429 667l-10 10" stroke="#fff" stroke-width="2.5"/><text x="444" y="677">the power is cut here</text><text x="668" y="677">messages</text>
+<text x="28" y="703">At a lift, a switch on the lift itself keeps the rails there dead while the lift is in the way. Decided for loading, proposed for unloading.</text>
+</svg></section>
+<section class="page tight">
+<h1>If this fails, this happens</h1>
+<p class="lead">The goal: no single fault leads to a crash or an injury.</p>
+<table><tr><th style="width:20%">Fault</th><th>What happens</th><th style="width:19%">State</th></tr>
+<tr><td><b>A turnout hut stops</b></td><td>Its signals go dark, its rails stay. Its track counts as occupied and the trains are stopped.</td><td>planned</td></tr>
+<tr><td><b>The network cable breaks</b></td><td>The huts behind the break are silent. Their track counts as occupied and the trains are stopped.</td><td>planned</td></tr>
+<tr><td><b>RONALD’s computer stops</b></td><td>The command station stops all trains within about 1 second and cuts the track power.</td><td>planned for trains, open for lifts</td></tr>
+<tr><td><b>A track detector fails</b></td><td>It fails a test of itself. Its track counts as occupied, so no train is sent in.</td><td>planned, to be tested</td></tr>
+<tr><td><b>A tag reader fails</b></td><td>The train runs on, but we do not know which one it is. A lift does not move without the tag.</td><td>planned</td></tr>
+<tr><td><b>A wrong tag is read</b></td><td>The trains concerned are stopped. If nobody knows the tag, all are.</td><td>planned</td></tr>
+<tr><td><b>A turnout motor jams</b></td><td>Two switches do not confirm the move. The motor is switched off and no train may cross.</td><td>planned</td></tr>
+<tr><td><b>A lift is stuck in the way</b></td><td>The rails at the lift stay dead until a switch proves it clear. At A other trains use the bypass. At B they wait.</td><td>planned at A, proposed at B</td></tr>
+<tr><td><b>A car is lost</b></td><td>Special wheels let the detector feel it, so its track stays closed. If the last car’s tag is missing at the next reader, the track behind stays closed too.</td><td>planned, weak</td></tr>
+<tr><td><b>The power goes out</b></td><td>Trains stop. A brake or weight holds the lifts. The unloader opens, with a catch below. A person starts everything again.</td><td>brakes and catch not designed</td></tr>
+<tr><td><b>A can jams</b></td><td>The lift stops at its time limit. The order waits until a person has looked.</td><td>planned</td></tr>
+<tr><td><b>A person reaches in</b></td><td>The machine must feel the hand and let go. The stop button only cuts the motor: that alone may not free a hand.</td><td>rule decided, not designed</td></tr></table>
+<p>What exists today, on the test track: turnouts with a spring that holds the rails without power, and their motors, not connected.</p>
+<h2>Where the plan is still weak</h2>
+<ul><li><b>A stuck switch or relay at a lift</b> can leave the rails live while the lift is in the way. As planned, only a check before each session finds it.</li>
+<li><b>A car without working special wheels</b> can stand unseen.</li>
+<li><b>When the power returns,</b> the lift at A would move by itself. Its program must change.</li>
+<li><b>A can that falls on the track</b> is not seen by any sensor.</li>
+<li><b>The run-on.</b> Some locomotives may roll on after the power is cut. Nobody has measured how far.</li></ul>
+</section>

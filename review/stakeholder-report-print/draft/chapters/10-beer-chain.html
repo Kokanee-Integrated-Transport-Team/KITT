@@ -5,7 +5,7 @@
 <tr><td><b>1</b></td><td><b>Order.</b> The recipient taps a card at the order station or orders on the screen</td><td>order stored and acknowledged</td><td>red light, order to be repeated</td></tr>
 <tr><td><b>2</b></td><td><b>Pre-run check.</b> R.O.N.A.L.D. (Railway Operations Network for Automated Lager Delivery, the control system) checks track and lifts. An operator starts every run</td><td>all checks passed</td><td>order remains in the queue</td></tr>
 <tr><td><b>3</b></td><td><b>Train at A.</b> The beer train is waiting at A or is driven there</td><td>contactless (RFID) car tag, infrared (IR) beams, stationary</td><td>lift stays down, operator inspects</td></tr>
-<tr><td><b>4</b></td><td><b>Can release.</b> The fridge releases one can onto the loading lift</td><td>can switch on the lift</td><td>no automatic retry, operator decides</td></tr>
+<tr><td><b>4</b></td><td><b>Can release.</b> The fridge releases one can onto the loading lift; this may precede step 3</td><td>can switch on the lift</td><td>no automatic retry, operator decides</td></tr>
 <tr><td><b>5</b></td><td><b>Loading.</b> The lift places the can on the car and descends</td><td>can and lift position switches</td><td>train held, track de&#8209;energized</td></tr>
 <tr><td><b>6</b></td><td><b>Travel to B.</b> The command station drives the train</td><td>as step 3, at B</td><td>train stopped at a time limit, operator inspects</td></tr>
 <tr><td><b>7</b></td><td><b>Unloading.</b> The unloader transfers the can to the wall lift</td><td>switches: wall lift at top and empty, then unloader clear</td><td>unloader retains the can, train held</td></tr>
@@ -20,13 +20,13 @@
 <li><b>Falling cans.</b> A catch is required at both can transfer points. It is not yet designed. Can counting at A and B is designed on paper; a can lost in between is noticed only at B.</li>
 <li><b>Hand protection.</b> The wall lift must detect and release a hand, as removing power alone could leave it trapped. Designed on paper, sensor not selected; to be proven during commissioning, before unattended operation.</li>
 <li><b>Cancelled orders.</b> The return of a loaded can to the fridge is not yet designed.</li>
-<li><b>Barrier arms.</b> Arms at the lift sections are included in Phase 1, to exclude a wrong train. They are designed on paper.</li></ul>
-<p class="note">Preliminary design, not tested. Lifts and unloader are not constructed; the software linking them to the trains is not written.</p>
+<li><b>Barrier arms.</b> Arms at the lift sections are included in Phase 1, to exclude a wrong train. They rise before the train arrives and before the lift has finished, so that no train waits for them. They are designed on paper.</li></ul>
+<p class="note">Preliminary design, not tested. The loading lift is constructed, as reported by its designer, without a brake. Fridge, unloader and wall lift are not constructed; the software linking them to the trains is not written.</p>
 </section>
 <section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><title>Beer Delivery Sequence, elevation</title>
 <defs><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0000dd"/></marker></defs><rect width="1000" height="715" fill="#fff"/>
 <text x="0" y="24" font-size="26" text-anchor="start" font-weight="400" fill="#6c6d6f">BEER DELIVERY SEQUENCE: ELEVATION</text>
-<text x="0" y="48" font-size="14" text-anchor="start" font-weight="400" fill="#2f3034">From loading point A to unloading point B. Rail and pickup heights are to scale, all other dimensions are schematic. Preliminary, not constructed.</text>
+<text x="0" y="48" font-size="14" text-anchor="start" font-weight="400" fill="#2f3034">From loading point A to unloading point B. Rail and pickup heights are to scale, all other dimensions are schematic. Preliminary; not constructed or tested as a system.</text>
 <polyline points="60,440 1000,440" fill="none" stroke="#6c6d6f" stroke-width="2"/>
 <polyline points="70,170 90,170" fill="none" stroke="#6c6d6f" stroke-width="1.2"/>
 <polyline points="70,317 90,317" fill="none" stroke="#6c6d6f" stroke-width="1.2"/>

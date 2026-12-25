@@ -1,0 +1,556 @@
+{
+ "tune": [
+  {
+   "group": "How far ahead",
+   "name": "H",
+   "today": 600.0,
+   "kind": "num",
+   "meaning": "Plans look this many seconds ahead",
+   "low": 300.0,
+   "high": 1200.0
+  },
+  {
+   "group": "How far ahead",
+   "name": "every",
+   "today": 20000.0,
+   "kind": "num",
+   "meaning": "A new plan is made at least this often, in ms, also when nothing has changed",
+   "low": 5000.0,
+   "high": 40000.0
+  },
+  {
+   "group": "How far ahead",
+   "name": "mingap",
+   "today": 1500.0,
+   "kind": "num",
+   "meaning": "Shortest time between two plans, in ms",
+   "low": 400.0,
+   "high": 5000.0
+  },
+  {
+   "group": "How many plans",
+   "name": "beam",
+   "today": 14.0,
+   "kind": "int",
+   "meaning": "Plans kept side by side while nothing is on order",
+   "low": 8.0,
+   "high": 60.0
+  },
+  {
+   "group": "How many plans",
+   "name": "beamo",
+   "today": 120.0,
+   "kind": "int",
+   "meaning": "Plans kept side by side while a beer is on order",
+   "low": 30.0,
+   "high": 600.0
+  },
+  {
+   "group": "How many plans",
+   "name": "depth",
+   "today": 11.0,
+   "kind": "int",
+   "meaning": "Longest chain of movements in a plan",
+   "low": 8.0,
+   "high": 20.0
+  },
+  {
+   "group": "How many plans",
+   "name": "work",
+   "today": 15000.0,
+   "kind": "log",
+   "meaning": "Search ends after this many tried movements, once a plan is found",
+   "low": 5000.0,
+   "high": 200000.0
+  },
+  {
+   "group": "How many plans",
+   "name": "wide",
+   "today": 4.0,
+   "kind": "int",
+   "meaning": "How much wider the second search is, when the first finds no way or a later delivery",
+   "low": 1.0,
+   "high": 10.0
+  },
+  {
+   "group": "How many plans",
+   "name": "vw",
+   "today": 0.0,
+   "kind": "int",
+   "meaning": "Second, wider search also while trains are compared for an order (0 = off)",
+   "low": 0.0,
+   "high": 8.0
+  },
+  {
+   "group": "How many plans",
+   "name": "cg",
+   "today": 9.0,
+   "kind": "int",
+   "meaning": "Movements looked at per step for a train with an order",
+   "low": 5.0,
+   "high": 20.0
+  },
+  {
+   "group": "How many plans",
+   "name": "cl",
+   "today": 7.0,
+   "kind": "int",
+   "meaning": "The same for a train without an order",
+   "low": 4.0,
+   "high": 14.0
+  },
+  {
+   "group": "How many plans",
+   "name": "det",
+   "today": 60.0,
+   "kind": "num",
+   "meaning": "Longest detour, in seconds, that is still looked at for a beer",
+   "low": 20.0,
+   "high": 300.0
+  },
+  {
+   "group": "How many plans",
+   "name": "wid",
+   "today": 3.0,
+   "kind": "int",
+   "meaning": "Movements worked out in full, times the plans kept",
+   "low": 2.0,
+   "high": 6.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "agem",
+   "today": 5.0,
+   "kind": "num",
+   "meaning": "Extra weight an old order can reach (a new order counts 1)",
+   "low": 0.0,
+   "high": 15.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "agei",
+   "today": 300.0,
+   "kind": "num",
+   "meaning": "Seconds of age that add 1 to the weight of an order",
+   "low": 100.0,
+   "high": 900.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "wnext",
+   "today": 0.6,
+   "kind": "num",
+   "meaning": "Weight of driving to the fridge for the next waiting order",
+   "low": 0.1,
+   "high": 1.5
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "whome",
+   "today": 0.1,
+   "kind": "num",
+   "meaning": "Weight of going back to the fridge without a waiting order",
+   "low": 0.0,
+   "high": 0.5
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "widle",
+   "today": 0.25,
+   "kind": "num",
+   "meaning": "Weight of an idle beer train reaching its waiting place",
+   "low": 0.05,
+   "high": 1.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "wlong",
+   "today": 0.02,
+   "kind": "log",
+   "meaning": "Cost of a second lost by a long train (an order counts 1 or more)",
+   "low": 0.002,
+   "high": 0.15
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "wbeer",
+   "today": 0.006,
+   "kind": "log",
+   "meaning": "Cost of a second lost by a beer train without an order",
+   "low": 0.001,
+   "high": 0.05
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "wberth",
+   "today": 0.03,
+   "kind": "log",
+   "meaning": "Weight of a long train reaching its resting place",
+   "low": 0.005,
+   "high": 0.2
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "fair",
+   "today": 2.0,
+   "kind": "num",
+   "meaning": "Extra weight of the long train that has run less",
+   "low": 0.0,
+   "high": 6.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "old",
+   "today": 15.0,
+   "kind": "num",
+   "meaning": "Extra weight of a long train that has stood for a long time",
+   "low": 0.0,
+   "high": 40.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "oldb",
+   "today": 12.0,
+   "kind": "num",
+   "meaning": "The same for an idle beer train",
+   "low": 0.0,
+   "high": 40.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "wait0",
+   "today": 240000.0,
+   "kind": "log",
+   "meaning": "Standing time, in ms, after which that extra weight starts",
+   "low": 60000.0,
+   "high": 900000.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "undone",
+   "today": 400.0,
+   "kind": "log",
+   "meaning": "Cost of an order that the plan does not finish, in seconds",
+   "low": 150.0,
+   "high": 1500.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "wfar",
+   "today": 20.0,
+   "kind": "num",
+   "meaning": "Cost per movement still missing to such an order",
+   "low": 0.0,
+   "high": 60.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "farw",
+   "today": 6.0,
+   "kind": "num",
+   "meaning": "The same while plans are being sorted",
+   "low": 0.0,
+   "high": 25.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "lowb",
+   "today": 1.0,
+   "kind": "flag",
+   "meaning": "Sorting also looks at how soon an idle beer train could move",
+   "low": 0.0,
+   "high": 1.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "pw",
+   "today": 3.0,
+   "kind": "num",
+   "meaning": "Extra cost when a beer has to wait for a long train",
+   "low": 0.0,
+   "high": 12.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "gap",
+   "today": 0.0,
+   "kind": "num",
+   "meaning": "Shortest time between two long trains in the wellness room, seconds, no orders",
+   "low": 0.0,
+   "high": 240.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "idlo",
+   "today": 3.0,
+   "kind": "num",
+   "meaning": "Cost of moving a train that has nothing to do, orders open",
+   "low": 0.0,
+   "high": 20.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "idln",
+   "today": 40.0,
+   "kind": "num",
+   "meaning": "The same without orders",
+   "low": 0.0,
+   "high": 100.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "avk",
+   "today": 4.0,
+   "kind": "num",
+   "meaning": "How strongly long trains are kept off tracks that are not theirs (times 90 s)",
+   "low": 0.0,
+   "high": 10.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "avwt",
+   "today": 20.0,
+   "kind": "num",
+   "meaning": "Cost of passing through the fridge track, seconds",
+   "low": 0.0,
+   "high": 100.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "avmain",
+   "today": 9.0,
+   "kind": "num",
+   "meaning": "Cost of passing at Creston, Nelson and C, seconds",
+   "low": 0.0,
+   "high": 60.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "avsid",
+   "today": 12.0,
+   "kind": "num",
+   "meaning": "Cost of a siding against the main track beside it, seconds",
+   "low": 0.0,
+   "high": 60.0
+  },
+  {
+   "group": "Weights of the plan score",
+   "name": "avtb",
+   "today": 1500.0,
+   "kind": "log",
+   "meaning": "With the short leg only: keeps long trains out of the way past the fridge",
+   "low": 50.0,
+   "high": 3000.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "rest",
+   "today": 1.0,
+   "kind": "int",
+   "meaning": "Long trains start no lap when this many orders are open (0 = they always may)",
+   "low": 0.0,
+   "high": 4.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "resc",
+   "today": 1500.0,
+   "kind": "num",
+   "meaning": "A long train that stood this long, in seconds, may run even so",
+   "low": 300.0,
+   "high": 3000.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "slot",
+   "today": 900.0,
+   "kind": "num",
+   "meaning": "One long train starts a lap at most every so many seconds, the other rests (0 = no rest)",
+   "low": 0.0,
+   "high": 1800.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "relc",
+   "today": 650.0,
+   "kind": "num",
+   "meaning": "Shortest rest after a late lap, thousandths of slot",
+   "low": 300.0,
+   "high": 1000.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "smx",
+   "today": 100.0,
+   "kind": "num",
+   "meaning": "Keeps long trains off the south main track, where the can at D waits, seconds",
+   "low": 0.0,
+   "high": 400.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "lcap",
+   "today": 20.0,
+   "kind": "num",
+   "meaning": "Speed of long trains without orders, scale mph (never over 30)",
+   "low": 15.0,
+   "high": 30.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "roam",
+   "today": 1.0,
+   "kind": "flag",
+   "meaning": "An idle beer train in the way goes round once more",
+   "low": 0.0,
+   "high": 1.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "rmst",
+   "today": 45.0,
+   "kind": "num",
+   "meaning": "After standing this many seconds",
+   "low": 15.0,
+   "high": 180.0
+  },
+  {
+   "group": "Clearing the way and resting",
+   "name": "rmdu",
+   "today": 60.0,
+   "kind": "num",
+   "meaning": "For this many seconds",
+   "low": 20.0,
+   "high": 180.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "pre",
+   "today": 2.0,
+   "kind": "pick",
+   "meaning": "2 = one loaded beer train waits at D. 0 = no can is loaded before it is ordered",
+   "values": [
+    0,
+    2
+   ]
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "pick",
+   "today": 1.0,
+   "kind": "flag",
+   "meaning": "Every free beer train is tried for an order (0 = the nearest one)",
+   "low": 0.0,
+   "high": 1.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "pfar",
+   "today": 200.0,
+   "kind": "num",
+   "meaning": "How unwillingly the loaded train at D takes an order for another place, seconds",
+   "low": 0.0,
+   "high": 600.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "ord",
+   "today": 1.0,
+   "kind": "int",
+   "meaning": "NEW: how many waiting orders are compared (1 = always the oldest first)",
+   "low": 1.0,
+   "high": 5.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "flipm",
+   "today": 5.0,
+   "kind": "num",
+   "meaning": "Leaving car first must save at least this many seconds",
+   "low": 0.0,
+   "high": 40.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "flst",
+   "today": 30.0,
+   "kind": "num",
+   "meaning": "An idle beer train may change its way of leaving after this many seconds",
+   "low": 5.0,
+   "high": 120.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "late",
+   "today": 15000.0,
+   "kind": "num",
+   "meaning": "A new plan that brings the beer later than this, in ms, is not taken at once",
+   "low": 0.0,
+   "high": 60000.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "keep",
+   "today": 4.0,
+   "kind": "int",
+   "meaning": "How often in a row the old plan is kept for that reason",
+   "low": 1.0,
+   "high": 10.0
+  },
+  {
+   "group": "Standby places and choice of train",
+   "name": "no2",
+   "today": 0.0,
+   "kind": "num",
+   "meaning": "Cost for idle beer trains to use the lounge loop, seconds",
+   "low": 0.0,
+   "high": 60.0
+  }
+ ],
+ "fixed": [
+  {
+   "what": "adopt(), safeSet(), hops",
+   "why": "The safety check of a plan: every plan is proven free of collisions and jams before a train moves. A setting only changes which plan is offered to it."
+  },
+  {
+   "what": "own, ahead(), ends, chunks",
+   "why": "Block logic and the lengths of the turnout stretches"
+  },
+  {
+   "what": "sig, latch()",
+   "why": "Signals and turnout locks"
+  },
+  {
+   "what": "rb = 1.0, rbo = 14",
+   "why": "Braking distance that a long train sets aside in front of it (full braking distance plus 0.39 m)"
+  },
+  {
+   "what": "la, lb, laa = 0; accOf, decOf",
+   "why": "Acceleration and braking of the trains"
+  },
+  {
+   "what": "fast = 1, fv = 30, TOP = 30",
+   "why": "Highest speed: 30 scale mph"
+  },
+  {
+   "what": "rcap = 20",
+   "why": "Highest speed car first: 20 scale mph"
+  },
+  {
+   "what": "lcv = 0",
+   "why": "Speed in curves"
+  },
+  {
+   "what": "DWELL = 30 s",
+   "why": "Stop for loading and for unloading"
+  },
+  {
+   "what": "flip = 1",
+   "why": "Beer trains may leave a lift either way round. Needed so that no direction is preferred"
+  },
+  {
+   "what": "lrest = 0, laps = 1",
+   "why": "Old rules that slot replaced; laps 1 = beer trains without a task move out of the way"
+  }
+ ]
+}

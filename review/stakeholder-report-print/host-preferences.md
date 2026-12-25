@@ -1,0 +1,87 @@
+# How the host wants things
+
+From the notes Ron XXIII kept while working with the host. All of them are in force. The host may be a different person on Sunday: these are about the project and its report, so they stay.
+
+## Ask before shopping
+
+Do not start looking for sellers, prices or stock for parts unless the host (kitt-FLOW) says yes first. An approval such as "Order them now" means the host will buy the part; it is not a request to search shops.
+
+**Why:** On 2026-12-24 the host pressed "Order them now" for three BD20 detectors, Ron began a shop search, and the host stopped all work: "i can find the BD20. ask me first if I want you to start looking for where to buy things. you have more important tasks to manage."
+
+**How to apply:** State what is needed (part, count, why, any rated value that matters) and leave the buying to the host. If a link or price seems useful, ask one short question first. Keep time and usage on the main work: the test oval design, reviews, the stakeholder report.
+
+## Beer never waits
+
+The host, 2026-12-25: "beer DOES NOT WAIT FOR ANYONE. YOU NEED TO TAKE A GOOD HARD LOOK AT HOW TO SPEED THIS UP WITH THE RULES GIVING PRIORITY TO THE BEER."
+
+**Why:** beers took 18 minutes on the map; Ron's own rule switched beer priority off while another train waited to turn.
+
+**How to apply:** freight and passenger trains clear the track before the beer needs it, in every direction ("no normal direction"). No feature (turning, showing paths, fairness) may take priority away from a beer. Safety rules (never into an occupied block, never past red) stay absolute. Measure seconds a beer stood still for another train; the target is 0.
+
+## Bullets for skimmers
+
+Explanatory text in boxes, drawings and new report pages goes in bullet points: one thought per bullet, short, the key figure or word first.
+
+**Why:** the host, 2026-12-25, about a box with three paragraphs: "bullet points. this will be read by technical people but potentially not closely so needs to be clear separation of thoughts."
+**How to apply:** no box with a paragraph of more than about two lines; split at every full stop. The existing text pages of the stakeholder report were called fine and stay as they are. See "report audience engineers".
+
+## Canadian spelling
+
+Use Canadian spelling everywhere: replies, the stakeholder report, drawings, the map page, GitHub posts, records, and any text a person sees in the software.
+
+Colour, centre, grey, metre, litre, labour, neighbour, favourite, defence, catalogue, cheque; licence and practice (noun), license and practise (verb), licensed (adjective); labelled, travelled, cancelled, modelling, signalling, fuelled. Canadian also keeps: -ize (energized, organize), aluminum, program, tire, curb. Not British either: no "resit", "whilst", "tyre", "organise".
+
+**Why:** the host, 2026-12-25: "Canadian spelling everything always please. this is absolutely critical."
+**How to apply:** check every text before it is shown, saved or posted; tell every helper agent the rule. Code identifiers, CSS properties, file names, product names and exact quotes keep their own spelling. See "report audience engineers", "no exclamation marks".
+
+## Map logic to real layout
+
+The host, 2026-12-25: "THIS ALL NEEDS TO TRANSLATE TO THE ACTUAL TRAIN LOGIC CONTRL ON THE REAL LAYOUT."
+
+**Why:** the map had its own simulated rules, separate from the real control program.
+
+**How to apply:** build train logic ("beer never waits", "no normal direction", the look-ahead dispatcher) as one planner used by both, using only what real sensors can know. In the KITT repo the planner is `services/pi_services/traffic_planner.py`, above `right_of_way.py`; the existing `dispatcher.py` is the command gate, a different thing. Dry run first; safety layer always decides last.
+
+## No exclamation marks
+
+Never use exclamation marks or interrobangs, in chat replies or in anything written for the host (reports, diagrams, messages).
+
+**Why:** the host said "don't use interobangs" on 2026-12-24 after a reply that began "You're welcome!".
+**How to apply:** end such sentences with a period. Keep thanks and greetings plain.
+
+## No normal direction
+
+The host, 2026-12-25: "THERE IS NO NORMAL DIRECTION. THIS MUST WORK IN EVERY DIRECTION."
+
+**Why:** Ron had called clockwise the "normal direction" and suggested resetting PASS-01 to it, instead of making the layout work both ways.
+
+**How to apply:** trains run, load, deliver, meet and turn either way round, in any mix. Do not solve a problem by forbidding or preferring a direction. Test all mixes of directions, and never write "normal direction".
+
+## Nominal mm sizes
+
+Give SI sizes in nominal millimetres, the way duct and pipe sizes are given: 25 mm (1 in), 50 mm (2 in), 75 mm (3 in), 100 mm (4 in), 150 mm (6 in), 200 mm (8 in), 250 mm (10 in), 300 mm (12 in). No odd conversions such as 48 mm (1.9 in).
+
+**Why:** the host, 2026-12-25: "round SI units mm how you would for duct or pipe sizes"; the readers are mechanical engineers.
+**How to apply:** round both numbers to a nominal pair. Keep the exact value only where a millimetre decides the fit (track spacing 61 mm, switch travel, printed parts, clearances) or where it is a product's own size (can 66 mm, fan 40 or 80 mm, wire mm2). See "report audience engineers".
+
+## Physical throttle later
+
+The host asked on 2026-12-25 for a later task: a physical hand throttle, 3D-printed or custom made, modular, able to drive four consists at once by Phase 3. Wired: the host first allowed Bluetooth, then said "KEEP THROTTLE WIRED THEN" (D-769). "DONT FORGET." Recorded as D-768 on the coordination branch; not started.
+
+**Why:** the host wants hands-on driving besides the screen throttle.
+**How to apply:** bring it up when Phase 1 design work is settled or when the host asks what is next; design first (trains stop when the cable is pulled, limits of the control system stay in force, it is not an emergency stop).
+
+## Readable before short
+
+Use as many pages as a document needs to be decipherable. One question per page, the answer in one sentence, one picture or table, no code names.
+
+**Why:** the host called the layout study chart and page "busy and not intuitive" (2026-12-25): "it's pointless to meet a page count goal if the content is not decipherable".
+**How to apply:** when a page or chart carries more than one question, split it; test it on a reader who does not know the project. See "bullets for skimmers" and "report audience engineers".
+
+## Report audience engineers
+
+The KITT stakeholder report is for a mechanical and electrical engineering firm. Write it in professional engineering/consultant language (a little humour in headings is welcome), give the reason for every rule and the basis of every number, SI units first with IP in brackets, D-DIN font. The stakeholders are mechanical engineers, not electrical: explain electrical, control and software terms at a high level; mechanical terms need no explanation. Never mention an electrician as a cost, role or open point.
+
+**Why:** the electrical work is done in-house, and the host marked up draft 1 because the plain style was too simple for a technical audience.
+
+**How to apply:** all report pages and new documents for the stakeholders; full rules in `review/stakeholder-report-print/draft/STYLE.md` on the coordination branch. Chat replies to the host stay plain. See "no exclamation marks".

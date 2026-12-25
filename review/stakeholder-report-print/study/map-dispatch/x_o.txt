@@ -1,0 +1,61 @@
+101 sim 7338 acts 35 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 335 late 0 starve [] dead False und False  
+102 sim 7314 acts 47 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 210 late 0 starve [] dead False und False  
+103 sim 7737 acts 32 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 13 late 0 starve [] dead False und False  
+104 sim 7700 acts 50 beers 16 red 0 touch 0 thrown 0 own 0 time 0 maxms 430 late 0 starve [] dead False und False  
+105 sim 8595 acts 45 beers 22 red 0 touch 0 thrown 0 own 0 time 0 maxms 266 late 0 starve [] dead False und False  
+106 sim 7878 acts 44 beers 23 red 0 touch 0 thrown 0 own 0 time 0 maxms 269 late 0 starve [] dead False und False  
+107 sim 7382 acts 40 beers 10 red 0 touch 0 thrown 0 own 0 time 0 maxms 165 late 0 starve [] dead False und False  
+108 sim 7536 acts 49 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 293 late 0 starve [] dead False und False  
+109 sim 7841 acts 45 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 245 late 0 starve [] dead False und False  
+110 sim 7287 acts 68 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 359 late 0 starve [] dead False und False  
+111 sim 7351 acts 28 beers 6 red 0 touch 0 thrown 0 own 0 time 0 maxms 221 late 0 starve [] dead False und False  
+112 sim 7228 acts 37 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 108 late 0 starve [] dead False und False  
+113 sim 7460 acts 44 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 15 late 0 starve [] dead False und False  
+114 sim 7730 acts 43 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 208 late 0 starve [] dead False und False  
+115 sim 7365 acts 59 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 610 late 0 starve [] dead False und False  
+116 sim 7274 acts 39 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 174 late 0 starve [] dead False und False  
+117 sim 7771 acts 72 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 201 late 3 starve [] dead False und False  
+     6040 LATE 19b || b1>WW~WA/WT/WX/WE/N2/L2/WW/WA/WT h88 free j0b | b2>WE~N2/L2/WW/WA/WT/WX/WE h43 j3b | fr>NS~ h253 | pa<S1~ h316 P3m {wwwwThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 4802tour, 5340o-south, 5406or-b, 5568t-b2, 5670or-b, 5913tour
+     6040 LATE 18b || b1>WW~WA/WT/WX/WE/N2/L2/WW/WA/WT h88 free j0b | b2>WE~N2/L2/WW/WA/WT/WX/WE h43 j3b | fr>NS~ h253 | pa<S1~ h316 P3m {wwwwThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 4802tour, 5340o-south, 5406or-b, 5568t-b2, 5670or-b, 5913tour
+     6069 LATE 20b || b1>WT~WX/WE/N2/L2/WW/WA/WT h41 free j0b | b2>WE~N2/L2/WW/WA/WT/WX/WE/E1/CM/E2/NW h43 j0b | fr>NS~ h253 | pa<S1~NL/E2/CM/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS h318 P3m {wwwwThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 4802tour, 5340o-south, 5406or-b, 5568t-b2, 5670or-b, 5913tour
+118 sim 7200 acts 59 beers 16 red 0 touch 0 thrown 0 own 0 time 0 maxms 227 late 0 starve [] dead False und False  
+119 sim 7380 acts 42 beers 16 red 0 touch 0 thrown 0 own 0 time 0 maxms 2 late 0 starve [] dead False und False  
+120 sim 7201 acts 37 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 214 late 0 starve [] dead False und False  
+121 sim 7600 acts 42 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 198 late 0 starve [] dead False und False  
+122 sim 7353 acts 48 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 126 late 0 starve [] dead False und False  
+123 sim 7385 acts 40 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 216 late 0 starve [] dead False und False  
+124 sim 7216 acts 35 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 5 late 0 starve [] dead False und False  
+125 sim 7482 acts 50 beers 21 red 0 touch 0 thrown 0 own 0 time 0 maxms 274 late 0 starve [] dead False und False  
+126 sim 9904 acts 43 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 498 late 2 starve [] dead False und False  
+     9445 LATE 17d || b1>CR~E2/NW/S1/ARRS/SM h48 j2d | b2<SM~ARRS/S1/NW/E2/CM/E1/WE/WX/WT h131 j3d | fr>NS~ h253 | pa<S1/NW~E2/CM/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS/ARRS/S1 h37 P3m {FIXED wwwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 6744or-d, 6744or-d, 6744or-d, 6744or-d, sel pa, 7091o-south
+     9445 LATE 16d || b1>CR~E2/NW/S1/ARRS/SM h48 j2d | b2<SM~ARRS/S1/NW/E2/CM/E1/WE/WX/WT h131 j3d | fr>NS~ h253 | pa<S1/NW~E2/CM/E1/WE/WX/WQ/WA/WW/L1/N1/NA/NB/NM/UT/SS/ARRS/S1 h37 P3m {FIXED wwwwEvery train keeps its route and direction. The dispatcher only plans when and where trains pass.} || 6744or-d, 6744or-d, 6744or-d, 6744or-d, sel pa, 7091o-south
+127 sim 7290 acts 66 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 665 late 0 starve [] dead False und False  
+128 sim 7851 acts 60 beers 27 red 0 touch 0 thrown 0 own 0 time 0 maxms 330 late 0 starve [] dead False und False  
+129 sim 7244 acts 64 beers 23 red 0 touch 0 thrown 0 own 0 time 0 maxms 206 late 0 starve [] dead False und False  
+130 sim 7209 acts 58 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 11 late 1 starve [] dead False und False  
+     3605 LATE 9b || b1<L2~ h27 | b2<WE~ h61 j3b | fr<S1/NW/E2/CM~ h44 P2 {wkkkThe dispatcher picks the routes, passing places and turns. Beer trains go first.} || 2642el-n, 2867dm-a, 3087tour, sel fr, 3353tour, 3493el-b
+131 sim 7350 acts 30 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 126 late 0 starve [] dead False und False  
+132 sim 7436 acts 39 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 95 late 0 starve [] dead False und False  
+133 sim 7552 acts 39 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 195 late 0 starve [] dead False und False  
+134 sim 7316 acts 24 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 2 late 0 starve [] dead False und False  
+135 sim 7380 acts 33 beers 6 red 0 touch 0 thrown 0 own 0 time 0 maxms 175 late 0 starve [] dead False und False  
+136 sim 7430 acts 34 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 260 late 0 starve [] dead False und False  
+137 sim 7251 acts 40 beers 21 red 0 touch 0 thrown 0 own 0 time 0 maxms 107 late 0 starve [] dead False und False  
+138 sim 7829 acts 40 beers 21 red 0 touch 0 thrown 0 own 0 time 0 maxms 5 late 0 starve [] dead False und False  
+139 sim 7436 acts 42 beers 20 red 0 touch 0 thrown 0 own 0 time 0 maxms 210 late 0 starve [] dead False und False  
+140 sim 7322 acts 34 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 12 late 0 starve [] dead False und False  
+141 sim 7323 acts 53 beers 23 red 0 touch 0 thrown 0 own 0 time 0 maxms 240 late 0 starve [] dead False und False  
+142 sim 7305 acts 41 beers 24 red 0 touch 0 thrown 0 own 0 time 0 maxms 363 late 0 starve [] dead False und False  
+143 sim 7294 acts 44 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 223 late 0 starve [] dead False und False  
+144 sim 7208 acts 39 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 149 late 0 starve [] dead False und False  
+145 sim 7237 acts 52 beers 21 red 0 touch 0 thrown 0 own 0 time 0 maxms 239 late 0 starve [] dead False und False  
+146 sim 7201 acts 33 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 157 late 0 starve [] dead False und False  
+147 sim 7208 acts 41 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 220 late 0 starve [] dead False und False  
+148 sim 7206 acts 48 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 280 late 0 starve [] dead False und False  
+149 sim 7221 acts 41 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 113 late 0 starve [] dead False und False  
+150 sim 7966 acts 22 beers 8 red 0 touch 0 thrown 0 own 0 time 0 maxms 189 late 0 starve [] dead False und False  
+151 sim 7356 acts 41 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 3 late 0 starve [] dead False und False  
+152 sim 7734 acts 55 beers 24 red 0 touch 0 thrown 0 own 0 time 0 maxms 179 late 0 starve [] dead False und False  
+153 sim 7575 acts 51 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 2 late 0 starve [] dead False und False  
+154 sim 7285 acts 53 beers 22 red 0 touch 0 thrown 0 own 0 time 0 maxms 79 late 0 starve [] dead False und False  
+66 s

@@ -1,0 +1,38 @@
+601 sim 7333 acts 30 beers 7 red 0 touch 0 thrown 0 own 0 time 0 maxms 166 late 0 starve [] dead False und False  
+602 sim 7304 acts 42 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 264 late 0 starve [] dead False und False  
+603 sim 7336 acts 48 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 177 late 0 starve [] dead False und False  
+604 sim 7530 acts 56 beers 23 red 0 touch 0 thrown 0 own 0 time 0 maxms 225 late 0 starve [] dead False und False  
+605 sim 7299 acts 40 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 164 late 0 starve [] dead False und False  
+606 sim 7319 acts 37 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 213 late 0 starve [] dead False und False  
+607 sim 7861 acts 49 beers 20 red 0 touch 0 thrown 0 own 0 time 0 maxms 183 late 0 starve [] dead False und False  
+608 sim 7391 acts 42 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 217 late 0 starve ['fr 3489'] dead False und False  
+     3489 STARVE fr || b2<NW~E2/CM/E1/WE/WX/WT/WA/WW/L2/N2/WE/WX/WT h47 j0b | fr>NM~ h247 | pa<SS/ARRS~S1 h208 P3m {wwwwBEER-01 leaves the Port and Nelson Lines for a while to let another train pass.} || 2645r-cr, sel fr, 3093o-south, sel b1, 3122del, 3360t-b1
+609 sim 7255 acts 43 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 166 late 0 starve [] dead False und False  
+610 sim 7212 acts 40 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 238 late 0 starve [] dead False und False  
+611 sim 7529 acts 38 beers 7 red 0 touch 0 thrown 0 own 0 time 0 maxms 191 late 0 starve [] dead False und False  
+612 sim 7324 acts 50 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 216 late 0 starve [] dead False und False  
+613 sim 7217 acts 48 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 324 late 0 starve [] dead False und False  
+614 sim 7432 acts 48 beers 18 red 0 touch 0 thrown 0 own 0 time 0 maxms 196 late 0 starve [] dead False und False  
+615 sim 7943 acts 52 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 168 late 0 starve [] dead False und False  
+616 sim 7510 acts 51 beers 22 red 0 touch 0 thrown 0 own 0 time 0 maxms 187 late 0 starve [] dead False und False  
+617 sim 7313 acts 32 beers 10 red 0 touch 0 thrown 0 own 0 time 0 maxms 185 late 0 starve [] dead False und False  
+618 sim 7277 acts 36 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 184 late 0 starve [] dead False und False  
+619 sim 7310 acts 40 beers 9 red 0 touch 0 thrown 0 own 0 time 0 maxms 162 late 0 starve [] dead False und False  
+620 sim 7254 acts 27 beers 7 red 0 touch 0 thrown 0 own 0 time 0 maxms 241 late 0 starve [] dead False und False  
+621 sim 7274 acts 48 beers 15 red 0 touch 0 thrown 0 own 0 time 0 maxms 199 late 0 starve [] dead False und False  
+622 sim 7229 acts 43 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 234 late 0 starve [] dead False und False  
+623 sim 7307 acts 55 beers 26 red 0 touch 0 thrown 0 own 0 time 0 maxms 171 late 0 starve [] dead False und False  
+624 sim 7381 acts 51 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 174 late 0 starve [] dead False und False  
+625 sim 7309 acts 32 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 329 late 0 starve [] dead False und False  
+626 sim 7232 acts 47 beers 17 red 0 touch 0 thrown 0 own 0 time 0 maxms 180 late 0 starve [] dead False und False  
+627 sim 7315 acts 36 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 179 late 0 starve [] dead False und False  
+628 sim 7351 acts 45 beers 12 red 0 touch 0 thrown 0 own 0 time 0 maxms 127 late 0 starve [] dead False und False  
+629 sim 8184 acts 57 beers 23 red 0 touch 0 thrown 0 own 0 time 0 maxms 165 late 0 starve [] dead False und False  
+630 sim 7210 acts 42 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 181 late 0 starve [] dead False und False  
+631 sim 7588 acts 40 beers 10 red 0 touch 0 thrown 0 own 0 time 0 maxms 189 late 0 starve [] dead False und False  
+632 sim 8171 acts 38 beers 13 red 0 touch 0 thrown 0 own 0 time 0 maxms 156 late 0 starve [] dead False und False  
+633 sim 7388 acts 60 beers 19 red 0 touch 0 thrown 0 own 0 time 0 maxms 261 late 0 starve [] dead False und False  
+634 sim 7362 acts 49 beers 20 red 0 touch 0 thrown 0 own 0 time 0 maxms 238 late 0 starve [] dead False und False  
+635 sim 8691 acts 47 beers 14 red 0 touch 0 thrown 0 own 0 time 0 maxms 220 late 0 starve [] dead False und False  
+636 sim 7222 acts 45 beers 11 red 0 touch 0 thrown 0 own 0 time 0 maxms 148 late 0 starve [] dead False und False  
+53 s

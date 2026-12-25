@@ -1,0 +1,9 @@
+if(!window.kittTest)throw Error(ERRS.join());(()=>{const K=kittTest,o=[];K.setPhase(3,1);Object.assign(K.act,{a2:true,n:true,c:true,b:true,d:true});K.graph();const P=(s,x)=>K.el[s].getPointAtLength(x),E=(s,f,end)=>{const L=K.len[s],a=end===!!f?L:0,b=end===!!f?L-1.5:1.5,p=P(s,a),q=P(s,b),d=Math.hypot(p.x-q.x,p.y-q.y),z=end?1:-1;return[p.x,p.y,z*(p.x-q.x)/d,z*(p.y-q.y)/d]};
+let bad=0,n=0;const chk=(g,w)=>{for(let i=1;i<g.length;i++){n++;const a=E(g[i-1][0],g[i-1][1],true),b=E(g[i][0],g[i][1],false),d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=a[2]*b[2]+a[3]*b[3];if(d>.6||c<.93){bad++;o.push('BREAK '+w+' '+g[i-1]+' -> '+g[i]+' gap '+d.toFixed(1)+' cos '+c.toFixed(2))}}};
+const l=K.LK();for(const a in l)for(const b in l[a])chk([[a,true],...l[a][b].map(s=>[s,true])],a+'>'+b);let t=0;for(const s of Object.keys(l))for(const d of[true,false])for(const m of K.turns(s,d)){t++;chk([[s,d],...m.g],'turn '+s+(d?'>':'<')+' to '+m.b+(m.d?'>':'<'))}
+o.push('links joined '+n+', new turns '+t+', breaks '+bad);
+for(const k in K.COMP){const c=K.chunks[k];o.push(k+' length '+K.len[k].toFixed(1)+' chunks '+c.map(q=>q.r.join('+')+(q.t?'t':'')+' '+q.a.toFixed(0)+'-'+q.b.toFixed(0)).join(', '))}
+for(const s of ['N2','NX','TB','E1','CM','CR','CO','S1','S2','ARA','ARRS','TSL','WLOW','WC'])if(K.P[s])o.push(s+' '+K.len[s].toFixed(1)+' '+K.chunks[s].map(q=>q.r.join('+')+(q.t?'t':'')).join(', ')+' | fits '+K.trains.filter(t=>K.fits(t,s)).map(t=>t.id));
+o.push(JSON.stringify(Object.fromEntries(Object.keys(l).map(k=>[k,Object.keys(l[k]).join()]))));
+const T=['b1','fr','pa'].map(i=>K.trains.find(t=>t.id===i));for(const t of T)for(const d of[true,false]){const z=[];for(const s of Object.keys(l))if(K.fits(t,s))for(const m of K.hops(t,s,d))if(m.w)z.push(s+'>'+m.to+(m.d?'>':'<'));o.push(t.id+(d?' cw':' ccw')+' turning hops: '+z.join(' '))}
+document.body.innerHTML='<pre id=R>'+o.join('\n').replace(/</g,'&lt;')+'</pre>'})()

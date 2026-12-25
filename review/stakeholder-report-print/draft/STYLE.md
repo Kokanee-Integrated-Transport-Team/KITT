@@ -21,7 +21,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 6. Honest status stays: what is not feasible as drawn, not designed, not tested or not decided is said plainly, in neutral words. Never soften a hazard. Never present a planned measure as existing.
 7. Every length, speed and wire size SI first, IP in brackets.
 8. No exclamation marks, no em-dashes, no emojis, no decision or issue numbers, no names of people, no private data.
-9. Level of detail: as before or a little more technical. Add the basis, rating, criterion or reason where a technical reader would ask for it; cut explanations of everyday things. Do not lengthen the report.
+9. Level of detail: as before or a little more technical. Add the basis, rating, criterion or reason where a technical reader would ask for it; cut explanations of everyday things. Use as many pages as it takes to be clear.
 
 10. **The readers are mechanical engineers, not electrical** (host, 2026-12-25; the firm does both). Mechanical terms (limit switch, brake, tolerance, load, interlock) need no explanation. **Explain electrical, control and software terms at a high level:** at first use in a section, one short clause on what it does and why it matters here, in engineering language, not in a childish way. Examples: "GFCI protection, which trips on a small leakage current to ground", "overcurrent protection", "voltage drop", "AWG", "relay", "CAN network (one shared data cable)", "DCC (power and commands on the same two rails)", "floating supply (output not referenced to ground)", "isolator". A mechanical comparison is welcome where it is exact. Railway and project terms are explained too. Do not explain the same term twice in one section; the last page "Terms and Abbreviations" has the definitions.
 11. **No mention of an electrician anywhere** (host): not as a cost, an exclusion, a role, a condition or an open point. 120 V work is done in-house. Where a page said that an electrician does, decides or confirms something, state the technical requirement itself (for example "GFCI grouping to be confirmed by a leakage current calculation").
@@ -29,6 +29,8 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 12. **Bullet points in every box, drawing and new page** (host): one thought per bullet, short, the key figure or word first; no paragraph of more than two lines. "This will be read by technical people but potentially not closely so needs to be clear separation of thoughts." The existing text pages stay as they are.
 
 13. **Nominal millimetres** (host: "round SI units mm how you would for duct or pipe sizes"): 25 mm (1 in), 50 mm (2 in), 75 mm (3 in), 100 mm (4 in), 150 mm (6 in), 200 mm (8 in), 250 mm (10 in), 300 mm (12 in) and so on; lengths under 1 m in mm. The exact value only where a millimetre decides the fit (61 mm track spacing, switch travel, printed parts, clearances) or for a product's own size.
+
+14. **Readable before short** (host: "these need a lot of cleaning up for the report. busy and not intuitive. its okay to use more pages if we need. it's pointless to meet a page count goal if the content is not decipherable"): no page count goal. One question per page, its answer in one sentence below the title, one picture or one table. When a page is busy, split it.
 
 ## Section titles (use exactly these)
 | File | Title |
@@ -39,6 +41,10 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 | 12-basis | Basis of Design |
 | 15-overview | System Overview; second page: Outstanding Design Items |
 | 20-layout | Layout and Phasing |
+| 22-fridge | The Fridge |
+| 23-elev-load | Loading Lift at A (ELEV-LOAD-01) |
+| 24-elev-unload | Unloader and Wall Lift at B (ELEV-UNLOAD-01) |
+| 25-bos | Beer Order Station: Tap a Card, Get a Beer |
 | 30-power | Power Distribution |
 | 32-power24 | 24 V Distribution to the Beer-Handling Equipment |
 | 35-incident | The Great Vacuum Disaster of December 2026; second page: Corrective Measures |

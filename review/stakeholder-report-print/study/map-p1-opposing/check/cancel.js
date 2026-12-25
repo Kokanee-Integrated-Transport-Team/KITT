@@ -1,0 +1,4 @@
+// one order, cancelled x seconds later; then a second order must be delivered at the right place. SEED odd: beer cw. x is swept
+if(SEED%2===0)click('way');click('opp');run(5);click('or-b');while(busyB())run(1);run(150);const G0=performance.now();const res=[];let n=0;
+for(let x=(SEED>>1)%5*1;x<150&&performance.now()-G0<50000;x+=5){run(R(200));const ret=R(2);click('or-b');if(ret){let k=0;while(b.job&&b.job.st<3&&k++<400)run(1);while(b.job&&k++<500)run(1);run(R(25));click('or-b')}run(x);const before=st();const c=document.querySelector('[data-x]');const d=c&&click(c);if(!d){while(busyB())run(1);continue}n++;const F0={...F};run(60);const L=live();const nw=Object.keys(F).filter(k=>F[k]>F0[k]);if(L.bad||nw.length){res.push([x,ret,before,nw.join(),L.sec,L.frun,L.st]);if(L.bad){click('opp');click('opp');run(5)}}}
+OUT={seed:SEED,n,F,bad:res.length+F.touch+F.both+F.red+F.out+F.spot?1:0,res:res.slice(0,3),cases:res.length,log:LOG.slice(0,5)};

@@ -1,0 +1,23 @@
+import io,re,subprocess,tempfile
+O='C:/Users/Matthew/Ron/out-2026-12-24/'; h=io.open(O+'map-live/index.html',encoding='utf-8').read()
+P={k:v for k,v in re.findall(r"\b([A-Z][A-Z0-9]{0,4}):'(M[^']+)'",h)}; P['TB']='M852 296 A39.4 39.4 0 0 1 891.4 335.4'; P['N2W']='M796 296 H852'; P['E1S']='M891.4 335 V330'
+need='NM NS NB NA N1 L1 L2 L3 WW WA WT WQ WX WE E1 CM E2 NW S1 ARRS SM SS UT N2 WTOP WYE WJ WC WB WLOW'.split(); miss=[k for k in need if k not in P]; print('missing',miss,len(P))
+walls=''.join(re.findall(r'<path d="M7[0-9.]+ [^"]*"/>',h)); wm=re.search(r'<g[^>]*>(?:(?!</g>).)*M74\.5 554\.5(?:(?!</g>).)*</g>',h,re.S); W=wm[0] if wm else walls
+base=[k for k in need if k in P]; room='NM NB NA N1 L1 WW WA WQ WX WE E1 CM E2 NW S1 ARRS SM UT'.split(); rnd='NM NB NA N1 L3 N2W CM E2 NW S1 ARRS SM UT'.split()
+g=lambda ks,c,w,x='': ''.join(f'<path d="{P[k]}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" {x}/>' for k in ks if k in P)
+def plan(n):
+    s=f'<svg viewBox="66 88 900 480" style="width:100%;display:block"><g fill="none" stroke="#d3d4d8" stroke-width="3">{W}</g>'+g(base,'#c4c5ca',4)
+    if n==1: s+=g(room,'#12863c',9)
+    if n==2: s+=g(rnd,'#e07a00',9)+g(['TB'],'#fff',17)+g(['TB'],'#d3141f',11)
+    if n==3: s+=g(room,'#12863c',9)+g(['L3','N2W'],'#e07a00',9,'stroke-dasharray="14 11"')+g(['TB'],'#fff',17)+g(['TB'],'#d3141f',11)
+    s+='<g font-size="21" font-weight="600" text-anchor="middle"><g stroke="#0000dd" stroke-width="3" fill="#fff"><rect x="803" y="96" width="30" height="30" rx="4"/><rect x="838" y="190" width="30" height="30" rx="4"/><rect x="293" y="412" width="30" height="30" rx="4"/></g><g fill="#0000dd"><text x="818" y="119">A</text><text x="853" y="213">B</text><text x="308" y="435">D</text></g></g><text x="818" y="262" font-size="19" fill="#85868b" text-anchor="middle">wellness</text><text x="818" y="283" font-size="19" fill="#85868b" text-anchor="middle">room</text>'
+    s+='<text x="700" y="268" font-size="19" fill="#5a5b60" text-anchor="end">triangle</text><path d="M704 264 L742 284" stroke="#5a5b60" stroke-width="2"/>'
+    if n==2: s+='<text x="862" y="352" font-size="22" font-weight="600" fill="#d3141f" text-anchor="end">new: 1.7 m of track</text>'
+    if n==3: s+='<text x="862" y="352" font-size="22" font-weight="600" fill="#d3141f" text-anchor="end">new: 1.7 m of track</text>'
+    return s+'</svg>'
+C=[('1','Through the wellness room','#12863c',['The long trains pass A and B on every lap, as on your plan today.','A beer sometimes has to wait for one of them.'],'No new track',['Phase 2: 63 of 100 beers never wait','Phase 3: 96 of 100 never wait']),
+('2','Around the wellness room','#e07a00',['The long trains use the triangle and one short new piece (red), and never go inside.','They are always out of the way of A and B.'],'About $910 more',['Phase 2: 90 of 100 beers never wait','Phase 3: all 120 test beers went straight through']),
+('3','Through it, but around it for a beer','#5a5b60',['The long trains go through the room as long as nobody wants a beer.','As soon as a beer is ordered, they go around.'],'About $910 more',['Not simulated yet','Should be close to option 2'])]
+cards=''.join(f'<div class="c"><div class="t"><span style="background:{c}">{n}</span>{t}</div>{plan(int(n))}<ul>{"".join(f"<li>{x}</li>" for x in L)}</ul><div class="p">{p}</div><ul class="b">{"".join(f"<li>{x}</li>" for x in B)}</ul></div>' for n,t,c,L,p,B in C)
+io.open('options.html','w',encoding='utf-8').write(f'''<!DOCTYPE html><meta charset="utf-8"><style>body{{margin:0;background:#fff;font:19px/1.35 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034}}h1{{font-weight:400;font-size:34px;margin:26px 34px 2px}}p{{margin:0 34px 18px;color:#5a5b60}}.g{{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:0 34px 26px}}.c{{border:1.5px solid #c9cace;border-radius:8px;padding:16px 18px}}.t{{font-size:23px;font-weight:600;margin-bottom:12px;min-height:34px}}.t span{{display:inline-block;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;text-align:center;margin-right:10px;font-size:19px}}ul{{margin:12px 0 0;padding-left:20px}}li{{margin:4px 0}}.p{{margin-top:14px;font-weight:600;font-size:21px}}.b{{margin-top:4px}}</style><h1>Which way should the long trains go?</h1><p>Thick line: the way of FREIGHT-01 and PASS-01. A is loading, B and D are unloading. Simulated, one beer at a time.</p><div class="g">{cards}</div>''')
+d=tempfile.mkdtemp(); subprocess.run(['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','--headless=new','--disable-gpu','--hide-scrollbars','--user-data-dir='+d,'--window-size=1800,710','--screenshot='+O+'options/options.png','file:///'+O+'options/options.html'],timeout=50,capture_output=True)

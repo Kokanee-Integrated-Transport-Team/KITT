@@ -1,0 +1,49 @@
+<style>#oa text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}.s{position:absolute;left:16px;top:31px;width:1008px;border-collapse:collapse;font-size:12.4px;line-height:1.24;table-layout:fixed}.s th{text-align:left;font-weight:600;padding:2px 12px 3px 0;font-size:13px;white-space:normal}.s th:nth-child(1){width:122px}.s th:nth-child(2){width:218px}.s th:nth-child(3){width:214px}.s th:nth-child(4){width:234px}.s td{vertical-align:top;padding:3px 14px 3px 0;border-top:1px solid #d9dade;white-space:normal}.s td:first-child{width:auto;font-weight:600}</style>
+<div class="card" style="left:30px;top:84px;width:410px;height:296px"><canvas id="ca"></canvas><h2>Under the track</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:450px;top:84px;width:322px;height:296px"><h2>The four wires of one reader</h2><svg class="o" id="ob"></svg></div>
+<div class="card" style="left:782px;top:84px;width:288px;height:296px"><h2>Where the readers go</h2><svg class="o" id="oc"></svg></div>
+<div class="card" style="left:30px;top:388px;width:1040px;height:90px"><h2>How a read runs</h2><svg class="o" id="of"></svg></div>
+<div class="card" style="left:30px;top:486px;width:1040px;height:322px"><h2>What the tag readers do for safety</h2><table class="s"><tr><th>Part</th><th>What it does</th><th>What it prevents</th><th>How it could happen</th><th>Why we need exactly this</th></tr>/*ROWS*/</table></div>
+<p class="f">15 readers and 50 tags are ordered. Design on paper: nothing is built or tested. First test: one reader on the bench, through cork, tie and rail, with metal behind the tag.</p>
+<script>
+const STL={led:''},PT=/*PATHS*/;
+/*LIB1*/
+/*LIB3*/
+const A=[],PLY=hex('#e2c394'),PLY2=hex('#c9a671'),CORK=hex('#a9773f'),TIE=hex('#3a3634'),RAIL=hex('#cfd3da'),GRN=hex('#1f7a4d'),COP=hex('#e0a13c'),TAG=hex('#2f6bff'),BLKC=hex('#3a3c43'),STEEL=hex('#9a9fa9'),CAN=hex('#dfe5ea'),CANB=hex('#2456b8');
+const disc=(A,x,y,z,r,ax,c,s=1)=>{const n=44;for(let i=0;i<n;i++){const a=TAU*i/n,b=TAU*(i+1)/n,p=t=>ax==='z'?[x+r*Math.cos(t),y+r*Math.sin(t),z]:[x,y+r*Math.cos(t),z+r*Math.sin(t)],N=ax==='z'?[0,0,s]:[s,0,0];for(const q of [[x,y,z],p(a),p(b)])A.push(...q,...N,...c,0)}};
+// shelf with a pocket for the reader and a hole for the cable; the front is cut away
+box(A,[-104,24,-23],[104,62,-5],PLY);box(A,[-104,-26,-23],[-25,24,-5],PLY);box(A,[25,-26,-23],[104,24,-5],PLY);box(A,[-25,-26,-23],[7,24,-11],PLY2);box(A,[17,-26,-23],[25,24,-11],PLY2);box(A,[7,2,-23],[17,24,-11],PLY2);
+// cork, left open above the reader
+box(A,[-104,-26,-5],[-25,62,0],CORK);box(A,[25,-26,-5],[104,62,0],CORK);box(A,[-25,24,-5],[25,62,0],CORK);
+box(A,[-21.3,-20.2,-10.8],[21.3,20.2,-8.4],GRN);for(const k of [0,1,2]){const a=18.6-k*1.7,b=17.6-k*1.7;tube(A,[[-a,-b,-8],[a,-b,-8]],.34,COP,6);tube(A,[[a,-b,-8],[a,b,-8]],.34,COP,6);tube(A,[[a,b,-8],[-a,b,-8]],.34,COP,6);tube(A,[[-a,b,-8],[-a,-b,-8]],.34,COP,6)}box(A,[-6,-5,-8.4],[4,5,-6.9],BLKC);
+[[hex('#ff3040'),0],[hex('#34363c'),1],[hex('#19a45a'),2],[hex('#ffc21a'),3]].forEach(([c,k])=>tube(A,[[9+k*1.9,-15,-8],[9+k*1.9,-22,-9],[9+k*1.9,-23.5,-14],[9+k*1.9,-23.5,-30],[9+k*1.9,-23.5,-46]],.8,c,10));
+for(let x=-102;x<102;x+=7.4)if(x<-26||x>23)box(A,[x,-15,0],[x+2.8,15,2],TIE);else if(x>-24&&x<20)box(A,[x,4,0],[x+2.8,15,2],TIE);
+for(const y of [-8.25,8.25])tube(A,[[-104,y,3.3],[0,y,3.3],[104,y,3.3]],1.25,RAIL,8);
+// beer car, cut along the middle, tag below its floor, the can on top
+box(A,[-96,0,15],[96,15,18.5],BLKC);box(A,[-96,13,18.5],[96,15,20],BLKC);for(const x of [-72,-54,54,72]){tube(A,[[x,7.3,9.4],[x,9.4,9.4]],5.2,STEEL,26);disc(A,x,8,9.4,.1,'z',STEEL);box(A,[x-1.2,0,8.4],[x+1.2,14,10.4],STEEL);}
+for(const x of [-63,63])box(A,[x-15,2,9],[x+15,5,14],hex('#55585f'));
+tube(A,[[-12.5,0,14.4],[12.5,0,14.4]],.01,TAG,4);for(let i=0;i<1;i++){disc(A,0,0,14.7,12.5,'z',TAG);disc(A,0,0,14,12.5,'z',TAG,-1);tube(A,Array.from({length:3},(_,k)=>[0,0,14+k*.35]),12.5,TAG,44)}
+tube(A,[[-52,7,45],[-20,7,45]],26,CAN,56);tube(A,[[-20,7,45],[22,7,45]],26.05,CANB,56);tube(A,[[22,7,45],[52,7,45]],26,CAN,56);disc(A,52,7,45,26,'x',hex('#c3cad1'));disc(A,-52,7,45,26,'x',hex('#c3cad1'),-1);
+/*LIB2*/
+const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+4.3,t,al,13,600)+(sub?tx(r[0]+e,r[1]+19,sub,al,12):'')};
+try{GZ=-60;const a=view('ca',408,294,1.74,-246,24,[-2,-4,9],A,null);let s='';const q=a([0,-4,14.7]),w=a([0,-4,-8]);
+ for(const k of [.28,.5,.72]){const x=q[0]+(w[0]-q[0])*k,y=q[1]+(w[1]-q[1])*k;s+=`<path d="M${x-13-k*7} ${y-3}Q${x} ${y+7} ${x+13+k*7} ${y-3}" fill="none" stroke="#0000dd" stroke-width="1.7"/>`}
+ s+=T2(a([-9,-6,14.7]),-62,-6,'tag','end','25 mm sticker')+T2(a([-17,-17,-8]),-58,62,'reader','end','cover not drawn')+T2(a([52,-12,62]),26,-24,'beer can','start')+T2(a([13,-23.5,-26]),34,22,'cable to the hut')+T2(a([-92,-26,-2.6]),-4,50,'cork','start')+T2(a([88,-8.25,4]),14,-30,'rail','start');
+ s+=tx(16,283,'Tag to reader, estimated, no cover: locomotive 12 to 14, car 18 to 22 mm.','start',12);svg('oa',408,294,s);
+ // wires
+ const rc=(x,y,w,h,f='#fff',st='#6c6d6f')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="${st}" stroke-width="1.5"/>`;let u=rc(16,40,74,144,'#eaf5ef','#1f7a4d')+tx(53,56,'reader','middle',13,600)+rc(212,40,94,144)+tx(259,56,'hut','middle',13,600);
+ [['VCC','#ff3040','+5 V','+5 V',74],['GND','#34363c','0 V','0 V',104],['TX','#19a45a','tag number','D19',134],['RX','#f0b400','commands','D18',164]].forEach(([p,c,t,d,y],i)=>{u+=`<path d="M84 ${y}H222" stroke="${c}" stroke-width="3"/>`+`<rect x="22" y="${y-10}" width="62" height="20" rx="3" fill="#1f7a4d"/><text x="53" y="${y+4.3}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">${p}</text><rect x="222" y="${y-10}" width="76" height="20" rx="3" fill="${i>1?'#0000dd':'#ececf0'}"/><text x="260" y="${y+4.3}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${i>1?'#fff':'#3f4043'}">${d}</text>`+tx(151,y-5,t,'middle',12)});
+ u+=`<path d="M136 194H166M151 194V186M141 198.5H161M146 203H156" stroke="#6c6d6f" stroke-width="0"/>`;
+ [['Cable: 4 wires in a metal shield, up to 1 m.',600],['Proposed: 24 AWG. Colours only for the picture.',400],['One hut has room for 3 readers, on one 0.75 A fuse.',400],['About a third of the readers are too far from a hut.',600],['They need a tested 2 m cable or a small controller',400],['of their own. The owners still have to decide this.',400]].forEach(([t,b],i)=>{u+=tx(16,203+i*15.7,t,'start',12.4,b)});svg('ob',320,294,u);
+ // places
+ const K=.309,O=[4-70*K,36-116*K],NSV='http://www.w3.org/2000/svg',h=document.createElementNS(NSV,'svg');document.body.append(h);const el={};for(const k in PT){const e=document.createElementNS(NSV,'path');e.setAttribute('d',PT[k]);h.append(e);el[k]=e}
+ const C={1:'#1a9fd8',2:'#0000dd',3:'#f08519'},PH={1:['N2','L2','WE','WA','WT','WQ','WX','WW'],2:['N1','L1','L3','E1','CM','E2','NW','S1','WLOW','WC','WB','WJ','WTOP'],3:['WYE','ARRS','SM','SS','UT','NM','NS','NB','NA']};
+ let m=`<g transform="translate(${O[0]} ${O[1]}) scale(${K})"><g fill="none" stroke="#d3d4d7" stroke-width="5"><path d="M478 554.5H74.5V120H907.2V495.1H601V484M601 455V348.8M74.5 405H478V554.5M800.1 120V277.3H907.2"/></g>`;for(const n of [3,2,1])m+=`<g fill="none" stroke="${C[n]}" stroke-width="5.5" opacity=".45">`+PH[n].map(k=>`<path d="${PT[k]}"/>`).join('')+'</g>';
+ const at=(k,d)=>{const L=el[k].getTotalLength(),p=el[k].getPointAtLength(d<0?L+d:d);return[p.x,p.y]},cnt={1:0,2:0,3:0},dot=(n,p)=>{cnt[n]++;m+=`<circle cx="${p[0]}" cy="${p[1]}" r="8.5" fill="${C[n]}" stroke="#fff" stroke-width="2.5"/>`},sp=(n,p)=>{cnt[n]++;m+=`<rect x="${p[0]-9}" y="${p[1]-9}" width="18" height="18" fill="${C[n]}" stroke="#fff" stroke-width="2.5"/>`};
+ for(const [n,k,x,y] of [[1,'N2',46,-14],[1,'WW',16,-14],[1,'WT',14,-14],[1,'WQ',24,-24],[1,'WE',4,-16],[2,'N1',18,-18],[2,'S1',34,-26],[2,'WC',24,-24],[2,'WB',32,-32],[3,'ARRS',40,-20],[3,'SM',30,-30],[3,'SS',44,-44],[3,'UT',14,-14],[3,'NM',30,-30],[3,'NS',44,-44]]){dot(n,at(k,x));dot(n,at(k,y))}dot(2,at('E1',46));dot(2,at('NW',-16));
+ sp(1,[836,147.5]);sp(1,[891.4,212]);sp(3,[302,386.2]);m+='</g>';h.remove();
+ m+=tx(16,191,'Two at each place where a train can stop.','start',12.4,600)+tx(16,207,'Square: one at each lift, for the beer car.','start',12.4)+tx(16,223,'At least 150 mm apart, so they do not','start',12.4)+tx(16,238,'disturb each other.','start',12.4);
+ [1,2,3].forEach((n,i)=>{const x=16+i*88,t=[1,2,3].slice(0,n).reduce((v,j)=>v+cnt[j],0);m+=tx(x,264,t,'start',20,400).replace('fill="#3f4043"',`fill="${C[n]}"`)+tx(x+30,264,'Phase '+n,'start',12.4)});m+=tx(16,283,'Readers in all, estimated. 15 are ordered.','start',12.4);svg('oc',286,294,m);document.body.dataset.n=JSON.stringify(cnt);
+ let f='';const B=[['tag','has only a number'],['reader','reads it in passing'],['turnout hut','adds the reader name'],['network','sends it three times'],['main computer','looks up the train'],['screen','train, place, direction']];B.forEach(([p,q],i)=>{const x=16+i*170.6;f+=`<rect x="${x}" y="36" width="152" height="44" rx="4" fill="${i===1?'#e9e9fb':'#fff'}" stroke="${i===1?'#0000dd':'#6c6d6f'}" stroke-width="1.5"/>`+tx(x+76,55,p,'middle',12.8,600)+tx(x+76,71,q,'middle',11.6);if(i<5)f+=`<path d="M${x+153} 58H${x+167}M${x+162} 53.5L${x+168} 58L${x+162} 62.5" stroke="#0000dd" stroke-width="1.8" fill="none"/>`});svg('of',1038,92,f);
+ document.title='ok'}catch(e){document.body.append(e.stack)}
+</script></body></html>
