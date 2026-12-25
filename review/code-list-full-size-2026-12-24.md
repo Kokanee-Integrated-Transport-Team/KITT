@@ -20,5 +20,6 @@ The host, 2026-12-24: "everything we're adding tonight once finalized needs to b
 | 14 | The reader cable and the hut wiring as Cirkitt files, so the checks run by themselves | `hardware/wiring/` | hut design approved | no |
 | 15 | The train model as an automatic test: random orders, cancelling and switching, no contact, no red signal passed, every beer delivered | test suite | item 7 | no |
 | 16 | Unattended deliveries after acceptance (D-750): a commissioning mode with a person present and a normal mode without; normal mode is locked until each acceptance test is recorded and an owner has signed. Rule text in `CLAUDE.md` and docs/SAFETY.md | train logic, KITT LINK, safety docs | hand detection, lift zone interlocks, detection of a can on the track (not designed), acceptance tests | yes |
+| 17 | cirKITT Designer: the new way to write the name in every text on the screens and in the documents (D-757); file and module names stay | KITT LINK, docs | none | no |
 
 Order that makes sense: 3, 1, 2 and 5 first, because they need no hardware; then 6, 7 and 15; then the items with a safety review.
