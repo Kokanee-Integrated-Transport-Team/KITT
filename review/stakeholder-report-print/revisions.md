@@ -25,6 +25,10 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R19 | Ron, 08:40 UTC 2026-12-25 (01:40 Vancouver 2026-12-25, UTC-7) | Emergency stop drawing (`draft/new-pages/39-stops.html`) in place of the older stop drawing; then the stop table on the safety page, the power drawing (master cut on the 120 V side) and the hatch opening sequence | 12, 16, 17, new hatch page | yes from the host (D-761); in work for draft 4 |
 | R20 | host, 08:47 UTC 2026-12-25 (01:47 Vancouver 2026-12-25, UTC-7) | Bullet points in every box and new page, one thought each ('needs to be clear separation of thoughts'); the old text pages stay | code page done; KITT LINK, lifts, hatches, call-out, stops, arms | in work for draft 4 |
 | R21 | host, 08:47 UTC 2026-12-25 (01:47 Vancouver 2026-12-25, UTC-7) | The oscilloscope in the little cirKITT drawing | KITT LINK pages | done, in draft 4 |
+| R22 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | The System panel takes the place of the Wiring panel (D-763) | KITT LINK pages | in work for draft 4 |
+| R23 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | KITT LINK with the full layout, besides the oval (D-765) | new | in work |
+| R24 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | The proposed expansion of the test table (D-766) | new, after the layout | in work for draft 4 |
+| R25 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | Trains pulled and pushed into the lifts, with the sensors (D-764) | new, after the arms | in work |
 
 ## R1: how the units are written
 
