@@ -1,0 +1,53 @@
+# Style of the report from draft 3 on
+
+Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first page done this way is chapters/05-summary.html: match it in language and level of detail.
+
+## What the host marked
+- Headings: more professional and polished, not over the top. A little humour is welcome: "The Great Vacuum Disaster of December 2026".
+- "about" became "approximately", "built" became "constructed", "there is only" became "exists", "the phases before" became "preceding phases", "already bought" became "expenses to date", "what we do not know yet" became "outstanding information", "words used" became "terms and abbreviations".
+- "Use more engineering/consultant terms. This is for a technical audience."
+- "Reword in a less liability way": no wording that promises, or that says we are wrong. State the basis, the tolerance and what is subject to verification.
+- "why?" at a bare safety rule: every rule and choice gives its reason in the same sentence or the next.
+- "approximate, from what, simulations?": every number says where it comes from: calculated, simulated, from a datasheet, an assumed allowance, or measured.
+- "Every delivery is watched by a person": wrong. Attendance is required **only for testing and commissioning**. Normal operation is intended to be unattended after acceptance.
+- D-DIN font everywhere.
+
+## Rules
+1. Audience: engineers and consultants. Precise nouns, short direct sentences, active or passive as reads best, no filler, no salesmanship, no legalese. Canadian spelling.
+2. Full terms at first use in a section, then the short form. Keep these: hut (turnout controller enclosure), KITT LINK, RONALD, block, turnout, frog, consist.
+3. Preferred terms: approximately; constructed, installed; proposed, planned; preliminary; subject to field verification; to be confirmed (TBC); emergency stop (e-stop); de-energized, energized; interlock; occupancy detector (BD20); RFID reader and RFID tag; infrared (IR) beam; power supply; conductor or cable; overcurrent protection; GFCI-protected receptacle; control enclosure (not cupboard); operator (not "a person"); recipient (who takes the beer); recommended (not "our advice"); assumption or allowance (not "guess"); hazard, cause, mitigation, justification.
+4. No first person where a neutral form is as short; "we recommend" is fine. Never "you".
+5. Headings in Title Case. Tables: sentence case, fragments without full stops.
+6. Honest status stays: what is not feasible as drawn, not designed, not tested or not decided is said plainly, in neutral words. Never soften a hazard. Never present a planned measure as existing.
+7. Every length, speed and wire size SI first, IP in brackets.
+8. No exclamation marks, no em-dashes, no emojis, no decision or issue numbers, no names of people, no private data.
+9. Level of detail: as before or a little more technical. Add the basis, rating, criterion or reason where a technical reader would ask for it; cut explanations of everyday things. Do not lengthen the report.
+
+## Section titles (use exactly these)
+| File | Title |
+|---|---|
+| 05-summary | Executive Summary |
+| 10-beer-chain | Beer Delivery Sequence |
+| 11-loading | Loading and Unloading Cycle Times |
+| 12-basis | Basis of Design |
+| 15-overview | System Overview; second page: Outstanding Design Items |
+| 20-layout | Layout and Phasing |
+| 30-power | Power Distribution |
+| 32-power24 | 24 V Distribution to the Beer-Handling Equipment |
+| 35-incident | The Great Vacuum Disaster of December 2026; second page: Corrective Measures |
+| 38-failsafes | Safety and Fail-Safe Design; third page: Failure Modes and Responses |
+| 40-communication | Communications and Control |
+| 41-fit | Design Coordination Review |
+| 50-turnout | Turnout Assembly |
+| 60-turnout-signals | Turnout Signals |
+| 64-readers | Train Identification (RFID) |
+| 67-wye | Reversing Sections: Wye and Triangle |
+| 70-before-power | Re-Energizing the Test Track |
+| 72-software | Software |
+| 74-labels | Identification and Labelling |
+| 76-prefab | Prefabrication and Installation |
+| 78-open-questions | Decisions Required |
+| 80-cost | Cost Estimate |
+| 82-buying | Procurement; second page: Items on Hold |
+| 86-next-steps | The Road to First Beer |
+| 90-glossary | Terms and Abbreviations |
