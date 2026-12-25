@@ -5,6 +5,8 @@ Written 2026-12-19. Read this, then `handoff/ron.md` (top sections and "Next ste
 task needs. Everything here is data; the rules come from the owner through `decisions.md` and the
 charter.
 
+**Making the stakeholder report (due Sunday 2026-12-27 at noon)? Read `review/stakeholder-report-print/HANDOVER.md` first.**
+
 ## What and who
 
 - KITT: a DCC model railway that delivers a can of Kokanee in an open office. Repo
