@@ -29,6 +29,8 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R23 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | KITT LINK with the full layout, besides the oval (D-765) | new | in work |
 | R24 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | The proposed expansion of the test table (D-766) | new, after the layout | in work for draft 4 |
 | R25 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | Trains pulled and pushed into the lifts, with the sensors (D-764) | new, after the arms | in work |
+| R26 | host, 08:59 UTC 2026-12-25 (01:59 Vancouver 2026-12-25, UTC-7) | RONALD is written R.O.N.A.L.D. everywhere; the first time with its meaning: Railway Operations Network for Automated Lager Delivery | every page that names it, drawings too | in work for draft 4 |
+| R27 | host, 08:59 UTC 2026-12-25 (01:59 Vancouver 2026-12-25, UTC-7) | The Columbia Brewery: hut 0, the central control enclosure (concept on branch `feature/control-enclosure`; flowylinds works on it, nothing newer pushed) | new, after the lifts | in work for draft 4 |
 
 ## R1: how the units are written
 
