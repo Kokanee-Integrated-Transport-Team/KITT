@@ -1,7 +1,9 @@
-// KITT block lights, second draft (2026-12-25): five 5 mm lights in a row, one fixture per block.
-// Seen from the aisle, left to right: 1 current (white, wired to the BD20 track detector), 2 sensor and 3 logic (white, turnout box),
+// KITT block lights, third draft (2026-12-25): six 5 mm lights in a row, one fixture per block.
+// P power (blue, host 2026-12-25): lit while the box has power and its program runs, so a dark P means: do not trust the others.
+// Seen from the aisle, left to right: P, a wider gap, 1 current (white, wired to the BD20 track detector), 2 sensor and 3 logic (white, turnout box),
 // a wider gap, 4 computer lost and 5 controller lost (red, self-flashing, fed by the rest contact of the keep-alive relay).
-// 8 wires in the mast: 1 and 5 have a pair each, 2 to 4 share +5 V. Lies in a row, so nobody takes it for a signal, which stands upright.
+// 9 wires in the mast: 1 and 5 have a pair each, P and 2 to 4 share +5 V. 5 resistors in the foot; the one of light 5 sits in the
+// turnout box, before the cable, so a cable fault cannot feed the always-on 5 V into the light supply. Lies in a row, so nobody takes it for a signal, which stands upright.
 // Replaces the one-piece body of hardware/3d/block-lights/block_lights.scad: its head hung over the print bed and its front wall was thin.
 // Stands on the same mast, foot and base as the turnout signals (turnout_signal_masts.scad). No socket: the wires go down the mast.
 // DRAFT: not printed, not tested. Export:  openscad -D 'part="head"' -D 'label="B1"' -o head_B1.stl block_lights.scad
@@ -11,16 +13,16 @@ part = "head";
 label = "B1";
 $fn = 64; eps = 0.01;
 led_d = 5.0; led_rim_d = 5.8; led_rim_t = 1.0; led_len = 8.6;   // common size, MEASURE ONE FIRST
-pitch = 9; gap = 3; count = 5; white = 3;
+xs = [25.5, 13.5, 4.5, -4.5, -16.5, -25.5]; names = ["P", "1", "2", "3", "4", "5"]; count = 6;
 wall = 1.2; t_face = 2.5; cav = 4.5; d = cav + t_face;          // 7 deep, as the signal housings
-w = 48; h = 12; led_z = 7;
+w = 60; h = 12; led_z = 7;
 boss_w = 12; boss_h = 5.5; mast_d = 4.25; mast_in = 3.5; bore = 2.6;
 cover_t = 1.2;
 // light 1 is on the left for a person in front of it, so on the +x side
-function led_x(i) = -((i - (count - 1) / 2) * pitch + (i < white ? -gap / 2 : gap / 2));
+function led_x(i) = xs[i];
 module num(t, s) { linear_extrude(1) text(t, size = s, halign = "center", font = "Arial:style=Bold"); }
 module texts(dep) {
-    for (i = [0 : count - 1]) translate([led_x(i), d - dep, boss_h + 1.0]) rotate([90, 0, 180]) translate([0, 0, 0]) num(str(i + 1), 2.2);
+    for (i = [0 : count - 1]) translate([led_x(i), d - dep, boss_h + 1.0]) rotate([90, 0, 180]) translate([0, 0, 0]) num(names[i], 2.2);
     translate([0, d - dep, 1.2]) rotate([90, 0, 180]) num(label, 3.4);
 }
 module head() {                                                  // assembled: y = 0 back to d face, z = 0 bottom of the socket block
@@ -42,6 +44,6 @@ if (part == "head") rotate([90, 0, 0]) head();                              // o
 if (part == "cover") translate([0, 0, cover_t]) rotate([90, 0, 0]) cover();
 if (part == "cut_head") difference() { head(); translate([-2.1, -1, -1]) cube([4.2, 1 + d / 2 - 0.3, boss_h + wall + 1.01]); }                    // picture only
 if (part == "paint") intersection() { texts(0.45); translate([-w, d - 0.45, -1]) cube([2 * w, 0.35, 40]); }                                   // picture only
-if (part == "resistors5") resistors(5);                                                                                                       // picture only
+                                                                                                      // picture only
 if (part == "check") { intersection() { head(); cover(); } intersection() { head(); leds(); } intersection() { cover(); leds(); } }
 echo(light_centre_low = 17 + 15 + boss_h + led_z, total_low = 17 + 15 + boss_h + h, light_centre_high = 17 + 45 + boss_h + led_z, total_high = 17 + 45 + boss_h + h);

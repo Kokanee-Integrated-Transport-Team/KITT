@@ -44,19 +44,19 @@ for n in T:
 for x, y, w, h, t, a, tx, ty in ((845, 348, 18, 16, 'ELEV-LOAD-01', 'end', 841, 354.5), (845, 405, 18, 16, 'ELEV-UNLOAD-01', 'end', 841, 411.5)):
     o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="#e9e9fb" stroke="{C[1]}" stroke-width="1.6"/>')
     text(tx, ty, t, a, 10.5, 600, C[1])
-text(841, 366, 'beer goes up to the train', 'end', 9.2); text(841, 423, 'beer comes down, BOS-01', 'end', 9.2)
+text(841, 368, 'CRESTON', 'end', 12.5, 700, INK); text(841, 425, 'NELSON', 'end', 12.5, 700, INK); text(302, 417, 'PORT OF VANCOUVER', 'middle', 12, 700, INK); text(302, 429, 'Roberts Bank', 'middle', 10.5)
 for x, y, t in ((820, 132, 'A'), (872, 200, 'B'), (579.5, 401, 'C'), (302, 397, 'D')):
     o.append(f'<rect x="{x - 7.5}" y="{y - 7.5}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>')
     text(x, y + 4, t, z=11, w=600)
-text(130, 280, 'office loop', 'start', 11.5, 600, C[3]); text(572, 288, 'wye', 'middle', 11.5, 600, C[1]); text(330, 330, 'passing sidings', 'middle', 9.5)
-text(650, 463, 'kitchen loop', 'start', 11.5, 600, C[1]); text(767, 256, 'wellness line', 'start', 11.5, 600, C[2])
+text(130, 280, 'BC Rail Port Line', 'start', 12.5, 600, C[3]); text(572, 288, 'wye, FORT LANGLEY', 'middle', 11.5, 600, C[1]); text(330, 330, 'passing sidings', 'middle', 9.5)
+text(650, 463, 'Nelson Line', 'start', 12.5, 600, C[1]); text(755, 250, 'Windermere Line', 'end', 12.5, 600, C[2])
 o.append(f'<path d="M{700} 540H{700 + 36.1 * 5}M700 536V544M{700 + 36.1 * 5} 536V544" stroke="{INK}" stroke-width="1.4" fill="none"/>')
 text(700 + 36.1 * 2.5, 534, 'about 5 m', z=10)
 o.append('</g>')
 y0 = 636
-cards = ((1, 'Phase 1: the kitchen loop', ('One loop around the kitchen, on wall shelves', 'about 2.3 m above the floor.', 'Beer is loaded and unloaded by the pool table.', 'Six turnouts for later phases are roughed in', 'now. Their signals stay red.'), ('31 m', '10', '1')),
-         (2, 'Phase 2: the wellness room', ('A second way around, through the wellness', 'room. It goes through two openings in the wall,', 'each with a hatch.', 'Opens two more places for beer: A and B.', ''), ('43 m', '10', '2')),
-         (3, 'Phase 3: the office loop', ('A loop past the workstations and the offices.', 'The wye joins it to the kitchen loop, so a train', 'can also turn around.', 'Long passing sidings, and beer at the offices', 'at place D.'), ('94 m', '14', '10')))
+cards = ((1, 'Phase 1: Nelson Line, kitchen', ('One loop around the kitchen, on wall shelves', 'about 2.3 m above the floor.', 'Beer is loaded and unloaded by the pool table.', 'Six turnouts for later phases are roughed in', 'now. Their signals stay red.'), ('31 m', '10', '1')),
+         (2, 'Phase 2: Windermere Line, wellness', ('A second way around, through the wellness', 'room. It goes through two openings in the wall,', 'each with a hatch.', 'Opens two more places for beer: A and B.', ''), ('43 m', '10', '2')),
+         (3, 'Phase 3: BC Rail Port Line, offices', ('A loop past the workstations and the offices.', 'The wye joins it to the Nelson Line, so a train', 'can also turn around.', 'Long passing sidings, and beer at the offices', 'at place D.'), ('94 m', '14', '10')))
 for i, (n, t, L, F) in enumerate(cards):
     x = 30 + i * 350
     o.append(f'<rect x="{x}" y="{y0}" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="{x}" y="{y0}" width="340" height="6" rx="3" fill="{C[n]}"/>')

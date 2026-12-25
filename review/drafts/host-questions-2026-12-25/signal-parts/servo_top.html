@@ -1,0 +1,26 @@
+<style>body{height:620px!important}#oa text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}</style>
+<div class="card" id="A" style="left:30px;top:84px;width:1040px;height:500px"><canvas id="ca"></canvas><h2>The servo lies on top of the board, beside the track</h2><svg class="o" id="oa"></svg></div>
+<script>
+const STL={led:''};
+/*LIB1*/
+/*LIB3*/
+const A=[],PLY=hex('#e2c394'),RAIL=hex('#cfd3da'),TIE=hex('#3a3634'),BLADE=hex('#cfd3da'),DARK=hex('#34363c'),BAR=hex('#3a3634'),BRN=hex('#6b4426'),RDW=hex('#ff3040'),ORG=hex('#ff9a1f'),STEEL=hex('#dfe2ea'),GLUE=hex('#f1f0ea');
+const off=x=>x<-70?0:(x+70)**2/1200,pl=(y0,d,a,b)=>{const P=[];for(let x=a;x<=b+.01;x+=(b-a)/24)P.push([x,y0+(d?off(x):0),2.9]);return P},rail=(P,c,r=.95)=>tube(A,P,r,c,8);
+box(A,[-150,-30,-12],[60,92,0],PLY);
+for(let x=-147;x<58;x+=7.4){if(x>-76&&x<-68)continue;box(A,[x,-15,0],[x+2.8,15+off(x),1.8],TIE)}
+rail(pl(-8.25,0,-149,59),RAIL);rail(pl(8.25,1,-149,59),RAIL);rail(pl(8.25,0,-12,59),RAIL);rail(pl(-8.25,1,-12,59),RAIL);
+rail([[-70,6.2,2.9],[-12,8.25,2.9]],BLADE,.9);rail(pl(-8.25,1,-70,-12),BLADE,.9);
+box(A,[-73.8,-18,.4],[-69,19.5,2.2],BAR);box(A,[-77.2,-17,0],[-74.8,17,1.8],TIE);box(A,[-68,-17,0],[-65.6,17,1.8],TIE);
+// servo on its broad side: shaft along the track, arm up
+const Y=40;box(A,[-106,Y,0],[-79,Y+22,11.6],DARK);box(A,[-88.5,Y-5,0],[-86,Y+27,11.6],DARK);tube(A,[[-79,Y+6,5.9],[-75,Y+6,5.9]],5.6,DARK,28);tube(A,[[-75.2,Y+6,5.9],[-72.6,Y+6,5.9]],3.6,DARK,24);
+{const P=[[-72.6,-3.4,2.6],[-72.6,3.4,2.6]],n=8;for(let i=0;i<n;i++){const z0=4+i*2.4,w=3.5-i*.24;box(A,[-73.6,Y+6-w,z0],[-71,Y+6+w,z0+2.45],DARK)}box(A,[-73.6,Y+2.4,2.2],[-71,Y+9.6,4],DARK)}
+// steel wire: arm, down to the track, a small loop, into the tie bar
+{const W=[[-74.6,Y+6,21],[-69.6,Y+6,21],[-69.2,Y+4.4,20.6],[-70.6,26,8.2],[-71.2,22.6,6.2]];tube(A,W,.55,STEEL,10);const L=[];for(let k=0;k<=34;k++){const t=-.4+k*TAU*1.25/34;L.push([-71.2-.9*k/34,21.4+2.1*Math.cos(t),5.4+2.1*Math.sin(t)])}
+ for(let i=0;i<L.length-1;i++)tube(A,[L[i],L[i+1]],.55,STEEL,8);const e=L[L.length-1];tube(A,[e,[-71.6,18.6,6],[-71.4,17.4,3.8],[-71.4,17.4,1]],.55,STEEL,10)}
+[[-106,Y+1,1.4,-90,Y+1],[-104,Y+22.4,1.4,-92,Y+22.4]].forEach(([x,y,z,x2,y2])=>tube(A,[[x,y,z],[(x+x2)/2,y-(y<50?1.4:-1.2),1.8],[x2,y2,1.2]],1.9,GLUE,12));
+[[BRN,0],[RDW,1],[ORG,2]].forEach(([c,k])=>tube(A,[[-106,Y+14+k*1.5,6],[-113,Y+15+k*1.6,5.4],[-124,Y+21+k*2.6,2.4],[-137,Y+31+k*2.2,1],[-150,Y+36+k*2.8,1]],.75,c,10));
+/*LIB2*/
+const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+(al==='middle'?(dy<0?(sub?-22:-6):16):4.3),t,al,14,600)+(sub?tx(r[0]+e,r[1]+(al==='middle'?(dy<0?-6:32):21),sub,al,13):'')};
+try{GZ=-13;const a=view('ca',1038,498,4.35,-238,34,[-58,32,4],A,null);let s='';
+ s+=T2(a([-94,Y+12,11.6]),-6,-56,'servo','middle','Adeept AD002, glued to the board')+T2(a([-72,Y+6,20]),70,-46,'arm','middle','swings toward and away from the track')+T2(a([-70.2,32,12.2]),120,-34,'steel wire','start','pushes and pulls the tie bar')+T2(a([-71.4,20.4,4]),-96,34,'small loop','end','gives a little, like a spring')+T2(a([-71.4,-15,2.2]),-50,84,'tie bar','end','joins the two moving rails')+T2(a([-40,6.9,3.6]),110,-60,'moving rails')+T2(a([-128,Y+24.6,2.4]),-90,-14,'3 wires','end','brown, red, orange');svg('oa',1038,498,s);document.title='ok'}catch(e){document.body.append(e.stack)}
+</script></body></html>

@@ -2,7 +2,7 @@
 import io, os
 D = os.path.dirname(os.path.abspath(__file__)); R = lambda n: io.open(os.path.join(D, n), encoding='utf-8').read()
 t = R('sheet_template.html'); b = R('block_part.html')
-head = t[:t.index('<div class="card" id="A"')].replace('TURNOUT SIGNAL PARTS', 'HOW A TURNOUT IS MOVED').replace('Example of the 3D-printed parts. Draft: nothing is printed or tested yet.', 'One small motor moves the rails. Two switches prove it. Only then may a train go. Not to scale. Draft: nothing is built yet.').replace('signal parts, mock-up', 'turnout motor')
+head = t[:t.index('<div class="card" id="A"')].replace('TURNOUT SIGNAL PARTS', 'HOW A TURNOUT IS MOVED').replace('Example of the 3D-printed parts. Draft: nothing is printed or tested yet.', 'Redrawn from the photo of the test build. A small motor (servo) moves the rails. Not to scale.').replace('signal parts, mock-up', 'turnout motor')
 l1 = t[t.index('const TAU='):t.index('const A=[],B=[];')]; l2 = t[t.index('function view('):t.index('try{\n')]; l2 = 'let GZ=0;\n' + l2.replace('V.push(p[0],p[1],0,', 'V.push(p[0],p[1],GZ,').replace('LR=grid?95:100', 'LR=170')
 l3 = b[b.index('function box(A,a,b,c)'):b.index('function cutput(')] + b[b.index('function tube(A,pts'):b.index('const lampsAt=')]
-io.open(os.path.join(D, 'servo.html'), 'w', encoding='utf-8', newline='\n').write(head + R('servo_part.html').replace('/*LIB1*/', l1).replace('/*LIB2*/', l2).replace('/*LIB3*/', l3))
+io.open(os.path.join(D, 'servo_top_page.html'), 'w', encoding='utf-8', newline='\n').write(head + R('servo_top.html').replace('/*LIB1*/', l1).replace('/*LIB2*/', l2).replace('/*LIB3*/', l3))

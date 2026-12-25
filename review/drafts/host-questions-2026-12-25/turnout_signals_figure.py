@@ -87,7 +87,7 @@ travel(900, SY + 21, False, False)
 # entry
 card(30, 436, 560, 206)
 text(46, 460, 'Entry signal: two ways to go, two sets', 'start', 15, 600)
-for x, l, c, r in ((66, 'rr', ('Stop',), 439), (142, 'gr', ('Main: go',), 405), (240, 'yr', ('Main: go, ready', 'to stop at the', 'next signal'), 411), (344, 'yy', ('Main: go, slow', 'at the next', 'signal'), 409), (436, 'rg', ('Another line,', 'like wellness:', 'go slowly'), 431), (530, 'rY', ('Siding: slowly,', 'ready to stop at', 'the next signal'), 435)):
+for x, l, c, r in ((66, 'rr', ('Stop',), 439), (142, 'gr', ('Main: go',), 405), (240, 'yr', ('Main: go, ready', 'to stop at the', 'next signal'), 411), (344, 'yy', ('Main: go, slow', 'at the next', 'signal'), 409), (436, 'rg', ('To the', 'Windermere', 'Line: slowly'), 431), (530, 'rY', ('Siding: slowly,', 'ready to stop at', 'the next signal'), 435)):
     sets(x, 472, l, .66)
     caption(x, 580, c, r)
 
@@ -133,9 +133,9 @@ for n, y, dy in ((1, 385, 3), (2, 322, -3)):
     text(round(mx(891.4) + 14, 1), round(my(y) + dy + 4.2, 1), n, z=11.5, w=600, c='#fff')
 text(mx(724), my(396), 'kitchen', z=12.5)
 text(mx(655), my(222), 'wellness', z=12.5)
-for n, y, t in ((1, 888, 'Between ELEV-LOAD-01 and ELEV-UNLOAD-01, on the east side of the kitchen.'), (2, 906, 'Where the wellness line joins. There the wellness line runs straight (two sets)')):
+for n, y, t in ((1, 888, 'Between ELEV-LOAD-01 and ELEV-UNLOAD-01, on the east side of the kitchen.'), (2, 906, 'Where the Windermere Line joins. There it runs straight on (two sets) and the')):
     o.append(f'<circle cx="54" cy="{y - 4.5}" r="8" fill="{BLUE}"/>'); text(54, y - .3, n, z=11.5, w=600, c='#fff'); text(68, y, t, 'start', 13)
-text(68, 922, 'and the kitchen line bends (one low set). Wellness stays red until Phase 2.', 'start', 13)
+text(68, 922, 'Nelson Line bends (one low set). Its signal stays red until Phase 2.', 'start', 13)
 text(68, 940, 'Phase 3: where the north sidings meet the wye, on the siding side only.', 'start', 13)
 
 # beer sidings
