@@ -19,10 +19,11 @@ import pathlib
 from typing import Callable, List, Optional, Sequence, Tuple
 
 from services.pi_services import cirkitt_edit as ed
+from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_wire as cw
 from services.pi_services import link_system as ls
 
-STATUSES = (ls.PLACEHOLDER, ls.KNOWN)
+STATUSES = (ls.PLACEHOLDER, cm.PLANNED, ls.KNOWN)
 # Reference designator prefix by part (KiCad habits): U boards/ICs, R resistors, D LEDs, TR track, PS supplies.
 REF_PREFIX = {"resistor": "R", "led": "D", "track-section": "TR", "rail-section": "TR", "psu-dc": "PS"}
 
@@ -259,6 +260,8 @@ class EditorBar:
         widgets["awg"] = self._combo([("", "not recorded")] + [(str(g), f"{g} AWG") for g in cw.GAUGES],
                                      str(wire.awg) if wire and wire.awg else "")
         widgets["length"] = self._entry(f"{wire.length_m:g}" if wire and wire.length_m else "", "one way: 1.8, 1.8 m, 6 ft, 30 in")
+        widgets["estimated"] = self._combo([("", "measured, or stated by its source"), ("yes", "estimated from a plan")],
+                                           "yes" if wire and wire.length_estimated else "")
         widgets["current"] = self._entry(f"{wire.current_a:g}" if wire and wire.current_a else "",
                                          "amps, when known or measured; else from the link")
         widgets["status"] = self._combo([(s, s) for s in STATUSES], wire.status if wire else ls.PLACEHOLDER)
@@ -267,6 +270,7 @@ class EditorBar:
         rows = ([("File", widgets["file"])] if "file" in widgets else []) + [
             ("From", self._pair(widgets["from"])), ("To", self._pair(widgets["to"])), ("Net", widgets["net"]),
             ("Colour", widgets["colour"]), ("Gauge", widgets["awg"]), ("Length", widgets["length"]),
+            ("Length is", widgets["estimated"]),
             ("Current", widgets["current"]),
             ("Status", widgets["status"]), ("Details link", widgets["link"])]
         return self._dialog(title, rows, ok), widgets
@@ -279,10 +283,12 @@ class EditorBar:
 
     def _wire_values(self, widgets) -> dict:
         awg = widgets["awg"].get_active_id()
+        length = parse_length(widgets["length"].get_text())
         return {"from": f"{widgets['from'][0].get_active_id()}:{widgets['from'][1].get_active_id()}",
                 "to": f"{widgets['to'][0].get_active_id()}:{widgets['to'][1].get_active_id()}",
                 "net": widgets["net"].get_text().strip(), "colour": widgets["colour"].get_text().strip(),
-                "awg": int(awg) if awg else None, "length_m": parse_length(widgets["length"].get_text()),
+                "awg": int(awg) if awg else None, "length_m": length,
+                "length_estimated": True if length and widgets["estimated"].get_active_id() else None,
                 "current_a": parse_current(widgets["current"].get_text()),
                 "status": widgets["status"].get_active_id(), "link": widgets["link"].get_active_id() or None}
 

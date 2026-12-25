@@ -44,6 +44,7 @@ from services.pi_services import link_admin as lad
 from services.pi_services import link_decode as ld
 from services.pi_services import link_firmware as lfw
 from services.pi_services import link_layout as lay
+from services.pi_services import link_planned as lpd
 from services.pi_services import link_locos as llo
 from services.pi_services import link_routes as lro
 from services.pi_services import link_sensors as lsn
@@ -168,6 +169,11 @@ class MonitorState:
         self.seq = 0                # numbers every ingested event
         self.layout: Optional[lay.LayoutState] = None   # the track diagram, when a layout loaded
         self.layout_error = ""
+        # The planned full-size layout, for the full layout view only. ingest() never touches it.
+        self.full: Optional[lpd.PlannedLayout] = None
+        self.full_error = ""
+        self.full_view = False          # --layout-view full: the terminal window draws the planned layout
+        self.demo = False               # --demo: the planned layout's trains are drawn, marked DEMO
         self.untapped: Dict[str, List[str]] = {link: [] for link in lt.LINKS}   # programs we cannot see
         self.port_free: Dict[str, bool] = {link: False for link in lt.LINKS}    # last scan: nobody has it
         self.usb: Optional[um.UsbmonCapture] = None    # passive USB capture of the CSB1 link, live mode
@@ -728,6 +734,12 @@ class PlainRenderer:
         self.out.write(f"KITT LINK MONITOR · {state.status}\n{DISCLAIMER}\n")
         if state.layout_error:
             self.out.write(f"layout not shown: {state.layout_error}\n")
+        if state.full_view:
+            lines = lpd.text_lines(state.full, state.demo) if state.full is not None else \
+                [f"full layout not shown: {state.full_error}"]
+            if self.compact and state.full is not None:
+                lines = [state.full.summary()]
+            self.out.write("\n".join(lines) + "\n")
         self.out.flush()
 
     def update(self, state: MonitorState, now: float, force: bool = False) -> None:
@@ -806,6 +818,9 @@ class RichRenderer:
             lines.append(text)
         if state.layout is not None:
             lines.append(Text(state.layout.summary()))
+        if state.full_view:
+            lines.append(Text(state.full.summary() if state.full is not None
+                              else f"full layout not shown: {state.full_error}"))
         joined = Text("\n").join(lines)
         joined.no_wrap, joined.overflow = True, "ellipsis"
         return joined
@@ -907,6 +922,15 @@ class RichRenderer:
         from rich.table import Table
         from rich.text import Text
 
+        if state.full_view:
+            if state.full is None:
+                body = Text(f"full layout not shown: {state.full_error}", style="yellow")
+            else:
+                body = Align.center(Text("\n".join(lpd.text_lines(state.full, state.demo)), no_wrap=True,
+                                         overflow="crop"))
+            return Panel(body, title=f"[bold]FULL LAYOUT · {lpd.HEADING}[/]", title_align="left",
+                         subtitle="nothing here exists: no state to show", subtitle_align="right",
+                         border_style="yellow")
         layout = state.layout
         if layout is None:
             body = Text(f"layout not shown: {state.layout_error}", style="yellow")
@@ -977,10 +1001,12 @@ class RichRenderer:
         height = self.console.size.height
         header_rows, footer_rows = 3, 1
         body_rows = max(2, height - header_rows - footer_rows)
-        show_layout = state.layout is not None or bool(state.layout_error)
+        show_layout = state.layout is not None or bool(state.layout_error) or state.full_view
         layout_rows = 0
         if show_layout:
             wanted = state.layout.diagram.views[0].height + 2 if state.layout is not None else 3
+            if state.full_view and state.full is not None:
+                wanted = len(lpd.text_lines(state.full, state.demo)) + 2
             layout_rows = max(body_rows // 2, min(wanted, body_rows - 6))
         pane_rows = max(1, body_rows - layout_rows - 2)
         layout = Layout()
@@ -1110,6 +1136,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--layout", type=pathlib.Path, default=lay.DEFAULT_LAYOUT, metavar="DIR",
                    help="layout folder with map.toml and diagram.toml (default: the 4x8 oval)")
     p.add_argument("--no-layout", action="store_true", help="do not draw the track diagram")
+    p.add_argument("--layout-view", choices=lpd.VIEWS, default=lpd.VIEW_OVAL,
+                   help="the drawing to start on: the test oval (default), or the full-size layout, which is planned "
+                        "and not built. Not remembered. Everything else always reads --layout")
     p.add_argument("--system", type=pathlib.Path, default=lsn.ls.DEFAULT_SYSTEM, metavar="FILE",
                    help="--gui: the system description for the System tab")
     p.add_argument("--data-dir", type=pathlib.Path, default=lsn.lsc.DATA_DIR, metavar="DIR",
@@ -1188,6 +1217,15 @@ def prepare(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             state.layout = lay.LayoutState(diagram.with_demo_wiring() if args.demo else diagram)
         except lay.LayoutError as exc:     # a bad layout file must not stop the monitor
             state.layout_error = str(exc)
+
+        try:
+            state.full = lpd.load_planned()
+        except lpd.PlannedError as exc:
+            state.full_error = str(exc)
+    else:
+        state.full_error = "the track diagram is off (--no-layout)"
+    state.full_view = args.layout_view == lpd.VIEW_FULL
+    state.demo = bool(args.demo)
 
     if args.demo:
         source = DemoSource(clock, speed=args.demo_speed, mono_clock=mono_clock)

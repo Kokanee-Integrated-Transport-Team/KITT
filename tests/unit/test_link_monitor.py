@@ -441,7 +441,7 @@ VIEWER_MODULES = ("link_monitor.py", "link_decode.py", "link_tap.py", "link_layo
                   "link_admin.py", "link_xref.py", "admin_token.py", "link_roster.py", "link_roster_view.py",
                   "beer_orders.py", "link_occupancy.py", "occupancy.py", "dispatch_map.py", "link_firmware.py",
                   "link_lights.py", "link_bms.py", "kitt_inventory.py", "cirkitt_wire.py", "remote_session.py",
-                  "pi_temp_bar.py", "link_records.py", "link_alarms.py",
+                  "pi_temp_bar.py", "link_planned.py", "link_records.py", "link_alarms.py",
                   "link_alarms_gui.py", "link_stops.py", "link_stops_gui.py", "link_order_places.py",
                   "link_order_places_gui.py", "link_panels.py", "link_run_mode.py", "link_run_mode_gui.py")
 # The one device the viewer may open: a usbmon node, read-only, in this one function.

@@ -94,6 +94,7 @@ import tomllib
 from dataclasses import dataclass, field, replace
 from typing import Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
+from services.pi_services import dispatch_map as dm
 from services.pi_services import link_signals as sig
 
 OCCUPIED, CLEAR, UNKNOWN = "OCCUPIED", "CLEAR", "UNKNOWN"
@@ -367,7 +368,11 @@ def parse_config(data: Mapping, blocks: Optional[Sequence[str]] = None,
 
 
 def load_config(path, blocks: Optional[Sequence[str]] = None, turnouts: Optional[Sequence[str]] = None) -> Config:
-    """Read and check <layout>/occupancy.toml."""
+    """Read and check <layout>/occupancy.toml. A layout marked planned is refused (dispatch_map.py)."""
+    try:
+        dm.refuse_planned_folder(pathlib.Path(path).parent, "The occupancy engine")
+    except dm.MapError as exc:
+        raise OccupancyConfigError(str(exc)) from exc
     try:
         with open(path, "rb") as handle:
             data = tomllib.load(handle)
@@ -382,6 +387,7 @@ class Topo:
     """The track (link_signals.Track) with each block's CW end worked out from ``cw_reference``."""
 
     def __init__(self, track: sig.Track, config: Config) -> None:
+        dm.refuse_planned(track, "The occupancy engine")
         self.track = track
         self.config = config
         self.blocks = tuple(track.blocks)

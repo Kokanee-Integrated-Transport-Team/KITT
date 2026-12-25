@@ -4,8 +4,9 @@ Five panels, as designed: Design (with the draft editor and Devices & pins), Sim
 Test (passive commissioning, cirkitt_test_gui.py) and LIVE are read only towards the layout.
 
 - Design: the pin-level wiring (cirkitt_model.py) drawn with Cairo. Wires in their insulation
-  colour, wider for heavier gauges, dashed while a placeholder. Mouse wheel zooms, drag pans,
-  click picks a part or a wire and shows its details. The wire schedule sits underneath.
+  colour, wider for heavier gauges, dashed while a placeholder or planned (not installed). Mouse wheel zooms, drag pans,
+  click picks a part or a wire and shows its details, a wire's with the source of its planned values and its
+  checks. The wire schedule sits underneath.
 - Simulate: the gauge and load checks (cirkitt_checks.py) and the electrical rules check
   (cirkitt_erc.py) in one list.
 
@@ -44,13 +45,16 @@ from services.pi_services import link_system as ls
 
 PANELS = ("Design", "Simulate", "Build", "Test", "LIVE")
 VERDICT_COLOURS = {cc.FAIL: "#C62828", ce.ERROR: "#C62828", cc.WARN: "#B45309", cc.OK: "#1A7F37",
-                   cc.CANNOT: "#5F5F5F", cc.SKIP: "#8A8A8A", ce.INFO: "#8A8A8A"}
-VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.WARN, cc.CANNOT, cc.OK, ce.INFO, cc.SKIP))}
+                   cc.CANNOT: "#5F5F5F", cc.SKIP: "#8A8A8A", ce.INFO: "#8A8A8A",
+                   cc.AS_PLANNED[cc.FAIL]: "#C62828", cc.AS_PLANNED[cc.WARN]: "#B45309",
+                   cc.PLANNED_OK: "#0B6E99"}                 # blue, not the green of a real OK
+VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.AS_PLANNED[cc.FAIL], cc.WARN, cc.AS_PLANNED[cc.WARN],
+                                             cc.CANNOT, cc.PLANNED_OK, cc.OK, ce.INFO, cc.SKIP))}
 # Halo around a wire whose own checks found a problem (rgba).
 HALOS = {cc.FAIL: (0.78, 0.16, 0.16, 0.35), cc.WARN: (0.95, 0.60, 0.05, 0.35)}
 HEADER = ("cirKITT Designer · DEVELOPER MODE",
           "Shown in developer mode only. Edits go to a draft, never to the repository's files. Draft wiring "
-          "with placeholders: do not wire from this.")
+          "with planned values and placeholders: do not wire from this.")
 
 
 def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None,
@@ -76,11 +80,14 @@ def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inve
             rows.append((f.level, f.subject, f.rule, f.text))
         if not settings_error:
             for r in wc.run(wiring, settings, settings_source, flag_settings=system is None):
-                detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
-                rows.append((r.verdict, r.subject, r.check, detail))
+                rows.append((r.shown(), r.subject, r.check, _detail(r)))
     for f in cinv.run(wiring, inventory, problem=inventory_error):
         rows.append((f.level, f.subject, f.rule, f.text))
     return first + sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
+
+
+def _detail(result: cc.Result) -> str:
+    return result.text if not result.missing else result.text + " Needs: " + "; ".join(result.missing)
 
 
 def status_markup(model: "Model") -> Optional[str]:
@@ -111,6 +118,7 @@ class Model:
         self.stages: Dict[str, str] = {}
         self.badges: Dict[str, str] = {}          # place id -> badge text (a retired item's reason)
         self.wire_flags: Dict[str, str] = {}      # wire id -> worst per-wire check
+        self.wire_rows: List[cc.Result] = []      # every per-wire check, for the schedule and a wire's details
         self.system: Optional[ls.System] = None
         self.wiring: Optional[cm.Wiring] = None
         self.scene: Optional[cs.Scene] = None
@@ -163,9 +171,23 @@ class Model:
             self.error = self.error or f"{type(exc).__name__}: {exc}"
 
     def flags(self) -> Dict[str, str]:
+        self.wire_rows = []
         if self.settings_error:
             return {}                     # no verdict colour, no halo, no green
-        return wc.worst_by_wire(wc.run(self.wiring, self.settings, self.settings_source, flag_settings=False))
+        self.wire_rows = wc.run(self.wiring, self.settings, self.settings_source, flag_settings=False)
+        return wc.worst_by_wire(self.wire_rows)
+
+    def schedule(self) -> List[Tuple[str, ...]]:
+        """The wire schedule: cirkitt_scene.schedule_rows, what the checks say, and the colour of that text."""
+        if self.wiring is None:
+            return []
+        shown = {} if self.settings_error else wc.shown_by_wire(self.wire_rows)
+        return [row + (shown.get(row[0], ""), VERDICT_COLOURS.get(self.wire_flags.get(row[0], ""), "#202020"))
+                for row in cs.schedule_rows(self.wiring)]
+
+    def wire_details(self, ident: str) -> List[str]:
+        checks = [(r.shown(), r.check, _detail(r)) for r in self.wire_rows if r.subject.split(" ", 1)[0] == ident]
+        return cs.wire_details(self.wiring, ident, checks) if self.wiring is not None else []
 
     def thresholds(self) -> str:
         if self.settings_error:
@@ -235,7 +257,8 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
         cr.set_font_size(size)
         extents = cr.text_extents(words)
         cr.set_source_rgb(*rgb)
-        cr.move_to(x - extents.x_advance if right else x, y + size)
+        left, base = cr.user_to_device(x - extents.x_advance if right else x, y + size)
+        cr.move_to(*cr.device_to_user(left, round(base)))      # on a whole pixel row: between two, cairo cuts the letters
         cr.show_text(words)
 
     def path(points) -> None:
@@ -279,9 +302,9 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
                 cr.set_line_width(0.6)
                 cr.stroke()
         for trace in scene.traces:
-            x = trace.points[2][0]
-            y = (trace.points[2][1] + trace.points[3][1]) / 2
-            text(x + 3, y - 12, trace.label, 9, (0.35, 0.35, 0.35))
+            x, y, _w, h = trace.label_rect
+            for words, at in zip(trace.label_lines, (y - 0.5, y + h / 2 + 2.5)):       # above the wire, below it
+                text(x, at, words, cs.TEXT_PX, (0.35, 0.35, 0.35))
         for box in scene.boxes.values():
             edge = (0.62, 0.62, 0.62) if box.placeholder else (0.13, 0.13, 0.13)
             cr.rectangle(box.x, box.y, box.w, box.h)
@@ -300,25 +323,27 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
             cr.stroke()
             if box_notes and box_notes.get(box.place):
                 note = box_notes[box.place]
-                text(box.x + 6, box.y + box.h - 14, note if len(note) <= 34 else note[:33] + "…", 9,
+                room = max(4, int((box.w - 12) / cs.text_width("x", cs.TEXT_PX)))        # never past the box
+                text(box.x + 6, box.y + box.h - 14, note if len(note) <= room else note[:room - 1] + "…", cs.TEXT_PX,
                      (box_colours or {}).get(box.place, (0.35, 0.35, 0.35)))
             cr.set_dash([])
-            text(box.x + 6, box.y + 4, f"{box.ref}  {box.title}", 11, edge, bold=True)
+            for i, line in enumerate(box.title_lines):
+                text(box.x + 6, box.y + 4 + cs.TITLE_LINE * i, line, cs.TITLE_PX, edge, bold=True)
             if box.stage:
                 fill, ink = cinv.STAGE_RGB.get(box.stage, ((0.9, 0.9, 0.9), (0.3, 0.3, 0.3)))
                 cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
                 cr.set_font_size(9)
-                part_width = cr.text_extents(box.part + ("  PLACEHOLDER" if box.placeholder else "")).x_advance
+                part_width = cr.text_extents(box.part_text).x_advance
                 cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
                 word = fit_badge(box.badge or box.stage.upper(), box.w - part_width - 18,
                                  lambda t: cr.text_extents(t).x_advance + 8)
                 width = cr.text_extents(word).x_advance + 8
-                cr.rectangle(box.x + box.w - width - 4, box.y + 18, width, 13)
+                cr.rectangle(box.x + box.w - width - 4, box.part_y - 1, width, 13)
                 cr.set_source_rgb(*fill)
                 cr.fill()
-                text(box.x + box.w - width, box.y + 19, word, 9, ink, bold=True)
-            text(box.x + 6, box.y + 19, box.part + ("  PLACEHOLDER" if box.placeholder else ""), 9, (0.45, 0.45, 0.45))
-            for mark in box.pins.values():
+                text(box.x + box.w - width, box.part_y, word, 9, ink, bold=True)
+            text(box.x + 6, box.part_y, box.part_text, cs.TEXT_PX, (0.45, 0.45, 0.45))
+            for mark in box.marks():
                 cr.set_source_rgb(*edge)
                 cr.arc(mark.at[0], mark.at[1], 2.5, 0, 6.2832)
                 cr.fill()
@@ -688,7 +713,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         kind, ident = picked
         item = cinv.stage_by_place(model.inventory).get(ident) if kind == "place" else None
         lines = (cs.place_details(model.wiring, ident, item) if kind == "place"
-                 else cs.wire_details(model.wiring, ident))
+                 else model.wire_details(ident))
         details.set_text("\n".join(lines))
         if kind == "wire":
             for row in schedule:
@@ -719,7 +744,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         if it is not None and canvas.picked != ("wire", store[it][0]):
             canvas.picked = ("wire", store[it][0])
             canvas.render()
-            details.set_text("\n".join(cs.wire_details(model.wiring, store[it][0])) if model.wiring else "")
+            details.set_text("\n".join(model.wire_details(store[it][0])))
 
     schedule_view.get_selection().connect("changed", schedule_picked)
     schedule_scroll = Gtk.ScrolledWindow()
@@ -740,7 +765,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     view_row.pack_start(Gtk.Label(label="Colour:"), False, False, 0)
     colour_mode = Gtk.ComboBoxText()
     for mode in canim.COLOUR_MODES:
-        colour_mode.append(mode, mode)
+        colour_mode.append(mode, canim.MODE_NAMES.get(mode, mode))
     colour_mode.set_active_id("as built")
     view_row.pack_start(colour_mode, False, False, 0)
     view_row.pack_start(Gtk.Label(label="Speed:"), False, False, 0)
@@ -1182,10 +1207,8 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     def refill(keep_view: bool = False) -> None:
         schedule.clear()
         results.clear()
-        if model.wiring is not None:
-            for row in cs.schedule_rows(model.wiring):
-                verdict = model.wire_flags.get(row[0], "")
-                schedule.append(list(row) + [verdict, VERDICT_COLOURS.get(verdict, "#202020")])
+        for row in model.schedule():
+            schedule.append(list(row))
         for verdict, item, check, detail in simulate_rows(model.system, model.wiring, model.inventory,
                                                            model.settings, model.settings_source,
                                                            model.settings_error, model.inventory_error):

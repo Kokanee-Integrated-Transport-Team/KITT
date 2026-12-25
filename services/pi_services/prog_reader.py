@@ -512,7 +512,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    diagram = lay.load_layout(args.layout)
+    try:
+        diagram = lay.load_layout(args.layout)
+    except lay.LayoutError as exc:
+        print(f"{args.layout}: {exc}", file=sys.stderr)
+        return 2
     if diagram.prog is None:
         print(f"{args.layout}: diagram.toml has no [prog] table; nothing to read", file=sys.stderr)
         return 2
