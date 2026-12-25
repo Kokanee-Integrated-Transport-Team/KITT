@@ -1,0 +1,1 @@
+[['P1 idle',1,{}],['P1 orders',1,{all:1,orders:8}],['P1 direct',1,{all:1,cr:1,orders:5}],['P2 random',2,{all:1,mixr:400,orders:5}],['P2 at C',2,{all:1,place:'c',orders:5}],['P3 random',3,{all:1,mixr:400,orders:4}],['P3 wye',3,{all:1,turn:[300,1500],orders:3}],['back P2',2,{all:1,orders:4}],['back P1',1,{all:1,orders:4}],['P1 to P3',3,{all:1,place:'c',mixr:500,orders:3}]]

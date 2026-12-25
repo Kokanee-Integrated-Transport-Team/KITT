@@ -1,0 +1,26 @@
+<style>.s{position:absolute;left:16px;top:32px;width:1008px;border-collapse:collapse;font-size:12.4px;line-height:1.25;table-layout:fixed}.s th{text-align:left;font-weight:600;padding:2px 12px 4px 0;font-size:13px}.s th:nth-child(1){width:122px}.s th:nth-child(2){width:300px}.s th:nth-child(3){width:380px}.s td{vertical-align:top;padding:5.4px 16px 5.4px 0;border-top:1px solid #d9dade;white-space:normal}</style>
+<div class="card" style="left:30px;top:84px;width:660px;height:312px"><h2>Every wire from the turnout to the hut</h2><svg class="o" id="o1"></svg></div>
+<div class="card" style="left:700px;top:84px;width:370px;height:312px"><h2>Power in the hut</h2><svg class="o" id="o2"></svg></div>
+<div class="card" style="left:30px;top:406px;width:1040px;height:398px"><h2>What is not decided yet</h2><table class="s"><tr><th>Choice</th><th>Plan now</th><th>Other options</th><th>What decides it</th></tr>
+<tr><td><b style="font-weight:600">Controller</b></td><td>Arduino Mega. Enough pins (58 of 68 at most) and a port for each of the 3 tag readers.</td><td>Arduino Nano: a smaller hut, but it needs extra chips, and separate boxes for the tag readers.</td><td>The owners, with this report</td></tr>
+<tr><td><b style="font-weight:600">Number of huts</b></td><td>One for each turnout. A fault stops one turnout only.</td><td>One for two turnouts: fewer huts, but one Mega has too few pins for it (about 76 needed).</td><td>The owners, with this report</td></tr>
+<tr><td><b style="font-weight:600">Relays</b></td><td>The 4 planned relays, soldered to the board. They do not fit any socket of their maker.</td><td>Plug-in relays: easy to change, but their contacts take 10 A, not 16 A, and the maker lists no 5 V type today.</td><td>A short circuit test</td></tr>
+<tr><td><b style="font-weight:600">Board</b></td><td>Wired by hand.</td><td>A factory-made circuit board: neater, and every hut is the same.</td><td>After the first hut works</td></tr>
+<tr><td><b style="font-weight:600">Servo supply</b></td><td>1.5 A for servo and lights together.</td><td>2 A, if the blocked servo takes more than 1 A.</td><td>Measuring the servo</td></tr>
+<tr><td><b style="font-weight:600">Light plug</b></td><td>One 20-pin plug, with a small terminal board outside the hut.</td><td>Four plugs, one for each light cable. No terminal board, and easier to trace.</td><td>The owners, with this report</td></tr>
+<tr><td><b style="font-weight:600">Light beam plug</b></td><td>6 pins are listed, but three beams need 8 wires.</td><td>An 8-pin plug. This is proposed.</td><td>Fixed in the next drawing</td></tr>
+<tr><td><b style="font-weight:600">Place of the hut</b></td><td>On the board, beside its turnout. The servo wire is only about 26 cm long.</td><td>Under the board: hidden, but harder to reach, and longer wires.</td><td>Measuring on site</td></tr></table></div>
+<p class="f">Design on paper, nothing is built or tested. The light cables are shown on the signal and block light pages.</p>
+<script>
+const STL={led:''};
+/*LIB1*/
+/*LIB2*/
+try{
+/*WIRES*/
+ // power tree
+ const bx=(x,y,w,h,a,b='',f='#fff',st='#6c6d6f')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="${st}" stroke-width="1.5"/>`+tx(x+w/2,y+(b?h/2-2.5:h/2+4.5),a,'middle',12.6,600)+(b?tx(x+w/2,y+h/2+12,b,'middle',11.6):'');
+ let q=bx(14,40,106,42,'12 V supply','2 A fuse, outside','#fff4e8','#ff8a1f')+ln('M120 61H136V212','#ff8a1f',3);
+ [['controller, network,','light beams, light 5',46],['tag readers','own fuse, 0.75 A',116]].forEach(([a,b,y])=>{q+=ln(`M136 ${y+19}H152`,'#ff8a1f',3)+bx(152,y,70,38,'5 V','1.5 A')+ln(`M222 ${y+19}H240`,'#ff3040',3)+bx(240,y,118,38,a,b,'#ececf0')});
+ q+=ln('M136 212H152','#ff8a1f',3)+bx(152,193,70,38,'5 V','1.5 A')+ln('M222 212H240','#ff3040',3)+bx(240,193,118,38,'keep-alive relay','','#e9e9fb','#0000dd')+ln('M299 231V246','#ff3040',3)+ln('M136 262V212','#fff',0)+bx(152,246,96,44,'servo relay','only in a move','#e9e9fb','#0000dd')+bx(256,246,102,44,'lights, frog','relay coils','#ececf0')+ln('M200 246V240H299','#ff3040',3);
+ q=q.replace(`M136 61H136V262`,'');q+=tx(14,112,'18 AWG pair,','start',12)+tx(14,127,'up to 3 m','start',12)+tx(14,206,'If the program','start',12)+tx(14,221,'stops, this row','start',12)+tx(14,236,'goes dead.','start',12);svg('o2',368,310,q);document.title='ok'}catch(e){document.body.append(e.stack)}
+</script></body></html>
