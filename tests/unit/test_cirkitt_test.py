@@ -135,8 +135,11 @@ class StepTests(unittest.TestCase):
         self.steps = ct.steps_for(self.inv, cm.load_wiring(), {"B1": "west_curve", "B2": "east_curve"})
 
     def test_detector_steps_name_the_power_ban(self) -> None:
-        mine = [s for s in self.steps if s.item == "bd20_b1"]
+        own = [s for s in self.steps if s.item == "bd20_b1"]
+        mine = [s for s in own if s.kind == "watch"]
         self.assertEqual([s.id for s in mine], ["bd20_b1:clear", "bd20_b1:occupied", "bd20_b1:clear-again"])
+        # its wires are planned, so their readings are refused (test_cirkitt_planned.py)
+        self.assertTrue(all(s.kind == "typed" and "planned" in s.refusal for s in own[3:]))
         self.assertTrue(all(s.kind == "watch" and s.channel == "occ:B1" for s in mine))
         self.assertTrue(all("D-630" in s.do and s.refusal for s in mine))   # no district recorded today: refused
         self.assertTrue(all("by eye" not in s.do for s in mine))                # M4
@@ -251,7 +254,7 @@ class StepTests(unittest.TestCase):
         self.assertEqual(ct.duplicate_detectors(folder), ["B1"])
 
     def test_detector_steps_watch_the_others(self) -> None:
-        mine = [s for s in self.steps if s.item == "bd20_b1"]
+        mine = [s for s in self.steps if s.item == "bd20_b1" and s.kind == "watch"]
         self.assertTrue(all("occ:B2" in s.others for s in mine))   # every detector step watches the others
 
     def test_unmodelled_detector_gets_the_power_note(self) -> None:

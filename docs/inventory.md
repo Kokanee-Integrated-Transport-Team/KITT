@@ -95,7 +95,7 @@ One item is one physical unit (`qty = 1`) whenever it has pins or a place. `qty`
 is only for groups with no pins yet.
 
 A place's stage is read from the inventory item that names it; places and wires have no stage of
-their own. cirKITT's `status` stays `placeholder` or `known` (how sure the drawing is).
+their own. cirKITT's `status` stays `placeholder`, `planned` or `known` (how sure the drawing is).
 Detectors keep `commissioned` in the layout's `occupancy.toml`, because the occupancy engine reads it.
 cirKITT's `cirkitt_inventory.py` (PR 72, not merged yet) will flag a detector marked commissioned
 whose inventory stage is not `confirmed`, and the reverse. Until then nothing checks it.

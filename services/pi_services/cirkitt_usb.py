@@ -332,6 +332,12 @@ def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
                                             f"{name} is drawn behind {iso.ref} {iso.title}, which kitt-system.toml does not "
                                             f"show as a fitted USB isolator ({DECISIONS}), because {refused}."))
                     continue
+                # A design value is never a fitted isolator (D-451, D-001), and neither is one on planned wires.
+                if cm.PLANNED in [iso.status] + [w.status for w in wiring.wires if iso.id in (w.a[0], w.b[0])]:
+                    found.append(ce.Finding(ce.CANNOT, RULE, place.id,
+                                            f"{name} is drawn behind {iso.ref} {iso.title}, which (or whose wiring) is planned, not "
+                                            f"recorded as fitted ({DECISIONS})."))
+                    continue
                 if len(shares[iso.id]) > 1:
                     found.append(ce.Finding(ce.WARN, RULE, place.id,
                                             f"USB isolator {iso.ref} {iso.title} is shared by {', '.join(shares[iso.id])}: "

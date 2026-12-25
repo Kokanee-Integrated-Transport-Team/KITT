@@ -968,8 +968,9 @@ def run_erc(wiring: cm.Wiring) -> List[Finding]:
 def render(wiring: cm.Wiring, findings: List[Finding], nets: bool = False) -> str:
     counts = " · ".join(f"{level} {sum(1 for f in findings if f.level == level)}" for level in LEVELS)
     placeholder = sum(1 for w in wiring.wires if w.status == ls.PLACEHOLDER)
+    planned = sum(1 for w in wiring.wires if w.status == cm.PLANNED)
     lines = [f"cirKITT Designer: electrical rules check ({', '.join(wiring.files) or 'no wiring files'})",
-             f"{len(wiring.places)} parts placed, {len(wiring.wires)} wires ({placeholder} placeholder), "
+             f"{len(wiring.places)} parts placed, {len(wiring.wires)} wires ({planned} planned, {placeholder} placeholder), "
              f"{len(wiring.nets())} nets. Advice only. Nothing here was measured on the layout.",
              counts, ""]
     for level in LEVELS:

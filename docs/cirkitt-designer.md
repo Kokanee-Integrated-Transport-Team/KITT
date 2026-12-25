@@ -67,7 +67,8 @@ Ground rules this design keeps (CLAUDE.md, `docs/SAFETY.md`, owner decisions in 
   formats are fine; calling an external program is possible but not needed by this design.
 - **Never guess.** A placeholder or unknown value is shown as unknown, never filled in with a
   plausible number. A check that lacks the facts it needs says "cannot check: gauge not recorded",
-  not "OK".
+  not "OK". A value from a recorded design is `planned` (4.1): shown with its source, and a check on
+  it says "OK if built as planned", never a bare OK.
 
 ---
 
@@ -328,9 +329,24 @@ but do not join its two devices, so the two levels cannot drift apart.
 | status | Meaning | Drawn |
 |---|---|---|
 | `placeholder` | Not known yet | Grey, dashed, PLACEHOLDER (as today) |
+| `planned` | A design value with its source in the notes: not installed, not measured (wires and places only) | Dashed, PLANNED; a wire in its planned colour |
 | `known` | From KITT's firmware, BOM or notes; not checked on the layout | Solid (as today) |
 
-How far each device has got is a separate axis, its **stage**, kept in the device inventory (4.5).
+`planned` counts two ways:
+
+- **Arithmetic uses it.** Gauge, load and voltage drop are worked out from planned numbers and read "OK if
+  built as planned", "WARN as planned" or "FAIL as planned". What the design does not give stays CANNOT
+  CHECK, with the fact named. The circuit solver and the scope use the numbers too and list the wires.
+- **Nothing that must be fitted accepts it.** A planned USB isolator, or one on planned wires, is not a
+  fitted one (CANNOT CHECK). The Test panel refuses a meter reading for a planned wire. An item that the
+  inventory calls installed on a wire that is only planned is a WARN. The build lists stay DRAFT.
+  Turnouts, `[[short]]` and `[[no_short]]` records take only `known` or `placeholder`.
+
+`length_estimated = true` on a wire marks a length worked out from a plan. It is shown with "est." and
+listed as "measure before cutting".
+
+How far each device has got is a separate axis, its **stage**, kept in the device inventory (4.5). A stage
+also has a value `planned`; the two are not linked.
 
 ### 4.2 Files
 
@@ -393,7 +409,7 @@ id = "bd20"                        # a kitt-system.toml device id, or a wiring-o
 part = "nce-bd20"                  # -> hardware/parts/nce-bd20.toml
 ref = "U5"                         # stable reference designator, never reused
 title = "..."                      # ... which then needs its own title
-status = "known"                   # known | placeholder (how sure the drawing is)
+status = "known"                   # known | planned | placeholder (how sure the drawing is)
 pullups = ["D24"]                  # pins with a pull-up (INPUT_PULLUP or a fitted resistor)
 notes = ["..."]
 
@@ -404,15 +420,16 @@ to = "bd20:SENSE_IN"
 net = "TRACK_A_2"                  # nets are worked out from the wires; this names one
 link = "track_main -> bd20"        # the system link this wire details (optional)
 colour = "red"
-awg = 22
+awg = 20
 length_m = 0.3
-status = "placeholder"
-notes = ["..."]
+length_estimated = true            # worked out from a plan, not measured (optional)
+status = "planned"
+notes = ["Gauge, planned: 20 AWG. Source: D-566."]     # each planned value names its source
 ```
 
 Not built yet, and still planned: `[[fuses]]` as their own entries (today `fuse_a` on a link),
 `cable` ids for bundles (today a `bundle` count), per-view positions (`[views.schematic]`; today the
-Design drawing places system devices where the System page has them), and `uuid` for KiCad export.
+Design drawing makes its own places from the wires, `cirkitt_scene.py`), and `uuid` for KiCad export.
 How far each device has got (its stage) and which board pin it uses are the inventory's (4.5), so
 there is no `verified` status and no firmware table in these files.
 
@@ -714,7 +731,7 @@ CANNOT CHECK (with the missing fact named). Runs in milliseconds, re-runs on eve
 | PSU budget | Sum of worst-case loads on each supply vs its rating (WARN above the psu_warn_share setting, 80% by default; FAIL above 100%) |
 | Board regulator heat and rail back-feed | On a device with `regulator_v` (its own linear regulator, such as the Mega's LD1117S50), for each power link recorded `into = "regulator"`: the input voltage FAILs above the cited `regulator_vin_max` and WARNs outside `regulator_vin_low` to `regulator_vin_high` or below `regulator_v` plus `regulator_dropout_v`; heat = (input volts - output volts) x load against the recorded safe dissipation `regulator_w`, WARN above the regulator_warn_share setting (50% by default) and WARN, never FAIL, over 100% (R-08); the load WARNs above `regulator_a`. Each supply recorded `into = "usb"` or `"5v"` FAILs outside `regulator_v` +/- the rail_v_tolerance_pct setting. Back-feed WARNs: two or more supplies other than the Pi on the rail, a 5V-pin supply beside a regulator feed, two regulator feeds. USB beside a regulator feed is OK (the board switches USB out). With the Raspberry Pi on the rail beside another rail supply the row reads NOT CHECKED, since the ERC's D-267 Pi USB VBUS rule covers back-feed into the Pi. A missing fact or `into` reads CANNOT CHECK |
 | PSU vs booster trip | A CSB1 supply rated below the trip current (about 5 A) means a short may never trip it: warn unless the trip limit was lowered to about 90% of the supply (DCC-EX guidance). Every booster output on one supply is added at its trip current, with the supply's other loads: over the rating is WARN, a missing trip, draw or net is CANNOT CHECK. The trips of a booster behind a second supply are not converted to the first, so an output whose supply is itself fed by another supply, at any depth, is CANNOT CHECK, naming every upper supply (compare it by hand); a rated source on an ac link counts as one, unrated mains does not (record no `supply_v` or `supply_a` on the mains). A known overload still reads WARN |
-| USB isolator (SAFETY, D-327, D-451, D-267) | A Pi USB path to an EX-CSB1 or a Mega with no isolator part in its wires is an ERROR; any path from the Pi to one in `kitt-system.toml`, straight or through any other device (a hub, an adapter, a CAN gateway), is CANNOT CHECK until an isolator is recorded in it: a device of its own, known by its part id (`part`, or the part it is placed as) and status `known`, never by its title, and not while it or one of its links is a placeholder, it joins more than two devices, or its title or spec says "not fitted", "removed" or the like (notes are not read). A board, a Pi or a track section by any recorded fact, or one named as such, never counts as an isolator, whatever its part id. The row names the reason, a part id that looks mistyped included. Then the row is NOT CHECKED, never OK, and CANNOT CHECK while no Pi is recorded beyond it. A USB link into a board from a device that is no isolator, no supply feeding it and not behind an isolator from a known Pi is CANNOT CHECK too, since it may be the Pi under another name. Not seen: such a Pi on a link that does not say USB, on the board's side of an isolator, or recorded as a supply with only a power link. Wires drawn through an isolator part are OK, which says nothing of its rating, whether it is fitted, or a 0 V wire around it; one isolator for two boards is a WARN there (`cirkitt_usb.py`) |
+| USB isolator (SAFETY, D-327, D-451, D-267) | A Pi USB path to an EX-CSB1 or a Mega with no isolator part in its wires is an ERROR; any path from the Pi to one in `kitt-system.toml`, straight or through any other device (a hub, an adapter, a CAN gateway), is CANNOT CHECK until an isolator is recorded in it: a device of its own, known by its part id (`part`, or the part it is placed as) and status `known`, never by its title, and not while it or one of its links is a placeholder, it joins more than two devices, or its title or spec says "not fitted", "removed" or the like (notes are not read). A board, a Pi or a track section by any recorded fact, or one named as such, never counts as an isolator, whatever its part id. The row names the reason, a part id that looks mistyped included. Then the row is NOT CHECKED, never OK, and CANNOT CHECK while no Pi is recorded beyond it. A USB link into a board from a device that is no isolator, no supply feeding it and not behind an isolator from a known Pi is CANNOT CHECK too, since it may be the Pi under another name. Not seen: such a Pi on a link that does not say USB, on the board's side of an isolator, or recorded as a supply with only a power link. Wires drawn through an isolator part are OK (CANNOT CHECK while the isolator or a wire on it is `planned`), which says nothing of its rating, whether it is fitted, or a 0 V wire around it; one isolator for two boards is a WARN there (`cirkitt_usb.py`) |
 | RailSync (D-440) | Two or more EX-CSB1 that feed track with their RailSync input open: WARN, since only one can be the command station |
 | Fuse coordination | Each fuse below the smallest wire it protects can carry; above the normal load |
 | Short-circuit "quarter test", predicted | Loop resistance from booster to the farthest point of each block; predicted short current must be at least twice the CSB1's trip current, or a short at that spot may not trip it. Cross-checked against Gartner's measured feeder limits (2.9), because Ohm's law alone is optimistic |
@@ -770,7 +787,7 @@ Everything here is generated from the design and written to files; nothing is ty
 - **BOM**: parts with quantity, part number, supplier, datasheet; replaces `hardware/bom/parts.csv`.
 - **Netlist**: a plain text netlist of KITT's own; later a KiCad netlist and `.kicad_sch` export.
 - **Build progress**: tick wires off as they are installed; this sets `status = "known"` on a
-  placeholder wire, and a device's stage to `installed`. Only Test moves a stage past `installed`.
+  placeholder or planned wire, and a device's stage to `installed`. Only Test moves a stage past `installed`.
 - **Drawings for the binder**: power and logic schematics, per-board views and the wire list as one
   PDF, through pycairo's PDF surface (no new package).
 
@@ -852,8 +869,8 @@ none of them can import a serial module or a command path, or open a device.
 | `cirkitt_erc.py` | Electrical rules check over the nets; wires against the links they detail | No |
 | `cirkitt_turnout.py` | Turnout driver checks: driver, point feedback, actuator power, foul sensor, wiring, double use, power-up, frog relay (4.6) | No |
 | `cirkitt_inventory.py` | Cross-checks with the device inventory (`kitt_inventory.py`) and `occupancy.toml` | No |
-| `cirkitt_wirechecks.py` | Per-wire gauge, voltage drop, terminal gauges, colour note | No |
-| `cirkitt_scene.py` | Where the Design drawing puts boxes, pins and wires; hit-testing | No |
+| `cirkitt_wirechecks.py` | Per-wire gauge, voltage drop, terminal gauges, colour note; "as planned" on planned wires | No |
+| `cirkitt_scene.py` | Where the Design drawing puts boxes, pins, wires and labels so that none overlap; hit-testing | No |
 | `cirkitt_build.py` | Wire list, cut list, labels, BOM, netlist | No |
 | `cirkitt_toml.py`, `cirkitt_edit.py` | TOML writer; the draft editor with undo, save, patch export | No |
 | `cirkitt_mna.py` | The circuit solver (6.2) | No |
