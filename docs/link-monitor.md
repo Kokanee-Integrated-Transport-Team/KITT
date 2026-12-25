@@ -1617,9 +1617,10 @@ The panels: `tests/unit/test_link_alarms.py` (each source in each state, the log
 `tests/unit/test_link_panels.py` (the two together, as the window uses them, demo and remote sessions),
 `tests/unit/test_link_order_places.py` (places, every refusal of a switch, the clocks) and
 `tests/unit/test_link_run_mode.py` (normal mode is always locked; a button is never "ready" without a fresh
-record). The windows themselves have no unit test: `.github/link-pictures.sh` draws a picture of every tab,
-and of each panel with made-up data, on GitHub's Linux computers for the branches that
-`.github/workflows/link-pictures.yml` names.
+record). `tests/unit/test_link_panel_widgets.py` checks what a click on a panel does; it is skipped without GTK
+or a display, as on CI. `.github/link-pictures.sh` runs it, and draws a picture of every tab and of each panel
+with made-up data, on GitHub's Linux computers for the branches that `.github/workflows/link-pictures.yml`
+names.
 
 `tests/unit/test_link_debug.py` covers the Test & routes tab and the MUTE button:
 - the route list, its names and its start rules (every route in the flashed sketch must have a name);

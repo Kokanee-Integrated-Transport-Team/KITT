@@ -35,4 +35,8 @@ shot orders-queue --tab orders --snapshot-admin --data-dir "$PWD/data-orders" --
 shot alarms-small --tab alarms --demo-panels --pick-alarm mega-silent --snapshot-size 1280x720
 shot orders-small --tab orders --data-dir "$PWD/data-orders" --webapp-data "$PWD/data-orders" --snapshot-size 1280x720
 tail -n 3 pictures/*.log | cut -c1-300
-exit 0
+# What a click on the panels does (skipped on CI, which has no GTK)
+timeout 60 xvfb-run -a -s "-screen 0 1920x1200x24" python3 -m unittest -v tests.unit.test_link_panel_widgets > pictures/widgets.txt 2>&1
+result=$?
+cat pictures/widgets.txt
+exit $result

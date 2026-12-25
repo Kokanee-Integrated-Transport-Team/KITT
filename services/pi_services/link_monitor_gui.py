@@ -809,9 +809,11 @@ class OrdersTab:
         page.pack_start(grid_scroll, True, True, 0)
         self.result = Gtk.Label(xalign=0)
         self.result.set_line_wrap(True)
+        self.result.set_no_show_all(True)         # takes no room while it is empty, like the next one
         page.pack_start(self.result, False, False, 0)
         self.finished = Gtk.Label(xalign=0, yalign=0)
         self.finished.set_line_wrap(True)
+        self.finished.set_no_show_all(True)
         page.pack_start(self.finished, False, False, 0)
         foot = Gtk.Label(xalign=0)
         foot.set_line_wrap(True)
@@ -944,6 +946,7 @@ class OrdersTab:
     def tell(self, ok: bool, text: str) -> None:
         """The line under the queue: the result of a cancel or an answer."""
         self.result.set_markup(_span(text, OK_GREEN if ok else BAD_RED, True))
+        self.result.set_visible(bool(text))
 
     def _clear_suggestions(self) -> None:
         for child in self.suggest_row.get_children():
@@ -1266,6 +1269,7 @@ class OrdersTab:
             self.shown_rows = key
             self._draw(rows, admin, places)
         done = bo.finished_rows(state)
+        self.finished.set_visible(bool(done))
         if done:
             lines = [_span(f"{o.id} {o.name}: {o.state}, {o.delivered} of {o.ordered}", DIM)
                      + (_span(f" ({o.attention})", BAD_RED, True) if o.attention else "") for o in done]
