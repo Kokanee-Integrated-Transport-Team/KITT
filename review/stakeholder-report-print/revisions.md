@@ -42,6 +42,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R36 | Host: "need to really look hard at what's required to run a siding off one mega and include this in the options". One controller per siding as a priced option. | | | |
 | R37 | Host about tuning and training the dispatcher: "make sure this is in the report". One page: how it was tuned and trained, and both versions against today's dispatcher on orders never seen; if training does not help, the page says so. | | | |
 | R38 | Host: "All 31. I redraw every page that scored 4 or less out of 10, one question per page". The 31 busiest pages are redrawn. | | | |
+| R39 | Host: many beers at once: third beer train, 1 to 6 beer cars per train, siding lengths, layouts, cost, time, "what happens if someone order 24 beers at once"; "only 1 beer train for phase 1" (D-810). | | | |
 
 ## R1: how the units are written
 
