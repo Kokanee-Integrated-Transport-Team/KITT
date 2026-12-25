@@ -63,6 +63,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from services.pi_services import admin_token as at
 from services.pi_services import beer_orders as bo
+from services.pi_services import dispatch_map as dm
 from services.pi_services import link_layout as lay
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
@@ -1557,6 +1558,13 @@ def marker_check(link_pid: int, token_path: Optional[pathlib.Path]) -> Optional[
 
 
 def run(args) -> int:
+    try:                          # before anything else: no window for a layout that is planned, not built
+        dm.refuse_planned_folder(args.layout, "The Throttle window")
+    except dm.PlannedLayoutError as exc:
+        print(f"KITT Throttle: {exc}", file=sys.stderr)
+        return 2
+    except dm.MapError:
+        pass                      # a damaged map: load_layout below says so in the window, with no layout
     try:
         import gi
 

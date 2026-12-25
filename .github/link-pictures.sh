@@ -7,6 +7,12 @@ shot() { n=$1; shift; GDK_SCALE=2 timeout 90 xvfb-run -a -s "-screen 0 3840x2400
 export -f shot
 for t in $tabs; do shot "$t" --tab "$t" --snapshot-admin; done
 shot monitor-everyone --tab monitor
+# The full layout view: with the demo's marked trains, at the Pi's screen size, and as it looks without --demo (no trains).
+shot monitor-full --tab monitor --layout-view full
+shot monitor-full-pi --tab monitor --layout-view full --snapshot-size 1920x1040
+shot monitor-pi --tab monitor --snapshot-size 1920x1040
+GDK_SCALE=2 timeout 90 xvfb-run -a -s "-screen 0 3840x2400x24" python3 -m services.pi_services.link_monitor --gui --duration 6 --no-log --no-usbmon --socket "$PWD/data/link.sock" --data-dir "$PWD/data" --webapp-data "$PWD/data" --snapshot-size 1600x900 --snapshot pictures/monitor-full-no-demo.png --layout-view full > pictures/monitor-full-no-demo.log 2>&1; echo "monitor-full-no-demo exit $?"
+python3 -m services.pi_services.link_monitor --headless --demo --duration 1 --no-log --layout-view full > pictures/terminal-full.txt 2>&1
 shot roster-window --roster-window --pick-roster 6313
 shot cirkitt-simulate --tab cirkitt --snapshot-admin --cirkitt-panel Simulate
 python3 - > pictures/scope.log 2>&1 <<'PY'
