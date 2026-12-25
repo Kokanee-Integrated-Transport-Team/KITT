@@ -5,10 +5,12 @@ Admin mode itself (the Pi's sudo password check, the 15 min idle re-lock, the Co
 kitt_admin.py; the users, orders and totals in kitt_users.py; the backups in kitt_backup.py; the
 roster, train types and history in link_locos.py.
 
-Tabs: eight are always shown (Monitor to Statistics, Orders and Console). Two are admin tabs, shown
+Tabs: ten are always shown (Monitor to Statistics, Orders, Run mode and Console). Two are admin tabs, shown
 only while admin mode is on (developer mode includes it): Users & totals and Roster. Test & routes is a
 developer tab (owner, 2026-12-12), shown only in developer mode, or while a lap runs so STOP LAP stays
-reachable. The number keys count only the tabs that are shown (1 to 9, then 0, then - for the eleventh).
+reachable; cirKITT Designer is the other developer tab. The number keys count only the tabs that are shown
+(1 to 9, then 0, then - for the eleventh and = for the twelfth). Alarms and Run mode are for everyone:
+they only show things. Acknowledging an alarm writes a log line and is refused in a remote session.
 ``--tab`` may open on an admin or developer tab only for an off-screen test snapshot (``--snapshot``
 together with ``--snapshot-admin``).
 
@@ -32,10 +34,11 @@ from services.utils import kitt_time as kt
 from services.pi_services import link_locos as llo
 from services.pi_services import link_roster as lr
 
-TABS = ("monitor", "sensors", "system", "wiring", "schedule", "statistics", "orders", "console", "test", "users",
-        "roster", "cirkitt")
-TAB_TITLES = {"monitor": "Monitor", "sensors": "Sensors", "system": "System", "wiring": "Wiring (draft)",
-              "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders", "console": "Console",
+TABS = ("monitor", "alarms", "sensors", "system", "wiring", "schedule", "statistics", "orders", "runmode",
+        "console", "test", "users", "roster", "cirkitt")
+TAB_TITLES = {"monitor": "Monitor", "alarms": "Alarms", "sensors": "Sensors", "system": "System",
+              "wiring": "Wiring (draft)", "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders",
+              "runmode": "Run mode", "console": "Console",
               "test": "Test & routes", "users": "Users & totals", "roster": "Roster", "cirkitt": "cirKITT Designer"}
 ADMIN_TABS = ("users", "roster")
 # Developer-mode tabs (docs/permission-modes.md). Test & routes moved here from the admin tabs (owner,
@@ -43,8 +46,8 @@ ADMIN_TABS = ("users", "roster")
 # developer tab too (D-217, owner, 2026-12-19): KITT LINK builds its page the first time developer mode
 # is on and hides it again when developer mode ends.
 DEVELOPER_TABS = ("test", "cirkitt")
-# Gdk key names: 1 is the first tab shown, 0 the tenth, - (minus) the eleventh.
-TAB_KEYS = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus")
+# Gdk key names: 1 is the first tab shown, 0 the tenth, - (minus) the eleventh, = (equal) the twelfth.
+TAB_KEYS = ("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "minus", "equal")
 ORDER_BY = "KITT LINK"          # who placed an order from KITT LINK (the Pi user is added in brackets)
 MAX_ORDER_QTY = ka.MAX_ORDER_QTY
 BACKUP_RETRY_S = 3600.0         # a failed daily backup is tried again after this long
@@ -98,8 +101,8 @@ def lap_key(developer: bool, ctrl: bool, key: str) -> str:
 
 
 def tab_for_key(key: str, shown: Sequence[str]) -> Optional[str]:
-    """The tab a key opens: 1 is the first tab shown, 0 the tenth, minus the eleventh. None if no such tab
-    is shown."""
+    """The tab a key opens: 1 is the first tab shown, 0 the tenth, minus the eleventh, equal the twelfth.
+    None if no such tab is shown."""
     if key not in TAB_KEYS:
         return None
     index = TAB_KEYS.index(key)
@@ -107,12 +110,12 @@ def tab_for_key(key: str, shown: Sequence[str]) -> Optional[str]:
 
 
 def keys_text(shown: Sequence[str]) -> str:
-    """'1-8', '1-9, 0' or '1-9, 0, -', for the footer; '1-9, 0, - (first 11)' when more tabs are shown
-    than there are number keys (the cirKITT Designer tab is then the twelfth)."""
+    """'1-9', '1-9, 0', '1-9, 0, -' or '1-9, 0, -, =', for the footer; '1-9, 0, -, = (first 12)' when more
+    tabs are shown than there are number keys (all 14 in developer mode)."""
     count = min(len(shown), len(TAB_KEYS))
     if count <= 9:
         return f"1-{count}"
-    text = "1-9, 0" if count == 10 else "1-9, 0, -"
+    text = "1-9" + "".join(f", {sign}" for sign in ("0", "-", "=")[:count - 9])
     return text + f" (first {len(TAB_KEYS)})" if len(shown) > len(TAB_KEYS) else text
 
 

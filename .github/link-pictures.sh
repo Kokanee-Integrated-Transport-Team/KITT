@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# One picture of every KITT LINK tab, with demo traffic and an empty sample data folder; then the panels with
+# made-up data (--demo-panels, each marked DEMO DATA, NOT REAL).
+set -u
+mkdir -p pictures data data-orders
+tabs=$(python3 -c "from services.pi_services import link_admin as l; print(*l.TABS)")
+shot() { n=$1; shift; timeout 60 xvfb-run -a -s "-screen 0 1920x1200x24" python3 -m services.pi_services.link_monitor --gui --demo --demo-speed 3 --duration 6 --no-log --no-usbmon --data-dir "$PWD/data" --webapp-data "$PWD/data" --snapshot-size 1600x900 --snapshot "pictures/$n.png" "$@" > "pictures/$n.log" 2>&1; echo "$n exit $? $(ls -s pictures/$n.png 2>/dev/null | cut -d' ' -f1) KB"; }
+export -f shot
+for t in $tabs; do shot "$t" --tab "$t" --snapshot-admin; done
+shot monitor-everyone --tab monitor
+shot roster-window --roster-window --pick-roster 6313
+# The panels with made-up data
+shot alarms-demo --tab alarms --demo-panels
+shot orders-demo --tab orders --demo-panels
+shot runmode-demo --tab runmode --demo-panels
+shot monitor-demo --tab monitor --demo-panels
+shot console-panels --tab console --demo-panels --console-input status --console-input alarms --console-input stops --console-input mode
+# The alarms that the demo traffic itself raises, after the grace period at the start
+shot alarms-traffic --tab alarms --duration 14
+# A queue with made-up names: the places and clocks of real queue records, in admin mode
+python3 - <<'PY'
+import pathlib
+from services.pi_services import beer_orders as bo
+from services.pi_services import kitt_users as ku
+
+data = pathlib.Path("data-orders").resolve()
+users, queue = ku.Users(data, webapp_data=data), bo.BeerQueue(data)
+for name, qty, place in (("Pat Example", 1, "ELEV-UNLOAD-01"), ("Sam Sample", 2, "ELEV-UNLOAD-01"), ("Alex Moss", 1, "")):
+    print(queue.place(users, name, qty, "test picture", new=users.find(name) is None, place=place).message)
+queue.step()
+PY
+shot orders-queue --tab orders --snapshot-admin --data-dir "$PWD/data-orders" --webapp-data "$PWD/data-orders"
+# A smaller window, as on a small screen
+shot alarms-small --tab alarms --demo-panels --snapshot-size 1280x720
+shot orders-small --tab orders --demo-panels --snapshot-size 1280x720
+tail -n 3 pictures/*.log | cut -c1-300
+exit 0

@@ -637,6 +637,7 @@ class JsonlLog:
                 self._f.close()
                 self._f = None
                 os.replace(self.path, self.path.with_name(self.path.name + ".1"))
+            self.error = ""             # a good write ends the problem
         except OSError as exc:
             self.error = f"log not written: {exc}"
 
@@ -1122,6 +1123,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="--gui: the tab to open on (test, users and roster are admin tabs: shown only in "
                         "admin mode, which is entered on the Console tab)")
     p.add_argument("--demo-speed", type=float, default=1.0, help=argparse.SUPPRESS)
+    p.add_argument("--demo-panels", action="store_true",
+                   help="with --gui --demo: made-up alarms, stops, order clocks and emergency stop buttons, each "
+                        "marked DEMO DATA, NOT REAL (refused without --demo; nothing is written)")
     p.add_argument("--snapshot", type=pathlib.Path, help=argparse.SUPPRESS)
     p.add_argument("--pick-route", help=argparse.SUPPRESS)                 # --snapshot: a route picked, "ROUTE:101"
     p.add_argument("--pick-loco", type=int, help=argparse.SUPPRESS)        # --snapshot: a loco picked   # --gui: save a PNG, off screen
@@ -1171,6 +1175,9 @@ class SetupError(Exception):
 def prepare(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[], float] = time.monotonic):
     """State, source, log and port names for either window. Raises SetupError. ``mono_clock`` stamps the
     demo's and the replay's lines with synthetic monotonic times."""
+    if getattr(args, "demo_panels", False) and not args.demo:
+        raise SetupError("KITT Link Monitor: --demo-panels shows made-up alarms, stops, orders and buttons, so it "
+                         "needs --demo")
     state = MonitorState()
     ports = {"csb1": args.csb1_port, "rfid": args.rfid_port}
     log: Optional[JsonlLog] = None
@@ -1241,7 +1248,7 @@ def pump(state: MonitorState, source, log: Optional[JsonlLog], now: float, mono:
         state.ingest(event)
         if log is not None:
             log.append(event)
-    if log is not None and log.error:
+    if log is not None:
         state.log_error = log.error
     state.status, state.status_style = source.describe()
 

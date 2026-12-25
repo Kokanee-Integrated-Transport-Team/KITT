@@ -20,9 +20,11 @@ NOW = dt.datetime(2026, 12, 10, 15, 0).astimezone()
 class TabTests(unittest.TestCase):
     def test_admin_tabs_only_in_admin_mode(self) -> None:
         normal = lad.visible_tabs(False)
-        self.assertEqual(normal, ("monitor", "sensors", "system", "wiring", "schedule", "statistics", "orders",
-                                  "console"))
+        self.assertEqual(normal, ("monitor", "alarms", "sensors", "system", "wiring", "schedule", "statistics",
+                                  "orders", "runmode", "console"))
         self.assertEqual(lad.TAB_TITLES["orders"], "Orders")
+        self.assertEqual((lad.TAB_TITLES["alarms"], lad.TAB_TITLES["runmode"]), ("Alarms", "Run mode"))
+        self.assertEqual(set(lad.TAB_TITLES), set(lad.TABS))
         self.assertEqual(lad.visible_tabs(True), tuple(t for t in lad.TABS if t not in lad.DEVELOPER_TABS))
         self.assertEqual(lad.visible_tabs(True, developer=True), lad.TABS)
         for tab in lad.ADMIN_TABS:
@@ -46,7 +48,7 @@ class TabTests(unittest.TestCase):
         self.assertEqual(lad.check_tab_arg("test", True, True), "")       # a --snapshot-admin test picture
         everything = lad.visible_tabs(True, developer=True)
         self.assertEqual(everything, lad.TABS)
-        self.assertEqual(lad.keys_text(everything), "1-9, 0, - (first 11)")      # no key for the twelfth tab
+        self.assertEqual(lad.keys_text(everything), "1-9, 0, -, = (first 12)")   # no key for the last two tabs
         self.assertIsNone(lad.tab_for_key("x", developer))
         self.assertIn("admin mode", lad.check_tab_arg("users", False, False))
 
@@ -179,24 +181,35 @@ class TabTests(unittest.TestCase):
     def test_number_keys_only_reach_shown_tabs(self) -> None:
         normal = lad.visible_tabs(False)
         self.assertEqual(lad.tab_for_key("1", normal), "monitor")
-        self.assertEqual(lad.tab_for_key("7", normal), "orders")
-        self.assertEqual(lad.tab_for_key("8", normal), "console")
-        self.assertIsNone(lad.tab_for_key("9", normal))
-        self.assertIsNone(lad.tab_for_key("0", normal))
+        self.assertEqual(lad.tab_for_key("2", normal), "alarms")
+        self.assertEqual(lad.tab_for_key("8", normal), "orders")
+        self.assertEqual(lad.tab_for_key("9", normal), "runmode")
+        self.assertEqual(lad.tab_for_key("0", normal), "console")
         self.assertIsNone(lad.tab_for_key("minus", normal))
+        self.assertIsNone(lad.tab_for_key("equal", normal))
         admin = lad.visible_tabs(True)
-        self.assertEqual(lad.tab_for_key("9", admin), "users")
-        self.assertEqual(lad.tab_for_key("0", admin), "roster")
-        self.assertIsNone(lad.tab_for_key("minus", admin))
+        self.assertEqual(lad.tab_for_key("minus", admin), "users")
+        self.assertEqual(lad.tab_for_key("equal", admin), "roster")
         developer = lad.visible_tabs(True, developer=True)
-        self.assertEqual(lad.tab_for_key("9", developer), "test")
-        self.assertEqual(lad.tab_for_key("0", developer), "users")
-        self.assertEqual(lad.tab_for_key("minus", developer), "roster")   # the eleventh tab
+        self.assertEqual(lad.tab_for_key("minus", developer), "test")     # the eleventh tab
+        self.assertEqual(lad.tab_for_key("equal", developer), "users")    # the twelfth tab
         self.assertIsNone(lad.tab_for_key("x", admin))
-        self.assertEqual(lad.keys_text(normal), "1-8")
-        self.assertEqual(lad.keys_text(admin), "1-9, 0")
-        self.assertEqual(lad.keys_text(lad.visible_tabs(False, lap_running=True)), "1-9")
-        self.assertEqual(lad.check_tab_arg("orders", False, False), "")      # the Orders tab is for everyone
+        self.assertEqual(lad.keys_text(normal[:9]), "1-9")
+        self.assertEqual(lad.keys_text(normal), "1-9, 0")
+        self.assertEqual(lad.keys_text(lad.visible_tabs(False, lap_running=True)), "1-9, 0, -")
+        self.assertEqual(lad.keys_text(admin), "1-9, 0, -, =")
+        for tab in ("orders", "alarms", "runmode"):                          # for everyone
+            self.assertEqual(lad.check_tab_arg(tab, False, False), "")
+
+    def test_the_pages_are_built_in_the_order_of_the_tabs(self) -> None:
+        """The window switches tabs by TABS.index, so the notebook's pages must follow TABS."""
+        import ast
+
+        source = (lm.REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")
+        calls = [n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Call)
+                 and ast.unparse(n.func) == "notebook.append_page"]
+        titles = [ast.unparse(n.args[1]) for n in sorted(calls, key=lambda n: n.lineno)]
+        self.assertEqual(titles, [f"Gtk.Label(label=TAB_TITLES['{tab}'])" for tab in lad.TABS])
 
     def test_tab_argument(self) -> None:
         self.assertEqual(lad.check_tab_arg("statistics", False, False), "")

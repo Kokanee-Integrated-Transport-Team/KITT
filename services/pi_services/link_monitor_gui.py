@@ -6,6 +6,9 @@
   with a "View entire roster" button, which opens the read-only Roster window (link_roster_view.py);
   blocks, turnouts and a SENSORS table top right (click a sensor: an info popover; double-click: the Sensors tab); the
   CSB1 and Mega link panes across the bottom half;
+- Alarms: at the top the stop panel (why the layout stopped, the first step, who was called;
+  link_stops.py), then every alarm, active or not yet acknowledged, with its details and what to do
+  (link_alarms.py). Acknowledge writes the alarm log and resets nothing on the layout;
 - Sensors: every sensor grouped by type (groups open on a click), what it says now, its last report and
   the value before; double-click a sensor for "Where this sensor is used" (link_xref.py), with Go buttons
   to the Wiring tab (device highlighted), the Schedule tab (code line highlighted) or a read-only file;
@@ -18,10 +21,14 @@
   month and year, for the whole office and each person), the leaderboards (every saved user, 0 too;
   one people category only if picked) with the beers per category, the test laps, and a button that opens the
   Orders tab;
-- Orders: the Order beer box (a saved name or a new one, 1 to 24 beers, recorded through the order
-  service), the fridge line, the big-order question and the live beer queue with Cancel (OrdersTab,
+- Orders: where the order goes, a clock for each open order and the switches of the places (admin mode;
+  link_order_places.py), the Order beer box (a saved name or a new one, 1 to 24 beers, recorded through
+  the order service), the fridge line, the big-order question and the live beer queue with Cancel (OrdersTab,
   beer_orders.py). Each order says who it is for and their category; a special guest's (client's)
   order is served before the others. Delivery is not built yet, so orders wait in the queue;
+- Run mode: commissioning (a person attends every run) is the only mode; normal mode is shown as locked,
+  with the acceptance tests before it and the emergency stop buttons (link_run_mode.py). Nothing on the
+  page can be pressed;
 - Console: a few KITT commands (kitt_admin.Console). It is not a shell. Typing ``admin`` there (and
   nowhere else) asks for the Pi password: admin mode turns on only if the Pi accepts it (PAM service
   "sudo") and the user is in the Pi's "sudo" group. KITT LINK's own light look and colours, with
@@ -50,7 +57,8 @@ routes tab (owner, 2026-12-12):
 "debug" means only the Throttle window's debug mode; there is no Debug tab.
 
 Along the top, on every tab: the MUTE button (kitt_mute.py), one remembered on/off for the sound of
-every loco with a checked mute function; and, while KITT is halted, a red HALT banner from the
+every loco with a checked mute function; beside it the alarm count, which opens the Alarms tab; a banner
+while something has stopped the layout (link_stops.py); and, while KITT is halted, a red HALT banner from the
 occupancy engine (occupancy.py through link_occupancy.py) with the reason. In admin mode only, the
 banner has an Acknowledge halt button (audited), and the Monitor tab's BLOCKS & TURNOUTS panel a
 Checked by eye… button (a block empty, a loco placed, an unidentified train gone; audited first). The
@@ -100,23 +108,32 @@ from services.pi_services import kitt_backup as kb
 from services.pi_services import kitt_mute as km
 from services.pi_services import kitt_users as ku
 from services.pi_services import link_admin as lad
+from services.pi_services import link_alarms_gui as lag
 from services.pi_services import link_debug as ldb
 from services.pi_services import remote_session as rs
 from services.pi_services import link_decode as ld
 from services.pi_services import link_locos as llo
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_occupancy as lo
+from services.pi_services import link_order_places as lop
+from services.pi_services import link_order_places_gui as lopg
+from services.pi_services import link_panels as lpn
 from services.pi_services import link_firmware as lfw
 from services.pi_services import link_plan as lp
 from services.pi_services import link_roster as lr
 from services.pi_services import link_roster_view as lrv
 from services.pi_services import link_routes as lro
+from services.pi_services import link_run_mode as lrm
+from services.pi_services import link_run_mode_gui as lrmg
 from services.pi_services import link_schedule as lsc
 from services.pi_services import link_stats as lst
 from services.pi_services import link_sensors as lsn
+from services.pi_services import link_stops as lstop
+from services.pi_services import link_stops_gui as lstopg
 from services.pi_services import link_system as ls
 from services.pi_services import link_tap as lt
 from services.pi_services import link_xref as lx
+from services.utils import kitt_time as kt
 
 TICK_MS = 100
 REFRESH_S = 0.5
@@ -734,22 +751,26 @@ SPECIAL_GOLD = "#8A6100"        # a special guest's (client's) order on the Orde
 
 
 class OrdersTab:
-    """The Orders tab, for everyone: the Order beer box, the fridge line, the big-order question and the
-    live beer queue with a Cancel button per open order. ``Gtk`` and ``Pango`` are passed in because
+    """The Orders tab, for everyone: where the order goes, the order clocks and the places' switches (admin
+    mode), the Order beer box, the fridge line, the big-order question and the live beer queue with a Cancel
+    button per open order. ``places_dir``: the folder with the places' switch changes, None in a demo, a replay
+    and a test picture (the defaults, and nothing can be switched). ``demo_panels``: made-up clocks. ``Gtk`` and ``Pango`` are passed in because
     GTK is imported only when the window opens. ``changed`` is called after anything was ordered or
     cancelled (the Statistics tab and the Console's name list then update). ``admin`` says whether admin
     mode is on (only then can a released order be put back in the queue). ``session`` (KITT LINK's
     AdminSession, or None): putting an order back in the queue counts as admin activity and goes in the
     admin audit first (logged or not done)."""
 
-    COLUMNS = ("#", "Name", "Ordered", "Delivered", "Outstanding", "State", "Train", "Note", "")
+    COLUMNS = ("#", "Name", "To", "Ordered", "Delivered", "Outstanding", "State", "Train", "Note", "")
 
     NAMES_EVERY_S = 5.0             # the saved names for the completion are read again this often
 
     def __init__(self, Gtk, Pango, window, users: ku.Users, queue: bo.BeerQueue, pi_user: str, snapshot: bool,
                  changed: Callable[[], None], admin: Callable[[], bool], session=None,
-                 admin_shown: Optional[Callable[[], bool]] = None) -> None:
+                 admin_shown: Optional[Callable[[], bool]] = None, places_dir: Optional[pathlib.Path] = None,
+                 demo_panels: bool = False) -> None:
         self.Gtk, self.Pango, self.window = Gtk, Pango, window
+        self.places_dir, self.demo_panels = places_dir, demo_panels
         self.users, self.queue, self.pi_user = users, queue, pi_user
         self.snapshot, self.changed, self.admin = snapshot, changed, admin
         self.session = session
@@ -765,6 +786,9 @@ class OrdersTab:
         head.set_markup(_span("ORDERS", None, True) + "   "
                         + _span("beer orders and the live queue, for everyone. Cancelling asks first.", DIM))
         page.pack_start(head, False, False, 0)
+        self.places_box = lopg.places_box_class()(lambda _tag: self.say(""), self.switch_place, self.cancel_clock,
+                                                  demo=demo_panels)
+        page.pack_start(self.places_box, False, False, 0)
         page.pack_start(self._order_box(), False, False, 0)
         self.fridge_label = Gtk.Label(xalign=0)
         self.fridge_label.set_line_wrap(True)
@@ -965,6 +989,8 @@ class OrdersTab:
         if not typed:
             self.say("Type a name first.", WARN_AMBER, True)
             return
+        if self.no_place():
+            return
         found, similar = lad.lookup(self.users, typed)
         if found is not None:
             self.place(found, qty, False)
@@ -1045,10 +1071,58 @@ class OrdersTab:
             self.tell(False, text)
         return bool(text)
 
+    def no_place(self) -> bool:
+        """True (and why is shown) while an order cannot go to the place picked."""
+        places, _problem = lop.load_places(data_dir=self.places_dir)
+        why = lop.place_refused(places, self.places_box.picked)
+        if why:
+            self.say(why, WARN_AMBER, True)
+        return bool(why)
+
+    def switch_place(self, tag: str, on: bool) -> None:
+        """A place's switch was moved: admin mode only, never in a remote session, the admin audit first."""
+        if self.refused("switch a place"):
+            self.refresh(force=True)
+            return
+        if self.session is None or not self.admin():
+            self.tell(False, lop.ADMIN_OFF)
+            self.refresh(force=True)
+            return
+        self.session.touch()
+        places, _problem = lop.load_places(data_dir=self.places_dir)
+        ok, text = lop.switch(self.places_dir, places, self._state(), tag, on,
+                              lad.order_by(self.pi_user, "Orders tab, admin mode"),
+                              lambda what: lop.admin_refused(self.admin, self.session.may_output, what),
+                              self.session.audit)
+        self.tell(ok, text)
+        self.refresh(force=True)
+
+    def _state(self) -> Optional[bo.QueueState]:
+        """The queue as it is now, None if it cannot be read."""
+        try:
+            return self.queue.load()
+        except ku.UserError:
+            return None
+
+    def cancel_clock(self, order_id: int) -> None:
+        """Cancel beside a clock: only while no can is loaded, checked again after the question."""
+        state = self._state()
+        why = lop.cancel_refused(state, order_id)
+        if why:
+            self.tell(False, why)
+            self.refresh(force=True)
+            return
+        row = next((r for r in bo.rows(state, self.queue.delivery_built) if r.id == order_id), None)
+        if row is not None:
+            self.cancel(row, lambda: lop.cancel_refused(self._state(), order_id))
+
     def place(self, name: str, qty: int, new: bool, choice: str = "") -> None:
         if self.refused("order beer"):
             return
-        result = self.queue.place(self.users, name, qty, self.by, new=new, choice=choice)
+        if self.no_place():
+            return
+        to = self.places_box.picked        # fixed before any question opens
+        result = self.queue.place(self.users, name, qty, self.by, new=new, choice=choice, place=to)
         if result.needs == bo.CHECK_PARTIAL and result.check is not None:
             free = result.check.free
             response = self.ask(f"Only {free} of {qty} beers are free in the fridge now",
@@ -1059,9 +1133,10 @@ class OrdersTab:
             if response in (1, 2) and self.refused("order beer"):
                 return                  # the session turned remote while the question was open
             if response == 1:
-                result = self.queue.place(self.users, name, qty, self.by, new=new, choice=bo.CHOICE_PARTIAL)
+                result = self.queue.place(self.users, name, qty, self.by, new=new,
+                                          choice=bo.CHOICE_PARTIAL, place=to)
             elif response == 2:
-                result = self.queue.place(self.users, name, free, self.by, new=new)
+                result = self.queue.place(self.users, name, free, self.by, new=new, place=to)
             else:
                 self.say("Not ordered.", DIM)
                 return
@@ -1073,7 +1148,7 @@ class OrdersTab:
                 return
             if self.refused("order beer"):
                 return
-            result = self.queue.place(self.users, name, 1, self.by, new=new)
+            result = self.queue.place(self.users, name, 1, self.by, new=new, place=to)
         if result.needs:            # the fridge changed while the question was open
             self.say(result.message + " Press Order again.", WARN_AMBER, True)
             return
@@ -1087,7 +1162,8 @@ class OrdersTab:
 
     # -- the queue ----------------------------------------------------------------------------------
 
-    def cancel(self, row: bo.Row) -> None:
+    def cancel(self, row: bo.Row, still_refused: Optional[Callable[[], str]] = None) -> None:
+        """Cancel an order after a question. ``still_refused``: asked once it is answered, why not to go on."""
         if self.refused("cancel an order"):
             return
         detail = (f"{row.delivered} of {row.ordered} delivered. If a beer is being dispensed it finishes first; "
@@ -1096,6 +1172,11 @@ class OrdersTab:
                     [("Keep the order", self.Gtk.ResponseType.CANCEL), ("Cancel the order", 1)]) != 1:
             return
         if self.refused("cancel an order"):
+            return
+        why = still_refused() if still_refused is not None else ""
+        if why:
+            self.tell(False, why)
+            self.refresh(force=True)
             return
         try:
             self.tell(True, self.queue.cancel(row.id, self.by))
@@ -1150,7 +1231,7 @@ class OrdersTab:
               xalign: float = 0.0) -> None:
         label = self.Gtk.Label(xalign=xalign)
         label.set_markup(_span(text, colour, bold))
-        if column == 7:
+        if column == self.COLUMNS.index("Note"):
             label.set_line_wrap(True)
             label.set_max_width_chars(60)
         self.grid.attach(label, column, row, 1, 1)
@@ -1158,11 +1239,16 @@ class OrdersTab:
     def refresh(self, force: bool = False) -> None:
         if force or self._names_at is None or time.monotonic() - self._names_at >= self.NAMES_EVERY_S:
             self.refresh_names()       # the name box completes saved names from the start
+        places, problem = lop.load_places(data_dir=self.places_dir)
         try:
             state = self.queue.load()
         except ku.UserError as exc:
             self.fridge_label.set_markup(_span(str(exc), BAD_RED, True))
+            self.places_box.update(places, problem, None, False)
             return
+        clocks = (lop.demo_clocks() if self.demo_panels
+                  else lop.clocks(state, time.monotonic(), kt.boot_id(), places))
+        self.places_box.update(places, problem, clocks, self.admin_shown())
         fridge = self.queue.fridge_line()
         colour = DIM if not state.fridge.known else (BAD_RED if (state.available() or 0) <= 0 else None)
         self.fridge_label.set_markup(_span("FRIDGE: ", None, True) + _span(fridge, colour, not state.fridge.known))
@@ -1174,10 +1260,10 @@ class OrdersTab:
         self.prompt_frame.set_visible(prompt is not None)
         rows = bo.rows(state, self.queue.delivery_built)
         admin = self.admin_shown()
-        key = [r for r in rows] + [admin]
+        key = [r for r in rows] + [admin, places]
         if force or key != self.shown_rows:
             self.shown_rows = key
-            self._draw(rows, admin)
+            self._draw(rows, admin, places)
         done = bo.finished_rows(state)
         if done:
             lines = [_span(f"{o.id} {o.name}: {o.state}, {o.delivered} of {o.ordered}", DIM)
@@ -1189,12 +1275,12 @@ class OrdersTab:
             self.tell(False, "; ".join(self.queue.problems))
             self.queue.problems.clear()
 
-    def _draw(self, rows: List[bo.Row], admin: bool) -> None:
+    def _draw(self, rows: List[bo.Row], admin: bool, places: Sequence[lop.Place]) -> None:
         Gtk = self.Gtk
         for child in self.grid.get_children():
             self.grid.remove(child)
         for column, heading in enumerate(self.COLUMNS):
-            self._cell(heading, column, 0, DIM, True, 1.0 if column in (2, 3, 4) else 0.0)
+            self._cell(heading, column, 0, DIM, True, 1.0 if column in (3, 4, 5) else 0.0)
         if not rows:
             self._cell("No open orders.", 1, 1, DIM)
         for index, row in enumerate(rows, 1):
@@ -1202,12 +1288,13 @@ class OrdersTab:
                                                    row.state.startswith("dispensing") else None)
             self._cell(row.position, 0, index, None, True)
             self._cell(row.for_whom, 1, index, SPECIAL_GOLD if row.category == ku.SPECIAL_GUEST else None, True)
-            self._cell(str(row.ordered), 2, index, xalign=1.0)
-            self._cell(str(row.delivered), 3, index, xalign=1.0)
-            self._cell(str(row.outstanding), 4, index, None, True, 1.0)
-            self._cell(row.state, 5, index, colour, row.attention)
-            self._cell(row.train, 6, index)
-            self._cell(row.note, 7, index, BAD_RED if row.attention else DIM)
+            self._cell(lop.letter_text(places, row.place), 2, index, None if row.place else DIM)
+            self._cell(str(row.ordered), 3, index, xalign=1.0)
+            self._cell(str(row.delivered), 4, index, xalign=1.0)
+            self._cell(str(row.outstanding), 5, index, None, True, 1.0)
+            self._cell(row.state, 6, index, colour, row.attention)
+            self._cell(row.train, 7, index)
+            self._cell(row.note, 8, index, BAD_RED if row.attention else DIM)
             buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
             if row.can_cancel:
                 cancel = Gtk.Button(label="Cancel…")
@@ -1218,7 +1305,7 @@ class OrdersTab:
                 back = Gtk.Button(label="Put back in queue…")
                 back.connect("clicked", lambda _b, r=row: self.requeue(r))
                 buttons.pack_start(back, False, False, 0)
-            self.grid.attach(buttons, 8, index, 1, 1)
+            self.grid.attach(buttons, 9, index, 1, 1)
         self.grid.show_all()
 
 
@@ -1625,6 +1712,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     mute_button_label = Gtk.Label()
     mute_button.add(mute_button_label)
     top_bar.pack_start(mute_button, False, False, 0)
+    alarm_button = Gtk.Button()             # the alarm count (link_panels.header); a click opens the Alarms tab
+    alarm_button_label = Gtk.Label()
+    alarm_button.add(alarm_button_label)
+    alarm_button.set_tooltip_text("Opens the Alarms tab. KITT LINK is not a safety device: no alarm here does not "
+                                  "mean that the layout is safe.")
+    top_bar.pack_start(alarm_button, False, False, 0)
     outer.pack_start(top_bar, False, False, 0)
     outer.pack_start(facts_label, False, False, 0)
     # The admin mode banner: shown only while admin mode is on, with the way out.
@@ -1646,6 +1739,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     outer.pack_start(banner, False, False, 0)
     halt_box, halt_label, halt_ack, halt_note = build_halt_banner(Gtk, Pango)
     outer.pack_start(halt_box, False, False, 0)
+    stop_banner = lstopg.stop_banner_class()()       # why the layout stopped (link_stops.banner)
+    outer.pack_start(stop_banner, False, False, 0)
     css = Gtk.CssProvider()
     css.load_from_data(b"button.kitt-stop { background-image: none; background-color: #C62828; color: #FFFFFF; }"
                        b" button.kitt-stop:disabled { background-color: #E0B4B4; }"
@@ -1655,7 +1750,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                        b" treeview.kitt-locos:selected { background-color: #F1E1F7; color: #202020; }"
                        b" frame.kitt-card { background-color: #FFFFFF; border: 2px solid #8E24AA;"
                        b" border-radius: 6px; }"
-                       b" box.kitt-halt { background-color: #C62828; border-radius: 4px; }")
+                       b" box.kitt-halt { background-color: #C62828; border-radius: 4px; }"
+                       b" box.kitt-stopped { background-color: #C62828; border-radius: 4px; }"
+                       b" box.kitt-stop-unsure { background-color: #B45309; border-radius: 4px; }"
+                       b" button.kitt-alarm-alert { background-image: none; background-color: #C62828; }"
+                       b" button.kitt-alarm-warn { background-image: none; background-color: #B45309; }")
     Gtk.StyleContext.add_provider_for_screen(window.get_screen(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     notebook = Gtk.Notebook()
@@ -1666,6 +1765,14 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     quarters = Gtk.Grid(row_homogeneous=True, column_homogeneous=True, row_spacing=6, column_spacing=6)
     quarters.set_border_width(4)
     notebook.append_page(quarters, Gtk.Label(label=TAB_TITLES["monitor"]))
+    # The Alarms tab: the stop panel above the alarm table (filled from ``panels`` once a second, below).
+    alarms_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    alarms_page.set_border_width(6)
+    stops_panel = lstopg.stops_panel_class()(lambda ids: acknowledge_stops(ids))
+    alarms_page.pack_start(stops_panel, False, False, 0)
+    alarms_tab = lag.alarms_tab_class()(lambda keys, note: acknowledge_alarms(keys, note), demo=bool(args.demo))
+    alarms_page.pack_start(alarms_tab, True, True, 0)
+    notebook.append_page(alarms_page, Gtk.Label(label=TAB_TITLES["alarms"]))
 
     top = Gtk.Frame()
     top_title = Gtk.Label(xalign=0)
@@ -1738,6 +1845,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     top_box.pack_start(plan_stack, True, True, 0)
     # -- the locomotives, in a panel at the plan's side that folds away: click highlights, double click controls --
     data_dir = pathlib.Path(args.data_dir)
+    # The folder of the alarms, stops, places' switches and emergency stop records: none in a demo, a replay
+    # and a test picture, so that those never read or write the Pi's own.
+    live_dir = data_dir if args.snapshot is None and not args.demo and args.replay is None else None
+    demo_panels = bool(getattr(args, "demo_panels", False))
+    panels = lpn.Panels(live_dir, demo=bool(args.demo), replay=args.replay is not None, made_up=demo_panels,
+                        mono=mono_clock)
     overrides_path = data_dir / llo.OVERRIDES.name
     roster, roster_problem = llo.load_roster(overrides=overrides_path)
     type_ranks = llo.type_priorities(overrides_path)       # each type's priority in force
@@ -2774,9 +2887,23 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         refresh_names()
 
     orders_tab = OrdersTab(Gtk, Pango, window, users, queue, pi_user, args.snapshot is not None,
-                           orders_changed, lambda: session.is_admin(), session, admin_view)
+                           orders_changed, lambda: session.is_admin(), session, admin_view, live_dir, demo_panels)
     orders_tab.refresh_names()        # the name box completes saved names even before the tab is shown
     notebook.append_page(orders_tab.page, Gtk.Label(label=TAB_TITLES["orders"]))
+
+    # -- Run mode tab (everyone, nothing to press): the mode, the acceptance tests, the emergency stop buttons --
+    run_mode_page = lrmg.run_mode_page_class()(demo=demo_panels)
+    notebook.append_page(run_mode_page, Gtk.Label(label=TAB_TITLES["runmode"]))
+
+    def acceptance() -> lrm.Acceptance:
+        return lrm.load_acceptance(lrm.ACCEPTANCE_FILE, kt.utc_now().date())
+
+    def refresh_run_mode() -> None:
+        record = lrm.demo_record() if demo_panels else lrm.read_estops(live_dir, time.monotonic())
+        run_mode_page.update(acceptance(), lrm.estop_states(record))
+
+    def console_mode() -> List[str]:
+        return ["# Run mode"] + [f"- {ka.md_escape(text)}" for text, _role in lrm.mode_lines(acceptance())]
 
     def refresh_names() -> None:
         orders_tab.refresh_names()
@@ -2914,6 +3041,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                 + (f"**{power.value}**, {ld.age_text(lm.fmt_age, mono_clock(), power.mono)}" if power else "not seen"),
                 "- Locos reported in the last 30 min: " + (", ".join(str(s.cab) for s in active) or "none"),
                 "- Supervised lap: " + (f"**running** (pid {', '.join(map(str, laps))})" if laps else "not running"),
+                lpn.status_line(panels.view),
                 "> KITT LINK is not a safety device: look at the layout."]
 
     def console_order(qty: int, name: str, new: bool) -> Tuple[bool, str]:
@@ -2923,7 +3051,13 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         refused = session.may_output("order beer")
         if refused:
             return False, ka.md_escape(refused)
-        result = queue.place(users, name, qty, lad.order_by(pi_user, "Console"), new=new, choice=bo.CHOICE_PARTIAL)
+        places, _problem = lop.load_places(data_dir=live_dir)
+        to = lop.only_place(places)            # with several places on, an order needs the Orders tab's choice
+        why = lop.place_refused(places, to)
+        if why:
+            return False, ka.md_escape(f"{why} Order on the Orders tab." if why == lop.CHOOSE_FIRST else why)
+        result = queue.place(users, name, qty, lad.order_by(pi_user, "Console"), new=new, choice=bo.CHOICE_PARTIAL,
+                             place=to)
         if result.ok:
             orders_changed()
         return result.ok, ka.md_escape(result.message)
@@ -2943,7 +3077,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
     console = ka.Console(session, ka.ConsoleData(status=console_status, locos=lambda: lad.loco_lines(roster),
                                                  users=users.names, order=console_order, stats=console_stats,
-                                                 order_check=lambda qty: lad.console_order_check(queue, qty)))
+                                                 order_check=lambda qty: lad.console_order_check(queue, qty),
+                                                 alarms=lambda: lpn.alarm_lines(panels.view),
+                                                 stops=lambda: lpn.stop_lines(panels.view), mode=console_mode))
 
     def password_checked(result: ka.ConsoleResult) -> bool:
         admin_ui["checking"] = False
@@ -3761,6 +3897,51 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
 
     halt_ack.connect("clicked", halt_ack_clicked)
 
+    # -- alarms and stops (link_panels.py): worked out once a second, on every tab --
+    def lap_running() -> Optional[bool]:
+        """Whether a supervised lap runs; None when it cannot be known (a replay, or no /proc)."""
+        if args.demo:
+            return False
+        if args.replay is not None or not os.path.isdir("/proc"):
+            return None
+        return bool(scan_laps())
+
+    def refresh_panels() -> None:
+        view = panels.update(state, occ.report if occ is not None else None, occ_problem if occ is None else "",
+                             occ.error if occ is not None else "", lap_running())
+        show_panels(view)
+
+    def show_panels(view: lpn.PanelView) -> None:
+        text, role = lpn.header(view)
+        alarm_button_label.set_markup(_span(text, "#FFFFFF" if role in ("alert", "warn") else lag.COLOURS["dim"],
+                                            True))
+        context = alarm_button.get_style_context()
+        for name in ("alert", "warn"):
+            (context.add_class if name == role else context.remove_class)(f"kitt-alarm-{name}")
+        stop_banner.update(*lstop.banner(view.stops))
+        if TABS[ui["tab"]] == "alarms":
+            stops_panel.update(view.stops)
+            alarms_tab.update(view.alarms, view.history)
+            alarms_tab.set_problem(view.problem)
+
+    def acknowledge_alarms(keys: List[str], note: str) -> Tuple[bool, str]:
+        refused = session.may_output("acknowledge an alarm")
+        if refused:
+            return False, refused
+        done = panels.acknowledge_alarms(keys, pi_user, note, session.may_output)
+        show_panels(panels.view)
+        return done
+
+    def acknowledge_stops(ids: List[str]) -> Tuple[bool, str]:
+        refused = session.may_output("acknowledge a stop")
+        if refused:
+            return False, refused
+        done = panels.acknowledge_stops(ids, pi_user, session.may_output)
+        show_panels(panels.view)
+        return done
+
+    alarm_button.connect("clicked", lambda _b: notebook.set_current_page(TABS.index("alarms")))
+
     EYE_EVENTS = {EYE_CLEAR: "occupancy_block_confirmed_clear", EYE_PLACE: "occupancy_train_placed",
                   EYE_DROP: "occupancy_unidentified_train_removed"}
 
@@ -4095,7 +4276,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     outer.pack_start(footer, False, False, 0)
 
     # -- updating --
-    timing = {"start": time.monotonic(), "next_scan": 0.0, "refreshed": -1.0, "panes_version": -1, "slow": 0.0}
+    timing = {"start": time.monotonic(), "next_scan": 0.0, "refreshed": -1.0, "panes_version": -1, "slow": 0.0,
+              "panels": 0.0}
 
     def refresh(now: float, force: bool = False) -> None:
         mono = time.monotonic()
@@ -4138,8 +4320,12 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             refresh_sensors(now, tab)
         if tab == "test":
             refresh_debug(now)
+        elif tab == "alarms":
+            show_panels(panels.view)
         elif tab == "orders":
             orders_tab.refresh()           # the live queue: redrawn only when it changes
+        elif tab == "runmode":
+            refresh_run_mode()             # redrawn only when it changes
         elif tab == "system":
             refresh_system(now)
         elif tab in ("schedule", "statistics", "users", "roster"):
@@ -4429,6 +4615,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             if timed_out is not None:
                 console_show(timed_out)
         daily_backup_due()
+        if mono >= timing["panels"]:
+            timing["panels"] = mono + lpn.EVERY_S
+            refresh_panels()
         refresh(now)
         if debug["closing"] is not None and mono - debug["closing"] >= CLOSE_WAIT_S:
             finish()        # the lap still gets SIGHUP when its terminal closes, which runs its stop sequence
@@ -4614,6 +4803,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     GLib.timeout_add(TICK_MS, tick)
 
     window.show_all()
+    refresh_panels()                                     # the first list, before anything asks for it
     apply_admin_view()                                   # hides the admin tabs (show_all showed every page)
     notebook.set_current_page(TABS.index(args.tab))     # showing the notebook selects page 0 first
     if args.snapshot is not None:                        # TEST ONLY: lines typed into the Console for a picture

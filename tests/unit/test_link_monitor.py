@@ -440,7 +440,9 @@ VIEWER_MODULES = ("link_monitor.py", "link_decode.py", "link_tap.py", "link_layo
                   "kitt_mute.py", "kitt_admin.py", "throttle_auth.py", "kitt_users.py", "kitt_backup.py",
                   "link_admin.py", "link_xref.py", "admin_token.py", "link_roster.py", "link_roster_view.py",
                   "beer_orders.py", "link_occupancy.py", "occupancy.py", "dispatch_map.py", "link_firmware.py",
-                  "link_lights.py", "kitt_inventory.py")
+                  "link_lights.py", "kitt_inventory.py", "pi_temp_bar.py", "link_records.py", "link_alarms.py",
+                  "link_alarms_gui.py", "link_stops.py", "link_stops_gui.py", "link_order_places.py",
+                  "link_order_places_gui.py", "link_panels.py", "link_run_mode.py", "link_run_mode_gui.py")
 # The one device the viewer may open: a usbmon node, read-only, in this one function.
 USBMON_OPEN = ("link_usbmon.py", "_open_readonly")
 FORBIDDEN_IMPORTS = {"serial", "pty", "services.pi_services.lap_scheduler", "services.pi_services.supervised_lap",
@@ -575,6 +577,21 @@ class ViewerTests(unittest.TestCase):
         self.assertEqual(state.last.power.value, "ON")      # header keeps updating while paused
         state.toggle_pause()
         self.assertEqual(len(state.visible("csb1", 10)), 5)
+
+    def test_a_log_error_ends_with_the_next_good_write(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            log = lm.JsonlLog(pathlib.Path(tmp) / "log" / "link_monitor.jsonl")
+            log.path.parent.write_text("in the way")             # a file where the folder should be
+            state = lm.MonitorState()
+            source = mock.Mock()
+            source.describe.return_value = ("LIVE", "")
+            source.drain.return_value = [lm.Event(ts=1.0, link="csb1", dir="rx", line="<p0>")]
+            lm.pump(state, source, log, 1.0, 1.0)
+            self.assertIn("log not written", state.log_error)
+            log.path.parent.unlink()
+            lm.pump(state, source, log, 2.0, 2.0)
+            self.assertEqual(state.log_error, "")
+            log.close()
 
     def test_malformed_datagrams_are_ignored(self) -> None:
         self.assertIsNone(lm.Event.from_dict({"link": "csb1", "dir": "write", "ts": 1, "line": "x"}))

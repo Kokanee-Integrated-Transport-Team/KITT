@@ -17,7 +17,9 @@ from unittest import mock
 
 from services.pi_services import admin_token as at
 from services.pi_services import kitt_admin as ka
+from services.pi_services import beer_orders as bo
 from services.pi_services import link_admin as lad
+from services.pi_services import link_order_places as lop
 from services.pi_services import remote_session as rs
 from services.pi_services import throttle_gui as tg
 from services.pi_services import throttle_modes as tm
@@ -112,10 +114,10 @@ class LinkHandlerTests(unittest.TestCase):
         self.assertEqual(km.calls, ["write_state"])
         self.assertEqual(shown, [True])
 
-    def console_order(self, session):
+    def console_order(self, session, live_dir=None):
         queue, changed = Recorder(place=SimpleNamespace(ok=True, message="Ordered.")), []
         ns = self.ns(session, queue=queue, users={}, pi_user="pi", orders_changed=lambda: changed.append(1),
-                     bo=SimpleNamespace(CHOICE_PARTIAL="partial"))
+                     lop=lop, live_dir=live_dir, bo=SimpleNamespace(CHOICE_PARTIAL="partial"))
         return closure("console_order", ns)(2, "Ron", False), queue, changed
 
     def test_console_order_refused_writes_no_order(self) -> None:
@@ -126,6 +128,34 @@ class LinkHandlerTests(unittest.TestCase):
         (ok, _), queue, _ = self.console_order(gate(""))
         self.assertTrue(ok)
         self.assertEqual(queue.calls, ["place"])
+
+    def test_console_order_needs_the_orders_tab_when_several_places_are_on(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            (pathlib.Path(tmp) / lop.SWITCHES_FILE).write_text('{"version": 1, "on": {"ELEV-UNLOAD-03": true}}')
+            (ok, text), queue, _ = self.console_order(gate(""), pathlib.Path(tmp))
+        self.assertFalse(ok)
+        self.assertEqual((text, queue.calls), ("Choose a place first. Order on the Orders tab.", []))
+
+    def test_acknowledging_refused_writes_nothing(self) -> None:
+        for name, args in (("acknowledge_alarms", (["a"], "")), ("acknowledge_stops", (["a"],))):
+            panels = Recorder(**{name: (True, "Acknowledged.")})
+            panels.view, shown = "view", []
+            ns = dict(panels=panels, pi_user="pi", show_panels=shown.append)
+            ok, text = closure(name, self.ns(gate(REASON), **ns))(*args)
+            self.assertFalse(ok)
+            self.assertIn("D-497", text)
+            self.assertEqual((panels.calls, shown), ([], []))
+            self.assertEqual(closure(name, self.ns(gate(""), **ns))(*args), (True, "Acknowledged."))   # control
+            self.assertEqual((panels.calls, shown), ([name], ["view"]))
+
+    def test_whether_a_lap_runs_is_not_known_in_a_replay(self) -> None:
+        for demo, replay, proc, laps, wanted in ((True, None, True, [], False), (False, "x", True, [], None),
+                                                 (False, None, False, [], None), (False, None, True, [], False),
+                                                 (False, None, True, [7], True)):
+            ns = self.ns(gate(""), args=SimpleNamespace(demo=demo, replay=replay),
+                         os=SimpleNamespace(path=SimpleNamespace(isdir=lambda _p, proc=proc: proc)))
+            ns["scan_laps"] = lambda laps=laps: laps
+            self.assertIs(closure("lap_running", ns)(), wanted)
 
     def test_stop_lap_sends_ctrl_c_when_remote(self) -> None:
         def no_gate(what):
@@ -151,12 +181,62 @@ class OrdersTabTests(unittest.TestCase):
         for name in ("say", "changed", "refresh", "_reset_steps"):
             setattr(tab, name, lambda *a, **k: None)
         tab.name_entry, tab.qty_spin = Recorder(), Recorder()
+        tab.places_dir, tab.places_box = None, SimpleNamespace(picked="ELEV-UNLOAD-01")
         return tab
 
     def test_place_refused_writes_no_order(self) -> None:
         self.tab(gate(REASON)).place("Ron", 2, False)
         self.assertEqual(self.queue.calls, [])
         self.assertIn("D-497", self.told[-1][1])
+
+    def test_place_goes_to_the_picked_place_or_nowhere(self) -> None:
+        tab = self.tab(gate(""))
+        placed = []
+        tab.queue = SimpleNamespace(place=lambda *a, **k: placed.append(k["place"]) or
+                                    SimpleNamespace(ok=True, needs="", message="Ordered."))
+        tab.place("Ron", 2, False)
+        self.assertEqual(placed, ["ELEV-UNLOAD-01"])
+        for picked in ("", "ELEV-UNLOAD-03"):                      # none chosen; switched off
+            tab.places_box.picked = picked
+            tab.place("Ron", 2, False)
+        self.assertEqual(placed, ["ELEV-UNLOAD-01"])
+
+    def test_switching_a_place(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            switches, tag = folder / lop.SWITCHES_FILE, "ELEV-UNLOAD-03"
+
+            def tab(session, admin=True):
+                made = self.tab(session)
+                made.places_dir, made.admin = folder, lambda: admin
+                made.queue = SimpleNamespace(load=lambda: bo.QueueState())
+                return made
+            tab(gate(REASON)).switch_place(tag, True)
+            self.assertIn("D-497", self.told[-1][1])
+            tab(gate("", REASON)).switch_place(tag, True)          # turns remote just before the write
+            self.assertIn("D-497", self.told[-1][1])
+            tab(gate(""), admin=False).switch_place(tag, True)
+            self.assertEqual(self.told[-1], (False, lop.ADMIN_OFF))
+            self.assertFalse(switches.exists())
+            tab(gate("")).switch_place(tag, True)                  # control: admin mode at the Pi
+            self.assertTrue(self.told[-1][0], self.told)
+            self.assertTrue(switches.exists())
+
+    def test_cancel_beside_a_clock_looks_again_after_its_question(self) -> None:
+        def state(delivered):
+            order = bo.QueuedOrder(7, "Ron", 2, 1)
+            order.state, order.delivered = bo.IN_PROGRESS, delivered
+            return bo.QueueState(orders={7: order})
+        for before, after, done in ((0, 0, True), (0, 1, False), (1, 1, False)):
+            tab, states, cancelled = self.tab(gate("")), [state(before), state(after)], []
+            tab.queue = SimpleNamespace(load=lambda: states.pop(0), delivery_built=False,
+                                        cancel=lambda ident, by: cancelled.append(ident) or "Cancelled.")
+            tab.cancel_clock(7)
+            self.assertEqual((cancelled, self.told[-1][0]), ([7] if done else [], done), (before, after))
+        tab = self.tab(gate(""))
+        tab.queue = SimpleNamespace(load=mock.Mock(side_effect=bo.QueueError("damaged")), delivery_built=False)
+        tab.cancel_clock(7)
+        self.assertIn("cannot be read", self.told[-1][1])
 
     def test_requeue_refused_after_its_question_puts_nothing_back(self) -> None:
         session = gate("", REASON)                     # turns remote while 'Put it back?' is open

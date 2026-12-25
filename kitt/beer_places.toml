@@ -1,0 +1,71 @@
+# Where beer is loaded onto the train and where it is delivered: the places on the Orders tab.
+#
+# Each [[place]] is one beer elevator:
+#   tag     the machine's equipment tag (it stays the same for the life of the machine)
+#   letter  the short name people use
+#   name    where it is
+#   kind    "load" (beer goes up to the train) or "unload" (beer comes down to people)
+#   phase   the building phase it belongs to
+#   on      whether it is switched on when nobody has changed it on the screen
+#   exists  whether the machine is built. None is built today: change it only when one is in service.
+#
+# An order to a place that is not built is accepted and waits in the queue.
+# Switch changes made on the screen (admin mode) are kept in services/data/beer_places.json, on the Pi
+# only; they win over "on" here. Read by services/pi_services/link_order_places.py. Nothing here moves
+# a machine.
+
+version = 1
+
+[[place]]
+tag = "ELEV-LOAD-01"
+letter = "A"
+name = "Wellness room, fridge"
+kind = "load"
+phase = 1
+on = true
+exists = false
+
+[[place]]
+tag = "ELEV-LOAD-02"
+letter = "Creston"
+name = "Kitchen"
+kind = "load"
+phase = 2
+on = false
+exists = false
+
+[[place]]
+tag = "ELEV-UNLOAD-01"
+letter = "B"
+name = "Wellness room"
+kind = "unload"
+phase = 1
+on = true
+exists = false
+
+[[place]]
+tag = "ELEV-UNLOAD-02"
+letter = "D"
+name = "Offices"
+kind = "unload"
+phase = 3
+on = false
+exists = false
+
+[[place]]
+tag = "ELEV-UNLOAD-03"
+letter = "C"
+name = "Beside the wye"
+kind = "unload"
+phase = 2
+on = false
+exists = false
+
+[[place]]
+tag = "ELEV-UNLOAD-04"
+letter = "Nelson"
+name = "Kitchen"
+kind = "unload"
+phase = 2
+on = false
+exists = false
