@@ -257,7 +257,7 @@ class DrawingTests(unittest.TestCase):
         f = bms.Filters(kinds=frozenset({"sensors"}))
         svg = bms.render_svg(SYSTEM, g, f, bms.view(SYSTEM, g, f))
         x0, _y0, w, _h = (float(n) for n in re.search(r'viewBox="([^"]+)"', svg).group(1).split())
-        for x, anchor, label in re.findall(r'<text x="(-?\d+)" y="-?\d+" font-size="10" fill="[^"]+" '
+        for x, anchor, label in re.findall(r'<text x="(-?\d+)" y="-?\d+" font-size="12" fill="[^"]+" '
                                            r'text-anchor="(\w+)" data-hidden="\w+">([^<]+)<', svg):
             width = len(label) * bms.LABEL_CHAR
             left = float(x) - width if anchor == "end" else float(x)
@@ -337,14 +337,45 @@ class DrawingTests(unittest.TestCase):
         for link in v.links:                                            # every drawn wire has its number
             self.assertIn(f'data-wire="{nums[id(link)]}"', ok)
         self.assertIn('data-legend="bms"', ok)
-        self.assertIn("dotted: its board link is not seen now", ok)
+        self.assertIn("dotted: board link not seen now", ok)
         power = bms.Filters(layer="power")
         legend = bms.legend_rows("power")
         self.assertNotIn("logic / data", [text for _c, _s, text in legend])
         svg = bms.render_svg(SYSTEM, g, power, bms.view(SYSTEM, g, power))
         _x0, y0, _w, h = (float(n) for n in re.search(r'viewBox="([^"]+)"', svg).group(1).split())
-        last = max(float(y) for y in re.findall(r'<text x="-?\d+" y="(-?\d+)" font-size="11" fill="#202020">', svg))
+        last = max(float(y) for y in re.findall(r'<text x="-?\d+" y="(-?\d+)" font-size="12" fill="#202020">', svg))
         self.assertLessEqual(last, y0 + h)                              # the key fits in the picture
+
+    def test_the_key_and_the_wire_numbers_cover_nothing(self) -> None:
+        g = groups()
+        pictures = [bms.Filters(), bms.Filters(layer="power"), bms.Filters(layer="logic"),
+                    bms.Filters(kinds=frozenset({"sensors"})), bms.Filters(find="nothing like this")]
+        for f in pictures + [bms.jump(d) for d in SYSTEM.devices]:
+            v = bms.view(SYSTEM, g, f)
+            svg = bms.render_svg(SYSTEM, g, f, v)
+            px, py, pw, ph = (float(n) for n in re.search(r'viewBox="([^"]+)"', svg).group(1).split())
+            boxes = [(d.x, d.y, d.x + d.w, d.y + d.h) for d in map(SYSTEM.devices.get, v.shown)]
+            key = svg.split('data-legend="bms"')[1]
+            left = min(float(x) for x in re.findall(r' x1?="(-?\d+)"', key))
+            ys = [float(y) for y in re.findall(r'<text x="-?\d+" y="(-?\d+)"', key)]
+            area = (left, min(ys) - 12, left + bms.LEGEND_W, max(ys))
+            self.assertFalse([b for b in boxes if bms._overlap(area, b)], f)
+            self.assertTrue(px <= area[0] and area[2] <= px + pw and py <= area[1] and area[3] <= py + ph, f)
+            for x, y in re.findall(r'<text x="(-?\d+)" y="(-?\d+)" font-size="12" fill="#\w+">power \?<', svg):
+                label = (float(x), float(y) - 10, float(x) + 50, float(y))
+                self.assertFalse([b for b in boxes if bms._overlap(label, b)], f)
+            numbers = [tuple(map(float, m)) for m in
+                       re.findall(r'data-wire="\w+"><rect x="(-?\d+)" y="(-?\d+)" width="(\d+)" height="(\d+)"', svg)]
+            self.assertEqual(len(numbers), len(v.links))
+            spots = [(x + 1, y + 1, x + w - 1, y + h - 1) for x, y, w, h in numbers]      # rounded to whole units
+            for i, a in enumerate(spots):
+                self.assertFalse([b for b in spots[i + 1:] if bms._overlap(a, b)], f)
+
+    def test_device_names_fit_their_boxes(self) -> None:
+        for d in SYSTEM.devices.values():
+            title, size = bms._title(d.title, d.w)
+            self.assertLessEqual(len(title) * size * 0.61, d.w - 14, d.id)
+            self.assertGreaterEqual(size, 12)
 
     def test_nothing_matches_and_hit(self) -> None:
         g = groups()

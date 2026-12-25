@@ -48,7 +48,8 @@ FILTERED_OUT = HIDE
 DIM_OPACITY = "0.18"
 STUB_LEN = 46.0
 MARGIN = 24
-LABEL_CHAR = 5.6         # rough width of one 10 px character, for cropping the view box
+LABEL_SIZE = 12          # stub labels and "power ?"
+LABEL_CHAR = 6.6         # rough width of one LABEL_SIZE character, for cropping the view box
 
 
 @dataclass(frozen=True)
@@ -441,8 +442,12 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
     for d in boxes:
         xs += [d.x, d.x + d.w]
         ys += [d.y, d.y + d.h]
-    if "power" in LAYER_LINKS[filters.layer]:
-        xs += [system.devices[d].x + system.devices[d].w + 60 for d in no_power(system, v.core)]
+    unpowered = {}
+    if "power" in LAYER_LINKS[filters.layer]:       # no power link recorded: say so, never guess one
+        unpowered = {d: _power_spot(system.devices[d], boxes) for d in no_power(system, v.core)}
+    for left, top, right, bottom in unpowered.values():
+        xs += [left, right]
+        ys += [top, bottom]
     for _link, _here, _hidden, start, stub, label in stub_paths:
         ex, ey = stub[-1]
         width = len(label) * LABEL_CHAR
@@ -452,10 +457,28 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         x0, y0, x1, y1 = min(xs) - MARGIN, min(ys) - MARGIN, max(xs) + MARGIN, max(ys) + MARGIN
     else:
         x0, y0, x1, y1 = 0, 0, system.width, system.height
-    legend = legend_rows(filters.layer)
-    legend_top = y1
-    y1 += LEGEND_ROW * len(legend) + 8                 # the key under the drawing
-    x1 = max(x1, x0 + LEGEND_W)
+    nums = numbers(system)
+    routes = {id(link): ls.route(system, link) for link in links}
+    spots: Dict[int, Tuple[float, float]] = {}         # where each drawn wire's number goes
+    taken: List[Rect] = [(d.x, d.y, d.x + d.w, d.y + d.h) for d in boxes] + list(unpowered.values())
+    for link in links:
+        if id(link) in drawn:
+            bx, by = spots[id(link)] = _label_at(routes[id(link)], taken)
+            taken.append((bx - BUBBLE_W / 2, by - BUBBLE_H / 2, bx + BUBBLE_W / 2, by + BUBBLE_H / 2))
+    legend = legend_rows(filters.layer, bool(stub_paths))
+    legend_h = LEGEND_ROW * len(legend) + 8
+    # The key goes in an empty corner, so the drawing keeps the room; under the drawing when none is empty.
+    busy = taken + [_rect(a, b) for points in routes.values() for a, b in zip(points, points[1:])]
+    for _link, _here, _hidden, start, stub, label in stub_paths:
+        busy += [_rect(a, b) for a, b in zip(stub, stub[1:])]
+        ex, ey = stub[-1]
+        width = len(label) * LABEL_CHAR + 4
+        busy.append((ex - width, ey - 14, ex, ey) if ex < start[0] else (ex, ey - 14, ex + width, ey))
+    corner = _free_corner((x0, y0, x1, y1), LEGEND_W, legend_h, busy)
+    if corner is None:
+        corner = (x0 + 6, y1)
+        y1 += legend_h
+        x1 = max(x1, x0 + LEGEND_W + 12)
     w, h = x1 - x0, y1 - y0
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {w:.0f} {h:.0f}" '
            f'width="{w:.0f}" height="{h:.0f}" font-family="D-DIN, DejaVu Sans, sans-serif">',
@@ -470,18 +493,16 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
             return base, ' stroke-dasharray="7 5"'
         return (ls.POWER_RED if link.kind == "power" else ls.LOGIC_BLUE), ""
 
-    nums = numbers(system)
     bubbles = []
     for link in links:
         colour, dash = colour_of(link)
         if link.status != ls.PLACEHOLDER and ls.link_health(link, live) in (ls.STALE, ls.WAITING):
             dash = ' stroke-dasharray="2 3"'          # its board link is not seen now: dotted, as on main
-        points = ls.route(system, link)
-        path = " ".join(f"{x:.0f},{y:.0f}" for x, y in points)
+        path = " ".join(f"{x:.0f},{y:.0f}" for x, y in routes[id(link)])
         if id(link) not in drawn:
             dash += f' opacity="{DIM_OPACITY}"'
         else:
-            bubbles.append((_label_at(points), nums[id(link)], colour))
+            bubbles.append((spots[id(link)], nums[id(link)], colour))
         out.append(f'<polyline points="{path}" fill="none" stroke="{colour}" stroke-width="2.5"{dash} '
                    f'data-link="{_esc(link.src)}-{_esc(link.dst)}-{link.kind}"/>')
     for link, here, hidden, start, stub, label in stub_paths:
@@ -493,15 +514,16 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         if label:
             anchor = "end" if ex < start[0] else "start"
             dx = -4 if anchor == "end" else 4
-            out.append(f'<text x="{ex + dx:.0f}" y="{ey - 4:.0f}" font-size="10" fill="{ls.DIM}" '
+            out.append(f'<text x="{ex + dx:.0f}" y="{ey - 4:.0f}" font-size="{LABEL_SIZE}" fill="{ls.DIM}" '
                        f'text-anchor="{anchor}" data-hidden="{_esc(hidden)}">{_esc(label)}</text>')
-    if "power" in LAYER_LINKS[filters.layer]:       # no power link recorded: say so, never guess one
-        for device in no_power(system, v.core):
-            d = system.devices[device]
-            y = d.y + d.h // 2
-            out.append(f'<polyline points="{d.x + d.w},{y} {d.x + d.w + 30},{y}" fill="none" '
-                       f'stroke="{ls.POWER_RED}" stroke-width="2" stroke-dasharray="7 5" data-nopower="{_esc(device)}"/>')
-            out.append(f'<text x="{d.x + d.w + 4}" y="{y - 5}" font-size="10" fill="{ls.POWER_RED}">power ?</text>')
+    for device, (left, top, _right, bottom) in unpowered.items():
+        d = system.devices[device]
+        beside = left == d.x + d.w                   # a dashed end beside the box, or below it
+        end = f"{left + 30},{bottom - 2}" if beside else f"{left},{bottom}"
+        out.append(f'<polyline points="{left},{bottom - 2 if beside else top} {end}" fill="none" '
+                   f'stroke="{ls.POWER_RED}" stroke-width="2" stroke-dasharray="7 5" data-nopower="{_esc(device)}"/>')
+        out.append(f'<text x="{left + 4}" y="{bottom - (7 if beside else 4)}" font-size="{LABEL_SIZE}" '
+                   f'fill="{ls.POWER_RED}">power ?</text>')
     neighbours = set(v.neighbours)
     for device in system.devices.values():
         if device.id not in shown:
@@ -517,8 +539,9 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         out.append(f'<rect x="{device.x}" y="{device.y}" width="{device.w}" height="{device.h}" rx="6" '
                    f'fill="{fill}" stroke="{stroke}" stroke-width="{width}"{dash}/>')
         title_colour = ls.PLACEHOLDER_GREY if device.status == ls.PLACEHOLDER else ls.INK
-        out.append(f'<text x="{device.x + 8}" y="{device.y + 17}" font-size="13" font-weight="bold" '
-                   f'fill="{title_colour}">{_esc(device.title)}</text>')
+        title, size = _title(device.title, device.w)
+        out.append(f'<text x="{device.x + 8}" y="{device.y + 18}" font-size="{size}" font-weight="bold" '
+                   f'fill="{title_colour}">{_esc(title)}</text>')
         if device.id in neighbours:
             n = v.more.get(device.id, 0)
             second = "one step out" + (f" · {n} more hidden" if n else "")
@@ -533,35 +556,68 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         if part:
             second = part
         colour = ls.EDGES[state] if device.status != ls.PLACEHOLDER and device.id not in neighbours else ls.DIM
-        out.append(f'<text x="{device.x + 8}" y="{device.y + 34}" font-size="11" fill="{colour}">'
+        out.append(f'<text x="{device.x + 8}" y="{device.y + 35}" font-size="11" fill="{colour}">'
                    f'{_esc(_fit(second, device.w))}</text>')
         out.append("</g>")
     for (bx, by), number, colour in bubbles:           # wire numbers on top, as the Wiring drawings had
-        out.append(f'<g data-wire="{number}"><rect x="{bx - 14:.0f}" y="{by - 9:.0f}" width="28" height="17" rx="8" '
+        out.append(f'<g data-wire="{number}"><rect x="{bx - BUBBLE_W / 2:.0f}" y="{by - BUBBLE_H / 2:.0f}" '
+                   f'width="{BUBBLE_W}" height="{BUBBLE_H}" rx="7" '
                    f'fill="#FFFFFF" stroke="{colour}" stroke-width="1.5"/>'
                    f'<text x="{bx:.0f}" y="{by + 4:.0f}" font-size="11" fill="{colour}" font-weight="bold" '
                    f'text-anchor="middle">{number}</text></g>')
-    out.append(_legend_svg(legend, x0 + 10, legend_top + 4))
+    out.append(_legend_svg(legend, corner[0], corner[1]))
     out.append("</svg>")
     return "\n".join(out)
 
 
-LEGEND_ROW = 15
-LEGEND_W = 240
+LEGEND_ROW = 16
+LEGEND_W = 212
+BUBBLE_W, BUBBLE_H = 28, 15              # a wire's number
+Rect = Tuple[float, float, float, float]          # x0, y0, x1, y1
 
 
-def legend_rows(layer: str) -> List[Tuple[str, str, str]]:
-    """(colour, style, text) for the key: line kinds for the layer, then the live colours."""
+def _rect(a: Tuple[float, float], b: Tuple[float, float]) -> Rect:
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+
+
+def _overlap(a: Rect, b: Rect, gap: float = 0.0) -> bool:
+    return a[0] < b[2] + gap and b[0] < a[2] + gap and a[1] < b[3] + gap and b[1] < a[3] + gap
+
+
+def _power_spot(d: ls.Device, boxes: Sequence[ls.Device]) -> Rect:
+    """Where "power ?" goes: right of the box, or below it when another device is in the way."""
+    middle = d.y + d.h // 2
+    right = (d.x + d.w, middle - 16, d.x + d.w + 60, middle + 2)
+    if any(_overlap(right, (b.x, b.y, b.x + b.w, b.y + b.h)) for b in boxes if b.id != d.id):
+        return (d.x + d.w - 64, d.y + d.h, d.x + d.w - 4, d.y + d.h + 20)
+    return right
+
+
+def _free_corner(page: Rect, width: float, height: float, busy: Sequence[Rect]) -> Optional[Tuple[float, float]]:
+    """The top left of a ``width`` x ``height`` space in a corner of ``page`` that touches nothing, or None."""
+    x0, y0, x1, y1 = page
+    for x in (x0 + 6, x1 - width - 6):
+        for y in (y1 - height - 4, y0 + 4):
+            spot = (x, y, x + width, y + height)
+            if x >= x0 and y >= y0 and spot[2] <= x1 and spot[3] <= y1 and not any(_overlap(spot, b, 4) for b in busy):
+                return (x, y)
+    return None
+
+
+def legend_rows(layer: str, stubs: bool = False) -> List[Tuple[str, str, str]]:
+    """(colour, style, text) for the key: line kinds for the layer, then the live colours, then the stubs
+    (only when the drawing has some)."""
     rows: List[Tuple[str, str, str]] = []
     if "power" in LAYER_LINKS[layer]:
         rows.append((ls.POWER_RED, "", "power"))
     if "logic" in LAYER_LINKS[layer]:
         rows.append((ls.LOGIC_BLUE, "", "logic / data"))
-    rows.append((ls.PLACEHOLDER_GREY, "7 5", "dashed: PLACEHOLDER, not known yet"))
-    rows.append((ls.PLACEHOLDER_GREY, "2 3", "dotted: its board link is not seen now"))
+    rows.append((ls.PLACEHOLDER_GREY, "7 5", "dashed: PLACEHOLDER"))
+    rows.append((ls.PLACEHOLDER_GREY, "2 3", "dotted: board link not seen now"))
     for state in (ls.OK, ls.STALE, ls.FAULT, ls.WAITING, ls.UNWATCHED):
         rows.append((ls.EDGES[state], "box", ls.HEALTH_WORDS[state]))
-    rows.append((ls.DIM, "text", "→ name (hidden): filtered out, click to show"))
+    if stubs:
+        rows.append((ls.DIM, "text", "→ name (hidden): click to show"))
     return rows
 
 
@@ -576,19 +632,25 @@ def _legend_svg(rows: Sequence[Tuple[str, str, str]], x: float, y: float) -> str
             dash = f' stroke-dasharray="{style}"' if style else ""
             parts.append(f'<line x1="{x:.0f}" y1="{ty - 4:.0f}" x2="{x + 22:.0f}" y2="{ty - 4:.0f}" stroke="{colour}" '
                          f'stroke-width="2.5"{dash}/>')
-        parts.append(f'<text x="{x + 30:.0f}" y="{ty:.0f}" font-size="11" fill="{ls.INK}">{_esc(text)}</text>')
+        parts.append(f'<text x="{x + 30:.0f}" y="{ty:.0f}" font-size="12" fill="{ls.INK}">{_esc(text)}</text>')
     parts.append("</g>")
     return "".join(parts)
 
 
-def _label_at(points: Sequence[Tuple[float, float]]) -> Tuple[float, float]:
-    """Middle of the longest segment (where the Wiring drawings put a wire's number)."""
-    best, length = (points[0], points[-1]), -1.0
-    for a, b in zip(points, points[1:]):
-        size = abs(a[0] - b[0]) + abs(a[1] - b[1])
-        if size > length:
-            best, length = (a, b), size
-    (ax, ay), (bx, by) = best
+def _label_at(points: Sequence[Tuple[float, float]], taken: Sequence[Rect] = ()) -> Tuple[float, float]:
+    """Where a wire's number goes: the middle of its longest segment (as the Wiring drawings had it), or the
+    nearest place along the wire that covers no device and no other number. The middle when there is none."""
+    segments = sorted(zip(points, points[1:]), key=lambda s: -(abs(s[0][0] - s[1][0]) + abs(s[0][1] - s[1][1])))
+    if not segments:
+        return points[0]
+    for (ax, ay), (bx, by) in segments:
+        for step in range(19):                         # the middle first, then further out on both sides
+            f = 0.5 + (step + 1) // 2 * 0.05 * (1 if step % 2 else -1)
+            x, y = ax + (bx - ax) * f, ay + (by - ay) * f
+            spot = (x - BUBBLE_W / 2, y - BUBBLE_H / 2, x + BUBBLE_W / 2, y + BUBBLE_H / 2)
+            if not any(_overlap(spot, t) for t in taken):
+                return (x, y)
+    (ax, ay), (bx, by) = segments[0]
     return ((ax + bx) / 2, (ay + by) / 2)
 
 
@@ -596,6 +658,15 @@ def no_power(system: ls.System, devices: Iterable[str]) -> List[str]:
     """The devices with no power link at all in kitt-system.toml (their supply is not recorded)."""
     powered = {d for link in system.links if link.kind == "power" for d in (link.src, link.dst)}
     return [d for d in devices if d not in powered]
+
+
+def _title(text: str, width: int) -> Tuple[str, int]:
+    """A device's name and the largest size (15 to 12) at which it fits its box; cut with … when none does."""
+    for size in (15, 14, 13, 12):
+        if len(text) * size * 0.61 <= width - 14:
+            return text, size
+    most = max(4, int((width - 14) / (12 * 0.61)))
+    return text[: most - 1] + "…", 12
 
 
 def _fit(text: str, width: int, size: int = 11) -> str:
