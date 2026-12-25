@@ -40,6 +40,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R34 | Host: "include somewhere how many simulations were run, how the dispatcher works. set routes vs random routes vs dispatcher time for beer and laps of other trains per hour per phase (1:87 km distance travelled)". Pages with the number of simulations, how the dispatcher works, and the three ways of running per phase. | | | |
 | R35 | Host: "look at a third delivery train for phase 3 if that would help at all. our study needs to consider the multiple fridges and elevator combinations. I want a fully fully optimized design for beer delivery time and project cost. per phase too". Optimized design per phase: beer trains, fridges, elevators, track, against price. | | | |
 | R36 | Host: "need to really look hard at what's required to run a siding off one mega and include this in the options". One controller per siding as a priced option. | | | |
+| R37 | Host about tuning and training the dispatcher: "make sure this is in the report". One page: how it was tuned and trained, and both versions against today's dispatcher on orders never seen; if training does not help, the page says so. | | | |
 
 ## R1: how the units are written
 
