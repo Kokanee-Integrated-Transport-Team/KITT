@@ -106,7 +106,7 @@ rails = [(61.17, 68.83, y) for y in (2.5, 7.4, 11.6, 15.2)] + [(71.17, 78.8, y) 
 for i, (x0, x1, y) in enumerate(rails, 1):
     a.plot([X(x0), X(x1)], [Y(y)] * 2, color=GRN, lw=3.2, zorder=3)
     a.text(X(x0 + .5), Y(y) + (60 if i != 12 else -190), f"R{i}", color=GRN, fontweight="bold", fontsize=10)
-for x, y, t in ((72.3, 1.5, "A, fridge and lift"), (74.3, 8.9, "B, lift"), (62.0, 5.2, "LOUNGE"), (71.6, 11.2, "WELLNESS\nROOM"), (54.5, 22.5, "KITCHEN"), (73.8, 18.2, "POOL TABLE")):
+for x, y, t in ((72.3, 1.5, "A, fridge and lift"), (74.3, 8.9, "B, lift"), (62.0, 5.2, "LOUNGE"), (71.6, 9.9, "WELLNESS\nROOM"), (54.5, 22.5, "KITCHEN"), (73.8, 18.2, "POOL TABLE")):
     a.text(X(x), Y(y), t, fontsize=8.5, color="#555")
 lead(a, "hatch 1", (X(69.1), Y(2.5)), (X(66.3), Y(-0.9)))
 lead(a, "hatch 2", (X(77.36), Y(14.35)), (X(82.4), Y(14.35)))
