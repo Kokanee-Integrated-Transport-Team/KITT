@@ -32,6 +32,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R26 | host, 08:59 UTC 2026-12-25 (01:59 Vancouver 2026-12-25, UTC-7) | RONALD is written R.O.N.A.L.D. everywhere; the first time with its meaning: Railway Operations Network for Automated Lager Delivery | every page that names it, drawings too | in work for draft 4 |
 | R27 | host, 08:59 UTC 2026-12-25 (01:59 Vancouver 2026-12-25, UTC-7) | The Columbia Brewery: hut 0, the central control enclosure (concept on branch `feature/control-enclosure`; flowylinds works on it, nothing newer pushed) | new, after the lifts | in work for draft 4 |
 | R28 | host, 09:07 UTC 2026-12-25 (02:07 Vancouver 2026-12-25, UTC-7) | Millimetres rounded to nominal sizes, as for duct and pipe ('round SI units mm how you would for duct or pipe sizes'); exact only where the fit depends on it | every page and drawing | in work for draft 4 |
+| R29 | Host: "COLOURS TOO CLOSE" on the arrows of the message sequence page (dark grey and blue). Done in the source: USB green, track blue, network cable grey dotted, lift cable orange dashed. Before the final PDF: look at every other drawing for dark grey next to blue (test table and unattended pages first, then the flattened pictures). | | | |
 
 ## R1: how the units are written
 
