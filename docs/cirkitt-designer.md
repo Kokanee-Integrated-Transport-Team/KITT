@@ -754,7 +754,7 @@ runs a selected part of the design: a supply, its wires, its loads. On the canva
 - **Animated current**: dots move along each wire at a speed that grows with the current (log scale,
   so 5 mA and 3 A are both visible), in the direction of conventional current. A speed slider, and a
   pause.
-- **Colour mode** (toggle): *as built* (real insulation colours) · *voltage* (Falstad: green for
+- **Colour mode** (toggle): *insulation* (the recorded or planned insulation colours) · *voltage* (Falstad: green for
   positive, red for negative, grey near 0 V, shading by level) · *current* (thickness and heat
   colour vs the gauge's rating: a wire near its limit glows amber, over it red) · *logic* (Logisim:
   bright green high, dark green low, blue floating, red conflict).
