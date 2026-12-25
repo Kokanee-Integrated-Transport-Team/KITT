@@ -272,6 +272,9 @@ class ScreenTests(unittest.TestCase):
         model = cgui.Model(ls.DEFAULT_SYSTEM)
         model.reload()
         self.assertIn("- wire current: OK if built as planned.", "\n".join(model.wire_details("W001")))
+        for verdict in (cc.FAIL, cc.WARN):
+            model.wire_rows = [cc.Result("W001 a -> b", "wire current", verdict, "Too much.", planned=True)]
+            self.assertIn(f"- wire current: {verdict} as planned.", "\n".join(model.wire_details("W001")))
 
     def test_a_planned_ok_sorts_before_an_ok(self) -> None:
         order = cgui.VERDICT_ORDER
