@@ -122,6 +122,22 @@ class CarFirst(unittest.TestCase):
         self.assertEqual((car.run, r.last.advice[car.name].go), (0.0, False))
         self.assertIn("reversing test", r.last.advice[car.name].reason)
 
+    def test_car_first_is_never_fast_whatever_the_train(self):
+        # a long train runs at 30 scale mph where the track allows it, but not when it is reported as running car first
+        fastest = {}
+        for car_first in (False, True):
+            r = railway(">>>>", 3)
+            car = next(c for c in r.cars if c.name == "FREIGHT-01")
+            car.car_first = car.reverse_tested = car_first
+            fastest[car_first] = 0.0
+            while r.now < 400 and not r.unsafe:
+                r.step()
+                fastest[car_first] = max(fastest[car_first], r.last.advice[car.name].mph)
+            self.assertEqual(r.unsafe, [])
+        self.assertGreater(fastest[False], 25)
+        self.assertGreater(fastest[True], 10)
+        self.assertLessEqual(fastest[True], tp.Settings().car_first_mph)
+
 
 class WhichTrain(unittest.TestCase):
     """One beer train stands loaded at D, the other one empty at loading."""

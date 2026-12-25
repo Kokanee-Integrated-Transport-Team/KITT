@@ -1385,14 +1385,21 @@ class RightOfWayGate(Permission):
                  turnouts: Mapping[str, Optional[str]], ir_clear: Mapping[str, Optional[bool]],
                  delivering: Iterable[str] = (), meets: Sequence[rw.Meet] = (), halt: Optional[str] = None) -> None:
         self.track, self.topo = track, rw.Topology(signals)
-        self.reports = {t.name: t for t in trains}
-        self.occupancy, self.turnouts, self.ir_clear = dict(occupancy), dict(turnouts), dict(ir_clear)
-        self.delivering, self.halt = frozenset(delivering), halt
+        self.reports: Dict[str, TrainReport] = {}
+        self.occupancy, self.turnouts, self.ir_clear = {}, {}, {}     # type: Dict[str, str], Dict[str, Any], Dict[str, Any]
+        self.delivering, self.halt = frozenset(), halt                 # type: FrozenSet[str], Optional[str]
         self.taken: Dict[str, str] = {}
-        now = self._plan({}, {}, self.turnouts, tuple(meets))
-        self.meets: Tuple[rw.Meet, ...] = now.meets
-        self.halted = now.halt
+        self.meets: Tuple[rw.Meet, ...] = ()
         self.questions = 0
+        try:
+            self.reports = {t.name: t for t in trains}
+            self.occupancy, self.turnouts, self.ir_clear = dict(occupancy), dict(turnouts), dict(ir_clear)
+            self.delivering = frozenset(delivering)
+            now = self._plan({}, {}, self.turnouts, tuple(meets))
+            self.meets = now.meets
+            self.halted = now.halt
+        except Exception as exc:                           # a report right of way cannot read: every train stops
+            self.halted = f"Right of way cannot read the reports ({type(exc).__name__}: {exc}): every train holds"
 
     def _plan(self, asking: Mapping[str, Step], extra: Mapping[str, str], turnouts, meets) -> rw.Plan:
         trains = []
@@ -1886,7 +1893,7 @@ class TrafficPlanner:
                       past and not (g and g.section == w.path[-1][0] and w.order and not w.order.stage % 2),
                       .06 if turn else 0.0, lap, weight, avoid,
                       None if w.order or beer or free or picks and orders else outside, outside, long, t.pace,
-                      t.car_first, min(s.long_top, t.top) if long and track.fast_long else 0.0, self._rank(w),
+                      t.car_first, min(s.long_top, t.top) if long and track.fast_long and not t.car_first else 0.0, self._rank(w),
                       self._rank(w, w.order is None) if beer and track.loading else None)
 
     def _cap(self, w: _Work, orders: int) -> float:
@@ -2201,9 +2208,20 @@ class TrafficPlanner:
             return self._propose(snap, last, permission)
         except Exception as exc:                           # any mistake in the planner: nobody is left without a rule
             why = f"The traffic planner went wrong ({type(exc).__name__}: {exc}). Every train holds."
-            old = last or Proposal(0.0, {}, False)
-            return replace(old, now=snap.now, valid=False, notices=(why,),
-                           advice={t.name: Advice(t.name, False, why, speed_step=0) for t in snap.trains})
+            old = last if isinstance(last, Proposal) else Proposal(0.0, {}, False)
+            # every train of this report that can be named, and every train of the proposal before: the report itself
+            # may be what cannot be read
+            names: List[Any] = []
+            for source in (lambda: [t.name for t in snap.trains], lambda: list(old.advice), lambda: list(old.paths)):
+                try:
+                    for name in source():
+                        hash(name)
+                        if name not in names:
+                            names.append(name)
+                except Exception:
+                    pass
+            return replace(old, now=getattr(snap, "now", old.now), valid=False, notices=(why,),
+                           advice={n: Advice(n, False, why, speed_step=0) for n in names})
 
     def _propose(self, snap: Snapshot, last: Optional[Proposal], permission: Permission) -> Proposal:
         s, track = self.settings, self.track
@@ -2459,6 +2477,8 @@ class TrafficPlanner:
         """The speed a train may run at in ``section``: the one the plan counts on."""
         t, s = w.report, self.settings
         most = self._cap(w, orders)
+        if t.car_first:                                    # car first is never fast, whatever the train and the track
+            return most
         if t.length > 60 and self.track.fast_long and s.long_top:
             return max(most, min(s.long_top, t.top)) if section in self.track.fast_long else most
         return most

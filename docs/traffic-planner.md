@@ -109,6 +109,7 @@ reversing districts, which are designed on paper and not built.
 | A report makes no sense (a place that does not exist, a length of 0, two trains with one address) | every train holds, with the reason |
 | An order makes no sense | that order is left out, with a notice |
 | An error in the planner itself | every train holds, with the reason |
+| A report that cannot be read at all, by the planner or by right of way | every train of the plan before holds, with the reason |
 | A detection does not come | every train holds until a person says where the train is |
 | A train is seen where it has no permission to be | every train holds, there is a notice, and the plan is made again from where it is now |
 | Right of way refuses | the train holds, the plan is made again |
@@ -158,6 +159,9 @@ orders go to B (wellness room), half to D (Port of Vancouver). Minutes from orde
 | **Proposals 1 to 4** | 64 | **2.0 / 2.2 / 2.2** | **100 %** | 100 % | 2 s | 2.4 / 2.7 |
 
 - With proposals 1 to 4 the control program does what the map page shows: 1.5 / 2.3 / 4.9 min, 98.4 % without waiting for a long train.
+- The tables leave out one more set of starting places that was also run with the final code. With it, proposals 1 to 4 give
+  96 beers, 2.0 / 2.2 / 4.6 min, 98 % that never stand and a longest stand of 46 s, and proposals 1 to 3 a longest stand of 63 s.
+  The other rows change little.
 - **Without them one beer in four still stands**, and the slowest tenth takes 6.7 min or more in place of 2.2. The new rules of the planner
   alone cannot make up for that.
 - With the default settings the times are only a little better than before, because nothing waits at D: that way alone takes about 5 min.

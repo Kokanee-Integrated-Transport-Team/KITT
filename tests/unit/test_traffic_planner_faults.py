@@ -148,6 +148,29 @@ class BadInput(unittest.TestCase):
         gate.reports.pop("BEER-01")
         self.assertEqual(dict(self.r.planner.propose(taken, q, gate).faults), {})
 
+    def test_a_report_that_cannot_be_read_at_all_still_holds_every_train(self):
+        good = self.r.snapshot()
+        names = {t.name for t in good.trains}
+        for trains in (None, 5, (None,) + good.trains[1:], ({},), (replace(good.trains[0], name=["BEER-01"]),) + good.trains[1:]):
+            with self.subTest(trains=str(trains)[:40]):
+                p = self.propose(replace(good, trains=trains))
+                self.assertEqual(set(p.advice), names)                # the trains of the proposal before are not forgotten
+                self.assertFalse(p.valid or any(a.go for a in p.advice.values()))
+                self.assertIn("went wrong", p.notices[0])
+        p = self.r.planner.propose(None, self.r.last, self.r.permission(good))
+        self.assertEqual((set(p.advice), any(a.go for a in p.advice.values())), (names, False))
+
+    def test_a_report_right_of_way_cannot_read_stops_every_train(self):
+        good = self.r.snapshot()
+        for change in ({"cab": None}, {"cab": "645"}, {"kind": 7}, {"head": ("WT",)}, {"head": 7}, {"name": ["BEER-01"]}):
+            with self.subTest(change):
+                trains = (replace(good.trains[0], **change),) + good.trains[1:]
+                gate = self.r.permission(replace(good, trains=trains))          # it must not fail here, before any plan
+                self.assertIn("every train holds", gate.halted)
+                p = self.r.planner.propose(replace(good, trains=trains), self.r.last, gate)
+                self.assertFalse(any(a.go for a in p.advice.values()), p.advice)
+                self.assertGreaterEqual(len(p.advice), 3)
+
     def test_an_error_inside_holds_every_train(self):
         good = self.r.snapshot()
 
