@@ -15,7 +15,7 @@ NOTE = ("Not for construction. All sizes are estimates (E): nothing is measured 
         "owners and riley316 (D-536); the mechanics are riley316's to agree.")
 
 RAIL, DECK_TOP, DECK_BOT = 2300, 2285, 2267          # from the track supports draft (PR #289)
-CLEAR_TOP = RAIL + 100                               # 100 mm clear above the rail (Ron's start value)
+CLEAR_TOP = RAIL + 110                               # 110 mm clear above the rail (proposed; Ron's start value 100)
 WALL = 117.5                                         # 92.1 mm stud + two 12.7 mm boards
 LAP, PARK, JAMB, GUIDE = 20, 75, 20, 40              # panel lap each side, overlap when open, jamb, guide depth
 CAN_W, CAN_H = 66, 80                                # loaded car with the can on its side (D-671 (3))
@@ -89,11 +89,11 @@ def room_face(a, h):
         a.add_patch(Circle((x, 2215), d / 2, fc="white", ec="#222", lw=0.7))
         a.text(x, 2215, name, ha="center", va="center", fontsize=7, fontweight="bold")
     # dimensions
-    dim(a, -o, 2560, o, 2560, f"clear {h['clear_w']:.0f}", 4)
-    dim(a, o, 2610, p0, 2610, f"{PARK} overlap", 4)
-    dim(a, p0, 2610, p0 + pw, 2610, f"panel {pw:.0f}", 4)
-    dim(a, -o - JAMB, 2660, drive, 2660, f"frame about {drive + o + JAMB:.0f} along the wall", 4)
-    dim(a, -o - 45, RAIL, -o - 45, CLEAR_TOP, "100 clear\nabove rail", -4)
+    dim(a, -o, 2575, o, 2575, f"clear {h['clear_w']:.0f}", 4)
+    dim(a, o, 2625, p0, 2625, f"{PARK} overlap", 4)
+    dim(a, p0, 2625, p0 + pw, 2625, f"panel {pw:.0f}", 4)
+    dim(a, -o - JAMB, 2675, drive, 2675, f"frame about {drive + o + JAMB:.0f} along the wall", 4)
+    dim(a, -o - 45, RAIL, -o - 45, CLEAR_TOP, f"{CLEAR_TOP - RAIL} clear\nabove rail", -4)
     dim(a, -o - 45, DECK_BOT, -o - 45, RAIL, "33 to deck\nunderside", -4)
     a.axhline(RAIL, xmin=0, xmax=0, color="k")
     a.text(-o - h["back_left"] - 10, RAIL, "rail 2300", ha="right", va="center", fontsize=7)
@@ -224,6 +224,96 @@ def sheet(h, fn):
     plt.close(f)
 
 
+def layout_sheet(h, fn):
+    """HW-3: proposed motorized hatch layout (hatch 2 as the example). Drive, clutch, spring and damper are a box:
+    they are riley316's to choose."""
+    o = h["clear_w"] / 2
+    pw = h["clear_w"] + 2 * LAP
+    p0 = o + PARK
+    fend = p0 + pw + JAMB
+    f = plt.figure(figsize=(16, 10))
+    g = f.add_gridspec(2, 2, width_ratios=[1.3, 1], height_ratios=[1.15, 0.85], wspace=0.08, hspace=0.18)
+    a1, a2, a3 = f.add_subplot(g[0, 0]), f.add_subplot(g[0, 1]), f.add_subplot(g[1, :])
+    view(a1, "A. Room face, panel shown part-way closed (proposed)")
+    # frame and guides
+    box(a1, -o - JAMB - 12, DECK_BOT - 37, fend + o + JAMB + 12, 37, "#cfcfcf")
+    box(a1, -o - JAMB - 12, CLEAR_TOP, fend + o + JAMB + 12, GUIDE, "#cfcfcf")
+    box(a1, -o - JAMB - 12, DECK_BOT, JAMB, CLEAR_TOP - DECK_BOT, "#cfcfcf")
+    box(a1, -o - 12, DECK_BOT, 12, CLEAR_TOP - DECK_BOT, "#f2b8b5", ec=RED)          # contact edge on the jamb
+    box(a1, fend - JAMB, DECK_BOT, JAMB, CLEAR_TOP - DECK_BOT, "#cfcfcf")
+    box(a1, fend, DECK_BOT - 37, 60, CLEAR_TOP + GUIDE - DECK_BOT + 37, "#bdbdbd")
+    a1.text(fend + 30, (DECK_BOT + CLEAR_TOP) / 2, "drive,\nclutch,\nspring,\ndamper\n(riley316)", ha="center", va="center", fontsize=6.5)
+    box(a1, -o, DECK_BOT, 2 * o, CLEAR_TOP - DECK_BOT, "white", lw=1.0)
+    for cx in h["tracks_room"]:
+        car(a1, cx, h["swing"])
+    x_edge = -o + 0.45 * 2 * o
+    box(a1, x_edge, DECK_BOT - 10, pw, CLEAR_TOP - DECK_BOT + 20, "#e7eef7", ec=BLUE, lw=0.9, alpha=0.85)
+    a1.annotate("", (x_edge - 4, RAIL + 160), (x_edge + 60, RAIL + 160), arrowprops=dict(arrowstyle="-|>", color=BLUE))
+    a1.text(x_edge + 64, RAIL + 160, "closing, 50 mm/s or less", color=BLUE, va="center", fontsize=7)
+    # switches, magnet, hard stop, pocket guard
+    box(a1, -o - JAMB - 12 - 22, CLEAR_TOP + 5, 18, 22, "#ffffff")
+    lead(a1, "CLOSED switch at the hard stop", (-o - JAMB - 25, CLEAR_TOP + 16), (-o - 200, CLEAR_TOP + 95), "left")
+    box(a1, -o - JAMB - 12 - 22, DECK_BOT + 20, 18, 60, "#5b5b5b")
+    lead(a1, "magnet (K-MAG), holds at the hard stop", (-o - JAMB - 25, DECK_BOT + 50), (-o - 200, DECK_BOT - 70), "left")
+    lead(a1, "contact edge on the fixed jamb;\npanel stops a gap g short of it", (-o - 6, RAIL + 40), (-o - 200, RAIL + 60), "left")
+    for k, yy in enumerate((CLEAR_TOP + 8, CLEAR_TOP + 30)):
+        box(a1, fend - JAMB - 20, yy, 18, 16, "#ffffff")
+    lead(a1, "OPEN-A and OPEN-B, separate actuators,\nmade only with the panel fully back", (fend - 30, CLEAR_TOP + 30), (fend - 180, CLEAR_TOP + 115), "left")
+    box(a1, o, DECK_BOT - 10, 8, CLEAR_TOP - DECK_BOT + 20, "#8c6d46", lw=0.4)
+    lead(a1, "pocket guard (brush) at the pocket mouth", (o + 4, DECK_BOT + 10), (o + 30, DECK_BOT - 80), "left")
+    dim(a1, o, CLEAR_TOP + GUIDE + 150, p0, CLEAR_TOP + GUIDE + 150, f"{PARK} overlap", 4)
+    a1.set_xlim(-o - 260, fend + 80)
+    a1.set_ylim(DECK_BOT - 130, CLEAR_TOP + GUIDE + 200)
+
+    view(a2, "B. Plan at rail height: a curtain on each face")
+    rw = h["rough_w"]
+    box(a2, -420, -WALL, 420 - rw / 2, WALL, BOARD, lw=0.5)
+    box(a2, rw / 2, -WALL, 420 - rw / 2 + 300, WALL, BOARD, lw=0.5)
+    box(a2, -o - JAMB - 12, 0, fend + o + JAMB + 72, GUIDE, "#cfcfcf", lw=0.6)
+    box(a2, -o, 0, 2 * o, GUIDE, "white", ec="none")
+    a2.plot([x_edge, x_edge + pw], [GUIDE / 2, GUIDE / 2], color=BLUE, lw=2.2)
+    for yy, lbl in ((GUIDE + 25, "curtain, room face"), (-WALL - 45, "curtain, other face")):
+        a2.plot([-o - 30, o + 30], [yy, yy], color=RED, lw=1.2, ls=(0, (2, 2)))
+        a2.text(o + 40, yy, lbl, color=RED, va="center", fontsize=7)
+        for xx in (-o - 30, o + 30):
+            box(a2, xx - 6, yy - 6, 12, 12, "#f2b8b5", ec=RED, lw=0.6)
+    for xr, xl in zip(h["tracks_room"], h["tracks_lounge"]):
+        dx = (xl - xr) / (GUIDE / 2 + WALL)
+        ty = h.get("turnout_y") or 300
+        for sgn in (-8.25, 8.25):
+            a2.plot([xr - dx * (ty - GUIDE / 2) + sgn, xr + dx * (GUIDE / 2 + WALL + 200) + sgn], [ty, -WALL - 200], color="#111", lw=0.7)
+    a2.text(400, 200, h["room_label"], ha="right", fontsize=8, fontweight="bold")
+    a2.text(400, -WALL - 160, h["other_label"], ha="right", fontsize=8, fontweight="bold")
+    a2.set_xlim(-420, 720)
+    a2.set_ylim(-WALL - 210, 310)
+
+    view(a3, "C. Closing, after Ron's 5.3 steps 1 and 2 (proposed; times for hatch 2)")
+    a3.set_aspect("auto")
+    rows = [("all track", [(0, 0.2, "#999999", ""), (0.2, 12, "#dddddd", "dead (the cut takes up to 0.2 s)")]),
+            ("wait t_w", [(0.2, 1.7, "#f3e3b5", "t_w 1.5 s (run-on about 1 s)")]),
+            ("motor feed", [(1.7, 8.6, "#cfe0f3", "allowed; panel at 50 mm/s")]),
+            ("panel edge", [(1.7, 3.2, "#e7eef7", "75 mm overlap"), (3.2, 8.6, "#b9cde6", "in the opening, then CLOSED at about 8.6 s")]),
+            ("close timer", [(1.7, 12.1, "#f2b8b5", "cuts the feed and latches if CLOSED is not made by about 12.1 s")])]
+    for i, (name, segs) in enumerate(rows):
+        y = len(rows) - i
+        a3.text(-0.2, y, name, ha="right", va="center", fontsize=8)
+        for x0, x1, c, t in segs:
+            a3.add_patch(R((x0, y - 0.3), x1 - x0, 0.6, facecolor=c, edgecolor="#444", lw=0.5))
+            a3.text(x0 + 0.08, y, t, va="center", fontsize=7)
+    for t in range(0, 13):
+        a3.text(t, 0.25, f"{t} s", ha="center", fontsize=7, color=GREY)
+        a3.plot([t, t], [0.45, 0.55], color=GREY, lw=0.5)
+    a3.set_xlim(-2.2, 12.8)
+    a3.set_ylim(0, len(rows) + 0.7)
+    f.suptitle("HW-3  Motorized hatch, proposed layout (hatch 2 as the example): only what does not wait for riley316",
+               x=0.02, y=0.985, ha="left", fontsize=13, fontweight="bold")
+    f.text(0.02, 0.028, "Wiring, relay names, stops and resets: Ron's lift and hatch design 4.2 and 5.3 and stop design 2 and 3. "
+           "What the motor needs from that wiring: W1 to W9 in docs/wall-hatches.md section 7. Values are assumed (A).", fontsize=8)
+    f.text(0.02, 0.012, NOTE, fontsize=8, color="#444")
+    f.savefig(os.path.join(HERE, fn), bbox_inches="tight", metadata={"Date": None})
+    plt.close(f)
+
+
 # Swing allowance on the inside of a curve for the can car (0.14 m truck centres) or an 85 ft car's ends
 # (0.30 m body, 0.21 m truck centres) at the 0.46 m (18 in) minimum radius: about 6 mm for the can, 12 mm for the
 # 85 ft car's ends on a 37 mm body. The can car governs: half-width 33 + 6 = 39 mm. Rounded up to 6 mm.
@@ -258,3 +348,4 @@ HATCH2 = dict(
 if __name__ == "__main__":
     sheet(HATCH1, "HW-1-hatch-1-opening.svg")
     sheet(HATCH2, "HW-2-hatch-2-opening.svg")
+    layout_sheet(HATCH2, "HW-3-motorized-hatch-layout.svg")
