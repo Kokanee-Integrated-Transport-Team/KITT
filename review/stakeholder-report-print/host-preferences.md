@@ -49,6 +49,13 @@ Never guess. Every price, size, time or fact comes from a source that can be nam
 **Why:** the host, 2026-12-25, "never guess", after Ron priced Joe's track supports from general knowledge and showed a total of $53,000 built mostly on such figures.
 **How to apply:** estimates are allowed only for small things like wire (the host allowed that) and only with the calculation shown. Before stating a number in chat or in the report, name its source. Do not call something expensive, safe or fast without one. See "ask before shopping" and "respect scopes".
 
+## Never we
+
+Never use "we", "our", "ours" or "us". In the report: neutral wording ("Recommended:", "The layout is not chosen yet"). In messages: say who (Ron, the host, the owners). In chat: "I" for Ron.
+
+**Why:** the host, 2026-12-25: "never use \"we\". and take the \"we\" and \"our\" stuff out of the report."
+**How to apply:** search every page and message for these words before it is shown. The report had none on 2026-12-25 at 15:15; STYLE.md rule 4 forbids it now.
+
 ## No exclamation marks
 
 Never use exclamation marks or interrobangs, in chat replies or in anything written for the host (reports, diagrams, messages).
@@ -63,6 +70,13 @@ The host, 2026-12-25: "THERE IS NO NORMAL DIRECTION. THIS MUST WORK IN EVERY DIR
 **Why:** Ron had called clockwise the "normal direction" and suggested resetting PASS-01 to it, instead of making the layout work both ways.
 
 **How to apply:** trains run, load, deliver, meet and turn either way round, in any mix. Do not solve a problem by forbidding or preferring a direction. Test all mixes of directions, and never write "normal direction".
+
+## No obvious warnings
+
+Leave out warnings such as "nobody should frame to this yet" or "do not build from this" in chat and in messages to the team.
+
+**Why:** the host, 2026-12-25, about a reply to Joe: "we know. we're not doing any construction until things are finalized you don't need to tell us that."
+**How to apply:** say once what a number is based on (which layout, measured or not) and stop. Real safety facts (power, motors, what can hurt a hand) still belong in designs and the report.
 
 ## Nominal mm sizes
 

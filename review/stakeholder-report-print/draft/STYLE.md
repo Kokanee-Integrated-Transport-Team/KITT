@@ -16,7 +16,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 1. Audience: engineers and consultants. Precise nouns, short direct sentences, active or passive as reads best, no filler, no salesmanship, no legalese. **Canadian spelling, always (critical to the host):** colour, centre, metre, labour, defence, licence (noun), license (verb), labelled, travelled, cancelled; with -ize (energize, organize), aluminum, program. Neither American nor British.
 2. Full terms at first use in a section, then the short form. Keep these: hut (turnout controller enclosure), KITT LINK, R.O.N.A.L.D. (with dots; at its first mention in the report: Railway Operations Network for Automated Lager Delivery), block, turnout, frog, consist.
 3. Preferred terms: approximately; constructed, installed; proposed, planned; preliminary; subject to field verification; to be confirmed (TBC); emergency stop (e-stop); de-energized, energized; interlock; occupancy detector (BD20); RFID reader and RFID tag; infrared (IR) beam; power supply; conductor or cable; overcurrent protection; GFCI-protected receptacle; control enclosure (not cupboard); operator (not "a person"); recipient (who takes the beer); recommended (not "our advice"); assumption or allowance (not "guess"); hazard, cause, mitigation, justification.
-4. No first person where a neutral form is as short; "we recommend" is fine. Never "you".
+4. **Never "we", "our", "ours" or "us"** (host): write "Recommended:" or name who. No "I". Never "you". Search every page for these words before a build.
 5. Headings in Title Case. Tables: sentence case, fragments without full stops.
 6. Honest status stays: what is not feasible as drawn, not designed, not tested or not decided is said plainly, in neutral words. Never soften a hazard. Never present a planned measure as existing.
 7. Every length, speed and wire size SI first, IP in brackets.
@@ -32,7 +32,12 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 
 14. **Readable before short** (host: "these need a lot of cleaning up for the report. busy and not intuitive. its okay to use more pages if we need. it's pointless to meet a page count goal if the content is not decipherable"): no page count goal. One question per page, its answer in one sentence below the title, one picture or one table. When a page is busy, split it.
 
-## Section titles (use exactly these)
+15. **Never guess** (host). Every number names its source: measured, quoted, read, calculated from named inputs, simulated, or an assumption given by the host. Without a source it says "not known yet" and who settles it. No total contains a guessed part; show the total of the known parts and list what is missing.
+
+16. **One question, one place.** Pages drawn as pictures have a question as title; the section titles below are for the contents page and for the text pages. Every open question for the owners stands in 78-open-questions and nowhere else; other pages say "see Decisions Required".
+17. **Same thing, same name, same colour.** Loading lift (at A), unloader and wall lift (at B), barrier arm, mark (where the beer car must stand), turnout hut, tag reader, light beam, train detector (occupancy detector in text pages), reversing section (never district), lounge triangle, Fort Langley wye, short link, arrival link, long trains (freight and passenger). On drawings: track on = green, track off = red; wiring = blue, software = grey dashed; new in a phase = green; recommended = green; proposed or added = blue; phase colours only as on the cover.
+
+## Section titles (use exactly these; a page drawn as a picture may have its own question as title)
 | File | Title |
 |---|---|
 | 05-summary | Executive Summary |
@@ -41,6 +46,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 | 12-basis | Basis of Design |
 | 15-overview | System Overview; second page: Outstanding Design Items |
 | 20-layout | Layout and Phasing |
+| 21-test-table | Proposed Test Table Expansion |
 | 22-fridge | The Fridge |
 | 23-elev-load | Loading Lift at A (ELEV-LOAD-01) |
 | 24-elev-unload | Unloader and Wall Lift at B (ELEV-UNLOAD-01) |
@@ -48,19 +54,30 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 | 30-power | Power Distribution |
 | 32-power24 | 24 V Distribution to the Beer-Handling Equipment |
 | 35-incident | The Great Vacuum Disaster of December 2026; second page: Corrective Measures |
-| 38-failsafes | Safety and Fail-Safe Design; third page: Failure Modes and Responses |
+| 38-failsafes | Safety and Fail-Safe Design; last page: Failure Modes and Responses |
 | 40-communication | Communications and Control |
 | 41-fit | Design Coordination Review |
+| 43-lifts | Lift Interlocks, Wall Hatches and Cable Routing |
+| 44-unattended | Operator Call-Out and Automatic Checks |
+| 45-arms | Barrier Arms at the Lifts |
+| 46-backing | Stopping Trains at the Lifts |
+| 47-brewery | Central Control Enclosure: Columbia Brewery |
 | 50-turnout | Turnout Assembly |
 | 60-turnout-signals | Turnout Signals |
 | 64-readers | Train Identification (RFID) |
 | 67-wye | Reversing Sections: Wye and Triangle |
+| 68-turning | Turning Trains: Two Reversing Sections |
 | 70-before-power | Re-Energizing the Test Track |
 | 72-software | Software |
+| 72b-kitt-link | KITT LINK: The Operator Screen |
+| 72c-kitt-link-full | KITT LINK: Full Layout View |
+| 72d-dispatcher | Dispatcher: All Trains Planned Ahead |
+| 73-code | Software: Status and Size |
 | 74-labels | Identification and Labelling |
 | 76-prefab | Prefabrication and Installation |
 | 78-open-questions | Decisions Required |
 | 80-cost | Cost Estimate |
+| 81-layout-study | Layout Study: Which Track to Build |
 | 82-buying | Procurement; second page: Items on Hold |
 | 86-next-steps | The Road to First Beer |
 | 90-glossary | Terms and Abbreviations |
