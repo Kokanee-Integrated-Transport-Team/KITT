@@ -2,13 +2,13 @@
 <h1>Software</h1>
 <p class="lead">The software receives an order, assigns a train and authorizes each movement only when the track ahead is confirmed clear. It is partly written and operates no train at present.</p>
 <h2>Operator Interface: KITT LINK</h2>
-<p>KITT LINK is the screen of R.O.N.A.L.D., the central control system. It accepts orders and displays trains, blocks (track sections) and turnouts. An alarm page is planned, and is required before the first live run. KITT LINK is not a safety device: the planned emergency stops are to be hardwired, so they remain effective if the computer fails.</p>
+<p>KITT LINK is the screen of R.O.N.A.L.D., the central control system. It accepts orders and displays trains, blocks (track sections) and turnouts. An alarm page is written and awaits approval; it is required before the first live run. KITT LINK is not a safety device: the planned emergency stops are to be hardwired, so they remain effective if the computer fails.</p>
 <h2>Train Control Rules</h2>
 <ul><li><b>Delivery priority.</b> Trains on a delivery take precedence, oldest order first. Track already reserved for another train is not reassigned, because reassignment increased the longest delivery time in simulation.</li>
 <li><b>One train per block.</b> A train enters a block only when it is confirmed clear. A missing report counts as occupied, so that a failed sensor or cable results in a stop.</li>
 <li><b>Maximum of two trains on the wellness loop.</b> Simulation showed that three trains can block each other there permanently. The limit is not yet in the control software.</li></ul>
 <h2>Simulation: Map Page</h2>
-<p>The map page simulates train operation in all three phases, including orders, cancellations and delivery times. It is not connected to hardware. The latest 36 test runs, with at most two trains on the wellness loop, recorded no collision and no signal passed at stop. This tests the logic only: sensors and braking distances are to be verified during commissioning.</p>
+<p>The map page simulates train operation in all three phases, including orders, cancellations and delivery times. It is not connected to hardware. The latest 352 test runs, with the new dispatcher, recorded no collision, no signal passed at stop and no undelivered order. This tests the logic only: sensors and braking distances are to be verified during commissioning.</p>
 <h2>Wiring Verification: cirKITT Designer</h2>
 <p>cirKITT Designer, a tool developed for this project, checks wiring on paper before purchase and assembly. Example: the 5&nbsp;V cable of the RFID readers, with a 0.75 A fuse.</p>
 <table><tr><th style="width:28%">Conductor (AWG: wire gauge)</th><th style="width:33%">Result</th><th>Basis</th></tr>
@@ -17,7 +17,7 @@
 <p>cirKITT Designer results are advisory and do not replace testing. Data signal quality on this cable is untested.</p>
 <h2>Development Status</h2>
 <table><tr><th style="width:50%">Written</th><th>Outstanding</th></tr>
-<tr><td>KITT LINK: orders, blocks and sensors</td><td>alarm page, order cancellation, delivery clock</td></tr>
+<tr><td>KITT LINK: orders, blocks and sensors</td><td>approval of alarm, stop, order, run mode panels</td></tr>
 <tr><td>priority rules, first version, run without trains only</td><td>train control for the full-size layout</td></tr>
 <tr><td>cirKITT Designer and its checks</td><td>cirKITT Designer files for the wiring of the new huts</td></tr>
 <tr><td>map page, as a simulation</td><td>programs for the turnout huts, revised lift sequence</td></tr></table>
