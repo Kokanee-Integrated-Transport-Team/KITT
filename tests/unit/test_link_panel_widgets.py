@@ -41,6 +41,7 @@ class HeaderTests(unittest.TestCase):
         from services.pi_services import link_monitor_gui as gui
 
         label = Gtk.Label()
+        label.show()                                      # a hidden label measures 0
         label.set_line_wrap(True)
         label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
         gui.fit_header_text(label, "skipped: 645", gui.WARNING_CHARS)

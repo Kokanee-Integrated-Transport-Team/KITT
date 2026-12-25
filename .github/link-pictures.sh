@@ -46,6 +46,12 @@ python3 -c "import pathlib; from services.pi_services import kitt_mute as km; km
 echo broken > data-bad/mute_state.json
 shot muted-small --tab monitor --demo-panels --data-dir "$PWD/data-muted" --webapp-data "$PWD/data-muted" --snapshot-size 1280x720
 shot mute-problem-small --tab monitor --demo-panels --data-dir "$PWD/data-bad" --webapp-data "$PWD/data-bad" --snapshot-size 1280x720
+# The longest header there is: the firmware warning, sound muted and a mute problem
+timeout 60 xvfb-run -a -s "-screen 0 1920x1200x24" python3 -c "
+import sys
+from services.pi_services import link_firmware as f, link_monitor as m
+f.top_bar_text = lambda checks: 'FIRMWARE: Mega runs kitt_mega 1, expected kitt_mega 2 · CSB1 routes differ from the flashed sketch · readings may be wrong (see Sensors, Board links)'
+sys.exit(m.main(sys.argv[1:]))" --gui --demo --demo-panels --demo-speed 3 --duration 6 --no-log --no-usbmon --data-dir "$PWD/data-bad" --webapp-data "$PWD/data-bad" --snapshot-size 1280x720 --snapshot pictures/header-longest-small.png > pictures/header-longest-small.log 2>&1
 tail -n 3 pictures/*.log | cut -c1-300
 # What a click on the panels does (skipped on CI, which has no GTK)
 timeout 60 xvfb-run -a -s "-screen 0 1920x1200x24" python3 -m unittest -v tests.unit.test_link_panel_widgets > pictures/widgets.txt 2>&1
