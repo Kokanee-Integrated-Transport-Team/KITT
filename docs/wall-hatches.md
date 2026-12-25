@@ -30,6 +30,79 @@
 >   (D-671 (3); estimate until measured, D-644).
 > - **Force condition 4** now counts friction in the push needed to open a shut panel (section 3 item 3).
 
+## Wall openings, both hatches (design, 2026-12-25; every size an estimate)
+
+This section is step 2 of Ron's list on PR #267 (comment 8075238885): the wall openings, which are urgent because
+the wellness room walls are not built yet (track supports draft, PR #289). **Every size here is an estimate (E):
+nothing is measured on site.** The openings must be agreed with riley316, who has the mechanics and reviews the
+wall openings himself (D-536); nothing here records his agreement. Nothing is cut, framed, bought or powered before
+the owners approve it.
+
+Drawings, one per hatch, each with both wall faces, a plan section and a section through the track:
+- [HW-1, hatch 1](wall-hatches/HW-1-hatch-1-opening.svg): north wall (W1), under beam 8, one track.
+- [HW-2, hatch 2](wall-hatches/HW-2-hatch-2-opening.svg): south wall, two tracks after the turnout.
+- Made by [make_openings.py](wall-hatches/make_openings.py) (needs matplotlib); the sizes are set at its foot.
+
+**What the sizes are based on (E):**
+
+| Input | Value | Source |
+|---|---|---|
+| Wall | 3-5/8 in (92.1 mm) steel stud at 16 in (406 mm), 1/2 in board each side: 117.5 mm; not fire-rated | #190; D-546 (5); D-792 |
+| Heights | Rail 2300, deck top 2285, deck underside 2267 above the floor | Track supports draft (PR #289), "Height stack" |
+| Widest car | The can car: a 66 mm (2 5/8 in) can lying on its side, axis along the track, about 80 mm (3 1/8 in) above the rail; deck 13 mm above the rail | D-671 (3); rolling stock draft on `coordination`; to be measured (D-644) |
+| Longest car | An 85 ft passenger car (PASS-01, D-704, D-710): about 0.30 m long, truck centres about 0.21 m, body about 37 mm wide (prototype figures scaled, E) | D-704; D-710 |
+| Smallest curve near a hatch | 0.46 m (18 in), the smallest the makers allow for these cars (E) | Rolling stock draft |
+| Clear height | 100 mm (4 in) above the rail | Ron's start value |
+| Finger gap | At least 25 mm between the car outline and the frame | ISO 13854 (section 2.2) |
+| Overlap | The open panel parks 75 mm (3 in) beyond the opening edge | Ron's start value (review of PR #267) |
+| Hatch 2 tracks | About 95 mm (3 3/4 in) apart at the panel, 120 to 200 mm at the other face, crossing on a slant; turnout moved 0.17 m (7 in) towards B | Ron's comment; turning design section 3 (E) |
+
+**Overhang of the longest car (E).** On a curve of radius R a car with truck centres L and body length B swings in
+at its middle by (L/2)² / 2R and out at its ends by ((B/2)² - (L/2)²) / 2R. At R = 0.46 m the 85 ft car swings in
+about 12 mm and out about 12 mm, so its half-width becomes about 18 + 12 = 30 mm. The can lies between the can
+car's trucks (0.14 m apart, E), so it swings in only, about 5 mm: half-width 33 + 6 = 39 mm, rounded up. **The can
+car governs the width** at both hatches.
+
+**Sizes (E):**
+
+| | Hatch 1 (HW-1) | Hatch 2 (HW-2) |
+|---|---|---|
+| Tracks | One, straight (PR #289) | Two, diverging from the turnout inside the room |
+| Clear opening at the panel, width | **125 mm (5 in)** = 66 + 29.5 each side; if a curve comes within a car length of the wall, 130 mm (2 x 39 + 26 each side) | **250 mm (10 in)** = 95 + 2 x 39 + 38.5 each side |
+| Clear opening, height | **133 mm (5 1/4 in)**, from the deck underside (2267) to 100 above the rail (2400) | Same |
+| Rough opening in the wall (framed) | **150 x 143 mm (6 x 5 5/8 in)**, sill 2262, head 2405 | **350 x 143 mm (14 x 5 5/8 in)**: 200 + 2 x 39 + 36 each side, for the spread through the wall |
+| Panel | 165 mm (6 1/2 in) wide, laps the opening 20 mm each side | 290 mm (11 3/8 in) wide |
+| Side room for the open panel | About 260 mm beyond the opening edge: 75 overlap + 165 panel + 20 jamb | About 385 mm: 75 + 290 + 20 |
+| Frame on the room face, along the wall | **About 465 mm (18 1/4 in)**, including about 60 mm for the drive, clutch and spring (riley316) | **About 715 mm (28 in)** |
+| Clear above the frame | 191 mm to the beam at the haunch, 291 elsewhere (PR #289, E): 51 mm spare above a 40 mm top guide at the haunch | Not known: site list |
+
+**Framing, studs and backing (E).** The walls are not built, so each opening is framed when the wall is, not cut
+later: a stud on each side of the rough opening (the stud layout shifted to suit, rather than a stud cut), steel
+track as sill and head, and backing between the studs from 2100 to 2500 above the floor across the whole frame
+length plus one stud bay, on the face that carries the frame (PR #289 asks for the same band for its fallback
+brackets). D-542 keeps backing out of the fit-out scope, so the owners would have to change it for these two
+openings (Ron's open point). The frame sits on the **room face**, where the panel runs; the other face gets a 20 mm
+trim round the rough opening. Which side of each opening the panel parks on is set on site, clear of the track,
+the bypass turnout at hatch 1 and anything in the wall.
+
+**Cable sleeves (E).** Three sleeves through the wall below the sill, inside the stud bay, as Ron's lift and hatch
+design 4.3 names them: **T** (track, 25 mm (1 in) trade size), **L** (12 V, 24 V, stops and alarm, 32 mm
+(1 1/4 in)) and **D** (data, 25 mm). T at least 50 mm from the others; no 120 V in any. Nothing passes through the
+moving panel. The sleeve sizes are this note's estimate from the cables Ron lists (W2, W4, W8, W9, W30, W71, W80).
+
+**Not settled by this section:**
+- **What carries the track through the wall, and how the panel passes the rails.** The drawings leave the 133 mm
+  clear height from the deck underside for it. The shelf stops 20 mm before the frame and the trim (PR #289), and
+  the panel's plane crosses the rails. This is step 5 (drawings of the motorized hatch, with riley316).
+- **Hatch 2's real track geometry.** The drawing takes the two legs as straight from a point 270 mm inside the
+  room, which gives about 145 mm at the other face; the rough opening covers Ron's 200 mm. If the turnout or the
+  curves change, the rough opening is checked again.
+- **The bypass turnout about 0.2 m from hatch 1** (PR #289) must be clear of the frame and the parked panel.
+- **The site checks** (studs, pipes and wires at each opening, clear height above the rail, where the track
+  crosses) go on the track supports site list, section 8 of PR #289, by that task.
+- **Heights of locomotives and other cars** are taken as under the can car's 80 mm; to be measured with the train
+  outline (D-644).
+
 Task `R-wall-hatch` (issue #253, packet `family/R-wall-hatch.md` on `coordination`, D-502). SAFETY research and
 design note. **Nothing here is built, bought, powered or cut** (D-215 as amended by D-451, D-481). Ron reviews;
 the owner decides. This note feeds the owner's questions Q-155 (command and interlock path) and Q-156
