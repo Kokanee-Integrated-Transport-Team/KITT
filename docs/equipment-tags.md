@@ -200,6 +200,6 @@ width to come from the owner).
 
 ## 6. KITT LINK
 
-Tags shown, read only, wherever KITT LINK shows equipment (the System/Wiring view, cirKITT, detectors,
+Tags shown, read only, wherever KITT LINK shows equipment (the System view, cirKITT, detectors,
 locos). Coordinated with the KITT LINK App session.
 
