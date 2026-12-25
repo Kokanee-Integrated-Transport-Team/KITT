@@ -20,7 +20,8 @@ def placed(places, settings=None, tested=(), **faults):
     cars = []
     for name, (section, forward) in places.items():
         cab, kind, length, line = ts.FULL[name]
-        cars.append(ts.Car(name, cab, kind, length, [(section, forward)], track.stop(section, forward), line, reverse_tested=name in tested))
+        cars.append(ts.Car(name, cab, kind, length, [(section, forward)], track.stop(section, forward), line,
+                           reverse_tested=name in tested))
     return ts.Railway(track, signals, turnouts, cars, settings or tp.Settings(**QUICK), **faults)
 
 
@@ -224,7 +225,8 @@ class LongTrains(unittest.TestCase):
         r = placed(self.BERTHS, tp.Settings(lap_every=0, **QUICK, **settings))
         snap = r.snapshot()
         trains = tuple(replace(t, standing=standing) for t in snap.trains)
-        snap = replace(snap, trains=trains, orders=(tp.Order(1, "B", 0.0, "BEER-01", tp.UNLOADING if not orders else tp.LOADING, 900.0),))
+        order = tp.Order(1, "B", 0.0, "BEER-01", tp.LOADING if orders else tp.UNLOADING, 900.0)
+        snap = replace(snap, trains=trains, orders=(order,))
         r.planner.propose(snap, None, tp.Permission())
         return {x.name: x.lap for _, given, _ in r.planner._answers for x in given.runners if x.long}
 

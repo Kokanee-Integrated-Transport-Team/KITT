@@ -244,13 +244,13 @@ class Railway:
     def bend(self, car: Car) -> float:
         """The share of the speed allowed by the sharpest bend under the train."""
         low, left, at = 1.0, car.length, car.head
-        for section, forward in reversed(car.path):
+        for k in range(len(car.path) - 1, -1, -1):
+            section, forward = car.path[k]
             curve, n = self.track.curve[section], self.track.length[section]
             y = at
             while y >= 0 and left > 0:
                 low = min(low, curve[min(len(curve) - 1, int(y if forward else n - y))])
                 y, left = y - 8, left - 8
-            k = car.path.index((section, forward))
             at = y + self.track.length[car.path[k - 1][0]] if k else 0.0
             if left <= 0:
                 break
@@ -345,7 +345,8 @@ class Railway:
         out = []
         for car in self.cars:                                   # a can loaded ahead of any order, as the planner wishes
             place, x = self.track.loading[0] if self.track.loading else ("", 0.0)
-            middle = car.head - car.length / 2 if car.path[-1][1] else self.track.length[car.path[-1][0]] - car.head + car.length / 2
+            ahead = car.head - car.length / 2
+            middle = ahead if car.path[-1][1] else self.track.length[car.path[-1][0]] - ahead
             if car.loading_until is not None and self.now >= car.loading_until:
                 car.loaded, car.loading_until = True, None
             elif (self.last.load_ahead == car.name and car.loading_until is None and not car.loaded and car.v == 0
