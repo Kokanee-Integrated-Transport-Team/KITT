@@ -39,6 +39,8 @@ _INVENTORY_KIND = {"board": "boards", "controller": "boards", "sensor": "sensors
                    "servo": "actuators", "actuator": "actuators", "power": "power"}
 _DEVICE_KIND = {"power": "power", "controller": "boards", "track": "track", "sensor": "sensors"}
 STATUSES = (ls.FAULT, ls.STALE, ls.WAITING, ls.PLACEHOLDER, ls.OK, ls.UNWATCHED)
+# States said in words even where the filters leave the device out or draw it one step out.
+ATTENTION = (ls.FAULT, ls.STALE, ls.WAITING)
 
 NEIGHBOUR_OPACITY = "0.55"
 # What happens to items the filters leave out (owner to choose, docs/kitt-link-bms.md section 6):
@@ -162,7 +164,7 @@ def load_groups(system: ls.System) -> Groups:
     try:
         from services.pi_services import kitt_inventory as ki
         items = list(ki.load().items)
-    except (ImportError, OSError, ValueError) as exc:
+    except (ImportError, AttributeError, OSError, ValueError, KeyError, TypeError) as exc:
         notes.append(f"inventory not read ({exc})")
     rows: List[Mapping] = []
     titles: Dict[str, str] = {}
@@ -177,7 +179,11 @@ def load_groups(system: ls.System) -> Groups:
             notes.append("equipment tags not on this version yet: every device is Unassigned")
     except (ImportError, AttributeError, OSError, ValueError, KeyError, TypeError) as exc:
         notes.append(f"equipment tags not read ({exc}): every device is Unassigned")
-    return join(system, items, rows, titles, "; ".join(notes))
+    try:
+        return join(system, items, rows, titles, "; ".join(notes))
+    except (AttributeError, ValueError, KeyError, TypeError) as exc:      # a tag row that is not a table
+        notes.append(f"equipment tags not read ({exc}): every device is Unassigned")
+        return join(system, items, note="; ".join(notes))
 
 
 # -- filters ------------------------------------------------------------------------------------
@@ -221,13 +227,21 @@ class View:
     total_links: int
     more: Dict[str, int] = field(default_factory=dict)   # neighbour -> its links to hidden devices (not drawn)
     kept: List[str] = field(default_factory=list)        # placeholders shown although they don't match
+    hidden: Dict[str, List[str]] = field(default_factory=dict)   # ATTENTION state -> titles of devices not shown
 
     @property
     def shown(self) -> List[str]:
         return self.core + self.neighbours + self.kept
 
+    def hidden_text(self) -> str:
+        """ "Hidden by the filters: 1 FAULT (EX-CSB1)" when a device that needs attention is not shown, else ""."""
+        found = [f"{len(self.hidden[state])} {ls.HEALTH_WORDS[state]} ({', '.join(self.hidden[state])})"
+                 for state in ATTENTION if self.hidden.get(state)]
+        return "Hidden by the filters: " + ", ".join(found) if found else ""
+
     def summary(self, filters: Filters, groups: Groups) -> str:
-        parts = [groups.area_title(filters.focus) if filters.focus else "Whole layout"]
+        parts = [self.hidden_text()] if self.hidden_text() else []             # first: never missed
+        parts.append(groups.area_title(filters.focus) if filters.focus else "Whole layout")
         if filters.only:
             parts.append("Focused on one device (+ one step out)")
         if filters.systems:
@@ -317,7 +331,12 @@ def view(system: ls.System, groups: Groups, filters: Filters,
                 more[here] = more.get(here, 0) + 1
     neighbours = [d for d in system.devices if d in set(neighbours)]       # file order
     kept = [d for d in system.devices if d in set(kept)]                    # file order
-    return View(core, neighbours, links, stubs, len(system.devices), len(considered), more, kept)
+    out: Dict[str, List[str]] = {}
+    for ident, device in system.devices.items():
+        state = _state(system, health, ident)
+        if ident not in shown and state in ATTENTION:
+            out.setdefault(state, []).append(device.title)
+    return View(core, neighbours, links, stubs, len(system.devices), len(considered), more, kept, out)
 
 
 # -- the selected item's panel --------------------------------------------------------------------
@@ -542,9 +561,10 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         title, size = _title(device.title, device.w)
         out.append(f'<text x="{device.x + 8}" y="{device.y + 18}" font-size="{size}" font-weight="bold" '
                    f'fill="{title_colour}">{_esc(title)}</text>')
+        attention = health[device.id].text or ls.HEALTH_WORDS[state] if state in ATTENTION else ""
         if device.id in neighbours:
             n = v.more.get(device.id, 0)
-            second = "one step out" + (f" · {n} more hidden" if n else "")
+            second = (f"{attention} · " if attention else "") + "one step out" + (f" · {n} more hidden" if n else "")
         elif device.status == ls.PLACEHOLDER:
             n = v.more.get(device.id, 0)                # a kept placeholder's links to hidden devices: counted
             second = "PLACEHOLDER" + (f" · {n} more hidden" if n else f" · {device.spec}" if device.spec else "")
@@ -553,9 +573,11 @@ def render_svg(system: ls.System, groups: Groups, filters: Filters, v: View,
         else:
             second = device.spec
         part = units_here(groups, device.id, filters.focus)
-        if part:
-            second = part
-        colour = ls.EDGES[state] if device.status != ls.PLACEHOLDER and device.id not in neighbours else ls.DIM
+        if part:                                        # after a state that is not OK, never in place of it
+            state_text = "PLACEHOLDER" if state == ls.PLACEHOLDER else attention
+            second = f"{state_text} · {part}" if state_text else part
+        colour = ls.EDGES[state] if attention or (device.status != ls.PLACEHOLDER
+                                                  and device.id not in neighbours) else ls.DIM
         out.append(f'<text x="{device.x + 8}" y="{device.y + 35}" font-size="11" fill="{colour}">'
                    f'{_esc(_fit(second, device.w))}</text>')
         out.append("</g>")

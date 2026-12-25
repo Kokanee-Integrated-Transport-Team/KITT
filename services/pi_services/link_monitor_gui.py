@@ -2487,7 +2487,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     find_entry.set_placeholder_text("tag, name or id")
     bar1.pack_start(find_entry, False, False, 0)
     show_all_button = Gtk.Button(label="Show all")
-    show_all_button.set_tooltip_text("Clear every filter (Esc on this tab).")
+    show_all_button.set_tooltip_text("Clear the filters; the layer stays. Esc on this tab clears the selection too.")
     bar1.pack_end(show_all_button, False, False, 0)
     bar1_status = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=3)
     bar1.pack_start(chip_scroll(bar1_status), True, True, 0)
@@ -2571,6 +2571,11 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         set_filters(lbms.Filters(layer=bms_ui["filters"].layer))
         refresh(clock(), force=True)
 
+    def system_escape(_entry=None) -> None:
+        """Esc on the System tab, the Find box included: clear the filters and the selection; the layer stays."""
+        ui["device"] = None
+        system_show_all()
+
     def focus_here(_button) -> None:
         if ui["device"] is not None:
             show_in_system(ui["device"])
@@ -2579,6 +2584,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         button.connect("toggled", lambda b: filters_changed() if b.get_active() else None)
     focus_combo.connect("changed", filters_changed)
     find_entry.connect("search-changed", filters_changed)
+    find_entry.connect("stop-search", system_escape)     # Esc while typing in Find (on_key leaves entries alone)
     for chips in chip_groups.values():
         for chip in chips.values():
             chip.connect("toggled", filters_changed)
@@ -4494,7 +4500,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         bms_ui["view"] = v
         selected = ui["device"] if ui["device"] in system.devices else None
         system_view.set_svg(lbms.render_svg(system, bms_groups, filters, v, health, live, selected))
-        line = _span(v.summary(filters, bms_groups), None, True)
+        line = _span(v.summary(filters, bms_groups), ls.EDGES[ls.FAULT] if v.hidden.get(ls.FAULT) else None, True)
         spec = xref.specs.get(bms_ui["for"] or "") if bms_ui["for"] else None
         if spec is not None and filters.only:
             line += _span(f"  · where {spec.name} is wired", DIM)
@@ -4694,8 +4700,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             state.cycle_filter()
             refresh(clock(), force=True)
         elif name == "escape" and TABS[notebook.get_current_page()] == "system":
-            ui["device"] = None
-            system_show_all()            # the System tab: clear the filters and the selection
+            system_escape()
         elif name == "escape":
             sensor_popover.popdown()
             loco_table.get_selection().unselect_all()
