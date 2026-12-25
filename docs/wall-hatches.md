@@ -314,6 +314,9 @@ ST4) and the turning design.
 
 ## 10. Open points
 
+**Material list and prices:** [wall-hatches/materials-and-prices.md](wall-hatches/materials-and-prices.md) (2026-12-25,
+shop prices with sources; the mechanism is not priced until riley316 chooses it).
+
 **For riley316** (asked on PR #290, comment 8075745321): the opening sizes; room for the drive, spring and damper,
 and which side each panel parks; the drive and what limits the edge force; how the panel passes the rails and what
 carries the track; spring, magnet and damper values; the top guide at the hatch 1 haunch; the measured car outline.
