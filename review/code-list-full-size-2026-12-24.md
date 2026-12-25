@@ -15,7 +15,7 @@ The host, 2026-12-24: "everything we're adding tonight once finalized needs to b
 | 9 | At most two trains on the wellness loop; a third waits before the triangle. Found in the model: with one block for each place, three trains can lock each other in | train logic | item 7 | yes |
 | 10 | One tag reader for each block, close to a hut, and at each lift under the beer car. Accept tags with 8 and 14 digits (today only 10) | hut program, Pi tag service | host says yes to the reader pages, bench test | yes |
 | 11 | A beer train on a delivery speeds up and brakes at 2 scale mph per second, top speed 30 scale mph | locomotive settings, train logic | braking test of each locomotive | yes |
-| 12 | Faster loading: the can waits below the track, the train leaves when the lift is proven clear, the can waits for the person at the wall lift | lift programs, train logic | the owners change D-574, one more switch in the lift design | yes |
+| 12 | Faster loading: the can waits below the track, the train leaves when the lift is proven clear, the can waits for the person at the wall lift | lift programs, train logic | train release decided (D-744); the rest of the loading page and the switches in the lift design | yes |
 | 13 | Turnout hut program: signals, block lights with the power light, street lamps, light beams | hut program | hut design approved | yes |
 | 14 | The reader cable and the hut wiring as Cirkitt files, so the checks run by themselves | `hardware/wiring/` | hut design approved | no |
 | 15 | The train model as an automatic test: random orders, cancelling and switching, no contact, no red signal passed, every beer delivered | test suite | item 7 | no |
