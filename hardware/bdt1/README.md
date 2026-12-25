@@ -93,7 +93,7 @@ Lists of what to measure first are in `wall_lift_v2/README.md` ("Measure before 
 
 ## Do not build or order yet
 
-1. Cart shell (gondola or container) and the station cover. On hold. The theme is not decided: "mountain and gondola" or "port and container". The gondola print files in `gondola_cart_mount` also lack the two floor holes and the re-sloped front ledge that the peg catcher needs.
+1. Cart shell (gondola or container) and the station cover. On hold. Working theme as of 2026-12-24: mountain cover and gondola cart. The port and container version is kept for a possible second location. The gondola print files in `gondola_cart_mount` also lack the two floor holes and the re-sloped front ledge that the peg catcher needs.
 2. Peg catcher and pick-up tray. Concept pictures only. There are no print files.
 3. Anything that leaves a can on the wall lift with the power off. The hold of the lift on power loss (rule D-540) is unresolved. A waiver was requested on issue 173 on 2026-12-24 and is not answered. Drop test T5 in `gondola_lift_test_kit/lift_test_procedure.md` has not been run.
 4. The room tower from the bench set file. Print the tower from plate 3 of the electronics file in its place.
@@ -106,7 +106,7 @@ Lists of what to measure first are in `wall_lift_v2/README.md` ("Measure before 
 1. Lift hold on power loss, D-540: waiver or a design change (4 mm lead screw, or a relay that shorts the motor windings when the supply drops).
 2. Pinch protection on the lifter: the owner chose a software time limit only (D-482 is the coordinator's yes or no). The pinch study recommends a magnetic release link in addition.
 3. STOP with a can in the cart: driver off, or stop and hold on the hold current.
-4. Theme: mountain and gondola, or port and container.
+4. Theme: mountain and gondola is the working choice (2026-12-24); port and container is kept in reserve.
 5. With the catcher: does the Pi hold a second order while a can is in the tray, or does the lift board hold the can in the cart and report "waiting".
 6. What the station boards report to the Pi, and on which link.
 7. May the lifter and the lift be bench tested on a Rev H board before the stop interlock firmware exists.
