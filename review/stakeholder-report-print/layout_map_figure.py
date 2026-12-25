@@ -1,12 +1,37 @@
 # Layout map with its three phases, for the stakeholder report. Track pieces are read from the map page, so both stay the same.
-import io, os, re
+import io, math, os, re, sys
+NEXT = '--next' in sys.argv  # preview: real-life text and the longer siding (host's sketch, 2026-12-25), before the host says yes
 D = os.path.dirname(os.path.abspath(__file__))
 src = io.open(os.path.join(D, 'train-paths', 'index.html'), encoding='utf-8').read()
 P = dict(re.findall(r"(\w+):'(M[^']+)'", src[src.index('const P={'):src.index('};', src.index('const P={'))]))
+def length(d):
+    n = [float(v) if v[-1] not in 'MHVQLCA' else v for v in re.findall(r'[MHVQLCA]|-?[\d.]+', d)]; x = y = s = 0.0; i = 0; c = ''
+    while i < len(n):
+        if isinstance(n[i], str): c = n[i]; i += 1
+        if c in 'ML': q = (n[i], n[i + 1]); s += math.dist((x, y), q) if c == 'L' else 0; x, y = q; i += 2; c = 'L' if c == 'M' else c
+        elif c == 'H': s += abs(n[i] - x); x = n[i]; i += 1
+        elif c == 'V': s += abs(n[i] - y); y = n[i]; i += 1
+        elif c == 'A': s += math.pi * n[i]; x, y = n[i + 5], n[i + 6]; i += 7  # the only arc is a half circle
+        else:
+            k = 2 if c == 'Q' else 3; pt = [(x, y)] + [(n[i + 2 * j], n[i + 2 * j + 1]) for j in range(k)]; i += 2 * k; last = pt[0]
+            for m in range(1, 201):
+                t = m / 200; w = pt
+                while len(w) > 1: w = [((1 - t) * a[0] + t * b[0], (1 - t) * a[1] + t * b[1]) for a, b in zip(w, w[1:])]
+                s += math.dist(last, w[0]); last = w[0]
+            x, y = pt[-1]
+    return s
+
+
+total = lambda: sum(length(v) for k, v in P.items() if k != 'WB') / 36.1
+M0 = total(), length(P['SS']) / 36.1
+if NEXT: P['SS'] = 'M496.5 452 C496.5 440 513 436 513 424 V410 Q513 368 471 368 H203 L180 386.2'
+M1 = total(), length(P['SS']) / 36.1
+print('track now %.1f m, siding %.2f m; drawn %.1f m, siding %.2f m; clear length minus 2 x 0.89 m' % (M0 + M1))
 C = {1: '#0000dd', 2: '#1a9fd8', 3: '#f08519'}
 PH = {1: 'N1 N2 E0 E1 LOAD E2 E3 UNLOAD S1 WLOW WC WJ WTOP'.split(), 2: ['WELL'], 3: 'WYE ARRS SM SS UT NM NS NB NA'.split()}
 assert set(P) == set(sum(PH.values(), []) + ['WB']), set(P) ^ set(sum(PH.values(), []))
 T = {1: [(891.4, 330), (891.4, 382), (891.4, 390), (891.4, 440)], 3: [(460, 386.2), (180, 386.2), (180, 296), (501, 296)]}
+if NEXT: T[3][0] = (496.5, 452)
 # roughed in during Phase 1 (host's mark-up): both wellness turnouts, the arrival turnout and the whole wye, with their first bit of track
 RI = [(728, 296), (891.4, 316), (586, 469.8), (608, 296), (568, 352), (528, 296)]
 RT = ['M728 296 H734 Q760.5 296 760.5 270', 'M891.4 290 V318', 'M586 469.8 H566 Q546 469.8 546 490', P['NA'], P['WYE']]
@@ -53,10 +78,17 @@ text(650, 463, 'Nelson Line', 'start', 12.5, 600, C[1]); text(755, 250, 'Winderm
 o.append(f'<path d="M{700} 540H{700 + 36.1 * 5}M700 536V544M{700 + 36.1 * 5} 536V544" stroke="{INK}" stroke-width="1.4" fill="none"/>')
 text(700 + 36.1 * 2.5, 534, 'about 5 m', z=10)
 o.append('</g>')
+if NEXT:
+    text(54, 106, 'IN REAL LIFE', 'start', 10.5, 600, MUTE, ' letter-spacing=".06em"')
+    for j, (n, t, a, b) in enumerate(((1, 'Nelson Line', 'Cranbrook to Nelson, past Creston. 222 km, CPKC. Known for', 'freight of the smelter in Trail: lead, zinc and fertilizer.'),
+                                      (2, 'Windermere Line', 'Golden to Fort Steele. 229 km, CPKC. Long coal trains from', 'the mines near the Crowsnest Pass, and mixed freight.'),
+                                      (3, 'BC Rail Port Line', 'Langley to Roberts Bank. 40 km, owned by the province.', 'Coal and container trains of CN, CPKC and BNSF.'))):
+        y = 123 + j * 49
+        text(54, y, t, 'start', 13, 600, C[n]); text(54, y + 14.5, a, 'start', 11.8); text(54, y + 28, b, 'start', 11.8)
 y0 = 636
 cards = ((1, 'Phase 1: Nelson Line, kitchen', ('One loop around the kitchen, on wall shelves', 'about 2.3 m above the floor.', 'Beer is loaded and unloaded by the pool table.', 'Six turnouts for later phases are roughed in', 'now. Their signals stay red.'), ('31 m', '10', '1')),
          (2, 'Phase 2: Windermere Line, wellness', ('A second way around, through the wellness', 'room. It goes through two openings in the wall,', 'each with a hatch.', 'Opens two more places for beer: A and B.', ''), ('43 m', '10', '2')),
-         (3, 'Phase 3: BC Rail Port Line, offices', ('A loop past the workstations and the offices.', 'The wye joins it to the Nelson Line, so a train', 'can also turn around.', 'Long passing sidings, and beer at the offices', 'at place D.'), ('94 m', '14', '10')))
+         (3, 'Phase 3: BC Rail Port Line, offices', ('A loop past the workstations and the offices.', 'The wye joins it to the Nelson Line, so a train', 'can also turn around.', 'Long passing sidings, and beer at the offices', 'at place D.'), ('98 m' if NEXT else '94 m', '14', '10')))
 for i, (n, t, L, F) in enumerate(cards):
     x = 30 + i * 350
     o.append(f'<rect x="{x}" y="{y0}" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="{x}" y="{y0}" width="340" height="6" rx="3" fill="{C[n]}"/>')
@@ -74,5 +106,5 @@ o.append(f'<circle cx="290" cy="882.5" r="5" fill="#fff" stroke="{INK}" stroke-w
 o.append(f'<circle cx="372" cy="882.5" r="5.4" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="372" cy="882.5" r="2.2" fill="#d8121f"/>'); text(384, 887, 'turnout roughed in during Phase 1, not used yet, its signal stays red', 'start', 13)
 o.append(f'<rect x="30" y="898" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>'); text(52, 910, 'possible place for a beer stop: A and B for loading or unloading, C and D for unloading', 'start', 13)
 o.append('</svg>')
-out = os.path.join(D, 'report', 'fig', 'layout-map.svg')
+out = os.path.join(D, 'report', 'fig', 'layout-map.svg') if not NEXT else os.path.join(D, 'layout-map-next.svg')
 io.open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(o)); print(out)

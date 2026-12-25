@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 932" width="1100" height="932" font-family="D-DIN, Bahnschrift, Segoe UI, Arial, sans-serif"><title>KITT layout and its three phases</title><rect width="1100" height="932" fill="#fff"/>
+<text x="30" y="40" text-anchor="start" font-size="24" font-weight="400" fill="#6c6d6f">THE LAYOUT IN THREE PHASES</text>
+<text x="30" y="64" text-anchor="start" font-size="15" font-weight="400" fill="#3f4043">Seen from above. Not measured on site yet: every length is an estimate.</text>
+<g transform="translate(-61.9 -66.6) scale(1.247)">
+<g fill="none" stroke="#d3d4d7" stroke-width="2.5"><path d="M478 554.5 H74.5 V120 H907.2 V495.1 H601 V484 M601 455 V348.8"/><path d="M74.5 554.5 V405 H478 V554.5"/><path d="M800.1 120 V277.3 H907.2"/></g>
+<text x="330" y="350" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">WORKSTATIONS</text>
+<text x="670" y="230" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">LOUNGE</text>
+<text x="840" y="222" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">WELLNESS</text>
+<text x="840" y="234" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">ROOM</text>
+<text x="276" y="486" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">OFFICES AND BOARDROOM</text>
+<text x="610" y="528" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">ARRIVAL</text>
+<text x="672" y="402" text-anchor="middle" font-size="10" font-weight="400" fill="#9b9ca1" letter-spacing=".08em">KITCHEN</text>
+<g fill="none" stroke="#f08519" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M528 296 Q568 296 568 336 V352"/><path d="M586 469.8 H566 Q546 469.8 546 490 V501 Q546 527 522 527 Q496.5 527 496.5 501 V414.8 Q496.5 386.2 468 386.2 H460"/><path d="M460 386.2 H180"/><path d="M496.5 452 C496.5 440 513 436 513 424 V410 Q513 368 471 368 H203 L180 386.2"/><path d="M180 386.2 H176.4 A45 45 0 0 1 176.4 296 H180"/><path d="M180 296 H501"/><path d="M180 296 L203 314 H478 L501 296"/><path d="M501 296 H528"/><path d="M528 296 H608"/></g>
+<g fill="none" stroke="#1a9fd8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M728 296 H734 Q760.5 296 760.5 270 V167.6 Q760.5 147.5 780.6 147.5 H871 Q891.4 147.5 891.4 167.6 V318"/></g>
+<g fill="none" stroke="#0000dd" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M608 296 H728"/><path d="M728 296 H871 Q891.4 296 891.4 316 V318"/><path d="M891.4 318 V330"/><path d="M891.4 330 V384"/><path d="M891.4 330 C891.4 340 871 343 871 353 V361 C871 371 891.4 374 891.4 384"/><path d="M891.4 384 V386"/><path d="M891.4 386 V440"/><path d="M891.4 386 C891.4 396 871 399 871 409 V417 C871 427 891.4 430 891.4 440"/><path d="M891.4 440 V450 Q891.4 469.8 871 469.8 H586"/><path d="M586 469.8 Q568 469.8 568 452 V446"/><path d="M568 446 V358"/><path d="M568 358 V352"/><path d="M568 352 V336 Q568 296 608 296"/></g>
+<rect x="795.5" y="135" width="9" height="25" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.3"/>
+<rect x="879" y="272.8" width="25" height="9" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.3"/>
+<path d="M728 296 H734 Q760.5 296 760.5 270 V167.6 Q760.5 147.5 780.6 147.5 H871 Q891.4 147.5 891.4 167.6 V318" fill="none" stroke="#1a9fd8" stroke-width="4.6"/>
+<text x="808" y="172" text-anchor="start" font-size="9.5" font-weight="400" fill="#3f4043">hatch 1</text>
+<text x="874" y="270" text-anchor="end" font-size="9.5" font-weight="400" fill="#3f4043">hatch 2</text>
+<g fill="none" stroke="#0000dd" stroke-width="4.6" stroke-linecap="round"><path d="M728 296 H734 Q760.5 296 760.5 270"/><path d="M891.4 290 V318"/><path d="M586 469.8 H566 Q546 469.8 546 490"/><path d="M528 296 H608"/><path d="M528 296 Q568 296 568 336 V352"/></g>
+<circle cx="728" cy="296" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="728" cy="296" r="1.9" fill="#d8121f"/>
+<circle cx="891.4" cy="316" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="891.4" cy="316" r="1.9" fill="#d8121f"/>
+<circle cx="586" cy="469.8" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="586" cy="469.8" r="1.9" fill="#d8121f"/>
+<circle cx="608" cy="296" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="608" cy="296" r="1.9" fill="#d8121f"/>
+<circle cx="568" cy="352" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="568" cy="352" r="1.9" fill="#d8121f"/>
+<circle cx="528" cy="296" r="4.6" fill="#fff" stroke="#0000dd" stroke-width="2"/><circle cx="528" cy="296" r="1.9" fill="#d8121f"/>
+<circle cx="891.4" cy="330" r="4.1" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="891.4" cy="382" r="4.1" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="891.4" cy="390" r="4.1" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="891.4" cy="440" r="4.1" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="496.5" cy="452" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<circle cx="180" cy="386.2" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<circle cx="180" cy="296" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<circle cx="501" cy="296" r="4.1" fill="#fff" stroke="#f08519" stroke-width="2"/>
+<rect x="845" y="348" width="18" height="16" rx="1.5" fill="#e9e9fb" stroke="#0000dd" stroke-width="1.6"/>
+<text x="841" y="354.5" text-anchor="end" font-size="10.5" font-weight="600" fill="#0000dd">ELEV-LOAD-01</text>
+<rect x="845" y="405" width="18" height="16" rx="1.5" fill="#e9e9fb" stroke="#0000dd" stroke-width="1.6"/>
+<text x="841" y="411.5" text-anchor="end" font-size="10.5" font-weight="600" fill="#0000dd">ELEV-UNLOAD-01</text>
+<text x="841" y="368" text-anchor="end" font-size="12.5" font-weight="700" fill="#2b2c30">CRESTON</text>
+<text x="841" y="425" text-anchor="end" font-size="12.5" font-weight="700" fill="#2b2c30">NELSON</text>
+<text x="302" y="417" text-anchor="middle" font-size="12" font-weight="700" fill="#2b2c30">PORT OF VANCOUVER</text>
+<text x="302" y="429" text-anchor="middle" font-size="10.5" font-weight="400" fill="#3f4043">Roberts Bank</text>
+<rect x="812.5" y="124.5" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="820" y="136" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">A</text>
+<rect x="864.5" y="192.5" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="872" y="204" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">B</text>
+<rect x="572.0" y="393.5" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="579.5" y="405" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">C</text>
+<rect x="294.5" y="389.5" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="302" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#3f4043">D</text>
+<text x="130" y="280" text-anchor="start" font-size="12.5" font-weight="600" fill="#f08519">BC Rail Port Line</text>
+<text x="572" y="288" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0000dd">wye, FORT LANGLEY</text>
+<text x="330" y="330" text-anchor="middle" font-size="9.5" font-weight="400" fill="#3f4043">passing sidings</text>
+<text x="650" y="463" text-anchor="start" font-size="12.5" font-weight="600" fill="#0000dd">Nelson Line</text>
+<text x="755" y="250" text-anchor="end" font-size="12.5" font-weight="600" fill="#1a9fd8">Windermere Line</text>
+<path d="M700 540H880.5M700 536V544M880.5 536V544" stroke="#2b2c30" stroke-width="1.4" fill="none"/>
+<text x="790.25" y="534" text-anchor="middle" font-size="10" font-weight="400" fill="#3f4043">about 5 m</text>
+</g>
+<text x="54" y="106" text-anchor="start" font-size="10.5" font-weight="600" fill="#6c6d6f" letter-spacing=".06em">IN REAL LIFE</text>
+<text x="54" y="123" text-anchor="start" font-size="13" font-weight="600" fill="#0000dd">Nelson Line</text>
+<text x="54" y="137.5" text-anchor="start" font-size="11.8" font-weight="400" fill="#3f4043">Cranbrook to Nelson, past Creston. 222 km, CPKC. Known for</text>
+<text x="54" y="151" text-anchor="start" font-size="11.8" font-weight="400" fill="#3f4043">freight of the smelter in Trail: lead, zinc and fertilizer.</text>
+<text x="54" y="172" text-anchor="start" font-size="13" font-weight="600" fill="#1a9fd8">Windermere Line</text>
+<text x="54" y="186.5" text-anchor="start" font-size="11.8" font-weight="400" fill="#3f4043">Golden to Fort Steele. 229 km, CPKC. Long coal trains from</text>
+<text x="54" y="200" text-anchor="start" font-size="11.8" font-weight="400" fill="#3f4043">the mines near the Crowsnest Pass, and mixed freight.</text>
+<text x="54" y="221" text-anchor="start" font-size="13" font-weight="600" fill="#f08519">BC Rail Port Line</text>
+<text x="54" y="235.5" text-anchor="start" font-size="11.8" font-weight="400" fill="#3f4043">Langley to Roberts Bank. 40 km, owned by the province.</text>
+<text x="54" y="249" text-anchor="start" font-size="11.8" font-weight="400" fill="#3f4043">Coal and container trains of CN, CPKC and BNSF.</text>
+<rect x="30" y="636" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="30" y="636" width="340" height="6" rx="3" fill="#0000dd"/>
+<text x="46" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 1: Nelson Line, kitchen</text>
+<text x="46" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">One loop around the kitchen, on wall shelves</text>
+<text x="46" y="705" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">about 2.3 m above the floor.</text>
+<text x="46" y="722" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Beer is loaded and unloaded by the pool table.</text>
+<text x="46" y="739" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Six turnouts for later phases are roughed in</text>
+<text x="46" y="756" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">now. Their signals stay red.</text>
+<text x="46" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">31 m</text>
+<text x="46" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">of track in use</text>
+<text x="158" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">10</text>
+<text x="158" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
+<text x="292" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">1</text>
+<text x="292" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">route</text>
+<text x="158" y="836" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#0000dd" font-weight="700">10</tspan> new</text>
+<text x="158" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#0000dd">4</tspan> in use, <tspan fill="#0000dd">6</tspan> for later</text>
+<rect x="380" y="636" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="380" y="636" width="340" height="6" rx="3" fill="#1a9fd8"/>
+<text x="396" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 2: Windermere Line, wellness</text>
+<text x="396" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A second way around, through the wellness</text>
+<text x="396" y="705" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">room. It goes through two openings in the wall,</text>
+<text x="396" y="722" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">each with a hatch.</text>
+<text x="396" y="739" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Opens two more places for beer: A and B.</text>
+<text x="396" y="756" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043"></text>
+<text x="396" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">43 m</text>
+<text x="396" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">of track in use</text>
+<text x="508" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">10</text>
+<text x="508" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
+<text x="642" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">2</text>
+<text x="642" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">routes</text>
+<text x="508" y="836" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#1a9fd8">10</tspan> existing + <tspan fill="#1a9fd8" font-weight="400">0</tspan> new</text>
+<text x="508" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#1a9fd8">6</tspan> in use, <tspan fill="#1a9fd8">4</tspan> for later</text>
+<rect x="730" y="636" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="730" y="636" width="340" height="6" rx="3" fill="#f08519"/>
+<text x="746" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 3: BC Rail Port Line, offices</text>
+<text x="746" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A loop past the workstations and the offices.</text>
+<text x="746" y="705" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">The wye joins it to the Nelson Line, so a train</text>
+<text x="746" y="722" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">can also turn around.</text>
+<text x="746" y="739" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">Long passing sidings, and beer at the offices</text>
+<text x="746" y="756" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">at place D.</text>
+<text x="746" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">98 m</text>
+<text x="746" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">of track in use</text>
+<text x="858" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">14</text>
+<text x="858" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
+<text x="992" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">10</text>
+<text x="992" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">routes</text>
+<text x="858" y="836" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan fill="#f08519">10</tspan> existing + <tspan fill="#f08519" font-weight="700">4</tspan> new</text>
+<text x="858" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">all <tspan fill="#f08519">14</tspan> in use</text>
+<text x="30" y="887" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Each phase includes the ones before it.</text>
+<circle cx="290" cy="882.5" r="5" fill="#fff" stroke="#2b2c30" stroke-width="2"/>
+<text x="301" y="887" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">turnout</text>
+<circle cx="372" cy="882.5" r="5.4" fill="#fff" stroke="#2b2c30" stroke-width="2"/><circle cx="372" cy="882.5" r="2.2" fill="#d8121f"/>
+<text x="384" y="887" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">turnout roughed in during Phase 1, not used yet, its signal stays red</text>
+<rect x="30" y="898" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
+<text x="52" y="910" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">possible place for a beer stop: A and B for loading or unloading, C and D for unloading</text>
+</svg>

@@ -17,7 +17,7 @@
 const STL={/*STL*/};
 /*LIB1*/
 const PLUS=hex('#ff8a1f'),WHT_=hex('#ffffff'),RD=hex('#ff3040'),GRN=hex('#9aa0ae'),BLU=hex('#3f7dff'),VIO=hex('#a04be0'),CYA=hex('#19d3e0'),DW=hex('#e9ecf2'),WOOD=hex('#c79a62'),CUT=hex('#eef0f6');
-const X=[25.5,13.5,4.5,-4.5,-16.5,-25.5];LIT.b=hex('#d3e2ff');
+const X=[25.5,13.5,4.5,-4.5,-16.5,-25.5];LIT.b=hex('#d3e2ff');DIM.y=[1.75,1.15,.03];
 function box(A,a,b,c){const F=[[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[0,1,0,[[1,1,0],[0,1,0],[0,1,1],[1,1,1]]],[-1,0,0,[[0,1,0],[0,0,0],[0,0,1],[0,1,1]]],[1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[0,0,-1,[[0,1,0],[1,1,0],[1,0,0],[0,0,0]]]];for(const [x,y,z,q] of F)for(const i of [0,1,2,0,2,3])A.push(...q[i].map((t,k)=>t?b[k]:a[k]),x,y,z,...c,0)}
 function cutput(A,part,o,c,cc){const t=tri[part],n0=A.length/10;put(A,part,o,c);for(let i=0;i<t.length/3;i+=3)if([0,1,2].every(k=>Math.abs(t[(i+k)*3+1])<1e-3))for(let k=0;k<3;k++){const q=(n0+i+k)*10;A[q+6]=cc[0];A[q+7]=cc[1];A[q+8]=cc[2]}}
 function tube(A,pts,r,c,m=10){let P=pts;for(let q=0;q<3;q++){const N=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];N.push(a.map((x,k)=>x*.78+b[k]*.22),a.map((x,k)=>x*.22+b[k]*.78))}N.push(P[P.length-1]);P=N}
