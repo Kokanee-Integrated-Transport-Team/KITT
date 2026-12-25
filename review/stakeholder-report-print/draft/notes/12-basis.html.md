@@ -30,3 +30,13 @@ Open or unsure:
 
 ## Checked by the checker, 2026-12-24
 - Master stop: "for all trains and machines", not "for everything" (38-failsafes, 30-power). Command station: "one place to stop every train".
+
+## Draft 3
+Language revised to STYLE.md. Changes in substance:
+- The exclusion "Deliveries with nobody watching" is removed. New row: attended testing and commissioning, normal operation intended to be unattended after acceptance. Source: host's markup of page 3, 2026-12-25; supersedes D-518 and D-628 for normal operation. The justification is our reasoning.
+- 0.15 m/s is calculated: 48 km/h (30 mph) divided by 87 = 0.154 m/s (D-721). The original page gave 15 cm/s.
+- Reverse running: "recorded" test, D-301, D-702.
+- Catch: the reason names a derailed car or a can (D-531).
+
+## Draft 3, checker, 2026-12-25
+- "Mains-powered" became "120 V"; GFCI explained as leakage to ground. No number changed.

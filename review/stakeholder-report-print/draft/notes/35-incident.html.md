@@ -37,3 +37,16 @@ Short names as in 30-power.html.md. H2 = KITT-coordination/family/H2-find-120v-f
 - "Track controller" is now "command station"; date order as in the other chapters; drawing title says LIKELY path (D-206: path not established).
 - Added: a GFCI for the layout does not help if the tool is plugged in elsewhere (track-electrics.md section 2, H2 fix item 3).
 - Open: whether the screen's plug has an earth pin (H6).
+
+
+## Draft 3
+
+Language and headings follow STYLE.md. Changes in substance:
+- Hut 0 controller 67 of 68 pins; occupancy detector tested on the bench only: H6.
+- Neither isolators nor a GFCI saves the command station when live and neutral touch both rails: track-electrics.md section 2, case B.
+- "Our check cannot see damage inside" became "a functional check cannot show damaged internal insulation": long draft C.1.2 (P5-12).
+- "Known" became "Reported account": the records hold the owner's account, nothing was verified on hardware.
+- The first heading is set at 20 pt so that it fits on one line.
+
+## Draft 3, checker, 2026-12-25
+- Approval of a power-on: "an owner or the operator" (D-451, reading 3). "Earth" became "ground". GFCI explained.

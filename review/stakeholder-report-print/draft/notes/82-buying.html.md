@@ -48,3 +48,15 @@ Open or left out
 - Safety outlet: before the full layout gets power, not before any power (D-451).
 - New computer supply: $12.95 USD x 1.4347 = about $19 (F-2, 78 smaller choices). All sums made again and correct.
 - Open: the 24 V supplies and the catch trays are not named in fig/cost.png, neither in the totals nor among what is left out.
+
+## Draft 3
+Language only, all amounts and quantities unchanged, except:
+- Computer supply, $19: now "if required" (finances.md F-2: only if the old one fails its check).
+- Resistors and "special glue": "conductive glue", purpose "make every car detectable" (D-386, F-6).
+- Signal LEDs wait for a sample measurement "to confirm the housing fit" (signal-parts/sheet_template.html, footer).
+- 24 V supplies: motor currents "set the supply rating" (reason added; engineering reasoning, no source row).
+- Reason why the layout stays de-energized: corrective measures not complete (D-451, 35-incident, 70-before-power).
+- PASS-01 and shelving: "allowance", an assumed rate without quotations (D-737: rough guesses, not looked up).
+
+### Draft 3, checker, 2026-12-25
+- Wording only: main computer and GFCI explained.

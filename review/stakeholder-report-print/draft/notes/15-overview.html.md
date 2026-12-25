@@ -38,3 +38,22 @@ D = KITT-coordination/decisions.md. DR3 = review/stakeholder-report-draft-2026-1
 - Triangle and wye moved from "later" to Phase 1: the triangle's track is laid in Phase 1 (D-734, D-739), and chapter 78 question 8 says the choice cannot wait.
 - Catch under the track moved from "later" to Phase 1: the Phase 1 loop passes the lounge; chapter 12 and step 7 of chapter 86 have it in Phase 1.
 - Open: three more detectors were to be bought (D-697); no receipt, so 4 of 16 stays.
+
+## Draft 3
+Language revised to STYLE.md. Changed or added in substance:
+- Main computer: "destroyed in December 2026" (was "broken"): D-206, DR3 C.1.2. Footer now refers to the section "Re-Energizing the Test Track" (D-451) in place of "nothing may be powered now".
+- 15 V supplies: two 5 A units, one each for command station and booster: finances.md F-1, D-687.
+- "Listening adapter" is now "CAN listening adapter": D-400, D-686.
+- Emergency stops, why the reset is open: does not latch as drawn, SA-75, SA-78, D-441.
+- GFCI: combined leakage of all supplies can trip one device: full-size-connections-fable row 13. On paper only.
+- 24 V rating follows the motor current: SA-67. Track power detection: a detector on dead rails reads empty: fable, "Between the areas".
+- Hatches: state on loss of power: SA-46. Track cut-out: required at A (D-506), open at B (PQ-301, D-583).
+- Unloader: approximately 11 inputs, 5 per board: fable row 3 (its own estimate; the motor and switch list is still missing). DR3 said 8.
+- Triangle and wye: insulating gaps added; the short is there from the day the track is laid: fable row 5.
+- Not in the table, only referred to: no controller assigned to the RFID reader and beams at A and B, hut address links (fable rows 1 and 4; section 41-fit).
+- The wide section is 7.15 in high so that the page reads 98 %.
+
+## Draft 3, checker, 2026-12-25
+- The mention of an electrician is removed (STYLE.md rule 11); the number of GFCI devices follows a leakage measurement (connection review row 13, full-size system 3.5).
+- New row: detection of a hand at the lifts and of a can on the track, needed for unattended operation (D-749, D-750; D-482, D-583).
+- Occupancy detector and polarity explained.

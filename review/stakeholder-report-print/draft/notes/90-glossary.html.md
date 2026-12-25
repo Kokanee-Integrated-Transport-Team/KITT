@@ -8,3 +8,6 @@ Words come from the chapters and pictures present on the evening of 2026-12-24: 
 - "Hut 0: the first hut" is a short form; its exact task is not explained in the chapters.
 - Chapters added later may bring new words. Check once more when the report is complete.
 - 35-incident.html says "track controller", other chapters say "command station". The glossary explains both; one name everywhere would be better.
+
+### Draft 3, checker, 2026-12-25
+- Rewritten as "Terms and Abbreviations", 57 entries, from the terms used in the revised pages. KITT and RONALD as in draft 2. Class 2 approx. 100 W: power24 page. GFCI 4 to 6 mA: 30-power.

@@ -1,24 +1,24 @@
 <section class="page tight">
-<h1>The software in plain words</h1>
-<p class="lead">The software takes an order, picks a train and lets it go only when the way is free. Parts of it are written. No train runs with it today.</p>
-<h2>KITT LINK, the screen</h2>
-<p>KITT LINK is the screen of RONALD, our control system. People order a beer there and see the trains, the blocks (sections of track) and the turnouts. An alarm page is planned. KITT LINK is not a safety device: the stop buttons we plan are wired straight to the power and work without any computer.</p>
-<h2>The train logic</h2>
-<ul><li><b>Beer goes first.</b> A train on a delivery goes before all others, and the oldest order goes before newer ones. Track that another train already has is not taken back.</li>
-<li><b>Never two trains in one block.</b> A train gets the next block only when it is free. If a report is missing, the block counts as taken.</li>
-<li><b>At most two trains on the wellness loop.</b> Our model showed that three can block each other there for good.</li></ul>
-<h2>The map page</h2>
-<p>The map page is a demonstration with running trains, in all three phases. You can order a beer, cancel it and watch the clock. It moves no real train. It lets us find mistakes on a screen first: in the last 36 test runs, with at most two trains on that loop, we found no fault.</p>
-<h2>Cirkitt, the wiring check</h2>
-<p>Cirkitt is our own tool. It checks wiring on paper, before anyone buys or solders. An example is the cable of the tag readers, which has a 0.75 A fuse:</p>
-<table><tr><th>Wire</th><th>Result</th><th>Why</th></tr>
-<tr><td><b>0.20 mm² (24 AWG)</b>, our choice</td><td>passes at 1 m (3 ft) and at 2 m (7 ft)</td><td>only 0.6 percent of the voltage is lost per metre (0.2 per foot)</td></tr>
-<tr><td><b>0.08 mm² (28 AWG)</b>, thinner</td><td>fails</td><td>the fuse is too big for it: the wire could overheat before the fuse acts</td></tr></table>
-<p>Cirkitt gives advice. It does not replace a test: whether the data arrives cleanly is still to be tested.</p>
-<h2>What is written, and what is not</h2>
-<table><tr><th>Written</th><th>Not written yet</th></tr>
-<tr><td>KITT LINK with orders, blocks and sensors</td><td>alarm page, cancel button, a clock for each order</td></tr>
-<tr><td>the first rules for who goes first, only as a dry run without trains</td><td>the train logic for the full-size layout</td></tr>
-<tr><td>Cirkitt and its checks</td><td>the wiring of the new huts as Cirkitt files</td></tr>
-<tr><td>the map page, as a demonstration</td><td>the programs of the turnout huts and the new lift steps</td></tr></table>
+<h1>Software</h1>
+<p class="lead">The software receives an order, assigns a train and authorizes each movement only when the track ahead is confirmed clear. It is partly written and operates no train at present.</p>
+<h2>Operator Interface: KITT LINK</h2>
+<p>KITT LINK is the screen of RONALD (Railway Operations Network for Automated Lager Delivery), the central control system. It accepts orders and displays trains, blocks (track sections) and turnouts. An alarm page is planned, and is required before the first live run. KITT LINK is not a safety device: the planned emergency stops are to be hardwired, so they remain effective if the computer fails.</p>
+<h2>Train Control Rules</h2>
+<ul><li><b>Delivery priority.</b> Trains on a delivery take precedence, oldest order first. Track already reserved for another train is not reassigned, because reassignment increased the longest delivery time in simulation.</li>
+<li><b>One train per block.</b> A train enters a block only when it is confirmed clear. A missing report counts as occupied, so that a failed sensor or cable results in a stop.</li>
+<li><b>Maximum of two trains on the wellness loop.</b> Simulation showed that three trains can block each other there permanently. The limit is not yet in the control software.</li></ul>
+<h2>Simulation: Map Page</h2>
+<p>The map page simulates train operation in all three phases, including orders, cancellations and delivery times. It is not connected to hardware. The latest 36 test runs, with at most two trains on the wellness loop, recorded no collision and no signal passed at stop. This tests the logic only: sensors and braking distances are to be verified during commissioning.</p>
+<h2>Wiring Verification: Cirkitt</h2>
+<p>Cirkitt, a tool developed for this project, checks wiring on paper before purchase and assembly. Example: the 5&nbsp;V cable of the RFID readers, with a 0.75 A fuse.</p>
+<table><tr><th style="width:28%">Conductor (AWG: wire gauge)</th><th style="width:33%">Result</th><th>Basis</th></tr>
+<tr><td><b>0.20 mm² (24 AWG)</b>, selected</td><td>passes at 1 m (3 ft) and 2 m (7 ft)</td><td>calculated voltage drop 0.6&nbsp;% per metre (0.2&nbsp;% per foot) at 0.18 A</td></tr>
+<tr><td><b>0.08 mm² (28 AWG)</b></td><td>fails</td><td>not protected by the 0.75 A fuse: could overheat before the fuse operates</td></tr></table>
+<p>Cirkitt results are advisory and do not replace testing. Data signal quality on this cable is untested.</p>
+<h2>Development Status</h2>
+<table><tr><th style="width:50%">Written</th><th>Outstanding</th></tr>
+<tr><td>KITT LINK: orders, blocks and sensors</td><td>alarm page, order cancellation, delivery clock</td></tr>
+<tr><td>priority rules, first version, run without trains only</td><td>train control for the full-size layout</td></tr>
+<tr><td>Cirkitt and its checks</td><td>Cirkitt files for the wiring of the new huts</td></tr>
+<tr><td>map page, as a simulation</td><td>programs for the turnout huts, revised lift sequence</td></tr></table>
 </section>

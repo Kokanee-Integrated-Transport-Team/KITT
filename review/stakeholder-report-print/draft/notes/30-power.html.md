@@ -41,3 +41,27 @@ Short names: DEC = KITT-coordination/decisions.md; LONG = kitt-stakeholder-repor
 - Short circuit: the text said only one section goes off, the table said all rails. Now both say all rails (FS 3.7, a draft; D-589 PQ-117 speaks of the one output).
 - GFCI protects only what is plugged into it (track-electrics.md section 2). Stops are marked planned. The track stop "must stay off": the part is not confirmed (OVAL U-9).
 - Open: fig/turnout-hut-wires.png says 12 V supplies "under the shelf", cable up to 3 m. This page advises one cupboard with long cables. One must change.
+
+
+## Draft 3
+
+Language and headings follow STYLE.md. Changes in substance:
+- GFCI trip level 4 to 6 mA added (replaces "a fraction of a second"): track-electrics.md section 2, G1 (secondary source). A GFCI does not protect a person across live and neutral: same table.
+- District limits lie within the 5 A rating of a track supply: test-oval-system.md 4.2 (3.40 A and 4.15 A of 5 A).
+- Fuses: "a fault stays in one place" became "to protect the branch". The 2 A fuses do not separate two huts on one 12 V supply: test-oval-system.md 4.2 (F12).
+- Leakage of about 4 mA for eleven 12 V supplies: full-size-connections-fable-2026-12-25.md row 13 (the review writes "GST40A12"). Split onto two devices above 2 mA: full-size-phase1-system.md 3.5. The recommendation (option B) is unchanged.
+- "Not constructed" stands on the second page; the measures on the first page are headed "Planned".
+
+Open: chapter 41 and row 13 of the connection review ask for two or three GFCI groups; this page recommends option B with a measurement first.
+
+### Picture page power24 (signal-parts/power24_part.html, build_power24.py)
+- "Class 2", 100 W, 432 W = 6 x 3 A x 24 V, initial fuse 4 A, 50 mm assumed: track-electrics.md section 3.
+- 3 A is the board fuse, not a measured load; 5 % and 8 % are project limits (D-578): same section.
+- The lift could restart when the stop is released: track-electrics.md section 3 (D-510, PA-5). No brake selected: full-size-connections-fable-2026-12-25.md row 6.
+- A hand in a lift with no operator present must be proven during commissioning: the host's correction of 2026-12-25 (attendance only for testing and commissioning).
+- The explanation of AWG numbers was removed (technical audience).
+
+## Draft 3, checker, 2026-12-25
+- The mention of an electrician is removed here and on the 24 V page (STYLE.md rule 11).
+- District limit is again marked as planned, as in draft 2. "Earth" became "ground". Command station, fuse and firmware explained.
+- 24 V page: added that a trapped hand may not be freed by the stop (D-482) and that hand protection is proven before unattended operation (D-750). AWG explained again.

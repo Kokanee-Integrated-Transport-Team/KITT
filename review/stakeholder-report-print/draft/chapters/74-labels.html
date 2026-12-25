@@ -1,6 +1,6 @@
 <section class="page tight">
-<h1>Labels: one name for every part</h1>
-<p class="lead">We propose that every part gets one name. It is the same on the part, in the drawings and on the KITT LINK screen, so anyone can say exactly which part has a problem.</p>
+<h1>Identification and Labelling</h1>
+<p class="lead">Each component is assigned one identifier, used on the component, in the drawings and in KITT&nbsp;LINK. A fault report then refers to one specific item. The system is a proposal.</p>
 <svg viewBox="0 0 643 222" style="width:100%;display:block" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" font-size="13" fill="#2f3034">
 <g fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"><rect x="10" y="92" width="623" height="46"/><rect x="392" y="28" width="120" height="50" rx="4"/></g>
 <rect x="10" y="84" width="623" height="8" fill="#c9a26b"/><path d="M10 81H633" stroke="#6c6d6f" stroke-width="3"/>
@@ -10,25 +10,25 @@
 <path d="M330 138V176H452V138" fill="none" stroke="#0000dd" stroke-width="3"/><rect x="300" y="84" width="60" height="8" fill="#0000dd"/>
 <g fill="#fff" stroke="#0000dd" stroke-width="1.5"><rect x="292" y="146" width="76" height="20"/><rect x="414" y="146" width="76" height="20"/></g><g text-anchor="middle"><text x="330" y="161">CBL-001</text><text x="452" y="161">CBL-001</text></g>
 <g fill="none" stroke="#6c6d6f" stroke-width="1"><path d="M124 176V134"/><path d="M330 46V78"/><path d="M516 53H534"/><path d="M494 156H512"/></g>
-<text x="20" y="192">Printed plates on the shelf edge,</text><text x="20" y="208">letters 15 mm (0.6 in), read from the floor</text>
-<text x="330" y="26" text-anchor="middle">tag reader</text><text x="330" y="41" text-anchor="middle">under the track</text><text x="538" y="50">Embossed tape,</text><text x="538" y="66">read up close</text>
-<text x="516" y="161">Same label at both</text><text x="516" y="177">ends of a cable</text>
+<text x="20" y="192">Printed plates on the shelf edge, letters</text><text x="20" y="208">15 mm (0.6 in), sized to be read from the floor</text>
+<text x="330" y="26" text-anchor="middle">RFID reader</text><text x="330" y="41" text-anchor="middle">under the track</text><text x="538" y="50">Embossed tape, for</text><text x="538" y="66">close reading</text>
+<text x="516" y="161">Same identifier at</text><text x="516" y="177">both cable ends</text>
 </svg>
-<table><tr><th style="width:21%">What</th><th style="width:36%">Name on the label</th><th>How to read it</th></tr>
-<tr><td><b>Lines</b></td><td>WINDERMERE LINE</td><td>the full name, on a plate</td></tr>
-<tr><td><b>Blocks, turnouts</b></td><td>B1 to B16, T1 to T16</td><td>a block is one section of track</td></tr>
-<tr><td><b>Huts</b></td><td>HUT-01</td><td>kind of part, then a number</td></tr>
-<tr><td><b>Tag readers</b></td><td>RFID-B1-01</td><td>the tag reader in block 1</td></tr>
-<tr><td><b>Beer lifts</b></td><td>ELEV-LOAD-01 at A<br>ELEV-UNLOAD-01 at B, -02 at D</td><td>LOAD takes a can up to the train, UNLOAD brings it down to people</td></tr>
-<tr><td><b>Optional lifts</b></td><td>ELEV-LOAD-02, ELEV-UNLOAD-03, -04</td><td>Creston, C and Nelson: not decided</td></tr>
-<tr><td><b>Supplies, stops</b></td><td>PSU-01, ESTOP-01</td><td>a supply also says what it feeds; a stop is a stop button</td></tr>
-<tr><td><b>Cables</b></td><td>CBL-001</td><td>our list says where both ends go</td></tr>
+<table><tr><th style="width:21%">Component</th><th style="width:36%">Identifier</th><th>Convention</th></tr>
+<tr><td><b>Lines</b></td><td>WINDERMERE LINE</td><td>full name, on a plate</td></tr>
+<tr><td><b>Blocks, turnouts</b></td><td>B1 to B16, T1 to T16</td><td>a block is one detected section of track</td></tr>
+<tr><td><b>Huts</b></td><td>HUT-01</td><td>component class, then a number</td></tr>
+<tr><td><b>RFID readers</b></td><td>RFID-B1-01</td><td>class, block, number</td></tr>
+<tr><td><b>Beer lifts</b></td><td>ELEV-LOAD-01 at A<br>ELEV-UNLOAD-01 at B, -02 at D</td><td>LOAD raises a can to the train, UNLOAD lowers it to the recipient</td></tr>
+<tr><td><b>Optional lifts</b></td><td>ELEV-LOAD-02, ELEV-UNLOAD-03, -04</td><td>Creston, C and Nelson; not decided</td></tr>
+<tr><td><b>Supplies, e-stops</b></td><td>PSU-01, ESTOP-01</td><td>a supply label also states the load served</td></tr>
+<tr><td><b>Cables</b></td><td>CBL-001</td><td>both ends recorded in the cable schedule</td></tr>
 <tr><td><b>Trains, fridge</b></td><td>BEER-01, COLD-01</td><td>also FREIGHT-01 and PASS-01</td></tr></table>
-<p>A name belongs to a place or a job. A new motor in the same turnout keeps the old name. If a part is removed for good, its name is not used again.</p>
-<h2>What the colours mean</h2>
-<table><tr><td style="width:21%"><b>Labels</b></td><td>black and white only, so no label looks like a signal</td></tr>
-<tr><td><b>Map</b></td><td>light blue Windermere Line, dark blue Nelson Line, orange BC Rail Port Line</td></tr>
-<tr><td><b>Block lights</b></td><td>red: a train is there. White: a train is planned. Cool white: power on. Yellow: a fault</td></tr>
-<tr><td><b>Wires</b></td><td>red is used for 5 V and also for one rail, so always read the label</td></tr></table>
-<p class="note">A proposal: no label is made yet. The numbers are given when the track plan is final.</p>
+<p>An identifier belongs to a location or function, not to a physical unit. A replacement servo at the same turnout keeps the identifier, so drawings and software remain valid. Retired identifiers are not reused, so that old records stay unambiguous.</p>
+<h2>Colour Conventions</h2>
+<table><tr><td style="width:21%"><b>Labels</b></td><td>black and white only, so that no label resembles a signal</td></tr>
+<tr><td><b>Layout drawing</b></td><td>light blue Windermere Line, dark blue Nelson Line, orange BC Rail Port Line</td></tr>
+<tr><td><b>Block lights</b></td><td>red: occupied. White: train planned. Cool white: power on. Yellow: fault</td></tr>
+<tr><td><b>Conductors</b></td><td>red denotes both +5 V and one rail; identify conductors by label, not by colour</td></tr></table>
+<p class="note">Letter height is based on an assumed sign legibility ratio of 1:150 and a reading distance of approximately 2.1 m (7 ft). No labels have been produced. Numbers will be assigned when the track plan is final.</p>
 </section>

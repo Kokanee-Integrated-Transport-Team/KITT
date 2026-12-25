@@ -24,3 +24,13 @@ Open or left out
 - "A supply also says what it feeds" is our proposal, not in a record.
 - Wire colours: red has two meanings, orange has three on the hut page. A colour rule should be decided.
 - The drawing is not to scale.
+
+## Draft 3
+Language revised to STYLE.md. Changed or added in substance:
+- Basis of the 15 mm letters: ratio 1:150 at about 2.12 m needs 14 mm: check-test-table-stations.md section (6). The 1:150 rule was read there only from a search summary (unverified).
+- Reasons for keeping and retiring identifiers are plain consequences of the rules in equipment-tags.md section 1.
+- "Identify conductors by label, not by colour" was "always read the label". A colour standard is still not decided.
+
+### Draft 3, checker, 2026-12-25
+- "Legible from the floor" is now "sized to be read from the floor", and the 1:150 ratio is called assumed: it was only read in a search summary.
+- Block light white: "train planned" as in draft 2, not "route planned".

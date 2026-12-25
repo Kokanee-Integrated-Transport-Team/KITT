@@ -23,3 +23,14 @@ Open or left out
 - A metal carrier under the wood deck is only a suggestion and is not on the page.
 - "No 120 V on the shelf" is written in SUP for its phase 1. The page says it for the whole layout, in line with fig/power24.png.
 - The drawing is not to scale. Posts on the floor were left out as a support type (study rule against posts in open floor).
+
+## Draft 3
+Language revised to STYLE.md. Changed or added in substance:
+- Module length is called an assumption: SUP sections 1 and 6, marked (E).
+- Asbestos: reason added (drilling could release fibres). The regulation is not cited, because CHK 2.2 read it only through a search summary.
+- Concrete scan: reason added (avoid cutting embedded steel): CHK section 1 item 1.
+- "Lifts impose no load on the shelving": SUP section 1 item 4 (no machine hangs on the shelf).
+- Not on the page: D-546 decided no structural engineer for this scope; the second engineer is internal (CHK 2.2).
+
+### Draft 3, checker, 2026-12-25
+- Statement on who does the 120 V work removed (STYLE rule 11). Reason for no 120 V on the shelving: track-electrics.md section 2, as on 30-power.

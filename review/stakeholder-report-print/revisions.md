@@ -7,12 +7,12 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R1 | host | Every unit in SI and IP. SI first, IP in brackets | see below | done in draft 2, 07:18 UTC 2026-12-25 (00:18 Vancouver 2026-12-25, UTC-7); pages 11 and 24 to 35 looked at; read again in the final check |
 | R2 | Ron | The example sign on the block lights page says B1 NELSON LINE; the labels page has B1 on the Windermere Line. Make them agree | 28, 38 | done in draft 2: the labels page now shows the Nelson Line too |
 | R3 | Ron | When the lift and hatch design is accepted: update the pages that call these parts missing | 9, 22, 33, 42 | waits for the design |
-| R4 | host, markup of draft 1, pages 2 and 3 | Professional engineering and consultant language in the whole report, for a technical audience; reasons and the basis of every number; "less liability" wording; polished headings, a little humour welcome. Rules and titles: `draft/STYLE.md` | all | in progress, draft 3 |
-| R5 | host, markup | D-DIN everywhere. The PDFs so far used Bahnschrift, because D-DIN is not installed; draft 3 loads the same D-DIN web font as the map page | all | in progress, draft 3 |
-| R6 | host, markup | Section title: The Great Vacuum Disaster of December 2026 (the note reads "DECEMBER 20-26") | 15 | in progress, draft 3 |
-| R7 | host, markup | A person watches only during testing and commissioning, not every delivery (D-749, confirmed D-750) | 3 to 5, 7, 17 to 19, 40 to 44 | in progress, draft 3 |
+| R4 | host, markup of draft 1, pages 2 and 3 | Professional engineering and consultant language in the whole report, for a technical audience; reasons and the basis of every number; "less liability" wording; polished headings, a little humour welcome. Rules and titles: `draft/STYLE.md` | all | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
+| R5 | host, markup | D-DIN everywhere. The PDFs so far used Bahnschrift, because D-DIN is not installed; draft 3 loads the same D-DIN web font as the map page | all | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
+| R6 | host, markup | Section title: The Great Vacuum Disaster of December 2026 (the note reads "DECEMBER 20-26") | 15 | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
+| R7 | host, markup | A person watches only during testing and commissioning, not every delivery (D-749, confirmed D-750) | 3 to 5, 7, 17 to 19, 40 to 44 | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
 | R8 | host, markup | Summary, exclusions: "an electrician, a new" struck out. Replaced by R9 | 3, 45 | see R9 |
-| R9 | host | No electrician anywhere in the report: the 120 V work is done in-house. The readers are mechanical engineers: electrical, control and software terms are explained at a high level | all | in progress, draft 3 |
+| R9 | host | No electrician anywhere in the report: the 120 V work is done in-house. The readers are mechanical engineers: electrical, control and software terms are explained at a high level | all | done in draft 3, 07:40 UTC 2026-12-25 (00:40 Vancouver 2026-12-25, UTC-7) |
 
 ## R1: how the units are written
 

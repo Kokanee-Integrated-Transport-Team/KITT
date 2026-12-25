@@ -50,3 +50,17 @@ Sources: D-n = KITT-coordination/decisions.md. LD = kitt-stakeholder-report-draf
 - 21: amounts still to pay rechecked: 4,578.50; 9,278.50; 15,378.50. 22: D-667 names parts for seven boards, not seven more boards.
 - Added to the smaller choices: loading at A, unloading at B (Ron's proposal, D-733); one person watches a delivery (D-580 settles this for tests only). The default for deliveries is ours.
 - Page 1 now points to the extra choices in chapters 30, 35 and 40.
+
+## Draft 3
+- Language revised to STYLE.md. Numbers 1 to 23 and all options and recommendations kept.
+- "Watching a delivery" removed from the smaller choices; now stated as decided in the note on the safety page: operator for testing and commissioning only, unattended after acceptance (host's markup, 2026-12-25).
+- Reasons added to recommendations: 1 (long draft E.1.1, Q-181), 5 (C.3.6), 14 (C.3.5), 15 (LD, D-724), 16 (fault stays at one turnout, as in option (a)).
+- 16 (b): approx. 83 pins needed, 68 on the board (connections review, H33).
+- 3: 20 and 45 seconds marked as assumed, pending bench tests.
+- Short for and against added where an option had none, by plain comparison, no source: 4 (a), 6 (b), 11 (a), 20 (b), 21 (a) and (c), 22 (b), 23 (c).
+
+## Draft 3, checker, 2026-12-25
+- Safety note: unattended operation first requires proven hand detection, lift zone interlocks and can detection on the track (D-749, D-750).
+- 14: a second GFCI device for the layout above 2 mA measured leakage (full-size system 3.5; same as chapter 30, option C, and chapter 41).
+- 6 (b): "the hazard relies on the edge" became "protection relies on the edge".
+- Open: item 4 recommends trains only while the wellness room is empty, but the pickup at B is in that room.

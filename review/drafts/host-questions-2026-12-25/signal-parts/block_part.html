@@ -1,18 +1,18 @@
 <style>#oa text,#ob text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}
 .t td:first-child{width:30px}.t{top:32px;width:602px}.t td{padding:4.1px 6px}.d{display:inline-block;width:19px;height:19px;border-radius:50%;border:1.6px solid #6c6d6f;background:#fff;color:#3f4043;font-weight:600;font-size:12px;line-height:16px;text-align:center}.d.b{background:#e3edff;border-color:#7f9bd0}.d.y{background:#ffc21a;border-color:#b98900}.d.r{background:#ff2a36;border-color:#c01822;color:#fff}</style>
-<div class="card" id="A" style="left:30px;top:84px;width:400px;height:348px"><canvas id="ca"></canvas><h2>One fixture for each block</h2><svg class="o" id="oa"></svg></div>
-<div class="card" id="B" style="left:30px;top:442px;width:400px;height:358px"><canvas id="cb"></canvas><h2>The wires, seen from behind</h2><svg class="o" id="ob"></svg></div>
-<div class="card" style="left:440px;top:84px;width:630px;height:228px"><h2>What each light says</h2>
-<table class="t"><tr><th></th><th>Light</th><th>On means</th><th>Switched by</th></tr>
-<tr><td><span class="d b">P</span></td><td>Power: cool white</td><td>the hut has power and its program runs</td><td>the light supply itself</td></tr>
-<tr><td><span class="d r">1</span></td><td>Current: red</td><td>the BD20 current detector feels a train</td><td>the BD20 itself</td></tr>
-<tr><td><span class="d r">2</span></td><td>Sensor: red</td><td>the same BD20 signal, checked by the hut</td><td>turnout hut</td></tr>
-<tr><td><span class="d">3</span></td><td>Logic: white</td><td>the train plan says a train may be there</td><td>turnout hut</td></tr>
-<tr><td><span class="d y">4</span></td><td>Computer lost: yellow</td><td>blinks: computer silent or track power off</td><td>turnout hut</td></tr>
-<tr><td><span class="d y">5</span></td><td>Controller lost: yellow</td><td>blinks: the turnout hut has stopped</td><td>keep-alive relay in the hut</td></tr></table></div>
-<div class="card" style="left:440px;top:322px;width:630px;height:110px"><h2>What lights 2 and 3 show</h2><svg class="o" id="op"></svg></div>
-<div class="card" style="left:440px;top:442px;width:630px;height:358px"><h2>How they are wired: controller pins and wire sizes</h2><svg class="o" id="oc"></svg></div>
-<p class="f" style="font-size:12.2px;line-height:1.35">A proposal, not decided: the main computer sends the data for light 3 through the rails at every change and every 10 s, and reports every 2 s. If a hut hears nothing for 5 s, light 4 blinks. A hut with two blocks drives both fixtures: its driver chips have enough free outputs, and both lights 4 share one. Designed on paper, not tested.</p>
+<div class="card" id="A" style="left:30px;top:84px;width:400px;height:348px"><canvas id="ca"></canvas><h2>One Fixture per Block</h2><svg class="o" id="oa"></svg></div>
+<div class="card" id="B" style="left:30px;top:442px;width:400px;height:358px"><canvas id="cb"></canvas><h2>Wiring, Rear View</h2><svg class="o" id="ob"></svg></div>
+<div class="card" style="left:440px;top:84px;width:630px;height:228px"><h2>Light Functions</h2>
+<table class="t"><tr><th></th><th>Light</th><th>Indication when lit</th><th>Switched by</th></tr>
+<tr><td><span class="d b">P</span></td><td>Power: cool white</td><td>hut energized and its program running</td><td>light supply, directly</td></tr>
+<tr><td><span class="d r">1</span></td><td>Current: red</td><td>occupancy detector (BD20) senses a train</td><td>BD20, directly</td></tr>
+<tr><td><span class="d r">2</span></td><td>Sensor: red</td><td>same BD20 signal, verified by the hut</td><td>turnout hut</td></tr>
+<tr><td><span class="d">3</span></td><td>Logic: white</td><td>train plan: a train may be present</td><td>turnout hut</td></tr>
+<tr><td><span class="d y">4</span></td><td>Computer lost: yellow</td><td>flashing: computer silent or track off</td><td>turnout hut</td></tr>
+<tr><td><span class="d y">5</span></td><td>Controller lost: yellow</td><td>flashing: turnout hut has stopped</td><td>keep-alive relay in the hut</td></tr></table></div>
+<div class="card" style="left:440px;top:322px;width:630px;height:110px"><h2>Indications of Lights 2 and 3</h2><svg class="o" id="op"></svg></div>
+<div class="card" style="left:440px;top:442px;width:630px;height:358px"><h2>Wiring Diagram: Controller Pins and Conductor Sizes</h2><svg class="o" id="oc"></svg></div>
+<p class="f" style="font-size:12.2px;line-height:1.35">Proposed, not decided: the main computer sends data for light 3 through the rails at every change and every 10 s, and a status message every 2 s. After 5 s without one, light 4 flashes. A hut with two blocks can drive both fixtures: one output comes from the street lamp driver, both lights 4 share one, and the 20-pin connector is then full. Light supply fuse: 0.25 A recommended.</p>
 <script>
 const STL={/*STL*/};
 /*LIB1*/
@@ -52,27 +52,27 @@ const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start
 const ln=(d,c,w=2.4,da='')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" ${da?`stroke-dasharray="${da}"`:''}/>`,rc=(x,y,w,h,f='#fff',s='#6c6d6f',da='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="${s}" stroke-width="1.5" ${da?`stroke-dasharray="${da}"`:''}/>`;
 try{
  GZ=0;const a=view('ca',398,346,4.05,-104,20,[0,-10,25],F,null);let s='';
- s+=T2(a([4.5,8.5,46]),-30,-64,'2 red','middle')+T2(a([25.5,8.5,46]),-30,-62,'power: cool white','middle')+T2(a([-4.5,8.5,46]),10,-70,'white','middle')+T2(a([-16.5,8.5,46]),30,-66,'2 yellow','middle')+T2(a([18.6,4.7,31]),-30,26,'sign (example)','end','block, line, mile')+T2(a([8,8.6,8]),-62,6,'equipment case','end','holds the resistors')+T2(a([-30,-39,4]),16,-34,'track','start');s=s.replace(/text-anchor="middle"/g,'text-anchor="middle"');
- {const q=a([0,20,0]);s+=tx(199,332,'Width 60 mm (2.4 in). Height 50 or 80 mm (2.0 or 3.1 in).','middle',12.5)+tx(199,314,'The lights have hoods. They face the room, not the train.','middle',12.5)}svg('oa',398,346,s);
+ s+=T2(a([4.5,8.5,46]),-30,-64,'2 red','middle')+T2(a([25.5,8.5,46]),-30,-62,'power: cool white','middle')+T2(a([-4.5,8.5,46]),10,-70,'white','middle')+T2(a([-16.5,8.5,46]),30,-66,'2 yellow','middle')+T2(a([18.6,4.7,31]),-30,26,'sign (example)','end','block, line, mile')+T2(a([8,8.6,8]),-62,6,'equipment case','end','houses the resistors')+T2(a([-30,-39,4]),16,-34,'track','start');s=s.replace(/text-anchor="middle"/g,'text-anchor="middle"');
+ {const q=a([0,20,0]);s+=tx(199,332,'Width 60 mm (2.4 in). Height 50 or 80 mm (2.0 or 3.1 in).','middle',12.5)+tx(199,314,'Hooded lights, facing the room: they inform personnel.','middle',12.5)}svg('oa',398,346,s);
  GZ=-26;const b=view('cb',398,356,4.6,74,14,[2,0,18.4],A,null);let t='';
- t+=T2(b([0,-2.7,Z+13]),-112,92,'+5 V','end','P and 2 to 4')+T2(b([8,-2.7,Z+7.2]),40,42,'light 1','start','own pair, blue')+T2(b([26,-2.1,Z+9.6]),-6,34,'P','middle')+T2(b([0,-1.6,19]),-46,14,'9 wires','end','0.05 mm² (30 AWG)')+T2(b([3,-5,8.6]),64,-18,'5 resistors')+T2(b([15,-4,-17.4]),10,-44,'flat cable','start','0.08 mm² (28 AWG)')+T2(b([-13,5,-17.4]),-4,-30,'0.08 mm² (28 AWG)','end','to the detector');t+=T2(b([-24,-2.7,Z+7.4]),-20,18,'light 5','end','own pair');t+=tx(384,24,'foot turned to show the inside','end',12);svg('ob',398,356,t);
+ t+=T2(b([0,-2.7,Z+13]),-112,92,'+5 V','end','P and 2 to 4')+T2(b([8,-2.7,Z+7.2]),40,42,'light 1','start','own pair, blue')+T2(b([26,-2.1,Z+9.6]),-6,34,'P','middle')+T2(b([0,-1.6,19]),-46,14,'9 conductors','end','0.05 mm² (30 AWG)')+T2(b([3,-5,8.6]),64,-18,'5 resistors')+T2(b([15,-4,-17.4]),10,-44,'ribbon cable','start','0.08 mm² (28 AWG)')+T2(b([-13,5,-17.4]),-4,-30,'0.08 mm² (28 AWG)','end','to the detector');t+=T2(b([-24,-2.7,Z+7.4]),-20,18,'light 5','end','own pair');t+=tx(384,24,'foot rotated to show the interior','end',12);svg('ob',398,356,t);
  // blink patterns
- let p='';[['on','a train (3: maybe)',[[0,130]]],['fast blink','a train is coming',[[0,16],[32,16],[64,16],[96,16]].map(q=>q)],['short wink','not known',[[0,7],[98,7]]],['dark','no train is known',[]]].forEach(([n,m,S],i)=>{const x=18+i*152;p+=rc(x,38,130,16,'#55575b','#3f4043');for(const [u,w] of S)p+=`<rect x="${x+u+1}" y="39.4" width="${Math.min(w,128)}" height="13.2" rx="2" fill="#fff"/>`;p+=tx(x,71,n,'start',13,600)+tx(x,87,m,'start',12.5)});
- p+=tx(18,103,'If P is dark or 4 blinks, do not trust the lights.','start',13,600);svg('op',628,108,p);
+ let p='';[['steady','train (3: possible)',[[0,130]]],['fast flash','train approaching',[[0,16],[32,16],[64,16],[96,16]].map(q=>q)],['short pulse','status unknown',[[0,7],[98,7]]],['dark','no train known',[]]].forEach(([n,m,S],i)=>{const x=18+i*152;p+=rc(x,36,130,16,'#55575b','#3f4043');for(const [u,w] of S)p+=`<rect x="${x+u+1}" y="37.4" width="${Math.min(w,128)}" height="13.2" rx="2" fill="#fff"/>`;p+=tx(x,67.5,n,'start',13,600)+tx(x,82.5,m,'start',12.5)});
+ p+=tx(18,101,'If P is dark or light 4 flashes, the indications must not be relied on.','start',13,600);svg('op',628,108,p);
  // wiring diagram
  let c='';const OR='#ff8a1f',IN='#6c6d6f';
  const VI='#a04be0',GY='#9aa0ae',RE='#ff2a36',YE='#f0b400',BL='#3f7dff',rs=(x,y)=>`<rect x="${x}" y="${y-5}" width="28" height="10" rx="3" fill="#d8b07a"/>`,lamp=(y,t,f,s,q)=>`<circle cx="520" cy="${y}" r="10" fill="${f}" stroke="${s}" stroke-width="1.6"/><text x="520" y="${y+4.3}" text-anchor="middle" font-size="12" font-weight="600" fill="${q}">${t}</text>`,tag=(x,y,w,t,f,s)=>`<rect x="${x}" y="${y}" width="${w}" height="19" rx="3" fill="${f}" stroke="${s}" stroke-width="1.4"/>`+tx(x+w/2,y+13.6,t,'middle',11.3,600);
  c+=rc(16,38,250,222,'#fff')+tx(28,56,'Turnout hut','start',14,600)+tx(28,72,'proposed: Arduino Mega','start',12.5);
- c+=tx(276,54,'flat cable, 0.08 mm² (28 AWG), 6 wires, one 0 V','start',12.5,600)+tx(614,68,'resistors 470 ohm. Light 5 flashes by itself: 220 ohm, to test','end',12);
- c+=rc(120,108,70,76,'#e9e9eb')+tx(155,138,'driver','middle',12.5,600)+tx(155,152,'chip','middle',12.5,600)+tx(155,168,'ground side','middle',11);
+ c+=tx(276,54,'ribbon cable, 0.08 mm² (28 AWG), 6 conductors, one 0 V','start',12.5,600)+tx(276,70,'470 ohm resistors. Light 5, self-flashing: 220 ohm, to be tested','start',12);
+ c+=rc(120,108,70,76,'#e9e9eb')+tx(155,138,'driver','middle',12.5,600)+tx(155,152,'chip','middle',12.5,600)+tx(155,168,'0 V side','middle',11);
  c+=rc(28,224,96,32,'#fff4e8',OR)+tx(76,237,'+5 V for lights','middle',11.5,600)+tx(76,250,'relay, 0.5 A fuse','middle',11)+ln('M124 240H340V78H560V170',OR);
  c+=ln('M254 96H380M408 96H510','#19b5c2')+ln('M530 96H560',OR,1.8)+rs(380,96)+tag(208,86.5,46,'0 V','#e6fafc','#19b5c2');
  [['D49',2,120,RE],['A0',3,146,GY],['A1',4,172,YE]].forEach(([n,k,y,q])=>{c+=`<rect x="28" y="${y-10}" width="42" height="20" rx="3" fill="#0000dd"/><text x="49" y="${y+4.3}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#fff">${n}</text>`+ln(`M70 ${y}H120`,IN,1.6)+ln(`M190 ${y}H510`,q)+ln(`M530 ${y}H560`,OR,1.8)+rs(380,y)+lamp(y,k,k===2?RE:k===3?'#fff':'#ffc21a',k===2?'#c01822':k===3?'#6c6d6f':'#b98900',k===2?'#fff':'#3f4043')});
  c+=lamp(96,'P','#e3edff','#7f9bd0','#3f4043')+tag(28,188,162,'5 V, relay rest contact','#f3eafc',VI)+tag(208,204,46,'0 V','#f3eafc',VI)+ln('M190 197.5H212M240 197.5H510M530 197.5H584V213.5H254',VI)+rs(212,197.5)+lamp(197.5,5,'#ffc21a','#b98900','#3f4043');
- c+=tx(352,234,'If the hut program stops, the relay lets go in 0.1 s:','start',11.8)+tx(352,248,'P goes dark, light 5 blinks. Light 5 also blinks at','start',12.2)+tx(352,262,'each start. With no power, every light is dark.','start',12.2);
- c+=rc(16,282,250,64,'#fff')+tx(28,302,'Track detector, BD20','start',14,600)+tx(28,319,'one for each block','start',12.5)+ln('M100 282V260',GY,5)+tx(110,275,'4 x 0.20 mm² (24 AWG)','start',12);
+ c+=tx(352,234,'If the program stops, the relay releases (set to 0.1 s):','start',12)+tx(352,248,'P goes dark and light 5 flashes. Light 5 also flashes','start',12.2)+tx(352,262,'at each start. Without power, all lights are dark.','start',12.2);
+ c+=rc(16,282,250,64,'#fff')+tx(28,302,'Occupancy detector, BD20','start',14,600)+tx(28,319,'one per block','start',12.5)+ln('M100 282V260',GY,5)+tx(110,275,'4 x 0.20 mm² (24 AWG)','start',12);
  c+=`<rect x="196" y="290" width="58" height="19" rx="3" fill="${BL}"/><rect x="196" y="320" width="58" height="19" rx="3" fill="${BL}"/><text x="225" y="303.7" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">4, +5 V</text><text x="225" y="333.7" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">3, lamp</text>`;
- c+=ln('M254 299.5H560V314H530',BL)+ln('M254 329.5H380M408 329.5H440V314H510',BL)+rs(380,329.5)+lamp(314,1,RE,'#c01822','#fff')+tx(276,292,'pair, 0.08 mm² (28 AWG)','start',12.5,600)+tx(276,350,'On a clear block light 1 may flash once a second: a BD20 test.','start',12.2);
+ c+=ln('M254 299.5H560V314H530',BL)+ln('M254 329.5H380M408 329.5H440V314H510',BL)+rs(380,329.5)+lamp(314,1,RE,'#c01822','#fff')+tx(276,292,'pair, 0.08 mm² (28 AWG)','start',12.5,600)+tx(276,350,'With the block clear, light 1 may flash once per second: BD20 test.','start',12.2);
  svg('oc',628,356,c);document.title='ok';
 }catch(e){document.body.append(e.stack);document.title='error'}
 </script></body></html>

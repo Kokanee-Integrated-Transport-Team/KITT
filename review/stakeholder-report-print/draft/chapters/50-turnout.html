@@ -1,27 +1,27 @@
 <section class="page">
-<h1>One turnout, from rail to computer</h1>
-<p class="lead">A turnout is the place where one track becomes two. The finished layout has 16. Most of the parts, and most of the safety, sit there.</p>
-<h2>What can go wrong at a turnout</h2>
-<ul><li>The rails move only half way, and the next train derails.</li>
-<li>The rails move while a train is on them.</li>
-<li>The metal piece where the rails cross, called the frog, gets the wrong power. That is a short circuit, and it stops every train on that power.</li></ul>
-<h2>What we propose</h2>
-<p>Each turnout gets its own small controller, in a hut beside the track. The main computer sends the order. The hut checks for itself before it moves the rails, checks again after, and reports back. If the hut or its program stops, its signals go dark and the rails stay where they are.</p>
-<h2>The next five pages</h2>
-<table><tr><th>Page</th><th>Shows</th></tr>
-<tr><td><b>One turnout, complete</b></td><td>all the parts in one picture</td></tr>
-<tr><td><b>How a turnout is moved</b></td><td>the motor and the sensors, now and in the final version</td></tr>
-<tr><td><b>The turnout hut</b></td><td>what is inside, and which danger each part prevents</td></tr>
-<tr><td><b>Wires and open choices</b></td><td>the wires that move and check the turnout, and what the owners still have to decide</td></tr>
-<tr><td><b>Block lights</b></td><td>the lights that tell people if a train is in a block, one section of track</td></tr></table>
-<h2>Known limits</h2>
-<ul><li>The three light beams can miss a single car that stands between them, even a normal box car. If it draws no current, nothing sees it.</li>
-<li>The hut must fit beside a single track. It is drawn 48 mm (1.9 in) wide for that, but not built or measured.</li>
-<li>The turnouts of the triangle and the wye need more design work.</li></ul>
-<p class="note">Today the test track has the turnouts and their motors. The motors are not connected. Everything else on these pages is a design on paper.</p>
+<h1>Turnout Assembly</h1>
+<p class="lead">A turnout is a track switch that divides one track into two. The complete layout has 16. Each combines moving rails, track power and signals, so most safety functions are located there.</p>
+<h2>Hazards at a Turnout</h2>
+<ul><li><b>Incomplete movement.</b> The movable rails (points) stop in mid-travel, and the next train derails.</li>
+<li><b>Movement under a train.</b> The points move while a train occupies the turnout, and the train derails.</li>
+<li><b>Incorrect frog polarity.</b> The frog is the metal section where the rails cross. If its polarity (which of the two rails feeds it) does not match the route, a short circuit stops every train on that supply.</li></ul>
+<h2>Proposed Design</h2>
+<p>Each turnout has its own controller in a trackside enclosure (hut). The main computer selects the route. The command station, which powers the track, issues the command through the rails. The hut independently checks conditions before moving the points, verifies the position afterwards and reports it. If the controller or its program stops, the signals go dark and a spring in the turnout holds the points.</p>
+<h2>Drawings in This Section</h2>
+<table><tr><th>Drawing</th><th>Content</th></tr>
+<tr><td><b>Turnout Assembly Overview</b></td><td>all components and the sequence of a move</td></tr>
+<tr><td><b>Turnout Actuation</b></td><td>servo (position-controlled motor) and sensors, existing and proposed</td></tr>
+<tr><td><b>Turnout Hut</b></td><td>internal components and the hazard each one addresses</td></tr>
+<tr><td><b>Wiring and Open Decisions</b></td><td>field wiring, power distribution and decisions outstanding</td></tr>
+<tr><td><b>Block Lights</b></td><td>indicators that show whether a block, one section of track, is occupied</td></tr></table>
+<h2>Known Limitations</h2>
+<ul><li><b>Detection gap.</b> A single car standing between the three infrared (IR) beams is not detected if it draws no current. This includes a standard box car. The gap must be measured and resolved during commissioning, before unattended operation.</li>
+<li><b>Hut dimensions.</b> The hut is drawn 48&nbsp;mm (1.9&nbsp;in) wide to fit beside a single track. It has not been constructed, and the fit is subject to field verification.</li>
+<li><b>Wye and triangle.</b> The turnouts of these reversing sections require further design.</li></ul>
+<p class="note">Status: turnouts and servos are installed on the test track. The servos are not connected. All other components in this section are at the paper design stage.</p>
 </section>
-<section class="wide"><img src="fig/turnout-overview.png" alt="One turnout with its hut, motor, switches, light beams, signals and lights, numbered"></section>
-<section class="wide"><img src="fig/turnout-moved.png" alt="How a turnout is moved, now and in the final version, with a table of what each part does for safety"></section>
-<section class="wide"><img src="fig/turnout-hut.png" alt="The turnout hut, closed and open, with a table of what each part inside does for safety"></section>
-<section class="wide"><img src="fig/turnout-hut-wires.png" alt="The wires from the turnout to the hut, the power in the hut and the choices that are still open"></section>
-<section class="wide"><img src="fig/block-lights.png" alt="The block light fixture, what each light means and how it is wired"></section>
+<section class="wide" style="height:7.15in"><img src="fig/turnout-overview.png" alt="One turnout with its hut, motor, switches, light beams, signals and lights, numbered"></section>
+<section class="wide" style="height:7.15in"><img src="fig/turnout-moved.png" alt="How a turnout is moved, now and in the final version, with a table of what each part does for safety"></section>
+<section class="wide" style="height:7.15in"><img src="fig/turnout-hut.png" alt="The turnout hut, closed and open, with a table of what each part inside does for safety"></section>
+<section class="wide" style="height:7.15in"><img src="fig/turnout-hut-wires.png" alt="The wires from the turnout to the hut, the power in the hut and the choices that are still open"></section>
+<section class="wide" style="height:7.15in"><img src="fig/block-lights.png" alt="The block light fixture, what each light means and how it is wired"></section>

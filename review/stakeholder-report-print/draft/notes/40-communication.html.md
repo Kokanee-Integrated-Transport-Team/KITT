@@ -28,3 +28,13 @@ Same short names as in 15-overview.html.md.
 - RONALD stops: the lifts "make themselves safe" was shown as a fact. Now "must do so too: not designed" (D-545; long draft C.4.6), as chapter 38.
 - Rails lose their signal: all trains stop, not only those on that track (FS section 8 no. 3).
 - The order station was missing under USB cables. The isolator "should keep" a fault away: its delivered rating is not verified.
+
+## Draft 3
+- Language revised to STYLE.md; diagram labels shortened, legend spacing closed up.
+- "About a second" and "about 3 seconds" stay design values. The 5 m USB limit is marked TBC (unverified, U-18).
+- Reasons added: no incoming connections, to prevent outside access (D-544, D-553); command never taken as proof (D-249, D-587); stop on loss of RONALD is the backup to the main computer (D-441, D-670).
+- Isolators: "intended to protect ... rating to be verified" (checker's note of 2026-12-24).
+- Nothing on this page said a delivery is watched.
+
+## Draft 3, checker, 2026-12-25
+- Lift cable cut: added that the brakes for the safe state are not designed (connection review row 6). CAN, isolator, booster and hut 0 explained.

@@ -9,4 +9,8 @@ for n in ('housing1', 'housing2', 'cover1', 'cover2', 'mast_high', 'mast_low', '
     print('%-10s %6d faces  %5.1f x %5.1f x %5.1f mm' % (n, k, *[h - l for h, l in zip(hi, lo)]))
     out[n] = base64.b64encode(v).decode()
 t = io.open(os.path.join(D, 'sheet_template.html'), encoding='utf-8').read()
+# words that belong to this page only: changed here, because the other builds search the template for its own texts
+for a_, b_ in (('Example of the 3D-printed parts. Draft: nothing is printed or tested yet.', 'Example of the 3D-printed parts. Preliminary design, not yet printed or tested.'),
+               ("nm(26,'Siding, taken apart','')", "{const q=a([26,19,0]);s+=tx(q[0]+4,q[1]+30,'Siding, exploded view','middle',14,600)}"), ("'lights')+tx(", "'LEDs')+tx(")):
+    assert t.count(a_) == 1, a_; t = t.replace(a_, b_)
 io.open(os.path.join(D, 'index.html'), 'w', encoding='utf-8', newline='\n').write(t.replace('/*STL*/', ','.join("%s:'%s'" % x for x in out.items())))

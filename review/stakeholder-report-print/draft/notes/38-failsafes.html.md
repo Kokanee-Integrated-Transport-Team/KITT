@@ -51,3 +51,17 @@ Sources: DEC = KITT-coordination/decisions.md; FS = review/drafts/full-size-phas
 - After a stop the button is also reset by hand (FS section 4, OVAL S1).
 - Person reaches in: the stop button alone may not free a hand (D-482).
 - Open: D-509 also asks for a stop at the order station; no design has one, and the page does not list it.
+
+## Draft 3
+- Language revised to STYLE.md. Numbers and statuses unchanged.
+- Operator: "watches every delivery" and "no delivery runs without a person" removed. Now: attends testing and commissioning, resets after a stop; unattended after acceptance. Source: the host's markup on page 3 (2026-12-25), which replaces the use of D-518 and D-628 here.
+- Added: provisions that rely on observation (hand in a lift; weaknesses on page 3) must be proven in commissioning, or resolved, before unattended operation. Source: the workflow job text applying the host's markup.
+- Reasons added: e-stops hardwired so they work if a computer fails (D-509); proposed huts on after master to keep status reports (long draft C.3.6 (a)); adjacent track off at a lift to keep trains out (D-506); no motion until a new command (D-441).
+- About 1 second is marked as a design value (full-size system section 8 row 7: 0.5 to 1.0 s).
+- "Special wheels" is now "resistor wheelsets" (section 8 rows 16, 17). "Weak" is now "limited reliability".
+
+## Draft 3, checker, 2026-12-25
+- "Or proven acceptable" is removed: it softened the rule and has no source. Hand detection, lift zone interlocks and detection of a can on the track are proven during commissioning before unattended operation (D-749, D-750); the listed weaknesses are called unresolved.
+- Wellness room stop opens both hatches "at once" again (full-size system section 4, ES5).
+- "A stop is not electrical isolation" became "A stopped system is not safe to touch", as in draft 2 and chapter 30.
+- Open: "a check before each session" finds a welded relay at a lift. Who makes this check in unattended operation is not decided.

@@ -21,3 +21,16 @@
 - Steps 4 to 8 wait for all five conditions: the ban also covers replacement command stations (D-215; OVAL steps 16 and 17). The old text let steps 4 to 6 look allowed with only a yes.
 - A frozen hut program cuts motor and signals, not the whole hut (OVAL F13). An isolator "should not" let a fault through, instead of "cannot".
 - Unplug everything before cleaning (D-208), not only the track.
+
+
+## Draft 3
+
+Language and headings follow STYLE.md. Changes in substance:
+- Reasons added to the conditions: supplies float so that a fault has almost no return path (track-electrics.md section 2, case A); hidden damage (long draft C.1.2).
+- Locomotives ignore direct current because a wiring fault could apply it: track-electrics.md section 3 (D-438).
+- The lead no longer repeats what was lost on December 15; that is on the incident page.
+- The operator at the stop in step 8 stays: it is commissioning.
+
+## Draft 3, checker, 2026-12-25
+- Test 7: a short circuit in any section trips the track power, not only that section (full-size system 3.7; same as chapters 30 and 38).
+- The first line speaks of the test track only, because tests 2 and 3 are bench tests that do not wait for the conditions. Approval: owner or operator (D-451).

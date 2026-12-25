@@ -1,19 +1,22 @@
 # Full draft of the print version: chapters/*.html in name order, with a contents page, into report-draft.html and report-draft.pdf. Pages the host has not approved are listed by status.py, not on the pages.
 import glob, io, os, re, subprocess, tempfile
 D = os.path.dirname(os.path.abspath(__file__)); css = re.search(r"CSS = '''(.*?)'''", io.open(os.path.join(D, '..', 'build.py'), encoding='utf-8').read(), re.S)[1]
+css = io.open(os.path.join(D, 'ff.css'), encoding='utf-8').read() + css
 css += '@page cover{margin:0;@bottom-right{content:none}@bottom-left{content:none}}.cover{page:cover;width:8.5in;height:10.98in;overflow:hidden}'
 F = sorted(f for f in glob.glob(os.path.join(D, 'chapters', '*.html')) if not os.path.basename(f).startswith(('00-', '01-')))
 rd = lambda f: io.open(f, encoding='utf-8').read()
 # titles for picture pages come from their alt text
-T = {'90-glossary': 'Words used in this report', '15-overview': 'The whole system, and what is not chosen yet', '11-loading': 'Faster loading and unloading', '32-power24': '24 V along the track', '64-readers': 'Tag readers', '67-wye': 'Turning a train: the wye and the triangle', '80-cost': 'What each phase costs'}
+T = {'35-incident': 'The Great Vacuum Disaster of December 2026', '90-glossary': 'Terms and Abbreviations', '15-overview': 'System Overview and Outstanding Design Items', '11-loading': 'Loading and Unloading Cycle Times', '32-power24': '24 V Distribution to the Beer-Handling Equipment', '64-readers': 'Train Identification (RFID)', '67-wye': 'Reversing Sections: Wye and Triangle', '80-cost': 'Cost Estimate'}
 n = 3; rows = []
 for f in F:
     k = os.path.basename(f)[:-5]; h = rd(f); m = re.search(r'<h1>(.*?)</h1>', h, re.S); t = T.get(k) or (re.sub('<.*?>', '', m[1]) if m else k); rows.append((t, n)); n += len(re.findall('<section', h))
 toc = '<section class="page tight"><h1>Contents</h1><table style="line-height:1.25">' + ''.join(f'<tr><td style="padding:.05in .08in">{t}</td><td style="text-align:right;width:.6in;padding:.05in .08in">{p}</td></tr>' for t, p in rows) + '</table></section>'
 body = rd(os.path.join(D, 'chapters', '00-cover.html')) + toc + ''.join(map(rd, F))
+# drawings go in as code, not as pictures, so that they get the D-DIN font too
+body = re.sub(r'<img src="(fig/[\w-]+\.svg)"[^>]*>', lambda m: re.sub(r'<svg ', '<svg style="max-width:10in;max-height:7.15in;width:10in" ', re.sub(r'^.*?(?=<svg)', '', rd(os.path.join(D, m[1])), flags=re.S), count=1), body)
 io.open(os.path.join(D, 'report-draft.html'), 'w', encoding='utf-8', newline='\n').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KITT stakeholder report, full draft</title><style>' + css + '</style></head><body>' + body + '</body></html>')
 for b in re.findall(r'src="([^"]+)"', body): assert os.path.exists(os.path.join(D, b)), b
 pdf = os.path.join(D, 'report-draft.pdf')
 if os.path.exists(pdf): os.remove(pdf)
-subprocess.run([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '--headless=new', '--no-pdf-header-footer', '--user-data-dir=' + os.path.join(tempfile.gettempdir(), 'kitt-edge-draft'), '--print-to-pdf=' + pdf, 'file:///' + os.path.join(D, 'report-draft.html').replace('\\', '/')], timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+subprocess.run([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '--headless=new', '--no-pdf-header-footer', '--virtual-time-budget=20000', '--user-data-dir=' + os.path.join(tempfile.gettempdir(), 'kitt-edge-draft'), '--print-to-pdf=' + pdf, 'file:///' + os.path.join(D, 'report-draft.html').replace('\\', '/')], timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 b = open(pdf, 'rb').read(); k = len(re.findall(rb'/Type\s*/Page[^s]', b)); print('report-draft.pdf', len(b) // 1024, 'KB', k, 'pages, planned', n - 1); assert k == n - 1, 'a page spills over'

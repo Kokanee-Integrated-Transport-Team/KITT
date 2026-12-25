@@ -27,3 +27,11 @@ DEC = KITT-coordination/decisions.md
 
 ## Checked by the checker, 2026-12-24
 - Step 3: added "supplies measured" (D-451, 70-before-power). The GFCI conflict with 82-buying is fixed there.
+
+## Draft 3
+- New: attendance only for testing and commissioning, unattended after acceptance; provisions that rely on a person watching proven first; operator reset after every stop (host's markup, 2026-12-25). Step 8 is titled "Commissioning, attended".
+- Step 5 "settle the plan" became "design freeze"; step 7 "harmful materials" became "hazardous material test". Same meaning.
+- $9,500 is named as the mid-range estimate (D-739, build_cost.py).
+
+### Draft 3, checker, 2026-12-25
+- Electrician condition removed from step 7 (STYLE rule 11). "Supplies measured" is now "measured as floating" (70-before-power, condition 2).

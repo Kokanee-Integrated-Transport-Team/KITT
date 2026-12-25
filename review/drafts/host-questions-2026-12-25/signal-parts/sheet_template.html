@@ -1,5 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KITT turnout signal parts, mock-up</title>
-<style>
+<style>@font-face{font-family:"D-DIN";font-weight:400;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-400-Regular.woff2) format("woff2")}
+@font-face{font-family:"D-DIN";font-weight:500;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-500-Medium.woff2) format("woff2")}
+@font-face{font-family:"D-DIN";font-weight:600;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-600-SemiBold.woff2) format("woff2")}
+@font-face{font-family:"D-DIN";font-weight:700;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-600-SemiBold.woff2) format("woff2")}
+
 @page{size:11in 8.5in;margin:0}
 *{box-sizing:border-box}body{margin:0;background:#fff;color:#3f4043;font:14px/1.35 D-DIN,Bahnschrift,"Segoe UI",Arial,sans-serif;width:1100px;height:850px;position:relative;overflow:hidden}
 h1{font-size:24px;font-weight:400;color:#6c6d6f;margin:0;position:absolute;left:30px;top:20px}
@@ -12,12 +16,12 @@ table{border-collapse:collapse;position:absolute;left:14px;top:34px;width:530px;
 .f{position:absolute;left:30px;bottom:10px;font-size:13px;margin:0;width:1040px}
 </style></head><body>
 <h1>TURNOUT SIGNAL PARTS</h1><div class="sub">Example of the 3D-printed parts. Draft: nothing is printed or tested yet.</div>
-<div class="card" id="A" style="left:30px;top:84px;width:480px;height:716px"><canvas id="ca"></canvas><h2>The three masts, and how one goes together</h2><svg class="o" id="oa"></svg></div>
-<div class="card" id="B" style="left:520px;top:84px;width:550px;height:412px"><canvas id="cb"></canvas><h2>Print layout: all parts for one normal turnout</h2><p>Laid out as they are printed, on 150 x 110 mm<br>(5.9 x 4.3 in). Grid: 10 mm (0.4 in).</p><svg class="o" id="ob"></svg></div>
-<div class="card" style="left:520px;top:506px;width:550px;height:294px"><h2>Parts for one normal turnout</h2>
-<table><tr><th></th><th>Part</th><th>Pieces</th><th>Size, mm (in)</th><th>Printed</th></tr>
-<tr><td><span class="n">1</span></td><td>Light housing, two sets</td><td>1</td><td>9 x 12 x 52 (0.4 x 0.5 x 2.0)</td><td>hoods up</td></tr><tr><td><span class="n">2</span></td><td>Light housing, one set</td><td>2</td><td>9 x 12 x 27 (0.4 x 0.5 x 1.1)</td><td>hoods up</td></tr><tr><td><span class="n">3</span></td><td>Back covers</td><td>3</td><td>9 x 2 x 52 or 27<br>(0.4 x 0.1 x 2.0 or 1.1)</td><td>flat</td></tr><tr><td><span class="n">4</span></td><td>Mast, hollow for the wires</td><td>3</td><td>4 round, 53 or 23 long<br>(0.16 round, 2.1 or 0.9 long)</td><td>standing, brim</td></tr><tr><td><span class="n">5</span></td><td>A plate, clips on main mast</td><td>1</td><td>9 x 9 x 4 (0.4 x 0.4 x 0.2)</td><td>A down</td></tr><tr><td><span class="n">6</span></td><td>Foot, holds the resistors</td><td>3</td><td>16 x 22 x 15 (0.6 x 0.9 x 0.6)</td><td>upside down</td></tr><tr><td><span class="n">7</span></td><td>Base plate, two screws</td><td>3</td><td>16 x 38 x 6 (0.6 x 1.5 x 0.2)</td><td>flat</td></tr></table></div>
-<p class="f">16 printed parts, 12 lights of 5 mm (0.2 in). First measure one light and print one test housing. Hole in the shelf for each mast: 14 mm (0.55 in).</p>
+<div class="card" id="A" style="left:30px;top:84px;width:480px;height:716px"><canvas id="ca"></canvas><h2>Mast Types and Assembly</h2><svg class="o" id="oa"></svg></div>
+<div class="card" id="B" style="left:520px;top:84px;width:550px;height:412px"><canvas id="cb"></canvas><h2>Print Layout: Parts for One Typical Turnout</h2><p>Print area 150 x 110 mm (5.9 x 4.3 in).<br>Grid: 10 mm (0.4 in).</p><svg class="o" id="ob"></svg></div>
+<div class="card" style="left:520px;top:506px;width:550px;height:294px"><h2>Parts List for One Typical Turnout</h2>
+<table><tr><th></th><th>Part</th><th>Quantity</th><th>Size, mm (in)</th><th>Orientation</th></tr>
+<tr><td><span class="n">1</span></td><td>Light housing, two heads</td><td>1</td><td>9 x 12 x 52 (0.4 x 0.5 x 2.0)</td><td>hoods up</td></tr><tr><td><span class="n">2</span></td><td>Light housing, one head</td><td>2</td><td>9 x 12 x 27 (0.4 x 0.5 x 1.1)</td><td>hoods up</td></tr><tr><td><span class="n">3</span></td><td>Back covers</td><td>3</td><td>9 x 2 x 52 or 27<br>(0.4 x 0.1 x 2.0 or 1.1)</td><td>flat</td></tr><tr><td><span class="n">4</span></td><td>Mast, hollow, for wiring</td><td>3</td><td>4 dia., 53 or 23 long<br>(0.16 dia., 2.1 or 0.9 long)</td><td>upright, brim</td></tr><tr><td><span class="n">5</span></td><td>A plate, clip-on, main mast</td><td>1</td><td>9 x 9 x 4 (0.4 x 0.4 x 0.2)</td><td>face down</td></tr><tr><td><span class="n">6</span></td><td>Foot, houses resistors</td><td>3</td><td>16 x 22 x 15 (0.6 x 0.9 x 0.6)</td><td>upside down</td></tr><tr><td><span class="n">7</span></td><td>Base plate, two screws</td><td>3</td><td>16 x 38 x 6 (0.6 x 1.5 x 0.2)</td><td>flat</td></tr></table></div>
+<p class="f">16 printed parts, 12 LEDs of 5 mm (0.2 in). Dimensions are from the 3D model. The fit is to be confirmed with one measured LED and one test housing. Shelf hole per mast: 14 mm (0.55 in).</p>
 <script>
 
 const STL={/*STL*/};

@@ -33,3 +33,26 @@ Open or unsure:
 ## Checked by the checker, 2026-12-24
 - Step 9 waits for neither step 8 nor step 10: the unloader proven clear releases the train (D-744).
 - Barrier arms (D-639 to D-662) were ordered as a design task for the loading and unloading zones and are never withdrawn, but tonight's plan does not name them. Now an open point on the page.
+
+## Draft 3
+Language revised to STYLE.md. Changes in substance:
+- "Every delivery is watched by a person" is now: an operator attends every run during testing and commissioning, within reach of an emergency stop; operation after acceptance is intended to be unattended. Source: host's markup of page 3, 2026-12-25. It supersedes D-518 and D-628 for normal operation. D-498, D-518 and D-580 still describe commissioning.
+- Step 2 and interlock a: the operator starts the run and is present during commissioning only. No row gives a start method without an operator (D-498 has checklist, ON and GO by a person), so the page says TBC.
+- Hand protection must be proven during commissioning, before unattended operation. Reason (removing power alone can leave a hand trapped): D-482; wall lift: D-583 (PQ-304).
+- Reason for the dead track at A (a train cannot be driven into the lift): D-506. At B it is only recommended (PQ-301 open).
+- "Small arms" is now "arms"; whether they stay is undecided (D-746, question for the owners).
+
+Open:
+- After acceptance the steps "operator inspects" and "operator decides" still need someone to come. Who is called, and how, is not designed.
+- TAKEN is typed at the Pi keyboard (D-574, D-744). Its use by an ordinary recipient without an operator is not settled.
+
+Picture page 'loading' (signal-parts/loading_part.html, build_loading.py), Draft 3:
+- "guesses" is now "assumed, pending bench tests". The numbers are the same; the 2 s position check is now printed in its bar.
+- "plan so far" is now "base case": change 3 is approved (D-744), so "current design" would be wrong.
+- Changes 1 and 2 need owner approval, 1 to 3 a safety review (D-744). Minutes: median of 30 simulated orders per case, dwell2.sh.
+- New: detection of a can fallen on the track must be proven during commissioning, before unattended operation. No sensor for it exists in the design. Source: host's markup on attendance.
+
+## Draft 3, checker, 2026-12-25
+- Lead: a step waits for the condition it depends on, because step 9 does not wait for step 8 (D-744).
+- Added: detection of a can on the track is not designed (fig/loading.png foot, D-750). RFID explained as a contactless tag.
+- Wide page set to 7.15 in high, so it reads 98 %.

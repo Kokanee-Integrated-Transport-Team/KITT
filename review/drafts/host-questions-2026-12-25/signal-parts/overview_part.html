@@ -1,9 +1,9 @@
 <style>#oa text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}#oa text[fill="#fff"]{stroke:none}
 .g{position:absolute;left:16px;top:34px;width:1008px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px 26px;font-size:12.6px;line-height:1.25}.g div{display:grid;grid-template-columns:21px 1fr;gap:7px}.g b{font-weight:600}.n2{width:18px;height:18px;border-radius:50%;background:#0000dd;color:#fff;font-size:11.5px;font-weight:600;line-height:18px;text-align:center}</style>
-<div class="card" style="left:30px;top:84px;width:1040px;height:430px"><canvas id="ca"></canvas><h2>Everything at one turnout, true to scale</h2><svg class="o" id="oa"></svg></div>
-<div class="card" style="left:30px;top:524px;width:1040px;height:96px"><h2>How a move runs</h2><svg class="o" id="of"></svg></div>
-<div class="card" style="left:30px;top:630px;width:1040px;height:172px"><h2>What is what</h2><div class="g">/*LIST*/</div></div>
-<p class="f">A proposal. Today only the turnouts and their motors exist, on the test track. One turnout with its approach takes about 74 cm (29 in) of shelf.</p>
+<div class="card" style="left:30px;top:84px;width:1040px;height:430px"><canvas id="ca"></canvas><h2>One Turnout, to Scale</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:30px;top:524px;width:1040px;height:96px"><h2>Sequence of a Turnout Move</h2><svg class="o" id="of"></svg></div>
+<div class="card" style="left:30px;top:630px;width:1040px;height:172px"><h2>Components</h2><div class="g">/*LIST*/</div></div>
+<p class="f" style="bottom:4px;line-height:1.28">DCC (Digital Command Control): track power and commands on the same two rails. CAN network: one shared data cable that links all huts to the main computer.<br>Proposed arrangement. Only the turnouts and servos are installed, on the test track. As drawn, one turnout with its approach occupies approximately 74 cm (29 in) of shelf length.</p>
 <script>
 const STL={led:''};
 /*LIB1*/
@@ -33,6 +33,6 @@ for(const x of [-118,60,140])box(A,[x,72,0],[x+12,79,.6],DARK);
 try{GZ=-15;const a=view('ca',1038,428,1.28,-246,30,[-58,28,40],A,null);let s='';const at=(x,y,z,n,dx=0,dy=0)=>{const q=a([x,y,z]);s+=(dx||dy?`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[1]}" r="2.1" fill="#0000dd"/>`:'')+num([q[0]+dx,q[1]+dy],n)};
  at(-200,60,98,1,6,-26);at(-92,52,12,2,10,-44);at(-54,-24,10,3,-10,44);at(-54,24,10,3,26,-52);at(-128,0,10,4,-12,56);at(128,-2,10,4,-30,46);at(119.5,36,10,4,4,-52);at(71,8.4,4,5,-10,-60);at(-176,-44,100,6,-22,-20);at(214,-44,84,7,24,-14);at(214,106,60,8,20,-22);at(-300,-46,49,9,-26,-22);at(-12,100,8,10,10,-40);at(-371,-8,1,11,-26,30);at(-412,38.6,48,12,-24,-16);at(66,75,.6,13,-4,-50);
  svg('oa',1038,428,s);
- let f='';const B=[['main computer','finds the block free'],['command station','sends the order'],['rails','bring it to the hut'],['turnout hut','checks, then moves'],['servo','moves the rails'],['2 switches','prove the position'],['network','reports: set'],['signal','turns green']];B.forEach(([p,q],i)=>{const x=16+i*127.6;f+=`<rect x="${x}" y="36" width="110" height="44" rx="4" fill="${i===3?'#e9e9fb':'#fff'}" stroke="${i===3?'#0000dd':'#6c6d6f'}" stroke-width="1.5"/>`+tx(x+55,55,p,'middle',12.8,600)+tx(x+55,71,q,'middle',11.2);if(i<7)f+=`<path d="M${x+111} 58H${x+124}M${x+119} 53.5L${x+125} 58L${x+119} 62.5" stroke="#0000dd" stroke-width="1.8" fill="none"/>`});svg('of',1038,94,f);
+ let f='';const B=[['main computer','confirms block clear'],['command station','issues the command'],['rails (DCC)','carry the command'],['turnout hut','checks, then moves'],['servo','moves the points'],['2 switches','prove the position'],['CAN network','reports the position'],['signal','clears to proceed']];B.forEach(([p,q],i)=>{const x=16+i*127.6;f+=`<rect x="${x}" y="36" width="110" height="44" rx="4" fill="${i===3?'#e9e9fb':'#fff'}" stroke="${i===3?'#0000dd':'#6c6d6f'}" stroke-width="1.5"/>`+tx(x+55,55,p,'middle',12.8,600)+tx(x+55,71,q,'middle',11.2);if(i<7)f+=`<path d="M${x+111} 58H${x+124}M${x+119} 53.5L${x+125} 58L${x+119} 62.5" stroke="#0000dd" stroke-width="1.8" fill="none"/>`});svg('of',1038,94,f);
  document.title='ok'}catch(e){document.body.append(e.stack)}
 </script></body></html>

@@ -27,3 +27,15 @@ DEC = KITT-coordination/decisions.md; CODE = review/code-list-full-size-2026-12-
 
 ## Checked by the checker, 2026-12-24
 - Added: track another train already has is not taken back (D-745: overtaking a booked train was tried and dropped). The 36 clean test runs also fit D-745.
+
+## Draft 3
+Language revised to STYLE.md. Changed or added in substance:
+- RONALD written out: D-690. Alarm page required before the first live run: D-574 (PQ-503 (a)).
+- Reserved track is not reassigned, reason: the worst delivery got slower in the model: D-745.
+- Two-train limit "not yet in the control software": code list item 9.
+- 36 runs: no collision, no signal passed at stop: D-745. Added: this tests the logic only; braking test of each locomotive: code list item 11.
+- 24 AWG: 0.6 % per metre is calculated, 0.03 V of 5 V at 0.181 A: fable H17. Cirkitt was not run again.
+- "Data signal quality untested": bench test still open, fable H17 and "Bench tests".
+
+### Draft 3, checker, 2026-12-25
+- Wording only; AWG explained in the table heading.

@@ -47,8 +47,8 @@ def text(x, y, t, a='middle', z=14, w=400, c='#3f4043', e=''):
 XH = 24 if NEXT else 0  # extra height of the cards for the real routes
 W, H = 1100, 932 + XH
 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="D-DIN, Bahnschrift, Segoe UI, Arial, sans-serif"><title>KITT layout and its three phases</title><rect width="{W}" height="{H}" fill="#fff"/>')
-text(30, 40, 'THE LAYOUT IN THREE PHASES', 'start', 24, 400, MUTE)
-text(30, 64, ('Plan view' if NEXT else 'Seen from above') + '. Nothing is built or measured on site yet: every length is an estimate.', 'start', 15)
+text(30, 40, 'LAYOUT PLAN AND PHASES', 'start', 24, 400, MUTE)
+text(30, 64, ('Plan view' if NEXT else 'Seen from above') + '. Preliminary design, not constructed. Lengths are scaled from the layout drawing, estimated tolerance ±15 %, subject to field verification.', 'start', 15)
 K = 1.247
 o.append(f'<g transform="translate({30 - 74.5 * K + 1:.1f} {82 - 120 * K + 1:.1f}) scale({K})">')
 o.append('<g fill="none" stroke="#d3d4d7" stroke-width="2.5"><path d="M478 554.5 H74.5 V120 H907.2 V495.1 H601 V484 M601 455 V348.8"/><path d="M74.5 554.5 V405 H478 V554.5"/><path d="M800.1 120 V277.3 H907.2"/></g>')
@@ -91,20 +91,20 @@ text(545, 340, 'wye', 'middle', 11.5, 600, C[2])
 text(340, 328, f"passing siding, {ft(fits('NS', 32, 32))}: 2 locomotives + {int((fits('NS', 32, 32) - .426) / .235)} box cars", 'middle', 9.5); text(340, 362, f"passing siding, {ft(fits('SS', 32, 32))}: 2 locomotives + {int((fits('SS', 32, 32) - .426) / .235)} box cars", 'middle', 9.5)
 text(796, 462, 'Nelson Line', 'start', 12.5, 600, C[2]); text(755, 215, 'Windermere Line', 'end', 12.5, 600, C[1])
 o.append(f'<path d="M{700} 540H{700 + 36.1 * 5}M700 536V544M{700 + 36.1 * 5} 536V544" stroke="{INK}" stroke-width="1.4" fill="none"/>')
-text(700 + 36.1 * 2.5, 534, 'about 5 m (16 ft)', z=10)
+text(700 + 36.1 * 2.5, 534, 'approx. 5 m (16 ft)', z=10)
 o.append('</g>')
 if NEXT:
-    for j, (n, t, a, b) in enumerate(((1, 'The real Windermere Line, 233 km (145 mi)', 'Long coal trains of Canadian Pacific, often with SD40-2 locomotives.', 'CPKC. In use: mostly coal to the coast, and some mixed freight.'),
-                                      (2, 'The real Nelson Line, 222 km (138 mi)', 'Canadian Pacific freight for the smelter in Trail: lead and zinc.', 'Freight only, as the Kootenay Valley Railway of CPKC. To be confirmed.'),
-                                      (3, 'The real BC Rail Port Line, about 40 km (25 mi)', "Coal trains of CN, CP and Burlington Northern, on BC Rail's track.", 'The province owns it. Coal trains, and container trains since 1997.'))):
+    for j, (n, t, a, b) in enumerate(((1, 'Actual Windermere Line, 233 km (145 mi)', 'Long coal trains of Canadian Pacific, often with SD40-2 locomotives.', 'CPKC. In service: mainly coal to the coast, some mixed freight.'),
+                                      (2, 'Actual Nelson Line, 222 km (138 mi)', 'Canadian Pacific freight for the smelter in Trail: lead and zinc.', 'Freight only, as the Kootenay Valley Railway of CPKC (to be confirmed).'),
+                                      (3, 'Actual BC Rail Port Line, approximately 40 km (25 mi)', "Coal trains of CN, CP and Burlington Northern, on BC Rail track.", 'Owned by the province. Coal trains, and container trains since 1997.'))):
         y = 108 + j * 51
         text(54, y, t, 'start', 13, 600, C[n])
         for k, (l, s) in enumerate((('Mid 1990s', a), ('Today', b))):
             text(54, y + 15 + k * 14, l, 'start', 11.6, 600); text(112, y + 15 + k * 14, s, 'start', 11.6)
 y0 = 636
-cards = ((1, 'Phase 1: Windermere Line, wellness', ('Four turnouts for Phase 2 are roughed in, with the', 'triangle. Signals toward unused track stay red.', 'At A a bypass leads around a waiting beer train.'), (f'{W_[0]:.0f} m', '6', '1')),
-         (2, 'Phase 2: Nelson Line, kitchen', ('Four turnouts for Phase 3 are roughed in, with the', 'wye. Signals toward unused track stay red.', 'At C a siding lets two trains pass.'), (f'{W_[1]:.0f} m', '12', '2')),
-         (3, 'Phase 3: BC Rail Port Line, offices', ('The wye joins it to the Nelson Line, so a train', 'can also turn around. Long passing sidings,', 'and beer at the offices at place D.'), (f'{W_[2]:.0f} m', '16', '6')))
+cards = ((1, 'Phase 1: Windermere Line, wellness', ('Four turnouts for Phase 2 are roughed in, including', 'the triangle. Signals toward inactive track stay red.', 'A bypass at A lets trains pass a waiting beer train.'), (f'{W_[0]:.0f} m', '6', '1')),
+         (2, 'Phase 2: Nelson Line, kitchen', ('Four turnouts for Phase 3 are roughed in, including', 'the wye. Signals toward inactive track stay red.', 'A siding at C allows two trains to pass.'), (f'{W_[1]:.0f} m', '12', '2')),
+         (3, 'Phase 3: BC Rail Port Line, offices', ('Connected to the Nelson Line by the wye. Turning', 'trains there requires polarity reversal, not designed.', 'Two passing sidings; unloading at D, near the offices.'), (f'{W_[2]:.0f} m', '16', '6')))
 for i, (n, t, L, F) in enumerate(cards):
     x = 30 + i * 350
     o.append(f'<rect x="{x}" y="{y0}" width="340" height="{228 + XH}" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="{x}" y="{y0}" width="340" height="6" rx="3" fill="{C[n]}"/>')
@@ -112,7 +112,7 @@ for i, (n, t, L, F) in enumerate(cards):
     for j, s in enumerate(L):
         text(x + 16, y0 + 52 + j * 17, s, 'start', 13.5)
     if NEXT:
-        text(x + 16, y0 + 111, 'The real route', 'start', 13, 600, C[n])
+        text(x + 16, y0 + 111, 'Actual route', 'start', 13, 600, C[n])
         for j, s in enumerate((('From Golden along the Columbia River, between the', 'Rockies and the Purcell Mountains, past Radium Hot', 'Springs and Canal Flats, to Fort Steele.'),
                                ('From Cranbrook past Moyie Lake, Yahk and Creston,', 'then along Kootenay Lake to Nelson. Until about', '1931, rail cars crossed the lake by barge.'),
                                ('From Langley through Surrey and Delta to the sea at', 'Roberts Bank. The port there has a coal terminal and', 'a container terminal.'))[i]):
@@ -122,14 +122,14 @@ for i, (n, t, L, F) in enumerate(cards):
     # every number in the phase colour; the number of new ones is bold only when there are any
     num = lambda s: re.sub(r'\*(\d+)', lambda m: f'<tspan fill="{C[n]}" font-weight="{700 if int(m[1]) else 400}">{m[1]}</tspan>', re.sub(r'(?<![*\d])(\d+)(?!\d)', f'<tspan fill="{C[n]}">\\1</tspan>', s))
     text(x + 128, y0 + 200 + XH, num(('*6 new', '6 existing + *6 new', '12 existing + *4 new')[i]), 'start', 12.5, 400, MUTE)
-    text(x + 128, y0 + 216 + XH, num(('2 in use, 4 for later', '8 in use, 4 for later', 'all 16 in use')[i]), 'start', 12.5, 400, MUTE)
-text(30, 887 + XH, 'Each phase includes the ones before it.', 'start', 13)
+    text(x + 128, y0 + 216 + XH, num(('2 in use, 4 roughed in', '8 in use, 4 roughed in', 'all 16 in use')[i]), 'start', 12.5, 400, MUTE)
+text(30, 887 + XH, 'Each phase includes all preceding phases.', 'start', 13)
 o.append(f'<circle cx="290" cy="{882.5 + XH}" r="5" fill="#fff" stroke="{INK}" stroke-width="2"/>'); text(301, 887 + XH, 'turnout', 'start', 13)
-o.append(f'<circle cx="372" cy="{882.5 + XH}" r="5.4" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="372" cy="{882.5 + XH}" r="2.2" fill="#d8121f"/>'); text(384, 887 + XH, 'turnout roughed in for the next phase, red toward unused track', 'start', 13)
-o.append(f'<rect x="30" y="{898 + XH}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>'); text(52, 910 + XH, 'dashed: only a possible option, from Phase 2 on. Creston and Nelson need 4 more turnouts', 'start', 13)
+o.append(f'<circle cx="372" cy="{882.5 + XH}" r="5.4" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="372" cy="{882.5 + XH}" r="2.2" fill="#d8121f"/>'); text(384, 887 + XH, 'turnout roughed in for the next phase, signal red toward inactive track', 'start', 13)
+o.append(f'<rect x="30" y="{898 + XH}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>'); text(52, 910 + XH, 'dashed: optional, from Phase 2 on; Creston and Nelson require 4 additional turnouts', 'start', 13)
 if NEXT:
-    text(1070, 887 + XH, 'at the sidings: longest train that fits, on paper', 'end', 13)
-    text(1070, 910 + XH, 'Trains: beer 0.45 m (1 ft 6 in), passenger 4.9 m (16 ft), freight 5.1 m (17 ft)', 'end', 13)
+    text(1070, 887 + XH, 'Sidings: longest train that fits, calculated', 'end', 13)
+    text(1070, 910 + XH, 'Estimated train lengths: beer 0.45 m (1 ft 6 in), passenger 4.9 m (16 ft), freight 5.1 m (17 ft)', 'end', 13)
 o.append('</svg>')
 out = os.path.join(D, 'report', 'fig', 'layout-map.svg') if not NEXT else os.path.join(D, 'layout-map-next.svg')
 io.open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(o)); print(out)
