@@ -4190,6 +4190,8 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         facts_label.set_markup(facts)
         full_view = ui["view"] == lpd.VIEW_FULL
         title, whole_title, title_colour = layout_title(state, ui["view"], read_name)
+        # An ordinary title is never cut: the notes after it give way (their full text is in their tooltips).
+        top_title.set_ellipsize(Pango.EllipsizeMode.END if len(title) > 45 else Pango.EllipsizeMode.NONE)
         top_title.set_markup(_span(title, title_colour, True))
         top_title.set_tooltip_text(whole_title)
         side_label.set_markup(side_markup(state, mono))
