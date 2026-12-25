@@ -53,13 +53,14 @@ def run_mode_page_class():
         return label
 
     class RunModePage(Gtk.ScrolledWindow):
-        """The whole tab. ``demo``: the headings say that the data is made up."""
+        """The whole tab. ``demo``: the buttons are made up, and their heading says so. The mode and the tests are
+        real in a demo too: they come from the repository."""
 
         def __init__(self, demo: bool = False) -> None:
             super().__init__()
             self.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
             self._shown = None
-            mark = lrm.DEMO_HEADING if demo else ""
+            mark = lrm.DEMO_HEADING if demo else ""       # the buttons only
             page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             page.set_border_width(10)
             self.mode = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -69,8 +70,8 @@ def run_mode_page_class():
                     ("RUN MODE", "", self.mode),
                     ("ACCEPTANCE TESTS", "kitt/acceptance.toml · changed by a reviewed pull request, not here",
                      self.tests),
-                    ("EMERGENCY STOP BUTTONS", "", self.buttons)):
-                title = wrapped(_span(mark + heading, "", True, "large")
+                    (mark + "EMERGENCY STOP BUTTONS", "", self.buttons)):
+                title = wrapped(_span(heading, "", True, "large")
                                 + (("   " + _span(note, "dim")) if note else ""))
                 page.pack_start(title, False, False, 0)
                 page.pack_start(body, False, False, 0)

@@ -266,6 +266,8 @@ is OFF.
 | E3 | MUTE | Everyone | unchanged; add an audit line (gap 10) | |
 | E4 | STOP LAP, the Throttle window's STOP and EMERGENCY STOP | Everyone | a stop must never need a mode | |
 | E5 | Semi-auto (speed only, every interlock on) | Everyone | unchanged | |
+| E6 | Acknowledge an alarm or a stop (Alarms tab) | Everyone at the Pi, never a remote session | built. Logged first in `alarms.jsonl` with the Pi user; it resets nothing | open: `docs/kitt-link-alarms.md`, question 2 |
+| E7 | See the run mode, the acceptance tests and the emergency stop buttons (Run mode tab) | Everyone | built, view only. Normal mode is shown as LOCKED; **no mode unlocks it**, developer mode included. The acceptance list changes only by a reviewed pull request | list proposed, not decided |
 
 ### 3.2 Admin: runs KITT, bypasses nothing
 
@@ -277,6 +279,7 @@ is OFF.
 | A4 | Start the supervised drive from KITT LINK (future Drive button) | **Developer** (with the Test & routes tab, 2026-12-12) | within the approved limits only | decided 2026-12-12 |
 | A5 | Acknowledge a HALT | Admin | unchanged | |
 | A6 | Put a released order back in the queue, or cancel it | Admin | unchanged | |
+| A11 | Switch a delivery place on or off (Orders tab) | Admin, never a remote session | built. Admin audit first (strict); refused for the last place, and for a place that an open order goes to. It moves nothing | open |
 | A7 | ~~Release a beer train from its order~~ | moved to developer (X15) | owner chose developer, 2026-12-11 (Q7). Putting the order back in the queue or cancelling it afterwards stays admin (A6) | decided (Q7) |
 | A8 | Confirm a block clear by eye, place or drop a train (occupancy) | Admin | as already designed (`occupancy.py:1214-1278`); UI not built | |
 | A9 | Resume the dispatcher after its own HALT | Admin | today any caller (gap 8) | |

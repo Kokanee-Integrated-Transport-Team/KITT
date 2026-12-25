@@ -14,8 +14,10 @@ from services.pi_services import link_alarms as la
 
 COLOURS = {"bad": "#C62828", "warn": "#B45309", "good": "#1A7F37", "info": "#0B6E99", "dim": "#6B6B6B"}
 ALERT_BACKGROUND = "#C62828"
-COLUMNS = (("Severity", 0), ("State", 0), ("Alarm", 60), ("Source", 0), ("First seen", 0), ("Last seen", 0),
-           ("Count", 0))
+COLUMNS = (("Severity", 0), ("State", 0), ("Alarm", 40), ("Source", 0), ("First seen (UTC)", 0),
+           ("Last seen (UTC)", 0), ("Count", 0))
+TABLE_HEIGHT, DETAIL_HEIGHT = 120, 190     # the table never gets smaller; longer details scroll
+PICK_ONE = "Select an alarm for its details and what to do."
 KEY, COLOUR = len(COLUMNS), len(COLUMNS) + 1          # the hidden columns
 
 _CLASS = None
@@ -104,6 +106,7 @@ def alarms_tab_class():
                 self.table.append_column(column)
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+            scroll.set_min_content_height(TABLE_HEIGHT)
             scroll.add(self.table)
             self.pack_start(scroll, True, True, 0)
 
@@ -114,7 +117,12 @@ def alarms_tab_class():
             self.result = wrapped()
             self.pack_start(self.result, False, False, 0)
             self.detail = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-            self.pack_start(self.detail, False, False, 0)
+            detail_scroll = Gtk.ScrolledWindow()
+            detail_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+            detail_scroll.set_propagate_natural_height(True)
+            detail_scroll.set_max_content_height(DETAIL_HEIGHT)
+            detail_scroll.add(self.detail)
+            self.pack_start(detail_scroll, False, False, 0)
 
         def update(self, alarms: Sequence[la.Alarm], history: Sequence[la.Alarm]) -> None:
             """Show the newest lists (AlarmBook.alarms and history). Redrawn only when something changed."""
@@ -126,6 +134,12 @@ def alarms_tab_class():
             self.problem.set_markup(_span(text, "bad", True))
             self.problem.set_visible(bool(text))
 
+        def select(self, key: str) -> None:
+            """Select the alarm with this key, if it is shown."""
+            for row in self.store:
+                if row[KEY] == key:
+                    self.table.get_selection().select_iter(row.iter)
+
         def _picked(self) -> List[str]:
             model, paths = self.table.get_selection().get_selected_rows()
             return [model[path][KEY] for path in paths]
@@ -134,7 +148,17 @@ def alarms_tab_class():
             self._rows = la.shown(self._alarms, self._history, self.everything.get_active(),
                                   [s for s, box in self.severities.items() if box.get_active()])
             wanted = [(alarm.key, la.cells(alarm)) for alarm in self._rows]
-            if wanted != self._drawn:
+            if self._drawn is not None and [k for k, _ in wanted] == [k for k, _ in self._drawn]:
+                # The same rows (an active alarm's last time changes every second): the selection stays as it is.
+                changed = wanted != self._drawn
+                for row, (_key, (cells, role)) in zip(self.store, wanted):
+                    for column, value in enumerate([*cells, _key, COLOURS.get(role, COLOURS["warn"])]):
+                        if row[column] != value:
+                            row[column] = value
+                self._drawn = wanted
+                if changed or not self.detail.get_children():
+                    self._show_detail()
+            else:
                 picked = set(self._picked())
                 selection = self.table.get_selection()
                 self._filling = True
@@ -157,6 +181,8 @@ def alarms_tab_class():
             for alarm in [a for a in self._rows if a.key in picked][:1]:
                 for text, role in la.detail(alarm):
                     self.detail.pack_start(wrapped(_span(text, role)), False, False, 0)
+            if self._rows and not self.detail.get_children():
+                self.detail.pack_start(wrapped(_span(PICK_ONE, "dim")), False, False, 0)
             self.detail.show_all()
             self.ack_button.set_sensitive(bool(la.to_acknowledge(self._rows, picked)))
 

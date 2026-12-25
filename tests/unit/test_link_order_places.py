@@ -405,6 +405,7 @@ class ClockTests(Base):
         self.assertEqual([c.layout for c in got], ["2:10", "6:55", "--:--"])
         self.assertTrue(all(c.who.startswith("DEMO DATA, NOT REAL · ") and not c.can_cancel for c in got))
         self.assertIn("Loaded", got[1].note)
+        self.assertEqual(lop.demo_clocks(self.places())[2].note, "to B (ELEV-UNLOAD-01)")
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ shot monitor-everyone --tab monitor
 shot roster-window --roster-window --pick-roster 6313
 # The panels with made-up data
 shot alarms-demo --tab alarms --demo-panels
+shot alarms-picked --tab alarms --demo-panels --pick-alarm track-overload:A
 shot orders-demo --tab orders --demo-panels
 shot runmode-demo --tab runmode --demo-panels
 shot monitor-demo --tab monitor --demo-panels
@@ -31,7 +32,7 @@ queue.step()
 PY
 shot orders-queue --tab orders --snapshot-admin --data-dir "$PWD/data-orders" --webapp-data "$PWD/data-orders"
 # A smaller window, as on a small screen
-shot alarms-small --tab alarms --demo-panels --snapshot-size 1280x720
-shot orders-small --tab orders --demo-panels --snapshot-size 1280x720
+shot alarms-small --tab alarms --demo-panels --pick-alarm mega-silent --snapshot-size 1280x720
+shot orders-small --tab orders --data-dir "$PWD/data-orders" --webapp-data "$PWD/data-orders" --snapshot-size 1280x720
 tail -n 3 pictures/*.log | cut -c1-300
 exit 0

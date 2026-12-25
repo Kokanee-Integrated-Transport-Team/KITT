@@ -17,12 +17,13 @@ HALT override), [commissioning.md](commissioning.md) (proving each sensor sits a
 
 ## Tabs (graphical window)
 
-The graphical window (`--gui`) has eight tabs for everyone, two **admin tabs** (Users & totals,
+The graphical window (`--gui`) has ten tabs for everyone, two **admin tabs** (Users & totals,
 Roster) shown only in **admin mode**, and the developer tab **Test & routes**, shown only in
 **developer mode**, which includes admin mode (see "Admin mode" and "Developer mode" below). The
 cirKITT Designer tab is also a developer tab, shown only in developer mode (D-217). The number keys switch between the tabs that are shown: `1` is the first,
-`0` the tenth and `-` the eleventh. `--tab NAME` opens on one (`monitor`, `sensors`, `system`,
-`wiring`, `schedule`, `statistics`, `orders`, `console`); an admin or developer tab (`users`,
+`0` the tenth, `-` the eleventh and `=` the twelfth (developer mode shows 14 tabs: click the last two).
+`--tab NAME` opens on one (`monitor`, `alarms`, `sensors`, `system`, `wiring`, `schedule`,
+`statistics`, `orders`, `runmode`, `console`); an admin or developer tab (`users`,
 `roster`, `test`, `cirkitt`) is refused, because those modes are entered only on the Console tab.
 
 No tab can send anything to a board. Two controls reach *other programs* (never the CSB1): the
@@ -36,13 +37,15 @@ was called Debug is now **Test & routes**.
 | Tab | What it shows |
 |---|---|
 | **Monitor** | In quarters: the track plan top left (always a quarter of the tab, whatever the window size) with the locomotives in a panel at its side that folds away; BLOCKS & TURNOUTS and SENSORS top right; the two link panes across the bottom half. See "Monitor tab" below. |
+| **Alarms** | At the top the **stop panel**: why the layout stopped, where, the first step, and who was called. Below it every alarm that is active or not yet acknowledged, the worst first, or the whole history, with the details and what to do for the one selected. **Acknowledge…** writes the alarm log and resets nothing. See "Alarms tab". |
 | **Sensors** | Every sensor, grouped by type: track power and current, block detectors, RFID readers, turnout positions (one row each), IR sensors, the EX-RAIL sensors of the flashed sketch, the lift, elevator, fridge and load cell, the layout's **lights** (see "Lights on the Sensors tab"), and the board links. Click a group to open it (all start closed; **Expand all** / **Collapse all**). Each row shows the status, the reading now, the last report and the value before that. Select a row for its details, the board and pin it is wired to and what it serves. **Double-click** a sensor for "Where this sensor is used". Sensors that are planned but not wired are grey PLACEHOLDER rows. See "Where a sensor is used" below. |
 | **System** | A BMS-style drawing of the whole system: power supplies, e-stop, Pi, CSB1, Mega, sensors, track and outputs, with power (red) and logic (blue) links. Each device is coloured by what KITT LINK sees now: green OK, amber stale or not visible, red fault, grey no report yet. Click a device for its live facts, notes and connections. |
 | **Wiring (draft)** | The power and logic wiring drawings, with a wire number on each line and a wire schedule underneath (pins, voltage, wire colour). |
 | **Schedule** | Every timed or automatic job and the train it drives: the timed lap test (run times, next run, last run, whether `lap_scheduler serve` is running and in which mode), the supervised lap (its log), the PROG track reader, the CSB1's own EX-RAIL routes and automations from the flashed sketch, and the beer delivery (PLACEHOLDER until it is built). Click a job to open its side panel with the written description (while it is open, the table hides When, Next and Last run, which the panel shows); **Show code** in it shows the job's EX-RAIL code, read-only. See "Schedule: a job's code" below. |
 | **Statistics** | Total beers, total volume, delivery distance and deliveries, the weekly and all-time leaderboards (every saved user, 0 too), deliveries per train, and the test laps run. An **Order beer… (Orders tab)** button opens the Orders tab. |
-| **Orders** | **Order beer** (a name box that completes saved names, 1 to 24 beers, Order), the fridge line, the big-order question when it applies, and the live beer queue: place, name, beers ordered, delivered and outstanding, state, train, and a **Cancel…** button per open order. See "Orders tab". |
-| **Console** | A few KITT commands (`help`, `status`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin and developer mode are entered here. See "Console", "Admin mode" and "Developer mode". |
+| **Orders** | **Where to** (the place the order goes to), a clock for each open order and the switches of the places; **Order beer** (a name box that completes saved names, 1 to 24 beers, Order), the fridge line, the big-order question when it applies, and the live beer queue: place, name, beers ordered, delivered and outstanding, state, train, and a **Cancel…** button per open order. See "Orders tab". |
+| **Run mode** | Commissioning, with a person at every run, is the only mode; normal mode is shown as LOCKED. Then the acceptance tests, and the emergency stop buttons ("source not built" today). Nothing on the page can be pressed. See "Run mode tab". |
+| **Console** | A few KITT commands (`help`, `status`, `alarms`, `stops`, `mode`, `locos`, `users`, `order`, `stats`, `whoami`, `clear`). It is not a shell. Admin and developer mode are entered here. See "Console", "Admin mode" and "Developer mode". |
 
 Admin tabs, shown only in admin mode, and the developer tab Test & routes, shown only in developer
 mode (or while a lap runs):
@@ -204,10 +207,13 @@ The Console tab runs a few KITT commands. Type `help` for the list:
 | Command | What it does |
 |---|---|
 | `help` | lists the commands |
-| `status` | what KITT LINK sees now: link status, track power (last seen), active locos, whether a lap runs, admin mode |
+| `status` | what KITT LINK sees now: link status, track power (last seen), active locos, whether a lap runs, the alarm count, admin mode |
+| `alarms` | the alarms that are active or not yet acknowledged (at most 20 lines). Reads only: acknowledge on the Alarms tab |
+| `stops` | the stop panel's lines |
+| `mode` | the run mode and why normal mode is locked |
 | `locos` | the roster: ID, name, model, train type and priority |
 | `users` | the saved names for beer orders |
-| `order <qty> <name>` | orders beer for a saved name, with the same fridge rules as the Orders tab. A name that is not saved gets "Did you mean …?" and is added only after `yes`; a partial order, or 1 beer when nothing is free, also needs `yes` |
+| `order <qty> <name>` | orders beer for a saved name, with the same fridge rules as the Orders tab. A name that is not saved gets "Did you mean …?" and is added only after `yes`; a partial order, or 1 beer when nothing is free, also needs `yes`. The order goes to the only place that is switched on; with several on, order on the Orders tab |
 | `stats` | the beer total, the top of both leaderboards and the test laps |
 | `whoami` | the Pi user KITT LINK runs as |
 | `clear` | clears the Console |
@@ -371,6 +377,85 @@ is its own program and owns the CSB1 port; KITT LINK never writes to the CSB1.
 **Live readout (bottom right).** The CSB1 link, the Mega link and every sensor, updating as on the
 Monitor and Sensors tabs.
 
+### Alarms tab
+
+For everyone. The alarms and stops are worked out once a second on every tab
+(`services/pi_services/link_panels.py`), so the count along the top is always current. Which alarms there
+are, their severity and what to do: [kitt-link-alarms.md](kitt-link-alarms.md).
+
+**Along the top, on every tab:** the alarm button beside MUTE. A click opens the Alarms tab.
+
+| Text | Means |
+|---|---|
+| ⚠ 2 ALARMS, red | not acknowledged, at least one critical |
+| ⚠ 2 ALARMS, amber | not acknowledged, warnings only |
+| 2 active, acknowledged (amber) | still active; somebody has seen them |
+| alarms: checking (grey) | the first 10 s: some sources have not reported yet |
+| no alarms seen (grey, never green) | KITT LINK sees none. It does not mean that the layout is safe |
+| alarms: NOT KNOWN (amber) | KITT LINK could not work the list out |
+
+Today at least one occupancy warning is always active, because no detector's CLEAR is trusted yet.
+
+**The stop panel** shows each stop with its place, the first step, since when, and the calls. Seen today:
+a track overload, a HALT, a stop that was not confirmed, and a takeover by the drive guardian. Stop buttons,
+hatches, lifts and the operator call have no source yet: "source not built". While something has stopped
+the layout, a banner under the header says so on every tab (HALT keeps its own banner):
+
+- **STOPPED** (red): the stop is known now.
+- **STOP NOT CONFIRMED**, **LAST KNOWN STOP**, **STOP SEEN EARLIER**: not known now, or the report of it
+  has ended and nobody has acknowledged it.
+- **NOT KNOWN WHETHER STOPPED**: a board is silent while a lap runs.
+
+**Acknowledge…** (the selected alarms, or all shown; an optional note) and **Acknowledge stops** record who
+has seen them: the Pi user, in the alarm log first. Anyone at the Pi may do it; a remote session may not
+(D-497). An active alarm stays on the list and a stop stays on the banner. Nothing on the layout is reset:
+reset only at the machine. An alarm that is raised again loses its acknowledgement.
+
+**Files** (on the Pi, not in git):
+
+- `services/data/alarms.jsonl`: one line each time an alarm is raised, cleared, happens or is acknowledged;
+  kept 90 days. The format is in `link_alarms.py`.
+- `services/data/stop_status.json`: the stops, written by a later program. **Nothing writes it today.** It
+  counts for 10 s; after that its stops are "last known". The format is in `link_stops.py`.
+
+  ```json
+  {"version": 1, "mono": 812.4, "boot": "...", "at": "2026-12-25T08:00:00Z", "writer": "...", "test": false,
+   "stops": [{"id": "s-1", "reason": "hand-beam", "place": "Wall lift", "since": "2026-12-25T08:00:00Z"}],
+   "calls": [{"stop": "s-1", "way": "message", "to": "operator on duty", "at": "...", "result": "sent"}]}
+  ```
+
+  `mono` is `time.monotonic()` and `boot` the Linux boot id. The writer must never use a stop id twice. Only
+  the listed values of `way`, `to` and `result` are shown; anything else reads "not known", so no name or
+  address can appear.
+- `services/data/stop_ack.json`: which stops were acknowledged (`at`, `by` and the stop's own start,
+  `since`). Only the later message program may read it, to end its reminders. No control program may: it is
+  not a reset.
+
+None of them is read or written in `--demo`, `--replay` or a `--snapshot`. The table's times are UTC (with a Z);
+the details give Vancouver's too.
+
+### Run mode tab
+
+For everyone, and nothing on it can be pressed.
+
+- **Mode.** Commissioning, with a person at every run, is the only mode. Normal mode is shown as LOCKED:
+  this version of KITT LINK has no way to unlock it, also when every test has passed.
+- **Acceptance tests.** The list is `kitt/acceptance.toml`. It is **proposed, not decided**. A pass is an
+  owner's record: it is changed by a reviewed pull request, never on the screen, and it counts only with
+  `state = "passed"`, a date that is not after today, and where the record is. A damaged file, an id listed
+  twice or a missing test shows as "not known".
+- **Emergency stop buttons.** Ten buttons on six circuits, "source not built" today. A later program writes
+  `services/data/estop_status.json` (on the Pi, not in git), which counts for 5 s:
+
+  ```json
+  {"version": 1, "mono": 812.4, "boot": "...", "at": "2026-12-25T08:00:00Z", "writer": "...",
+   "circuits": {"A": "closed", "B": "open", "H1": "closed", "H2": "closed", "T": "closed", "M": "closed"}}
+  ```
+
+  A circuit is the wire loop through its own buttons: "closed" is ready; "open" is a button pressed, or a
+  broken wire. Everything else is "not known", never "ready". It must be the button loops, not a relay that
+  also drops for another reason. The buttons work by wire, without KITT LINK.
+
 ### MUTE button
 
 Along the top of every tab. One press mutes the sound of every loco with a checked mute function,
@@ -501,6 +586,22 @@ For everyone (no admin mode needed). It holds the Order beer box (it used to be 
 tab, which now has a button that opens this tab), the fridge line, the big-order question and the
 live beer queue. The queue's rules are in `services/pi_services/beer_orders.py`; the Console's
 `order` command uses the same rules.
+
+**Where to.** An order goes to one place. The buttons are the unloading places that are switched on; with
+only one on, it is already picked. The places are listed in `kitt/beer_places.toml`. **None is built
+today**, so the button reads "B · not built yet", and an order to it waits in the queue. An order from before
+places existed shows "place not chosen".
+
+**Places** lists every place with its switch. A switch says only whether people can choose the place: it
+moves nothing. It can be changed in admin mode only, never in a remote session; it goes in the admin audit
+first and is kept in `services/data/beer_places.json`. A place stays on when it is the last unloading or
+loading place, when an open order goes there, or (a loading place) while an order is with a train. If the
+switch file is damaged, the defaults are shown and nothing can be switched.
+
+**Order clocks.** One per open order: the time on the layout since a beer train first started on it, and
+under it that time at 1:87 (the seconds times 87). Before that, "--:--". After a restart of the computer the
+time is "time not known". Nothing measures a distance yet, and it says so. **Cancel…** beside a clock is
+offered only while no can is loaded, because how a can gets back to the fridge is not designed.
 
 **Order beer**
 
@@ -1292,6 +1393,8 @@ Other options:
 - `--compact`: one status line per link, plus one for the layout (terminal only).
 - `--layout DIR`, `--no-layout`: the track diagram's layout folder, or no diagram.
 - `--replay services/data/link_monitor.jsonl`: show a saved log.
+- `--demo-panels` (with `--gui --demo`; refused without `--demo`): made-up alarms, stops, order clocks and
+  emergency stop buttons, each under "DEMO DATA, NOT REAL". Nothing is written.
 - `--headless`: plain text lines instead of the window (also used when `rich` is missing or the
   output is not a terminal).
 - `--no-log`, `--log FILE`, `--socket PATH`, `--csb1-port`, `--rfid-port`, `--duration S`.
@@ -1307,6 +1410,7 @@ Sensors tab: the sensor selected and its group open), `--focus-sensor KEY` (the 
 that sensor), `--where-used` (with a picked sensor: its "Where this sensor is used" window, saved as
 `<snapshot>-where-used.png`), `--go-ref N` (then its Go button number N, counting from 0), `--pick-job KEY`
 and `--show-code` (the Schedule tab's side panel and its code) are honoured only with `--snapshot`.
+`--pick-alarm KEY` (with `--snapshot`) selects an alarm on the Alarms tab (for example `mega-silent`).
 `--pick-user NAME` (with `--snapshot`) selects a user on the Users & totals tab, and `--edit-user`
 also opens its edit controls (drawn only). For example:
 
@@ -1472,7 +1576,8 @@ or a display, as on CI). `tests/unit/test_link_signals.py` checks the signal rul
 occupancy, turnout and train-label rules, and that the window puts the diagram above the panes at
 80 x 24, 132 x 40 and 180 x 50. `tests/unit/test_link_monitor.py` checks that the transports behave identically with no tap, a
 broken tap and a real tap; the decoder case table; a static check that `link_monitor`,
-`link_decode`, `link_tap`, `link_layout`, `link_plan`, `link_signals`, `link_usbmon`, `link_xref` and `link_monitor_gui` never open `/dev/tty*` or import a write path; and that the viewer runs
+`link_decode`, `link_tap`, `link_layout`, `link_plan`, `link_signals`, `link_usbmon`, `link_xref`, `link_monitor_gui` and the other viewer modules (`VIEWER_MODULES`, the
+alarm, stop, place and run mode panels included) never open `/dev/tty*` or import a write path; and that the viewer runs
 headless in `--demo` and live from the socket. No test opens a real serial device (the transport
 tests use an `os.openpty()` pair, as `test_dispatch.py` does).
 
@@ -1506,6 +1611,15 @@ owner's examples of 13 ordered with 1 in the fridge and 3 + 1 ordered with 2 in 
 24-beer limit, first come first served, the beer trains, cancel (also during a dispense), release
 mid-order with CONFIRM, the big-order question, the log, the Console's `order` rules and the Add
 step's name check.
+
+The panels: `tests/unit/test_link_alarms.py` (each source in each state, the log, acknowledging),
+`tests/unit/test_link_stops.py` (the stop record in every state, the banner, hidden addresses),
+`tests/unit/test_link_panels.py` (the two together, as the window uses them, demo and remote sessions),
+`tests/unit/test_link_order_places.py` (places, every refusal of a switch, the clocks) and
+`tests/unit/test_link_run_mode.py` (normal mode is always locked; a button is never "ready" without a fresh
+record). The windows themselves have no unit test: `.github/link-pictures.sh` draws a picture of every tab,
+and of each panel with made-up data, on GitHub's Linux computers for the branches that
+`.github/workflows/link-pictures.yml` names.
 
 `tests/unit/test_link_debug.py` covers the Test & routes tab and the MUTE button:
 - the route list, its names and its start rules (every route in the flashed sketch must have a name);

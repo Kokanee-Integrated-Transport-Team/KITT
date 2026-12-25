@@ -825,6 +825,17 @@ def time_text(at: Optional[float], now: Optional[dt.datetime] = None) -> str:
         return "time not known"
 
 
+def table_time(at: Optional[float], now: Optional[dt.datetime] = None) -> str:
+    """A time for the table, UTC and short: "05:48:12Z", with the date when it is not today (as the dense link
+    panes show times, D-358). The details give the same time with Vancouver's."""
+    try:
+        when = dt.datetime.fromtimestamp(at, kt.UTC)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return "time not known"
+    today = (now or kt.utc_now()).astimezone(kt.UTC).date()
+    return f"{when:%H:%M:%S}Z" if when.date() == today else f"{when:%Y-%m-%d %H:%M}Z"
+
+
 def detail(alarm: Alarm, now: Optional[dt.datetime] = None) -> List[Tuple[str, str]]:
     """The selected alarm's lines, as (text, role)."""
     kind = kind_of(alarm.key)
@@ -863,8 +874,8 @@ def cells(alarm: Alarm, now: Optional[dt.datetime] = None) -> Tuple[Tuple[str, .
     quiet = alarm.acked or alarm.severity == INFO
     role = "dim" if quiet and alarm.state != ACTIVE else "warn" if alarm.acked or alarm.severity == WARNING \
         else "bad" if alarm.severity == CRITICAL else "info"
-    return (alarm.severity.upper(), state_text(alarm), alarm.text, alarm.source, time_text(alarm.first_at, now),
-            time_text(alarm.last_at, now), str(alarm.count)), role
+    return (alarm.severity.upper(), state_text(alarm), alarm.text, alarm.source, table_time(alarm.first_at, now),
+            table_time(alarm.last_at, now), str(alarm.count)), role
 
 
 def to_acknowledge(rows: Sequence[Alarm], picked: Iterable[str]) -> List[str]:

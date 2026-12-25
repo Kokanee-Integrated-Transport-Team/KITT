@@ -658,6 +658,13 @@ class TextTests(TempCase):
         self.assertEqual(la.to_acknowledge(alarms, ["mega-silent", "csb1-blind"]), ["csb1-blind"])
         self.assertEqual([len(la.cells(a)[0]) for a in alarms], [7] * 6)
 
+    def test_the_table_shows_short_times_in_utc(self):
+        at = dt.datetime(2026, 12, 25, 5, 48, 12, tzinfo=dt.timezone.utc)
+        self.assertEqual(la.table_time(at.timestamp(), at), "05:48:12Z")
+        self.assertEqual(la.table_time(at.timestamp(), at + dt.timedelta(hours=20)), "2026-12-25 05:48Z")
+        for bad in (None, float("nan"), 1e300):
+            self.assertEqual(la.table_time(bad, at), "time not known")
+
     def test_demo(self):
         alarms = la.demo_alarms()
         self.assertEqual({a.state for a in alarms}, {la.ACTIVE, la.CLEARED, la.HAPPENED})

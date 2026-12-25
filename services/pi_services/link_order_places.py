@@ -424,7 +424,7 @@ def clocks(state: Optional[bo.QueueState], now: float, boot: Optional[str],
     return [] if state is None else [clock(o, now, boot, places) for o in bo.service_order(state)]
 
 
-def demo_clocks() -> List[Clock]:
+def demo_clocks(places: Sequence[Place] = ()) -> List[Clock]:
     """Made-up clocks for --demo-panels: one running, one loaded, one waiting. They cannot be cancelled."""
     def order(ident: int, name: str, qty: int, **values) -> bo.QueuedOrder:
         made = bo.QueuedOrder(ident, name, qty, ident)
@@ -438,4 +438,4 @@ def demo_clocks() -> List[Clock]:
                     started_boot=boot),
               order(3, "Alex Moss", 1, place=tag)]
     return [dataclasses.replace(made, who=DEMO_HEADING + made.who, can_cancel=False)
-            for made in (clock(o, now, boot) for o in orders)]
+            for made in (clock(o, now, boot, places) for o in orders)]

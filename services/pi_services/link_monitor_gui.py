@@ -779,7 +779,7 @@ class OrdersTab:
         self.by = lad.order_by(pi_user, "Orders tab")
         self.shown_rows: Optional[list] = None
         self.pending: Dict[str, object] = {}       # the Add step: {"qty": n, "typed": text, "saved": name}
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         page.set_border_width(10)
         self.page = page
         head = Gtk.Label(xalign=0)
@@ -788,15 +788,15 @@ class OrdersTab:
         page.pack_start(head, False, False, 0)
         self.places_box = lopg.places_box_class()(lambda _tag: self.say(""), self.switch_place, self.cancel_clock,
                                                   demo=demo_panels)
+        order_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        order_row.pack_start(self.places_box.choice_frame, False, False, 0)
+        order_row.pack_start(self._order_box(), True, True, 0)
+        page.pack_start(order_row, False, False, 0)
         page.pack_start(self.places_box, False, False, 0)
-        page.pack_start(self._order_box(), False, False, 0)
         self.fridge_label = Gtk.Label(xalign=0)
         self.fridge_label.set_line_wrap(True)
         page.pack_start(self.fridge_label, False, False, 0)
         page.pack_start(self._prompt_box(), False, False, 0)
-        queue_title = Gtk.Label(xalign=0)
-        queue_title.set_markup(_span("LIVE QUEUE", None, True))
-        page.pack_start(queue_title, False, False, 0)
         self.queue_note = Gtk.Label(xalign=0)
         self.queue_note.set_line_wrap(True)
         page.pack_start(self.queue_note, False, False, 0)
@@ -804,6 +804,7 @@ class OrdersTab:
         self.grid.set_border_width(4)
         grid_scroll = Gtk.ScrolledWindow()
         grid_scroll.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        grid_scroll.set_min_content_height(110)       # the queue stays in view in a small window
         grid_scroll.add(self.grid)
         page.pack_start(grid_scroll, True, True, 0)
         self.result = Gtk.Label(xalign=0)
@@ -1246,13 +1247,13 @@ class OrdersTab:
             self.fridge_label.set_markup(_span(str(exc), BAD_RED, True))
             self.places_box.update(places, problem, None, False)
             return
-        clocks = (lop.demo_clocks() if self.demo_panels
+        clocks = (lop.demo_clocks(places) if self.demo_panels
                   else lop.clocks(state, time.monotonic(), kt.boot_id(), places))
         self.places_box.update(places, problem, clocks, self.admin_shown())
         fridge = self.queue.fridge_line()
         colour = DIM if not state.fridge.known else (BAD_RED if (state.available() or 0) <= 0 else None)
         self.fridge_label.set_markup(_span("FRIDGE: ", None, True) + _span(fridge, colour, not state.fridge.known))
-        self.queue_note.set_markup(_span(lad.queue_heading(self.queue), DIM))
+        self.queue_note.set_markup(_span("LIVE QUEUE", None, True) + "   " + _span(lad.queue_heading(self.queue), DIM))
         prompt = bo.big_order_prompt(state)
         self.prompt_order = prompt.order if prompt is not None else None
         if prompt is not None:
@@ -4839,6 +4840,9 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             rename_entry.set_text(args.pick_user)
             category_combo.set_active_id(users.category(args.pick_user) or None)
             email_entry.set_text(users.email(args.pick_user))
+    if args.snapshot is not None and getattr(args, "pick_alarm", None):  # snapshots: an alarm picked on the Alarms tab
+        refresh(clock(), force=True)
+        alarms_tab.select(args.pick_alarm)
     if args.snapshot is not None:                        # TEST ONLY: sensors, where-used and Schedule pictures
         snapshot_picks(args)
     refresh(clock(), force=True)

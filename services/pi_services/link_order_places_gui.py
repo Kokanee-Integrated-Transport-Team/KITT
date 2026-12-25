@@ -14,7 +14,8 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 from services.pi_services import link_order_places as lop
 
 COLOURS = {"bad": "#C62828", "warn": "#B45309", "good": "#1A7F37", "info": "#0B6E99", "dim": "#6B6B6B"}
-LISTS_HEIGHT = 190               # the clocks and the switches scroll beyond this, so the queue keeps its room
+LISTS_HEIGHT = 135               # the clocks and the switches scroll beyond this, so the queue keeps its room
+LISTS_LEAST = 80                 # and never get smaller than this in a small window
 SWITCH_TIP = ("Whether an order can go to (or beer can come from) this place. Changed in admin mode only, and "
               "logged. It moves nothing.")
 
@@ -51,13 +52,14 @@ def places_box_class():
         return label
 
     class PlacesBox(Gtk.Box):
-        """``on_pick(tag)``: a place was chosen. ``on_switch(tag, on)``: a switch was moved. ``on_cancel(order
+        """The clocks and the switches side by side. The buttons for the place are ``choice_frame``, which the tab
+        packs beside its Order beer box. ``on_pick(tag)``: a place was chosen. ``on_switch(tag, on)``: a switch was moved. ``on_cancel(order
         id)``: Cancel beside a clock. ``picked``: the tag an order goes to now, or "". ``demo``: the headings
         say that the clocks are made up."""
 
         def __init__(self, on_pick: Callable[[str], None], on_switch: Callable[[str, bool], None],
                      on_cancel: Callable[[int], None], demo: bool = False) -> None:
-            super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            super().__init__(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             self._on_pick, self._on_switch, self._on_cancel = on_pick, on_switch, on_cancel
             self.picked = ""
             self._filling = False
@@ -66,18 +68,15 @@ def places_box_class():
             self._row_keys: Optional[List[Tuple[int, bool]]] = []
 
             self.choice = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            self.choice.set_border_width(6)
-            self.pack_start(self._frame(_span("WHERE TO", "", True) + "  "
-                                        + _span("the place the next order goes to", "dim"), self.choice),
-                            False, False, 0)
-            lists = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            self.choice.set_border_width(8)
+            self.choice_frame = self._frame(_span("WHERE TO", "", True) + "  "
+                                            + _span("the next order goes to", "dim"), self.choice)
             self.clock_grid = Gtk.Grid(column_spacing=14, row_spacing=6)
-            clocks = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            clocks = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
             clocks.set_border_width(6)
             clocks.pack_start(self._scroll(self.clock_grid), True, True, 0)
-            clocks.pack_start(wrapped(_span(lop.ALL_TIME_DISTANCE, "dim")), False, False, 0)
-            lists.pack_start(self._frame(_span((lop.DEMO_HEADING if demo else "") + "ORDER CLOCKS", "", True), clocks),
-                             True, True, 0)
+            self.pack_start(self._frame(_span((lop.DEMO_HEADING if demo else "") + "ORDER CLOCKS", "", True) + "  "
+                                        + _span(lop.ALL_TIME_DISTANCE, "dim"), clocks), True, True, 0)
             self.switch_grid = Gtk.Grid(column_spacing=8, row_spacing=2)
             switches = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             switches.set_border_width(6)
@@ -85,10 +84,9 @@ def places_box_class():
             self.problem = wrapped()
             self.problem.set_no_show_all(True)
             switches.pack_start(self.problem, False, False, 0)
-            lists.pack_start(self._frame(_span("PLACES", "", True) + "  "
-                                         + _span("ticked: switched on. Changed in admin mode only", "dim"), switches),
-                             False, False, 0)
-            self.pack_start(lists, False, False, 0)
+            self.pack_start(self._frame(_span("PLACES", "", True) + "  "
+                                        + _span("ticked: switched on. Changed in admin mode only", "dim"), switches),
+                            False, False, 0)
 
         @staticmethod
         def _frame(title: str, child):
@@ -105,6 +103,7 @@ def places_box_class():
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             scroll.set_propagate_natural_height(True)
             scroll.set_max_content_height(LISTS_HEIGHT)
+            scroll.set_min_content_height(LISTS_LEAST)
             scroll.add(child)
             return scroll
 
@@ -182,7 +181,7 @@ def places_box_class():
                 if not clocks:
                     self.clock_grid.attach(wrapped(_span(*lop.no_clocks(clocks is not None))), 0, 0, 1, 1)
                 for row, clock in enumerate(clocks or ()):
-                    time_label, text_label = Gtk.Label(xalign=1), wrapped()
+                    time_label, text_label = Gtk.Label(xalign=0), wrapped()
                     text_label.set_hexpand(True)
                     self.clock_grid.attach(time_label, 0, row, 1, 1)
                     self.clock_grid.attach(text_label, 1, row, 1, 1)
@@ -198,8 +197,8 @@ def places_box_class():
                 time_label, text_label = self._rows[clock.order_id]
                 beside, role = lop.clock_label(clock)
                 time_label.set_markup(_span(clock.layout, role, True, "x-large")
-                                      + (f"\n{_span(beside, 'dim', False, 'small')}" if beside else ""))
-                text_label.set_markup(f"{_span(clock.who, '', True)}  {_span(f'order {clock.order_id}', 'dim')}\n"
+                                      + (f" {_span(beside, 'dim', False, 'small')}" if beside else ""))
+                text_label.set_markup(f"{_span(clock.who, '', True)}  {_span(f'order {clock.order_id}', 'dim')}  "
                                       f"{_span(clock.note)}\n{_span(clock.scale, 'dim', False, 'small')}")
 
     _CLASS = PlacesBox
