@@ -2,8 +2,15 @@
 # (services/pi_services/cirkitt_model.py, cirkitt_erc.py; docs/cirkitt-designer.md).
 # Included from kitt-system.toml, which stays the system-level drawing.
 #
-# DRAFT. Every wire here is a PLACEHOLDER: which rail each feeder goes to, the gauges, colours and
-# lengths are not recorded. Do not wire anything from this file.
+# DRAFT. Nothing here is installed or measured. Do not wire anything from this file.
+#
+# Wires W001 to W008 are PLANNED: their colours, gauges, lengths and currents are design values, each with
+# its source in the wire's notes. The source, called "system definition" below, is the test oval system
+# definition on the coordination branch, review/drafts/test-oval-2026-12-24/test-oval-system.md (revision 4,
+# 2026-12-24, itself a draft under review); oval-E-build.md is in the same folder. The rail colours are from
+# docs/om/installation.md. length_estimated = true marks a length estimated from the 4' x 8' plan: measure
+# before cutting. What no record gives is left out, and the wire's notes say so.
+# Wires W009 to W017 (the track-power lamp) are PLACEHOLDERS: no record gives their colour, gauge or length.
 #
 # The Mega (U1) is placed with the BD20's LOGIC and GND wires (from PR 96) and the track-power
 # lamp's wires (from PR 98): D33 green, D32 red, D31 yellow, each through a 220 ohm resistor. Its pin
@@ -29,7 +36,7 @@ ref = "U2"
 id = "track_main"
 part = "track-section"
 ref = "TR1"
-notes = ["The main oval, with its track A bus. Which rail is RAIL_1 is not recorded."]
+notes = ["The main oval, with its track A bus. Planned: RAIL_2 is the inner, red rail, because the BD20's red feeder is drawn on it (docs/om/installation.md)."]
 
 [[place]]
 id = "track_prog"
@@ -41,8 +48,8 @@ id = "track_b1"
 title = "Block B1 detected rail (west curve)"
 part = "rail-section"
 ref = "TR3"
-status = "placeholder"
-notes = ["The gapped rail of B1 that the BD20 watches. Which rail is gapped is not recorded."]
+status = "planned"
+notes = ["The rail of B1 that the BD20 watches. Planned: the inner, red rail; the block's red feeder passes through the BD20, and both rails are cut at the block's ends. Source: docs/om/installation.md."]
 
 [[place]]
 id = "bd20"
@@ -116,8 +123,13 @@ from = "csb1:TRACK_A_1"
 to = "track_main:RAIL_1"
 net = "TRACK_A_1"
 link = "csb1 -> track_main"
-status = "placeholder"
-notes = ["Main track feed. Feeder drops, gauge and length not recorded."]
+colour = "black"
+awg = 16
+length_m = 1.15
+length_estimated = true
+current_a = 1.5
+status = "planned"
+notes = ["Gauge, planned: 16 AWG stranded, the bus wire. Source: system definition, items 8 and L7 and section 6.1.", "Length, estimated: 1.15 m from the control panel to the curve feeder (B1's, on the west arm). Source: system definition, section 6.1. The arm goes on to the two node boxes and the east arm is the same; neither is drawn here.", "Current, planned: under 1.5 A for one or two locomotives (loco currents UNVERIFIED). Source: system definition, section 4.2.", "Colour, planned: black, the outer rail (docs/om/installation.md). TRACK_A_2 is the red one here because the BD20, which sits on the red feeder, is drawn on it. Which pin of the plug is red is not recorded."]
 
 [[wires]]
 id = "W002"
@@ -125,7 +137,13 @@ from = "csb1:TRACK_A_2"
 to = "track_main:RAIL_2"
 net = "TRACK_A_2"
 link = "csb1 -> track_main"
-status = "placeholder"
+colour = "red"
+awg = 16
+length_m = 1.15
+length_estimated = true
+current_a = 1.5
+status = "planned"
+notes = ["Gauge, planned: 16 AWG stranded, the bus wire. Source: system definition, items 8 and L7 and section 6.1.", "Length, estimated: 1.15 m from the control panel to the curve feeder (B1's, on the west arm). Source: system definition, section 6.1. The arm goes on to the two node boxes and the east arm is the same; neither is drawn here.", "Current, planned: under 1.5 A for one or two locomotives (loco currents UNVERIFIED). Source: system definition, section 4.2.", "Colour, planned: red, the inner rail (docs/om/installation.md): the BD20, which sits on the red feeder, is drawn on this conductor. Which pin of the plug is red is not recorded."]
 
 [[wires]]
 id = "W003"
@@ -133,8 +151,13 @@ from = "track_main:RAIL_2"
 to = "bd20:SENSE_IN"
 net = "TRACK_A_2"
 link = "track_main -> bd20"
-status = "placeholder"
-notes = ["B1's feeder from the bus into the BD20's sense hole. Taken from RAIL_2 here as a stand-in: the gapped rail is not recorded."]
+colour = "red"
+awg = 20
+length_m = 0.3
+length_estimated = true
+current_a = 1.5
+status = "planned"
+notes = ["B1's feeder from the bus into the BD20's sense hole.", "Gauge, planned: 20 AWG. Source: D-566, which accepts the WARN at the 5 A trip; the rating of the cable bought must be read before it is installed.", "Colour, planned: red. The BD20 sits on the block's red feeder, and red is the inner rail. Source: docs/om/installation.md.", "Length, estimated: 0.3 m for the whole feeder, from the bus to the rail, W004 included (it is one wire through the hole). Source: system definition, section 4.6.", "Current, planned: under 1.5 A, all trains in this block. Source: system definition, section 4.2."]
 
 [[wires]]
 id = "W004"
@@ -142,8 +165,11 @@ from = "bd20:SENSE_OUT"
 to = "track_b1:RAIL"
 net = "TRACK_A_2"
 link = "track_main -> bd20"
-status = "placeholder"
-notes = ["The same feeder leaving the sense hole, to B1's gapped rail."]
+colour = "red"
+awg = 20
+current_a = 1.5
+status = "planned"
+notes = ["The same feeder leaving the sense hole, to B1's inner rail.", "Gauge, planned: 20 AWG. Source: D-566, which accepts the WARN at the 5 A trip; the rating of the cable bought must be read before it is installed.", "Colour, planned: red. The BD20 sits on the block's red feeder, and red is the inner rail. Source: docs/om/installation.md.", "Length left out: the 0.3 m on W003 is the whole feeder, and no record says how it splits at the hole.", "Current, planned: under 1.5 A, all trains in this block. Source: system definition, section 4.2."]
 
 [[wires]]
 id = "W005"
@@ -151,7 +177,12 @@ from = "csb1:TRACK_B_1"
 to = "track_prog:RAIL_1"
 net = "TRACK_B_1"
 link = "csb1 -> track_prog"
-status = "placeholder"
+awg = 20
+length_m = 1.0
+length_estimated = true
+current_a = 0.25
+status = "planned"
+notes = ["Gauge, planned: 20 AWG, a pair from the command station's track B plug to the programming track. Source: system definition, section 6.1.", "Length, estimated: about 1 m. Source: oval-E-build.md, section 3.3, wire Y4.", "Current, planned: 0.25 A, the design's budget for this output (its idle trip). Source: system definition, section 4.2.", "Colour not recorded: the pair is one red and one black (system definition, item 6a), but no record says which is which."]
 
 [[wires]]
 id = "W006"
@@ -159,7 +190,12 @@ from = "csb1:TRACK_B_2"
 to = "track_prog:RAIL_2"
 net = "TRACK_B_2"
 link = "csb1 -> track_prog"
-status = "placeholder"
+awg = 20
+length_m = 1.0
+length_estimated = true
+current_a = 0.25
+status = "planned"
+notes = ["Gauge, planned: 20 AWG, a pair from the command station's track B plug to the programming track. Source: system definition, section 6.1.", "Length, estimated: about 1 m. Source: oval-E-build.md, section 3.3, wire Y4.", "Current, planned: 0.25 A, the design's budget for this output (its idle trip). Source: system definition, section 4.2.", "Colour not recorded: the pair is one red and one black (system definition, item 6a), but no record says which is which."]
 
 [[wires]]
 id = "W007"
@@ -167,8 +203,11 @@ from = "bd20:LOGIC"
 to = "mega:D24"
 net = "OCC_B1"
 link = "mega -> bd20"
-status = "placeholder"
-notes = ["From PR 96. kitt_mega reads detector B1 on D24 (firmware/arduino/kitt_mega). Colour and length not recorded.", "Design requirement (docs/full-size-layout.md:243, inventory bd20_b1): a presence wire in the BD20's plug, so an unplugged or broken lead reads UNKNOWN. It is required and its pin is not assigned yet; until it is, an open lead reads CLEAR with the pull-up alone (D-001: unknown must count as occupied).", "UNVERIFIED: the D24 pull-up is the ATmega2560's internal one, 20 to 50 kohm (not the 10 kohm the BD20 table assumes), and it exists only while kitt_mega runs (the Mega runs mega_pin_test until H4)."]
+awg = 24
+length_m = 1.1
+length_estimated = true
+status = "planned"
+notes = ["Gauge, planned: 24 AWG, one core of the BD20's 4-core lead. Source: system definition, items 63 and L13.", "Length, estimated: at most 1.1 m, the design's longest BD20 lead (same source). The design runs that lead to the turnout node beside the block (D-587), not to this Mega as drawn here; no record gives a length to this Mega.", "Colour not recorded: no record names the core colours. Current not recorded.", "From PR 96. kitt_mega reads detector B1 on D24 (firmware/arduino/kitt_mega).", "Design requirement (docs/full-size-layout.md:243, inventory bd20_b1): a presence wire in the BD20's plug, so an unplugged or broken lead reads UNKNOWN. It is required and its pin is not assigned yet; until it is, an open lead reads CLEAR with the pull-up alone (D-001: unknown must count as occupied).", "UNVERIFIED: the D24 pull-up is the ATmega2560's internal one, 20 to 50 kohm (not the 10 kohm the BD20 table assumes), and it exists only while kitt_mega runs (the Mega runs mega_pin_test until H4)."]
 
 [[wires]]
 id = "W008"
@@ -176,8 +215,11 @@ from = "bd20:GND"
 to = "mega:GND1"
 net = "GND"
 link = "mega -> bd20"
-status = "placeholder"
-notes = ["From PR 96. UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+awg = 24
+length_m = 1.1
+length_estimated = true
+status = "planned"
+notes = ["Gauge, planned: 24 AWG, one core of the BD20's 4-core lead. Source: system definition, items 63 and L13.", "Length, estimated: at most 1.1 m, the design's longest BD20 lead (same source). The design runs that lead to the turnout node beside the block (D-587), not to this Mega as drawn here; no record gives a length to this Mega.", "Colour not recorded: no record names the core colours. Current not recorded.", "From PR 96. UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
 
 [[wires]]
 id = "W009"
@@ -185,7 +227,7 @@ from = "mega:D33"
 to = "lamp_r_green:1"
 net = "LAMP_GREEN"
 status = "placeholder"
-notes = ["From PR 98. kitt_mega kGreenPin = 33 (inventory lamp_green). Colour and length not recorded. No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED).", "From PR 98. kitt_mega kGreenPin = 33 (inventory lamp_green). No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
 
 [[wires]]
 id = "W010"
@@ -193,6 +235,7 @@ from = "lamp_r_green:2"
 to = "lamp_led_green:A"
 net = "LAMP_GREEN_A"
 status = "placeholder"
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED)."]
 
 [[wires]]
 id = "W011"
@@ -200,7 +243,7 @@ from = "lamp_led_green:K"
 to = "mega:GND3"
 net = "GND"
 status = "placeholder"
-notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED).", "UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
 
 [[wires]]
 id = "W012"
@@ -208,7 +251,7 @@ from = "mega:D32"
 to = "lamp_r_red:1"
 net = "LAMP_RED"
 status = "placeholder"
-notes = ["From PR 98. kitt_mega kRedPin = 32 (inventory lamp_red). Colour and length not recorded. No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED).", "From PR 98. kitt_mega kRedPin = 32 (inventory lamp_red). No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
 
 [[wires]]
 id = "W013"
@@ -216,6 +259,7 @@ from = "lamp_r_red:2"
 to = "lamp_led_red:A"
 net = "LAMP_RED_A"
 status = "placeholder"
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED)."]
 
 [[wires]]
 id = "W014"
@@ -223,7 +267,7 @@ from = "lamp_led_red:K"
 to = "mega:GND3"
 net = "GND"
 status = "placeholder"
-notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED).", "UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
 
 [[wires]]
 id = "W015"
@@ -231,7 +275,7 @@ from = "mega:D31"
 to = "lamp_r_yellow:1"
 net = "LAMP_YELLOW"
 status = "placeholder"
-notes = ["From PR 98. kitt_mega kYellowPin = 31 (inventory lamp_yellow). Colour and length not recorded. No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED).", "From PR 98. kitt_mega kYellowPin = 31 (inventory lamp_yellow). No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
 
 [[wires]]
 id = "W016"
@@ -239,6 +283,7 @@ from = "lamp_r_yellow:2"
 to = "lamp_led_yellow:A"
 net = "LAMP_YELLOW_A"
 status = "placeholder"
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED)."]
 
 [[wires]]
 id = "W017"
@@ -246,4 +291,4 @@ from = "lamp_led_yellow:K"
 to = "mega:GND3"
 net = "GND"
 status = "placeholder"
-notes = ["UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]
+notes = ["Colour, gauge and length: no record gives them, so they are left out. The lamp's own current is assumed to be 8.2 to 14.5 mA (see its resistor and LED).", "UNVERIFIED: which Mega GND pin is used is not recorded (all Mega GND pins are bridged in the part)."]

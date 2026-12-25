@@ -11,7 +11,18 @@ holds:
   resistor).
 - ``[[wires]]``: one wire from ``place:PIN`` to ``place:PIN``, with ``net``, ``colour``, ``awg``,
   ``length_m``, ``current_a`` (when known or measured), ``status`` and, optionally,
-  ``link = "<from> -> <to>"``: the system link this wire details.
+  ``link = "<from> -> <to>"``: the system link this wire details. ``length_estimated = true`` marks a
+  length worked out from a plan: it is shown with a mark, and the wire is measured before it is cut.
+
+``status`` of a place or a wire says how sure the drawing is: ``placeholder`` (not known yet), ``planned``
+(a design value with its source in the notes: not installed, not measured) or ``known`` (from KITT's notes,
+not checked on the layout). ``planned`` counts as computable where only arithmetic is meant (gauge, load and
+voltage drop, always shown "as planned") and is as strict as ``placeholder`` wherever something must be
+fitted: it never proves an isolator, a test step or a build list. Turnouts and short records take only
+``known`` and ``placeholder``.
+
+Also in a wiring file:
+
 - ``[[turnout]]``: a turnout and its driver abstraction (scope section 6, D-204): ``driver_type``
   (any controller type: ``servo``, ``stall_motor``, ``solenoid_pair`` or ``other``), ``driver`` (the
   controller's output pins, ``place:PIN``), ``actuator`` (the servo, motor or solenoid place),
@@ -58,7 +69,10 @@ from services.pi_services import link_system as ls
 PARTS_DIR = ls.REPO / "hardware" / "parts"
 PIN_TYPES = ("input", "output", "bidirectional", "tri_state", "passive", "power_in", "power_out",
              "open_collector", "open_emitter", "no_connect")
-STATUSES = (ls.KNOWN, ls.PLACEHOLDER)     # how sure the drawing is; how far the hardware has got is the inventory's stage
+PLANNED = "planned"                       # a design value: not installed, not measured
+# How sure the drawing is; how far the hardware has got is the inventory's stage (which has its own "planned").
+STATUSES = (ls.KNOWN, PLANNED, ls.PLACEHOLDER)
+RECORD_STATUSES = (ls.KNOWN, ls.PLACEHOLDER)     # turnouts, [[short]] and [[no_short]]: records of what is there
 PinRef = Tuple[str, str]          # (place id, pin name)
 
 
@@ -140,6 +154,7 @@ class Wire:
     source: str = ""
     notes: Tuple[str, ...] = ()
     current_a: Optional[float] = None      # running current through this wire, when known or measured
+    length_estimated: bool = False         # length_m comes from a plan, not from a tape measure
 
 
 @dataclass(frozen=True)
@@ -408,8 +423,8 @@ def parse_turnout(raw: dict, where: str, source: str, places: Dict[str, Place],
     if switched is not None and not isinstance(switched, bool):
         raise ModelError(f"{where}: power_switched must be true or false")
     status = _text(raw, "status", where, ls.PLACEHOLDER)
-    if status not in STATUSES:
-        raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
+    if status not in RECORD_STATUSES:
+        raise ModelError(f"{where}: status must be one of {', '.join(RECORD_STATUSES)}")
     return Turnout(
         ident, _text(raw, "title", where, ident), _choice(raw, "driver_type", where, DRIVER_TYPES), pins("driver"),
         _place_name(raw["actuator"], where, "actuator", places) if "actuator" in raw else None,
@@ -523,8 +538,8 @@ def parse_short(raw: dict, where: str, file: str, turnouts: Sequence[Turnout], t
     if unknown:
         raise ModelError(f"{where}: unknown key(s) {', '.join(unknown)}")
     status = _text(raw, "status", where, ls.PLACEHOLDER)
-    if status not in STATUSES:
-        raise ModelError(f"{where}: status must be one of {', '.join(STATUSES)}")
+    if status not in RECORD_STATUSES:
+        raise ModelError(f"{where}: status must be one of {', '.join(RECORD_STATUSES)}")
     source, fixed = _fact(raw, "source", where, True), "" if tested else _fact(raw, "fixed", where, False)
     retested = "" if tested else _past_date(raw, "retested", where, today)
     # Without a retest date the short stays an ERROR whatever fixed says, so "gaps cut, retest to do" may be
@@ -608,9 +623,15 @@ def parse_wiring(system: ls.System, parts: Dict[str, Part], files: Sequence[Tupl
         link = _link_ref(raw["link"], where) if "link" in raw else None
         if link is not None and not any((l.src, l.dst) == link for l in system.links):
             raise ModelError(f"{where}: there is no link {link[0]} -> {link[1]} in kitt-system.toml")
+        length = _number(raw, "length_m", where)
+        estimated = raw.get("length_estimated", False)
+        if not isinstance(estimated, bool):
+            raise ModelError(f"{where}: length_estimated must be true or false")
+        if estimated and length is None:
+            raise ModelError(f"{where}: length_estimated needs the length it is about (length_m)")
         wires.append(Wire(ident, ends[0], ends[1], _text(raw, "net", where, ""), _text(raw, "colour", where, ""),
-                          awg, _number(raw, "length_m", where), status, link, name, _texts(raw, "notes", where),
-                          _number(raw, "current_a", where)))
+                          awg, length, status, link, name, _texts(raw, "notes", where),
+                          _number(raw, "current_a", where), estimated))
     turnouts: List[Turnout] = []
     for name, i, raw in raw_turnouts:
         turnout = parse_turnout(raw, f"{name} turnout[{i}]", name, places, parts)

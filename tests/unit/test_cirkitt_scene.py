@@ -21,15 +21,17 @@ class SceneTests(unittest.TestCase):
                                     ("W3", "det:LOGIC", "mega:D2", {"status": "known"})])
         self.scene = cs.build_scene(self.wiring)
 
-    def test_system_devices_keep_their_system_page_place(self) -> None:
-        det = self.wiring.system.devices["det"]
-        box = self.scene.boxes["det"]
-        self.assertEqual((box.x, box.y), (det.x, det.y))
-        self.assertEqual(set(box.pins), {"SENSE_IN", "SENSE_OUT", "LOGIC"})
-
-    def test_wiring_only_items_sit_beside_what_they_are_wired_to(self) -> None:
-        det, blk = self.scene.boxes["det"], self.scene.boxes["blk"]
+    def test_parts_stand_in_columns_along_the_wires(self) -> None:
+        track, det, blk = (self.scene.boxes[p] for p in ("track", "det", "blk"))
+        self.assertGreater(det.x, track.x + track.w)
         self.assertGreater(blk.x, det.x + det.w)
+        self.assertEqual(set(det.pins), {"SENSE_IN", "SENSE_OUT", "LOGIC"})
+        self.assertTrue(det.pins["SENSE_IN"].left)
+        self.assertFalse(det.pins["SENSE_OUT"].left)
+
+    def test_a_box_says_how_sure_it_is(self) -> None:
+        blk = self.scene.boxes["blk"]
+        self.assertEqual(blk.mark, "PLACEHOLDER")
         self.assertTrue(blk.placeholder)          # a wiring-only item is a placeholder until marked known
 
     def test_wires_start_and_end_on_their_pins(self) -> None:
@@ -52,8 +54,8 @@ class SceneTests(unittest.TestCase):
         box = self.scene.boxes["det"]
         self.assertEqual(cs.hit(self.scene, (box.x + box.w / 2, box.y + 5)), ("place", "det"))
         trace = next(t for t in self.scene.traces if t.wire == "W2")
-        a, b = trace.points[2], trace.points[3]
-        self.assertEqual(cs.hit(self.scene, ((a[0] + b[0]) / 2 + 2, (a[1] + b[1]) / 2)), ("wire", "W2"))
+        a, b = trace.points[0], trace.points[1]
+        self.assertEqual(cs.hit(self.scene, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2)), ("wire", "W2"))
         self.assertIsNone(cs.hit(self.scene, (self.scene.left - 50, self.scene.top - 50)))
 
     def test_details_and_schedule(self) -> None:
@@ -62,7 +64,7 @@ class SceneTests(unittest.TestCase):
         self.assertIn("W1: SENSE_IN -> TR1 RAIL (DCC)", text)
         text = "\n".join(cs.wire_details(self.wiring, "W1"))
         self.assertIn("Colour: red/black", text)
-        self.assertIn("Gauge: 14 AWG", text)
+        self.assertIn("Gauge: 14 AWG (2.1 mm\u00b2)", text)
         self.assertIn("Length: not recorded", text)
         rows = cs.schedule_rows(self.wiring)
         self.assertEqual(rows[0][0], "W1")
@@ -71,8 +73,43 @@ class SceneTests(unittest.TestCase):
     def test_the_real_test_track_lays_out(self) -> None:
         wiring = cm.load_wiring()
         scene = cs.build_scene(wiring)
-        self.assertEqual(len(scene.traces), len(wiring.wires))
-        self.assertGreater(scene.width, 0)
+        self.assertEqual([t.wire for t in scene.traces], [w.id for w in wiring.wires])
+        self.assertEqual(cs.overlaps(scene), [])           # no box, no label, no wire behind a box
+
+    def test_the_real_drawing_fills_its_space(self) -> None:
+        # The Design panel's drawing space in a 1600 x 900 window. It used a third of the width before.
+        scene = cs.build_scene(cm.load_wiring(), {p: "confirmed" for p in cm.load_wiring().places})
+        scale, _offset = cgui.fit_view(scene, 1288, 308)
+        self.assertGreaterEqual(scene.width * scale, 0.85 * 1288)
+        self.assertGreaterEqual(scene.height * scale, 0.75 * 308)
+        self.assertEqual(cs.overlaps(scene), [])
+
+    def test_texts_fit_their_boxes(self) -> None:
+        for box in cs.build_scene(cm.load_wiring()).boxes.values():
+            self.assertEqual(" ".join(box.title_lines).split(), f"{box.ref} {box.title}".split())
+            for line in box.title_lines:
+                self.assertLessEqual(cs.text_width(line, cs.TITLE_PX, True), box.w - 12, box.place)
+            self.assertLessEqual(cs.text_width(box.part_text, cs.TEXT_PX), box.w - 6, box.place)
+
+    def test_nothing_overlaps_in_any_wiring(self) -> None:
+        import random
+        pins = [f"{p.id}:{pin.name}" for p in self.wiring.places.values() for pin in self.wiring.part_of(p.id).pins]
+        for seed in range(300):
+            pick = random.Random(seed)
+            wires = [(f"W{i}", *pick.sample(pins, 2), {"net": pick.choice(["DCC", "12V", "A_LONG_NET_NAME"])})
+                     for i in range(pick.randint(0, 12))]
+            scene = cs.build_scene(bench.wiring(wires))
+            self.assertEqual(cs.overlaps(scene), [], (seed, wires))
+            for trace, wire in zip(scene.traces, wires):              # each wire ends on its own pins
+                for point, end in ((trace.points[0], wire[1]), (trace.points[-1], wire[2])):
+                    place, pin = end.split(":")
+                    box = scene.boxes[place]
+                    self.assertIn(point, [m.at for m in box.marks() if m.name == pin], (seed, trace.wire))
+
+    def test_overlaps_are_found(self) -> None:
+        self.scene.boxes["blk"].x = self.scene.boxes["det"].x
+        self.scene.boxes["blk"].y = self.scene.boxes["det"].y
+        self.assertTrue(any("box det" in o and "box blk" in o for o in cs.overlaps(self.scene)))
 
 
 class TabPartsTests(unittest.TestCase):

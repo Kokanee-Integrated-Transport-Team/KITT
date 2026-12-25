@@ -190,7 +190,11 @@ tabs. Its `include` lists wiring files in this folder that go down to pins and w
   circuit solver can include them (`python3 -m services.pi_services.cirkitt_circuit`).
 - `[[wires]]`: `from = "csb1:TRACK_A_1"`, `to = "track_main:RAIL_1"`, plus `net`, `colour`, `awg`,
   `length_m`, `current_a` (when known or measured), `status` and `link = "csb1 -> track_main"` when
-  the wire details a system link.
+  the wire details a system link. `length_estimated = true` marks a length worked out from a plan.
+- `status` of a place or a wire: `placeholder` (not known yet), `planned` (a design value: not installed,
+  not measured; its notes name the source of each value) or `known`. The checks on a planned wire read "OK
+  if built as planned", "WARN as planned" or "FAIL as planned". A planned part or wire never counts as
+  fitted (docs/cirkitt-designer.md 4.1).
 
 Which board pin each device uses (and the sketch constant behind it) and how far each device has got
 (planned, acquired, installed, tested, confirmed) are kept once, in the device inventory
@@ -206,8 +210,8 @@ writes them itself. Check everything with:
 python3 -m services.pi_services.cirkitt_erc --nets
 ```
 
-`test-track.toml` holds the test track's track and detector wiring, all placeholders for now. The
-Mega's pins are left out until the combined Mega sketch settles its pin map.
+`test-track.toml` holds the test track's track, detector and track-power lamp wiring. The track and
+detector wires are planned, from the recorded test oval design; the lamp's wires are placeholders.
 
 ## Sections
 - Track power bus routes and feeder drops.

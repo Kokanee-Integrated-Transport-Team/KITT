@@ -614,9 +614,11 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
 ```
 
 - **Design** draws every placed part with its wired pins, and every wire in its insulation colour
-  (grey when not recorded), wider for heavier gauges, dashed while a placeholder. Mouse wheel
+  (grey when not recorded), wider for heavier gauges, dashed while a placeholder or planned. Mouse wheel
   zooms, drag pans, **Fit drawing** resets; click a part or a wire for its details. The wire
-  schedule underneath selects the same wire.
+  schedule underneath selects the same wire. A **PLANNED** value comes from the recorded design: it is
+  not installed and not measured, its source is in the wire's details, and "est." marks a length to
+  measure before cutting.
 - **Design → Devices & pins** shows the device inventory (`hardware/wiring/inventory.toml`, see
   `docs/inventory.md`): every device with its stage (planned, acquired, installed, tested, confirmed
   working), date and evidence, the Mega pin map, and whether everything fits on one Mega. In the
@@ -629,7 +631,7 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   the BOM and the netlist, all made from the wiring files. **Export files…** writes
   `wire-list.csv`, `cut-list.csv`, `labels.svg` (a Letter sheet of 3 x 10 labels, one per wire
   end), `bom.csv` and `netlist.txt` into a folder you choose. The same from a terminal:
-  `python3 -m services.pi_services.cirkitt_build --out DIR`. While wires are placeholders the lists
+  `python3 -m services.pi_services.cirkitt_build --out DIR`. While wires are placeholders or planned the lists
   say DRAFT: do not wire from them.
 - **Edit draft** (Design → Wiring) edits the wiring as a draft: **Place part…** (from
   `hardware/parts/`), **Add wire…** (from place and pin, to place and pin, net, colour, gauge, length
@@ -643,7 +645,8 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   the gauge, voltage drop on each conductor (half a circuit's allowance each), terminal gauges a part
   can take (the EX-CSB1's 16-28 AWG), and a note when track power is not red/black. A wire with a
   WARN gets an amber halo in the drawing and a FAIL a red one; the wire schedule's **Checks** column
-  and the Simulate list give the details.
+  and the Simulate list give the details. On a planned wire they read "OK if built as planned", "WARN as
+  planned" or "FAIL as planned", never a bare OK.
 - **Animate current** (Design → Wiring) solves the wiring as a DC circuit (`cirkitt_circuit`, the
   solver `cirkitt_mna`) and shows the current as yellow dots moving along each wire, faster for more
   current (log scale; the Speed slider scales it). **Colour** shades the wires by voltage (green
@@ -677,7 +680,7 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   hears (CLEAR with nothing on the block; OCCUPIED after you put a loco on it, with no other detector
   changing; CLEAR again when you lift it off). They need DCC on the rails, so they wait for the power
   ban to lift. An RFID reader on a serial pin gets a tag step; a wire with its gauge and length gets
-  a continuity step you type from a meter; anything else is a by-eye yes or no with a note.
+  a continuity step you type from a meter (refused while the wire is planned); anything else is a by-eye yes or no with a note.
   A watch step passes only on a report stamped on the monotonic clock at or after both Start and this
   power-on, with the command station CSB1's power proven ON for every output (a bare ON for all tracks,
   every other entry ON, never names or one letter alone, D-440), no CSB1 track alert, the CSB1 view

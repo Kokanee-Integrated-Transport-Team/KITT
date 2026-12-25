@@ -97,6 +97,11 @@ from services.pi_services import link_system as ls
 
 FAIL, WARN, OK, CANNOT, SKIP = "FAIL", "WARN", "OK", "CANNOT CHECK", "NOT CHECKED"
 VERDICTS = (FAIL, WARN, OK, CANNOT, SKIP)
+# Shown for a row worked out from planned numbers (cirkitt_wirechecks): never a bare OK. PLANNED_OK is a verdict of
+# its own, so nothing that asks for OK takes it for one; a planned FAIL or WARN keeps its verdict (Result.planned
+# is set) and only its words change.
+PLANNED_OK = "OK if built as planned"
+AS_PLANNED = {OK: PLANNED_OK, WARN: "WARN as planned", FAIL: "FAIL as planned"}
 
 # -- settings (D-334) ---------------------------------------------------------------------------
 # The check thresholds are adjustable settings. Each has a default (docs/cirkitt-designer.md 9.5), a
@@ -344,6 +349,11 @@ class Result:
     verdict: str
     text: str
     missing: List[str] = field(default_factory=list)   # facts to record, for CANNOT CHECK
+    planned: bool = False     # worked out from planned numbers: not installed, not measured
+
+    def shown(self) -> str:
+        """The verdict as a person reads it: "FAIL as planned" for a row on planned numbers."""
+        return AS_PLANNED.get(self.verdict, self.verdict) if self.planned else self.verdict
 
 
 @dataclass
