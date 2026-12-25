@@ -14,7 +14,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 
 ## Rules
 1. Audience: engineers and consultants. Precise nouns, short direct sentences, active or passive as reads best, no filler, no salesmanship, no legalese. **Canadian spelling, always (critical to the host):** colour, centre, metre, labour, defence, licence (noun), license (verb), labelled, travelled, cancelled; with -ize (energize, organize), aluminum, program. Neither American nor British.
-2. Full terms at first use in a section, then the short form. Keep these: hut (turnout controller enclosure), KITT LINK, RONALD, block, turnout, frog, consist.
+2. Full terms at first use in a section, then the short form. Keep these: hut (turnout controller enclosure), KITT LINK, R.O.N.A.L.D. (with dots; at its first mention in the report: Railway Operations Network for Automated Lager Delivery), block, turnout, frog, consist.
 3. Preferred terms: approximately; constructed, installed; proposed, planned; preliminary; subject to field verification; to be confirmed (TBC); emergency stop (e-stop); de-energized, energized; interlock; occupancy detector (BD20); RFID reader and RFID tag; infrared (IR) beam; power supply; conductor or cable; overcurrent protection; GFCI-protected receptacle; control enclosure (not cupboard); operator (not "a person"); recipient (who takes the beer); recommended (not "our advice"); assumption or allowance (not "guess"); hazard, cause, mitigation, justification.
 4. No first person where a neutral form is as short; "we recommend" is fine. Never "you".
 5. Headings in Title Case. Tables: sentence case, fragments without full stops.
@@ -27,6 +27,8 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 11. **No mention of an electrician anywhere** (host): not as a cost, an exclusion, a role, a condition or an open point. 120 V work is done in-house. Where a page said that an electrician does, decides or confirms something, state the technical requirement itself (for example "GFCI grouping to be confirmed by a leakage current calculation").
 
 12. **Bullet points in every box, drawing and new page** (host): one thought per bullet, short, the key figure or word first; no paragraph of more than two lines. "This will be read by technical people but potentially not closely so needs to be clear separation of thoughts." The existing text pages stay as they are.
+
+13. **Nominal millimetres** (host: "round SI units mm how you would for duct or pipe sizes"): 25 mm (1 in), 50 mm (2 in), 75 mm (3 in), 100 mm (4 in), 150 mm (6 in), 200 mm (8 in), 250 mm (10 in), 300 mm (12 in) and so on; lengths under 1 m in mm. The exact value only where a millimetre decides the fit (61 mm track spacing, switch travel, printed parts, clearances) or for a product's own size.
 
 ## Section titles (use exactly these)
 | File | Title |

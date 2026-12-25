@@ -5,7 +5,7 @@
 <ul><li><b>GFCI-protected receptacle.</b> De-energizes its circuit on a small leakage current to ground (4 to 6&nbsp;mA), for example through a person. It protects only what is plugged into it, and not a person in contact with both live and neutral. Required for the full-size layout; none is confirmed on site.</li>
 <li><b>Power districts.</b> The 15&nbsp;V track is fed by the command station, which powers and controls the trains, and is divided into districts. The planned limit of 2 to 3&nbsp;A each is within the 5&nbsp;A rating of a track supply. A short circuit de-energizes its district, then all track, until reset by an operator.</li>
 <li><b>Fuses.</b> One per machine and per turnout controller enclosure (hut), to interrupt an overcurrent before the cable overheats.</li>
-<li><b>Emergency stops (e-stops).</b> One at every machine, one in the wellness room, one for the track and one master stop. All are hardwired, so they remain effective if the computer fails.</li></ul>
+<li><b>Emergency stops (e-stops).</b> Ten, all hardwired. The track stop (15 V) and master stop (15 V and 24 V) interrupt the supply outputs, not the 120 V side, where run-on could reach 2 seconds (estimate).</li></ul>
 <h2>Options for Decision</h2>
 <table><tr><th style="width:38%">Option</th><th style="width:29%">Advantage</th><th>Disadvantage</th></tr>
 <tr><td colspan="3" style="background:#f7f7fa"><b>Number of GFCI devices</b></td></tr>
@@ -19,8 +19,8 @@
 <tr><td><b>A.</b> Remain energized. <b>Recommended</b></td><td>huts report, signals show stop</td><td>a faulty hut can move a turnout</td></tr>
 <tr><td><b>B.</b> De-energized</td><td>every motor is de-energized</td><td>train positions lost, slower restart</td></tr>
 <tr><td colspan="3" style="background:#f7f7fa"><b>Reset method for the track emergency stop</b> (firmware: the program of the command station)</td></tr>
-<tr><td><b>A.</b> Interrupt the supplies, project firmware. <b>Recommended</b></td><td>track stays off, also after a short circuit</td><td>firmware additions to maintain and test</td></tr>
-<tr><td><b>B.</b> Interrupt the supplies, standard firmware</td><td>no firmware to maintain</td><td>power returns automatically after a short circuit</td></tr>
+<tr><td><b>A.</b> Interrupt the supply outputs, project firmware. <b>Recommended</b></td><td>track stays off, also after a short circuit</td><td>firmware additions to maintain and test</td></tr>
+<tr><td><b>B.</b> Interrupt the supply outputs, standard firmware</td><td>no firmware to maintain</td><td>power returns automatically after a short circuit</td></tr>
 <tr><td><b>C.</b> Interrupt the track conductors</td><td>command station stays on</td><td>trains could start on power return</td></tr>
 </table>
 <p class="note">Leakage currents add up on a shared GFCI. Datasheet limits give approximately 4&nbsp;mA for eleven 12&nbsp;V supplies, close to the trip level. The sum is to be measured; above 2&nbsp;mA, option C is proposed.</p>
@@ -33,146 +33,149 @@
 <text x="747" y="55" font-size="13" fill="#2f3034" text-anchor="start" font-weight="400">low voltage</text>
 <rect x="835" y="42" width="26" height="15" rx="3" fill="#2f3034"/>
 <text x="868" y="55" font-size="13" fill="#2f3034" text-anchor="start" font-weight="400">emergency stop</text>
-<path d="M130 175.0H150" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M275 175.0H295" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M295 105.0V315.0" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M295 105.0H315" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M405 105.0H430" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M295 175.0H315" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M405 175.0H430" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M295 245.0H430" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M295 315.0H430" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M540 105.0H565" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M675 105.0H700" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M830 105.0H855" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M540 175.0H565" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M675 175.0H700" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M830 175.0H855" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M540 245.0H565" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M675 245.0H700" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M830 245.0H855" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M540 315.0H855" fill="none" stroke="#0000dd" stroke-width="3"/>
-<path d="M130 385.0H150" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<path d="M275 385.0H855" fill="none" stroke="#e01f2d" stroke-width="3"/>
-<rect x="20" y="148" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="75.0" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Receptacle</text>
-<text x="75.0" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">120 V</text>
-<rect x="150" y="140" width="125" height="70" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="212.5" y="163.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">GFCI protection</text>
-<text x="212.5" y="179.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">trips at 4 to 6 mA</text>
-<text x="212.5" y="195.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">leakage to ground</text>
-<rect x="315" y="78" width="90" height="124" rx="4" fill="#2f3034" stroke="#2f3034" stroke-width="1.5"/>
-<text x="360.0" y="120.5" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">Master stop</text>
-<text x="360.0" y="136.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">multiple</text>
-<text x="360.0" y="152.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">buttons,</text>
-<text x="360.0" y="168.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">one circuit</text>
-<rect x="430" y="78" width="110" height="54" rx="4" fill="#2f3034" stroke="#2f3034" stroke-width="1.5"/>
-<text x="485.0" y="101.5" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">Track stop</text>
-<text x="485.0" y="117.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">must latch off</text>
-<rect x="565" y="78" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="620.0" y="101.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Track supply</text>
-<text x="620.0" y="117.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">15 V, 2 ordered</text>
-<rect x="700" y="78" width="130" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="765.0" y="101.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Command stations</text>
-<text x="765.0" y="117.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">overcurrent trip</text>
-<rect x="855" y="78" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="917.5" y="101.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Track</text>
-<text x="917.5" y="117.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">separate districts</text>
-<rect x="430" y="148" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="485.0" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">24 V supply</text>
-<text x="485.0" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per machine</text>
-<rect x="565" y="148" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="620.0" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Fuse</text>
-<text x="620.0" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per machine</text>
-<rect x="700" y="148" width="130" height="54" rx="4" fill="#2f3034" stroke="#2f3034" stroke-width="1.5"/>
-<text x="765.0" y="171.5" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">Machine stop</text>
-<text x="765.0" y="187.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">one per location</text>
-<rect x="855" y="148" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="917.5" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Machines</text>
-<text x="917.5" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">lifts, wall hatches</text>
-<rect x="430" y="218" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="485.0" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">12 V supply</text>
-<text x="485.0" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per two huts</text>
-<rect x="565" y="218" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="620.0" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Fuse, 2 A</text>
-<text x="620.0" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per hut</text>
-<rect x="700" y="218" width="130" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="765.0" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Turnout hut</text>
-<text x="765.0" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">internal 5 V supplies</text>
-<rect x="855" y="218" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="917.5" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">At the turnout</text>
-<text x="917.5" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">servo, signals</text>
-<rect x="430" y="288" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="485.0" y="311.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">5 V supply</text>
-<text x="485.0" y="327.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">dedicated</text>
-<rect x="855" y="288" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="917.5" y="311.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Main computer</text>
-<text x="917.5" y="327.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">RONALD, display</text>
-<rect x="20" y="358" width="110" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="75.0" y="381.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Receptacle</text>
-<text x="75.0" y="397.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">120 V</text>
-<rect x="150" y="358" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="212.5" y="381.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">GFCI protection</text>
-<text x="212.5" y="397.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">dedicated</text>
-<rect x="855" y="358" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
-<text x="917.5" y="381.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Fridge compressor</text>
-<text x="917.5" y="397.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">120 V</text>
-<text x="565" y="377.0" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">Dedicated circuit (recommended). Not interrupted by any emergency stop.</text>
-<text x="20" y="448" font-size="18" fill="#2f3034" text-anchor="start" font-weight="600">Effect of Each Stop</text>
-<text x="395" y="474" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Track</text>
-<text x="515" y="474" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Machines</text>
-<text x="635" y="474" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Huts, signals</text>
-<text x="760" y="474" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Main computer</text>
-<text x="885" y="474" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Fridge compressor</text>
-<path d="M20 484H980" stroke="#d9dade" stroke-width="1"/>
-<text x="20" y="499" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Master stop</text>
-<text x="20" y="514" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">all track and all machines</text>
-<rect x="345" y="490" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="395" y="506.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<rect x="465" y="490" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="515" y="506.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<text x="635" y="506.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized *</text>
-<text x="760" y="506.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="885" y="506.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<path d="M20 520H980" stroke="#d9dade" stroke-width="1"/>
-<text x="20" y="535" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Track stop</text>
-<text x="20" y="550" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">track only</text>
-<rect x="345" y="526" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="395" y="542.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<text x="515" y="542.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="635" y="542.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="760" y="542.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="885" y="542.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<path d="M20 556H980" stroke="#d9dade" stroke-width="1"/>
-<text x="20" y="571" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Machine stop</text>
-<text x="20" y="586" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">one location, for example a lift</text>
-<text x="395" y="578.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized *</text>
-<rect x="465" y="562" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="515" y="578.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">that machine</text>
-<text x="635" y="578.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="760" y="578.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="885" y="578.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<path d="M20 592H980" stroke="#d9dade" stroke-width="1"/>
-<text x="20" y="607" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Overcurrent trip, automatic</text>
-<text x="20" y="622" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">short circuit on the track</text>
-<rect x="345" y="598" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="395" y="614.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<text x="515" y="614.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="635" y="614.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="760" y="614.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<text x="885" y="614.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<path d="M20 628H980" stroke="#d9dade" stroke-width="1"/>
-<text x="20" y="643" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">GFCI trip, automatic</text>
-<text x="20" y="658" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">leakage current to ground</text>
-<rect x="345" y="634" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="395" y="650.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<rect x="465" y="634" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="515" y="650.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<rect x="585" y="634" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="635" y="650.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<rect x="710" y="634" width="100" height="24" rx="4" fill="#2f3034"/>
-<text x="760" y="650.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
-<text x="885" y="650.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
-<path d="M20 664H980" stroke="#d9dade" stroke-width="1"/>
-<text x="20" y="682" font-size="13" fill="#2f3034" text-anchor="start" font-weight="400">* To be decided. Recommended: the huts remain energized after the master stop, and a machine stop also de-energizes the track at that machine.</text>
-<text x="20" y="700" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Some equipment remains energized after any stop. A stopped system is not safe to touch: unplug the equipment first.</text></svg></section>
+<path d="M110 175H125" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M245 175H260" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M260 105V315" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M260 105H275" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M260 175H275" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M260 245H275" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M260 315H275" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M380 105H858" fill="none" stroke="#0000dd" stroke-width="3"/>
+<path d="M380 175H858" fill="none" stroke="#0000dd" stroke-width="3"/>
+<path d="M380 245H858" fill="none" stroke="#0000dd" stroke-width="3"/>
+<path d="M380 315H858" fill="none" stroke="#0000dd" stroke-width="3"/>
+<path d="M110 385H125" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<path d="M245 385H858" fill="none" stroke="#e01f2d" stroke-width="3"/>
+<rect x="20" y="148" width="90" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="65.0" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Receptacle</text>
+<text x="65.0" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">120 V</text>
+<rect x="125" y="140" width="120" height="70" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="185.0" y="163.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">GFCI protection</text>
+<text x="185.0" y="179.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">trips at 4 to 6 mA</text>
+<text x="185.0" y="195.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">leakage to ground</text>
+<rect x="275" y="78" width="105" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="327.5" y="101.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Track supply</text>
+<text x="327.5" y="117.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">15 V, 2 ordered</text>
+<rect x="275" y="148" width="105" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="327.5" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">24 V supply</text>
+<text x="327.5" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per machine</text>
+<rect x="275" y="218" width="105" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="327.5" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">12 V supply</text>
+<text x="327.5" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per two huts</text>
+<rect x="275" y="288" width="105" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="327.5" y="311.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">5 V supply</text>
+<text x="327.5" y="327.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">dedicated</text>
+<rect x="395" y="148" width="105" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="447.5" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Fuse</text>
+<text x="447.5" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per machine</text>
+<rect x="395" y="218" width="105" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="447.5" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Fuse, 2 A</text>
+<text x="447.5" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">one per hut</text>
+<rect x="515" y="78" width="85" height="124" rx="4" fill="#2f3034" stroke="#2f3034" stroke-width="1.5"/>
+<text x="557.5" y="120.5" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">Master stop</text>
+<text x="557.5" y="136.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">four</text>
+<text x="557.5" y="152.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">buttons,</text>
+<text x="557.5" y="168.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">one circuit</text>
+<rect x="615" y="78" width="95" height="54" rx="4" fill="#2f3034" stroke="#2f3034" stroke-width="1.5"/>
+<text x="662.5" y="101.5" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">Track stop</text>
+<text x="662.5" y="117.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">must latch off</text>
+<rect x="725" y="78" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="787.5" y="101.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Command stations</text>
+<text x="787.5" y="117.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">overcurrent trip</text>
+<rect x="725" y="148" width="125" height="54" rx="4" fill="#2f3034" stroke="#2f3034" stroke-width="1.5"/>
+<text x="787.5" y="171.5" font-size="14" fill="#fff" text-anchor="middle" font-weight="600">Station stop</text>
+<text x="787.5" y="187.5" font-size="13" fill="#fff" text-anchor="middle" font-weight="400">at A, B, each hatch</text>
+<rect x="725" y="218" width="125" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="787.5" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Turnout hut</text>
+<text x="787.5" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">internal 5 V supplies</text>
+<rect x="858" y="78" width="122" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="919.0" y="101.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Track</text>
+<text x="919.0" y="117.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">separate districts</text>
+<rect x="858" y="148" width="122" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="919.0" y="171.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Machines</text>
+<text x="919.0" y="187.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">lifts, wall hatches</text>
+<rect x="858" y="218" width="122" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="919.0" y="241.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">At the turnout</text>
+<text x="919.0" y="257.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">servo, signals</text>
+<rect x="858" y="288" width="122" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="919.0" y="311.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Main computer</text>
+<text x="919.0" y="327.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">R.O.N.A.L.D., display</text>
+<rect x="20" y="358" width="90" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="65.0" y="381.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Receptacle</text>
+<text x="65.0" y="397.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">120 V</text>
+<rect x="125" y="358" width="120" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="185.0" y="381.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">GFCI protection</text>
+<text x="185.0" y="397.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">dedicated</text>
+<rect x="858" y="358" width="122" height="54" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="919.0" y="381.5" font-size="14" fill="#2f3034" text-anchor="middle" font-weight="600">Fridge compressor</text>
+<text x="919.0" y="397.5" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">120 V</text>
+<text x="555" y="377" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">Dedicated circuit (recommended). Not interrupted by any emergency stop.</text>
+<text x="20" y="440" font-size="18" fill="#2f3034" text-anchor="start" font-weight="600">Effect of Each Stop</text>
+<text x="395" y="456" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Track</text>
+<text x="515" y="456" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Machines</text>
+<text x="635" y="456" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Huts, signals</text>
+<text x="760" y="456" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Main computer</text>
+<text x="885" y="456" font-size="13" fill="#6c6d6f" text-anchor="middle" font-weight="600">Fridge compressor</text>
+<path d="M20 464H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="479" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Master stop</text>
+<text x="20" y="494" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">all track and all machines</text>
+<rect x="341" y="469.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="395" y="486" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<rect x="461" y="469.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="515" y="486" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<text x="635" y="486" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized *</text>
+<text x="760" y="486" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="885" y="486" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<path d="M20 499H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="514" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Track stop</text>
+<text x="20" y="529" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">track only</text>
+<rect x="341" y="504.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="395" y="521" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<text x="515" y="521" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="635" y="521" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="760" y="521" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="885" y="521" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<path d="M20 534H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="549" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Station stop</text>
+<text x="20" y="564" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">at A or at B</text>
+<rect x="341" y="539.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="395" y="556" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">at that station *</text>
+<rect x="461" y="539.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="515" y="556" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">at that station</text>
+<text x="635" y="556" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="760" y="556" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="885" y="556" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<path d="M20 569H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="584" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Hatch stop</text>
+<text x="20" y="599" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">or a hatch not proven open</text>
+<rect x="341" y="574.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="395" y="591" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized *</text>
+<rect x="461" y="574.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="515" y="591" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">that hatch</text>
+<text x="635" y="591" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="760" y="591" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="885" y="591" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<path d="M20 604H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="619" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Overcurrent trip, automatic</text>
+<text x="20" y="634" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">short circuit on the track</text>
+<rect x="341" y="609.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="395" y="626" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<text x="515" y="626" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="635" y="626" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="760" y="626" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<text x="885" y="626" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<path d="M20 639H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="654" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">GFCI trip, automatic</text>
+<text x="20" y="669" font-size="13" fill="#6c6d6f" text-anchor="start" font-weight="400">leakage current to ground</text>
+<rect x="341" y="644.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="395" y="661" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<rect x="461" y="644.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="515" y="661" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<rect x="581" y="644.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="635" y="661" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<rect x="706" y="644.5" width="108" height="24" rx="4" fill="#2f3034"/>
+<text x="760" y="661" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">de-energized</text>
+<text x="885" y="661" font-size="13" fill="#2f3034" text-anchor="middle" font-weight="400">energized</text>
+<path d="M20 674H980" stroke="#d9dade" stroke-width="1"/>
+<text x="20" y="691" font-size="13" fill="#2f3034" text-anchor="start" font-weight="400">* To be decided. Recommended: the huts remain energized after the master stop; a stop at B de-energizes the track there, and a hatch stop all track.</text>
+<text x="20" y="709" font-size="14" fill="#2f3034" text-anchor="start" font-weight="600">Some equipment remains energized after any stop. A stopped system is not safe to touch: unplug the equipment first.</text></svg></section>

@@ -6,11 +6,11 @@ css += '@page cover{margin:0;@bottom-right{content:none}@bottom-left{content:non
 F = sorted(f for f in glob.glob(os.path.join(D, 'chapters', '*.html')) if not os.path.basename(f).startswith(('00-', '01-')))
 rd = lambda f: io.open(f, encoding='utf-8').read()
 # titles for picture pages come from their alt text
-T = {'35-incident': 'The Great Vacuum Disaster of December 2026', '90-glossary': 'Terms and Abbreviations', '15-overview': 'System Overview and Outstanding Design Items', '11-loading': 'Loading and Unloading Cycle Times', '32-power24': '24 V Distribution to the Beer-Handling Equipment', '64-readers': 'Train Identification (RFID)', '67-wye': 'Reversing Sections: Wye and Triangle', '80-cost': 'Cost Estimate'}
+T = {'21-test-table': 'Proposed Test Table Expansion', '46-backing': 'Trains Pulled and Pushed into the Lifts', '47-brewery': 'Central Control Enclosure: Columbia Brewery', '72c-kitt-link-full': 'KITT LINK: Full Layout View', '43-lifts': 'Lift Interlocks, Wall Hatches and Cable Routing', '44-unattended': 'Operator Call-Out and Automatic Relay Check', '45-arms': 'Barrier Arms at the Lifts', '72b-kitt-link': 'KITT LINK: Panels and Their Role', '73-code': 'The Code Base', '35-incident': 'The Great Vacuum Disaster of December 2026', '90-glossary': 'Terms and Abbreviations', '15-overview': 'System Overview and Outstanding Design Items', '11-loading': 'Loading and Unloading Cycle Times', '32-power24': '24 V Distribution to the Beer-Handling Equipment', '64-readers': 'Train Identification (RFID)', '67-wye': 'Reversing Sections: Wye and Triangle', '80-cost': 'Cost Estimate'}
 n = 3; rows = []
 for f in F:
     k = os.path.basename(f)[:-5]; h = rd(f); m = re.search(r'<h1>(.*?)</h1>', h, re.S); t = T.get(k) or (re.sub('<.*?>', '', m[1]) if m else k); rows.append((t, n)); n += len(re.findall('<section', h))
-toc = '<section class="page tight"><h1>Contents</h1><table style="line-height:1.25">' + ''.join(f'<tr><td style="padding:.05in .08in">{t}</td><td style="text-align:right;width:.6in;padding:.05in .08in">{p}</td></tr>' for t, p in rows) + '</table></section>'
+toc = '<section class="page tight"><h1>Contents</h1><table style="line-height:1.12;font-size:10pt">' + ''.join(f'<tr><td style="padding:.034in .08in">{t}</td><td style="text-align:right;width:.6in;padding:.034in .08in">{p}</td></tr>' for t, p in rows) + '</table></section>'
 body = rd(os.path.join(D, 'chapters', '00-cover.html')) + toc + ''.join(map(rd, F))
 # drawings go in as code, not as pictures, so that they get the D-DIN font too
 body = re.sub(r'<img src="(fig/[\w-]+\.svg)"[^>]*>', lambda m: re.sub(r'<svg ', '<svg style="max-width:10in;max-height:7.15in;width:10in" ', re.sub(r'^.*?(?=<svg)', '', rd(os.path.join(D, m[1])), flags=re.S), count=1), body)

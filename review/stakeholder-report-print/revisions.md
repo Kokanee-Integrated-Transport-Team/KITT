@@ -31,6 +31,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R25 | host, 08:57 UTC 2026-12-25 (01:57 Vancouver 2026-12-25, UTC-7) | Trains pulled and pushed into the lifts, with the sensors (D-764) | new, after the arms | in work |
 | R26 | host, 08:59 UTC 2026-12-25 (01:59 Vancouver 2026-12-25, UTC-7) | RONALD is written R.O.N.A.L.D. everywhere; the first time with its meaning: Railway Operations Network for Automated Lager Delivery | every page that names it, drawings too | in work for draft 4 |
 | R27 | host, 08:59 UTC 2026-12-25 (01:59 Vancouver 2026-12-25, UTC-7) | The Columbia Brewery: hut 0, the central control enclosure (concept on branch `feature/control-enclosure`; flowylinds works on it, nothing newer pushed) | new, after the lifts | in work for draft 4 |
+| R28 | host, 09:07 UTC 2026-12-25 (02:07 Vancouver 2026-12-25, UTC-7) | Millimetres rounded to nominal sizes, as for duct and pipe ('round SI units mm how you would for duct or pipe sizes'); exact only where the fit depends on it | every page and drawing | in work for draft 4 |
 
 ## R1: how the units are written
 

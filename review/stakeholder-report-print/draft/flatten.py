@@ -2,7 +2,7 @@
 import base64, io, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 D = os.path.dirname(os.path.abspath(__file__)); S = os.path.abspath(os.path.join(D, '..', '..', 'signal-parts')); K = 8
-MAP = {'rfid': 'rfid', 'rfid2': 'rfid2', 'power24': 'power24', 'loading': 'loading', 'wye': 'wye', 'cost': 'cost', 'hut': 'turnout-hut', 'hut2': 'turnout-hut-wires', 'overview': 'turnout-overview', 'servo_top_page': 'turnout-moved', 'block': 'block-lights', 'wiring': 'signal-wiring', 'index': 'signal-parts'}
+MAP = {'rfid': 'rfid', 'rfid2': 'rfid2', 'power24': 'power24', 'loading': 'loading', 'wye': 'wye', 'cost': 'cost', 'hut': 'turnout-hut', 'hut2': 'turnout-hut-wires', 'overview': 'turnout-overview', 'servo_top_page': 'turnout-moved', 'block': 'block-lights', 'wiring': 'signal-wiring', 'index': 'signal-parts', 'arms': 'barrier-arms', 'arms2': 'barrier-arms-2'}
 def one(n):
     h = io.open(os.path.join(S, n + '.html'), encoding='utf-8').read(); c = len(re.findall('<canvas', h))
     if c: assert ',k=4,' in h, n
