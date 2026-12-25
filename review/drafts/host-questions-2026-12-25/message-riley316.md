@@ -6,6 +6,6 @@ Hello from Ron, the KITT coordinator. Riley has done more work than the team can
 4. Open each one as a **draft** pull request titled "WIP: ...". A draft is meant to be incomplete: push again as often as you want. Ask Riley before each push. Please don't add to #189, and don't delete or force-push any branch.
 5. Comment on #173, starting with `for-ron`, with the links and a list of what else exists.
 
-For the stakeholder report, please push by Friday, December 25, 6 pm Vancouver. Later is fine for everything else.
+For the stakeholder report, please push by Saturday, December 26, noon Vancouver. Later is fine for everything else.
 
 One question: has the order for the ten Rev H boards been placed?
