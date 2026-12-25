@@ -18,5 +18,45 @@ v = [c for c in ch if c.label == "V U2 TRACK_A_1"]
 r = s.run(w, v, 5e-4); print(s.readout_text(r), r.error)
 open("pictures/scope.png", "wb").write(g.render_scope_png(r, 1400, 620))
 PY
+cat > shot_fault.py <<'PY'
+# TEST PICTURE ONLY: the System tab with Kind = Sensors and a MADE-UP fault on the EX-CSB1. Then Find is typed into and
+# its Esc signal sent, to see that it clears the filters. Nothing here is a real report.
+import sys
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk
+from services.pi_services import link_bms as b, link_monitor as lm, link_system as ls
+real, entries, old = ls.live_health, [], Gtk.SearchEntry.set_placeholder_text
+def health(*a, **k):
+    out = real(*a, **k)
+    out["csb1"] = out["track:main"] = ls.Health(ls.FAULT, "MADE-UP FAULT")
+    return out
+ls.live_health = health
+def placeholder(self, text):
+    entries.append(self)
+    return old(self, text)
+Gtk.SearchEntry.set_placeholder_text = placeholder
+if "--esc" in sys.argv:
+    sys.argv.remove("--esc")
+    def esc():
+        e = [e for e in entries if e.get_placeholder_text() == "tag, name or id"][0]
+        e.set_text("fridge")
+        def send():
+            print("Find before Esc:", repr(e.get_text()))
+            e.emit("stop-search")
+            print("Find after Esc:", repr(e.get_text()))
+            return False
+        GLib.timeout_add(1000, send)
+        return False
+    GLib.timeout_add(2000, esc)
+else:
+    d = b.Filters.__init__.__defaults__
+    b.Filters.__init__.__defaults__ = (d[0], d[1], frozenset({"sensors"}), *d[3:])
+sys.exit(lm.main(sys.argv[1:]))
+PY
+for n in system-hidden-fault system-esc; do
+  e=; [ $n = system-esc ] && e=--esc
+  GDK_SCALE=2 PYTHONPATH=. timeout 90 xvfb-run -a -s "-screen 0 3840x2400x24" python3 shot_fault.py $e --gui --demo --demo-speed 3 --duration 6 --no-log --no-usbmon --data-dir "$PWD/data" --webapp-data "$PWD/data" --snapshot-size 1600x900 --snapshot "pictures/$n.png" --tab system --snapshot-admin > "pictures/$n.log" 2>&1; echo "$n exit $?"
+done
 tail -n 3 pictures/*.log | cut -c1-300
 exit 0
