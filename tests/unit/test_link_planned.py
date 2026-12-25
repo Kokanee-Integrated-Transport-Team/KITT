@@ -16,6 +16,7 @@ from services.pi_services import dispatcher as dp
 from services.pi_services import lap_scheduler as ls
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
+from services.pi_services import link_monitor_gui as lg
 from services.pi_services import link_occupancy as lo
 from services.pi_services import link_plan as lp
 from services.pi_services import link_planned as lpd
@@ -273,6 +274,17 @@ class MonitorTests(unittest.TestCase):
         state = self.prepared("--layout", str(FULL))
         self.assertIsNone(state.layout)
         self.assertIn("planned, not built", state.layout_error)
+
+    def test_window_titles(self) -> None:
+        state, oval = self.prepared(), lpd.VIEW_LABELS[lpd.VIEW_OVAL]
+        self.assertEqual(lg.layout_title(state, lpd.VIEW_FULL, oval)[0], "PLANNED, NOT BUILT")
+        self.assertEqual(lg.layout_title(state, lpd.VIEW_OVAL, oval)[:2],
+                         ("candidate plan, not the flashed sketch",
+                          "4' x 8' oval · candidate plan, not the flashed sketch · DEMO wiring"))
+        self.assertIn("4' x 8' oval", lg.layout_title(state, lpd.VIEW_OVAL, "Layout read")[0])
+        key = lg.full_key_markup(state)
+        self.assertIn("planned, not built", key)
+        self.assertNotIn("free", key)
 
     def test_plain_window(self) -> None:
         for argv, wanted in (([], None), (["--layout-view", "full"], "ARRS"), (["--layout-view", "full", "--compact"], "16 blocks")):
