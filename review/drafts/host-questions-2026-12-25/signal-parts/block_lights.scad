@@ -1,6 +1,7 @@
 // KITT block lights, second draft (2026-12-25): five 5 mm lights in a row, one fixture per block.
 // Seen from the aisle, left to right: 1 current (white, wired to the BD20 track detector), 2 sensor and 3 logic (white, turnout box),
-// a wider gap, 4 computer lost and 5 controller lost (red). Lies in a row, so nobody takes it for a signal, which stands upright.
+// a wider gap, 4 computer lost and 5 controller lost (red, self-flashing, fed by the rest contact of the keep-alive relay).
+// 8 wires in the mast: 1 and 5 have a pair each, 2 to 4 share +5 V. Lies in a row, so nobody takes it for a signal, which stands upright.
 // Replaces the one-piece body of hardware/3d/block-lights/block_lights.scad: its head hung over the print bed and its front wall was thin.
 // Stands on the same mast, foot and base as the turnout signals (turnout_signal_masts.scad). No socket: the wires go down the mast.
 // DRAFT: not printed, not tested. Export:  openscad -D 'part="head"' -D 'label="B1"' -o head_B1.stl block_lights.scad
@@ -41,6 +42,6 @@ if (part == "head") rotate([90, 0, 0]) head();                              // o
 if (part == "cover") translate([0, 0, cover_t]) rotate([90, 0, 0]) cover();
 if (part == "cut_head") difference() { head(); translate([-2.1, -1, -1]) cube([4.2, 1 + d / 2 - 0.3, boss_h + wall + 1.01]); }                    // picture only
 if (part == "paint") intersection() { texts(0.45); translate([-w, d - 0.45, -1]) cube([2 * w, 0.35, 40]); }                                   // picture only
-if (part == "resistors4") resistors(4);                                                                                                       // picture only
+if (part == "resistors5") resistors(5);                                                                                                       // picture only
 if (part == "check") { intersection() { head(); cover(); } intersection() { head(); leds(); } intersection() { cover(); leds(); } }
 echo(light_centre_low = 17 + 15 + boss_h + led_z, total_low = 17 + 15 + boss_h + h, light_centre_high = 17 + 45 + boss_h + led_z, total_high = 17 + 45 + boss_h + h);

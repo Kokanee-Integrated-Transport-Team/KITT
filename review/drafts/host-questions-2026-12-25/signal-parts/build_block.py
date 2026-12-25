@@ -1,7 +1,7 @@
 # Builds the block lights page from the 3D models, with the drawing code of the signal sheets.
 import base64, io, os, struct
 D = os.path.dirname(os.path.abspath(__file__)); R = lambda n: io.open(os.path.join(D, n), encoding='utf-8').read(); s = []
-for n in ('bl_head', 'bl_cover', 'bl_paint', 'bl_cut_head', 'bl_resistors4', 'mast_low', 'foot', 'base', 'cut_mast', 'cut_foot', 'cut_base', 'cut_shelf', 'led', 'board'):
+for n in ('bl_head', 'bl_cover', 'bl_paint', 'bl_cut_head', 'bl_resistors5', 'mast_low', 'foot', 'base', 'cut_mast', 'cut_foot', 'cut_base', 'cut_shelf', 'led', 'board'):
     b = open(os.path.join(D, 'stl', n + '.stl'), 'rb').read(); k = struct.unpack_from('<I', b, 80)[0]
     s.append("%s:'%s'" % (n, base64.b64encode(b''.join(b[84 + 50 * i + 12:84 + 50 * i + 48] for i in range(k))).decode()))
 t = R('sheet_template.html')
