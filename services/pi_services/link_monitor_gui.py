@@ -204,8 +204,8 @@ def header_markup(state: lm.MonitorState, now: float, mono_now: Optional[float] 
     if state.paused:
         status += "   " + _span(f" PAUSED ({state.new_while_paused} new) ", "#000000", True, background="#FFD54F")
     status += "   " + _span(f"filter: {state.filter}", None if state.filter != "all" else DIM, state.filter != "all")
-    if state.log_error:
-        status += "   " + _span(state.log_error, "#B45309")
+    if state.log_error or state.log_lost:           # the gap stays said after the next good write
+        status += "   " + _span(state.log_error or lm.log_lost_text(state.log_lost), "#B45309")
     firmware = lfw.top_bar_text(state.firmware.attention(age_now))     # KITT LINK checks the firmware (view only)
     if firmware:
         status += "   " + _span(firmware, "#B45309", True)

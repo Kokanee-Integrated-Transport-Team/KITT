@@ -23,11 +23,14 @@ It stops, resets, restarts and calls nothing. It turns two things into text:
 
 ``stop_ack.json`` (KITT LINK writes it, the newest ``KEEP_ACKS``)::
 
-    {"version": 1, "acks": {"s-1": {"at": "...", "by": "...", "since": "2026-12-25T08:00:00Z"}}}
+    {"version": 1, "acks": {"s-1": {"at": "...", "by": "...", "since": "2026-12-25T08:00:00Z",
+                                    "reason": "hand-beam", "place": "Wall lift"}}}
 
 Only the later message program may read it, to end its reminders. No control program may read it: it is not a
 reset. ``since`` is the stop's own start, "" if the record gave none: if it differs from the stop now shown, the
 acknowledgement is for an earlier stop and does not count. This compares two texts and needs no clock (D-358).
+``reason`` and ``place`` are what the person saw: if the record now gives the same id another reason or place
+(a hand beam that became a machine fault), nobody has acknowledged that, and it does not count either.
 
 Python 3.11 compatible. Standard library only. No GTK.
 """
@@ -232,11 +235,15 @@ def _calls(data: Mapping, stop_id: str) -> Tuple[Call, ...]:
                  for c in calls if isinstance(c, dict) and c.get("stop") == stop_id)
 
 
-def _ack_text(stop_id: str, since: str, acks: Mapping, wall: Optional[dt.datetime]) -> str:
-    """ "by <who>, <time>" if the acknowledgement is for this very stop, else ""."""
+def _ack_text(stop_id: str, since: str, acks: Mapping, wall: Optional[dt.datetime],
+              shown: Optional[Mapping[str, str]] = None) -> str:
+    """ "by <who>, <time>" if the acknowledgement is for this very stop, else "". ``shown``: the stop's reason
+    and place now; an acknowledgement that names another one was for what the stop was before."""
     ack = acks.get(stop_id) if isinstance(acks, Mapping) else None
     if not isinstance(ack, Mapping):
         return ""
+    if any(name in ack and ack[name] != now for name, now in (shown or {}).items()):
+        return ""                      # the same id, but not what the person saw
     if "since" in ack:
         if ack["since"] != since:
             return ""                  # the id was used again: an earlier stop was acknowledged
@@ -253,7 +260,8 @@ def _record_stop(entry: object, record: lrec.Record, acks: Mapping, wall: Option
     place, since = _place(entry.get("place")), _iso(entry.get("since"))
     stop_id = entry.get("id")
     if usable_id(stop_id):
-        acked, calls = _ack_text(stop_id, since, acks, wall), _calls(record.data, stop_id)
+        acked = _ack_text(stop_id, since, acks, wall, {"reason": code, "place": place})
+        calls = _calls(record.data, stop_id)
     else:                              # "?" is in no usable id, so it can never be mistaken for one
         stop_id, acked, calls = f"?{code}?{place}", "", ()
     reason = REASONS[code]
@@ -469,15 +477,19 @@ def read_acks(data_dir: Optional[pathlib.Path]) -> dict:
     return {} if data_dir is None else _load_acks(data_dir)[0]
 
 
-def _record_sinces(data_dir: pathlib.Path) -> Optional[Dict[str, str]]:
-    """{stop id: since} of the record as it is now, whatever its age; None if it cannot be read."""
+def _record_sinces(data_dir: pathlib.Path) -> Optional[Dict[str, Dict[str, str]]]:
+    """{stop id: its since, reason and place} of the record as it is now, whatever its age, as the panel shows
+    them; None if it cannot be read."""
     record = read_status(data_dir, 0.0)
     if record.state not in (lrec.FRESH, lrec.STALE):
         return None
-    out: Dict[str, str] = {}
+    out: Dict[str, Dict[str, str]] = {}
     for entry in record.data["stops"]:
         if isinstance(entry, dict) and usable_id(entry.get("id")):
-            out.setdefault(entry["id"], _iso(entry.get("since")))
+            code = entry.get("reason")
+            out.setdefault(entry["id"], {"since": _iso(entry.get("since")),
+                                         "reason": code if isinstance(code, str) and code in REASONS else OTHER,
+                                         "place": _place(entry.get("place"))})
     return out
 
 
@@ -501,7 +513,7 @@ def acknowledge(data_dir: Optional[pathlib.Path], ids: Iterable[str], by: str, r
     entry = {"at": _iso_at(wall()), "by": _clean(by, BY_MAX) or NOT_KNOWN}
     for stop_id in found:
         acks.pop(stop_id, None)        # the newest is last: the order, not the clock, decides what is kept
-        acks[stop_id] = entry if sinces is None else {**entry, "since": sinces[stop_id]}
+        acks[stop_id] = entry if sinces is None else {**entry, **sinces[stop_id]}
     kept = dict(list(acks.items())[-max(KEEP_ACKS, len(found)):])
     why = refused("acknowledge a stop")
     if why:

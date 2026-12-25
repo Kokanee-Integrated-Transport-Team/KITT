@@ -146,6 +146,26 @@ class UpdateTests(Base):
         self.assertTrue(all(a.unsure for a in view.alarms if a.state == la.ACTIVE))
         self.assertFalse(panels.update(self.state).failed)
 
+    def test_a_log_line_lost_between_two_looks_is_an_alarm(self) -> None:
+        panels = self.panels()
+        self.now += la.GRACE_S + 1
+        panels.update(self.state)
+        self.assertNotIn("link-log", {a.key for a in panels.view.alarms})
+        self.state.log_lost = 2                          # the log failed and was written again within the second
+        with mock.patch.object(la, "conditions", side_effect=RuntimeError("x")):
+            self.assertTrue(panels.update(self.state).failed)              # a fault here does not use them up
+        view = panels.update(self.state)
+        found = {a.key: a for a in view.alarms}["link-log"]
+        self.assertEqual((found.state, found.severity), (la.ACTIVE, la.WARNING))
+        self.assertIn("2 lines were not written to KITT LINK's log", found.text)
+        self.assertIn("ALARM", lpn.header(view)[0])
+        found = {a.key: a for a in panels.update(self.state).alarms}["link-log"]
+        self.assertEqual((found.state, found.acked, found.count), (la.CLEARED, False, 1))   # listed until it is seen
+        self.state.log_lost = 3
+        found = {a.key: a for a in panels.update(self.state).alarms}["link-log"]
+        self.assertEqual((found.state, found.count), (la.ACTIVE, 2))
+        self.assertIn("1 line was not written", found.text)
+
     def test_a_fault_never_takes_a_stop_from_the_screen(self) -> None:
         panels = self.panels()
         self.record(self.stop(), self.stop("s-2", "fridge-empty", "Fridge"))
@@ -184,6 +204,20 @@ class UpdateTests(Base):
         self.assertNotIn("stop-record", self.keys(panels.update(self.state)))
         self.record(stops="none")                                          # no list of stops: damaged
         self.assertIn("stop-record", self.keys(panels.update(self.state)))
+
+    def test_a_record_that_is_gone_ends_no_alarm(self) -> None:
+        panels = self.panels()
+        (self.data / ls.STATUS_FILE).write_text('{"version": 1, "sto', encoding="utf-8")
+        view = panels.update(self.state, estops=lrec.Record(lrec.STALE, {}, "last record 60 s ago"))
+        self.assertLessEqual({"stop-record", "estop-record"}, self.keys(view))
+        (self.data / ls.STATUS_FILE).unlink()
+        view = panels.update(self.state, estops=lrec.Record(lrec.MISSING, {}, "source not built"))
+        found = {a.key: a for a in view.alarms}
+        for key in ("stop-record", "estop-record"):                        # never "cleared" without a new record
+            self.assertEqual(la.state_text(found[key]), "ACTIVE, not known now", key)
+        self.record()
+        view = panels.update(self.state, estops=lrec.Record(lrec.FRESH, {"circuits": {}}))
+        self.assertFalse({"stop-record", "estop-record"} & self.keys(view))
         self.assertNotIn("estop-record", self.keys(panels.update(self.state, estops=lrec.Record(lrec.FRESH, {}))))
 
     def test_a_new_stop_does_not_show_an_old_start(self) -> None:
@@ -304,6 +338,22 @@ class AcknowledgeTests(Base):
         panels.view = seen                                                 # the stop panel as it was drawn
         self.assertEqual(panels.acknowledge_stops(["s-1"], "Pat", allowed), (False, la.ACK_CHANGED))
         self.assertEqual(self.acks(), {})
+
+    def test_an_acknowledged_stop_that_gets_another_reason_asks_again(self) -> None:
+        panels = self.panels()
+        self.record(self.stop())
+        view = panels.update(self.state)
+        self.assertEqual(panels.acknowledge_stops([s.id for s in view.stops.stops], "Pat", allowed),
+                         (True, ls.ACK_TEXT))
+        self.assertTrue(panels.view.stops.stops[0].acked)
+        self.record({**self.stop(), "reason": "fault"})
+        view = panels.update(self.state)
+        self.assertFalse(view.alarms[0].acked)                             # the alarm list and the stop panel agree
+        self.assertEqual([s.acked for s in view.stops.stops], [""])
+        self.assertNotIn("Acknowledged", "\n".join(t for t, _ in ls.lines(view.stops)))
+        self.assertEqual(panels.acknowledge_stops(["s-1"], "Pat", allowed), (True, ls.ACK_TEXT))
+        self.assertEqual(self.acks()["s-1"]["reason"], "fault")
+        self.assertTrue(panels.view.stops.stops[0].acked)
 
     def test_the_stop_panel(self) -> None:
         panels = self.panels()

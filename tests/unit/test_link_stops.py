@@ -341,6 +341,25 @@ class AcknowledgeTests(Base):
         self.assertEqual(look(rec=record(stop()), acks=old).stops[0].acked, "")
         self.assertTrue(look(rec=record(stop()), acks={"s-1": {"at": SINCE, "by": "x"}}).stops[0].acked)
 
+    def test_a_stop_that_became_something_else_is_not_acknowledged(self) -> None:
+        self.write(stop())
+        self.ack()
+        self.assertEqual(ls.read_acks(self.data)["s-1"],
+                         {"at": "2026-12-25T08:05:00Z", "by": "Test Person", "since": SINCE,
+                          "reason": "hand-beam", "place": "Wall lift"})
+        for changed in (stop(reason="fault"), stop(place="Track lift"), stop(reason="a later code")):
+            self.write(changed)                                      # the same id and start: nobody has seen this
+            view = look(rec=self.read(), acks=ls.read_acks(self.data))
+            self.assertEqual(view.stops[0].acked, "", changed)
+            self.assertNotIn("Acknowledged", text(view))
+        self.write(stop())                                           # as it was acknowledged
+        self.assertTrue(look(rec=self.read(), acks=ls.read_acks(self.data)).stops[0].acked)
+        self.write(stop(reason="fault"))
+        self.ack()                                                   # acknowledged again, as it is now
+        self.assertTrue(look(rec=self.read(), acks=ls.read_acks(self.data)).stops[0].acked)
+        old = {"s-1": {"at": SINCE, "by": "x", "since": SINCE}}      # written before these fields existed
+        self.assertTrue(look(rec=record(stop(reason="fault")), acks=old).stops[0].acked)
+
     def test_acknowledged_with_the_clock_set_back_a_year(self) -> None:
         self.write(stop())
         self.assertTrue(self.ack(wall=lambda: 1_766_600_000.0)[0])

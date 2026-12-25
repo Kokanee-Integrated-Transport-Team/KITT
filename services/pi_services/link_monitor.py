@@ -165,6 +165,7 @@ class MonitorState:
         self.status = ""            # source status (listening on ..., demo, replay ...)
         self.status_style = "dim"
         self.log_error = ""
+        self.log_lost = 0           # lines that could not be written to the log since KITT LINK started
         self.version = 0            # bumps on every change, so the window redraws only when needed
         self.seq = 0                # numbers every ingested event
         self.layout: Optional[lay.LayoutState] = None   # the track diagram, when a layout loaded
@@ -623,6 +624,11 @@ class ReplaySource:
         pass
 
 
+def log_lost_text(lost: int) -> str:
+    """What the status line says once the log is written again but has a gap."""
+    return f"{lost} line{'s' if lost != 1 else ''} not written to the log since KITT LINK started"
+
+
 class JsonlLog:
     """Appends live events to a JSONL file. Rotates to <name>.1 past LOG_MAX_BYTES. Never raises."""
 
@@ -630,6 +636,7 @@ class JsonlLog:
         self.path = path
         self.max_bytes = max_bytes
         self.error = ""
+        self.lost = 0               # lines not written since the start: a short failure must not go unseen
         self._f = None
 
     def append(self, event: Event) -> None:
@@ -646,6 +653,7 @@ class JsonlLog:
             self.error = ""             # a good write ends the problem
         except OSError as exc:
             self.error = f"log not written: {exc}"
+            self.lost += 1
 
     def close(self) -> None:
         try:
@@ -875,8 +883,8 @@ class RichRenderer:
         if state.paused:
             status.append(f"   ⏸ PAUSED ({state.new_while_paused} new)", style="bold black on yellow")
         status.append(f"   filter: {state.filter}", style="bold" if state.filter != "all" else "dim")
-        if state.log_error:
-            status.append(f"   {state.log_error}", style="yellow")
+        if state.log_error or state.log_lost:
+            status.append(f"   {state.log_error or log_lost_text(state.log_lost)}", style="yellow")
         outer = Table.grid(expand=True)
         outer.add_column(no_wrap=True, overflow="ellipsis")
         outer.add_row(status)
@@ -1288,7 +1296,7 @@ def pump(state: MonitorState, source, log: Optional[JsonlLog], now: float, mono:
         if log is not None:
             log.append(event)
     if log is not None:
-        state.log_error = log.error
+        state.log_error, state.log_lost = log.error, log.lost
     state.status, state.status_style = source.describe()
 
 

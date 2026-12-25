@@ -657,7 +657,37 @@ class ViewerTests(unittest.TestCase):
             log.path.parent.unlink()
             lm.pump(state, source, log, 2.0, 2.0)
             self.assertEqual(state.log_error, "")
+            self.assertEqual(state.log_lost, 1)                  # the gap stays known
             log.close()
+
+    def test_a_log_failure_shorter_than_a_look_is_still_counted(self) -> None:
+        class Flaky(io.StringIO):
+            fails = 1
+
+            def flush(self) -> None:
+                if Flaky.fails:
+                    Flaky.fails -= 1
+                    raise OSError(28, "No space left on device")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log = lm.JsonlLog(pathlib.Path(tmp) / "link_monitor.jsonl")
+            log._f = Flaky()
+            state = lm.MonitorState()
+            source = mock.Mock()
+            source.describe.return_value = ("LIVE", "")
+            source.drain.return_value = [lm.Event(ts=1.0, link="csb1", dir="rx", line="<p0>"),
+                                         lm.Event(ts=1.0, link="csb1", dir="rx", line="<p1>")]
+            lm.pump(state, source, log, 1.0, 1.0)                # the first line fails, the second is written
+            self.assertEqual((state.log_error, state.log_lost), ("", 1))
+            self.assertEqual(lm.log_lost_text(1), "1 line not written to the log since KITT LINK started")
+            self.assertIn("2 lines not written", lm.log_lost_text(2))
+            log._f = None
+            from services.pi_services import link_monitor_gui as gui
+            self.assertIn(lm.log_lost_text(1), gui.header_markup(state, 3.0)[0])     # said until KITT LINK closes
+            state.log_error = "log not written: full"
+            status = gui.header_markup(state, 3.0)[0]
+            self.assertIn("log not written: full", status)                          # what fails now comes first
+            self.assertNotIn(lm.log_lost_text(1), status)
 
     def test_malformed_datagrams_are_ignored(self) -> None:
         self.assertIsNone(lm.Event.from_dict({"link": "csb1", "dir": "write", "ts": 1, "line": "x"}))

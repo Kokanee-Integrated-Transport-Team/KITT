@@ -481,7 +481,9 @@ acknowledged: KITT LINK says so.
 - `services/data/alarms.lock`: held by the KITT LINK that keeps the alarm log. A second one shows its own list,
   writes and acknowledges nothing, and has an alarm that says so.
 - `services/data/stop_status.json`: the stops, written by a later program. **Nothing writes it today.** It
-  counts for 10 s; after that its stops are "last known". The format is in `link_stops.py`.
+  counts for 10 s; after that its stops are "last known". The format is in `link_stops.py`. Once a record was
+  old or damaged, or held a stop, removing the file ends nothing: those alarms stay "ACTIVE, not known now"
+  until a fresh record is written (one with `"stops": []` when nothing is stopped).
 
   ```json
   {"version": 1, "mono": 812.4, "boot": "...", "at": "2026-12-25T08:00:00Z", "writer": "...", "test": false,
@@ -492,9 +494,10 @@ acknowledged: KITT LINK says so.
   `mono` is `time.monotonic()` and `boot` the Linux boot id. The writer must never use a stop id twice. Only
   the listed values of `way`, `to` and `result` are shown; anything else reads "not known", so no name or
   address can appear.
-- `services/data/stop_ack.json`: which stops were acknowledged (`at`, `by` and the stop's own start,
-  `since`). Only the later message program may read it, to end its reminders. No control program may: it is
-  not a reset.
+- `services/data/stop_ack.json`: which stops were acknowledged (`at`, `by`, the stop's own start `since`, and
+  the `reason` and `place` that were on the screen). Only the later message program may read it, to end its
+  reminders. No control program may: it is not a reset. An acknowledgement counts only for the stop as it was
+  shown: if the record gives the same id another start, reason or place, the stop is not acknowledged.
 
 None of them is read or written in `--demo`, `--replay` or a `--snapshot`. The table's times are UTC (with a Z);
 the details give Vancouver's too.

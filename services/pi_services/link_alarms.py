@@ -229,13 +229,15 @@ class Happening:
 @dataclass
 class Seen:
     """What KITT LINK holds at one moment. ``report`` and ``occ_error``: the occupancy Tracker's; ``occ_problem``:
-    why there is no Tracker. ``temp``: from ``temp_state``. ``lap_running``: None when not known."""
+    why there is no Tracker. ``temp``: from ``temp_state``. ``lap_running``: None when not known. ``not_logged``:
+    the growth of MonitorState.log_lost since the last look."""
     state: object
     report: Optional[oc.Report] = None
     occ_problem: str = ""
     occ_error: str = ""
     temp: str = ""
     lap_running: Optional[bool] = None
+    not_logged: int = 0              # lines KITT LINK could not write to its own log since the last look
 
 
 @dataclass
@@ -370,14 +372,20 @@ def _temperature(seen: Seen, now: float) -> List[Condition]:
 
 def _link_log(seen: Seen, now: float) -> List[Condition]:
     problems = tuple(p for p in (seen.state.log_error, seen.occ_error) if p)
+    if seen.not_logged > 0 and not seen.state.log_error:
+        # A failure shorter than a second is over before this look: it is an alarm all the same, for one look.
+        lines = f"{seen.not_logged} line{'s were' if seen.not_logged != 1 else ' was'}"
+        problems += (f"{lines} not written to KITT LINK's log; it is written again now",)
     return [Condition("link-log", TRUE if problems else FALSE, "; ".join(problems), LINK, problems)]
 
 
 def record_condition(key: str, what: str, record: lrec.Record) -> Condition:
     """An alarm while a record that another program writes is there but cannot be used. Missing is no alarm: its
-    source is not built, and its own panel says so."""
+    source is not built, and its own panel says so. Missing ends no alarm either: a record that is gone does not
+    show that it can be used again, so only a fresh one clears."""
     bad = record.state in (lrec.STALE, lrec.DAMAGED)
-    return Condition(key, TRUE if bad else FALSE, f"{what} not known: {record.why}" if bad else "", LINK)
+    state = TRUE if bad else FALSE if record.state == lrec.FRESH else UNKNOWN
+    return Condition(key, state, f"{what} not known: {record.why}" if bad else "", LINK)
 
 
 # (what works it out, its name, whether it waits GRACE_S after KITT LINK starts)

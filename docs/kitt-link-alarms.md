@@ -27,7 +27,10 @@ Different from the design below:
 - An active alarm loses its acknowledgement when something new joins it: another unknown block, another HALT
   reason, another warning.
 - A damaged alarm log, a lap or drive log that cannot be read whole, and a stop or button record that is old or
-  damaged are alarms too.
+  damaged are alarms too. A record that then disappears ends no alarm ("ACTIVE, not known now"): only a fresh
+  record clears it.
+- A line that KITT LINK could not write to its own log is an alarm also when the failure is over within the
+  second. The header then keeps "N lines not written to the log since KITT LINK started" until KITT LINK closes.
 - The alarm log has one keeper. A second KITT LINK window works from memory and acknowledges nothing.
 
 The owner's request (2026-12-12, through Mom): "have someon start working on an alrams tab for kitt link".

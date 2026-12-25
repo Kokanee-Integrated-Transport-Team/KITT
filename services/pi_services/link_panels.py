@@ -109,6 +109,7 @@ class Panels:
         self._reader = la.EventReader()
         self._started = mono()
         self._logs_due = self._started
+        self._log_lost = 0                               # MonitorState.log_lost at the last good update
         self._temp_config: Optional[ptb.BarConfig] = None
         self._temp_bar: Optional[ptb.TempBar] = None     # None: "Pi temperature not known", an alarm of its own
         try:
@@ -149,7 +150,9 @@ class Panels:
             return PanelView(made, made, False, ls.demo_view(), "", True)
         now = self._mono()
         level = self._temp_bar.update(self._read_temp()) if self._temp_bar is not None else None
-        seen = la.Seen(state, report, occ_problem, occ_error, la.temp_state(level, self._temp_config), lap_running)
+        lost = getattr(state, "log_lost", 0)
+        seen = la.Seen(state, report, occ_problem, occ_error, la.temp_state(level, self._temp_config), lap_running,
+                       max(0, lost - self._log_lost))
         found = la.conditions(seen, now, self._started)
         if self._recorded:
             found = [c for c in found if not c.key.startswith("pi-")]
@@ -167,6 +170,7 @@ class Panels:
             happened = la.log_happenings(self._data_dir, self._wall)
         happened += self._reader.read(state, lap_running)    # last: a line is read once, so nothing may fail after it
         self.book.update(found, happened)
+        self._log_lost = lost                            # only now: after a fault here the lines count again
         return self._shown(record, lap_running, now)
 
     def _shown(self, record: lrec.Record, lap_running: Optional[bool], now: float) -> PanelView:

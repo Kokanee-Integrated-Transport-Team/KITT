@@ -225,8 +225,11 @@ class ConditionTests(unittest.TestCase):
     def test_link_log(self):
         state = lm.MonitorState()
         self.assertEqual(states(seen(state))["link-log"], la.FALSE)
+        self.assertEqual(states(seen(state, not_logged=1))["link-log"], la.TRUE)     # over before this look
         state.log_error = "log not written: full"
         self.assertEqual(states(seen(state))["link-log"], la.TRUE)
+        found = [c for c in la.conditions(seen(state, not_logged=3), NOW, STARTED) if c.key == "link-log"]
+        self.assertEqual(found[0].raw, ("log not written: full",))                   # still failing: said once
 
     def test_a_source_that_cannot_be_worked_out_is_an_alarm(self):
         self.assertEqual(states(seen(types.SimpleNamespace(), report=report())),
@@ -306,7 +309,8 @@ class EventTests(unittest.TestCase):
 
 class RecordConditionTests(unittest.TestCase):
     def test_a_record_that_cannot_be_used_is_an_alarm(self):
-        for state, wanted in ((lrec.FRESH, la.FALSE), (lrec.MISSING, la.FALSE), (lrec.STALE, la.TRUE),
+        # Missing raises nothing (not built) and ends nothing: a record that is gone is no evidence.
+        for state, wanted in ((lrec.FRESH, la.FALSE), (lrec.MISSING, la.UNKNOWN), (lrec.STALE, la.TRUE),
                               (lrec.DAMAGED, la.TRUE)):
             found = la.record_condition("stop-record", "Stop buttons", lrec.Record(state, {}, "last record 20 s ago"))
             self.assertEqual(found.state, wanted, state)
