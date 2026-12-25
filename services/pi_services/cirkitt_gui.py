@@ -764,7 +764,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     view_row.pack_start(Gtk.Label(label="Colour:"), False, False, 0)
     colour_mode = Gtk.ComboBoxText()
     for mode in canim.COLOUR_MODES:
-        colour_mode.append(mode, mode)
+        colour_mode.append(mode, canim.MODE_NAMES.get(mode, mode))
     colour_mode.set_active_id("as built")
     view_row.pack_start(colour_mode, False, False, 0)
     view_row.pack_start(Gtk.Label(label="Speed:"), False, False, 0)
