@@ -1,0 +1,83 @@
+{
+    "error_string": "Success.",
+    "export_time": 358,
+    "layer_height": 0.20000000298023224,
+    "plate_index": 0,
+    "prepare_time": 49,
+    "return_code": 0,
+    "sliced_plates": [
+        {
+            "feature_type_times": {
+                "Bottom surface": 82.75887298583984,
+                "Custom": 35.504188537597656,
+                "Flush": 301.8251647949219,
+                "Gap infill": 46.0571403503418,
+                "Inner wall": 246.6272430419922,
+                "Internal solid infill": 138.0616912841797,
+                "Outer wall": 282.49847412109375,
+                "Prime tower": 57.982994079589844,
+                "Sparse infill": 77.51545715332031,
+                "Top surface": 107.73538970947266,
+                "Travel": 146.3704071044922,
+                "Undefined": 130.89511108398438
+            },
+            "filament_change_times": 2,
+            "filaments": [
+                {
+                    "filament_id": "GFA00",
+                    "id": 1,
+                    "main_used_g": 11.611261367797852,
+                    "total_used_g": 13.557062149047852
+                },
+                {
+                    "filament_id": "GFA00",
+                    "id": 2,
+                    "main_used_g": 0.24200591444969177,
+                    "total_used_g": 0.6740564703941345
+                }
+            ],
+            "generate_support_material_time": 12,
+            "id": 1,
+            "infill_time": 84,
+            "layer_filament_change": 0,
+            "main_predication": 1127.5738525390625,
+            "make_perimeters_time": 65,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 75.0,
+                        "height": 12.0,
+                        "width": 75.0,
+                        "x": 90.5,
+                        "y": 90.5,
+                        "z": -2.384185791015625e-07
+                    },
+                    "id": 5,
+                    "name": "Diffuser 72 mm",
+                    "triangle_count": 5756
+                }
+            ],
+            "sliced_time": 737,
+            "sliced_time_with_cache": 527,
+            "total_predication": 1507.38037109375,
+            "triangle_count": 5756,
+            "warning_message": ""
+        }
+    ],
+    "sparse_infill_density": 20.0,
+    "upward_compatible_machine": [
+        "Bambu Lab P1S 0.4 nozzle",
+        "Bambu Lab P1P 0.4 nozzle",
+        "Bambu Lab X1 0.4 nozzle",
+        "Bambu Lab X1E 0.4 nozzle",
+        "Bambu Lab A1 0.4 nozzle",
+        "Bambu Lab H2D 0.4 nozzle",
+        "Bambu Lab H2D Pro 0.4 nozzle",
+        "Bambu Lab H2S 0.4 nozzle",
+        "Bambu Lab P2S 0.4 nozzle",
+        "Bambu Lab H2C 0.4 nozzle",
+        "Bambu Lab X2D 0.4 nozzle"
+    ],
+    "wall_loops": 3
+}
