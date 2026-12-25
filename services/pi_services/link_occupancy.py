@@ -156,7 +156,7 @@ def track_power(mstate) -> oc.TrackPower:
     """What KITT LINK can prove about track power from what the command station CSB1 said, for the
     engine (occupancy.Inputs.power). Never raises; anything it cannot decide is "not known" (D-001).
 
-    ON: the Cirkitt Test panel's rule for a detector step, ``cirkitt_test.power_on`` (a bare ``<p1>`` with
+    ON: the cirKITT Test panel's rule for a detector step, ``cirkitt_test.power_on`` (a bare ``<p1>`` with
     every reported output ON, no CSB1 track alert, the CSB1 view live, a monotonic stamp). ``since`` is
     its base stamp, so a reading reported before this power-on, or before a fault ended, does not count.
     OFF: the CSB1 reported every track OFF (a bare ``<p0>`` and nothing ON since), in a line heard in this
@@ -167,7 +167,7 @@ def track_power(mstate) -> oc.TrackPower:
     The booster CSB1's districts are not seen here at all (D-440): that is the district proof's job."""
     try:
         from services.pi_services import cirkitt_test     # here, not at the top: block_lights and mega_feed
-        base, why = cirkitt_test.power_on(mstate)         # import this module and need none of Cirkitt
+        base, why = cirkitt_test.power_on(mstate)         # import this module and need none of cirKITT
         if base is not None:
             return oc.TrackPower(oc.POWER_ON, float(base))
         last = mstate.last

@@ -1,4 +1,4 @@
-"""Copper wire facts for Cirkitt Designer's checks: gauge, diameter, resistance and ampacity.
+"""Copper wire facts for cirKITT Designer's checks: gauge, diameter, resistance and ampacity.
 
 Sources (docs/cirkitt-designer.md section 2.9):
 

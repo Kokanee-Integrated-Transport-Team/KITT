@@ -1,4 +1,4 @@
-"""Cirkitt Designer: DCC packets as a track waveform, and a decoder that reads them back, for the
+"""cirKITT Designer: DCC packets as a track waveform, and a decoder that reads them back, for the
 scope (docs/cirkitt-designer.md 5.2). From the NMRA standards, not from any command station's code:
 
 - S-9.1 (electrical): a "1" bit is two half-bits of 58 us nominal (52-64 us received); a "0" bit two

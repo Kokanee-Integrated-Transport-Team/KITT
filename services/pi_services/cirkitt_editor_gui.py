@@ -1,4 +1,4 @@
-"""The Cirkitt Designer tab's editor bar: edit the wiring as a DRAFT (cirkitt_edit.py).
+"""The cirKITT Designer tab's editor bar: edit the wiring as a DRAFT (cirkitt_edit.py).
 
 Buttons: Edit draft (on/off), Place part…, Add wire…, Edit selected…, Delete selected, Undo, Redo,
 Save draft, Export patch…, Discard draft. Every change is checked against the whole model before it
@@ -27,8 +27,8 @@ STATUSES = (ls.PLACEHOLDER, ls.KNOWN)
 REF_PREFIX = {"resistor": "R", "led": "D", "track-section": "TR", "rail-section": "TR", "psu-dc": "PS"}
 
 
-SAVE_DRAFT = "save the Cirkitt draft"
-EXPORT_PATCH = "export the Cirkitt draft as a patch"
+SAVE_DRAFT = "save the cirKITT draft"
+EXPORT_PATCH = "export the cirKITT draft as a patch"
 
 
 def ref_prefix(part: str) -> str:

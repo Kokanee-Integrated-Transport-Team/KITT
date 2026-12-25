@@ -1,4 +1,4 @@
-"""Tests for the joins between Cirkitt's wiring and the device inventory (cirkitt_inventory.py).
+"""Tests for the joins between cirKITT's wiring and the device inventory (cirkitt_inventory.py).
 Text only, no hardware."""
 
 import pathlib

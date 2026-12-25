@@ -55,9 +55,9 @@ python3 -m services.pi_services.link_system --write
 
 A unit test fails if the SVGs are out of date with the TOML.
 
-## Gauge and load checks (Cirkitt Designer, first step)
+## Gauge and load checks (cirKITT Designer, first step)
 
-`kitt-system.toml` can also carry electrical facts. Cirkitt Designer's checks use them to say
+`kitt-system.toml` can also carry electrical facts. cirKITT Designer's checks use them to say
 whether a wire's gauge, a voltage drop, a fuse, a supply, a resistor-and-LED pair or a board's own
 5 V regulator (input voltage, heat, current, and back-feed onto its 5 V rail) is suitable:
 
@@ -136,7 +136,7 @@ row from the ERC (the wire checks give them a `mains side` row); mains is not fo
 switch, whose own pins read CANNOT CHECK; two DCC outputs joined together are not reported. A fact that is not in the file is reported as missing; it is never
 guessed. The thresholds are adjustable settings (D-334): the defaults are the values in
 `docs/cirkitt-designer.md` 9.5, and `hardware/wiring/cirkitt-settings.toml`, when it exists, changes them
-for the command line, the routing report and the Cirkitt GUI. A value outside its recommended range on
+for the command line, the routing report and the cirKITT GUI. A value outside its recommended range on
 the strict side is flagged on every report; a value looser than its range is refused (D-578). Values in
 the file merge with the defaults, and each WARN value must not exceed its FAIL value: to tighten a FAIL
 value below its default WARN, set the WARN value too. A file that cannot be used stops the command line
@@ -172,13 +172,13 @@ metres (the report also shows feet and inches).
 | link | `current_a` | running current, when known or measured (otherwise worked out from `draw_a`) |
 | link | `fuse_a` | fuse rating on this link |
 | link | `trip_a` | the booster output's short-circuit trip current (DCC links) |
-| link | `output` | on a booster output link, its output terminal (e.g. `"OUT_1"`): Cirkitt tells booster outputs apart by this with `trip_a`, never by the link name; with none recorded, each output link counts as its own output |
+| link | `output` | on a booster output link, its output terminal (e.g. `"OUT_1"`): cirKITT tells booster outputs apart by this with `trip_a`, never by the link name; with none recorded, each output link counts as its own output |
 | link | `resistor_ohm`, `resistor_w` | a series resistor and its power rating |
 | link | `led_vf`, `led_if_a` | the LED's forward voltage and current rating |
 | link | `pin_limit_a` | the driving pin's recommended current limit |
 | link | `into` | on a power link into a board with `regulator_v`: `regulator` (VIN, barrel jack), `usb` (USB VBUS, which the board switches out) or `5v` (straight onto the 5V pin) |
 
-## Pin-level wiring (Cirkitt Designer, second step)
+## Pin-level wiring (cirKITT Designer, second step)
 
 `kitt-system.toml` stays the system level: devices and links, as drawn by the System and Wiring
 tabs. Its `include` lists wiring files in this folder that go down to pins and wires:
@@ -198,7 +198,7 @@ Which board pin each device uses (and the sketch constant behind it) and how far
 `python3 -m services.pi_services.cirkitt_erc` also checks the two against each other
 (`cirkitt_inventory.py`).
 
-Nets are worked out from the wires and never typed twice. KITT LINK's Cirkitt Designer tab can edit
+Nets are worked out from the wires and never typed twice. KITT LINK's cirKITT Designer tab can edit
 these files as a draft (Edit draft) and export the change as a patch for a pull request; it never
 writes them itself. Check everything with:
 

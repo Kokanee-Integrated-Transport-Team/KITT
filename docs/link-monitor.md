@@ -20,7 +20,7 @@ HALT override), [commissioning.md](commissioning.md) (proving each sensor sits a
 The graphical window (`--gui`) has eight tabs for everyone, two **admin tabs** (Users & totals,
 Roster) shown only in **admin mode**, and the developer tab **Test & routes**, shown only in
 **developer mode**, which includes admin mode (see "Admin mode" and "Developer mode" below). The
-Cirkitt Designer tab is also a developer tab, shown only in developer mode (D-217). The number keys switch between the tabs that are shown: `1` is the first,
+cirKITT Designer tab is also a developer tab, shown only in developer mode (D-217). The number keys switch between the tabs that are shown: `1` is the first,
 `0` the tenth and `-` the eleventh. `--tab NAME` opens on one (`monitor`, `sensors`, `system`,
 `wiring`, `schedule`, `statistics`, `orders`, `console`); an admin or developer tab (`users`,
 `roster`, `test`, `cirkitt`) is refused, because those modes are entered only on the Console tab.
@@ -52,7 +52,7 @@ mode (or while a lap runs):
 | **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
 | **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organization email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
-| **Cirkitt Designer** | Developer-mode tab, shown only in developer mode (D-217). Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test: passive commissioning steps, stage changes kept in a test draft with a strict admin audit line and exported as a patch (`docs/cirkitt-designer.md`). |
+| **cirKITT Designer** | Developer-mode tab, shown only in developer mode (D-217). Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test: passive commissioning steps, stage changes kept in a test draft with a strict admin audit line and exported as a patch (`docs/cirkitt-designer.md`). |
 
 The System and Wiring tabs both draw `hardware/wiring/kitt-system.toml`. **It is a draft.** Items
 taken from KITT's firmware and BOM notes are drawn solid, but they have not been checked against
@@ -596,7 +596,7 @@ The right side lists the backups (newest first) with **Backup now** (an extra ba
 `backups/manual-<time>/`) and **Restore selected…**, which asks first, saves the current state as a
 pre-restore backup, then restores. Below that are the newest admin changes from the audit log.
 
-### Cirkitt Designer tab (developer mode)
+### cirKITT Designer tab (developer mode)
 
 A developer-mode tab (row X10 of `docs/permission-modes.md`; design in `docs/cirkitt-designer.md`).
 The tab appears only in developer mode (`dev` in the Console; D-217, owner, 2026-12-19). KITT LINK
@@ -610,7 +610,7 @@ patch writes only outside every git working tree (it offers `~/cirkitt-patches/`
 writes its lists into the folder you choose. It opens no port and sends nothing.
 
 ```bash
-python3 -m services.pi_services.link_monitor --gui      # then dev on the Console tab, then the Cirkitt Designer tab
+python3 -m services.pi_services.link_monitor --gui      # then dev on the Console tab, then the cirKITT Designer tab
 ```
 
 - **Design** draws every placed part with its wired pins, and every wire in its insulation colour
@@ -669,11 +669,11 @@ python3 -m services.pi_services.link_monitor --gui      # then dev on the Consol
   the row reads STALE or NOT KNOWN with the reading's age, never OK. The track wires and the track box
   follow the same rule: a current from before this power-on reads "current not known" there, not OK.
   If a refresh fails, every part and wire turns grey with the reason; if the wiring did not load,
-  LIVE shows nothing and says why. It refreshes once a second, only while the Cirkitt tab and LIVE
+  LIVE shows nothing and says why. It refreshes once a second, only while the cirKITT tab and LIVE
   are showing. Not a safety device.
 - **Test** is passive commissioning: steps made from the device inventory (items installed or tested),
   the wiring and `occupancy.toml`. Nothing is sent to any board, no port is opened and no process is
-  started (Cirkitt is advice only, D-229). A detector's steps are watched in what KITT LINK already
+  started (cirKITT is advice only, D-229). A detector's steps are watched in what KITT LINK already
   hears (CLEAR with nothing on the block; OCCUPIED after you put a loco on it, with no other detector
   changing; CLEAR again when you lift it off). They need DCC on the rails, so they wait for the power
   ban to lift. An RFID reader on a serial pin gets a tag step; a wire with its gauge and length gets

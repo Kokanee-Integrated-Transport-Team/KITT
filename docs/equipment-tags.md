@@ -150,23 +150,23 @@ lower (diverging) head `02`; the exit heads keep `L-B3-T2-CW-…` and `L-B4-T2-C
 
 ## 4. Registry
 
-One source of truth, no new file. Agreed with Cirkitt Designer and Hardware Architecture & Pin Map on
+One source of truth, no new file. Agreed with cirKITT Designer and Hardware Architecture & Pin Map on
 2026-12-12:
 
 - `hardware/wiring/inventory.toml`: a `tag` on every `[[items]]` entry (`tags = [...]` for a counted
-  group, one per unit). An item has one or the other, never both. Items with pins or a Cirkitt place
+  group, one per unit). An item has one or the other, never both. Items with pins or a cirKITT place
   are one unit, so they use `tag`. The trains join the inventory as `kind = "train"` (`board = "none"`,
   no pins). A part built into a machine names it by tag: `parent = "COLD-01"`.
 - A light item with several lamps (a signal head: one assembly, one plug, R/Y/G) tags each lamp on its
   pin row: `{ ..., item_pin = "R", tag = "L-B3-T2-CW-R-01" }`. Only lamp pins carry a tag (`pwm-channel`
   or `digital-out` on a `kind = "light"` item), never bus pins (SDA, SCL, OE). Such an item has no
   item-level `tag`, and each of its lamp pins has exactly one. Its stage stays per item.
-- Cirkitt (`kitt-system.toml` and its includes) does not repeat equipment tags: a `[[place]]` takes
+- cirKITT (`kitt-system.toml` and its includes) does not repeat equipment tags: a `[[place]]` takes
   its tag from the inventory item that names it, as it already does for `stage`. Places with no
-  inventory item (resistors, connectors) keep their Cirkitt `ref` (R3, J2) as their label.
-- Cables: `cable = "CBL-001"` on Cirkitt's `[[wires]]`. Every wire inside one physical cable shares it,
+  inventory item (resistors, connectors) keep their cirKITT `ref` (R3, J2) as their label.
+- Cables: `cable = "CBL-001"` on cirKITT's `[[wires]]`. Every wire inside one physical cable shares it,
   and they must all run between the same two places. Wire ids (`W012`) stay as they are.
-  Cirkitt checks the cable side (a cable tag repeats only across wires joining the same two places) and
+  cirKITT checks the cable side (a cable tag repeats only across wires joining the same two places) and
   prints the cable tag on Build's labels and wire list, with the wire id kept small. Two inventory items
   naming the same place is an error (the place would get two tags).
 - Retired tags stay in the file (`retired`, `retired_reason`). `kitt_inventory` drops retired items in
@@ -200,6 +200,6 @@ width to come from the owner).
 
 ## 6. KITT LINK
 
-Tags shown, read only, wherever KITT LINK shows equipment (the System/Wiring view, Cirkitt, detectors,
+Tags shown, read only, wherever KITT LINK shows equipment (the System/Wiring view, cirKITT, detectors,
 locos). Coordinated with the KITT LINK App session.
 

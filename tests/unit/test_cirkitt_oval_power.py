@@ -1,4 +1,4 @@
-"""Two false OKs in Cirkitt's checks, and RailSync left open (P5-511 gap list, T1, T2 and T4).
+"""Two false OKs in cirKITT's checks, and RailSync left open (P5-511 gap list, T1, T2 and T4).
 
 - cirkitt_checks: every booster output on one supply counts against that supply together, not each alone;
 - cirkitt_usb: a Raspberry Pi USB link to an EX-CSB1 or an Arduino Mega with no USB isolator in it is never

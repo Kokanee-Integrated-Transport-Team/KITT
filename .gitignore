@@ -260,5 +260,5 @@ hardware/export/
 # KITT Link Monitor log (services/pi_services/link_monitor.py)
 services/data/link_monitor.jsonl*
 
-# Cirkitt Designer parts library (the Python template above ignores any "parts/" folder)
+# cirKITT Designer parts library (the Python template above ignores any "parts/" folder)
 !/hardware/parts/

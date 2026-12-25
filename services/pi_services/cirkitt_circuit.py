@@ -1,4 +1,4 @@
-"""Cirkitt Designer: KITT's wiring as a circuit for the solver (cirkitt_mna.py), and the DC currents
+"""cirKITT Designer: KITT's wiring as a circuit for the solver (cirkitt_mna.py), and the DC currents
 and voltages it gives on every wire and pin. The animated current view and the scope draw from this.
 
 From the wiring files (cirkitt_model.py) and kitt-system.toml:
@@ -257,7 +257,7 @@ def solve_dc(wiring: cm.Wiring) -> Flows:
 
 
 def render(wiring: cm.Wiring, flows: Flows) -> str:
-    lines = ["Cirkitt Designer: DC currents in the wiring (solver, cirkitt_mna). Advice only, not measured.", ""]
+    lines = ["cirKITT Designer: DC currents in the wiring (solver, cirkitt_mna). Advice only, not measured.", ""]
     if flows.error:
         lines.append(f"The wiring {flows.error}")
     for wire in wiring.wires:

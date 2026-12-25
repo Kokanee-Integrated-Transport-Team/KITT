@@ -1,4 +1,4 @@
-"""Tests for Cirkitt Designer's Build outputs (cirkitt_build.py). Text only, no hardware."""
+"""Tests for cirKITT Designer's Build outputs (cirkitt_build.py). Text only, no hardware."""
 
 import contextlib
 import csv

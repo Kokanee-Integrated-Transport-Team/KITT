@@ -270,7 +270,7 @@ tags, `RFID-B1-01` to `RFID-B6-02`.
 - RFID purchase and evaluation are not final (Q-120, evaluation in Phase 5, D-410); only the tag form is set here.
 - The `equipment-tags.md` text still says `LDRV-` is replaced and CROR tags wait for PR #129 (Q-055); both are
   still true today.
-- Cirkitt's Build labels and the `KITT LINK` System view read tags; neither is affected by anything here until
+- cirKITT's Build labels and the `KITT LINK` System view read tags; neither is affected by anything here until
   the owner answers.
 
 ## 10. Label makers

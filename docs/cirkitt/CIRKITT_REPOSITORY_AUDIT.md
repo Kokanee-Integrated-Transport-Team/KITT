@@ -1,6 +1,6 @@
-# CIRKITT repository audit
+# cirKITT repository audit
 
-First full audit for the CIRKITT (Cirkitt Designer) assignment. File-by-file coverage, every finding
+First full audit for the cirKITT (cirKITT Designer) assignment. File-by-file coverage, every finding
 and its verification verdict are in [CIRKITT_AUDIT_APPENDIX.md](CIRKITT_AUDIT_APPENDIX.md). The
 machine-readable checkpoint is [CIRKITT_AUDIT_STATE.json](CIRKITT_AUDIT_STATE.json). Scope and
 interfaces: [CIRKITT_SCOPE.md](CIRKITT_SCOPE.md). Backlog and next steps:
@@ -16,16 +16,16 @@ interfaces: [CIRKITT_SCOPE.md](CIRKITT_SCOPE.md). Backlog and next steps:
 | Audit type | full |
 | Started / completed (UTC) | 2026-12-17T16:37Z / 2026-12-17T18:32Z (origin/main re-fetched at completion, unchanged) |
 | Files on the ref | 239 tracked: 236 text files read in full, 3 PNG icons inspected by metadata only, 0 unread |
-| Open CIRKITT PRs read in full | 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 120 (full diffs against their merge bases) |
-| Other branches | 136 remote refs listed; 63 have commits not on main. Non-CIRKITT branches and their 41 open PRs were listed, not read line by line |
+| Open cirKITT PRs read in full | 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 120 (full diffs against their merge bases) |
+| Other branches | 136 remote refs listed; 63 have commits not on main. Non-cirKITT branches and their 41 open PRs were listed, not read line by line |
 | Issues | none open (GitHub API) |
-| CI | GitHub Actions `ci` (ubuntu, Python 3.11) passed on `e35e4b9` and on the tip of every open CIRKITT PR branch |
+| CI | GitHub Actions `ci` (ubuntu, Python 3.11) passed on `e35e4b9` and on the tip of every open cirKITT PR branch |
 | Contribution guidance read | `CLAUDE.md`, `CONTRIBUTING.md`, `.github/*`. No `AGENTS.md` exists |
 
 Method: the tracked files were split into 10 reader groups by area, plus one reader for the open
-CIRKITT PRs. Each reader read every assigned file completely and returned one record per file
-(purpose, area, maturity, interfaces, tests, CIRKITT relevance) and line-cited findings. Coverage
-was checked in code against `git ls-files`; no file was missing. 156 material findings (CIRKITT
+cirKITT PRs. Each reader read every assigned file completely and returned one record per file
+(purpose, area, maturity, interfaces, tests, cirKITT relevance) and line-cited findings. Coverage
+was checked in code against `git ls-files`; no file was missing. 156 material findings (cirKITT
 relevant, high severity, safety, JMRI, turnout-control or MQTT) were then reopened at the cited
 lines by a separate verification pass that tried to refute each one: 127 confirmed, 27 partly
 correct (corrected text is recorded), 2 refuted. The other 51 findings are low or info items from a
@@ -40,9 +40,9 @@ Limitations:
    modules (`fcntl`, `grp`, `pwd`, `termios`). CI on Linux is the reference result.
 3. Nothing was run on the Pi or on layout hardware.
 
-## 2. What CIRKITT is in this repository
+## 2. What cirKITT is in this repository
 
-CIRKITT is **Cirkitt Designer**, a developer tab in KITT LINK for mapping, checking and building
+cirKITT is **cirKITT Designer**, a developer tab in KITT LINK for mapping, checking and building
 KITT's wiring (owner request 2026-12-11, `docs/cirkitt-designer.md:56-70`). It is not a train
 routing, dispatch, sensor firmware or turnout actuation component. The design has five panels:
 Design, Simulate, Build, Test and LIVE (`docs/cirkitt-designer.md:16-24`).
@@ -66,24 +66,24 @@ Eleven open PRs continue this work. They form two stacks and two single PRs (det
 
 ### 3.1 JMRI
 
-No runtime JMRI dependency exists in any CIRKITT module or open CIRKITT PR.
+No runtime JMRI dependency exists in any cirKITT module or open cirKITT PR.
 `docs/cirkitt-designer.md` keeps DecoderPro as a programming tool only. Repo `CLAUDE.md:65-66,90-91`
 already says JMRI stays only for DecoderPro programming and is being removed. The serial-port table
 at `CLAUDE.md:35` still lists JMRI and the WebThrottle as possible CSB1 port owners; that is KITT-wide
-text outside CIRKITT and is recorded for the owner, not changed. Branch `chore/remove-jmri-webthrottle`
+text outside cirKITT and is recorded for the owner, not changed. Branch `chore/remove-jmri-webthrottle`
 exists and is merged.
 
 **Conflict to note for the owner:** the handoff says JMRI is eliminated; repo `CLAUDE.md` keeps
-DecoderPro on the Pi for decoder programming. CIRKITT does not depend on either, so this does not
-block CIRKITT work.
+DecoderPro on the Pi for decoder programming. cirKITT does not depend on either, so this does not
+block cirKITT work.
 
 ### 3.2 Turnout control
 
 The handoff says turnout servos are planned on Arduinos and not finalized. The repository holds
-several incompatible statements. CIRKITT-owned or CIRKITT-read data:
+several incompatible statements. cirKITT-owned or cirKITT-read data:
 
 1. `hardware/wiring/kitt-system.toml:506-513`: the only turnout link is `csb1 -> turnouts`, marked
-   `placeholder` with label `DCC accessory / servo / pin: ?`. Cirkitt drawings and
+   `placeholder` with label `DCC accessory / servo / pin: ?`. cirKITT drawings and
    `hardware/wiring/kitt-logic.svg:14,189` show it as a dashed placeholder.
 2. `hardware/wiring/inventory.toml:578-583`: turnout board `?`, turnout type not chosen.
 3. `services/pi_services/kitt_inventory.py:273-274,571`: the pin role vocabulary treats `servo` as a
@@ -94,14 +94,14 @@ several incompatible statements. CIRKITT-owned or CIRKITT-read data:
    Mega (NmraDcc) -> PCA9685 servo" as an owner decision of 2026-12-12. That decision is not on main and
    could not be checked against the shared memory.
 
-KITT-wide code outside CIRKITT that assumes CSB1 turnout control (recorded, not changed):
+KITT-wide code outside cirKITT that assumes CSB1 turnout control (recorded, not changed):
 `throttle_modes.py:11,193-194`, `throttle_gui.py:764`, `link_layout.py:12-14,446-452`,
 `link_xref.py:450-451,456-465`, `link_sensors.py:263-268`, `link_routes.py:195-199`,
 `link_locos.py:776-779`, `docs/throttle-design.md:145-146`, `docs/link-monitor.md:996-1005,1028-1029`,
 `docs/DEPLOYMENT_READINESS.md:45,214`, `README.md:90-111`. `docs/lap-test.md:13,291-294` is an as-built
 record of the flashed sketch, not a design claim.
 
-CIRKITT position: keep turnout control behind one abstract "turnout driver" in the wiring model
+cirKITT position: keep turnout control behind one abstract "turnout driver" in the wiring model
 until the owner decides; do not record any of the options as decided. See CIRKITT_SCOPE.md section 6.
 
 ### 3.3 Sensors on Arduinos
@@ -120,11 +120,11 @@ MQTT is not implemented on any live path. Pi to Arduino is USB serial. Documents
 as built: `README.md:58-68`, `firmware/README.md:5-6,12,17,21,33`, `hardware/wiring/README.md:20`,
 `hardware/schematics/README.md:20`, `docs/TEST_PLAN.md:10-16`. `services/pi_services/sensor_gateway.py:7-9`
 only logs topic strings. `deploy/systemd/system/kitt-mqtt.service` and `deploy/mosquitto/kitt.conf`
-exist as deployment scaffolding. CIRKITT uses no MQTT and does not need it.
+exist as deployment scaffolding. cirKITT uses no MQTT and does not need it.
 
-### 3.5 Safety posture relevant to CIRKITT
+### 3.5 Safety posture relevant to cirKITT
 
-1. Cirkitt modules import no serial, command or device path; enforced by `CirkittStaticSafetyTests`
+1. cirKITT modules import no serial, command or device path; enforced by `CirkittStaticSafetyTests`
    (`tests/unit/test_cirkitt_checks.py:277-291` on main).
 2. Gap found: `LaunchSafetyTests` (`tests/unit/test_link_debug.py:478-532`) checks process starts and
    signals only in `VIEWER_MODULES`, which excludes every `cirkitt_*.py` module, although
@@ -138,11 +138,11 @@ exist as deployment scaffolding. CIRKITT uses no MQTT and does not need it.
    `kitt_admin.py` (Console `dev`, PAM sudo). The writes reachable through the tab go only to
    `services/data/cirkitt/draft` and to export folders outside any git tree.
 
-## 4. Material findings for CIRKITT
+## 4. Material findings for cirKITT
 
 Severity as verified. Full list with corrections in the appendix, section C.
 
-### 4.1 CIRKITT-owned files
+### 4.1 cirKITT-owned files
 
 1. `docs/cirkitt-designer.md:3` says "design only, nothing built"; 13 modules are on main. Stale.
 2. `docs/cirkitt-designer.md:289-292` says lamp pins 22/23 and `mega_io` not on main; both are out of date.
@@ -161,7 +161,7 @@ Severity as verified. Full list with corrections in the appendix, section C.
     `CirkittStaticSafetyTests.MODULES` must be kept in step by hand. The new test fails if a
     `cirkitt_*.py` file is missing from `MODULES`.
 
-### 4.2 Shared data and interfaces CIRKITT depends on
+### 4.2 Shared data and interfaces cirKITT depends on
 
 1. `hardware/wiring/inventory.toml:106-136` puts the PCA9685 signal drivers on Mega D20/D21;
    `kitt-system.toml:489-496` and `kitt/layouts/oval-4x8/block_signals.toml` put them on Pi I2C bus 1.
@@ -171,18 +171,18 @@ Severity as verified. Full list with corrections in the appendix, section C.
 4. `hardware/wiring/inventory.toml:205` note on lamp pins 22/23 is stale (file now says 31/32/33).
 5. RFID wire pin 17 vs 19 unresolved (`firmware/arduino/kitt_mega/README.md:31-35`).
 6. `supervised_drive.py:126-128,313-315` records a wiring short (B5 with T3/T4 closed, B6 with T3/T4
-   thrown). A Cirkitt ERC rule could detect this once the turnout wiring is modelled.
-7. Format contracts that a Cirkitt writer must not break: `tests/unit/test_kitt_mega_sketch.py:128-143`
+   thrown). A cirKITT ERC rule could detect this once the turnout wiring is modelled.
+7. Format contracts that a cirKITT writer must not break: `tests/unit/test_kitt_mega_sketch.py:128-143`
    (devices with `spec`, link labels naming pins 24/17 and lamp pins), `tests/unit/test_link_xref.py:84-93`
    (references land on `id = ` or `label = ` lines), `tests/unit/test_link_system.py:70-79` (committed
    SVGs current under `link_system --check`).
-8. `link_system.py:30,200-202` imports `cirkitt_wire`: the System and Wiring tabs depend on a Cirkitt
-   module. PR 120 adds more Cirkitt fields to this shared parser.
+8. `link_system.py:30,200-202` imports `cirkitt_wire`: the System and Wiring tabs depend on a cirKITT
+   module. PR 120 adds more cirKITT fields to this shared parser.
 9. `hardware/schematics/README.md:8-44` claims to be the authoritative electrical design with no files
-   in the folder; the CIRKITT model is `hardware/wiring` plus `hardware/parts`.
+   in the folder; the cirKITT model is `hardware/wiring` plus `hardware/parts`.
 10. `hardware/bom/parts.csv:1-3` is a commented stub that Build output is meant to replace.
 
-## 5. Open CIRKITT pull requests
+## 5. Open cirKITT pull requests
 
 All are proposed work by earlier sessions on the owner's account. This contributor has not modified,
 rebased or merged any of them.

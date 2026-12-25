@@ -1,4 +1,4 @@
-"""Tests for Cirkitt Designer's drawing (cirkitt_scene.py) and the tab's non-GTK parts
+"""Tests for cirKITT Designer's drawing (cirkitt_scene.py) and the tab's non-GTK parts
 (cirkitt_gui.py: the PNG render, fitting, the Simulate list). No window, no hardware."""
 
 import importlib.util
@@ -115,7 +115,7 @@ class TabPartsTests(unittest.TestCase):
     def test_simulate_list_with_bad_settings_and_an_unreadable_inventory(self) -> None:
         rows = cgui.simulate_rows(ls.load_system(), cm.load_wiring(), None, {}, "the defaults", "s.toml: bad",
                                   inventory_error="bad TOML at line 3")
-        self.assertEqual(rows[0][:3], (ce.ERROR, "Cirkitt settings", "settings file"))
+        self.assertEqual(rows[0][:3], (ce.ERROR, "cirKITT settings", "settings file"))
         self.assertEqual([r[2] for r in rows if r[2] == "threshold checks"], ["threshold checks"])
         inventory = [r for r in rows if r[2] == "inventory"]
         self.assertEqual(len(inventory), 1)
@@ -220,8 +220,8 @@ class SettingsInSimulateTests(unittest.TestCase):
         self.assertTrue(model.thresholds().endswith("No threshold verdicts until it is fixed or removed."))
         rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
                                  model.settings_source, model.settings_error)
-        self.assertEqual(rows[0][:3], (ce.ERROR, "Cirkitt settings", "settings file"))
-        graded = [r for r in rows if r[1] != "Cirkitt settings" and r[0] in (cc.OK, cc.WARN, cc.FAIL)
+        self.assertEqual(rows[0][:3], (ce.ERROR, "cirKITT settings", "settings file"))
+        graded = [r for r in rows if r[1] != "cirKITT settings" and r[0] in (cc.OK, cc.WARN, cc.FAIL)
                   and r[2] in ("wire current", "wire voltage drop", "supply load", "voltage drop")]
         self.assertEqual(graded, [])
         self.assertEqual([r[0] for r in rows if r[2] == "threshold checks"], [cc.CANNOT])
@@ -261,11 +261,11 @@ class SettingsInSimulateTests(unittest.TestCase):
         graded = {r.verdict for r in cc.run_checks(system).results}
         self.assertTrue({cc.OK, cc.WARN, cc.FAIL} <= graded)
         rows = gui.simulate_rows(system, w, None, {}, "the defaults", "s.toml: bad")
-        rest = [(cc.CANNOT, "Cirkitt settings", "threshold checks",
+        rest = [(cc.CANNOT, "cirKITT settings", "threshold checks",
                  "Not run: the settings file was not used. Fix it or remove it.")]
         rest += [(f.level, f.subject, f.rule, f.text) for f in ce.run_erc(w)]
         rest += [(f.level, f.subject, f.rule, f.text) for f in cinv.run(w, None)]
-        self.assertEqual(rows, [(ce.ERROR, "Cirkitt settings", "settings file", "s.toml: bad")]
+        self.assertEqual(rows, [(ce.ERROR, "cirKITT settings", "settings file", "s.toml: bad")]
                          + sorted(rest, key=lambda row: gui.VERDICT_ORDER.get(row[0], 99)))
 
     def test_status_line_names_a_refused_file(self):

@@ -1,8 +1,8 @@
 """KITT's device inventory: every sensor, servo, light, controller and board, its stage, and its pins.
 
 Data: ``hardware/wiring/inventory.toml`` (design: docs/inventory.md). It is KITT's pin ASSIGNMENT table
-(docs/sensor-pins.md) and sits beside Cirkitt Designer's model: ``device`` names a device in
-``hardware/wiring/kitt-system.toml``, ``place`` a Cirkitt ``[[place]]``, ``part`` a parts-library file.
+(docs/sensor-pins.md) and sits beside cirKITT Designer's model: ``device`` names a device in
+``hardware/wiring/kitt-system.toml``, ``place`` a cirKITT ``[[place]]``, ``part`` a parts-library file.
 
     python3 -m services.pi_services.kitt_inventory            # the whole report
     python3 -m services.pi_services.kitt_inventory --pins     # the Mega pin map only
@@ -39,7 +39,7 @@ STAGE_LABELS = {
     "tested": "tested, not confirmed working",
     "confirmed": "confirmed working",
 }
-# The Cirkitt Designer panel where a device at this stage is worked on (docs/cirkitt-designer.md).
+# The cirKITT Designer panel where a device at this stage is worked on (docs/cirkitt-designer.md).
 STAGE_PANEL = {"planned": "Design", "acquired": "Design", "installed": "Build", "tested": "Test",
                "confirmed": "LIVE"}
 NEEDS_EVIDENCE = ("tested", "confirmed")
@@ -688,7 +688,7 @@ def stage_counts(inv: Inventory) -> List[Tuple[str, int, str]]:
 
 
 def device_rows(inv: Inventory) -> List[Dict[str, object]]:
-    """One plain row per item, most advanced stage first, for a table (Cirkitt's Devices & pins view)."""
+    """One plain row per item, most advanced stage first, for a table (cirKITT's Devices & pins view)."""
     inv = inv.active()
     rows = []
     for item in sorted(inv.items, key=lambda i: (-STAGES.index(i.stage), i.id)):
@@ -792,7 +792,7 @@ def report(inv: Inventory, system: Optional[ls.System] = None, sketch_text: Opti
     out: List[str] = ["KITT device inventory (hardware/wiring/inventory.toml)", ""]
     out.append("Stages (devices / units):")
     for stage, n, units in stage_counts(inv):
-        out.append(f"  {STAGE_LABELS[stage]:32} {n:3} / {units:6}  Cirkitt: {STAGE_PANEL[stage]}")
+        out.append(f"  {STAGE_LABELS[stage]:32} {n:3} / {units:6}  cirKITT: {STAGE_PANEL[stage]}")
     out.append(f"  {'total':32} {len(inv.items):3} / {_units(inv.items)}")
     out.append("Procurement (details: --shopping):")
     for state, n, units in procurement_counts(inv):

@@ -32,10 +32,10 @@ class TabTests(unittest.TestCase):
 
     def test_developer_tabs(self) -> None:
         """Test & routes is a developer tab (owner, 2026-12-12: the test lap tab "should only be in dev mode").
-        Cirkitt Designer is a developer tab too (D-217)."""
+        cirKITT Designer is a developer tab too (D-217)."""
         self.assertEqual(lad.DEVELOPER_TABS, ("test", "cirkitt"))
         self.assertEqual(lad.ADMIN_TABS, ("users", "roster"))
-        self.assertEqual(lad.TAB_TITLES["cirkitt"], "Cirkitt Designer")
+        self.assertEqual(lad.TAB_TITLES["cirkitt"], "cirKITT Designer")
         admin = lad.visible_tabs(True)
         self.assertNotIn("test", admin)                                  # admin mode no longer shows it
         self.assertIn("users", admin)
@@ -51,7 +51,7 @@ class TabTests(unittest.TestCase):
         self.assertIn("admin mode", lad.check_tab_arg("users", False, False))
 
     def test_cirkitt_tab_only_in_developer_mode(self) -> None:
-        """D-217 (owner, 2026-12-19): the Cirkitt Designer tab needs developer mode; --cirkitt-preview no
+        """D-217 (owner, 2026-12-19): the cirKITT Designer tab needs developer mode; --cirkitt-preview no
         longer shows it."""
         # Off: hidden in normal mode, in admin mode and while a lap runs.
         for admin, lap in ((False, False), (True, False), (False, True), (True, True)):
@@ -115,18 +115,18 @@ class TabTests(unittest.TestCase):
         save = Fake()
         ceg.EditorBar._save(save)
         self.assertEqual(len(save.said), 1)
-        self.assertIn("save the Cirkitt draft", save.said[0][0])
+        self.assertIn("save the cirKITT draft", save.said[0][0])
         self.assertIn("D-497", save.said[0][0])
         self.assertTrue(save.said[0][1])
         patch = Fake()
         ceg.EditorBar._export(patch)
-        self.assertIn("export the Cirkitt draft as a patch", patch.said[0][0])
+        self.assertIn("export the cirKITT draft as a patch", patch.said[0][0])
         self.assertIn("D-497", patch.said[0][0])
         model = cgui.Model(cgui.ls.DEFAULT_SYSTEM)
         self.assertEqual(cgui.build_export_check(model), (True, ""))
         allowed, why = cgui.build_export_check(model, guard)
         self.assertFalse(allowed)
-        self.assertIn("export the Cirkitt build files", why)
+        self.assertIn("export the cirKITT build files", why)
         self.assertIn("D-497", why)
 
     def test_cirkitt_preview_flag_is_ignored(self) -> None:

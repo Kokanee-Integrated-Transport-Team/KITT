@@ -1,4 +1,4 @@
-"""Tests for Cirkitt's circuit solver (cirkitt_mna.py) against results worked out by hand.
+"""Tests for cirKITT's circuit solver (cirkitt_mna.py) against results worked out by hand.
 Text only, no hardware."""
 
 import math

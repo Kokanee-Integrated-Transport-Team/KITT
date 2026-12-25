@@ -270,7 +270,7 @@ The `kitt_mega` start-up order and `READY` line then name ch 14 and ch 15 for li
   sketch (which would make `mega_feed` reset the Mega), only changed channels written, and a failed write
   reported as `FAULT lights 0x46 <reason>` (never `ERR`, which KITT LINK reads as an RFID error).
 - **Mega budget:** only I2C and OE are used, so no Mega output current and no Mega pins beyond those.
-- **Supplies in Cirkitt's model** (Cirkitt PR 98): the board's VDD and the LEDs run off `psu_acc` ("5 V driver and servo supply");
+- **Supplies in cirKITT's model** (cirKITT PR 98): the board's VDD and the LEDs run off `psu_acc` ("5 V driver and servo supply");
   the Mega's own supply is `psu_mega` (planned, input to confirm). Light 1 runs off `psu_mega`. The model keeps
   the Mega on USB power until the swap is recorded as done.
 
@@ -304,8 +304,8 @@ on top. The LED diameter
 ## Not done yet
 
 - For the superseded 0x46 design only: which PCA9685 breakout to buy (its series resistors and any OE pull-down; a breakout that pulls OE low
-  needs about a 1 kΩ pull-up, or its pull-down removed). Then the wiring in Cirkitt (`test-track.toml`, after
-  Cirkitt PR 96 places the Mega and the BD20).
+  needs about a 1 kΩ pull-up, or its pull-down removed). Then the wiring in cirKITT (`test-track.toml`, after
+  cirKITT PR 96 places the Mega and the BD20).
 - Superseded by D-421, not the way forward: `kitt_mega` support and the `mega_feed` hook, written by the Mega
   Firmware session in PR 139 (its branch `feature/kitt-mega-block-lights` is kept) (0x46, OE D4,
   `READY ... lights 0x46:0,...,0x46:11 pilost 0x46:12,0x46:13 megalost 0x46:14,0x46:15 lights_oe 4`;

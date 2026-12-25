@@ -1,4 +1,4 @@
-"""Cirkitt Designer's electrical rules check (ERC) over KITT's wiring files.
+"""cirKITT Designer's electrical rules check (ERC) over KITT's wiring files.
 
 Checks the nets that the wires make (cirkitt_model.py), in the spirit of KiCad's ERC, with each
 pin's electrical type from the parts library:
@@ -968,7 +968,7 @@ def run_erc(wiring: cm.Wiring) -> List[Finding]:
 def render(wiring: cm.Wiring, findings: List[Finding], nets: bool = False) -> str:
     counts = " · ".join(f"{level} {sum(1 for f in findings if f.level == level)}" for level in LEVELS)
     placeholder = sum(1 for w in wiring.wires if w.status == ls.PLACEHOLDER)
-    lines = [f"Cirkitt Designer: electrical rules check ({', '.join(wiring.files) or 'no wiring files'})",
+    lines = [f"cirKITT Designer: electrical rules check ({', '.join(wiring.files) or 'no wiring files'})",
              f"{len(wiring.places)} parts placed, {len(wiring.wires)} wires ({placeholder} placeholder), "
              f"{len(wiring.nets())} nets. Advice only. Nothing here was measured on the layout.",
              counts, ""]

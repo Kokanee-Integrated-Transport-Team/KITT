@@ -303,7 +303,7 @@ full-layout checklist (N12).
 | X7 | Semi-auto speed zones ignored | Developer, switch | debug ignores them always | |
 | X8 | Override the occupancy HALT for the locos driven here (CONFIRM) | Developer | debug + CONFIRM (D3) | |
 | X9 | Edit layout settings from KITT LINK (speed zones and other `kitt/layouts/*` settings) | Developer, when built | not built; done by editing files today | |
-| X10 | See the Cirkitt Designer tab (wiring IDE, branch `docs/cirkitt-designer`) | Developer | not built. It commands no hardware | |
+| X10 | See the cirKITT Designer tab (wiring IDE, branch `docs/cirkitt-designer`) | Developer | not built. It commands no hardware | |
 | X11 | Edit the wiring model (`hardware/wiring/*.toml`, `hardware/parts/*.toml`), saved as a draft for a PR | Developer | not built | |
 | X12 | Record passive commissioning results: `verified = <date>` on a wire; `commissioned` and its date on a detector in `occupancy.toml` | Developer, logged strict | not built (`docs/commissioning.md` today). Not a bypass, but a commissioned detector is trusted for CLEAR, which lets automation use a block (N11), so it needs the higher level and a record | decided 2026-12-11 (Q9) |
 | X13 | **Enter a block known to be occupied**, for locos driven by hand in this window, only in a test that involves no other component (no fridge, lift or elevator) | Developer, switch ON by default; switching it off asks the Pi password once per developer session; each entry waits for a warning and a typed reason, logged first | refused in every mode (N9 before 2026-12-11) | decided 2026-12-11 (Q2); narrowed 2026-12-19 (D-241) |
@@ -495,7 +495,7 @@ recommendation. Mark each **Keep**, **Change** or a note.
 | D12 | **Debug may release a beer train mid-order** with a warning and CONFIRM (2026-12-11) | (this split changes it) | **Change:** move it to admin (A7). It ends KITT's control of an order; it lifts no safety rule. The warning and CONFIRM stay | **Keep (Q7):** stays in developer mode (X15) |
 | D13 | **Full control password = the Pi's own login password** (2026-12-10); any Pi user today | (A10 adds a group) | **Change:** also require the Pi's `sudo` group, so a non-admin Pi account cannot drive in full control | **Change (Q8)** |
 | D14 | Debug overrides **block reservations and the dispatcher's checks** (2026-12-10) | (the split has to place them) | Raw commands never pass through the dispatcher, so its checks do not apply to the Throttle window at all; the dispatcher's own refusals stay on (nobody). Raw `</ RESERVE>` is blocked (gap 15), so there is no raw reservation to override. The Throttle window's own block protection is N9 | |
-| D15 | Commissioning is a written procedure; an **admin** wizard was planned (`docs/commissioning.md`) | (Cirkitt Designer asks for developer) | **Developer** (X12): a commissioned detector is trusted for CLEAR, which lets automation use its block, so recording it needs the higher bar and a strict audit line. Alternative: admin with a checklist | **Developer (Q9)** |
+| D15 | Commissioning is a written procedure; an **admin** wizard was planned (`docs/commissioning.md`) | (cirKITT Designer asks for developer) | **Developer** (X12): a commissioned detector is trusted for CLEAR, which lets automation use its block, so recording it needs the higher bar and a strict audit line. Alternative: admin with a checklist | **Developer (Q9)** |
 
 ## 7. Build plan (small PRs, each ending in a pull request)
 
@@ -563,5 +563,5 @@ from KITT (only DecoderPro stays on the Pi, for programming decoders).
    - the pinned tests keep pinning the approved sets, and the widened path gets its own tests;
    - whether the always-blocked raw commands (N8) are included is decided there.
 
-Steps 1-8 widen no allowlist, arm nothing and leave the drive's limits as they are. The Cirkitt
+Steps 1-8 widen no allowlist, arm nothing and leave the drive's limits as they are. The cirKITT
 Designer tab (X10-X12) is built by its own session against the levels from step 3.

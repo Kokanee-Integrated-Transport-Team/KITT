@@ -1,4 +1,4 @@
-# Parts library (Cirkitt Designer)
+# Parts library (cirKITT Designer)
 
 One TOML file per part: its pins and the electrical facts the checks need, with the source of
 each fact. Read by `services/pi_services/cirkitt_model.py`; design in `docs/cirkitt-designer.md`.
@@ -24,7 +24,7 @@ each fact. Read by `services/pi_services/cirkitt_model.py`; design in `docs/cirk
 - `candidate = true` for a part not chosen yet: its title says CANDIDATE and its first note says why.
 - `generic = true` for parts with no single source (LED, resistor, DC supply, track): their values
   live on the place.
-- Optional, read by the checks in `tests/unit/test_hardware_parts.py` (Cirkitt's loader ignores them):
+- Optional, read by the checks in `tests/unit/test_hardware_parts.py` (cirKITT's loader ignores them):
   `[mechanical]` (`size_mm`, `origin`, `holes = [{ x, y, d }]` in mm, `hole_notes`), `[[connectors]]`
   (`id`, `kind`, `pins` in physical order), and on pins `connector` + `position` (the pad on that
   connector, for a later KiCad export), `port`, `mcu_pin`, `functions` (datasheet names), `arduino`, `bcm`, and `xy` (pad centre in mm, in the part's `[mechanical] origin`).

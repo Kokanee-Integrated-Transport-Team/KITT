@@ -77,15 +77,15 @@ Size the districts and boosters for 100 ft and leave room to add districts for t
 - **Reversing loops and wyes,** if the track plan has any, each need an auto-reverser (or a booster
   output set up for reversing). `occupancy.toml` already supports `reversing_sections`.
 - **Bus and feeders.** Run a heavy twisted bus along each district, with short feeders to every
-  piece of rail. Cirkitt's checks already flag 22 AWG feeders as marginal at 4 ft and failing at 6 ft
-  (docs/cirkitt-designer.md). Every block gets Cirkitt's predicted "quarter test", and then the real
+  piece of rail. cirKITT's checks already flag 22 AWG feeders as marginal at 4 ft and failing at 6 ft
+  (docs/cirkitt-designer.md). Every block gets cirKITT's predicted "quarter test", and then the real
   one: a coin across the rails must trip that district's protection.
 - **Programming track:** stays on the CSB1's output B, at a spot the owner chooses near the enclosure.
-- **Cirkitt Designer (answered 2026-12-12):** the wiring model can already describe a district: the
+- **cirKITT Designer (answered 2026-12-12):** the wiring model can already describe a district: the
   booster as a place whose part drives DCC, the bus as a chain of wires between terminal strips (each
   segment with its gauge and length), feeders from each terminal strip to its rail section, and each
   block's trains as a load. The per-wire checks and the solver then give gauge, voltage drop and
-  current out to the far end of a run. Three gaps are on Cirkitt's list:
+  current out to the far end of a run. Three gaps are on cirKITT's list:
   - rail resistance per metre, measured on the layout or taken from a cited source, never guessed;
   - a "coin across the rails at X" short test over the whole path, compared with the booster's
     trip current (at least twice the trip);
@@ -107,7 +107,7 @@ sits at its assigned block.
 - **One detector per block:** one BD20 per block, on the red feeder (D-213, which supersedes the earlier
   rule that only the black wire wraps through the BD20), read by that block's board (type open, section 6).
   Double rail gaps at every block boundary (D-214). The BD20 is rated for boosters up to 12 A. Long blocks can false-trigger and need a
-  desensitising resistor. Cirkitt already checks BD20 turns against booster size.
+  desensitising resistor. cirKITT already checks BD20 turns against booster size.
 - **Block length (OWNER, once the track plan arrives):** each block needs to hold the longest train
   that must stop in it, plus stopping distance. That includes the beer trains with their momentum and
   the longest freight with 645 and 688.
@@ -348,7 +348,7 @@ unit's lap logs.
   compressor start doesn't dip them.
 - **Central or local supplies (OWNER, once the outlet positions are known):** either supplies at each
   hut plugged into nearby outlets (short low-voltage runs, more outlets used), or a central supply
-  with a distributed DC bus and local converters (fewer outlets, heavier wire). Cirkitt's gauge and
+  with a distributed DC bus and local converters (fewer outlets, heavier wire). cirKITT's gauge and
   voltage-drop checks settle the wire sizes for either.
 - **Pi shutdown (OWNER):** a small UPS for the Pi, so a power cut doesn't corrupt its SD card or
   storage. EX-RAIL stays safe with the Pi offline either way.
@@ -406,7 +406,7 @@ to `kitt/layouts/oval-4x8/`, with the same files. Name it when the floor plan ar
 | `block_signals.toml` | The full connection list, the signal heads and the drivers per hut |
 | `occupancy.toml` | Every detector (uncommissioned), RFID readers and direction pairs, reversing sections, an IR foul sensor per turnout, siding IR, parking siding |
 | `diagram.toml` / track map | The KITT LINK track map has to show 20-plus blocks in its quadrant. **ASK KITT LINK app:** zoom or pan, or a per-district view |
-| Cirkitt wiring | A full-layout pin-level file included from `kitt-system.toml`, next to `test-track.toml`, plus district and hut groupings |
+| cirKITT wiring | A full-layout pin-level file included from `kitt-system.toml`, next to `test-track.toml`, plus district and hut groupings |
 | `inventory.toml` | Rows per board and per hut (section 6) |
 
 - **Which layout is live (OWNER):** KITT needs one clear setting naming the active layout folder, so
@@ -442,11 +442,11 @@ From CLAUDE.md, docs/SAFETY.md, docs/commissioning.md and the permission-modes d
 
 1. The layout model in KITT's existing formats (section 11): blocks, turnouts, districts, connections
    and occupancy placeholders, checked with the existing validators (`dispatch_map`,
-   `block_signals validate`, Cirkitt's ERC).
+   `block_signals validate`, cirKITT's ERC).
 2. A power budget against the actual outlets and breakers (section 7), as a table: load, supply, outlet,
    circuit, amps, and percentage of the 80% limit.
 3. A placement plan for the control enclosure and the block controller huts, with bus and booster run
-   lengths for Cirkitt's checks.
+   lengths for cirKITT's checks.
 
 Each goes to the owner for decision. Nothing here is wired, flashed or powered.
 
@@ -474,7 +474,7 @@ Each goes to the owner for decision. Nothing here is wired, flashed or powered.
 |---|---|---|
 | Block Controller Hut | Bus, addressing, report format; silent or unplugged = UNKNOWN; two RFID inputs; lamp supply | 2-6 |
 | Hardware Architecture & Pin Map | `inventory.toml` with many boards; per-hut pin template | 6 |
-| Cirkitt Designer | District-level model; full-layout wiring file next to `test-track.toml` | 1, 11 |
+| cirKITT Designer | District-level model; full-layout wiring file next to `test-track.toml` | 1, 11 |
 | Train Detection | BD20 or a self-reporting detector at 20-plus blocks | 2 |
 | Equipment Tags | Tag numbers held in the roster | 3 |
 | Block Controller Hut, Pin Map | Per-hut turnout pin plan | 4 |
