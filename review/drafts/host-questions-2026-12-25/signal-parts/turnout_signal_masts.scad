@@ -4,6 +4,7 @@
 // Export one part:  openscad -D 'part="housing2"' -o housing2.stl turnout_signal_masts.scad
 // Parts: housing1 housing2 cover1 cover2 mast_high mast_low foot base a_plate   (print orientation)
 //        led board resistors resistors3 a_paint   (pictures only)     check = overlaps in the assembled masts (must be empty)
+// Shelf: drill a 12 mm hole under each foot, so the cable tie sits inside it. Print the masts with a 5 mm brim.
 // Units: mm.
 part = "housing2";
 $fn = 64; eps = 0.01;
@@ -73,7 +74,7 @@ module a_plate() {                        // flat plate with a raised A and a cl
     }
 }
 module led() { cylinder(d = led_rim_d, h = led_rim_t); cylinder(d = led_d, h = led_len - led_d / 2); translate([0, 0, led_len - led_d / 2]) sphere(d = led_d); }
-module board() { translate([-5.2, -8.2, 0]) cube([10.4, 16.4, 1.2]); }
+module board() { difference() { translate([-6.2, -9.2, 0]) cube([12.4, 18.4, 1.2]); for (s = [-1, 1]) translate([0, s * 8.4, -1]) cylinder(d = 1.2, h = 4); translate([-6.3, -3.5, -1]) cube([1.9, 7, 4]); } }   // rests on the lip of the base; notch for the wires
 module resistors(n = 6) { for (i = [0 : n - 1]) translate([0, (i - (n - 1) / 2) * 2.54, 2.4]) rotate([0, 90, 0]) { cylinder(d = 2.2, h = 6, center = true); cylinder(d = 0.6, h = 9, center = true); } }
 
 module leds(n) { for (s = [0 : n - 1], i = [0 : 2]) translate([0, cav - led_rim_t, lens_z(s, i)]) rotate([-90, 0, 0]) led(); }
@@ -85,7 +86,8 @@ module mast_check(n, e) {                 // any solid left here = two parts wan
     intersection() { housing(n); cover(n); }
     intersection() { housing(n); leds(n); }
     intersection() { cover(n); leds(n); }
-    intersection() { translate([0, 0, z0 + 3.2]) { board(); resistors(); } translate([0, 0, z0]) foot(); }
+    intersection() { translate([0, 0, z0 + lip_h]) { board(); resistors(); } translate([0, 0, z0]) foot(); }
+    intersection() { translate([0, 0, z0 + lip_h]) { board(); resistors(); } base(); }
 }
 if (part == "housing1") rotate([90, 0, 0]) housing(1);
 if (part == "housing2") rotate([90, 0, 0]) housing(2);
@@ -98,6 +100,13 @@ if (part == "base") base();
 if (part == "a_plate") a_plate();
 if (part == "led") led();
 if (part == "board") board();
+// cutaway for the wiring picture, in assembled position: everything behind the middle (y < 0) is taken off
+module back_off(h) { difference() { children(); translate([-60, -60, -1]) cube([120, 60, h]); } }
+if (part == "cut_housing2") difference() { housing(2); translate([-2.1, -1, -1]) cube([4.2, 1 + mast_y - 0.3, sock_h + 1.01]); }
+if (part == "cut_mast") back_off(80) mast(expo_high);
+if (part == "cut_foot") back_off(40) foot();
+if (part == "cut_base") back_off(40) base();
+if (part == "cut_shelf") back_off(40) difference() { translate([-26, -30, 0]) cube([52, 60, 9]); translate([0, 0, -1]) cylinder(d = 12, h = 12); }
 if (part == "resistors") resistors();
 if (part == "resistors3") resistors(3);
 if (part == "a_paint") mirror([1, 0, 0]) translate([0, 0, 0.1]) linear_extrude(0.5) text("A", size = 5.9, halign = "center", valign = "center", font = "Arial:style=Bold");  // the letter, painted black

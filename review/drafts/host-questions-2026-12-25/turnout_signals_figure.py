@@ -3,6 +3,7 @@
 import io, os, sys
 R, Y, G, O = '#ff2a36', '#ffc21a', '#19d267', '#55575b'
 INK, MUTE, BLUE, TRACK = '#2b2c30', '#6c6d6f', '#0000dd', '#2b2c30'
+LIGHT = '#8485dd'
 o = []
 
 
@@ -39,9 +40,15 @@ def caption(x, y, lines, rule):
     text(x, y + len(lines) * 15 + 1, f'Rule {rule}', z=12.5, c=MUTE)
 
 
-def arrow(x1, x2, y):
-    d = 9 if x2 > x1 else -9
-    o.append(f'<path d="M{x1} {y}H{x2}M{x2 - d} {y - 5.5}L{x2} {y}L{x2 - d} {y + 5.5}" stroke="{BLUE}" stroke-width="2.4" fill="none"/>')
+def arrow(x1, x2, y, c=BLUE, w=2.4):
+    d = 10 if x2 > x1 else -10
+    o.append(f'<path d="M{x1} {y}H{x2 - d * .8}" stroke="{c}" stroke-width="{w}" fill="none"/><path d="M{x2} {y}L{x2 - d} {y - 3.2}V{y + 3.2}Z" fill="{c}"/>')
+
+
+def travel(x, y, right, above):
+    """Direction of travel: a short light arrow nearest the track, its label stacked on it. (x, y) = arrow centre."""
+    arrow(x - 22 if right else x + 22, x + 22 if right else x - 22, y, LIGHT, 2)
+    text(x, y - 11 if above else y + 20, 'direction of travel', z=13, c=LIGHT)
 
 
 def stop(x, y, h=11):
@@ -52,14 +59,14 @@ def card(x, y, w, h):
     o.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="#f7f7f9" stroke="#d9dade"/>')
 
 
-W, H = 1100, 940
+W, H = 1100, 966
 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="D-DIN, Bahnschrift, Segoe UI, Arial, sans-serif"><title>KITT turnout signals</title><rect width="{W}" height="{H}" fill="#fff"/>')
 text(30, 40, 'TURNOUT SIGNALS', 'start', 24, 400, MUTE)
 text(30, 64, 'Each signal has only the lights it needs. A red mark on the track is where the train stops. Not to scale.', 'start', 15)
 
 card(30, 84, 560, 122)
 text(46, 108, 'The lights follow CROR', 'start', 15, 600)
-for i, t in enumerate(('CROR is the Canadian Rail Operating Rules, the rule book from Transport Canada for', 'running trains in Canada. Its signals tell the driver how fast to go: normal speed, slow', 'or stop. The rule number is under each light. Rays mean the light flashes. A signal', 'with no lights on means stop (rule 27).')):
+for i, t in enumerate(('CROR is the Canadian Rail Operating Rules, the rule book from Transport Canada for', 'running trains in Canada. Its signals tell the driver how fast to go. KITT uses four:', 'normal speed, slow, creep and stop. The rule number is under each light. Rays mean', 'the light flashes. A signal with no lights on means stop (rule 27).')):
     text(46, 130 + i * 18, t, 'start', 13.5)
 
 # the turnout
@@ -71,16 +78,16 @@ text(1056, SY - 13, 'siding', 'end', 15, 600)
 text(498, MY - 14, 'turnout', z=14)
 stop(372, MY); stop(690, MY); stop(690, SY)
 sets(372, MY + 15, 'gr', .62); text(392, MY + 50, 'Entry signal', 'start', 15, 600, BLUE)
-arrow(215, 335, MY + 24); text(48, MY + 29, 'direction of travel', 'start', 13, 400, BLUE)
+travel(110, MY + 21, True, False)
 sets(690, MY - 66, 'r', .62, plate=True); text(708, MY - 42, 'Main signal', 'start', 15, 600, BLUE)
-arrow(905, 820, MY - 24); text(911, MY - 19, 'direction of travel', 'start', 13, 400, BLUE)
+travel(900, MY - 21, False, True)
 sets(690, SY + 15, 'r', .62, low=True); text(708, SY + 38, 'Siding signal', 'start', 15, 600, BLUE)
-arrow(905, 820, SY + 24); text(911, SY + 29, 'direction of travel', 'start', 13, 400, BLUE)
+travel(900, SY + 21, False, False)
 
 # entry
 card(30, 436, 560, 206)
 text(46, 460, 'Entry signal: two ways to go, two sets', 'start', 15, 600)
-for x, l, c, r in ((66, 'rr', ('Stop',), 439), (142, 'gr', ('Main: go',), 405), (240, 'yr', ('Main: go, ready', 'to stop at the', 'next signal'), 411), (344, 'yy', ('Main: go, slow', 'at the next', 'signal'), 409), (436, 'rg', ('Siding:', 'go slowly'), 431), (530, 'rY', ('Siding: slowly,', 'ready to stop at', 'the next signal'), 435)):
+for x, l, c, r in ((66, 'rr', ('Stop',), 439), (142, 'gr', ('Main: go',), 405), (240, 'yr', ('Main: go, ready', 'to stop at the', 'next signal'), 411), (344, 'yy', ('Main: go, slow', 'at the next', 'signal'), 409), (436, 'rg', ('Another line,', 'like wellness:', 'go slowly'), 431), (530, 'rY', ('Siding: slowly,', 'ready to stop at', 'the next signal'), 435)):
     sets(x, 472, l, .66)
     caption(x, 580, c, r)
 
@@ -102,7 +109,7 @@ for x, l, c, r in ((680, 'r', ('Stop',), 439), (820, 'g', ('Go slowly',), 431), 
     caption(x, 588, c, r)
 
 # two turnouts end to end, and where that is on the layout
-card(30, 654, 520, 270)
+card(30, 654, 520, 296)
 text(46, 678, 'Two turnouts end to end', 'start', 15, 600)
 text(46, 697, 'Main: two sets, because the train can run straight on or bend off.', 'start', 13.5)
 text(46, 714, 'Siding: one low set, because every way out bends.', 'start', 13.5)
@@ -112,32 +119,36 @@ for x in (112, 323):
     stop(x, a, 8); stop(x, b, 8)
     sets(x, a - 60, 'rr', .4); sets(x, b + 10, 'r', .4, low=True)
 text(217, a - 25, 'no room for', z=13); text(217, a - 10, 'entry signals', z=13)
-arrow(50, 92, a - 14); arrow(385, 343, a - 14)
+arrow(54, 90, a - 13, LIGHT, 2); arrow(381, 345, a - 13, LIGHT, 2)
 text(48, b + 21, 'loading', 'start', 13); text(48, b + 36, 'siding', 'start', 13)
 text(394, b + 21, 'unloading', 'end', 13); text(394, b + 36, 'siding', 'end', 13)
-K_ = .32
-mx, my = lambda x: 408 + (x - 556) * K_, lambda y: 744 + (y - 140) * K_
-o.append(f'<g transform="translate(408 744) scale({K_}) translate(-556 -140)" fill="none" stroke-width="9"><path stroke="#b9babf" stroke-dasharray="14 9" d="M734 296Q760.5 296 760.5 270V167.6Q760.5 147.5 780.6 147.5H871Q891.4 147.5 891.4 167.6V318"/>'
-         '<path stroke="#6c6d6f" d="M608 296H871Q891.4 296 891.4 316V450Q891.4 469.8 871 469.8H586Q568 469.8 568 452V336Q568 296 608 296Z"/><path stroke="#6c6d6f" d="M891.4 330C891.4 340 871 343 871 353V361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409V417C871 427 891.4 430 891.4 440"/></g>')
+K_ = .36
+mx, my = lambda x: 402 + (x - 556) * K_, lambda y: 736 + (y - 140) * K_
+o.append(f'<g transform="translate(402 736) scale({K_}) translate(-556 -140)" fill="none" stroke-width="9"><path stroke="#b9babf" stroke-dasharray="14 9" d="M734 296Q760.5 296 760.5 270V167.6Q760.5 147.5 780.6 147.5H871Q891.4 147.5 891.4 167.6V318"/>'
+         '<path stroke="#6c6d6f" d="M608 296H871Q891.4 296 891.4 316V450Q891.4 469.8 871 469.8H586Q568 469.8 568 452V336Q568 296 608 296Z"/><path stroke="#6c6d6f" d="M891.4 330C891.4 340 871 343 871 353V361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409V417C871 427 891.4 430 891.4 440"/>'
+         # the full turnouts at places 1 and 2, all legs
+         '<g stroke="#2b2c30" stroke-width="9" stroke-linecap="round"><path d="M891.4 250V346"/><path d="M856 296H871Q891.4 296 891.4 316"/><path d="M891.4 330C891.4 340 871 343 871 353"/><path d="M891.4 366V404"/><path d="M871 361C871 371 891.4 374 891.4 384M891.4 386C891.4 396 871 399 871 409"/></g></g>')
 for n, y, dy in ((1, 385, 3), (2, 322, -3)):
-    o.append(f'<circle cx="{mx(891.4):.1f}" cy="{my(y):.1f}" r="2.4" fill="{BLUE}"/><circle cx="{mx(891.4) + 14:.1f}" cy="{my(y) + dy:.1f}" r="8.5" fill="{BLUE}"/>')
+    o.append(f'<circle cx="{mx(891.4):.1f}" cy="{my(y):.1f}" r="2.6" fill="{BLUE}" stroke="#fff" stroke-width="1"/><circle cx="{mx(891.4) + 14:.1f}" cy="{my(y) + dy:.1f}" r="8.5" fill="{BLUE}"/>')
     text(round(mx(891.4) + 14, 1), round(my(y) + dy + 4.2, 1), n, z=11.5, w=600, c='#fff')
 text(mx(724), my(396), 'kitchen', z=12.5)
 text(mx(655), my(222), 'wellness', z=12.5)
-for n, y, t in ((1, 888, 'Between ELEV-LOAD-01 and ELEV-UNLOAD-01, on the east side of the kitchen.'), (2, 906, 'From Phase 2: where the wellness line joins. In Phase 3: also at the wye.')):
+for n, y, t in ((1, 888, 'Between ELEV-LOAD-01 and ELEV-UNLOAD-01, on the east side of the kitchen.'), (2, 906, 'Where the wellness line joins. There the wellness line runs straight (two sets)')):
     o.append(f'<circle cx="54" cy="{y - 4.5}" r="8" fill="{BLUE}"/>'); text(54, y - .3, n, z=11.5, w=600, c='#fff'); text(68, y, t, 'start', 13)
+text(68, 922, 'and the kitchen line bends (one low set). Wellness stays red until Phase 2.', 'start', 13)
+text(68, 940, 'Phase 3: where the north sidings meet the wye, on the siding side only.', 'start', 13)
 
 # beer sidings
-card(562, 654, 190, 270)
+card(562, 654, 190, 296)
 text(578, 678, 'Beer sidings', 'start', 15, 600)
 text(578, 697, 'For the beer train only.', 'start', 13.5)
 sets(612, 712, 'rR', .66); sets(702, 755, 'R', .66, low=True)
 caption(612, 818, ('Creep in',), 438); caption(702, 818, ('Creep out',), 438)
-for i, t in enumerate(('Otherwise they show', 'stop. Each barrier arm', 'has its own signal,', 'not shown here.')):
+for i, t in enumerate(('Otherwise: stop.', 'Trains on the main see', 'the normal lights. Each', 'barrier arm has its own', 'signal, not shown here.')):
     text(578, 858 + i * 17, t, 'start', 13)
 
 # the masts
-card(764, 654, 306, 270)
+card(764, 654, 306, 296)
 text(780, 678, 'The three kinds of mast', 'start', 15, 600)
 o.append('<path d="M784 818H1050" stroke="#a4793f" stroke-width="6"/>')
 for x, l, low, t in ((826, 'gr', 0, 'entry'), (917, 'r', 0, 'main'), (1008, 'r', 1, 'siding')):
@@ -149,8 +160,8 @@ for x, l, low, t in ((826, 'gr', 0, 'entry'), (917, 'r', 0, 'main'), (1008, 'r',
     for i in range(n):
         o.append(f'<rect x="{x - n * 3.3 + i * 6.6 + 1.3:.1f}" y="799" width="4" height="10" rx="1" fill="#c99a5b"/>')
     text(x, 846, t, z=13, w=600)
-for i, t in enumerate(('Green, yellow, red: 5 mm lights.', 'One small resistor per light, in the foot.', 'Soldered at the bench, wired to the turnout box.', 'Normal turnout: 6 + 3 + 3 = 12 lights.')):
-    text(780, 866 + i * 16, t, 'start', 12.8)
+for i, t in enumerate(('5 mm lights, each with a resistor in the foot.', 'Soldered at the bench, wired to the turnout box.', 'Normal turnout: 6 + 3 + 3 = 12 lights.', 'Turnout box: one Arduino Mega, 68 usable pins.', 'Planned: 54 used, 14 spare. Lights take 16 of', 'the 54: 12 signal lights and 4 block lights.')):
+    text(780, 865 + i * 15.6, t, 'start', 12.8)
 o.append('</svg>')
 
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'turnout-signals-names.svg')
