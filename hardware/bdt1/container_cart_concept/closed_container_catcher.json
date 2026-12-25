@@ -1,0 +1,197 @@
+{
+ "lip": {
+  "x": 58.0,
+  "from_front_edge": 19.0,
+  "top_z": 4.45,
+  "above_floor": 3.83,
+  "front_edge_z": 3.79
+ },
+ "peg": {
+  "x": 34.1,
+  "wall_side_of_can_centre": 6.0,
+  "half_spacing": 30.0,
+  "first_touch_top_z": 0.51,
+  "lip_contact_top_z": 0.82,
+  "tips_over_top_z": 13.18,
+  "set_top_z": 15.2,
+  "set_above_floor_at_peg": 15.4,
+  "push_travel": 14.7,
+  "free_roll_to_lip": 1.44
+ },
+ "push": {
+  "start": [
+   40.1,
+   33.12
+  ],
+  "at_lip": [
+   41.54,
+   33.17
+  ],
+  "peak": [
+   58.0,
+   37.55
+  ],
+  "centre_moves_out": 17.9,
+  "centre_moves_up": 4.4,
+  "speed_ratio_on_lip": [
+   1.19,
+   1.48
+  ],
+  "speed_ratio_first_mm": 5.0
+ },
+ "force": {
+  "peak_total_no_friction": 2.9,
+  "peak_total_mu_0p3": 3.2,
+  "per_peg_mu_0p3": 1.6
+ },
+ "roof": {
+  "top_z": 77.7,
+  "above_hanger_top": 25.9,
+  "underside_z": 75.9,
+  "can_top_seated": 66.22,
+  "clear_seated": 9.7,
+  "can_top_peak": 70.65,
+  "clear_peak": 5.2,
+  "clear_peak_worst": 2.7,
+  "inside_height_at_seat": 75.9,
+  "inside_height_over_lip": 71.4,
+  "opening_height_over_edge": 72.9,
+  "old_container_underside": 68.0,
+  "old_clear_peak": -1.2
+ },
+ "bin": {
+  "ramp_start_z": 2.29,
+  "can_centre": [
+   118.0,
+   32.3
+  ],
+  "gap": 3.0,
+  "step_down": 1.5
+ },
+ "bin_full": {
+  "nominal_can": {
+   "meets_first_can_at": [
+    52.0,
+    37.0
+   ],
+   "below_peak": 0.55,
+   "roof_clear": {
+    "bottom stop": -0.5,
+    "switch trip (3 below)": -3.2,
+    "hard stop (6 below)": -5.8,
+    "hard stop and pegs 4 high": -9.2
+   }
+  },
+  "can_1mm_oversize": {
+   "meets_first_can_at": [
+    51.0,
+    37.3
+   ],
+   "below_peak": 0.74,
+   "roof_clear": {
+    "bottom stop": -2.0,
+    "switch trip (3 below)": -4.7,
+    "hard stop (6 below)": -7.4,
+    "hard stop and pegs 4 high": -10.8
+   }
+  }
+ },
+ "top": {
+  "land_z": 6.79,
+  "can_top_on_land": 72.99,
+  "clear_roof_flat": 2.91,
+  "gap_3.3": {
+   "min_roof_clear": 3.22,
+   "lands_on_ledge_at_x": 67.3,
+   "drop": 2.64
+  },
+  "gap_5.3": {
+   "min_roof_clear": 3.48,
+   "lands_on_ledge_at_x": 69.2,
+   "drop": 2.71
+  },
+  "gap_10.3": {
+   "min_roof_clear": 4.7,
+   "lands_on_ledge_at_x": 73.8,
+   "drop": 2.87
+  },
+  "worst_clear_can_1mm_big_land_1_high": 1.48,
+  "speed_at_pad": 0.4,
+  "rebound_cor_0p5": 0.2,
+  "speed_to_climb_lip": 0.27,
+  "energy_ratio": 1.9,
+  "energy_ratio_3_lip_before": 1.6,
+  "hole_gap_in_contact_line": 7.2,
+  "can_end_past_hole_edge_at_10_off": 14.5
+ },
+ "travel": {
+  "speed_to_leave": 0.27,
+  "run_speed": 0.03,
+  "sideways_g_to_leave_pad": 0.035
+ },
+ "shell": {
+  "volume_cm3": 129.0,
+  "mass_kg": 0.167,
+  "gondola_mass_kg": 0.165,
+  "outside": [
+   148.0,
+   77.0,
+   81.1
+  ],
+  "empty_moving_weight_N": 3.75,
+  "magnet_margin": [
+   1.6,
+   2.4
+  ]
+ },
+ "moment": {
+  "normal_full_can": 0.35,
+  "jam": {
+   "run 0.5 A": [
+    6.4,
+    120
+   ],
+   "homing 0.3 A": [
+    3.9,
+    72
+   ],
+   "hold 0.15 A": [
+    1.9,
+    36
+   ]
+  }
+ },
+ "gondola": {
+  "step_x": 56.0,
+  "step_above_floor": 2.5,
+  "ledge_edge_z": 3.79,
+  "ledge_rises_to_room": 0.73,
+  "roof_covers_x_to": 36.0,
+  "roof_underside": 75.7,
+  "can_top_peak_at_step": 69.26,
+  "can_surface_under_roof_edge": 62.5,
+  "clear_under_roof_edge": 13.2,
+  "above_can_at_peak": "open"
+ },
+ "budget": {
+  "roof_above_hanger_top": 25.9,
+  "gondola": 26.2,
+  "old_container": 20.2,
+  "clear_parked": 9.3,
+  "clear_hard_stop": 3.3,
+  "floor_underside_lowest": -3.4,
+  "gondola_floor_underside_lowest": -3.4
+ },
+ "sprung_pegs": {
+  "preload_each": 4.0,
+  "needed_each": 1.6,
+  "rate": 0.25,
+  "worst_compression": 24.7,
+  "max_force_total": 20.4,
+  "moment": 1.21,
+  "pct_of_rating": 23,
+  "installed_length": 39.0,
+  "floor_underside_to_washer_at_hard_stop": 1.8
+ },
+ "PTOP": 15.2
+}

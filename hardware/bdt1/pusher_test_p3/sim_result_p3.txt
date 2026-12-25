@@ -1,0 +1,48 @@
+== normal
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+deliver: can at the ramp end. Both plates HOME. TRAIN OK.
+deliver -> True state IDLE pos 0.9 TRAIN_OK 1 can ramp motor off 1
+== boot_mid
+recover -> True state IDLE pos 0.7 TRAIN_OK 1
+deliver: can at the ramp end. Both plates HOME. TRAIN OK.
+deliver -> True state IDLE pos 0.9 TRAIN_OK 1 can ramp motor off 1
+== nocan
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+NO CAN: light beam 1 is clear. Nothing moved.
+deliver -> False state IDLE pos 0.0 TRAIN_OK 1 can none motor off 1
+== jam
+  note: HOME found after 14.2 mm of opening, expected 28.5. Steps were lost (14.3 mm).
+CAN STUCK: beam 1 still blocked at the end of the stroke. The motor stalled in the lift (steps lost) or the can did not roll over; it is back on the car or on the plates. Plates are HOME. The train must not move until someone has 
+deliver -> False state FAULT pos 0.8 TRAIN_OK 0 can car motor off 1
+== tall
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+LIFTER JAM: IN switches not made by 10.0 mm (done). Stalled at the low current: tall can, object, derailed car, hand, or approach current too low
+deliver -> False state FAULT pos 0.8 TRAIN_OK 0 can car motor off 1
+== loose
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+PLATE NOT FOLLOWING: HOME still made at 3.3 mm on: room wall. Pinion screw loose, pin clamp slipped, motor not turning, or switch stuck
+deliver -> False state FAULT pos 0.0 TRAIN_OK 0 can car motor off 1
+== slipw
+PLATES OUT OF STEP: HOME made 2.3 mm apart (room 2.3, wall 0.0). A plate has slipped on its pins or a rack has jumped.
+PLATE NOT FOLLOWING: HOME still made at 3.3 mm on: wall. Pinion screw loose, pin clamp slipped, motor not turning, or switch stuck
+deliver -> False state FAULT pos 1.0 TRAIN_OK 0 can car motor off 1
+== stuck_home_w
+PLATES OUT OF STEP: HOME made 2.3 mm apart (room 2.3, wall 0.0). A plate has slipped on its pins or a rack has jumped.
+PLATE NOT FOLLOWING: HOME still made at 3.3 mm on: wall. Pinion screw loose, pin clamp slipped, motor not turning, or switch stuck
+deliver -> False state FAULT pos 1.0 TRAIN_OK 0 can car motor off 1
+== wire_cw
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+PLATES OUT OF STEP: only one IN switch made by 10.0 mm (room 8.57649, wall None): a plate has slipped, or a switch or wire has failed
+deliver -> False state FAULT pos 0.8 TRAIN_OK 0 can car motor off 1
+== beam2dead
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+CAN LOST: the can left the car and beam 2 did not see it within 3000 ms. Plates are HOME. Look on the ramp and the wall plate. The train must not move until someone has looked.
+deliver -> False state FAULT pos 0.9 TRAIN_OK 0 can ramp motor off 1
+== stuckcan
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+CAN STUCK: beam 1 still blocked at the end of the stroke. The motor stalled in the lift (steps lost) or the can did not roll over; it is back on the car or on the plates. Plates are HOME. The train must not move until someone has 
+deliver -> False state FAULT pos 0.9 TRAIN_OK 0 can car motor off 1
+== lost
+recover -> True state IDLE pos 0.0 TRAIN_OK 1
+CAN LOST: the can left the car and beam 2 did not see it within 3000 ms. Plates are HOME. Look on the ramp and the wall plate. The train must not move until someone has looked.
+deliver -> False state FAULT pos 0.9 TRAIN_OK 0 can none motor off 1

@@ -1,0 +1,93 @@
+{
+ "file": "GLACIER_ELECTRONICS_V3_PRINT_THIS.3mf",
+ "plates": [
+  {
+   "plate": 1,
+   "name": "GREY PLA - rack v3 for both boards (inside the room tower)",
+   "objects": [
+    "Rack v3 for both boards (inside the room tower)"
+   ],
+   "minutes": 48,
+   "grams": 26.1,
+   "grams_by_slot": {
+    "1": 26.1
+   },
+   "filament_type": {
+    "1": "PLA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  },
+  {
+   "plate": 2,
+   "name": "GREY PLA - deck tray v3 and 2 pegs (on top of the tower deck)",
+   "objects": [
+    "Deck tray v3 (v1 tray, room edge trimmed 1.9)",
+    "Peg for the deck tray",
+    "Peg for the deck tray"
+   ],
+   "minutes": 49,
+   "grams": 22.0,
+   "grams_by_slot": {
+    "1": 22.0
+   },
+   "filament_type": {
+    "1": "PLA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  },
+  {
+   "plate": 3,
+   "name": "GREY PLA - ROOM TOWER v3 with the tall window (replaces the tower on bench set plate 2)",
+   "objects": [
+    "Room tower v3 with the tall window (replaces the bench set room tower)"
+   ],
+   "minutes": 249,
+   "grams": 185.8,
+   "grams_by_slot": {
+    "1": 185.8
+   },
+   "filament_type": {
+    "1": "PLA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  },
+  {
+   "plate": 4,
+   "name": "GREY PLA or any colour - STOP button pod (on the wall beside the lift)",
+   "objects": [
+    "STOP button pod (on the wall beside the lift)"
+   ],
+   "minutes": 46,
+   "grams": 40.3,
+   "grams_by_slot": {
+    "1": 40.3
+   },
+   "filament_type": {
+    "1": "PLA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  }
+ ],
+ "settings": "X1C, 0.4 nozzle, 0.20 layer, 4 walls, 30 % infill on every plate (the bench set tower setting), 4 top and 4 bottom layers, supports off, auto brim, textured PEI, Bambu PLA Basic profile. Grams include the purge line",
+ "load_test": "not made: the owner asked that Bambu Studio is not opened. The file was written by bambu_out_fixed.py and sliced by the command line only"
+}

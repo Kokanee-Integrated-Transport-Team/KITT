@@ -1,0 +1,70 @@
+{
+ "parts": [
+  {
+   "part": "top_mount",
+   "name": "Top end mount",
+   "how": "Top face (bearing side) down. No supports",
+   "size": [
+    54.2,
+    98.7,
+    39.0
+   ],
+   "cm3": 45.2,
+   "watertight": true,
+   "pieces": 1
+  },
+  {
+   "part": "bottom_mount",
+   "name": "Bottom end mount with motor mount",
+   "how": "Motor face down. No supports. The bridge that holds the bottom bearing spans 22",
+   "size": [
+    52.0,
+    98.7,
+    95.8
+   ],
+   "cm3": 81.6,
+   "watertight": true,
+   "pieces": 1
+  },
+  {
+   "part": "motor_cover",
+   "name": "Motor cover",
+   "how": "Floor down. No supports",
+   "size": [
+    54.4,
+    90.4,
+    63.0
+   ],
+   "cm3": 34.4,
+   "watertight": true,
+   "pieces": 1
+  }
+ ],
+ "plates": [
+  {
+   "plate": 1,
+   "name": "1 Wall lift v2 - top end mount, bottom end mount, motor cover (grey ASA, no supports)",
+   "objects": [
+    "Top end mount",
+    "Bottom end mount with motor mount",
+    "Motor cover"
+   ],
+   "minutes": 229,
+   "grams": 110.0,
+   "grams_by_slot": {
+    "1": 110.0
+   },
+   "filament_type": {
+    "1": "ASA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  }
+ ],
+ "settings": "X1C, 0.4 nozzle, 0.20 layer, 4 walls, 25 % infill, 5 top and 4 bottom layers, no supports, auto brim, textured PEI, Bambu ASA profile",
+ "note": "grams include the purge line. The saved 3MF is unsliced; it slices when opened."
+}

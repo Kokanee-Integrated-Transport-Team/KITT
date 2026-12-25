@@ -1,0 +1,970 @@
+{
+ "screws": {
+  "lead_2": {
+   "mu_0.10": {
+    "lead": 2,
+    "mu": 0.1,
+    "lead_angle": 5.197,
+    "friction_angle": 5.911,
+    "self_locking": true,
+    "mu_needed": 0.088,
+    "t_raise": 4.914,
+    "t_back": 0.0,
+    "t_run": 9.914,
+    "usable": 104.298,
+    "margin": 10.52,
+    "hold_margin_detent": "no back-drive",
+    "hold_margin_friction_only": "no back-drive",
+    "speed": 7.5,
+    "time": 180.0,
+    "steps_per_mm": 1600.0,
+    "step_rate": 12000.0,
+    "stall_N": 303.578,
+    "efficiency": 0.463
+   },
+   "mu_0.15": {
+    "lead": 2,
+    "mu": 0.15,
+    "lead_angle": 5.197,
+    "friction_angle": 8.827,
+    "self_locking": true,
+    "mu_needed": 0.088,
+    "t_raise": 6.252,
+    "t_back": 0.0,
+    "t_run": 11.252,
+    "usable": 104.298,
+    "margin": 9.27,
+    "hold_margin_detent": "no back-drive",
+    "hold_margin_friction_only": "no back-drive",
+    "speed": 7.5,
+    "time": 180.0,
+    "steps_per_mm": 1600.0,
+    "step_rate": 12000.0,
+    "stall_N": 238.621,
+    "efficiency": 0.364
+   },
+   "mu_0.20": {
+    "lead": 2,
+    "mu": 0.2,
+    "lead_angle": 5.197,
+    "friction_angle": 11.698,
+    "self_locking": true,
+    "mu_needed": 0.088,
+    "t_raise": 7.602,
+    "t_back": 0.0,
+    "t_run": 12.602,
+    "usable": 104.298,
+    "margin": 8.276,
+    "hold_margin_detent": "no back-drive",
+    "hold_margin_friction_only": "no back-drive",
+    "speed": 7.5,
+    "time": 180.0,
+    "steps_per_mm": 1600.0,
+    "step_rate": 12000.0,
+    "stall_N": 196.23,
+    "efficiency": 0.299
+   }
+  },
+  "lead_4": {
+   "mu_0.10": {
+    "lead": 4,
+    "mu": 0.1,
+    "lead_angle": 10.309,
+    "friction_angle": 5.911,
+    "self_locking": false,
+    "mu_needed": 0.176,
+    "t_raise": 7.281,
+    "t_back": 1.925,
+    "t_run": 12.281,
+    "usable": 104.298,
+    "margin": 8.493,
+    "hold_margin_detent": 10.388,
+    "hold_margin_friction_only": 2.597,
+    "speed": 15.0,
+    "time": 90.0,
+    "steps_per_mm": 800.0,
+    "step_rate": 12000.0,
+    "stall_N": 204.88,
+    "efficiency": 0.625
+   },
+   "mu_0.15": {
+    "lead": 4,
+    "mu": 0.15,
+    "lead_angle": 10.309,
+    "friction_angle": 8.827,
+    "self_locking": false,
+    "mu_needed": 0.176,
+    "t_raise": 8.685,
+    "t_back": 0.648,
+    "t_run": 13.685,
+    "usable": 104.298,
+    "margin": 7.621,
+    "hold_margin_detent": 30.887,
+    "hold_margin_friction_only": 7.722,
+    "speed": 15.0,
+    "time": 90.0,
+    "steps_per_mm": 800.0,
+    "step_rate": 12000.0,
+    "stall_N": 171.763,
+    "efficiency": 0.524
+   },
+   "mu_0.20": {
+    "lead": 4,
+    "mu": 0.2,
+    "lead_angle": 10.309,
+    "friction_angle": 11.698,
+    "self_locking": true,
+    "mu_needed": 0.176,
+    "t_raise": 10.116,
+    "t_back": 0.0,
+    "t_run": 15.116,
+    "usable": 104.298,
+    "margin": 6.9,
+    "hold_margin_detent": "no back-drive",
+    "hold_margin_friction_only": "no back-drive",
+    "speed": 15.0,
+    "time": 90.0,
+    "steps_per_mm": 800.0,
+    "step_rate": 12000.0,
+    "stall_N": 147.461,
+    "efficiency": 0.45
+   }
+  },
+  "lead_8": {
+   "mu_0.10": {
+    "lead": 8,
+    "mu": 0.1,
+    "lead_angle": 19.991,
+    "friction_angle": 5.911,
+    "self_locking": false,
+    "mu_needed": 0.351,
+    "t_raise": 12.155,
+    "t_back": 6.278,
+    "t_run": 17.155,
+    "usable": 104.298,
+    "margin": 6.08,
+    "hold_margin_detent": 3.186,
+    "hold_margin_friction_only": 0.796,
+    "speed": 30.0,
+    "time": 45.0,
+    "steps_per_mm": 400.0,
+    "step_rate": 12000.0,
+    "stall_N": 122.733,
+    "efficiency": 0.749
+   },
+   "mu_0.15": {
+    "lead": 8,
+    "mu": 0.15,
+    "lead_angle": 19.991,
+    "friction_angle": 8.827,
+    "self_locking": false,
+    "mu_needed": 0.351,
+    "t_raise": 13.77,
+    "t_back": 4.94,
+    "t_run": 18.77,
+    "usable": 104.298,
+    "margin": 5.557,
+    "hold_margin_detent": 4.049,
+    "hold_margin_friction_only": 1.012,
+    "speed": 30.0,
+    "time": 45.0,
+    "steps_per_mm": 400.0,
+    "step_rate": 12000.0,
+    "stall_N": 108.332,
+    "efficiency": 0.661
+   },
+   "mu_0.20": {
+    "lead": 8,
+    "mu": 0.2,
+    "lead_angle": 19.991,
+    "friction_angle": 11.698,
+    "self_locking": false,
+    "mu_needed": 0.351,
+    "t_raise": 15.452,
+    "t_back": 3.648,
+    "t_run": 20.452,
+    "usable": 104.298,
+    "margin": 5.1,
+    "hold_margin_detent": 5.482,
+    "hold_margin_friction_only": 1.371,
+    "speed": 30.0,
+    "time": 45.0,
+    "steps_per_mm": 400.0,
+    "step_rate": 12000.0,
+    "stall_N": 96.542,
+    "efficiency": 0.589
+   }
+  },
+  "lead_10": {
+   "mu_0.10": {
+    "lead": 10,
+    "mu": 0.1,
+    "lead_angle": 24.453,
+    "friction_angle": 5.911,
+    "self_locking": false,
+    "mu_needed": 0.439,
+    "t_raise": 14.664,
+    "t_back": 8.395,
+    "t_run": 19.664,
+    "usable": 104.298,
+    "margin": 5.304,
+    "hold_margin_detent": 2.382,
+    "hold_margin_friction_only": 0.596,
+    "speed": 37.5,
+    "time": 36.0,
+    "steps_per_mm": 320.0,
+    "step_rate": 12000.0,
+    "stall_N": 101.733,
+    "efficiency": 0.776
+   },
+   "mu_0.15": {
+    "lead": 10,
+    "mu": 0.15,
+    "lead_angle": 24.453,
+    "friction_angle": 8.827,
+    "self_locking": false,
+    "mu_needed": 0.439,
+    "t_raise": 16.429,
+    "t_back": 7.001,
+    "t_run": 21.429,
+    "usable": 104.298,
+    "margin": 4.867,
+    "hold_margin_detent": 2.857,
+    "hold_margin_friction_only": 0.714,
+    "speed": 37.5,
+    "time": 36.0,
+    "steps_per_mm": 320.0,
+    "step_rate": 12000.0,
+    "stall_N": 90.801,
+    "efficiency": 0.693
+   },
+   "mu_0.20": {
+    "lead": 10,
+    "mu": 0.2,
+    "lead_angle": 24.453,
+    "friction_angle": 11.698,
+    "self_locking": false,
+    "mu_needed": 0.439,
+    "t_raise": 18.286,
+    "t_back": 5.666,
+    "t_run": 23.286,
+    "usable": 104.298,
+    "margin": 4.479,
+    "hold_margin_detent": 3.53,
+    "hold_margin_friction_only": 0.882,
+    "speed": 37.5,
+    "time": 36.0,
+    "steps_per_mm": 320.0,
+    "step_rate": 12000.0,
+    "stall_N": 81.579,
+    "efficiency": 0.622
+   }
+  },
+  "lead_12": {
+   "mu_0.10": {
+    "lead": 12,
+    "mu": 0.1,
+    "lead_angle": 28.62,
+    "friction_angle": 5.911,
+    "self_locking": false,
+    "mu_needed": 0.527,
+    "t_raise": 17.223,
+    "t_back": 10.475,
+    "t_run": 22.223,
+    "usable": 104.298,
+    "margin": 4.693,
+    "hold_margin_detent": 1.909,
+    "hold_margin_friction_only": 0.477,
+    "speed": 45.0,
+    "time": 30.0,
+    "steps_per_mm": 266.667,
+    "step_rate": 12000.0,
+    "stall_N": 86.617,
+    "efficiency": 0.793
+   },
+   "mu_0.15": {
+    "lead": 12,
+    "mu": 0.15,
+    "lead_angle": 28.62,
+    "friction_angle": 8.827,
+    "self_locking": false,
+    "mu_needed": 0.527,
+    "t_raise": 19.17,
+    "t_back": 9.008,
+    "t_run": 24.17,
+    "usable": 104.298,
+    "margin": 4.315,
+    "hold_margin_detent": 2.22,
+    "hold_margin_friction_only": 0.555,
+    "speed": 45.0,
+    "time": 30.0,
+    "steps_per_mm": 266.667,
+    "step_rate": 12000.0,
+    "stall_N": 77.819,
+    "efficiency": 0.712
+   },
+   "mu_0.20": {
+    "lead": 12,
+    "mu": 0.2,
+    "lead_angle": 28.62,
+    "friction_angle": 11.698,
+    "self_locking": false,
+    "mu_needed": 0.527,
+    "t_raise": 21.241,
+    "t_back": 7.615,
+    "t_run": 26.241,
+    "usable": 104.298,
+    "margin": 3.975,
+    "hold_margin_detent": 2.626,
+    "hold_margin_friction_only": 0.657,
+    "speed": 45.0,
+    "time": 30.0,
+    "steps_per_mm": 266.667,
+    "step_rate": 12000.0,
+    "stall_N": 70.231,
+    "efficiency": 0.643
+   }
+  },
+  "lead_14": {
+   "mu_0.10": {
+    "lead": 14,
+    "mu": 0.1,
+    "lead_angle": 32.482,
+    "friction_angle": 5.911,
+    "self_locking": false,
+    "mu_needed": 0.615,
+    "t_raise": 19.833,
+    "t_back": 12.518,
+    "t_run": 24.833,
+    "usable": 104.298,
+    "margin": 4.2,
+    "hold_margin_detent": 1.598,
+    "hold_margin_friction_only": 0.399,
+    "speed": 52.5,
+    "time": 25.714,
+    "steps_per_mm": 228.571,
+    "step_rate": 12000.0,
+    "stall_N": 75.216,
+    "efficiency": 0.803
+   },
+   "mu_0.15": {
+    "lead": 14,
+    "mu": 0.15,
+    "lead_angle": 32.482,
+    "friction_angle": 8.827,
+    "self_locking": false,
+    "mu_needed": 0.615,
+    "t_raise": 21.996,
+    "t_back": 10.964,
+    "t_run": 26.996,
+    "usable": 104.298,
+    "margin": 3.863,
+    "hold_margin_detent": 1.824,
+    "hold_margin_friction_only": 0.456,
+    "speed": 52.5,
+    "time": 25.714,
+    "steps_per_mm": 228.571,
+    "step_rate": 12000.0,
+    "stall_N": 67.819,
+    "efficiency": 0.724
+   },
+   "mu_0.20": {
+    "lead": 14,
+    "mu": 0.2,
+    "lead_angle": 32.482,
+    "friction_angle": 11.698,
+    "self_locking": false,
+    "mu_needed": 0.615,
+    "t_raise": 24.324,
+    "t_back": 9.5,
+    "t_run": 29.324,
+    "usable": 104.298,
+    "margin": 3.557,
+    "hold_margin_detent": 2.105,
+    "hold_margin_friction_only": 0.526,
+    "speed": 52.5,
+    "time": 25.714,
+    "steps_per_mm": 228.571,
+    "step_rate": 12000.0,
+    "stall_N": 61.33,
+    "efficiency": 0.655
+   }
+  }
+ },
+ "note": "Wall lift v2. Nothing printed, built or tested. Bought part sizes are from seller pages or standard drawings, not measured. Friction, detent, current and mass figures are estimates.",
+ "units": "mm, N, mN.m, rpm",
+ "checks": [
+  {
+   "check": "travel chain adds up to the 1500 rail",
+   "result": "PASS",
+   "detail": "pad 2.00 + over-travel 6.00 + plate 77.15 + travel 1350.00 + over-travel 6.00 + pad 2.00 + stop posts on the bottom mount 56.85 = 1500.00",
+   "basis": "computed"
+  },
+  {
+   "check": "travel available with the standard plate and mini wheels",
+   "result": "PASS",
+   "detail": "used 1350. Largest possible with these end mounts and a 1500 screw: 1364.8 (stop posts cut down to 2 above the bearing tower at s 40; same pads and over-travel). With the bottom mount fully below the rail end (needs a screw about 1550 long): 1406.8. v1 end blocks in the channel gave 1332.8",
+   "basis": "computed"
+  },
+  {
+   "check": "screw length for the 1500 rail",
+   "result": "PASS",
+   "detail": "above the rail top end: top mount 9, flange 1, shim 1, collar 8, proud 0.5 = 19.5; inside the rail 1480.5; total 1500.0. Screw bottom end 19.5 above the rail bottom end, 9.75 into the coupler; motor shaft 9.75 into the coupler; 5.5 between them. Any length 1495 to 1505 works (the coupler takes the difference). With the 14 x 7 collar the top end stands 1.5 proud",
+   "basis": "computed"
+  },
+  {
+   "check": "cart, hanger and gondola: no overlap with the end mounts, switches, rail, bearings, coupler, motor, cover or wall brackets at top hard stop, top, pick-up and bottom hard stop",
+   "result": "PASS",
+   "detail": "largest overlap 0. Tightest gaps: plate to rail 0.40 (bottom hard stop); gondola to top_mount 0.90 (top hard stop); hanger to bottom_mount 0.90 (bottom hard stop); catch_magnet to top_mount 1.00 (top hard stop); plate to bottom_mount 1.67 (pick-up); plate to top_mount 1.67 (top hard stop); hanger to bottom_switch 1.78 (bottom hard stop); hanger to top_switch 1.78 (top); plate to bottom_switch 2.20 (bottom hard stop); plate to top_switch 2.20 (top); wheels to top_mount 2.96 (top hard stop); nut_block to rail 3.00 (top hard stop); hanger to top_mount 4.00 (top hard stop); spacers_nuts to top_mount 5.58 (top hard stop)",
+   "basis": "computed"
+  },
+  {
+   "check": "wheels stay inside the rail and clear of the bearing tower at both hard stops",
+   "result": "PASS",
+   "detail": "top wheels reach s 1497.04 (rail end 1500, 2.96 inside); bottom wheels reach s 59.81 (tower top 40.0, 19.81 clear); nut block bottom 77.42",
+   "basis": "computed"
+  },
+  {
+   "check": "gondola still comes off with the cart on the rail (lift 8, pull out) at the top and at the pick-up",
+   "result": "PASS",
+   "detail": "largest overlap with any fixed part 0.000 mm3",
+   "basis": "computed"
+  },
+  {
+   "check": "stop pads meet the plate edge only, both sides of the screw, behind the hanger",
+   "result": "PASS",
+   "detail": "pads x 40.4 to 46.2 (plate 40.4 to 46.4, hanger back 46.4), y +/-21 to +/-38 (plate half width 38.58). Pad faces at s 1498.00 and 58.85 = 2471.00 and 1031.85 above the floor in the models. The hanger tail (20.63 below the plate edge) and the gondola foot pass in front of the bottom posts",
+   "basis": "computed"
+  },
+  {
+   "check": "switches are beside the plate path and are wiped by the plate side edge, so over-travel cannot crush them",
+   "result": "PASS",
+   "detail": "switch body lever face at y 40.78, plate side edge 38.58, gap 2.20 (operating point about 1.5 from the body, EST). Body x 40.0 to 46.4, inside the plate thickness. Top switch body s 1476.0 to 1495.8, hinge end down; bottom switch body s 60.0 to 79.8, hinge end up. Each slides +/-3 in slots: set the trip point 3 past the working position by test. v1 pressed the switch head-on with the plate edge: a hinge lever has only about 1.2 of over-travel, so the plate would have reached the switch body before the pad",
+   "basis": "computed; switch travel figures EST"
+  },
+  {
+   "check": "end mounts clear the sensor bracket pads in the rear side slot",
+   "result": "PASS",
+   "detail": "top bracket pad s 1425.3 to 1478.8, x 1 to 20: top cheeks start at s 1480 (1.2 above); the switch ear is at x 37.4 to 39.9. Pick-up bracket pad s 75.3 to 128.8: bottom cheeks end at s 22; the long +y cheek (to s 85.8) is at x 22 to 40, 2 in front of the pad. A bracket that has to slide up more than 1.2 at the top meets the cheek",
+   "basis": "computed"
+  },
+  {
+   "check": "whip: run speed is at most 80 percent of the critical speed",
+   "result": "PASS",
+   "detail": "longest free screw 1400 (nut at the top to the bottom bearing). Critical 327 rpm on the root diameter 5.5, both ends simply held (EST; 416 on the pitch diameter). Run 225 rpm = 69 percent. Limit 80 percent = 261 rpm",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "lift torque margin, lead 8 at 0.50 A RMS",
+   "result": "PASS",
+   "detail": "moving mass 0.73 kg with a full can (EST; brief 0.6). Torque to lift 13.8 mN.m plus 5 friction (EST) = 18.8; usable 104 (half of the holding torque at that current, EST): margin 5.6 (5.1 at mu 0.20). 225 rpm = 30.0 mm/s, 45 s for 1350. 400 steps per mm at 1/16, 12000 steps per second",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "driver on, can aboard: hold current 0.15 A RMS holds a full can",
+   "result": "PASS",
+   "detail": "lead 8 is not self-locking (lead angle 19.99 deg; friction angle 5.91 / 8.83 / 11.70 deg at mu 0.10 / 0.15 / 0.20, EST; self-locking would need mu 0.35). Back-drive torque with a full can 6.28 mN.m at mu 0.10, 4.94 at 0.15. Holding torque at 0.15 A RMS 63 mN.m: margin 10 and 13 before friction and detent are counted. Currents for lead 8: run 0.50 A RMS, homing 0.30, hold 0.15 (TMC2209 standstill 9 of 31 with the trimmer at 0.5 A, as the test script has it). Keep the driver on at the hold current whenever a can is aboard",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "motor off, EMPTY gondola at the top, no magnet: holds on friction plus detent",
+   "result": "PASS",
+   "detail": "moving mass without the can 0.34 kg (EST), weight 3.33 N. Back-drive torque 2.92 mN.m at mu 0.10, 2.30 at 0.15. Against 5 mN.m friction plus 15 mN.m detent (both EST): margin 6.9 and 8.7. On friction alone: 1.7 and 2.2. With a full can and the motor off (not the parked case): 3.2 and 4.0 with detent, 0.8 and 1.0 on friction alone",
+   "basis": "hand calculation, EST friction and detent"
+  },
+  {
+   "check": "magnet catch: holds the empty gondola by itself, and the motor pulls free at the homing current",
+   "result": "PASS",
+   "detail": "8 x 3 neodymium disc glued on the top face of the hanger (left ear, x 50.5, y -31), facing the head of a loose M4 x 20 socket cap screw that hangs through a nose on the top mount (nyloc nut on top). Rated pull of an 8 x 3 disc on thick steel 10 to 15 N (N35 to N42, seller figures, EST); on the 7 x 4 screw head taken as 60 percent: 6.0 to 9.0 N (EST, measure with a kitchen scale). Empty gondola weighs 3.33 N: margin 1.8 to 2.7 with no help from the screw or the motor. Full can 7.15 N: the magnet takes 84 to 126 percent of it. Pull free: thrust at the 0.30 A homing current 65 N (EST), 4.3 times the full rated pull; the weight also helps on the way down. Geometry: at the top position the magnet top is at s 1493.0 and lifts the screw 0.5; at the switch trip point 3.5; at the hard stop 6.5, head top s 1503.0 inside the 4.5 deep counterbore (to s 1504.5). Magnet to the top mount at the hard stop 1.00. Nose front x 54.2, gondola back wall 55.1: gap 0.90. The screw is loose, so the catch cannot stop the plate reaching the pads. It is clear of the wheels, nut block, switch (other side) and pads",
+   "basis": "computed geometry; magnet force EST"
+  },
+  {
+   "check": "power loss part way down with a full can",
+   "result": "INFO",
+   "detail": "expected: it stops and stays (back-drive 4.9 to 6.3 mN.m against about 20 mN.m friction plus detent, EST, margin 3.2 to 4.0). If the detent is much lower than assumed it creeps down. Nearly all the energy is in the spinning rotor and screw (inertia 1.3e-05 kg.m2), not in the falling mass. Landing on the pads at 30 mm/s (normal speed): 3.7 mJ, about 7 N if stopped in 1 mm (EST): less than a motor stall. At 100 mm/s: 41 mJ, about 81 N: about the same as a stall at run current, acceptable for the pads, posts and cart. Upper bound with no detent, mu 0.10, no electrical braking, falling the whole 1350: 577 mm/s (4331 rpm, far above the whip speed), 1.4 J, over 1 kN on the pads: NOT acceptable for the nut, the posts or the cart. That bound is not expected (the unpowered driver also brakes the motor through its diodes; not calculated), but it is why the drop test with the supply pulled is needed before a full can is trusted to the lift with the power off",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "can it go faster than 45 s",
+   "result": "INFO",
+   "detail": "the limit is whip, not torque. 80 percent of the critical speed is 261 rpm. Lead 8: 45.0 s at 225 rpm, 38.7 s at 261 rpm (34.9 mm/s); torque margin 5.1 at 0.5 A; full can held with the motor off by detent with margin 3.2 to 4.0; empty 6.9 (friction alone 1.7). Lead 10: 36.0 s at 225 rpm, 31.0 s at 261 rpm (43.6 mm/s); torque margin 4.5 at 0.5 A; full can held with the motor off by detent with margin 2.4 to 2.9; empty 5.1 (friction alone 1.3). Lead 12: 30.0 s at 225 rpm, 25.8 s at 261 rpm (52.3 mm/s); torque margin 4.0 at 0.5 A; full can held with the motor off by detent with margin 1.9 to 2.2; empty 4.1 (friction alone 1.0). Lead 14: 25.7 s at 225 rpm, 22.1 s at 261 rpm (61.0 mm/s); torque margin 3.6 at 0.5 A; full can held with the motor off by detent with margin 1.6 to 1.8; empty 3.4 (friction alone 0.9). Leads 10, 12 and 14 assume 2 mm pitch (not stated on the DIYCNC page). Ramps add about 1.5 s to every time",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "alternative lead 4",
+   "result": "INFO",
+   "detail": "lead angle 10.31 deg. Full can with the motor off: back-drive 1.93 mN.m at mu 0.10, 0.65 at 0.15; margin on friction alone 2.6 and 7.7. 15.0 mm/s, 90 s. Torque margin 5.3 at 0.35 A RMS. Needs the 4 mm nut block. Lead 2: self-locking, 180 s",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "stall on a stop: force and moment on the cart, lead 8",
+   "result": "PASS",
+   "detail": "stall force 108 N at 0.50 A RMS run current, 65 N at 0.30 A homing current (EST; about 306 N at the full 2 A, so the current limit matters). The pads are 13.3 in front of the screw axis: pitch moment on the cart 1.44 N.m at run current, 0.86 at homing current, against the seller's 5.338 static figure (axis not stated). The screw hangs on the top collar and is pulled in a stall at either end (the coupler catches under the bottom bearing after 0.5 of lift), so it does not buckle; its Euler load is only 44 N. Top stall: collar and pads are on the same printed part. Bottom stall: bottom bearing and posts are on the same printed part",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "check": "screw free to grow at the bottom",
+   "result": "PASS",
+   "detail": "aluminium rail grows 0.09 more than the stainless screw per 10 K over 1500; the gap under the bottom bearing is 0.5",
+   "basis": "hand calculation"
+  },
+  {
+   "check": "motor clears the wall",
+   "result": "PASS",
+   "detail": "8.85 behind the motor; motor front 51.15 from the wall, cover front 54.4 (hanger face 55.1, gondola front about 139)",
+   "basis": "computed"
+  },
+  {
+   "check": "highest and lowest point (models: rail 973 to 2473, track 2400)",
+   "result": "INFO",
+   "detail": "screw top end 2492.5 above the floor = 92.5 above the track rail top (v1: 2483). The gondola arm reaches 2521.2 at the top hard stop, so the gondola is still the highest thing. Motor 915.0 to 963.0; cover bottom 909.0 (v1 motor bottom 880.5). Pick-up: gondola floor 1061, can centre 1094",
+   "basis": "computed"
+  },
+  {
+   "check": "motor on top instead (not chosen)",
+   "result": "INFO",
+   "detail": "the top mount gets a cage about 51 high and a motor plate above the collar; the bottom mount keeps the tower, posts and switch and loses the motor base and cover. Motor face 60 and motor top 108 above the rail top end = 2581 above the floor in the models, 181 above the track rail top (ceiling not known; the gondola reaches 2521). A 1500 screw still reaches: its bottom end moves up to s 31 and the bottom bearing tower grows by about 11, still below the wheels. Motor lead about 1.5 m shorter. Holding is the same",
+   "basis": "estimate from this layout"
+  },
+  {
+   "check": "printed parts: one solid each, fit the X1 bed (250 used)",
+   "result": "PASS",
+   "detail": "top_mount 54.2 x 98.7 x 39.0, 45.2 cm3; bottom_mount 52.0 x 98.7 x 95.8, 81.6 cm3; motor_cover 54.4 x 90.4 x 63.0, 34.4 cm3",
+   "basis": "computed"
+  },
+  {
+   "check": "fixed parts do not overlap each other",
+   "result": "PASS",
+   "detail": "overlap volumes mm3 (bearings sit in bores 0.16 larger, expected 0): top_mount / rail 0.00; bottom_mount / rail 0.00; bottom_mount / coupler 0.00; bottom_mount / motor 0.00; bottom_mount / bearings -0.00; top_mount / bearings -0.00; top_mount / collar 0.00; motor_cover / motor 0.00; motor_cover / bottom_mount 0.00; top_mount / top_switch 0.00; bottom_mount / bottom_switch 0.00; top_mount / cheek_screws -0.00; bottom_mount / cheek_screws 0.00; screw / top_mount 0.00; screw / bottom_mount 0.00",
+   "basis": "computed"
+  }
+ ],
+ "passed": 19,
+ "failed": 0,
+ "reported": 5,
+ "tight_gaps": [
+  {
+   "pair": "plate to rail",
+   "gap": 0.4,
+   "position": "bottom hard stop"
+  },
+  {
+   "pair": "gondola to top_mount",
+   "gap": 0.9,
+   "position": "top hard stop"
+  },
+  {
+   "pair": "hanger to bottom_mount",
+   "gap": 0.9,
+   "position": "bottom hard stop"
+  },
+  {
+   "pair": "catch_magnet to top_mount",
+   "gap": 1.0,
+   "position": "top hard stop"
+  },
+  {
+   "pair": "plate to bottom_mount",
+   "gap": 1.67,
+   "position": "pick-up"
+  },
+  {
+   "pair": "plate to top_mount",
+   "gap": 1.67,
+   "position": "top hard stop"
+  },
+  {
+   "pair": "hanger to bottom_switch",
+   "gap": 1.78,
+   "position": "bottom hard stop"
+  },
+  {
+   "pair": "hanger to top_switch",
+   "gap": 1.78,
+   "position": "top"
+  },
+  {
+   "pair": "plate to bottom_switch",
+   "gap": 2.2,
+   "position": "bottom hard stop"
+  },
+  {
+   "pair": "plate to top_switch",
+   "gap": 2.2,
+   "position": "top"
+  },
+  {
+   "pair": "wheels to top_mount",
+   "gap": 2.96,
+   "position": "top hard stop"
+  },
+  {
+   "pair": "nut_block to rail",
+   "gap": 3.0,
+   "position": "top hard stop"
+  },
+  {
+   "pair": "hanger to top_mount",
+   "gap": 4.0,
+   "position": "top hard stop"
+  },
+  {
+   "pair": "spacers_nuts to top_mount",
+   "gap": 5.58,
+   "position": "top hard stop"
+  }
+ ],
+ "print_parts": [
+  {
+   "part": "top_mount",
+   "name": "Top end mount",
+   "how": "Top face (bearing side) down. No supports",
+   "size": [
+    54.2,
+    98.7,
+    39.0
+   ],
+   "cm3": 45.2,
+   "solid_grams": 48.4,
+   "pieces": 1,
+   "status": "Error.NoError"
+  },
+  {
+   "part": "bottom_mount",
+   "name": "Bottom end mount with motor mount",
+   "how": "Motor face down. No supports. The bridge that holds the bottom bearing spans 22",
+   "size": [
+    52.0,
+    98.7,
+    95.8
+   ],
+   "cm3": 81.6,
+   "solid_grams": 87.3,
+   "pieces": 1,
+   "status": "Error.NoError"
+  },
+  {
+   "part": "motor_cover",
+   "name": "Motor cover",
+   "how": "Floor down. No supports",
+   "size": [
+    54.4,
+    90.4,
+    63.0
+   ],
+   "cm3": 34.4,
+   "solid_grams": 36.8,
+   "pieces": 1,
+   "status": "Error.NoError"
+  }
+ ],
+ "numbers": {
+  "rail": 1500.0,
+  "travel": 1350.0,
+  "max_travel_this_layout": 1364.85,
+  "max_travel_mount_below_rail": 1406.85,
+  "plate_top_edge_top": 1492.0,
+  "plate_bottom_edge_pickup": 64.84999999999995,
+  "top_pad_face": 1498.0,
+  "bottom_pad_face": 58.84999999999995,
+  "screw_length": 1500.0,
+  "screw_top": 1519.5,
+  "screw_bottom": 19.5,
+  "coupler": [
+   4.25,
+   29.25
+  ],
+  "motor_face": -10.0,
+  "motor_bottom": -58.0,
+  "critical_rpm_root": 327,
+  "critical_rpm_pitch_dia": 416,
+  "run_rpm": 225.0,
+  "free_span": 1400.175,
+  "euler_N": 43.6,
+  "moving_mass": {
+   "can": 0.39,
+   "gondola": 0.125,
+   "hanger": 0.021,
+   "plate": 0.083,
+   "wheels_spacers_screws": 0.08,
+   "nut_block": 0.03
+  },
+  "moving_mass_total": 0.729,
+  "wall_chain": {
+   "beam": 40.0,
+   "standoff_EST": 0.4,
+   "plate": 6.0,
+   "hanger": 8.7,
+   "hanger_face": 55.099999999999994
+  },
+  "height_above_floor_of_s0": 973.0
+ },
+ "test_script_values": {
+  "lead_8": {
+   "LEAD_MM": 8,
+   "steps_per_mm": 400,
+   "run_mm_s": 30,
+   "step_rate": 12000,
+   "homing_mm_s": 10,
+   "slow_mm_s": 8,
+   "start_mm_s": 2,
+   "speed_limit_mm_s": 34,
+   "travel": 1350,
+   "soft_limits": [
+    0,
+    1351
+   ],
+   "top_switch_trip": -3,
+   "bottom_switch_trip": 1353,
+   "pads": [
+    -6,
+    1356
+   ],
+   "time_limit_down_s": 62,
+   "time_limit_up_s": 64,
+   "time_limit_homing_s": 160.7,
+   "ramp_mm_s2": 40,
+   "run_current_A": 0.5,
+   "homing_current_A": 0.3,
+   "hold_current_A": 0.15,
+   "note": "all as the script has them now"
+  },
+  "lead_4_alternative": {
+   "LEAD_MM": 4,
+   "steps_per_mm": 800,
+   "run_mm_s": 15,
+   "step_rate": 12000,
+   "homing_mm_s": 5,
+   "slow_mm_s": 4,
+   "start_mm_s": 1,
+   "speed_limit_mm_s": 17,
+   "time_limit_down_s": 116,
+   "time_limit_up_s": 118,
+   "time_limit_homing_s": 311.4,
+   "ramp_mm_s2": 20,
+   "run_current_A": 0.35,
+   "homing_current_A": 0.25
+  }
+ },
+ "catch": {
+  "magnet": "8 x 3 neodymium disc, N35 or stronger",
+  "target": "M4 x 20 socket cap screw, head down, loose in a 4.6 hole, M4 nyloc nut and washer on top",
+  "axis_x": 50.5,
+  "axis_y": -31.0,
+  "rated_pull_N": [
+   10.0,
+   15.0
+  ],
+  "share_on_screw_head_EST": 0.6,
+  "force_N": [
+   6.0,
+   9.0
+  ],
+  "empty_mass_kg": 0.339,
+  "empty_weight_N": 3.33,
+  "margin_on_empty_weight": [
+   1.8,
+   2.71
+  ],
+  "homing_thrust_N": 65.0,
+  "positions": {
+   "top hard stop": {
+    "magnet_to_top_mount": 1.0,
+    "magnet_into_top_mount": 0.0,
+    "screw_into_top_mount": 0.0,
+    "screw_lift": 6.5,
+    "head_top": 1503.0
+   },
+   "top": {
+    "magnet_to_top_mount": 7.0,
+    "magnet_into_top_mount": 0.0,
+    "screw_into_top_mount": 0.0,
+    "screw_lift": 0.5,
+    "head_top": 1497.0
+   },
+   "pick-up": {
+    "magnet_to_top_mount": 12.0,
+    "magnet_into_top_mount": 0.0,
+    "screw_into_top_mount": 0.0,
+    "screw_lift": 0.0,
+    "head_top": 1496.5
+   },
+   "bottom hard stop": {
+    "magnet_to_top_mount": 12.0,
+    "magnet_into_top_mount": 0.0,
+    "screw_into_top_mount": 0.0,
+    "screw_lift": 0.0,
+    "head_top": 1496.5
+   }
+  },
+  "gondola_to_nose": 0.9,
+  "needs": "magnet glued on the hanger top face (no change to the hanger print; a 0.5 deep locating recess in gondola_cart_mount would help)"
+ },
+ "faster": {
+  "lead_8": {
+   "lead_angle": 20.0,
+   "time_at_225_rpm_s": 45.0,
+   "time_at_80_percent_s": 38.7,
+   "speed_at_80_percent_mm_s": 34.9,
+   "torque_margin_0p5A": 5.1,
+   "back_drive_full_mNm": [
+    6.3,
+    4.9
+   ],
+   "hold_full_can_detent": [
+    3.2,
+    4.0
+   ],
+   "hold_empty_detent": 6.9,
+   "hold_empty_friction_only": 1.7,
+   "stall_N_0p5A": 108,
+   "steps_per_mm": 400.0
+  },
+  "lead_10": {
+   "lead_angle": 24.5,
+   "time_at_225_rpm_s": 36.0,
+   "time_at_80_percent_s": 31.0,
+   "speed_at_80_percent_mm_s": 43.6,
+   "torque_margin_0p5A": 4.5,
+   "back_drive_full_mNm": [
+    8.4,
+    7.0
+   ],
+   "hold_full_can_detent": [
+    2.4,
+    2.9
+   ],
+   "hold_empty_detent": 5.1,
+   "hold_empty_friction_only": 1.3,
+   "stall_N_0p5A": 91,
+   "steps_per_mm": 320.0
+  },
+  "lead_12": {
+   "lead_angle": 28.6,
+   "time_at_225_rpm_s": 30.0,
+   "time_at_80_percent_s": 25.8,
+   "speed_at_80_percent_mm_s": 52.3,
+   "torque_margin_0p5A": 4.0,
+   "back_drive_full_mNm": [
+    10.5,
+    9.0
+   ],
+   "hold_full_can_detent": [
+    1.9,
+    2.2
+   ],
+   "hold_empty_detent": 4.1,
+   "hold_empty_friction_only": 1.0,
+   "stall_N_0p5A": 78,
+   "steps_per_mm": 266.6666666666667
+  },
+  "lead_14": {
+   "lead_angle": 32.5,
+   "time_at_225_rpm_s": 25.7,
+   "time_at_80_percent_s": 22.1,
+   "speed_at_80_percent_mm_s": 61.0,
+   "torque_margin_0p5A": 3.6,
+   "back_drive_full_mNm": [
+    12.5,
+    11.0
+   ],
+   "hold_full_can_detent": [
+    1.6,
+    1.8
+   ],
+   "hold_empty_detent": 3.4,
+   "hold_empty_friction_only": 0.9,
+   "stall_N_0p5A": 68,
+   "steps_per_mm": 228.57142857142858
+  }
+ },
+ "power_loss": {
+  "expected": "does not move: back-drive 4.9 to 6.3 mN.m against 20 friction plus detent (EST), margin 3.2 to 4.0",
+  "inertia_kg_m2": 1.3175064127911689e-05,
+  "bound_no_detent_no_braking": {
+   "net_torque_mNm": 1.28,
+   "speed_mm_s": 577,
+   "rpm": 4331,
+   "energy_J": 1.35,
+   "force_N": 2710
+  },
+  "landing_at_30_mm_s": {
+   "energy_J": 0.0037,
+   "force_N": 7
+  },
+  "landing_at_100_mm_s": {
+   "energy_J": 0.041,
+   "force_N": 81
+  }
+ },
+ "slice": {
+  "parts": [
+   {
+    "part": "top_mount",
+    "name": "Top end mount",
+    "how": "Top face (bearing side) down. No supports",
+    "size": [
+     54.2,
+     98.7,
+     39.0
+    ],
+    "cm3": 45.2,
+    "watertight": true,
+    "pieces": 1
+   },
+   {
+    "part": "bottom_mount",
+    "name": "Bottom end mount with motor mount",
+    "how": "Motor face down. No supports. The bridge that holds the bottom bearing spans 22",
+    "size": [
+     52.0,
+     98.7,
+     95.8
+    ],
+    "cm3": 81.6,
+    "watertight": true,
+    "pieces": 1
+   },
+   {
+    "part": "motor_cover",
+    "name": "Motor cover",
+    "how": "Floor down. No supports",
+    "size": [
+     54.4,
+     90.4,
+     63.0
+    ],
+    "cm3": 34.4,
+    "watertight": true,
+    "pieces": 1
+   }
+  ],
+  "plates": [
+   {
+    "plate": 1,
+    "name": "1 Wall lift v2 - top end mount, bottom end mount, motor cover (grey ASA, no supports)",
+    "objects": [
+     "Top end mount",
+     "Bottom end mount with motor mount",
+     "Motor cover"
+    ],
+    "minutes": 229,
+    "grams": 110.0,
+    "grams_by_slot": {
+     "1": 110.0
+    },
+    "filament_type": {
+     "1": "ASA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": [
+     "bed_temperature_too_high_than_filament"
+    ]
+   }
+  ],
+  "settings": "X1C, 0.4 nozzle, 0.20 layer, 4 walls, 25 % infill, 5 top and 4 bottom layers, no supports, auto brim, textured PEI, Bambu ASA profile",
+  "note": "grams include the purge line. The saved 3MF is unsliced; it slices when opened."
+ }
+}

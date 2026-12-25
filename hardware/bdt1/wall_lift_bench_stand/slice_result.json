@@ -1,0 +1,71 @@
+{
+ "parts": [
+  {
+   "part": "stop_holder",
+   "name": "STOP button holder",
+   "qty": 1,
+   "how": "On its side edge, hole axis level. No supports",
+   "size": [
+    88.4,
+    62.0,
+    38.0
+   ],
+   "cm3": 25.5,
+   "watertight": true,
+   "pieces": 1
+  },
+  {
+   "part": "foot_pad",
+   "name": "Foot pad",
+   "qty": 4,
+   "how": "Flat, wood side down, countersink up. No supports",
+   "size": [
+    40.0,
+    40.0,
+    8.0
+   ],
+   "cm3": 12.4,
+   "watertight": true,
+   "pieces": 1
+  }
+ ],
+ "plates": [
+  {
+   "plate": 1,
+   "name": "1 Bench stand - STOP button holder and four foot pads (grey ASA, no supports)",
+   "objects": [
+    "STOP button holder",
+    "Foot pad 1",
+    "Foot pad 2",
+    "Foot pad 3",
+    "Foot pad 4"
+   ],
+   "minutes": 84,
+   "grams": 43.0,
+   "grams_by_slot": {
+    "1": 43.0
+   },
+   "filament_type": {
+    "1": "ASA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  }
+ ],
+ "filament_presets": [
+  "ASA grey (bench stand)",
+  "ASA white (not used)"
+ ],
+ "parents": [
+  "",
+  "Bambu ASA @BBL X1C 0.4 nozzle",
+  "Bambu ASA @BBL X1C 0.4 nozzle",
+  ""
+ ],
+ "zip_ok": true,
+ "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, no supports, auto brim, textured PEI, Bambu ASA profile"
+}

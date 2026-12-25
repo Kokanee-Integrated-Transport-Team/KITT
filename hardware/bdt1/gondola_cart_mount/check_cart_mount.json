@@ -1,0 +1,972 @@
+{
+ "note": "Nothing printed, fitted or tested. Computed on the model solids. Plate hole pattern is from web sources, not measured on the owner's cart. Standard plate, cart inside the C-beam.",
+ "units": "mm",
+ "checks": [
+  {
+   "check": "the four fixing holes are free M5 tapped holes of the researched pattern",
+   "result": "PASS",
+   "detail": "holes used (u along the beam, v across): [(10.0, 30.0), (10.0, -30.0), (-10.0, 30.0), (-10.0, -30.0)] = 20 x 60. The wheels use (+/-30, +/-14.25) and the nut block two holes 20 apart at v +/-10, so these four are free. A 4.0 pin on each axis passes the hanger hole and the tapped hole (overlap 0.0000 mm3)",
+   "basis": "computed"
+  },
+  {
+   "check": "M5 x 10 screws: enough thread in the plate, and they do not come out of the plate back",
+   "result": "PASS",
+   "detail": "seat 4.0 below the hanger face, 4.7 of plastic under the head, 5.3 of thread in the 6 plate (6.6 turns of 0.8), tip 0.7 short of the plate back. The plate back is 0.4 above the beam leg at these holes (EST), so a longer screw (M5 x 12) would touch the beam",
+   "basis": "computed"
+  },
+  {
+   "check": "hanger and its screws: no overlap with plate, wheels, spacers, nut block, beam, lead screw",
+   "result": "PASS",
+   "detail": "overlaps none; screws and nut inside their own holes (-0.000 mm3). Hanger gap to: {'wheels': 12.0, 'spacers': 6.25, 'wheel_nuts_and_screw_ends': 20.91, 'nut_block': 10.4, 'nut_block_standoffs': 6.03, 'beam': 6.4, 'lead_screw': 12.4, 'plate_screw_heads_0p4': 0.85, 'plate_screw_heads_2p1': 0.1}. Pockets in the hanger back are 2.2 deep, so a wheel or nut block screw head up to 2.1 above the plate face fits; hanger to plate face 0.00 (seated)",
+   "basis": "computed"
+  },
+  {
+   "check": "gondola hook sits on the cleat; key ribs in their grooves",
+   "result": "PASS",
+   "detail": "overlap gondola to hanger, plate and screw heads 0.000 mm3; seated on the bevel and the face (gap 0.00); hook to plate 1.00; hook 28 wide at the tip, 44 at the root, in a notch 1.0 wider; gondola parts overlapping each other: none",
+   "basis": "computed"
+  },
+  {
+   "check": "gondola comes off with the cart on the beam: lock screw out, lift 8, pull out",
+   "result": "PASS",
+   "detail": "largest overlap while lifting 0 to 8: 0.000 mm3; while pulling out 30 at 8 up: 0.000 mm3. Lift needed 6.7. Key grooves allow 9. The four M5 screws, the hanger, the magnets (both pockets filled) and the cart stay where they are",
+   "basis": "computed"
+  },
+  {
+   "check": "tub inside, floor, sill and front are unchanged; hanger face stays 55.1 from the wall",
+   "result": "PASS",
+   "detail": "difference between the first tub and this tub at x > 3: 0.0000 mm3; total difference 8072 mm3 (hook, thumb screw hole, key ribs, lock hole and head bore). Wall chain: beam 40.0 + stand-off 0.4 (EST: wheel plane 30, half of the 8.8 wheel, 6 spacer) + plate 6.0 + hanger 8.7 = 55.1. Track centre chain 55.1 + 77 + 3.3 + 57.6 = 193.0 unchanged. If the measured stand-off differs, the hanger face moves by the same amount, or change STANDOFF and reprint the hanger",
+   "basis": "computed"
+  },
+  {
+   "check": "break-beam: clear with an empty gondola, broken by the can; can still fits",
+   "result": "PASS",
+   "detail": "12 diameter cylinder on the beam line touches no part of the gondola, pad or hanger (0.0000 mm3); nearest hanger point to the beam line 34.1; the can blocks 123 of its 123 length; can to gondola overlap 0.000 mm3",
+   "basis": "computed"
+  },
+  {
+   "check": "sensor brackets on the beam (print file unchanged): the plate, hanger and gondola pass over the whole travel",
+   "result": "PASS",
+   "detail": "plan gap, bracket to everything that travels (rule 3): {'top': {'all_that_travels': 4.0, 'hanger_and_plate': 20.45, 'overlap': 0.0}, 'pickup': {'all_that_travels': 3.4, 'hanger_and_plate': 20.45, 'overlap': 0.0}}. Slot covers and wire saddles to the hanger and plate: 26.8. Hanger half width 39.0, plate 38.58, gondola 74.0. Nothing of the cart is outside the 80 wide beam any more: the side slots are free",
+   "basis": "computed"
+  },
+  {
+   "check": "hanger, plate and screws: no overlap with the rail, wall brackets, shelf and ramp at both ends of travel",
+   "result": "PASS",
+   "detail": "largest overlap 0.000 mm3; smallest gap by position {'top hard stop': 0.4, 'top': 0.4, 'pick-up': 0.4, 'bottom hard stop': 0.4} (the smallest is the plate back to the beam face, the 0.4 stand-off). The end blocks, stop pads and switches of the wall_lift design are checked separately below",
+   "basis": "computed"
+  },
+  {
+   "check": "wall_lift end blocks and stops as designed for the 125 plate: do they still work with the cart inside the channel",
+   "result": "FAIL",
+   "detail": "NO, the lift design must change. Overlaps: {'top hard stop': ['wheels, nuts, nut block into top block body 8741 mm3', 'hanger into top stop pad 6 mm3'], 'top': ['wheels, nuts, nut block into top block body 6293 mm3']}. The printed end blocks fill 38 of the channel at each rail end and the mini wheels now run in the channel: at the top position the top wheels are 29.0 inside the top block. Channel left between the blocks 1424; needed 1441 (wheels 75.2 + travel 1350 + over-travel and pads 16): 17.2 short. The bottom stop pad is 47.8 too low, and the hanger and gondola foot reach 20.6 and 18.9 below the plate bottom edge, in front of where the bottom stop bar is drawn",
+   "basis": "computed against ../wall_lift/lift_design.py boxes; that folder is not edited"
+  },
+  {
+   "check": "no screw of the mount can be seen from the room or from the side",
+   "result": "PASS",
+   "detail": "421 eye points: room side (height [1000, 1200, 1400, 1600, 1800], distance from the wall [400, 700, 1000, 2000, 3000], sideways 0 to +/-2500) and 96 from the side close to the wall (100 to 300 out, up to 3000 along, height 1000 to 2300; an eye cannot be nearer than about 100), x 3 gondola heights. Sight lines to 17 points on each screw head: M5 x 4 in the hanger front 0 of 85884 reach a head; M3 lock screw, with its printed cap in the hook, 0 of 21471 (without the cap its head can be seen looking down from beside the gondola within about 200 of the wall, not from the room). The gondola back wall is solid over 99.8 % of every counterbore (centres at y +/-30, z 5.2 and 25.2; the back windows are z 43 to 58) and sits on the hanger face with no gap. First open line: none",
+   "basis": "computed"
+  },
+  {
+   "check": "other hardware on the plate front is covered by the hanger",
+   "result": "PASS",
+   "detail": "the four wheel screw heads and the two nut block screw heads sit in blind pockets in the hanger back; the hanger is 78.0 wide against the 77.15 plate and has no hole through it except the four counterbored M5 holes. With the gondola on, the hanger shows below the gondola from z -44 to about -9 as a plain face",
+   "basis": "computed"
+  },
+  {
+   "check": "driver path, M3 lock screw: straight down from above, behind the gondola back wall",
+   "result": "PASS",
+   "detail": "a 5 diameter x 220 long tool on the screw axis (4.0 behind the hanger front, on the centre line) overlaps nothing (0.0000 mm3): nearest gondola part 0.45 (back wall and roof start at x 0), plate 2.20. Checked with the gondola at the pick-up and 200 above it",
+   "basis": "computed"
+  },
+  {
+   "check": "driver path, four M5 screws: straight in from the front, before the gondola is hung",
+   "result": "PASS",
+   "detail": "a 5 diameter x 160 long tool on each screw axis overlaps nothing with the gondola off (0.0000 mm3), cart at the pick-up or 200 above it; nearest fixed part 13.9. 3 hex key or driver. Once the gondola is hung the heads cannot be reached, which is the point",
+   "basis": "computed"
+  },
+  {
+   "check": "strength in normal use: full can 0.39 kg plus gondola 0.165 kg (EST), and 3 x for a bump",
+   "result": "PASS",
+   "detail": "weight 5.4 N at x 39, 64.0 in front of the wheel plane. Pitch moment on the cart 0.355 N.m (3 x: 1.051) against the seller's 5.338 static (axis NV): margin 15 (3 x: 5); if the 0.507 figure were the one that applies the margin would be 1.4. Wheel axial load 3.0 N each over the 60 wheel base. Cleat pull 5.4 N, foot bears at z -31 (tab reaches -42: lock screw not loaded), hanger tail bending 0.04 MPa, upper screws 1.8 N each against about 2871 N thread strip and 2104 N head pull-through (EST)",
+   "basis": "hand calculation, estimates"
+  },
+  {
+   "check": "hand load of 50 N down on the gondola front edge: acceptable",
+   "result": "FAIL",
+   "detail": "printed parts and screws: yes (hanger 1.3 MPa against 30 EST, upper screws 27 N each, lock screw 16 N). Cart: NO. Pitch moment 5.11 N.m is 96 % of the seller's 5.338 static moment figure and puts about 43 N along each mini wheel axle. 20 N on the front edge gives 2.05 N.m (38 %). Worse case: a push toward the wall on one end of the gondola twists the cart about the beam (track 28.5); at the 0.507 figure that allows only 7.6 N. Treat the gondola as not to be leaned on; lift it off by the hook end",
+   "basis": "hand calculation against seller figures whose axes are not defined"
+  },
+  {
+   "check": "magnet pockets in the hanger match the top catch of the lift model (wall_lift_v2) and touch nothing",
+   "result": "PASS",
+   "detail": "Pocket axis 50.5 from the wall and -31 off the centre line on the left ear: the lift's catch axis is (50.5, -31). Magnet top face at s 1493.0 at the top position; the lift model expects 1493.0. Pocket 8.1 diameter, floor 2.0 below the hanger top face, in a boss 2.5 above it: an 8 x 5 magnet sits on the floor, an 8 x 3 on the printed 7.8 x 2.0 spacer, both with the top face 0.5 above the boss. Front wall 0.55 at its thinnest; the pocket is open to the plate side and the plate closes it (magnet to plate face 0.10). Magnets, 3 or 5 thick, in both pockets: overlap with hanger, spacer, plate, wheels, nut block, screws and gondola none; nearest {'plate': 0.1, 'wheels': 14.86, 'spacers_nuts': 12.07, 'nut_block': 26.96, 'M5_screws': 19.83, 'lock_parts': 30.99, 'gondola': 3.27}. At the top, the switch trip point (+3) and the hard stop (+6): overlap with top mount, nose, switch, lever, pads, rail, bearing and catch screw none. Magnet to the top mount at the hard stop 1.00 (lift model: 1.0); boss to the top mount 1.50; screw head on the magnet at all three (gap 0.00) and not on the boss; right ear and spare magnet to the switch body 1.78 and to its lever 1.20; hanger to the stop pads 0.20; gondola to the nose 0.90. Gondola off at the top position with the top mount and catch screw in place: overlap while lifting 8 0.000 mm3, while pulling out 0.000 mm3",
+   "basis": "computed against ../wall_lift_v2/wl2_model.py; that folder is not edited. Press fit diameter and glue strength are EST"
+  },
+  {
+   "check": "longer gondola: a can 6 off centre and turned 3 degrees rolls in, with the C-beam 1 off centre as well",
+   "result": "PASS",
+   "detail": "inside length 143 (was 133, +10), outside 148 over the end walls and the roof (roof eave removed: was 142 over the eaves). Can 123 long: 10.0 each end when centred. Can offset along the track that still enters, on the solids: straight 10.00 (was 5.0), turned 3 degrees 8.36 (was 3.4). Needed 6 (train stop error) + 1 (C-beam centre) = 7: margin 1.36 turned 3 degrees, 3.00 straight. The plate cheeks of the unloader hold the can to 8.5 off, so the gondola is no longer the limit when the can is straight. The guide wings of handoff_check are not needed. Lead-in: the end walls already have a 0.8 chamfer round the inside edge; a bigger one would cut into the 0.6 inlay, so none was added",
+   "basis": "computed on the solids; the need of 6 and 1 is from ../handoff_check"
+  },
+  {
+   "check": "no roof arm; the longer gondola clears every fixed part of lift v2 at both stops and both hard stops",
+   "result": "PASS",
+   "detail": "The arm is gone and the roof has no arm screw holes (one closed shell). Highest point is the end_wall_pos: 26.2 above the hanger top face, 16.2 above the C-beam top end at the top stop and 22.2 at the hard stop (with the arm it was 42.2 at the top stop). With the track rail top at 2642 (rough, not measured) the roof is at 2731 parked, 2737 on the hard stop and 2739 when lifted 8 to take it off: a 2740 ceiling is cleared by 9, 3 and 1. Overlaps with top mount, nose, catch screw, switches, pads, rail, bottom mount, motor cover, wall brackets: none. Smallest gaps at the top hard stop: {'top_mount_and_nose': 0.9, 'catch_screw': 1.1, 'top_switch': 8.7, 'stop_pads': 8.9, 'rail': 9.35, 'collar_bearings': 13.18}; at the bottom hard stop: {'bottom_switch': 8.7, 'stop_pads': 9.6, 'rail': 9.35, 'bottom_mount': 9.6, 'collar_bearings': 17.62}",
+   "basis": "computed against ../wall_lift_v2/wl2_model.py; ceiling and track heights are rough figures from ../handoff_check"
+  },
+  {
+   "check": "heavier gondola: the magnet catch and the motor margins of lift v2 still hold",
+   "result": "PASS",
+   "detail": "gondola 0.165 kg (printed volume x 1.2 g per cm3 as sliced, plus pad and screws; EST) against 0.125 in the lift model. Empty moving mass 0.38 kg (lift model 0.34), with a can 0.77 kg (0.73). Magnet catch 6 to 9 N (lift model, EST) against 3.72 N empty: margin 1.6 to 2.4 (was 1.8 to 2.7; the lift check asks for 1.5). Lead 8, friction 0.15, new against lift model: {'full': {'margin': (5.34, 5.56), 'hold_margin_detent': (3.84, 4.05), 'hold_margin_friction_only': (0.96, 1.01), 't_raise': (14.53, 13.77), 't_back': (5.21, 4.94), 'stall_N': (108.33, 108.33)}, 'empty': {'margin': (8.58, 9.15), 'hold_margin_detent': (7.79, 8.71), 'hold_margin_friction_only': (1.95, 2.18), 't_raise': (7.16, 6.4), 't_back': (2.57, 2.3), 'stall_N': (108.33, 108.33)}}",
+   "basis": "lift model functions (../wall_lift_v2/wl2_model.py) with the new mass; magnet force and masses EST"
+  },
+  {
+   "check": "shelf notch for the longer gondola, unloader wall stand, STOP pod",
+   "result": "PASS",
+   "detail": "Notch 156 wide x 135 from the wall (was 152 x 135): the gondola is 148 wide and passes with 4.0 each side and 2.9 in front. Wall stand foot over the notch 0.00 cm2; the foot comes to 79.0 from the centre line, so the notch can be at most 158 wide. Stand wood screws at 85 each side: 7.0 from the notch edge to the screw centre (9 with the 152 notch). Gondola to the unloader wall stand and fixed parts, parked and 6 up: {'wall_stand': 3.3, 'unloader_fixed': 3.3}. STOP pod on the wall: 36.6 clear of the gondola path (was 39.6). Ski towers 4.0 and sensor brackets 4.0 from the parked gondola",
+   "basis": "computed with ../handoff_check/hc_scene.py solids (read only); pod position read from ../bdt1_electronics_v3/g3_model.py; shelf material and screw size NV"
+  },
+  {
+   "check": "every STL is watertight and fits the X1 bed (256, 250 used); each inlay is two pieces, every other part one",
+   "result": "PASS",
+   "detail": "hanger_std 98.3 x 78.0 x 8.7, ok; tub_cart 84.7 x 104.0 x 143.0, ok; lock_cap 5.8 x 5.8 x 3.0, ok; mag_spacer 7.8 x 7.8 x 2.0, ok; end_wall_pos 77.0 x 98.0 x 2.5, ok; end_wall_neg 77.0 x 98.0 x 2.5, ok; inlay_pos 76.8 x 86.9 x 0.6, ok; inlay_neg 76.8 x 86.9 x 0.6, ok; roof 36.0 x 15.9 x 148.0, ok; stripe 8.1 x 142.6 x 1.3, ok",
+   "basis": "print file: computed on the STL"
+  },
+  {
+   "check": "PLA: constant hanging load against a conservative long-term limit",
+   "result": "PASS",
+   "detail": "can plus gondola 5.4 N on the cleat while a can is aboard. Cleat bearing 0.034 MPa, hook root shear 0.014 MPa, hanger tail bending 0.04 MPa, magnet glue shear 0.044 MPa parked (0.20 at the pull free). Long-term limit taken for PLA at room temperature: 5.0 MPa in the layer plane, 2.5 across layers (EST). The largest sustained stress is 57 times below the lower limit: creep of the hook and cleat is not a concern at room temperature",
+   "basis": "PLA: hand calculation, limits EST"
+  },
+  {
+   "check": "gondola file, PLA white with tower blue accents: slices with no supports; filament presets are the 0.4 nozzle values with a system parent",
+   "result": "PASS",
+   "detail": "plate 1: {'1': 103.7} g by slot, 142 min, supports ['false'], warnings ['bed_temperature_too_high_than_filament']; plate 2: {'1': 27.3, '2': 2.5} g by slot, 49 min, supports ['false'], warnings ['bed_temperature_too_high_than_filament']; plate 3: {'2': 18.5} g by slot, 60 min, supports ['false'], warnings ['bed_temperature_too_high_than_filament']. Total {'1': 131.0, '2': 21.0} g by slot, 251 min. Presets ['PLA Matte white (gondola)', 'PLA Matte tower blue (accents)'], parents ['Bambu PLA Matte @BBL X1C', 'Bambu PLA Matte @BBL X1C'], nozzle ['0.4'], nozzle temperature ['220', '220'], same as the 0.4 system profile: True. Plate type stored: Textured PEI Plate, bed 55 C. Prime tower setting 1: used only on two colour plates [2]. The bed temperature notice is not a fault of the file: the plate type is already Textured PEI, and Bambu's own preset sets the bed (55 C) at or above the filament's softening figure (45 C), which is what the slicer reports. It would go away only by lowering the bed temperature below Bambu's value, which was not done",
+   "basis": "PLA: Bambu Studio command line, supports off"
+  },
+  {
+   "check": "hanger file, grey ASA: slices with no supports; filament presets are the 0.4 nozzle values with a system parent",
+   "result": "PASS",
+   "detail": "plate 1: {'1': 21.9} g by slot, 42 min, supports ['false'], warnings ['bed_temperature_too_high_than_filament']. Total {'1': 21.9} g by slot, 42 min. Presets ['ASA grey (cart hanger)', 'ASA white (not used)'], parents ['Bambu ASA @BBL X1C 0.4 nozzle', 'Bambu ASA @BBL X1C 0.4 nozzle'], nozzle ['0.4'], nozzle temperature ['270', '270'], same as the 0.4 system profile: True. Plate type stored: Textured PEI Plate, bed 100 C. Prime tower setting 1: used only on two colour plates []. The bed temperature notice is not a fault of the file: the plate type is already Textured PEI, and Bambu's own preset sets the bed (100 C) at or above the filament's softening figure (100 C), which is what the slicer reports. It would go away only by lowering the bed temperature below Bambu's value, which was not done",
+   "basis": "slicer: Bambu Studio command line, supports off"
+  }
+ ],
+ "numbers": {
+  "screw": {
+   "thread_in_plate": 5.3,
+   "tip_short_of_plate_back": 0.7,
+   "plastic_under_head": 4.7,
+   "head_below_hanger_face": 1.25
+  },
+  "cart_in_channel": {
+   "wheel_to_lead_screw": 2.63,
+   "wheel_to_nut_block": 2.38,
+   "wheel_screw_end_to_channel_floor": -0.1,
+   "nut_block_to_channel_floor": 4.0,
+   "note": "bought parts as modelled (EST). M5 x 25 wheel screws from the plate counterbore end -0.1 from the channel floor with a 0.4 stand-off: check on the cart"
+  },
+  "wall": {
+   "beam": 40.0,
+   "standoff_EST": 0.4,
+   "plate": 6.0,
+   "hanger": 8.7,
+   "hanger_face_from_wall": 55.1,
+   "change_to_193_chain": 0.0
+  },
+  "bracket_gaps": {
+   "top": {
+    "all_that_travels": 4.0,
+    "hanger_and_plate": 20.45,
+    "overlap": 0.0
+   },
+   "pickup": {
+    "all_that_travels": 3.4,
+    "hanger_and_plate": 20.45,
+    "overlap": 0.0
+   }
+  },
+  "lift": {
+   "plate_centre_top": 2426.42,
+   "plate_top_edge_top": 2465.0,
+   "plate_centre_pickup": 1076.42,
+   "plate_bottom_edge_pickup": 1037.85,
+   "xl_plate_bottom_edge_pickup": 990.0,
+   "bottom_edge_higher_by": 47.85,
+   "rail_top": 2473.0,
+   "rail_bottom": 973.0,
+   "top_pad_face": 2471.0,
+   "top_stop_gap_at_top_position": 6.0,
+   "bottom_pad_face_now": 984.0,
+   "bottom_pad_face_needed": 1031.85,
+   "hanger_tail_below_plate_bottom": 20.63,
+   "gondola_foot_below_plate_bottom": 18.85,
+   "pocket_length_between_end_blocks": 1424.0,
+   "wheels_span_along_beam": 75.23,
+   "pocket_length_needed": 1441.23,
+   "short_by": 17.23,
+   "wheels_into_top_block_at_top_position": 29.04,
+   "hits": {
+    "top hard stop": [
+     "wheels, nuts, nut block into top block body 8741 mm3",
+     "hanger into top stop pad 6 mm3"
+    ],
+    "top": [
+     "wheels, nuts, nut block into top block body 6293 mm3"
+    ]
+   }
+  },
+  "visibility": {
+   "m5": {
+    "sight_lines": 85884,
+    "reach_a_screw_head": 0,
+    "first": null
+   },
+   "m3": {
+    "sight_lines": 21471,
+    "reach_a_screw_head": 0,
+    "first": null
+   }
+  },
+  "cap": {
+   "overlap": 0.0,
+   "above_head": 0.5
+  },
+  "strength": {
+   "weight_N": 5.44,
+   "cg_x": 38.88,
+   "arm_hanger_face_to_wheel_plane": 25.1,
+   "wheel_base_along_beam": 60.0,
+   "wheel_track_across_beam": 28.5,
+   "normal": {
+    "load_N": 5.44,
+    "at_x": 38.88,
+    "pull_at_cleat_N": 5.44,
+    "foot_bears_at_z": -30.6,
+    "lock_screw_N": 0.0,
+    "cleat_bearing_MPa": 0.03,
+    "hanger_tail_bending_MPa": 0.04,
+    "hanger_tail_deflection_mm": 0.0001,
+    "screw_tension_N_each_upper": 1.79,
+    "pitch_moment_on_cart_Nm": 0.355,
+    "wheel_axial_N_each": 2.95,
+    "share_of_My_rating": 0.066
+   },
+   "bump_3x": {
+    "load_N": 16.33,
+    "at_x": 38.88,
+    "pull_at_cleat_N": 16.33,
+    "foot_bears_at_z": -30.6,
+    "lock_screw_N": 0.0,
+    "cleat_bearing_MPa": 0.1,
+    "hanger_tail_bending_MPa": 0.12,
+    "hanger_tail_deflection_mm": 0.0002,
+    "screw_tension_N_each_upper": 5.36,
+    "pitch_moment_on_cart_Nm": 1.051,
+    "wheel_axial_N_each": 8.76,
+    "share_of_My_rating": 0.197
+   },
+   "hand_50N_down_on_front_edge": {
+    "load_N": 50.0,
+    "at_x": 77.0,
+    "pull_at_cleat_N": 65.81,
+    "foot_bears_at_z": -42.22,
+    "lock_screw_N": 15.81,
+    "cleat_bearing_MPa": 0.42,
+    "hanger_tail_bending_MPa": 1.26,
+    "hanger_tail_deflection_mm": 0.0172,
+    "screw_tension_N_each_upper": 27.43,
+    "pitch_moment_on_cart_Nm": 5.111,
+    "wheel_axial_N_each": 42.59,
+    "share_of_My_rating": 0.958
+   },
+   "hand_20N_down_on_front_edge": {
+    "load_N": 20.0,
+    "at_x": 77.0,
+    "pull_at_cleat_N": 26.32,
+    "foot_bears_at_z": -42.22,
+    "lock_screw_N": 6.32,
+    "cleat_bearing_MPa": 0.17,
+    "hanger_tail_bending_MPa": 0.5,
+    "hanger_tail_deflection_mm": 0.0069,
+    "screw_tension_N_each_upper": 10.97,
+    "pitch_moment_on_cart_Nm": 2.048,
+    "wheel_axial_N_each": 17.07,
+    "share_of_My_rating": 0.384
+   },
+   "thread": {
+    "effective_length": 4.8,
+    "strip_load_N_EST": 2871,
+    "note": "0.5 x pi x 4.48 pitch diameter x length x 85 MPa shear yield for 6063-T5 (EST)"
+   },
+   "head_pull_through_N_EST": 2104,
+   "seller_ratings": {
+    "My_pitch_Nm": 5.338,
+    "Mz_yaw_Nm": 4.341,
+    "Mx_roll_Nm": 0.507,
+    "Cy_N": 35.59,
+    "Cz_N": 28.98,
+    "source": "Ooznest listing for this plate with mini wheels, static. The listing does not say which axis is which: assignment below is NV"
+   },
+   "roll": {
+    "push_toward_wall_at_gondola_end_y": 66.5,
+    "allowed_N_at_Mx_rating": 7.62,
+    "note": "a push toward the wall on one end of the gondola twists the cart about the beam axis; the wheel track is only 28.5"
+   },
+   "allow": {
+    "asa_strength_MPa": 30.0,
+    "note": "ASA 30 MPa in the layer plane and 15 MPa shear are estimates, not test values"
+   }
+  },
+  "moving_mass_note": "plate 83 g (seller) against 232 g for the XLarge; hanger about 52 g solid. lift_design.py M_MOVING 1.04 kg is now high by about 0.15 kg",
+  "magnet": {
+   "fit": {
+    "magnet3_into_hanger": 0.0,
+    "magnet5_into_hanger": 0.0,
+    "spacer_into_hanger": -0.0,
+    "spacer_into_magnet3": -0.0,
+    "magnet5_bottom_on_floor": 0.0,
+    "spacer_top_to_magnet3_bottom": 0.0,
+    "front_wall_min": 0.55,
+    "floor_below_hanger_top": 2.0,
+    "boss_above_hanger_top": 2.5,
+    "magnet_above_boss": 0.5,
+    "magnet_to_plate_face": 0.1,
+    "magnets_into_cart_or_gondola": {},
+    "magnet_gap": {
+     "plate": 0.1,
+     "wheels": 14.86,
+     "spacers_nuts": 12.07,
+     "nut_block": 26.96,
+     "M5_screws": 19.83,
+     "lock_parts": 30.99,
+     "gondola": 3.27
+    }
+   },
+   "lift_positions": {
+    "top": {
+     "overlap": {},
+     "hanger_boss_to_top_mount": 6.51,
+     "magnet_to_top_mount": 7.0,
+     "right_ear_to_switch_body": 1.78,
+     "right_ear_to_switch_lever": 1.2,
+     "hanger_to_stop_pads": 5.01,
+     "head_to_magnet": 0.0,
+     "head_into_hanger": 0.0,
+     "gondola_into_top_mount_or_screw": 0.0,
+     "gondola_to_nose": 0.94
+    },
+    "switch trip point": {
+     "overlap": {},
+     "hanger_boss_to_top_mount": 4.5,
+     "magnet_to_top_mount": 4.0,
+     "right_ear_to_switch_body": 1.78,
+     "right_ear_to_switch_lever": 1.2,
+     "hanger_to_stop_pads": 2.02,
+     "head_to_magnet": 0.0,
+     "head_into_hanger": 0.0,
+     "gondola_into_top_mount_or_screw": 0.0,
+     "gondola_to_nose": 0.9
+    },
+    "hard stop": {
+     "overlap": {},
+     "hanger_boss_to_top_mount": 1.5,
+     "magnet_to_top_mount": 1.0,
+     "right_ear_to_switch_body": 1.78,
+     "right_ear_to_switch_lever": 1.2,
+     "hanger_to_stop_pads": 0.2,
+     "head_to_magnet": 0.0,
+     "head_into_hanger": 0.0,
+     "gondola_into_top_mount_or_screw": 0.0,
+     "gondola_to_nose": 0.9
+    }
+   },
+   "magnet_top_s_at_top": 1493.0,
+   "lift_expects": 1493.0,
+   "axis_from_wall": 50.5,
+   "axis_y": -31.0,
+   "lift_off_at_top": {
+    "lifting": 0.0,
+    "pulling_out": 0.0,
+    "gondola_to_top_mount_min": 0.9
+   },
+   "pocket_d": 8.1,
+   "spacer": [
+    7.8,
+    2.0
+   ]
+  },
+  "longer_gondola": {
+   "inside_length": 143.0,
+   "was": 133.0,
+   "added": 10.0,
+   "outside_length": 148.0,
+   "roof_length": 148.0,
+   "can_length": 123.0,
+   "end_room_each_side": 10.0,
+   "accepted_can_offset": {
+    "turned 0 deg": {
+     "on_solids": 10.0,
+     "formula": 10.0,
+     "was": 5.0
+    },
+    "turned 3 deg": {
+     "on_solids": 8.36,
+     "formula": 8.35,
+     "was": 3.35
+    }
+   },
+   "needed": 7.0,
+   "margin_at_3_deg": 1.36,
+   "cheeks_of_the_unloader_plates_let_the_can_be_off": 8.5,
+   "limit_on_more_length": "pick-up sensor bracket pylon: 3 rule. Each 1 of length takes 0.5 off that gap"
+  },
+  "heights": {
+   "highest_part": "end_wall_pos",
+   "highest_point_above_hanger_top_face": 26.22,
+   "above_magnet_boss": 23.72,
+   "above_rail_top_end_at_top_stop": 16.22,
+   "above_rail_top_end_at_hard_stop": 22.22,
+   "above_top_mount_top_face_at_hard_stop": 13.22,
+   "with_arm_was_above_rail_top_end_at_top_stop": 42.22,
+   "above_floor_if_track_rail_top_is_2642_NV": {
+    "parked": 2731.22,
+    "hard_stop": 2737.22,
+    "lifted_off_8": 2739.22
+   }
+  },
+  "lift_v2_fixed_parts": {
+   "top": {
+    "overlap": {},
+    "gap": {
+     "top_mount_and_nose": 0.94,
+     "catch_screw": 1.1,
+     "top_switch": 8.7,
+     "bottom_switch": 60.0,
+     "stop_pads": 8.9,
+     "rail": 9.35,
+     "bottom_mount": 60.0,
+     "motor_cover": 60.0,
+     "collar_bearings": 15.38,
+     "wall_brackets": 58.56,
+     "end_mount_screw_heads": 20.35
+    }
+   },
+   "top hard stop": {
+    "overlap": {},
+    "gap": {
+     "top_mount_and_nose": 0.9,
+     "catch_screw": 1.1,
+     "top_switch": 8.7,
+     "bottom_switch": 60.0,
+     "stop_pads": 8.9,
+     "rail": 9.35,
+     "bottom_mount": 60.0,
+     "motor_cover": 60.0,
+     "collar_bearings": 13.18,
+     "wall_brackets": 60.0,
+     "end_mount_screw_heads": 20.35
+    }
+   },
+   "pick-up": {
+    "overlap": {},
+    "gap": {
+     "top_mount_and_nose": 60.0,
+     "catch_screw": 60.0,
+     "top_switch": 60.0,
+     "bottom_switch": 8.7,
+     "stop_pads": 9.6,
+     "rail": 9.35,
+     "bottom_mount": 9.6,
+     "motor_cover": 47.03,
+     "collar_bearings": 19.94,
+     "wall_brackets": 35.1,
+     "end_mount_screw_heads": 50.68
+    }
+   },
+   "bottom hard stop": {
+    "overlap": {},
+    "gap": {
+     "top_mount_and_nose": 60.0,
+     "catch_screw": 60.0,
+     "top_switch": 60.0,
+     "bottom_switch": 8.7,
+     "stop_pads": 9.6,
+     "rail": 9.35,
+     "bottom_mount": 9.6,
+     "motor_cover": 41.04,
+     "collar_bearings": 17.62,
+     "wall_brackets": 35.1,
+     "end_mount_screw_heads": 46.91
+    }
+   }
+  },
+  "mass": {
+   "gondola_kg": 0.165,
+   "gondola_in_lift_model_kg": 0.125,
+   "empty_moving_kg": 0.38,
+   "was": 0.34,
+   "full_moving_kg": 0.77,
+   "was_full": 0.73,
+   "empty_weight_N": 3.72,
+   "magnet_force_N": [
+    6.0,
+    9.0
+   ],
+   "magnet_margin": [
+    1.61,
+    2.42
+   ],
+   "magnet_margin_was": [
+    1.8,
+    2.71
+   ],
+   "lead_8_mu_0p15_new": {
+    "full": {
+     "margin": 5.34,
+     "hold_margin_detent": 3.84,
+     "hold_margin_friction_only": 0.96,
+     "t_raise": 14.53,
+     "t_back": 5.21,
+     "stall_N": 108.33
+    },
+    "empty": {
+     "margin": 8.58,
+     "hold_margin_detent": 7.79,
+     "hold_margin_friction_only": 1.95,
+     "t_raise": 7.16,
+     "t_back": 2.57,
+     "stall_N": 108.33
+    }
+   },
+   "lead_8_mu_0p15_lift_model": {
+    "full": {
+     "margin": 5.56,
+     "hold_margin_detent": 4.05,
+     "hold_margin_friction_only": 1.01,
+     "t_raise": 13.77,
+     "t_back": 4.94,
+     "stall_N": 108.33
+    },
+    "empty": {
+     "margin": 9.15,
+     "hold_margin_detent": 8.71,
+     "hold_margin_friction_only": 2.18,
+     "t_raise": 6.4,
+     "t_back": 2.3,
+     "stall_N": 108.33
+    }
+   }
+  },
+  "shelf_notch": {
+   "width": 156.0,
+   "from_wall": 135.0,
+   "was": [
+    152,
+    135
+   ],
+   "gondola_half_width": 74.0,
+   "clear_each_side": 4.0,
+   "gondola_front_from_wall": 132.1,
+   "clear_in_front": 2.9,
+   "wall_stand_foot_over_the_notch_cm2": 0.0,
+   "foot_nearest_the_centre_line_in_the_notch_depth": 79.0,
+   "stand_screws": "125 from the wall, 85 each side (handoff_check)",
+   "notch_edge_to_screw_centre": 7.0,
+   "widest_notch_with_wood_under_all_the_foot": 158.0
+  },
+  "other_clearances": {
+   "stop_pod_to_gondola_path": 36.6,
+   "stop_pod_was": 39.6,
+   "pod_numbers_found_in_g3_model": true,
+   "gondola_to_unloader_parked_and_6_up": {
+    "wall_stand": 3.3,
+    "unloader_fixed": 3.3
+   },
+   "gondola_to_sensor_brackets_parked": 4.0,
+   "gondola_to_ski_towers_parked": 4.0
+  }
+ },
+ "passed": 23,
+ "failed": 2,
+ "print_parts": [
+  {
+   "part": "hanger_std",
+   "name": "Cart hanger, standard plate",
+   "how": "Front face down. No supports",
+   "size": [
+    98.3,
+    78.0,
+    8.7
+   ],
+   "cm3": 48.55,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "tub_cart",
+   "name": "Gondola tub, cart mount version",
+   "how": "On end, track direction up (as the first tub). No supports",
+   "size": [
+    84.7,
+    104.0,
+    143.0
+   ],
+   "cm3": 85.59,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "lock_cap",
+   "name": "Cap over the lock screw",
+   "how": "Flat. Print two, one is a spare",
+   "size": [
+    5.8,
+    5.8,
+    3.0
+   ],
+   "cm3": 0.07,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "mag_spacer",
+   "name": "Spacer under the 8 x 3 magnet",
+   "how": "Flat. 7.8 diameter x 2. Two in the print file",
+   "size": [
+    7.8,
+    7.8,
+    2.0
+   ],
+   "cm3": 0.1,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "end_wall_pos",
+   "name": "End wall, +y (longer gondola)",
+   "how": "Outside face down",
+   "size": [
+    77.0,
+    98.0,
+    2.5
+   ],
+   "cm3": 12.65,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "end_wall_neg",
+   "name": "End wall, -y (longer gondola)",
+   "how": "Outside face down",
+   "size": [
+    77.0,
+    98.0,
+    2.5
+   ],
+   "cm3": 12.65,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "inlay_pos",
+   "name": "Skyline inlay, +y (longer gondola)",
+   "how": "In the end wall pocket, first 3 layers",
+   "size": [
+    76.8,
+    86.9,
+    0.6
+   ],
+   "cm3": 1.14,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 2,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "inlay_neg",
+   "name": "Skyline inlay, -y (longer gondola)",
+   "how": "In the end wall pocket, first 3 layers",
+   "size": [
+    76.8,
+    86.9,
+    0.6
+   ],
+   "cm3": 1.14,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 2,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "roof",
+   "name": "Roof half shell (longer gondola)",
+   "how": "On end, brim on",
+   "size": [
+    36.0,
+    15.9,
+    148.0
+   ],
+   "cm3": 13.22,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  },
+  {
+   "part": "stripe",
+   "name": "Front stripe (dovetail) (longer gondola)",
+   "how": "Wide face down",
+   "size": [
+    8.1,
+    142.6,
+    1.3
+   ],
+   "cm3": 1.39,
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "pieces_ok": true,
+   "fits": true
+  }
+ ],
+ "pla": {
+  "limit_MPa": {
+   "in_plane": 5.0,
+   "across_layers": 2.5
+  },
+  "stresses": {
+   "cleat_bearing_MPa": 0.034,
+   "hook_root_shear_MPa": 0.014,
+   "hanger_tail_bending_MPa": 0.04,
+   "magnet_glue_shear_parked_MPa": 0.044,
+   "magnet_glue_shear_pull_free_MPa": 0.199
+  },
+  "dimensions_changed": "none: the PLA file uses the same solids as the ASA file",
+  "note": "PLA softens at about 55 to 60 C. Limits are EST"
+ },
+ "slice": {
+  "pla": {
+   "plates": [
+    {
+     "plate": 1,
+     "name": "1 WHITE PLA, gondola tub (on end) and lock screw cap",
+     "objects": [
+      "Gondola tub, cart mount version",
+      "Cap over the lock screw"
+     ],
+     "minutes": 142,
+     "grams": 103.7,
+     "grams_by_slot": {
+      "1": 103.7
+     },
+     "filament_type": {
+      "1": "PLA"
+     },
+     "supports": [
+      "false"
+     ],
+     "warnings": [
+      "bed_temperature_too_high_than_filament"
+     ]
+    },
+    {
+     "plate": 2,
+     "name": "2 WHITE PLA end walls with BLUE skyline inlay, AMS two colour",
+     "objects": [
+      "End wall +y",
+      "End wall -y"
+     ],
+     "minutes": 49,
+     "grams": 29.8,
+     "grams_by_slot": {
+      "1": 27.3,
+      "2": 2.5
+     },
+     "filament_type": {
+      "1": "PLA",
+      "2": "PLA"
+     },
+     "supports": [
+      "false"
+     ],
+     "warnings": [
+      "bed_temperature_too_high_than_filament"
+     ]
+    },
+    {
+     "plate": 3,
+     "name": "3 BLUE PLA, roof and front stripe",
+     "objects": [
+      "Roof half shell",
+      "Front stripe"
+     ],
+     "minutes": 60,
+     "grams": 18.5,
+     "grams_by_slot": {
+      "2": 18.5
+     },
+     "filament_type": {
+      "2": "PLA"
+     },
+     "supports": [
+      "false"
+     ],
+     "warnings": [
+      "bed_temperature_too_high_than_filament"
+     ]
+    }
+   ],
+   "totals": {
+    "grams": 152.0,
+    "minutes": 251,
+    "grams_by_slot": {
+     "1": 131.0,
+     "2": 21.0
+    },
+    "slots": {
+     "1": "PLA Matte white (gondola)",
+     "2": "PLA Matte tower blue (accents)"
+    },
+    "two_colour_plates": [
+     2
+    ],
+    "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, 4 top and 3 bottom layers, no supports, auto brim, textured PEI, Bambu PLA Matte @BBL X1C",
+    "note": "grams include purge and the prime tower where there is one."
+   },
+   "project": {
+    "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+    "filament_presets": [
+     "PLA Matte white (gondola)",
+     "PLA Matte tower blue (accents)"
+    ],
+    "inherits_group": [
+     "",
+     "Bambu PLA Matte @BBL X1C",
+     "Bambu PLA Matte @BBL X1C",
+     ""
+    ],
+    "nozzle_diameter": [
+     "0.4"
+    ],
+    "nozzle_temperature": [
+     "220",
+     "220"
+    ],
+    "filament_max_volumetric_speed": [
+     "22",
+     "22"
+    ],
+    "same_as_0p4_system_profile": true,
+    "enable_prime_tower": "1",
+    "curr_bed_type": "Textured PEI Plate",
+    "bed_temperature": [
+     "55",
+     "55"
+    ],
+    "temperature_vitrification": [
+     "45",
+     "45"
+    ]
+   }
+  },
+  "hanger": {
+   "plates": [
+    {
+     "plate": 1,
+     "name": "1 GREY ASA, cart hanger (front face down) and two magnet spacers",
+     "objects": [
+      "Cart hanger, standard plate",
+      "Spacer under the 8 x 3 magnet 1",
+      "Spacer under the 8 x 3 magnet 2"
+     ],
+     "minutes": 42,
+     "grams": 21.9,
+     "grams_by_slot": {
+      "1": 21.9
+     },
+     "filament_type": {
+      "1": "ASA"
+     },
+     "supports": [
+      "false"
+     ],
+     "warnings": [
+      "bed_temperature_too_high_than_filament"
+     ]
+    }
+   ],
+   "totals": {
+    "grams": 21.9,
+    "minutes": 42,
+    "grams_by_slot": {
+     "1": 21.9
+    },
+    "slots": {
+     "1": "ASA grey (cart hanger)",
+     "2": "ASA white (not used)"
+    },
+    "two_colour_plates": [],
+    "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, 4 top and 3 bottom layers, no supports, auto brim, textured PEI, Bambu ASA @BBL X1C",
+    "note": "grams include purge and the prime tower where there is one."
+   },
+   "project": {
+    "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+    "filament_presets": [
+     "ASA grey (cart hanger)",
+     "ASA white (not used)"
+    ],
+    "inherits_group": [
+     "",
+     "Bambu ASA @BBL X1C 0.4 nozzle",
+     "Bambu ASA @BBL X1C 0.4 nozzle",
+     ""
+    ],
+    "nozzle_diameter": [
+     "0.4"
+    ],
+    "nozzle_temperature": [
+     "270",
+     "270"
+    ],
+    "filament_max_volumetric_speed": [
+     "18",
+     "18"
+    ],
+    "same_as_0p4_system_profile": true,
+    "enable_prime_tower": "1",
+    "curr_bed_type": "Textured PEI Plate",
+    "bed_temperature": [
+     "100",
+     "100"
+    ],
+    "temperature_vitrification": [
+     "100",
+     "100"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,1481 @@
+{
+ "checks": [
+  {
+   "name": "fixed parts do not overlap each other",
+   "ok": true,
+   "note": "overlaps: none; gaps: boards_to_shelves 0.50, pinion_to_tower 2.51, switch_to_switch 4.10, rollers_to_pinion 7.98, motor_to_fans 40.85. The motor, the rods, the roller bolts and the board posts sit in their own holes"
+  },
+  {
+   "name": "nothing is under the plywood and nothing passes through it",
+   "ok": true,
+   "note": "lowest point of any part is the top face of the plywood (4.0 under the rail top). No slot, no hole except the wood screws, which go in from above. Depth used under the board: 0"
+  },
+  {
+   "name": "room set (plate, two pins, carriage) clears every fixed part, 2 behind HOME to the hard stop (67 positions)",
+   "ok": true,
+   "note": "largest overlap 0.00 mm3; smallest gaps: room_stand 0.00, tower 0.00, collars 0.00, rollers 0.10, ties 0.60, sw HOME R 0.70, sw IN R 0.70, sw LOOP R 0.70, motor 6.50, bay 16.00, board 22.00, boards 24.00, ramp_stand 25.50, fans 30.00, sw HOME W 30.00, sw IN W 30.00, sw LOOP W 30.00. 0.00 at the room stand: the plate rests on the ribs. 0.00 at the tower and at the collars: the hard stops"
+  },
+  {
+   "name": "wall set (plate, two pins, carriage) clears every fixed part, 2 behind HOME to the hard stop",
+   "ok": true,
+   "note": "largest overlap 0.00 mm3; smallest gaps: ramp_stand 0.00, collars 0.00, rollers 0.10, ties 0.60, sw HOME W 0.70, sw IN W 0.70, sw LOOP W 0.70, tower 2.10, motor 6.50, bay 19.00, board 22.00, boards 29.28, room_stand 30.00, fans 30.00, sw HOME R 30.00, sw IN R 30.00, sw LOOP R 30.00. 0.00 at the ramp stand (wall stand and bench ramp): the plate rests on the land, and the wall posts are the HOME stop"
+  },
+  {
+   "name": "room set and wall set clear each other through the stroke",
+   "ok": true,
+   "note": "largest overlap 0.00 mm3, smallest gap 1.00; plate tips 6.49 apart at CLOSED and 3.49 at the hard stop; the fingers pass each other, 1.5 apart along the track; the wall rack runs through the tunnel in the room cross beam"
+  },
+  {
+   "name": "rods run inside the bushing bores of both carriages",
+   "ok": true,
+   "note": "rod 8, bore 15.2 for the 15 mm bushing: 3.60 all round in the model; both carriages run on the same two rods, 196 apart, span 164 between the wall posts and the tower blocks"
+  },
+  {
+   "name": "both racks and the pinion turn together without overlap (67 positions)",
+   "ok": true,
+   "note": "largest overlap 0.000 mm3, smallest gap 0.00 (backlash). The two racks are on opposite sides of one pinion, so the plates are geared together"
+  },
+  {
+   "name": "rack teeth cover the pinion over the whole travel",
+   "ok": true,
+   "note": "teeth from -7.0 to 38.0 on each rack, needed -7.0 to 36.0 (one pitch each side of the contact)"
+  },
+  {
+   "name": "a ball bearing backs each rack at the pinion over the whole travel",
+   "ok": true,
+   "note": "gap rack back to bearing 0.10 and 0.10 at every position. The separating force (20.5 N at a full current stall) goes into the bearing, not into bending the rack; the two racks load the motor shaft with a couple only"
+  },
+  {
+   "name": "each plate hangs on two 8 mm steel pins from its carriage",
+   "ok": true,
+   "note": "pin 8 x 90: 19.5 in the plate lug (two M3 set screws), 48.5 in the carriage boss (two M3 set screws), 22.0 free between them; pin top 108.5 above the rail, below the carriage top face"
+  },
+  {
+   "name": "rails and ties are not cut; nothing is between the rails",
+   "ok": true,
+   "note": "closest fixed part to the track centre at board level: wall stand land 24.5, room stand 38. Over the track at HOME: rods 92 above the rail and tie bars 100.5, both above the 80 outline"
+  },
+  {
+   "name": "plates, fingers and pins clear the car, side rails, strips and track through the stroke, car centred, 3 off centre and 6 out along the track",
+   "ok": true,
+   "note": "largest overlap 0.00 mm3; smallest gap 0.75 (plate underside over the strip tops; 1.50 over the side rails; the hold-down screw tips are set 0.5 over the side rails by feeler). At the hard stop with the car 3 off: 0.75 (pins beside the car)"
+  },
+  {
+   "name": "every part above the board is outside the train outline 45 x 80 (EST), plates at HOME",
+   "ok": true,
+   "note": "smallest gap 2.00 (ramp_stand); all: ramp_stand 2.00, room_plate 3.00, wall_plate 3.00, wall_carriage 6.00, rods 12.00, room_stand 15.50, room_carriage 16.10, sw IN R 16.50, sw IN W 16.50, tie_bars 20.50, tower 27.50, sw HOME R 36.00, sw LOOP R 36.00, sw HOME W 36.00, sw LOOP W 36.00, bay 80.00"
+  },
+  {
+   "name": "plates are still outside the train outline at the last travel at which a HOME switch reads made",
+   "ok": true,
+   "note": "HOME reads made from 2.5 behind HOME to 1.0 past it; at 1.0 the gaps are room_plate 2.00, wall_plate 2.00. The interlock cannot read clear with a plate inside the outline"
+  },
+  {
+   "name": "every part clears a can riding past on a car: centred, 3 off centre each way, and turned 3 degrees",
+   "ok": true,
+   "note": "smallest gap 2.50 straight (centred 4.66, 3 toward the room 2.50, 3 toward the wall 2.50); turned 3 degrees 2.41 (wall_plate)"
+  },
+  {
+   "name": "train outline gauge (layout GK part) passes through the station on the rails",
+   "ok": true,
+   "note": "slid from y = -160 to 160 in the model: overlap 0.00 mm3, smallest gap 2.00"
+  },
+  {
+   "name": "two cars: a can on the next car is clear of every part at can height",
+   "ok": true,
+   "note": "next can end at least 138 from the station centre (car 187 long, 12 between cars, EST); the parts at can height (lugs, pins, pin bosses) reach 91.5: clear by 46. The rods, housings and tie bars are 86 or more above the rail, over the top of a can on a car (80.2)"
+  },
+  {
+   "name": "both edges reach a seated, centred can at the same travel",
+   "ok": true,
+   "note": "travel 11.0: wall plate 0.02 and room plate 0.02 from the can on the solids; 1 earlier: 0.65 and 0.76"
+  },
+  {
+   "name": "can path (seated, lifted, over the wall edge, down the plate, land and ramp to the stop) does not pass through any part (94 positions, car in place and 6 out each way)",
+   "ok": true,
+   "note": "largest overlaps mm3: none 0.00 (contact, numerical). Can top reaches 87.8 above the rail"
+  },
+  {
+   "name": "fences: cheeks on both plates, the wall plate tails, and the ramp fences (bench) or the gondola end walls (installed) keep the can ends in",
+   "ok": true,
+   "note": "smallest gap can end to a cheek, lug or fence: cheeks and fences, car +6 2.45, cheeks and fences, car -6 2.45, cheeks and fences, car +0 8.45. Cheeks 140 apart, 45 above the rail. Between the rear end of the wall plate cheeks and the next fence there is an open length of 30.2 on the bench and 25.1 installed: less than the can radius (33.1). A can end can enter such a gap by 3.6 at most, and the bench fences have a lead-in of 5. Layout P2 had no open length here: its wall plate tails reached the fences. P3 gave that up to stay clear of the signal bridge legs"
+  },
+  {
+   "name": "the rising can passes under the carriages, the racks and the rods with tolerance",
+   "ok": true,
+   "note": "smallest gap from the can to an overhead part through the whole cycle: 4.50 (can top at most 87.7 above the rail; underside of the racks and cross beams 93). With 1.5 of tolerance: 3.00. The pins and pin bosses are beyond the can ends (76 and 72 from the station centre against 62)"
+  },
+  {
+   "name": "can rolls over the wall edge before CLOSED, edge height difference 2, 3, 4 and 5",
+   "ok": true,
+   "note": "2: half gap 5.80, travel 27.94 (1.56 before CLOSED); 3: half gap 7.05, travel 27.20 (2.30 before CLOSED); 4: half gap 8.07, travel 26.63 (2.87 before CLOSED); 5: half gap 8.96, travel 26.18 (3.32 before CLOSED). Least difference that still rolls before CLOSED: 1.33"
+  },
+  {
+   "name": "roll-over point does not depend on friction 0.1 to 0.5",
+   "ok": true,
+   "note": "room edge load reaches zero at travel 27.20, 27.20, 27.20"
+  },
+  {
+   "name": "direction: the can cannot stay balanced or go to the room side",
+   "ok": true,
+   "note": "room edge 3 higher; at CLOSED the room edge has driven the centre 5.58 past the wall edge. Back wall 7.4 above the room edge, cheeks at both ends"
+  },
+  {
+   "name": "tolerance stack: both edge heights and both HOME positions off by 0.3 each way (81 cases)",
+   "ok": true,
+   "note": "roll-over 1.29 to 3.24 before CLOSED in every case; edge height difference 2.4 to 3.6; centre at least 2.87 past the wall edge at CLOSED; first touch between travel 10.33 and 11.68, the two edges up to 1.27 apart, which acts like a car 0.63 off centre: wheel lift 0.23"
+  },
+  {
+   "name": "plate over the strips with the plate printed 0.3 low and the tip drooped",
+   "ok": true,
+   "note": "0.75 nominal, less 0.3, less droop 0.12 (pins, bushing play and set screw seating with the whole can on the tip 21 ahead of the pins, EST): 0.33 left. The plates are clamped on the pins while resting on the lands, so nothing but the stands sets the height"
+  },
+  {
+   "name": "car up to 3 off the plate centre line: wheel lift stays under the 0.64 flange (EST)",
+   "ok": true,
+   "note": "-3.0: 0.31 (free 1.01); -1.5: 0.31 (free 0.51); -0.5: 0.17 (free 0.17); +0.5: 0.18 (free 0.18); +1.5: 0.31 (free 0.54); +3.0: 0.31 (free 1.08). The hold-down screw of the plate that touches first is 1.3 inside the outer face of the car side rail at first contact, at any offset. It stops the tip at 0.31 (screws set 0.5 over the rail) or 0.41 (set 0.65); the flange would need 1.02. Load on the screw up to 1.5 N; the can then climbs the far strip up to 3.7 on the car until the second edge takes it. Layout P: 0.36 per 1 of offset, no limit"
+  },
+  {
+   "name": "car position across the track: estimated stack is inside the checked 3",
+   "ok": true,
+   "note": "wheel to rail 0.55, axle end play 0.30, body on trucks 0.10, strips on the car 0.20, stands set by gauge 0.30, plates to stands 0.20: 1.65 worst case, 0.76 root sum square (all EST; the rails centre the wheels, nothing is added between the rails)"
+  },
+  {
+   "name": "can turned 3 degrees on the strips (computed)",
+   "ok": true,
+   "note": "ends 3.22 off opposite ways; each edge meets its near end at travel 7.78; the two forces are a couple of 28.7 N.mm that turns the can straight against strip friction: 0.23 N at each end, 17 % of the 1.40 N that would tip the car. Net side force on the car 0, net tipping moment 0; 0.22 N side force at each truck, 0.09 of the wheel load (limit 0.8). Square after 3.22 more travel. Can corner to the cheeks 6.85, 0.85 with the car 6 out"
+  },
+  {
+   "name": "force margin at the lift current, friction 0.1, 0.3 and 0.5 (usable force at least 2 x the peak)",
+   "ok": true,
+   "note": "stall setting 48 N, about 85 % of rated current (EST), usable 24 N. Peak at the pinion 5.53 / 7.49 / 10.75 N: margin 4.34 / 3.21 / 2.23; friction 0.5 at the lands as well: 11.63 N, 2.06. At 0.3: 6.12 N from the can, 1.37 N slides. Layout P setting of 30 N would give 2.00 here"
+  },
+  {
+   "name": "force margin at the approach current, no can",
+   "ok": true,
+   "note": "stall setting 12 N, about 21 % of rated current (EST); sliding takes 0.22 N: margin 27.2. Up to the IN switches at travel 8.5 the plates cannot push harder than this on a hand, a derailed car or an object"
+  },
+  {
+   "name": "the lift current comes on only when both IN switches prove the plates are at travel 8.5, before both edges are under the can",
+   "ok": true,
+   "note": "IN switches at 8.5; both edges are under the can at 10.33 at the earliest (tolerance stack; 11.00 centred). Before that one edge may touch first (can turned 3 degrees 7.78, car 3 off 8.00) and needs 2.49 N at most, sliding included: margin 2.4 at the approach setting. A stall before 8.5 is at the 12 N setting and is seen as a missing IN switch"
+  },
+  {
+   "name": "empty can",
+   "ok": true,
+   "note": "15 g (EST): peak 0.50 N at the pinion; lift and roll-over are the same geometry. geometry of the lift and the roll-over does not depend on the weight; a lever switch needs about 0.3 N (EST) and an empty can weighs 0.15 N, so the ramp end is read by a light beam"
+  },
+  {
+   "name": "tall can (157 long, EST) on the car: the plates meet it while the current is still low",
+   "ok": true,
+   "note": "it does not fit between the cheeks (140 apart). The fingers and cheeks reach it at travel 5.75, 2.75 before the IN switches would close (at 8.5; the cam ramp has only risen 0.75 of 3.5 there): the plates stall at the 12 N setting, the IN switches do not close and the script opens and reports a jam. Clear of it by 4.66 at HOME"
+  },
+  {
+   "name": "stall at full current on one plate: every printed part has a margin of 3 or more",
+   "ok": true,
+   "note": "56.2 N at the pinion. Stress MPa and margin: tooth 13.4 (3.4), pin bore in the carriage with all of it on one pin 1.3 (35.7), lug bore 1.8 (25), wall cross beam 0.9 (52), room beam over the tunnel 0.21 (216), hard stop face 0.15 (291), pinion hub on the collar screw 7.0 (6.4), finger at 1.5 N 1.4 (32), rack bar 0.39 (114), wall rack buckling load 1084 N (19), roller post 1.14 (40), tower walls 0.34 (131); steel pin 42 (10.6), rod from the carriage couple 42 (10.6), bushing moment 2.14 N.m of 8.8 (4.1). PLA 45 MPa in the layer plane, 22 across layers, pin and rod steel 450 MPa yield, Lewis form factor 0.28 (all EST). The printed D bore alone would see 53 MPa (0.8): that is why the steel collar is there"
+  },
+  {
+   "name": "hard stops: bushing housings meet the end blocks 2 behind HOME and the steel collars on the rods 1.5 past CLOSED",
+   "ok": true,
+   "note": "gap 0.00 and 0.00 at the stops, on both rods and for both carriages, in line with the rods. At the CLOSED stop the plate tips are 3.49 apart. Face stress 0.15 MPa at a full current stall. The collars are steel, held by set screws: set them with the 8 mm setting block and check them at each service"
+  },
+  {
+   "name": "drive stiffness: wall plate give no worse than 0.02 mm per N",
+   "ok": true,
+   "note": "0.0087 mm per N at the wall plate at HOME, the softest place (pins 0.0005, rods under the carriage couple 0.0024, ball bushings 0.0024, cross beam 0.0011, rack 0.0004, teeth 0.0020; EST), 0.0087 at the room plate, 0.0079 in the lift: 0.033 at the working load of 3.8 N. Layout P wall plate 0.106 mm per N; layout P2 0.0088. P3 is 12 times stiffer than P and about the same as P2"
+  },
+  {
+   "name": "plate lag at a full current stall is under 0.5",
+   "ok": true,
+   "note": "the full current is on only past the IN switches (travel 8.5): 0.0083 mm per N there, 0.47 at 56.2 N; with the whole force on one plate the tower also bends 0.022: 0.49 in all. The margin to 0.5 is small and rests on estimated bushing and tooth stiffness: measure it on the bench (test 12). Layout P: 3.2 at a 30 N stall"
+  },
+  {
+   "name": "the two plates stay in step by geometry",
+   "ok": true,
+   "note": "difference between the plates: 0.25 from the backlash of two meshes and the play of the bushings, 0.000 from load. Both racks are on one pinion: a plate cannot get a tooth out of step without the pinion leaving the rack, and a ball bearing behind each rack prevents that"
+  },
+  {
+   "name": "arrangement comparison is computed",
+   "ok": true,
+   "note": "Layout P: printed arch arms over the track: wall plate 0.1064 mm per N, 5.98 at a full current stall, out of step by up to 0.09 in normal running and 0.0 after a single fault, 96 above the rail, fits at 193 from the wall: yes; Layout P2: drive under the board through four slots: wall plate 0.0088 mm per N, 0.49 at a full current stall, out of step by up to 0.18 in normal running and 0.0 after a single fault, 62 above the rail, fits at 193 from the wall: no; (a) Steel portal from a low rack; each plate on its own low rods: wall plate 0.0070 mm per N, 0.39 at a full current stall, out of step by up to 0.18 in normal running and 0.0 after a single fault, 101 above the rail, fits at 193 from the wall: no; (b) Motor and pinion on a bridge over the track centre: wall plate 0.0149 mm per N, 0.84 at a full current stall, out of step by up to 0.18 in normal running and 0.0 after a single fault, 155 above the rail, fits at 193 from the wall: yes; (b2) CHOSEN: gantry on two steel rods, pinion on the room side, motor under the deck: wall plate 0.0087 mm per N, 0.49 at a full current stall, out of step by up to 0.25 in normal running and 0.0 after a single fault, 118 above the rail, fits at 193 from the wall: yes; (c) Cross shaft along the track, a pinion at each end, four racks: wall plate 0.0080 mm per N, 0.45 at a full current stall, out of step by up to 0.18 in normal running and 4.7 after a single fault, 142 above the rail, fits at 193 from the wall: yes; (d) Toothed belt loop over two towers: wall plate 0.0293 mm per N, 1.64 at a full current stall, out of step by up to 0.30 in normal running and 2.0 after a single fault, 117 above the rail, fits at 193 from the wall: yes; (e) Two motors, one rack and pinion for each plate: wall plate 0.0045 mm per N, 0.25 at a full current stall, out of step by up to 0.33 in normal running and 29.5 after a single fault, 45 above the rail, fits at 193 from the wall: no"
+  },
+  {
+   "name": "each plate has its own HOME switch, IN switch and interlock loop switch, read on the plate itself",
+   "ok": true,
+   "note": "HOME and LOOP cams hold the lever from travel -2.5 to 1.0; IN cams from 8.5 to 31.5 (hard stops at -2.0 and 31.0). Six switches; bodies 0.70 from the cam faces at the nearest. The HOME cams meet the lever at its tip; the IN cams run onto the lever from its hinge end, so the IN switch bodies stay outside a can riding past. HOME and IN of a plate are at different heights on the same lug, so neither cam can work the other switch; the loop switch is at the other end of the plate, so a plate that is askew opens the loop. The end of the stroke is by step count from the IN switch, and is proved by the light beams"
+  },
+  {
+   "name": "light beam 1 sees a can on the car or on the plates and is clear when it has gone",
+   "ok": true,
+   "note": "beam 55 above the rail, on the diagonal between posts at (44, -109) and (-44, 109), outside the train outline. Blocked: seated, seated 6 out, off 3, turned, lifted. Not blocked by any part, by the bare car, or by the can at the stop; it clears when the can centre is 64 from the track centre on the way down. A tall car or a locomotive also blocks it: it is read only with the train stopped. The pins of the carriages cross the beam between travel 13.0 and 23.5: the script reads it only at HOME and at CLOSED, where the nearest moving part is 4.0 away"
+  },
+  {
+   "name": "light beam 2 sees a can at the ramp end, full or empty",
+   "ok": true,
+   "note": "beam along the can 25.1 above the ramp at the stop, through windows in the two fences. Blocked by the can at rest; clear with the ramp empty, with the can on the car and with the can lifted. It does not depend on the weight of the can"
+  },
+  {
+   "name": "power loss with a can lifted: the can stays up or goes back down onto the strips, friction 0.1, 0.3 and 0.5",
+   "ok": true,
+   "note": "force opening the plates after slide friction: 0.1: 2.36 N (opens); 0.3: 0.56 N (holds); 0.5: -1.02 N (holds) against a motor detent of about 1.9 N (EST). Where it is larger the plates open and the can goes down the way it came up: its centre is between the two edges at every travel from first touch to the roll-over. Past the roll-over the can has gone. The plates are then not at HOME, the interlock loop is open and the train must not move"
+  },
+  {
+   "name": "recovery: from any travel the plates can open to HOME without closing first",
+   "ok": true,
+   "note": "the opening path is the closing path in reverse, which checks 2, 3 and the can path cover for every travel from 2 behind HOME to the hard stop, with the can seated, lifted or gone. The script never closes at start-up"
+  },
+  {
+   "name": "can speed at the stop is inside the bench test limit of 0.30 to 0.40 m/s",
+   "ok": true,
+   "note": "0.35 m/s (EST upper bound, no losses); centre drops 7.15 from the top of the lift to rest; no free fall"
+  },
+  {
+   "name": "setting gauge (layout A part) sits on the rails and touches both stands",
+   "ok": true,
+   "note": "overlap 0.00 mm3, gap to the stands 0.00"
+  },
+  {
+   "name": "assembly from above: plates onto the stands, tower down over the room plate, carriages held over them, rods pushed in from the back of the tower, then the four pins dropped through the carriages into the lugs",
+   "ok": true,
+   "note": "largest overlap on the way: plates going down the last 36 (they come in under the rod blocks) 0.00, tower going down 0.00, pins going down 0.00, rods going in 0.00 mm3. The rod bores in the tower are open at the back; the electronics bay goes on last and closes them"
+  },
+  {
+   "name": "hand access to the set screws with the unit on the board",
+   "ok": true,
+   "note": "eight lug set screws: 3 wide path 16 long behind each lug with the plates at HOME (more with the plates pushed closed), smallest gap 1.10 (installed, the signal bridge legs are 17.8 behind the wall lugs: use the short arm of the key). Eight boss set screws: reached from the track side, gap 7.00. Four hold-down screws: straight down from above past the carriages, gap 2.80. Rod lock screws, collar screws and tie bar screws are on top or outside"
+  },
+  {
+   "name": "every wood screw goes in from above with a straight screwdriver, mechanism assembled",
+   "ok": true,
+   "note": "19 screws (bench ramp included); a 7 mm path straight up from each screw head is free of every part with the plates at HOME or pushed closed by hand (the tower screws and two room stand screws through holes in the deck). Blocked: none"
+  },
+  {
+   "name": "depth under the plywood and height above the rail",
+   "ok": true,
+   "note": "under the plywood: nothing. Above the rail: plates 45.00, beam_posts 62.00, tower_deck 82.00, rods 96.00, wall_carriage 113.00, tower_blocks_and_wall_posts 113.00, room_carriage 118.00, electronics_bay 118.00. Layout P: arch 96; layout P2: 62 above and 76 under the board"
+  },
+  {
+   "name": "step rate",
+   "ok": true,
+   "note": "970 steps per second closing and 1940 opening at 1/16 step; close 1.48 s, open 0.74 s. Not run on hardware"
+  },
+  {
+   "name": "layout A and GK gauges used unchanged",
+   "ok": true,
+   "note": "setting gauge 5.6 cm3 (layout A); outline gauge 23.6 cm3 (layout GK)"
+  },
+  {
+   "name": "towers under a stall and a 20 N knock: no tip-over, no racking",
+   "ok": true,
+   "note": "one-plate stall of 56.2 N at the rack height: tower walls 0.34 MPa (margin 131), pull on each front wood screw 89.6 N of 500 (EST) (6), tower top moves 0.022. Knock of 20 N along the track on the top of the tower: screw pull 7.9 N (64), walls 0.39 MPa (114). Knock on a wall post: the steel rod takes 87 % of it, post 1.73 MPa across the layers (13), rod 57 MPa (8); a post alone, rods out, 13.8 MPa (1.6). The tie bars join each post to the tower"
+  },
+  {
+   "name": "installed 193 from the wall: clear of the gondola at its top stop, the signal bridge, its legs, heads and sensor housings",
+   "ok": true,
+   "note": "overlap 0.00 mm3 over the whole travel, bench ramp left off. Gaps: gondola 2.50, bridge_legs 3.30, bridge_other 8.68, signal_heads 18.97, bridge_girder 22.52. Land end to the gondola platform 3.3 across and 3.0 above it. Geometry of the gondola and bridge from ../sensor_housings/housings.py; gondola with its 6 over-travel"
+  },
+  {
+   "name": "a scenery shell with 4 of clearance exists and clears the signal bridge",
+   "ok": true,
+   "note": "unit 285 x 224 x 122 high above the board (wall side to room side, along the track, height). Shell inside 288 x 238 x 127: clear by room_side 4.50, top 5.00, ends 7.00. The wall side of the shell is open (the wall stand ears reach 1.5 past its line at board level); its wall edge is 4.8 from the bridge legs. Layout P shell was 250 x 210 x 120"
+  },
+  {
+   "name": "electronics bay holds two Rev H boards with their parts",
+   "ok": true,
+   "note": "bay inside 56 deep x 208 along the track x 120 high, behind the tower and under the shell. Two boards 100 x 40 with parts 22 tall (EST), flat on two shelves, on four posts each: overlap with the bay 0.00 mm3; 3.9 over the parts of board 1 to shelf 2 and 6.9 over board 2 to the top of the bay. 255 M3 holes on a 10 grid in the shelves and the floor for other boards. Terminal strip space 80 x 30 x 16 on the floor"
+  },
+  {
+   "name": "a 40 mm fan fits, with a place for a second",
+   "ok": true,
+   "note": "fan 40 x 40 x 10 on the bay side of the panel, 26 above the board, blowing from the tower into the bay; four M3 holes on 32 centres. Second place 50 along the track, closed by a 0.8 skin until it is used. Overlap 0.00 mm3; nearest board or terminal 7.5 away; motor to fan 40.8"
+  },
+  {
+   "name": "air path: every opening is larger than the free area of the fan",
+   "ok": true,
+   "note": "fan free area 907 mm2 (EST hub). In: under the shell on the wall side and at the two track openings, low. Then tower front 9597; tower side windows 1680; tower back window 4704; fan hole 1134; under shelf 1 2610; rise past shelf 1 3024; over board 1 1076; rise past shelf 2 3024; outlet in panel 1196; past the room carriage under and over its beam 2784. Out: over the carriages to the open wall side of the shell, high. Smallest: over board 1, 1.2 x the fan. There is no opening in the room face or the top of the shell"
+  },
+  {
+   "name": "vents cannot be seen from the room and no board shows through them",
+   "ok": true,
+   "note": "the air goes in and out through openings the unit has anyway, all facing the wall or the track tunnel; none is added in the room face or the top. Inside, 1632 straight lines from the two fan openings to the two board spaces were tried: 0 reach a board (shelf 1, its lip and shelf 2 are in the way). The air snakes under shelf 1, along board 1, along board 2 and out through the panel above the tower deck"
+  },
+  {
+   "name": "hand and tool access to the bay with the mechanism in place",
+   "ok": true,
+   "note": "the bay is open to the room side under the shell: each board comes out toward the room after four screws, nothing of the mechanism is touched. USB plug space 35 x 12 x 10 at the free end of each board: overlap 0.00 mm3. Screwdriver straight down to all eight board screws (two through holes in shelf 2): overlap 0.00 mm3; board 2 must be out to reach the two inner screws of board 1. The shell has to lift off, or have a loose panel on the room face (owner question)"
+  },
+  {
+   "name": "electronics bay is clear of the train outline, the can, the moving parts and the gondola",
+   "ok": true,
+   "note": "gaps: moving_parts 16.00, can_path 100.90, train_outline 111.50, gondola 194.90"
+  },
+  {
+   "name": "bench jig and final unit are the same parts",
+   "ok": true,
+   "note": "every printed and bought part of the unit is fixed by wood screws from above and is used unchanged on the bench board and on the train shelf. Only the bench ramp (35.3 cm3) is bench only: it stands where the gondola is"
+  },
+  {
+   "name": "every printed part is one watertight solid and fits a 250 mm plate",
+   "ok": true,
+   "note": "13 parts: tower ok/1, wall_stand ok/1, carriage_w ok/1, carriage_r ok/1, room_plate ok/1, wall_plate ok/1, room_stand ok/1, bench_ramp ok/1, tie_bar ok/1, electronics_bay ok/1, pinion_p2 ok/1, setting_gauge ok/1, outline_gauge ok/1"
+  }
+ ],
+ "numbers": {
+  "edge_radius": 1.5,
+  "plate_underside": 18.0,
+  "wall_edge_top": 21.567324369600435,
+  "room_edge_top": 24.567324369600435,
+  "edge_height_difference": 3.0,
+  "home_wall_tip": -31.096167443822097,
+  "home_room_tip": 34.391574920924526,
+  "touch_travel": 11.0,
+  "roll_over_travel": 27.197595570392185,
+  "roll_over_half_gap": 7.046275611981127,
+  "stroke": 29.5,
+  "hard_stops": [
+   -2.0,
+   31.0
+  ],
+  "tip_gap_closed": 6.487742364746623,
+  "tip_gap_hard_stop": 3.487742364746623,
+  "lift": 7.567324369600435,
+  "can_top_max": 87.76732436960043,
+  "past_wall_edge_at_closed": 5.579101335551824,
+  "plywood": 15.0,
+  "sensitivity_height": [
+   {
+    "d": 2.0,
+    "designed_travel": 27.944367180192202,
+    "designed_half_gap": 5.796550698475773,
+    "margin_travel": 1.5556328198077978,
+    "as_built_ok": true
+   },
+   {
+    "d": 3.0,
+    "designed_travel": 27.197595570392185,
+    "designed_half_gap": 7.046275611981127,
+    "margin_travel": 2.302404429607815,
+    "as_built_ok": true
+   },
+   {
+    "d": 4.0,
+    "designed_travel": 26.633271813643915,
+    "designed_half_gap": 8.07465169527454,
+    "margin_travel": 2.8667281863560845,
+    "as_built_ok": true
+   },
+   {
+    "d": 5.0,
+    "designed_travel": 26.178899021542087,
+    "designed_half_gap": 8.958236433584457,
+    "margin_travel": 3.3211009784579133,
+    "as_built_ok": true
+   }
+  ],
+  "least_height_difference_that_rolls": 1.3262454054238328,
+  "sensitivity_friction": [
+   {
+    "mu": 0.1,
+    "room_edge_unloads_at_travel": 27.197595570392185
+   },
+   {
+    "mu": 0.3,
+    "room_edge_unloads_at_travel": 27.197595570392185
+   },
+   {
+    "mu": 0.5,
+    "room_edge_unloads_at_travel": 27.197595570392185
+   }
+  ],
+  "mass_g": {
+   "room_plate": 38.87823446643106,
+   "wall_plate": 18.355020294039598,
+   "carriage_with_pins_and_bushings": 267.62642500638106
+  },
+  "force": [
+   {
+    "mu": 0.1,
+    "travel": 11.01,
+    "rack_force": 5.528597780726467,
+    "can_part": 4.1598820073801495,
+    "slide_part": 1.3687157733463173,
+    "per_plate": 2.0799410036900747,
+    "Vw": 2.183002137517254,
+    "Vr": 1.6428978624827464
+   },
+   {
+    "mu": 0.3,
+    "travel": 11.01,
+    "rack_force": 7.485876698647899,
+    "can_part": 6.117160925301581,
+    "slide_part": 1.3687157733463173,
+    "per_plate": 3.0585804626507906,
+    "Vw": 2.246183997178883,
+    "Vr": 1.5797160028211177
+   },
+   {
+    "mu": 0.5,
+    "travel": 11.01,
+    "rack_force": 10.749466878405432,
+    "can_part": 9.380751105059115,
+    "slide_part": 1.368715773346317,
+    "per_plate": 4.690375552529558,
+    "Vw": 2.351534182501212,
+    "Vr": 1.4743658174987881
+   }
+  ],
+  "force_worst": {
+   "mu": 0.5,
+   "travel": 11.01,
+   "rack_force": 11.626938524245475,
+   "can_part": 9.380751105059115,
+   "slide_part": 2.2461874191863602,
+   "per_plate": 4.690375552529558,
+   "Vw": 2.351534182501212,
+   "Vr": 1.4743658174987881
+  },
+  "force_empty": {
+   "mu": 0.3,
+   "travel": 11.01,
+   "rack_force": 0.5003661935502242,
+   "can_part": 0.23527542020390696,
+   "slide_part": 0.26509077334631714,
+   "per_plate": 0.1176377101019535,
+   "Vw": 0.08639169219918781,
+   "Vr": 0.0607583078008122
+  },
+  "rack_force_no_can_N": 0.22094577334631713,
+  "force_at_holding_torque_N": 56.19047619047618,
+  "jam_approach_N": 12.0,
+  "jam_lift_N": 48.0,
+  "current_fraction": {
+   "approach": 0.21355932203389832,
+   "lift": 0.8542372881355933
+  },
+  "irun": {
+   "approach": 7,
+   "lift": 31
+  },
+  "margin_lift": {
+   "0.1": 4.341064579461297,
+   "0.3": 3.2060373108115563,
+   "0.5": 2.2326688636264853,
+   "0.5 at the can and at the lands": 2.0641719185108935
+  },
+  "margin_approach": 27.155984516596376,
+  "margin_p_setting_30N": 2.0037733192572227,
+  "jam_for_margin_2_N": {
+   "0.1": 22.114391122905868,
+   "0.3": 29.943506794591595,
+   "0.5": 42.99786751362173
+  },
+  "travel_per_rev_mm": 65.97344572538566,
+  "steps_per_mm": 48.50436360895858,
+  "stroke_steps": 1431,
+  "phase_switch_travel": 8.5,
+  "arrangements": {
+   "P": {
+    "name": "Layout P: printed arch arms over the track",
+    "wall_mm_per_N": 0.10635145141882556,
+    "room_mm_per_N": 0.002,
+    "wall_position_known": false,
+    "height": 96.0,
+    "slip_points": 1,
+    "fits": true,
+    "above_board": true,
+    "lag_working": 0.39512202140070996,
+    "wall_lag_working": 0.40269493037376963,
+    "lag_jam_30": 3.1305435425647667,
+    "lag_jam_full": 5.863557746391149,
+    "wall_lag_jam_full": 5.975938698772102,
+    "sync_error": 0.09,
+    "sync_error_fault": 0.0,
+    "note": "the wall plate is driven through the arch and a yoke and its position is not read; the room plate is driven directly"
+   },
+   "P2": {
+    "name": "Layout P2: drive under the board through four slots",
+    "wall_mm_per_N": 0.0088,
+    "room_mm_per_N": 0.0088,
+    "wall_position_known": true,
+    "height": 62.0,
+    "slip_points": 1,
+    "fits": false,
+    "above_board": false,
+    "lag_working": 0.0,
+    "wall_lag_working": 0.03332079948146237,
+    "lag_jam_30": 0.0,
+    "lag_jam_full": 0.0,
+    "wall_lag_jam_full": 0.49447619047619046,
+    "sync_error": 0.18,
+    "sync_error_fault": 0.0,
+    "note": "not allowed now: the owner wants nothing under the board"
+   },
+   "a": {
+    "name": "(a) Steel portal from a low rack; each plate on its own low rods",
+    "wall_mm_per_N": 0.006960848429084614,
+    "room_mm_per_N": 0.0025,
+    "wall_position_known": true,
+    "height": 101.0,
+    "slip_points": 5,
+    "fits": false,
+    "above_board": true,
+    "lag_working": 0.01689079954803691,
+    "wall_lag_working": 0.026356935764361444,
+    "lag_jam_30": 0.1338254528725384,
+    "lag_jam_full": 0.25065719744380205,
+    "wall_lag_jam_full": 0.3911333879199925,
+    "sync_error": 0.18,
+    "sync_error_fault": 0.0,
+    "note": "the wall plate needs 67 along its travel for low guides (travel, one bushing, two supports) and the wall side has 55.3 between the train outline and the signal bridge legs: it does not fit with the track 193 from the wall. The two plates have different load paths. Four clamped steel joints"
+   },
+   "b": {
+    "name": "(b) Motor and pinion on a bridge over the track centre",
+    "wall_mm_per_N": 0.01491001676974192,
+    "room_mm_per_N": 0.01491001676974192,
+    "wall_position_known": true,
+    "height": 155.0,
+    "slip_points": 1,
+    "fits": true,
+    "above_board": true,
+    "lag_working": 0.0,
+    "wall_lag_working": 0.05645609989202406,
+    "lag_jam_30": 0.0,
+    "lag_jam_full": 0.0,
+    "wall_lag_jam_full": 0.837800942299784,
+    "sync_error": 0.18,
+    "sync_error_fault": 0.0,
+    "note": "same carriages as the chosen layout, but the motor stands over the track: 155 above the rail, and the wall cross beam can be only 15 wide"
+   },
+   "p3": {
+    "name": "(b2) CHOSEN: gantry on two steel rods, pinion on the room side, motor under the deck",
+    "wall_mm_per_N": 0.008725257185039198,
+    "room_mm_per_N": 0.008695834288060858,
+    "wall_position_known": true,
+    "height": 118.0,
+    "slip_points": 1,
+    "fits": true,
+    "above_board": true,
+    "lag_working": 0.00011140846027033999,
+    "wall_lag_working": 0.03303778921441817,
+    "lag_jam_30": 0.0008826869093501999,
+    "lag_jam_full": 0.0016532865921162472,
+    "wall_lag_jam_full": 0.49027635611172626,
+    "sync_error": 0.24909090909090909,
+    "sync_error_fault": 0.0,
+    "note": "both plates have the same path (pins, carriage on the rods, cross beam, rack) and one pinion; play of the ball bushings adds 0.07 at the plate edge (EST), the same way for both plates"
+   },
+   "c": {
+    "name": "(c) Cross shaft along the track, a pinion at each end, four racks",
+    "wall_mm_per_N": 0.008048658702756369,
+    "room_mm_per_N": 0.008048658702756369,
+    "wall_position_known": true,
+    "height": 142.0,
+    "slip_points": 3,
+    "fits": true,
+    "above_board": true,
+    "lag_working": 0.0,
+    "wall_lag_working": 0.03047587985559909,
+    "lag_jam_30": 0.0,
+    "lag_jam_full": 0.0,
+    "wall_lag_jam_full": 0.45225796520250067,
+    "sync_error": 0.18,
+    "sync_error_fault": 4.71238898038469,
+    "note": "no cross beam in the load path, but two pinions and a coupling on one shaft: three set screw joints, and a slip of one skews a plate by a tooth pitch or more. Four racks. About 20 taller"
+   },
+   "d": {
+    "name": "(d) Toothed belt loop over two towers",
+    "wall_mm_per_N": 0.029271018948391157,
+    "room_mm_per_N": 0.013271018948391156,
+    "wall_position_known": true,
+    "height": 117.0,
+    "slip_points": 3,
+    "fits": true,
+    "above_board": true,
+    "lag_working": 0.060583271784477026,
+    "wall_lag_working": 0.1108333810224349,
+    "lag_jam_30": 0.48,
+    "lag_jam_full": 0.899047619047619,
+    "wall_lag_jam_full": 1.6447524932905504,
+    "sync_error": 0.3,
+    "sync_error_fault": 2.0,
+    "note": "the belt stretches and creeps, needs a tensioner, and can jump a 2 mm tooth at a stall: the plates are then out of step until the next HOME"
+   },
+   "e": {
+    "name": "(e) Two motors, one rack and pinion for each plate",
+    "wall_mm_per_N": 0.0045000000000000005,
+    "room_mm_per_N": 0.0045000000000000005,
+    "wall_position_known": true,
+    "height": 45.0,
+    "slip_points": 2,
+    "fits": false,
+    "above_board": true,
+    "lag_working": 0.0,
+    "wall_lag_working": 0.017039045189384167,
+    "lag_jam_30": 0.0,
+    "lag_jam_full": 0.0,
+    "wall_lag_jam_full": 0.25285714285714284,
+    "sync_error": 0.3298672286269283,
+    "sync_error_fault": 29.5,
+    "note": "in step by step count only: within one full step (0.33) while neither motor stalls. A stall of one motor is not seen until its switch: up to the whole stroke out of step. Rev H has one driver socket, so a second board and a link between the boards are needed. The wall side motor and guides do not fit between the train outline and the signal bridge legs"
+   }
+  },
+  "working_load_per_plate_N": 3.786454486529814,
+  "low_guides": {
+   "needed": 67.0,
+   "available": 55.3,
+   "track_needed": 204.7
+  },
+  "stiffness": {
+   "pins": 0.0004548515644447126,
+   "rod_tilt_home": 0.0024293905244423103,
+   "rod_tilt_in": 0.0020329646142559408,
+   "rod_tilt_lift": 0.001597344979726373,
+   "bushings": 0.002386776859504132,
+   "beam_wall": 0.0010975818898988166,
+   "beam_room": 0.0013719773623735209,
+   "rack_wall": 0.000356656346749226,
+   "rack_room": 5.283797729618163e-05,
+   "tooth": 0.002,
+   "total": 0.008725257185039198,
+   "total_room": 0.008695834288060858,
+   "total_at_in": 0.008328831274852828,
+   "total_lift": 0.00789321164032326,
+   "tower": 0.00038396338988054963,
+   "stall_lag": 0.4680009954441112,
+   "stall_lag_with_tower": 0.48957608116120876,
+   "play_at_edge": 0.06909090909090909,
+   "layout_p_wall": 0.10635145141882556,
+   "layout_p2": 0.0088,
+   "ratio_to_p": 12.188918809313904,
+   "pin_span": 38.0,
+   "couple_arm": 76.0,
+   "rod_span": 164.0,
+   "basis": "beam theory; printed parts at 85 % of solid stiffness; ball bushing stiffness 5000 N per mm for each ball set, play 0.01 and tooth give 0.002 are EST"
+  },
+  "frame": {
+   "tower_defl_mm_per_N": 0.00038396338988054963,
+   "tower_defl_stall": 0.02157508571709755,
+   "tower_wall_MPa": 0.3437207283361129,
+   "screw_pull_stall_N": 89.55357142857142,
+   "screw_pull_knock_N": 7.852348993288591,
+   "screw_pull_out_N": 500.0,
+   "post_share": 0.12522316776235148,
+   "post_knock_MPa": 1.7331926333889476,
+   "post_alone_MPa": 13.84083044982699,
+   "rod_knock_MPa": 57.08227335068549,
+   "tower_knock_MPa": 0.3944485025566107,
+   "knock_N": 20.0,
+   "margins": {
+    "tower_wall_stall": 130.92023928215357,
+    "screw_stall": 5.583250249252244,
+    "screw_knock": 63.67521367521367,
+    "post_knock": 12.693338049206304,
+    "rod_knock": 7.883358065216161,
+    "tower_knock": 114.08333333333333
+   }
+  },
+  "stall_full_current": {
+   "force_N": 56.19047619047618,
+   "rack_or_pinion_tooth_MPa": 13.378684807256233,
+   "pin_bore_one_pin_MPa": 1.2600903896471969,
+   "lug_bore_MPa": 1.8261904761904761,
+   "cross_beam_MPa": 0.8600583090379007,
+   "room_beam_over_tunnel_MPa": 0.2082953717201166,
+   "hard_stop_face_MPa": 0.15467308662359974,
+   "pinion_hub_on_collar_screw_MPa": 7.023809523809525,
+   "d_bore_alone_MPa": 53.44202898550724,
+   "steel_pin_one_pin_MPa": 42.47921219190825,
+   "finger_MPa": 1.4036550699439887,
+   "rack_separating_N": 20.451660782577083,
+   "rack_bar_MPa": 0.39431913116123635,
+   "rack_buckling_N": 1083.9631652645744,
+   "rod_MPa": 42.47921219190825,
+   "bushing_moment_Nm": 2.135238095238095,
+   "bushing_moment_allowed_Nm": 8.8,
+   "roller_post_MPa": 1.1362033768098379,
+   "margins": {
+    "tooth": 3.363559322033899,
+    "pin_bore_one_pin": 35.71172383323962,
+    "lug_bore": 24.641460234680576,
+    "cross_beam": 52.322033898305094,
+    "room_beam_over_tunnel": 216.0393657736468,
+    "hard_stop": 290.9361995827268,
+    "pinion_hub": 6.406779661016948,
+    "finger": 32.0591582387799,
+    "rack_bar": 114.12076271186443,
+    "rack_buckling": 19.29086989030175,
+    "roller_post": 39.605585512646726,
+    "tower_wall": 130.92023928215357,
+    "steel_pin": 10.593416798010187,
+    "rod": 10.593416798010187,
+    "bushing_moment": 4.121320249776986
+   },
+   "d_bore_alone_margin": 0.8420338983050848,
+   "basis": "PLA 45 MPa in the layer plane, 22 across layers, pin and rod steel 450 MPa yield, Lewis form factor 0.28 (all EST)"
+  },
+  "tip_droop": 0.11538958083755611,
+  "tip_ahead_of_pins": 20.903832556177903,
+  "clearance_over_strips": 0.7494176316280736,
+  "clearance_over_side_rails": 1.5,
+  "offset": [
+   {
+    "e": -3.0,
+    "first": "wall",
+    "t1": 8.0,
+    "t2": 11.685000000000576,
+    "travel_one_edge": 3.685000000000576,
+    "phi_deg": 3.516388830823824,
+    "wheel_lift": 0.3142857142857143,
+    "N_tip": 1.4540569036858115,
+    "N_climb": 2.2666192543241133,
+    "mode": "car and can tip together",
+    "side_force": 1.2483864242090492,
+    "wheel_lift_free": 1.0120117024288149,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 1.1512339677400067,
+    "capped": true,
+    "can_shift_on_car": 3.685000000000576
+   },
+   {
+    "e": -1.5,
+    "first": "wall",
+    "t1": 9.5,
+    "t2": 11.315000000000284,
+    "travel_one_edge": 1.8150000000002837,
+    "phi_deg": 1.7720004698329335,
+    "wheel_lift": 0.3142857142857143,
+    "N_tip": 1.2911167250797508,
+    "N_climb": 2.2666192543241133,
+    "mode": "car and can tip together",
+    "side_force": 1.1084934761308929,
+    "wheel_lift_free": 0.5102181561272123,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 1.348973095872403,
+    "capped": true,
+    "can_shift_on_car": 1.8150000000002837
+   },
+   {
+    "e": -0.5,
+    "first": "wall",
+    "t1": 10.5,
+    "t2": 11.100000000000094,
+    "travel_one_edge": 0.6000000000000938,
+    "phi_deg": 0.5943951915254037,
+    "wheel_lift": 0.17117045662423086,
+    "N_tip": 1.177971845096216,
+    "N_climb": 2.2666192543241133,
+    "mode": "car and can tip together",
+    "side_force": 1.011352482692353,
+    "wheel_lift_free": 0.17117045662423086,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 0.0,
+    "capped": false,
+    "can_shift_on_car": 0.6000000000000938
+   },
+   {
+    "e": 0.0,
+    "first": "both",
+    "t1": 11.0,
+    "t2": 11.0,
+    "travel_one_edge": 0.0,
+    "wheel_lift": 0.0,
+    "N_tip": 0.0,
+    "N_climb": 0.0,
+    "mode": "none",
+    "phi_deg": 0.0,
+    "side_force": 0.0,
+    "wheel_lift_free": 0.0,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 0.0,
+    "capped": false,
+    "can_shift_on_car": 0.0
+   },
+   {
+    "e": 0.5,
+    "first": "room",
+    "t1": 10.5,
+    "t2": 11.105000000000095,
+    "travel_one_edge": 0.6050000000000946,
+    "phi_deg": 0.6259622682341085,
+    "wheel_lift": 0.18026060649980052,
+    "N_tip": 1.1080803998007462,
+    "N_climb": 2.228685037969563,
+    "mode": "car and can tip together",
+    "side_force": 1.0280608950233892,
+    "wheel_lift_free": 0.18026060649980052,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 0.0,
+    "capped": false,
+    "can_shift_on_car": 0.6050000000000946
+   },
+   {
+    "e": 1.5,
+    "first": "room",
+    "t1": 9.5,
+    "t2": 11.330000000000286,
+    "travel_one_edge": 1.830000000000286,
+    "phi_deg": 1.8715589347155395,
+    "wheel_lift": 0.3142857142857143,
+    "N_tip": 1.2193386267594284,
+    "N_climb": 2.228685037969563,
+    "mode": "car and can tip together",
+    "side_force": 1.131284661463465,
+    "wheel_lift_free": 0.5388744404930069,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 1.4779383101248615,
+    "capped": true,
+    "can_shift_on_car": 1.830000000000286
+   },
+   {
+    "e": 3.0,
+    "first": "room",
+    "t1": 8.0,
+    "t2": 11.725000000000582,
+    "travel_one_edge": 3.7250000000005823,
+    "phi_deg": 3.7411494211308534,
+    "wheel_lift": 0.3142857142857143,
+    "N_tip": 1.3811244507535279,
+    "N_climb": 2.228685037969563,
+    "mode": "car and can tip together",
+    "side_force": 1.2813871982896547,
+    "wheel_lift_free": 1.076608292831446,
+    "cap": 0.3142857142857143,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 1.26423043540437,
+    "capped": true,
+    "can_shift_on_car": 3.7250000000005823
+   }
+  ],
+  "offset_worst_setting": [
+   {
+    "e": -3.0,
+    "first": "wall",
+    "t1": 8.0,
+    "t2": 11.685000000000576,
+    "travel_one_edge": 3.685000000000576,
+    "phi_deg": 3.516388830823824,
+    "wheel_lift": 0.4085714285714286,
+    "N_tip": 1.4540569036858115,
+    "N_climb": 2.2666192543241133,
+    "mode": "car and can tip together",
+    "side_force": 1.2483864242090492,
+    "wheel_lift_free": 1.0120117024288149,
+    "cap": 0.4085714285714286,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 1.1512339677400067,
+    "capped": true,
+    "can_shift_on_car": 3.685000000000576
+   },
+   {
+    "e": 3.0,
+    "first": "room",
+    "t1": 8.0,
+    "t2": 11.725000000000582,
+    "travel_one_edge": 3.7250000000005823,
+    "phi_deg": 3.7411494211308534,
+    "wheel_lift": 0.4085714285714286,
+    "N_tip": 1.3811244507535279,
+    "N_climb": 2.228685037969563,
+    "mode": "car and can tip together",
+    "side_force": 1.2813871982896547,
+    "wheel_lift_free": 1.076608292831446,
+    "cap": 0.4085714285714286,
+    "finger_overlap": 1.3000000000000007,
+    "finger_load": 1.26423043540437,
+    "capped": true,
+    "can_shift_on_car": 3.7250000000005823
+   }
+  ],
+  "finger_cap": {
+   "nominal": 0.3142857142857143,
+   "worst_setting": 0.4085714285714286,
+   "gap_at_flange": 1.0181818181818183,
+   "p_lift_per_mm": 0.35924962699533797
+  },
+  "offset_stack": {
+   "wheel_to_rail": 0.55,
+   "axle_end_play": 0.3,
+   "body_on_trucks": 0.1,
+   "strips_on_car": 0.2,
+   "stands_by_gauge": 0.3,
+   "plates_to_stands": 0.2,
+   "worst": 1.65,
+   "rss": 0.7566372975210779,
+   "basis": "all EST; the rails centre the wheels, nothing is added between the rails"
+  },
+  "skew": {
+   "psi_deg": 3.0,
+   "end_offset": 3.2186613089410456,
+   "first_touch_travel": 7.776921574092966,
+   "travel_to_square": 3.223078425907034,
+   "yaw_torque_Nmm": 28.69425,
+   "force_each_end_N": 0.23360673527764914,
+   "N_tip": 1.404214354063159,
+   "N_climb": 2.228685037969563,
+   "ratio_to_tip": 0.16636116459121592,
+   "net_side_force_N": 0.0,
+   "net_tip_moment_Nmm": 0.0,
+   "side_force_per_truck_N": 0.220725,
+   "lv_ratio": 0.09183673469387754,
+   "lv_limit": 0.8,
+   "corner_y": 63.14803653904773,
+   "corner_x": 36.27329890931744
+  },
+  "tolerance": {
+   "cases": 81,
+   "roll_margin_min": 1.2870055341644573,
+   "roll_margin_max": 3.2398779025461018,
+   "touch_mismatch_max": 1.267159519857909,
+   "d_min": 2.4000000000000004,
+   "d_max": 3.5999999999999996,
+   "past_edge_min": 2.8739601378191386,
+   "no_roll": 0,
+   "touch_min": 10.329737291431812,
+   "touch_max": 11.680964336536938,
+   "equivalent_offset": 0.6335797599289545,
+   "lift_from_mismatch": 0.2276132924262727
+  },
+  "empty": {
+   "mass_kg": 0.015,
+   "weight_N": 0.14715,
+   "peak_rack_force_N": 0.5003661935502242,
+   "kw11_lever_force_N": 0.3,
+   "note": "geometry of the lift and the roll-over does not depend on the weight; a lever switch needs about 0.3 N (EST) and an empty can weighs 0.15 N, so the ramp end is read by a light beam"
+  },
+  "power_loss": {
+   "cases": {
+    "0.1": {
+     "net_opening_force_max_N": 2.364149726690413,
+     "holds": false,
+     "can_between_edges_all_the_way": true
+    },
+    "0.3": {
+     "net_opening_force_max_N": 0.5550792748912274,
+     "holds": true,
+     "can_between_edges_all_the_way": true
+    },
+    "0.5": {
+     "net_opening_force_max_N": -1.020993912117919,
+     "holds": true,
+     "can_between_edges_all_the_way": true
+    }
+   },
+   "detent_force_N": 1.9047619047619047,
+   "basis": "detent torque 0.02 N.m EST, not from a data sheet"
+  },
+  "cycle": {
+   "t_roll_over": 1.3598797785196093,
+   "t_closed": 1.475,
+   "t_rest": 1.82,
+   "v_stop": 0.34580610183815763,
+   "v_at_roll_over": 0.03987122089654889
+  },
+  "v_stop_m_s": 0.34580610183815763,
+  "times_s": {
+   "close": 1.475,
+   "open": 0.7375,
+   "home_slow": 3.35
+  },
+  "drop_total": 7.145610707810725,
+  "line_load_N_per_mm": 0.03110487804878049,
+  "squeeze_line_load_jam": 0.1951219512195122,
+  "under_board_depth": 0.0,
+  "above_board_height": 122.0,
+  "plate_height_above_rail": 45.0,
+  "height_above_rail": {
+   "room_carriage": 118.0,
+   "electronics_bay": 118.0,
+   "wall_carriage": 113.0,
+   "tower_blocks_and_wall_posts": 113.0,
+   "rods": 96.0,
+   "tower_deck": 82.0,
+   "beam_posts": 62.0,
+   "plates": 45.0
+  },
+  "pin": {
+   "length": 90.0,
+   "dia": 8.0,
+   "in_lug": 19.5,
+   "in_boss": 48.5,
+   "free": 22.0,
+   "top": 108.5
+  },
+  "shell": {
+   "x": [
+    -78.0,
+    210.0
+   ],
+   "y": [
+    -119.0,
+    119.0
+   ],
+   "z_top": 123.0
+  },
+  "bay": {
+   "inside": [
+    56.0,
+    208.0,
+    119.6
+   ],
+   "boards": 2,
+   "board": [
+    100.0,
+    40.0,
+    22.0
+   ],
+   "fan": 40.0,
+   "fan_free_area": 907.1348787240528,
+   "areas": {
+    "tower_front": 9597.0,
+    "tower_side_windows": 1680.0,
+    "tower_back_window": 4704.0,
+    "fan_hole": 1134.1149479459152,
+    "under_shelf_1": 2609.6,
+    "rise_past_shelf_1": 3024.0,
+    "over_board_1": 1076.0,
+    "rise_past_shelf_2": 3024.0,
+    "outlet_in_panel": 1196.0,
+    "past_the_room_carriage_under_and_over_its_beam": 2784.0
+   },
+   "grid_points": 255,
+   "grid_pitch": 10.0,
+   "terminal_space": [
+    80.0,
+    30.0,
+    16.0
+   ],
+   "gaps": {
+    "train_outline": 111.5,
+    "can_path": 100.9,
+    "moving_parts": 16.0,
+    "gondola": 194.89999999999998
+   }
+  },
+  "room_gaps": {
+   "room_stand": 0.0,
+   "ramp_stand": 25.495097567963924,
+   "tower": 0.0,
+   "ties": 0.5999999999999943,
+   "bay": 16.0,
+   "boards": 24.0,
+   "fans": 30.0,
+   "motor": 6.5,
+   "collars": 0.0,
+   "rollers": 0.10000000000000142,
+   "board": 22.0,
+   "sw HOME R": 0.7000000000000028,
+   "sw IN R": 0.7000000000000028,
+   "sw LOOP R": 0.7000000000000028,
+   "sw HOME W": 30.0,
+   "sw IN W": 30.0,
+   "sw LOOP W": 30.0
+  },
+  "wall_gaps": {
+   "room_stand": 30.0,
+   "ramp_stand": 0.0,
+   "tower": 2.1000000000000014,
+   "ties": 0.5999999999999943,
+   "bay": 19.0,
+   "boards": 29.275109244491905,
+   "fans": 30.0,
+   "motor": 6.5,
+   "collars": 0.0,
+   "rollers": 0.10000000000000142,
+   "board": 22.0,
+   "sw HOME R": 30.0,
+   "sw IN R": 30.0,
+   "sw LOOP R": 30.0,
+   "sw HOME W": 0.7000000000000028,
+   "sw IN W": 0.7000000000000028,
+   "sw LOOP W": 0.7000000000000028
+  },
+  "room_to_wall": 1.0,
+  "mesh_gap": 0.0,
+  "car_gap": 0.749417632818222,
+  "outline_gaps": {
+   "room_stand": 15.5,
+   "ramp_stand": 2.0,
+   "room_plate": 3.0,
+   "wall_plate": 3.0,
+   "room_carriage": 16.101242188104617,
+   "wall_carriage": 6.0,
+   "tower": 27.5,
+   "rods": 12.0,
+   "tie_bars": 20.5,
+   "bay": 80.0,
+   "sw HOME R": 36.0,
+   "sw IN R": 16.5,
+   "sw LOOP R": 36.0,
+   "sw HOME W": 36.0,
+   "sw IN W": 16.5,
+   "sw LOOP W": 36.0
+  },
+  "smallest_outline_gap": 2.0,
+  "smallest_can_riding_gap": 2.5001512109799866,
+  "can_riding_gap_skew": 2.4107061500363973,
+  "overhead_can_gap": 4.5,
+  "fence_open_length": {
+   "bench": 30.19759557039218,
+   "installed": 25.09759557039218
+  },
+  "path_overlaps": {
+   "room_stand": 0.0,
+   "ramp_stand": 8.72697927005318e-07,
+   "tower": 0.0,
+   "rods": 0.0,
+   "tie_bars": 0.0,
+   "car": 0.0,
+   "strips": 0.0,
+   "sw HOME R": 0.0,
+   "sw IN R": 0.0,
+   "sw LOOP R": 0.0,
+   "sw HOME W": 0.0,
+   "sw IN W": 0.0,
+   "sw LOOP W": 0.0,
+   "room_plate": 0.0,
+   "wall_plate": 0.0,
+   "room_carriage": 0.0,
+   "wall_carriage": 0.0
+  },
+  "path_gaps": {
+   "cheeks and fences, car +0": 8.450001293705238,
+   "cheeks and fences, car +6": 2.4500002048075045,
+   "cheeks and fences, car -6": 2.4501188752545926
+  },
+  "one_edge_force_N": 2.4875650276704304,
+  "earliest_two_edge_travel": 10.329737291431812,
+  "margin_one_edge": 2.411997247613227,
+  "tall_can": {
+   "length": 157.0,
+   "first_contact_travel": 5.75
+  },
+  "beam1_cut_by_pins": [
+   13.0,
+   23.5
+  ],
+  "wood_screws": {
+   "count": 19,
+   "positions": [
+    [
+     -149.6,
+     -88.0
+    ],
+    [
+     -149.6,
+     88.0
+    ],
+    [
+     -70.0,
+     -50.0
+    ],
+    [
+     -70.0,
+     50.0
+    ],
+    [
+     -68.0,
+     -85.0
+    ],
+    [
+     -68.0,
+     85.0
+    ],
+    [
+     -46.0,
+     -50.0
+    ],
+    [
+     -46.0,
+     50.0
+    ],
+    [
+     46.0,
+     -50.0
+    ],
+    [
+     46.0,
+     50.0
+    ],
+    [
+     75.0,
+     -46.0
+    ],
+    [
+     75.0,
+     46.0
+    ],
+    [
+     90.0,
+     -74.5
+    ],
+    [
+     90.0,
+     74.5
+    ],
+    [
+     122.0,
+     -74.5
+    ],
+    [
+     122.0,
+     74.5
+    ],
+    [
+     200.0,
+     -70.0
+    ],
+    [
+     200.0,
+     0.0
+    ],
+    [
+     200.0,
+     70.0
+    ]
+   ],
+   "blocked": []
+  },
+  "installed": {
+   "track_from_wall": 193.0,
+   "gaps": {
+    "gondola": 2.5,
+    "bridge_legs": 3.299999999999997,
+    "signal_heads": 18.969449122207,
+    "bridge_girder": 22.52198925494815,
+    "bridge_other": 8.681163248700873
+   },
+   "land_to_platform": 3.3000000000000043,
+   "land_above_platform": 2.9934236057547423,
+   "bench_ramp_used": false
+  },
+  "overall": {
+   "x": [
+    -79.5,
+    205.5
+   ],
+   "y": [
+    -112.0,
+    112.0
+   ],
+   "z": [
+    -4.0,
+    118.0
+   ],
+   "size": [
+    285.0,
+    224.0,
+    122.0
+   ],
+   "shell_inside": [
+    288.0,
+    238.0,
+    127.0
+   ],
+   "shell_to_bridge_legs": 4.799999999999997
+  }
+ },
+ "parts": [
+  {
+   "part": "tower",
+   "name": "Room tower with deck, motor seat and rod blocks",
+   "status": "new",
+   "how": "On its back: deck and rod bores upright",
+   "size": [
+    117.0,
+    217.2,
+    84.0
+   ],
+   "cm3": 275.5,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "wall_stand",
+   "name": "Wall stand: land, two rod posts, switch pedestals, beam post",
+   "status": "new",
+   "how": "As used",
+   "size": [
+    55.0,
+    224.0,
+    117.0
+   ],
+   "cm3": 74.1,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "carriage_w",
+   "name": "Wall carriage with the long rack",
+   "status": "new",
+   "how": "Top face down, pin bosses up",
+   "size": [
+    144.0,
+    216.0,
+    53.0
+   ],
+   "cm3": 165.6,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "carriage_r",
+   "name": "Room carriage with the short rack",
+   "status": "new",
+   "how": "Top face down, pin bosses up",
+   "size": [
+    84.0,
+    216.0,
+    58.0
+   ],
+   "cm3": 189.8,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "room_plate",
+   "name": "Room plate",
+   "status": "layout P2, 8 mm pins",
+   "how": "As used, edge up",
+   "size": [
+    48.0,
+    183.0,
+    27.0
+   ],
+   "cm3": 50.6,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "wall_plate",
+   "name": "Wall plate",
+   "status": "layout P2, shorter, 8 mm pins",
+   "how": "As used, edge up",
+   "size": [
+    48.0,
+    183.0,
+    27.0
+   ],
+   "cm3": 23.9,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "room_stand",
+   "name": "Room stand with switch pedestals and beam post",
+   "status": "layout P2, IN pedestal moved",
+   "how": "As used",
+   "size": [
+    42.5,
+    224.0,
+    66.0
+   ],
+   "cm3": 37.1,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "bench_ramp",
+   "name": "Bench ramp with fences, stop and beam 2 posts (bench only)",
+   "status": "new",
+   "how": "As used",
+   "size": [
+    97.1,
+    187.0,
+    49.5
+   ],
+   "cm3": 35.3,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "tie_bar",
+   "name": "Tie bar and wire route (print 2)",
+   "status": "new",
+   "how": "On its side",
+   "size": [
+    196.0,
+    12.5,
+    3.4
+   ],
+   "cm3": 8.0,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "electronics_bay",
+   "name": "Electronics bay: panel, two shelves, fan seats, M3 grid",
+   "status": "new",
+   "how": "Panel down, shelves upright",
+   "size": [
+    122.0,
+    216.0,
+    71.5
+   ],
+   "cm3": 217.7,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "pinion_p2",
+   "name": "Pinion, 14 teeth, collar pocket (layout P2 part)",
+   "status": "same as layout P2",
+   "how": "Gear down, hub up",
+   "size": [
+    24.0,
+    23.6,
+    18.0
+   ],
+   "cm3": 4.5,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "setting_gauge",
+   "name": "Setting gauge (layout A)",
+   "status": "same as layout A",
+   "how": "Lugs up",
+   "size": [
+    62.5,
+    76.0,
+    3.5
+   ],
+   "cm3": 5.6,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  },
+  {
+   "part": "outline_gauge",
+   "name": "Train outline gauge 45 x 80 (layout GK)",
+   "status": "same as layout GK",
+   "how": "On its end",
+   "size": [
+    45.0,
+    81.5,
+    40.0
+   ],
+   "cm3": 23.6,
+   "watertight": true,
+   "pieces": 1,
+   "fits": true
+  }
+ ]
+}
