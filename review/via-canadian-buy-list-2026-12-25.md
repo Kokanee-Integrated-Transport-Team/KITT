@@ -2,6 +2,14 @@
 
 Host: "WE MUST BE AS ACCURATE AS WE CAN!" So no generic stand-ins (Walthers cars are off the list). Nothing is ordered. Prices in CAD before tax and shipping.
 
+## Which era: about 2005 to 2011
+
+- **Box cars (Rapido 191003):** built from March 1995, but this version is faded and has yellow reflective stripes, which came in from about 2005.
+- **CEFX 3176:** ex BN 7124; sister units went to CIT from about December 1999; photographed on a Canadian Pacific train in June 2011.
+- **EMDX 6313:** photographed as a leasing locomotive from 2002 to 2006.
+- **BC Rail M420 645 and 688 (green):** the exception. 688 was wrecked in 1994, so this pair never ran with the other models. Treat them as the layout's heritage train.
+- **VIA:** the "Canada" paint (1998 to about 2014) fits this era. The mid 1990s do not fit the other models.
+
 ## In stock now, and correct together: a train of 1998 or later ("Canada" lettering)
 
 - **Locomotive:** Rapido 80520, VIA F40PH-2D 6443, DCC and sound, second-hand, $389.95, 1 left. https://ictrainsandhobbies.com/products/rapido-80520-ho-f40ph-2d-diesel-locomotive-canada-scheme-via-rail-via-6443-dcc-sound
