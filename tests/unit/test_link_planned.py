@@ -59,9 +59,9 @@ class FullLayoutFileTests(unittest.TestCase):
 
     def test_drawing_names_only_the_neutral_places(self) -> None:
         words = {(el.text or "").strip() for el in ET.fromstring(self.layout.svg).iter(f"{{{lpd.SVG_NS}}}text")}
-        self.assertLessEqual({"WELLNESS", "LOUNGE", "KITCHEN", "OFFICES, PHASE 3", "ARRIVAL"}, words)
+        self.assertLessEqual({"WELLNESS", "LOUNGE", "KITCHEN", "OFFICES, PHASE 3", "ARRIVAL", "FORT LANGLEY"}, words)
         capitals = {w for w in words if w.isupper() and len(w) > 4}
-        self.assertEqual(capitals, {"WELLNESS", "LOUNGE", "KITCHEN", "OFFICES, PHASE 3", "ARRIVAL", "PHASE 1", "PHASE 2",
+        self.assertEqual(capitals, {"WELLNESS", "LOUNGE", "KITCHEN", "OFFICES, PHASE 3", "ARRIVAL", "FORT LANGLEY", "PHASE 1", "PHASE 2",
                                     "PLANNED, NOT BUILT"})
 
     def test_text_drawing_fits_a_terminal(self) -> None:
