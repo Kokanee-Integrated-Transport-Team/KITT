@@ -20,6 +20,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R14 | host, 08:01 UTC 2026-12-25 (01:01 Vancouver 2026-12-25, UTC-7) | Call-out after a stop and automatic relay check: design, then one drawing (D-753) | new; 16, 18, 21 | in work for draft 4 |
 | R15 | host, 08:02 UTC 2026-12-25 (01:02 Vancouver 2026-12-25, UTC-7) | A page on the code base: lines of code, structure, share of train control, safety and the rest, counted from the code | new, after Software | in work for draft 4 |
 | R16 | host, 08:25 UTC 2026-12-25 (01:25 Vancouver 2026-12-25, UTC-7) | The wiring tool is written cirKITT Designer (D-757) | every page that names it | in work for draft 4 |
+| R17 | host, 08:29 UTC 2026-12-25 (01:29 Vancouver 2026-12-25, UTC-7) | Barrier arms at the lifts in Phase 1, realistic (D-758): a drawing, and the pages that said none | new; lift interlocks, decisions | in work |
 
 ## R1: how the units are written
 
