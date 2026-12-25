@@ -8,5 +8,15 @@ export -f shot
 for t in $tabs; do shot "$t" --tab "$t" --snapshot-admin; done
 shot monitor-everyone --tab monitor
 shot roster-window --roster-window --pick-roster 6313
+shot cirkitt-simulate --tab cirkitt --snapshot-admin --cirkitt-panel Simulate
+python3 - > pictures/scope.log 2>&1 <<'PY'
+# The virtual oscilloscope's screen: a simulation of the recorded wiring, not a measurement.
+from services.pi_services import cirkitt_gui as g, cirkitt_model as cm, cirkitt_scope as s
+w = cm.load_wiring()
+ch = s.channels_for(w); print([c.label for c in ch][:40])
+v = [c for c in ch if c.kind == "v"][:1] + [c for c in ch if c.kind == "i"][:1]
+r = s.run(w, v, 1e-3); print(s.readout_text(r), r.error)
+open("pictures/scope.png", "wb").write(g.render_scope_png(r, 900, 420))
+PY
 tail -n 3 pictures/*.log | cut -c1-300
 exit 0
