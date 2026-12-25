@@ -282,7 +282,7 @@ These come from the same research and are cited again in the code when it is wri
 |---|---|---|
 | `hardware/wiring/kitt-system.toml` | 23 devices and 27 links (power and logic), each `known` or `placeholder`, with positions for the drawings | **The model cirKITT extends.** New optional fields and tables, same file family (section 4) |
 | `services/pi_services/link_system.py` | Parses that file; draws the System page and the Power/Logic wiring drawings with a wire schedule; `live_health()` colours devices from what KITT LINK sees; `--write`/`--check` keep the SVGs in step | Its parser becomes the shared loader (moved into `cirkitt_model.py`, re-exported so nothing breaks). Its drawings stay; cirKITT adds a pin-level layer underneath |
-| KITT LINK System and Wiring tabs | View-only drawings of the same file; Wiring has a wire schedule table | Unchanged. Later they gain gauge, colour and check results, read-only, so normal mode benefits (section 7) |
+| KITT LINK System tab | View-only drawing of the same file, power and logic, with filters and a wire schedule table (the Wiring tab was merged into it) | Unchanged. Later it gains gauge, colour and check results, read-only, so normal mode benefits (section 7) |
 | `services/pi_services/link_sensors.py` | `SensorBook` keeps the newest and previous reading of every sensor, from tapped lines only; `sensor_rows()` joins that with the system file | LIVE reads the same `SensorBook`/`MonitorState`. No new data source, no new port |
 | `link_tap.py`, `link_usbmon.py`, `mega_feed` | The only ways KITT LINK hears the CSB1 and the Mega: the port owners' taps and read-only usbmon | Same, read-only. LIVE gets CSB1 track current (`<* TRACK A NORMAL … mA *>`), track alerts, power state, `<Q n>` sensors, and the Mega's `OCC`, `TAG` lines |
 | Occupancy engine (`occupancy.py`, `link_occupancy.py`, layout `occupancy.toml`) | Which detector sits at which block, `commissioned` and `date` per detector | Test builds its sensor steps from it and writes the same `commissioned`/`date` fields. cirKITT does not keep its own commissioning record for sensors |
@@ -315,7 +315,7 @@ list of facts to measure on the layout.
 ### 4.1 One model, three levels of detail
 
 ```
-System level   devices + links          (today: kitt-system.toml; System and Wiring tabs)
+System level   devices + links          (today: kitt-system.toml; the System tab)
    └── Wiring level   parts + pins + wires + nets    (new: what cirKITT draws and checks)
          └── Board level   footprints + tracks          (later: PCB, KiCad export)
 ```
@@ -683,7 +683,7 @@ cirKITT only describes the turnout and adds no turnout command path: nothing is 
 
 All five share one layout: the drawing fills the panel; a side panel shows the selected item's
 properties; a table below lists the same items (wires, checks, steps). Clicking in any one selects
-in all three, like the Wiring tab's "Go to Wiring" highlight today. Colours and the D-DIN font
+in all three, like the System tab's "Go to System" highlight today. Colours and the D-DIN font
 follow the rest of KITT LINK (owner decision 2026-12-11); only real terminals stay dark.
 
 ### 5.1 Design
@@ -951,9 +951,9 @@ the frame rate, and simulate only the selected net.
 
 | Panel | Reads | Writes | Hardware | Needs |
 |---|---|---|---|---|
-| Design, viewing | Model | Nothing | None | Developer mode (the tab); read-only view of gauges and colours could also appear in the existing Wiring tab for everyone (9.3) |
+| Design, viewing | Model | Nothing | None | Developer mode (the tab); read-only view of gauges and colours could also appear in the existing System tab for everyone (9.3) |
 | Design, editing | Model | A draft of the model (9.1) | None | Developer mode |
-| Simulate | Model | Saved scenarios (in the draft) | None | Developer mode; check *results* (warnings) could appear read-only in the Wiring/System tabs for everyone (9.3) |
+| Simulate | Model | Saved scenarios (in the draft) | None | Developer mode; check *results* (warnings) could appear read-only in the System tab for everyone (9.3) |
 | Build | Model | Export files the person chooses | None | Developer mode |
 | Test, passive steps | Model, LIVE readings, typed readings | stage (`tested`, `confirmed`) in `inventory.toml`, `commissioned` in `occupancy.toml`, a results log | None: a person does the action | Developer mode. The live-test rules still apply to the person (test track: one person; full layout: two people and the e-stop) |
 | Test, commanded steps | — | — | Would command hardware | **Not planned.** Each one a separate design, separate owner approval, a separate process through the port's owner, never the viewer |
@@ -1038,7 +1038,7 @@ in `docs/permission-modes.md`, 2026-12-11).
 **9.1 Where do Design's edits go?** *Settled as built (the editor, owner-approved PR 79):*
 KITT LINK runs from a clean worktree of merged code (`run-main`, or a versioned `run-vX.Y`, 8.1),
 which must stay a clean copy of what was merged (CLAUDE.md). So cirKITT keeps edits as a **draft on
-the Pi** in `services/data/cirkitt/draft/` (gitignored); LIVE, System and Wiring keep showing the
+the Pi** in `services/data/cirkitt/draft/` (gitignored); LIVE and System keep showing the
 committed model, and Build will not export from a draft. **Export patch** writes the change as a
 `.patch` outside every git working tree (it offers `~/cirkitt-patches/`); a person applies it in a
 worktree and opens a pull request like any other. cirKITT never writes the repository's files,
@@ -1051,7 +1051,7 @@ firmware must match). cirKITT's wires are the copper and are checked against it.
 
 **9.3 Who sees what?**
 *Recommendation:* the **cirKITT Designer tab is developer mode only**, all five panels. In
-**normal mode**, the existing Wiring tab gains read-only gauge, colour and length columns and a
+**normal mode**, the existing System tab gains read-only gauge, colour and length columns and a
 count of Simulate warnings, because it costs nothing and helps anyone troubleshooting. LIVE could
 move to admin or normal mode later, once it has proved itself. (How developer mode is entered is
 set in `docs/permission-modes.md`, PR 55.)
