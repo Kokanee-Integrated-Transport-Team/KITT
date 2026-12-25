@@ -21,6 +21,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R15 | host, 08:02 UTC 2026-12-25 (01:02 Vancouver 2026-12-25, UTC-7) | A page on the code base: lines of code, structure, share of train control, safety and the rest, counted from the code | new, after Software | in work for draft 4 |
 | R16 | host, 08:25 UTC 2026-12-25 (01:25 Vancouver 2026-12-25, UTC-7) | The wiring tool is written cirKITT Designer (D-757) | every page that names it | in work for draft 4 |
 | R17 | host, 08:29 UTC 2026-12-25 (01:29 Vancouver 2026-12-25, UTC-7) | Barrier arms at the lifts in Phase 1, realistic (D-758): a drawing, and the pages that said none | new; lift interlocks, decisions | in work |
+| R18 | host, 08:34 UTC 2026-12-25 (01:34 Vancouver 2026-12-25, UTC-7) | Every KITT LINK panel shown, with its role ('should have each panel for kitt link in report and say what its role is') | new, after Software | in work for draft 4 |
 
 ## R1: how the units are written
 
