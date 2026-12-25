@@ -3,7 +3,11 @@ the test oval, detectors with faults, and checks that nothing unsafe ever happen
 
 The planner never sees the exact positions kept here. It gets what the real layout can tell: which
 detectors show a train, when a head was last seen, and the distance worked out from the speed steps, which is
-wrong by ``error`` here. right_of_way is asked for every move through the planner's RightOfWayGate."""
+wrong by ``error`` here. right_of_way is asked for every move through the planner's RightOfWayGate.
+
+What it takes for granted: a train stops by itself at the end of the last block it may use, as with a stop point
+there that the drive side holds. The real layout has none yet. ``end_stops=False`` takes them away: then a train stops
+where the ESTIMATE says, and with a wrong speed it can run past."""
 
 from __future__ import annotations
 
@@ -95,10 +99,13 @@ class Car:
 class Railway:
     def __init__(self, track: tp.Track, signals: sig.Track, turnouts_of: Mapping[str, Sequence[str]], cars: Sequence[Car],
                  settings: tp.Settings = tp.Settings(), seed: int = 1, miss: float = 0.0, slow: float = 0.0,
-                 gate: Optional[object] = None) -> None:
+                 gate: Optional[object] = None, throw_time: float = 0.0, dead: Sequence[str] = (), end_stops: bool = True) -> None:
         self.track, self.signals, self.of, self.cars = track, signals, dict(turnouts_of), list(cars)
         self.planner = planner(track, signals if gate is None else None, settings)
         self.random, self.miss, self.slow, self.gate = random.Random(seed), miss, slow, gate
+        self.throw_time, self.end_stops = throw_time, end_stops
+        self.dead = frozenset(dead)                             # detectors that never show a train
+        self.throwing: Dict[str, Tuple[str, float]] = {}        # turnout -> (position, when it is confirmed)
         self.now, self.last = 0.0, None                         # type: float, Optional[tp.Proposal]
         self.points: Dict[str, Optional[str]] = {t: None for row in self.of.values() for t in row if t in self._turnouts()}
         self.orders: List[tp.Order] = []
@@ -124,7 +131,7 @@ class Railway:
         self.orders.append(tp.Order(number, to, self.now))
 
     def report(self, car: Car) -> tp.TrainReport:
-        detected = frozenset(n for n in car.covers if n in self.signals.blocks or n in self.of or n.endswith("0"))
+        detected = frozenset(n for n in car.covers if n in self.signals.blocks or n in self.of or n.endswith("0")) - self.dead
         order = next((o for o in self.orders if o.train == car.name), None)
         at = False
         if order is not None and not order.stage % 2:
@@ -146,7 +153,7 @@ class Railway:
     def permission(self, snap: tp.Snapshot) -> tp.Permission:
         if self.gate is not None:
             return self.gate
-        busy = set().union(*(c.covers for c in self.cars))
+        busy = set().union(*(c.covers for c in self.cars)) - self.dead
         names = {b: {n for p in self.track.pieces[b] if not p.points for n in p.names} for b in self.signals.blocks}
         occupancy = {b: tp.rw.OCCUPIED if names[b] & busy else tp.rw.CLEAR for b in self.signals.blocks}
         clear = {t: name not in busy and t not in self.ir_blind for name, row in self.of.items() for t in row}
@@ -166,11 +173,16 @@ class Railway:
         busy = {c.name: c.covers for c in self.cars}
         for car in self.cars:                                   # turnouts, only as wanted and never under a train
             for turnout, position in self.last.advice[car.name].points:
-                if self.points[turnout] != position:
+                if self.points[turnout] != position and self.throwing.get(turnout, ("",))[0] != position:
                     name = next(n for n, row in self.of.items() if turnout in row)
                     if any(name in c for c in busy.values()):
                         self.unsafe.append(f"{self.now}: {turnout} thrown under a train for {car.name}")
-                    self.points[turnout] = position
+                    self.points[turnout] = None                 # moving: not confirmed until throw_time has passed
+                    self.throwing[turnout] = (position, self.now + self.throw_time)
+        for turnout, (position, at) in list(self.throwing.items()):
+            if self.now >= at:
+                self.points[turnout] = position
+                del self.throwing[turnout]
         moved = False
         for car in self.cars:
             moved |= self.drive(car, self.last.advice[car.name], dt)
@@ -204,6 +216,8 @@ class Railway:
             room = far + ends[1] - car.head
         else:
             room = far + track.stop(*rest[-1]) - car.head
+        if not self.end_stops:                                  # it brakes for where the estimate says it is
+            room = max(0.0, (room + car.head) - (car.offset + car.since if car.entered == car.seen_at else car.head)) * car.error
         brake = 2 * car.accel * k
         want = min(advice.mph * k * car.error, math.sqrt(2 * brake * max(0.0, room))) if advice.go and room > .3 else 0.0
         if self.now < car.hand_until:

@@ -13,8 +13,12 @@ Do not mix this up with dispatcher.py: that is the gate that checks single comma
 
 What it knows. Only what the real layout can know: which sections a train covers (block detectors), when its
 head was last seen at a known place (a block edge, an RFID reader, a lift beam), the measured running
-times and the open orders. Where a train is between two detections is an estimate, used for times only. It is
-never used to let a train go or to take track back.
+times and the open orders. Where a train is between two detections is an estimate. It is used for times and
+speeds, never to let a train go. Track behind a train is free only when its detectors are clear AND the
+estimate says the tail is past: either one alone is not enough.
+
+What is not understood holds. A report with nonsense in it, a train missing from the reports, a halt or an error
+in here: every train holds, and each one still gets an answer.
 
 How it plans. ``Search`` tries movements one after the other (a movement takes one train from a place where it
 may stand to another one) and times each against all movements ranked before it, with the most promising
@@ -1144,6 +1148,8 @@ class Snapshot:
     orders: Tuple[Order, ...] = ()
     blocked: FrozenSet[str] = frozenset()      # blocks and turnouts nobody may use: unknown, faulty or occupied by
                                                # something KITT does not know
+    removed: FrozenSet[str] = frozenset()      # trains a person has taken off the track. A train that is only missing
+                                               # from ``trains`` may still stand somewhere: then every train holds
 
 
 @dataclass(frozen=True)
@@ -1221,6 +1227,7 @@ class Proposal:
     refused: Mapping[str, "Refusal"] = field(default_factory=dict)
     off_line: FrozenSet[str] = frozenset()
     faults: Mapping[str, str] = field(default_factory=dict)
+    left_out: Mapping[int, str] = field(default_factory=dict)       # orders that cannot be planned, and why
     planned_at: float = -INF
     turned_at: float = -INF
     checked_at: float = -INF
@@ -1251,13 +1258,21 @@ class Answer:
     points: Tuple[Tuple[str, str], ...] = ()   # turnout positions wanted
     behind: str = ""                           # the train that must go first, if that is the reason
     meet: bool = False                         # the reason is a meet of two trains running against each other
+    to_set: Tuple[Tuple[str, str], ...] = ()   # allowed only once these turnouts are confirmed to stand like this
 
 
 class Permission:
     """Who may say no. This one refuses everything; use RightOfWayGate."""
 
+    halted = ""                                # set: every train stops, wherever it is
+
     def ask(self, name: str, start: Step, to: Step) -> Answer:
         """May ``name`` go from block to block?"""
+        return Answer(False, "no permission source")
+
+    def ahead(self, name: str, start: Step, to: Step) -> Answer:
+        """May ``name``, already on the turnouts between the two, still run on? Those turnouts are fouled by the
+        train itself, so ``ask`` cannot answer this."""
         return Answer(False, "no permission source")
 
     def give(self, name: str, to: Step) -> None:
@@ -1268,8 +1283,9 @@ class RightOfWayGate(Permission):
     """Asks right_of_way.plan() for every single move. It never overrides an answer.
 
     right_of_way picks the way through a turnout itself (the fewest throws). To ask about the way the planner
-    wants, the question is put as if the turnouts on that way already stood right. That gives nothing away:
-    right_of_way still wants every turnout on the way confirmed clear by its IR foul sensor, set or not. A train the
+    wants, the question is put as if the turnouts on that way already stood right. right_of_way still wants every
+    turnout on the way confirmed clear by its IR foul sensor, set or not. Its "once T1 is set" would get lost that
+    way, so ``Answer.to_set`` says which ones do not stand right yet, and the train waits for them. A train the
     planner holds is given as not moving, so it takes part in no meet; one that runs is always given as moving."""
 
     def __init__(self, track: Track, signals: sig.Track, trains: Sequence[TrainReport], occupancy: Mapping[str, str],
@@ -1282,6 +1298,7 @@ class RightOfWayGate(Permission):
         self.taken: Dict[str, str] = {}
         now = self._plan({}, {}, self.turnouts, tuple(meets))
         self.meets: Tuple[rw.Meet, ...] = now.meets
+        self.halted = now.halt
         self.questions = 0
 
     def _plan(self, asking: Mapping[str, Step], extra: Mapping[str, str], turnouts, meets) -> rw.Plan:
@@ -1292,10 +1309,25 @@ class RightOfWayGate(Permission):
                                    self.track.leaving(step) if step else None, t.running or t.name in asking, kind=t.kind))
         return rw.plan(self.topo, trains, {**self.occupancy, **extra}, turnouts, self.ir_clear, meets=meets, halt=self.halt)
 
+    def _way(self, start: Step, to: Step) -> Optional[rw.Route]:
+        return next((r for r in self.topo.routes(start[0], self.track.leaving(start)) if r.block == to[0]), None)
+
+    def ahead(self, name: str, start: Step, to: Step) -> Answer:
+        way, state = self._way(start, to), self.occupancy.get(to[0], rw.UNKNOWN)
+        own = {to[0], *_block_names(self.track, to[0])} & self.reports[name].covers
+        if self.halted:
+            return Answer(False, self.halted)
+        if way is None:
+            return Answer(False, f"no way from {start[0]} to {to[0]}")
+        if self.taken.get(to[0], name) != name or not (state == rw.CLEAR or state == rw.OCCUPIED and own):
+            return Answer(False, f"{to[0]} is occupied" if state == rw.OCCUPIED else f"{to[0]} is not known to be clear")
+        wrong = [t for t, p in way.needs if self.turnouts.get(t) != p]
+        return Answer(False, f"{wrong[0]} is not confirmed set for it") if wrong else Answer(True)
+
     def ask(self, name: str, start: Step, to: Step) -> Answer:
         self.questions += 1
         report = self.reports[name]
-        way = next((r for r in self.topo.routes(start[0], self.track.leaving(start)) if r.block == to[0]), None)
+        way = self._way(start, to)
         if way is None:
             return Answer(False, f"no way from {start[0]} to {to[0]}")
         extra = {b: rw.OCCUPIED for b, who in self.taken.items() if who != name}
@@ -1304,7 +1336,7 @@ class RightOfWayGate(Permission):
         plan = self._plan({name: start}, extra, {**self.turnouts, **dict(way.needs)}, self.meets)
         answer = plan.trains[report.cab]
         if answer.speed_allowed and answer.next_block == to[0]:
-            return Answer(True, "", way.needs)
+            return Answer(True, "", way.needs, to_set=tuple((t, p) for t, p in way.needs if self.turnouts.get(t) != p))
         return Answer(False, answer.reason or "right of way does not allow it", way.needs, self._first(report, start, to, answer),
                       answer.yields_to is not None or "heading towards each other" in answer.reason)
 
@@ -1329,6 +1361,16 @@ class RightOfWayGate(Permission):
 
 # -- planning for the real layout -----------------------------------------------------------
 
+def _block_names(track: Track, section: str) -> Set[str]:
+    """The names of the pieces of a section between its turnouts."""
+    return {n for p in track.pieces.get(section, ()) if not p.points for n in p.names}
+
+
+def _number(x: Any, low: float, above: bool = False) -> bool:
+    return (isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+            and (x > low if above else x >= low))
+
+
 def speed_step(mph: float, steps: Sequence[Tuple[float, int]]) -> Optional[int]:
     """The measured speed step for a speed, or None without measurements. Never more than was measured."""
     if mph <= 0:
@@ -1352,6 +1394,7 @@ class _Work:
     order: Optional[Order] = None
     head: float = 0.0                          # estimated head in its section
     late: bool = False
+    overrun: bool = False                      # its tail should have left the turnouts behind it long ago
 
 
 class TrafficPlanner:
@@ -1372,6 +1415,13 @@ class TrafficPlanner:
         for t in snap.trains:
             path = list(last.paths.get(t.name, ())) if last else []
             queue = list(last.queue.get(t.name, ())) if last else []
+            wrong = self._wrong(t, snap)
+            if wrong:
+                # what cannot be read is not used: a harmless stand-in keeps its track, and every train holds
+                faults[t.name] = f"The report of {t.name} makes no sense ({wrong})"
+                covers = t.covers if isinstance(t.covers, (set, frozenset)) else frozenset()
+                work[t.name] = _Work(TrainReport(t.name, t.cab, t.kind, 1.0, None, frozenset(covers)), path, queue)
+                continue
             if t.head is None:
                 faults[t.name] = f"KITT does not know where {t.name} is"
             elif not path:
@@ -1382,19 +1432,26 @@ class TrafficPlanner:
                 if at is not None and queue[at].granted:
                     path += [s.step for s in queue[:at + 1]]
                     queue = queue[at + 1:]
-                elif t.head in path:
-                    pass                                   # an older detection repeated: nothing new
+                elif t.head in path:                       # an older detection repeated: nothing new
+                    if not _block_names(track, path[-1][0]) & t.covers and path[-1][0] not in t.covers:
+                        faults[t.name] = f"{t.name} was seen back in {t.head[0]}, after {path[-1][0]}"
                 else:
                     faults[t.name] = f"{t.name} was seen in {t.head[0]}, where it has no permission to be"
                     path, queue = list(t.behind) + [t.head], []
-            while len(path) > 1 and not any(set(p.names) & t.covers for p in track.along(path[0])):
-                path.pop(0)
             w = _Work(t, path, queue)
             if path:
                 section, forward = path[-1]
                 granted = bool(queue) and queue[0].granted
                 room = track.length[section] if granted else track.stop(section, forward)
-                w.head = max(0.0, min(room, t.seen_offset + t.since_seen))
+                ran = t.seen_offset + t.since_seen
+                w.head = max(0.0, min(room, ran))
+                w.overrun = not granted and t.head == path[-1] and ran > 1.45 * room + 10
+                # a detector alone may be dead, the estimate alone may be wrong: the tail is past when both say so. One
+                # that has stood for a while may have run up to 30 % further than the estimate
+                past = min(room, ran * (1.3 if t.standing > 10 else 1.0))
+                while len(path) > 1 and not any(set(p.names) & t.covers for p in track.along(path[0])) and (
+                        sum(track.length[x] for x, _ in path[1:-1]) + past >= t.length + 3):
+                    path.pop(0)
                 if granted and t.head == path[-1]:
                     # what was to come before the next detection, and how much more it has run than that
                     due = track.length[section] - t.seen_offset + sum(
@@ -1404,7 +1461,60 @@ class TrafficPlanner:
                                           f"it stops, and a person must say where it is")
                     w.late = t.since_seen > due * self.settings.late + 15
             work[t.name] = w
+        for key in ("name", "cab"):
+            seen: Set[Any] = set()
+            for t in snap.trains:
+                value = getattr(t, key)
+                if value in seen:
+                    faults[t.name] = f"Two trains are reported with the same {key}, {value}"
+                seen.add(value)
+        for name in (last.paths if last else ()):
+            if name not in work and name not in snap.removed:
+                faults[name] = f"There is no report of {name} any more, and nobody has said that it was taken off the track"
+        strange = sorted(str(b) for b in snap.blocked if b not in self._known and b not in track.pieces)
+        if strange:
+            faults["track"] = f"{strange[0]} is reported blocked, and there is no such place on this track"
+        if not _number(snap.now, -INF):
+            faults["clock"] = "The time of the report makes no sense"
         return work, faults
+
+    def _wrong(self, t: TrainReport, snap: Snapshot) -> str:
+        """What makes a report useless, or ""."""
+        for key, low, above in (("length", 0, True), ("top", 0, True), ("accel", 0, True), ("brake", 0, True), ("pace", 0, True),
+                                ("seen_offset", 0, False), ("since_seen", 0, False), ("standing", 0, False), ("run", 0, False)):
+            if not _number(getattr(t, key), low, above):
+                return f"{key} is {getattr(t, key)}"
+        if isinstance(t.cab, bool) or not isinstance(t.cab, int):
+            return f"cab is {t.cab}"
+        if not isinstance(t.covers, (set, frozenset)):
+            return "covers is not a set"
+        for step in ((t.head,) if t.head is not None else ()) + tuple(t.behind):
+            if not (isinstance(step, tuple) and len(step) == 2 and step[0] in self.track.pieces and isinstance(step[1], bool)):
+                return f"{step} is not a place on this track"
+        for row in t.steps:
+            if not (len(row) == 2 and _number(row[0], 0) and _number(row[1], 0) and row[1] <= 126):
+                return f"{row} is not a measured speed"
+        return ""
+
+    def _orders(self, snap: Snapshot) -> Tuple[Tuple[Order, ...], Dict[int, str]]:
+        """The orders that can be planned, and why each other one is left out."""
+        good: List[Order] = []
+        out: Dict[int, str] = {}
+        kinds = {t.name: t.kind for t in snap.trains}
+        for o in snap.orders:
+            if o.to not in self.track.unloading or not self.track.loading:
+                out[o.number] = f"there is no delivery place {o.to} on this track"
+            elif not _number(o.placed_at, -INF) or o.ready_at is not None and not _number(o.ready_at, -INF):
+                out[o.number] = "its times make no sense"
+            elif o.stage not in (TO_LOADING, LOADING, WITH_BEER, UNLOADING):
+                out[o.number] = f"stage {o.stage} is unknown"
+            elif o.train is not None and kinds.get(o.train) != "beer":
+                out[o.number] = f"{o.train} is not a beer train on the track"
+            elif any(x.number == o.number or o.train is not None and x.train == o.train for x in good):
+                out[o.number] = "its number or its train has another order"
+            else:
+                good.append(o)
+        return tuple(good), out
 
     def _solid_at(self, queue: Sequence[Slot]) -> int:
         return next((k for k, s in enumerate(queue) if self.track.solid(s.step[0])), len(queue) - 1)
@@ -1718,9 +1828,23 @@ class TrafficPlanner:
             out["notices"].append(f"{w.report.name} turns at the wye so that trains run both ways.")
 
     def propose(self, snap: Snapshot, last: Optional[Proposal], permission: Permission) -> Proposal:
-        """What every train should do now. ``last`` is the proposal before this one, or None at the start."""
+        """What every train should do now. ``last`` is the proposal before this one, or None at the start. It always
+        answers: when anything goes wrong in here, every train holds."""
+        try:
+            return self._propose(snap, last, permission)
+        except Exception as exc:                           # any mistake in the planner: nobody is left without a rule
+            why = f"The traffic planner went wrong ({type(exc).__name__}: {exc}). Every train holds."
+            old = last or Proposal(0.0, {}, False)
+            return replace(old, now=snap.now, valid=False, notices=(why,),
+                           advice={t.name: Advice(t.name, False, why, speed_step=0) for t in snap.trains})
+
+    def _propose(self, snap: Snapshot, last: Optional[Proposal], permission: Permission) -> Proposal:
         s, track = self.settings, self.track
         self._known = frozenset(n for row in track.pieces.values() for p in row for n in p.names)
+        # a block may be called by its own name or by those of its pieces
+        snap = replace(snap, blocked=frozenset(snap.blocked).union(*(_block_names(track, b) for b in snap.blocked)))
+        orders, left_out = self._orders(snap)
+        snap = replace(snap, orders=orders)
         out: Dict[str, Any] = {
             "notices": [], "problem": last.problem if last else "", "valid": last.valid if last else False,
             "refused": {k: v for k, v in (last.refused if last else {}).items() if v.until > snap.now},
@@ -1732,15 +1856,17 @@ class TrafficPlanner:
         for name, why in faults.items():
             if last is None or last.faults.get(name) != why:
                 out["notices"].append(why + ".")
-        assigned = self._assign(snap, work)
+        out["notices"] += [f"Order {n} is left out: {why}." for n, why in left_out.items()
+                           if last is None or last.left_out.get(n) != why]
+        assigned = {o.number: o.train for o in snap.orders if o.train} if faults else self._assign(snap, work)
         by_train = {assigned[o.number]: o for o in snap.orders if o.number in assigned}
         for w in work.values():
             w.order = by_train.get(w.report.name)
         self._turning: Set[str] = {n for n in (last.turning if last else ()) if n in work and work[n].path and work[n].path[-1][1]
                                    and not work[n].order}
-        self._want_turn(snap, last, work, out)
+        if not faults:
+            self._want_turn(snap, last, work, out)
 
-        lost = any(not w.path for w in work.values())
         trigger = (tuple(sorted((o.number, o.stage, assigned.get(o.number, "")) for o in snap.orders)), tuple(sorted(self._turning)),
                    tuple(sorted(work)), s.mode, tuple(sorted(snap.blocked)), tuple(sorted(faults)),
                    tuple(sorted(w.report.name for w in work.values() if w.late or w.report.stopped_by_hand)),
@@ -1754,19 +1880,22 @@ class TrafficPlanner:
             self._plan(snap, last, work, out)
         else:
             trigger = last.trigger if last else trigger    # still to be planned for
-        advice = self._release(snap, work, faults, lost, out, permission)
+        advice = self._release(snap, work, faults, out, permission)
+        gone = [n for n in (last.paths if last else ()) if n in faults and n not in work]      # their track stays theirs
         return Proposal(snap.now, advice, out["valid"], tuple(out["notices"]), out["problem"], assigned,
-                        frozenset(self._turning), {n: tuple(w.queue) for n, w in work.items()},
-                        {n: tuple(w.path) for n, w in work.items()}, out["refused"], frozenset(out["off_line"]), faults,
-                        out["planned_at"], out["turned_at"], out["checked_at"], out["rank"], out["no_plan_since"], trigger, out["plans"],
+                        frozenset(self._turning), {**{n: last.queue.get(n, ()) for n in gone}, **{n: tuple(w.queue) for n, w in work.items()}},
+                        {**{n: last.paths[n] for n in gone}, **{n: tuple(w.path) for n, w in work.items()}}, out["refused"],
+                        frozenset(out["off_line"]), faults, left_out, out["planned_at"], out["turned_at"], out["checked_at"], out["rank"], out["no_plan_since"], trigger, out["plans"],
                         out["failures"])
 
     # letting trains go
-    def _release(self, snap: Snapshot, work: Dict[str, _Work], faults: Mapping[str, str], lost: bool, out: Dict[str, Any],
+    def _release(self, snap: Snapshot, work: Dict[str, _Work], faults: Mapping[str, str], out: Dict[str, Any],
                  permission: Permission) -> Dict[str, Advice]:
         s, track = self.settings, self.track
         held = {n: self._held(w) if w.path else set(w.report.covers) for n, w in work.items()}
         advice: Dict[str, Advice] = {}
+        # what the detectors show of all other trains
+        taken = {n: set().union(*(w.report.covers for m, w in work.items() if m != n)) for n in work}
         stuck, other = self._stuck(snap, out)
 
         def turn_of(w: _Work) -> Tuple[int, str]:
@@ -1808,7 +1937,9 @@ class TrafficPlanner:
             waits = w.order is not None and w.order.stage % 2 == 1 and (w.order.ready_at is None or w.order.ready_at > snap.now)
             at_goal = goals is not None and goals[0] == here[0] and not waits
             passed = at_goal and self._beyond(w, goals[1])
-            if faults:
+            if permission.halted:
+                why = permission.halted
+            elif faults:
                 why = faults.get(name) or "Every train holds: " + next(iter(faults.values()))
             elif t.stopped_by_hand:
                 why = "stopped by hand"
@@ -1824,16 +1955,30 @@ class TrafficPlanner:
                 group = w.queue[k:end + 1]
                 needs = self._names(start, [x.step for x in group])
                 if group[0].granted:
-                    if not needs & t.covers:               # not on the turnouts yet: is it still allowed?
+                    # still allowed? What was clear when it was given may not be so any more
+                    on_it = bool(needs & t.covers)
+                    shut = sorted(needs & (snap.blocked | taken[name]))
+                    if shut:
+                        answer = Answer(False, f"{shut[0]} is not clear any more")
+                    elif on_it:
+                        answer = permission.ahead(name, start, group[-1].step)
+                    else:
                         answer = permission.ask(name, start, group[-1].step)
+                    if not answer.allowed and on_it and not k:
+                        why = f"stops on the turnouts: {answer.reason}"
+                        break
+                    if not on_it or not answer.allowed:
                         if not answer.allowed:
                             beyond = self._refusal(name, group[-1].step[0], answer, snap, out)
-                            if not t.running:              # it stands before the turnouts: give the track back
+                            if not t.running and not on_it:              # it stands before the turnouts: give the track back
                                 w.queue[k:] = [replace(x, granted=False) for x in w.queue[k:]]
                                 held[name] = self._held(w)
                             break
                         points += answer.points
                     permission.give(name, group[-1].step)
+                    if answer.to_set:
+                        beyond = "waits until " + " and ".join(f"{t} is set {p}" for t, p in answer.to_set)
+                        break
                 else:
                     room = sum(track.length[x.step[0]] for x in w.queue[:k]) + track.length[here[0]] - w.head
                     if k and room > 1.25 * (t.top * track.speed) ** 2 / (2 * t.brake * track.speed) + 30:
@@ -1858,6 +2003,9 @@ class TrafficPlanner:
                     permission.give(name, group[-1].step)
                     w.queue[k:end + 1] = [replace(x, granted=True) for x in group]
                     held[name] |= needs
+                    if answer.to_set:                      # reserved, and the turnouts are wanted; it goes when they are set
+                        beyond = "waits until " + " and ".join(f"{t} is set {p}" for t, p in answer.to_set)
+                        break
                 k, start, asked = end + 1, group[-1].step, asked + 1
             granted = [] if why else w.queue[:k]           # allowed at this moment, not only once
             until = granted[-1].step if granted else here
@@ -1871,8 +2019,12 @@ class TrafficPlanner:
                 if not p.points:
                     break
                 behind.update(p.names)
+            if w.overrun and behind & t.covers and not why:
+                why = "its tail should have left the turnouts long ago: it stops, and a person must look"
             there = t.at_place or not granted and w.head >= stop[1] - 1 and not behind & t.covers
             go = not why and not there
+            if why:
+                points = []
             if there and not why:
                 why = beyond or ("stands by at its stop" if goals is not None and at_goal else
                                  "no plan yet: it holds" if not out["valid"] else "stands at the end of its plan")
@@ -1883,7 +2035,7 @@ class TrafficPlanner:
                 top = t.top if w.order or snap.orders else min(s.cruise, t.top)
                 mph = max(2.0, min(top, math.sqrt(2 * t.brake * max(0.0, room) / track.speed)))
             advice[name] = Advice(name, go, why or f"goes as far as {until[0]}" + (f", then {beyond}" if beyond else ""), mph, speed_step(mph, t.steps), until, stop,
-                                  tuple(w.queue), tuple(dict.fromkeys(points)) if go else ())
+                                  tuple(w.queue), tuple(dict.fromkeys(points)))
         return advice
 
     def _refusal(self, name: str, section: str, answer: Answer, snap: Snapshot, out: Dict[str, Any]) -> str:
@@ -1960,16 +2112,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     try:
         raw = json.loads(args.snapshot.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError("the snapshot file must hold one JSON object")
         signals = signals_of(args.layout)
         track = track_from_signals(signals, raw.get("lengths_mm", {}), raw.get("turnout_mm", 150.0))
         trains = tuple(_train_from(t) for t in raw["trains"])
+        for t in trains:
+            if isinstance(t.cab, bool) or not isinstance(t.cab, int):
+                raise ValueError(f"{t.name}: cab must be a whole number")
+        snap = Snapshot(raw.get("now", 0.0), trains, tuple(Order(**o) for o in raw.get("orders", ())),
+                        frozenset(raw.get("blocked", ())))
+        gate = RightOfWayGate(track, signals, trains, raw.get("occupancy", {}), raw.get("turnouts", {}), raw.get("ir_clear", {}),
+                              [o.train for o in snap.orders if o.train], halt=raw.get("halt"))
     except (OSError, ValueError, KeyError, TypeError) as exc:          # TrackError and SignalError are ValueErrors
         print(f"No traffic plan: {exc}")
         return 2
     planner = TrafficPlanner(track, Settings(mode=FIXED_ROUTES if args.fixed_routes else PICKS_ROUTES), signals)
-    snap = Snapshot(raw.get("now", 0.0), trains)
-    gate = RightOfWayGate(track, signals, trains, raw.get("occupancy", {}), raw.get("turnouts", {}), raw.get("ir_clear", {}),
-                          halt=raw.get("halt"))
     proposal = planner.propose(snap, None, gate)
     print(json.dumps(proposal.as_dict(), indent=2) if args.json else "\n".join(["DRY RUN: a plan only"] + describe(proposal)))
     return 0
