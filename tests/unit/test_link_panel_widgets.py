@@ -1,7 +1,7 @@
 """Tests for the GTK side of KITT LINK's panels (alarms, stops, places and clocks, run mode): what a click does,
 and that nothing a person has chosen is lost when the panel is drawn again. Made-up data only.
 
-Skipped without GTK 3 or a display (as on CI). .github/link-pictures.sh runs them on a computer that has both."""
+Skipped without GTK 3 or a display (as on CI)."""
 
 import dataclasses
 import datetime as dt
@@ -32,6 +32,24 @@ def widgets(parent, kind) -> list:
     for child in parent.get_children() if isinstance(parent, Gtk.Container) else []:
         out += ([child] if isinstance(child, kind) else []) + widgets(child, kind)
     return out
+
+
+@unittest.skipUnless(READY, "needs GTK 3 and a display")
+class HeaderTests(unittest.TestCase):
+    def test_a_long_warning_wraps_and_is_never_cut(self) -> None:
+        from gi.repository import Pango
+        from services.pi_services import link_monitor_gui as gui
+
+        label = Gtk.Label()
+        label.set_line_wrap(True)
+        label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        gui.fit_header_text(label, "skipped: 645", gui.WARNING_CHARS)
+        one_line = label.get_preferred_height()[1]
+        gui.fit_header_text(label, "not saved: no room left on the disk &amp; " * 8, gui.WARNING_CHARS)
+        least = label.get_preferred_width()[0]
+        self.assertLess(least, 500)                       # it leaves room for the alarm button
+        self.assertGreater(label.get_preferred_height_for_width(least)[1], 3 * one_line)
+        self.assertFalse(label.get_layout().is_ellipsized())
 
 
 @unittest.skipUnless(READY, "needs GTK 3 and a display")

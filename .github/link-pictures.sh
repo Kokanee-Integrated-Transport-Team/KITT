@@ -34,6 +34,18 @@ shot orders-queue --tab orders --snapshot-admin --data-dir "$PWD/data-orders" --
 # A smaller window, as on a small screen
 shot alarms-small --tab alarms --demo-panels --pick-alarm mega-silent --snapshot-size 1280x720
 shot orders-small --tab orders --data-dir "$PWD/data-orders" --webapp-data "$PWD/data-orders" --snapshot-size 1280x720
+shot monitor-small --tab monitor --demo-panels --snapshot-size 1280x720
+# The planned full layout with an active alarm: made up, and from the demo traffic itself
+shot monitor-full-alarm --tab monitor --layout-view full --demo-panels
+shot monitor-full-alarm-small --tab monitor --layout-view full --demo-panels --snapshot-size 1280x720
+shot monitor-full-traffic --tab monitor --layout-view full --duration 14
+shot runmode-full --tab runmode --layout-view full --demo-panels
+# Sound muted, in a small window; and with a mute setting that cannot be read
+mkdir -p data-muted data-bad
+python3 -c "import pathlib; from services.pi_services import kitt_mute as km; km.write_state(True, 'test picture', pathlib.Path('data-muted') / km.STATE_FILE.name)"
+echo broken > data-bad/mute_state.json
+shot muted-small --tab monitor --demo-panels --data-dir "$PWD/data-muted" --webapp-data "$PWD/data-muted" --snapshot-size 1280x720
+shot mute-problem-small --tab monitor --demo-panels --data-dir "$PWD/data-bad" --webapp-data "$PWD/data-bad" --snapshot-size 1280x720
 tail -n 3 pictures/*.log | cut -c1-300
 # What a click on the panels does (skipped on CI, which has no GTK)
 timeout 60 xvfb-run -a -s "-screen 0 1920x1200x24" python3 -m unittest -v tests.unit.test_link_panel_widgets > pictures/widgets.txt 2>&1

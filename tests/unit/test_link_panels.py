@@ -253,6 +253,26 @@ class DemoTests(Base):
                     lm.prepare(args)
 
 
+class FullLayoutViewTests(Base):
+    def test_the_planned_drawing_hides_no_alarm_and_no_stop(self) -> None:
+        for more in ([], ["--demo-panels"]):
+            views = []
+            for drawing in ("oval", "full"):
+                args = lm.build_parser().parse_args(["--gui", "--demo", "--no-log", "--layout-view", drawing, *more])
+                state, source, _log, _ports = lm.prepare(args)
+                self.addCleanup(source.close)
+                self.assertEqual(state.full_view, drawing == "full")
+                panels = self.panels(None, demo=True, made_up=args.demo_panels)
+                state.ingest(lm.Event(ts=WALL, link="csb1", dir="rx", line=SHORT, prog="test", mono=self.now))
+                view = panels.update(state, lap_running=False)
+                views.append((lpn.header(view), ls.banner(view.stops)))
+            self.assertEqual(*views)
+            (count, role), (banner, _role) = views[1]
+            self.assertIn("ALARM", count)
+            self.assertEqual(role, "alert")
+            self.assertIn("STOPPED", banner)
+
+
 class AcknowledgeTests(Base):
     def acks(self) -> dict:
         return ls.read_acks(self.data)

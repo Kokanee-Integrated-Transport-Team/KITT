@@ -114,8 +114,10 @@ The **Full layout (planned)** button shows the full-size layout beside the test 
 - **No state, ever:** every block is "planned, not built". None is free, occupied or unknown, whatever a
   board reports.
 - **Trains only with `--demo`:** the planned trains, each in a dashed box that starts with DEMO.
-- **Everything else keeps reading the test oval:** the header, the HALT banner, BLOCKS & TURNOUTS, SENSORS,
-  LOCOS, the link panes and every other tab (System too). While the full layout is shown, the labels of
+- **Warnings stay on the screen:** the alarm count, the stop banner and the HALT banner show in this view too.
+  They are about the layout that KITT runs on, never about the planned one.
+- **Everything else keeps reading the test oval:** the header, BLOCKS & TURNOUTS, SENSORS, LOCOS, the link
+  panes and every other tab (System and Alarms too). While the full layout is shown, the labels of
   BLOCKS & TURNOUTS and LOCOS and the notes in the title line say "test oval".
 - **Drawing only:** it adds no command and no input from a board.
 
@@ -532,6 +534,8 @@ and EX-RAIL tasks carry on.
   **skipped** (no checked mute function, including any loco the CSB1 reports that isn't in the
   roster). F8 is never assumed. If the roster's function for 6313 differs from the F8 the lap
   sends, that's shown as a problem.
+- **In a narrow window** only the details beside the button are cut (which loco, and where the setting went;
+  the tooltip has them in full). "Sound on" or "SOUND MUTED" stays whole, and a warning goes on to a new line.
 - **Remembered** in `services/data/mute_state.json` across restarts of KITT LINK, the lap and the CSB1.
 - **How it reaches the train:** KITT LINK never writes to the CSB1. While a supervised lap runs,
   the button asks that lap (a datagram to its control socket), and the lap sends `<F 6313 8 1>` or
@@ -1465,7 +1469,8 @@ Other options:
 - `--replay services/data/link_monitor.jsonl`: show a saved log.
 - `--demo-panels` (with `--gui --demo`; refused without `--demo`): made-up alarms, stops, order clocks and
   emergency stop buttons, each under "DEMO DATA, NOT REAL". The panels write nothing, and no order can be
-  placed, cancelled or changed. The beer queue under the clocks is the one in `--data-dir`.
+  placed, cancelled or changed. The beer queue under the clocks is the one in `--data-dir`. It works with
+  `--layout-view full` as well.
 - `--headless`: plain text lines instead of the window (also used when `rich` is missing or the
   output is not a terminal).
 - `--no-log`, `--log FILE`, `--socket PATH`, `--csb1-port`, `--rfid-port`, `--duration S`.
@@ -1688,10 +1693,9 @@ The panels: `tests/unit/test_link_alarms.py` (each source in each state, the log
 `tests/unit/test_link_panels.py` (the two together, as the window uses them, demo and remote sessions),
 `tests/unit/test_link_order_places.py` (places, every refusal of a switch, the clocks) and
 `tests/unit/test_link_run_mode.py` (normal mode is always locked; a button is never "ready" without a fresh
-record). `tests/unit/test_link_panel_widgets.py` checks what a click on a panel does; it is skipped without GTK
-or a display, as on CI. `.github/link-pictures.sh` runs it, and draws a picture of every tab and of each panel
-with made-up data, on GitHub's Linux computers for the branches that `.github/workflows/link-pictures.yml`
-names.
+record). `tests/unit/test_link_panel_widgets.py` checks what a click on a panel does, and that the header's
+warnings are not cut; it is skipped without GTK or a display, as on CI. To run it on a computer without a
+screen: `xvfb-run -a python3 -m unittest tests.unit.test_link_panel_widgets`.
 
 `tests/unit/test_link_debug.py` covers the Test & routes tab and the MUTE button:
 - the route list, its names and its start rules (every route in the flashed sketch must have a name);

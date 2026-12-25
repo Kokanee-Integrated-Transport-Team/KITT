@@ -44,7 +44,8 @@ when it was last seen, whether it is still going, and what to do.
 ### 2.1 Along the top, on every tab
 
 An **alarm count** beside MUTE: "⚠ 2 ALARMS" in red when any **critical** alarm is active and not
-acknowledged, amber for warnings only, grey "no alarms" otherwise. Clicking it opens the Alarms tab.
+acknowledged, amber for warnings only, grey "no alarms" otherwise. Clicking it opens the Alarms tab. It stays
+there while the Monitor tab shows the planned full layout: the alarms are about the layout that KITT runs on.
 
 ### 2.2 The Alarms tab
 

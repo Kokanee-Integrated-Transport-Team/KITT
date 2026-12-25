@@ -143,6 +143,7 @@ REFRESH_S = 0.5
 PANE_LINES = 400
 SIDE_WIDTH = 330
 DEFAULT_SIZE = (1800, 1000)
+STATUS_CHARS, WARNING_CHARS = 48, 36     # the least room of the status line and of the mute warnings
 
 # Colours for a light window background.
 TEXT_COLOURS = {"tx": "#0B6E99", "rx": "#1A7F37", "refused": "#C62828", "open": "#9A6700",
@@ -721,8 +722,9 @@ def last_mute_command(state: lm.MonitorState, reach: ldb.MuteReach) -> Optional[
 
 
 def mute_markup(muted: bool, reach: ldb.MuteReach, laps: List[int], sent: Optional[Tuple[bool, bool]],
-                last: Optional[lm.Event], problem: str = "") -> Tuple[str, str]:
-    """(one line beside the MUTE button, its tooltip). ``sent`` is the last press: (muted, a lap took it)."""
+                last: Optional[lm.Event], problem: str = "") -> Tuple[str, str, str, str]:
+    """(what is on, the details, the warnings, the tooltip) for the text beside the MUTE button. In a narrow
+    window only the details are cut. ``sent`` is the last press: (muted, a lap took it)."""
     who = ", ".join(f"{cab} (F{fn})" for cab, fn in sorted(reach.muted_by.items())) or "no loco"
     head = _span("SOUND MUTED" if muted else "Sound on", "#C62828" if muted else "#1A7F37", True)
     if not reach.muted_by:
@@ -733,13 +735,13 @@ def mute_markup(muted: bool, reach: ldb.MuteReach, laps: List[int], sent: Option
         where = "saved; the running lap is not listening, so the next lap applies it"
     else:
         where = "saved; the next supervised lap applies it after power-on"
-    line = head + _span(f" · {who} · {where}", DIM)
+    details = _span(f"{who} · {where}", DIM)
+    warnings = []
     if reach.not_reached:
-        line += _span(" · not reached yet: " + ", ".join(map(str, reach.not_reached)), "#B45309")
+        warnings.append(_span("not reached yet: " + ", ".join(map(str, reach.not_reached)), "#B45309"))
     if reach.skipped:
-        line += _span(" · skipped: " + ", ".join(map(str, reach.skipped)), "#B45309")
-    for text in reach.problems + ([problem] if problem else []):
-        line += _span(f" · {text}", "#C62828", True)
+        warnings.append(_span("skipped: " + ", ".join(map(str, reach.skipped)), "#B45309"))
+    warnings += [_span(text, "#C62828", True) for text in reach.problems + ([problem] if problem else [])]
     tip = [("All sound muted" if muted else "Sound on") + f" for {who}. Nothing else changes: route, speed, "
            "direction, lights and turnouts carry on.",
            "Remembered (services/data/mute_state.json) until pressed again.",
@@ -755,7 +757,14 @@ def mute_markup(muted: bool, reach: ldb.MuteReach, laps: List[int], sent: Option
     if last is not None:
         tip.append(f"Last mute command seen on the CSB1 link: {last.line.strip()} at {lm.fmt_ts(last.ts)}"
                    + (f" ({last.prog})" if last.prog else ""))
-    return line, "\n".join(tip)
+    return head, details, " · ".join(warnings), "\n".join(tip)
+
+
+def fit_header_text(label, markup: str, chars: int) -> None:
+    """Header text that is never cut: it keeps the room of ``chars`` characters at least, and goes on to a new
+    line when it is longer than its room, so that it cannot push the alarm button out of a narrow window."""
+    label.set_markup(markup)
+    label.set_width_chars(min(chars, len(label.get_text())))
 
 
 # -- Orders tab (beer_orders.py): its own class, so it stays apart from the rest of the window ------------
@@ -1745,14 +1754,22 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     window.add(outer)
 
     status_label = Gtk.Label(xalign=0)
+    status_label.set_line_wrap(True)
+    status_label.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
     facts_label = Gtk.Label(xalign=0)
     facts_label.set_ellipsize(Pango.EllipsizeMode.END)
     # Along the top, on every tab: the status line, and the MUTE button with what it reaches.
     top_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
     top_bar.pack_start(status_label, True, True, 0)
-    mute_label = Gtk.Label(xalign=1)
-    mute_label.set_ellipsize(Pango.EllipsizeMode.START)
-    top_bar.pack_start(mute_label, False, False, 0)
+    mute_label = Gtk.Label()                # "Sound on" or "SOUND MUTED": always whole
+    mute_details = Gtk.Label(xalign=0)      # the only text here that gives way in a narrow window
+    mute_details.set_ellipsize(Pango.EllipsizeMode.END)
+    mute_warnings = Gtk.Label(xalign=0)     # on to a new line rather than cut
+    mute_warnings.set_line_wrap(True)
+    mute_warnings.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+    mute_warnings.set_no_show_all(True)
+    for mute_text in (mute_label, mute_details, mute_warnings):
+        top_bar.pack_start(mute_text, False, False, 0)
     mute_button = Gtk.ToggleButton()
     mute_button_label = Gtk.Label()
     mute_button.add(mute_button_label)
@@ -4443,11 +4460,14 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             debug["mute_problem"] = problem or (debug["mute_problem"] if debug["mute_problem"].startswith("not saved")
                                                 else "")
         reach = ldb.mute_reach(roster, [seen.cab for seen in state.locos.active(mono_clock())])
-        line, tip = mute_markup(debug["muted"], reach, scan_laps(), debug["mute_sent"],
-                                last_mute_command(state, reach), debug["mute_problem"])
-        mute_label.set_markup(line)
-        mute_label.set_tooltip_text(tip)
-        mute_button.set_tooltip_text(tip)
+        head, details, warnings, tip = mute_markup(debug["muted"], reach, scan_laps(), debug["mute_sent"],
+                                                   last_mute_command(state, reach), debug["mute_problem"])
+        mute_label.set_markup(head)
+        mute_details.set_markup(details)
+        fit_header_text(mute_warnings, warnings, WARNING_CHARS)
+        mute_warnings.set_visible(bool(warnings))
+        for widget in (mute_label, mute_details, mute_warnings, mute_button):
+            widget.set_tooltip_text(tip)
 
     def tab_switched(_notebook, _page, number: int) -> None:
         left = ui["tab"]
@@ -4488,7 +4508,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             return
         timing["refreshed"] = mono
         status, facts = header_markup(state, now, mono_clock())
-        status_label.set_markup(status)
+        fit_header_text(status_label, status, STATUS_CHARS)
         facts_label.set_markup(facts)
         full_view = ui["view"] == lpd.VIEW_FULL
         title, whole_title, title_colour = layout_title(state, ui["view"], read_name)

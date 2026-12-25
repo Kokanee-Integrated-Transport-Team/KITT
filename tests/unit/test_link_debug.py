@@ -493,16 +493,20 @@ class MuteStateTests(Tmp):
 
     def test_mute_line_says_where_it_went(self) -> None:
         reach = ldb.MuteReach({6313: 8}, not_reached=[645], skipped=[3176])
-        line, tip = gui.mute_markup(True, reach, [42], (True, True), None)
-        self.assertIn("not reached yet: 645", line)
+        head, line, warnings, tip = gui.mute_markup(True, reach, [42], (True, True), None, "not saved: disk full")
+        self.assertIn("SOUND MUTED", head)
         self.assertIn("sent to the running lap", line)
-        self.assertIn("3176", line)
+        for text in ("not reached yet: 645", "skipped: 3176", "not saved: disk full"):
+            self.assertIn(text, warnings)       # a warning is never in the text that gives way
+            self.assertNotIn(text, line)
         self.assertIn("Skipped", tip)
-        line, _ = gui.mute_markup(True, reach, [], None, None)
+        _, line, _, _ = gui.mute_markup(True, reach, [], None, None)
         self.assertIn("next supervised lap applies it", line)
-        line, _ = gui.mute_markup(False, reach, [42], (True, False), None)
+        head, line, warnings, _ = gui.mute_markup(False, ldb.MuteReach({6313: 8}), [42], (True, False), None)
+        self.assertIn("Sound on", head)
+        self.assertEqual(warnings, "")
         self.assertIn("not listening", line)
-        line, _ = gui.mute_markup(True, ldb.MuteReach({}, skipped=[3176]), [], None, None)
+        _, line, _, _ = gui.mute_markup(True, ldb.MuteReach({}, skipped=[3176]), [], None, None)
         self.assertIn("no loco", line)
 
     def test_last_mute_command_seen(self) -> None:
