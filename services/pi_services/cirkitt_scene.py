@@ -276,7 +276,12 @@ def _lane(want: float, crossed: Sequence[Box], taken: Sequence[float]) -> float:
 
 
 def _lines(wire: cm.Wire) -> Tuple[str, str]:
-    return " ".join(x for x in (wire.id, f"{wire.awg} AWG" if wire.awg else "") if x), wire.net
+    return " ".join(x for x in (wire.id, f"{wire.awg} AWG" if wire.awg else "", _planned_word(wire)) if x), wire.net
+
+
+def _planned_word(wire: cm.Wire) -> str:
+    """PLANNED on the label of a planned wire: its gauge there is a design value."""
+    return STATUS_WORDS[cm.PLANNED] if wire.status == cm.PLANNED else ""
 
 
 def _lay_out(wiring: cm.Wiring, group: Sequence[str], boxes: Dict[str, Box], top: float,
@@ -398,7 +403,7 @@ def _lay_out(wiring: cm.Wiring, group: Sequence[str], boxes: Dict[str, Box], top
         else:
             points += [(x1, end[1]), end]
         lx, ly = label_at[wire.id]
-        label = " ".join(t for t in (wire.id, wire.net, f"{wire.awg} AWG" if wire.awg else "") if t)
+        label = " ".join(t for t in (wire.id, wire.net, f"{wire.awg} AWG" if wire.awg else "", _planned_word(wire)) if t)
         traces.append(Trace(wire.id, points[::-1] if back else points, wire_rgb(wire.colour), wire.status != ls.KNOWN,
                             wire_width(wire.awg), label, _lines(wire),
                             (lx, ly - LABEL_HALF, _label_width(wire), 2 * LABEL_HALF)))

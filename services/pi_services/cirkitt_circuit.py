@@ -182,9 +182,9 @@ def build(wiring: cm.Wiring, dcc_wave: Optional[Callable[[float], float]] = None
         built.wire_element[wire.id] = f"wire {wire.id}"
     planned = [w.id for w in wiring.wires if w.status == cm.PLANNED and w.id in built.wire_element
                and w.id not in built.ideal_wires]
-    if planned:
-        notes.append(f"{len(planned)} wire(s) are computed on planned gauges and lengths, not installed and not "
-                     f"measured: {', '.join(planned)}.")
+    if planned:                                  # first: the panels show only the first notes
+        notes.insert(0, f"{len(planned)} wire(s) are computed on planned gauges and lengths, not installed and not "
+                        f"measured: {', '.join(planned)}.")
     if built.ideal_wires:
         notes.append(f"{len(built.ideal_wires)} wire(s) have no gauge or length and are taken as ideal (1 mOhm), "
                      f"so their voltage drop is not known: {', '.join(built.ideal_wires)}.")
