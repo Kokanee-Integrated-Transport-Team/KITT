@@ -26,6 +26,8 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 10. **The readers are mechanical engineers, not electrical** (host, 2026-12-25; the firm does both). Mechanical terms (limit switch, brake, tolerance, load, interlock) need no explanation. **Explain electrical, control and software terms at a high level:** at first use in a section, one short clause on what it does and why it matters here, in engineering language, not in a childish way. Examples: "GFCI protection, which trips on a small leakage current to ground", "overcurrent protection", "voltage drop", "AWG", "relay", "CAN network (one shared data cable)", "DCC (power and commands on the same two rails)", "floating supply (output not referenced to ground)", "isolator". A mechanical comparison is welcome where it is exact. Railway and project terms are explained too. Do not explain the same term twice in one section; the last page "Terms and Abbreviations" has the definitions.
 11. **No mention of an electrician anywhere** (host): not as a cost, an exclusion, a role, a condition or an open point. 120 V work is done in-house. Where a page said that an electrician does, decides or confirms something, state the technical requirement itself (for example "GFCI grouping to be confirmed by a leakage current calculation").
 
+12. **Bullet points in every box, drawing and new page** (host): one thought per bullet, short, the key figure or word first; no paragraph of more than two lines. "This will be read by technical people but potentially not closely so needs to be clear separation of thoughts." The existing text pages stay as they are.
+
 ## Section titles (use exactly these)
 | File | Title |
 |---|---|
