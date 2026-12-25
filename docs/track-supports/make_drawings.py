@@ -52,7 +52,7 @@ def shelf(a, cx, half, carriers, tracks):
         box(a, t - 17, DT, 34, 12, "#8a6d4b")
         for s in (-1, 1):
             box(a, t + s * 8.8 - 1, DT + 12, 2, 3, "#111")
-        a.add_patch(R((t - 32, RAIL), 64, 137, fill=False, ls="--", ec="#777", lw=0.8))
+        a.add_patch(R((t - 33, RAIL), 66, 80, fill=False, ls="--", ec="#777", lw=0.8))
 
 
 RAIL = 2300
@@ -87,7 +87,7 @@ def loop(x0, y0, x1, y1, c, r=559, ne=True):
 
 
 loop(50, 16, 77.36, 30.5, P2, ne=False)
-a.plot([X(77.36)] * 2, [Y(13.1), Y(18)], color=P2, lw=2.6)
+a.plot([X(77.36)] * 2, [Y(12.53), Y(18)], color=P2, lw=2.6)
 loop(65.5, 2.5, 77.36, 16, P1)
 a.plot([X(70.06), X(70.7), X(74.6), X(75.25)], [Y(2.5), Y(2.7), Y(2.7), Y(2.5)], color=P1, lw=1.6)
 a.plot([X(60.3), X(65.5)], [Y(16)] * 2, color=P1, lw=2.6)
@@ -106,17 +106,17 @@ rails = [(61.17, 68.83, y) for y in (2.5, 7.4, 11.6, 15.2)] + [(71.17, 78.8, y) 
 for i, (x0, x1, y) in enumerate(rails, 1):
     a.plot([X(x0), X(x1)], [Y(y)] * 2, color=GRN, lw=3.2, zorder=3)
     a.text(X(x0 + .5), Y(y) + (60 if i != 12 else -190), f"R{i}", color=GRN, fontweight="bold", fontsize=10)
-for x, y, t in ((72.3, 1.5, "A, fridge and lift"), (74.3, 8.9, "B, lift"), (62.0, 5.2, "LOUNGE"), (71.6, 9.9, "WELLNESS\nROOM"), (54.5, 22.5, "KITCHEN"), (73.8, 18.2, "POOL TABLE")):
+for x, y, t in ((72.3, 1.5, "A, fridge and lift"), (74.3, 8.9, "B, lift"), (62.0, 5.2, "LOUNGE"), (71.6, 5.7, "WELLNESS\nROOM"), (54.5, 22.5, "KITCHEN"), (73.8, 18.2, "POOL TABLE")):
     a.text(X(x), Y(y), t, fontsize=8.5, color="#555")
 lead(a, "hatch 1", (X(69.1), Y(2.5)), (X(66.3), Y(-0.9)))
-lead(a, "hatch 2", (X(77.36), Y(14.35)), (X(82.4), Y(14.35)))
+lead(a, "hatch 2, two tracks\n(proposed)", (X(77.36), Y(14.35)), (X(82.4), Y(14.35)))
 lead(a, "existing east wall,\nno fixings", (X(78.8), Y(20)), (X(82.4), Y(20)))
 lead(a, "wall passage (Phase 2)", (X(51), Y(30.3)), (X(52), Y(35.2)))
 lead(a, "duct enclosure,\ncarries nothing", (X(55), Y(13.4)), (X(51.5), Y(9.5)))
 dim(a, X(50), Y(-2), X(60), Y(-2), "3050 (10 ft)", 60)
 dim(a, X(65.5), Y(-2), X(77.36), Y(-2), "about 3600 (12 ft)", 60)
 dim(a, X(47.4), Y(16), X(47.4), Y(30.5), "about 4400\n(14 ft 6 in)", -60)
-a.text(X(48), Y(37.2), "Light blue: Phase 1 track    Dark blue: Phase 2 track    Blue boxes H: beam hangers    Green R: cross rails between beam sides\nPhase 1: H1 to H3, R1 to R8. Phase 2 adds H4 to H9, R9 to R12.", fontsize=9)
+a.text(X(48), Y(37.2), "Light blue: Phase 1 track    Dark blue: Phase 2 track    Blue boxes H: beam hangers    Green R: cross rails between beam sides\nPhase 1: H1 to H3, R1 to R8. Phase 2 adds H4 to H9, R9 to R12. Provisional: the layout may still change.", fontsize=9)
 a.set_xlim(X(43.5), X(87.5)); a.set_ylim(Y(37.8), Y(-3.4))
 save(f, "TS-1-plan.svg")
 
@@ -140,7 +140,7 @@ lead(a, "catch edge, 100 above the deck", (137, 2370), (330, 2370))
 lead(a, "fire-retardant plywood, 18", (110, 2276), (330, 2300))
 lead(a, "carrier rail 41x82, two", (120, 2225), (330, 2230))
 lead(a, "trapeze 41x41, nuts and shims\nset the level", (200, 2160), (330, 2150))
-a.text(330, 2030, "Lowest steel 2144 above the floor.\nDashed: train with an upright can, 137 above the rail.", fontsize=9)
+a.text(330, 2030, "Lowest steel 2144 above the floor.\nDashed: car with a can on its side, about 66 wide and 80 high.", fontsize=9)
 ox = 1500
 box(a, ox - 355, 2591, 710, 190, CON); a.text(ox, 2690, "beam 710 wide (side view)", ha="center")
 for s in (-1, 1):

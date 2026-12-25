@@ -104,8 +104,13 @@ def cross_rail():
     rl = (q + 1.5 * PERSON_DOWN) * (L - 1.32) / L + q * (L - 2.14) / L
     bend("cross rail R1, two frames", rl * 1.32, S82 * SLOT)
     # carrier end in front of hatch 2, 0.80 m past its last frame, person at the tip
+    # deck there reaches 165 past the straight track on the lounge side (see hatch2), lip outside at 177, hand at 171
     tip = 0.80
-    bend("carrier tip at hatch 2, worst rail", 1.25 * w1 * g * tip**2 / 4 + 1.5 * PERSON_DOWN * tip * 0.236 / 0.210, S82 * SLOT)
+    dead = 1.25 * w2 * g * tip**2 / 4
+    for name, hand in (("250 wide deck", 0.131), ("290 wide deck", 0.171)):
+        bend(f"carrier tip at hatch 2, {name}", dead + 1.5 * PERSON_DOWN * tip * (hand + 0.105) / 0.210, S82 * SLOT)
+    # R8 outside hatch 2: posts 650 apart so that both tracks pass
+    bend("trapeze R8, 41x41, posts 650 apart", (1.25 * P + 1.5 * PERSON_DOWN) * 0.65 / 4, S41 * SLOT)
     arm = SLAB - 0.15 - 0.082 - TRAPEZE_BOTTOM   # longest post
     H = CE * P
     Ms = max(H, 1.5 * PERSON_SIDE) / 2 * arm
@@ -116,11 +121,31 @@ def cross_rail():
     return max(R / 2, leg / 4)
 
 
+def hatch2():
+    """Track centres at hatch 2 with the turnout moved 0.17 m towards B (proposed, not decided).
+    Scaled from the layout map (+/- 15 %). Two shapes bound it: the map's curve moved whole, or stretched."""
+    M, move, wall = 36.1, 0.17, 0.117           # map units per metre; m; m
+    toe = 0.37 + move                           # toe to panel, m
+    def gap(d, length):                         # d metres past the toe
+        t = 1 - (1 - d * M / length) ** 0.5
+        return 29.4 * t * t / M * 1000
+    print("HATCH 2, distance between the two track centres, mm (stretched curve, moved curve)")
+    out = {}
+    for name, d in (("panel", toe), ("far face", toe + wall), ("frame R8", toe + 0.27)):
+        out[name] = gap(d, 32 + move * M), gap(d, 32)
+        print(f"  {name}: {out[name][0]:.0f} to {out[name][1]:.0f}")
+    side = 44                                   # clearance each side of a track centre in a 559 curve
+    print(f"  deck edge needed {out['panel'][1] + side:.0f} past the straight track, 165 given")
+    print(f"  R8 post face needed {out['frame R8'][1] + side:.0f} past the straight track, 460 given")
+    assert out["panel"][1] + side <= 165 and out["frame R8"][1] + side <= 460
+
+
 print(f"Line load: single {single:.1f} -> {w1} kg/m, double {double:.1f} -> {w2} kg/m")
 print(f"Earthquake: {CE:.2f} x weight sideways, {CV} x weight extra down")
 print(f"Lowest steel {TRAPEZE_BOTTOM*1000:.0f} mm; rail to beam {(BEAM-RAIL)*1000:.0f} mm")
 carrier()
 t = post_h()
 v = cross_rail()
+hatch2()
 print(f"ANCHOR to ask for: rated factored pull at least 4000 N, shear 2000 N (found {t:.0f} and {v:.0f})")
 assert t < 4000 and v < 2000

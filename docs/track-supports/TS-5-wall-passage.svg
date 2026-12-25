@@ -117,11 +117,11 @@ z
 " clip-path="url(#pca1ffce112)" style="fill: #111111; stroke: #222222; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
-    <path d="M 469.362717 208.37036 
-L 494.594022 208.37036 
-L 494.594022 154.359599 
-L 469.362717 154.359599 
-L 469.362717 208.37036 
+    <path d="M 468.968478 208.37036 
+L 494.988261 208.37036 
+L 494.988261 176.83123 
+L 468.968478 176.83123 
+L 468.968478 208.37036 
 z
 " clip-path="url(#pca1ffce112)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #777777; stroke-width: 0.8; stroke-linejoin: miter"/>
    </g>

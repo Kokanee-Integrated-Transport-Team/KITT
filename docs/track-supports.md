@@ -4,9 +4,13 @@ Design on paper, 2026-12-25 (D-720), on the phases of D-733 and D-739 (wellness 
 **Nobody drills, buys, builds or powers anything from this.** It is not sealed engineering. A second engineer
 must check the load calculation before anything is fixed (D-552).
 
+**All quantities are provisional.** The layout may still change: the leg TB beside the wellness room is being
+studied (D-791, D-793), and the turnout move at hatch 2 is proposed, not decided.
+
 ## One-Page Summary: Track Supports
 
-**Status.** Preliminary design, calculated on paper. Nothing has been measured on site, constructed or tested.
+**Status.** Preliminary design, calculated on paper from drawings, without site measurements. Nothing has been
+constructed or tested. Quantities are provisional, because the layout may still change.
 
 **Appearance**
 - Narrow shelf with low edges, rails approximately 2.3 m (7 ft 6 in) above the floor.
@@ -14,7 +18,8 @@ must check the load calculation before anything is fixed (D-552).
 - No posts on the floor. Lowest steel approximately 2.14 m (7 ft) above the floor.
 
 **Materials**
-- Deck: fire-retardant plywood, 250 mm (10 in) wide, 350 mm (14 in) at the bypass beside the fridge.
+- Deck: fire-retardant plywood, 250 mm (10 in) wide, wider at the bypass beside the
+  fridge and at the second hatch.
 - Carrier: two slotted steel strut rails under the deck, a standard product with published load ratings.
 - Edges: 100 mm (4 in) high on both sides, to retain a derailed car.
 
@@ -35,7 +40,7 @@ must check the load calculation before anything is fixed (D-552).
 
 **Calculated strength**
 - Carries its own weight, the trains and one person hanging from the edge.
-- Highest steel stress is 77 % of the design limit, at the shelf end beside a hatch.
+- Highest steel stress is 91 % of the design limit, at the shelf end beside the second hatch.
 - The seismic force is an assumed high value, to be replaced by the value for the site.
 
 **Outstanding**
@@ -79,8 +84,8 @@ drawing readings, about +/- 50 mm). The track positions come from the layout map
 |---|---|---|---|
 | Lounge, west side of the Phase 1 loop | R1 to R4 between beams 7 and 8 | The leg runs between two beams | Brackets on the new wellness wall, on backing |
 | North side, through hatch 1 | R1 in the lounge; H1 under beam 8 in the room | The wall stands under beam 8, so only part of the beam is free | Brackets on the new wall, with backing |
-| Wellness room east side | R5 to R7 between beams 8 and 9 | The east wall may be a fire separation, so it stays untouched | Brackets on the east wall, only once its fire status is settled in writing |
-| Outside hatch 2 | R8, H2, H3 | Crosses beams 7 and 8 | Backing in the wellness south wall |
+| Wellness room east side | R5 to R7 between beams 8 and 9 | The existing east wall borders the next suite and needs no fixing in this design | Brackets on the east wall, only with written agreement |
+| Outside hatch 2 | R8 (wide frame, two tracks), H2, H3 | Crosses beams 7 and 8 | Backing in the wellness south wall |
 | Kitchen loop, north and south (Phase 2) | H2, H3, H4, H7, H8, H9 | The legs cross the beams | Extra type R |
 | Kitchen loop, west (Phase 2) | H4 to H7 along beam 6 | The beam is right above the track | Brackets on the new kitchen wall, on backing |
 | Kitchen loop, east (Phase 2) | R9 to R12 | As the wellness room | As the wellness room |
@@ -95,12 +100,12 @@ rule and a pull test proves them.
 | Type | What it is | Drawing |
 |---|---|---|
 | **H** | Beam hanger: 4 posts, 2 trapezes, a diagonal on each side. At the west corners of the kitchen loop the posts are 650 mm apart, with one diagonal on the outer side, because the track leaves through the other side. H1 has 2 posts and 1 trapeze only | [TS-2](track-supports/TS-2-type-H.svg) |
-| **R** | Cross rail between two beam sides, 2 posts, 1 trapeze, a knee brace. R1 lies right above the track and carries two frames on short header pieces | [TS-3](track-supports/TS-3-type-R.svg) |
+| **R** | Cross rail between two beam sides, 2 posts, 1 trapeze, a knee brace. R1 lies right above the track and carries two frames on short header pieces. R8 has its posts 650 apart, so that both tracks of hatch 2 pass between them | [TS-3](track-supports/TS-3-type-R.svg) |
 | **S** | Straight deck piece, 250 wide | [TS-4](track-supports/TS-4-deck-piece.svg) |
 | **C** | Corner deck, 559 mm radius, on an L of carrier rails with a diagonal tie on the inside | model |
 | **T** | As S, with a turnout. The servo lies on the deck beside the track (D-730). No joint under the turnout | as TS-4 |
-| **D** | Double deck: 350 wide for tracks 61 apart, 500 wide for tracks 200 apart beside a machine | TS-3 |
-| **J** | Hatch joint: the shelf ends 20 mm before the hatch frame of PR #267. Nothing sits in the panel's path | none yet |
+| **D** | Double deck: 350 wide for tracks 61 apart, 500 wide for tracks 200 apart beside a machine. Two loaded cars can't pass at 61 apart (section 9) | TS-3 |
+| **J** | Hatch joint: the shelf ends 20 mm before the hatch frame of PR #267. Nothing sits in the panel's path. At hatch 2 the deck end widens to 290 on the lounge side for the second track | none yet |
 | **M** | Machine joint: shelf and floor frame don't touch | none yet |
 | **W** | Passage through the kitchen west wall (Phase 2). It touches nothing | [TS-5](track-supports/TS-5-wall-passage.svg) |
 | **X** | Capped end for a later phase: stop block and end board, bolted on | none yet |
@@ -109,7 +114,10 @@ Plan: [TS-1](track-supports/TS-1-plan.svg). 3D model: [supports.scad](track-supp
 opened in OpenSCAD**, which isn't installed here.
 
 **Height stack.** Rail 2300, deck top 2285, deck underside 2267, carrier underside 2185, trapeze underside 2144.
-Rail to beam is 291 mm. An upright can on a car is 137 mm above the rail, so 154 mm stays free.
+Rail to beam is 291 mm. The can lies on its side on the car (D-671), so a loaded car is about 80 mm high and 66 mm
+wide (estimates, to be measured under D-644). That leaves about 211 mm free under a beam. Beside a track centre
+33 mm is needed on straight track. This design keeps 44 mm everywhere, which also has to cover the swing of a car
+in the curves; check that once the cars are measured.
 
 **Tolerances, proposed.** Rail step at a joint 0.25 mm or less. Level along the track within 1 mm per metre. Sag
 under a train 1 mm or less.
@@ -118,7 +126,7 @@ under a train 1 mm or less.
 
 ## 4. Load check
 
-Run [load_check.py](track-supports/load_check.py) to repeat the sums. Results on 2026-12-25:
+Run [load_check.py](track-supports/load_check.py) to repeat the sums. Results on 2026-12-25, with the wider shelf end at hatch 2:
 
 | Item | Sum | Result |
 |---|---|---|
@@ -127,7 +135,8 @@ Run [load_check.py](track-supports/load_check.py) to repeat the sums. Results on
 | Person | 1000 N down at the edge, or 500 N sideways | estimate |
 | Earthquake, sideways | 0.3 x S(0.2) 1.3 x importance 1.0 x Sp 4.0 | 1.56 x weight |
 | Carrier rail, person at mid-span of 2.65 m | 1219 Nm on one rail, 139 MPa | 68 % used |
-| Carrier tip at hatch 2, person 0.80 m past the last frame | 1386 Nm, 158 MPa | 77 % used |
+| Carrier tip at hatch 2, 290 wide deck, person 0.80 m past the last frame | 1626 Nm, 186 MPa | **91 % used, the highest** |
+| Trapeze of R8, posts 650 apart, person in the middle | 304 Nm, 108 MPa | 53 % used |
 | Carrier sag | own weight 0.7 mm, train 0.08 mm | own sag is shimmed out |
 | Post, type H | 99 Nm in an earthquake, 35 MPa | 17 % used |
 | Cross rail, worst case (R1, two frames) | 1088 Nm with a person, 124 MPa | 61 % used |
@@ -150,11 +159,15 @@ checked**. If none does, use more anchors, not deeper holes.
    beam 8 that the wall leaves free, about 400 mm wide.
 5. H1 has no diagonal along the track. The carrier rails must pass that force to the braces on the east side.
 6. A person who jumps for the shelf loads it harder than 1000 N. It isn't a handhold.
-7. The steel alone weighs 9 kg/m, so the project's allowance of 8 kg/m for everything is too low.
+7. The carrier tip at hatch 2 has only 9 % in hand, on an estimated track position. R7 can't move closer to the
+   wall because of the duct enclosure. If the tracks end up further apart, the two carrier rails there must stand
+   further apart too.
+8. The steel alone weighs 9 kg/m, so the project's allowance of 8 kg/m for everything is too low.
 
 ## 5. First prefabrication package, Phase 1
 
-Counts, not an order. All lengths wait for site measurements. Track: about 14.5 m for the loop, plus the bypass.
+Provisional counts, not an order. They change if the leg TB is added or the turnout stays where it was. All
+lengths wait for site measurements. Track: about 14.5 m for the loop, plus the bypass.
 
 **Supports: 3 H and 8 R.** Labels `SUP-P1-H1` to `H3` and `SUP-P1-R1` to `R8`, as on TS-1.
 
@@ -164,7 +177,7 @@ Counts, not an order. All lengths wait for site measurements. Track: about 14.5 
 | Cross rail | 41 x 82 | 2330 | 8 |
 | Post, type H | 41 x 41 | 447 | 10 |
 | Post, type R (R1 has two frames) | 41 x 41 | 475 to 930, after measuring | 18 |
-| Trapeze, type H and R | 41 x 41 | 460, or 560 for the 350 deck | 5 and 9 |
+| Trapeze, type H and R | 41 x 41 | 460, 560 for the 350 deck, 740 for R8 | 5 and 9 |
 | Header pieces on R1 | 41 x 41 | 460 | 2 |
 | Side diagonals / knee braces / braces along the legs | 41 x 41 | after measuring | 4 / 9 / 4 |
 
@@ -173,10 +186,10 @@ Counts, not an order. All lengths wait for site measurements. Track: about 14.5 
 | C corner | 4 | 600 each way | 0.88 m curve each |
 | North, lounge to hatch 1: S | 1 | about 450 | straight |
 | North, room side: D 350 | 1 | about 1850 | the bypass at A with its two turnouts |
-| East, room side: S, T | 2 | about 1450 | straight, one roughed-in turnout |
+| East, room side: S, T | 2 | about 1450 | straight, one roughed-in turnout; T is 290 wide at the hatch end |
 | South: T | 2 | about 1200 | one roughed-in turnout |
 | West: S, T | 2 | about 1450 | one roughed-in turnout |
-| **All** | **12** | | plus the capped stub towards H3 with the fourth roughed-in turnout |
+| **All** | **12** | | plus the capped stub towards H3 with the fourth roughed-in turnout. The corner piece outside hatch 2 also carries a short capped end of the second track |
 
 Labels: `SUP-P1-S-01` is Phase 1, south leg, piece 1, with its weight and a clockwise arrow, readable from the
 floor. A 1.5 m piece weighs about 11 kg with track and wiring.
@@ -194,7 +207,8 @@ floor. A 1.5 m piece weighs about 11 kg with track and wiring.
 about 50 m of track: about 35 deck pieces, 10 to 12 double H and 4 to 8 R. Don't order from these.
 
 **Before the new walls are framed**
-- Both hatch openings, by the design of PR #267. They are needed in Phase 1.
+- Both hatch openings, by the design of PR #267. They are needed in Phase 1. D-542 left backing for them out of the
+  fit-out for now, so that decision would have to change.
 - Kitchen west wall, for Phase 2: a framed opening 650 wide, from 2110 to 2490 above the floor, on the south leg,
   with pipes kept out. The track is still in its curve there, so it crosses at a slant. The upper cupboard beside
   it is left out or cut short.
@@ -236,15 +250,33 @@ lifted (D-451).
 6. Window head and blinds beside the north side of the loop.
 7. Wellness room: length and width at 2.3 m height.
 8. Lift car and door sizes, for 3.05 m steel rails. If they don't fit, the rails are cut and spliced at a support.
-9. Kitchen loop (Phase 2): cupboards, lockers and units, and the 25 mm left between H5, H6 and the kitchen wall.
+9. Hatch 1 and hatch 2, on both faces of each wall (for PR #267; if a wall isn't built yet, take it from the
+   framing drawings and mark it on the floor):
+   - studs: position, size and spacing at the opening, and free wall beside it for the open panel;
+   - pipes, wires and ducts inside the wall at the opening and where the panel slides;
+   - clear height above the rail line (2300 above the floor) to the beam or duct enclosure;
+   - where the track crosses: distance of each track centre from the nearest side wall or beam, on both faces, and
+     the wall thickness. At hatch 2 that is two tracks.
+10. The cars: width, height and length with a can on its side, and how far the longest car swings out (D-644).
+11. Kitchen loop (Phase 2): cupboards, lockers and units, and the 25 mm left between H5, H6 and the kitchen wall.
 
 ## 9. What this changes for others
 
 - **Everyone:** the beams are 25 mm lower than the records assume. Rail to beam is 291 mm, not 316.
-- **PR #267 (hatches):** the lower of its two headroom cases, 216 mm, may become about 191 mm.
-- **PR #267 and the track plan, hatch 2:** the map puts a roughed-in turnout about 0.3 m inside the wellness south
-  wall. Its two tracks are then about 60 to 165 mm apart where they cross the wall, on a slant. The hatch opening
-  must take both, or the turnout must move. Decide this before the wall is framed.
+- **PR #267 (hatches):** its two headroom cases, 216 and 316 mm, become about 191 and 291 mm. Both are more than the 100 mm
+  proposed above the rail.
+- **PR #267 and the track plan, hatch 2:** **proposed, not decided:** one opening takes two tracks, about 95 mm
+  apart at the panel, and the turnout moves 0.17 m towards B. My own reading of the map gives 74 to 114 mm at the
+  panel and 121 to 197 mm at the far face, so it agrees. Decide this before the wall is framed. For the supports:
+  - R7 stays where it is. The turnout then starts about 0.28 m south of it, so no joint or post is in its way.
+  - The shelf end at the hatch widens from 250 to 290.
+  - R8 needs the wide frame: the tracks are about 220 to 410 mm apart there.
+  - No support is added and the number of anchors stays the same.
+- **Fire rating:** the wellness room walls are not fire-rated (D-792, the host's answer). The openings need no rated
+  frame for that reason. I don't read D-792 as covering the existing east wall towards the next suite. Nothing in
+  this design depends on it.
+- **Bypass at A:** two loaded cars, each about 66 mm wide, touch when the tracks are 61 mm apart. If trains pass
+  each other there in Phase 1 (D-799), the tracks must be further apart. The 350 deck has room for that.
 - **Track plan:** the first turnout of the bypass stands about 0.2 m from hatch 1.
 - **Beer machines:** B stands between R6 and R7, which leaves about 1.3 m free. A stands north of R5. Anything that
   rises above the rail must fit there.
@@ -265,6 +297,9 @@ Done by the same session that made the design, so it isn't independent. Found an
 | The wall opening assumed straight track, but the curve isn't finished there | Opening 650 wide instead of 520 |
 | Two anchors per post resist sway in one direction only | Side diagonals on H2 to H9 |
 | Cross rails met the hanging lights | Rail height adjusts, 2620 to 3070, 150 clear of the finish |
+| The can was counted upright, 137 mm above the rail | Can on its side: about 80 high and 66 wide |
+| At R8 a narrow frame would have stood in the second track of hatch 2 | R8 has its posts 650 apart |
+| The 250 deck was too narrow for two tracks at hatch 2 | Deck end 290 wide there; steel use rises from 77 to 91 % |
 | A full hanger at beam 8 would stand inside the wellness wall | H1 is a half hanger, east of the wall |
 
 **Still the weakest points:** the side of beam 9, the shallow anchors, the strut connections, the sprinkler heads,
