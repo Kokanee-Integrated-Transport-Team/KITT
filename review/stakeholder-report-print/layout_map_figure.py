@@ -65,8 +65,8 @@ for i, (n, t, L, F) in enumerate(cards):
         text(x + 16, y0 + 52 + j * 17, s, 'start', 13.5)
     for (v, s), dx in zip(zip(F, ('of track in use', 'turnouts', 'routes' if n > 1 else 'route')), (16, 128, 262)):
         text(x + dx, y0 + 166, v, 'start', 24, 400, C[n]); text(x + dx, y0 + 184, s, 'start', 12.5)
-    text(x + 128, y0 + 200, ('all new', '10 existing, none new', '10 existing + 4 new')[i], 'start', 12.5, 600, C[n])
-    text(x + 128, y0 + 216, ('4 in use, 6 for later', '6 in use, 4 for later', 'all in use')[i], 'start', 12.5)
+    text(x + 128, y0 + 200, ('', '10 existing + ', '10 existing + ')[i] + f'<tspan font-weight="600" fill="{C[n]}">{(10, 0, 4)[i]}</tspan> new', 'start', 12.5, 400, MUTE)
+    text(x + 128, y0 + 216, ('4 in use, 6 for later', '6 in use, 4 for later', 'all in use')[i], 'start', 12.5, 400, MUTE)
 text(30, 887, 'Each phase includes the ones before it.', 'start', 13)
 o.append(f'<circle cx="290" cy="882.5" r="5" fill="#fff" stroke="{INK}" stroke-width="2"/>'); text(301, 887, 'turnout', 'start', 13)
 o.append(f'<circle cx="372" cy="882.5" r="5.4" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="372" cy="882.5" r="2.2" fill="#d8121f"/>'); text(384, 887, 'turnout roughed in during Phase 1, not used yet, its signal stays red', 'start', 13)

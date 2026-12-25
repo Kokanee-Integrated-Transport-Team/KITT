@@ -68,8 +68,8 @@
 <text x="158" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
 <text x="292" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">1</text>
 <text x="292" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">route</text>
-<text x="158" y="836" text-anchor="start" font-size="12.5" font-weight="600" fill="#0000dd">all new</text>
-<text x="158" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">4 in use, 6 for later</text>
+<text x="158" y="836" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f"><tspan font-weight="600" fill="#0000dd">10</tspan> new</text>
+<text x="158" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">4 in use, 6 for later</text>
 <rect x="380" y="636" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="380" y="636" width="340" height="6" rx="3" fill="#1a9fd8"/>
 <text x="396" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 2: the wellness room</text>
 <text x="396" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A second way around, through the wellness</text>
@@ -83,8 +83,8 @@
 <text x="508" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
 <text x="642" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#1a9fd8">2</text>
 <text x="642" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">routes</text>
-<text x="508" y="836" text-anchor="start" font-size="12.5" font-weight="600" fill="#1a9fd8">10 existing, none new</text>
-<text x="508" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">6 in use, 4 for later</text>
+<text x="508" y="836" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">10 existing + <tspan font-weight="600" fill="#1a9fd8">0</tspan> new</text>
+<text x="508" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">6 in use, 4 for later</text>
 <rect x="730" y="636" width="340" height="228" rx="5" fill="#f7f7f9" stroke="#d9dade"/><rect x="730" y="636" width="340" height="6" rx="3" fill="#f08519"/>
 <text x="746" y="666" text-anchor="start" font-size="16" font-weight="600" fill="#3f4043">Phase 3: the office loop</text>
 <text x="746" y="688" text-anchor="start" font-size="13.5" font-weight="400" fill="#3f4043">A loop past the workstations and the offices.</text>
@@ -98,8 +98,8 @@
 <text x="858" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
 <text x="992" y="802" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">10</text>
 <text x="992" y="820" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">routes</text>
-<text x="858" y="836" text-anchor="start" font-size="12.5" font-weight="600" fill="#f08519">10 existing + 4 new</text>
-<text x="858" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">all in use</text>
+<text x="858" y="836" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">10 existing + <tspan font-weight="600" fill="#f08519">4</tspan> new</text>
+<text x="858" y="852" text-anchor="start" font-size="12.5" font-weight="400" fill="#6c6d6f">all in use</text>
 <text x="30" y="887" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">Each phase includes the ones before it.</text>
 <circle cx="290" cy="882.5" r="5" fill="#fff" stroke="#2b2c30" stroke-width="2"/>
 <text x="301" y="887" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">turnout</text>
