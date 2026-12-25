@@ -963,7 +963,8 @@ class Search:
                 c += r.avoid.get(m.to, 0)
             c *= .02
             if s.goal >= len(r.goals) and not r.lap:
-                c += 0 if r.turn else 3 if given.orders else given.leave
+                # a long train that rests is not pushed out of its siding by a beer train that only runs laps
+                c += 0 if r.turn else 3 if given.orders else 40 if r.long and r.goals else given.leave
             t.value = value(i, t)
             return t, node.value - s.value + t.value + c, writes, s.ready, end, waited, by
 
@@ -2427,6 +2428,8 @@ class TrafficPlanner:
             looking, aim = w.order is not None and at_goal and not passed and not t.at_place, stop[1]
             if looking and w.head >= stop[1] - 1:
                 stop = (here[0], track.stop(*here))
+            if looking and not why and (self._names(here, ()) - behind) & t.covers:
+                why = "it has run past its stop onto the turnout: it stops"
             there = (t.at_place or w.stray and w.order is None and at_goal
                      or not looking and not granted and w.head >= stop[1] - 1 and not behind & t.covers)
             go = not why and not there
@@ -2446,8 +2449,10 @@ class TrafficPlanner:
                 turn_round = w.path[-1]
             elif w.turned:                                 # not now: never while a lift works, a person holds it or all hold
                 out["reversing"][name] = (w.path[-1], snap.now)
-            advice[name] = Advice(name, go, why or (f"looks for its stop in {here[0]}" if looking else f"goes as far as {until[0]}") + (f", then {beyond}" if beyond else ""), mph, speed_step(mph, t.steps), until, stop,
-                                  tuple(w.queue), tuple(dict.fromkeys(points)), turn_round)
+            words = f"looks for its stop in {here[0]}" if looking else f"goes as far as {until[0]}"
+            advice[name] = Advice(name, go, why or words + (f", then {beyond}" if beyond else ""), mph,
+                                  speed_step(mph, t.steps), until, stop, tuple(w.queue), tuple(dict.fromkeys(points)),
+                                  turn_round)
         return advice
 
     def _speed(self, w: _Work, orders: int, section: str) -> float:
