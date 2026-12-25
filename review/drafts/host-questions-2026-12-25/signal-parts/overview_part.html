@@ -1,0 +1,38 @@
+<style>#oa text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}#oa text[fill="#fff"]{stroke:none}
+.g{position:absolute;left:16px;top:34px;width:1008px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px 26px;font-size:12.6px;line-height:1.25}.g div{display:grid;grid-template-columns:21px 1fr;gap:7px}.g b{font-weight:600}.n2{width:18px;height:18px;border-radius:50%;background:#0000dd;color:#fff;font-size:11.5px;font-weight:600;line-height:18px;text-align:center}</style>
+<div class="card" style="left:30px;top:84px;width:1040px;height:430px"><canvas id="ca"></canvas><h2>Everything at one turnout, true to scale</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:30px;top:524px;width:1040px;height:96px"><h2>How a move runs</h2><svg class="o" id="of"></svg></div>
+<div class="card" style="left:30px;top:630px;width:1040px;height:172px"><h2>What is what</h2><div class="g">/*LIST*/</div></div>
+<p class="f">Proposal, drawn from the design files. Nothing is built or measured. One turnout with its approach takes about 74 cm of shelf.</p>
+<script>
+const STL={led:''};
+/*LIB1*/
+/*LIB3*/
+/*TOWER*/
+const A=[],PLY=hex('#e2c394'),RAIL=hex('#cfd3da'),TIE=hex('#3a3634'),DARK=hex('#34363c'),STEEL=hex('#dfe2ea'),SWC=hex('#2f6bff'),FRG=hex('#ff8a1f'),MASTC=hex('#8d929c'),TAGC=hex('#2f6bff'),PCB1=hex('#1f7a4d');
+const off=x=>{if(x<-70)return 0;if(x<56)return (x+70)**2/1200;const l=13.23+.21*(x-56);return l<48?l:61-13*Math.exp(-(l-48)/13)},pl=(y0,d,a,b)=>{const P=[];for(let x=a;x<=b+.01;x+=(b-a)/40)P.push([x,y0+(d?off(x):0),2.9]);return P},rail=(P,c,r=.95)=>tube(A,P,r,c,8);
+box(A,[-430,-58,-14],[312,118,0],PLY);
+for(let x=-427;x<308;x+=7.4){if(x>-76&&x<-68)continue;const o=off(x);if(o<33)box(A,[x,-15,0],[x+2.8,15+o,1.8],TIE);else{box(A,[x,-15,0],[x+2.8,15,1.8],TIE);box(A,[x,o-15,0],[x+2.8,o+15,1.8],TIE)}}
+rail(pl(-8.25,0,-429,311),RAIL);rail(pl(8.25,1,-429,311),RAIL);rail(pl(8.25,0,-12,60),RAIL);rail(pl(8.25,0,82,311),RAIL);rail(pl(-8.25,1,-12,58),RAIL);rail(pl(-8.25,1,84,311),RAIL);tube(A,[[60,8.25,2.9],[71,8.6,2.9],[82,8.25,2.9]],1.6,FRG);tube(A,[[59,5.8,2.9],[71,8.4,2.9],[84,11.5,2.9]],1.6,FRG);
+rail([[-70,6.2,2.9],[-12,8.25,2.9]],RAIL,.9);rail(pl(-8.25,1,-70,-12),RAIL,.9);box(A,[-73.8,-18,.4],[-69,19.5,2.2],TIE);
+{const Y=40;box(A,[-106,Y,0],[-79,Y+22,11.6],DARK);box(A,[-88.5,Y-5,0],[-86,Y+27,11.6],DARK);tube(A,[[-79,Y+6,5.9],[-73,Y+6,5.9]],4.6,DARK,20);box(A,[-73.6,Y+3,2],[-71,Y+9,23],DARK);tube(A,[[-70,Y+6,21],[-70.6,26,8.2],[-71.4,19,5],[-71.4,17.4,1]],.7,STEEL,10)}
+for(const y of [-27,21.5])box(A,[-64,y,0],[-44,y+6,10],SWC);
+const post=(x,y)=>box(A,[x-2.2,y-2.2,0],[x+2.2,y+2.2,13],DARK),beam=(a,b)=>{post(...a);post(...b);const n=A.length;tube(A,[[...a,10],[(a[0]+b[0])/2,(a[1]+b[1])/2,10],[...b,10]],.7,LIT.r,8);for(let i=n+9;i<A.length;i+=10)A[i]=1};
+beam([-128,-20],[-128,20]);beam([128,-20],[128,17]);beam([124,20],[115,53]);
+// signals: entry (two sets) for trains from the left, main and siding for trains from the right
+const sg=(x,y,h,n,dir,lit)=>{box(A,[x-8,y-11,0],[x+8,y+11,15],MASTC);tube(A,[[x,y,15],[x,y,h-n*24]],2,MASTC,12);const f=dir>0?x+4:x-4;for(let s=0;s<n;s++){const z=h-(s+1)*26+2;box(A,[x-3.6,y-4.6,z],[x+3.6,y+4.6,z+24],DARK);for(let k=0;k<3;k++){const q=s===0&&k===lit||s>0&&k===2,cc=[LIT.g,LIT.y,LIT.r][k],m=A.length;box(A,[dir>0?f-.4:f-.8,y-2.6,z+17.6-k*7.2],[dir>0?f+.8:f+.4,y+2.6,z+22.6-k*7.2],q?cc:hex('#4a4d55'));if(q)for(let i=m+9;i<A.length;i+=10)A[i]=1}}};
+sg(-176,-44,114,2,-1,0);sg(214,-44,89,1,1,2);sg(214,106,64,1,1,2);
+box(A,[217.8,-49,38],[219,-39,48],hex('#f3f3ef'));
+// block light
+{const x=-300,y=-46;box(A,[x-19,y-8,0],[x+19,y+8,2],MASTC);box(A,[x-11,y-8,2],[x+11,y+8,17],MASTC);tube(A,[[x,y,17],[x,y,33]],2,MASTC,12);box(A,[x-30,y-3.5,37],[x+30,y+3.5,49],DARK);box(A,[x-19,y-5,27.5],[x+19,y-3.8,37],hex('#f3f3ef'));[[-25.5,LIT.b||hex('#d3e2ff')],[-13.5,LIT.r],[-4.5,LIT.r],[4.5,hex('#ffffff')],[16.5,hex('#6b5a20')],[25.5,hex('#6b5a20')]].forEach(([u,c],k)=>{const m=A.length;box(A,[x+u-2.4,y-4.6,41],[x+u+2.4,y-3.4,45.8],c);if(k<4)for(let i=m+9;i<A.length;i+=10)A[i]=1})}
+box(A,[-34,92,0],[8,109,2],PCB1);box(A,[-28,95,2],[-16,105,8],DARK);box(A,[-10,96,2],[2,104,6],hex('#19a45a'));
+box(A,[-392,-21,-.2],[-350,22,.5],TAGC);
+tower(A,-396,46);lampRow(A,[-412,-290,-166],38.6,-424,-150);
+for(const x of [-118,60,140])box(A,[x,72,0],[x+12,79,.6],DARK);
+/*LIB2*/
+try{GZ=-15;const a=view('ca',1038,428,1.28,-246,30,[-58,28,40],A,null);let s='';const at=(x,y,z,n,dx=0,dy=0)=>{const q=a([x,y,z]);s+=(dx||dy?`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/><circle cx="${q[0]}" cy="${q[1]}" r="2.1" fill="#0000dd"/>`:'')+num([q[0]+dx,q[1]+dy],n)};
+ at(-200,60,98,1,6,-26);at(-92,52,12,2,10,-44);at(-54,-24,10,3,-10,44);at(-54,24,10,3,26,-52);at(-128,0,10,4,-12,56);at(128,-2,10,4,-30,46);at(119.5,36,10,4,4,-52);at(71,8.4,4,5,-10,-60);at(-176,-44,100,6,-22,-20);at(214,-44,84,7,24,-14);at(214,106,60,8,20,-22);at(-300,-46,49,9,-26,-22);at(-12,100,8,10,10,-40);at(-371,-8,1,11,-26,30);at(-412,38.6,48,12,-24,-16);at(66,75,.6,13,-4,-50);
+ svg('oa',1038,428,s);
+ let f='';const B=[['main computer','finds the block free'],['command station','sends the order'],['rails','bring it to the hut'],['turnout hut','checks, then moves'],['servo','moves the rails'],['2 switches','prove the position'],['network','reports: set'],['signal','turns green']];B.forEach(([p,q],i)=>{const x=16+i*127.6;f+=`<rect x="${x}" y="36" width="110" height="44" rx="4" fill="${i===3?'#e9e9fb':'#fff'}" stroke="${i===3?'#0000dd':'#6c6d6f'}" stroke-width="1.5"/>`+tx(x+55,55,p,'middle',12.8,600)+tx(x+55,71,q,'middle',11.2);if(i<7)f+=`<path d="M${x+111} 58H${x+124}M${x+119} 53.5L${x+125} 58L${x+119} 62.5" stroke="#0000dd" stroke-width="1.8" fill="none"/>`});svg('of',1038,94,f);
+ document.title='ok'}catch(e){document.body.append(e.stack)}
+</script></body></html>

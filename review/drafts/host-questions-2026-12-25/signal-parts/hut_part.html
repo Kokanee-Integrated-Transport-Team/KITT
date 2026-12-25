@@ -1,46 +1,38 @@
-<style>#oa text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}#oa text[fill="#fff"]{stroke:none}
-.s{position:absolute;left:16px;top:29px;width:1008px;border-collapse:collapse;font-size:12px;line-height:1.22;table-layout:fixed}.s th{text-align:left;font-weight:600;padding:1px 12px 3px 0;font-size:12.6px}.s th:nth-child(1){width:26px}.s th:nth-child(2){width:152px}.s th:nth-child(3){width:280px}.s th:nth-child(4){width:262px}.s td{vertical-align:top;padding:2.6px 14px 2.6px 0;border-top:1px solid #d9dade;white-space:normal}.n2{display:inline-block;width:17px;height:17px;border-radius:50%;background:#0000dd;color:#fff;font-size:11px;font-weight:600;line-height:17px;text-align:center}
-ol{position:absolute;left:0;top:30px;margin:0;padding:0 12px 0 36px;font-size:12.8px;line-height:1.28}ol li{margin:5.5px 0}ol li::marker{color:#0000dd;font-weight:600}</style>
-<div class="card" style="left:30px;top:84px;width:690px;height:296px"><canvas id="ca"></canvas><h2>Open: roof off, walls cut low</h2><svg class="o" id="oa"></svg></div>
-<div class="card" style="left:730px;top:84px;width:340px;height:296px"><h2>One move, step by step</h2><ol><li>The command station sends the command, once.</li><li>The hut checks: no train, light beams clear, signals at stop.</li><li>Frog power off.</li><li>Servo power on. The rails move in about 1 second.</li><li>A switch proves the new position.</li><li>Servo power off. The spring in the turnout holds the rails.</li><li>Frog power on. Only then may a train go.</li></ol></div>
-<div class="card" style="left:30px;top:390px;width:1040px;height:422px"><h2>What each part inside does for safety</h2><table class="s"><tr><th></th><th>Part</th><th>What it does</th><th>What it prevents</th><th>Why we need exactly this</th></tr>/*ROWS*/</table></div>
-<p class="f">Layout and size are a proposal: about 20 x 21 x 6 cm inside. Nothing is built or tested. The 2 frog relays (11) are explained on the page &ldquo;How a turnout is moved&rdquo;.</p>
+<style>#oa text,#oc text{paint-order:stroke;stroke:#f7f7f9;stroke-width:4px;stroke-linejoin:round}#oa text[fill="#fff"]{stroke:none}
+.s{position:absolute;left:16px;top:29px;width:1008px;border-collapse:collapse;font-size:11.7px;line-height:1.2;table-layout:fixed}.s th{text-align:left;font-weight:600;padding:1px 12px 3px 0;font-size:12.6px}.s th:nth-child(1){width:26px}.s th:nth-child(2){width:116px}.s th:nth-child(3){width:216px}.s th:nth-child(4){width:178px}.s th:nth-child(5){width:252px}.s td{vertical-align:top;padding:2.4px 12px 2.4px 0;border-top:1px solid #d9dade;white-space:normal}.n2{display:inline-block;width:17px;height:17px;border-radius:50%;background:#0000dd;color:#fff;font-size:11px;font-weight:600;line-height:17px;text-align:center}
+ol{position:absolute;left:0;top:30px;margin:0;padding:0 12px 0 36px;font-size:12.2px;line-height:1.22}ol li{margin:4px 0}ol li::marker{color:#0000dd;font-weight:600}</style>
+<div class="card" style="left:30px;top:84px;width:335px;height:248px"><canvas id="cc"></canvas><h2>Closed</h2><svg class="o" id="oc"></svg></div>
+<div class="card" style="left:375px;top:84px;width:365px;height:248px"><canvas id="ca"></canvas><h2>Open: long wall off</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:750px;top:84px;width:320px;height:248px"><h2>One move, step by step</h2><ol><li>The main computer finds no train in the block. The command station sends the command, once.</li><li>The hut checks: light beams clear, signals at stop.</li><li>Frog power off.</li><li>Servo power on. The rails move in about 1 second.</li><li>A switch proves the new position.</li><li>Servo power off. The spring in the turnout holds the rails.</li><li>Frog power on. Only then may a train go.</li></ol></div>
+<div class="card" style="left:30px;top:341px;width:1040px;height:474px"><h2>What each part inside does for safety</h2><table class="s"><tr><th></th><th>Part</th><th>What it does</th><th>What it prevents</th><th>How it could happen</th><th>Why we need exactly this</th></tr>/*ROWS*/</table></div>
+<p class="f">48 x 236 x 97 mm: it fits beside the single track, where the second track would be (61 mm). A proposal, not built. 11: frog relays, see the turnout page.</p>
 <script>
 const STL={led:''};
 /*LIB1*/
 /*LIB3*/
-const A=[],WALL=hex('#c9ccd5'),FLOOR=hex('#dfe1e7'),PCB1=hex('#1f7a4d'),MEGA=hex('#0f6f8f'),SHD=hex('#1c4f9c'),CHIP=hex('#23252b'),REL=hex('#2f6bff'),REF=hex('#ff8a1f'),REG=hex('#3a3d45'),FUS=hex('#ffc400'),SCR=hex('#19a45a'),PLG=hex('#eceef3'),MET=hex('#b9bdc8'),RDW=hex('#ff3040'),BLK2=hex('#22242a'),BRN=hex('#6b4426'),ORG=hex('#ff9a1f'),CLK=hex('#7a3fc0'),GRW=hex('#8d919c');
-const W=200,D=205,H=20;box(A,[-3,-3,-3],[W+3,D+3,0],FLOOR);
-box(A,[-3,-3,0],[W+3,0,H],WALL);box(A,[-3,D,0],[W+3,D+3,H],WALL);box(A,[-3,0,0],[0,D,H],WALL);box(A,[W,0,0],[W+3,D,H],WALL);
-// board 160 x 100 at the track side, controller with shield in front of it
-box(A,[10,95,8],[170,195,9.6],PCB1);for(const [x,y] of [[13,98],[167,98],[13,192],[167,192]])tube(A,[[x,y,0],[x,y,8]],2.4,MET,10);
-box(A,[10,30,8],[118,84,9.6],MEGA);box(A,[12,30,17],[112,84,18.6],SHD);for(const y of [32,80])box(A,[18,y,9.6],[108,y+2.4,17],CHIP);for(let i=0;i<14;i++)for(const y of [36,44,66,74])box(A,[20+i*6.4,y,18.6],[24+i*6.4,y+4,24],i%3?CHIP:RDW);
-box(A,[-1,48,9.6],[14,60,20],MET);
-// relays: 2 frog relays at the track side edge, then servo and keep-alive
-[[14,REF],[48,REF],[84,REL],[118,REL]].forEach(([x,c])=>box(A,[x,178,9.6],[x+29,191,35.1],c));
-for(const x of [16,50])for(let i=0;i<3;i++)box(A,[x+i*8,192,9.6],[x+i*8+7,195,18],SCR);
-// three 5 V supplies
-[0,1,2].forEach(i=>box(A,[16+i*15,158,9.6],[26.4+i*15,166.6,26.1],REG));
-const dip=(x,y,n,c=CHIP)=>{box(A,[x,y,12],[x+n*1.27+.6,y+6.4,16.4],c);for(let i=0;i<n/2;i++)for(const s of [-1,1])box(A,[x+.7+i*2.54,y+3.2+s*4-.4,9.6],[x+1.4+i*2.54,y+3.2+s*4+.4,13.4],MET)};
-dip(20,108,18);dip(20,124,18);dip(20,140,18,hex('#4b3a78'));  // light drivers, and the third one for the lamps
-dip(70,108,8);dip(70,124,8);                                     // track signal inputs
-dip(72,158,16);dip(100,158,8);                                   // timer, voltage watcher
-dip(92,108,18);box(A,[92,122,9.6],[117,142,11.2],hex('#8a2f2f'));box(A,[99,128,11.2],[109.3,135.5,13.6],CHIP);box(A,[92,146,9.6],[106,156,16],CHIP); // network
-for(let i=0;i<7;i++)tube(A,[[130+i*5.4,112,10],[130+i*5.4,112,17]],2.1,FUS,12);                                              // fuses
-box(A,[128,124,9.6],[153,146,11.2],CLK);tube(A,[[140.5,135,11.2],[140.5,135,14]],8,MET,24);                                  // clock
-// plugs through the walls
-const front=[[8,12,SCR],[30,9,PLG],[46,11,PLG],[64,11,PLG],[82,28,CHIP],[116,11,PLG],[132,11,PLG],[148,11,PLG],[166,9,PLG],[180,9,PLG]];front.forEach(([x,w,c])=>box(A,[x,-9,4],[x+w,4,13],c));
-for(const y of [40,64])box(A,[W-8,y,3],[W+8,y+16,17],MET);for(const [x,w] of [[16,18],[42,13],[62,13]])box(A,[x,D-4,4],[x+w,D+8,13],SCR);
-// a few wires
-tube(A,[[34,192,14],[34,200,12],[27,D+2,9]],1.5,REF,10);tube(A,[[14,4,8],[7,20,6],[6,100,6],[8,150,8],[20,157,12]],1.3,RDW,10);tube(A,[[18,4,8],[9.5,22,6],[8.5,100,6],[9.5,148,8],[24,155,12]],1.3,BLK2,10);
-[[RDW,0],[ORG,1],[BRN,2]].forEach(([c,k])=>tube(A,[[33+k*2,4,8],[33+k*2,16,14],[40+k*2,26,24],[60+k*2,36,25]],.8,c,8));
-for(let k=0;k<8;k++)tube(A,[[86+k*2.6,4,9],[100+k*2.2,18,15],[122+k*1.6,40,16],[124+k*1.4,80,14],[60+k*1.3,101,14],[44,111+k*.4,17]],.55,[GRW,RDW][k%2],6);
-tube(A,[[W-4,50,10],[180,60,12],[172,100,13],[120,116,14]],1.4,GRW,8);
-// three street lamps outside, switched by the clock
-{const WARM=hex('#ffe08a');[[262,40],[262,104],[262,168]].forEach(([x,y],i)=>{tube(A,[[x,y,-3],[x,y,52],[x-3,y,60],[x-11,y,63],[x-17,y,62]],1.1,DARK2,10);box(A,[x-25,y-3,59],[x-14,y+3,62.4],DARK2);const n=A.length;box(A,[x-24,y-2.4,57.6],[x-15,y+2.4,59],WARM);for(let k=n+9;k<A.length;k+=10)A[k]=1;tube(A,[[x,y,-2],[x-14,y+2,-2.2],[W+14,120,-2.2],[W+6,118,6]],.8,GRW,8)})}
+/*TOWER*/
+// open: the long wall towards the reader is off. Lower floor: relays and supplies. Upper floor: controller standing on its edge, chips on two boards
+const A=[],PLY=hex('#e2c394'),WALL=hex('#cdbfa6'),PCB1=hex('#1f7a4d'),MEGA=hex('#0f6f8f'),SHD=hex('#1c4f9c'),CHIP=hex('#23252b'),REL=hex('#2f6bff'),REF=hex('#ff8a1f'),REG=hex('#3a3d45'),FUS=hex('#ffc400'),SCR=hex('#19a45a'),PLG=hex('#eceef3'),MET=hex('#b9bdc8'),RDW=hex('#ff3040'),CLK=hex('#7a3fc0'),GRW=hex('#8d919c');
+box(A,[0,0,0],[236,48,2],WALL);box(A,[0,46,2],[236,48,92],WALL);box(A,[0,0,2],[2,46,92],WALL);box(A,[234,0,2],[236,46,92],WALL);
+box(A,[4,4,6],[232,46,7.6],PCB1);
+[[8,REF],[42,REF],[78,REL],[112,REL]].forEach(([x,c])=>box(A,[x,8,7.6],[x+29,21,33.1],c));for(const x of [9,43])for(let i=0;i<3;i++)box(A,[x+i*8,24,7.6],[x+i*8+7,31,17],SCR);
+[0,1,2].forEach(i=>box(A,[152+i*16,10,7.6],[162.4+i*16,18.6,24.1],REG));for(let i=0;i<6;i++)tube(A,[[204+i*4.6,12,8],[204+i*4.6,12,15]],1.8,FUS,12);
+// controller and its shield on edge, plugs towards the reader
+box(A,[6,40,37],[114,41.6,91],MEGA);box(A,[8,30,37],[108,31.6,91],SHD);box(A,[14,31.6,39],[104,40,42],CHIP);box(A,[14,31.6,86],[104,40,89],CHIP);for(let i=0;i<14;i++)for(const z of [44,52,72,80])box(A,[16+i*6.4,24.5,z],[20+i*6.4,30,z+4],i%3?CHIP:RDW);
+const dip=(x,y,z,n,c=CHIP)=>{box(A,[x,y,z+2.2],[x+n*1.27+.6,y+6.4,z+6.4],c);for(let i=0;i<n/2;i++)for(const s of [-1,1])box(A,[x+.7+i*2.54,y+3.2+s*4-.4,z],[x+1.4+i*2.54,y+3.2+s*4+.4,z+3.4],MET)};
+for(const z of [38,64]){box(A,[122,4,z],[232,46,z+1.6],PCB1);for(const x of [125,229])for(const y of [7,43])tube(A,[[x,y,z-(z<50?30.4:24.4)],[x,y,z]],1.4,MET,8)}
+dip(128,10,39.6,18);dip(156,10,39.6,18);dip(184,10,39.6,18,hex('#4b3a78'));dip(210,10,39.6,8);dip(210,26,39.6,8);
+dip(128,10,65.6,16);dip(154,10,65.6,8);dip(172,10,65.6,18);box(A,[200,8,65.6],[226,30,67.2],CLK);tube(A,[[213,19,67.2],[213,19,70]],7,MET,22);box(A,[150,26,65.6],[176,42,67.2],hex('#8a2f2f'));box(A,[157,30,67.2],[168,38,69.6],CHIP);
+// plugs below the floor, in the slot of the shelf
+[[8,18,SCR],[30,13,SCR],[46,13,SCR],[64,11,PLG],[78,9,PLG],[90,11,PLG],[104,28,CHIP],[136,11,PLG],[150,11,PLG],[164,11,PLG],[178,9,PLG],[189,9,PLG],[200,10,PLG]].forEach(([x,w,c])=>box(A,[x,8,-9],[x+w,18,0],c));for(const x of [196,214])box(A,[x,26,-14],[x+16,42,0],MET);
+for(let k=0;k<6;k++)tube(A,[[106+k*4,14,2],[108+k*3,22,20],[116+k*1.4,20,34],[124+k*1.5,8,41.5],[131+k*2,8.6,42]],.6,[GRW,RDW][k%2],6);tube(A,[[14,14,2],[4,28,14],[5,34,30],[130,36,34],[155,20,28]],1,RDW,8);
+// closed, on the shelf beside one track
+const C=[];box(C,[-46,-52,-12],[292,98,0],PLY);track(C,-46,292);tower(C,0,46);lampRow(C,[-34,60,170,262],38.6,-46,292);
 /*LIB2*/
-const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+4.3,t,al,13,600)+(sub?tx(r[0]+e,r[1]+19,sub,al,12):'')};
-try{GZ=-3;const a=view('ca',688,294,1.09,-238,48,[112,112,8],A,null);let s='';const at=(x,y,z,n,dx=0,dy=0)=>{const q=a([x,y,z]);s+=(dx||dy?`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/>`:'')+num([q[0]+dx,q[1]+dy],n)};
- at(66,56,24,1);at(133,184,35,2,14,-26);at(80,161,16,2,0,0);at(104,161,16,3,16,-8);at(98,184,35,4,4,-26);at(36,162,26,5);at(30,119,16,6);at(75,120,16,7);at(104,132,13,8);at(146,112,17,9,10,8);at(140,135,14,10);at(46,184,35,11,2,-24);
- s+=T2(a([W+8,58,10]),46,40,'2 network sockets','start','to the next huts')+T2(a([96,-9,8]),-70,34,'10 plugs in front','end','servo, switches, beams, lights')+T2(a([18,D+8,11]),-64,8,'track side','end','3 plugs: frog, track signal')+T2(a([240,104,61]),34,-26,'3 street lamps','start','a clock switches them');svg('oa',688,294,s);document.title='ok'}catch(e){document.body.append(e.stack)}
+const T2=(q,dx,dy,t,al='start',sub='')=>{const r=[q[0]+dx,q[1]+dy],e=al==='start'?4:al==='end'?-4:0,m=al==='middle'?(dy<0?-10:9):0;return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(r[0]+e,r[1]+4.3+m,t,al,13,600)+(sub?tx(r[0]+e,r[1]+19+m,sub,al,12):'')};
+try{GZ=-13;const c=view('cc',333,246,.86,-238,26,[122,24,40],C,null);const ds=(p,q,t,dx,dy)=>{const u=c(p),v=c(q);return `<path d="M${u[0]} ${u[1]}L${v[0]} ${v[1]}" stroke="#d8121f" stroke-width="1.6"/><circle cx="${u[0]}" cy="${u[1]}" r="2" fill="#d8121f"/><circle cx="${v[0]}" cy="${v[1]}" r="2" fill="#d8121f"/>`+tx((u[0]+v[0])/2+dx,(u[1]+v[1])/2+dy,t,'middle',12.5,600)};
+ let q=ds([-46,32,.5],[-46,93,.5],'61 mm free',4,-10)+ds([0,46,98],[236,46,98],'236 mm',0,-9)+T2(c([60,38.6,2.4]),-4,62,'trench hides the lamp wires','middle')+T2(c([280,38.6,66]),-10,-40,'street lamp','middle');svg('oc',333,246,q);
+ GZ=-20;const a=view('ca',363,246,1.24,-256,22,[118,24,37],A,null);let s='';const at=(x,y,z,n,dx=0,dy=0)=>{const q=a([x,y,z]);s+=(dx||dy?`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/>`:'')+num([q[0]+dx,q[1]+dy],n)};
+ at(62,24,64,1);at(126,8,22,2);at(136,10,72,2,-4,-20);at(159,10,72,3,2,-22);at(92,8,22,4);at(173,10,18,5,0,0);at(150,8,46,6,0,3);at(214,10,46,7,6,6);at(184,10,72,8,2,-22);at(216,12,14,9,8,10);at(194,8,46,10,0,3);at(214,10,70,10,8,-16);at(40,8,22,11);
+ s+=T2(a([118,8,-8]),-20,20,'15 plugs below, in a slot of the shelf','middle');svg('oa',363,246,s);document.title='ok'}catch(e){document.body.append(e.stack)}
 </script></body></html>

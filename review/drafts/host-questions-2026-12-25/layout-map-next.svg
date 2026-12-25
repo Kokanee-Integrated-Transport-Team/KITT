@@ -106,7 +106,7 @@
 <text x="396" y="763.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">From Cranbrook past Moyie Lake, Yahk and Creston,</text>
 <text x="396" y="778.5" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">then along Kootenay Lake to Nelson. Until about</text>
 <text x="396" y="794.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">1931, rail cars crossed the lake by barge.</text>
-<text x="396" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">41 m</text>
+<text x="396" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">39 m</text>
 <text x="396" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">of track in use</text>
 <text x="508" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#0000dd">8</text>
 <text x="508" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
@@ -123,7 +123,7 @@
 <text x="746" y="763.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">From Langley through Surrey and Delta to the sea at</text>
 <text x="746" y="778.5" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">Roberts Bank. The port there has a coal terminal and</text>
 <text x="746" y="794.0" text-anchor="start" font-size="12.8" font-weight="400" fill="#3f4043">a container terminal.</text>
-<text x="746" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">91 m</text>
+<text x="746" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">89 m</text>
 <text x="746" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">of track in use</text>
 <text x="858" y="826" text-anchor="start" font-size="24" font-weight="400" fill="#f08519">12</text>
 <text x="858" y="844" text-anchor="start" font-size="12.5" font-weight="400" fill="#3f4043">turnouts</text>
@@ -138,6 +138,6 @@
 <text x="384" y="911" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">turnout roughed in for the next phase, its signal stays red</text>
 <rect x="30" y="922" width="15" height="15" rx="1.5" fill="#fff" stroke="#6c6d6f" stroke-width="1.2" stroke-dasharray="3 2"/>
 <text x="52" y="934" text-anchor="start" font-size="13" font-weight="400" fill="#3f4043">dashed: only a possible option. C: unloading. Creston and Nelson: from Phase 2 on, with 4 more turnouts</text>
-<text x="1070" y="911" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">at the sidings: longest train that can wait there</text>
-<text x="1070" y="934" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">Trains: beer 0.45 m, passenger 4.7 m, freight 5.1 m</text>
+<text x="1070" y="911" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">at the sidings: longest train that fits, on paper</text>
+<text x="1070" y="934" text-anchor="end" font-size="13" font-weight="400" fill="#3f4043">Trains: beer 0.45 m, passenger 4.9 m, freight 5.1 m</text>
 </svg>

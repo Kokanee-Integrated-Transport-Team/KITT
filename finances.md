@@ -40,8 +40,37 @@ Amounts quoted in open cards and in the D-525 report are estimates for decisions
 
 ## 4. Actual spending
 
-No receipt or order confirmation has been recorded yet. When an order is placed, the buyer (or the owner in Ron's session) gives the date, seller, amount paid with currency, and what arrived; Ron records it here and on the dashboard.
+From the host's own expense list and invoices (D-737). Items and amounts only, on the host's word: no dates, no order numbers, no names, no payment details. CAD, with tax and shipping as paid, unless the row says otherwise.
 
-| Date | Item (row above) | Seller | Amount paid | Recorded from |
-|---|---|---|---|---|
-| (none yet) | | | | |
+| Item | Amount |
+|---|---|
+| 2 flat cars, 53 ft, CP | $102.94 CAD |
+| Flat car, 60 ft, CP, and 91.4 cm of flex track | $67.18 CAD |
+| Locomotives: SD40-2 3176, SD40-2 6313, M420 A/B set 645 and 688 | $1,035.74 CAD |
+| 75 ft of flex track, rail joiners | $267.62 CAD |
+| Glue | $14.52 CAD |
+| USB A to C cable, Pi to command station | $12.31 CAD |
+| Solder | $55.35 CAD |
+| Wire connectors | $11.27 CAD |
+| Multimeter | $23.99 CAD |
+| 20 AWG wire | $24.62 CAD |
+| Power cord for the command station | $63.10 CAD |
+| Wire cutter | $15.67 CAD |
+| Command station (the first one) | $162.75 CAD |
+| Motor shield | $56.54 CAD |
+| Main computer, Raspberry Pi 5 kit (the first one) | $621.50 CAD |
+| 2 large turnouts, 2 decoders for 645 and 688, rail joiners, feeders, rerailer, figures | $291.70 CAD |
+| More rolling stock, rail cutters | $92.34 CAD |
+| Fridge controls and hardware | $154.98 CAD |
+| 3D printing filament | $151.36 CAD |
+| 6 BC Rail box cars | $288.45 CAD |
+| 8 servos, 16 microswitches, tags, servo controller, wire | $244.24 CAD |
+| Infrared beam sensors | $55.17 CAD |
+| Piano wire for the turnout servos | $15.88 CAD |
+| 4 large turnouts, 4 BD20 detectors, 4 buffer stops | $281.89 CAD |
+| 2 command stations (F-1) | $407.38 CAD |
+| 4 USB isolators, 4 cables, 1 clock (F-12, converted, before shipping and duty) | $242.61 CAD |
+| 50 tags (F-13) | $28.22 CAD |
+| 15 tag readers (F-14) | $132.18 CAD |
+| **Total so far** | **$4,921.50 CAD** |
+

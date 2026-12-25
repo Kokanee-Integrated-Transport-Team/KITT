@@ -33,7 +33,7 @@ T = {3: [(452, 386.2), (180, 386.2), (180, 296), (463, 296)]}
 # roughed in for the next phase, in the colour of the phase that lays them
 RI = {1: [(725, 296), (796, 296), (760.5, 262), (891.4, 264)], 2: [(586, 469.8), (608, 296), (568, 352), (528, 296)]}
 RT = {1: ['M725 296 H700', P['L1'], P['L3'], 'M891.4 264 V308'], 2: ['M586 469.8 H566 Q546 469.8 546 490', P['NA'], P['WYE']]}
-W_ = [sum(length(P[k]) for n in range(1, m + 1) for k in PH[n]) / 36.1 for m in (1, 2, 3)]; print('track per phase', [round(x, 1) for x in W_])
+W_ = [sum(length(P[k]) for n in range(1, m + 1) for k in PH[n] if k != 'L3') / 36.1 for m in (1, 2, 3)]; print('track per phase', [round(x, 1) for x in W_])
 fits = lambda k, a, b: math.floor((length(P[k]) - a - b) / 36.1 * 10) / 10; print('sidings', fits('NS', 32, 32), fits('SS', 32, 32), 'main beside', fits('SM', 25.7, 25.7))
 INK, MUTE = '#2b2c30', '#6c6d6f'
 o = []
@@ -127,8 +127,8 @@ o.append(f'<circle cx="290" cy="{882.5 + XH}" r="5" fill="#fff" stroke="{INK}" s
 o.append(f'<circle cx="372" cy="{882.5 + XH}" r="5.4" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="372" cy="{882.5 + XH}" r="2.2" fill="#d8121f"/>'); text(384, 887 + XH, 'turnout roughed in for the next phase, its signal stays red', 'start', 13)
 o.append(f'<rect x="30" y="{898 + XH}" width="15" height="15" rx="1.5" fill="#fff" stroke="{MUTE}" stroke-width="1.2" stroke-dasharray="3 2"/>'); text(52, 910 + XH, 'dashed: only a possible option. C: unloading. Creston and Nelson: from Phase 2 on, with 4 more turnouts', 'start', 13)
 if NEXT:
-    text(1070, 887 + XH, 'at the sidings: longest train that can wait there', 'end', 13)
-    text(1070, 910 + XH, 'Trains: beer 0.45 m, passenger 4.7 m, freight 5.1 m', 'end', 13)
+    text(1070, 887 + XH, 'at the sidings: longest train that fits, on paper', 'end', 13)
+    text(1070, 910 + XH, 'Trains: beer 0.45 m, passenger 4.9 m, freight 5.1 m', 'end', 13)
 o.append('</svg>')
 out = os.path.join(D, 'report', 'fig', 'layout-map.svg') if not NEXT else os.path.join(D, 'layout-map-next.svg')
 io.open(out, 'w', encoding='utf-8', newline='\n').write('\n'.join(o)); print(out)
