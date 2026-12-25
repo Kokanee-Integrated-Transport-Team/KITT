@@ -1,4 +1,4 @@
-# Cirkitt Designer: design for review
+# cirKITT Designer: design for review
 
 **Status, 2026-12-22: built in part.** On `main`: Design with the draft editor, Simulate (checks,
 the circuit view with DC current on every wire, the animated current view, the virtual oscilloscope
@@ -8,7 +8,7 @@ Where a section below still reads as a plan, `docs/cirkitt/CIRKITT_DEVELOPMENT_S
 current state. The decisions the owner still has to make are listed at the end
 ([Decisions for the owner](#9-decisions-for-the-owner)), each with a recommendation.
 
-Cirkitt Designer is a planned **developer-mode tab in KITT LINK**: a circuit diagram and wiring
+cirKITT Designer is a planned **developer-mode tab in KITT LINK**: a circuit diagram and wiring
 IDE that maps every wire in KITT, checks it, helps build it, proves the build matches the design,
 and then shows the real layout's readings on the same drawing. It is for troubleshooting both the
 4' x 8' test track and the full-size layout.
@@ -31,7 +31,7 @@ permission model. Section 7 maps each panel to that design's rows X10–X12.
 Contents:
 1. [What the owner asked for](#1-what-the-owner-asked-for)
 2. [Research: the reference tools](#2-research-the-reference-tools)
-3. [What KITT has today, and how Cirkitt builds on it](#3-what-kitt-has-today-and-how-cirkitt-builds-on-it)
+3. [What KITT has today, and how cirKITT builds on it](#3-what-kitt-has-today-and-how-cirkitt-builds-on-it)
 4. [The data model](#4-the-data-model)
 5. [The five panels](#5-the-five-panels)
 6. [Architecture: simulation, drawing, performance](#6-architecture-simulation-drawing-performance)
@@ -56,11 +56,11 @@ From the owner, 2026-12-11 (lightly cleaned up):
 
 Ground rules this design keeps (CLAUDE.md, `docs/SAFETY.md`, owner decisions in the shared memory):
 
-- **One source of truth.** Cirkitt extends `hardware/wiring/kitt-system.toml`; it does not start a
+- **One source of truth.** cirKITT extends `hardware/wiring/kitt-system.toml`; it does not start a
   second wiring model.
-- **KITT LINK never writes to a board or a serial port.** Cirkitt lives in the viewer process and
+- **KITT LINK never writes to a board or a serial port.** cirKITT lives in the viewer process and
   obeys the viewer import ban: the same static safety tests as `VIEWER_MODULES` run over every
-  Cirkitt module (`CirkittStaticSafetyTests` in `tests/unit/test_cirkitt_checks.py`).
+  cirKITT module (`CirkittStaticSafetyTests` in `tests/unit/test_cirkitt_checks.py`).
 - **Standard library only** for services, GTK3 via `gi` (and pycairo, already used by GTK) in GUI
   code. Any extra package is proposed to the owner, never installed.
 - **No code copied** from GPL or proprietary tools. Ideas, published standards and documented file
@@ -274,28 +274,28 @@ These come from the same research and are cited again in the code when it is wri
 
 ---
 
-## 3. What KITT has today, and how Cirkitt builds on it
+## 3. What KITT has today, and how cirKITT builds on it
 
-| Today | What it is | What Cirkitt does with it |
+| Today | What it is | What cirKITT does with it |
 |---|---|---|
-| `hardware/wiring/kitt-system.toml` | 23 devices and 27 links (power and logic), each `known` or `placeholder`, with positions for the drawings | **The model Cirkitt extends.** New optional fields and tables, same file family (section 4) |
-| `services/pi_services/link_system.py` | Parses that file; draws the System page and the Power/Logic wiring drawings with a wire schedule; `live_health()` colours devices from what KITT LINK sees; `--write`/`--check` keep the SVGs in step | Its parser becomes the shared loader (moved into `cirkitt_model.py`, re-exported so nothing breaks). Its drawings stay; Cirkitt adds a pin-level layer underneath |
+| `hardware/wiring/kitt-system.toml` | 23 devices and 27 links (power and logic), each `known` or `placeholder`, with positions for the drawings | **The model cirKITT extends.** New optional fields and tables, same file family (section 4) |
+| `services/pi_services/link_system.py` | Parses that file; draws the System page and the Power/Logic wiring drawings with a wire schedule; `live_health()` colours devices from what KITT LINK sees; `--write`/`--check` keep the SVGs in step | Its parser becomes the shared loader (moved into `cirkitt_model.py`, re-exported so nothing breaks). Its drawings stay; cirKITT adds a pin-level layer underneath |
 | KITT LINK System and Wiring tabs | View-only drawings of the same file; Wiring has a wire schedule table | Unchanged. Later they gain gauge, colour and check results, read-only, so normal mode benefits (section 7) |
 | `services/pi_services/link_sensors.py` | `SensorBook` keeps the newest and previous reading of every sensor, from tapped lines only; `sensor_rows()` joins that with the system file | LIVE reads the same `SensorBook`/`MonitorState`. No new data source, no new port |
 | `link_tap.py`, `link_usbmon.py`, `mega_feed` | The only ways KITT LINK hears the CSB1 and the Mega: the port owners' taps and read-only usbmon | Same, read-only. LIVE gets CSB1 track current (`<* TRACK A NORMAL … mA *>`), track alerts, power state, `<Q n>` sensors, and the Mega's `OCC`, `TAG` lines |
-| Occupancy engine (`occupancy.py`, `link_occupancy.py`, layout `occupancy.toml`) | Which detector sits at which block, `commissioned` and `date` per detector | Test builds its sensor steps from it and writes the same `commissioned`/`date` fields. Cirkitt does not keep its own commissioning record for sensors |
+| Occupancy engine (`occupancy.py`, `link_occupancy.py`, layout `occupancy.toml`) | Which detector sits at which block, `commissioned` and `date` per detector | Test builds its sensor steps from it and writes the same `commissioned`/`date` fields. cirKITT does not keep its own commissioning record for sensors |
 | `docs/commissioning.md`, `python3 -m services.pi_services.occupancy --layout …` | The written sensor commissioning procedure and printed checklist | Test is the "admin wizard later" that page promises, plus wire and voltage checks |
-| `docs/sensor-pins.md` | Design for one pin table (`hardware/wiring/pins.toml`) checked against firmware | Superseded: the pin table is the device inventory's `hardware/wiring/inventory.toml` (`kitt_inventory.py`, 4.5), which also checks pins against the sketch. Cirkitt checks its wires against those assignments (decision 9.2) |
+| `docs/sensor-pins.md` | Design for one pin table (`hardware/wiring/pins.toml`) checked against firmware | Superseded: the pin table is the device inventory's `hardware/wiring/inventory.toml` (`kitt_inventory.py`, 4.5), which also checks pins against the sketch. cirKITT checks its wires against those assignments (decision 9.2) |
 | `hardware/bom/parts.csv` | Three commented-out rows | Replaced by a BOM generated from the design (Build) |
-| `kitt/layouts/oval-4x8/diagram.toml`, `block_signals.toml`, `map.toml` | Track plan, blocks, gaps, signals, dispatch map | Track is referenced by block name, never redrawn. Cirkitt adds only the electrical facts: feeders, gapped rail, rail length per block |
+| `kitt/layouts/oval-4x8/diagram.toml`, `block_signals.toml`, `map.toml` | Track plan, blocks, gaps, signals, dispatch map | Track is referenced by block name, never redrawn. cirKITT adds only the electrical facts: feeders, gapped rail, rail length per block |
 
-### A gap Cirkitt would have caught already
+### A gap cirKITT would have caught already
 
 On 2026-12-11 `kitt-system.toml` said the track-power lamp was on Mega pins **22 (green) and 23
 (red)** through 220 Ω, while the lamp sketch used **33 green, 32 red and 31 yellow**. One of them was
 wrong and nothing noticed. `kitt-system.toml` now says 33, 32 and 31, as `firmware/arduino/mega_io/`
 (`kGreenPin`, `kRedPin`, `kYellowPin`) and `firmware/arduino/kitt_mega/` do. The device inventory's
-checker compares its pin table with the sketch (`kitt_inventory.py`), and Cirkitt compares its wires
+checker compares its pin table with the sketch (`kitt_inventory.py`), and cirKITT compares its wires
 with that pin table (`cirkitt_inventory.py`, 4.5), so this kind of gap is caught once the Mega is
 placed in the wiring.
 
@@ -314,7 +314,7 @@ list of facts to measure on the layout.
 
 ```
 System level   devices + links          (today: kitt-system.toml; System and Wiring tabs)
-   └── Wiring level   parts + pins + wires + nets    (new: what Cirkitt draws and checks)
+   └── Wiring level   parts + pins + wires + nets    (new: what cirKITT draws and checks)
          └── Board level   footprints + tracks          (later: PCB, KiCad export)
 ```
 
@@ -353,7 +353,7 @@ git) and exports a patch, which a person applies in a worktree for a pull reques
 
 ### 4.3 The schema as built (steps 1 and 2)
 
-`schema_version` stays 1: every addition is optional, and files written before Cirkitt still load.
+`schema_version` stays 1: every addition is optional, and files written before cirKITT still load.
 
 On **`kitt-system.toml`** (step 1, read by `link_system.py`, used by `cirkitt_checks`):
 
@@ -471,7 +471,7 @@ KiCad is easy, rather than a rewrite:
 ### 4.5 Device stage and pin assignments (agreed with the device inventory, 2026-12-12)
 
 The owner asked (2026-12-12) for a full list of every sensor, servo and board with how far each has
-got, and for every Arduino pin to be assigned, working with Cirkitt as one model. The "KITT device
+got, and for every Arduino pin to be assigned, working with cirKITT as one model. The "KITT device
 inventory, status and pin plan" session owns that part:
 
 - `hardware/wiring/inventory.toml` (read by `kitt_inventory.py`): one item per physical device, with
@@ -480,15 +480,15 @@ inventory, status and pin plan" session owns that part:
 - Its `[[items.pins]]` rows are **the pin assignment table**: board pin, the device's own pin, role,
   pull-up, sketch and constant, and whether the assignment is in the firmware or only proposed.
   Changes to the Mega's pins are proposals to the Mega sketch's owner (`firmware/arduino/kitt_mega`).
-- An item names Cirkitt's `[[place]]` when it has one; the place's part and system device are then
+- An item names cirKITT's `[[place]]` when it has one; the place's part and system device are then
   not repeated in the item.
 
 So each fact has one home: the wiring files hold parts, places and copper (wires); the inventory
 holds stage and pin assignments; `occupancy.toml` keeps `commissioned` for the occupancy engine.
-Cirkitt reads the inventory and checks that a wire landing on a board pin agrees with its
+cirKITT reads the inventory and checks that a wire landing on a board pin agrees with its
 assignment. Every panel shows each device's stage (badge and shading in Design; "to buy" and "to
 build" in Build; Test is where `installed` becomes `tested` and `confirmed`; LIVE shows `installed`
-and later). A "Devices & pins" view in the Cirkitt tab shows the inventory and the free pins of each
+and later). A "Devices & pins" view in the cirKITT tab shows the inventory and the free pins of each
 board, to answer "do we need another Arduino?".
 
 ### 4.6 Turnouts and their drivers (backlog item 8)
@@ -538,7 +538,7 @@ CHECKED:
    NOT CHECKED.
 4. Foul sensor: OK needs a TSSP4038 receiver and a TSAL6200 emitter (D-416); none recorded, or a
    place whose part is not a confirmed beam part, is CANNOT CHECK (D-001, D-204). The foul check
-   itself runs outside Cirkitt; the beam's wires are checked in the wiring row.
+   itself runs outside cirKITT; the beam's wires are checked in the wiring row.
 5. Wiring: each driver pin must reach its own signal pin of the actuator (two driver pins on one net
    FAIL). Each recorded contact pin must sit on its own input of the controller (the driver's own place),
    and the contact's other leg on that controller's ground; two pins of one switch on one net FAIL, as
@@ -654,7 +654,7 @@ so today the rule reads two CANNOT CHECK (the M-15 shorts).
 The generic parts `servo-hobby` and `microswitch-spdt` stand in until models are chosen;
 `ir-foul-sensor` (TSSP4038) and `ir-foul-emitter` (TSAL6200) are the D-416 pair, generic until their
 datasheets are read. None has a rating recorded; anything not from a datasheet is marked UNVERIFIED.
-Cirkitt only describes the turnout and adds no turnout command path: nothing is sent to hardware
+cirKITT only describes the turnout and adds no turnout command path: nothing is sent to hardware
 (D-229).
 
 ---
@@ -695,7 +695,7 @@ you edit, KiCad-style: two outputs on one net, an input pin with nothing driving
 input with no pull-up (BD20 → Mega without `INPUT_PULLUP`), a power pin on the wrong net, a net with
 one end only, a device pin used twice. Saving writes a draft, not the live file (9.1).
 
-**Track.** The layout's own track plan (`diagram.toml`) is shown read-only as a strip; Cirkitt adds
+**Track.** The layout's own track plan (`diagram.toml`) is shown read-only as a strip; cirKITT adds
 feeders, which rail is gapped, BD20 sense loops, and rail length per block. It never redraws or
 edits the track plan.
 
@@ -790,7 +790,7 @@ Step kinds, all **passive**: a person does something, KITT watches or the person
 | No short | Power off. Meters between nets that must not touch | Typed value must be open |
 | Voltage | Power on (only where the step says, with the usual live-test rules). Meters a node | Typed value vs the simulated value at that node, ± tolerance |
 | Rail resistance | Meters a known length of rail | Stores Ω/m for the rail; Simulate uses it from then on |
-| Track current | Runs a known loco on the test track (via the existing lap process, not Cirkitt) | CSB1-reported mA vs the scenario's predicted current |
+| Track current | Runs a known loco on the test track (via the existing lap process, not cirKITT) | CSB1-reported mA vs the scenario's predicted current |
 | Short trip ("quarter test") | Lays a coin across the rails at the step's point, with the e-stop rules for that layout | CSB1 reports the short and cuts that track within its trip time |
 
 A passing step moves the device's stage from `installed` to `tested` in the device inventory, with
@@ -841,7 +841,7 @@ the Pi only as a decoder programming tool and has no place in LIVE.
 
 All new modules go in `services/pi_services/`, are standard library only (the GUI one uses GTK3 and
 pycairo), and are covered by `CirkittStaticSafetyTests` (`tests/unit/test_cirkitt_checks.py`): the
-viewer's own static safety tests (`tests/unit/test_link_monitor.py`) run over every Cirkitt module, so
+viewer's own static safety tests (`tests/unit/test_link_monitor.py`) run over every cirKITT module, so
 none of them can import a serial module or a command path, or open a device.
 
 | Module | Job | GUI? |
@@ -896,7 +896,7 @@ matrix, and solving the matrix gives every node voltage and source current.
 
 ### 6.3 Drawing in GTK3
 
-The existing tabs draw SVG into an image (`PlanView`). Cirkitt needs interaction and animation, so
+The existing tabs draw SVG into an image (`PlanView`). cirKITT needs interaction and animation, so
 it uses a `Gtk.DrawingArea` with Cairo directly:
 
 - A **static layer** (parts, wires, labels) is drawn once into an off-screen Cairo surface and
@@ -912,7 +912,7 @@ it uses a `Gtk.DrawingArea` with Cairo directly:
 
 ### 6.4 Performance on the Pi 5
 
-The Pi 5 (4 cores, 16 GB here) runs KITT's services and KITT LINK already. Budgets for Cirkitt:
+The Pi 5 (4 cores, 16 GB here) runs KITT's services and KITT LINK already. Budgets for cirKITT:
 
 | Item | Budget |
 |---|---|
@@ -941,7 +941,7 @@ the frame rate, and simulate only the selected net.
 
 What never changes, in any mode:
 
-- The viewer import ban holds for every Cirkitt module (`CirkittStaticSafetyTests`, the same tests as
+- The viewer import ban holds for every cirKITT module (`CirkittStaticSafetyTests`, the same tests as
   `VIEWER_MODULES`): no `serial`, no `dccex_serial` except its `parse_*` parsers, no dispatcher, no
   lap scheduler, no `send_command`.
 - No serial port is opened. LIVE uses only what KITT LINK already reads.
@@ -950,14 +950,14 @@ What never changes, in any mode:
 - Only Test's passive steps can move a device to `tested` or `confirmed`, or mark a detector
   `commissioned`, and only after a person has done the step and KITT has seen the expected result.
 
-Cirkitt needs three permissions, and no hardware permission at all. They are rows in
+cirKITT needs three permissions, and no hardware permission at all. They are rows in
 `docs/permission-modes.md` (PR 55), all at developer level, and the tab is shown only while
 developer mode is on (`kitt_admin.py`, the `dev` command; `link_admin.py`), with no check of its own
 (C49, PR 252). `kitt_modes.py`, named in the earlier design, does not exist:
 
-| Row | Permission | Level | Cirkitt panels |
+| Row | Permission | Level | cirKITT panels |
 |---|---|---|---|
-| X10 | See the Cirkitt Designer tab | Developer | All five |
+| X10 | See the cirKITT Designer tab | Developer | All five |
 | X11 | Edit the wiring model (`hardware/wiring/*.toml`, `hardware/parts/*.toml`), saved as a draft for a PR | Developer | Design (editing), Build (progress ticks), Simulate (saved scenarios) |
 | X12 | Record passive commissioning results (a device's stage in `inventory.toml`; `commissioned` and date in `occupancy.toml`) | Developer, with a strict audit line: if the line cannot be written, the result is not recorded | Test |
 
@@ -976,7 +976,7 @@ collide with the sessions restyling `link_monitor_gui.py`.
 |---|---|---|---|
 | 1 | **Gauge and load checks over today's file** | Optional `awg`, `colour`, `length_m`, `current_a`, `fuse_a` on links; ratings on supplies; `cirkitt_wire.py` tables; `cirkitt_checks.py` level 1 checks with CLI report. On today's file it mostly says "cannot check", which becomes the list of facts to measure | No |
 | 2 | **Parts, pins, wires, nets** | `schema_version` stays 1 (every addition optional), `include`d wiring files, `hardware/parts/` with the first parts, pin-level `[[wires]]` for the test track, and the ERC. The pin table and firmware cross-check went to the device inventory (4.5) | No |
-| 3 | **The tab, read-only** | Cirkitt Designer tab behind developer mode; Design canvas (view, zoom, select), wire schedule, Simulate check list | Yes |
+| 3 | **The tab, read-only** | cirKITT Designer tab behind developer mode; Design canvas (view, zoom, select), wire schedule, Simulate check list | Yes |
 | 4 | **Build outputs** | Wire list, cut list, labels, BOM, netlist, binder PDF | Small |
 | 5 | **LIVE** | Overlay from `MonitorState`/`SensorBook`, compare, replay, LIVE scope of readings | Yes |
 | 6 | **Solver and animation** | `cirkitt_mna.py` (DC and slow transients), animated dots, colour modes, scope panels | Yes |
@@ -995,11 +995,11 @@ its tools send commands starts a new era; a new tab, feature or visible layout c
 second number; small fixes get no version.
 
 Our Asian mom (the watcher session) decides every version number and makes the tag, the
-`run-vX.Y` worktree and the desktop icon. Cirkitt sessions never make them. When a Cirkitt PR is
+`run-vX.Y` worktree and the desktop icon. cirKITT sessions never make them. When a cirKITT PR is
 merged into GitHub `main`, the session that built it sends Mom the PR number and one line on what
 changed.
 
-For Cirkitt, that means:
+For cirKITT, that means:
 
 - PRs that change KITT LINK's window (steps 3 to 9, and later GUI work such as the PCB view) are
   major changes within the current era.
@@ -1017,20 +1017,20 @@ in `docs/permission-modes.md`, 2026-12-11).
 
 **9.1 Where do Design's edits go?** *Settled as built (the editor, owner-approved PR 79):*
 KITT LINK runs from a clean worktree of merged code (`run-main`, or a versioned `run-vX.Y`, 8.1),
-which must stay a clean copy of what was merged (CLAUDE.md). So Cirkitt keeps edits as a **draft on
+which must stay a clean copy of what was merged (CLAUDE.md). So cirKITT keeps edits as a **draft on
 the Pi** in `services/data/cirkitt/draft/` (gitignored); LIVE, System and Wiring keep showing the
 committed model, and Build will not export from a draft. **Export patch** writes the change as a
 `.patch` outside every git working tree (it offers `~/cirkitt-patches/`); a person applies it in a
-worktree and opens a pull request like any other. Cirkitt never writes the repository's files,
+worktree and opens a pull request like any other. cirKITT never writes the repository's files,
 commits or pushes.
 
 **9.2 One pin table or two?** *Settled 2026-12-12 with the device inventory session (4.5):* one
 pin table, the inventory's `hardware/wiring/inventory.toml`. It replaces `docs/sensor-pins.md`'s
 `pins.toml`, and its checker applies the sensor-pins rules (reserved pins, duplicates, wrong type,
-firmware must match). Cirkitt's wires are the copper and are checked against it.
+firmware must match). cirKITT's wires are the copper and are checked against it.
 
 **9.3 Who sees what?**
-*Recommendation:* the **Cirkitt Designer tab is developer mode only**, all five panels. In
+*Recommendation:* the **cirKITT Designer tab is developer mode only**, all five panels. In
 **normal mode**, the existing Wiring tab gains read-only gauge, colour and length columns and a
 count of Simulate warnings, because it costs nothing and helps anyone troubleshooting. LIVE could
 move to admin or normal mode later, once it has proved itself. (How developer mode is entered is
@@ -1063,7 +1063,7 @@ an unknown name or a code limit is refused. Values in the file merge with the de
 value must not exceed its FAIL value, so tightening a FAIL value below its default WARN needs the WARN
 value set too. The per-wire limits are half the link limits. Fixed, not
 settings, because they are code limits: the NEC 240.4(D) ceilings, the NEC adjustment factors, the wire
-table and the wiring-fault rules. Cirkitt stays advice only.
+table and the wiring-fault rules. cirKITT stays advice only.
 
 *Not yet approved (#257, regulator check):* three settings are UNVERIFIED (D-527) and for the owner's
 approval (D-334); D-557 and D-578 do not cover them yet. `regulator_warn_share` (default 0.5, range 0.25
@@ -1086,7 +1086,7 @@ program). Either needs your approval as new hardware.
 **9.8 External simulators.**
 *Recommendation:* **none.** KITT's own solver covers the checks, the animation and the DCC
 waveform. ngspice (BSD-licensed core, packaged for this Pi's Debian trixie) stays a possible extra you could approve later
-if SPICE-model accuracy is ever needed. Falstad and Logisim-evolution are GPL; Cirkitt may offer
+if SPICE-model accuracy is ever needed. Falstad and Logisim-evolution are GPL; cirKITT may offer
 "export to Falstad" (a text file) but never bundles their code. No package install is needed for
 any phase in section 8.
 

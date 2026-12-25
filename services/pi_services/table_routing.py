@@ -5,7 +5,7 @@ logic, servo, power, USB) and:
 
 - works out each run's one-way length from its path plus a service loop at each end (runs that branch
   off another run add the parent's length up to the branch point);
-- checks each run with Cirkitt Designer's own tables and thresholds (cirkitt_wire, cirkitt_wirechecks):
+- checks each run with cirKITT Designer's own tables and thresholds (cirkitt_wire, cirkitt_wirechecks):
   DCC conductors at the CSB1's trip current (by default WARN above 0.25 V, FAIL above 0.5 V per
   conductor), DC conductors against 1.5% / 2.5% of the voltage by default, gauge against the current
   when the current is known,
@@ -18,7 +18,7 @@ logic, servo, power, USB) and:
 The lengths come from the PLAN, not the real table, so every result is a proposal. Advice only: no
 hardware, no ports. Python 3.11, standard library only.
 
-The thresholds are the Cirkitt settings (D-334), read as cirkitt_checks reads them: --settings F, else
+The thresholds are the cirKITT settings (D-334), read as cirkitt_checks reads them: --settings F, else
 hardware/wiring/cirkitt-settings.toml when it exists, else the defaults. The report names them.
 
     python3 -m services.pi_services.table_routing [--write] [--settings F] --file F
@@ -162,7 +162,7 @@ def load(path: Path, stage: str = "now") -> Routing:
         if r.get("status") not in ("placeholder", "known", "confirmed"):
             raise RoutingError(f"run {r['id']}: status must be placeholder, known or confirmed")
         if r.get("awg") is not None and r["awg"] not in cw.AMPACITY:
-            raise RoutingError(f"run {r['id']}: awg {r['awg']} is not in Cirkitt's gauge table")
+            raise RoutingError(f"run {r['id']}: awg {r['awg']} is not in cirKITT's gauge table")
         runs.append(Run(r["id"], r["group"], r["title"], [tuple(p) for p in r["path"]], r["status"],
                         r.get("awg"), list(r.get("conductors", [])), r.get("colour", ""),
                         r.get("current_a"), r.get("continues"), frm=r.get("from", ""), to=r.get("to", ""),
@@ -295,7 +295,7 @@ def check_run(routing: Routing, run: Run) -> List[Check]:
     if is_route(run):
         return [Check(name, "route", INFO, f"A route: {_cables_on(routing, run)} current-carrying conductors "
                                             "of the cables on it run together at its start (checked on each cable).")]
-    mains = Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (Cirkitt never checks mains).")
+    mains = Check(name, "electrical", cc.SKIP, "Mains or power entry: not checked (cirKITT never checks mains).")
     if group.net == "ac":
         return [mains]
     if group.volts is not None and group.volts > cc.MAINS_MIN_V:
@@ -618,7 +618,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--file", type=Path, required=True, help="routing TOML (none ships in the repo yet)")
     ap.add_argument("--stage", choices=STAGES, help="one stage only (default: every stage)")
     ap.add_argument("--write", action="store_true", help="regenerate each stage's SVG next to the TOML")
-    ap.add_argument("--settings", default=None, help="a Cirkitt settings file (default: "
+    ap.add_argument("--settings", default=None, help="a cirKITT settings file (default: "
                     "hardware/wiring/cirkitt-settings.toml when it exists)")
     args = ap.parse_args(argv)
     try:

@@ -1,4 +1,4 @@
-"""Cirkitt Designer's animated current view (Falstad-style; docs/cirkitt-designer.md 5.2): the maths,
+"""cirKITT Designer's animated current view (Falstad-style; docs/cirkitt-designer.md 5.2): the maths,
 without GTK, so it is tested on its own. The drawing (cirkitt_gui.py) asks this module where the
 dots are and what colour each wire is.
 

@@ -1,4 +1,4 @@
-"""Cirkitt Designer's Build outputs (step 4 of docs/cirkitt-designer.md): everything needed to
+"""cirKITT Designer's Build outputs (step 4 of docs/cirkitt-designer.md): everything needed to
 build the wiring, made from the wiring files, never typed twice.
 
 - wire list (CSV): one row per wire, both ends, net, colour, gauge, length, status;
@@ -127,7 +127,7 @@ def bom(wiring: cm.Wiring, slack: float = DEFAULT_SLACK) -> List[List[str]]:
 
 
 def netlist(wiring: cm.Wiring) -> str:
-    lines = [f"# KITT netlist from {', '.join(wiring.files) or 'no wiring files'} (Cirkitt Designer).",
+    lines = [f"# KITT netlist from {', '.join(wiring.files) or 'no wiring files'} (cirKITT Designer).",
              "# net: ref.pin (part pin number) ...", ""]
     for net in wiring.nets():
         pins = " ".join(f"{wiring.places[p].ref}.{pin}({wiring.pin((p, pin)).number})" for p, pin in net.pins)

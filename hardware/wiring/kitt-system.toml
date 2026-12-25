@@ -12,7 +12,7 @@
 # A link's `via` points route it; without them it runs from side to side with one bend.
 # `live` names what KITT LINK can watch for that item (see link_system.py LIVE_KEYS).
 #
-# Electrical facts (optional) for Cirkitt Designer's gauge and load checks
+# Electrical facts (optional) for cirKITT Designer's gauge and load checks
 # (python3 -m services.pi_services.cirkitt_checks; docs/cirkitt-designer.md). Leave a fact out until
 # it is known: the checks then say what is missing, never guess it. On devices: supply_v, supply_a
 # (a supply's output and rating), draw_a (worst-case draw). On links: net (dc, ac, dcc, logic),
@@ -25,7 +25,7 @@ schema_version = 1
 title = "KITT system (draft)"
 width = 1360
 height = 790
-# Pin-level wiring files (Cirkitt Designer, services/pi_services/cirkitt_model.py).
+# Pin-level wiring files (cirKITT Designer, services/pi_services/cirkitt_model.py).
 include = ["test-track.toml"]
 
 # ---- power sources -------------------------------------------------------------------------

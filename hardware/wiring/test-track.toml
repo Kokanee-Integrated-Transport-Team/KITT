@@ -1,4 +1,4 @@
-# Wiring for the 4' x 8' test track (kitt/layouts/oval-4x8), at pin level, for Cirkitt Designer
+# Wiring for the 4' x 8' test track (kitt/layouts/oval-4x8), at pin level, for cirKITT Designer
 # (services/pi_services/cirkitt_model.py, cirkitt_erc.py; docs/cirkitt-designer.md).
 # Included from kitt-system.toml, which stays the system-level drawing.
 #
@@ -185,7 +185,7 @@ from = "mega:D33"
 to = "lamp_r_green:1"
 net = "LAMP_GREEN"
 status = "placeholder"
-notes = ["From PR 98. kitt_mega kGreenPin = 33 (inventory lamp_green). Colour and length not recorded. No link field: Cirkitt has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+notes = ["From PR 98. kitt_mega kGreenPin = 33 (inventory lamp_green). Colour and length not recorded. No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
 
 [[wires]]
 id = "W010"
@@ -208,7 +208,7 @@ from = "mega:D32"
 to = "lamp_r_red:1"
 net = "LAMP_RED"
 status = "placeholder"
-notes = ["From PR 98. kitt_mega kRedPin = 32 (inventory lamp_red). Colour and length not recorded. No link field: Cirkitt has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+notes = ["From PR 98. kitt_mega kRedPin = 32 (inventory lamp_red). Colour and length not recorded. No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
 
 [[wires]]
 id = "W013"
@@ -231,7 +231,7 @@ from = "mega:D31"
 to = "lamp_r_yellow:1"
 net = "LAMP_YELLOW"
 status = "placeholder"
-notes = ["From PR 98. kitt_mega kYellowPin = 31 (inventory lamp_yellow). Colour and length not recorded. No link field: Cirkitt has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
+notes = ["From PR 98. kitt_mega kYellowPin = 31 (inventory lamp_yellow). Colour and length not recorded. No link field: cirKITT has no way yet to say these parts belong to power_leds (PR 96's of field is a follow-up), so the ERC would report a link-detail error."]
 
 [[wires]]
 id = "W016"

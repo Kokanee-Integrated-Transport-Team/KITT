@@ -1,7 +1,7 @@
-"""Cirkitt Designer and the device inventory, side by side: one model, checked both ways.
+"""cirKITT Designer and the device inventory, side by side: one model, checked both ways.
 
 The device inventory (``hardware/wiring/inventory.toml``, kitt_inventory.py) holds each device's
-stage (planned ... confirmed working) and the pin assignment table. Cirkitt's wiring files hold the
+stage (planned ... confirmed working) and the pin assignment table. cirKITT's wiring files hold the
 parts, places and wires. This module joins them and checks that they agree
 (docs/cirkitt-designer.md 4.5, docs/inventory.md):
 
@@ -52,7 +52,7 @@ def load(path: pathlib.Path = ki.DEFAULT_INVENTORY) -> Tuple[Optional[ki.Invento
 
 
 def stage_by_place(inv: Optional[ki.Inventory]) -> Dict[str, ki.Item]:
-    """The inventory item that names each Cirkitt place. An item in service wins over a retired one for
+    """The inventory item that names each cirKITT place. An item in service wins over a retired one for
     the same place; a place whose only item is retired gets that item, so it shows as retired."""
     if inv is None:
         return {}

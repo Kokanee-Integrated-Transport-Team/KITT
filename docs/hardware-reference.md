@@ -2,7 +2,7 @@
 
 Every piece of hardware plugged into KITT (and the candidates for what comes next), the part file that describes it, and where each fact
 comes from. The owner asked for it on 2026-12-12: "we need to have a full understanding of all our
-sensors and how they are wired ... can't have any errors in this". Cirkitt Designer reads the part
+sensors and how they are wired ... can't have any errors in this". cirKITT Designer reads the part
 files (`hardware/parts/*.toml`); the device inventory (`hardware/wiring/inventory.toml`) says how far
 each device has got.
 
@@ -126,7 +126,7 @@ or cited track voltage.
 - The 5 V regulator is an LD1117S50 (SOT-223): 15 V absolute maximum in, 800 mA out minimum,
   110 °C/W, 125 °C junction (ST DocID2572 Rev 38). **Derived:** 12 V in with 200 mA of 5 V load is
   1.4 W, past the junction limit; 9 V in with 200 mA is 0.8 W. Safe dissipation is about 0.77 W at
-  40 °C (Cirkitt checks it as `regulator_w`). So a 9 V supply suits a Mega better than 12 V, and
+  40 °C (cirKITT checks it as `regulator_w`). So a 9 V supply suits a Mega better than 12 V, and
   5 V loads (lights, servos) belong on their own supply (U-02, confirmed by D-242).
 - With VIN above about 6.6 V (derived from the switch-over divider) the board runs from VIN and
   ignores USB power, so USB stays data only.
@@ -185,7 +185,7 @@ files carry no licence to copy: link only.
 - the Pi: the 40-pin header layout, GPIO0-27 once each at 3.3 V, and key alternate functions;
 - the Maestro: the logic header order, the 12 channel rows and VIN 5-16 V.
 
-`python3 -m services.pi_services.cirkitt_erc` loads every part through Cirkitt's loader.
+`python3 -m services.pi_services.cirkitt_erc` loads every part through cirKITT's loader.
 
 ## Open questions for the owner (asked through Mom, 2026-12-12)
 

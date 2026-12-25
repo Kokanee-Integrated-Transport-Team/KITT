@@ -1,8 +1,8 @@
-"""Cirkitt Designer's Test panel (docs/cirkitt-designer.md 5.4): PASSIVE commissioning.
+"""cirKITT Designer's Test panel (docs/cirkitt-designer.md 5.4): PASSIVE commissioning.
 
 A person does each step at the layout; KITT only watches what KITT LINK already hears (LIVE's
 in-memory state) or takes a reading the person types. Nothing is sent to any board, no port is
-opened, no process is started and no traffic is added. Cirkitt is advice only (D-229). Steps are made
+opened, no process is started and no traffic is added. cirKITT is advice only (D-229). Steps are made
 from the device inventory (``inventory.toml``: items that are ``installed`` or ``tested``), the wiring
 files and the layout's ``occupancy.toml``:
 

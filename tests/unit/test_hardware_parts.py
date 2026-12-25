@@ -112,7 +112,7 @@ class EveryPartTests(unittest.TestCase):
                             self.assertLessEqual(h["y"], size[1])
 
     def test_duplicate_power_pins_are_passive(self):
-        # Cirkitt's rules check flags two power_out pins on one net; extra copies are passive.
+        # cirKITT's rules check flags two power_out pins on one net; extra copies are passive.
         for pid, raw in self.parts.items():
             pins = pins_by_name(raw)
             for a, b in raw.get("bridges", []):

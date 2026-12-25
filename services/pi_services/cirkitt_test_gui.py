@@ -1,15 +1,15 @@
-"""The Cirkitt Designer tab's Test panel: PASSIVE commissioning (cirkitt_test.py).
+"""The cirKITT Designer tab's Test panel: PASSIVE commissioning (cirkitt_test.py).
 
 A person does each step at the layout; the panel watches what KITT LINK already hears, or takes a
 typed meter reading or a yes/no answer. It sends nothing to any board, opens no port and starts no
-process (Cirkitt is advice only, D-229). Watch steps use KITT LINK's MONOTONIC clock and pass only on
+process (cirKITT is advice only, D-229). Watch steps use KITT LINK's MONOTONIC clock and pass only on
 a report from this power-on, after Start (cirkitt_test.watch). Stage changes go into a test draft
 with a strict line in the admin audit and are exported as a patch outside every git working tree;
 the repository's inventory.toml and occupancy.toml are never written. "Confirmed working" needs the
 owner's name and the owner's own evidence. Times are shown in UTC (D-358).
 
 A developer-mode feature (docs/permission-modes.md, X12: record commissioning results, strict audit),
-inside the developer-mode Cirkitt tab. Mark tested, Confirm, Save and Export each ask the session's
+inside the developer-mode cirKITT tab. Mark tested, Confirm, Save and Export each ask the session's
 guard first (developer mode, then may_output: a remote view-only session is refused, D-497), and
 again after any dialog.
 

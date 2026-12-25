@@ -1,6 +1,6 @@
-"""A small TOML writer for Cirkitt's wiring files (tomllib only reads).
+"""A small TOML writer for cirKITT's wiring files (tomllib only reads).
 
-Writes the shapes Cirkitt's files use: top-level keys, then arrays of tables (``[[place]]``,
+Writes the shapes cirKITT's files use: top-level keys, then arrays of tables (``[[place]]``,
 ``[[wires]]``), with values that are text, whole numbers, decimals, true/false, lists of those, and
 inline tables of those. Keys keep the order they were given, so a saved file diffs cleanly in git.
 The comment block at the top of a file, and the comment lines just above the first ``[[name]]`` of
@@ -19,7 +19,7 @@ _BARE_KEY = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 class TomlWriteError(ValueError):
-    """A value Cirkitt's writer does not handle."""
+    """A value cirKITT's writer does not handle."""
 
 
 def _key(key: str) -> str:

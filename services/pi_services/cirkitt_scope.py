@@ -1,4 +1,4 @@
-"""Cirkitt Designer's virtual oscilloscope (Falstad-style; docs/cirkitt-designer.md 5.2): the data and
+"""cirKITT Designer's virtual oscilloscope (Falstad-style; docs/cirkitt-designer.md 5.2): the data and
 the readouts, without GTK. The Simulate panel draws what this returns.
 
 A scope run builds the wiring as a circuit (cirkitt_circuit.build), with every DCC output switching

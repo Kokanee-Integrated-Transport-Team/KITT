@@ -1,4 +1,4 @@
-"""Tests for Cirkitt's draft editor: the TOML writer (cirkitt_toml.py), the draft model with undo
+"""Tests for cirKITT's draft editor: the TOML writer (cirkitt_toml.py), the draft model with undo
 (cirkitt_edit.py) and the editor bar's text helpers (cirkitt_editor_gui.py). The repository's wiring
 files are never written: every test works on copies in a temporary folder. No GTK, no hardware."""
 

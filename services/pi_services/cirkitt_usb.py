@@ -1,4 +1,4 @@
-"""USB isolators and RailSync in Cirkitt's reports: what is missing must never read OK (D-001).
+"""USB isolators and RailSync in cirKITT's reports: what is missing must never read OK (D-001).
 
 - **USB isolator** (SAFETY; D-327 item 2, D-451, D-267). A Raspberry Pi USB link to an EX-CSB1 or an Arduino
   Mega goes through a USB isolator. In the wiring files (cirkitt_erc) a path of wires with no isolator part in

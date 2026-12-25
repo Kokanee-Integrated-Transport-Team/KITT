@@ -1,4 +1,4 @@
-"""Tests for Cirkitt Designer's wiring level: the parts library, the wiring files
+"""Tests for cirKITT Designer's wiring level: the parts library, the wiring files
 (cirkitt_model.py) and the electrical rules check (cirkitt_erc.py). Text only, no hardware."""
 
 import contextlib

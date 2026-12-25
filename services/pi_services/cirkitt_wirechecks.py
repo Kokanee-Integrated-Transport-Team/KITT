@@ -1,4 +1,4 @@
-"""Cirkitt Designer: gauge and voltage-drop checks on every WIRE (pin to pin), run live while the wiring
+"""cirKITT Designer: gauge and voltage-drop checks on every WIRE (pin to pin), run live while the wiring
 is edited. The link-level checks (cirkitt_checks.py) look at a whole power link; these look at each
 conductor in the wiring files.
 
@@ -222,7 +222,7 @@ def check_wire(wiring: cm.Wiring, wire: cm.Wire, sides: Optional[Sides] = None) 
     rows = _wire_rows(wiring, wire, chosen)
     for other in (l for l in links if l is not chosen):      # a WARN or FAIL on any link it may detail is kept
         rows += [r for r in _wire_rows(wiring, wire, other) if r.verdict in (cc.FAIL, cc.WARN) and r not in rows]
-    # Mains: outside Cirkitt's low-voltage AWG table, as the link check already says
+    # Mains: outside cirKITT's low-voltage AWG table, as the link check already says
     # (cirkitt_checks.run_checks); no current or drop row may read OK for it (S59, Q-012). The checks
     # still run, so a low-voltage wire tagged as mains keeps its WARN and FAIL rows.
     reason = mains_reason(wiring, wire, sides)

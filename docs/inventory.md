@@ -18,7 +18,7 @@ reads files and never opens a board or a serial port.
 
 Each device is at one stage, with the date it reached it, who or what showed it, and notes.
 
-| `stage` | Meaning | Cirkitt Designer panel |
+| `stage` | Meaning | cirKITT Designer panel |
 |---|---|---|
 | `planned` | planned | Design |
 | `acquired` | acquired (bought, on hand) | Design |
@@ -30,7 +30,7 @@ Each device is at one stage, with the date it reached it, who or what showed it,
 line"). A device is never marked confirmed without evidence. Anything not sure stays `planned`
 with a note that starts with `?`.
 
-The field is called `stage`, not `status`, because Cirkitt's `status` (`placeholder`, `known`,
+The field is called `stage`, not `status`, because cirKITT's `status` (`placeholder`, `known`,
 `verified`) says how sure a *fact* is, and `stage` says how far a *device* has got.
 
 ## Retired items
@@ -71,23 +71,23 @@ carry questions too, such as a supply's rating or a reader's pin.
 
 `--shopping` prints four lists: to buy (with quantity, source and price), confirm first (each
 question once, with the items waiting on it), on hold, and acquired. `device_rows()` carries the
-same fields for Cirkitt's Devices & pins view.
+same fields for cirKITT's Devices & pins view.
 
-## One model with Cirkitt Designer
+## One model with cirKITT Designer
 
-The inventory does not start a second wiring model. Each item points into Cirkitt's:
+The inventory does not start a second wiring model. Each item points into cirKITT's:
 
 - `device`: a device id in `hardware/wiring/kitt-system.toml` (checked: an unknown id fails);
-- `place`: a Cirkitt `[[place]]` id, when the item has one;
+- `place`: a cirKITT `[[place]]` id, when the item has one;
 - `part`: a file in `hardware/parts/`.
 
-When `place` is set, leave out `device` and `part`: Cirkitt's place gives them, and its check
+When `place` is set, leave out `device` and `part`: cirKITT's place gives them, and its check
 fails if they disagree. Use `device` and `part` only for items with no place yet.
 
 `inventory.toml` is KITT's one pin **assignment** table (the `pins.toml` of `docs/sensor-pins.md`,
-and Cirkitt's decision 9.2), including devices not built yet, with the sketch constant for each
-firmware pin. Cirkitt drops its own `[[firmware]]` rows and leaves the firmware check to this
-checker. Cirkitt's `[[wires]]` stay the as-wired copper: its rules check matches a wire that lands on
+and cirKITT's decision 9.2), including devices not built yet, with the sketch constant for each
+firmware pin. cirKITT drops its own `[[firmware]]` rows and leaves the firmware check to this
+checker. cirKITT's `[[wires]]` stay the as-wired copper: its rules check matches a wire that lands on
 a board pin against the assignment for that item's `item_pin`. An assignment with no wire yet is
 fine while the item is planned or acquired.
 
@@ -95,15 +95,15 @@ One item is one physical unit (`qty = 1`) whenever it has pins or a place. `qty`
 is only for groups with no pins yet.
 
 A place's stage is read from the inventory item that names it; places and wires have no stage of
-their own. Cirkitt's `status` stays `placeholder` or `known` (how sure the drawing is).
+their own. cirKITT's `status` stays `placeholder` or `known` (how sure the drawing is).
 Detectors keep `commissioned` in the layout's `occupancy.toml`, because the occupancy engine reads it.
-Cirkitt's `cirkitt_inventory.py` (PR 72, not merged yet) will flag a detector marked commissioned
+cirKITT's `cirkitt_inventory.py` (PR 72, not merged yet) will flag a detector marked commissioned
 whose inventory stage is not `confirmed`, and the reverse. Until then nothing checks it.
 
 The file is not in `kitt-system.toml`'s `include` list. `kitt_inventory` imports only `link_system`,
-and later Cirkitt's parts loader. Cirkitt imports `kitt_inventory`, not the other way round.
+and later cirKITT's parts loader. cirKITT imports `kitt_inventory`, not the other way round.
 
-Agreed with the Cirkitt Designer session on 2026-12-11.
+Agreed with the cirKITT Designer session on 2026-12-11.
 
 ## Pins
 
@@ -189,7 +189,7 @@ report lists the options; the owner decides.
 
 ## Later: a KITT LINK view
 
-Cirkitt Designer hosts it: a "Devices & pins" view inside the Cirkitt tab, built after Cirkitt's
+cirKITT Designer hosts it: a "Devices & pins" view inside the cirKITT tab, built after cirKITT's
 PR 69 once this is on main. Each Design box also shows its stage as a badge and shading. The Test
 panel is where a device moves from installed to tested to confirmed (developer mode, with an audit
 line). This module stays GUI-free. The view calls `load()`, `device_rows()` (plain rows),

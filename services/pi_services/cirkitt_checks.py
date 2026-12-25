@@ -1,4 +1,4 @@
-"""Cirkitt Designer, first step: gauge, load and voltage-drop checks over KITT's wiring file.
+"""cirKITT Designer, first step: gauge, load and voltage-drop checks over KITT's wiring file.
 
 Reads hardware/wiring/kitt-system.toml (the one wiring model, see docs/cirkitt-designer.md) and
 checks every link with power on it, plus every resistor-and-LED link:
@@ -196,7 +196,7 @@ def check_settings(values: Mapping[str, object]) -> Dict[str, float]:
         if key in FIXED_LIMITS:
             raise SettingsError(f"{name} is a fixed code limit ({FIXED_LIMITS[key]}), not a setting")
         if key not in SETTING:
-            raise SettingsError(f"{name} is not a Cirkitt setting (settings: {', '.join(SETTING)})")
+            raise SettingsError(f"{name} is not a cirKITT setting (settings: {', '.join(SETTING)})")
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise SettingsError(f"{name} must be a number, not {value!r}")
         try:
@@ -312,7 +312,7 @@ def settings_results() -> List["Result"]:
         looser = value > s.high if s.stricter == "lower" else value < s.low
         label = ("shown only; no verdict uses it" if s.stricter == "none"
                  else f"{'less' if looser else 'more'} strict than the range")
-        out.append(Result("Cirkitt settings", "setting out of range", WARN,
+        out.append(Result("cirKITT settings", "setting out of range", WARN,
                           f"{s.name} = {value:g} {s.unit}, outside the recommended {s.low:g} to {s.high:g} "
                           f"{s.unit} (default {s.default:g}, set in {_active_source}): {label}."))
     return out
@@ -2089,7 +2089,7 @@ def describe_settings(values: Mapping[str, float], source: str) -> str:
 
 
 def render_text(report: Report) -> str:
-    lines = [f"Cirkitt Designer: gauge and load checks for {report.source}",
+    lines = [f"cirKITT Designer: gauge and load checks for {report.source}",
              settings_line(report),
              "Advice only. Nothing here was measured on the layout.",
              " · ".join(f"{v} {report.count(v)}" for v in VERDICTS), ""]

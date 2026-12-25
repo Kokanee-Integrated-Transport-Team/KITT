@@ -2,7 +2,7 @@
 
 > **RETIRED. Do not run this plan.** The EX-RAIL yield logic it tests does not exist in the
 > flashed `myAutomation.ino`, and movement authority is on the Pi (`right_of_way.py`); the plan is
-> obsolete (CIRKITT audit F055, `docs/cirkitt/CIRKITT_AUDIT_APPENDIX.md`). The steps that expect
+> obsolete (cirKITT audit F055, `docs/cirkitt/CIRKITT_AUDIT_APPENDIX.md`). The steps that expect
 > turnouts to align automatically in front of a running freight train are struck below. They have no IR
 > foul check (`CLAUDE.md`), no e-stop and no two-person staffing, and nothing runs before the power ban
 > (D-215) is met. The "must pass before enabling Pi automation" claim is struck: this plan is not a gate.

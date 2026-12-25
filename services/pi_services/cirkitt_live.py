@@ -1,4 +1,4 @@
-"""Cirkitt Designer's LIVE panel (docs/cirkitt-designer.md 5.5): the wiring coloured by what KITT LINK
+"""cirKITT Designer's LIVE panel (docs/cirkitt-designer.md 5.5): the wiring coloured by what KITT LINK
 already hears. READ ONLY.
 
 LIVE reads KITT LINK's own in-memory state (link_monitor.MonitorState: the CSB1 tap and usbmon, the

@@ -1,4 +1,4 @@
-"""Cirkitt Designer: checks over each turnout's driver abstraction (scope section 6, backlog item 8).
+"""cirKITT Designer: checks over each turnout's driver abstraction (scope section 6, backlog item 8).
 
 A turnout in a wiring file (``[[turnout]]``, read by cirkitt_model.parse_turnout) names its driver
 (any controller type, D-204), its point position feedback, its actuator's power and its IR foul
@@ -24,8 +24,8 @@ sensors. These checks read those facts and give each turnout one row per check:
   NOT CHECKED (outside these checks, said in the row).
 - ``foul sensor``: the IR foul check comes before any throw (D-001, D-204). The beams are a 38 kHz
   pair, a TSSP4038 receiver and a TSAL6200 emitter (D-416): OK needs a confirmed receiver and a
-  confirmed emitter; a place whose part is neither reads CANNOT CHECK. Cirkitt models the sensors and
-  their wiring; the check itself runs outside Cirkitt (scope section 6).
+  confirmed emitter; a place whose part is neither reads CANNOT CHECK. cirKITT models the sensors and
+  their wiring; the check itself runs outside cirKITT (scope section 6).
 - ``wiring``: each driver pin must reach its own signal pin of the actuator, and each recorded contact
   pin its own input of the controller (the driver's place) that READ_PINS confirms can read it, with
   the contact's other leg on the controller's ground. These nets are checked against what may be on
@@ -54,7 +54,7 @@ marked ``[placeholder]`` in every row.
 
 A part is confirmed for a role only when it is listed in the sets below; a chosen model's part file
 is added to the right set before it can read OK. Every row reads OK, WARN, FAIL, CANNOT CHECK (naming
-the missing fact) or NOT CHECKED, never a silent pass. Cirkitt is advice only: nothing here is sent
+the missing fact) or NOT CHECKED, never a silent pass. cirKITT is advice only: nothing here is sent
 to hardware (D-229).
 
 Text only. Python 3.11 compatible. Standard library only.
@@ -518,7 +518,7 @@ def check_foul(wiring: cm.Wiring, turnout: cm.Turnout) -> cc.Result:
     names = "; ".join(f"{wiring.places[p].ref} {wiring.places[p].title}" for p in turnout.foul_sensors)
     return cc.Result(subject, check, cc.OK,
                      f"Foul beam modelled: {names}. Its wires are the wiring row's; the foul check itself runs "
-                     "outside Cirkitt.")
+                     "outside cirKITT.")
 
 
 def _uses(turnout: cm.Turnout) -> List[Tuple[str, str]]:

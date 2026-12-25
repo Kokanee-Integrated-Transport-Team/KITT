@@ -1,4 +1,4 @@
-"""Cirkitt Designer's editor (step 8 of docs/cirkitt-designer.md): changes to the wiring files as a
+"""cirKITT Designer's editor (step 8 of docs/cirkitt-designer.md): changes to the wiring files as a
 DRAFT, with undo, never written into the repository files.
 
 A draft is a copy of every wiring file ``kitt-system.toml`` includes. Each change (place a part,

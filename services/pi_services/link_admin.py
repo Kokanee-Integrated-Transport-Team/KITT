@@ -36,10 +36,10 @@ TABS = ("monitor", "sensors", "system", "wiring", "schedule", "statistics", "ord
         "roster", "cirkitt")
 TAB_TITLES = {"monitor": "Monitor", "sensors": "Sensors", "system": "System", "wiring": "Wiring (draft)",
               "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders", "console": "Console",
-              "test": "Test & routes", "users": "Users & totals", "roster": "Roster", "cirkitt": "Cirkitt Designer"}
+              "test": "Test & routes", "users": "Users & totals", "roster": "Roster", "cirkitt": "cirKITT Designer"}
 ADMIN_TABS = ("users", "roster")
 # Developer-mode tabs (docs/permission-modes.md). Test & routes moved here from the admin tabs (owner,
-# 2026-12-12: the test lap tab "should only be in dev mode"). The Cirkitt Designer tab (row X10) is a
+# 2026-12-12: the test lap tab "should only be in dev mode"). The cirKITT Designer tab (row X10) is a
 # developer tab too (D-217, owner, 2026-12-19): KITT LINK builds its page the first time developer mode
 # is on and hides it again when developer mode ends.
 DEVELOPER_TABS = ("test", "cirkitt")
@@ -55,7 +55,7 @@ AUDIT_SHOWN = 8
 
 def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False) -> Tuple[str, ...]:
     """The tabs shown, in order. Admin tabs only in admin mode (developer mode includes it); developer
-    tabs (Test & routes, Cirkitt Designer) only in developer mode. While a supervised lap runs, Test &
+    tabs (Test & routes, cirKITT Designer) only in developer mode. While a supervised lap runs, Test &
     routes stays shown in every mode, so its STOP LAP button never disappears under a running lap."""
     def shown(t: str) -> bool:
         if t in ADMIN_TABS:
@@ -69,13 +69,13 @@ def visible_tabs(admin: bool, lap_running: bool = False, developer: bool = False
 
 
 def cirkitt_build_due(shown: Sequence[str], built: bool) -> bool:
-    """True when KITT LINK must build the Cirkitt Designer page now: the tab is shown (developer mode,
+    """True when KITT LINK must build the cirKITT Designer page now: the tab is shown (developer mode,
     D-217) and the page is not built yet. It is built once, the first time developer mode is on."""
     return "cirkitt" in shown and not built
 
 
 def cirkitt_output_refused(developer: bool, may_output: Callable[[str], str], what: str) -> str:
-    """'' if the Cirkitt tab may write a file (``what``: Save draft, Export patch, Build Export), else
+    """'' if the cirKITT tab may write a file (``what``: Save draft, Export patch, Build Export), else
     the refusal text. Needs developer mode (D-217), and a remote session is view only (D-497,
     ``may_output``). Checked before and again after a Save or Export dialog."""
     if not developer:
@@ -108,7 +108,7 @@ def tab_for_key(key: str, shown: Sequence[str]) -> Optional[str]:
 
 def keys_text(shown: Sequence[str]) -> str:
     """'1-8', '1-9, 0' or '1-9, 0, -', for the footer; '1-9, 0, - (first 11)' when more tabs are shown
-    than there are number keys (the Cirkitt Designer tab is then the twelfth)."""
+    than there are number keys (the cirKITT Designer tab is then the twelfth)."""
     count = min(len(shown), len(TAB_KEYS))
     if count <= 9:
         return f"1-{count}"

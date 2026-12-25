@@ -1,4 +1,4 @@
-"""Tests for Cirkitt Designer's first step: wire tables (cirkitt_wire.py), the electrical facts in
+"""Tests for cirKITT Designer's first step: wire tables (cirkitt_wire.py), the electrical facts in
 the wiring file (link_system.py) and the gauge and load checks (cirkitt_checks.py).
 Text only, no GTK window, no hardware."""
 
@@ -1740,13 +1740,13 @@ class RealFileTests(unittest.TestCase):
 
 
 class CirkittStaticSafetyTests(tlm.StaticSafetyTests):
-    """Cirkitt's modules obey the same rules as KITT LINK's viewer: no serial, no command path,
+    """cirKITT's modules obey the same rules as KITT LINK's viewer: no serial, no command path,
     no device opened."""
     MODULES = ("cirkitt_turnout.py", "cirkitt_wire.py", "cirkitt_checks.py", "cirkitt_model.py", "cirkitt_erc.py", "cirkitt_scene.py",
                "cirkitt_build.py", "cirkitt_inventory.py", "kitt_inventory.py", "cirkitt_edit.py", "cirkitt_toml.py",
                "cirkitt_editor_gui.py", "cirkitt_wirechecks.py", "cirkitt_mna.py", "cirkitt_circuit.py", "cirkitt_anim.py", "cirkitt_scope.py", "cirkitt_dcc.py", "cirkitt_live.py", "cirkitt_test.py", "cirkitt_test_gui.py",
                "cirkitt_gui.py", "cirkitt_usb.py")
-    # kitt_inventory.py is the device inventory's module, but KITT LINK imports it through Cirkitt, so it is
+    # kitt_inventory.py is the device inventory's module, but KITT LINK imports it through cirKITT, so it is
     # held to the same view-only rules here.
 
     def _trees(self):
@@ -1762,9 +1762,9 @@ CirkittStaticSafetyTests.MODULES = tuple(dict.fromkeys(CirkittStaticSafetyTests.
 
 
 class CirkittLaunchSafetyTests(unittest.TestCase):
-    """KITT LINK imports cirkitt_gui, so Cirkitt runs inside the viewer process. The viewer's launch check
+    """KITT LINK imports cirkitt_gui, so cirKITT runs inside the viewer process. The viewer's launch check
     (test_link_debug.LaunchSafetyTests) covers only VIEWER_MODULES; this applies the same rules, with the
-    same name lists, to Cirkitt's modules. Cirkitt starts no program and signals none: any new start or
+    same name lists, to cirKITT's modules. cirKITT starts no program and signals none: any new start or
     signal needs the owner's say-so."""
     LST = tld.LaunchSafetyTests
     MODULES = CirkittStaticSafetyTests.MODULES

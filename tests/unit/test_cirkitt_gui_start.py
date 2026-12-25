@@ -1,5 +1,5 @@
-"""KITT LINK must start even when a Cirkitt wiring or part file is broken (review of PR 66): the
-Cirkitt tab is built only in developer mode (--snapshot-admin here), and then shows what is wrong instead of failing.
+"""KITT LINK must start even when a cirKITT wiring or part file is broken (review of PR 66): the
+cirKITT tab is built only in developer mode (--snapshot-admin here), and then shows what is wrong instead of failing.
 Runs KITT LINK off screen (--snapshot, --demo): no display, no hardware. Skipped without GTK 3."""
 
 import importlib.util
@@ -44,7 +44,7 @@ class ModelTests(unittest.TestCase):
 
     def test_unavailable_text(self) -> None:
         text = cgui.unavailable_text(AttributeError("'str' object has no attribute 'get'"))
-        self.assertTrue(text.startswith("Cirkitt tab not available: AttributeError"))
+        self.assertTrue(text.startswith("cirKITT tab not available: AttributeError"))
         self.assertIn("rest of KITT LINK is not affected", text)
 
 

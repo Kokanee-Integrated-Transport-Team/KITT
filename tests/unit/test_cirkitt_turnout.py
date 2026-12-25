@@ -1,4 +1,4 @@
-"""Tests for the turnout driver abstraction in Cirkitt's wiring model (cirkitt_model.parse_turnout) and
+"""Tests for the turnout driver abstraction in cirKITT's wiring model (cirkitt_model.parse_turnout) and
 its checks (cirkitt_turnout.py). Text only, no hardware."""
 
 import contextlib

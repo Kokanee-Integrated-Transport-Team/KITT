@@ -1,4 +1,4 @@
-"""Where Cirkitt Designer draws things: boxes for placed parts, pins on their sides, wires between
+"""Where cirKITT Designer draws things: boxes for placed parts, pins on their sides, wires between
 them, and what a click at a point hits. Pure geometry, so it is tested without a window.
 
 System devices sit where kitt-system.toml puts them (the System page's layout); a wiring-only item

@@ -1,4 +1,4 @@
-"""Cirkitt Designer's wiring level: parts, pins, wires and nets, under KITT's one system model.
+"""cirKITT Designer's wiring level: parts, pins, wires and nets, under KITT's one system model.
 
 ``hardware/wiring/kitt-system.toml`` stays the system level (devices and links, drawn by the System
 and Wiring tabs). Its optional ``include`` lists wiring files in the same folder. Each wiring file
@@ -19,7 +19,7 @@ holds:
   ``feedback`` with ``feedback_type`` and ``feedback_side`` (point contacts, D-567 JQ-4) and
   ``foul_sensors`` (the IR foul sensors' places), and ``blocks`` (the blocks its routes join). Every field is optional so
   a turnout can be drawn before its driver is chosen; the checks in cirkitt_turnout.py and the ERC's
-  turnout short rule name what is missing. Cirkitt only describes the turnout: nothing is sent to
+  turnout short rule name what is missing. cirKITT only describes the turnout: nothing is sent to
   hardware (D-229).
 - ``[[short]]``: a short found on the layout with some turnout positions (M-15: B5 with T3 and T4
   both closed): ``blocks``, ``turnouts`` (a table of turnout id = "closed" or "thrown"), ``source``

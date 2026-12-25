@@ -1,4 +1,4 @@
-"""KITT LINK's Cirkitt Designer tab (docs/cirkitt-designer.md).
+"""KITT LINK's cirKITT Designer tab (docs/cirkitt-designer.md).
 
 Five panels, as designed: Design (with the draft editor and Devices & pins), Simulate and Build work;
 Test (passive commissioning, cirkitt_test_gui.py) and LIVE are read only towards the layout.
@@ -48,7 +48,7 @@ VERDICT_COLOURS = {cc.FAIL: "#C62828", ce.ERROR: "#C62828", cc.WARN: "#B45309", 
 VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.WARN, cc.CANNOT, cc.OK, ce.INFO, cc.SKIP))}
 # Halo around a wire whose own checks found a problem (rgba).
 HALOS = {cc.FAIL: (0.78, 0.16, 0.16, 0.35), cc.WARN: (0.95, 0.60, 0.05, 0.35)}
-HEADER = ("CIRKITT DESIGNER · DEVELOPER MODE",
+HEADER = ("cirKITT Designer · DEVELOPER MODE",
           "Shown in developer mode only. Edits go to a draft, never to the repository's files. Draft wiring "
           "with placeholders: do not wire from this.")
 
@@ -64,8 +64,8 @@ def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inve
     rows: List[Tuple[str, str, str, str]] = []
     first: List[Tuple[str, str, str, str]] = []
     if settings_error:
-        first.append((ce.ERROR, "Cirkitt settings", "settings file", settings_error))
-        rows.append((cc.CANNOT, "Cirkitt settings", "threshold checks",
+        first.append((ce.ERROR, "cirKITT settings", "settings file", settings_error))
+        rows.append((cc.CANNOT, "cirKITT settings", "threshold checks",
                      "Not run: the settings file was not used. Fix it or remove it."))
     elif system is not None:
         for r in cc.run_checks(system, settings=settings, settings_source=settings_source).results:
@@ -345,7 +345,7 @@ def drawing_unavailable() -> str:
     return ""
 
 
-BUILD_EXPORT = "export the Cirkitt build files"
+BUILD_EXPORT = "export the cirKITT build files"
 
 
 def build_export_check(model, guard: Optional[Callable[[str], str]] = None) -> Tuple[bool, str]:
@@ -632,7 +632,7 @@ def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir
               live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None,
               recorder: Optional[ctest.Recorder] = None):
     """build_page, but anything that goes wrong gives a page saying why instead of an exception, so the
-    Cirkitt tab can never stop KITT LINK (Monitor, HALT banner, STOP LAP) from starting."""
+    cirKITT tab can never stop KITT LINK (Monitor, HALT banner, STOP LAP) from starting."""
     try:
         return build_page(Gtk, Gdk, system_path, draft_dir, live_source, guard, recorder)
     except Exception as exc:
@@ -644,7 +644,7 @@ def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir
 
 
 def unavailable_text(exc: BaseException) -> str:
-    return (f"Cirkitt tab not available: {type(exc).__name__}: {exc}\n\nThe rest of KITT LINK is not affected. "
+    return (f"cirKITT tab not available: {type(exc).__name__}: {exc}\n\nThe rest of KITT LINK is not affected. "
             "Check the wiring and part files with: python3 -m services.pi_services.cirkitt_erc")
 
 
@@ -863,7 +863,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
                     if retired else ""),
                  *ki.verdict(ki.capacity(inv)),
                  "Pins marked * are proposed, not in the firmware. The inventory owns stages and pin assignments; "
-                 "Cirkitt checks the wiring against them (Simulate)."]
+                 "cirKITT checks the wiring against them (Simulate)."]
         devices_note.set_text("\n".join(lines))
 
 
@@ -1090,7 +1090,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         if not allowed:
             build_note.set_text(why)
             return
-        dialog = Gtk.FileChooserDialog(title="Export Cirkitt build files into…", transient_for=page.get_toplevel(),
+        dialog = Gtk.FileChooserDialog(title="Export cirKITT build files into…", transient_for=page.get_toplevel(),
                                        action=Gtk.FileChooserAction.SELECT_FOLDER)
         dialog.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Export here", Gtk.ResponseType.OK)
         dialog.set_create_folders(True)
@@ -1160,7 +1160,7 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     panels.append_page(live_box, Gtk.Label(label="LIVE"))
 
     def live_refresh() -> bool:
-        """Once a second, only while the Cirkitt tab and LIVE are showing: read KITT LINK's state (no
+        """Once a second, only while the cirKITT tab and LIVE are showing: read KITT LINK's state (no
         I/O) and redraw. The work is clive.refresh, which has no GTK and is tested."""
         if live_source is None:
             live_compare.set_text("LIVE needs KITT LINK's monitor state; this window has none.")

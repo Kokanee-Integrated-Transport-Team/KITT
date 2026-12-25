@@ -1398,7 +1398,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     # ``clock``: the wall clock, for what is shown and logged. ``mono_clock``: the monotonic clock the
     # occupancy engine times its hold-off, coasting, stale and RFID-pair windows on (D-358).
     snapshot_admin = bool(getattr(args, "snapshot_admin", False))
-    # --cirkitt-preview is accepted but ignored: the Cirkitt Designer tab is a developer tab (D-217).
+    # --cirkitt-preview is accepted but ignored: the cirKITT Designer tab is a developer tab (D-217).
     refused = lad.check_tab_arg(args.tab, args.snapshot is not None, snapshot_admin)
     if refused:
         print(f"KITT Link Monitor: {refused}", file=sys.stderr)
@@ -3623,7 +3623,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     roster_page = roster_view
     notebook.append_page(roster_page, Gtk.Label(label=TAB_TITLES["roster"]))
 
-    # -- Cirkitt Designer (developer mode; edits only as a draft, never the repository; cirkitt_gui.py) --
+    # -- cirKITT Designer (developer mode; edits only as a draft, never the repository; cirkitt_gui.py) --
     # An empty holder keeps the notebook's page numbers in step with TABS. The page itself is built inside
     # it only the first time developer mode is on (D-217, build_cirkitt below); the page is not built
     # until then. When developer mode ends the tab is hidden with the other developer tabs; the
@@ -3672,7 +3672,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
                 or debug["show_result"])
 
     def apply_admin_view() -> None:
-        """Show the admin tabs only in admin mode, the developer tabs (Test & routes, Cirkitt Designer)
+        """Show the admin tabs only in admin mode, the developer tabs (Test & routes, cirKITT Designer)
         only in developer mode (Test & routes also while a lap runs), and the banner."""
         real = session.is_admin()
         real_dev = session.is_developer()

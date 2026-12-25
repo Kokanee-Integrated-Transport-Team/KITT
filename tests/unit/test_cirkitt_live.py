@@ -1,4 +1,4 @@
-"""Tests for Cirkitt's LIVE panel data (cirkitt_live.py): readings KITT LINK already holds, mapped onto
+"""Tests for cirKITT's LIVE panel data (cirkitt_live.py): readings KITT LINK already holds, mapped onto
 the wiring, and the reported-vs-predicted track current. Fed through KITT LINK's own MonitorState, as
 the tap and usbmon would; no device, no hardware."""
 

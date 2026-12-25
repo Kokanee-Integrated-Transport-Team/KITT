@@ -1,4 +1,4 @@
-"""Cirkitt Designer's circuit solver: modified nodal analysis (MNA), written for KITT from the textbook
+"""cirKITT Designer's circuit solver: modified nodal analysis (MNA), written for KITT from the textbook
 method (docs/cirkitt-designer.md 6.2). No code from Falstad, SPICE or any other simulator.
 
 Each element "stamps" its conductances and sources into a matrix; solving the matrix gives every node

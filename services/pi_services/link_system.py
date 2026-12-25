@@ -76,7 +76,7 @@ class SystemError_(ValueError):
 
 @dataclass(frozen=True)
 class DeviceElec:
-    """Electrical facts about a device, for Cirkitt Designer's checks. None = not recorded."""
+    """Electrical facts about a device, for cirKITT Designer's checks. None = not recorded."""
     mains: bool = field(default=False, kw_only=True)  # true: on the mains side (an outlet, strip, relay
                                                       # or switch on mains); set by _with_mains (#261)
     supply_v: Optional[float] = None     # a supply's output voltage
@@ -95,7 +95,7 @@ class DeviceElec:
 
 @dataclass(frozen=True)
 class LinkElec:
-    """Electrical facts about a link (one wire or wire pair), for Cirkitt Designer. None or "" =
+    """Electrical facts about a link (one wire or wire pair), for cirKITT Designer. None or "" =
     not recorded. Lengths are one way, in metres."""
     net: str = ""                        # dc | ac | dcc | logic
     volts: Optional[float] = None        # nominal; for dcc the peak track voltage
