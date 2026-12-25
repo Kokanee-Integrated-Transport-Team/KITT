@@ -613,7 +613,7 @@ def legend_rows(layer: str, stubs: bool = False) -> List[Tuple[str, str, str]]:
     if "logic" in LAYER_LINKS[layer]:
         rows.append((ls.LOGIC_BLUE, "", "logic / data"))
     rows.append((ls.PLACEHOLDER_GREY, "7 5", "dashed: PLACEHOLDER"))
-    rows.append((ls.PLACEHOLDER_GREY, "2 3", "dotted: board link not seen now"))
+    rows.append((ls.PLACEHOLDER_GREY, "2 3", "dotted: link not seen now"))
     for state in (ls.OK, ls.STALE, ls.FAULT, ls.WAITING, ls.UNWATCHED):
         rows.append((ls.EDGES[state], "box", ls.HEALTH_WORDS[state]))
     if stubs:
@@ -660,17 +660,20 @@ def no_power(system: ls.System, devices: Iterable[str]) -> List[str]:
     return [d for d in devices if d not in powered]
 
 
+TITLE_EM = 0.66          # a bold character's rough width, in the Pi's DejaVu Sans (D-DIN is narrower)
+
+
 def _title(text: str, width: int) -> Tuple[str, int]:
     """A device's name and the largest size (15 to 12) at which it fits its box; cut with … when none does."""
     for size in (15, 14, 13, 12):
-        if len(text) * size * 0.61 <= width - 14:
+        if len(text) * size * TITLE_EM <= width - 14:
             return text, size
-    most = max(4, int((width - 14) / (12 * 0.61)))
+    most = max(4, int((width - 14) / (12 * TITLE_EM)))
     return text[: most - 1] + "…", 12
 
 
 def _fit(text: str, width: int, size: int = 11) -> str:
-    most = max(4, int((width - 14) / (size * 0.55)))
+    most = max(4, int((width - 14) / (size * 0.58)))
     return text if len(text) <= most else text[: most - 1] + "…"
 
 

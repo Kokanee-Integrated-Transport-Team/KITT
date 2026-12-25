@@ -337,7 +337,7 @@ class DrawingTests(unittest.TestCase):
         for link in v.links:                                            # every drawn wire has its number
             self.assertIn(f'data-wire="{nums[id(link)]}"', ok)
         self.assertIn('data-legend="bms"', ok)
-        self.assertIn("dotted: board link not seen now", ok)
+        self.assertIn("dotted: link not seen now", ok)
         power = bms.Filters(layer="power")
         legend = bms.legend_rows("power")
         self.assertNotIn("logic / data", [text for _c, _s, text in legend])
@@ -374,7 +374,7 @@ class DrawingTests(unittest.TestCase):
     def test_device_names_fit_their_boxes(self) -> None:
         for d in SYSTEM.devices.values():
             title, size = bms._title(d.title, d.w)
-            self.assertLessEqual(len(title) * size * 0.61, d.w - 14, d.id)
+            self.assertLessEqual(len(title) * size * bms.TITLE_EM, d.w - 14, d.id)
             self.assertGreaterEqual(size, 12)
 
     def test_nothing_matches_and_hit(self) -> None:
