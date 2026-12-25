@@ -1,6 +1,6 @@
 # Lifts and wall hatches, Phase 1: one joined design (proposed)
 
-2026-12-25, for Ron XXIII and the owners. On paper only: nothing is powered, bought or built (D-451). **Everything here is proposed.** (E) = estimate; no length is measured. UNVERIFIED = not proven; the bench test (B-number) is in section 9. Made from part 1 (lift spots), part 2 (machines) and part 3 (hatches and cables). Where this text differs from a part, this text wins; sections 1.1 and 11 say why. A checker's faults are worked in; section 11 lists them.
+2026-12-25, for Ron XXIII and the owners. On paper only: nothing is powered, bought or built (D-451). **Everything here is proposed.** (E) = estimate; no length is measured. UNVERIFIED = not proven; the bench test (B-number) is in section 9. Made from part 1 (lift spots), part 2 (machines) and part 3 (hatches and cables). Where this text differs from a part, this text wins; sections 1.1 and 11 say why. Part 4 (unattended running) is section 12; sections 2 to 7 and 9 are in line with it. A checker's faults are worked in; section 11 lists them.
 
 Places: **A** = Creston end, fridge and track lift, on a bypass. **B** = unloader and wall lift (riley316's BDT-1), on the single main line. "Clear" = no part of a machine in the train's path.
 
@@ -19,14 +19,14 @@ Places: **A** = Creston end, fridge and track lift, on a bypass. **B** = unloade
 11. The train leaves when the machine is proven clear and the rails are proven live. It does not wait for a person to take the can (D-744).
 12. Each wall hatch is a sliding panel that a spring opens. A person pulls it shut and a magnet holds it. No power means open.
 13. While either hatch is not proven open, the whole loop is dead.
-14. The cupboard stands in the wellness room, so only track, 12 V, data, stop wires and the hatches' own 24 V (out to their stop buttons and back) cross the wall.
+14. The cupboard stands in the wellness room, so only track, 12 V, data, stop wires, the hatches' own 24 V (out to their stop buttons and back) and the alarm pair to the lounge (W71, 12 V, 1 A fuse) cross the wall.
 15. It works on paper, with three catches: a machine fault at B stops the whole loop; the locks depend on parts that are not chosen; riley316's machines need switches that his drawings do not have yet.
 
 ### 1.1 Where the parts did not fit, and what I chose
 
 | # | Mismatch | Settled as | Why |
 |---|---|---|---|
-| 1 | "Can car at spot": part 1 gives an opto of 5 mA, part 2 needs a second solid-state relay behind it | One photorelay TLP241A in the node, straight in the machine's permission chain | One part less. Toshiba: 40 V, 2 A, 5000 V isolation, 3 mA to switch on. The type is already in the zone arm design |
+| 1 | "Can car at spot": part 1 gives an opto of 5 mA, part 2 needs a second solid-state relay behind it | One photorelay TLP241A in the node, straight in the machine's permission chain (four more of them now switch the rail relays one by one, section 12 §A3) | One part less. Toshiba: 40 V, 2 A, 5000 V isolation, 3 mA to switch on. The type is already in the zone arm design |
 | 2 | Both parts ask that RD and CS are "seen off before every visit". Part 2's input tables have no input for it | The machine card sends both back to the node (RDS and CSS, section 4.1). The node checks what it sent | No Rev H input is free. The node has more than 30 free pins. Found on every visit, not once per session |
 | 3 | Part 2 feeds K-C1 **and** K-C2 from one wire through both plate switches. One short to 24 V would report "clear" twice | K-C1 from the left plate's switch, K-C2 from the right plate's switch, each on its own wire | Otherwise the two channels at B are really one |
 | 4 | Part 1: clear switches "closed only when pressed". Part 2: S-CLR2 at A is closed while not pressed | Part 2's way. S-CLR1 is pressed, S-CLR2 is not | Two different principles. S-CLR1 covers a lost cam on S-CLR2. The node demands that both open and close again in every visit |
@@ -66,29 +66,33 @@ State: *in hand*, *ordered*, *proposed* (type named), *not chosen* (ratings only
 | Rev H board | fridge, track lift, unloader, wall lift | 4 of 10. Fallback 6 (second board at B's two machines) | ordered, says riley316 |
 | Machine card, hand-wired, about 100 x 80 mm (4 x 3 in) | one per machine | 4 | proposed |
 | G7SA-2A2B **12 V** (30 mA) | K-R1, K-R2 at A and B | 4 | proposed |
-| G7SA-2A2B **24 V** (15 mA) | K-P 4, K-RUN 4, K-E1 and K-E2 2, K4a and K4b 2 | 12 | proposed |
-| G7SA-3A1B 24 V | K-C1, K-C2 at the unloader | 2 | proposed |
+| G7SA-2A2B **24 V** (15 mA) | K-P 4, K-E1 and K-E2 2, K4a and K4b 2 | 8 | proposed |
+| G7SA-3A1B 24 V | K-C1, K-C2 at the unloader 2, K-RUN 4 | 6 | proposed |
 | Socket P7SA-10P (board) or P7SA-10F (rail) | one per G7SA | 18 | proposed |
 | Omron G2R-2 5 V | K-KA and K-H per zone node; K-KA and K-MAG per hatch node | 8 | proposed (the hut's type) |
-| Photorelay TLP241A | CS output | 2 | proposed |
+| Photorelay TLP241A | CS output 2; T1 and T2 at A and B 4 | 6 | proposed |
 | Safety relay SR: 24 V, two channels with cross-fault detection, monitored manual reset, feedback loop, 4 closing contacts of 4 A at 24 V DC inductive | 4 machines, 2 hatches | 6 | **not chosen** |
 | Safety relay and contactors K-M of the master stop, 2 s delay for the 24 V group | cupboard | 1 set | not chosen |
 | Power-off brake: 24 V to release, 0.5 Nm or more, 0.5 A or less; at the wall lift **with a hand release lever** | track lift, fridge; wall lift by question 1 | 2 or 3 | **not chosen** |
 | 3:1 gear | fridge barrel | 1 | riley316's drawing |
 | Plate spring, at least 8 N over the full stroke; magnet links that slip at about 12 N, with a seated contact | unloader | 1 set, 2 links | not chosen; links in riley316's study |
-| Optos (transistor output) | RDS and CSS 4, RELS 1, J6 4, feed live 4, wall lift copies 4 (top, lever, beam, hand), "cart at bottom" at the fridge 1, "magnet fed" at the hatch nodes 2 | 20 | not chosen; optocoupler parts exist in `hardware/parts` |
-| 74HC123 timer, coil transistors, zeners, diodes | cards | 4 sets | 74HC123 as in the hut |
+| Optos (transistor output) | RDS and CSS 4, RELS 1, J6 4, feed live 4, wall lift copies 4 (top, lever, beam, hand), "cart at bottom" at the fridge 1, "magnet fed" at the hatch nodes 2, hatch stop poles 6, Z1 1, fridge HOME 1, call card 2 | 30 | not chosen; optocoupler parts exist in `hardware/parts` |
+| 74HC123 timer, coil transistors, zeners, diodes (two in series at each K-RUN, two in the fridge's chain) | cards | 4 sets | 74HC123 as in the hut |
+| Zener 15 V | hatch stop optos 4; with a diode across each K-R coil 4 | 8 | not chosen |
+| Call card: K-CALL G2R-2 12 V, 74HC123, 5 V regulator, cut-off 10.5 V, flasher, 30 s timer | cupboard | 1 | proposed; section 12 §B1 |
+| Alarm battery 12 V 1.2 Ah, lead; 1 A fuse at its terminal; float charger with floating output on G1 | cupboard | 1 each | not chosen |
+| Key switch IN USE, 2 separate NO contacts; LED lamp 12 V, 0.1 A or less; sounder 12 V, 0.2 A or less | beside the screen; room and lounge; lounge | 1; 2; 1 | not chosen |
 | Soft charge: 22 ohm resistor, flameproof and fusible, 5 W or more, with a bypass (transistor or relay, 3 A) that a timer closes 0.1 s after the feed comes on | cards, motor feed | 4 | not chosen; replaces the NTC |
 | Tap resistors 510 ohm 0.5 W flameproof, two per tap; one fuse per tap 1, about 32 mA, 250 V AC, 674 ohm or less when hot | tap 1 in the cupboard; tap 2 at its source | 6 tap 1, 4 tap 2 (two turnout huts as in the oval) | fuse not chosen (oval U-46) |
 | 24 V to 5 V converter for the FLOW panel, 1.5 A or more, on 0V-TLIFT | track lift | 1 | not chosen |
 | Relay box of the fridge, off when its 5 V trigger is dark | fridge, if wanted | 1 | not chosen |
 | Isolated RS-485 with its own isolated 5 V, 8 mm clear | cards | 4 | not chosen; MAX485 in `hardware/parts` only with a rated isolator |
 | Light beams, 38 kHz, hut type | A 2, B 3, hatches 4 | 9 | as huts |
-| Light beams, 24 V, output **on** when it sees light, 25 mA or more | wall lift: platform empty, hand clear. The hand beam needs a sender with its own feed wires, for the light-off test | 2 | not chosen |
+| Light beams, 24 V, output **on** when it sees light, **50 mA or more** (the hand beam feeds K-P and K-RUN) | wall lift: platform empty, hand clear. Both need a sender with its own feed wires, for the light-off test | 2 | not chosen |
 | Beam Adafruit 2167 | can on train; can between plates; tray | 3 | riley316's list; tray: concept |
 | PN532 tag reader | A, B | 2 of those ordered | ordered |
 | BD20 | A, B, other blocks | 5 to 7 (E) | 4 in hand |
-| Switch contacts, single pole | section 3.5 | about 43 (E) | 16 microswitches in hand, 4 of them for the turnouts. Low-current type needed for board inputs (B12) |
+| Switch contacts, single pole | section 3.5 | about 43 (E) | 16 microswitches in hand, 4 of them for the turnouts. Low-current type needed for board inputs (B12). The three bottom contacts, and the two Z2 contacts, each on one plunger (3.5) |
 | Stop button, latching, 4 NC blocks | ES1, ES2a, ES2b | 3 | not chosen |
 | Stop button, latching, 2 NC blocks | ES3, ES4, ES5, one master outside the room | 4 | not chosen |
 | RESET with 3 NO blocks; RESET with 1 NO; HOME A 1 NO (hold); OPEN 1 NC | A and B; hatches; A; hatches | 2; 2; 1; 2 | not chosen |
@@ -113,6 +117,8 @@ G7SA read from Omron's sheet J120: 6 A at 30 V DC; 1 A inductive at 24 V DC; coi
 | D7 | out | keep-alive pulse, main loop only, to K-KA | outputs off |
 | D6 | out | K-H coil, pull-down | rails dead |
 | D28, D30 | in | S1, S2: clear lines, 22 k / 10 k divider from 12 V | not clear |
+| **D37, D38** | out | T1, T2: photorelays ahead of clear lines 1 and 2, their lights fed from the **K-KA switched** 5 V. Both on, except in the one-by-one test of section 12 §A3 | rails dead, S1 and S2 dark |
+| **D33, D24** | in | rest contacts of K-E1, K-E2, **B only** | ready test fails: no CS |
 | D31, D4 | in | K-R1, K-R2 rest contacts | not at rest |
 | D29 | in | switched 5 V present | fault |
 | D18, D19 | serial | tag reader | no tag |
@@ -127,13 +133,15 @@ G7SA read from Omron's sheet J120: 6 A at 30 V DC; 1 A inductive at 24 V DC; coi
 | A8 to A11, A13 | in | id, five straps | checked at start |
 | D49, A0, A1 | out | block lights, if fitted | dark |
 
-**A: 35 of 68. B: 38 of 68.** D24 stays free (part 1's second CS output is not needed).
+**A: 37 of 68. B: 42 of 68.** Part 1's second CS output is not needed.
 
-Outputs D6 and D23 work only through the keep-alive relay's 5 V. A frozen program therefore gives rails dead **and** permission gone.
+Outputs D6, D23, D37 and D38 work only through the keep-alive relay's 5 V. A frozen program therefore gives rails dead **and** permission gone.
 
 ### 3.2 Hatch node (Mega), ids 17 and 18
 
-The hut's table without servo and frog, and: D3 tap 1 ahead of K4a; A12 tap 2 behind K4b; D4 safety relay on; D5 magnet fed, **through an opto on the node board** whose light side hangs across the magnet's two terminals (hatch's 24 V, 4 mA; 5 mm (0.2 in) from the node's side); D6 K-MAG (behind K-KA); D8 lamp "you may close"; D28 CLOSED; D30, D31 copies of OPEN-A and OPEN-B; D10, D25, D26, D34, D35 two beams; five id straps. **58 of 68 at most.**
+The hut's table without servo and frog, and: D3 tap 1 ahead of K4a; A12 tap 2 behind K4b; D4 safety relay on; D5 magnet fed, **through an opto on the node board** whose light side hangs across the magnet's two terminals (hatch's 24 V, 4 mA; 5 mm (0.2 in) from the node's side); D6 K-MAG (behind K-KA); D8 lamp "you may close"; D28 CLOSED; D30, D31 copies of OPEN-A and OPEN-B; D10, D25, D26, D34, D35 two beams; five id straps. New: D22 "supply present", D23 and D24 the two stop poles, through three optos in the cupboard (4.2). **61 of 68 at most.**
+
+The K-KA test runs at a hatch node only at run start, never while CLOSED or while the magnet is fed: K-MAG would drop and the hatch would spring open during private use. The turnout huts use D22 for the second pole of K-SV: 58 of 68.
 
 ### 3.3 Rev H inputs
 
@@ -145,12 +153,12 @@ Five inputs work (IN5 is not connected as made). Two switches share one input: 2
 
 | Socket | Fridge (bus 2) | Track lift (bus 1) | Unloader (bus 3) | Wall lift (bus 4) |
 |---|---|---|---|---|
-| IN1 a, b | barrel HOME; LOAD | bottom; waiting place (free now) | plate open left; right (from K-C1, K-C2 rest contacts) | bottom; top (opto behind top A) |
+| IN1 a, b | barrel HOME; LOAD | bottom; **zone switch Z1 (opto)** | plate open left; right (from K-C1, K-C2 rest contacts) | bottom; top (opto behind top A) |
 | IN2 a, b | door closed; can waiting | can on cart; guard | plate in left; right | empty by lever; empty by beam (optos) |
 | IN3 a, b | outlet jammed; cart at bottom (opto) | top; zone switch Z2 | closed end; REL | hand clear (opto); **tray empty** |
-| IN4 | feed live | can on train (beam) | can between plates (beam) | guard; free |
+| IN4 | HOME copy of the chain (opto); feed live | waiting place (free now); can on train (beam) | can between plates (beam) | guard; free |
 | IN6 a, b | thermistor, alone | feed live; permission | feed live; permission | feed live; permission |
-| Used of 10 | 8 | 8, 9 with waiting place | 9 | 9 |
+| Used of 10 | 9 | 9, 10 with waiting place | 9 | 9 |
 
 Contact b is the one at 0 V. A sensor with a transistor to 0 V (Adafruit 2167, at the tray) can only be b. That sensor reads "empty" on a cut wire, so the program accepts "tray empty" only if the last can broke the beam.
 
@@ -164,11 +172,14 @@ Rules for the program of every machine board (proposed):
 - A program start always means "position lost", also if J6 already reads "run": no move until a person has looked and RONALD orders the slow homing.
 - "Feed live" off **at rest** is normal (unloader after each can, wall lift while the plates are closed). Off **while stepping** means position lost.
 - After "feed live" comes back: wait 0.3 s, then switch the driver on.
+- **The pause** before every order, machine standing: J7 stops for 0.3 s; feed off and K-P at rest must be read, then feed on (section 12 §A2). J7 stays high in one pause and low in the next. Wall lift with "hand clear" off: the result is "wait", not FAULT.
+- **"Feed live" changes more than twice in 0.5 s: stop the J7 pulses, FAULT.** It means that a diode at K-RUN is open, or that both are shorted.
+- The step count is set to zero in every trip: at the bottom switch (track lift), at "plates open" before every closing (unloader). Switch positions are compared within one trip only, on the way up.
 - Track lift: until the bottom switch has been seen after a start, only "down" is accepted.
 
 ### 3.4 Machine card, terminals
 
-24 V in; J2 out and back; brake; J5 (4 wires); J6; J7; J9; stop button (2 channels); RESET; **RD in and out; CS in and out; RDS, CSS, RELS (B), node 0 V**; clear lines 1 and 2 through SR-3 and SR-4 (A and B only); station bus (3 poles); machine switches; optos for copies. The node's 0 V touches the card only on the far side of optos and contacts, 5 mm (0.2 in) from the rest.
+24 V in; J2 out and back; brake; J5 (4 wires); J6; J7; J9; stop button (2 channels); RESET; **RD in and out; CS in and out; RDS, CSS, RELS (B), node 0 V**; clear lines 1 and 2 through SR-3 and SR-4 (A and B only); station bus (3 poles); machine switches; optos for copies; at the unloader K-E1 and K-E2 rest contacts to the node (M1c, W66). The node's 0 V touches the card only on the far side of optos and contacts, 5 mm (0.2 in) from the rest.
 
 ### 3.5 Contacts, single pole each
 
@@ -182,7 +193,17 @@ One contact never serves two different 0 V. That sets the count.
 | Wall lift, 7 | top A, top B, lever, bottom, below hand-over zone, guard 2 |
 | Each hatch, 5 | OPEN-A 2, OPEN-B 2, CLOSED 1 |
 
-S-CLR1 and S-CLR2 sit on two separate brackets, with two separate cams.
+S-CLR1 and S-CLR2 sit on two separate brackets, with two separate cams. The three bottom contacts sit on one plunger, and the two Z2 contacts on another: the board's step count then measures the same movement that the lock sees (section 12 §A5). Z1 keeps one contact; the board sees it through an opto in its leg.
+
+### 3.6 Hut 0, for the call card (new)
+
+| Pin | Dir | Use | Broken wire or reset means |
+|---|---|---|---|
+| D30 | out | pulse to the K-CALL timer, through an opto on the call card, main loop only | lamps on |
+| A6 | in | K-CALL is pulled in, through an opto on the call card | "dropped": a stop |
+| A7 | in | IN USE, second pole of the key switch, own contact | "off": no run starts |
+
+Used before: D0, D1, D5, D20, D21, D31 to D33. Hut 0 stays on its own floating 9 V; nothing else on the call card touches it. The three pins must be entered in the hut 0 pin map before use.
 
 ## 4. Circuits and wires
 
@@ -191,21 +212,26 @@ S-CLR1 and S-CLR2 sit on two separate brackets, with two separate cams.
 ```
 RAILS   board - K4a - K4b - loop bus - K-R1 - K-R2 - tap 2 - BD20 - dead section   (both rails)
 
-NODE    12 V -0.25 A-+- SR-3 - S-CLR1 -(S1)- K-H pole 1 - K-R1 coil - node 0 V
-                     +- SR-4 - S-CLR2 -(S2)- K-H pole 2 - K-R2 coil - node 0 V
+NODE    12 V -0.25 A-+- T1 - SR-3 - S-CLR1 -(S1)- K-H pole 1 - K-R1 coil - node 0 V
+                     +- T2 - SR-4 - S-CLR2 -(S2)- K-H pole 2 - K-R2 coil - node 0 V
+        across each K-R coil: diode and 15 V zener in series
 
-A       24 V -+- Z1 (closed below the zone) ------------------ D -+- guard - K-P coil - 0V-TLIFT
+A       24 V -+- Z1 (closed below the zone) - P4 ------------- D -+- guard - [K-P] - 0V-TLIFT
               +- RD (K-R1 rest, K-R2 rest) - P1 -+- CS - P2 -- D -+
                                                  +- HOME A --- D -+
 
-B       24 V -+- K-C1 - K-C2 (both plates open) --------------- D -+- link L - link R - K-P coil - 0V-UNL
+B       24 V -+- K-C1 - K-C2 (both plates open) --------------- D -+- link L - link R - [K-P] - 0V-UNL
               +- RD - P1 -+- CS - P2 - K-E1 - K-E2 ------------ D -+
                           +- REL (can past the release point) - P3 - D -+
 
-FRIDGE  24 V -+- barrel HOME -------------+- door - K-P coil - 0V-FRIDGE
-              +- track lift cart at bottom +
-WALL L. 24 V - hand beam output -+- below hand-over zone -+- guard - K-P coil - 0V-WLIFT
+FRIDGE  24 V -+- barrel HOME --------------- D -+- door - [K-P] - 0V-FRIDGE
+              +- track lift cart at bottom - D -+
+WALL L. 24 V - hand beam output -+- below hand-over zone -+- guard - [K-P] - 0V-WLIFT
                                  +- K-C1 - K-C2 ----------+
+
+[K-P]   end of chain - K-RUN work 3 -(Q)- K-P coil - 0 V
+ALIVE   24 V - K-P rest 2 -+- K-RUN coil - alive transistor - 0 V
+        (Q) - 2 diodes ----+
 
 READY   (wall lift's 24 V)  top A - lever empty - K-E1 coil    |   beam empty - top B - K-E2 coil
 
@@ -214,14 +240,16 @@ BRAKE   24 V - 1 A - SR-2 - K-P - K-RUN - coil - transistor (J9) - 0 V
 SR      reset path: RESET - K-RUN rest contact
 ```
 
-P1 lights the RDS opto, P2 the CSS opto and P3 the RELS opto (about 4 mA each) back to the node. The diodes D stop one path from feeding another. RDS **on while the rails are LIVE** = shorted lock: FAULT. CSS on while CS is off = FAULT. **RELS on while the plates are open (S1 and S2 closed) = FAULT**, seen before GO: CS alone would not help, because the REL path goes past it, so RONALD gives no GO and the train is held. RDS off while HELD = machine off: no CS, not latched.
+P1 lights the RDS opto, P2 the CSS opto and P3 the RELS opto (about 4 mA each) back to the node. P4 lights the Z1 opto on the track lift's card, read on IN1 b. The diodes D stop one path from feeding another. RDS **on while the rails are LIVE** = shorted lock: FAULT. CSS on while CS is off = FAULT. **RELS on while the plates are open (S1 and S2 closed) = FAULT**, seen before GO: CS alone would not help, because the REL path goes past it, so RONALD gives no GO and the train is held. RDS off while HELD = machine off: no CS, not latched.
+
+**K-P and K-RUN watch each other.** K-RUN can pull in only while K-P is at rest; then K-P may pull in, and Q holds K-RUN. A welded K-P therefore keeps K-RUN out as soon as the permission ends: motor off, brake on, no restart, all by wire. The two diodes are in series so that one shorted diode does no harm; that first short is found only by a meter, every six months. One open diode, or both shorted, makes the two relays chatter: the program rule in 3.3 stops it. Each permission chain carries K-P and K-RUN, 30 mA. Details: section 12 §A2.
 
 **What may close K-H (rule for the node, proposed).** Without K-H the rails cannot come back.
 
 | K-H | When |
 |---|---|
 | closes | only on RELEASE, and only if S1 and S2 are closed, K-R1 and K-R2 are both at rest and no FAULT stands. RONALD sends RELEASE only after speed 0: after a planned HOLD to the train standing there, after a stop, a fault or a start to **every** loco |
-| opens within 20 ms and **stays open** | on HOLD; **if S1 or S2 opens or a K-R rest contact closes without a HOLD**; if tap 1 or tap 2 is dark for 250 ms; on FAULT; at every start. The first 250 ms after RELEASE do not count, that is the time the relays need. The node keeps the reason (HOLD, by itself, LOOP DEAD) and sends it until the next RELEASE |
+| opens within 20 ms and **stays open** | on HOLD; **if S1 or S2 opens or a K-R rest contact closes without a HOLD**; if tap 1 or tap 2 is dark for 250 ms; on FAULT; at every start. The first 700 ms after RELEASE do not count for tap 2 and the K-R rest contacts: in that time K-R1 and K-R2 are tested one by one (section 12 §A3). S1 and S2 lit together while only one of T1 and T2 is on = FAULT at once. The node keeps the reason (HOLD, by itself, LOOP DEAD) and sends it until the next RELEASE |
 | is not touched | by RESET (D22) |
 
 So if a stop is pressed, the 24 V fails or the plates move while a train passes, the rails die by the wires and stay dead: state HELD, with "not by HOLD" in the frame. Neither RESET nor a spring that opens the plates again can start the train standing there. Cutting is wired; only "stay dead" rests on the node's program, and a frozen node cuts by K-KA. B24 proves it. A wired version is possible: one relay for each clear line that holds itself in and is set only by a RELEASE pulse, so two more relays for each spot. Not drawn; question 18.
@@ -230,7 +258,7 @@ So if a stop is pressed, the 24 V fails or the plates move while a train passes,
 
 **Plates and a passing train.** With the plates open, K-P is fed even if the rails are live. A wrong start of the plates is stopped by the plate-open switches: they drop K-C1 and K-C2, and these drop K-P and the rails. Until the motor stands still the plate runs on about 3 mm (E: 0.1 s at 30 mm/s, speed UNVERIFIED), after at most 2 mm for the switch to let go. Hence the 5 mm of 1.2 (B25).
 
-**Hand beam of the wall lift.** Its sender is fed by a small transistor on the card that works from the same "program alive" signal as K-RUN. Before each descent the program stops its pulses for 0.3 s: K-RUN drops, the sender goes dark and "hand clear" must go off. If it stays on, the beam's output is stuck: FAULT, no descent. This needs no further output of the board. The cart stands at the top meanwhile. It stands there without motor power in every unloading too, because the closed plates take its K-P away: so its hold (brake, or friction if B7 passes) is used every time.
+**Hand beam of the wall lift.** Its sender is fed by a small transistor on the card that works from the same "program alive" signal as K-RUN. The platform beam's sender hangs on the same transistor. Before each descent the program stops its pulses for 0.3 s: K-RUN drops, both senders go dark and "hand clear" must go off. If it stays on, the beam's output is stuck: FAULT, no descent. If "hand clear" does not come back afterwards, a hand may be there: "wait", repeat when clear, and call the operator only after 2 min. In the pause ready 2 must also drop while ready 1 stays, which proves that the two ready wires are not joined (section 12 §A4). This needs no further output of the board. The cart stands at the top meanwhile. It stands there without motor power in every unloading too, because the closed plates take its K-P away: so its hold (brake, or friction if B7 passes) is used every time.
 
 K-RUN: the program toggles J7 from its main loop. If the pulses stop for about 0.1 s, motor and brake feed drop. Steady high or low also counts as stopped.
 
@@ -245,6 +273,13 @@ SR channel 1 = OPEN-A     SR channel 2 = OPEN-B
 SR start = RESET + K4a rest + K4b rest
 K4a coil: hatch 1's 24 V - SR1-1 - SR2-1 - coil       K4b coil: hatch 1's 24 V - SR1-2 - SR2-2 - coil
 ```
+
+```
+supply plus -(p)- pole 1 -(a)- loads -(b)- pole 2 -(m)- supply minus
+opto 1 + 15 V zener: (a) to (m)     opto 2 + 15 V zener: (p) to (b)     opto 3: (p) to (m)
+```
+
+The three optos sit in the cupboard and report to D23, D24 and D22 of the hatch node. A press of ES3 or ES4 proves its two poles only if opto 3 ("supply present") stays lit while optos 1 and 2 go dark. With the 24 V off, all three are dark and the press is not counted.
 
 Leaving OPEN drops the safety relay, then K4a and K4b, before the panel reaches the track. The panel overlaps its OPEN switches by 30 mm (1 1/4 in) or more. Each K4 has two rest contacts: one for each hatch's start path.
 
@@ -263,7 +298,7 @@ All lengths (E). "Contact" = no voltage of its own. Worst current = in normal us
 | T | fixed screw terminal on the card, relay socket, safety relay, supply or terminal block, wire end with ferrule |
 | C5 | pluggable screw terminal, 5.08 mm, 2 poles: only for 12 V on node boxes, as in the hut |
 | C3 | pluggable screw terminal, 3.81 mm, coded: only for DCC taps on node boxes, as in the hut |
-| KK | Molex KK 254 class: 4 poles for node plugs M1a and M1b; 2 or 6 poles for RESET, D4, D8 and the hatch switches |
+| KK | Molex KK 254 class: 4 poles for node plugs M1a and M1b; 3 poles for M1c; 2, 5 or 6 poles for RESET, W32, D8 and the hatch switches |
 | MF | Mini-Fit class, 4.2 mm, 4 poles: node plug M2 only, fits nothing else on the box |
 | XH | JST XH on Rev H (fixed by the board) and on the node for the reader; 22 AWG at most |
 | PH | JST PH class, 4 poles: BD20, as in the hut |
@@ -288,7 +323,8 @@ Before use every plug of a box is tried in every other socket, as on the oval: n
 | W9 | CAN adapter, cupboard (120 ohm) | node A, 17, lounge huts, 18, node B (120 ohm plug) | T; RJ in and out | Cat5e, sleeve D | isolated 5 V level | 25 m (82 ft) |
 | W10a | node plug M1a: 12 V, S1, RDS, node 0 V | card A or B, clear line 1 | KK; T | **own** 4-core 24 AWG | 12 V 30 mA; RDS 5 V 0.5 mA | 2 to 3 m |
 | W10b | node plug M1b: 12 V, S2, CSS; RELS at B, free at A | same card, clear line 2 | KK; T | **own** 4-core 24 AWG | 12 V 30 mA; CSS, RELS 5 V 0.5 mA | 2 to 3 m |
-| W11 | node plug M2: RD pair, CS pair | same card | MF; T | 4-core 24 AWG | machine's 24 V, 30 mA (K-P 15, three optos 12) | 2 to 3 m |
+| W11 | node plug M2: RD pair, CS pair | same card | MF; T | 4-core 24 AWG | machine's 24 V, 45 mA (K-P 15, K-RUN 15, three optos 12) | 2 to 3 m |
+| W66 | node B plug M1c: D33, D24, node 0 V | K-E1, K-E2 rest contacts on card B | KK, 3 poles; T | 4-core 24 AWG, one spare | node's 5 V, 0.5 mA | 2 to 3 m |
 | W12 | node | reader; beams | XH, pin header on the reader; IDC, S | 24 AWG 4-core; 8-core | 5 V, 0.18 A; under 0.1 A | 1 m or less |
 | W13 | node BD20 plug | BD20 | PH; T | 24 AWG 4-core | 5 V, under 0.05 A | 0.5 m |
 | W14 | SR-3, SR-4 on card A | S-CLR1 (bottom), S-CLR2 (Z2) and back | T; S | 2 x 2-core 24 AWG, one per bracket | node's 12 V, 30 mA | 2.5 m |
@@ -314,21 +350,21 @@ If M1a and M1b are swapped, CSS lights before CS: seen at the first visit. If S1
 
 | # | From | To | Ends | Wire | Voltage, worst current | Length |
 |---|---|---|---|---|---|---|
-| W22 | track lift, third bottom contact | fridge card | S; T | 2-core 24 AWG | fridge's 24 V, 19 mA (K-P 15, opto 4) | 2 m |
+| W22 | track lift, third bottom contact | fridge card | S; T | 2-core 24 AWG | fridge's 24 V, 34 mA (K-P 15, K-RUN 15, opto 4) | 2 m |
 | W23 | wall lift: ready 1, ready 2, return | K-E1, K-E2 coils on the unloader card | T; T | 3 cores; ready 1 and ready 2 not side by side | wall lift's 24 V, 15 mA each | 3 m, or in one box |
-| W24 | K-C1, K-C2 second contacts in series | wall lift's K-P chain | T; T | 2 cores | wall lift's 24 V, 15 mA | same |
-| W40 | track lift: zone switch Z1 | track lift card | S; T | own 2-core 24 AWG | 24 V, 15 mA | 2.5 m |
-| W41 | track lift: guard, contact 1 | track lift card | S; T | 2-core 24 AWG | 24 V, 15 mA | 2 m |
-| W42 | HOME A button | track lift card | T; T | own 2-core 24 AWG | 24 V, 15 mA | 2 m |
-| W43 | fridge: barrel HOME, contact 1 | fridge card | S; T | 2-core 24 AWG | 24 V, 15 mA | 2 m |
-| W44 | fridge: door, contact 1 | fridge card | S; T | 2-core 24 AWG | 24 V, 15 mA | 2 m |
-| W45 | unloader: REL, contact 1 | card B, P3 | S; T | **own** 2-core 24 AWG | 24 V, 19 mA (K-P 15, opto 4) | 3 m |
-| W46 | unloader: links seated, left and right, in series | card B | S; T | 2 x 2-core 24 AWG | 24 V, 15 mA | 3 m |
+| W24 | K-C1, K-C2 second contacts in series | wall lift's K-P chain | T; T | 2 cores | wall lift's 24 V, 30 mA | same |
+| W40 | track lift: zone switch Z1 | track lift card | S; T | own 2-core 24 AWG | 24 V, 34 mA (K-P 15, K-RUN 15, opto 4) | 2.5 m |
+| W41 | track lift: guard, contact 1 | track lift card | S; T | 2-core 24 AWG | 24 V, 30 mA | 2 m |
+| W42 | HOME A button | track lift card | T; T | own 2-core 24 AWG | 24 V, 30 mA | 2 m |
+| W43 | fridge: barrel HOME, contact 1 | fridge card | S; T | 2-core 24 AWG | 24 V, 34 mA (K-P 15, K-RUN 15, opto 4) | 2 m |
+| W44 | fridge: door, contact 1 | fridge card | S; T | 2-core 24 AWG | 24 V, 30 mA | 2 m |
+| W45 | unloader: REL, contact 1 | card B, P3 | S; T | **own** 2-core 24 AWG | 24 V, 34 mA (K-P 15, K-RUN 15, opto 4) | 3 m |
+| W46 | unloader: links seated, left and right, in series | card B | S; T | 2 x 2-core 24 AWG | 24 V, 30 mA | 3 m |
 | W47 | wall lift: top A; lever, in series | wall lift card, ready 1 | S; T | 2 x 2-core 24 AWG | 24 V, 23 mA (K-E1 15, two optos 8) | 2 m |
 | W48 | wall lift: platform beam (feed, out, 0 V; sender feed), then top B | wall lift card, ready 2 | sensor's plug, S; T | 3-core and 2-core for the beam, 2-core for top B | 24 V, feed under 50 mA (E), out 19 mA | 2 m |
-| W49 | wall lift: hand beam (feed, out, 0 V); **its sender on its own pair** | wall lift card | sensor's plug; T | 3-core; 2-core 24 AWG | 24 V, feed under 50 mA (E), out 19 mA | 2 m |
-| W50 | wall lift: "below hand-over zone" | wall lift card | S; T | 2-core 24 AWG | 24 V, 15 mA | 2 m |
-| W51 | wall lift: guard, contact 1 | wall lift card | S; T | 2-core 24 AWG | 24 V, 15 mA | 2 m |
+| W49 | wall lift: hand beam (feed, out, 0 V); **its sender on its own pair** | wall lift card | sensor's plug; T | 3-core; 2-core 24 AWG | 24 V, feed under 50 mA (E) plus the output, out 34 mA (K-P 15, K-RUN 15, opto 4) | 2 m |
+| W50 | wall lift: "below hand-over zone" | wall lift card | S; T | 2-core 24 AWG | 24 V, 30 mA | 2 m |
+| W51 | wall lift: guard, contact 1 | wall lift card | S; T | 2-core 24 AWG | 24 V, 30 mA | 2 m |
 
 **Rev H leads (information and outputs, machine's 0 V)**
 
@@ -337,12 +373,12 @@ The three ladder resistors of an input sit at the switch nearest the board; betw
 | # | From | To | Ends | Wire | Voltage, worst current | Length |
 |---|---|---|---|---|---|---|
 | W52 | fridge switches: HOME 2 and LOAD; door 2 and can waiting; jam (with the card's opto as b) | J21; J22; J23 | S (jam by way of the card, T); XH 2 | 3 x 2-core 24 AWG | 3.3 V, 0.3 mA | 2 m |
-| W53 | track lift switches: bottom 2 and waiting place; can on cart and guard 2; top and Z2 board contact | J21; J22; J23 | S; XH 2 | 3 x 2-core 24 AWG | 3.3 V, 0.3 mA | 2.5 m |
+| W53 | track lift switches: bottom 2 (with the card's Z1 opto as b); can on cart and guard 2; top and Z2 board contact | J21; J22; J23 | S; XH 2 | 3 x 2-core 24 AWG | 3.3 V, 0.3 mA | 2.5 m |
 | W54 | unloader switches: plate in left and right; closed end and REL 2 | J22; J23 | S; XH 2 | 2 x 2-core 24 AWG | 3.3 V, 0.3 mA | 3 m |
 | W55 | unloader card: K-C1 and K-C2 rest contacts | J21 | T; XH 2 | 24 AWG pair | 3.3 V, 0.3 mA | under 0.3 m |
 | W56 | wall lift: bottom switch with opto "top" as b; optos lever and beam; opto "hand clear" with the tray sensor as b | J21; J22; J23, by way of the card | S, T; XH 2 | 24 AWG pairs | 3.3 V, 0.3 mA | 2 m; 0.3 m |
 | W57 | card: optos "feed live" and K-P rest contact (all but the fridge); fridge: thermistor alone | J26 | T or S; XH 2 | 24 AWG pair | 3.3 V, 0.3 mA | 0.3 m; 2 m |
-| W58 | fridge: opto "feed live"; wall lift: guard, contact 2 | J24, poles SIG and GND | T or S; XH 3 | 24 AWG pair | 3.3 V, 0.3 mA | 0.3 m; 2 m |
+| W58 | fridge: optos "HOME copy" and "feed live"; wall lift: guard, contact 2 | J24, poles SIG and GND | T or S; XH 3 | 24 AWG pair | 3.3 V, 0.3 mA | 0.3 m; 2 m |
 | W59 | beam "can on train" (track lift), "can between plates" (unloader), Adafruit 2167 | receiver: J24, JP2 bridged to 5 V; sender: 5 V of the card | S; XH 3, T | 3-core; 2-core 24 AWG | 5 V, 20 mA; signal 3.3 V | 2.5 m |
 | W60 | tray sensor, Adafruit 2167 | wall lift card (5 V, 0 V, signal; sender 5 V, 0 V) | S; T | 3-core; 2-core 24 AWG | 5 V, 20 mA; signal 3.3 V | 2 m |
 | W61 | card, opto "stop relay is on" | J6 | T; XH 2 | 24 AWG pair | 3.1 V, 0.7 mA | under 0.3 m |
@@ -360,19 +396,24 @@ The three ladder resistors of an input sit at the switch nearest the board; betw
 | W28 | Pi RS-485 adapter (behind a USB isolator) | cards 1, 2, 3, 4 in a line; 120 ohm at both ends | T; 3-pole screw plug, 3.5 mm | Cat5e: one pair, one reference wire | 5 V level, bus 0 V only | 10 m |
 | W30 | hatch 24 V supply | ES3 or ES4 and back, sleeve L | T; T | two 2-core 18 AWG: plus in one, minus in the other | 24 V, 0.6 A, 1 A fuse | 12 m there and back |
 | W31 | OPEN-A, OPEN-B | SR1 or SR2 in the cupboard | S; T | 4-core 22 AWG | hatch's 24 V, SR input current (not chosen) | 5 m |
-| W32 | SR1 or SR2 contact 3 | node 17 or 18, pin D4 | T; KK, 2 poles | 2-core 24 AWG, own cable | node's 5 V, 0.5 mA | 5 m |
+| W32 | SR1 or SR2 contact 3; the three stop pole optos of that hatch | node 17 or 18, pins D4, D22, D23, D24 | T; KK, 5 poles | 5-core 24 AWG, own cable: D4, D22, D23, D24, node 0 V | node's 5 V, 0.5 mA | 5 m |
 | W33 | SR1, SR2 contacts 1 and 2; K4a, K4b rest contacts, one set for each hatch | K4a, K4b coils; start path of SR1 and of SR2 | T; T | 20 AWG in the cupboard | coils: hatch 1's 24 V, 15 mA each; start paths: each hatch's own 24 V | 0.5 m |
 | W34 | hatch 24 V, OPEN button, K-MAG in the hatch node | magnet; D5 opto across it, on the node board | T; T at the node box, S at the magnet | 2-core 20 AWG | 24 V, 0.25 A, opto 4 mA | 1 m; feed 5 m |
 | W35 | hatch switches, second contacts | node 17 or 18 | S; KK, 6 poles | 6-core 24 AWG | node's 5 V, 0.5 mA | 1 m |
 | W36 | RESET 1, RESET 2 | SR1, SR2 | T; T | 2-core 22 AWG each | hatch's 24 V | 5 m |
 | W65 | hatch node D8, 220 ohm on the board | lamp "you may close" | KK, 2 poles; S | 2-core 24 AWG | node's 5 V, 15 mA | 1 m |
 | W37 | master stop loop, all master buttons and ES5 | safety relay of K-M | T; T | 4-core, two channels, sleeve L | 24 V, relay input current (not chosen) | 25 m (82 ft) |
+| W67 | hut 0: D30, A6, 0 V | call card, hut side of the two optos | T; T | 4-core 24 AWG, one spare | hut 0's 5 V, 5 mA | 1 m |
+| W68 | hut 0: A7, 0 V | IN USE pole 2 | T; T | own 2-core 24 AWG | hut 0's 5 V, 0.5 mA | 1 m |
+| W69 | battery with its 1 A fuse; IN USE pole 1 | call card | T; T | 2 x 2-core 20 AWG | 12 V, 0.4 A | 1 m |
+| W70 | call card | lamp in the room | T; S | 2-core 20 AWG | 12 V, 0.1 A | 5 m |
+| W71 | call card | lamp and sounder in the lounge, sleeve L | T; S | 3-core 20 AWG | 12 V, 0.3 A, 1 A fuse | 8 m |
 
 Hatch node beams, taps, 12 V and CAN: W12, W4, W5, W7 and W9. Block lights at A and B, if fitted: as in the hut. Inside the cupboard, the mains side and the track supplies are not in this table; they belong to the track plan.
 
-**Named 0 V, none joined to another, to the rails or to earth:** node A, node B, node 17 and node 18 (these two share one supply), huts, 0V-FRIDGE, 0V-TLIFT (also the FLOW panel and its converter), 0V-UNL, 0V-WLIFT, hatch 1, hatch 2, station bus, CAN bus, stop loop, track.
+**Named 0 V, none joined to another, to the rails or to earth:** node A, node B, node 17 and node 18 (these two share one supply), huts, 0V-FRIDGE, 0V-TLIFT (also the FLOW panel and its converter), 0V-UNL, 0V-WLIFT, hatch 1, hatch 2, station bus, CAN bus, stop loop, hut 0, 0V-CALL (alarm battery, charger and call card), track.
 
-**Sleeves** beside each opening, in the fixed frame: T (track, tap 1), L (12 V, 24 V, stop), D (data). 120 V in none. T at least 50 mm (2 in) from the others.
+**Sleeves** beside each opening, in the fixed frame: T (track, tap 1), L (12 V, 24 V, stop, alarm), D (data). 120 V in none. T at least 50 mm (2 in) from the others.
 
 ### 4.4 Length of the dead rails
 
@@ -389,6 +430,10 @@ Slow (0.103 m/s, 8 in in 2 s). Nothing measured.
 Cut both rails, opposite each other, when the track is laid. A at 1.65 m needs about 2.39 m clear between its two turnouts. Lift spots and turnouts stay at least D from a hatch panel: 0.15 m without, 0.41 m (16 in) with a 3 s keep-alive.
 
 **The main beside A is 61 mm away.** If the lift's arm or can reaches over it, the main needs the same cut. UNVERIFIED (B15). This must be known before the track is laid.
+
+### 4.5 Calling the operator (new)
+
+K-CALL holds in while hut 0 pulses its timer. It drops on a stop, on a computer silent for 3 s, and when hut 0, the charger or the mains is dead. Its rest contact then feeds the lamps and the sounder from the alarm battery. The circuit, its parts and its limits are in section 12 §B1. The call locks nothing, and nothing in it can reset, release or start.
 
 ## 5. The proof chains
 
@@ -412,6 +457,7 @@ HOLD and RELEASE go from the command station over the rails to 119 or 120, three
 | 10 | GO for this order | RONALD, station bus | program | nothing moves |
 | 11 | Cart rises. At the zone switch it needs RD **and** CS | K-P | **wired** | motor off, brake on, cart stops below the train |
 | 12 | Can is on the car | beam "can on train", "can on cart" off | program | one alarm, train held |
+| 12a | CS pause of 0.3 s, cart standing on its brake at the top (section 12 §A5) | K-P drops, feed returns | program | cart goes down, then FAULT |
 | 13 | Cart goes down to the bottom | Z2 changed back, bottom switch, S1 and S2 closed; both were seen open in this visit | wired | rails stay dead |
 | 14 | CS off | CSS off | node | FAULT |
 | 15 | DONE; speed 0 sent again; RELEASE | relays in, RDS off, tap 2 live, state LIVE | wired + node | train held |
@@ -439,7 +485,7 @@ If the car moves or the node stops during 11 to 13, CS drops: a cart in the zone
 | 11 | Wall lift goes down | tray empty (its own board); unloader clear; light-off test of the hand beam good, then hand clear; guard | wired + program | cart waits at the top with the can; next order waits |
 | 12 | Person takes the can, types TAKEN; the cart returns | tray sensor; TAKEN closes the order | person | next order waits |
 
-The node's part adds about 1.5 s per visit (E).
+The node's part adds about 1.5 s per visit (E). The automatic tests of section 12 add 2.0 s from order to can ready, and 0.8 s before the train leaves B (E). They run inside the steps above: K-KA and the one-by-one test at every RELEASE, the pauses while a machine stands.
 
 **The return by spring is the normal return, with every can.** The good side: the safety spring is proven in every cycle, and so is the drop of K-P. The price: spring, rack and motor must allow it easily (B8), and the motor feed is cut and closed again every time (B4). A driven return needs one more relay that holds K-P from REL until both plates are open; it would also take the ready proof out of the lock for the whole return. I do not advise it.
 
@@ -454,9 +500,11 @@ While the plates are closed, the wall lift has no motor power either (its K-P ne
 5. The command station has switched its output off when it saw LOOP DEAD. A person looks, checks that, sets all throttles to 0 and presses RESET. The safety relay starts only if both OPEN switches are closed and K4a and K4b are at rest.
 6. "Clear stop", "power on" (D-441). B needs a new RELEASE; A stays HELD until the next beer train.
 
-Trains do not run while the room is in private use (question 8).
+Trains may run while people are in the room (decided by the host). Only a hatch that is not proven open makes the loop dead; so closing a hatch for privacy stops the trains, and people do not.
 
 ### 5.4 Switching on
+
+An operator starts every run. There is no automatic start after a power cut, a restart or a stop, and every stop needs an operator's reset. The run start presses and the test of the lamps are in section 12 §A8.
 
 1. Electronics on. Nodes report DISTRICT DEAD.
 2. Stops released, master reset: track supplies, then after 2 s the 24 V supplies. Nothing moves. The rails at A and B are dead.
@@ -468,7 +516,7 @@ Trains do not run while the room is in private use (question 8).
 
 ### 5.5 The two faster steps, later
 
-- **Next can waits just below the track:** already possible. Zone switch Z1 is the wired limit part 1 asked for. Add the waiting switch on IN1 b, and a second S-CLR1 contact in parallel there.
+- **Next can waits just below the track:** already possible. Zone switch Z1 is the wired limit part 1 asked for. Add the waiting switch on IN4 a (IN1 b now reads Z1), and a second S-CLR1 contact in parallel there.
 - **Train leaves as soon as the cart is below the path:** S-CLR1 must then be closed over the whole lower range, like S-CLR2 but with its own cam and bracket. **Leave room for that second long cam now.**
 - With a can waiting high in the shaft, the brake is no longer optional.
 
@@ -489,10 +537,11 @@ Trains do not run while the room is in private use (question 8).
 | **Rails at A and B** | | |
 | Clear switch or coil wire broken | rails dead | same visit |
 | One clear switch stuck closed, or its wires shorted | the other relay still cuts | that line was not seen open in the visit: FAULT before RELEASE |
-| The two clear lines S1 and S2 joined inside a box | one closed switch feeds both relays | **weak:** at A the two switches change at different heights, so it is seen in the same visit; at B they change together. Separate cables; B11 |
-| K-R1 or K-R2 welded | the other cuts; RD stays open; machine locked | same visit |
+| The two clear lines S1 and S2 joined, anywhere | one closed switch feeds both relays | at every RELEASE: K-R1 and K-R2 are fed one by one (section 12 §A3). B11, B29 |
+| K-R1 or K-R2 welded | the other cuts; RD stays open; machine locked | same visit; also one by one at RELEASE |
 | K-H contact welded | RD stays open; machine locked | same visit |
-| Both clear switches wrong (one bent bracket) | K-H and RONALD remain | **weak:** two brackets; test before each session |
+| Both clear switches wrong (one bent bracket) | K-H and RONALD remain | every trip, by step count: 2 mm (0.08 in) notice, 4 mm (0.16 in) FAULT. **Weak:** a program's work; B33 |
+| T1 or T2 shorted, or no zener left at a coil | the clear switches still cut | at every RELEASE |
 | Loco runs on with a keep-alive | stops inside the section if 3 s or less | **weak:** roster rule |
 | Stop pressed, 24 V lost or plates move **while a train passes**; then RESET, or the spring opens the plates again | rails die by the wires; K-H drops: HELD. No restart without RELEASE | at once; **weak:** "stay dead" is node program, B24 |
 | Tap 1 pair touches a rail or the bus | about 15 mA at most: cannot drive a train; or its fuse opens | tap 2, if the section is empty |
@@ -502,28 +551,31 @@ Trains do not run while the room is in private use (question 8).
 | RD wires shorted | RDS on while LIVE: FAULT, no visit starts | before the next visit |
 | CS photorelay or its wires shorted | RD still locks; CSS on while CS is off: FAULT | same visit |
 | RDS or CSS opto dead, or stuck on | FAULT or no CS | same visit |
-| K-P welded | wired lock lost; program and rail cut remain | rest contact on IN6: at the unloader in every cycle, elsewhere by the test before each session |
-| K-RUN welded | "alive" cut lost; stop button still cuts | start test; RESET refused |
+| K-P welded | K-RUN drops when the permission ends: motor off, brake on, no restart, by wire | at once; also the pause before every order |
+| K-RUN welded | "alive" cut lost; K-P and the stop button still cut | all contacts: pause before every order. Motor or brake contact alone: RESET refused at the next run start |
+| One of the two diodes at K-RUN shorted | nothing | **weak:** only by meter, six months |
+| Both shorted, or one open | K-P and K-RUN chatter, motor feed chopped | "feed live" changes more than twice in 0.5 s: pulses off, FAULT. B28 |
 | Program sends pulses on J7 while stopped | RESET does not work: nothing moves | SR lamp; rule in 3.3 |
-| HOME A held and the program orders "up" | the wires allow it, with the rails dead | **weak:** RONALD and the board both refuse; the person lets go; test before each session |
-| Zone cam Z1 lost | cart could enter the zone without RD and CS; the rails still die through S-CLR | **weak:** test before each session |
+| HOME A held and the program orders "up" | the wires allow it, with the rails dead | **weak:** RONALD and the board both refuse; the person lets go; tested by a person every month. HOME A stuck: CS pause at every loading |
+| Zone cam Z1 lost, or it opens late | cart could enter the zone without RD and CS; the rails still die through S-CLR | lost: CS pause at the top, every loading. Late: step count on the way up, every trip. B31, B33 |
 | Zone cam Z2 lost | S-CLR1 still keeps the rails dead | must change on every trip |
 | Beam or reader dead | no CS | light-off test, timeout |
 | **Unloader and wall lift** | | |
 | Plate rack or spring broken on one side | that K-C stays off: rails dead | plate switches differ |
 | 24 V shorted to one plate-open wire | the other K-C still cuts | S1 and S2 differ |
 | One top switch or one "empty" sensor stuck | the other channel blocks | both must change with every can |
-| Ready 1 and ready 2 wires touch | one real channel is left | **weak:** test before each session (B9) |
+| Ready 1 and ready 2 wires touch | one real channel is left | every can: ready 2 must drop alone in the wall lift's pause, else no CS (section 12 §A4). B30 |
 | REL stuck closed, or its wires shorted | plates could squeeze with RD, but without CS and ready | RELS on while the plates are open: FAULT before GO |
 | REL wire broken, or RELS opto dead | permission drops as the can lands; or no RELS seen | must be on once in every visit |
-| Plate-open switch lets go too late | a plate could reach the car outline before the lock acts | B25; at each check of the machine |
+| Plate-open switch lets go too late | a plate could reach the car outline before the lock acts | every can, by step count from "plates open"; B25 |
 | Spring too weak to open the plates | not open within 3 s: rails stay dead | same visit |
-| Hand beam output stuck "clear" | wall lift would not stop for a hand; it still rests loose and can be lifted | light-off test before each descent |
+| Hand beam output stuck "clear" | wall lift would not stop for a hand; it still rests loose and can be lifted | light-off test before each descent; by a person every month |
+| Hand in the beam when a pause ends | the feed does not return: nothing moves | not a fault: "wait"; the operator is called after 2 min |
 | Tray sensor wire cut | reads "empty" | not accepted: the last can did not break the beam |
 | Can jams half way | no "arrived" from both sensors: rails stay dead | step 7 |
 | Can falls onto the track | not seen for sure; "car empty" and no "arrived" hold the train | catch trays; a further beam is possible |
 | **Lifts** | | |
-| Brake does not grip | motor holds while alive; else falls to the foam foot, about 17 J | push test at each start |
+| Brake does not grip | motor holds while alive; else falls to the foam foot, about 17 J | track lift: push test before every order; other brakes at each start |
 | Brake transistor shorted | brake still needs SR, K-P and K-RUN | start test |
 | Belt breaks | cart falls inside the closed shaft | limit not reached |
 | **Stops** | | |
@@ -533,15 +585,23 @@ Trains do not run while the room is in private use (question 8).
 | Bus isolation of one card fails | two failures needed to join two 0 V | meter check |
 | **Hatches** | | |
 | K4a or K4b welded | the other cuts | SR refuses the next reset |
-| One OPEN switch stuck or shorted | the other drops the SR | SR refuses |
+| One OPEN switch stuck or shorted | the other drops the SR | SR refuses, at the next closing of that hatch; monthly by a person. Not at a run start |
 | K-MAG welded | panel stays shut, loop dead; stop button or push opens it | CLOSED does not end |
 | Spring broken | not proven open: loop dead | no OPEN |
 | Panel knocked with a train near | loop dead; train runs on up to D and may touch the light panel | D4 |
 | RESET at a hatch while the command station still feeds a stored speed | trains could start | **weak:** command station off at LOOP DEAD, throttles to 0 first (5.3); B24 |
-| Hatch 24 V cable crushed | fuse blows, or one of the two stop poles is lost | **weak:** test each pole monthly |
+| Hatch 24 V cable crushed | fuse blows, or one of the two stop poles is lost | each press with the hatch 24 V on (4.2); a pole without such a press for a month: by a person. B34 |
+| Hatch 24 V off when a stop is pressed | all three optos dark | the press is not counted as a pole test |
 | 24 V touches the track | a loco may run away | sleeves, plug families, analog mode off (D-438) |
+| **Calling the operator** (locks nothing) | | |
+| Computer, hut 0, its link or its supply dead | K-CALL drops: lamps and sounder; RONALD, if alive, also stops the trains | 5 s |
+| Charger dead | K-CALL drops: lamps and sounder from the battery | at once |
+| Alarm battery flat or its fuse open | no effect with mains present; in a power cut no lamp and no sounder, only the silence watch | **weak:** six-month task |
+| Lounge pair shorted | the 1 A fuse opens; no lamps, no sounder. Screen, message and silence watch remain | next run start test |
+| IN USE left off | no run starts | hut 0 reads its second pole |
+| Message route dead | lamps, sounder and screen remain | number test at run start; screen |
 
-**B stands on the main line.** Unloader stuck, ES2 pressed, its 24 V lost or node B dead: the whole loop stops until a person comes. This is safe, and only a bypass at B removes it.
+**B stands on the main line.** Unloader stuck, ES2 pressed, its 24 V lost or node B dead: the whole loop stops until an operator comes; section 12 §B1 calls one. This is safe, and only a bypass at B removes it.
 
 ## 7. Sums
 
@@ -551,7 +611,7 @@ Trains do not run while the room is in private use (question 8).
 |---|---|---|---|---|---|
 | Node id (CAN) | 19 | 20 | 17 | 18 | 1 to 16 |
 | Address on the rails | 119 | 120 | 117 | 118 | 101 to 116 |
-| Pins of 68 | 35 | 38 | 58 | 58 | 57 (hut 56 plus fifth strap) |
+| Pins of 68 | 37 | 42 | 61 | 61 | 58 (hut 56, fifth strap, K-SV pole 2) |
 
 Five straps give ids 1 to 31. Station bus: track lift 1, fridge 2, unloader 3, wall lift 4, hatch motor boards 5 and 6 later. On addresses 117 to 120: one direction = HOLD or "must open", the other = RELEASE or "may close". I found no use of 117 to 120 in the two system drafts; check the address list in the repo before use.
 
@@ -588,12 +648,13 @@ All under a 4 A Class 2 supply. A fan or ordering box is not counted.
 
 ### 7.4 12 V and mains
 
+- Call card: charger 0.3 A or less at 13.6 V, about 5 W, on G1. K-CALL coil 45 mA; lamps flashing 25 mA on average (E). Hut 0 gains 6 mA: 0.10 A in all, regulator heat 0.32 W against 0.77 W allowed.
 - Zone node 0.56 A; hatch node about 0.6 A; turnout hut 1.34 A. Four GST40A12 (3.34 A each) carry 0.56, 0.56, 1.2 and 2.7 A. The last is at 80 %.
 - Mains by these sums: about 460 W out, 540 W in, **4.5 A** at 120 V. By the supplies' plates: about 940 W, 7.8 A. Both are under the 12 A allowed on a 15 A circuit; N17 is shared and its breaker is unread. The fridge has its own circuit.
 
 | GFCI group | Loads | If it trips |
 |---|---|---|
-| G1 electronics | Pi, hut 0, stop loop, 4 x 12 V | master contactors open: all stop, hatches open |
+| G1 electronics | Pi, hut 0, stop loop, 4 x 12 V, alarm battery charger | master contactors open: all stop, hatches open; lamps and sounder from the battery |
 | G2 track | up to 2 x 15 V, behind K-M | rails dead, nodes still report |
 | G3 machines | 6 x 24 V, behind K-M, 2 s later | machines rest, hatches open, loop dead |
 | G4 tools | tool outlet | nothing else |
@@ -612,12 +673,12 @@ Four GST40A12 may leak about 1.5 mA. The leakage of the 24 V supplies is not kno
 | 5 | Hatch without power | open or closed | **Open**, but only if neither wall is fire rated. W1 is recorded as not rated; the south wall is less sure. A rated wall needs a listed closure that shuts by itself |
 | 6 | Do the zone arms still hold (D-639 to D-662)? | (a) all; (b) at A only; (c) none in Phase 1, dead rails at A instead | **(c).** Rails at A dead by default, live only for a beer train (5.1, steps 3 and 17). **What you give up:** D-653 and D-662 ask that the rails are fed only for the right train, *proven in hardware*. With (c) that is a rule in the node and in RONALD; wired is only "machine clear". Also lost: the visible arm, the wired 60 s limit, the second node's check of the train. Trays and the 61 mm spacing stay. Until a row is written, the arms are in force |
 | 7 | Magnet links in the plates before the first run with the train | yes; later | **Yes.** They are the hand protection when powered: up to 48 N by his estimate |
-| 8 | Cupboard, and trains during private use | in the room; or lounge side of its wall. Trains: no; yes | **In the room, no trains.** Short cables, keyboard in sight of B. The catch: nobody reaches it while the room is in use, so a master stop outside is needed. If private use matters more: lounge side, and every machine cable crosses the wall |
+| 8 | Cupboard | in the room; or lounge side of its wall | **In the room.** Short cables, keyboard in sight of B. The catch: nobody reaches it while a hatch is closed for privacy, so a master stop outside is needed. If private use matters more: lounge side, and every machine cable crosses the wall. *Trains with people in the room: answered by the host, yes. Only a hatch that is not proven open makes the loop dead* |
 | 9 | Zone nodes instead of "the lift's own controller" (D-741) | (a) zone node; (b) lift's board | **(a).** Rev H has no input or serial port for it |
 | 10 | Rail cuts | (a) both-way lengths; (b) one-way lengths | **(a)** where they fit. Later means lifting track |
 | 11 | Stop buttons | one per station, two at B, also killing the rails there; or motors only, or one per machine | **One per station, rails too.** At B this stops the loop |
 | 12 | While a hatch is shut | (a) whole loop dead; (b) zones | **(a)** in Phase 1, cuts laid for (b). It also drops the separate hatch beam relay of D-702 (3) |
-| 13 | Reset after every hatch opening | a person; automatic | **A person** |
+| 13 | Reset after every hatch opening | a person; automatic | **Answered by the host: every stop needs an operator's reset** |
 | 14 | Place of the unloader and wall lift boards | (a) in the tower at the track, as riley316 drew by his owner's wish; (b) one box on the wall below | **(b).** The cards and stop relays do not fit in (a), and (b) needs no ladder. Motor leads get longer. Ask riley316 |
 | 15 | Fridge barrel hold | 3:1 gear and the same brake; worm gear; sloped tray | **Gear and the same brake** (0.92 Nm worst, his figure; about 1.5 Nm held) |
 | 16 | Fixed tray at the wall lift | yes; no | **Yes.** No hand goes near a moving platform. Condition of 1 (b) |
@@ -638,7 +699,7 @@ Four GST40A12 may leak about 1.5 mA. The leakage of the 24 V supplies is not kno
 | B8 | Plates open by spring in every cycle, driver off, motor turned backwards, within 3 s; with a can too; link slips near 12 N | force on a scale; 1,000 full cycles with a can, time of each return |
 | B9 | Order at release: REL, can roll, "empty" ends; ready lines | slow run, first **without** REL (1.2), then with it; then cut, short and join each ready wire |
 | B10 | Top switches stay pressed while parked | after riley316 changes the 3 mm back-off |
-| B11 | Lock loop: RDS, CSS, RELS; tap 1 | short RD, CS and the REL pair, join S1 with S2, cut each wire: each must give FAULT, no CS or no GO; joined S1 and S2 at B is expected not to show. Tap 1 pair on a dead section: 15 mA or less |
+| B11 | Lock loop: RDS, CSS, RELS; tap 1 | short RD, CS and the REL pair, join S1 with S2, cut each wire: each must give FAULT, no CS or no GO; joined S1 and S2 must show in the one-by-one test at RELEASE (B29). Tap 1 pair on a dead section: 15 mA or less |
 | B12 | Small switches at 3.3 V 0.3 mA, 12 V 30 mA and 24 V 15 mA | read the minimum load; else a low-current type |
 | B13 | Time from any stop to motor off, magnet off, rails dead | stopwatch or scope, each button |
 | B14 | GFCI leakage and switch-on surge of all supplies | meter per group |
@@ -654,8 +715,18 @@ Four GST40A12 may leak about 1.5 mA. The leakage of the 24 V supplies is not kno
 | B24 | **Rails do not return by themselves** | loco on the section at a speed step. Press the stop, RESET; cut and return the 24 V; push a plate and let it go; stop and restart the node; open a hatch and RESET. The loco must never move before RELEASE or "power on" |
 | B25 | K-C1 and K-C2 drop, and the plate stands still, before either plate crosses the car outline of 45 x 80 mm | plates started at full speed from "open"; measure the gap left, each side alone |
 | B26 | Hand beam: light-off test finds a stuck output | bridge the output to 24 V: no descent |
+| B27 | The can stays on the car | full can, emergency stop from Limited, 20 times, on a curve |
+| B28 | K-P and K-RUN watch each other; the pause; the diodes | Hold K-P in, end permission: feed off in 50 ms, no restart. Hold K-RUN in: found. Short one diode: no buzz. Short both; **open one**: FAULT within 1 s, feed stays off. Hand in the beam at a pause: "wait". J7 stuck high, then low. 1,000 cycles |
+| B29 | Rail relays one by one | Join S1 and S2 at card, box, coils: FAULT. Scope: rails dead in every single step; **release time with diode and 15 V zener under 50 ms**, voltage at T1 and T2 under 40 V |
+| B30 | Ready 1 and ready 2 apart | Join the ready wires; bridge the platform beam: no CS |
+| B31 | CS pause; brake push | Bridge Z1, then HOME A: found. 1,000 CS pauses: no creep, no board restart. **Brake push at reduced motor current, 1,000 times: movement under 1 mm (0.04 in).** That Rev H can reduce the current is part of the test |
+| B32 | K-KA test | Hold K-KA in: no RELEASE. Hatch node: K-KA test refused while CLOSED |
+| B33 | Step count finds a moved bracket and gives no false notice | Move each bracket, **Z1 too**, 3 and 5 mm (0.12 and 0.20 in): notice, FAULT. 1,000 trips with pauses: no false notice |
+| B34 | Hatch stop pole test | Bridge each hatch stop pole: found. **Press with the hatch 24 V off: not counted** |
+| B35 | Lamps, sounder, battery | Pull computer, hut 0, charger, mains: lamps in 5 s, and trains stopped. **Planned run end: lamps stay dark.** Short the lounge pair: fuse opens. Battery alone: 16 h, then the cut-off |
+| B36 | Messages and silence watch; whether the firm's licence covers both | Message in 1 min; Wi-Fi off: "may be Wi-Fi"; silence found; planned run end: no call; TEST holds the calls; search log and screen for the link: not found |
 
-**Before every session**, with nobody's hands at the machines:
+**At acceptance and after work on a machine**, with an operator present and nobody's hands at the machines. Not before every run: these tests order a machine to move while a proof is missing, and people may be in the room. In daily running the automatic tests of section 12 take their place.
 
 1. A, HOLD set, no train: order "up". The cart must stop at the zone switch (no CS), and the node must have seen both clear lines open. Also, right after switching on and before homing: hold HOME A and order "up"; the board must refuse.
 2. B, rails LIVE, no car: order the plates. They must stop and spring open, and the rails must stay dead until RELEASE.
@@ -664,7 +735,7 @@ Four GST40A12 may leak about 1.5 mA. The leakage of the 24 V supplies is not kno
 5. Wall lift: cover the hand beam while it moves. It must stop.
 6. Press each stop, then RESET. The rails there must stay dead until RELEASE.
 
-**No type chosen yet, so no circuit is final:** safety relay, brake, magnet, 24 V supplies, 24 V beams, bus isolator, stop buttons, tap fuse, soft charge parts, FLOW panel converter, fridge relay box.
+**No type chosen yet, so no circuit is final:** safety relay, brake, magnet, one-plunger switches, alarm battery with charger, key switch, lamps and sounder, 24 V supplies, 24 V beams, bus isolator, stop buttons, tap fuse, soft charge parts, FLOW panel converter, fridge relay box.
 
 ## 10. What this changes in earlier decisions (all proposed, none written)
 
@@ -705,7 +776,7 @@ A checker read the first version and found 5 major and 10 minor faults. I opened
 | 3 | Major. One contact, REL, goes past three proofs, and a short was not seen | Tap P3 and signal RELS to node B, pin A6; session test 3; option to leave REL out. One difference: at B the "rails dead" lock closes again some ms after the plates leave open, because their own switches kill the rails. So the old session test was unclear, not blind |
 | 4 | Major. The tap 1 pair carried live track power past the cut relays into every node box | Two 510 ohm resistors and a fuse for each node in the cupboard; at most about 15 mA |
 | 5 | Major. The wire table missed switch pairs, Rev H leads and the hatch's D5, and named no connectors | Section 4.3 rewritten: W38 to W65 added, both ends named; D5 by an opto. The connector part numbers and crimp sizes stay open |
-| 6 | S1 and S2 in one cable | W10a and W10b, own cables. A join inside a box at B stays weak (section 6) |
+| 6 | S1 and S2 in one cable | W10a and W10b, own cables. A join inside a box is now found at every RELEASE (section 12 §A3) |
 | 7 | "HOME A only lowers a cart" was not true of the wires | Text in 4.1, rule in 3.3, session test 1 |
 | 8 | RESET blocked if the program keeps pulsing | Rule in 3.3: no J7 pulses while J6 reads "stop" |
 | 9 | Track voltage sum left out W3 | 7.2 redone with W1, W3 and feeders; W3 now 16 AWG. Limits are 0.010 and 0.031 ohm per contact, not 0.021 and 0.042 |
@@ -720,22 +791,265 @@ A checker read the first version and found 5 major and 10 minor faults. I opened
 
 **Not checked:** PR #282 is not in the local repo, so what 1.2 says about it rests on an earlier reading.
 
-## 12. Added by Ron XXIII: unattended operation and a can on the track (proposed, not attacked yet)
+## 12. Unattended running (proposed, on paper only)
 
-D-749 lets normal deliveries run with nobody watching, after acceptance (D-750). Sections 6 and 9 still count on a person before every session. Proposed instead:
+Part 4, second version, with a checker's 15 faults worked in. Nothing here is built, powered or tested. §A1 to §B4 are headings of this section; B28 to B36 are bench tests, in section 9.
 
-| Test | By whom | When |
+Basis, decided by the host: trains may run while people are in the wellness room, and only a hatch that is not proven open makes the loop dead. An operator starts every run and resets after every stop. An operator attends testing and commissioning; unattended running comes only after the acceptance tests.
+
+### Part A. Welded relays and stuck switches, found without a person
+
+**Answer.** The relays that let a machine move are switched off and seen off at every visit. A person tests only what a hand must move.
+
+Force-guided relay (G7SA): if a working contact welds, its rest contact cannot close. In the start path, it blocks the next start by wire.
+
+#### §A1. Every relay and switch
+
+| Part | Welded or stuck | Found before | Found now | Blocks the next movement |
+|---|---|---|---|---|
+| **K-P**, 4 machines | permission stays on | unloader: each can; else session test | before every order (§A2) | **wire** |
+| **K-RUN**, its timer | frozen program not cut | start, RESET | all contacts stuck: before every order (§A2). Motor or brake contact alone: at RESET, so every run start | program before an order; **wire** at RESET. Until then K-P and the stop relay still cut |
+| **The two diodes at K-RUN** | one shorted: no effect; both: K-P buzzes | no | one shorted: **by a person, six months**. One open, or both shorted: "feed live" chatters, FAULT (§A2) | program |
+| SR, 6 | one of two cuts lost | RESET | every run start | wire |
+| K-R1, K-R2 | one rail cut lost | each visit | also one by one (§A3) | wire: RD open |
+| K-H | HOLD does not cut | each visit | same | wire: RD open |
+| K-KA, zone nodes | frozen node keeps outputs | start | each visit: D7 stops 0.3 s, D29 must go dark | program: no RELEASE |
+| K-KA, hatch nodes | same | start | run start only, **never while CLOSED or while the magnet is fed**: K-MAG hangs behind K-KA, and the hatch would spring open during private use | program: no "may close" |
+| CS photorelay | CS always on | each visit | same | program; RD still locks |
+| T1, T2 (§A3) | one-by-one test blind | new | every RELEASE | program: no RELEASE |
+| K-C1, K-C2 | "plates open" false | each can | same | wire: rails; program: plates |
+| K-E1, K-E2 | "ready" false | no | each can (§A4) | program: no CS |
+| **S1, S2 joined at B** | one switch feeds both rail relays | no | every RELEASE (§A3) | program: K-H opens |
+| **Ready 1, 2 joined** | one channel left | session test | each can (§A4) | program: no CS |
+| **Clear switches, bent brackets** | "clear" too early | session test | every trip (§A5) | program: no RELEASE |
+| **Z1 lost or late; HOME A stuck** | cart enters the zone without CS | session test | every loading (§A5) | program |
+| Z2 | S-CLR1 remains | every trip | same | program |
+| REL | goes round CS and ready | each can | same | program |
+| Plate-open switch late | plate nears the car | machine check | each can: opens within 2 mm (0.08 in) by step count from "plates open" | program |
+| Top A, B, lever, platform beam | one channel left | each can | same | wire: other channel |
+| Wall lift "below zone" | descends with plates closed | session test | each can: K-P must drop while plates are closed | program |
+| Hand beam | hand not seen | each descent | same | program |
+| Fridge HOME; cart at bottom | can falls without a cart | second one only | both copied, each can | program |
+| Door, guards, links | open one not seen | session test | door: each refill, two contacts compared; else person | program |
+| K4a, K4b | one loop cut lost | RESET | every run start | wire |
+| OPEN-A, OPEN-B | one of two channels lost | closing | at each closing of the hatch; else monthly by a person. They move only with the panel, so a run start proves nothing about them. The second OPEN switch still cuts | wire |
+| K-MAG | panel held, loop dead | opening | run start, panel open: on 0.3 s, off, D5 follows | program |
+| **Hatch stop poles** | one of two lost | monthly | each press **made with the hatch 24 V on** (§A6); a pole without such a press for a month: by a person | program |
+| Other stop buttons | one channel lost | when pressed | run starts, in turn | wire: SR |
+| Master contactors K-M | power stays on | not stated | run start, rest contacts in the reset path | wire |
+| Brake, its transistor | cart may drop | start | track lift: every order; else start | program |
+| Soft charge bypass | weak motor or restart | start | same | program |
+| Turnout hut: K-KA, K-SV, K-FE, K-RT | outputs stay fed; wrong frog polarity, a short | K-KA at start | K-KA before a run's first route; K-SV: second pole to free pin D22; K-FE, K-RT: person | program: no route |
+
+#### §A2. K-P and K-RUN watch each other (each machine card)
+
+K-RUN becomes G7SA-**3A1B** (already used); K-P stays 2A2B.
+
+```
+PERMISSION  end of chain (4.1) - K-RUN work 3 -(Q)- K-P coil - 0 V
+ALIVE       24 V - K-P rest 2 -+- K-RUN coil - alive transistor - 0 V
+            (Q) - 2 diodes ----+
+MOTOR       ... SR-1 - K-P work 1 - K-RUN work 1 - J2      as now
+BRAKE       ... SR-2 - K-P work 2 - K-RUN work 2 - coil    as now
+RESET       RESET - K-RUN rest 1 - SR                      as now
+BOARD       K-P rest 1 - IN6 b                             as now
+```
+
+- K-RUN can pull in only while K-P is at rest. Then K-P may pull in, and Q holds K-RUN.
+- **K-P welded:** when permission ends, Q is dead and K-P rest 2 stays open, so K-RUN drops: motor off, brake on, within 50 ms (E), and no restart. This also works during a movement.
+- **K-RUN welded:** the feed stays on in the pause. If only its motor or its brake contact welds, K-P still cuts, the pause reads "feed off", and the weld is found at RESET.
+- All contacts are used (2 + 2 and 3 + 1).
+- **Two diodes in series, so that one shorted diode does no harm.** No automatic test finds that first short: a person measures both every six months and after work on the machine (§A8). Both shorted: K-P buzzes without permission. One open: K-P and K-RUN chase each other and chop the motor feed. Program rule for both: **"feed live" changes more than twice in 0.5 s = stop the J7 pulses, FAULT.** K-RUN then drops and stays out.
+- The chain carries 15 mA more: RD pair 45 mA, W22, W40 and W45 34 mA, the other permission wires 30 mA. The hand beam's output must carry 50 mA.
+- Fridge: a diode in each leg, else one copy sees both; a second opto brings HOME to IN4's free half. K-P rest 1 stays unread there; a weld shows as "feed does not return".
+
+**The pause**, before every order, machine standing: J7 stops for 0.3 s. The board must read feed off and K-P at rest, then feed on. Total 0.7 s (E). J7 stays high in one pause and low in the next, because the timer must treat both as "stopped". D7 of the nodes does the same in the K-KA test. B28.
+
+**A hand in the beam is not a fault.** The wall lift's chain starts at the hand beam, so with a hand there the feed does not return after its pause. If "hand clear" is off, the result is **"wait"**, not FAULT. The pause is repeated when the beam is clear; only the 2 min rule of §B3 calls the operator.
+
+#### §A3. Rail relays one by one, at every RELEASE
+
+```
+12 V - T1 - SR-3 - S-CLR1 -(S1)- K-H pole 1 - K-R1 coil
+12 V - T2 - SR-4 - S-CLR2 -(S2)- K-H pole 2 - K-R2 coil
+across each K-R coil: diode and 15 V zener in series
+```
+
+T1, T2: photorelays TLP241A in the node, pins D37 and D38, lit from the K-KA switched 5 V. Reset means rails dead. **Outside the test both are on**, else S1 and S2 could not be read while the rails are HELD.
+
+The diode with the zener keeps the switch-off voltage at the photorelay near 28 V, under its 40 V, and lets the relay release faster than a plain diode would.
+
+| Step | On | Must be read |
 |---|---|---|
-| 1 (without HOME A), 2, 3 and 4 of section 9: order each machine while one proof is missing; it must stop. K-P's rest contact is read in every test | the program, alone; the result goes in the log | every day before the first delivery, and after every restart |
-| Light-off test of every beam | the program | before each use, as now |
-| Every stop button and each of its poles, HOME A, hand beam covered by hand, both clear switches (one bent bracket), ready 1 with ready 2 joined, S1 with S2 joined at B | a person, with a written list | every month, and after any work on the machine |
+| 0.10 s | K-H, T1 | K-R1 in, K-R2 at rest; S2, RDS, tap 2 dark |
+| 0.10 s | K-H | both at rest |
+| 0.10 s | K-H, T2 | mirror image |
+| 0.10 s | K-H | both at rest |
+| then, 0.10 s | all | LIVE |
 
-- **A test that fails or is missing blocks deliveries** until a person has looked.
-- **Test 4 needs an empty beer car at B.** Without one, it runs at the first arrival before the can is unloaded.
-- **What stays weak:** between two monthly tests, one of the person's faults can be present unseen. It then takes a second fault to do harm, except where section 6 says "weak" for one fault alone (joined S1 and S2, a bent bracket, HOME A).
-- The month is my estimate, not a calculated interval.
+The rest steps are 0.10 s because Omron's 20 ms release time holds without a coil diode; bounce and the node's scan come on top. Total 0.5 s.
 
-**Every can is counted, so a lost can stops the trains. No new part is needed.**
+If S1 and S2 touch anywhere, both relays pull in at the first step and K-H opens within 20 ms: FAULT. Acceptable: the machine is proven clear and speed 0 was sent. The node's 250 ms blind time after RELEASE becomes 700 ms. B29.
+
+#### §A4. Ready 1 and ready 2
+
+The platform beam's sender moves to the transistor that feeds the hand beam's sender. In the wall lift's pause both go dark: **ready 2 must drop while ready 1 stays.** Joined wires keep both on.
+
+Free rest contacts of K-E1 and K-E2 report to node B, pins D33 and D24 (new plug M1c, 3 poles; 4-core cable W66, one core spare). A cut wire fails the test. No proof since the last can: no CS, plates stay open. B30.
+
+#### §A5. Zone switch and brackets
+
+**Z1, HOME A:** at the top, after "can on train", node A takes CS away for 0.3 s. K-P must drop. If not, one of them is stuck: the cart goes down, then FAULT. The cart hangs on its brake meanwhile, so it is proven first at the bottom: the motor pushes up weakly, the switch must stay pressed. B31.
+
+This proves only that Z1 is open **at the top**. A Z1 that opens late would let the cart some millimetres into the train's zone. So Z1 is copied to the track lift's free input half IN1 b by one opto in the Z1 leg, and its place is checked too:
+
+**Brackets:** the board counts motor steps. **Bottom, Z1, Z2 and top** must change where they did at acceptance: 2 mm (0.08 in) off = notice, 4 mm (0.16 in) = FAULT (E). Node A checks the order of S1 and S2. This also finds both bent by one blow. B33.
+
+- **The count is set to zero in every trip:** at the bottom switch going up (track lift), at "plates open" before every closing (unloader). Positions are compared within one trip only and on the way up. Reason: the motor feed is cut at each pause, and the motor may jump up to 2 full steps either way when it returns; carried over a day, that would reach 2 mm and give false notices.
+- **The count measures the board's contact, not the lock's.** So the three bottom contacts (S-CLR1, fridge chain, board) must sit on one plunger, and the two Z2 contacts (S-CLR2, board) on another. The switch type is not chosen. Comparing the times of node A and the board instead was looked at: two buses with up to 250 ms delay blur some 20 mm (0.8 in, E) of travel, so it finds a lost cam but not a bent one.
+
+#### §A6. Hatch stop poles
+
+```
+supply plus -(p)- pole 1 -(a)- loads -(b)- pole 2 -(m)- supply minus
+opto 1 + 15 V zener: (a) to (m)     opto 2 + 15 V zener: (p) to (b)
+opto 3, "supply present": (p) to (m)
+```
+
+**A press counts as a pole test only if opto 3 stays lit while optos 1 and 2 both go dark.** Without opto 3 the test would pass falsely whenever the hatch 24 V is simply off (master stop, K-M open, G3 tripped). One still lit = that pole is bridged or welded: FAULT. The zeners stop optos 1 and 2 lighting each other through the loads.
+
+The optos sit in the cupboard at the supply. W32 from there becomes 5-core: D4 as before, D22 (opto 3), D23, D24 and 0 V of the hatch node. A cut core reads "dark", so RONALD also needs optos 1 and 2 seen lit before the press. B34.
+
+#### §A7. Order and time
+
+| When | Test | Added |
+|---|---|---|
+| Wall lift back at the top | pause | 0 |
+| Train on its way | other pauses, brake push | 0 |
+| Before A goes live | K-KA 0.3 s, one by one 0.5 s | 0.8 s |
+| Lift at the top | CS pause, feed returns | 0.7 s |
+| Before the train leaves A | one by one | 0.5 s |
+| **Order to can ready** | | **2.0 s (E)**, 1.2 to 1.4 % of the modelled 2.4 to 2.8 min |
+| Before the train leaves B | K-KA, one by one | 0.8 s, train only |
+
+Test failed or missing = FAULT, operator called. "Wait" for a hand in the beam is neither.
+
+**With people in the room:** pauses move nothing, the brake push under 1 mm (0.04 in, E). Session tests 1 to 4 (section 9) move a machine without a proof, and a hand could be there: they stay only in acceptance and repairs, with an operator present.
+
+#### §A8. What still needs a person
+
+| Interval | Task | Reason |
+|---|---|---|
+| Run start | with the 24 V on: press the stop named on the screen (ES1 to ES4 in turn). Then a master stop (the two master buttons in turn); release, master reset, RESET. Confirm lamps and sounder | the first press checks its poles or channels, the second K-M, K4 and every SR |
+| Month (E) | cover the hand beam with a card during a descent; open each guard; unseat each link; shut each unused hatch (OPEN-A, OPEN-B); press each hatch stop that has no counted pole test in the month; after switch-on hold HOME A: "up" is refused | only a hand changes these |
+| Six months (E) | both diodes of each card by meter, power off; frog relays by meter; alarm battery with its charger unplugged: voltage under lamp load after 10 min; springs, cams, trays by eye | hidden first faults, slow wear |
+| After work on a machine | its acceptance tests, both diodes by meter | adjustments change |
+
+KITT LINK refuses a run if a task is overdue. A run ends at least daily, so start tests stay fresh. The month is judgement: most of these faults need a second one to do harm. The hand beam and HOME A have no such margin.
+
+**Still weak:** "program" blocks need correct programs, so at acceptance each fault of §A1 is put in by hand.
+
+#### §A9. Changed counts
+
+| Item | Before | Now |
+|---|---|---|
+| Pins, node A; node B | 35; 38 of 68 | **37; 42** |
+| Pins, hatch node | 58 | **61** (D22, D23, D24) |
+| Pins, turnout hut | 57 | **58** (D22: K-SV pole 2, one wire inside each hut) |
+| Pins, hut 0 | D0, D1, D5, D20, D21, D31 to D33 | plus D30, A6, A7 (§B1) |
+| Rev H inputs, track lift; fridge | 8; 8 of 10 | **9** (Z1); **9** (HOME) |
+| G7SA-2A2B 24 V; G7SA-3A1B 24 V | 12; 2 | **8; 6** (4 K-RUN) |
+| Photorelay TLP241A | 2 | **6** (T1, T2 at A and B) |
+| Optos | 20 | **30**: hatch stops 6, call card 2, Z1 1, fridge HOME 1 |
+| Zeners 15 V | 0 | **8**: hatch optos 4, K-R coils 4 |
+| 24 V beams, output | 25 mA or more | **50 mA or more** |
+| Cables | W1 to W65 | W32 5-core; W66 (§A4); W67 to W71 (§B1) |
+
+### Part B. Calling the operator after a stop
+
+**KITT is already safe when it calls.** The call only shortens the wait; no lock counts on it. **No remote reset, ever:** no message or web page can reset, release or start.
+
+#### §B1. Four layers
+
+**1. Lamps and sounder**, on a call card with its own 0 V ("0V-CALL")
+
+```
+G1 - float charger --------+- 39 ohm - K-CALL coil - timer 74HC123 (5 V regulator) - 0V-CALL
+                           +- diode -+
+battery 12 V 1.2 Ah - fuse 1 A ------+- cut-off 10.5 V - IN USE pole 1 - K-CALL rest contact -+
+          +-----------------------------------------------------------------------------------+
+          +- flasher, 10 % on - lamps: room, lounge
+          +- 30 s timer - sounder, lounge
+hut 0 D30 - opto - timer       K-CALL pole 2 - opto - hut 0 A6       IN USE pole 2 - hut 0 A7
+```
+
+- **IN USE** is a key switch turned by hand, never by a program. Hut 0 reads its second pole. IN USE off: no run starts; turned off during a run: KITT finishes the order and ends the run.
+- **Hut 0 pulses K-CALL while the computer is up and no call is open, also outside a run.** A planned run end keeps the pulses, so it gives no alarm.
+- **K-CALL (G2R-2, 12 V) drops** on: a stop or FAULT (RONALD opens a call); computer silent for 3 s; hut 0 dead; charger supply dead; mains lost. Then the lamps flash and the sounder runs 30 s.
+- **RONALD reads K-CALL. "Dropped" without a call of its own, or no reading for 3 s, is a stop.** So there is never an alarm while trains go on running.
+- **The operator turns IN USE off only before shutting KITT down.** The screen says so at shutdown.
+- **Its own supply.** Hut 0 has only a floating 9 V supply with little regulator margin, and no 12 V. The coil and the timer therefore hang on the charger, and hut 0 touches the card only through two optos. The charger feeds the coil ahead of the diode, so the battery never holds K-CALL in.
+- **Fuse 1 A at the battery terminal**: the lead runs through the wall to the lounge, and no stop button and no K-M can switch this source off.
+- **Endurance (E):** two LED lamps of 0.1 A, 10 % on, with the card 25 mA on average: 24 h from half of 1.2 Ah. With mains present the charger carries the lamps. The cut-off protects a lead battery in a longer power cut; the lamps then go dark.
+- Every run start stops the pulses for 2 s: the operator confirms lamps and sounder. **This does not prove the battery,** because the charger may be feeding the lamps; that is the six-month task. Until then a dead battery is hidden, and in a power cut only layer 4 is left. B35.
+
+| Part (none chosen) | Count |
+|---|---|
+| Call card: K-CALL G2R-2 12 V, 74HC123, 5 V regulator, 2 optos, diode, 39 ohm, cut-off, flasher, 30 s timer | 1 |
+| Lead battery 12 V 1.2 Ah; fuse 1 A with holder at its terminal; float charger, 13.6 V at the battery, 0.3 A or more, output not joined to earth | 1 each |
+| Key switch IN USE, 2 separate NO contacts | 1 |
+| LED lamp 12 V, 0.1 A or less; sounder 12 V, 0.2 A or less | 2; 1 |
+
+| Cable | From | To | Wire |
+|---|---|---|---|
+| W67 | hut 0: D30, A6, 0 V | call card, hut side of the two optos | 4-core 24 AWG, one spare, 5 V, 5 mA |
+| W68 | hut 0: A7, 0 V | IN USE pole 2 | own 2-core 24 AWG, 5 V, 0.5 mA |
+| W69 | battery and fuse; IN USE pole 1 | call card | 2 x 2-core 20 AWG, 12 V, 0.4 A, fuse 1 A |
+| W70 | call card | lamp in the room | 2-core 20 AWG, 12 V, 0.1 A |
+| W71 | call card | lamp and sounder in the lounge, **sleeve L** | 3-core 20 AWG, 12 V, 0.3 A |
+
+**2. KITT LINK screen:** reason, place, first step: "Wall lift: hand beam blocked. Look at the platform, keep hands out."
+
+**3. Message** to the operator on duty, entered at run start: at 0 and 5 min; at 10 min also to a second operator; then every 30 min (E), until someone acknowledges **at the KITT keyboard**. It names nobody. The run start sends a three-digit number that the operator types in, which proves the route.
+
+**4. Silence watch:** KITT reports every 2 min during a run, and reports the planned run end, after which the watch rests. Something outside KITT calls after 6 silent minutes with its own text: **"KITT silent, may be Wi-Fi"**, so that nobody reads it as a proven stop.
+
+**Test state.** Entered at the keyboard, outside a run only. It holds layers 1, 3 and 4 during the monthly tasks and the run start presses; the screen shows TEST. No run can start in it, and it ends by itself after 60 min (E).
+
+#### §B2. Which way to send
+
+| Way | For | Against |
+|---|---|---|
+| **Teams workflow** (web link that posts to a channel) | on phones already; outgoing only | firm's permission; needs office Wi-Fi |
+| E-mail | simple | easily missed; needs a mailbox |
+| Text message by modem | works without Wi-Fi | contract; more hardware |
+
+**Recommendation:** Teams, plus a scheduled workflow in Microsoft 365 as silence watch. If the firm says no: the modem, and the silence watch needs another host. That the firm's licence covers both is UNVERIFIED (B36).
+
+**Only calls are posted to the channel.** The 2 min report goes to the workflow's own store: in the channel it would be 720 posts a day, people would mute it and miss the real call.
+
+The link is a secret. It and the duty list live in one file on KITT's computer, **outside the repo folder**; the public repo holds an empty example. The link is never written to a log and never shown: the screen says "set" or "not set". A failed send shows on the screen.
+
+#### §B3. What calls, and what waits
+
+| Reaction | Cause |
+|---|---|
+| **At once**, all layers | FAULT; stop button; power or computer lost; can missing; machine or train stopped in the path; train overdue; short circuit; hatch half open or hand beam blocked for 2 min |
+| **Message only** | "Hatch: RESET needed"; can not taken for 30 min (E); fridge empty |
+| **Screen only** | hatch shut for privacy; switch position drifting; hand beam blocked under 2 min; task due soon |
+
+The hatch message gives no reason: many people read the channel, and the reason would tell them when somebody used the room in private.
+
+#### §B4. People
+
+- **Who ordered** sees: "KITT has stopped. Your beer is delayed and an operator has been called. Please do not reach into the machines." New orders are refused. The operator delivers or cancels.
+- **The operator** reads the screen, looks, and presses the station's stop before reaching in. Then: cause removed, every can found, train positions confirmed, throttles 0, RESET at the machine, "clear stop", "power on", start the run.
+- **A can left standing** on the tray is no stop; the next order waits. After a stop no can moves by itself: the operator takes it out and enters it. Over 30 min out of the fridge (E): a new can.
+- **Night:** at a set hour RONALD finishes the current order and ends the run. IN USE stays on and the lamps stay dark. A stop outside duty hours sends one message; the lamps flash and KITT waits, safe, until morning. A master stop or power cut also opens the hatches, ending privacy: say so at the door.
+
+### Part C. Every can is counted
+
+A lost can stops the trains. No new part is needed.
 
 | Place | Sensors that exist in the design | Rule |
 |---|---|---|
@@ -743,5 +1057,27 @@ D-749 lets normal deliveries run with nobody watching, after acceptance (D-750).
 | Arriving at B | node B's beam 3 | the car must arrive with its can. Missing: every train stops, one alarm, a person looks along the track |
 | Leaving B | beam 3 "car empty", and lever and beam "not empty" at the wall lift | else the can may lie on the track: rails at B stay dead |
 
-- **What stays weak:** a can lost between A and B is only noticed at B. Another train could reach it first. The holder on the car must keep the can in place at a full stop and at a derailment; that is a bench test (B27: full can, emergency stop from Limited, 20 times, on a curve).
+- **What stays weak:** a can lost between A and B is only noticed at B. Another train could reach it first. The holder on the car must keep the can in place at a full stop and at a derailment; that is bench test B27.
 - A second beam pair at hatch 1 would halve that distance. Not advised before B27 has a result.
+
+### Checker's faults and what was done
+
+All 15 were checked against the design and accepted. Differences in detail:
+
+| # | Fault | Done, or done differently |
+|---|---|---|
+| 1 | Hatch pole test passes with the 24 V off | opto 3 on D22; press made before the master stop (§A6, §A8) |
+| 2 | IN USE and "well" contradict | hand key switch, pulses outside a run too (§B1) |
+| 3 | Battery without fuse, charger, cut-off | all three added; also: the charger hides a dead battery, said in §B1 |
+| 4 | No 12 V at hut 0 | call card with its own 0 V. IN USE pole 2 needs no opto: a separate contact, only hut 0's 5 V on it |
+| 5 | OPEN switches not tested at run start | cell split |
+| 6 | Z1 opens late | copied to IN1 b, in the step list. Of the two ways offered for the bottom contacts, one plunger is chosen; the time comparison is too coarse (§A5) |
+| 7 | First shorted diode hidden | meter task, chatter rule, B28 |
+| 8 | Hand in the beam = FAULT | "wait" |
+| 9 | Rest steps too short | 0.10 s, diode with zener. The final check of LIVE is now counted too: 0.5 s per test, 2.0 s per order |
+| 10 | K-KA test at a hatch node | run start only, never while CLOSED; levels alternate |
+| 11 | K-RUN cell | split |
+| 12 | Step count drifts | zero in every trip |
+| 13 | False and ignored calls | own store, own text, test state, K-CALL read back |
+| 14 | Hatch message, secret link | done |
+| 15 | Counts | §A9. Optos are 30: Z1 and the call card came on top |
