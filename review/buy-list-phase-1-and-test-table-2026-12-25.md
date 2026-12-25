@@ -39,7 +39,7 @@
 | Flex track, 3 ft lengths | **12** | about 10 m (33 ft) with waste (E) |
 | Rail joiners, metal and insulated | **1 pack each** | |
 | Plywood, 4 x 8 ft (1.22 x 2.44 m), same thickness as today's | **1 sheet** | plus legs and bolts to join the tables |
-| Clear edge strip | **about 9 m (30 ft)** (E) | the track runs 38 mm (1.5 in) from the edge |
+| Clear edge strip | **about 6 m (20 ft)** (E) | the track runs 38 mm (1.5 in) from the edge |
 | Full-length passenger cars, 85 ft type | **2, optional** | tests the curves before the passenger train is bought |
 
 ### Wait
