@@ -16,7 +16,7 @@ import json
 import math
 import pathlib
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from services.pi_services import link_signals as sig
@@ -26,10 +26,13 @@ DATA = pathlib.Path(__file__).resolve().parents[1] / "data" / "planned-full-size
 
 
 @functools.lru_cache(maxsize=None)
-def planned(config: str = "bd") -> Tuple[tp.Track, sig.Track, Dict[str, Tuple[str, ...]]]:
-    """(track, signals, name -> turnouts) of the PLANNED full-size layout. Not a built track."""
+def planned(config: str = "bd", first: bool = False) -> Tuple[tp.Track, sig.Track, Dict[str, Tuple[str, ...]]]:
+    """(track, signals, name -> turnouts) of the PLANNED full-size layout. Not a built track. ``first``: as the first
+    version of the planner knew it, for ``tp.FIRST_RULES``."""
     raw = json.loads((DATA / "track.json").read_text(encoding="utf-8"))
     track = tp.Track.from_dict({**raw, **raw["configs"][config]})
+    if first:
+        track = replace(track, cost_long={"SM": 14, "SS": 0}, fast_long=frozenset(), rest=(), lap="")
     turnouts = sorted({p.split(".")[0] for pair in raw["connections"] for p in pair if p.split(".")[1] not in "AB"})
     blocks = [s for s in track.length if track.solid(s)]
     signals = sig.parse_signals({"connections": raw["connections"]}, blocks, turnouts)
@@ -90,6 +93,12 @@ class Car:
     covers: Set[str] = field(default_factory=set)
     entered: int = 0                           # sections entered so far, and how many of them when last seen
     seen_at: int = 0
+    reverse_tested: bool = False
+    car_first: bool = False
+    turned: int = 0                            # how often it has changed direction where it stood
+    reverse_at: Optional[float] = None         # it is being set to run the other end first; done then
+    loaded: bool = False
+    loading_until: Optional[float] = None
 
     @property
     def accel(self) -> float:
@@ -99,11 +108,13 @@ class Car:
 class Railway:
     def __init__(self, track: tp.Track, signals: sig.Track, turnouts_of: Mapping[str, Sequence[str]], cars: Sequence[Car],
                  settings: tp.Settings = tp.Settings(), seed: int = 1, miss: float = 0.0, slow: float = 0.0,
-                 gate: Optional[object] = None, throw_time: float = 0.0, dead: Sequence[str] = (), end_stops: bool = True) -> None:
+                 gate: Optional[object] = None, throw_time: float = 0.0, dead: Sequence[str] = (), end_stops: bool = True,
+                 reverse_time: float = 1.0) -> None:
         self.track, self.signals, self.of, self.cars = track, signals, dict(turnouts_of), list(cars)
         self.planner = planner(track, signals if gate is None else None, settings)
         self.random, self.miss, self.slow, self.gate = random.Random(seed), miss, slow, gate
-        self.throw_time, self.end_stops = throw_time, end_stops
+        self.throw_time, self.end_stops, self.reverse_time = throw_time, end_stops, reverse_time
+        self.stood: Dict[int, float] = {}                       # order -> seconds its beer stood, not counting the lifts
         self.dead = frozenset(dead)                             # detectors that never show a train
         self.throwing: Dict[str, Tuple[str, float]] = {}        # turnout -> (position, when it is confirmed)
         self.now, self.last = 0.0, None                         # type: float, Optional[tp.Proposal]
@@ -139,7 +150,9 @@ class Railway:
             at = car.path[-1][0] == g.section and abs(car.head - g.at[car.path[-1][1]]) < 2
         return tp.TrainReport(car.name, car.cab, car.kind, car.length, car.seen, detected, tuple(car.path[:-1]), car.offset,
                               car.since, car.v > 0, self.now < car.hand_until, car.line, car.may_turn, False, at,
-                              car.standing, car.run, 1.0, 30.0, car.accel, 2 * car.accel)
+                              car.standing, car.run, 1.0, 30.0, car.accel, 2 * car.accel,
+                              reverse_tested=car.reverse_tested, car_first=car.car_first, loaded=car.loaded,
+                              loading_until=car.loading_until)
 
     def _place(self, car: Car, order: tp.Order) -> tp.Goal:
         place = self.track.loading[0] if order.stage == tp.TO_LOADING else self.track.unloading[order.to]
@@ -168,8 +181,7 @@ class Railway:
         self.meets = getattr(gate, "meets", ())
         self.notices += self.last.notices
         self.refusals += len(set(self.last.refused) - set(before.refused if before else ()))
-        self.orders = [o if o.train or o.number not in self.last.assigned else
-                       tp.Order(o.number, o.to, o.placed_at, self.last.assigned[o.number]) for o in self.orders]
+        self.orders = [o if o.train or o.number not in self.last.assigned else self.given(o) for o in self.orders]
         busy = {c.name: c.covers for c in self.cars}
         for car in self.cars:                                   # turnouts, only as wanted and never under a train
             for turnout, position in self.last.advice[car.name].points:
@@ -186,6 +198,11 @@ class Railway:
         moved = False
         for car in self.cars:
             moved |= self.drive(car, self.last.advice[car.name], dt)
+            self.other_end(car, self.last.advice[car.name])
+        for o in self.orders:
+            car = next((c for c in self.cars if c.name == o.train), None)
+            if car is None or car.v == 0 and o.ready_at is None and not self.report(car).at_place:
+                self.stood[o.number] = self.stood.get(o.number, 0.0) + dt
         for i, a in enumerate(self.cars):
             for b in self.cars[:i]:
                 both = {n for n in a.covers & b.covers if n not in ("JA", "JB", "JC")}
@@ -198,6 +215,46 @@ class Railway:
         ways = [c.path[-1][1] for c in self.cars]
         self.opposed += dt * (True in ways and False in ways)
         self.two += dt * (ways.count(True) >= 2 and ways.count(False) >= 2)
+
+    def given(self, o: tp.Order) -> tp.Order:
+        """The order goes to a train; one that is loaded, or being loaded, ahead of it starts from there."""
+        car = next(c for c in self.cars if c.name == self.last.assigned[o.number])
+        stage, ready = (tp.WITH_BEER, None) if car.loaded else (tp.TO_LOADING, None) if car.loading_until is None else (
+            tp.LOADING, car.loading_until)
+        car.loaded, car.loading_until = False, None
+        return tp.Order(o.number, o.to, o.placed_at, car.name, stage, ready)
+
+    def other_end(self, car: Car, advice: tp.Advice) -> None:
+        """The drive side sets a standing train to run with its other end first, as asked, and reports it after a while."""
+        if advice.turn_round is None:
+            car.reverse_at = None
+            return
+        if car.reverse_at is None:
+            car.reverse_at = self.now + self.reverse_time
+        if self.now < car.reverse_at:
+            return
+        if car.v or not car.reverse_tested or len(car.covers) != 1 or advice.turn_round != (car.path[-1][0], not car.path[-1][1]):
+            self.unsafe.append(f"{self.now}: {car.name} was turned round where it must not be")
+            return
+        n = self.track.length[car.path[-1][0]]
+        car.path, car.head = [advice.turn_round], n - (car.head - car.length)
+        car.car_first, car.turned, car.reverse_at = not car.car_first, car.turned + 1, None
+        car.seen, car.offset, car.since, car.seen_at, car.due = car.path[-1], car.head, 0.0, car.entered, None
+
+    def bend(self, car: Car) -> float:
+        """The share of the speed allowed by the sharpest bend under the train."""
+        low, left, at = 1.0, car.length, car.head
+        for section, forward in reversed(car.path):
+            curve, n = self.track.curve[section], self.track.length[section]
+            y = at
+            while y >= 0 and left > 0:
+                low = min(low, curve[min(len(curve) - 1, int(y if forward else n - y))])
+                y, left = y - 8, left - 8
+            k = car.path.index((section, forward))
+            at = y + self.track.length[car.path[k - 1][0]] if k else 0.0
+            if left <= 0:
+                break
+        return low
 
     def drive(self, car: Car, advice: tp.Advice, dt: float) -> bool:
         track, k = self.track, self.track.speed
@@ -216,10 +273,14 @@ class Railway:
             room = far + ends[1] - car.head
         else:
             room = far + track.stop(*rest[-1]) - car.head
+        order = next((o for o in self.orders if o.train == car.name and not o.stage % 2), None)
+        if order is not None and rest == [car.path[-1]] and self._place(car, order).section == rest[0][0]:
+            at = self._place(car, order).at[rest[0][1]]         # the beam at the lift stops it there, wherever KITT thinks it is
+            room = at - car.head if car.head <= at + 1 else track.stop(*rest[0]) - car.head
         if not self.end_stops:                                  # it brakes for where the estimate says it is
             room = max(0.0, (room + car.head) - (car.offset + car.since if car.entered == car.seen_at else car.head)) * car.error
         brake = 2 * car.accel * k
-        want = min(advice.mph * k * car.error, math.sqrt(2 * brake * max(0.0, room))) if advice.go and room > .3 else 0.0
+        want = min(advice.mph * k * car.error * self.bend(car), math.sqrt(2 * brake * max(0.0, room))) if advice.go and room > .3 else 0.0
         if self.now < car.hand_until:
             want = 0.0
         # a train cannot stop at once: a hold in the middle of a run is braked for
@@ -282,6 +343,14 @@ class Railway:
 
     def serve(self, dt: float) -> None:
         out = []
+        for car in self.cars:                                   # a can loaded ahead of any order, as the planner wishes
+            place, x = self.track.loading[0] if self.track.loading else ("", 0.0)
+            middle = car.head - car.length / 2 if car.path[-1][1] else self.track.length[car.path[-1][0]] - car.head + car.length / 2
+            if car.loading_until is not None and self.now >= car.loading_until:
+                car.loaded, car.loading_until = True, None
+            elif (self.last.load_ahead == car.name and car.loading_until is None and not car.loaded and car.v == 0
+                  and car.path[-1][0] == place and abs(middle - x) < 2 and not any(o.train == car.name for o in self.orders)):
+                car.loading_until = self.now + 45
         for o in self.orders:
             car = next((c for c in self.cars if c.name == o.train), None)
             if car is not None:
@@ -308,7 +377,7 @@ FULL = {"BEER-01": (645, "beer", 18.4673, "w"), "BEER-02": (688, "beer", 18.4673
 
 
 def cars(track: tp.Track, dirs: Mapping[str, bool], seed: int = 1, may_turn: Sequence[str] = (), errors: Mapping[str, float] = {},
-         lines: Mapping[str, str] = {}, signals: Optional[sig.Track] = None) -> List[Car]:
+         lines: Mapping[str, str] = {}, signals: Optional[sig.Track] = None, tested: Sequence[str] = ()) -> List[Car]:
     """The trains of the planned layout, placed at random where no jam can follow."""
     names = list(dirs)
     known = planner(track, signals, tp.Settings())
@@ -321,5 +390,5 @@ def cars(track: tp.Track, dirs: Mapping[str, bool], seed: int = 1, may_turn: Seq
     for n, place in zip(names, places):
         cab, kind, length, line = FULL[n]
         out.append(Car(n, cab, kind, length, [(place, dirs[n])], track.stop(place, dirs[n]), lines.get(n, line),
-                       errors.get(n, 1.0), n in may_turn))
+                       errors.get(n, 1.0), n in may_turn, reverse_tested=n in tested))
     return out

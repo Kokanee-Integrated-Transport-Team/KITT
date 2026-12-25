@@ -15,7 +15,7 @@ from dataclasses import replace
 from services.pi_services import right_of_way as rw
 from services.pi_services import traffic_planner as tp
 from tests.unit import traffic_sim as ts
-from tests.unit.test_traffic_planner import OVAL, railway
+from tests.unit.test_traffic_planner import OVAL, QUICK, railway
 
 
 def moving_on(r, on_turnouts):
@@ -204,7 +204,7 @@ class Detectors(unittest.TestCase):
 
     def test_a_turnout_detector_that_stays_on_does_not_send_a_train_past_its_block(self):
         track = tp.track_from_signals(tp.signals_of(OVAL), {b: 2000 for b in tp.signals_of(OVAL).blocks})
-        planner = tp.TrafficPlanner(track, tp.Settings(beam=4, depth=6))
+        planner = tp.TrafficPlanner(track, tp.Settings(**QUICK))
         step = ("north_main", True)
         first = track.along(step)[0].names[0]
         report = tp.TrainReport("one", 645, "freight", 12.0, step, frozenset({"north_main", first}), (), 0.0, 0.0, True)

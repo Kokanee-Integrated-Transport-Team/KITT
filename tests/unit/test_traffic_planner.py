@@ -18,7 +18,7 @@ from services.pi_services import traffic_planner as tp
 from tests.unit import traffic_sim as ts
 
 OVAL = pathlib.Path(__file__).resolve().parents[2] / "kitt" / "layouts" / "oval-4x8"
-QUICK = dict(beam=4, depth=6)              # a small search keeps the tests short; the defaults plan better
+QUICK = dict(beam=4, depth=6, beam_open=4)              # a small search keeps the tests short; the defaults plan better
 NAMES = list(ts.FULL)
 
 
@@ -42,6 +42,9 @@ class SameAsThePage(unittest.TestCase):
         for case in cases:
             with self.subTest(case["name"]):
                 plan, want = tp.Search(tracks[case["config"]]).plan(tp.SearchInput.from_dict(case["input"])), case["plan"]
+                if want is None:                           # a moment in which the page finds no way either
+                    self.assertIsNone(plan)
+                    continue
                 self.assertEqual([(m.train, m.to, m.forward, [list(s) for s in m.way], m.by) for m in plan.moves],
                                  [(m["train"], m["to"], m["forward"], m["way"], m["by"]) for m in want["seq"]])
                 self.assertAlmostEqual(plan.cost, want["cost"], places=2)
@@ -134,7 +137,7 @@ class Directions(unittest.TestCase):
     def test_every_mix_of_directions_runs_and_delivers_safely(self):
         for k, mix in enumerate(itertools.product("><", repeat=4)):
             with self.subTest("".join(mix)):
-                r = railway(mix, 20 + k, settings=tp.Settings(beam=3, depth=5))
+                r = railway(mix, 20 + k, settings=tp.Settings(beam=3, depth=5, beam_open=3))
                 r.order(1, "B")
                 r.run(200)
                 self.assertEqual(r.unsafe, [])

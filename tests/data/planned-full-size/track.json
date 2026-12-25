@@ -80,7 +80,10 @@
 "lines": {"whole": ["N2", "WC", "WB"], "kitchen": ["N2", "ARRS", "UT", "SM", "SS", "NM", "NS"], "w": ["N1", "CM", "CR", "NW", "NL", "S1", "WC", "WB"]},
 "line_cost": {"whole": {"N2": 90, "WC": 90, "WB": 90}, "kitchen": {"N2": 90, "ARRS": 90, "UT": 90}, "w": {"N1": 90, "NW": 90, "NL": 90, "CM": 90, "CR": 90, "S1": 90, "WC": 90, "WB": 90}},
 "cost": {"WT": 20, "NL": 9, "CR": 9, "WB": 99, "NS": 12, "SS": 12},
-"cost_long": {"SM": 14, "SS": 0},
+"cost_long": {"SM": 100, "SS": 0},
+"fast_long": ["N1", "L1", "L2", "N2", "WW", "WA", "WT", "WQ", "WX", "WE", "E1", "CM", "CR", "E2", "NW", "NL", "S1", "ARRS", "NA", "NB", "WLOW", "WC", "WB", "WJ", "WTOP"],
+"rest": ["NM", "NS"],
+"lap": "WE",
 "connections": [["N1.B", "TW.trunk"], ["TW.straight", "TN.straight"], ["TW.diverging", "TL.diverging"], ["TL.straight", "TN.diverging"], ["N2.B", "TL.trunk"], ["WW.A", "TN.trunk"], ["WW.B", "FW.trunk"], ["WT.A", "FW.straight"], ["WQ.A", "FW.diverging"], ["WT.B", "FE.straight"], ["WQ.B", "FE.diverging"], ["WE.A", "FE.trunk"], ["WE.B", "TE.trunk"], ["E1.A", "TE.straight"], ["N2.A", "TE.diverging"], ["E1.B", "K1.trunk"], ["CM.A", "K1.straight"], ["CR.A", "K1.diverging"], ["CM.B", "K2.straight"], ["CR.B", "K2.diverging"], ["K2.trunk", "K3.trunk"], ["NW.A", "K3.straight"], ["NL.A", "K3.diverging"], ["NW.B", "K4.straight"], ["NL.B", "K4.diverging"], ["S1.A", "K4.trunk"], ["S1.B", "TS.trunk"], ["ARRS.A", "TS.straight"], ["TS.diverging", "CS.trunk"], ["WC.A", "CS.straight"], ["WB.A", "CS.diverging"], ["WC.B", "CN.straight"], ["WB.B", "CN.diverging"], ["CN.trunk", "WY1.trunk"], ["WY1.straight", "WY3.diverging"], ["WY1.diverging", "WY2.diverging"], ["WY2.straight", "WY3.straight"], ["WY3.trunk", "N1.A"], ["WY2.trunk", "P2.trunk"], ["ARRS.B", "P3.trunk"], ["SM.A", "P3.straight"], ["SS.A", "P3.diverging"], ["SM.B", "P4.straight"], ["SS.B", "P4.diverging"], ["UT.A", "P4.trunk"], ["UT.B", "P1.trunk"], ["NM.A", "P1.straight"], ["NS.A", "P1.diverging"], ["NM.B", "P2.straight"], ["NS.B", "P2.diverging"]],
 "turnouts_of": {"WY": ["WY1", "WY2", "WY3"]},
 "configs": {
