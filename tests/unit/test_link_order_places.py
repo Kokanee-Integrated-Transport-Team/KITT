@@ -269,7 +269,7 @@ class TextTests(unittest.TestCase):
     def test_scale_text(self) -> None:
         for seconds, text in ((130, "3 h 08 min"), (0, "0 min"), (30, "43 min"), (41.4, "1 h 00 min"),
                               (3600, "87 h 00 min"), (-1, "not known"), (math.nan, "not known"),
-                              (math.inf, "not known"), (None, "not known"), (True, "not known")):
+                              (math.inf, "not known"), (10**400, "not known"), (None, "not known"), (True, "not known")):
             self.assertEqual(lop.scale_text(seconds), text, seconds)
 
     def test_distance_text(self) -> None:

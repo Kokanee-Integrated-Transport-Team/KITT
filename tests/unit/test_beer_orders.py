@@ -133,7 +133,7 @@ class PlaceAndClockTests(Base):
         a = self.order("Pat Example", 1)
         path = self.data / bo.QUEUE_FILE
         for bad in ({}, {"place": 3, "started": None, "started_mono": "x", "started_boot": [], "ran_s": True},
-                    {"started_mono": float("nan"), "ran_s": -1}):
+                    {"started_mono": float("nan"), "ran_s": -1}, {"started_mono": 10**400, "ran_s": 10**400}):
             raw = json.loads(path.read_text())
             for name in ("place", "started", "started_mono", "started_boot", "ran_s"):
                 raw["orders"][str(a)].pop(name, None)

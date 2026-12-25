@@ -14,7 +14,8 @@ Two kinds of source:
   confirmed). They stay listed until somebody acknowledges them.
 
 ``AlarmBook`` keeps one row per key. An alarm raised again is the same row with a higher count and without
-its acknowledgement.
+its acknowledgement. An active alarm loses its acknowledgement too when something new joins it: another unknown
+block, another reason of a HALT (``Condition.raw`` has one entry for each).
 
 The alarm log, ``services/data/alarms.jsonl`` (on the Pi only, not in git), has one JSON object per line and
 only this module writes it:
@@ -25,6 +26,13 @@ only this module writes it:
 - When KITT LINK starts, the list is rebuilt from the log. Active alarms come back ``unsure`` until a live
   report says otherwise. Lines older than KEEP_DAYS are removed then, except those of alarms still listed.
 - A line that cannot be written is kept in memory and tried again, and the ``alarm-log`` alarm says so.
+- A log that is damaged, or too long to read whole, is an alarm of its own (``log-damaged``): an earlier alarm
+  may be missing from the list.
+- A condition that comes and goes is logged at most once in REPEAT_LOG_S; what it came to is logged after that.
+  Raising an acknowledged alarm again is always logged at once.
+- One KITT LINK at a time keeps the log: it holds ``alarms.lock`` while it runs. A second window works from
+  memory, writes nothing, acknowledges nothing and says so. (The lock is SQLite's, because the viewer's modules may
+  not import fcntl; the system frees it when the program ends, however it ends.)
 - The wall clock is for display, the log and the 90 days only; every duration is monotonic (D-358).
 
 Python 3.11 compatible. Standard library only. No GTK.
@@ -37,13 +45,15 @@ import json
 import math
 import pathlib
 import re
+import sqlite3
 import time
 from dataclasses import dataclass, replace
-from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from services.pi_services import kitt_users as ku
 from services.pi_services import link_firmware as lfw
 from services.pi_services import link_occupancy as lo
+from services.pi_services import link_records as lrec
 from services.pi_services import link_schedule as lsc
 from services.pi_services import occupancy as oc
 from services.utils import kitt_time as kt
@@ -51,14 +61,15 @@ from services.utils import kitt_time as kt
 CRITICAL, WARNING, INFO = "critical", "warning", "info"
 ACTIVE, CLEARED, HAPPENED = "active", "cleared", "happened"
 TRUE, FALSE, UNKNOWN = "true", "false", "unknown"
-LOG_FILE, KEEP_DAYS, GRACE_S = "alarms.jsonl", 90, 10.0
+LOG_FILE, LOCK_FILE, KEEP_DAYS, GRACE_S = "alarms.jsonl", "alarms.lock", 90, 10.0
 
 LOG_VERSION = 1
 DRIVE_LOG = "supervised_drives.log"      # supervised_drive.DEFAULT_LOG's name (the viewer never imports the drive)
-REPEAT_LOG_S = 60.0                      # a repeated happening is logged at most this often
+REPEAT_LOG_S = 60.0                      # the same alarm is logged at most this often
 ASKED_S = 5.0                            # a banner or READY this soon after an open or a question is an answer
 AHEAD_S = 1.0                            # a monotonic stamp more than this ahead of now is not believed
 MAX_TEXT, MAX_NOTE, MAX_NAME, MAX_RAW = 400, 200, 80, 8
+MAX_PARTS = 64                           # raw entries kept of a condition (its blocks or reasons)
 MAX_IDENTS = 5000                        # idents remembered per kind of live line
 MAX_WAITING = 5000                       # log lines kept in memory while the log cannot be written
 DAY_S = 86400.0
@@ -74,6 +85,10 @@ ACK_DONE = "Acknowledged. Nothing on the layout was reset."
 ACK_NO_LOG = "Not acknowledged: the alarm log cannot be written."
 ACK_DEMO = "Demo or replay: nothing was recorded."
 ACK_NOTHING = "Not acknowledged: no alarm in the list is waiting for it."
+ACK_CHANGED = "Not acknowledged: it was raised again. Look at it first."
+ACK_ELSEWHERE = "Not acknowledged: another KITT LINK keeps the alarm log. Acknowledge there."
+KEPT_ELSEWHERE = ("Another KITT LINK keeps the alarm log. This one works from memory and records nothing: close one "
+                  "of them, then start the other again.")
 
 
 @dataclass(frozen=True)
@@ -131,8 +146,17 @@ KINDS: Dict[str, Kind] = {
                      "Read the reason. If a file cannot be written, the Pi's disk may be full.",
                      "the next good write or update", _ALARMS_DOC),
     "alarm-log": Kind(WARNING, "Alarm log not written",
-                      "The Pi's disk may be full. The list works from memory until KITT LINK closes.",
+                      "Read the reason: the Pi's disk may be full. The list works from memory until KITT LINK closes.",
                       "a write to the alarm log succeeds", "docs/kitt-link-alarms.md, 5"),
+    "log-damaged": Kind(WARNING, "A log is damaged or was not read whole",
+                        "An earlier alarm may be missing from the list. Check the layout by eye.",
+                        _ACK, "docs/kitt-link-alarms.md, 5"),
+    "stop-record": Kind(WARNING, "Stop record not known",
+                        "The stop buttons, hatches and lifts may have stopped something. Check the layout by eye.",
+                        "a new stop record", _ALARMS_DOC),
+    "estop-record": Kind(WARNING, "Emergency stop buttons not known",
+                         "KITT LINK cannot show whether a button is pressed. Look at the buttons.",
+                         "a new record of the buttons", _ALARMS_DOC),
     "stop": Kind(CRITICAL, "Layout stopped",
                  "Find out why before anything is reset. Reset only at the machine.",
                  "the stop is no longer reported", _ALARMS_DOC),
@@ -170,7 +194,7 @@ SEVERITIES = (CRITICAL, WARNING, INFO)
 _STATE_ORDER = {ACTIVE: 0, HAPPENED: 1, CLEARED: 2}
 # Read again from their own log at every start, so every one of their idents must be in the alarm log.
 _REREAD = frozenset({"stop-not-confirmed", "guardian"})
-_EVENTS = {"raised", "cleared", "happened", "ack"}
+_EVENTS = ("raised", "cleared", "happened", "ack")      # a tuple: a damaged line may hold a list here
 _GAVE_UP = "did not keep running"        # in mega_feed's link-down note after its last reset
 _NOT_CONFIRMED = re.compile(r"\bstop not confirmed\b", re.I)
 _READY = re.compile(r"READY(?: |$)")     # as link_sensors: a READY may be glued to a half line
@@ -229,6 +253,12 @@ class Alarm:
     ack_by: str = ""
     ack_note: str = ""
     ack_at: Optional[float] = None
+    raised_at: Optional[float] = None   # wall clock: the start of this occurrence (first_at: of the first one)
+    news: int = 1                    # changes with everything new; an acknowledgement is for what was shown
+
+    def __post_init__(self) -> None:
+        if self.raised_at is None:
+            self.raised_at = self.first_at
 
     @property
     def acked(self) -> bool:
@@ -325,7 +355,7 @@ def _occupancy(seen: Seen, now: float) -> List[Condition]:
                       " ".join(halt.reasons) if halt is not None else "", OCCUPANCY,
                       tuple(halt.reasons) if halt is not None else ()),
             Condition("occupancy-unknown", TRUE if unknown else gone, oc.unknown_line(report) if unknown else "",
-                      OCCUPANCY),
+                      OCCUPANCY, tuple(unknown)),
             Condition("occupancy-other", TRUE if other else gone, "; ".join(other), OCCUPANCY, tuple(other))]
 
 
@@ -340,25 +370,40 @@ def _temperature(seen: Seen, now: float) -> List[Condition]:
 
 def _link_log(seen: Seen, now: float) -> List[Condition]:
     problems = tuple(p for p in (seen.state.log_error, seen.occ_error) if p)
-    return [Condition("link-log", TRUE if problems else FALSE, "; ".join(problems), LINK)]
+    return [Condition("link-log", TRUE if problems else FALSE, "; ".join(problems), LINK, problems)]
 
 
-# (what works it out, whether it waits GRACE_S after KITT LINK starts)
-_SOURCES = ((_tracks, False), (_csb1_blind, True), (_mega_silent, True), (_mega_gave_up, False), (_firmware, False),
-            (_occupancy, False), (_temperature, True), (_link_log, False))
+def record_condition(key: str, what: str, record: lrec.Record) -> Condition:
+    """An alarm while a record that another program writes is there but cannot be used. Missing is no alarm: its
+    source is not built, and its own panel says so."""
+    bad = record.state in (lrec.STALE, lrec.DAMAGED)
+    return Condition(key, TRUE if bad else FALSE, f"{what} not known: {record.why}" if bad else "", LINK)
+
+
+# (what works it out, its name, whether it waits GRACE_S after KITT LINK starts)
+_SOURCES = ((_tracks, "the track alerts", False), (_csb1_blind, "the CSB1 link", True),
+            (_mega_silent, "the Mega link", True), (_mega_gave_up, "mega_feed's notes", False),
+            (_firmware, "the firmware check", False), (_occupancy, "the occupancy report", False),
+            (_temperature, "the Pi's temperature", True), (_link_log, "its own logs", False))
 
 
 def conditions(seen: Seen, now: float, started: float) -> List[Condition]:
     """Every condition KITT LINK can judge now. ``now`` and ``started`` (when KITT LINK started) are
-    time.monotonic(). A source that cannot be read gives no condition: its active alarms become unsure."""
+    time.monotonic(). A source that cannot be worked out is an alarm itself (``link-log``), and its own active
+    alarms become unsure."""
     waiting = now < started + GRACE_S
     out: List[Condition] = []
-    for source, graced in _SOURCES:
+    broken: List[str] = []
+    for source, name, graced in _SOURCES:
         try:
             found = source(seen, now)
-        except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError) as exc:
+            broken.append(f"KITT LINK could not work out {name} ({type(exc).__name__})")
             continue
         out += [replace(c, state=UNKNOWN) for c in found] if graced and waiting else found
+    if broken:
+        parts = tuple(broken) + tuple(p for c in out if c.key == "link-log" for p in c.raw)
+        out = [c for c in out if c.key != "link-log"] + [Condition("link-log", TRUE, "; ".join(parts), LINK, parts)]
     if waiting:
         # At a start the CSB1 link is not seen yet, and the occupancy engine warns about that too.
         out = [replace(c, state=UNKNOWN) if c.key == "occupancy-other" and c.state == TRUE
@@ -431,9 +476,12 @@ class EventReader:
         if line == "<X>":
             before = f". Last command seen before it: {self._last_tx}" if self._last_tx else ""
             return _happening("csb1-refused", event.ts, f"The CSB1 refused a command{before}", CSB1, (line,))
-        if line.startswith("<iDCC-EX") and lap_running is not False and not self._just(event, self._csb1_asked):
-            during = "while a lap ran" if lap_running else "and it is not known whether a lap ran"
-            return _happening("csb1-restart", event.ts, f"The CSB1 restarted {during}", CSB1, (line,))
+        if line.startswith("<iDCC-EX") and not self._just(event, self._csb1_asked):
+            # Also when no run is seen: a run that ended because of the restart can be gone before the next look.
+            during = ("while a lap or drive ran" if lap_running else "and it is not known whether a lap or drive ran"
+                      if lap_running is None else ". No lap or drive was seen running; another program may have been")
+            during = during if during.startswith(".") else " " + during
+            return _happening("csb1-restart", event.ts, f"The CSB1 restarted{during}", CSB1, (line,))
         return None
 
     def _mega(self, event) -> Optional[Happening]:
@@ -456,22 +504,30 @@ class EventReader:
         return None
 
 
-def _lines(path: pathlib.Path) -> List[str]:
-    """The file's lines, damaged bytes marked; none when it is missing or cannot be read."""
+def _damaged(name: str, text: str) -> Happening:
+    """A log that is damaged or not read whole. Its ident is its text, so it is raised once until that changes."""
+    return Happening(f"log-damaged:{name}", text, text, LINK, None)
+
+
+def _too_long(what: str) -> str:
+    return (f"The {what} is over {lrec.LOG_LIMIT // 1_000_000} MB. Only its newest part is read, so an earlier alarm "
+            "may be missing.")
+
+
+def _lines(path: pathlib.Path, what: str, out: List[Happening]) -> List[str]:
+    """The newest lines of a log, damaged bytes marked. What is not read is said in ``out``; a missing log has
+    no lines."""
     try:
-        return pathlib.Path(path).read_text(encoding="utf-8", errors="replace").split("\n")
-    except OSError:
+        text, cut = lrec.read_tail(path)
+    except FileNotFoundError:
         return []
-
-
-def _lap_results(path: pathlib.Path) -> List[Tuple[Optional[float], str]]:
-    """(when, result) for each supervised lap. link_schedule reads the log; a file with a damaged byte, which
-    it cannot read at all, is read line by line here so that an unconfirmed stop is not lost."""
-    try:
-        return [(run.when.timestamp(), run.result) for run in lsc.read_supervised(path)]
-    except ValueError:
-        found = (_LAP_RE.match(line.strip()) for line in _lines(path))
-        return [(_epoch(m.group(1), kt.VANCOUVER), m.group(2)) for m in found if m]
+    except OSError as exc:
+        out.append(_damaged(path.name, f"The {what} cannot be read ({type(exc).__name__}), so a stop that was not "
+                                       "confirmed may be missing."))
+        return []
+    if cut:
+        out.append(_damaged(path.name, _too_long(what)))
+    return text.split("\n")
 
 
 def log_happenings(data_dir, wall: Callable[[], float] = time.time) -> List[Happening]:
@@ -481,9 +537,13 @@ def log_happenings(data_dir, wall: Callable[[], float] = time.time) -> List[Happ
     if data_dir is None:
         return []
     folder = pathlib.Path(data_dir)
-    out = [_happening("stop-not-confirmed", at, f"Supervised lap: {result}", LAP)
-           for at, result in _lap_results(folder / lsc.SUPERVISED_LOG) if _NOT_CONFIRMED.search(result)]
-    for line in _lines(folder / DRIVE_LOG):
+    out: List[Happening] = []
+    for line in _lines(folder / lsc.SUPERVISED_LOG, LAP, out):
+        match = _LAP_RE.match(line.strip())
+        if match is not None and _NOT_CONFIRMED.search(match.group(2)):
+            out.append(_happening("stop-not-confirmed", _epoch(match.group(1), kt.VANCOUVER),
+                                  f"Supervised lap: {match.group(2)}", LAP, stamp=match.group(1)))
+    for line in _lines(folder / DRIVE_LOG, DRIVE, out):
         match = _DRIVE_RE.match(line.strip())
         if match is None:
             continue
@@ -513,6 +573,22 @@ def _clean_raw(raw: object) -> Tuple[str, ...]:
     if isinstance(raw, str):
         raw = (raw,)
     return tuple(_clean(r) for r in raw)[-MAX_RAW:] if isinstance(raw, (list, tuple)) else ()
+
+
+def _parts(raw: object) -> Tuple[str, ...]:
+    """A condition's raw entries. Of a very long list the number of the others is kept, so more is still news."""
+    raw = raw if isinstance(raw, (list, tuple)) else ()
+    if len(raw) > MAX_PARTS:
+        raw = [*raw[:MAX_PARTS - 1], f"and {len(raw) - MAX_PARTS + 1} more"]
+    return tuple(_clean(r) for r in raw)
+
+
+def _worse(row: "Alarm", text: str, raw: Tuple[str, ...]) -> bool:
+    """Whether an active alarm says something that it did not say before. The texts are not compared, because some
+    hold a running time; a track alert's raw line may hold a current, so there its text is compared."""
+    if row.key.startswith("track-overload"):
+        return text != row.text
+    return not set(raw) <= set(row.raw)
 
 
 @dataclass
@@ -547,12 +623,49 @@ class AlarmBook:
         self._changes = 0
         self._known: Dict[str, Dict[str, None]] = {}     # key -> idents already raised, oldest first
         self._logged: Dict[str, float] = {}              # key -> monotonic time its last happening was logged
+        self._changed: Dict[str, Tuple[float, str]] = {}   # key -> when "raised" or "cleared" was last logged, which
+        self._late: Dict[str, None] = {}                 # keys that changed since, to be logged after REPEAT_LOG_S
         self._waiting: List[dict] = []                   # log lines not written yet
         self._half_line = False                          # the log ends in the middle of a line
         self._damage = ""                                # what could not be read at the start
         self._write_error = ""
+        self._lock: Optional[sqlite3.Connection] = None  # held: this book alone writes the log
         if self._path is not None:
-            self._load()
+            self._write_error = self._hold_lock()
+            try:
+                self._load()
+            except Exception as exc:     # whatever is in the file, KITT LINK opens and says that it was not read
+                self._rows.clear()
+                self._damage = self._unread(exc)
+
+    def _hold_lock(self) -> str:
+        """Hold the log's lock as long as this book lives: "" or why not."""
+        lock = None
+        try:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            lock = sqlite3.connect(self._path.with_name(LOCK_FILE), timeout=0, isolation_level=None)
+            lock.execute("BEGIN EXCLUSIVE")
+        except (OSError, sqlite3.Error) as exc:
+            if lock is not None:
+                lock.close()
+            return KEPT_ELSEWHERE if "locked" in str(exc) else f"The alarm log cannot be locked ({exc})."
+        self._lock = lock
+        return ""
+
+    def close(self) -> None:
+        """Log what still waits and let another KITT LINK keep the log. Nothing is written after this."""
+        if self._lock is None:
+            return
+        for key in list(self._late):
+            self._settle(key)
+        if self._waiting and self._write(self._waiting):
+            self._waiting.clear()
+        self._lock.close()
+        self._lock, self._write_error = None, "The alarm log is closed."
+
+    @staticmethod
+    def _unread(exc: Exception) -> str:
+        return f"The alarm log cannot be read ({type(exc).__name__}), so earlier alarms are not known."
 
     @property
     def problem(self) -> str:
@@ -583,9 +696,12 @@ class AlarmBook:
         if row is None:
             self._rows[key] = Alarm(key, severity, state, text, source, at, at, 1, raw)
         else:
+            if row.state != ACTIVE:                      # an active alarm that got worse goes on
+                row.raised_at = at
             row.severity, row.state, row.text, row.source, row.last_at = severity, state, text, source, at
             row.raw = (row.raw + raw)[-MAX_RAW:] if state == HAPPENED else raw
             row.count += 1
+            row.news += 1
             row.unsure, row.ack_by, row.ack_note, row.ack_at = False, "", "", None
         self._touch(key)
 
@@ -607,11 +723,11 @@ class AlarmBook:
     # the log
     def _load(self) -> None:
         try:
-            text = self._path.read_text(encoding="utf-8", errors="replace")
+            text, cut = lrec.read_tail(self._path)
         except FileNotFoundError:
             return
         except OSError as exc:
-            self._damage = f"The alarm log cannot be read ({type(exc).__name__}), so earlier alarms are not known."
+            self._damage = self._unread(exc)
             return
         self._half_line = bool(text) and not text.endswith("\n")
         lines = [_parse(line) for line in text.split("\n") if line.strip()]
@@ -624,12 +740,19 @@ class AlarmBook:
         if damaged:
             self._damage = (f"{damaged} line{'s' if damaged != 1 else ''} of the alarm log cannot be read: "
                             "an alarm may be missing.")
-        self._trim(lines)
+        if cut:                                          # not trimmed: the part that was not read must stay
+            self._damage = " ".join(p for p in (_too_long("alarm log"), self._damage) if p)
+        elif self._lock is not None:
+            self._trim(lines)
 
     def _replay(self, record: dict, at: Optional[float]) -> None:
         key, event = _clean(record["key"]), record["ev"]
         if event == "ack":
-            if key in self._rows:
+            row = self._rows.get(key)
+            if row is not None:
+                if row.state == ACTIVE and isinstance(record.get("raw"), list):
+                    row.raw = _parts(record["raw"])      # what was seen, which may be more than was first raised
+                    row.text = _clean(record.get("text")) or row.text
                 self._ack(key, _clean(record.get("by"), MAX_NAME), _clean(record.get("note"), MAX_NOTE), at)
             return
         if event == "cleared" and key in self._rows:
@@ -638,8 +761,9 @@ class AlarmBook:
             return
         severity = record.get("sev") if record.get("sev") in SEVERITIES else kind_of(key).severity
         state = {"raised": ACTIVE, "cleared": CLEARED, "happened": HAPPENED}[event]
+        raw = _clean_raw(record.get("raw")) if event == "happened" else _parts(record.get("raw"))
         self._raise(key, state, severity, _clean(record.get("text")) or kind_of(key).title,
-                    _clean(record.get("source"), MAX_NAME), _clean_raw(record.get("raw")), at)
+                    _clean(record.get("source"), MAX_NAME), raw, at)
         if event == "happened" and isinstance(record.get("ident"), str):
             self._know(key, record["ident"])
 
@@ -690,6 +814,8 @@ class AlarmBook:
 
     def _write(self, records: Sequence[dict]) -> bool:
         """All of ``records`` in the log, or none of them."""
+        if self._lock is None:
+            return False
         try:
             if self._half_line:                          # do not join a new line to a damaged one
                 with open(self._path, "a", encoding="utf-8") as fh:
@@ -703,9 +829,27 @@ class AlarmBook:
         return True
 
     def _log(self, record: dict) -> None:
-        if self._path is not None:
+        if self._lock is not None:
             self._waiting.append(record)
             del self._waiting[:-MAX_WAITING]
+
+    def _log_change(self, key: str, at_once: bool = False) -> None:
+        """Log that an alarm was raised or cleared, now or, soon after its last such line, a little later."""
+        mono, (last, _event) = self._mono(), self._changed.get(key, (None, ""))
+        if not at_once and last is not None and 0 <= mono - last < REPEAT_LOG_S:
+            self._late[key] = None
+        else:
+            self._settle(key)
+
+    def _settle(self, key: str) -> None:
+        """Log what the alarm's changes since its last line came to: one line, or two when it went and came back."""
+        row = self._rows[key]
+        event, other = ("raised", "cleared") if row.state == ACTIVE else ("cleared", "raised")
+        if key in self._late and self._changed[key][1] == event:
+            self._log(self._record(other, key))
+        self._log(self._record(event, key))
+        self._late.pop(key, None)
+        self._changed[key] = (self._mono(), event)
 
     def _flush(self) -> None:
         """Write what waits. While that fails the ``alarm-log`` alarm is active; it clears on a good write."""
@@ -715,7 +859,7 @@ class AlarmBook:
             self._waiting.clear()
         row = self._rows.get("alarm-log")
         active = row is not None and row.state == ACTIVE
-        if self._write_error and active:
+        if self._write_error and active and not (row.acked and row.text != self._write_error):
             row.text, row.last_at, row.unsure = self._write_error, self._wall(), False
         elif self._write_error:
             self._raise("alarm-log", ACTIVE, kind_of("alarm-log").severity, self._write_error, LINK, (), self._wall())
@@ -727,6 +871,8 @@ class AlarmBook:
     def update(self, conditions: Iterable[Condition], happenings: Iterable[Happening] = ()) -> None:
         """Apply what was seen now. Call it about once a second, also with nothing new."""
         now = self._wall()
+        if self._damage:
+            happenings = [_damaged("alarms", self._damage), *happenings]
         found: Dict[str, Condition] = {}
         for c in conditions:
             key = _clean(c.key)
@@ -740,21 +886,25 @@ class AlarmBook:
             row = self._rows.get(key)
             active = row is not None and row.state == ACTIVE
             if c.state == TRUE:
-                text, source = _clean(c.text) or kind_of(key).title, _clean(c.source, MAX_NAME)
-                if active:
-                    row.text, row.source, row.raw = text, source, _clean_raw(c.raw)
+                text, source, raw = _clean(c.text) or kind_of(key).title, _clean(c.source, MAX_NAME), _parts(c.raw)
+                worse, acked = active and _worse(row, text, raw), row is not None and row.acked
+                if active and not (worse and acked):
+                    row.text, row.source, row.raw = text, source, raw
                     row.last_at, row.unsure = now, False
-                else:
-                    self._raise(key, ACTIVE, kind_of(key).severity, text, source, _clean_raw(c.raw), now)
-                    self._log(self._record("raised", key))
+                    row.news += worse
+                else:                                    # new, or worse than what somebody acknowledged
+                    self._raise(key, ACTIVE, kind_of(key).severity, text, source, raw, now)
+                    self._log_change(key, at_once=acked)
             elif active and c.state == FALSE:
                 self._clear(key)
-                self._log(self._record("cleared", key))
+                self._log_change(key)
         for key, row in self._rows.items():
             if row.state == ACTIVE and key != "alarm-log" and (key not in found or found[key].state == UNKNOWN):
                 row.unsure = True
         for h in happenings:
             self._happened(h, now)
+        for key in list(self._late):
+            self._log_change(key)
         self._flush()
 
     def _happened(self, h: Happening, now: float) -> None:
@@ -772,16 +922,26 @@ class AlarmBook:
             self._logged[key] = mono
             self._log(self._record("happened", key, at, ident, raw=raw))
 
-    def acknowledge(self, keys: Iterable[str], by: str, note: str, refused: Callable[[str], str]) -> Tuple[bool, str]:
-        """Mark alarms as seen by ``by``. Logged first, or not done. It changes this list only: nothing on the
-        layout is reset, and an active alarm stays active. ``refused`` is asked just before the write (the
-        session's may_output: a remote session is view only) and returns why not, or ""."""
+    def acknowledge(self, shown: Mapping[str, int], by: str, note: str,
+                    refused: Callable[[str], str]) -> Tuple[bool, str]:
+        """Mark alarms as seen by ``by``. ``shown``: each alarm's key and its ``news`` when the person saw it
+        (to_acknowledge); one that has changed since is left alone. Logged first, or not done. It changes this list
+        only: nothing on the layout is reset, and an active alarm stays active. ``refused`` is asked just before the
+        write (the session's may_output: a remote session is view only) and returns why not, or ""."""
         if self._path is None:
             return False, ACK_DEMO
-        wanted = {_clean(k) for k in ([keys] if isinstance(keys, str) else keys)}
-        rows = [k for k, row in self._rows.items() if k in wanted and not row.acked]
-        if not rows:
+        if self._lock is None:
+            return False, ACK_ELSEWHERE if self._write_error == KEPT_ELSEWHERE else ACK_NO_LOG
+        wanted = {_clean(k): news for k, news in shown.items()}
+        waiting = [k for k, row in self._rows.items() if k in wanted and not row.acked]
+        if not waiting:
             return False, ACK_NOTHING
+        rows = [k for k in waiting if self._rows[k].news == wanted[k]]
+        if not rows:
+            return False, ACK_CHANGED
+        for key in rows:
+            if key in self._late:
+                self._settle(key)                        # before the acknowledgement in the log, as it was
         by, note, at = _clean(by, MAX_NAME) or "not known", _clean(note, MAX_NOTE), self._wall()
         records = [self._record("ack", key, at, by=by, note=note) for key in rows]
         why = refused("acknowledge an alarm")
@@ -793,7 +953,8 @@ class AlarmBook:
         self._waiting.clear()
         for key in rows:
             self._ack(key, by, note, at)
-        return True, ACK_DONE
+        left = len(waiting) - len(rows)
+        return True, ACK_DONE + (f" {left} not acknowledged: raised again. Look first." if left else "")
 
 
 # -- what the window shows -----------------------------------------------------------------------
@@ -849,6 +1010,8 @@ def detail(alarm: Alarm, now: Optional[dt.datetime] = None) -> List[Tuple[str, s
               (f"Source: {alarm.source or 'not known'} · First seen: {time_text(alarm.first_at, now)} · "
                f"Last seen: {time_text(alarm.last_at, now)} · Raised {alarm.count} "
                f"time{'s' if alarm.count != 1 else ''}", "dim")]
+    if alarm.raised_at != alarm.first_at:
+        lines.append((f"This time since: {time_text(alarm.raised_at, now)}", "dim"))
     if alarm.raw:
         lines.append((f"Seen: {' · '.join(alarm.raw)}", "dim"))
     if kind.clears != _ACK:
@@ -878,11 +1041,11 @@ def cells(alarm: Alarm, now: Optional[dt.datetime] = None) -> Tuple[Tuple[str, .
             table_time(alarm.last_at, now), str(alarm.count)), role
 
 
-def to_acknowledge(rows: Sequence[Alarm], picked: Iterable[str]) -> List[str]:
-    """The keys the Acknowledge button would mark: the picked rows, or every row shown when none is picked,
-    without those already acknowledged."""
+def to_acknowledge(rows: Sequence[Alarm], picked: Iterable[str]) -> Dict[str, int]:
+    """What the Acknowledge button would mark, as AlarmBook.acknowledge wants it: the picked rows, or every row
+    shown when none is picked, without those already acknowledged."""
     picked = set(picked)
-    return [a.key for a in rows if not a.acked and (not picked or a.key in picked)]
+    return {a.key: a.news for a in rows if not a.acked and (not picked or a.key in picked)}
 
 
 def demo_alarms() -> List[Alarm]:

@@ -60,6 +60,7 @@ NO_WAY_BACK = "how a can gets back to the fridge is not designed."
 LOADED = f"Loaded: {NO_WAY_BACK}"
 MAY_BE_LOADED = f"May be loaded: {NO_WAY_BACK}"        # released mid-order: nobody knows until someone looks
 ADMIN_OFF = "Admin mode is off: nothing was changed."
+DEMO_ORDERS = "Demo: nothing was recorded. Orders are off while the made-up panels are shown."
 DEMO_NOT_RECORDED = "Demo or replay: nothing was recorded."
 DEMO_HEADING = "DEMO DATA, NOT REAL · "
 AUDIT_EVENT = "beer place switched"
@@ -330,7 +331,10 @@ class Clock:
 
 def _number(value: object) -> Optional[float]:
     """A finite number, or None for anything else."""
-    return float(value) if type(value) in (int, float) and math.isfinite(value) else None
+    try:
+        return float(value) if type(value) in (int, float) and math.isfinite(value) else None
+    except OverflowError:                         # a whole number too large for a float
+        return None
 
 
 def scale_text(seconds: float) -> str:

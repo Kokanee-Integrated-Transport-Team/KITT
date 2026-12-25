@@ -252,6 +252,13 @@ def read_estops(data_dir: Optional[pathlib.Path], now: float, boot: Optional[str
     return rec.read_record(pathlib.Path(data_dir) / ESTOP_FILE, now, ESTOP_LIMIT_S, boot)
 
 
+def checked(record: rec.Record) -> rec.Record:
+    """A record without its circuits says nothing about the buttons: DAMAGED."""
+    if record.state in (rec.FRESH, rec.STALE) and not isinstance(record.data.get("circuits"), dict):
+        return rec.Record(rec.DAMAGED, {}, "the record lists no circuits")
+    return record
+
+
 def _button_text(record: rec.Record, circuit: str, tags: Tuple[str, ...]) -> Tuple[str, str]:
     if record.state == rec.MISSING:
         return "source not built", "dim"

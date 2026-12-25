@@ -8,7 +8,7 @@ compatible. Needs PyGObject with GTK 3 (``alarms_tab_class()`` imports it).
 from __future__ import annotations
 
 import html
-from typing import Callable, List, Sequence, Tuple
+from typing import Callable, Dict, List, Sequence, Tuple
 
 from services.pi_services import link_alarms as la
 
@@ -55,10 +55,10 @@ def alarms_tab_class():
         return label
 
     class AlarmsTab(Gtk.Box):
-        """The whole tab. ``on_ack(keys, note)`` acknowledges and returns (done, message). ``demo``: the
-        heading says that the data is made up."""
+        """The whole tab. ``on_ack(shown, note)`` acknowledges and returns (done, message); ``shown`` is
+        link_alarms.to_acknowledge. ``demo``: the heading says that the data is made up."""
 
-        def __init__(self, on_ack: Callable[[List[str], str], Tuple[bool, str]], demo: bool = False) -> None:
+        def __init__(self, on_ack: Callable[[Dict[str, int], str], Tuple[bool, str]], demo: bool = False) -> None:
             super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6)
             self.set_border_width(8)
             self._on_ack = on_ack
@@ -187,7 +187,9 @@ def alarms_tab_class():
             self.ack_button.set_sensitive(bool(la.to_acknowledge(self._rows, picked)))
 
         def _acknowledge(self) -> None:
-            keys = la.to_acknowledge(self._rows, self._picked())      # fixed before the dialog opens
+            # Fixed before the dialog opens: what arrives while it is open has not been seen, and is left alone.
+            shown = la.to_acknowledge(self._rows, self._picked())
+            keys = list(shown)
             if not keys:
                 return
             names = "\n".join(la.kind_of(key).title for key in keys[:10])
@@ -206,7 +208,7 @@ def alarms_tab_class():
             answer, text = dialog.run(), note.get_text()
             dialog.destroy()
             if answer == Gtk.ResponseType.OK:
-                done, message = self._on_ack(keys, text)
+                done, message = self._on_ack(shown, text)
                 self.result.set_markup(_span(message, "info" if done else "bad"))
 
     _CLASS = AlarmsTab

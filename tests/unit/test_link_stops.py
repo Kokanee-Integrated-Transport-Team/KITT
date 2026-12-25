@@ -24,7 +24,7 @@ class FakeAlarm:
     """The fields of link_alarms.Alarm that the panel reads."""
     key: str
     state: str = "active"
-    first_at: Optional[float] = 1_798_185_600.0        # 2026-12-25 08:00:00 UTC
+    raised_at: Optional[float] = 1_798_185_600.0        # 2026-12-25 08:00:00 UTC
     unsure: bool = False
     ack_by: str = ""
     ack_at: Optional[float] = None
@@ -180,7 +180,7 @@ class EntryTests(unittest.TestCase):
             view = look(rec=record(stop(since=since), calls=[call(at=since)]))
             self.assertIn("not known", text(view))
         for at in (float("nan"), float("inf"), 1e300, 10 ** 400, -1e300, "x", None, True):
-            self.assertEqual(look([FakeAlarm("guardian", "happened", first_at=at)]).stops[0].since, "")
+            self.assertEqual(look([FakeAlarm("guardian", "happened", raised_at=at)]).stops[0].since, "")
 
     def test_long_names_and_control_signs(self) -> None:
         place = "Wall\nlift\u202e \x1b[31m\ud800" + "x" * 5000
@@ -257,7 +257,7 @@ class BannerTests(unittest.TestCase):
         view = look([FakeAlarm("guardian", "happened")])
         self.assertEqual(ls.banner(view), (
             "STOP NOT CONFIRMED: TRAIN · First step: Pull track power by hand and check the train.", "alert"))
-        both = look([FakeAlarm("track-overload:A"), FakeAlarm("guardian", "happened", first_at=1_798_189_200.0)])
+        both = look([FakeAlarm("track-overload:A"), FakeAlarm("guardian", "happened", raised_at=1_798_189_200.0)])
         self.assertTrue(ls.banner(both)[0].endswith("and 1 more, STOP NOT CONFIRMED"))
 
     def test_unsure_and_ended_alarms_are_not_called_stopped(self) -> None:

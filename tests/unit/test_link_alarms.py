@@ -12,6 +12,7 @@ from unittest import mock
 
 from services.pi_services import link_alarms as la
 from services.pi_services import link_monitor as lm
+from services.pi_services import link_records as lrec
 from services.pi_services import occupancy as oc
 from services.pi_services import pi_temp_bar as ptb
 from services.utils import kitt_time as kt
@@ -29,6 +30,12 @@ RESET = "the Mega has been silent for 3 s: lamp letters held, resetting it (DTR)
 
 def allowed(_what: str) -> str:
     return ""
+
+
+def ack(book, keys, by, note, refused):
+    """Acknowledge ``keys`` as they are in the list now."""
+    news = {a.key: a.news for a in book.history()}
+    return book.acknowledge({k: news.get(k, 1) for k in keys}, by, note, refused)
 
 
 def feed(state, link, direction, line="", note="", mono=NOW, history=False):
@@ -72,8 +79,17 @@ class TempCase(unittest.TestCase):
         self.dir = pathlib.Path(folder.name)
         self.log = self.dir / la.LOG_FILE
         self.clock = Clock()
+        self.open = None
+        self.addCleanup(lambda: self.open and self.open.close())
 
     def book(self):
+        """KITT LINK started again: the book before this one is closed, because only one may keep the log."""
+        if self.open is not None:
+            self.open.close()
+        self.open = self.other_book()
+        return self.open
+
+    def other_book(self):
         return la.AlarmBook(self.dir, wall=lambda: self.clock.wall, mono=lambda: self.clock.mono)
 
     def records(self):
@@ -212,9 +228,10 @@ class ConditionTests(unittest.TestCase):
         state.log_error = "log not written: full"
         self.assertEqual(states(seen(state))["link-log"], la.TRUE)
 
-    def test_a_source_that_cannot_be_read_gives_no_condition(self):
+    def test_a_source_that_cannot_be_worked_out_is_an_alarm(self):
         self.assertEqual(states(seen(types.SimpleNamespace(), report=report())),
-                         {"occupancy-halt": la.FALSE, "occupancy-unknown": la.FALSE, "occupancy-other": la.FALSE,
+                         {"link-log": la.TRUE,
+                          "occupancy-halt": la.FALSE, "occupancy-unknown": la.FALSE, "occupancy-other": la.FALSE,
                           "pi-hot": la.UNKNOWN, "pi-critical": la.UNKNOWN, "pi-temp-unknown": la.TRUE})
 
     def test_every_key_has_a_kind(self):
@@ -250,8 +267,10 @@ class EventTests(unittest.TestCase):
 
     def test_a_restart_counts_only_when_it_was_not_expected(self):
         banner = ("csb1", "rx", FLASHED, "", NOW)
-        self.assertEqual(self.read(banner, lap=False), [])
-        self.assertEqual(self.read(banner, lap=None), ["csb1-restart"])
+        for lap, words in ((True, "restarted while a lap or drive ran"), (None, "it is not known whether"),
+                           (False, "restarted. No lap or drive was seen running")):
+            self.assertEqual(self.read(banner, lap=lap), ["csb1-restart"])
+            self.assertIn(words, la.EventReader().read(feed(lm.MonitorState(), *banner[:3]), lap)[0].text)
         for before in (("csb1", "open", "", ""), ("csb1", "tx", "<s>", "")):
             self.assertEqual(self.read(before + (NOW - 4.9,), banner), [])
             self.assertEqual(self.read(before + (NOW - 5.0,), banner), ["csb1-restart"])
@@ -283,6 +302,15 @@ class EventTests(unittest.TestCase):
         self.assertIn("3 lines were", found[0].text)
         self.assertEqual(reader.read(lm.MonitorState(), None), [])      # another state: starts again
         self.assertEqual(reader.seq, 0)
+
+
+class RecordConditionTests(unittest.TestCase):
+    def test_a_record_that_cannot_be_used_is_an_alarm(self):
+        for state, wanted in ((lrec.FRESH, la.FALSE), (lrec.MISSING, la.FALSE), (lrec.STALE, la.TRUE),
+                              (lrec.DAMAGED, la.TRUE)):
+            found = la.record_condition("stop-record", "Stop buttons", lrec.Record(state, {}, "last record 20 s ago"))
+            self.assertEqual(found.state, wanted, state)
+        self.assertEqual(found.text, "Stop buttons not known: last record 20 s ago")
 
 
 class LogHappeningTests(TempCase):
@@ -321,6 +349,21 @@ class LogHappeningTests(TempCase):
         self.put([self.LAP.format(self.stamp(d), "stop not confirmed") for d in (91, 89, -1)])
         self.assertEqual(len(self.read()), 2)
 
+    def test_a_log_that_is_not_read_whole_is_an_alarm(self):
+        self.put([self.LAP.format(self.stamp(d), "stop not confirmed") for d in (4, 3, 2)])
+        with mock.patch.object(lrec, "read_tail", lambda path: (path.read_text(encoding="utf-8"), True)):
+            found = self.read()
+        self.assertEqual({h.key for h in found}, {"stop-not-confirmed", "log-damaged:supervised_laps.log",
+                                                  "log-damaged:supervised_drives.log"})
+        with mock.patch.object(lrec, "read_tail", side_effect=PermissionError()):
+            found = self.read()
+        self.assertEqual(len(found), 2)
+        self.assertIn("The supervised lap log cannot be read (PermissionError)", found[0].text)
+        book = self.book()
+        for _ in range(3):
+            book.update([], found)                     # the same fault every 5 s is one alarm, raised once
+        self.assertEqual({a.count for a in book.alarms()}, {1})
+
     def test_a_damaged_byte_does_not_hide_a_stop(self):
         text = self.LAP.format(self.stamp(), "stop not confirmed").encode() + b"\n\xff\xfe\x00 damaged\n"
         (self.dir / "supervised_laps.log").write_bytes(text)
@@ -332,7 +375,7 @@ class LogHappeningTests(TempCase):
         self.put([self.LAP.format(self.stamp(d), "stop not confirmed") for d in (3, 2)])
         book = self.book()
         book.update([], self.read())
-        book.acknowledge(["stop-not-confirmed"], "Pat", "", allowed)
+        ack(book, ["stop-not-confirmed"], "Pat", "", allowed)
         book = self.book()
         book.update([], self.read())
         self.assertEqual(book.alarms(), [])
@@ -344,7 +387,7 @@ class LogHappeningTests(TempCase):
             book.update([], self.read())
             book.update([], self.read())
             self.assertEqual([(a.state, a.count) for a in book.alarms()], [(la.HAPPENED, 3)])
-        self.assertTrue(book.acknowledge(["stop-not-confirmed"], "Pat", "", allowed)[0])
+        self.assertTrue(ack(book, ["stop-not-confirmed"], "Pat", "", allowed)[0])
         for years in (0, 1, -1, 0):                    # the wall clock is wrong and comes back
             self.clock.wall = WALL + years * YEAR
             book = self.book()
@@ -372,7 +415,7 @@ class BookTests(TempCase):
         alarm = self.only(book)
         self.assertEqual((alarm.state, alarm.count, alarm.text, alarm.first_at, alarm.last_at, alarm.severity),
                          (la.ACTIVE, 1, "still so", WALL, WALL + 5, la.WARNING))
-        self.assertEqual(book.acknowledge([self.KEY], "Pat", "seen it", allowed), (True, la.ACK_DONE))
+        self.assertEqual(ack(book, [self.KEY], "Pat", "seen it", allowed), (True, la.ACK_DONE))
         self.assertTrue(self.only(book).acked)
         self.assertEqual(self.only(book).state, la.ACTIVE)      # acknowledged is not cleared
         book.update(one(self.KEY, la.FALSE))
@@ -402,8 +445,102 @@ class BookTests(TempCase):
         book.update(one(self.KEY, la.TRUE))
         book.update(one(self.KEY, la.FALSE))
         self.assertEqual(self.only(book).state, la.CLEARED)
-        book.acknowledge([self.KEY], "Pat", "", allowed)
+        ack(book, [self.KEY], "Pat", "", allowed)
         self.assertEqual(book.alarms(), [])
+
+    # an acknowledged alarm that gets worse
+    def test_something_new_ends_the_acknowledgement(self):
+        def blocks(*names):
+            found = la.conditions(seen(report=report([(b, oc.UNKNOWN) for b in names])), NOW, STARTED)
+            return [c for c in found if c.key == "occupancy-unknown"]
+
+        book = self.book()
+        book.update(blocks("B5"))
+        ack(book, ["occupancy-unknown"], "Pat", "", allowed)
+        book.update(blocks("B5"))
+        self.assertTrue(self.only(book).acked)
+        self.clock.wall += 60
+        book.update(blocks("B5", "B6"))
+        alarm = self.only(book)
+        self.assertEqual((alarm.acked, alarm.count, alarm.raised_at), (False, 2, WALL))   # it went on all the time
+        self.assertEqual(la.header(book.alarms(), False), ("⚠ 1 ALARM", "warn"))
+        self.assertEqual([r["ev"] for r in self.records()], ["raised", "ack", "raised"])
+        ack(book, ["occupancy-unknown"], "Pat", "", allowed)
+        book.update(blocks("B6"))
+        self.assertTrue(self.only(book).acked)                                            # less is no news
+        for names, acked in ((("B5", "B6"), True), (("B5", "B6", "B1"), False)):          # also after a restart
+            book = self.book()
+            book.update(blocks(*names))
+            self.assertEqual(self.only(book).acked, acked, names)
+
+    def test_what_was_acknowledged_comes_back_after_a_restart(self):
+        def cond(*raw):
+            return [la.Condition("occupancy-other", la.TRUE, "; ".join(raw), "s", raw)]
+
+        book = self.book()
+        book.update(cond("a"))
+        book.update(cond("a", "b"))                    # worse before anybody acknowledged it
+        ack(book, ["occupancy-other"], "Pat", "", allowed)
+        book = self.book()
+        book.update(cond("a", "b"))
+        self.assertTrue(self.only(book).acked)
+        book.update(cond("a", "b", "Train 6313 lost in B3"))
+        self.assertFalse(self.only(book).acked)
+
+    def test_a_running_time_or_current_is_no_news(self):
+        book = self.book()
+        silent, short = "mega-silent", "track-overload:A"
+        book.update(one(silent, la.TRUE, "silent for 6 s") + one(short, la.TRUE, "Track A: OVERLOAD"))
+        ack(book, [silent, short], "Pat", "", allowed)
+        book.update(one(silent, la.TRUE, "silent for 7 s")
+                    + [la.Condition(short, la.TRUE, "Track A: OVERLOAD", "s", ("another line",))])
+        self.assertTrue(all(a.acked for a in book.alarms()))
+
+    def test_more_entries_than_are_kept(self):
+        def cond(n):
+            return [la.Condition("occupancy-unknown", la.TRUE, "t", "s", tuple(f"B{i}" for i in range(n)))]
+
+        book = self.book()
+        book.update(cond(100))
+        self.assertEqual((len(self.only(book).raw), self.only(book).raw[-1]), (la.MAX_PARTS, "and 37 more"))
+        ack(book, ["occupancy-unknown"], "Pat", "", allowed)
+        book.update(cond(100))
+        self.assertTrue(self.only(book).acked)
+        book.update(cond(101))
+        self.assertFalse(self.only(book).acked)
+
+    def test_what_came_after_the_list_was_shown_is_not_acknowledged(self):
+        book = self.book()
+        book.update(one(self.KEY, la.TRUE), [happening(1, "stop-not-confirmed")])
+        shown = la.to_acknowledge(book.alarms(), ["stop-not-confirmed"])                  # the question opens
+        book.update(one(self.KEY, la.TRUE), [happening(2, "stop-not-confirmed")])         # another train
+        self.assertEqual(book.acknowledge(shown, "Pat", "", allowed), (False, la.ACK_CHANGED))
+        self.assertFalse(any(a.acked for a in book.alarms()))
+        done, message = book.acknowledge({**shown, self.KEY: 1}, "Pat", "", allowed)
+        self.assertEqual((done, message), (True, f"{la.ACK_DONE} 1 not acknowledged: raised again. Look first."))
+        self.assertEqual({a.key: a.acked for a in book.alarms()}, {self.KEY: True, "stop-not-confirmed": False})
+        shown = la.to_acknowledge(book.alarms(), ())
+        self.assertEqual(list(shown), ["stop-not-confirmed"])
+        self.assertTrue(book.acknowledge(shown, "Pat", "", allowed)[0])
+
+    def test_worse_while_the_question_is_open(self):
+        book = self.book()
+        book.update([la.Condition("occupancy-halt", la.TRUE, "a", "s", ("a",))])
+        shown = la.to_acknowledge(book.alarms(), ())
+        book.update([la.Condition("occupancy-halt", la.TRUE, "a b", "s", ("a", "b"))])
+        self.assertEqual(book.acknowledge(shown, "Pat", "", allowed), (False, la.ACK_CHANGED))
+
+    def test_the_start_of_this_occurrence(self):
+        book = self.book()
+        book.update(one("track-overload:A", la.TRUE), [happening(1, "guardian")])
+        book.update(one("track-overload:A", la.FALSE))
+        ack(book, ["track-overload:A", "guardian"], "Pat", "", allowed)
+        self.clock.wall, self.clock.mono = WALL + 50 * DAY, NOW + 50 * DAY
+        book.update(one("track-overload:A", la.TRUE), [happening(2, "guardian", self.clock.wall)])
+        for book in (book, self.book()):                                                  # also from the log
+            for alarm in book.alarms():
+                self.assertEqual((alarm.first_at, alarm.raised_at), (WALL, WALL + 50 * DAY), alarm.key)
+                self.assertIn("This time since:", "\n".join(t for t, _ in la.detail(alarm)))
 
     def test_the_same_key_twice(self):
         book = self.book()
@@ -423,7 +560,7 @@ class BookTests(TempCase):
         book.update([], [happening(3)])
         self.assertEqual([r["ident"] for r in self.records()], ["ident 1", "ident 3"])
         self.assertEqual(self.records()[1]["raw"], ["raw 3"])
-        book.acknowledge(["csb1-refused"], "Pat", "", allowed)
+        ack(book, ["csb1-refused"], "Pat", "", allowed)
         book.update([], [happening(4)])                         # after an acknowledgement: logged at once
         self.assertFalse(self.only(self.book()).acked)
 
@@ -436,7 +573,7 @@ class BookTests(TempCase):
         book = self.book()
         book.update(one("mega-silent", la.TRUE) + one("track-overload:A", la.TRUE) + one(self.KEY, la.TRUE),
                     [happening(1, "mega-byte"), happening(2, "guardian")])
-        book.acknowledge([self.KEY], "Pat", "", allowed)
+        ack(book, [self.KEY], "Pat", "", allowed)
         self.assertEqual([a.key for a in book.alarms()],
                          ["track-overload:A", "guardian", "mega-silent", self.KEY, "mega-byte"])
 
@@ -452,20 +589,20 @@ class BookTests(TempCase):
         book.update(one(self.KEY, la.TRUE))
         before = self.log.read_bytes()
         remote = "KITT LINK runs in a remote session: view only."
-        self.assertEqual(book.acknowledge([self.KEY], "Pat", "", lambda what: remote), (False, remote))
-        self.assertEqual(book.acknowledge(["no-such"], "Pat", "", allowed), (False, la.ACK_NOTHING))
-        self.assertEqual(book.acknowledge([], "Pat", "", allowed), (False, la.ACK_NOTHING))
+        self.assertEqual(ack(book, [self.KEY], "Pat", "", lambda what: remote), (False, remote))
+        self.assertEqual(ack(book, ["no-such"], "Pat", "", allowed), (False, la.ACK_NOTHING))
+        self.assertEqual(ack(book, [], "Pat", "", allowed), (False, la.ACK_NOTHING))
         self.assertFalse(self.only(book).acked)
         self.assertEqual(self.log.read_bytes(), before)
-        self.assertTrue(book.acknowledge([self.KEY, "no-such"], "", "", allowed)[0])
+        self.assertTrue(ack(book, [self.KEY, "no-such"], "", "", allowed)[0])
         self.assertEqual(self.only(book).ack_by, "not known")
-        self.assertEqual(book.acknowledge([self.KEY], "Sam", "", allowed), (False, la.ACK_NOTHING))
+        self.assertEqual(ack(book, [self.KEY], "Sam", "", allowed), (False, la.ACK_NOTHING))
 
     def test_demo_and_replay_write_nothing(self):
         book = la.AlarmBook(None)
         book.update(one(self.KEY, la.TRUE), [happening(1)])
         self.assertEqual(len(book.alarms()), 2)
-        self.assertEqual(book.acknowledge([self.KEY], "Pat", "", allowed), (False, la.ACK_DEMO))
+        self.assertEqual(ack(book, [self.KEY], "Pat", "", allowed), (False, la.ACK_DEMO))
         self.assertEqual((list(self.dir.iterdir()), book.problem), ([], ""))
 
     # a restart
@@ -473,7 +610,7 @@ class BookTests(TempCase):
         book = self.book()
         book.update(one(self.KEY, la.TRUE) + one("mega-silent", la.TRUE), [happening(1)])
         book.update(one(self.KEY, la.TRUE) + one("mega-silent", la.FALSE))
-        book.acknowledge([self.KEY], "Pat", "a note", allowed)
+        ack(book, [self.KEY], "Pat", "a note", allowed)
         book = self.book()
         rows = {a.key: a for a in book.alarms()}
         self.assertEqual({k: (a.state, a.unsure, a.ack_by, a.ack_note) for k, a in rows.items()},
@@ -530,13 +667,14 @@ class BookTests(TempCase):
         self.write("", "null", "[]", "42", '"text"', "{}", "[" * 100000, '{"v":1}',
                    '{"v":true,"ev":"raised","key":"a"}',
                    '{"v":1,"ev":"raised","key":""}', '{"v":1,"ev":"raised","key":7}', '{"v":1,"ev":"other","key":"a"}',
+                   '{"v":1,"at":"2026-12-25T05:48:12Z","ev":[],"key":"x"}', '{"v":1,"ev":{},"key":"x"}',
                    '{"v":1,"ev":"ack","key":"never-raised"}', '{"v":1,"ev":"raised","key":"csb1-blind"}',
                    '{"v":1,"ev":"happened","key":"future-kind","at":5,"sev":[],"text":{},"raw":7,"ident":3,"by":null}',
                    '{"v":1,"ev":"happened","key":"rfid-error","at":"9999-12-31T23:59:59-20:00","raw":[1,null]}')
         book = self.book()
         self.assertEqual({a.key: a.state for a in book.alarms()},
                          {"csb1-blind": la.ACTIVE, "future-kind": la.HAPPENED, "rfid-error": la.HAPPENED})
-        self.assertIn("11 lines", book.problem)
+        self.assertIn("13 lines", book.problem)
         for alarm in book.alarms():
             self.assertTrue(la.detail(alarm) and la.cells(alarm))
         book.update(one("csb1-blind", la.TRUE))
@@ -547,35 +685,120 @@ class BookTests(TempCase):
         self.assertEqual(book.alarms(), [])
         self.assertTrue(book.problem)
         book.update(one(self.KEY, la.TRUE))
-        self.assertEqual([a.key for a in self.book().alarms()], [self.KEY])
+        self.assertEqual({a.key for a in self.book().alarms()}, {self.KEY, "log-damaged:alarms"})
 
     def test_a_half_written_last_line_spoils_no_new_line(self):
         self.log.write_text(self.line("raised", "mega-silent", 1) + '\n{"v":1,"at":"20', encoding="utf-8")
         self.book().update(one(self.KEY, la.TRUE))
-        self.assertEqual({a.key for a in self.book().alarms()}, {"mega-silent", self.KEY})
+        self.assertEqual({a.key for a in self.book().alarms()}, {"mega-silent", self.KEY, "log-damaged:alarms"})
 
     def test_awkward_text(self):
         book = self.book()
         text = "é\u2028 \x00\ud800 <b>& " + "long name " * 500
         book.update([la.Condition("stop:" + "x" * 5000, la.TRUE, text, text, (text,) * 50)],
                     [la.Happening("guardian", text, text, text, float("nan"), (text,))])
-        self.assertEqual(book.acknowledge([a.key for a in book.alarms()], text, text, allowed)[0], True)
+        self.assertEqual(ack(book, [a.key for a in book.alarms()], text, text, allowed)[0], True)
         self.assertEqual(book.problem, "")
         again = self.book()
         self.assertEqual({a.key for a in again.history()}, {a.key for a in book.history()})
         self.assertEqual(again.problem, "")
         for alarm in again.history():
             self.assertLessEqual(len(alarm.text), la.MAX_TEXT)
-            self.assertLessEqual(len(alarm.raw), la.MAX_RAW)
+            self.assertLessEqual(len(alarm.raw), la.MAX_PARTS)
 
     # a log that cannot be written
+    # what the count along the top says when the log is not known
+    def test_a_damaged_log_is_an_alarm_until_acknowledged(self):
+        self.write(self.line("raised", "csb1-restart", 0)[:60])
+        for _ in range(2):
+            book = self.book()
+            book.update([])
+            self.assertEqual(la.header(book.alarms(), False), ("⚠ 1 ALARM", "warn"))
+            self.assertIn("1 line of the alarm log cannot be read", self.only(book).text)
+            self.assertEqual(self.only(book).count, 1)
+        ack(book, ["log-damaged:alarms"], "Pat", "", allowed)
+        book = self.book()
+        book.update([])
+        self.assertEqual(book.alarms(), [])                               # the same damage is not raised again
+        self.assertTrue(book.problem)
+        with self.log.open("a", encoding="utf-8") as fh:
+            fh.write("{more damage\n")
+        book = self.book()
+        book.update([])
+        self.assertIn("2 lines", self.only(book).text)
+
+    def test_an_unreadable_log_is_an_alarm(self):
+        for error in (PermissionError(), MemoryError()):
+            with mock.patch.object(lrec, "read_tail", side_effect=error):
+                book = self.book()
+            book.update([])
+            self.assertIn(f"cannot be read ({type(error).__name__})", self.only(book).text)
+
+    def test_a_long_log_is_cut_and_says_so(self):
+        self.write(self.line("happened", "guardian", 2, ident="old"), self.line("raised", self.KEY, 1))
+        before = self.log.read_bytes()
+        with mock.patch.object(lrec.read_tail, "__defaults__", (len(before) - 10,)):
+            book = self.book()
+        self.assertEqual([a.key for a in book.alarms()], [self.KEY])
+        self.assertEqual(self.log.read_bytes(), before)                   # the part that was not read stays
+        book.update([])
+        self.assertIn("log-damaged:alarms", {a.key for a in book.alarms()})
+        self.assertIn("over 4 MB", book.problem)
+
+    def test_an_alarm_that_comes_and_goes_does_not_fill_the_log(self):
+        book = self.book()
+        for i in range(600):
+            book.update(one(self.KEY, la.FALSE if i % 2 else la.TRUE))
+            self.clock.mono += 1
+            self.clock.wall += 1
+        self.assertLessEqual(len(self.records()), 22)
+        self.assertEqual(self.only(book).count, 300)
+        self.clock.mono += la.REPEAT_LOG_S
+        book.update([])
+        self.assertEqual(self.records()[-1]["ev"], "cleared")             # what it came to is logged
+        self.assertEqual(self.only(self.book()).state, la.CLEARED)
+
+    def test_an_acknowledgement_never_hides_a_later_raise_after_a_restart(self):
+        book = self.book()
+        for state in (la.TRUE, la.FALSE, la.TRUE, la.FALSE):
+            book.update(one(self.KEY, state))
+        ack(book, [self.KEY], "Pat", "", allowed)
+        self.assertEqual(self.book().alarms(), [])                        # what came before it, it covers
+        book = self.open
+        book.update(one(self.KEY, la.TRUE))                               # at once, although a line was just logged
+        lines = self.log.read_bytes()
+        book.update(one(self.KEY, la.FALSE))
+        self.log.write_bytes(lines)                                       # the power was lost here
+        self.assertFalse(self.only(self.book()).acked)
+
+    # one KITT LINK keeps the log
+    def test_a_second_window_writes_nothing(self):
+        book = self.book()
+        book.update(one(self.KEY, la.TRUE))
+        with self.log.open("a", encoding="utf-8") as fh:
+            for line in (self.line("happened", "mega-byte", 200, ident="i"), self.line("ack", "mega-byte", 199),
+                         self.line("raised", self.KEY, 0)):
+                fh.write(line + "\n")
+        before = self.log.read_bytes()
+        second = self.other_book()
+        second.update(one(self.KEY, la.TRUE), [happening(1)])
+        self.assertEqual(self.log.read_bytes(), before)                   # not trimmed and not added to
+        self.assertEqual({a.key for a in second.alarms()}, {self.KEY, "csb1-refused", "alarm-log"})
+        self.assertEqual(second.problem, la.KEPT_ELSEWHERE)
+        self.assertEqual(ack(second, [self.KEY], "Pat", "", allowed), (False, la.ACK_ELSEWHERE))
+        self.assertEqual(self.log.read_bytes(), before)
+        self.assertTrue(ack(book, [self.KEY], "Pat", "", allowed)[0])     # the first goes on
+        book.close()
+        third = self.book()                                               # and then another may keep it
+        self.assertEqual(third.problem, "")
+
     def test_failed_write_and_recovery(self):
         book = self.book()
         with mock.patch.object(la.ku, "append_jsonl_all", side_effect=OSError(28, "No space left on device")):
             book.update(one(self.KEY, la.TRUE))
             self.assertEqual({a.key for a in book.alarms()}, {self.KEY, "alarm-log"})
             self.assertIn("No space left", book.problem)
-            self.assertEqual(book.acknowledge([self.KEY], "Pat", "", allowed), (False, la.ACK_NO_LOG))
+            self.assertEqual(ack(book, [self.KEY], "Pat", "", allowed), (False, la.ACK_NO_LOG))
             book.update([])
             self.assertFalse(any(a.acked for a in book.alarms()))
             self.assertFalse({a.key: a for a in book.alarms()}["alarm-log"].unsure)
@@ -585,13 +808,13 @@ class BookTests(TempCase):
         self.assertEqual(book.problem, "")
         self.assertEqual([(r["ev"], r["key"]) for r in self.records()],
                          [("raised", self.KEY), ("raised", "alarm-log"), ("cleared", "alarm-log")])
-        self.assertTrue(book.acknowledge([self.KEY], "Pat", "", allowed)[0])
+        self.assertTrue(ack(book, [self.KEY], "Pat", "", allowed)[0])
 
     def test_a_failed_acknowledge_raises_the_log_alarm(self):
         book = self.book()
         book.update(one(self.KEY, la.TRUE))
         with mock.patch.object(la.ku, "append_jsonl_all", side_effect=OSError("no")):
-            self.assertEqual(book.acknowledge([self.KEY], "Pat", "", allowed), (False, la.ACK_NO_LOG))
+            self.assertEqual(ack(book, [self.KEY], "Pat", "", allowed), (False, la.ACK_NO_LOG))
         self.assertEqual({a.key for a in book.alarms()}, {self.KEY, "alarm-log"})
 
     def test_the_log_is_a_folder(self):
@@ -607,6 +830,7 @@ class BookTests(TempCase):
                 mock.patch.object(la.ku, "append_jsonl_all", side_effect=OSError("no")):
             for i in range(40):
                 book.update(one(self.KEY, la.TRUE if i % 2 else la.FALSE))
+                self.clock.mono += la.REPEAT_LOG_S
             self.assertEqual(len(book._waiting), 10)
 
     def test_a_trim_that_fails(self):
@@ -655,7 +879,7 @@ class TextTests(TempCase):
         self.assertEqual({a.severity for a in la.shown(alarms, [], False, [la.CRITICAL])}, {la.CRITICAL})
         self.assertEqual(la.shown([], alarms, False, la.SEVERITIES), [])
         self.assertNotIn("mega-silent", la.to_acknowledge(alarms, []))       # acknowledged already
-        self.assertEqual(la.to_acknowledge(alarms, ["mega-silent", "csb1-blind"]), ["csb1-blind"])
+        self.assertEqual(la.to_acknowledge(alarms, ["mega-silent", "csb1-blind"]), {"csb1-blind": 1})
         self.assertEqual([len(la.cells(a)[0]) for a in alarms], [7] * 6)
 
     def test_the_table_shows_short_times_in_utc(self):

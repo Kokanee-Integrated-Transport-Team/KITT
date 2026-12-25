@@ -14,7 +14,8 @@ Modes:
 - ``made_up`` (--demo-panels): the made-up alarms and stops of the two modules, nothing else.
 
 If working it out ever fails, the view says so ("alarms: NOT KNOWN") and the window goes on: a fault here must
-not hide the rest of KITT LINK, and must not look like "no alarms".
+not hide the rest of KITT LINK, and must not look like "no alarms" or "no stop". The last known alarms and stops
+stay on the screen, marked as not known now.
 
 Python 3.11 compatible. Standard library only. No GTK.
 """
@@ -24,7 +25,7 @@ from __future__ import annotations
 import pathlib
 import time
 from dataclasses import dataclass, replace
-from typing import Callable, List, Optional, Sequence, Tuple
+from typing import Callable, List, Mapping, Optional, Sequence, Tuple
 
 from services.pi_services import kitt_admin as ka
 from services.pi_services import link_alarms as la
@@ -122,20 +123,27 @@ class Panels:
         return ls.read_status(None, 0.0)
 
     def update(self, state, report=None, occ_problem: str = "", occ_error: str = "",
-               lap_running: Optional[bool] = None) -> PanelView:
+               lap_running: Optional[bool] = None, estops: Optional[lrec.Record] = None) -> PanelView:
         """Work out the view from what KITT LINK holds now: call it about once a second. ``state``: the
         MonitorState. ``report``, ``occ_error``: the occupancy Tracker's; ``occ_problem``: why there is none.
-        ``lap_running``: None when it cannot be known. Never raises."""
+        ``lap_running``: None when it cannot be known. ``estops``: the emergency stop buttons' record, None when
+        there is no source. Never raises."""
         try:
-            self.view = self._update(state, report, occ_problem, occ_error, lap_running)
+            self.view = self._update(state, report, occ_problem, occ_error, lap_running, estops)
         except Exception as exc:         # a fault here must not stop the window's clock: say that it is not known
             why = f"KITT LINK could not work out the alarms ({type(exc).__name__})"
-            stops = ls.view([], lrec.Record(lrec.DAMAGED, {}, why), lap_running, {})
-            self.view = PanelView(self.view.alarms, self.view.history, False, stops, why + ".", self._demo, True)
+            alarms, history = (tuple(replace(a, unsure=True) if a.state == la.ACTIVE else a for a in found)
+                               for found in (self.view.alarms, self.view.history))
+            self.view = PanelView(alarms, history, False, ls.lost(self.view.stops, why, lap_running), why + ".",
+                                  self._demo, True)
         return self.view
 
+    def close(self) -> None:
+        """The window closes: let another KITT LINK keep the alarm log."""
+        self.book.close()
+
     def _update(self, state, report, occ_problem: str, occ_error: str,
-                lap_running: Optional[bool]) -> PanelView:
+                lap_running: Optional[bool], estops: Optional[lrec.Record]) -> PanelView:
         if self._made_up:
             made = tuple(la.demo_alarms())
             return PanelView(made, made, False, ls.demo_view(), "", True)
@@ -150,10 +158,14 @@ class Panels:
         active = [a.key for a in before if a.state == la.ACTIVE]
         found += [la.Condition(**fields)
                   for fields in ls.record_conditions(ls.view(before, record, lap_running, acks), active)]
-        happened = self._reader.read(state, lap_running)
+        found += [la.record_condition("stop-record", "Stop buttons, hatches and lifts", record),
+                  la.record_condition("estop-record", "Emergency stop buttons",
+                                      estops if estops is not None else self._missing())]
+        happened: List[la.Happening] = []
         if now >= self._logs_due:
             self._logs_due = now + LOGS_EVERY_S
-            happened += la.log_happenings(self._data_dir, self._wall)
+            happened = la.log_happenings(self._data_dir, self._wall)
+        happened += self._reader.read(state, lap_running)    # last: a line is read once, so nothing may fail after it
         self.book.update(found, happened)
         return self._shown(record, lap_running, now)
 
@@ -170,19 +182,26 @@ class Panels:
         if not self.view.failed:
             self.view = self._shown(self.view.stops.record, self.view.stops.running, self._mono())
 
-    def acknowledge_alarms(self, keys: Sequence[str], by: str, note: str,
+    def _told(self, ids: Sequence[str]) -> List[str]:
+        """The stops of the record among ``ids`` whose alarm nobody still has to look at."""
+        waiting = {a.key for a in self.book.alarms() if not a.acked}
+        return [i for i in ids if ls.CONDITION + i not in waiting]
+
+    def acknowledge_alarms(self, shown: Mapping[str, int], by: str, note: str,
                            refused: Callable[[str], str]) -> Tuple[bool, str]:
-        """The Alarms tab's Acknowledge: (done, what to say). ``refused`` is session.may_output, asked right
-        before each write: a remote session is view only (D-497)."""
+        """The Alarms tab's Acknowledge: (done, what to say). ``shown``: link_alarms.to_acknowledge of the rows the
+        person saw. ``refused`` is session.may_output, asked right before each write: a remote session is view
+        only (D-497)."""
         if self._data_dir is None:
             return False, la.ACK_DEMO
-        done, message = self.book.acknowledge(keys, by, note, refused)
-        if not done:
-            return False, message
-        ids = [k[len(ls.CONDITION):] for k in keys if k.startswith(ls.CONDITION)]
-        result = self._end_reminders(ids, by, refused) if ids else (True, message)
+        done, message = self.book.acknowledge(shown, by, note, refused)
+        if done:
+            ids = self._told([k[len(ls.CONDITION):] for k in shown if k.startswith(ls.CONDITION)])
+            if ids:
+                done, told = self._end_reminders(ids, by, refused)
+                message = told + message.removeprefix(la.ACK_DONE)       # and what was left alone
         self._refresh()
-        return result
+        return done, message
 
     def acknowledge_stops(self, ids: Sequence[str], by: str, refused: Callable[[str], str]) -> Tuple[bool, str]:
         """The stop panel's Acknowledge, for the ``Stop.id`` values that it shows."""
@@ -191,17 +210,19 @@ class Panels:
         wanted = set(ids)
         stops = [s for s in self.view.stops.stops if s.id in wanted]
         keys = {s.id if s.own else ls.CONDITION + s.id for s in stops}
-        waiting = [a.key for a in self.book.alarms() if a.key in keys and not a.acked]
+        waiting = la.to_acknowledge([a for a in self.view.alarms if a.key in keys], ())
         told = [s.id for s in stops if not s.own]
         if not waiting and not told:
             return False, la.ACK_NOTHING
-        result = (True, la.ACK_DONE)
+        done, message = True, la.ACK_DONE
         if waiting:
-            result = self.book.acknowledge(waiting, by, "", refused)
-        if result[0] and told:
-            result = self._end_reminders(told, by, refused, bool(waiting))
+            done, message = self.book.acknowledge(waiting, by, "", refused)
+        told = self._told(told) if done else []
+        if told:
+            done, ended = self._end_reminders(told, by, refused, bool(waiting))
+            message = ended + message.removeprefix(la.ACK_DONE)
         self._refresh()
-        return result
+        return done, message
 
     def _end_reminders(self, ids: Sequence[str], by: str, refused: Callable[[str], str],
                        in_list: bool = True) -> Tuple[bool, str]:

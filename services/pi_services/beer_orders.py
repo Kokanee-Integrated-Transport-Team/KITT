@@ -143,7 +143,10 @@ SPECIAL_NOTE = "SPECIAL GUEST (client): served before other orders"
 
 def _known_number(value: object) -> Optional[float]:
     """A finite number that is 0 or more, or None for anything else."""
-    return float(value) if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
+    try:
+        return float(value) if type(value) in (int, float) and math.isfinite(value) and value >= 0 else None
+    except OverflowError:                         # a whole number too large for a float
+        return None
 
 
 def _plural(n: int, word: str = "beer") -> str:

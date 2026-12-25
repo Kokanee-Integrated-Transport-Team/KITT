@@ -114,10 +114,10 @@ class LinkHandlerTests(unittest.TestCase):
         self.assertEqual(km.calls, ["write_state"])
         self.assertEqual(shown, [True])
 
-    def console_order(self, session, live_dir=None):
+    def console_order(self, session, live_dir=None, demo_panels=False):
         queue, changed = Recorder(place=SimpleNamespace(ok=True, message="Ordered.")), []
         ns = self.ns(session, queue=queue, users={}, pi_user="pi", orders_changed=lambda: changed.append(1),
-                     lop=lop, live_dir=live_dir, bo=SimpleNamespace(CHOICE_PARTIAL="partial"))
+                     lop=lop, live_dir=live_dir, demo_panels=demo_panels, bo=SimpleNamespace(CHOICE_PARTIAL="partial"))
         return closure("console_order", ns)(2, "Ron", False), queue, changed
 
     def test_console_order_refused_writes_no_order(self) -> None:
@@ -128,6 +128,10 @@ class LinkHandlerTests(unittest.TestCase):
         (ok, _), queue, _ = self.console_order(gate(""))
         self.assertTrue(ok)
         self.assertEqual(queue.calls, ["place"])
+
+    def test_no_order_while_the_made_up_panels_are_shown(self) -> None:
+        result, queue, changed = self.console_order(gate(""), demo_panels=True)
+        self.assertEqual((result, queue.calls, changed), ((False, lop.DEMO_ORDERS), [], []))
 
     def test_console_order_needs_the_orders_tab_when_several_places_are_on(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -149,12 +153,11 @@ class LinkHandlerTests(unittest.TestCase):
             self.assertEqual((panels.calls, shown), ([name], ["view"]))
 
     def test_whether_a_lap_runs_is_not_known_in_a_replay(self) -> None:
-        for demo, replay, proc, laps, wanted in ((True, None, True, [], False), (False, "x", True, [], None),
-                                                 (False, None, False, [], None), (False, None, True, [], False),
-                                                 (False, None, True, [7], True)):
-            ns = self.ns(gate(""), args=SimpleNamespace(demo=demo, replay=replay),
-                         os=SimpleNamespace(path=SimpleNamespace(isdir=lambda _p, proc=proc: proc)))
-            ns["scan_laps"] = lambda laps=laps: laps
+        for demo, replay, run, wanted in ((True, None, True, False), (False, "x", True, None),
+                                          (False, None, None, None), (False, None, False, False),
+                                          (False, None, True, True)):
+            ns = self.ns(gate(""), args=SimpleNamespace(demo=demo, replay=replay))
+            ns["scan_laps"] = lambda run=run: self.debug.update(run=run)
             self.assertIs(closure("lap_running", ns)(), wanted)
 
     def test_stop_lap_sends_ctrl_c_when_remote(self) -> None:
@@ -188,6 +191,15 @@ class OrdersTabTests(unittest.TestCase):
         self.tab(gate(REASON)).place("Ron", 2, False)
         self.assertEqual(self.queue.calls, [])
         self.assertIn("D-497", self.told[-1][1])
+
+    def test_nothing_is_ordered_or_changed_under_made_up_clocks(self) -> None:
+        row = SimpleNamespace(id=7, name="Ron", delivered=0, ordered=2)
+        for name, args in (("place", ("Ron", 2, False)), ("cancel", (row,)), ("requeue", (row,)), ("answer", (True,)),
+                           ("switch_place", ("ELEV-UNLOAD-03", True))):
+            tab = self.tab(gate(""))
+            tab.demo_panels, tab.prompt_order = True, 7
+            getattr(tab, name)(*args)
+            self.assertEqual((name, self.queue.calls, self.told), (name, [], [(False, lop.DEMO_ORDERS)]))
 
     def test_place_goes_to_the_picked_place_or_nowhere(self) -> None:
         tab = self.tab(gate(""))

@@ -299,6 +299,21 @@ class RecordTests(Folder):
         self.assertEqual(rec.read_record(self.dir / "none.json", NOW, 10.0, BOOT).state, rec.MISSING)
         self.assertEqual(rec.read_record(self.dir, NOW, 10.0, BOOT).state, rec.DAMAGED)
 
+    def test_a_file_is_never_read_without_a_limit(self) -> None:
+        path = self.dir / "big.json"
+        path.write_text('{"version": 1, "x": "' + "y" * rec.RECORD_LIMIT + '"}', encoding="utf-8")
+        found = rec.read_record(path, NOW, 10.0, BOOT)
+        self.assertEqual((found.state, found.why), (rec.DAMAGED, "the record is too large"))
+        path.write_bytes(b"one\r\ntwo \xff\nthree\n")
+        self.assertEqual(rec.read_tail(path), ("one\ntwo \ufffd\nthree\n", False))
+        self.assertEqual(rec.read_tail(path, 9), ("three\n", True))       # whole lines only
+        self.assertEqual(rec.read_tail(path, 3), ("", True))
+
+    def test_a_record_without_its_circuits_is_damaged(self) -> None:
+        for circuits, wanted in (({}, rec.FRESH), (None, rec.DAMAGED), ([], rec.DAMAGED)):
+            self.assertEqual(lrm.checked(rec.Record(rec.FRESH, {"circuits": circuits})).state, wanted)
+        self.assertEqual(lrm.checked(rec.Record(rec.MISSING, {})).state, rec.MISSING)
+
     def test_an_old_record_keeps_its_data_for_last_known(self) -> None:
         self.assertEqual(self.read(now=NOW + 60).data["note"], "kept")
 

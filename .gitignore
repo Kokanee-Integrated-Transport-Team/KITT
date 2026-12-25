@@ -78,6 +78,7 @@ services/data/throttle_audit.jsonl
 # KITT LINK's panels (link_alarms.py, link_stops.py, link_order_places.py, link_run_mode.py): the alarm log,
 # the stop acknowledgements, the places' switches, and the records of stops and emergency stop buttons
 services/data/alarms.jsonl
+services/data/alarms.lock
 services/data/stop_ack.json
 services/data/beer_places.json
 services/data/stop_status.json

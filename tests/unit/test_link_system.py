@@ -1,4 +1,4 @@
-"""Tests for KITT LINK's Sensors, System and Wiring tabs: link_sensors.py, link_system.py and the
+"""Tests for KITT LINK's Sensors and System tabs: link_sensors.py, link_system.py and the
 GUI's markup helpers. Text only, no GTK window, no hardware."""
 
 import copy

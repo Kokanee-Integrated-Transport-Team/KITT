@@ -364,6 +364,18 @@ class LapLauncherTests(Tmp):
         })
         self.assertEqual(ldb.running_laps(root), [10])
 
+    def test_whether_a_run_moves_a_train_now(self) -> None:
+        lap = ["python3", "-m", "services.pi_services.lap_scheduler", "supervised"]
+        guardian = ["/usr/bin/python3", "-m", "services.pi_services.drive_guardian", "--port-fd", "3"]
+        moves = (lap, lap + ["--drive", "--loco", "645"], guardian)
+        still = (lap + ["--drive", "--simulate"], lap[:3] + ["serve"], ["vim", guardian[2]], ["python3", "-m"], [])
+        for argv in moves + still:
+            with self.subTest(argv):
+                self.assertIs(ldb.is_run(argv), argv in moves)
+        self.assertIs(ldb.run_state(self.fake_proc(dict(enumerate(still, 10)))), False)
+        self.assertIs(ldb.run_state(self.fake_proc({30: guardian})), True)     # the drive died, its guardian goes on
+        self.assertIsNone(ldb.run_state("/no/such/folder"))            # not known, never "no run"
+
     def test_stop_sends_sigint_only_to_laps(self) -> None:
         root = self.fake_proc({
             10: ["python3", "-m", "services.pi_services.lap_scheduler", "supervised"],

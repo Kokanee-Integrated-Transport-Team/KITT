@@ -39,10 +39,21 @@ class Base(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
         self.state = lm.MonitorState()
+        self.open = None
+        self.addCleanup(lambda: self.open and self.open.close())
 
     def panels(self, data="live", **more) -> lpn.Panels:
-        return lpn.Panels(self.data if data == "live" else data, wall=lambda: WALL + self.now,
-                          mono=lambda: self.now, read_temp=lambda: self.temp, **more)
+        """KITT LINK started again: the one before is closed, because only one may keep the alarm log."""
+        if self.open is not None:
+            self.open.close()
+        self.open = lpn.Panels(self.data if data == "live" else data, wall=lambda: WALL + self.now,
+                               mono=lambda: self.now, read_temp=lambda: self.temp, **more)
+        return self.open
+
+    @staticmethod
+    def shown(panels, keys) -> dict:
+        """What the Alarms tab hands over for ``keys``."""
+        return la.to_acknowledge([a for a in panels.view.alarms if a.key in keys], ())
 
     def feed(self, line: str, link: str = "csb1", direction: str = "rx") -> None:
         self.state.ingest(lm.Event(ts=WALL + self.now, link=link, dir=direction, line=line, mono=self.now))
@@ -132,7 +143,62 @@ class UpdateTests(Base):
         self.assertEqual(self.keys(view), {"track-overload:A"})            # the last list stays on the tab
         self.assertIn("Stops: not known", ls.lines(view.stops)[0][0])
         self.assertIn("Not known", "\n".join(lpn.alarm_lines(view)))
+        self.assertTrue(all(a.unsure for a in view.alarms if a.state == la.ACTIVE))
         self.assertFalse(panels.update(self.state).failed)
+
+    def test_a_fault_never_takes_a_stop_from_the_screen(self) -> None:
+        panels = self.panels()
+        self.record(self.stop(), self.stop("s-2", "fridge-empty", "Fridge"))
+        self.feed(SHORT)
+        before = panels.update(self.state).stops.stops
+        self.now += lpn.LOGS_EVERY_S
+        with mock.patch.object(la, "log_happenings", side_effect=MemoryError()):
+            view = panels.update(self.state, lap_running=True)
+            self.now += lpn.LOGS_EVERY_S
+            again = panels.update(self.state, lap_running=True)            # and it goes on
+        for failed in (view, again):
+            text, role = ls.banner(failed.stops)
+            self.assertTrue(failed.failed)
+            self.assertIn("LAST KNOWN STOP: ", text)
+            self.assertEqual(role, "warn")                                 # known no more, so not red
+            self.assertEqual([s.id for s in failed.stops.stops], [s.id for s in before])
+            self.assertFalse(any(s.sure for s in failed.stops.stops))
+        self.assertTrue(ls.banner(panels.update(self.state).stops)[0].startswith("STOPPED"))
+
+    def test_a_line_read_during_a_fault_is_not_lost(self) -> None:
+        panels = self.panels()
+        self.feed("<X>")
+        with mock.patch.object(la, "log_happenings", side_effect=MemoryError()):
+            panels.update(self.state)
+        self.assertIn("csb1-refused", {a.key for a in panels.update(self.state).alarms})
+
+    def test_a_record_that_cannot_be_used_is_an_alarm(self) -> None:
+        panels = self.panels()
+        self.assertFalse({"stop-record", "estop-record"} & self.keys(panels.update(self.state)))   # not built
+        (self.data / ls.STATUS_FILE).write_text('{"version": 1, "sto', encoding="utf-8")
+        buttons = lrec.Record(lrec.STALE, {}, "last record 60 s ago")
+        view = panels.update(self.state, estops=buttons)
+        self.assertLessEqual({"stop-record", "estop-record"}, self.keys(view))
+        self.assertEqual(lpn.header(view), ("⚠ 2 ALARMS", "warn"))
+        self.record()
+        self.assertNotIn("stop-record", self.keys(panels.update(self.state)))
+        self.record(stops="none")                                          # no list of stops: damaged
+        self.assertIn("stop-record", self.keys(panels.update(self.state)))
+        self.assertNotIn("estop-record", self.keys(panels.update(self.state, estops=lrec.Record(lrec.FRESH, {}))))
+
+    def test_a_new_stop_does_not_show_an_old_start(self) -> None:
+        panels = self.panels()
+        self.feed(SHORT)
+        old = panels.update(self.state).stops.stops[0].since
+        self.feed("<p0>")
+        panels.update(self.state)
+        self.assertTrue(panels.acknowledge_alarms(self.shown(panels, ["track-overload:A"]), "Pat", "", allowed)[0])
+        self.assertEqual(panels.view.stops.stops, ())
+        self.now += 50 * 86400.0
+        self.feed(SHORT)
+        since = panels.update(self.state).stops.stops[0].since
+        self.assertNotEqual(since, old)
+        self.assertTrue(since.startswith("2027-02-13T"), since)
 
     def test_a_halt(self) -> None:
         report = mock.Mock(halt=mock.Mock(reasons=["a train entered B5"]), warnings=())
@@ -155,7 +221,7 @@ class DemoTests(Base):
             view = panels.update(self.state)
             self.assertNotIn("stop:s-1", self.keys(view))
             self.assertFalse([k for k in self.keys(view) if k.startswith("pi-")], more)
-            for done in (panels.acknowledge_alarms(["track-overload:A"], "Pat", "", allowed),
+            for done in (panels.acknowledge_alarms(self.shown(panels, ["track-overload:A"]), "Pat", "", allowed),
                          panels.acknowledge_stops([s.id for s in view.stops.stops], "Pat", allowed)):
                 self.assertEqual(done, (False, "Demo or replay: nothing was recorded."))
         self.assertEqual(sorted(p.name for p in self.data.iterdir()), before)
@@ -196,13 +262,28 @@ class AcknowledgeTests(Base):
         self.record(self.stop())
         self.feed(SHORT)
         panels.update(self.state)
-        done, message = panels.acknowledge_alarms(["track-overload:A", "stop:s-1"], "Pat", "seen", allowed)
+        both = self.shown(panels, ["track-overload:A", "stop:s-1"])
+        done, message = panels.acknowledge_alarms(both, "Pat", "seen", allowed)
         self.assertEqual((done, message), (True, ls.ACK_TEXT))
         self.assertEqual(list(self.acks()), ["s-1"])
         self.assertTrue(all(a.acked for a in panels.view.alarms))          # shown at once
         self.assertTrue(all(s.acked for s in panels.view.stops.stops))
         self.assertEqual(lpn.header(panels.view), ("2 active, acknowledged", "warn"))
         self.assertTrue(ls.banner(panels.view.stops)[0].startswith("STOPPED"))       # a stop stays a stop
+
+    def test_a_stop_that_came_after_the_panel_was_drawn_is_left(self) -> None:
+        panels = self.panels()
+        self.record(self.stop())
+        panels.update(self.state)
+        seen = panels.view
+        self.record({**self.stop(), "reason": "fault"})
+        panels.update(self.state)                                          # another reason: something new
+        for done in (panels.acknowledge_alarms(la.to_acknowledge(seen.alarms, ()), "Pat", "", allowed),):
+            self.assertEqual(done, (False, la.ACK_CHANGED))
+        self.assertEqual(self.acks(), {})                                  # and its reminders go on
+        panels.view = seen                                                 # the stop panel as it was drawn
+        self.assertEqual(panels.acknowledge_stops(["s-1"], "Pat", allowed), (False, la.ACK_CHANGED))
+        self.assertEqual(self.acks(), {})
 
     def test_the_stop_panel(self) -> None:
         panels = self.panels()
@@ -228,7 +309,7 @@ class AcknowledgeTests(Base):
         self.record(self.stop())
         view = panels.update(self.state)
         log = (self.data / la.LOG_FILE).read_bytes()
-        for done, message in (panels.acknowledge_alarms(["stop:s-1"], "Pat", "", remote),
+        for done, message in (panels.acknowledge_alarms(self.shown(panels, ["stop:s-1"]), "Pat", "", remote),
                               panels.acknowledge_stops([s.id for s in view.stops.stops], "Pat", remote)):
             self.assertFalse(done)
             self.assertIn("D-497", message)
@@ -241,10 +322,11 @@ class AcknowledgeTests(Base):
         self.record(self.stop())
         panels.update(self.state)
         with mock.patch.object(ku, "append_jsonl_all", side_effect=OSError(28, "No space left")):
-            self.assertEqual(panels.acknowledge_alarms(["stop:s-1"], "Pat", "", allowed), (False, la.ACK_NO_LOG))
+            self.assertEqual(panels.acknowledge_alarms(self.shown(panels, ["stop:s-1"]), "Pat", "", allowed),
+                             (False, la.ACK_NO_LOG))
         self.assertFalse((self.data / ls.ACK_FILE).exists())               # the alarm log comes first
         with mock.patch.object(ku, "atomic_write_text", side_effect=OSError(28, "No space left")):
-            done, message = panels.acknowledge_alarms(["stop:s-1"], "Pat", "", allowed)
+            done, message = panels.acknowledge_alarms(self.shown(panels, ["stop:s-1"]), "Pat", "", allowed)
         self.assertFalse(done)
         self.assertIn("reminders may go on", message)
 

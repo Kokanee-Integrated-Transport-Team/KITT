@@ -1111,7 +1111,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="layout folder with map.toml and diagram.toml (default: the 4x8 oval)")
     p.add_argument("--no-layout", action="store_true", help="do not draw the track diagram")
     p.add_argument("--system", type=pathlib.Path, default=lsn.ls.DEFAULT_SYSTEM, metavar="FILE",
-                   help="--gui: the system description for the System and Wiring tabs")
+                   help="--gui: the system description for the System tab")
     p.add_argument("--data-dir", type=pathlib.Path, default=lsn.lsc.DATA_DIR, metavar="DIR",
                    help="--gui: services/data folder read by the Schedule and Statistics tabs")
     p.add_argument("--webapp-data", type=pathlib.Path, default=lsn.lst.WEBAPP_DATA, metavar="DIR",
@@ -1119,13 +1119,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cirkitt-preview", action="store_true",
                    help="ignored: the cirKITT Designer tab is shown in developer mode (D-217)")
     p.add_argument("--cirkitt-panel", help=argparse.SUPPRESS)        # --snapshot: open a cirKITT panel (Build, ...)
-    p.add_argument("--tab", choices=lad.TABS, default="monitor",
-                   help="--gui: the tab to open on (test, users and roster are admin tabs: shown only in "
-                        "admin mode, which is entered on the Console tab)")
+    p.add_argument("--tab", type=lad.tab_name, choices=lad.TABS, default="monitor",
+                   help="--gui: the tab to open on (the old name wiring opens system; users and roster need admin "
+                        "mode, test and cirkitt developer mode: both are entered on the Console tab)")
     p.add_argument("--demo-speed", type=float, default=1.0, help=argparse.SUPPRESS)
     p.add_argument("--demo-panels", action="store_true",
                    help="with --gui --demo: made-up alarms, stops, order clocks and emergency stop buttons, each "
-                        "marked DEMO DATA, NOT REAL (refused without --demo; nothing is written)")
+                        "marked DEMO DATA, NOT REAL (refused without --demo; the panels write nothing and orders are off)")
     p.add_argument("--snapshot", type=pathlib.Path, help=argparse.SUPPRESS)
     p.add_argument("--pick-route", help=argparse.SUPPRESS)                 # --snapshot: a route picked, "ROUTE:101"
     p.add_argument("--pick-alarm", help=argparse.SUPPRESS)                 # --snapshot: an alarm picked, by its key

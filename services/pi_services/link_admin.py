@@ -5,7 +5,7 @@ Admin mode itself (the Pi's sudo password check, the 15 min idle re-lock, the Co
 kitt_admin.py; the users, orders and totals in kitt_users.py; the backups in kitt_backup.py; the
 roster, train types and history in link_locos.py.
 
-Tabs: ten are always shown (Monitor to Statistics, Orders, Run mode and Console). Two are admin tabs, shown
+Tabs: nine are always shown (Monitor to Statistics, Orders, Run mode and Console). Two are admin tabs, shown
 only while admin mode is on (developer mode includes it): Users & totals and Roster. Test & routes is a
 developer tab (owner, 2026-12-12), shown only in developer mode, or while a lap runs so STOP LAP stays
 reachable; cirKITT Designer is the other developer tab. The number keys count only the tabs that are shown
@@ -34,10 +34,13 @@ from services.utils import kitt_time as kt
 from services.pi_services import link_locos as llo
 from services.pi_services import link_roster as lr
 
-TABS = ("monitor", "alarms", "sensors", "system", "wiring", "schedule", "statistics", "orders", "runmode",
-        "console", "test", "users", "roster", "cirkitt")
+TABS = ("monitor", "alarms", "sensors", "system", "schedule", "statistics", "orders", "runmode", "console",
+        "test", "users", "roster", "cirkitt")
+# Old tab names that still open a tab: the Wiring tab's drawings and wire schedule are in System since the
+# BMS view (owner, 2026-12-12: "Yes, remove Wiring when System lands").
+TAB_ALIASES = {"wiring": "system"}
 TAB_TITLES = {"monitor": "Monitor", "alarms": "Alarms", "sensors": "Sensors", "system": "System",
-              "wiring": "Wiring (draft)", "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders",
+              "schedule": "Schedule", "statistics": "Statistics", "orders": "Orders",
               "runmode": "Run mode", "console": "Console",
               "test": "Test & routes", "users": "Users & totals", "roster": "Roster", "cirkitt": "cirKITT Designer"}
 ADMIN_TABS = ("users", "roster")
@@ -111,7 +114,7 @@ def tab_for_key(key: str, shown: Sequence[str]) -> Optional[str]:
 
 def keys_text(shown: Sequence[str]) -> str:
     """'1-9', '1-9, 0', '1-9, 0, -' or '1-9, 0, -, =', for the footer; '1-9, 0, -, = (first 12)' when more
-    tabs are shown than there are number keys (all 14 in developer mode)."""
+    tabs are shown than there are number keys (all 13 in developer mode)."""
     count = min(len(shown), len(TAB_KEYS))
     if count <= 9:
         return f"1-{count}"
@@ -125,6 +128,7 @@ def check_tab_arg(tab: str, snapshot: bool, snapshot_admin: bool) -> str:
     (--snapshot-admin draws the admin and developer views)."""
     if snapshot_admin and not snapshot:
         return "--snapshot-admin is for test snapshots only and needs --snapshot"
+    tab = TAB_ALIASES.get(tab, tab)
     if tab not in TABS:
         return f"there is no tab called {tab}"
     if tab in DEVELOPER_TABS and not snapshot_admin:
@@ -204,7 +208,7 @@ _FONT_ATTR = re.compile(r'font-family="([^"]*)"')
 
 
 def svg_with_font(svg: str) -> str:
-    """``svg`` with UI_FONT first in its root font-family (the track plan, System and Wiring drawings)."""
+    """``svg`` with UI_FONT first in its root font-family (the track plan and System drawings)."""
     opening = _SVG_OPEN.search(svg)
     if opening is None:
         return svg
@@ -593,3 +597,8 @@ def loco_lines(roster: Dict[int, llo.RosterLoco]) -> List[str]:
     for ident, name, model, _road, kind, rank in roster_rows(roster):
         lines.append(ka.md_escape(f"  {ident:>5}  {name:<18} {model:<14} {kind}, priority {rank}"))
     return lines
+
+
+def tab_name(text: str) -> str:
+    """A --tab value: an old name (TAB_ALIASES) becomes the tab that replaced it."""
+    return TAB_ALIASES.get(text, text)

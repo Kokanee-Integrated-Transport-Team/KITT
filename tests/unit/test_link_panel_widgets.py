@@ -176,7 +176,7 @@ class AlarmTests(unittest.TestCase):
         self.assertEqual(self.asked, [])
         with mock.patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.OK):
             self.tab.ack_button.clicked()
-        self.assertEqual(self.asked, [(["track-overload:A"], "")])
+        self.assertEqual(self.asked, [({"track-overload:A": 1}, "")])
         self.assertEqual(self.tab.result.get_text(), la.ACK_DONE)
 
     def test_the_problem_line(self) -> None:

@@ -1,7 +1,7 @@
 """cirKITT Designer's wiring level: parts, pins, wires and nets, under KITT's one system model.
 
 ``hardware/wiring/kitt-system.toml`` stays the system level (devices and links, drawn by the System
-and Wiring tabs). Its optional ``include`` lists wiring files in the same folder. Each wiring file
+tab). Its optional ``include`` lists wiring files in the same folder. Each wiring file
 holds:
 
 - ``[[place]]``: a part placed in the wiring. ``id`` is a system device (``csb1``) or a wiring-only

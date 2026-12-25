@@ -273,7 +273,7 @@ def _own_stop(alarm, wall: Optional[dt.datetime], record: lrec.Record) -> Stop:
     if code == "short" and which:
         place = _place(f"{place} {which}")
     ended = alarm.state == CLEARED
-    return Stop(alarm.key, code, place, reason.title, reason.first, _iso_at(alarm.first_at),
+    return Stop(alarm.key, code, place, reason.title, reason.first, _iso_at(alarm.raised_at),
                 not ended and not alarm.unsure, acked, _calls(record.data, alarm.key), own=True, ended=ended)
 
 
@@ -289,6 +289,13 @@ def _lost_stop(alarm, record: lrec.Record, acks: Mapping, wall: Optional[dt.date
             entry = found
     stop = _record_stop({**entry, "id": stop_id}, record, acks, wall)
     return replace(stop, id=stop_id, sure=False)
+
+
+def lost(view: StopView, why: str, lap_running: Optional[bool]) -> StopView:
+    """``view`` when the stops could not be worked out: the same stops, none of them known now. A stop must not go
+    from the screen because KITT LINK failed."""
+    return replace(view, stops=tuple(replace(s, sure=False) for s in view.stops), running=lap_running, test=False,
+                   record=lrec.Record(lrec.DAMAGED, {}, why))
 
 
 def _order(iso: str) -> Tuple[bool, dt.datetime]:
