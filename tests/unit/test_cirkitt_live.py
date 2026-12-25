@@ -3,6 +3,7 @@ the wiring, and the reported-vs-predicted track current. Fed through KITT LINK's
 the tap and usbmon would; no device, no hardware."""
 
 import ast
+import dataclasses
 import pathlib
 import unittest
 from types import SimpleNamespace
@@ -79,6 +80,27 @@ class LiveTests(unittest.TestCase):
         view = cl.snapshot(self.wiring, state_with(), 1.0, lm.fmt_age)
         self.assertEqual(view.wires["W003"].health, ls.UNWATCHED)            # its link has no live key
         self.assertIn(view.wires["W001"].health, (ls.WAITING, ls.STALE))    # nothing heard is never OK
+
+    def test_what_is_not_installed_is_never_green(self) -> None:
+        """A link that is heard says nothing about a wire or part that is only planned or a placeholder."""
+        state = state_with(OPEN, ON, (2.0, "csb1", A410))
+        for status in (cm.PLANNED, ls.PLACEHOLDER, ls.KNOWN):
+            w = dataclasses.replace(
+                self.wiring, wires=tuple(dataclasses.replace(x, status=status) for x in self.wiring.wires),
+                places={i: dataclasses.replace(p, status=status) for i, p in self.wiring.places.items()})
+            view = cl.snapshot(w, state, 3.0, lm.fmt_age)
+            for mark in (view.wires["W001"], view.places["track_main"]):
+                self.assertIn("410 mA", mark.text)
+                if status == ls.KNOWN:
+                    self.assertEqual((mark.health, mark.rgb), (ls.OK, cl.HEALTH_RGB[ls.OK]))
+                else:
+                    self.assertEqual((mark.health, mark.rgb), (status, cl.HEALTH_RGB[ls.PLACEHOLDER]))
+                    self.assertIn(f"is {status}, not recorded as installed", mark.text)
+
+    def test_a_fault_still_shows_on_a_planned_wire(self) -> None:
+        view = cl.snapshot(self.wiring, state_with((1.0, "csb1", "<* TRACK A ALERT FAULT *>")), 2.0, lm.fmt_age)
+        self.assertEqual(self.wiring.wires[0].status, cm.PLANNED)
+        self.assertEqual(view.wires["W001"].health, ls.FAULT)
 
     def test_rows_worst_first(self) -> None:
         view = cl.snapshot(self.wiring, state_with((1.0, "csb1", "<* TRACK A ALERT FAULT *>")), 2.0, lm.fmt_age)
@@ -163,10 +185,12 @@ class CurrentFreshnessTests(unittest.TestCase):
 
 class TrackMainMarkTests(unittest.TestCase):
     """N1: W001, W002 and the track_main box take track:main; a current not from this power-on is
-    never shown as current there, and the mark is not OK."""
+    never shown as current there, and the mark is not OK. The wires are taken as known here: a planned one is
+    never OK (test_what_is_not_installed_is_never_green), which would hide what is tested."""
 
     def setUp(self) -> None:
-        self.wiring = cm.load_wiring()
+        w = cm.load_wiring()
+        self.wiring = dataclasses.replace(w, wires=tuple(dataclasses.replace(x, status=ls.KNOWN) for x in w.wires))
 
     def marks(self, state, now):
         view = cl.snapshot(self.wiring, state, now, lm.fmt_age, FLOWS)
@@ -219,7 +243,7 @@ class RefreshTests(unittest.TestCase):
             raise ValueError("no solution")
         state = state_with(OPEN, ON, (2.0, "csb1", A410))
         view, table, label = cl.refresh(self.wiring, "", lambda: (state, 3.0, lm.fmt_age), broken)
-        self.assertEqual(view.wires["W001"].health, ls.OK)
+        self.assertIn("410 mA", view.wires["W001"].text)
         self.assertIn("DC solution failed (ValueError: no solution)", label)
         self.assertNotIn("KITT LINK's state", label)
 

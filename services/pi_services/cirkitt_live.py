@@ -9,6 +9,8 @@ no device, sends nothing to a board, and adds no traffic: it only looks at what 
   watched), as on the System page; a wiring-only item (a gapped rail) is "not watched".
 - **Wires**: a wire that details a system link takes that link's health and text (track A: power and
   the current the CSB1 last reported); a wire with no link is "not watched".
+- **Not installed**: a wire or part that is planned or a placeholder never takes the OK green from its link: it is
+  grey, and its text keeps what the link says. A link's fault or stale state still shows.
 - **Compare**: the CSB1 reports each track's current once, after power-on. Where the DC solution of
   the wiring (cirkitt_circuit) predicts a current for the same output, the two are set side by side; a
   big difference is a WARN. A reading counts only while the track's power is ON, the CSB1 view is live,
@@ -31,8 +33,9 @@ from services.pi_services import cirkitt_model as cm
 from services.pi_services import link_system as ls
 
 HEALTH_RGB = {ls.OK: (0.10, 0.50, 0.22), ls.STALE: (0.71, 0.33, 0.04), ls.FAULT: (0.78, 0.16, 0.16),
-              ls.WAITING: (0.55, 0.55, 0.55), ls.UNWATCHED: (0.75, 0.75, 0.75), ls.PLACEHOLDER: (0.62, 0.62, 0.62)}
-HEALTH_ORDER = (ls.FAULT, ls.STALE, ls.WAITING, ls.OK, ls.UNWATCHED, ls.PLACEHOLDER)
+              ls.WAITING: (0.55, 0.55, 0.55), ls.UNWATCHED: (0.75, 0.75, 0.75), ls.PLACEHOLDER: (0.62, 0.62, 0.62),
+              cm.PLANNED: (0.62, 0.62, 0.62)}
+HEALTH_ORDER = (ls.FAULT, ls.STALE, ls.WAITING, ls.OK, ls.UNWATCHED, cm.PLANNED, ls.PLACEHOLDER)
 _MA_RE = re.compile(r"(\d+(?:\.\d+)?)\s*mA")
 _TRACK_PORT_RE = re.compile(r"^TRACK_([A-H])_")
 DIFFER_SHARE = 0.5          # measured and predicted differ by more than half ...
@@ -103,6 +106,16 @@ def current_status(state, letter: str, now: float, fmt_age: Callable[[float], st
     return "", age
 
 
+def _mark(what: str, status: str, health: ls.Health) -> Mark:
+    """``health`` on a wire or part whose own status is ``status``. What is not recorded as installed says so, and
+    never reads OK; a fault or a stale report is kept."""
+    if status == ls.KNOWN:
+        return Mark(health.health, health.text, list(health.facts))
+    return Mark(status if health.health == ls.OK else health.health,
+                f"the {what} is {status}, not recorded as installed; KITT LINK reports: {health.text}",
+                list(health.facts))
+
+
 def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], str], flows=None) -> LiveView:
     """``state``: KITT LINK's MonitorState (duck-typed). ``flows``: cirkitt_circuit.solve_dc(wiring), or
     None to skip the comparison."""
@@ -113,8 +126,7 @@ def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], st
     places: Dict[str, Mark] = {}
     for place in wiring.places.values():
         if place.system and place.id in devices:
-            h = devices[place.id]
-            places[place.id] = Mark(h.health, h.text, list(h.facts))
+            places[place.id] = _mark("part", place.status, devices[place.id])
         else:
             places[place.id] = Mark(ls.UNWATCHED, "not watched by KITT LINK")
     links = {(l.src, l.dst): l for l in wiring.system.links}
@@ -126,8 +138,7 @@ def snapshot(wiring: cm.Wiring, state, now: float, fmt_age: Callable[[float], st
         elif link.status == ls.PLACEHOLDER:
             wires[wire.id] = Mark(ls.PLACEHOLDER, "its link is a placeholder")
         elif link.live and link.live in live:
-            h = live[link.live]
-            wires[wire.id] = Mark(h.health, h.text, list(h.facts))
+            wires[wire.id] = _mark("wire", wire.status, live[link.live])
         else:
             wires[wire.id] = Mark(ls.UNWATCHED, "not watched by KITT LINK")
     measured = measured_track_amps(state)

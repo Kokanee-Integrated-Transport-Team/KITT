@@ -144,8 +144,15 @@ def check_items(wiring: cm.Wiring, inv: ki.Inventory) -> List[ce.Finding]:
             mine, board = (item.place, use.item_pin), (use.board, use.pin)
             reach = _reach(graph, mine)
             if board in reach:
-                found.append(ce.Finding(ce.OK, "wired as assigned", subject,
-                                        f"{item.place}:{use.item_pin} reaches {use.board}:{use.pin} as assigned."))
+                planned = [w.id for w in wiring.wires if w.status == cm.PLANNED and w.a in reach and w.b in reach]
+                if planned and ki.STAGES.index(item.stage) >= ki.STAGES.index("installed"):
+                    found.append(ce.Finding(ce.WARN, "wired as assigned", subject,
+                                            f"is {ki.STAGE_LABELS[item.stage]}, but its wiring to {use.board}:{use.pin} is "
+                                            f"only planned ({', '.join(planned)}), not installed. One of the two is wrong."))
+                    continue
+                found.append(ce.Finding(ce.INFO if planned else ce.OK, "wired as assigned", subject,
+                                        f"{item.place}:{use.item_pin} reaches {use.board}:{use.pin} as assigned"
+                                        + (f", as planned: {', '.join(planned)} not installed." if planned else ".")))
                 continue
             other = sorted(ref for ref in reach if ref[0] == use.board)
             if other:

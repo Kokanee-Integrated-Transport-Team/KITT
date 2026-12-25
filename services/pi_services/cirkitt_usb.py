@@ -22,6 +22,7 @@ Text only: no GUI toolkit, no device. Python 3.11 compatible. Standard library o
 
 from __future__ import annotations
 
+import dataclasses
 import difflib
 import re
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
@@ -300,8 +301,18 @@ def _behind_isolators(wiring: cm.Wiring, nets: List[cm.Net], visited: List[cm.Ne
     return found
 
 
+def _without_planned(wiring: cm.Wiring) -> cm.Wiring:
+    """The wiring with its planned wires left out, and the wires on a planned part that is not a board (an isolator,
+    a hub): the USB paths that are left stand on nothing that is only planned."""
+    out = {p.id for p in wiring.places.values() if p.status == cm.PLANNED and not is_board_part(wiring.part_of(p.id))}
+    return dataclasses.replace(wiring, wires=tuple(
+        w for w in wiring.wires if w.status != cm.PLANNED and not out & {w.a[0], w.b[0]}))
+
+
 def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
     found: List[ce.Finding] = []
+    fitted = _without_planned(wiring)
+    fitted_nets = ce._pi_nets(fitted)
     bare: Set[Tuple[str, str]] = set()
     nets = ce._pi_nets(wiring)
     placed = {place.id: wiring.part_of(place.id) for place in wiring.places.values()}
@@ -310,6 +321,7 @@ def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
             continue
         tied, visited = ce._usb_paths(wiring, pi.id, nets)
         behind = _behind_isolators(wiring, nets, [net for net, _ in visited])
+        there = _behind_isolators(fitted, fitted_nets, [net for net, _ in ce._usb_paths(fitted, pi.id, fitted_nets)[1]])
         shares: Dict[str, List[str]] = {}
         for place in wiring.places.values():
             if place.id in behind and is_board_part(wiring.part_of(place.id)):
@@ -331,6 +343,14 @@ def check_isolators(wiring: cm.Wiring) -> List[ce.Finding]:
                     found.append(ce.Finding(ce.CANNOT, RULE, place.id,
                                             f"{name} is drawn behind {iso.ref} {iso.title}, which kitt-system.toml does not "
                                             f"show as a fitted USB isolator ({DECISIONS}), because {refused}."))
+                    continue
+                # A design value is never a fitted isolator (D-451, D-001). Neither is one on planned wires, nor one
+                # with a planned wire or part anywhere on the USB path from the Pi to the board.
+                if there.get(place.id) != iso.id or cm.PLANNED in [iso.status] + [
+                        w.status for w in wiring.wires if iso.id in (w.a[0], w.b[0])]:
+                    found.append(ce.Finding(ce.CANNOT, RULE, place.id,
+                                            f"{name} is drawn behind {iso.ref} {iso.title}, but the isolator, a part or a wire "
+                                            f"on that USB path is planned, not recorded as fitted ({DECISIONS})."))
                     continue
                 if len(shares[iso.id]) > 1:
                     found.append(ce.Finding(ce.WARN, RULE, place.id,

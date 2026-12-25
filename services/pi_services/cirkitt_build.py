@@ -10,8 +10,9 @@ build the wiring, made from the wiring files, never typed twice.
 - netlist (text): every net and the pins on it (KITT's own format; KiCad export comes later).
 
 A fact that is not recorded is shown as "?" and named in the summary; nothing is guessed. Wires
-still marked placeholder are included and flagged, because the lists are drafts until the wiring
-is verified. Writes only into the folder it is given.
+still marked placeholder or planned are included and flagged, because the lists are drafts until the
+wiring is verified: a planned value is a design value, not installed and not measured, and an estimated
+length is to be measured before anything is cut. Writes only into the folder it is given.
 
     python3 -m services.pi_services.cirkitt_build              # into build/cirkitt/ (not in git)
     python3 -m services.pi_services.cirkitt_build --out DIR --slack 0.2
@@ -53,6 +54,8 @@ class CutRow:
     length_m: Optional[float]        # None when any wire in the group has no length
     missing_length: int
     with_slack_m: Optional[float]
+    planned: int = 0                 # wires whose values are planned, not measured
+    estimated: int = 0               # wires whose length is an estimate
 
 
 def _end(wiring: cm.Wiring, ref: cm.PinRef) -> str:
@@ -73,12 +76,13 @@ def _q(value: object) -> str:
 
 def wire_list(wiring: cm.Wiring) -> List[List[str]]:
     rows = [["wire", "from", "from part", "to", "to part", "net", "colour", "awg", "length_m", "length_ft",
-             "status", "link", "notes"]]
+             "length_estimated", "status", "link", "notes"]]
     for w in wiring.wires:
         rows.append([w.id, _end(wiring, w.a), wiring.places[w.a[0]].title, _end(wiring, w.b),
                      wiring.places[w.b[0]].title, _q(w.net), _q(w.colour), _q(w.awg),
                      _q(f"{w.length_m:g}" if w.length_m else None),
                      _q(f"{w.length_m * FEET_PER_M:.1f}" if w.length_m else None),
+                     ("yes" if w.length_estimated else "no") if w.length_m else "?",
                      w.status, f"{w.link[0]} -> {w.link[1]}" if w.link else "", " ".join(w.notes)])
     return rows
 
@@ -92,20 +96,29 @@ def cut_rows(wiring: cm.Wiring, slack: float = DEFAULT_SLACK) -> List[CutRow]:
         missing = sum(1 for w in wires if not w.length_m)
         total = None if missing else sum(w.length_m for w in wires)
         rows.append(CutRow(awg, colour, len(wires), total, missing,
-                           None if total is None else total * (1 + slack)))
+                           None if total is None else total * (1 + slack),
+                           sum(1 for w in wires if w.status == cm.PLANNED), sum(1 for w in wires if w.length_estimated)))
     return rows
 
 
 def cut_list(wiring: cm.Wiring, slack: float = DEFAULT_SLACK) -> List[List[str]]:
     rows = [["awg", "colour", "wires", "total_m", "to_buy_m", "to_buy_ft", "note"]]
     for r in cut_rows(wiring, slack):
-        note = f"{r.missing_length} wire(s) without a length" if r.missing_length else ""
+        notes = [f"{r.missing_length} wire(s) without a length"] if r.missing_length else []
         if r.awg is None:
-            note = (note + "; " if note else "") + "gauge not recorded"
+            notes.append("gauge not recorded")
+        notes += [text for text in (_unsure(r),) if text]
         rows.append([_q(r.awg), _q(r.colour), str(r.wires), _q(f"{r.length_m:.2f}" if r.length_m is not None else None),
                      _q(f"{r.with_slack_m:.2f}" if r.with_slack_m is not None else None),
-                     _q(f"{r.with_slack_m * FEET_PER_M:.1f}" if r.with_slack_m is not None else None), note])
+                     _q(f"{r.with_slack_m * FEET_PER_M:.1f}" if r.with_slack_m is not None else None),
+                     "; ".join(notes)])
     return rows
+
+
+def _unsure(r: CutRow) -> str:
+    """What a buyer must know about the numbers of a cut row."""
+    return "; ".join(text for text in (f"{r.planned} planned, not measured" if r.planned else "",
+                                       f"{r.estimated} estimated: measure before cutting" if r.estimated else "") if text)
 
 
 def bom(wiring: cm.Wiring, slack: float = DEFAULT_SLACK) -> List[List[str]]:
@@ -116,13 +129,13 @@ def bom(wiring: cm.Wiring, slack: float = DEFAULT_SLACK) -> List[List[str]]:
     for part_id in sorted(by_part):
         places = sorted(by_part[part_id], key=lambda p: p.ref)
         part = wiring.parts[part_id]
-        placeholders = sum(1 for p in places if p.status == ls.PLACEHOLDER)
+        counts = [(sum(1 for p in places if p.status == word), word) for word in (ls.PLACEHOLDER, cm.PLANNED)]
         rows.append([part_id, str(len(places)), " ".join(p.ref for p in places), part.title, part.datasheet,
-                     f"{placeholders} placeholder" if placeholders else ""])
+                     ", ".join(f"{n} {word}" for n, word in counts if n)])
     for r in cut_rows(wiring, slack):
         rows.append([f"wire {_q(r.awg)} AWG {_q(r.colour)}",
                      _q(f"{r.with_slack_m:.2f} m" if r.with_slack_m is not None else None), "", "hook-up wire", "",
-                     "length not recorded" if r.with_slack_m is None else ""])
+                     "; ".join(t for t in ("length not recorded" if r.with_slack_m is None else "", _unsure(r)) if t)])
     return rows
 
 
@@ -168,13 +181,18 @@ def labels_svg(wiring: cm.Wiring) -> str:
 
 
 def summary(wiring: cm.Wiring) -> List[str]:
-    placeholder = sum(1 for w in wiring.wires if w.status == ls.PLACEHOLDER)
+    draft = [(sum(1 for w in wiring.wires if w.status == word), text) for word, text in
+             ((ls.PLACEHOLDER, "are placeholders"), (cm.PLANNED, "are planned (not installed, not measured)"))]
     missing = {"gauge": sum(1 for w in wiring.wires if w.awg is None),
                "colour": sum(1 for w in wiring.wires if not w.colour),
                "length": sum(1 for w in wiring.wires if not w.length_m)}
     lines = [f"{len(wiring.wires)} wires, {len(wiring.places)} parts placed, {len(wiring.nets())} nets."]
-    if placeholder:
-        lines.append(f"DRAFT: {placeholder} of {len(wiring.wires)} wires are placeholders. Do not wire from these lists.")
+    if any(count for count, _text in draft):
+        words = " and ".join(f"{count} of {len(wiring.wires)} wires {text}" for count, text in draft if count)
+        lines.append(f"DRAFT: {words}. Do not wire from these lists.")
+    estimated = sum(1 for w in wiring.wires if w.length_estimated)
+    if estimated:
+        lines.append(f"{estimated} lengths are estimated: measure before cutting.")
     gaps = [f"{count} without a {name}" for name, count in missing.items() if count]
     if gaps:
         lines.append("Not recorded yet: " + ", ".join(gaps) + " (shown as ?).")

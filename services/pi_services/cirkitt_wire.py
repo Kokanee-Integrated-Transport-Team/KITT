@@ -72,6 +72,16 @@ def diameter_mm(awg: int) -> float:
     return 0.127 * 92 ** ((36 - awg) / 39)
 
 
+def area_mm2(awg: int) -> float:
+    return math.pi * diameter_mm(awg) ** 2 / 4
+
+
+def gauge_text(awg: int) -> str:
+    """'16 AWG (1.3 mm\u00b2)'."""
+    area = area_mm2(awg)
+    return f"{awg} AWG ({area:.1f} mm\u00b2)" if area >= 1 else f"{awg} AWG ({area:.2f} mm\u00b2)"
+
+
 def ohm_per_m(awg: int, temp_c: float = 20.0) -> float:
     """Resistance of one metre of solid copper of this gauge."""
     area_m2 = math.pi * (diameter_mm(awg) / 1000) ** 2 / 4
