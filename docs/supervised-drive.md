@@ -195,7 +195,7 @@ CSB1 cannot be reset by a new open.
 
 - At start the guardian sends KITT LINK one event ("drive guardian waiting: sends nothing unless the drive
   ends without a confirmed stop"), so KITT LINK counts it as a tapped holder of the port and keeps showing
-  the CSB1 as live. A KITT LINK started later, which never saw that event, recognises the guardian from its
+  the CSB1 as live. A KITT LINK started later, which never saw that event, recognizes the guardian from its
   command line instead. After that, while the drive runs, it only waits. It does not read the port, so it cannot
   take the CSB1's replies away from the drive.
 - When the drive's own stop sequence has run and the CSB1 confirmed power off, the drive releases the

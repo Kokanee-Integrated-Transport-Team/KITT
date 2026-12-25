@@ -319,7 +319,7 @@ class CategoryTests(Base):
         self.assertEqual(ku.category_of({"category": "vip"}), ku.NOT_SET)
         self.assertEqual(ku.category_of(None), ku.NOT_SET)
         self.assertEqual(ku.check_category("Client"), ku.SPECIAL_GUEST)
-        self.assertEqual(ku.check_category("Our organisation"), ku.MEMBER)
+        self.assertEqual(ku.check_category("Our organization"), ku.MEMBER)
         self.assertEqual(ku.check_category("GUEST"), ku.GUEST)
 
     def test_add_with_a_category(self) -> None:
@@ -337,7 +337,7 @@ class CategoryTests(Base):
         self.users.add("pat sample", by="admin")
         self.assertEqual(self.users.category("Pat Sample"), ku.MEMBER)
 
-    def test_organisation_email_is_for_members_only(self) -> None:
+    def test_organization_email_is_for_members_only(self) -> None:
         self.users.add("Pat Example", by="admin", category=ku.GUEST)
         with self.assertRaises(ku.UserError):
             self.users.set_email("Pat Example", "pat@example.org", by="admin")

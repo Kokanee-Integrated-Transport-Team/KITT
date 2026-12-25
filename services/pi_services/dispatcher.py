@@ -45,7 +45,7 @@ __all__ = [
 
 # TODO values below have no source document. The owner must confirm them (design open questions 5 and 7).
 HANDSHAKE_QUIET_S = 2.0   # quiet window that ends the <S> and <Q> lists on a live link
-MALFORMED_LIMIT = 5       # consecutive unrecognised lines before HALTED(framing_errors)
+MALFORMED_LIMIT = 5       # consecutive unrecognized lines before HALTED(framing_errors)
 
 HALT_STARTUP = "startup"
 HALT_LINK_DOWN = "link_down"
@@ -597,7 +597,7 @@ class Dispatcher:
             self._sensor_uncertain(reply, now)
             return
         self._malformed += 1
-        self._log.warning("unrecognised reply line: %r", reply)
+        self._log.warning("unrecognized reply line: %r", reply)
         if self._malformed >= MALFORMED_LIMIT:
             self._halt_with(HALT_FRAMING)
 

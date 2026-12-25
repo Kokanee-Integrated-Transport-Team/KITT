@@ -423,7 +423,7 @@ def queue_heading(queue: bo.BeerQueue) -> str:
 
 # The category filter on Users & totals and Statistics: (value, label). ALL_CATEGORIES shows everyone.
 ALL_CATEGORIES = "all"
-CATEGORY_FILTERS = ((ALL_CATEGORIES, "Everyone"), (ku.MEMBER, "Our organisation"), (ku.GUEST, "Guests"),
+CATEGORY_FILTERS = ((ALL_CATEGORIES, "Everyone"), (ku.MEMBER, "Our organization"), (ku.GUEST, "Guests"),
                     (ku.SPECIAL_GUEST, "Special guests (clients)"), (ku.NOT_SET, "Category not set"))
 
 
@@ -458,7 +458,7 @@ def user_rows(totals: ku.Totals, category: Optional[str] = None
 
 def category_line(by_category: Iterable[Tuple[str, int, int, int]]) -> str:
     """Beers per category (kitt_users.Totals.by_category), for Users & totals, Statistics and the Console:
-    "Our organisation: 3 people, 12 beers (2 this week) · ..."; categories nobody is in are left out."""
+    "Our organization: 3 people, 12 beers (2 this week) · ..."; categories nobody is in are left out."""
     parts = []
     for category, people, week, all_time in by_category:
         if not people and not all_time:

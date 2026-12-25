@@ -192,6 +192,10 @@ the Pi in the 120 V fault of 2026-12-15, and her rules no longer apply.
 
 ## Writing for the owner
 
+Use **Canadian spelling** in everything a person reads: replies, documents, screens, posts (colour, centre,
+metre, licence as a noun, labelled, cancelled; with -ize: organize, energize). Neither American nor British.
+Code identifiers, file names, product names and exact quotes keep their own spelling.
+
 Explain results in plain words: what changed, what's left, what needs their decision. Say plainly
 what you didn't verify on the real layout. Ask before anything that moves a train, powers the track,
 flashes a board, deletes files, or pushes to `main`.

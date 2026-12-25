@@ -742,7 +742,7 @@ class ViewerTests(unittest.TestCase):
 
     def test_kitt_link_started_mid_drive_counts_the_guardian_as_tapped(self) -> None:
         """The drive guardian taps one event when it starts. A KITT LINK started (or restarted) after that only
-        has it from history, which does not count a pid as tapped: the guardian is recognised from its command
+        has it from history, which does not count a pid as tapped: the guardian is recognized from its command
         line, so the CSB1 view stays live for the rest of the drive."""
         no_device_open_guard(self)
         proc = pathlib.Path(short_tmpdir(self))

@@ -294,7 +294,7 @@ class OrderAndUsersTests(unittest.TestCase):
         totals = self.users.totals()
         rows = {r[0]: r for r in lad.user_rows(totals)}
         self.assertEqual(rows["Alex Moss"][1], "Special guest (client)")
-        self.assertEqual((rows["Jordan Hale"][1], rows["Jordan Hale"][6]), ("Our organisation", "pat@example.org"))
+        self.assertEqual((rows["Jordan Hale"][1], rows["Jordan Hale"][6]), ("Our organization", "pat@example.org"))
         self.assertEqual([r[0] for r in lad.user_rows(totals, ku.SPECIAL_GUEST)], ["Alex Moss"])
         self.assertEqual([r[0] for r in lad.user_rows(totals, ku.GUEST)], [])
         self.assertEqual(lad.category_filter(lad.ALL_CATEGORIES), None)
@@ -303,7 +303,7 @@ class OrderAndUsersTests(unittest.TestCase):
         self.assertEqual([v for v, _ in lad.category_choices()], list(ku.CATEGORIES))
         line = lad.category_line(totals.by_category())
         self.assertIn("Special guest (client): 1 person, 3 beers (3 this week)", line)
-        self.assertIn("Our organisation: 1 person, 0 beers", line)
+        self.assertIn("Our organization: 1 person, 0 beers", line)
         self.assertNotIn("Guest:", line)
         self.assertEqual(lad.category_line([]), "By category: nobody saved yet.")
 

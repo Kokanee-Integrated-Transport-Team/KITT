@@ -323,7 +323,7 @@ def is_drive_guardian(holder: Holder) -> bool:
     """The supervised drive's guardian (drive_guardian.py). It shares the drive's open CSB1 port and neither reads
     nor writes it while the drive runs, so it hides no traffic. If it takes over, its commands and replies come
     through the tap. It taps one event when it starts, which a KITT LINK started later never sees, so it is
-    recognised from its command line."""
+    recognized from its command line."""
     return DRIVE_GUARDIAN_MODULE in holder.cmdline
 
 

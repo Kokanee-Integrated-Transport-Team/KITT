@@ -245,7 +245,7 @@ class SpecialGuestTests(Base):
         self.assertEqual([(r.position, r.id) for r in rows], [("1", c), ("2", a), ("3", b)])
         self.assertEqual(rows[0].for_whom, "Alex Moss (special guest, client)")
         self.assertIn(bo.SPECIAL_NOTE, rows[0].note)
-        self.assertEqual(rows[1].for_whom, "Pat Example (our organisation)")
+        self.assertEqual(rows[1].for_whom, "Pat Example (our organization)")
         self.assertEqual(rows[2].for_whom, "Sam Sample")                 # category not set
         self.assertEqual(self.queued(c).category, ku.SPECIAL_GUEST)
         self.assertEqual(self.log()[-1]["category"], ku.SPECIAL_GUEST)

@@ -25,7 +25,7 @@ between hardware, firmware, and software teams.
 - **Safety**: `SAFETY.md` lists the safety rules; `CLAUDE.md` ("Safety rules") governs where the two differ.
 - **Testing**: `TEST_PLAN.md` is authoritative.
 
-## Startup & Runtime Behavior
+## Startup & Runtime Behaviour
 - Docs are referenced during deployment and commissioning.
 - Updates should land before any new hardware integration.
 
