@@ -136,10 +136,10 @@ class Directions(unittest.TestCase):
             with self.subTest("".join(mix)):
                 r = railway(mix, 20 + k, settings=tp.Settings(beam=3, depth=5))
                 r.order(1, "B")
-                r.run(300)
+                r.run(200)
                 self.assertEqual(r.unsafe, [])
-                self.assertLess(r.longest_still, 200)
-                self.assertGreater(sum(c.run for c in r.cars), 300)
+                self.assertLess(r.longest_still, 150)
+                self.assertGreater(sum(c.run for c in r.cars), 200)
 
     def test_a_beer_train_turns_when_asked(self):
         r = railway(">", 3)

@@ -352,14 +352,30 @@ class Movements:
         return self.rules is None or not ranks or self.rules.allows(
             places[i], way, ranks[i], ((p, r) for j, (p, r) in enumerate(zip(places, ranks)) if j != i))
 
-    def _steps(self, lengths: Sequence[float], dirs: Sequence[bool], state: Tuple[str, ...], ranks: Sequence[int]):
-        places = tuple(zip(state, dirs))
-        for i, section in enumerate(state):
-            for m in self._hops(lengths[i], section, dirs[i]):
-                if not self.allowed(i, m.way, places, ranks):
-                    continue
-                if all(j == i or (q != m.to and q not in m.via) for j, q in enumerate(state)):
-                    yield i, state[:i] + (m.to,) + state[i + 1:]
+    def _steps(self, lengths: Sequence[float], dirs: Sequence[bool], states: Iterable[Tuple[str, ...]], ranks: Sequence[int]
+               ) -> Dict[Tuple[str, ...], List[Tuple[int, Tuple[str, ...]]]]:
+        """For each placing: (train, placing after one movement of that train), for all movements possible there."""
+        ruled = self.rules is not None and bool(ranks)
+        table: Dict[Tuple[int, str], List[Tuple[str, FrozenSet[str], FrozenSet[Step], FrozenSet[Step]]]] = {}
+        out: Dict[Tuple[str, ...], List[Tuple[int, Tuple[str, ...]]]] = {}
+        for state in states:
+            row = out[state] = []
+            for i, section in enumerate(state):
+                hops = table.get((i, section))
+                if hops is None:
+                    none: FrozenSet[Step] = frozenset()
+                    hops = table[(i, section)] = [
+                        (m.to, frozenset(m.via + (m.to,)),
+                         *(self.rules.on_way((section, dirs[i]), m.way) if ruled else (none, none)))
+                        for m in self._hops(lengths[i], section, dirs[i])]
+                for to, used, ahead, beside in hops:
+                    for j, other in enumerate(state):
+                        if j != i and (other in used or ruled and (
+                                (other, dirs[j]) in ahead or ranks[j] < ranks[i] and (other, dirs[j]) in beside)):
+                            break
+                    else:
+                        row.append((i, state[:i] + (to,) + state[i + 1:]))
+        return out
 
     def states(self, lengths: Sequence[float], dirs: Sequence[bool], ranks: Sequence[int] = ()
                ) -> FrozenSet[Tuple[str, ...]]:
@@ -373,7 +389,7 @@ class Movements:
         for row in places:
             states = [p + (s,) for p in states for s in row if s not in p]
         number = {p: k for k, p in enumerate(states)}
-        steps = self._ahead[key] = {p: list(self._steps(lengths, dirs, p, ranks)) for p in states}
+        steps = self._ahead[key] = self._steps(lengths, dirs, states, ranks)
         ahead = [[(number[q], i) for i, q in steps[p]] for p in states]
         behind: List[List[int]] = [[] for _ in states]
         for a, row in enumerate(ahead):
@@ -490,6 +506,7 @@ class Runner:
     long: bool = False
     pace: float = 1.0
     rank: Tuple[int, int] = (0, 0)             # (right_of_way priority, minus the loco number); for HouseRules
+    rank_later: Optional[Tuple[int, int]] = None         # the same once a delivery begins or ends
 
 
 @dataclass(frozen=True)
@@ -555,6 +572,19 @@ def _order_of(runners: Sequence[Runner]) -> Tuple[int, ...]:
     """Each train's turn by right_of_way's ranking: 0 goes first."""
     row = sorted({r.rank for r in runners})
     return tuple(row.index(r.rank) for r in runners)
+
+
+def _orders_of(movements: Movements, runners: Sequence[Runner]) -> Tuple[Tuple[int, ...], ...]:
+    """The ranking now, and every one that deliveries beginning or ending can turn it into. A place where trains come
+    to stand must be free of jams under all of them: right_of_way goes by the ranking of the moment."""
+    if movements.rules is None:
+        return ((),)
+    options: List[Tuple[Runner, ...]] = [()]
+    for r in runners:
+        options = [o + (x,) for x in ([r] if r.rank_later is None else [r, replace(r, rank=r.rank_later)]) for o in options]
+    now = _order_of(runners)
+    lengths, dirs = [r.length for r in runners], [r.fixed[-1][1] for r in runners]
+    return (now,) + tuple(v for v in sorted({_order_of(o) for o in options} - {now}) if movements.states(lengths, dirs, v))
 
 
 class _Profile:
@@ -714,7 +744,8 @@ class Search:
         track, moves = self.track, self.mv.moves
 
         after = dict(given.after)
-        ranks = _order_of(runners) if self.mv.rules is not None else ()
+        variants = _orders_of(self.mv, runners)
+        ranks = variants[0]
         far_map = None
         dirs0 = tuple(r.fixed[-1][1] for r in runners)
         if given.first is not None:
@@ -930,8 +961,8 @@ class Search:
             return [m for k, (_, m) in enumerate(rows) if k < most or not m.level]
 
         def safe(node: _Node) -> bool:
-            return (all(s.ok for s in node.at)
-                    and tuple(s.section for s in node.at) in self.mv.states(lengths, tuple(s.forward for s in node.at), ranks))
+            places, dirs = tuple(s.section for s in node.at), tuple(s.forward for s in node.at)
+            return all(s.ok for s in node.at) and all(places in self.mv.states(lengths, dirs, v) for v in variants)
 
         def total(node: _Node) -> float:
             """The cost of stopping the plan here."""
@@ -1031,7 +1062,8 @@ def prove(movements: Movements, runners: Sequence[Runner], moves: Sequence[Plann
     def halt(steps: Sequence[Step]) -> float:
         return sum(track.length[s] for s, _ in steps[:-1]) + track.stop(*steps[-1])
 
-    ranks = _order_of(runners) if movements.rules is not None else ()
+    variants = _orders_of(movements, runners)
+    ranks = variants[0]
     holds, at, places = [], [], []
     for r in runners:
         far = max(r.head, halt(r.fixed))
@@ -1060,7 +1092,7 @@ def prove(movements: Movements, runners: Sequence[Runner], moves: Sequence[Plann
         at[m.train] = track.stop(*last)
         places[m.train] = last
     end = tuple(s for s, _ in places)
-    if end not in movements.states([r.length for r in runners], [f for _, f in places], ranks):
+    if any(end not in movements.states([r.length for r in runners], [f for _, f in places], v) for v in variants):
         return "the trains would end where a jam can follow"
     return ""
 
@@ -1170,6 +1202,7 @@ class Refusal:
     until: float                               # planned for until then
     behind: str                                # the train right of way wants to go first, or ""
     since: float
+    meet: bool = False
 
 
 @dataclass(frozen=True)
@@ -1192,6 +1225,7 @@ class Proposal:
     turned_at: float = -INF
     checked_at: float = -INF
     rank: int = 0
+    no_plan_since: Optional[float] = None
     trigger: Tuple[Any, ...] = ()
     plans: int = 0                             # planning runs so far
     failures: int = 0                          # runs without a proven plan
@@ -1216,6 +1250,7 @@ class Answer:
     reason: str = ""
     points: Tuple[Tuple[str, str], ...] = ()   # turnout positions wanted
     behind: str = ""                           # the train that must go first, if that is the reason
+    meet: bool = False                         # the reason is a meet of two trains running against each other
 
 
 class Permission:
@@ -1270,7 +1305,8 @@ class RightOfWayGate(Permission):
         answer = plan.trains[report.cab]
         if answer.speed_allowed and answer.next_block == to[0]:
             return Answer(True, "", way.needs)
-        return Answer(False, answer.reason or "right of way does not allow it", way.needs, self._first(report, start, to, answer))
+        return Answer(False, answer.reason or "right of way does not allow it", way.needs, self._first(report, start, to, answer),
+                      answer.yields_to is not None or "heading towards each other" in answer.reason)
 
     def _first(self, report: TrainReport, start: Step, to: Step, answer: rw.TrainPlan) -> str:
         """The train right of way wants to go first: the one it yields to, or one going the same way beside it."""
@@ -1420,8 +1456,23 @@ class TrafficPlanner:
                 return search.distance(r, 0, w.path[-1][0], w.path[-1][1], w.head,
                                        self._goal(w, self.track.loading[0], 0, 0), False)
 
-            given[order.number] = min(free, key=lambda w: (time(w), w.report.name)).report.name
+            soonest = min(free, key=lambda w: (time(w), w.report.name))
+            if snap.now - order.placed_at > 20 or self._can_rise(soonest, work, given):
+                given[order.number] = soonest.report.name
         return given
+
+    def _can_rise(self, w: _Work, work: Mapping[str, _Work], given: Mapping[int, str]) -> bool:
+        """Whether no jam follows when this train gets beer priority now. right_of_way ranks trains standing side by
+        side by their priority of the moment, so a new priority can lock up trains that stood well before."""
+        crew = [x for x in work.values() if x.path]
+        if self.movements.rules is None:
+            return True
+        ends = [(list(x.path) + [q.step for q in x.queue if q.granted])[-1] for x in crew]
+        ranks = [self._rank(x, x is w or x.report.name in given.values()) for x in crew]
+        row = sorted(set(ranks))
+        lengths, dirs, places = [x.report.length for x in crew], [f for _, f in ends], tuple(s for s, _ in ends)
+        return places not in self.plain.states(lengths, dirs) or places in self.movements.states(
+            lengths, dirs, tuple(row.index(r) for r in ranks))
 
     def _goals(self, snap: Snapshot, work: Mapping[str, _Work]) -> Tuple[Dict[str, Tuple[Goal, ...]], str, List[_Work]]:
         """The stops of every beer train, the train that stands by at loading, and the busy ones, first one first."""
@@ -1473,7 +1524,9 @@ class TrafficPlanner:
         if refused:
             avoid[refused] = avoid.get(refused, 0) + 150
         outside = track.lines.get(line, frozenset())
-        wait = max(0.0, w.order.ready_at - snap.now) if w.order and w.order.ready_at is not None and w.order.stage % 2 else 0.0
+        wait = 0.0
+        if w.order and w.order.ready_at is not None and w.order.stage % 2:
+            wait = max(0.0, w.order.ready_at - snap.now)
         if t.stopped_by_hand:
             wait = max(wait, 120.0)
         if w.late:
@@ -1488,7 +1541,7 @@ class TrafficPlanner:
         fixed = tuple(w.path) + tuple(x.step for x in w.queue if x.granted)
         base = sum(track.length[x] for x, _ in w.path[:-1])
         g = goals[0] if goals else None
-        past = bool(w.order and w.order.stage % 2 or g and g.section == w.path[-1][0] and w.head > g.at[w.path[-1][1]] + 20)
+        past = bool(w.order and w.order.stage % 2 or g and g.section == w.path[-1][0] and self._beyond(w, g.at))
         head = w.head
         if g is not None and g.section == w.path[-1][0] and not past:
             head = min(head, g.at[w.path[-1][1]])
@@ -1497,13 +1550,26 @@ class TrafficPlanner:
                       past and not (g and g.section == w.path[-1][0] and w.order and not w.order.stage % 2),
                       .06 if turn else 0.0, lap, weight, avoid,
                       None if w.order or beer or free or picks and orders else outside, outside, long, t.pace,
-                      (rw._rank(rw.priority_of(t.kind, w.order is not None)), -t.cab))
+                      self._rank(w),
+                      self._rank(w, w.order is None) if beer and track.loading else None)
+
+    @staticmethod
+    def _beyond(w: _Work, at: Mapping[bool, float]) -> bool:
+        """Whether a train is past its stop in this block. While it runs its place is only an estimate, so there a
+        reader or lift beam has the last word; one that stands beyond the stop has to go round again."""
+        return not w.report.at_place and w.head > at[w.path[-1][1]] + (20 if w.report.running else 2)
+
+    @staticmethod
+    def _rank(w: _Work, delivering: Optional[bool] = None) -> Tuple[int, int]:
+        """Its place in right_of_way's ranking: the lower one goes first."""
+        busy = w.order is not None if delivering is None else delivering
+        return rw._rank(rw.priority_of(w.report.kind, busy)), -w.report.cab
 
     def _stuck(self, snap: Snapshot, out: Mapping[str, Any]) -> Tuple[str, str]:
         """(a train right of way has refused for too long because of a meet, the other train of that meet). The other one
         then stands still for a moment: right of way sees no meet with a train that stands."""
         rows = sorted((v.since, n, v.behind) for n, v in out["refused"].items()
-                      if v.behind and snap.now - v.since > self.settings.patience)
+                      if v.behind and v.meet and snap.now - v.since > self.settings.patience)
         return (rows[0][1], rows[0][2]) if rows else ("", "")
 
     # planning
@@ -1536,18 +1602,19 @@ class TrafficPlanner:
         # the rules of right of way are planned for, unless these trains could then never keep running at all
         movements = self.movements
         if movements.rules is not None and not movements.states(
-                [w.report.length for w in crew], [(list(w.path) + [x.step for x in w.queue if x.granted])[-1][1] for w in crew],
+                [w.report.length for w in crew],
+                [(list(w.path) + [x.step for x in w.queue if x.granted])[-1][1] for w in crew],
                 _order_of(runners())):
             movements = self.plain
         given = SearchInput(runners(), tuple(snap.blocked), orders, first, s.horizon, s.beam, s.depth, after=after,
                             # with no overtaking a train that stands by keeps every other one behind it
-                            leave=40.0 if self.movements.rules is None else 6.0)
+                            leave=40.0 if self.movements.rules is None else 0.5)
         plan = Search(movements).plan(given)
+        if plan is None and out["no_plan_since"] is not None and snap.now - out["no_plan_since"] > 120:
+            movements = self.plain                         # right of way will refuse some of it, but trains can close up
+            plan = Search(movements).plan(replace(given, after=()))
         if plan is None and after:                         # what right of way wants first cannot go first: plan without it
             given = replace(given, after=())
-            plan = Search(movements).plan(given)
-        if plan is None and movements is not self.plain:   # better a plan right of way may still refuse than none
-            movements = self.plain
             plan = Search(movements).plan(given)
         out["plans"] += 1
 
@@ -1568,7 +1635,17 @@ class TrafficPlanner:
                 plan = Search(movements).plan(replace(given, runners=runners(lap=False), beam=s.beam * 5,
                                                            depth=s.depth + 4, first_weight=40.0)) or plan
         out["planned_at"] = snap.now
-        why = "no order of movements found" if plan is None else prove(movements, given.runners, plan.moves, snap.blocked)
+        stands = plan is not None and not plan.moves and without(plan) and not any(w.queue for w in crew)
+        if plan is None:
+            why = "no order of movements found"
+        elif stands:
+            why = "no way found for the oldest beer"
+        else:
+            why = prove(movements, given.runners, plan.moves, snap.blocked)
+        if why or movements is self.plain and self.movements is not self.plain:
+            out["no_plan_since"] = snap.now if out["no_plan_since"] is None else out["no_plan_since"]
+        else:
+            out["no_plan_since"] = None
         if why:
             out["failures"] += 1
             out["valid"] = any(w.queue for w in crew)      # an older proven order stays in force
@@ -1649,7 +1726,8 @@ class TrafficPlanner:
             "refused": {k: v for k, v in (last.refused if last else {}).items() if v.until > snap.now},
             "off_line": set(last.off_line) if last else set(), "planned_at": last.planned_at if last else -INF,
             "turned_at": last.turned_at if last else -INF, "checked_at": last.checked_at if last else -INF,
-            "rank": last.rank if last else 0, "plans": last.plans if last else 0, "failures": last.failures if last else 0}
+            "no_plan_since": last.no_plan_since if last else None, "rank": last.rank if last else 0,
+            "plans": last.plans if last else 0, "failures": last.failures if last else 0}
         work, faults = self._sync(snap, last)
         for name, why in faults.items():
             if last is None or last.faults.get(name) != why:
@@ -1680,7 +1758,7 @@ class TrafficPlanner:
         return Proposal(snap.now, advice, out["valid"], tuple(out["notices"]), out["problem"], assigned,
                         frozenset(self._turning), {n: tuple(w.queue) for n, w in work.items()},
                         {n: tuple(w.path) for n, w in work.items()}, out["refused"], frozenset(out["off_line"]), faults,
-                        out["planned_at"], out["turned_at"], out["checked_at"], out["rank"], trigger, out["plans"],
+                        out["planned_at"], out["turned_at"], out["checked_at"], out["rank"], out["no_plan_since"], trigger, out["plans"],
                         out["failures"])
 
     # letting trains go
@@ -1706,6 +1784,18 @@ class TrafficPlanner:
                     before = x.step
             return ""
 
+        def bars(w: _Work, rank: int, to: Step) -> str:
+            """A train ranked before that right of way would not let go on if ``w`` stood at ``to``."""
+            rules = self.movements.rules
+            for u in work.values() if rules is not None else ():
+                way = tuple(x.step for x in u.queue if x.rank < rank)
+                if u is w or not way:
+                    continue
+                ahead, beside = rules.on_way(u.path[-1], way)
+                if to in ahead or to in beside and self._rank(w) < self._rank(u):
+                    return u.report.name
+            return ""
+
         for w in sorted(work.values(), key=turn_of):
             t, name = w.report, w.report.name
             points: List[Tuple[str, str]] = []
@@ -1717,7 +1807,7 @@ class TrafficPlanner:
             here = w.path[-1]
             waits = w.order is not None and w.order.stage % 2 == 1 and (w.order.ready_at is None or w.order.ready_at > snap.now)
             at_goal = goals is not None and goals[0] == here[0] and not waits
-            passed = at_goal and w.head > goals[1][here[1]] + 20
+            passed = at_goal and self._beyond(w, goals[1])
             if faults:
                 why = faults.get(name) or "Every train holds: " + next(iter(faults.values()))
             elif t.stopped_by_hand:
@@ -1738,6 +1828,9 @@ class TrafficPlanner:
                         answer = permission.ask(name, start, group[-1].step)
                         if not answer.allowed:
                             beyond = self._refusal(name, group[-1].step[0], answer, snap, out)
+                            if not t.running:              # it stands before the turnouts: give the track back
+                                w.queue[k:] = [replace(x, granted=False) for x in w.queue[k:]]
+                                held[name] = self._held(w)
                             break
                         points += answer.points
                     permission.give(name, group[-1].step)
@@ -1750,7 +1843,8 @@ class TrafficPlanner:
                         break
                     blocked = needs & snap.blocked
                     holder = next((n for n in held if n != name and held[n] & needs), "")
-                    before = "" if holder else earlier(name, group[0].rank, needs)
+                    before = "" if holder else (earlier(name, group[0].rank, needs)
+                                                or bars(w, group[0].rank, group[-1].step))
                     if blocked or holder or before:
                         if not k:
                             beyond = (f"waits: {sorted(blocked)[0]} is not known to be clear" if blocked
@@ -1797,7 +1891,8 @@ class TrafficPlanner:
         before = out["refused"].get(name)
         if before is None:
             out["notices"].append(f"Right of way holds {name} before {section}: {answer.reason}")
-        out["refused"][name] = Refusal(section, snap.now + 20, answer.behind, snap.now if before is None else before.since)
+        out["refused"][name] = Refusal(section, snap.now + 20, answer.behind, snap.now if before is None else before.since,
+                                       answer.meet)
         return f"right of way: {answer.reason}"
 
     def _goal_section(self, w: _Work) -> Optional[Tuple[str, Mapping[bool, float]]]:
