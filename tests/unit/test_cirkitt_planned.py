@@ -67,6 +67,24 @@ class CheckTests(unittest.TestCase):
         for check, row in known.items():
             self.assertFalse(row.planned)
             self.assertEqual(plan[check].verdict, cc.PLANNED_OK if row.verdict == cc.OK else row.verdict)
+            if row.verdict in cc.AS_PLANNED:
+                self.assertEqual(plan[check].text, row.text.rstrip(".") + "." + wc.PLANNED_TEXT)
+        self.assertTrue([r for r in known.values() if r.verdict in cc.AS_PLANNED])
+
+    def test_the_figures_come_from_the_planned_values(self) -> None:
+        """16 AWG is 13.17 mOhm/m: 1.15 m at the bench's 5 A trip drops 5 x 1.15 x 0.01317 = 0.076 V one way."""
+        drop = wire_bench.by_check(wc.run(planned(awg=16, length_m=1.15)), "W1")["wire voltage drop"]
+        self.assertIn("0.08 V", drop.text)
+        twice = wire_bench.by_check(wc.run(planned(awg=16, length_m=2.3)), "W1")["wire voltage drop"]
+        self.assertIn("0.15 V", twice.text)
+
+    def test_the_circuit_uses_the_planned_resistance(self) -> None:
+        built = ccir.build(cm.load_wiring())
+        for ident, awg, length in (("W001", 16, 1.15), ("W003", 20, 0.3), ("W005", 20, 1.0)):
+            found = [e for e in built.circuit.elements if e.name == built.wire_element[ident]]
+            self.assertEqual([round(e.value, 9) for e in found], [round(cw.ohm_per_m(awg) * length, 9)], ident)
+        self.assertAlmostEqual(cw.ohm_per_m(16), 0.01317, places=4)
+        self.assertEqual({"W004", "W007", "W008"} - set(built.ideal_wires), set())      # no length: not computed
 
     def test_a_planned_fail_and_warn_keep_their_verdict_and_say_so(self) -> None:
         fail = wire_bench.by_check(wc.run(planned(awg=28)), "W1")["wire at trip current"]
@@ -112,6 +130,50 @@ class StrictTests(unittest.TestCase):
         found = cu.check_isolators(cm.parse_wiring(bench.system(), parts, [("t.toml", data)]))
         return [f.level for f in found if f.subject == "c"]
 
+    def by_hub(self, chain, wires=("known",) * 3, hub="known", extra=()):
+        """The Pi, an isolator and a hub in the order of ``chain``, then the board; ``wires``: each step's status."""
+        parts = dict(cm.load_parts(), **{"adafruit-usb-isolator-2107": bench.part(
+            "adafruit-usb-isolator-2107", [("USB_UP", "passive"), ("USB_DS", "passive")])})
+        out = {"pi": "USB_2", "iso": "USB_DS", "hub": "USB_DS_1"}
+        path = ["pi", *chain, "c"]
+        data = {"schema_version": 1, "place": [
+            {"id": "pi", "part": "raspberry-pi-5", "ref": "U1", "title": "pi"},
+            {"id": "iso", "part": "adafruit-usb-isolator-2107", "ref": "U4", "title": "iso", "status": "known"},
+            {"id": "hub", "part": "usb-hub-genesys-0610", "ref": "U6", "title": "hub", "status": hub},
+            {"id": "tr", "part": "track-section", "ref": "TR1", "title": "tr"},
+            {"id": "c", "part": "ex-csb1", "ref": "U5", "title": "c", "status": "known"}],
+            "wires": [{"id": f"W{i}", "from": f"{a}:{out[a]}", "to": f"{b}:{'USB' if b == 'c' else 'USB_UP'}", "status": s}
+                      for i, (a, b, s) in enumerate(zip(path, path[1:], wires), 1)] + list(extra)}
+        found = cu.check_isolators(cm.parse_wiring(bench.system(), parts, [("t.toml", data)]))
+        return [f.level for f in found if f.subject == "c"]
+
+    def test_a_planned_wire_or_hub_anywhere_on_the_usb_path_is_not_fitted(self) -> None:
+        for chain in (("iso", "hub"), ("hub", "iso")):
+            self.assertEqual(self.by_hub(chain), [ce.OK], chain)
+            for i in range(3):
+                wires = ["planned" if n == i else "known" for n in range(3)]
+                self.assertEqual(self.by_hub(chain, wires), [ce.CANNOT], (chain, i))
+            self.assertEqual(self.by_hub(chain, hub="planned"), [ce.CANNOT], chain)
+
+    def test_a_planned_wire_off_the_usb_path_does_not_hide_a_fitted_isolator(self) -> None:
+        track = {"id": "W9", "from": "c:TRACK_A_1", "to": "tr:RAIL_1", "status": "planned"}
+        self.assertEqual(self.by_hub(("iso", "hub"), extra=[track]), [ce.OK])
+
+    def test_a_link_or_pull_up_on_planned_wires_is_not_a_bare_ok(self) -> None:
+        found = ce.run_erc(cm.load_wiring())
+        rows = [f for f in found if f.rule in ("link detail", "pull-up") and "as planned" in f.text]
+        self.assertEqual({f.level for f in rows}, {ce.INFO})
+        for ids in ("W001, W002", "W003, W004", "W005, W006", "W007, W008"):
+            self.assertTrue([f for f in rows if f"as planned: {ids} not installed" in f.text], ids)
+        self.assertTrue([f for f in rows if f.rule == "pull-up" and "W007" in f.text])
+        self.assertFalse([f for f in found if f.level == ce.OK and f.rule in ("link detail", "pull-up")])
+        for status, level in (("known", ce.OK), ("planned", ce.INFO)):          # a pull-up resistor's own wires
+            w = bench.wiring([("W1", "det:LOGIC", "mega:D2", {"status": "known"}), ("W2", "r1:1", "mega:D2", {"status": "known"}),
+                              ("W3", "psu:V_POS", "r1:2", {"net": "5V", "status": status}),
+                              ("W4", "psu:V_NEG", "det:GND", {"status": "known"}),
+                              ("W5", "psu:V_NEG", "mega:GND", {"status": "known"})])
+            self.assertEqual(bench.levels(ce.run_erc(w), "pull-up"), [level], status)
+
     def test_a_planned_isolator_is_not_a_fitted_one(self) -> None:
         self.assertEqual(self.isolated(), [ce.OK])
         self.assertEqual(self.isolated(place="planned"), [ce.CANNOT])
@@ -146,9 +208,27 @@ class StrictTests(unittest.TestCase):
         text = " ".join(cb.summary(w))
         self.assertIn("DRAFT: 1 of 1 wires are planned (not installed, not measured). Do not wire from these lists.", text)
         self.assertIn("1 lengths are estimated: measure before cutting.", text)
-        self.assertIn("1 estimated: measure before cutting", cb.cut_list(w)[1][-1])
+        for note in (cb.cut_list(w)[1][-1], next(r for r in cb.bom(w) if r[0].startswith("wire 18"))[-1]):
+            self.assertIn("1 planned, not measured", note)
+            self.assertIn("1 estimated: measure before cutting", note)
         row = dict(zip(*list(csv.reader(io.StringIO(cb.outputs(w)["wire-list.csv"])))[:2]))
         self.assertEqual((row["status"], row["length_estimated"]), ("planned", "yes"))
+
+    def test_the_bom_and_the_erc_count_what_is_planned(self) -> None:
+        w = bench.wiring([("W1", "psu:V_POS", "mega:VIN", {"status": "planned"})],
+                         [{"id": "psu", "part": "psu", "ref": "PS1", "status": "planned"}, {"id": "mega", "part": "board", "ref": "U1"}])
+        self.assertEqual(next(r for r in cb.bom(w) if r[0] == "psu")[-1], "1 planned")
+        self.assertIn("1 wires (1 planned, 0 placeholder)", ce.render(w, []))
+
+    def test_the_planned_note_comes_first(self) -> None:
+        """The panels show three notes: supplies with no recorded voltage must not push it out."""
+        raw = [("test-track.toml", tomllib.loads((ls.DEFAULT_SYSTEM.parent / "test-track.toml").read_text(encoding="utf-8")))]
+        raw.append(("more.toml", {"schema_version": 1, "place": [
+            {"id": f"b{i}", "part": "ex-csb1", "ref": f"U9{i}", "title": f"b{i}"} for i in range(2)]}))
+        w = cm.parse_wiring(cm.load_wiring().system, cm.load_parts(), raw)
+        notes = ccir.solve_dc(w).notes
+        self.assertGreater(sum("voltage is not recorded" in n for n in notes), 2)
+        self.assertIn("planned gauges and lengths", notes[0])
 
     def test_the_circuit_names_its_planned_wires(self) -> None:
         self.assertTrue(any("planned gauges and lengths" in n and "W001" in n
@@ -177,6 +257,26 @@ class ScreenTests(unittest.TestCase):
         trace = cs.build_scene(planned(colour="red")).traces[0]
         self.assertTrue(trace.dashed)
         self.assertEqual(trace.rgb, cs.COLOURS["red"])
+
+    def test_the_label_and_the_box_say_planned(self) -> None:
+        for status, word in (("planned", "W1 16 AWG PLANNED"), ("known", "W1 16 AWG"), ("placeholder", "W1 16 AWG")):
+            trace = cs.build_scene(planned(status=status)).traces[0]
+            self.assertEqual(trace.label_lines[0], word)
+            self.assertEqual("PLANNED" in trace.label, status == "planned")
+            self.assertGreaterEqual(trace.label_rect[2], cs.text_width(word, cs.TEXT_PX))
+        w = bench.wiring([], [{"id": "blk", "title": "Block rail", "part": "rail", "ref": "TR2", "status": "planned"}])
+        box = cs.build_scene(w).boxes["blk"]
+        self.assertEqual((box.placeholder, box.mark), (True, "PLANNED"))
+
+    def test_the_details_beside_the_drawing_show_the_planned_verdict(self) -> None:
+        model = cgui.Model(ls.DEFAULT_SYSTEM)
+        model.reload()
+        self.assertIn("- wire current: OK if built as planned.", "\n".join(model.wire_details("W001")))
+
+    def test_a_planned_ok_sorts_before_an_ok(self) -> None:
+        order = cgui.VERDICT_ORDER
+        self.assertLess(order[cc.CANNOT], order[cc.PLANNED_OK])
+        self.assertLess(order[cc.PLANNED_OK], order[cc.OK])
 
     def test_the_editor_keeps_the_mark(self) -> None:
         self.assertIn("length_estimated", ed.WIRE_FIELDS)
@@ -220,7 +320,10 @@ class TestTrackFileTests(unittest.TestCase):
         self.assertEqual(got["W003"], ("red", 20, 0.3))
         self.assertEqual(got["W004"], ("red", 20, None))
         self.assertEqual(got["W005"], ("", 20, 1.0))
-        self.assertEqual(got["W007"], ("", 24, 1.1))
+        self.assertEqual(got["W007"], ("", 24, None))
+        self.assertEqual(got["W008"], ("", 24, None))
+        self.assertEqual({i: w.current_a for i, w in self.wires.items() if w.current_a is not None},
+                         {"W001": 1.5, "W002": 1.5, "W003": 1.5, "W004": 1.5, "W005": 0.25, "W006": 0.25})
         for i in range(9, 18):
             self.assertEqual(got[f"W{i:03d}"], ("", None, None))
             self.assertEqual(self.wires[f"W{i:03d}"].status, ls.PLACEHOLDER)

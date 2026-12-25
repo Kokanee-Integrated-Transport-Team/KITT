@@ -67,8 +67,9 @@ Ground rules this design keeps (CLAUDE.md, `docs/SAFETY.md`, owner decisions in 
   formats are fine; calling an external program is possible but not needed by this design.
 - **Never guess.** A placeholder or unknown value is shown as unknown, never filled in with a
   plausible number. A check that lacks the facts it needs says "cannot check: gauge not recorded",
-  not "OK". A value from a recorded design is `planned` (4.1): shown with its source, and a check on
-  it says "OK if built as planned", never a bare OK.
+  not "OK". A value from a recorded design is `planned` (4.1): shown with its source. A gauge, load or
+  voltage drop check on it says "OK if built as planned", never a bare OK. A link or pull-up that rests on
+  planned wires is INFO and names them.
 
 ---
 
@@ -329,7 +330,7 @@ but do not join its two devices, so the two levels cannot drift apart.
 | status | Meaning | Drawn |
 |---|---|---|
 | `placeholder` | Not known yet | Grey, dashed, PLACEHOLDER (as today) |
-| `planned` | A design value with its source in the notes: not installed, not measured (wires and places only) | Dashed, PLANNED; a wire in its planned colour |
+| `planned` | A design value with its source in the notes: not installed, not measured (wires and places only) | Dashed, PLANNED, also on the wire's label; a wire in its planned colour |
 | `known` | From KITT's firmware, BOM or notes; not checked on the layout | Solid (as today) |
 
 `planned` counts two ways:
@@ -337,9 +338,11 @@ but do not join its two devices, so the two levels cannot drift apart.
 - **Arithmetic uses it.** Gauge, load and voltage drop are worked out from planned numbers and read "OK if
   built as planned", "WARN as planned" or "FAIL as planned". What the design does not give stays CANNOT
   CHECK, with the fact named. The circuit solver and the scope use the numbers too and list the wires.
-- **Nothing that must be fitted accepts it.** A planned USB isolator, or one on planned wires, is not a
-  fitted one (CANNOT CHECK). The Test panel refuses a meter reading for a planned wire. An item that the
-  inventory calls installed on a wire that is only planned is a WARN. The build lists stay DRAFT.
+- **Nothing that must be fitted accepts it.** A planned USB isolator, or one with a planned wire or hub
+  anywhere on the USB path from the Pi to the board, is not a fitted one (CANNOT CHECK). LIVE never
+  paints a planned or placeholder wire green: it is grey, with what its link reports as text; a fault still
+  shows. The Test panel refuses a meter reading for a planned wire. An item that the inventory calls installed
+  on a wire that is only planned is a WARN. The build lists stay DRAFT.
   Turnouts, `[[short]]` and `[[no_short]]` records take only `known` or `placeholder`.
 
 `length_estimated = true` on a wire marks a length worked out from a plan. It is shown with "est." and
@@ -829,7 +832,7 @@ start that process and watch, as the Test & routes tab does with the lap termina
 The design drawn with real readings, **read only**, from the same sources KITT LINK already reads
 (taps and usbmon). No new device is opened.
 
-- Devices coloured by `live_health()` as on the System page.
+- Devices coloured by `live_health()` as on the System page. What is planned or a placeholder never reads OK (4.1).
 - Track feeds coloured and annotated with the CSB1's reported current (mA) and alerts; the predicted
   current for the running scenario is shown beside it, so "measured 1.9 A, predicted 0.6 A" is
   obvious.

@@ -66,7 +66,7 @@ import pathlib
 import re
 import sys
 from dataclasses import dataclass
-from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
+from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
 
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_model as cm
@@ -333,13 +333,24 @@ def check_nets(wiring: cm.Wiring) -> List[Finding]:
                 else:
                     notes.append(f"{cm.describe_pin(wiring, ref)} has a free end, so it pulls nothing up")
             if pulled:
-                found.append(Finding(OK, "pull-up", subject, f"{_pins_text(wiring, collectors)} pulled up by "
-                                     f"{_pins_text(wiring, pulled)}."))
+                rests = [net] + [net_of[ref[0], pin.name] for ref in pulled if wiring.places[ref[0]].part == "resistor"
+                                 for pin in wiring.part_of(ref[0]).pins if (ref[0], pin.name) in net_of]
+                level, end = _planned_among(wiring, (wire for n in rests for wire in n.wires))
+                found.append(Finding(level, "pull-up", subject, f"{_pins_text(wiring, collectors)} pulled up by "
+                                     f"{_pins_text(wiring, pulled)}{end}"))
             else:
                 found.append(Finding(WARN, "pull-up", subject, f"{_pins_text(wiring, collectors)} has no pull-up: "
                                      "the input will float when the output is off"
                                      + "".join(f"; {note}" for note in notes) + "."))
     return found
+
+
+def _planned_among(wiring: cm.Wiring, ids: Iterable[str]) -> Tuple[str, str]:
+    """The level and the text's ending for a pass that rests on these wires: OK and ".", or INFO naming the
+    planned ones, which are not installed."""
+    ids = set(ids)
+    planned = [w.id for w in wiring.wires if w.id in ids and w.status == cm.PLANNED]
+    return (INFO, f", as planned: {', '.join(planned)} not installed.") if planned else (OK, ".")
 
 
 def _joined(wiring: cm.Wiring, wires: Sequence[cm.Wire], src: str, dst: str) -> bool:
@@ -383,7 +394,8 @@ def check_links(wiring: cm.Wiring) -> List[Finding]:
         subject = f"link {src} -> {dst}"
         ids = ", ".join(w.id for w in wires)
         if _joined(wiring, wires, src, dst):
-            found.append(Finding(OK, "link detail", subject, f"wires {ids} join {src} to {dst}."))
+            level, end = _planned_among(wiring, (w.id for w in wires))
+            found.append(Finding(level, "link detail", subject, f"wires {ids} join {src} to {dst}{end}"))
         else:
             found.append(Finding(ERROR, "link detail", subject,
                                  f"wires {ids} say they detail this link but do not join {src} to {dst}."))
