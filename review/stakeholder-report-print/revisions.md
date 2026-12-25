@@ -1,0 +1,27 @@
+# Revision list for the stakeholder report
+
+Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first full draft, 49 pages (D-746). Everything here is done before the final Fable read, so that the report is ready by noon on Sunday 2026-12-27 Vancouver. Add new items at the end; never renumber.
+
+| # | From | Revision | Pages | State |
+|---|---|---|---|---|
+| R1 | host | Every unit in SI and IP. SI first, IP in brackets | see below | open |
+| R2 | Ron | The example sign on the block lights page says B1 NELSON LINE; the labels page has B1 on the Windermere Line. Make them agree | 28, 38 | open |
+| R3 | Ron | When the lift and hatch design is accepted: update the pages that call these parts missing | 9, 22, 33, 42 | waits for the design |
+
+## R1: how the units are written
+
+| Kind | Rule | Example |
+|---|---|---|
+| Lengths and heights from 1 m | metres, then feet and inches; from 10 m whole feet | 2.3 m (7 ft 7 in); 94 m (308 ft) |
+| Small sizes | mm or cm, then decimal inches | 48 mm (1.9 in); 150 x 110 mm (5.9 x 4.3 in) |
+| Curve radius | cm, then inches | 56 cm (22 in) |
+| Speed | km/h, then mph; on the layout cm a second, then inches a second | 48 km/h (30 mph); 15 cm/s (6 in/s) |
+| Wire | mm2 of copper, then AWG | 0.20 mm2 (24 AWG) |
+| Price for a length | a metre, then a foot | $7 to $12 a metre ($2 to $4 a foot) |
+| Same in both systems | V, A, W, percent, seconds, minutes, dollars, scale 1:87 | 24 V |
+
+Wire sizes: 30 AWG = 0.05 mm2, 28 = 0.08, 24 = 0.20, 22 = 0.33, 18 = 0.82, 16 = 1.3, 14 = 2.1, 12 = 3.3, 10 = 5.3. The IP number is rounded as coarsely as the SI number, so an estimate does not look exact. In narrow tables the unit pair goes in the column heading.
+
+**Text pages with units:** 3, 5, 7, 10, 20, 22, 23, 29, 37, 38, 39, 46, 47, 49.
+**Picture pages to redraw or check:** 6, 11, 14, 24 to 28, 30 to 35, 45.
+**Done when:** a script finds no SI length, speed or wire size without its IP partner on any page, every page still fits, and every changed page has been looked at.
