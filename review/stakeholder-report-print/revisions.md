@@ -41,6 +41,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R35 | Host: "look at a third delivery train for phase 3 if that would help at all. our study needs to consider the multiple fridges and elevator combinations. I want a fully fully optimized design for beer delivery time and project cost. per phase too". Optimized design per phase: beer trains, fridges, elevators, track, against price. | | | |
 | R36 | Host: "need to really look hard at what's required to run a siding off one mega and include this in the options". One controller per siding as a priced option. | | | |
 | R37 | Host about tuning and training the dispatcher: "make sure this is in the report". One page: how it was tuned and trained, and both versions against today's dispatcher on orders never seen; if training does not help, the page says so. | | | |
+| R38 | Host: "All 31. I redraw every page that scored 4 or less out of 10, one question per page". The 31 busiest pages are redrawn. | | | |
 
 ## R1: how the units are written
 
