@@ -22,6 +22,6 @@ The host, 2026-12-24: "everything we're adding tonight once finalized needs to b
 | 16 | Unattended deliveries after acceptance (D-750): a commissioning mode with a person present and a normal mode without; normal mode is locked until each acceptance test is recorded and an owner has signed. Rule text in `CLAUDE.md` and docs/SAFETY.md | train logic, KITT LINK, safety docs | hand detection, lift zone interlocks, detection of a can on the track (not designed), acceptance tests | yes |
 | 17 | cirKITT Designer: the new way to write the name in every text on the screens and in the documents (D-757); file and module names stay | KITT LINK, docs | none | no |
 | 18 | Barrier arms in Phase 1 (D-758): movement, proof of position, signal at each arm, zone node, and the arms on the map page | zone node, train logic, map | arms design, reviewed | yes |
-| 19 | **Later, do not forget (D-768):** a physical throttle, 3D-printed or custom, modular, four consists at once for Phase 3, Bluetooth allowed | new hardware, throttle program, train logic | after Phase 1 is designed; its own design first | yes |
+| 19 | **Later, do not forget (D-768, D-769):** a physical throttle, 3D-printed or custom, modular, four consists at once for Phase 3, wired | new hardware, throttle program, train logic | after Phase 1 is designed; its own design first | yes |
 
 Order that makes sense: 3, 1, 2 and 5 first, because they need no hardware; then 6, 7 and 15; then the items with a safety review.
